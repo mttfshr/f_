@@ -73,6 +73,8 @@ Licenses of the 17 installed packages that ship a license file (dev machine only
 
 ## Open items
 
+Tracked as tasks in `.specify/packaging/tasks.md`.
+
 - License choice (waiting on Kevin).
 - `package/icon.png` (500x500): not made; needs a design decision.
 - First tag and GitHub release; read the submission form before building the release process around the registry.
