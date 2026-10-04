@@ -25,7 +25,7 @@ Reference layouts on the dev machine (verified): Vsynth, ease, Polish Your Pixel
 | No readme inside the package | `package/readme.md` |
 | `demos/` (not a recognised folder name) with generic file names on the global search path | `examples/`, every demo and preset prefixed `f_demo_` |
 | `javascript/moduleSize.js`, a byte-identical copy of Vsynth's own file | Removed (2026-10-01); Max resolves Vsynth's copy |
-| No `icon.png`, no license | **Still missing** (see Open items) |
+| No `icon.png`, no license | License added 2026-10-04 (see License research); `icon.png` **still missing** (see Open items) |
 
 `max_version_min` is `9.0.0` to match the README's long-standing claim. **Unverified:** all 76 patches were saved in Max 9.1.4, and nobody has tested them on 9.0.x. `9.1.4` is the only version known to work.
 
@@ -66,7 +66,7 @@ The official Package Manager is curated by Cycling '74; the documented route in 
 
 Each demo's `pattrstorage` box names its preset in a box-level `autorestore` key. Three demos named files that were not shipped (`chladni-scratch.json`, `repulse-scratch.json`, `glow-scratch.json`), while `chladni.json` and `repulse.json` shipped unreferenced, and `weave-advect` loaded `seeds2.json` (which holds `f_vf_seeds` data) instead of its own `weave-advect.json` (which holds `f_weave`/`f_vf_advect` data). Repointed during the `examples/` rename; `general` has no preset yet so its `autorestore` was removed. **Unverified:** how Max reacts to a missing `autorestore` file, and that the renamed demos open cleanly. `prism-masonry` (preset exists, no `autorestore`) and `streak` (no `pattrstorage`) were left unchanged on purpose; `help/streak-demo.json` was left in `help/`.
 
-## License research (decision pending)
+## License research and provisional decision
 
 Licenses of the 17 installed packages that ship a license file (dev machine only, not a survey): MIT (CidLink, ISF, Polish Your Pixels source, ease, vb.mi-objects), GPL v3 (Rhythm and Time Toolkit, av-toolbox), CC BY-NC-SA (ml.star, zsa.descriptors), BSD 3-Clause (FluidCorpusManipulation), CC BY-NC 4.0 (**Vsynth**), others custom or BSD-style. Ten installed packages have no license file.
 
@@ -75,7 +75,6 @@ Licenses of the 17 installed packages that ship a license file (dev machine only
 
 Tracked as tasks in `.specify/packaging/tasks.md`.
 
-- License choice (waiting on Kevin).
 - `package/icon.png` (500x500): not made; needs a design decision.
 - First tag and GitHub release; read the submission form before building the release process around the registry.
 - Separate, parked: the console error `patcher: doesn't understand "getattr"` appears with or without `moduleSize.js`; Vsynth's `vs_displacement` contains the same `getattr presentation_rect` message; cause unknown (see HANDOFF).
