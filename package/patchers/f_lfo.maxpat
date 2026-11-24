@@ -477,15 +477,15 @@
 			{
 				"box": {
 					"id": "c_phase",
-					"maxclass": "flonum",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 0.0,
-					"maximum": 1.0,
+					"parameter_enable": 1,
 					"patching_rect": [
 						600,
 						210,
@@ -497,25 +497,39 @@
 						8,
 						102,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "phase",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "phase",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
 					"varname": "phase"
 				}
 			},
 			{
 				"box": {
 					"id": "c_pw",
-					"maxclass": "flonum",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 0.0,
-					"maximum": 100.0,
+					"parameter_enable": 1,
 					"patching_rect": [
 						660,
 						210,
@@ -527,25 +541,39 @@
 						58,
 						102,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								50.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "pw",
+							"parameter_mmax": 100.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "pw",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
 					"varname": "pw"
 				}
 			},
 			{
 				"box": {
 					"id": "c_steps",
-					"maxclass": "number",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 1,
-					"maximum": 64,
+					"parameter_enable": 1,
 					"patching_rect": [
 						720,
 						210,
@@ -557,10 +585,24 @@
 						108,
 						102,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								8.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "steps",
+							"parameter_mmax": 64.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "steps",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
 					"varname": "steps"
 				}
 			},
@@ -597,15 +639,15 @@
 			{
 				"box": {
 					"id": "c_cycles",
-					"maxclass": "number",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 1,
-					"maximum": 64,
+					"parameter_enable": 1,
 					"patching_rect": [
 						780,
 						210,
@@ -617,10 +659,24 @@
 						158,
 						102,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "cycles",
+							"parameter_mmax": 64.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "cycles",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
 					"varname": "cycles"
 				}
 			},
@@ -798,15 +854,15 @@
 			{
 				"box": {
 					"id": "c_curve",
-					"maxclass": "flonum",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": -1.0,
-					"maximum": 1.0,
+					"parameter_enable": 1,
 					"patching_rect": [
 						600,
 						270,
@@ -818,25 +874,39 @@
 						8,
 						134,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "curve",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": -1.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "curve",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
 					"varname": "curve"
 				}
 			},
 			{
 				"box": {
 					"id": "c_rise",
-					"maxclass": "flonum",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 0.0,
-					"maximum": 5000.0,
+					"parameter_enable": 1,
 					"patching_rect": [
 						660,
 						270,
@@ -848,25 +918,39 @@
 						58,
 						134,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "rise",
+							"parameter_mmax": 5000.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "rise",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
 					"varname": "rise"
 				}
 			},
 			{
 				"box": {
 					"id": "c_fall",
-					"maxclass": "flonum",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 0.0,
-					"maximum": 5000.0,
+					"parameter_enable": 1,
 					"patching_rect": [
 						720,
 						270,
@@ -878,10 +962,24 @@
 						108,
 						134,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "fall",
+							"parameter_mmax": 5000.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "fall",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
 					"varname": "fall"
 				}
 			},
@@ -1180,15 +1278,15 @@
 			{
 				"box": {
 					"id": "c_bpm",
-					"maxclass": "flonum",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 1.0,
-					"maximum": 999.0,
+					"parameter_enable": 1,
 					"patching_rect": [
 						740,
 						330,
@@ -1200,10 +1298,24 @@
 						136,
 						166,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								120.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "bpm",
+							"parameter_mmax": 999.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "bpm",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
 					"varname": "bpm"
 				}
 			},
@@ -1270,15 +1382,15 @@
 			{
 				"box": {
 					"id": "c_jitter",
-					"maxclass": "flonum",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 0.0,
-					"maximum": 1.0,
+					"parameter_enable": 1,
 					"patching_rect": [
 						600,
 						380,
@@ -1290,25 +1402,39 @@
 						8,
 						200,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "jitter",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "jitter",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
 					"varname": "jitter"
 				}
 			},
 			{
 				"box": {
 					"id": "c_seed",
-					"maxclass": "number",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						"bang"
+						"float"
 					],
-					"minimum": 0,
-					"maximum": 999999,
+					"parameter_enable": 1,
 					"patching_rect": [
 						660,
 						380,
@@ -1320,10 +1446,24 @@
 						58,
 						200,
 						44,
-						16
+						15.0
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "seed",
+							"parameter_mmax": 999999.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "seed",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
 					"varname": "seed"
 				}
 			},

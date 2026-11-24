@@ -53,14 +53,22 @@ def dial(name, prect, lo, hi, init, rect):
          "showname": 1, "varname": name})
 
 
-def flonum(name, prect, lo, hi, rect):
-    add({"id": "c_" + name, "maxclass": "flonum", "numinlets": 1, "numoutlets": 2, "outlettype": ["", "bang"], "minimum": lo, "maximum": hi, "patching_rect": rect,
-         "presentation": 1, "presentation_rect": prect, "fontname": FONT, "fontsize": 9.0, "varname": name})
+INIT = {"pw": 50.0, "steps": 8.0, "bpm": 120.0, "seed": 1.0, "cycles": 1.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
 
 
-def integer(name, prect, lo, hi, rect):
-    add({"id": "c_" + name, "maxclass": "number", "numinlets": 1, "numoutlets": 2, "outlettype": ["", "bang"], "minimum": lo, "maximum": hi, "patching_rect": rect,
-         "presentation": 1, "presentation_rect": prect, "fontname": FONT, "fontsize": 9.0, "varname": name})
+def _numbox(name, prect, lo, hi, rect, integer):
+    """live.numbox as build_patcher.numbox_box makes it (float: parameter_type 0, unitstyle 1; integer: type 1, unitstyle 0), presentation height 15"""
+    prect = [prect[0], prect[1], prect[2], 15.0]
+    add({"id": "c_" + name, "maxclass": "live.numbox", "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
+         "patching_rect": rect, "presentation": 1, "presentation_rect": prect,
+         "saved_attribute_attributes": {"valueof": {"parameter_initial": [INIT.get(name, max(0.0, float(lo)))], "parameter_initial_enable": 1, "parameter_linknames": 1,
+                                                    "parameter_longname": name, "parameter_mmax": float(hi), "parameter_mmin": float(lo), "parameter_modmode": 0,
+                                                    "parameter_shortname": name, "parameter_type": 1 if integer else 0, "parameter_unitstyle": 0 if integer else 1}},
+         "varname": name})
+
+
+def flonum(name, prect, lo, hi, rect): _numbox(name, prect, lo, hi, rect, False)
+def integer(name, prect, lo, hi, rect): _numbox(name, prect, lo, hi, rect, True)
 
 
 def toggle(name, prect, rect):

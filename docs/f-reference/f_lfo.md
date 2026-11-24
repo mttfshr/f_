@@ -61,7 +61,7 @@ jump) and adds `dt * freq` to a wrapped phase, so the period holds at any draw r
 
 ## Panel widgets
 
-The widgets follow the library's own (`build/build_patcher.py`): menus are `live.menu`, the bipolar switch is a `live.text` two-state button (Uni / Bi), bypass is the `bypass_toggle.js` pill at the top right (18 x 12, red when bypassed). The number boxes are plain `flonum` / `number` boxes, not `live.numbox` (not yet converted). An `enable` message from outside does not move the pill.
+The widgets follow the library's own (`build/build_patcher.py`): menus are `live.menu`, the bipolar switch is a `live.text` two-state button (Uni / Bi), bypass is the `bypass_toggle.js` pill at the top right (18 x 12, red when bypassed). The number boxes are `live.numbox` (44 x 15 here, wider than the builder's 34 so values like 5000 fit; float for phase, pw, curve, rise, fall, bpm and jitter, integer for steps, cycles and seed). An `enable` message from outside does not move the pill.
 
 ## Display
 
