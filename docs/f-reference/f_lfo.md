@@ -40,7 +40,7 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 | `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
 | `curve` | -1 to 1, default 0 | `v ^ (4 ^ curve)` on the 0..1 shape: 0 is the identity, the endpoints stay fixed |
 | `shape` | -1 to 1, default 0 | symmetric bend about 0.5 after `curve`: `x = 2v-1`, `v = 0.5 + 0.5 * sign(x) * abs(x) ^ (4 ^ -shape)`; positive pulls values toward 0 and 1, negative toward the middle; ends and the middle crossing stay |
-| `ripple` | 0-1, default 0 | a sine added before the window: `0.25 * ripple * sin(2 pi rp)`, clamped to 0..1; on both outlets and the marker; drawn in the display as the next period from the marker (the curve is redrawn every tick while ripple > 0) |
+| `ripple` | 0-1, default 0 | a sine added before the window: `0.25 * ripple * sin(2 pi rp)`, not clamped there (so depth and offset scale it; only the window's final clamp to 0..1 cuts it); on both outlets and the marker; drawn in the display as the next period from the marker (the curve is redrawn every tick while ripple > 0) |
 | `ripple_rate` | 0.05-20 Hz, default 4 | the ripple's own free-running clock `rp`, independent of the period; `restart` zeroes it. Ripple and `freq` are additive clocks: if `ripple_rate / freq` is a whole number (the default 4 Hz on 1 Hz is exactly 4) every cycle starts at the same ripple phase and the ripple looks reseeded; a fractional ratio (3.7) drifts. Matt live 2026-11-24; the cause is inferred from the code, his workaround accepted |
 | `restart` | | phase back to `phase`; the Wobble and Drunk points keep going |
 | `refresh` | | resend the display's state |
