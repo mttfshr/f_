@@ -91,6 +91,4 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
 
 ## References
 
-Designed in development; no outside code. The six `vs_lfo` shapes follow the formulas read from
-Vsynth's own `vs_lfo` gens (used as a behavioral reference, not copied). The one-pole smoother
-`a = 1 - exp(-dt / tau)` is standard.
+Designed in development; no outside code. Sine, Triangle and Pulse start from the shapes read from Vsynth's own `vs_lfo` gens (a behavioral reference, not copied). Steps, shape, ripple, cycles, Wobble and Drunk are original, from Matt's descriptions.

@@ -99,7 +99,7 @@
 						270.0,
 						330.0
 					],
-					"text": "External Control Messages\n\n(from vs_lfo; waveform indices differ)\nenable [0 / 1]\nbypass [0 / 1]\nwaveform [0 – 4]\nfreq [Hz]\nfreq_range [0 / 1]\npw [0 – 100] percent (skew)\n\nand\nsteps [0 – 64]\ndepth, offset [0.0 – 1.0]\nphase [0.0 – 1.0]\nbipolar [0 / 1]\ncurve [-1.0 – 1.0]\nshape [-1.0 – 1.0]\nripple [0.0 – 1.0]\nripple_rate [0.05 – 20.0] Hz\nrestart",
+					"text": "External Control Messages\n\n(from vs_lfo; waveform indices differ)\nenable [0 / 1]\nbypass [0 / 1]\nwaveform [0 – 4]\nfreq [Hz]\nfreq_range [0 / 1]\npw [0 – 100] percent (skew)\n\nand\nsteps [0 – 64]\ncycles [1 – 64]\ndepth, offset [0.0 – 1.0]\nphase [0.0 – 1.0]\nbipolar [0 / 1]\ncurve [-1.0 – 1.0]\nshape [-1.0 – 1.0]\nripple [0.0 – 1.0]\nripple_rate [0.05 – 20.0] Hz\nrestart",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -155,7 +155,7 @@
 						270.0,
 						56.0
 					],
-					"text": "References\n\nDesigned in development -- no outside sources. Shapes follow vs_lfo's own formulas.",
+					"text": "References\n\nDesigned in development; no outside code. Sine, Triangle and Pulse start from vs_lfo's own shapes as a behavioral reference. Steps, shape, ripple, cycles, Wobble and Drunk are original.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
