@@ -1,4 +1,4 @@
-"""Builds package/patchers/f_lfo.maxpat (Phases 2 and 3, T020-T023, T032). A hand-built utility (builder check, tasks.md T003: build_patcher.py
+"""Builds package/patchers/f_lfo.maxpat (Phases 2 to 4, T020-T023, T032, T043). A hand-built utility (builder check, tasks.md T003: build_patcher.py
 always keeps a dead jit.gl.pix), so it is on tests/build/drift_baseline.json as out_of_scope; this script is the source, and a hand
 edit in Max is to be written back here.
 
@@ -9,7 +9,7 @@ Signal flow:  r draw -> `tick` -> js f_lfo.js -> `t b f f`
 (the matrix-to-texture stage follows f_halftone's static texture chain; the setcell multi-value form is inferred, not run.)
 Controls: each control -> plain `pattr f_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a preset
 recall moves it (the f_util_vary pattern, tasks.md T004). The engine's own defaults equal the controls' defaults; the controls that cannot carry an initial
-value (pw, steps, enable) are set by a loadbang.
+value (pw, steps, enable, bpm, seed, note) are set by a loadbang.
 Display: js outlet 1 -> jsui f_lfo_display.js (range, curve, marker, active); `refresh` after the load delay sends the first curve.
 Outlets: 0 texture, 1 float (as vs_lfo). Inlet 0 takes vs_lfo's messages and the rest (see f_lfo.js). Not opened in Max.
 
@@ -22,7 +22,7 @@ OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_lfo.maxp
 boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
-W, H = 330, 156
+W, H = 330, 224
 
 
 def add(b): boxes.append({"box": b})
@@ -114,9 +114,31 @@ flonum("curve", [8, 134, 44, 16], -1.0, 1.0, [600, 270, 50, 22])
 flonum("rise", [58, 134, 44, 16], 0.0, 5000.0, [660, 270, 50, 22])
 flonum("fall", [108, 134, 44, 16], 0.0, 5000.0, [720, 270, 50, 22])
 
+# rows 4 and 5 (Phase 4): rate mode, note value and BPM; jitter, seed and the restart button
+def menu(name, items, prect, rect):
+    flat = []
+    for it in items:
+        flat += [it, ","]
+    add({"id": "c_" + name, "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "outlettype": ["int", "", ""], "fontname": FONT, "fontsize": 9.0, "varname": name,
+         "items": flat[:-1], "patching_rect": rect, "presentation": 1, "presentation_rect": prect})
+
+
+NOTES = [b + t for b in ("1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars") for t in ("", " dot", " trip")]
+for k, (lab, nm, x) in enumerate((("rate", "rate_mode", 8), ("note", "note", 58), ("bpm", "bpm", 136))):
+    com("l_" + nm, lab, [600 + 60 * k, 310, 40, 16], [x, 152, 44, 14])
+menu("rate_mode", ["Hz", "Note"], [8, 166, 44, 16], [600, 330, 50, 20])
+menu("note", NOTES, [58, 166, 74, 16], [660, 330, 70, 20])
+flonum("bpm", [136, 166, 44, 16], 1.0, 999.0, [740, 330, 50, 22])
+for k, (lab, nm) in enumerate((("jitter", "jitter"), ("seed", "seed"))):
+    com("l_" + nm, lab, [600 + 60 * k, 360, 40, 16], [8 + 50 * k, 186, 44, 14])
+flonum("jitter", [8, 200, 44, 16], 0.0, 1.0, [600, 380, 50, 22])
+integer("seed", [58, 200, 44, 16], 0, 999999, [660, 380, 50, 22])
+add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [720, 380, 50, 22],
+     "presentation": 1, "presentation_rect": [108, 200, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
+
 # ---- persistence: one plain pattr per setting ----
-y0 = 330
-for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable", "curve", "rise", "fall")):
+y0 = 430
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable", "curve", "rise", "fall", "rate_mode", "note", "bpm", "jitter", "seed")):
     persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
 
 # ---- engine, outputs, tick ----
@@ -126,8 +148,9 @@ obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [200, 50, 40
 obj("ld", "loadbang", [200, 90, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [270, 90, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0); ln("dly", 0, "tick", 0)
 msg("refm", "refresh", [270, 120, 60, 22]); ln("dly", 0, "refm", 0); ln("refm", 0, "js", 0)
 # defaults the controls cannot carry themselves (pw 50, steps 8, enable 1); an int into a number box sets and outputs it, so the pattr and engine hear it too
-for nm, v in (("pw", 50), ("steps", 8), ("enable", 1)):
-    msg("d_" + nm, str(v), [340 + 40 * ("pw", "steps", "enable").index(nm), 90, 30, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
+for k, (nm, v) in enumerate((("pw", 50), ("steps", 8), ("enable", 1), ("bpm", 120), ("seed", 1), ("note", 9))):
+    msg("d_" + nm, str(v), [340 + 40 * k, 90, 36, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
+msg("restm", "restart", [20, 400, 60, 22]); ln("restart", 0, "restm", 0); ln("restm", 0, "js", 0)
 obj("tr", "t b f f", [20, 130, 60, 22], 1, 3, ["bang", "float", "float"]); ln("js", 0, "tr", 0)
 msg("setc", "setcell 0 0 val $1 $1 $1 1.", [60, 160, 170, 22])
 obj("mx", "jit.matrix 4 float32 1 1", [20, 195, 150, 22], 1, 2, ["jit_matrix", ""])

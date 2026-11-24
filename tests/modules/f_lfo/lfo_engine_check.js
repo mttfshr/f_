@@ -222,4 +222,45 @@ c = load(); c.msg("waveform", 2); c.msg("curve", 0.5); c.msg("rise", 800); cv = 
 var ncv = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("rise", 100); c.msg("fall", 100); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncv, "rise and fall do not resend the curve");
 c.msg("curve", -0.5); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncv + 1, "curve resends it");
 
+// ---- T040 note values and BPM: freq = (bpm / 60) / beats; a quarter is one beat, a bar is four; dotted x1.5 length, triplet x2/3 length ----
+var NOTE_BEATS = [0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32];                                             // 1/32 .. 8 bars (the oracle, written here)
+function noteFreq(bpm, idx) { var b = NOTE_BEATS[Math.floor(idx / 3)], t = idx % 3; if (t === 1) b *= 1.5; if (t === 2) b *= 2 / 3; return (bpm / 60) / b; }
+[60, 90, 120, 150].forEach(function (bpm) {
+  for (var idx = 0; idx < 27; idx++) {
+    var k = load(); k.msg("waveform", 2); k.msg("rate_mode", "note"); k.msg("bpm", bpm); k.msg("note", idx); k.tick(); var vq = k.tick(10);
+    near(vq, noteFreq(bpm, idx) * 0.01 % 1, 1e-9, "note " + idx + " at " + bpm + " bpm");
+  }
+});
+c = load(); c.msg("waveform", 2); c.msg("rate_mode", "note"); c.msg("note", 9); c.msg("bpm", 120); c.tick(); near(c.tick(250), 0.5, 1e-9, "1/4 at 120 BPM: period 0.5 s");
+c = load(); c.msg("waveform", 2); c.msg("rate_mode", "note"); c.tick(); near(c.tick(125), 0.25, 1e-9, "default BPM is 120 and default note 1/4");
+c = load(); c.msg("waveform", 2); c.msg("rate_mode", 1); c.msg("bpm", 120); c.tick(); near(c.tick(100), 0.2, 1e-9, "rate_mode accepts 1"); c.msg("rate_mode", 0); c.msg("freq", 1); near(c.tick(100), 0.3, 1e-9, "rate_mode 0 is Hz again (0.2 + 0.1)");
+c = load(); c.msg("waveform", 2); c.msg("freq", 1); c.msg("bpm", 240); c.msg("note", 20); c.tick(); near(c.tick(100), 0.1, 1e-9, "Hz mode ignores bpm and note");
+c = load(); c.msg("waveform", 2); c.msg("rate_mode", "note"); c.msg("bpm", 120); c.msg("bpm", 0); c.msg("bpm", -30); c.tick(); near(c.tick(125), 0.25, 1e-9, "bpm 0 and negative are ignored, the last valid bpm stays");
+c = load(); c.msg("waveform", 2); c.msg("rate_mode", "note"); c.msg("bpm", 60); c.tick(); var pa = c.tick(250); c.msg("bpm", 240); near(c.tick(0), pa, 1e-12, "a bpm change leaves the phase where it was"); near(c.tick(100) - pa, 0.4, 1e-9, "then runs at the new rate (4 Hz)");
+c.msg("note", 99); c.msg("note", -4); c.tick(); assert(!isNaN(c.tick(10)), "note index clamped");
+
+// ---- T041 restart: phase back to the `phase` setting, S&H and the streams reseeded ----
+c = load(); c.msg("waveform", 2); c.msg("freq", 1); c.tick(); c.tick(250); c.tick(250); c.msg("phase", 0.2); c.msg("restart"); near(c.tick(0), 0.2, 1e-12, "the sample after a restart is the start-phase value");
+near(c.tick(100), 0.3, 1e-9, "and the cycle runs on from there");
+c = load(); c.msg("waveform", 5); c.msg("seed", 7); var fresh = c.tick(); c.tick(2000); c.tick(250); c.tick(250); c.tick(250); c.tick(250); assert(c.tick(250) !== fresh, "S&H moved on"); c.msg("restart"); near(c.tick(0), fresh, 0, "restart redraws S&H from the seeded stream (the same first value as a fresh start)");
+c = load(); c.msg("waveform", 2); c.msg("rate_mode", "note"); c.msg("note", 9); c.msg("bpm", 120); c.msg("restart"); near(c.tick(), 0, 1e-12, "restart in note mode");
+// ---- T042 jitter and seed ----
+function wrapTimes(k, jit, secs, step) { var ts = [], prev = k.tick(), t = 0; while (t < secs * 1000) { t += step; var vw = k.tick(step); if (vw < prev) ts.push(t); prev = vw; } return ts; }
+function intervals(ts) { var r = []; for (var j = 1; j < ts.length; j++) r.push(ts[j] - ts[j - 1]); return r; }
+c = load(); c.msg("waveform", 2); c.msg("freq", 1); c.msg("jitter", 0); var iv0 = intervals(wrapTimes(c, 0, 40, 7)); assert(iv0.length >= 38 && iv0.every(function (x) { return Math.abs(x - 1000) <= 7; }), "jitter 0: the period is exact (to the tick size)");
+c = load(); c.msg("waveform", 2); c.msg("freq", 1); c.msg("jitter", 0.5); c.msg("seed", 3); var iv1 = intervals(wrapTimes(c, 0.5, 60, 7));
+assert(iv1.length > 30 && iv1.every(function (x) { return x >= 500 - 20 && x <= 1500 + 20; }), "jitter 0.5: each cycle is 0.5 to 1.5 times the period");
+assert(Math.max.apply(null, iv1) - Math.min.apply(null, iv1) > 200, "and the periods differ from cycle to cycle");
+c = load(); c.msg("waveform", 2); c.msg("freq", 1); c.msg("jitter", 1); c.msg("seed", 4); var iv2 = intervals(wrapTimes(c, 1, 60, 7)); assert(iv2.every(function (x) { return x >= 100 - 20 && isFinite(x); }), "jitter 1 never stalls or divides by zero (cycle factor floored at 0.1)");
+function jrun(seed, jit) { var k = load(); k.msg("waveform", 2); k.msg("freq_range", 1); k.msg("freq", 4); k.msg("jitter", jit); if (seed !== null) k.msg("seed", seed); var o = []; k.tick(); for (var j = 0; j < 600; j++) o.push(k.tick(9)); return o; }
+assert.deepStrictEqual(jrun(11, 0.6), jrun(11, 0.6), "same seed, same jittered stream"); assert.notDeepStrictEqual(jrun(11, 0.6), jrun(12, 0.6), "another seed, another stream");
+assert.notDeepStrictEqual(jrun(11, 0.6), jrun(11, 0), "jitter changes the stream");
+c = load(); c.msg("waveform", 2); c.msg("freq_range", 1); c.msg("freq", 4); c.msg("jitter", 0.6); c.msg("seed", 5); c.tick(); var A = [], B = []; for (i = 0; i < 300; i++) A.push(c.tick(9)); c.msg("restart"); for (i = 0; i < 300; i++) B.push(c.tick(9));
+assert.deepStrictEqual(A, B, "with jitter and a fixed seed, a restart repeats the stream");
+c = load(); c.msg("waveform", 2); c.msg("freq_range", 1); c.msg("freq", 4); c.msg("jitter", 0.6); c.msg("seed", 5); c.tick(); for (i = 0; i < 50; i++) c.tick(9); var sb = c.tick(0); c.msg("seed", 99); near(c.tick(0), sb, 1e-12, "a seed change mid-run does not move the output");
+// jitter does not change S&H values (separate stream), and the S&H stream is the same with and without jitter
+function shVals(jit) { var k = load(); k.msg("waveform", 5); k.msg("seed", 8); k.msg("jitter", jit); k.msg("freq_range", 1); k.msg("freq", 10); var o = [k.tick()]; for (var j = 0; j < 40; j++) { var vv = k.tick(23); if (vv !== o[o.length - 1]) o.push(vv); } return o; }
+var sh0 = shVals(0), sh1 = shVals(0.4); assert.deepStrictEqual(sh0.slice(0, 5), sh1.slice(0, 5), "the S&H sequence of values does not depend on jitter");
+c = load(); c.msg("jitter", 0.5); c.msg("jitter", 0); c.msg("waveform", 2); c.msg("freq", 1); c.tick(); near(c.tick(250), 0.25, 1e-9, "jitter back to 0 is exact at once");
+
 console.log("ok f_lfo engine check");
