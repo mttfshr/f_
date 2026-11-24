@@ -12,8 +12,8 @@
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
 //   phase <0..1>                  start offset in shape cycles; shifts the displayed curve left or right
 //   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
-//   gravity <-1..1>               symmetric bend about 0.5, after `curve`: x = 2v-1, v = 0.5 + 0.5 * sign(x) * |x| ^ (4 ^ -gravity); positive pulls values toward 0 and 1, negative toward the middle, 0 is off
-//   ripple <0..1>                 a sine added before the window: 0.25 * ripple * sin(2 pi rp), clamped to 0..1; 0 is off. Not in the display curve (it runs on its own clock); the marker and both outputs have it
+//   shape <-1..1>               symmetric bend about 0.5, after `curve`: x = 2v-1, v = 0.5 + 0.5 * sign(x) * |x| ^ (4 ^ -shape); positive pulls values toward 0 and 1, negative toward the middle, 0 is off
+//   ripple <0..1>                 a sine added before the window: 0.25 * ripple * sin(2 pi rp), clamped to 0..1; 0 is off. Drawn in the display curve as the next period from the marker (the curve is redrawn every tick while ripple > 0); the marker and both outputs have it
 //   ripple_rate <0.05..20>        Hz, default 4: the ripple's own free-running clock rp (independent of the period; `restart` zeroes it)
 //   restart                       phase back to the `phase` setting; smoothing and the Wobble and Drunk points keep going
 //   cycles <1..64>                how many times the shape repeats within one period (`freq` sets the period, so the output rate is freq * cycles); Stepped, Wobble and Drunk follow the shape cycle; jitter is per period
@@ -33,7 +33,7 @@ function anything() {
   catch (e) { post("f_lfo: error handling '" + messagename + "': " + e + "\n"); }
 }
 var V = (function () {
-var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 0, depth: 1, offset: 0.5, curve: 0, gravity: 0, ripple: 0, ripple_rate: 4, cycles: 1, phase: 0, bipolar: 0, seed: 1};
+var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 0, depth: 1, offset: 0.5, curve: 0, shape: 0, ripple: 0, ripple_rate: 4, cycles: 1, phase: 0, bipolar: 0, seed: 1};
 var acc = 0, rp = 0, last = null, wa = 0, wb = 0, segPos = 0, segLen = 1, rng = {s: 1}, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
@@ -74,20 +74,20 @@ function steppedShape(p) {                                    // `steps` slots p
   if (f > 1 - g) { b = shape(((j + 1) % N) / N); return a + (b - a) * ease((f - (1 - g)) / ROUND); }
   return a;
 }
-function gravitate(v) {                                        // symmetric bend about 0.5: ends and the middle crossing stay, values move toward the extremes (gravity > 0) or the middle (< 0)
-  if (S.gravity === 0) return v;
-  var x = 2 * v - 1, m = Math.pow(Math.abs(x), Math.pow(4, -S.gravity));
+function bend(v) {                                        // symmetric bend about 0.5: ends and the middle crossing stay, values move toward the extremes (shape > 0) or the middle (< 0)
+  if (S.shape === 0) return v;
+  var x = 2 * v - 1, m = Math.pow(Math.abs(x), Math.pow(4, -S.shape));
   return 0.5 + 0.5 * (x < 0 ? -m : m);
 }
-function shaped(p) { var v = S.steps > 0 ? steppedShape(p) : shape(p); return gravitate(S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve))); }   // shape (in `steps` rounded steps if set), the response curve, then gravity
-function rippled(v) { return S.ripple === 0 ? v : clamp(v + 0.25 * S.ripple * Math.sin(2 * Math.PI * rp), 0, 1); }   // the ripple: a small sine on its own clock, before the window
+function shaped(p) { var v = S.steps > 0 ? steppedShape(p) : shape(p); return bend(S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve))); }   // shape (in `steps` rounded steps if set), the response curve, then shape
+function rippled(v, ph) { return S.ripple === 0 ? v : clamp(v + 0.25 * S.ripple * Math.sin(2 * Math.PI * ph), 0, 1); }   // the ripple: a small sine on its own clock, before the window
 function irregular() { return S.waveform >= 3; }              // Wobble and Drunk time their own segments (below)
-function value() { return windowed(rippled(shaped(irregular() ? segPos / segLen : (acc * S.cycles + S.phase) % 1))); }
+function value() { return windowed(rippled(shaped(irregular() ? segPos / segLen : (acc * S.cycles + S.phase) % 1), rp)); }
 function sendCurve() {                                       // the display's curve
-  var c = [], i, x;
+  var c = [], i, x, pos = irregular() ? segPos / segLen : acc, f = rate(), span = f > 0 ? (irregular() ? segLen / (f * S.cycles) : 1 / f) : 0;   // span: seconds the display's width covers, for the ripple
   for (i = 0; i < NPTS; i++) {
     x = Math.min(i / (NPTS - 1), 1 - 1e-9);                  // Wobble and Drunk: the current glide across the whole width; the others: one whole period, so `cycles` repeats show and `phase` shifts it
-    c.push(windowed(shaped(irregular() ? x : (x * S.cycles + S.phase) % 1)));
+    c.push(windowed(rippled(shaped(irregular() ? x : (x * S.cycles + S.phase) % 1), rp + (x - pos) * span * S.ripple_rate)));   // the ripple drawn so the marker sits on it: its phase at x is rp plus the time from the marker to x
   }
   outlet(1, "range", S.bipolar ? -1 : 0, 1);
   outlet(1, "curve", c);
@@ -110,10 +110,10 @@ function tick() {
   }
   out = value();
   outlet(0, out);
-  if (needCurve || (sw > 0 && S.waveform >= 3)) sendCurve();
+  if (needCurve || S.ripple > 0 || (sw > 0 && S.waveform >= 3)) sendCurve();   // with ripple on, the curve is redrawn every tick
   outlet(1, "marker", irregular() ? segPos / segLen : acc, out);   // the position in the period; the curve is already shifted by `phase`, so the marker sits on it
 }
-var NOCURVE = {tick: 1, freq: 1, freq_range: 1, ripple: 1, ripple_rate: 1};   // rate moves the marker only (phase shifts the curve)
+var NOCURVE = {tick: 1, freq: 1, freq_range: 1};   // rate moves the marker only (phase shifts the curve)
 function num(a, d) { var v = Number(a[0]); return (a[0] === undefined || isNaN(v)) ? d : v; }
 function anything_(name, a) {
   switch (name) {
@@ -129,7 +129,7 @@ function anything_(name, a) {
     case "offset": S.offset = clamp(num(a, 0.5), 0, 1); break;
     case "phase": S.phase = ((num(a, 0) % 1) + 1) % 1; break;
     case "curve": S.curve = clamp(num(a, 0), -1, 1); break;
-    case "gravity": S.gravity = clamp(num(a, 0), -1, 1); break;
+    case "shape": S.shape = clamp(num(a, 0), -1, 1); break;
     case "ripple": S.ripple = clamp(num(a, 0), 0, 1); break;
     case "ripple_rate": S.ripple_rate = clamp(num(a, 4), 0.05, 20); break;
     case "restart": acc = 0; rp = 0; segPos = 0; break;
