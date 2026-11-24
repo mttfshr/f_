@@ -18,8 +18,17 @@ function active_(v) { }
 function anything() { if (messagename == "active") { active = Number(arguments[0]) ? 1 : 0; mgraphics.redraw(); } }
 function msg_int(v) { }
 
+var posted = "";
+function dims() {                                            // the drawing area: the smaller of box.rect and mgraphics.size (Matt saw the curve and marker span only half the box, 2026-11-23)
+  var w = box.rect[2] - box.rect[0], h = box.rect[3] - box.rect[1], sz = null, note;
+  try { sz = mgraphics.size; } catch (e) { sz = null; }
+  if (sz && sz.length >= 2 && sz[0] > 0 && sz[1] > 0) { w = Math.min(w, sz[0]); h = Math.min(h, sz[1]); }
+  note = "f_lfo_display: box.rect " + box.rect.join(" ") + ", mgraphics.size " + (sz ? sz.join(" ") : "none") + ", using " + w + " x " + h + "\n";
+  if (note !== posted) { post(note); posted = note; }
+  return [w, h];
+}
 function paint() {
-  var g = mgraphics, w = box.rect[2] - box.rect[0], h = box.rect[3] - box.rect[1], pad = 4, x0 = pad, x1 = w - pad, y0 = pad, y1 = h - pad;
+  var d = dims(), g = mgraphics, w = d[0], h = d[1], pad = 4, x0 = pad, x1 = w - pad, y0 = pad, y1 = h - pad;
   var a = active ? 1 : 0.35, i, n = pts.length;
   function X(p) { return x0 + (x1 - x0) * p; }
   function Y(v) { return y1 - (y1 - y0) * (v - lo) / (hi - lo); }
