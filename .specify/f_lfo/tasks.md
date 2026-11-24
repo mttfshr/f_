@@ -106,13 +106,22 @@ All of Phase 0 is **offline, by Claude, 2026-11-23**. Nothing was run in Max. No
 **Independent Test** (spec stories 1, 3, 4, 10): with a fake clock, the stream has the set period, the window is exact, each shape matches its reference, the five `vs_lfo` messages set the matching state.
 **Verify** (from spec): test: `tests/modules/f_lfo/` -> period, window, shape and message cases pass.
 
-- [ ] T010 [US1] Create the check first: `tests/modules/f_lfo/lfo_engine_check.js` with a Max-js shim and a fake clock (pattern of `tests/modules/f_util_vary/vary_engine_check.js`), and the runner `tests/modules/f_lfo/test_lfo_engine.py` (pattern of `test_vary_engine.py`). Cases are written for T011-T016 and fail until the engine exists.
-- [ ] T011 [US1] Engine skeleton `package/javascript/f_lfo.js`: message dispatch (`anything`), settings, the tick with the `dt` clamp to 250 ms, phase accumulation as a wrapped double (plan ADR-3), Hz rate with `freq_range` x1 / x10, `enable` holding the last value (spec A2).
-- [ ] T012 [US4] Add the six `vs_lfo` shapes in `vs_lfo`'s menu order (Sine, Triangle, Sawtooth, Ramp, Pulse, S&H) using the T001 formulas; S&H draws from a seeded 32-bit PRNG held for each cycle. Tests compare one cycle of each against the T001 references.
-- [ ] T013 [US4] Add the skewed triangle (`pw` is the skew, a percent; 50 is symmetric) and the stepped shape (`steps` 1 to 64 integer, levels `k / (steps - 1)`, 1 step gives 0.5; plan ADR-4). Tests: N distinct levels per cycle, symmetric at 0.5, `steps` change without leaving the window.
-- [ ] T014 [US3] Add the window `offset + depth * (v - 0.5)` clamped to 0..1, the `phase` start offset, and `bipolar` (`2v - 1` applied last; FR-017). Tests: a table of depth/offset gives the computed min and max; defaults match `vs_lfo`'s 0..1; phase moves the start; bipolar is the same stream rescaled.
-- [ ] T015 [US10] Accept the five `vs_lfo` messages (`enable`, `waveform`, `freq`, `pw`, `freq_range`) with `vs_lfo`'s argument meanings and the first-six index map. Test: each sets the matching state.
-- [ ] T016 [US1] Output one float per tick; test period within 1% at simulated 30 and 60 fps, enable off holds and re-enable resumes without a jump (spec story 1), and simulated one hour of ticks keeps phase error under 0.001 cycle (NF-002).
+- [x] T010 [US1] Create the check first: `tests/modules/f_lfo/lfo_engine_check.js` with a Max-js shim and a fake clock (pattern of `tests/modules/f_util_vary/vary_engine_check.js`), and the runner `tests/modules/f_lfo/test_lfo_engine.py` (pattern of `test_vary_engine.py`). Cases are written for T011-T016 and fail until the engine exists.
+- [x] T011 [US1] Engine skeleton `package/javascript/f_lfo.js`: message dispatch (`anything`), settings, the tick with the `dt` clamp to 250 ms, phase accumulation as a wrapped double (plan ADR-3), Hz rate with `freq_range` x1 / x10, `enable` holding the last value (spec A2).
+- [x] T012 [US4] Add the six `vs_lfo` shapes in `vs_lfo`'s menu order (Sine, Triangle, Sawtooth, Ramp, Pulse, S&H) using the T001 formulas; S&H draws from a seeded 32-bit PRNG held for each cycle. Tests compare one cycle of each against the T001 references.
+- [x] T013 [US4] Add the skewed triangle (`pw` is the skew, a percent; 50 is symmetric) and the stepped shape (`steps` 1 to 64 integer, levels `k / (steps - 1)`, 1 step gives 0.5; plan ADR-4). Tests: N distinct levels per cycle, symmetric at 0.5, `steps` change without leaving the window.
+- [x] T014 [US3] Add the window `offset + depth * (v - 0.5)` clamped to 0..1, the `phase` start offset, and `bipolar` (`2v - 1` applied last; FR-017). Tests: a table of depth/offset gives the computed min and max; defaults match `vs_lfo`'s 0..1; phase moves the start; bipolar is the same stream rescaled.
+- [x] T015 [US10] Accept the five `vs_lfo` messages (`enable`, `waveform`, `freq`, `pw`, `freq_range`) with `vs_lfo`'s argument meanings and the first-six index map. Test: each sets the matching state.
+- [x] T016 [US1] Output one float per tick; test period within 1% at simulated 30 and 60 fps, enable off holds and re-enable resumes without a jump (spec story 1), and simulated one hour of ticks keeps phase error under 0.001 cycle (NF-002).
+
+**Phase 1 status (offline by Claude, 2026-11-23): T010-T016 ticked. `tests/run.sh -q tests/modules/f_lfo/test_lfo_engine.py` passed (Matt's go; log `tests/logs/20261123-225700-offline.log`). Tier 1 only; nothing run in Max.** Written: `tests/modules/f_lfo/lfo_engine_check.js`, `test_lfo_engine.py`, `package/javascript/f_lfo.js` (the engine was written before the check file was finished; both were then reviewed by reading). 
+Readings where the spec and plan are silent (each is a test in the check):
+- The tick is a `tick` message on inlet 0 (Phase 2 wires `r draw` to it); outlet 0 is the float. A disabled engine sends nothing (downstream holds); the first tick after enabling, and the first tick ever, has dt 0, so it outputs the held or start-phase value.
+- The raw `freq` is kept and clamped to the active range at use (x1: 1 Hz, x10: 10 Hz); `freq_range` takes 0 or 1. Settings are clamped: `pw` 0-100, `depth` and `offset` 0-1, `steps` rounded to 1-64, `waveform` rounded to 0-7, `phase` wrapped into 0-1.
+- `phase` is added to the accumulated phase at output time, so changing it moves the output with no restart.
+- S&H draws a new value when the accumulator (not phase plus offset) wraps; `seed` is accepted already (S&H needs it for determinism), jitter is not built.
+- Pulse is a hard comparison (high for p < pw/100); the check matches the gen's smoothstep edge except within 0.002 of the edge. Skewed triangle: `p < pw/100 ? p/d : (1-p)/(1-d)`.
+- Unknown messages are posted, not thrown.
 
 **Checkpoint**: with Matt's go, run `tests/run.sh -q tests/modules/f_lfo/test_lfo_engine.py`; all cases pass. Commit.
 **Verify**: the test above (stories 1, 3, 4, 10).
