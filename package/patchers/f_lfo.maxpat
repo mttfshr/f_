@@ -303,7 +303,7 @@
 						40,
 						16
 					],
-					"text": "freq",
+					"text": "Freq",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"textcolor": [
@@ -379,7 +379,7 @@
 						40,
 						16
 					],
-					"text": "depth",
+					"text": "Depth",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"textcolor": [
@@ -455,7 +455,7 @@
 						40,
 						16
 					],
-					"text": "offset",
+					"text": "Offset",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"textcolor": [
@@ -486,9 +486,9 @@
 						40,
 						16
 					],
-					"text": "phase",
+					"text": "Phase",
 					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
+					"fontsize": 9.5,
 					"textcolor": [
 						0.8,
 						0.8,
@@ -516,9 +516,9 @@
 						40,
 						16
 					],
-					"text": "pw/skew",
+					"text": "PW/Skew",
 					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
+					"fontsize": 9.5,
 					"textcolor": [
 						0.8,
 						0.8,
@@ -546,9 +546,9 @@
 						40,
 						16
 					],
-					"text": "steps",
+					"text": "Steps",
 					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
+					"fontsize": 9.5,
 					"textcolor": [
 						0.8,
 						0.8,
@@ -708,9 +708,9 @@
 						40,
 						16
 					],
-					"text": "cycles",
+					"text": "Cycles",
 					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
+					"fontsize": 9.5,
 					"textcolor": [
 						0.8,
 						0.8,
@@ -782,9 +782,9 @@
 						40,
 						16
 					],
-					"text": "output",
+					"text": "Output",
 					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
+					"fontsize": 9.5,
 					"textcolor": [
 						0.8,
 						0.8,
@@ -912,9 +912,9 @@
 						40,
 						16
 					],
-					"text": "curve",
+					"text": "Curve",
 					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
+					"fontsize": 9.5,
 					"textcolor": [
 						0.8,
 						0.8,
