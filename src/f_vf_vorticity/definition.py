@@ -9,7 +9,6 @@ patcher = {
     # HANDOFF.md / Matt for the live symptom this was chasing.
     "object_name":        "vfvorticity_pix",
     "title":              "Vorticity",
-    "signal_type":        "∇ in/out",
     "archetype":          "processor",
     "in_type": "vec",
     # 2026-10-30: `dim` reads 1 inside a live jit.gl.pix, so the texel step came from `dim.x/dim.y`

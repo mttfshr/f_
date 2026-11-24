@@ -3,7 +3,6 @@ patcher = {
     "prefix":             "vf_vortex_multi",
     "object_name":        "vf_vortex_multi_pix",
     "title":              "Vortex Multi",
-    "signal_type":        "∇ out",
     "archetype":          "source",
     # default render trigger (`r draw`): a pure generator, no driving texture (Matt, 2026-11-06)
     "pix_type":           "float32",

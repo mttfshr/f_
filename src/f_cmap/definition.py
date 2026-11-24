@@ -25,7 +25,6 @@ patcher = {
     "name":        "f_cmap",
     "prefix":      "cmap",
     "title":       "CMAP",
-    "signal_type": "in/out",
 
     "presentation_width":  190,
     "presentation_height": 195,

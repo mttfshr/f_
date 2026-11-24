@@ -17,7 +17,6 @@ patcher = {
     "name":               "f_vf_potential",
     "prefix":             "vfpotential",
     "title":              "Potential",
-    "signal_type":        "∇ in",
 
     # Bypass drives the codebox Param `bypass_gate`, not the native @bypass, which skips the shader
     # and would send the module input downstream instead of neutral black (G-bypass-native, Matt 2026-11-06).

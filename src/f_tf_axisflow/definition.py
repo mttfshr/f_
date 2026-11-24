@@ -22,7 +22,6 @@ patcher = {
     "prefix":      "axisflow",
     "object_name": "#0_axisflow_pix",
     "title":       "Axis Flow",
-    "signal_type": "T_ in ∇ out",
     "archetype":   "processor",
     "in_type": "tensor",
     # Output is a vecfield and must stay float32. pix_attrs replaces pix_type (the builder rejects both).

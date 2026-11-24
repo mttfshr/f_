@@ -47,7 +47,6 @@ patcher = {
     "prefix":      "aniso_blur",
     "object_name": "#0_aniso_blur_pix",
     "title":       "Aniso Blur",
-    "signal_type": "T_ in",
     "archetype":   "processor",
     "driving_inlet": True,
     "bypass_mode": "param",

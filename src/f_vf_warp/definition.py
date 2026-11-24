@@ -30,7 +30,6 @@ patcher = {
     "prefix":             "vfwarp",
     "object_name":        "vfwarp_pix",
     "title":              "Warp",
-    "signal_type":        "∇ in",
     "archetype":          "processor",
     "pix_type":           "char",
 

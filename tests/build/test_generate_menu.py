@@ -150,74 +150,13 @@ def test_category_labels_are_colored_like_the_title_bar_type_marks():
         [round(x, 3) for x in cyan] + [round(x, 3) for x in amber])
 
 
-def test_title_bar_labels_use_marks_for_in_and_out_and_agree_with_the_menu_kinds():
+def test_no_module_has_a_type_label_in_its_title_bar():
+    """2026-11-24 (Matt): the tie-bar dots show vecfield / tensor in and out, so the "nabla in/out" title-bar
+    labels were retired (definitions no longer set signal_type)."""
     menu = g.load_menu()
     for _, items in menu.CATEGORIES:
         for _, m, kinds in items:
-            found = title_labels(m)
-            if not kinds:
-                _eq(f"{m}: no type marks in the menu, none in the title bar", found, [])
-                continue
-            _eq(f"{m}: exactly one type label in the title bar", len(found), 1)
-            text = found[0]
-            _eq(f"{m}: {text!r} reads as marks with in / out / in/out, never the words vecfield or tensor",
-                bool(TITLE_LABEL.match(text)), True)
-            marks = ({"vec"} if "\u2207" in text else set()) | ({"tensor"} if "T_" in text else set())
-            _eq(f"{m}: the title-bar marks equal the menu kinds", marks, set(kinds))
-
-
-def test_title_bar_labels_say_the_right_direction_for_the_tensor_family():
-    want = {"tf_tensormap": "T_ out", "tf_smooth": "T_ in/out", "tf_sharpen": "T_ in/out",
-            "tf_aniso_blur": "T_ in", "tf_hatch": "T_ in", "tf_glyph": "T_ in",
-            "tf_axisflow": "T_ in \u2207 out", "vf_fluid": "\u2207 in/out", "vf_warp": "\u2207 in",
-            "vf_vortex": "\u2207 out",           # weave left this table 2026-11-01: no vecfield input, no label
-            "vf_advect": "\u2207 in/out", "vf_prism": "\u2207 in/out"}   # their 3rd outlets carry a vecfield (code audit 2026-10-17)
-    for m, text in want.items():
-        _eq(f"{m}: title-bar label", title_labels(m), [text])
-
-
-def test_a_module_with_an_outlet_named_vecfield_or_tensor_says_so_on_its_output_side():
-    """The audit that caught advect and prism (a third outlet that is a vecfield, labeled only "in") was done by
-    reading the code.  This keeps the cheap part of it: an outlet the module itself names vecfield / tensor means
-    the title-bar label must have that mark on its output side (out or in/out)."""
-    menu = g.load_menu()
-    for _, items in menu.CATEGORIES:
-        for _, m, _ in items:
-            p = json.loads((g.PATCHERS_DIR / f"f_{m}.maxpat").read_text())["patcher"]
-            names = " ".join(str(b["box"].get("comment", "")) for b in p["boxes"] if b["box"].get("maxclass") == "outlet").lower()
-            labels = title_labels(m)
-            outs = {mark for mark, d in re.findall("(\u2207|T_) (in/out|in|out)", labels[0] if labels else "") if d in ("out", "in/out")}
-            if "vecfield" in names:
-                _eq(f"{m}: an outlet is named vecfield, so the label outputs \u2207", "\u2207" in outs, True)
-            if "tensor" in names:
-                _eq(f"{m}: an outlet is named tensor, so the label outputs T_", "T_" in outs, True)
-
-
-def title_label_boxes(module):
-    p = json.loads((g.PATCHERS_DIR / f"f_{module}.maxpat").read_text())["patcher"]
-    boxes = [b["box"] for b in p["boxes"]]
-    labels = [b for b in boxes if b.get("maxclass") == "comment" and b.get("presentation")
-              and (b.get("presentation_rect") or [0, 99])[1] < 26 and TITLE_LABEL.match(str(b.get("text", "")))]
-    button = [b for b in boxes if b.get("maxclass") == "jsui" and b.get("varname") == "bypass" and b.get("presentation")]
-    return labels, button
-
-
-def test_title_bar_labels_share_one_look_and_one_place():
-    VEC, TENSOR = [0.35, 0.75, 0.95, 1.0], [0.85, 0.55, 0.2, 1.0]
-    menu = g.load_menu()
-    for _, items in menu.CATEGORIES:
-        for _, m, kinds in items:
-            if not kinds:
-                continue
-            labels, button = title_label_boxes(m)
-            _eq(f"{m}: one label and one bypass button", (len(labels), len(button)), (1, 1))
-            L, rect = labels[0], labels[0]["presentation_rect"]
-            _eq(f"{m}: 11 pt", L["fontsize"], 11.0)
-            _eq(f"{m}: right-justified", L.get("textjustification"), 2)
-            _eq(f"{m}: on the title's baseline (y 0.9 under the 12 pt title at y 0), 70 x 21", (rect[1], rect[2], rect[3]), (0.9, 70.0, 21.0))
-            _eq(f"{m}: right edge 4 px left of the bypass button", round(rect[0] + rect[2], 1), round(button[0]["presentation_rect"][0] - 4.0, 1))
-            want = VEC if L["text"].startswith("\u2207") else TENSOR
-            _eq(f"{m}: color follows the first mark", [round(c, 3) for c in L["textcolor"]], want)
+            _eq(f"{m}: no type label in the title bar", title_labels(m), [])
 
 
 def frame_border(module):

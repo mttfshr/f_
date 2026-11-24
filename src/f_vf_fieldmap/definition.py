@@ -3,7 +3,6 @@ patcher = {
     "prefix":             "fieldmap",
     "object_name":        "fieldmap_pix",
     "title":              "Fieldmap",
-    "signal_type":        "∇ out",
     "archetype":          "processor",
     "pix_type":           "float32",
 

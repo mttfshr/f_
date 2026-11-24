@@ -45,7 +45,6 @@ patcher = {
     "name":               "f_vf_lbm",
     "prefix":             "vflbm",
     "title":              "Lattice Boltzmann",
-    "signal_type":        "∇ out",
 
     "presentation_width":  197,      # five controls (Omega, Wind, Tilt, Gain, Speed); 190 clipped the Speed menu by 3 px
     "presentation_height": 110,
