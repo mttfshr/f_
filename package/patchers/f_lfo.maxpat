@@ -976,7 +976,7 @@
 			},
 			{
 				"box": {
-					"id": "l_gravity",
+					"id": "l_shape",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -986,7 +986,7 @@
 						40,
 						16
 					],
-					"text": "Gravity",
+					"text": "Shape",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"textcolor": [
@@ -1006,7 +1006,7 @@
 			},
 			{
 				"box": {
-					"id": "c_gravity",
+					"id": "c_shape",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
@@ -1036,16 +1036,16 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "gravity",
+							"parameter_longname": "shape",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": -1.0,
 							"parameter_modmode": 0,
-							"parameter_shortname": "gravity",
+							"parameter_shortname": "shape",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "gravity"
+					"varname": "shape"
 				}
 			},
 			{
@@ -1849,7 +1849,7 @@
 			},
 			{
 				"box": {
-					"id": "pt_gravity",
+					"id": "pt_shape",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1864,12 +1864,12 @@
 						110,
 						22
 					],
-					"text": "pattr f_lfo_gravity"
+					"text": "pattr f_lfo_shape"
 				}
 			},
 			{
 				"box": {
-					"id": "p_gravity",
+					"id": "p_shape",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1882,12 +1882,12 @@
 						90,
 						22
 					],
-					"text": "prepend gravity"
+					"text": "prepend shape"
 				}
 			},
 			{
 				"box": {
-					"id": "s_gravity",
+					"id": "s_shape",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3096,11 +3096,11 @@
 			{
 				"patchline": {
 					"source": [
-						"c_gravity",
+						"c_shape",
 						0
 					],
 					"destination": [
-						"pt_gravity",
+						"pt_shape",
 						0
 					]
 				}
@@ -3108,11 +3108,11 @@
 			{
 				"patchline": {
 					"source": [
-						"pt_gravity",
+						"pt_shape",
 						0
 					],
 					"destination": [
-						"p_gravity",
+						"p_shape",
 						0
 					]
 				}
@@ -3120,7 +3120,7 @@
 			{
 				"patchline": {
 					"source": [
-						"p_gravity",
+						"p_shape",
 						0
 					],
 					"destination": [
@@ -3132,11 +3132,11 @@
 			{
 				"patchline": {
 					"source": [
-						"pt_gravity",
+						"pt_shape",
 						0
 					],
 					"destination": [
-						"s_gravity",
+						"s_shape",
 						0
 					]
 				}
@@ -3144,11 +3144,11 @@
 			{
 				"patchline": {
 					"source": [
-						"s_gravity",
+						"s_shape",
 						0
 					],
 					"destination": [
-						"c_gravity",
+						"c_shape",
 						0
 					]
 				}

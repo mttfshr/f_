@@ -296,15 +296,15 @@ c = load(); c.msg("waveform", 2); c.msg("steps", 3); near(c.at(0.55), 1, 1e-12, 
 c = load(); c.msg("waveform", 3); c.msg("steps", 4); var wprev = c.tick(), wflat = 0, wn = 20000; for (i = 0; i < wn; i++) { var wv2 = c.tick(1); if (Math.abs(wv2 - wprev) < 1e-12) wflat++; wprev = wv2; } assert(wflat > 0.3 * wn, "a stepped Wobble has flat plateaus (" + wflat + " of " + wn + " ticks unchanged)");
 c = load(); c.msg("waveform", 1); c.msg("steps", 4); c.msg("curve", 0.5); near(c.at(0.625), 1, 1e-12, "curve leaves the top plateau at 1"); near(c.at(0.375), Math.pow(0.5, 2), 1e-12, "and bends a plateau (steps first, then curve)");
 
-// ---- gravity and ripple (spec A12): independent oracles written here ----
-function gravRef(v, g) { var x = 2 * v - 1; return 0.5 + 0.5 * Math.sign(x) * Math.pow(Math.abs(x), Math.pow(4, -g)); }
-c = load(); c.saw(); [-1, -0.5, 0, 0.5, 1].forEach(function (g) { c.msg("gravity", g); [0, 0.1, 0.25, 0.5, 0.75, 0.9].forEach(function (q) { near(c.at(q), gravRef(q, g), 1e-12, "gravity " + g + " at " + q); }); });
-c = load(); c.saw(); c.msg("gravity", 1); near(c.at(0.5), 0.5, 1e-12, "gravity keeps the middle"); near(c.at(0), 0, 1e-12, "and the low end"); assert(c.at(0.25) < 0.25 && c.at(0.75) > 0.75, "positive gravity pushes values toward the extremes");
-c.msg("gravity", -1); assert(c.at(0.25) > 0.25 && c.at(0.75) < 0.75, "negative gravity pulls values toward the middle");
-c = load(); c.saw(); c.msg("curve", 0.5); c.msg("gravity", 0.5); near(c.at(0.4), gravRef(Math.pow(0.4, 2), 0.5), 1e-12, "gravity comes after curve");
-c = load(); c.saw(); c.msg("gravity", 5); c.msg("gravity", 0.5); near(c.at(0.3), gravRef(0.3, 0.5), 1e-12, "gravity re-set"); c.msg("gravity", 9); near(c.at(0.3), gravRef(0.3, 1), 1e-12, "gravity clamps to 1");
-c = load(); c.saw(); c.msg("gravity", 1); c.msg("refresh"); var gcv = lastOf(c, "curve")[2]; near(gcv[32], gravRef(32 / 127, 1), 1e-12, "the display curve includes gravity");
-c = load(); c.saw(); var n0 = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("gravity", 0.3); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, n0 + 1, "gravity resends the curve");
+// ---- shape and ripple (spec A12): independent oracles written here ----
+function bendRef(v, g) { var x = 2 * v - 1; return 0.5 + 0.5 * Math.sign(x) * Math.pow(Math.abs(x), Math.pow(4, -g)); }
+c = load(); c.saw(); [-1, -0.5, 0, 0.5, 1].forEach(function (g) { c.msg("shape", g); [0, 0.1, 0.25, 0.5, 0.75, 0.9].forEach(function (q) { near(c.at(q), bendRef(q, g), 1e-12, "shape " + g + " at " + q); }); });
+c = load(); c.saw(); c.msg("shape", 1); near(c.at(0.5), 0.5, 1e-12, "shape keeps the middle"); near(c.at(0), 0, 1e-12, "and the low end"); assert(c.at(0.25) < 0.25 && c.at(0.75) > 0.75, "positive shape pushes values toward the extremes");
+c.msg("shape", -1); assert(c.at(0.25) > 0.25 && c.at(0.75) < 0.75, "negative shape pulls values toward the middle");
+c = load(); c.saw(); c.msg("curve", 0.5); c.msg("shape", 0.5); near(c.at(0.4), bendRef(Math.pow(0.4, 2), 0.5), 1e-12, "shape comes after curve");
+c = load(); c.saw(); c.msg("shape", 5); c.msg("shape", 0.5); near(c.at(0.3), bendRef(0.3, 0.5), 1e-12, "shape re-set"); c.msg("shape", 9); near(c.at(0.3), bendRef(0.3, 1), 1e-12, "shape clamps to 1");
+c = load(); c.saw(); c.msg("shape", 1); c.msg("refresh"); var gcv = lastOf(c, "curve")[2]; near(gcv[32], bendRef(32 / 127, 1), 1e-12, "the display curve includes shape");
+c = load(); c.saw(); var n0 = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("shape", 0.3); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, n0 + 1, "shape resends the curve");
 // ripple: v + 0.25 * amount * sin(2 pi rp), rp advancing at ripple_rate Hz from the ticks' dt; the saw at freq 0 holds v
 c = load(); c.saw(); c.msg("freq", 0); c.msg("depth", 1); c.msg("offset", 0.5); c.msg("phase", 0.5); c.tick();
 near(c.tick(0), 0.5, 1e-12, "ripple 0 changes nothing"); c.msg("ripple", 1); c.msg("ripple_rate", 1); near(c.tick(0), 0.5, 1e-12, "rp starts at 0: sin 0");
@@ -313,9 +313,12 @@ c.msg("ripple", 0.4); c.tick(250); near(c.tick(0), 0.5 + 0.25 * 0.4, 1e-9, "amou
 c.msg("ripple_rate", 4); c.msg("restart"); c.msg("phase", 0.5); near(c.tick(0), 0.5, 1e-9, "restart zeroes the ripple clock"); near(c.tick(62.5), 0.5 + 0.25 * 0.4, 1e-9, "ripple_rate 4 Hz: a quarter cycle in 62.5 ms");
 c = load(); c.msg("waveform", 2); c.msg("freq", 0); c.msg("ripple", 1); c.msg("ripple_rate", 1); c.tick(); c.tick(250); assert(c.tick(0) <= 1, "ripple clamps to 1 on a high Pulse"); near(c.tick(0), 1, 1e-12, "(high plus ripple stays at 1)");
 c.msg("ripple_rate", 0.001); c.msg("ripple_rate", 50); var rr = load(); rr.msg("ripple_rate", 50); rr.msg("freq", 0); rr.msg("waveform", 2); rr.msg("ripple", 1); rr.msg("phase", 0.9); rr.tick(); near(rr.tick(0), 0, 1e-12, "a low Pulse (phase 0.9) at rp 0"); rr.tick(12.5); assert(rr.tick(0) > 0, "ripple_rate clamps to 20 Hz: 12.5 ms is a quarter cycle there and the value moved up");
-c = load(); c.saw(); c.msg("ripple", 1); var n1 = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("ripple", 0.5); c.msg("ripple_rate", 2); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, n1, "ripple is not in the display curve and does not resend it");
+c = load(); c.saw(); c.msg("ripple", 1); c.msg("ripple_rate", 1); c.tick(); c.msg("refresh"); var rcv = lastOf(c, "curve")[2]; [10, 32, 100].forEach(function (ix) { var xx = ix / 127; near(rcv[ix], Math.max(0, Math.min(1, xx + 0.25 * Math.sin(2 * Math.PI * xx))), 1e-9, "the display curve draws the ripple (rp 0, marker at 0, 1 Hz both) at " + ix); });
+c.tick(250); c.msg("refresh"); rcv = lastOf(c, "curve")[2]; var rix = 60, rxx = rix / 127; near(rcv[rix], Math.max(0, Math.min(1, rxx + 0.25 * Math.sin(2 * Math.PI * (0.25 + (rxx - 0.25))))), 1e-9, "a quarter period on: the ripple phase at x is rp plus the time from the marker");
+var nr = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.tick(10); c.tick(10); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, nr + 2, "with ripple on the curve is redrawn each tick");
+c.msg("ripple", 0); nr = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.tick(10); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, nr, "with ripple 0 a tick sends no curve"); c.msg("refresh"); near(lastOf(c, "curve")[2][50], 50 / 127, 1e-9, "and the ripple is gone from the curve");
 c = load(); c.saw(); c.msg("ripple", 1); c.msg("freq", 0); c.tick(); c.tick(250); var mk = lastOf(c, "marker"); near(mk[3], c.out[c.out.length - 1][1], 1e-12, "the marker value is the output, ripple included");
-c = load(); c.msg("waveform", 3); c.msg("gravity", 0.7); c.msg("ripple", 0.6); c.tick(); for (i = 0; i < 400; i++) { var wq = c.tick(10); assert(wq >= 0 && wq <= 1, "Wobble with gravity and ripple stays in 0..1"); }
-c = load(); c.saw(); c.msg("bipolar", 1); c.msg("gravity", 1); near(c.at(0.75), 2 * gravRef(0.75, 1) - 1, 1e-12, "bipolar applies after gravity");
+c = load(); c.msg("waveform", 3); c.msg("shape", 0.7); c.msg("ripple", 0.6); c.tick(); for (i = 0; i < 400; i++) { var wq = c.tick(10); assert(wq >= 0 && wq <= 1, "Wobble with shape and ripple stays in 0..1"); }
+c = load(); c.saw(); c.msg("bipolar", 1); c.msg("shape", 1); near(c.at(0.75), 2 * bendRef(0.75, 1) - 1, 1e-12, "bipolar applies after shape");
 
 console.log("ok f_lfo engine check");
