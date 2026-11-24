@@ -19,7 +19,7 @@ Please note that this repository is intended for development and experimentation
 
 ## Patches
 
-Every patcher in `package/patchers/` is listed here, grouped by category and alphabetical within each category (the menu puts `T_ Fields` in pipeline order instead). The categories are the ones in the `f_modules` menu (a ∇ in a category name means every module in it takes or produces a vecfield, a T_ means the same for a tensor), plus Audio for the audio modules (`gen~`, `pfft~`, and the `f_chladni` companion); a few modules not yet in the menu are filed under the category they belong to. Entries marked ⚠ are built but unfinished, unverified or undocumented: don't rely on them. The `f_vf_` modules work with float32 `f_vecfield` textures, produced by the `f_vf_` generators and consumed by `f_caustic`, `f_vf_warp`, `f_vf_streak` and `f_vf_seeds`. The `f_tf_` modules work with `f_tensor` textures produced by `f_tf_tensormap` (`docs/f-reference/f_tensor_type.md`).
+Every patcher in `package/patchers/` is listed here, grouped by category and alphabetical within each category (the menu puts `Tensor Fields` in pipeline order instead). The categories are the ones in the `f_modules` menu (a ∇ in a category name means every module in it takes or produces a vecfield, a Tensor prefix means the same for a tensor), plus Audio for the audio modules (`gen~`, `pfft~`, and the `f_chladni` companion); a few modules not yet in the menu are filed under the category they belong to. Entries marked ⚠ are built but unfinished, unverified or undocumented: don't rely on them. The `f_vf_` modules work with float32 `f_vecfield` textures, produced by the `f_vf_` generators and consumed by `f_caustic`, `f_vf_warp`, `f_vf_streak` and `f_vf_seeds`. The `f_tf_` modules work with `f_tensor` textures produced by `f_tf_tensormap` (`docs/f-reference/f_tensor_type.md`).
 
 This table is also the source for the package's launcher patcher (`package/extras/f_Launch.maxpat`, opened by the Package Manager's Launch button and the Extras menu), which lists every module on one tab per group below.
 
@@ -90,7 +90,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_vf_streak` | Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets |
 | `f_vf_warp` | Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion |
 
-### T_ Fields
+### Tensor Fields
 
 | Patch | Description |
 |---|---|
@@ -98,7 +98,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_tf_smooth` | ⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames |
 | `f_tf_tensormap` | Structure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1) |
 
-### T_ Effects
+### Tensor Effects
 
 | Patch | Description |
 |---|---|
@@ -120,7 +120,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, T_ tensor ones |
+| `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
 | `f_texrouter` | 4x4 texture routing matrix with preset system |
 | `f_util_matrix_2` | Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status |
 | `f_util_profile` | CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation |

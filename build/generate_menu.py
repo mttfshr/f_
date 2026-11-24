@@ -18,7 +18,7 @@ Checks (any failure aborts, nothing is written):
     - the categories match the README Patches table (the table f_Launch is generated from):
       the same labels, the same order, the same members; README groups the menu does not show
       (Audio) hold only NOT_IN_MENU modules
-    - a category whose label starts with a type mark (a nabla, or T_) holds only modules of that kind
+    - a category whose label starts with a type mark (a nabla, or Tensor) holds only modules of that kind
     - the menu fits its panel: the categories, at the slot pitch, must end inside PANEL_H, because
       the example patches embed the menu at about that size and would clip the last category
     - every size override differs from the module's panel size (else it is stale)
@@ -51,7 +51,7 @@ RECIPES_LABEL = "Recipes"           # the last dropdown; its entries place a row
 
 GREY_TEXT = [0.45098039215686275, 0.47058823529411764, 0.5764705882352941, 1.0]
 # Category labels that start with a type mark are colored like the title bars' type marks
-# (build_patcher.SIGNAL_TYPE_COLORS): a "nabla" label is cyan, a "T_" label is amber.  (Briefly swapped on
+# (build_patcher.SIGNAL_TYPE_COLORS): a "nabla" label is cyan, a "Tensor" label is amber.  (Briefly swapped on
 # 2026-10-22 by a slip of Matt's, then put back the same evening.)
 LABEL_CYAN = [0.350, 0.750, 0.950, 1.000]
 LABEL_AMBER = [0.850, 0.550, 0.200, 1.000]
@@ -90,9 +90,10 @@ def label_color(label, marks):
     return list(GREY_TEXT)
 
 
-def shown_label(display, kinds, marks):
-    """The display name plus the suffix of every kind the module carries, in MARKS order."""
-    return display + "".join(mark for kind, mark in marks.items() if kind in kinds)
+def shown_label(display, kinds, marks, dots=None):
+    """The display name plus a colored dot (menu.DOT_GLYPHS) for each kind the module carries, in MARKS order."""
+    dots = dots or {}
+    return display + "".join(dots.get(kind, "") for kind in marks if kind in kinds)
 
 
 def load_menu():
@@ -279,7 +280,7 @@ def build_patcher(menu):
         comment_id, disp_id, file_id, prepend_id = (f"obj-{obj_n + k}" for k in range(4))
         obj_n += 4
         y = MENU_TOP + SLOT * slot
-        shown = [shown_label(d, k, menu.MARKS) for d, _, k in items]
+        shown = [shown_label(d, k, menu.MARKS, getattr(menu, "DOT_GLYPHS", None)) for d, _, k in items]
         files = [m for _, m, _ in items]
         mmax = len(items) - 1
 

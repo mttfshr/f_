@@ -4144,8 +4144,8 @@
 						170.0,
 						22.0
 					],
-					"text": "p \"T_ Fields\"",
-					"varname": "tab_t_fields",
+					"text": "p \"Tensor Fields\"",
+					"varname": "tab_tensor_fields",
 					"patcher": {
 						"fileversion": 1,
 						"appversion": {
@@ -4486,8 +4486,8 @@
 						170.0,
 						22.0
 					],
-					"text": "p \"T_ Effects\"",
-					"varname": "tab_t_effects",
+					"text": "p \"Tensor Effects\"",
+					"varname": "tab_tensor_effects",
 					"patcher": {
 						"fileversion": 1,
 						"appversion": {
@@ -5441,7 +5441,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, T_ tensor ones",
+									"text": "Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,

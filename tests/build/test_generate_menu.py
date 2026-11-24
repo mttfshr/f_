@@ -82,9 +82,9 @@ def test_the_menu_patcher_is_wired_the_way_f_addmod_expects():
     for slot, (label, items) in enumerate(menu.CATEGORIES):
         disp = [b for b in live if b["saved_attribute_attributes"]["valueof"]["parameter_longname"] == f"f_module_{slot}_disp"][0]
         file = [b for b in live if b["saved_attribute_attributes"]["valueof"]["parameter_longname"] == f"f_module_{slot}_file"][0]
-        _eq(f"{label}: displays carry the mark of every kind the module takes or produces",
+        _eq(f"{label}: displays carry a colored dot for every kind the module takes or produces",
             disp["saved_attribute_attributes"]["valueof"]["parameter_enum"],
-            [d + "".join(mark for kind, mark in menu.MARKS.items() if kind in kinds) for d, _, kinds in items])
+            [d + "".join(menu.DOT_GLYPHS.get(kind, "") for kind in menu.MARKS if kind in kinds) for d, _, kinds in items])
         _eq(f"{label}: the file menu lists the module names",
             file["saved_attribute_attributes"]["valueof"]["parameter_enum"], [m for _, m, _ in items])
         _eq(f"{label}: both menus have mmax = items - 1",
@@ -134,7 +134,7 @@ def title_labels(module):
 
 
 def test_category_labels_are_colored_like_the_title_bar_type_marks():
-    """2026-10-22 (Matt): nabla labels cyan, T_ labels amber, the same colors as the title bars."""
+    """2026-10-22 (Matt): nabla labels cyan, Tensor labels amber, the same colors as the title bars."""
     import build_patcher as bp
     menu = g.load_menu()
     p = json.loads(g.OUT_PATCHER.read_text())["patcher"]
@@ -143,7 +143,7 @@ def test_category_labels_are_colored_like_the_title_bar_type_marks():
     _eq("every category has a label in the menu patcher", sorted(labels), sorted(l for l, _ in menu.CATEGORIES))
     cyan, amber = bp.SIGNAL_TYPE_COLORS["\u2207"], bp.SIGNAL_TYPE_COLORS["T_"]
     for label, col in labels.items():
-        want = cyan if label.startswith("\u2207") else (amber if label.startswith("T_") else g.GREY_TEXT)
+        want = cyan if label.startswith("\u2207") else (amber if label.startswith("Tensor") else g.GREY_TEXT)
         _eq(f"{label!r}: label color", [round(x, 3) for x in col], [round(x, 3) for x in want])
     _eq("the label colors are the title-bar colors, not copies that could drift",
         [round(x, 3) for x in g.LABEL_CYAN] + [round(x, 3) for x in g.LABEL_AMBER],
@@ -348,11 +348,11 @@ def test_validate_catches_each_kind_of_mistake():
     c = cats(); i = [lab for lab, _ in c].index("\u2207 Fields"); e0 = c[i][1][0]; c[i][1][0] = (e0[0], e0[1], ())
     _eq("a nabla category with an unflagged module", "not flagged vec" in problem_text(fresh_menu(CATEGORIES=c)), True)
 
-    c = cats(); i = [lab for lab, _ in c].index("T_ Fields"); c[i][1][0] = ("Tensormap", "tf_tensormap", ())
+    c = cats(); i = [lab for lab, _ in c].index("Tensor Fields"); c[i][1][0] = ("Tensormap", "tf_tensormap", ())
     _eq("a T_ category with an unflagged module",
-        "in the tensor category 'T_ Fields' but not flagged tensor" in problem_text(fresh_menu(CATEGORIES=c)), True)
+        "in the tensor category 'Tensor Fields' but not flagged tensor" in problem_text(fresh_menu(CATEGORIES=c)), True)
 
-    c = cats(); i = [lab for lab, _ in c].index("T_ Fields"); c[i][1][0] = ("Tensormap", "tf_tensormap", ("vec",))
+    c = cats(); i = [lab for lab, _ in c].index("Tensor Fields"); c[i][1][0] = ("Tensormap", "tf_tensormap", ("vec",))
     _eq("a vecfield-only module does not satisfy a T_ category",
         "not flagged tensor" in problem_text(fresh_menu(CATEGORIES=c)), True)
 
