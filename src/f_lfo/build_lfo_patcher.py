@@ -120,7 +120,7 @@ for dot_id, y, hint in (("obj-19f", 5.0, "Takes: no vecfield or tensor"), ("obj-
 add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600, 20, 60, 21], "text": "LFO", "fontname": FONT, "fontsize": 12.0,
      "presentation": 1, "presentation_rect": [10.5, 0.0, 50.0, 21.0]})
 # title bar: waveform menu and the enable toggle
-menu("waveform", ["Sine", "Triangle", "Sawtooth", "Ramp", "Pulse", "S&H", "Skewed tri", "Stepped"], [60, 2, 90, 15], [600, 60, 90, 20])
+menu("waveform", ["Sine", "Pulse", "S&H", "Skewed tri", "Stepped"], [60, 2, 90, 15], [600, 60, 90, 20])
 bypass_pill(W)                                              # the library bypass pill, top right; 1 = the module is held (spec A2)
 # the waveform display (Phase 5): the engine sends range / curve / marker / active on its outlet 1; the jsui holds no shape math
 add({"id": "disp", "maxclass": "jsui", "filename": "f_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 164, 62],

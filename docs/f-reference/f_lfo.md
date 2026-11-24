@@ -23,20 +23,20 @@ The float is sent first, then the texture is made from it, so the texture is at 
 
 ## Messages
 
-The five `vs_lfo` messages keep their meaning, so a patch can switch over by renaming the object.
+The five `vs_lfo` messages keep their names and argument meanings (`waveform` indices differ, below), so a patch can switch over by renaming the object and renumbering `waveform`.
 
 | Message | Range / default | Effect |
 |---|---|---|
 | `bypass` | 0 / 1, default 0 | the library's bypass pill (top right of the panel): 1 holds the module, the same as `enable 0` |
 | `enable` | 0 / 1, default 1 | `vs_lfo`'s message; off: no output, the last value stays; on: resumes from where it stopped, no jump |
-| `waveform` | 0-7, default 0 | 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the `vs_lfo` six, same order), 6 Skewed triangle, 7 Stepped |
+| `waveform` | 0-4, default 0 | 0 Sine, 1 Pulse, 2 S&H, 3 Skewed triangle, 4 Stepped. `vs_lfo`'s Triangle, Sawtooth and Ramp are gone (Matt, 2026-11-23): the Skewed triangle gives them through `pw` (100 a saw, 0 a ramp, 50 a triangle that starts a quarter cycle off `vs_lfo`'s, which `phase` can match), so **the indices differ from `vs_lfo`'s** and a swapped-in patch must renumber `waveform` |
 | `freq` | Hz, default 1 | rate; clamped to the active range |
 | `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a menu beside bipolar, not a toggle) |
 | `pw` | 0-100 percent, default 50 | a phase skew: Pulse duty; the Skewed triangle's rising share; the Sine's skew (the first half of the sine, its fall to the trough and back, takes `pw` percent of the cycle; 50 is the plain sine, so a `vs_lfo` patch at the default is unchanged); unused on Triangle, Sawtooth, Ramp, S&H and Stepped |
 | `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. Stepped's `steps` and S&H's new values follow the shape cycle; jitter works per period |
 | `steps` | 1-64, default 8 | Stepped levels, `k / (steps - 1)`; 1 step is 0.5 |
 | `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
-| `phase` | 0-1, default 0 | start offset in cycles; changing it while running moves the output with no restart |
+| `phase` | 0-1, default 0 | start offset in shape cycles; changing it while running moves the output with no restart, and shifts the displayed curve left or right |
 | `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
 | `curve` | -1 to 1, default 0 | `v ^ (4 ^ curve)` on the 0..1 shape: 0 is the identity, the endpoints stay fixed |
 | `rise`, `fall` | 0-5000 ms, default 0 | one-pole smoothing: `rise` for upward movement, `fall` for downward; 0 is instant |
@@ -65,7 +65,7 @@ The widgets follow the library's own (`build/build_patcher.py`): menus are `live
 
 ## Display
 
-The jsui draws one whole period of the output window (so `cycles` repeats show) and a marker at the current position. It draws the
+The jsui draws one whole period of the output window (so `cycles` repeats show), shifted left or right by `phase`, and a marker at the current position in the period (the marker sits on the curve). It draws the
 shape before smoothing, so rounded steps are not drawn. The display holds no math: the engine sends
 `range`, `curve` (128 points), `marker` and `active`.
 
