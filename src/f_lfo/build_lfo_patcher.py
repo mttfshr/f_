@@ -44,13 +44,13 @@ def com(i, text, rect, prect, size=8.0):
          "textcolor": LIGHT, "presentation": 1, "presentation_rect": prect})
 
 
-def dial(name, prect, lo, hi, init, rect):
+def dial(name, prect, lo, hi, init, rect, showname=1):
     add({"id": "c_" + name, "maxclass": "live.dial", "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
          "patching_rect": rect, "presentation": 1, "presentation_rect": prect,
          "saved_attribute_attributes": {"valueof": {"parameter_initial": [init], "parameter_initial_enable": 1, "parameter_linknames": 1, "parameter_longname": name,
                                                     "parameter_mmax": hi, "parameter_mmin": lo, "parameter_modmode": 3, "parameter_shortname": name,
                                                     "parameter_type": 0, "parameter_unitstyle": 1}},
-         "showname": 1, "varname": name})
+         "showname": showname, "varname": name})
 
 
 INIT = {"pw": 50.0, "bpm": 120.0, "cycles": 1.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
@@ -126,9 +126,13 @@ bypass_pill(W)                                              # the library bypass
 add({"id": "disp", "maxclass": "jsui", "filename": "f_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 164, 62],
      "presentation": 1, "presentation_rect": [162, 22, 164, 62], "hint": "one cycle of the output, and where it is now"})
 # row 1: the primary dials (rule 1); row 2: secondary number boxes and the two switches (rule 3: no number boxes on the first row)
-dial("freq", [8, 24, 46, 58], 0.0, 10.0, 1.0, [600, 120, 50, 60])
-dial("depth", [58, 24, 46, 58], 0.0, 1.0, 1.0, [660, 120, 50, 60])
-dial("offset", [108, 24, 46, 58], 0.0, 1.0, 0.5, [720, 120, 50, 60])
+# the three dials carry no name of their own: each has a label comment in a strip above it (y 22), as the builder's modules do, so the freq range menu can sit right of
+# the "freq" label (16 x 15 at y 21.5) without lying inside the dial's rectangle, where it could not be clicked
+for k, (nm, lo, hi, init, x, lw) in enumerate((("freq", 0.0, 10.0, 1.0, 8, 34), ("depth", 0.0, 1.0, 1.0, 58, 46), ("offset", 0.0, 1.0, 0.5, 108, 46))):
+    dial(nm, [x, 38, 46, 46], lo, hi, init, [600 + 60 * k, 120, 50, 60], showname=0)
+    lx = 4 if nm == "freq" else x
+    add({"id": "l_" + nm, "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600 + 60 * k, 100, 40, 16], "text": nm, "fontname": FONT, "fontsize": 9.5,
+         "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [lx, 21.0, lw, 16.0]})
 for k, (lab, nm) in enumerate((("phase", "phase"), ("pw/skew", "pw"), ("steps", "steps"))):
     com("l_" + nm, lab, [600 + 60 * k, 190, 40, 16], [8 + 50 * k, 88, 44, 14])
 flonum("phase", [8, 102, 44, 16], 0.0, 1.0, [600, 210, 50, 22])
@@ -139,9 +143,9 @@ integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
 com("l_bipolar", "output", [900, 190, 40, 16], [268, 88, 40, 14])
 text_button("bipolar", "Uni", "Bi", [268, 102, 40, 16], [900, 210, 40, 20])
 # row 3: response curve, rate mode, note value, BPM, and the restart button
-# the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) in the title row above the dial it rescales (inside the dial's rectangle it could not be clicked), tiers named by
+# the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) right of the dial's label, above the dial (inside the dial's rectangle it could not be clicked), tiers named by
 # their upper bound; the engine keeps the `freq_range 0|1` message (vs_lfo compat) so its clamp follows the menu
-menu("freq_range", ["1.0", "10.0"], [40, 3, 16, 15], [840, 210, 60, 20])
+menu("freq_range", ["1.0", "10.0"], [38, 21.5, 16, 15], [840, 210, 60, 20])
 NOTES = [b + t for b in ("1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars") for t in ("", " dot", " trip")]
 for k, (lab, nm, x) in enumerate((("curve", "curve", 8), ("rate", "rate_mode", 58), ("note", "note", 108), ("bpm", "bpm", 186))):
     com("l_" + nm, lab, [600 + 60 * k, 250, 40, 16], [x, 120, 44, 14])
