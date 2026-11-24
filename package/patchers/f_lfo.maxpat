@@ -43,14 +43,14 @@
 						600,
 						20,
 						330,
-						224
+						156
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
 						330,
-						224
+						156
 					],
 					"proportion": 0.5
 				}
@@ -761,228 +761,6 @@
 			},
 			{
 				"box": {
-					"id": "l_curve",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						600,
-						250,
-						40,
-						16
-					],
-					"text": "curve",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						8,
-						120,
-						44,
-						14
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "l_rise",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						660,
-						250,
-						40,
-						16
-					],
-					"text": "rise ms",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						58,
-						120,
-						44,
-						14
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "l_fall",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						720,
-						250,
-						40,
-						16
-					],
-					"text": "fall ms",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						108,
-						120,
-						44,
-						14
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c_curve",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						600,
-						270,
-						50,
-						22
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						8,
-						134,
-						44,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "curve",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": -1.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "curve",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "curve"
-				}
-			},
-			{
-				"box": {
-					"id": "c_rise",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						660,
-						270,
-						50,
-						22
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						58,
-						134,
-						44,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "rise",
-							"parameter_mmax": 5000.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "rise",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "rise"
-				}
-			},
-			{
-				"box": {
-					"id": "c_fall",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						720,
-						270,
-						50,
-						22
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						108,
-						134,
-						44,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "fall",
-							"parameter_mmax": 5000.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "fall",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "fall"
-				}
-			},
-			{
-				"box": {
 					"id": "l_freq_range",
 					"maxclass": "comment",
 					"numinlets": 1,
@@ -1062,13 +840,43 @@
 			},
 			{
 				"box": {
-					"id": "l_rate_mode",
+					"id": "l_curve",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
 						600,
-						310,
+						250,
+						40,
+						16
+					],
+					"text": "curve",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 8.0,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8,
+						120,
+						44,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "l_rate_mode",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						660,
+						250,
 						40,
 						16
 					],
@@ -1083,8 +891,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						152,
+						58,
+						120,
 						44,
 						14
 					]
@@ -1097,8 +905,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						660,
-						310,
+						720,
+						250,
 						40,
 						16
 					],
@@ -1113,8 +921,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						152,
+						108,
+						120,
 						44,
 						14
 					]
@@ -1127,8 +935,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						720,
-						310,
+						780,
+						250,
 						40,
 						16
 					],
@@ -1143,11 +951,55 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						136,
-						152,
+						186,
+						120,
 						44,
 						14
 					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_curve",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						600,
+						270,
+						50,
+						22
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8,
+						134,
+						44,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "curve",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": -1.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "curve",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "curve"
 				}
 			},
 			{
@@ -1164,17 +1016,17 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						600,
-						330,
+						660,
+						270,
 						50,
 						20
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						8,
-						166,
+						58,
+						134,
 						44,
-						16
+						15
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -1213,17 +1065,17 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						660,
-						330,
+						720,
+						270,
 						70,
 						20
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
-						166,
+						108,
+						134,
 						74,
-						16
+						15
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -1286,15 +1138,15 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						740,
-						330,
+						800,
+						270,
 						50,
 						22
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						136,
-						166,
+						186,
+						134,
 						44,
 						15.0
 					],
@@ -1319,154 +1171,6 @@
 			},
 			{
 				"box": {
-					"id": "l_jitter",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						600,
-						360,
-						40,
-						16
-					],
-					"text": "jitter",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						8,
-						186,
-						44,
-						14
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "l_seed",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						660,
-						360,
-						40,
-						16
-					],
-					"text": "seed",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						58,
-						186,
-						44,
-						14
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c_jitter",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						600,
-						380,
-						50,
-						22
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						8,
-						200,
-						44,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "jitter",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "jitter",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "jitter"
-				}
-			},
-			{
-				"box": {
-					"id": "c_seed",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						660,
-						380,
-						50,
-						22
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						58,
-						200,
-						44,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								1.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "seed",
-							"parameter_mmax": 999999.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "seed",
-							"parameter_type": 1,
-							"parameter_unitstyle": 0
-						}
-					},
-					"varname": "seed"
-				}
-			},
-			{
-				"box": {
 					"id": "restart",
 					"maxclass": "textbutton",
 					"text": "restart",
@@ -1479,15 +1183,15 @@
 						"int"
 					],
 					"patching_rect": [
-						720,
-						380,
+						860,
+						270,
 						50,
 						22
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						108,
-						200,
+						236,
+						134,
 						48,
 						16
 					],
@@ -2058,118 +1762,6 @@
 			},
 			{
 				"box": {
-					"id": "pt_rise",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						20,
-						610,
-						110,
-						22
-					],
-					"text": "pattr f_lfo_rise"
-				}
-			},
-			{
-				"box": {
-					"id": "p_rise",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						20,
-						640,
-						90,
-						22
-					],
-					"text": "prepend rise"
-				}
-			},
-			{
-				"box": {
-					"id": "s_rise",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						120,
-						640,
-						70,
-						22
-					],
-					"text": "prepend set"
-				}
-			},
-			{
-				"box": {
-					"id": "pt_fall",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						210,
-						610,
-						110,
-						22
-					],
-					"text": "pattr f_lfo_fall"
-				}
-			},
-			{
-				"box": {
-					"id": "p_fall",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						210,
-						640,
-						90,
-						22
-					],
-					"text": "prepend fall"
-				}
-			},
-			{
-				"box": {
-					"id": "s_fall",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						310,
-						640,
-						70,
-						22
-					],
-					"text": "prepend set"
-				}
-			},
-			{
-				"box": {
 					"id": "pt_rate_mode",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2180,7 +1772,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						20,
 						610,
 						110,
 						22
@@ -2198,7 +1790,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						20,
 						640,
 						90,
 						22
@@ -2216,7 +1808,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						120,
 						640,
 						70,
 						22
@@ -2236,7 +1828,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						210,
 						610,
 						110,
 						22
@@ -2254,7 +1846,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						210,
 						640,
 						90,
 						22
@@ -2272,7 +1864,7 @@
 						""
 					],
 					"patching_rect": [
-						690,
+						310,
 						640,
 						70,
 						22
@@ -2292,7 +1884,7 @@
 						""
 					],
 					"patching_rect": [
-						780,
+						400,
 						610,
 						110,
 						22
@@ -2310,7 +1902,7 @@
 						""
 					],
 					"patching_rect": [
-						780,
+						400,
 						640,
 						90,
 						22
@@ -2328,120 +1920,8 @@
 						""
 					],
 					"patching_rect": [
-						880,
+						500,
 						640,
-						70,
-						22
-					],
-					"text": "prepend set"
-				}
-			},
-			{
-				"box": {
-					"id": "pt_jitter",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						20,
-						700,
-						110,
-						22
-					],
-					"text": "pattr f_lfo_jitter"
-				}
-			},
-			{
-				"box": {
-					"id": "p_jitter",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						20,
-						730,
-						90,
-						22
-					],
-					"text": "prepend jitter"
-				}
-			},
-			{
-				"box": {
-					"id": "s_jitter",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						120,
-						730,
-						70,
-						22
-					],
-					"text": "prepend set"
-				}
-			},
-			{
-				"box": {
-					"id": "pt_seed",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						210,
-						700,
-						110,
-						22
-					],
-					"text": "pattr f_lfo_seed"
-				}
-			},
-			{
-				"box": {
-					"id": "p_seed",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						210,
-						730,
-						90,
-						22
-					],
-					"text": "prepend seed"
-				}
-			},
-			{
-				"box": {
-					"id": "s_seed",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						310,
-						730,
 						70,
 						22
 					],
@@ -2460,8 +1940,8 @@
 						""
 					],
 					"patching_rect": [
-						400,
-						700,
+						590,
+						610,
 						110,
 						22
 					],
@@ -2478,8 +1958,8 @@
 						""
 					],
 					"patching_rect": [
-						400,
-						730,
+						590,
+						640,
 						90,
 						22
 					],
@@ -2496,8 +1976,8 @@
 						""
 					],
 					"patching_rect": [
-						500,
-						730,
+						690,
+						640,
 						70,
 						22
 					],
@@ -2738,26 +2218,6 @@
 			},
 			{
 				"box": {
-					"id": "d_seed",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						460,
-						90,
-						36,
-						22
-					],
-					"text": "1",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0
-				}
-			},
-			{
-				"box": {
 					"id": "d_note",
 					"maxclass": "message",
 					"numinlets": 2,
@@ -2766,7 +2226,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						460,
 						90,
 						36,
 						22
@@ -2786,7 +2246,7 @@
 						""
 					],
 					"patching_rect": [
-						540,
+						500,
 						90,
 						36,
 						22
@@ -3529,126 +2989,6 @@
 			{
 				"patchline": {
 					"source": [
-						"c_rise",
-						0
-					],
-					"destination": [
-						"pt_rise",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_rise",
-						0
-					],
-					"destination": [
-						"p_rise",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"p_rise",
-						0
-					],
-					"destination": [
-						"js",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_rise",
-						0
-					],
-					"destination": [
-						"s_rise",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"s_rise",
-						0
-					],
-					"destination": [
-						"c_rise",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"c_fall",
-						0
-					],
-					"destination": [
-						"pt_fall",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_fall",
-						0
-					],
-					"destination": [
-						"p_fall",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"p_fall",
-						0
-					],
-					"destination": [
-						"js",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_fall",
-						0
-					],
-					"destination": [
-						"s_fall",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"s_fall",
-						0
-					],
-					"destination": [
-						"c_fall",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"c_rate_mode",
 						0
 					],
@@ -3822,126 +3162,6 @@
 					],
 					"destination": [
 						"c_bpm",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"c_jitter",
-						0
-					],
-					"destination": [
-						"pt_jitter",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_jitter",
-						0
-					],
-					"destination": [
-						"p_jitter",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"p_jitter",
-						0
-					],
-					"destination": [
-						"js",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_jitter",
-						0
-					],
-					"destination": [
-						"s_jitter",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"s_jitter",
-						0
-					],
-					"destination": [
-						"c_jitter",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"c_seed",
-						0
-					],
-					"destination": [
-						"pt_seed",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_seed",
-						0
-					],
-					"destination": [
-						"p_seed",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"p_seed",
-						0
-					],
-					"destination": [
-						"js",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_seed",
-						0
-					],
-					"destination": [
-						"s_seed",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"s_seed",
-						0
-					],
-					"destination": [
-						"c_seed",
 						0
 					]
 				}
@@ -4194,30 +3414,6 @@
 					],
 					"destination": [
 						"c_bpm",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"ld",
-						0
-					],
-					"destination": [
-						"d_seed",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"d_seed",
-						0
-					],
-					"destination": [
-						"c_seed",
 						0
 					]
 				}
