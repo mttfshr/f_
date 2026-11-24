@@ -32,7 +32,7 @@ The five `vs_lfo` messages keep their meaning, so a patch can switch over by ren
 | `waveform` | 0-7, default 0 | 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the `vs_lfo` six, same order), 6 Skewed triangle, 7 Stepped |
 | `freq` | Hz, default 1 | rate; clamped to the active range |
 | `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a menu beside bipolar, not a toggle) |
-| `pw` | 0-100 percent, default 50 | Pulse duty; the Skewed triangle's rising share (50 is symmetric); unused on every other shape, Triangle included |
+| `pw` | 0-100 percent, default 50 | a phase skew: Pulse duty; the Skewed triangle's rising share; the Sine's skew (the first half of the sine, its fall to the trough and back, takes `pw` percent of the cycle; 50 is the plain sine, so a `vs_lfo` patch at the default is unchanged); unused on Triangle, Sawtooth, Ramp, S&H and Stepped |
 | `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. Stepped's `steps` and S&H's new values follow the shape cycle; jitter works per period |
 | `steps` | 1-64, default 8 | Stepped levels, `k / (steps - 1)`; 1 step is 0.5 |
 | `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
