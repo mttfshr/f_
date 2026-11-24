@@ -314,3 +314,5 @@ One writer at a time on `f_lfo.js` and the builder script. Reading tasks (T001, 
 - Total: 40 tasks (T000-T066 with gaps in the numbering by phase). More than the 15-25 typical for a small feature because the spec has 11 stories; each phase stays small.
 - Out of scope per the spec: field output, one-shot generator, S&H of other signals, FM/PM texture inputs, changes to `vs_lfo`.
 - Commit at each checkpoint with a message that says what was observed, by whom.
+
+- 2026-11-24 (Claude, offline, not opened in Max): freq range menu moved to the library's range-select form per build/spec.md `range_tiers`: compact triangle-only live.menu (16 x 15) at the top right of the freq dial [38,22], tiers "1.0" / "10.0", the label and row-2 slot removed; wiring unchanged (menu -> sel -> `_parameter_range` to the dial, pattr -> `freq_range` to the engine). Patcher rebuilt; the bench and the Max look are owed.
