@@ -32,6 +32,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
 | `f_wc` | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it |
+| `f_lfo` | CPU LFO: a float and a 1x1 texture out; 8 shapes, window, curve, rise/fall, note rates; display |
 | `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
 | `f_ngon` | Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented |
 | `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
@@ -198,6 +199,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_texrouter | unbuilt | | | f_texrouter | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_tf_glyph | unbuilt | | | f_tf_glyph | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_util_profile | unbuilt | | | f_util_profile | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
+| demo_f_lfo | unbuilt | | | f_lfo | stub 2026-11-23: no demo uses this patcher |
 | demo_util_vary | unbuilt | | | f_util_vary | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_vf_vortex_multi | unbuilt | | | f_vf_vortex_multi | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_hue_processor | unbuilt | | | f_hue_processor | stub 2026-11-21: only examples use this patcher, which don't count |

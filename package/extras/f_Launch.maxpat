@@ -13,7 +13,7 @@
 			100.0,
 			100.0,
 			960.0,
-			362.0
+			390.0
 		],
 		"gridsize": [
 			15.0,
@@ -50,7 +50,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -401,53 +401,34 @@
 							{
 								"box": {
 									"id": "obj-15",
-									"maxclass": "textbutton",
+									"maxclass": "comment",
 									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										320.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_masonry",
+									"text": "f_lfo",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										152.0,
+										154.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
 									"id": "obj-16",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										348.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_masonry.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-17",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -457,19 +438,25 @@
 										150.0,
 										20.0
 									],
-									"text": "Parametric masonry texture -- courses, bond, mortar, drift, color",
+									"text": "CPU LFO: a float and a 1x1 texture out; 8 shapes, window, curve, rise/fall, note rates; display",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										154.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-18",
+									"id": "obj-17",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -486,7 +473,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_ngon",
+									"text": "f_masonry",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -498,7 +485,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-19",
+									"id": "obj-18",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -511,12 +498,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_ngon.maxhelp"
+									"text": "loadunique f_masonry.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-19",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -526,7 +513,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented",
+									"text": "Parametric masonry texture -- courses, bond, mortar, drift, color",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -538,7 +525,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-20",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -555,7 +542,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_quasi",
+									"text": "f_ngon",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -567,7 +554,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-22",
+									"id": "obj-21",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -580,12 +567,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_quasi.maxhelp"
+									"text": "loadunique f_ngon.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-23",
+									"id": "obj-22",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -595,7 +582,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
+									"text": "Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -607,7 +594,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-24",
+									"id": "obj-23",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -624,7 +611,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_stipple",
+									"text": "f_quasi",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -636,7 +623,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-25",
+									"id": "obj-24",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -649,12 +636,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_stipple.maxhelp"
+									"text": "loadunique f_quasi.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-26",
+									"id": "obj-25",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -664,7 +651,7 @@
 										150.0,
 										20.0
 									],
-									"text": "2D hash field stipple texture",
+									"text": "Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -676,7 +663,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-27",
+									"id": "obj-26",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -693,7 +680,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_seeds",
+									"text": "f_stipple",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -705,7 +692,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-28",
+									"id": "obj-27",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -718,12 +705,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_seeds.maxhelp"
+									"text": "loadunique f_stipple.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-29",
+									"id": "obj-28",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -733,7 +720,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
+									"text": "2D hash field stipple texture",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -745,7 +732,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-30",
+									"id": "obj-29",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -762,7 +749,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_weave",
+									"text": "f_vf_seeds",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -774,7 +761,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-31",
+									"id": "obj-30",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -787,12 +774,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_weave.maxhelp"
+									"text": "loadunique f_vf_seeds.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-32",
+									"id": "obj-31",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -802,11 +789,80 @@
 										150.0,
 										20.0
 									],
-									"text": "Parametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"text": "Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										294.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-32",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										680.0,
+										150.0,
+										22.0
+									],
+									"text": "f_weave",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										320.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-33",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										708.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_weave.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-34",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										680.0,
+										150.0,
+										20.0
+									],
+									"text": "Parametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										322.0,
 										720.0,
 										20.0
 									]
@@ -889,23 +945,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-15",
+										"obj-17",
 										0
 									],
 									"destination": [
-										"obj-16",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-16",
-										0
-									],
-									"destination": [
-										"obj-1",
+										"obj-18",
 										0
 									]
 								}
@@ -917,7 +961,7 @@
 										0
 									],
 									"destination": [
-										"obj-19",
+										"obj-1",
 										0
 									]
 								}
@@ -925,11 +969,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-19",
+										"obj-20",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-21",
 										0
 									]
 								}
@@ -941,7 +985,7 @@
 										0
 									],
 									"destination": [
-										"obj-22",
+										"obj-1",
 										0
 									]
 								}
@@ -949,11 +993,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-22",
+										"obj-23",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-24",
 										0
 									]
 								}
@@ -965,7 +1009,7 @@
 										0
 									],
 									"destination": [
-										"obj-25",
+										"obj-1",
 										0
 									]
 								}
@@ -973,11 +1017,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-25",
+										"obj-26",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-27",
 										0
 									]
 								}
@@ -989,7 +1033,7 @@
 										0
 									],
 									"destination": [
-										"obj-28",
+										"obj-1",
 										0
 									]
 								}
@@ -997,11 +1041,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-28",
+										"obj-29",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-30",
 										0
 									]
 								}
@@ -1013,7 +1057,7 @@
 										0
 									],
 									"destination": [
-										"obj-31",
+										"obj-1",
 										0
 									]
 								}
@@ -1021,7 +1065,19 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-31",
+										"obj-32",
+										0
+									],
+									"destination": [
+										"obj-33",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-33",
 										0
 									],
 									"destination": [
@@ -1062,7 +1118,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -1683,7 +1739,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -2397,7 +2453,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -3353,7 +3409,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4067,7 +4123,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4409,7 +4465,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4751,7 +4807,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -5279,7 +5335,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -5696,7 +5752,7 @@
 							0.0,
 							26.0,
 							960.0,
-							336.0
+							364.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [

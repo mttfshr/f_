@@ -236,6 +236,7 @@
                                 "Chladni \u2207",
                                 "Grain",
                                 "Kuramoto-Sivashinsky",
+                                "LFO",
                                 "Masonry",
                                 "Ngon",
                                 "Quasi \u2207",
@@ -249,7 +250,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -283,6 +284,7 @@
                                 "chladni",
                                 "grain",
                                 "ks",
+                                "lfo",
                                 "masonry",
                                 "ngon",
                                 "quasi",
@@ -296,7 +298,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

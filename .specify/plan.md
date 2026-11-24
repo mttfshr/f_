@@ -23,6 +23,8 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 7. **UI roles spike** (Matt's idea, 2026-11-22): do params split into primary (character) and secondary, so dials mean primary and number boxes secondary? Scaffolded offline: `.specify/ui_primary_params/` (spec, tasks, param inventory). Spec approved, 8 scratch layouts looked at (Matt: great), rule written down in `ideas/ui_design_concepts.md` 2026-11-22; shipped modules unchanged. Open: apply to the 8, extend, or J2/J3. Gate `G-ui-density`.
 
+8. **`f_lfo`** (CPU LFO, Matt's, 2026-11-23): engine, patcher, display, curve, smoothing, note rates, restart and jitter built offline; engine test and drift test pass; registered (menu, README, launcher, reference doc, helpfile) but not preflighted. Owed: Matt's live looks. Record: `.specify/f_lfo/tasks.md`.
+
 ## Next (Claude's lean; Matt decides)
 
 0. Stable push (Matt, 2026-11-06): batch 3, `f_tf_tensormap`, `f_tf_hatch`, `f_tf_axisflow`, `f_vf_fieldmap`, `f_vf_potential`, `f_vf_flow` and `f_tone_curve` moved, so all seven are in `.specify/stable/`; batch 4 triage is done (`.specify/maintenance/batch4_triage_2026-11-06.md`), Group A (`f_vf_warp`, `f_stipple`, `f_vf_glow`, `f_vf_prism`) moved to `.specify/stable/` 2026-11-06; Group B (`f_vf_advect`, `f_vf_streak`) moved to `.specify/stable/` 2026-11-06; `f_vf_optical_flow` and `f_vf_seeds` bypass passthrough done 2026-11-06 (look and bench passed); `f_vf_vortex` moved to `.specify/stable/` 2026-11-06, batch 4 done; bar is in `HANDOFF_ARCHIVE.md`, 2026-11-06 entries.
@@ -36,6 +38,8 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 6. **`f_vf_erode` Live-style panel** (Matt chose the layout 2026-11-18, `ideas/m4l_ui_design.md`; gate `G-m4l`): apply plan drafted as `.specify/stable/f_vf_erode/tasks.md` Phase 4, T100-T107, nothing built; waits on Matt's go and the three T100 choices.
 
 ## Owed to Matt
+
+- **`f_lfo` (2026-11-23; offline build by Claude):** live looks T025, T033, T044, T053 and the preflight's Part 2 (T065) in `.specify/f_lfo/tasks.md`; the texture-outlet bench (T024) is not written.
 
 - **Audio modules, Max (2026-11-16; offline build by Claude, nothing heard):** `f_a_ripple` (`.specify/f_a_ripple/tasks.md` T013), `f_a_purr` (`.specify/f_a_purr/tasks.md` T047: also the first compile of its realism code), `f_a_decorrelate` (`.specify/f_a_decorrelate/tasks.md` T016 spike and T024), and the menu (`.specify/f_modules_menu/tasks.md` T076). Until then the README keeps the warning marks. Audio helpfile shape is an unstarted item.
 - **Runs and looks:** the `f_separate` revision of 2026-11-14 (HSL ink table with clickable swatches, composite on outlet 0, three inks): benched green 2026-11-14 (T054); owed: a live look at the panel, helpfile and four demos (T055), record `.specify/stable/f_separate/tasks.md` Phase 4; the new `f_vf_stamp` helpfile; the regenerated `f_modules` dropdowns; the corrected helpfile (Caustic notes); `f_caustic` demo-patch chain-cost check (untouched since 2026-10-08).
