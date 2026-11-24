@@ -10,6 +10,7 @@ Signal flow:  r draw -> `tick` -> js f_lfo.js -> `t b f f`
 Controls: each control -> plain `pattr f_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a preset
 recall moves it (the f_util_vary pattern, tasks.md T004). The engine's own defaults equal the controls' defaults; the controls that cannot carry an initial
 value (pw, steps, enable) are set by a loadbang.
+Display: js outlet 1 -> jsui f_lfo_display.js (range, curve, marker, active); `refresh` after the load delay sends the first curve.
 Outlets: 0 texture, 1 float (as vs_lfo). Inlet 0 takes vs_lfo's messages and the rest (see f_lfo.js). Not opened in Max.
 
     python3 src/f_lfo/build_lfo_patcher.py
@@ -21,7 +22,7 @@ OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_lfo.maxp
 boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
-W, H = 250, 128
+W, H = 330, 128
 
 
 def add(b): boxes.append({"box": b})
@@ -87,8 +88,11 @@ add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "pat
 add({"id": "c_waveform", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "outlettype": ["int", "", ""], "fontname": FONT, "fontsize": 9.0, "varname": "waveform",
      "items": ["Sine", ",", "Triangle", ",", "Sawtooth", ",", "Ramp", ",", "Pulse", ",", "S&H", ",", "Skewed tri", ",", "Stepped"],
      "patching_rect": [600, 60, 90, 20], "presentation": 1, "presentation_rect": [60, 2, 90, 17]})
-com("l_enable", "on", [600, 90, 20, 16], [212, 3, 16, 14])
-toggle("enable", [226, 3, 15, 15], [630, 90, 20, 20])
+com("l_enable", "on", [600, 90, 20, 16], [292, 3, 16, 14])
+toggle("enable", [308, 3, 15, 15], [630, 90, 20, 20])
+# the waveform display (Phase 5): the engine sends range / curve / marker / active on its outlet 1; the jsui holds no shape math
+add({"id": "disp", "maxclass": "jsui", "filename": "f_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 164, 62],
+     "presentation": 1, "presentation_rect": [162, 22, 164, 62], "hint": "one cycle of the output, and where it is now"})
 # row 1: the primary dials (rule 1); row 2: secondary number boxes and the two switches (rule 3: no number boxes on the first row)
 dial("freq", [8, 24, 46, 58], 0.0, 10.0, 1.0, [600, 120, 50, 60])
 dial("depth", [58, 24, 46, 58], 0.0, 1.0, 1.0, [660, 120, 50, 60])
@@ -110,9 +114,10 @@ for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "s
 
 # ---- engine, outputs, tick ----
 add({"id": "in0", "maxclass": "inlet", "numinlets": 0, "numoutlets": 1, "outlettype": [""], "patching_rect": [20, 20, 30, 30], "comment": "vs_lfo messages and the rest"})
-obj("js", "js f_lfo.js", [20, 70, 120, 22], 1, 1, varname="eng"); ln("in0", 0, "js", 0)
+obj("js", "js f_lfo.js", [20, 70, 120, 22], 1, 2, varname="eng"); ln("in0", 0, "js", 0); ln("js", 1, "disp", 0)
 obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [200, 50, 40, 22]); ln("draw", 0, "tick", 0); ln("tick", 0, "js", 0)
 obj("ld", "loadbang", [200, 90, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [270, 90, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0); ln("dly", 0, "tick", 0)
+msg("refm", "refresh", [270, 120, 60, 22]); ln("dly", 0, "refm", 0); ln("refm", 0, "js", 0)
 # defaults the controls cannot carry themselves (pw 50, steps 8, enable 1); an int into a number box sets and outputs it, so the pattr and engine hear it too
 for nm, v in (("pw", 50), ("steps", 8), ("enable", 1)):
     msg("d_" + nm, str(v), [340 + 40 * ("pw", "steps", "enable").index(nm), 90, 30, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
