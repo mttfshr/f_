@@ -10,6 +10,8 @@
 //   steps <n>                     1-64, Stepped levels (rounded)
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
 //   phase <0..1>                  start offset in cycles
+//   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
+//   rise <ms>, fall <ms>          one-pole smoothing after the shape and curve, before the window; 0 is off (instant), 0-5000 ms; rise applies upward, fall downward
 //   bipolar 0|1                   2v - 1 on the final value
 //   seed <int>                    seeds the S&H stream (and redraws the held value)
 //   refresh                       resend the display's state (curve, range, active)
@@ -27,8 +29,8 @@ function anything() {
   catch (e) { post("f_lfo: error handling '" + messagename + "': " + e + "\n"); }
 }
 var V = (function () {
-var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, phase: 0, bipolar: 0, seed: 1};
-var acc = 0, last = null, held = 0, rng = {s: 1}, out = null, needCurve = true, NPTS = 128;
+var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, curve: 0, rise: 0, fall: 0, phase: 0, bipolar: 0, seed: 1};
+var acc = 0, last = null, held = 0, rng = {s: 1}, y = 0, haveY = false, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -55,10 +57,18 @@ function windowed(v) {
   v = clamp(S.offset + S.depth * (v - 0.5), 0, 1);
   return S.bipolar ? 2 * v - 1 : v;
 }
-function value() { return windowed(shape((acc + S.phase) % 1)); }
+function shaped(p) { var v = shape(p); return S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve)); }   // shape, then the response curve
+function smooth(target, dt) {                                // one pole, tau by direction in ms; 0 is instant; the first call starts at the target
+  var tau = target > y ? S.rise : S.fall;
+  if (!haveY) { y = target; haveY = true; }
+  else if (tau <= 0) y = target;
+  else y += (1 - Math.exp(-dt / tau)) * (target - y);
+  return y;
+}
+function value(dt) { return windowed(smooth(shaped((acc + S.phase) % 1), dt)); }
 function sendCurve() {                                       // the display's curve: one cycle of the output window, no phase offset
   var c = [], i;
-  for (i = 0; i < NPTS; i++) c.push(windowed(shape(Math.min(i / (NPTS - 1), 1 - 1e-9))));
+  for (i = 0; i < NPTS; i++) c.push(windowed(shaped(Math.min(i / (NPTS - 1), 1 - 1e-9))));
   outlet(1, "range", S.bipolar ? -1 : 0, 1);
   outlet(1, "curve", c);
   needCurve = false;
@@ -71,7 +81,7 @@ function tick() {
   var f = clamp(S.freq, 0, S.freq_range ? 10 : 1), total = acc + dt / 1000 * f, n = Math.floor(total), i;
   acc = total - n;
   for (i = 0; i < Math.min(n, 64); i++) held = nxt(rng);      // S&H: a new value each cycle
-  out = value();
+  out = value(dt);
   outlet(0, out);
   if (needCurve || (n > 0 && S.waveform == 5)) sendCurve();
   outlet(1, "marker", (acc + S.phase) % 1, out);
@@ -89,13 +99,16 @@ function anything_(name, a) {
     case "depth": S.depth = clamp(num(a, 1), 0, 1); break;
     case "offset": S.offset = clamp(num(a, 0.5), 0, 1); break;
     case "phase": S.phase = ((num(a, 0) % 1) + 1) % 1; break;
+    case "curve": S.curve = clamp(num(a, 0), -1, 1); break;
+    case "rise": S.rise = clamp(num(a, 0), 0, 5000); break;
+    case "fall": S.fall = clamp(num(a, 0), 0, 5000); break;
     case "bipolar": S.bipolar = num(a, 0) ? 1 : 0; break;
     case "seed": S.seed = Math.round(num(a, 1)); reseed(); break;
     case "refresh": sendState(); return;
     default: post("f_lfo: unknown message '" + name + "'\n"); return;
   }
   if (name == "enable") outlet(1, "active", S.enable);
-  else if (name != "tick" && name != "phase" && name != "freq" && name != "freq_range") sendCurve();   // phase and rate move the marker only
+  else if (name != "tick" && name != "phase" && name != "freq" && name != "freq_range" && name != "rise" && name != "fall") sendCurve();   // phase and rate move the marker only; rise and fall are not in the curve (ADR-2)
 }
 reseed();
 return {anything: anything_};

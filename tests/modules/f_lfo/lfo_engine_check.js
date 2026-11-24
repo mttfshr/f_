@@ -178,4 +178,48 @@ c.tick(250); c.tick(250); c.tick(250); assert.notStrictEqual(lastOf(c, "curve")[
 // the first tick sends a curve even with no settings message
 c = load(); c.tick(); assert(lastOf(c, "curve"), "first tick sends the curve");
 
+// ---- T030 response curve: y = v ^ (4 ^ curve); 0 and 1 fixed, 0 is the identity ----
+c = load(); c.msg("waveform", 2);
+for (i = 0; i <= 20; i++) { var pp = i / 20 * 0.999999; near(c.at(pp), pp, 1e-12, "curve 0 is the identity"); }
+[-1, -0.5, 0.25, 0.5, 1].forEach(function (k) {
+  var q = load(); q.msg("waveform", 2); q.msg("curve", k);
+  near(q.at(0), 0, 1e-12, "curve " + k + " keeps 0"); near(q.at(1 - 1e-13), 1, 1e-6, "curve " + k + " keeps 1");
+  near(q.at(0.5), Math.pow(0.5, Math.pow(4, k)), 1e-12, "curve " + k + " midpoint");
+  var mn = 9, mx = -9; for (var j = 0; j <= 400; j++) { var vv = q.at(Math.min(j / 400, 1 - 1e-13)); mn = Math.min(mn, vv); mx = Math.max(mx, vv); }
+  near(mn, 0, 1e-12, "min unchanged at curve " + k); near(mx, 1, 1e-6, "max unchanged at curve " + k);
+  q.msg("depth", 0.4); q.msg("offset", 0.3); near(q.at(0), 0.1, 1e-12, "window bottom unchanged by curve"); near(q.at(1 - 1e-13), 0.5, 1e-6, "window top unchanged by curve");
+});
+c.msg("curve", 5); near(c.at(0.5), Math.pow(0.5, 4), 1e-12, "curve clamped to 1"); c.msg("curve", -5); near(c.at(0.5), Math.pow(0.5, 0.25), 1e-12, "curve clamped to -1");
+c = load(); c.msg("waveform", 4); c.msg("curve", 0.7); near(c.at(0.2), 1, 1e-12, "pulse high stays 1"); near(c.at(0.8), 0, 1e-12, "pulse low stays 0");
+
+// ---- T031 smoothing: one-pole, tau = rise (up) or fall (down) in ms, on the 0..1 shape before the window ----
+// a step input: Pulse with the rate at 0, the step made by moving `phase` (0.75 is low, 0.25 is high); 1 ms ticks
+function stepRig(rise, fall) { var k = load(); k.msg("waveform", 4); k.msg("freq", 0); k.msg("rise", rise); k.msg("fall", fall); k.at(0.75); return k; }
+function runMs(k, ms) { var v; for (var j = 0; j < ms; j++) v = k.tick(1); return v; }
+c = stepRig(100, 0); c.msg("phase", 0.25); near(runMs(c, 100), 1 - Math.exp(-1), 1e-9, "rise 100 ms: 63% after 100 ms");
+near(runMs(c, 100), 1 - Math.exp(-2), 1e-9, "86% after 200 ms"); c.msg("phase", 0.75); near(c.tick(0), 0, 1e-12, "fall 0: the downward edge is hard even with a rise time");
+c = stepRig(0, 200); c.msg("phase", 0.25); near(c.tick(1), 1, 1e-12, "rise 0: the upward edge is hard even with a fall time");
+c.msg("phase", 0.75); near(runMs(c, 200), Math.exp(-1), 1e-9, "fall 200 ms: 37% left after 200 ms");
+c = stepRig(100, 300); c.msg("phase", 0.25); near(runMs(c, 100), 1 - Math.exp(-1), 1e-9, "separate times: rise"); runMs(c, 2000); near(c.tick(0), 1 - 0, 1e-6, "settles at 1");
+c.msg("phase", 0.75); near(runMs(c, 300), Math.exp(-1), 1e-6, "separate times: fall");
+// 0/0 is the unsmoothed shape (explicit), on every shape
+[0, 1, 2, 3, 6, 7].forEach(function (wv) { var k = load(); k.msg("waveform", wv); k.msg("rise", 0); k.msg("fall", 0); k.msg("freq", 0); for (var j = 0; j < 50; j++) { var pq = j / 50; k.msg("phase", pq); var vq = k.tick(5); var ref = wv < 4 ? REF[wv](pq) : null; if (ref !== null) near(vq, ref, 1e-12, "0/0 identity on shape " + wv); } });
+// times are in time, not frames: the same elapsed time gives the same value at 30 and 60 fps-like tick sizes
+var sa = stepRig(100, 100), sb = stepRig(100, 100); sa.msg("phase", 0.25); sb.msg("phase", 0.25);
+var va, vb; for (i = 0; i < 4; i++) va = sa.tick(25); for (i = 0; i < 10; i++) vb = sb.tick(10); near(va, vb, 1e-9, "same smoothed value for the same elapsed time");
+// smoothing is on the 0..1 shape before the window: depth does not change the times
+c = stepRig(100, 100); c.msg("depth", 0.5); c.msg("phase", 0.25); near(runMs(c, 100), 0.5 + 0.5 * (1 - Math.exp(-1) - 0.5), 1e-9, "window applied after smoothing");
+// never leaves the window; S&H and stepped included
+[5, 7].forEach(function (wv) { var k = load(); k.msg("waveform", wv); k.msg("depth", 0.3); k.msg("offset", 0.5); k.msg("freq_range", 1); k.msg("freq", 5); k.msg("rise", 50); k.msg("fall", 80);
+  for (var j = 0; j < 2000; j++) { var vz = k.tick(7); assert(vz >= 0.35 - 1e-12 && vz <= 0.65 + 1e-12, "smoothed output stays in the window on shape " + wv); } });
+// the smoother keeps its state across a rate change; the first tick has no smoothing to apply (y starts at the shape)
+c = load(); c.msg("waveform", 5); c.msg("rise", 200); c.msg("fall", 200); c.msg("freq_range", 1); c.msg("freq", 3); for (i = 0; i < 20; i++) c.tick(10);
+var yb = c.tick(0); c.msg("freq", 8); near(c.tick(0), yb, 1e-12, "no jump when the rate changes"); c.msg("freq", 3);
+c = load(); c.msg("rise", 500); c.msg("fall", 500); c.msg("waveform", 2); near(c.tick(), 0, 1e-12, "first tick is the shape value");
+c.msg("rise", -5); c.msg("fall", 99999); c.msg("waveform", 4); c.msg("freq", 0); c.at(0.25); c.msg("phase", 0.75); assert(runMs(c, 50) > 0.9, "fall clamped to 5000 ms (barely moves in 50 ms)");
+// curve before smoothing: the display curve shows the curved shape, not the smoothed trace
+c = load(); c.msg("waveform", 2); c.msg("curve", 0.5); c.msg("rise", 800); cv = lastOf(c, "curve")[2]; near(cv[64], Math.pow(64 / 127, 2), 1e-12, "display curve includes the response curve"); near(cv[0], 0, 1e-12);
+var ncv = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("rise", 100); c.msg("fall", 100); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncv, "rise and fall do not resend the curve");
+c.msg("curve", -0.5); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncv + 1, "curve resends it");
+
 console.log("ok f_lfo engine check");
