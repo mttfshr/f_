@@ -173,9 +173,6 @@
 						"valueof": {
 							"parameter_enum": [
 								"Sine",
-								"Triangle",
-								"Sawtooth",
-								"Ramp",
 								"Pulse",
 								"S&H",
 								"Skewed tri",
@@ -187,7 +184,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "waveform",
-							"parameter_mmax": 7.0,
+							"parameter_mmax": 4.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "waveform",

@@ -4,13 +4,13 @@
 //   tick                          one draw tick: advance the phase by the measured time, send the float out of outlet 0
 //   enable 0|1                    off: tick does nothing, the last value stays; on: resumes with no jump (first tick after enabling has dt 0)
 //   bypass 0|1                    the library's bypass pill: 1 is the same as enable 0 (held), 0 the same as enable 1
-//   waveform 0..7                 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the vs_lfo six, same order), 6 Skewed triangle, 7 Stepped
+//   waveform 0..4                 0 Sine, 1 Pulse, 2 S&H, 3 Skewed triangle (pw 100 is a saw, 0 a ramp, 50 a triangle), 4 Stepped. Triangle, Sawtooth and Ramp of vs_lfo are gone (Matt, 2026-11-23), so the indices differ from vs_lfo's
 //   freq <Hz>                     rate in Hz, clamped to the active range (freq_range 0: 0-1 Hz, 1: 0-10 Hz); the raw value is kept
 //   freq_range 0|1                x1 or x10, as vs_lfo
 //   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty, the Skewed triangle's rise share, and the Sine's skew (the share of the cycle taken by the first half of the sine); unused on the other shapes
 //   steps <n>                     1-64, Stepped levels (rounded)
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
-//   phase <0..1>                  start offset in cycles
+//   phase <0..1>                  start offset in shape cycles; shifts the displayed curve left or right
 //   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
 //   rise <ms>, fall <ms>          one-pole smoothing after the shape and curve, before the window; 0 is off (instant), 0-5000 ms; rise applies upward, fall downward
 //   rate_mode hz|note (or 0|1)   Hz from `freq`, or from a note value and the BPM sent in (never a clock)
@@ -24,9 +24,9 @@
 //   refresh                       resend the display's state (curve, range, active)
 // Outlet 0: the float. Outlet 1: to the jsui display (f_lfo_display.js):
 //   range <lo> <hi>   the value axis (0 1, or -1 1 when bipolar), sent before a curve
-//   curve <128 floats> one cycle of the output window (shape, then window, then bipolar; no phase offset), at p = i / 127; sent on any shape-relevant
+//   curve <128 floats> one period of the output window (shape, `cycles`, `phase`, window, bipolar), at x = i / 127; sent on any shape-relevant
 //                     change and, for S&H, at each new value
-//   marker <p> <y>    each tick: the position in the cycle (with the phase offset) and the output value
+//   marker <x> <y>    each tick: the position in the period (0 at the left; `phase` shifts the curve, not the marker) and the output value
 //   active 0|1        enable
 // Shapes are 0..1 functions of the phase p in [0,1). Time comes from (new Date()).getTime(), dt clamped to 250 ms (ADR-3).
 inlets = 1; outlets = 2;
@@ -55,13 +55,10 @@ function shape(p) {                                           // p in [0,1) -> 0
   var w = S.waveform, d = S.pw / 100, k;
   switch (w) {
     case 0: return 0.5 - 0.5 * Math.sin(2 * Math.PI * (p < d ? 0.5 * p / d : 0.5 + 0.5 * (p - d) / (1 - d)));   // pw skews the phase: the first half of the sine (its fall from the midline to the trough and back) takes `pw` percent of the cycle; 50 is the plain sine
-    case 1: var q = (p + 0.25) % 1; return 1 - Math.abs(2 * q - 1);
-    case 2: return p;
-    case 3: return 1 - p;
-    case 4: return p < d ? 1 : 0;
-    case 5: return held;
-    case 6: return p < d ? p / d : (1 - p) / (1 - d);
-    case 7: if (S.steps <= 1) return 0.5; k = Math.min(S.steps - 1, Math.floor(p * S.steps)); return k / (S.steps - 1);
+    case 1: return p < d ? 1 : 0;
+    case 2: return held;
+    case 3: return p < d ? p / d : (1 - p) / (1 - d);        // pw 100 is a rising saw, 0 a falling ramp, 50 a triangle (peak at the half)
+    case 4: if (S.steps <= 1) return 0.5; k = Math.min(S.steps - 1, Math.floor(p * S.steps)); return k / (S.steps - 1);
   }
   return 0;
 }
@@ -80,7 +77,7 @@ function smooth(target, dt) {                                // one pole, tau by
 function value(dt) { return windowed(smooth(shaped((acc * S.cycles + S.phase) % 1), dt)); }
 function sendCurve() {                                       // the display's curve: one cycle of the output window, no phase offset
   var c = [], i;
-  for (i = 0; i < NPTS; i++) c.push(windowed(shaped((Math.min(i / (NPTS - 1), 1 - 1e-9) * S.cycles) % 1)));   // one whole period, so `cycles` repeats show
+  for (i = 0; i < NPTS; i++) c.push(windowed(shaped((Math.min(i / (NPTS - 1), 1 - 1e-9) * S.cycles + S.phase) % 1)));   // one whole period, so `cycles` repeats show; `phase` shifts it left or right
   outlet(1, "range", S.bipolar ? -1 : 0, 1);
   outlet(1, "curve", c);
   needCurve = false;
@@ -97,17 +94,17 @@ function tick() {
     cycleLen = S.jitter > 0 ? Math.max(0.1, 1 + S.jitter * (nxt(jrng) * 2 - 1)) : 1;
   out = value(dt);
   outlet(0, out);
-  if (needCurve || (sw > 0 && S.waveform == 5)) sendCurve();
-  outlet(1, "marker", (acc + S.phase / S.cycles) % 1, out);   // the position in the period
+  if (needCurve || (sw > 0 && S.waveform == 2)) sendCurve();
+  outlet(1, "marker", acc, out);   // the position in the period; the curve is already shifted by `phase`, so the marker sits on it
 }
-var NOCURVE = {tick: 1, phase: 1, freq: 1, freq_range: 1, rise: 1, fall: 1, rate_mode: 1, note: 1, bpm: 1, jitter: 1};   // phase and rate move the marker only; rise and fall are not in the curve (ADR-2)
+var NOCURVE = {tick: 1, freq: 1, freq_range: 1, rise: 1, fall: 1, rate_mode: 1, note: 1, bpm: 1, jitter: 1};   // rate moves the marker only (phase shifts the curve); rise and fall are not in the curve (ADR-2)
 function num(a, d) { var v = Number(a[0]); return (a[0] === undefined || isNaN(v)) ? d : v; }
 function anything_(name, a) {
   switch (name) {
     case "tick": tick(); break;
     case "enable": S.enable = num(a, 1) ? 1 : 0; if (!S.enable) last = null; break;   // re-enabling restarts the clock: no jump
     case "bypass": S.enable = num(a, 0) ? 0 : 1; if (!S.enable) last = null; break;                // the library bypass pill: 1 holds the module (same as enable 0)
-    case "waveform": S.waveform = clamp(Math.round(num(a, 0)), 0, 7); break;
+    case "waveform": S.waveform = clamp(Math.round(num(a, 0)), 0, 4); break;
     case "freq": S.freq = Math.max(0, num(a, 1)); break;
     case "freq_range": S.freq_range = num(a, 0) ? 1 : 0; break;
     case "pw": S.pw = clamp(num(a, 50), 0, 100); break;
