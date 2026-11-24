@@ -27,7 +27,8 @@ The five `vs_lfo` messages keep their meaning, so a patch can switch over by ren
 
 | Message | Range / default | Effect |
 |---|---|---|
-| `enable` | 0 / 1, default 1 | off: no output, the last value stays; on: resumes from where it stopped, no jump |
+| `bypass` | 0 / 1, default 0 | the library's bypass pill (top right of the panel): 1 holds the module, the same as `enable 0` |
+| `enable` | 0 / 1, default 1 | `vs_lfo`'s message; off: no output, the last value stays; on: resumes from where it stopped, no jump |
 | `waveform` | 0-7, default 0 | 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the `vs_lfo` six, same order), 6 Skewed triangle, 7 Stepped |
 | `freq` | Hz, default 1 | rate; clamped to the active range |
 | `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a menu beside bipolar, not a toggle) |
@@ -57,6 +58,10 @@ Smoothing works on the 0..1 shape, so `rise` and `fall` mean the same time whate
 Frame-rate independent: each tick measures the elapsed time (clamped to 250 ms, so a stall does not
 jump) and adds `dt * freq` to a wrapped phase, so the period holds at any draw rate. In note mode
 `freq = (bpm / 60) / beats`; a BPM change alters only the increment, so the phase does not jump.
+
+## Panel widgets
+
+The widgets follow the library's own (`build/build_patcher.py`): menus are `live.menu`, the bipolar switch is a `live.text` two-state button (Uni / Bi), bypass is the `bypass_toggle.js` pill at the top right (18 x 12, red when bypassed). The number boxes are plain `flonum` / `number` boxes, not `live.numbox` (not yet converted). An `enable` message from outside does not move the pill.
 
 ## Display
 

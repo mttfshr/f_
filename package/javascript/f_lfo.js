@@ -3,6 +3,7 @@
 // Inlet 0 messages (Phase 1; later phases add curve, smoothing, note values, restart, jitter):
 //   tick                          one draw tick: advance the phase by the measured time, send the float out of outlet 0
 //   enable 0|1                    off: tick does nothing, the last value stays; on: resumes with no jump (first tick after enabling has dt 0)
+//   bypass 0|1                    the library's bypass pill: 1 is the same as enable 0 (held), 0 the same as enable 1
 //   waveform 0..7                 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the vs_lfo six, same order), 6 Skewed triangle, 7 Stepped
 //   freq <Hz>                     rate in Hz, clamped to the active range (freq_range 0: 0-1 Hz, 1: 0-10 Hz); the raw value is kept
 //   freq_range 0|1                x1 or x10, as vs_lfo
@@ -105,6 +106,7 @@ function anything_(name, a) {
   switch (name) {
     case "tick": tick(); break;
     case "enable": S.enable = num(a, 1) ? 1 : 0; if (!S.enable) last = null; break;   // re-enabling restarts the clock: no jump
+    case "bypass": S.enable = num(a, 0) ? 0 : 1; if (!S.enable) last = null; break;                // the library bypass pill: 1 holds the module (same as enable 0)
     case "waveform": S.waveform = clamp(Math.round(num(a, 0)), 0, 7); break;
     case "freq": S.freq = Math.max(0, num(a, 1)); break;
     case "freq_range": S.freq_range = num(a, 0) ? 1 : 0; break;
@@ -127,7 +129,7 @@ function anything_(name, a) {
     case "refresh": sendState(); return;
     default: post("f_lfo: unknown message '" + name + "'\n"); return;
   }
-  if (name == "enable") outlet(1, "active", S.enable);
+  if (name == "enable" || name == "bypass") outlet(1, "active", S.enable);
   else if (!NOCURVE[name]) sendCurve();
 }
 reseed();

@@ -284,4 +284,10 @@ for (i = 0; i < 128; i++) near(cv[i], (Math.min(i / 127, 1 - 1e-9) * 2) % 1, 1e-
 c.msg("phase", 0.5); c.dout.length = 0; c.tick(); near(lastOf(c, "marker")[2], 0.25, 1e-9, "marker is the position in the period (phase 0.5 shape cycles = 0.25 of a 2-cycle period)");
 c = load(); c.msg("waveform", 2); c.msg("refresh"); var ncy = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("cycles", 3); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncy + 1, "cycles resends the curve");
 
+// ---- bypass (the library's pill): 1 holds the module like enable 0; 0 resumes with no jump ----
+c = load(); c.msg("waveform", 2); c.tick(); var hb = c.tick(300); c.msg("bypass", 1); var nb = c.out.length; c.tick(500); c.tick(5000); assert.strictEqual(c.out.length, nb, "bypass 1: no output");
+assert.deepStrictEqual(lastOf(c, "active").slice(2), [0], "bypass 1: display inactive");
+c.msg("bypass", 0); near(c.tick(100), hb, 1e-9, "bypass 0 resumes at the held phase"); assert.deepStrictEqual(lastOf(c, "active").slice(2), [1], "bypass 0: display active");
+c.msg("enable", 0); c.tick(10); assert.strictEqual(c.out.length, nb + 1, "enable 0 still holds"); c.msg("enable", 1); near(c.tick(0), hb, 1e-9, "enable 1 resumes at the held phase"); near(c.tick(100) - hb, 0.1, 1e-9, "and moves on");
+
 console.log("ok f_lfo engine check");

@@ -7,9 +7,10 @@ Signal flow:  r draw -> `tick` -> js f_lfo.js -> `t b f f`
     middle: float -> `setcell 0 0 val 1. $1 $1 $1` -> jit.matrix 4 float32 1 1
     left: bang -> that matrix -> jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest -> outlet 0 (texture)
 (the matrix-to-texture stage follows f_halftone's static texture chain. A Jitter matrix is ARGB: plane 0 is alpha, so the cell is `1. v v v`; the first version wrote `v v v 1.` and the preview showed white and blue, Matt live 2026-11-23.)
+Widgets follow the library's: a live.menu for menus, a live.text button for the bipolar switch, the bypass_toggle.js pill (top right) for bypass.
 Controls: each control -> plain `pattr f_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a preset
 recall moves it (the f_util_vary pattern, tasks.md T004). The engine's own defaults equal the controls' defaults; the controls that cannot carry an initial
-value (pw, steps, enable, bpm, seed, note) are set by a loadbang.
+value (pw, steps, bpm, seed, note, cycles) are set by a loadbang.
 Display: js outlet 1 -> jsui f_lfo_display.js (range, curve, marker, active); `refresh` after the load delay sends the first curve.
 Outlets: 0 texture, 1 float (as vs_lfo). Inlet 0 takes vs_lfo's messages and the rest (see f_lfo.js). Not opened in Max.
 
@@ -67,11 +68,37 @@ def toggle(name, prect, rect):
          "presentation_rect": prect, "varname": name})
 
 
-def persist(name, x, y):
+def menu(name, items, prect, rect):
+    """live.menu as build_patcher.menu_box makes it (parameter_enum, parameter_type 2, outlet 0 the index)"""
+    add({"id": "c_" + name, "maxclass": "live.menu", "fontname": FONT, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "float"], "parameter_enable": 1,
+         "patching_rect": rect, "presentation": 1, "presentation_rect": prect,
+         "saved_attribute_attributes": {"valueof": {"parameter_enum": items, "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
+                                                    "parameter_longname": name, "parameter_mmax": float(len(items) - 1), "parameter_mmin": 0.0, "parameter_modmode": 0,
+                                                    "parameter_shortname": name, "parameter_type": 2, "parameter_unitstyle": 0}},
+         "varname": name})
+
+
+def text_button(name, off, on, prect, rect):
+    """live.text two-state button as build_patcher.text_button_box makes it"""
+    add({"id": "c_" + name, "maxclass": "live.text", "fontname": FONT, "fontsize": 9.5, "numinlets": 1, "numoutlets": 2, "outlettype": ["", ""], "parameter_enable": 1,
+         "patching_rect": rect, "presentation": 1, "presentation_rect": prect, "text": off, "texton": on,
+         "saved_attribute_attributes": {"valueof": {"parameter_enum": [off, on], "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
+                                                    "parameter_longname": name, "parameter_mmax": 1.0, "parameter_mmin": 0.0, "parameter_modmode": 0,
+                                                    "parameter_shortname": name, "parameter_type": 1, "parameter_unitstyle": 0}},
+         "varname": name})
+
+
+def bypass_pill(pw):
+    """the library's bypass: bypass_toggle.js, 18 x 12 at (pw - 22, 5), varname bypass (build_patcher.bypass_jsui_box). 1 = bypassed (red)."""
+    add({"id": "c_bypass", "maxclass": "jsui", "filename": "bypass_toggle.js", "hint": "Bypass", "numinlets": 1, "numoutlets": 1, "outlettype": [""], "presentation": 1,
+         "patching_rect": [pw - 22.0, 5.0, 18.0, 12.0], "presentation_rect": [pw - 22.0, 5.0, 18.0, 12.0], "valuepopuplabel": 1, "varname": "bypass"})
+
+
+def persist(name, x, y, setmsg="set"):
     """control c_<name> -> pattr -> prepend <name> -> js, and pattr -> prepend set -> control"""
     obj("pt_" + name, "pattr f_lfo_" + name, [x, y, 110, 22], 1, 3, ["", "", ""])
     obj("p_" + name, "prepend " + name, [x, y + 30, 90, 22], 1, 1)
-    obj("s_" + name, "prepend set", [x + 100, y + 30, 70, 22], 1, 1)
+    obj("s_" + name, "prepend " + setmsg, [x + 100, y + 30, 90 if setmsg != "set" else 70, 22], 1, 1)
     ln("c_" + name, 0, "pt_" + name, 0); ln("pt_" + name, 0, "p_" + name, 0); ln("p_" + name, 0, "js", 0)
     ln("pt_" + name, 0, "s_" + name, 0); ln("s_" + name, 0, "c_" + name, 0)
 
@@ -85,11 +112,8 @@ for dot_id, y, hint in (("obj-19f", 5.0, "Takes: no vecfield or tensor"), ("obj-
 add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600, 20, 60, 21], "text": "LFO", "fontname": FONT, "fontsize": 12.0,
      "presentation": 1, "presentation_rect": [10.5, 0.0, 50.0, 21.0]})
 # title bar: waveform menu and the enable toggle
-add({"id": "c_waveform", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "outlettype": ["int", "", ""], "fontname": FONT, "fontsize": 9.0, "varname": "waveform",
-     "items": ["Sine", ",", "Triangle", ",", "Sawtooth", ",", "Ramp", ",", "Pulse", ",", "S&H", ",", "Skewed tri", ",", "Stepped"],
-     "patching_rect": [600, 60, 90, 20], "presentation": 1, "presentation_rect": [60, 2, 90, 17]})
-com("l_enable", "on", [600, 90, 20, 16], [292, 3, 16, 14])
-toggle("enable", [308, 3, 15, 15], [630, 90, 20, 20])
+menu("waveform", ["Sine", "Triangle", "Sawtooth", "Ramp", "Pulse", "S&H", "Skewed tri", "Stepped"], [60, 2, 90, 15], [600, 60, 90, 20])
+bypass_pill(W)                                              # the library bypass pill, top right; 1 = the module is held (spec A2)
 # the waveform display (Phase 5): the engine sends range / curve / marker / active on its outlet 1; the jsui holds no shape math
 add({"id": "disp", "maxclass": "jsui", "filename": "f_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 164, 62],
      "presentation": 1, "presentation_rect": [162, 22, 164, 62], "hint": "one cycle of the output, and where it is now"})
@@ -104,8 +128,8 @@ flonum("pw", [58, 102, 44, 16], 0.0, 100.0, [660, 210, 50, 22])
 integer("steps", [108, 102, 44, 16], 1, 64, [720, 210, 50, 22])
 com("l_cycles", "cycles", [780, 190, 40, 16], [158, 88, 44, 14])
 integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
-com("l_bipolar", "bipolar", [900, 190, 40, 16], [268, 88, 40, 14])
-toggle("bipolar", [276, 102, 15, 15], [900, 210, 20, 20])
+com("l_bipolar", "output", [900, 190, 40, 16], [268, 88, 40, 14])
+text_button("bipolar", "Uni", "Bi", [268, 102, 40, 16], [900, 210, 40, 20])
 # row 3 (Phase 3): response curve and the rise / fall smoothing times, secondary number boxes
 for k, (lab, nm) in enumerate((("curve", "curve"), ("rise ms", "rise"), ("fall ms", "fall"))):
     com("l_" + nm, lab, [600 + 60 * k, 250, 40, 16], [8 + 50 * k, 120, 44, 14])
@@ -114,17 +138,9 @@ flonum("rise", [58, 134, 44, 16], 0.0, 5000.0, [660, 270, 50, 22])
 flonum("fall", [108, 134, 44, 16], 0.0, 5000.0, [720, 270, 50, 22])
 
 # rows 4 and 5 (Phase 4): rate mode, note value and BPM; jitter, seed and the restart button
-def menu(name, items, prect, rect):
-    flat = []
-    for it in items:
-        flat += [it, ","]
-    add({"id": "c_" + name, "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "outlettype": ["int", "", ""], "fontname": FONT, "fontsize": 9.0, "varname": name,
-         "items": flat[:-1], "patching_rect": rect, "presentation": 1, "presentation_rect": prect})
-
-
 # the freq range select (vs_lfo's x1 / x10 as a menu on the rate: 0-1 Hz or 0-10 Hz), beside bipolar; the engine keeps the `freq_range 0|1` message
 com("l_freq_range", "freq range", [840, 190, 56, 16], [206, 88, 56, 14])
-menu("freq_range", ["0-1 Hz", "0-10 Hz"], [206, 102, 56, 16], [840, 210, 60, 20])
+menu("freq_range", ["0-1 Hz", "0-10 Hz"], [206, 102, 56, 15], [840, 210, 60, 20])
 NOTES = [b + t for b in ("1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars") for t in ("", " dot", " trip")]
 for k, (lab, nm, x) in enumerate((("rate", "rate_mode", 8), ("note", "note", 58), ("bpm", "bpm", 136))):
     com("l_" + nm, lab, [600 + 60 * k, 310, 40, 16], [x, 152, 44, 14])
@@ -140,8 +156,8 @@ add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "n
 
 # ---- persistence: one plain pattr per setting ----
 y0 = 430
-for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable", "curve", "rise", "fall", "rate_mode", "note", "bpm", "jitter", "seed", "cycles")):
-    persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "bypass", "curve", "rise", "fall", "rate_mode", "note", "bpm", "jitter", "seed", "cycles")):
+    persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5), "setvalueof" if nm == "bypass" else "set")
 
 # ---- engine, outputs, tick ----
 add({"id": "in0", "maxclass": "inlet", "numinlets": 0, "numoutlets": 1, "outlettype": [""], "patching_rect": [20, 20, 30, 30], "comment": "vs_lfo messages and the rest"})
@@ -150,7 +166,7 @@ obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [200, 50, 40
 obj("ld", "loadbang", [200, 90, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [270, 90, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0); ln("dly", 0, "tick", 0)
 msg("refm", "refresh", [270, 120, 60, 22]); ln("dly", 0, "refm", 0); ln("refm", 0, "js", 0)
 # defaults the controls cannot carry themselves (pw 50, steps 8, enable 1); an int into a number box sets and outputs it, so the pattr and engine hear it too
-for k, (nm, v) in enumerate((("pw", 50), ("steps", 8), ("enable", 1), ("bpm", 120), ("seed", 1), ("note", 9), ("cycles", 1))):
+for k, (nm, v) in enumerate((("pw", 50), ("steps", 8), ("bpm", 120), ("seed", 1), ("note", 9), ("cycles", 1))):
     msg("d_" + nm, str(v), [340 + 40 * k, 90, 36, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
 msg("restm", "restart", [20, 400, 60, 22]); ln("restart", 0, "restm", 0); ln("restm", 0, "js", 0)
 obj("tr", "t b f f", [20, 130, 60, 22], 1, 3, ["bang", "float", "float"]); ln("js", 0, "tr", 0)
