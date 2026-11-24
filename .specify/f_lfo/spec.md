@@ -1,7 +1,7 @@
 # Feature Specification: f_lfo
 
 **Created**: 2026-11-23
-**Status**: Draft (not clarified; open questions at the end are Matt's to answer)
+**Status**: Draft, clarified 2026-11-23 (5 questions; see Clarifications). Two defaults are assumptions, listed at the end.
 **Design record**: `ideas/vsynth_lfo_expansion.md` (what `vs_lfo` is today, the reference-device
 survey, the 21 candidate ideas). Companion: `ideas/f_util_envelope.md` (the scalar conditioner;
 slew, sample and hold and quantize live there, not here).
@@ -78,6 +78,7 @@ Phase 0.25 starts the sine a quarter cycle in.
 
 **Acceptance Scenarios**:
 1. **Given** depth 1 and offset 0, **When** a shape runs, **Then** the output matches `vs_lfo`'s 0-1 range.
+   - **Given** `bipolar` on with the same settings, **Then** the output is the same stream rescaled to -1..1, on both outlets.
 2. **Given** depth and offset that would exceed the output range, **When** the shape runs, **Then** the output is clamped (not wrapped) to the range.
 3. **Given** the phase is changed while running, **When** the new value is applied, **Then** the output moves to the new phase without a restart.
 
@@ -140,20 +141,23 @@ bends the output while keeping the endpoints at the window's ends.
 
 ---
 
-### User Story 7 - Tempo-synced rate (Priority: P2)
+### User Story 7 - Rate in Hz, with note values from a tempo you send (Priority: P2)
 
-The rate can be set in free Hz or in a note value of the host tempo (with dotted and triplet).
+The rate is a frequency in Hz that the user sets. As a convenience the user can instead pick a
+note value (with dotted and triplet) and send a BPM; the module turns them into Hz. It never
+reads a global or host clock.
 
-**Why this priority**: Needed for any use against music; not needed for the stream itself.
+**Why this priority**: Rhythmic rates are the main reason to want sync; not needed for the stream.
 
-**Independent Test**: At a known tempo, a quarter-note setting completes one cycle per beat.
+**Independent Test**: Send 120 BPM and pick 1/4: the period is 0.5 s. Switch back to Hz: the rate is the Hz value.
 
-**Verify**: test: `tests/modules/f_lfo/` -> cycles per beat for a table of note values, dotted, triplet; manual: against the host transport in Max
+**Verify**: test: `tests/modules/f_lfo/` -> frequency for a table of BPM, note value, dotted, triplet equals `(BPM / 60) / beats`; manual: Max, a `bpm` message changes the rate
 
 **Acceptance Scenarios**:
-1. **Given** sync at 1/4 and 120 BPM, **When** it runs, **Then** the period is 0.5 s.
-2. **Given** the tempo changes while running, **When** the new tempo arrives, **Then** the period follows without a jump in phase.
-3. **Given** free-Hz mode, **When** the tempo changes, **Then** the rate does not.
+1. **Given** note-value mode at 1/4 and a BPM of 120, **When** it runs, **Then** the period is 0.5 s.
+2. **Given** a new BPM arrives while running, **When** it is applied, **Then** the period follows without a jump in phase.
+3. **Given** Hz mode, **When** a BPM arrives, **Then** the rate does not change.
+4. **Given** note-value mode and no BPM has been sent, **When** it runs, **Then** it uses the default BPM (120, a spec default that can change).
 
 ---
 
@@ -169,7 +173,7 @@ A message or bang on an inlet restarts the cycle at the set phase.
 
 **Acceptance Scenarios**:
 1. **Given** a running LFO, **When** a restart arrives, **Then** the stream returns to its start phase at once.
-2. **Given** the global trigger-reset (`trig_res`) used by the Vsynth family, **When** it fires, **Then** the module either follows it or ignores it, per the answer to question 4.
+2. **Given** the global trigger-reset (`trig_res`) used by the Vsynth family, **When** it fires, **Then** the module ignores it; only its own restart message restarts the cycle (assumption A1).
 
 ---
 
@@ -236,18 +240,20 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **FR-002**: It MUST have a float outlet and a 1x1 float32 texture outlet carrying the same value, the texture no more than one frame behind.
 - **FR-003**: The rate MUST be frame-rate independent: the number of cycles per second set by the user is what the module produces, at any draw rate.
 - **FR-004**: It MUST offer the six `vs_lfo` shapes, in the same order, plus a skewed triangle and a stepped shape.
-- **FR-015**: The stepped shape MUST have a `steps` control (integer count, range per question 8) that changes the number of levels per cycle.
-- **FR-016**: The module MUST have a smoothing stage after the shape and curve, with separate rise and fall times in milliseconds, 0 meaning off, that applies to every shape (P2).
-- **FR-005**: It MUST offer depth, offset and phase; output is clamped to its range.
+- **FR-015**: The stepped shape MUST have a `steps` control (integer, 1 to 64) that changes the number of levels per cycle.
+- **FR-016**: The module MUST have a smoothing stage after the shape and curve, with one rise time and one fall time for the whole module, in milliseconds, 0 meaning off, each from 0 up to a few seconds (upper limit to be set in the plan), applying to every shape (P2). It has no glide-profile choice in v1.
+- **FR-005**: It MUST offer depth, offset and phase; the window is computed in 0..1 and clamped there.
+- **FR-017**: It MUST offer a `bipolar` toggle. Off (default): both outlets carry the 0..1 value. On: both outlets carry `2v - 1` (-1..1), where `v` is the 0..1 value after depth, offset and clamping, so depth and offset mean the same thing in both modes. The texture and the float outlet always carry the same value (FR-002).
 - **FR-006**: It MUST offer a response `curve` that leaves the window's endpoints unchanged.
-- **FR-007**: It MUST offer a free-Hz rate and a tempo-synced rate with dotted and triplet values.
+- **FR-007**: The rate MUST be set in Hz. It MUST also offer note values (dotted and triplet) converted to Hz from a BPM the user sends in (default 120). It MUST NOT read a global or host clock.
 - **FR-008**: It MUST accept a restart message.
 - **FR-009**: It MUST offer jitter with a seed (P3).
 - **FR-010**: It MUST accept `vs_lfo`'s messages: `enable`, `waveform`, `freq`, `pw`, `freq_range`.
 - **FR-011**: All settings MUST persist with the patch and presets.
 - **FR-012**: It MUST show a waveform display with a position marker (P2).
 - **FR-013**: It MUST be registered the way every new patcher is: the `f_modules` menu, the README Patches row, an `unbuilt` `demo_f_lfo` stub row in the README Demos table, a reference doc in `docs/f-reference/` and a helpfile (per `CLAUDE.md`).
-- **FR-014**: Bypass and enable MUST follow the library convention for control modules (question 5).
+- **FR-018**: The plan MUST start by checking whether `build_patcher.py` can express this module; the build route follows from that result (`definition.py` if yes, hand-built with Matt's OK for a baseline entry if no).
+- **FR-014**: Bypass and enable MUST follow the library convention for control modules; a disabled module holds its last output (assumption A2).
 
 ### Non-Functional Requirements
 
@@ -273,10 +279,12 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 ## Edge Cases
 
 - **Rate 0:** the output holds at the phase value; no divide by zero when synced rate is Off.
-- **Tempo of 0 or missing:** sync falls back to the free rate and says so (question 3).
-- **Depth 0:** the output is the offset, constant.
+- **BPM of 0 or negative:** ignored; the last valid BPM stays.
+- **Depth 0:** the output is the offset, constant (in bipolar mode, `2*offset - 1`).
+- **Bipolar on, consumer reading uni:** a consumer that reads the texture as 0..1 will clip or misread negatives; the helpfile says to turn bipolar on only for consumers or scalars that expect -1..1.
+- **Bipolar on, 8-bit consumer path:** negative values need float32; the texture outlet is float32, so it holds.
 - **Window beyond range:** clamped, not wrapped.
-- **Disabled and re-enabled:** the output resumes from where it stopped (recommended), not from phase 0; a restart message is the way back to phase 0.
+- **Disabled and re-enabled:** the output holds its last value while disabled and resumes from where it stopped, not from phase 0; a restart message is the way back to phase 0 (assumption A2).
 - **Stepped with 1 step:** a constant; with a very high count, close to the underlying shape.
 - **Smoothing time longer than a step or half a cycle:** the output never reaches the level and its swing shrinks; this is expected, and the display shows it.
 - **Smoothing with the random shape:** the smoothed output stays inside the window and moves continuously.
@@ -289,13 +297,23 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 
 ---
 
-## Open questions (Matt's to answer; none block P1 stories 1-4)
+## Clarifications
 
-1. **Field output in or out?** Should the multi-value ("field") output be part of `f_lfo` (a mode or extra outlets) or a module of its own? Out of v1 either way.
-2. **Output range.** Do modulation consumers in this library expect 0-1 or -1..1? Decides whether v1 needs a bipolar option, or whether depth and offset cover it.
-3. **Beat source.** What is the tempo/clock source for sync in this library (the global `vs_ntime`, the host transport, or a value sent in)? Not checked this session.
-4. **`trig_res`.** Should a restart also follow the family's global trigger-reset, or only the module's own restart message?
-5. **Enable.** When disabled, should the output hold, go to the offset, or go to 0? Spec recommends hold (see Edge Cases).
-6. **One-shot generator.** An `f_lfo` mode, a separate small module, or later? (Carried from the ideas note.)
-7. **Build route.** Built from a `definition.py` through `build_patcher.py`, or a hand-built utility like `f_util_vary` (`out_of_scope` in `tests/build/drift_baseline.json`)? A plan-phase decision, but it affects how the display is specified.
-8. **Smoothing and steps (from Matt, 2026-11-23).** Story 11 now reads "round and shape the steps" as the slew stage (separate rise and fall times, in milliseconds, on any shape). Three details to confirm: (a) the `steps` range (spec proposes 1 to 64); (b) should the times be one pair for the whole module, as written, or also a curve for the glide's profile? (c) is "shape" met by separate rise and fall, or did you want a profile choice (linear, ease-in-out) as well?
+### Session 2026-11-23
+
+- Q: Output range: 0..1 only, or bipolar? -> A: B. 0..1 by default, plus a `bipolar` toggle that makes both outlets -1..1 (Matt chose it over 0..1-only, which matched the existing consumers' uni/bi switch, e.g. `lmode` in `f_wave_field`). Rescale is applied last, so depth and offset are unchanged in meaning.
+- Q: Where does tempo-synced rate get its beat? -> A: Not from a clock. Rate is set in Hz (the global clock does not help here); note values are kept as a convenience converted to Hz from a BPM the user sends in (B, recommended). No dependency on `vs_ntime`, `vs_sync_time` or the host transport.
+- Q: `steps` range and smoothing details? -> A: yes (recommended): `steps` 1 to 64; one rise time and one fall time for the whole module (0 to a few seconds); no glide-profile choice in v1.
+- Q: Build route? -> A: C. Try `definition.py` through `build_patcher.py` first; if the builder cannot express a CPU-engine module with a display, fall back to a hand-built utility (like `f_util_vary`) and say so in the plan. The first plan task is that check. A fallback adds the module to `tests/build/drift_baseline.json`, which is meant to shrink, so it needs Matt's OK at that point.
+- Q: Multi-value (field) output and one-shot generator: in `f_lfo` v1, with reserved hooks? -> A: yes, defer both; no reserved outlets or mode slots. Each is a later decision (a module of its own or a mode, when its design is settled).
+
+---
+
+## Assumptions (defaults taken without asking; change freely)
+
+- **A1. `trig_res`:** the module ignores the family's global trigger-reset; only its own restart message restarts it. (The `vs_lfo` patcher shows no reader of `trig_res`; `vs_wfg_3` sends it on load. Inferred from reading, not run.)
+- **A2. Enable:** a disabled module holds its last output value and resumes from there.
+
+## Open questions
+
+None. Outstanding items below the question limit are plan-phase work: the upper limit for the rise and fall times (FR-016), the builder check (FR-018), and the display's drawing details.
