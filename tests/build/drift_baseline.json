@@ -47,6 +47,10 @@
    "reason": "js-driven CPU luminance profiler (moduleSize/profile_rows/profile_cols js plus live.* controls); not expressible in the schema. Its stale definition.py (1 June, failed to build) was deleted on purpose on 2026-10-05; it is in git history.",
    "status": "out_of_scope"
   },
+  "f_lfo": {
+   "reason": "Hand-built control utility (js engine f_lfo.js, float and 1x1 texture outlets from a jit.matrix; no jit.gl.pix codebox, so the schema cannot express it: builder check, .specify/f_lfo/tasks.md T003). Source: src/f_lfo/build_lfo_patcher.py. Entry approved in advance by Matt 2026-11-23 (plan ADR-7).",
+   "status": "out_of_scope"
+  },
   "f_util_vary": {
    "reason": "Hand-built control utility (js engine f_util_vary.js, scripted per-row bpatchers (f_util_vary_row), live.dial strip, multislider); no jit.gl.pix codebox, so the schema cannot express it. Source: src/f_util_vary/build_vary_patcher.py; spec in .specify/stable/f_util_vary/.",
    "status": "out_of_scope"
