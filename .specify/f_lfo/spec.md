@@ -86,7 +86,7 @@ Phase 0.25 starts the sine a quarter cycle in.
 
 ### User Story 4 - More shapes (Priority: P1)
 
-The shape menu has Sine, Pulse, S&H, a skewed triangle and a stepped shape (`vs_lfo`'s Triangle, Sawtooth and Ramp were removed by Matt, 2026-11-23, since the skewed triangle gives them through `pw`; see A5). The skewed triangle's (the pulse-width
+The shape menu has Sine, Triangle, Pulse, Stepped, Wobble and Drunk (a Triangle whose `pw` skews it, replacing `vs_lfo`'s Triangle, Sawtooth and Ramp) (`vs_lfo`'s Triangle, Sawtooth and Ramp were removed by Matt, 2026-11-23, since the skewed triangle gives them through `pw`; see A5). The skewed triangle's (the pulse-width
 control sets the skew) and a stepped shape whose number of steps the user sets with a
 `steps` control.
 
@@ -239,7 +239,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **FR-001**: The module MUST compute its value on the CPU, with no GPU read-back anywhere in the scalar path.
 - **FR-002**: It MUST have a float outlet and a 1x1 float32 texture outlet carrying the same value, the texture no more than one frame behind.
 - **FR-003**: The rate MUST be frame-rate independent: the number of cycles per second set by the user is what the module produces, at any draw rate.
-- **FR-004**: It MUST offer Sine, Pulse, S&H, a skewed triangle and a stepped shape, in that order (index 0-4). (Was: the six `vs_lfo` shapes in `vs_lfo`'s order plus two; changed by Matt 2026-11-23, A5.)
+- **FR-004**: It MUST offer Sine, Triangle (skewable by `pw`), Pulse, Stepped, Wobble and Drunk, in that order (index 0-5). (Was: the six `vs_lfo` shapes in `vs_lfo`'s order plus two; changed by Matt 2026-11-23, A5.)
 - **FR-015**: The stepped shape MUST have a `steps` control (integer, 1 to 64) that changes the number of levels per cycle.
 - **FR-016**: The module MUST have a smoothing stage after the shape and curve, with one rise time and one fall time for the whole module, in milliseconds, 0 meaning off, each from 0 up to a few seconds (upper limit to be set in the plan), applying to every shape (P2). It has no glide-profile choice in v1.
 - **FR-005**: It MUST offer depth, offset and phase; the window is computed in 0..1 and clamped there.
@@ -324,6 +324,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **A4. The sixth shape is S&H** (sample and hold of random values), per `vs_lfo`'s menu (Sine, Triangle, Sawtooth, Ramp, Pulse, S&H), not "random" or "empty" as the first draft called it.
 - **A5. Triangle, Sawtooth and Ramp are removed (Matt, 2026-11-23).** The skewed triangle at `pw` 100 is the Sawtooth, at 0 the Ramp, at 50 a Triangle that starts a quarter cycle off `vs_lfo`'s (`phase` 0.25 matches it). Consequence: `waveform` indices are 0 Sine, 1 Pulse, 2 S&H, 3 Skewed triangle, 4 Stepped, so they no longer match `vs_lfo`'s, and story 10's index promise is withdrawn for `waveform`; the other four messages keep their meaning.
 - **A6. `phase` shifts the display (Matt, 2026-11-23).** The displayed curve is shifted left or right by `phase`; the marker is the position in the period and sits on the curve.
+- **A7. Menu reordered, S&H dropped, Wobble and Drunk added (Matt, 2026-11-23).** The menu is 0 Sine, 1 Triangle, 2 Pulse, 3 Stepped, 4 Wobble, 5 Drunk. S&H is removed (Matt: "Drop it"). Wobble: random points in 0..1, one per shape cycle, glided between with a cosine (Matt chose "smooth random"). Drunk: the same glide over a bounded random walk (my reading of "drunk walk": a step of up to 0.35 of the range, reflected at the ends). Both use the module's seeded stream, so `seed` and `restart` repeat them; `pw` does nothing on them.
 
 ## Open questions
 
