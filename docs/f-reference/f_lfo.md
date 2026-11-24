@@ -1,0 +1,96 @@
+# f_lfo
+
+A CPU low-frequency oscillator for control work. Its main job is to **stream a float that drives
+other parameters**; the same value also leaves a second outlet as a 1x1 float32 texture, so it can
+stand in for `vs_lfo` on a modulation inlet. The value is computed in a Max `js` object, so there is
+no GPU read-back and the module keeps state between frames (smoothing, S&H, jitter).
+
+Written from `package/javascript/f_lfo.js`, `package/javascript/f_lfo_display.js`, the builder
+`src/f_lfo/build_lfo_patcher.py` and `.specify/f_lfo/{spec,plan,tasks}.md`, offline, 2026-11-23
+(Claude). Status: the math passes an offline Node check; the patcher, the texture outlet, the
+display and the feel have been looked at in Max only in part (see "Status").
+
+---
+
+## Inputs and outputs
+
+- **Inlet 0**: control messages (below). A `tick` message advances the oscillator; the patcher sends
+  one on every `r draw`.
+- **Outlet 0**: texture, 1x1 float32, RGB all equal to the value, alpha 1 (inferred, not checked).
+- **Outlet 1**: float, the same value. (Same order as `vs_lfo`: texture, then data.)
+
+The float is sent first, then the texture is made from it, so the texture is at most one frame behind.
+
+## Messages
+
+The five `vs_lfo` messages keep their meaning, so a patch can switch over by renaming the object.
+
+| Message | Range / default | Effect |
+|---|---|---|
+| `enable` | 0 / 1, default 1 | off: no output, the last value stays; on: resumes from where it stopped, no jump |
+| `waveform` | 0-7, default 0 | 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the `vs_lfo` six, same order), 6 Skewed triangle, 7 Stepped |
+| `freq` | Hz, default 1 | rate; clamped to the active range |
+| `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz |
+| `pw` | 0-100 percent, default 50 | Pulse duty; the Skewed triangle's rising share (50 is symmetric); unused on every other shape, Triangle included |
+| `steps` | 1-64, default 8 | Stepped levels, `k / (steps - 1)`; 1 step is 0.5 |
+| `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
+| `phase` | 0-1, default 0 | start offset in cycles; changing it while running moves the output with no restart |
+| `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
+| `curve` | -1 to 1, default 0 | `v ^ (4 ^ curve)` on the 0..1 shape: 0 is the identity, the endpoints stay fixed |
+| `rise`, `fall` | 0-5000 ms, default 0 | one-pole smoothing: `rise` for upward movement, `fall` for downward; 0 is instant |
+| `rate_mode` | `hz` / `note` (or 0 / 1) | rate from `freq`, or from a note value and a BPM |
+| `note` | 0-26, default 9 | `3 * base + type`; base 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2, 4, 8 bars; type straight, dotted (x1.5 length), triplet (x2/3) |
+| `bpm` | > 0, default 120 | sent in; 0 or less is ignored; the module never reads a clock |
+| `restart` | | phase back to `phase`; S&H and jitter reseeded from `seed` |
+| `jitter` | 0-1, default 0 | each cycle's length is `1 + jitter * u`, u in -1..1, floored at 0.1 |
+| `seed` | integer, default 1 | seeds S&H and jitter |
+| `refresh` | | resend the display's state |
+
+## Order of operations
+
+phase, then shape (0..1), then `curve`, then smoothing, then the window (depth, offset), then `bipolar`.
+Smoothing works on the 0..1 shape, so `rise` and `fall` mean the same time whatever the depth.
+
+## Rate
+
+Frame-rate independent: each tick measures the elapsed time (clamped to 250 ms, so a stall does not
+jump) and adds `dt * freq` to a wrapped phase, so the period holds at any draw rate. In note mode
+`freq = (bpm / 60) / beats`; a BPM change alters only the increment, so the phase does not jump.
+
+## Display
+
+The jsui draws one cycle of the output window and a marker at the current position. It draws the
+shape before smoothing, so rounded steps are not drawn. The display holds no math: the engine sends
+`range`, `curve` (128 points), `marker` and `active`.
+
+## Settings and presets
+
+Every setting has a plain `pattr f_lfo_<name>`, so the host `pattrstorage` (the Vsynth presets
+module) saves it with a preset and a recall moves the control. Values do not survive a plain save
+and reopen of an unembedded patch (the `f_util_vary` finding).
+
+## Notes and caveats
+
+- **Bipolar and texture consumers.** With `bipolar` on, the texture carries -1..1. A consumer that
+  reads the texture as 0..1 will clip. Turn it on only for consumers that expect -1..1.
+- **S&H is not 8-bit.** `vs_lfo`'s S&H takes random bytes (inferred); this one draws full floats.
+- **Pulse edge.** `vs_lfo`'s pulse has a smoothstep edge about 0.001 of a cycle wide; this one is a hard step.
+- **Freq dial.** The dial shows 0-10; with `x10` off the engine clamps to 1 Hz.
+- **Jitter** has its own random stream, so it never changes the S&H values.
+- A `seed` message mid-run redraws the S&H held value (a step) but not the phase.
+- `trig_res` (the family's global reset) is ignored; only `restart` restarts it.
+- Not built: multi-value outputs, one-shot or ADSR behavior, a texture inlet for FM or PM.
+
+## Status
+
+- Offline, by Claude: `tests/modules/f_lfo/test_lfo_engine.py` (the engine, with a fake clock),
+  `tests/build/test_drift.py`.
+- Live, by Matt, 2026-11-23: the display fills its box (after a sizing fix).
+- Not yet looked at: the float and texture outlets against `vs_lfo`, preset recall, two copies in
+  one patch, note rate and restart, rounding the steps, and the texture-outlet bench (not written).
+
+## References
+
+Designed in development; no outside code. The six `vs_lfo` shapes follow the formulas read from
+Vsynth's own `vs_lfo` gens (used as a behavioral reference, not copied). The one-pole smoother
+`a = 1 - exp(-dt / tau)` is standard.

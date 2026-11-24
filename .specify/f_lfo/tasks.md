@@ -215,13 +215,17 @@ Readings: the curve is the output window (shape, then window, then bipolar) over
 
 **Purpose**: the library's usual deliverables for a new patcher (FR-013).
 
-- [ ] T060 Add `f_lfo` to the Patterns category in `src/f_modules/menu.py` and run `build/py.sh build/generate_menu.py` (`--check` first).
-- [ ] T061 [P] Add the README Patches row (description 110 characters or fewer) and run `build/py.sh build/generate_launch.py` (`CLAUDE.md`, "Editing the README Patches table").
-- [ ] T062 [P] Add an `unbuilt` stub row `demo_f_lfo` (Modules column `f_lfo`) to the README Demos table.
-- [ ] T063 [P] Write `docs/f-reference/f_lfo.md` (interface, parameters, the bipolar and texture-reading caveats, one frame of texture lag).
-- [ ] T064 Write `package/help/f_lfo.maxhelp` in a Claude session using the `f-helpfile` skill; it must say what the module is for (driving a scalar) and show the swap from `vs_lfo`.
+- [x] T060 Add `f_lfo` to the Patterns category in `src/f_modules/menu.py` and run `build/py.sh build/generate_menu.py` (`--check` first).
+- [x] T061 [P] Add the README Patches row (description 110 characters or fewer) and run `build/py.sh build/generate_launch.py` (`CLAUDE.md`, "Editing the README Patches table").
+- [x] T062 [P] Add an `unbuilt` stub row `demo_f_lfo` (Modules column `f_lfo`) to the README Demos table.
+- [x] T063 [P] Write `docs/f-reference/f_lfo.md` (interface, parameters, the bipolar and texture-reading caveats, one frame of texture lag).
+- [x] T064 Write `package/help/f_lfo.maxhelp` in a Claude session using the `f-helpfile` skill; it must say what the module is for (driving a scalar) and show the swap from `vs_lfo`.
 - [ ] T065 Run the `module-preflight` checklist; record the result.
 - [ ] T066 Reconcile per `CLAUDE.md` Claims: grep `.specify/gates.md`, `.specify/plan.md` and this file; update the START HERE block in `HANDOFF.md` and the gates rows touched (`G-menu`); with Matt's go run `tests/run.sh -q tests/build/test_gates.py`.
+
+**Phase 6 status (offline by Claude, 2026-11-23):** T060 (menu entry `("LFO", "lfo", N)` under Patterns, `generate_menu.py` run; `f_addmod.js` now has `"lfo": [330, 224]`), T061 (README row, 95 characters; `generate_launch.py` run: 62 modules, 51 clickable), T062 (`demo_f_lfo` stub row), T063 (`docs/f-reference/f_lfo.md`) and T064 (`package/help/f_lfo.maxhelp`, adapted from the `f_util_vary` helpfile: left column text, the module bpatcher at its 330 x 224 footprint, a float number box on outlet 1, a `qmetro` that sends `draw`) are ticked as written; **no test was run, and the helpfile was not opened in Max.** The helpfile has no `vs_preview` on the texture outlet (inferred that a 1x1 texture there would show nothing useful; not tried), so the texture outlet is explained in a comment only.
+**T065 preflight (not ticked).** Part 1, by reading: drift entry exists (`out_of_scope`, T026 passed); README row, doc and helpfile exist; the helpfile box (330 x 224) equals the presentation footprint (bounding box of the presentation rects: 330 x 224, read from the builder); bypass: n/a (no bypass, the module has `enable`). Not run: `test_launch.py`, the menu test, `generate_menu.py --check`, `test_module_contracts.py` (the `NOT_APPLICABLE` row), and the whole-suite patcher tests that may expect a Patches row or a demo row (both rows now exist). Part 2 (open in Max, the digest says what it is for, caveats carried) is Matt's: the digest was written from `docs/f-reference/f_lfo.md`'s framing and says what it is for; status caveats are in the doc's Status section but not in the helpfile digest (it does not say the display and outlets are partly unlooked-at).
+**T066 reconcile (not ticked).** Grep of `.specify/gates.md`, `.specify/plan.md` and this file for `f_lfo`: gates had no row (the `G-menu` row now names `f_lfo` under Patterns, provisional); `plan.md` had nothing (Active item 8 and an Owed to Matt line added); this file is the record. `test_gates.py` not run.
 
 **Checkpoint**: preflight passes; drift and launch tests green (with go). Commit.
 **Verify**: command: `tests/run.sh -q tests/build/test_drift.py tests/build/test_launch.py` -> pass (with Matt's go); manual: the helpfile says what the module is for.

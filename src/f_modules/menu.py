@@ -44,6 +44,7 @@ CATEGORIES = [
         ("Chladni", "chladni", V),
         ("Grain", "grain", N),
         ("Kuramoto-Sivashinsky", "ks", N),
+        ("LFO", "lfo", N),
         ("Masonry", "masonry", N),
         ("Ngon", "ngon", N),
         ("Quasi", "quasi", V),
