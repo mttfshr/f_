@@ -193,12 +193,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						490.0,
-						330.0,
-						260.0,
+						406.0,
+						262.0,
+						355.0,
 						22.0
 					],
-					"text": "float out (outlet 1): the value that drives other controls",
+					"text": "float out (outlet 1): drives other controls",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -251,8 +251,8 @@
 						"bang"
 					],
 					"patching_rect": [
-						420.0,
-						330.0,
+						338.0,
+						262.0,
 						60.0,
 						22.0
 					],
@@ -276,7 +276,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						338.0,
-						372.0,
+						296.0,
 						380.0,
 						40.0
 					],
@@ -375,6 +375,36 @@
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-5",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "vs_preview.maxpat",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338.0,
+						340.0,
+						236.0,
+						249.0
+					],
+					"viewvisibility": 1
+				}
 			}
 		],
 		"lines": [
@@ -410,6 +440,18 @@
 					],
 					"destination": [
 						"d-s",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d-4",
+						0
+					],
+					"destination": [
+						"d-5",
 						0
 					]
 				}
