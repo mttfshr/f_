@@ -257,6 +257,8 @@ Readings: the curve is the output window (shape, then window, then bipolar) over
 
 **Stepped now steps down as well as up (Matt, live, 2026-11-23: "only seems to step up not down"; offline by Claude):** it was the rising ramp cut into levels, so it stepped up and then jumped back at the wrap. It is now the Triangle (with `pw`) cut into `steps` levels: up during the rise, down during the fall; at `pw` 100 it is exactly the old up-only staircase, at 0 down-only. Checks updated (the new up-then-down case, the pw 100 and 0 cases, the level counts, and the earlier expectations that assumed an up-only staircase); **not run**. This changes spec story 4's wording ("N distinct levels per cycle" still holds) and makes `pw` act on Stepped.
 
+**`steps` on every shape, Stepped removed as a shape (Matt, 2026-11-23, after he saw the Triangle-based Stepped "much better"; asked and answered: remove Stepped, apply to every shape; offline by Claude, spec A10):** the menu is 0 Sine, 1 Triangle, 2 Pulse, 3 Wobble, 4 Drunk; `steps` is 0-64, default 0 (off), applied after the shape and before `curve`; on Pulse it changes nothing. The panel menu has five entries and the `steps` box starts at 0 (no loadbang push). The check was updated (Stepped cases moved to the Triangle with `steps`, the index cases, new cases for steps on Sine, Triangle, Pulse and Wobble, and steps before curve); **not run**. Two earlier ticks (T013's stepped shape) stand as history.
+
 **Checkpoint**: preflight passes; drift and launch tests green (with go). Commit.
 **Verify**: command: `tests/run.sh -q tests/build/test_drift.py tests/build/test_launch.py` -> pass (with Matt's go); manual: the helpfile says what the module is for.
 

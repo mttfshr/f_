@@ -29,12 +29,12 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 |---|---|---|
 | `bypass` | 0 / 1, default 0 | the library's bypass pill (top right of the panel): 1 holds the module, the same as `enable 0` |
 | `enable` | 0 / 1, default 1 | `vs_lfo`'s message; off: no output, the last value stays; on: resumes from where it stopped, no jump |
-| `waveform` | 0-5, default 0 | 0 Sine, 1 Triangle, 2 Pulse, 3 Stepped (the Triangle cut into `steps` levels, so it steps up and then down; `pw` 100 gives an up-only staircase, 0 a down-only one), 4 Wobble, 5 Drunk. Wobble is random points glided between with a cosine; Drunk is the same glide over a bounded random walk (each point a step of up to 0.35 of the range from the last, reflected at 0 and 1). The timing is irregular too: each segment between points is 0.5 to 1.5 times the nominal length (1 / (`freq` x `cycles`)), a fresh random length per segment, so the mean is the nominal period; `phase` and `pw` do nothing on them. `vs_lfo`'s Triangle, Sawtooth, Ramp and S&H are gone (Matt, 2026-11-23): the Triangle at `pw` 100 is a saw, at 0 a ramp, at 50 a symmetric triangle that starts a quarter cycle off `vs_lfo`'s (`phase` can match it); so **the indices differ from `vs_lfo`'s** and a swapped-in patch must renumber `waveform` |
+| `waveform` | 0-4, default 0 | 0 Sine, 1 Triangle, 2 Pulse, 3 Wobble, 4 Drunk. Wobble is random points glided between with a cosine; Drunk is the same glide over a bounded random walk (each point a step of up to 0.35 of the range from the last, reflected at 0 and 1). The timing is irregular too: each segment between points is 0.5 to 1.5 times the nominal length (1 / (`freq` x `cycles`)), a fresh random length per segment, so the mean is the nominal period; `phase` and `pw` do nothing on them. `vs_lfo`'s Triangle, Sawtooth, Ramp and S&H are gone, and so is a separate Stepped (`steps` on the Triangle is it) (Matt, 2026-11-23): the Triangle at `pw` 100 is a saw, at 0 a ramp, at 50 a symmetric triangle that starts a quarter cycle off `vs_lfo`'s (`phase` can match it); so **the indices differ from `vs_lfo`'s** and a swapped-in patch must renumber `waveform` |
 | `freq` | Hz, default 1 | rate; clamped to the active range |
 | `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a menu beside bipolar, not a toggle) |
-| `pw` | 0-100 percent, default 50 | a skew, the rising share of the cycle: the Triangle's rise; the Pulse's duty; the Sine's rise (cosine-eased trough to peak over `pw` percent of the cycle, the fall over the rest; it still starts at the midline falling, and 50 is exactly `vs_lfo`'s sine, so a patch at the default is unchanged); the Stepped shape's rise (it is a quantized Triangle); unused on Wobble and Drunk |
-| `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. Stepped's `steps` follows the shape cycle; for Wobble and Drunk it sets the nominal segment length |
-| `steps` | 1-64, default 8 | Stepped levels, `k / (steps - 1)`, each held for an equal share of the rise and of the fall; 1 step is 0.5 |
+| `pw` | 0-100 percent, default 50 | a skew, the rising share of the cycle: the Triangle's rise; the Pulse's duty; the Sine's rise (cosine-eased trough to peak over `pw` percent of the cycle, the fall over the rest; it still starts at the midline falling, and 50 is exactly `vs_lfo`'s sine, so a patch at the default is unchanged); unused on Wobble and Drunk |
+| `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. for Wobble and Drunk it sets the nominal segment length |
+| `steps` | 0-64, default 0 | cuts any shape into that many levels `k / (steps - 1)`, each held for an equal share of the 0..1 value; 0 is off (smooth), 1 is a constant 0.5; applied before `curve`. On the Triangle it steps up and then down (`pw` 100 an up-only staircase, 0 down-only); on Pulse it changes nothing (two levels already); on Wobble and Drunk it steps the glide |
 | `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
 | `phase` | 0-1, default 0 | start offset in shape cycles; changing it while running moves the output with no restart, and shifts the displayed curve left or right |
 | `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
@@ -47,7 +47,7 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 
 ## Order of operations
 
-phase and `cycles` (the shape phase is `period phase * cycles + phase`), then shape (0..1), then `curve`, then the window (depth, offset), then `bipolar`.
+phase and `cycles` (the shape phase is `period phase * cycles + phase`), then shape (0..1), then `steps`, then `curve`, then the window (depth, offset), then `bipolar`.
 
 ## Rate
 

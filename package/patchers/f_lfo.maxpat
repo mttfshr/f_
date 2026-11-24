@@ -175,7 +175,6 @@
 								"Sine",
 								"Triangle",
 								"Pulse",
-								"Stepped",
 								"Wobble",
 								"Drunk"
 							],
@@ -185,7 +184,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "waveform",
-							"parameter_mmax": 5.0,
+							"parameter_mmax": 4.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "waveform",
@@ -588,13 +587,13 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								8.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "steps",
 							"parameter_mmax": 64.0,
-							"parameter_mmin": 1.0,
+							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "steps",
 							"parameter_type": 1,
@@ -2238,26 +2237,6 @@
 			},
 			{
 				"box": {
-					"id": "d_steps",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						380,
-						90,
-						36,
-						22
-					],
-					"text": "8",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0
-				}
-			},
-			{
-				"box": {
 					"id": "d_bpm",
 					"maxclass": "message",
 					"numinlets": 2,
@@ -2266,7 +2245,7 @@
 						""
 					],
 					"patching_rect": [
-						420,
+						380,
 						90,
 						36,
 						22
@@ -2286,7 +2265,7 @@
 						""
 					],
 					"patching_rect": [
-						460,
+						420,
 						90,
 						36,
 						22
@@ -2306,7 +2285,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						460,
 						90,
 						36,
 						22
@@ -2326,7 +2305,7 @@
 						""
 					],
 					"patching_rect": [
-						540,
+						500,
 						90,
 						36,
 						22
@@ -3506,30 +3485,6 @@
 					],
 					"destination": [
 						"c_pw",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"ld",
-						0
-					],
-					"destination": [
-						"d_steps",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"d_steps",
-						0
-					],
-					"destination": [
-						"c_steps",
 						0
 					]
 				}
