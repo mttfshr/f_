@@ -213,8 +213,8 @@ assert.deepStrictEqual(lastOf(c, "active").slice(2), [1], "active 1");
 c.msg("depth", 0.5); c.msg("offset", 0.25); cv = lastOf(c, "curve")[2]; near(Math.min.apply(null, cv), 0, 1e-9, "curve follows the window: min 0"); near(Math.max.apply(null, cv), 0.5, 1e-2, "max 0.5");
 c.msg("bipolar", 1); cv = lastOf(c, "curve")[2]; assert.deepStrictEqual(lastOf(c, "range").slice(2), [-1, 1], "bipolar axis"); near(cv[0], -1, 1e-9, "bipolar curve starts at -1");
 c.msg("bipolar", 0); c.msg("depth", 1); c.msg("offset", 0.5);
-c.msg("waveform", 1); c.msg("steps", 4); cv = lastOf(c, "curve")[2]; assert(cv.indexOf(0) >= 0 && cv.indexOf(1) >= 0 && new Set(cv).size > 3, "a Triangle in 4 steps draws flat plateaus (0 and 1 appear exactly) and rounded moves between them");
-c.msg("waveform", 0); c.msg("pw", 50); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) near(cv[i], REF[0](Math.min(i / 127, 1 - 1e-9)), 1e-12, "sine curve point " + i);
+c.msg("waveform", 1); c.msg("steps", 4); cv = lastOf(c, "curve")[2]; assert(cv.indexOf(0) >= 0 && cv.indexOf(0.75) >= 0 && new Set(cv).size > 3, "a rising saw (Triangle at pw 100) in 4 steps draws flat plateaus (its slot-start values 0 and 0.75 appear exactly; it never reaches 1) and rounded moves between them");
+c.msg("waveform", 0); c.msg("pw", 50); c.msg("steps", 0); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) near(cv[i], REF[0](Math.min(i / 127, 1 - 1e-9)), 1e-12, "sine curve point " + i);
 var nc = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("freq", 2); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, nc, "a rate change does not resend the curve"); c.msg("phase", 0.3); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, nc + 1, "a phase change does (the curve shifts)");
 c.msg("phase", 0); c.dout.length = 0; var ov = c.tick(); var mk = lastOf(c, "marker"); assert(mk && Math.abs(mk[2] - 0) < 1e-9 && Math.abs(mk[3] - ov) < 1e-12, "marker is [p, output value]");
 c.msg("phase", 0.25); c.tick(0); mk = lastOf(c, "marker"); near(mk[2], 0, 1e-9, "the marker is the position in the period; the phase shifts the curve instead");
@@ -308,7 +308,7 @@ c = load(); c.saw(); var n0 = c.dout.filter(function (x) { return x[1] === "curv
 // ripple: v + 0.25 * amount * sin(2 pi rp), rp advancing at ripple_rate Hz from the ticks' dt; the saw at freq 0 holds v
 c = load(); c.saw(); c.msg("freq", 0); c.msg("depth", 1); c.msg("offset", 0.5); c.msg("phase", 0.5); c.tick();
 near(c.tick(0), 0.5, 1e-12, "ripple 0 changes nothing"); c.msg("ripple", 1); c.msg("ripple_rate", 1); near(c.tick(0), 0.5, 1e-12, "rp starts at 0: sin 0");
-near(c.tick(250), 0.5 + 0.25, 1e-9, "a quarter ripple cycle later: +0.25 at amount 1"); near(c.tick(500), 0.5 - 0.25, 1e-9, "three quarters: -0.25"); near(c.tick(250), 0.5, 1e-9, "a whole cycle: back");
+near(c.tick(250), 0.5 + 0.25, 1e-9, "a quarter ripple cycle later: +0.25 at amount 1"); near(c.tick(250), 0.5, 1e-9, "half a ripple cycle: back at the center (a tick is clamped to 250 ms, so each step is 250)"); near(c.tick(250), 0.5 - 0.25, 1e-9, "three quarters: -0.25"); near(c.tick(250), 0.5, 1e-9, "a whole cycle: back");
 c.msg("ripple", 0.4); c.tick(250); near(c.tick(0), 0.5 + 0.25 * 0.4, 1e-9, "amount scales the swing");
 c.msg("ripple_rate", 4); c.msg("restart"); c.msg("phase", 0.5); near(c.tick(0), 0.5, 1e-9, "restart zeroes the ripple clock"); near(c.tick(62.5), 0.5 + 0.25 * 0.4, 1e-9, "ripple_rate 4 Hz: a quarter cycle in 62.5 ms");
 c = load(); c.msg("waveform", 2); c.msg("freq", 0); c.msg("ripple", 1); c.msg("ripple_rate", 1); c.tick(); c.tick(250); assert(c.tick(0) <= 1, "ripple clamps to 1 on a high Pulse"); near(c.tick(0), 1, 1e-12, "(high plus ripple stays at 1)");
