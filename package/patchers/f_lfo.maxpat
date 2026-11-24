@@ -173,10 +173,11 @@
 						"valueof": {
 							"parameter_enum": [
 								"Sine",
+								"Triangle",
 								"Pulse",
-								"S&H",
-								"Skewed tri",
-								"Stepped"
+								"Stepped",
+								"Wobble",
+								"Drunk"
 							],
 							"parameter_initial": [
 								0.0
@@ -184,7 +185,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "waveform",
-							"parameter_mmax": 4.0,
+							"parameter_mmax": 5.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "waveform",
