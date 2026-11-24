@@ -12,6 +12,11 @@
 //   phase <0..1>                  start offset in cycles
 //   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
 //   rise <ms>, fall <ms>          one-pole smoothing after the shape and curve, before the window; 0 is off (instant), 0-5000 ms; rise applies upward, fall downward
+//   rate_mode hz|note (or 0|1)   Hz from `freq`, or from a note value and the BPM sent in (never a clock)
+//   note <0..26>                  index = 3 * base + type; base 0-8: 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2, 4, 8 bars; type 0 straight, 1 dotted (x1.5 length), 2 triplet (x2/3). Default 9 (1/4)
+//   bpm <n>                       default 120; 0 or less is ignored. freq = (bpm / 60) / beats, a quarter being one beat
+//   restart                       phase back to the `phase` setting; S&H and the jitter stream reseeded from `seed` (so a restart repeats the stream); smoothing keeps its state
+//   jitter <0..1>                 each cycle's length is 1 + jitter * u (u in -1..1 from a seeded stream of its own), floored at 0.1; 0 is exact
 //   bipolar 0|1                   2v - 1 on the final value
 //   seed <int>                    seeds the S&H stream (and redraws the held value)
 //   refresh                       resend the display's state (curve, range, active)
@@ -29,15 +34,20 @@ function anything() {
   catch (e) { post("f_lfo: error handling '" + messagename + "': " + e + "\n"); }
 }
 var V = (function () {
-var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, curve: 0, rise: 0, fall: 0, phase: 0, bipolar: 0, seed: 1};
-var acc = 0, last = null, held = 0, rng = {s: 1}, y = 0, haveY = false, out = null, needCurve = true, NPTS = 128;
+var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, curve: 0, rise: 0, fall: 0, rate_mode: 0, note: 9, bpm: 120, jitter: 0, phase: 0, bipolar: 0, seed: 1};
+var acc = 0, last = null, held = 0, rng = {s: 1}, jrng = {s: 1}, cycleLen = 1, y = 0, haveY = false, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function now() { return (new Date()).getTime(); }
 function nxt(r) { r.s = (r.s * 1664525 + 1013904223) % 4294967296; return r.s / 4294967296; }   // LCG as f_util_vary
 function mul32(a, b) { return ((((a >>> 16) * b) % 65536) * 65536 + (a & 65535) * b) % 4294967296; }
-function reseed() { rng = {s: mul32(S.seed >>> 0, 2654435761) || 1}; for (var i = 0; i < 3; i++) nxt(rng); held = nxt(rng); }
+var BEATS = [0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32];
+function rate() {                                            // Hz: from the note and BPM, or the `freq` dial within its range
+  if (S.rate_mode) { var b = BEATS[Math.floor(S.note / 3)], t = S.note % 3; if (t === 1) b *= 1.5; else if (t === 2) b *= 2 / 3; return Math.min(1000, (S.bpm / 60) / b); }
+  return clamp(S.freq, 0, S.freq_range ? 10 : 1);
+}
+function reseed() { rng = {s: mul32(S.seed >>> 0, 2654435761) || 1}; for (var i = 0; i < 3; i++) nxt(rng); held = nxt(rng); jrng = {s: mul32((S.seed >>> 0) + 1013904223, 2246822519) || 1}; for (i = 0; i < 3; i++) nxt(jrng); }
 
 function shape(p) {                                           // p in [0,1) -> 0..1
   var w = S.waveform, d = S.pw / 100, k;
@@ -78,14 +88,18 @@ function tick() {
   if (!S.enable) return;
   var t = now(), dt = last === null ? 0 : clamp(t - last, 0, DT_MAX);
   last = t;
-  var f = clamp(S.freq, 0, S.freq_range ? 10 : 1), total = acc + dt / 1000 * f, n = Math.floor(total), i;
+  var f = rate(), total = acc + dt / 1000 * f / cycleLen, n = Math.floor(total), i;
   acc = total - n;
-  for (i = 0; i < Math.min(n, 64); i++) held = nxt(rng);      // S&H: a new value each cycle
+  for (i = 0; i < Math.min(n, 64); i++) {                      // a new cycle: S&H takes a new value, jitter draws the next cycle's length
+    held = nxt(rng);
+    cycleLen = S.jitter > 0 ? Math.max(0.1, 1 + S.jitter * (nxt(jrng) * 2 - 1)) : 1;
+  }
   out = value(dt);
   outlet(0, out);
   if (needCurve || (n > 0 && S.waveform == 5)) sendCurve();
   outlet(1, "marker", (acc + S.phase) % 1, out);
 }
+var NOCURVE = {tick: 1, phase: 1, freq: 1, freq_range: 1, rise: 1, fall: 1, rate_mode: 1, note: 1, bpm: 1, jitter: 1};   // phase and rate move the marker only; rise and fall are not in the curve (ADR-2)
 function num(a, d) { var v = Number(a[0]); return (a[0] === undefined || isNaN(v)) ? d : v; }
 function anything_(name, a) {
   switch (name) {
@@ -102,13 +116,18 @@ function anything_(name, a) {
     case "curve": S.curve = clamp(num(a, 0), -1, 1); break;
     case "rise": S.rise = clamp(num(a, 0), 0, 5000); break;
     case "fall": S.fall = clamp(num(a, 0), 0, 5000); break;
+    case "rate_mode": S.rate_mode = (a[0] === "note" || Number(a[0]) === 1) ? 1 : 0; break;
+    case "note": S.note = clamp(Math.round(num(a, 9)), 0, 26); break;
+    case "bpm": if (num(a, 0) > 0) S.bpm = num(a, 120); break;
+    case "jitter": S.jitter = clamp(num(a, 0), 0, 1); if (S.jitter === 0) cycleLen = 1; break;
+    case "restart": acc = 0; cycleLen = 1; reseed(); break;
     case "bipolar": S.bipolar = num(a, 0) ? 1 : 0; break;
     case "seed": S.seed = Math.round(num(a, 1)); reseed(); break;
     case "refresh": sendState(); return;
     default: post("f_lfo: unknown message '" + name + "'\n"); return;
   }
   if (name == "enable") outlet(1, "active", S.enable);
-  else if (name != "tick" && name != "phase" && name != "freq" && name != "freq_range" && name != "rise" && name != "fall") sendCurve();   // phase and rate move the marker only; rise and fall are not in the curve (ADR-2)
+  else if (!NOCURVE[name]) sendCurve();
 }
 reseed();
 return {anything: anything_};
