@@ -1,0 +1,160 @@
+// node lfo_engine_check.js : offline check of package/javascript/f_lfo.js under a tiny Max-js shim and a fake clock (T010-T016).
+// Tier 1 only. The shape oracle is written here, independently of the engine, from the Reference formulas in
+// .specify/f_lfo/tasks.md (Phase 0 notes, read from the vs_lfo gens by Claude, offline, 2026-11-23).
+var fs = require("fs"), vm = require("vm"), path = require("path"), assert = require("assert");
+
+function load() {
+  var out = [], posts = [], clock = {t: 1000000};
+  function FakeDate() { this.getTime = function () { return clock.t; }; }
+  var ctx = {outlet: function () { out.push(Array.prototype.slice.call(arguments)); }, post: function () { posts.push(Array.prototype.slice.call(arguments).join(" ")); },
+             arrayfromargs: function (x) { return Array.prototype.slice.call(x); }, Date: FakeDate, Math: Math, messagename: ""};
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../../../package/javascript/f_lfo.js"), "utf8"), ctx);
+  ctx.out = out; ctx.posts = posts; ctx.clock = clock;
+  ctx.msg = function (n) { ctx.messagename = n; ctx.anything.apply(ctx, Array.prototype.slice.call(arguments, 1)); };
+  ctx.tick = function (advance_ms) { if (advance_ms) clock.t += advance_ms; var n = out.length; ctx.msg("tick"); return out.length > n ? out[out.length - 1][1] : undefined; };
+  ctx.at = function (p) { ctx.msg("phase", p); return ctx.tick(0); };         // value at phase p (dt 0 on a repeated clock reading)
+  return ctx;
+}
+var near = function (a, b, tol, what) { assert(Math.abs(a - b) <= (tol || 1e-9), (what || "") + " expected " + b + " got " + a); };
+
+// ---- independent oracle (tasks.md Reference formulas) ----
+function sstep(x, e0, e1) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+var REF = [
+  function (p) { return 0.5 - 0.5 * Math.sin(2 * Math.PI * p); },                                   // 0 Sine, falls first from 0.5
+  function (p) { var q = (p + 0.25) - Math.floor(p + 0.25); return 1 - Math.abs(2 * q - 1); },     // 1 Triangle
+  function (p) { return p; },                                                                       // 2 Sawtooth rises
+  function (p) { return 1 - p; },                                                                   // 3 Ramp falls
+];
+function refPulse(p, pwPct) { return 1 - sstep(p + 0.5 - pwPct / 100, 0.499, 0.5001); }            // 4 Pulse (the gen's smoothstep edge)
+
+// ---- T011 skeleton: one float per tick, time from the clock, dt clamp, enable ----
+var c = load();
+assert.strictEqual(c.out.length, 0, "nothing before a tick");
+var v0 = c.tick(); assert(typeof v0 === "number" && !isNaN(v0), "first tick gives a number"); assert.strictEqual(c.out.length, 1, "one float per tick");
+near(v0, 0.5, 1e-12, "first output is the start-phase value (sine at phase 0)"); assert.strictEqual(c.out[0][0], 0, "outlet 0");
+c.msg("freq", 1); c.tick(250);                                                                       // a quarter cycle at 1 Hz: sine 0.5 - 0.5 sin(pi/2) = 0
+near(c.out[c.out.length - 1][1], 0, 1e-9, "a quarter cycle in");
+c = load(); c.msg("waveform", 2); c.tick(); var before = c.tick(250); c.tick(5000);                  // a 5 s stall is clamped to 250 ms: saw moves 0.25 at 1 Hz, not 5
+near(c.out[c.out.length - 1][1], (before + 0.25) % 1, 1e-9, "dt clamped to 250 ms");
+c = load(); c.msg("waveform", 2); c.tick(); c.tick(100); near(c.out[c.out.length - 1][1], 0.1, 1e-9, "1 Hz saw, 100 ms");
+// freq range: x1 clamps to 1 Hz, x10 to 10 Hz; the raw freq is kept across a range change
+c = load(); c.msg("waveform", 2); c.msg("freq", 5); c.tick(); c.tick(100); near(c.out[1][1], 0.1, 1e-9, "x1 clamps 5 Hz to 1 Hz");
+c.msg("freq_range", 1); c.tick(); c.tick(20); var a1 = c.out[c.out.length - 2][1], a2 = c.out[c.out.length - 1][1]; near(((a2 - a1) + 1) % 1, 0.1, 1e-9, "x10 allows 5 Hz (20 ms = 0.1 cycle)");
+c.msg("freq", 50); c.tick(); a1 = c.tick(0); c.tick(10); near((c.out[c.out.length - 1][1] - a1 + 1) % 1, 0.1, 1e-9, "x10 clamps 50 Hz to 10 Hz");
+c.msg("freq_range", 0); c.tick(); a1 = c.tick(0); c.tick(10); near((c.out[c.out.length - 1][1] - a1 + 1) % 1, 0.01, 1e-9, "back to x1: raw 50 Hz clamps to 1 Hz");
+c = load(); c.msg("waveform", 2); c.msg("freq", 0); c.tick(); c.tick(1000); near(c.out[1][1], 0, 1e-12, "rate 0 holds at the phase value, no NaN");
+// enable off: no output, the value is held (nothing sent), re-enable resumes without a jump
+c = load(); c.msg("waveform", 2); c.tick(); var h = c.tick(300);
+c.msg("enable", 0); var n0 = c.out.length; c.tick(200); c.tick(5000); assert.strictEqual(c.out.length, n0, "disabled: no output");
+c.msg("enable", 1); var r1 = c.tick(100); near(r1, h, 1e-9, "re-enable: first tick resumes at the held phase (no jump, none of the 5.2 s counted)");
+var r2 = c.tick(100); near(r2, (h + 0.1) % 1, 1e-9, "and then moves on");
+
+// ---- T012 the six vs_lfo shapes against the reference, over one cycle ----
+for (var w = 0; w < 4; w++) {
+  c = load(); c.msg("waveform", w);
+  for (var i = 0; i < 200; i++) { var p = i / 200; near(c.at(p), REF[w](p), 1e-12, "shape " + w + " at " + p); }
+}
+c = load(); c.msg("waveform", 0); near(c.at(0), 0.5, 1e-12, "sine starts at 0.5"); assert(c.at(0.1) < 0.5, "and falls first");
+c = load(); c.msg("waveform", 1); near(c.at(0), 0.5, 1e-12, "triangle at 0 is 0.5"); near(c.at(0.25), 1, 1e-12, "1 at 0.25"); near(c.at(0.75), 0, 1e-12, "0 at 0.75");
+c = load(); c.msg("waveform", 2); near(c.at(0.3), 0.3, 1e-12, "saw rises"); c.msg("waveform", 3); near(c.at(0.3), 0.7, 1e-12, "ramp falls");
+// Pulse: duty = pw percent; compared with the gen's smoothstep edge except within 0.002 of the edge (the gen's edge is about 0.0011 wide)
+[50, 25, 80, 10].forEach(function (pw) {
+  c = load(); c.msg("waveform", 4); c.msg("pw", pw);
+  for (var i = 0; i < 400; i++) { var p = i / 400; if (Math.abs(p - pw / 100) < 0.002) continue; near(c.at(p), refPulse(p, pw), 1e-9, "pulse pw " + pw + " at " + p); assert(c.at(p) === 0 || c.at(p) === 1, "pulse is hard"); }
+});
+c = load(); c.msg("waveform", 4); near(c.at(0.49), 1, 0, "pulse default duty 50: high before the half"); near(c.at(0.51), 0, 0, "low after");
+// pw is inert on Sine, Triangle, Sawtooth, Ramp, S&H (also Triangle, as in vs_lfo)
+[0, 1, 2, 3].forEach(function (wv) { c = load(); c.msg("waveform", wv); var a = c.at(0.3); c.msg("pw", 20); near(c.at(0.3), a, 0, "pw inert on shape " + wv); });
+// S&H: seeded PRNG, held for each cycle, new value each cycle, in 0..1, same seed same stream, other seed other stream
+function shRun(seed, cycles) {                                                                       // 1 Hz, ticks of 31 ms (never lands on a cycle boundary before 31 s)
+  var k = load(); k.msg("waveform", 5); if (seed !== undefined) k.msg("seed", seed);
+  var byCycle = {}, T = 0; byCycle[0] = [k.tick()];
+  while (T < cycles * 1000) { T += 31; var cy = Math.floor(T / 1000); (byCycle[cy] = byCycle[cy] || []).push(k.tick(31)); }
+  var vals = [];
+  for (var key in byCycle) { var g = byCycle[key]; assert(g.every(function (x) { return x === g[0]; }), "S&H holds within cycle " + key); vals.push(g[0]); }
+  return vals;
+}
+var s1 = shRun(7, 12), s1b = shRun(7, 12), s2 = shRun(8, 12);
+assert.deepStrictEqual(s1, s1b, "same seed, same S&H stream"); assert.notDeepStrictEqual(s1, s2, "another seed, another stream");
+assert(s1.every(function (x) { return x >= 0 && x < 1; }), "S&H in 0..1"); assert(new Set(s1).size === s1.length && s1.length >= 12, "S&H draws a new value each cycle");
+(function () {                                                                                     // one cycle holds one value; the next cycle changes it
+  var k = load(); k.msg("waveform", 5); k.tick(); var a = k.tick(100), b = k.tick(100), d = k.tick(100);   // 1 Hz: 100 ms steps stay inside the cycle
+  assert.strictEqual(a, b, "held in a cycle"); assert.strictEqual(b, d, "held in a cycle");
+  for (var i = 0; i < 7; i++) k.tick(100); var e = k.tick(100); assert.notStrictEqual(a, e, "a new value after the cycle wraps");
+})();
+
+// ---- T013 skewed triangle and stepped ----
+c = load(); c.msg("waveform", 6);                                                                    // default pw 50: symmetric, 0 at p=0, 1 at 0.5
+near(c.at(0), 0, 1e-12, "skewed at 0"); near(c.at(0.5), 1, 1e-12, "skewed peak at 0.5"); near(c.at(0.25), 0.5, 1e-12);
+for (i = 1; i < 50; i++) near(c.at(0.5 - i / 100), c.at(0.5 + i / 100), 1e-12, "pw 50 symmetric");
+c.msg("pw", 25); near(c.at(0.25), 1, 1e-12, "pw 25: peak at 0.25"); near(c.at(0.125), 0.5, 1e-12, "rises over the first quarter"); near(c.at(0.625), 0.5, 1e-12, "falls over the rest"); near(c.at(0.99), (1 - 0.99) / 0.75, 1e-12);
+c.msg("pw", 75); near(c.at(0.75), 1, 1e-12, "pw 75: peak at 0.75");
+// stepped: N levels k/(N-1), N distinct per cycle, 1 step is 0.5
+[2, 3, 8, 64].forEach(function (N) {
+  var k = load(); k.msg("waveform", 7); k.msg("steps", N); var lv = {};
+  for (var i = 0; i < 1000; i++) lv[k.at(i / 1000)] = 1;
+  var keys = Object.keys(lv).map(Number).sort(function (a, b) { return a - b; });
+  assert.strictEqual(keys.length, N, N + " distinct levels"); keys.forEach(function (x, j) { near(x, j / (N - 1), 1e-12, "level " + j + " of " + N); });
+  near(k.at(0), 0, 0, "first step is 0"); near(k.at(0.999), 1, 0, "last step is 1");
+});
+c = load(); c.msg("waveform", 7); c.msg("steps", 1); near(c.at(0.1), 0.5, 0, "1 step is 0.5"); near(c.at(0.9), 0.5, 0, "constant");
+c.msg("steps", 3.4); near(c.at(0.9), 1, 0, "steps rounded (3)"); c.msg("steps", 500); near(c.at(0.9999), 1, 0, "steps clamped to 64"); assert.strictEqual(Object.keys(function () { var o = {}; for (var i = 0; i < 2000; i++) o[c.at(i / 2000)] = 1; return o; }()).length, 64);
+c.msg("steps", 0); near(c.at(0.2), 0.5, 0, "steps clamped to 1");
+c = load(); c.msg("waveform", 7); c.msg("depth", 0.5); c.msg("offset", 0.3);                         // steps change while running: stays in the window
+for (i = 0; i < 100; i++) { c.msg("steps", 1 + (i * 7) % 64); var sv = c.at((i * 0.137) % 1); assert(sv >= 0.05 - 1e-12 && sv <= 0.55 + 1e-12, "steps change stays in the window"); }
+
+// ---- T014 window, phase, bipolar ----
+// default window: depth 1, offset 0.5 -> the plain 0..1 shape
+c = load(); c.msg("waveform", 2); near(c.at(0.37), 0.37, 1e-12, "defaults match vs_lfo's 0..1");
+// a table: min and max of a saw sweep equal offset +- depth/2, clamped to 0..1
+[[0.25, 0.5], [1, 0.5], [0.5, 0.2], [0.5, 0.8], [0, 0.7], [1, 0], [1, 1], [0.2, 0.05], [0.8, 0.9]].forEach(function (t) {
+  var k = load(); k.msg("waveform", 2); k.msg("depth", t[0]); k.msg("offset", t[1]); var mn = 9, mx = -9;
+  for (var i = 0; i <= 1000; i++) { var vv = k.at(i / 1000 % 1 + (i == 1000 ? 0.9999999 : 0)); mn = Math.min(mn, vv); mx = Math.max(mx, vv); }
+  var lo = Math.max(0, t[1] - t[0] / 2), hi = Math.min(1, t[1] + t[0] / 2);
+  near(mn, lo, 1e-3, "min for depth " + t[0] + " offset " + t[1]); near(mx, hi, 1e-3, "max for depth " + t[0] + " offset " + t[1]);
+  assert(mn >= 0 && mx <= 1, "clamped, not wrapped");
+});
+c = load(); c.msg("waveform", 1); c.msg("depth", 0.25); near(c.at(0.25), 0.625, 1e-12, "depth 0.25 offset 0.5: top 0.625"); near(c.at(0.75), 0.375, 1e-12, "bottom 0.375");
+c.msg("depth", 0); near(c.at(0.25), 0.5, 1e-12, "depth 0: the offset, constant"); c.msg("offset", 0.2); near(c.at(0.6), 0.2, 1e-12);
+// phase: starts the shape that far in; changing it while running moves the output without a restart
+c = load(); c.msg("waveform", 2); c.msg("phase", 0.25); near(c.tick(), 0.25, 1e-12, "phase 0.25 starts a quarter in");
+c.msg("freq", 1); near(c.tick(250), 0.5, 1e-9, "and runs on from there"); c.msg("phase", 0.75); near(c.tick(0), 0.0, 1e-9, "phase change while running: (0.25 acc + 0.75) wraps to 0");
+c.msg("phase", 1.25); near(c.tick(0), 0.5, 1e-9, "phase wraps into 0..1");
+// bipolar: 2v - 1 of the window value, applied last; same stream rescaled
+c = load(); c.msg("waveform", 2); c.msg("depth", 0.5); c.msg("offset", 0.25);
+var uni = c.at(0.5); c.msg("bipolar", 1); near(c.at(0.5), 2 * uni - 1, 1e-12, "bipolar = 2v - 1"); near(uni, 0.25, 1e-12, "window value at the middle of the shape is the offset");
+c.msg("depth", 0); near(c.at(0.5), 2 * 0.25 - 1, 1e-12, "depth 0 bipolar: 2*offset - 1");
+c.msg("depth", 1); c.msg("offset", 0.5); near(c.at(0), -1 + 0, 1e-12, "saw bipolar bottom -1"); near(c.at(0.9999), 0.9998, 1e-9, "top near 1");
+
+// ---- T015 the five vs_lfo messages ----
+c = load(); c.msg("waveform", 3); near(c.at(0.3), 0.7, 1e-12, "waveform index 3 is Ramp");
+[0, 1, 2, 3, 4, 5].forEach(function (wv) { var k = load(); k.msg("waveform", wv); if (wv < 4) near(k.at(0.4), REF[wv](0.4), 1e-12, "waveform " + wv); });
+c.msg("pw", 100); c.msg("waveform", 4); near(c.at(0.99), 1, 0, "pw 100: always high"); c.msg("pw", 0); near(c.at(0.01), 0, 0, "pw 0: always low");
+c.msg("pw", 250); near(c.at(0.999), 1, 0, "pw clamped to 100"); c.msg("pw", 50); near(c.at(0.4), 1, 0); near(c.at(0.6), 0, 0, "pw is a percent, 50 is the default duty");
+c = load(); c.msg("waveform", 2); c.msg("enable", 0); c.msg("freq", 0.5); c.msg("freq_range", 0); c.tick(1000); assert.strictEqual(c.out.length, 0, "enable 0 silences ticks"); c.msg("enable", 1); assert.strictEqual(c.tick(), 0, "enable 1 resumes");
+c.msg("freq", 0.5); for (i = 0; i < 4; i++) c.tick(250); near(c.out[c.out.length - 1][1], 0.5, 1e-9, "freq is Hz: 0.5 Hz for 1 s is half a cycle");
+c = load(); var np = c.posts.length; c.msg("nonsense", 1); assert(c.posts.length > np, "an unknown message is reported, not thrown"); c.msg("freq", "x"); c.tick(); assert(!isNaN(c.out[0][1]), "a bad argument leaves a number");
+
+// ---- T016 period and drift ----
+function period(fps, hz, range) {                                                                    // seconds per cycle from the first to the last wrap of a saw over 20 s
+  var k = load(); k.msg("waveform", 2); k.msg("freq_range", range); k.msg("freq", hz); var wraps = 0, prev = k.tick(), t = 0, step = 1000 / fps, tFirst = null, tLast = null;
+  for (var i = 1; i <= fps * 20; i++) { var tn = Math.round(i * step); k.clock.t += tn - t; t = tn; var vnow = k.tick(0); if (vnow < prev) { wraps++; if (tFirst === null) tFirst = t; tLast = t; } prev = vnow; }
+  return (tLast - tFirst) / 1000 / (wraps - 1);
+}
+[30, 60].forEach(function (fps) {
+  [[1, 0], [0.5, 0], [2, 1], [7, 1]].forEach(function (t) { var per = period(fps, t[0], t[1]); assert(Math.abs(per * t[0] - 1) < 0.01, "period within 1% at " + fps + " fps, " + t[0] + " Hz (got " + per + " s)"); });
+});
+c = load(); c.msg("waveform", 0); c.msg("freq", 1); var n1 = c.out.length; for (i = 0; i < 100; i++) c.tick(16); assert.strictEqual(c.out.length - n1, 100, "exactly one float per tick");
+assert(c.out.every(function (m) { return m.length === 2 && m[0] === 0 && typeof m[1] === "number" && m[1] >= 0 && m[1] <= 1; }), "all outputs are single floats on outlet 0, in range");
+// an hour of ticks keeps the phase within 0.001 cycle of the exact one (NF-002); the clock is integer ms, so each tick's time is rounded
+[30, 60].forEach(function (fps) {
+  var k = load(); k.msg("waveform", 2); k.msg("freq_range", 1); k.msg("freq", 3.7); var t = 0, prev = k.tick(), t0 = k.clock.t, last_ms = 0, worst = 0, step = 1000 / fps, N = 3600 * fps;
+  for (var i = 1; i <= N; i++) {
+    var tn = Math.round(i * step); k.clock.t += tn - t; t = tn; var vv = k.tick(0);
+    if (i % 1000 == 0 || i == N) { var exact = (3.7 * (t / 1000)) % 1, e = Math.abs(vv - exact); e = Math.min(e, 1 - e); worst = Math.max(worst, e); }
+  }
+  assert(worst < 0.001, "phase error over one hour at " + fps + " fps: " + worst);
+});
+
+console.log("ok f_lfo engine check");
