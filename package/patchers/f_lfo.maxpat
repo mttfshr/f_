@@ -267,9 +267,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						8,
-						24,
+						38,
 						46,
-						58
+						46
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -287,8 +287,39 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 1,
+					"showname": 0,
 					"varname": "freq"
+				}
+			},
+			{
+				"box": {
+					"id": "l_freq",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						100,
+						40,
+						16
+					],
+					"text": "freq",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						4,
+						21.0,
+						34,
+						16.0
+					]
 				}
 			},
 			{
@@ -312,9 +343,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						58,
-						24,
+						38,
 						46,
-						58
+						46
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -332,8 +363,39 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 1,
+					"showname": 0,
 					"varname": "depth"
+				}
+			},
+			{
+				"box": {
+					"id": "l_depth",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						660,
+						100,
+						40,
+						16
+					],
+					"text": "depth",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						58,
+						21.0,
+						46,
+						16.0
+					]
 				}
 			},
 			{
@@ -357,9 +419,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						108,
-						24,
+						38,
 						46,
-						58
+						46
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
@@ -377,8 +439,39 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 1,
+					"showname": 0,
 					"varname": "offset"
+				}
+			},
+			{
+				"box": {
+					"id": "l_offset",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						720,
+						100,
+						40,
+						16
+					],
+					"text": "offset",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						21.0,
+						46,
+						16.0
+					]
 				}
 			},
 			{
@@ -779,8 +872,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						40,
-						3,
+						38,
+						21.5,
 						16,
 						15
 					],
