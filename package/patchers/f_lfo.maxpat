@@ -2001,7 +2001,7 @@
 			},
 			{
 				"box": {
-					"id": "pt_bypass",
+					"id": "pt_curve",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -2013,62 +2013,6 @@
 					"patching_rect": [
 						780,
 						520,
-						110,
-						22
-					],
-					"text": "pattr f_lfo_bypass"
-				}
-			},
-			{
-				"box": {
-					"id": "p_bypass",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						780,
-						550,
-						90,
-						22
-					],
-					"text": "prepend bypass"
-				}
-			},
-			{
-				"box": {
-					"id": "s_bypass",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						880,
-						550,
-						90,
-						22
-					],
-					"text": "prepend setvalueof"
-				}
-			},
-			{
-				"box": {
-					"id": "pt_curve",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						20,
-						610,
 						110,
 						22
 					],
@@ -2085,8 +2029,8 @@
 						""
 					],
 					"patching_rect": [
-						20,
-						640,
+						780,
+						550,
 						90,
 						22
 					],
@@ -2103,8 +2047,8 @@
 						""
 					],
 					"patching_rect": [
-						120,
-						640,
+						880,
+						550,
 						70,
 						22
 					],
@@ -2123,7 +2067,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						20,
 						610,
 						110,
 						22
@@ -2141,7 +2085,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						20,
 						640,
 						90,
 						22
@@ -2159,7 +2103,7 @@
 						""
 					],
 					"patching_rect": [
-						310,
+						120,
 						640,
 						70,
 						22
@@ -2179,7 +2123,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						210,
 						610,
 						110,
 						22
@@ -2197,7 +2141,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						210,
 						640,
 						90,
 						22
@@ -2215,7 +2159,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						310,
 						640,
 						70,
 						22
@@ -2235,7 +2179,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						400,
 						610,
 						110,
 						22
@@ -2253,7 +2197,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						400,
 						640,
 						90,
 						22
@@ -2271,7 +2215,7 @@
 						""
 					],
 					"patching_rect": [
-						690,
+						500,
 						640,
 						70,
 						22
@@ -2291,7 +2235,7 @@
 						""
 					],
 					"patching_rect": [
-						780,
+						590,
 						610,
 						110,
 						22
@@ -2309,7 +2253,7 @@
 						""
 					],
 					"patching_rect": [
-						780,
+						590,
 						640,
 						90,
 						22
@@ -2327,7 +2271,7 @@
 						""
 					],
 					"patching_rect": [
-						880,
+						690,
 						640,
 						70,
 						22
@@ -2347,8 +2291,8 @@
 						""
 					],
 					"patching_rect": [
-						20,
-						700,
+						780,
+						610,
 						110,
 						22
 					],
@@ -2365,8 +2309,8 @@
 						""
 					],
 					"patching_rect": [
-						20,
-						730,
+						780,
+						640,
 						90,
 						22
 					],
@@ -2383,8 +2327,8 @@
 						""
 					],
 					"patching_rect": [
-						120,
-						730,
+						880,
+						640,
 						70,
 						22
 					],
@@ -2403,7 +2347,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						20,
 						700,
 						110,
 						22
@@ -2421,7 +2365,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						20,
 						730,
 						90,
 						22
@@ -2439,7 +2383,7 @@
 						""
 					],
 					"patching_rect": [
-						310,
+						120,
 						730,
 						70,
 						22
@@ -2459,7 +2403,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						210,
 						700,
 						110,
 						22
@@ -2477,7 +2421,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						210,
 						730,
 						90,
 						22
@@ -2495,7 +2439,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						310,
 						730,
 						70,
 						22
@@ -2515,7 +2459,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						400,
 						700,
 						110,
 						22
@@ -2533,7 +2477,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						400,
 						730,
 						90,
 						22
@@ -2551,12 +2495,52 @@
 						""
 					],
 					"patching_rect": [
-						690,
+						500,
 						730,
 						70,
 						22
 					],
 					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "p_bypass",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						420,
+						90,
+						22
+					],
+					"text": "prepend bypass"
+				}
+			},
+			{
+				"box": {
+					"id": "autop",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						140,
+						420,
+						60,
+						22
+					],
+					"text": "autopattr",
+					"varname": "f_lfo_autopattr"
 				}
 			},
 			{
@@ -3484,66 +3468,6 @@
 			{
 				"patchline": {
 					"source": [
-						"c_bypass",
-						0
-					],
-					"destination": [
-						"pt_bypass",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_bypass",
-						0
-					],
-					"destination": [
-						"p_bypass",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"p_bypass",
-						0
-					],
-					"destination": [
-						"js",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_bypass",
-						0
-					],
-					"destination": [
-						"s_bypass",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"s_bypass",
-						0
-					],
-					"destination": [
-						"c_bypass",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"c_curve",
 						0
 					],
@@ -4077,6 +4001,30 @@
 					],
 					"destination": [
 						"c_cycles",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_bypass",
+						0
+					],
+					"destination": [
+						"p_bypass",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_bypass",
+						0
+					],
+					"destination": [
+						"js",
 						0
 					]
 				}

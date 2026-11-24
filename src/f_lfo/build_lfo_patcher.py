@@ -164,8 +164,13 @@ add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "n
 
 # ---- persistence: one plain pattr per setting ----
 y0 = 430
-for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "bypass", "curve", "rise", "fall", "rate_mode", "note", "bpm", "jitter", "seed", "cycles")):
-    persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5), "setvalueof" if nm == "bypass" else "set")
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "curve", "rise", "fall", "rate_mode", "note", "bpm", "jitter", "seed", "cycles")):
+    persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
+
+# bypass: the library's way. The pill's output goes straight to the engine; the pill is kept by an `autopattr` (the pill has getvalueof / setvalueof for the host's
+# pattrstorage, as in the builder's modules), not by a pattr chain of ours: `prepend setvalueof` into the jsui gave "bad arguments for message setvalueof" (bench, 2026-11-23).
+obj("p_bypass", "prepend bypass", [20, 420, 90, 22], 1, 1); ln("c_bypass", 0, "p_bypass", 0); ln("p_bypass", 0, "js", 0)
+obj("autop", "autopattr", [140, 420, 60, 22], 1, 4, ["", "", "", ""], varname="f_lfo_autopattr")
 
 # ---- engine, outputs, tick ----
 add({"id": "in0", "maxclass": "inlet", "numinlets": 0, "numoutlets": 1, "outlettype": [""], "patching_rect": [20, 20, 30, 30], "comment": "vs_lfo messages and the rest"})

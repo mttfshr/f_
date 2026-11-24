@@ -61,7 +61,7 @@ jump) and adds `dt * freq` to a wrapped phase, so the period holds at any draw r
 
 ## Panel widgets
 
-The widgets follow the library's own (`build/build_patcher.py`): menus are `live.menu`, the bipolar switch is a `live.text` two-state button (Uni / Bi), bypass is the `bypass_toggle.js` pill at the top right (18 x 12, red when bypassed). The number boxes are `live.numbox` (44 x 15 here, wider than the builder's 34 so values like 5000 fit; float for phase, pw, curve, rise, fall, bpm and jitter, integer for steps, cycles and seed). An `enable` message from outside does not move the pill.
+The widgets follow the library's own (`build/build_patcher.py`): menus are `live.menu`, the bipolar switch is a `live.text` two-state button (Uni / Bi), bypass is the `bypass_toggle.js` pill at the top right (18 x 12, red when bypassed). The number boxes are `live.numbox` (44 x 15 here, wider than the builder's 34 so values like 5000 fit; float for phase, pw, curve, rise, fall, bpm and jitter, integer for steps, cycles and seed). An `enable` message from outside does not move the pill. The pill is kept by an `autopattr`, not by a `pattr` chain; its `setvalueof` is silent, so after a preset recall the pill may show bypass while the engine runs (inferred, not looked at).
 
 ## Display
 
@@ -92,8 +92,8 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
 - Offline, by Claude: `tests/modules/f_lfo/test_lfo_engine.py` (the engine, with a fake clock),
   `tests/build/test_drift.py`.
 - Live, by Matt, 2026-11-23: the display fills its box (after a sizing fix).
-- Not yet looked at: the float and texture outlets against `vs_lfo`, preset recall, two copies in
-  one patch, note rate and restart, rounding the steps, and the texture-outlet bench (not written).
+- Live, by the bench (Claude, Matt's go, 2026-11-23, `tests/modules/f_lfo/bench_lfo_module.py` 3/3): the texture and float outlets agree and carry exact values including a negative; a held module holds; no Max errors.
+- Not yet looked at: the outlets against `vs_lfo`, preset recall, two copies in one patch, note rate and restart, rounding the steps, the pill's click, the ms cost.
 
 ## References
 

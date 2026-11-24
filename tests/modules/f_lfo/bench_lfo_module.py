@@ -3,9 +3,10 @@ bench_lfo_module.py -- f_lfo T024: the shipped patcher in the live module bench.
 engine's math; this file covers what only Max can: that the patcher loads clean, `r draw` ticks the engine, the float and the 1x1 float32
 texture carry the same value, the texture holds negatives (float32, bipolar), and `bypass` holds the output.
 
-Not written against a run: NOTHING IN THIS FILE HAS BEEN RUN (offline, by Claude, 2026-11-23). Inferred, to be confirmed by the first run:
-  - the bench's capture skips a 1x1 matrix (bench_module.js writeCaps treats dim 1 1 as "nothing captured"), so the wrapper below scales each
-    outlet's 1x1 texture to 4 x 4 with `jit.gl.slab @file cc.scalebias.jxs` (scale 1, bias 0 by default: an identity, inferred) before the capture;
+First run 2026-11-23 (Claude, with Matt's go): found a real fault (a `setvalueof` message into the bypass pill, fixed in the patcher) and two wrong assumptions of mine (below). Still inferred:
+  - the bench's capture skips a 1x1 matrix (bench_module.js writeCaps), so the wrapper below passes each outlet's texture through
+    `jit.gl.slab @file cc.scalebias.jxs @dim 4 4`. Observed: the captures come back as one texel (shape (1, 4)), not 4 x 4, with the right values, so the slab
+    is an identity and the capture is read flat; why it is not 4 x 4 was not traced;
   - the float outlet is turned into a texture in the wrapper (`t b f` -> `setcell 0 0 val 1. $1 $1 $1` -> 4-plane float32 1x1 matrix -> jit.gl.texture),
     the same ARGB cell the module writes, so a mismatch between outlets 1 and 2 means the module's two outlets disagree, and a shared mistake in
     the cell writing would not show here;
@@ -18,7 +19,7 @@ Asserted:
   - loads with no Max errors; both snapshots are 4 x 4 float32, every texel equal
   - Pulse high / low, depth and offset, bipolar -1 and +1 (negatives survive: float32), on both outlets, equal to the expected value
   - a running Sine moves between snapshots, and the two outlets agree
-  - `bypass 1` holds the output (two snapshots equal), `bypass 0` resumes
+  - `bypass 1` holds the output (the capture before and twice while held are identical), `bypass 0` resumes (the value moves)
 Bypass pill, display and presets are not covered (Matt's looks, tasks.md T025, T053).
 
 Needs Max with tests/bench/bench_module.maxpat open (Vsynth performance patches closed).
@@ -93,11 +94,13 @@ def job(segments, warmup=30):
 
 def rgba(frames, tag, k):
     """The one RGBA value of outlet k's snapshot (4 x 4, every texel equal)."""
+    note(f"{tag} outlets captured / shapes / first texel", {kk: (frames[tag][kk].shape, str(frames[tag][kk].dtype), frames[tag][kk].reshape(-1, 4)[0].tolist()) for kk in frames.get(tag, {})})
     assert tag in frames and k in frames[tag], f"no {tag} snapshot for outlet {k}: {sorted(frames)} (a 1x1 capture is skipped by the bench: is the slab scaling it?)"
     a = frames[tag][k]
-    check(f"{tag} out{k}: 4 x 4 x 4 float32", float(a.shape != (4, 4, 4) or a.dtype != np.float32), 0.0)
-    check(f"{tag} out{k}: every texel equal", float(np.ptp(a.reshape(-1, 4), axis=0).max()), TOL)
-    return a[0, 0]
+    flat = a.reshape(-1, 4)                  # the captured matrix came back with shape (1, 4) in the first run (2026-11-23), not 4 x 4: read the texels flat
+    check(f"{tag} out{k}: float32 with 4 planes", float(a.dtype != np.float32 or a.shape[-1] != 4), 0.0)
+    check(f"{tag} out{k}: every texel equal", float(np.ptp(flat, axis=0).max()), TOL)
+    return flat[0]
 
 
 def expect(frames, tag, v):
@@ -118,9 +121,9 @@ def test_static_values_both_outlets():
         {"params": [["pw", 0]], "wait": SETTLE, "snap": "win_lo"},
         {"params": [["depth", 0], ["offset", 0.3]], "wait": SETTLE, "snap": "const"},
     ])
-    check("no Max errors on load", float(len(errors)), 0.0)
     if errors:
         note("errors", errors[:5])
+    check("no Max errors on load", float(len(errors)), 0.0)
     expect(f, "hi", 1.0)           # Pulse, pw 100: always high
     expect(f, "lo", 0.0)           # pw 0: always low
     expect(f, "neg", -1.0)         # bipolar: 2 * 0 - 1; a negative survives the float32 matrix and texture
@@ -136,6 +139,8 @@ def test_running_sine_moves_and_outlets_agree():
         {"wait": 25, "snap": "b"},
         {"wait": 25, "snap": "c"},
     ])
+    if errors:
+        note("errors", errors[:5])
     check("no Max errors", float(len(errors)), 0.0)
     vals = []
     for tag in ("a", "b", "c"):
@@ -149,17 +154,23 @@ def test_running_sine_moves_and_outlets_agree():
 
 
 def test_bypass_holds_then_resumes():
+    """The capture matrices keep their last frame (they are cleared only when a job ends), so a held module shows as an UNCHANGED capture: the
+    value before `bypass 1` and both looks while it is held must be identical, and after `bypass 0` it must have moved (a 1 Hz sine, 30 frames)."""
     f, errors = job([
-        {"params": [["waveform", 0], ["freq", 1], ["freq_range", 0], ["pw", 50], ["depth", 1], ["offset", 0.5], ["bipolar", 0]], "wait": 20},
-        {"params": [["bypass", 1]], "wait": 6, "snap": "h1"},
-        {"wait": 30, "snap": "h2"},
-        {"params": [["bypass", 0]], "wait": 30, "snap": "r1"},
+        {"params": [["waveform", 0], ["freq", 1], ["freq_range", 0], ["pw", 50], ["depth", 1], ["offset", 0.5], ["bipolar", 0]], "wait": 20, "snap": "pre"},
+        {"params": [["bypass", 1]], "wait": 10},
+        {"wait": 6, "snap": "held1"},
+        {"wait": 30, "snap": "held2"},
+        {"params": [["bypass", 0]], "wait": 30, "snap": "post"},
     ])
+    if errors:
+        note("errors", errors[:5])
     check("no Max errors", float(len(errors)), 0.0)
-    h1, h2, r1 = (float(rgba(f, t, 1)[0]) for t in ("h1", "h2", "r1"))
-    note("held, held, resumed (R)", [round(v, 4) for v in (h1, h2, r1)])
-    check("bypass 1 holds the output", abs(h1 - h2), TOL)
-    check("bypass 0 resumes", float(abs(h2 - r1) < 1e-3), 0.0)
+    v = {t: float(rgba(f, t, 1)[0]) for t in ("pre", "held1", "held2", "post")}
+    note("pre, held1, held2, post (R)", {t: round(x, 4) for t, x in v.items()})
+    check("held: first look equals the value before bypass 1", abs(v["held1"] - v["pre"]), TOL)
+    check("held: second look equals the first", abs(v["held2"] - v["held1"]), TOL)
+    check("bypass 0 resumes: the value has moved", float(abs(v["post"] - v["held2"]) < 1e-3), 0.0)
 
 
 if __name__ == "__main__":

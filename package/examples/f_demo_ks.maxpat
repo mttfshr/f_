@@ -9,8 +9,103 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 218.0, 119.0, 1476.0, 838.0 ],
+        "rect": [ 700.0, 139.0, 1538.0, 815.0 ],
         "boxes": [
+            {
+                "box": {
+                    "id": "obj-23",
+                    "maxclass": "newobj",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "outlettype": [ "" ],
+                    "patching_rect": [ 1247.0, 87.0, 100.0, 22.0 ]
+                }
+            },
+            {
+                "box": {
+                    "id": "obj-22",
+                    "maxclass": "newobj",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "outlettype": [ "signal" ],
+                    "patching_rect": [ 1183.0, 181.0, 52.0, 22.0 ],
+                    "text": "phasor~"
+                }
+            },
+            {
+                "box": {
+                    "format": 6,
+                    "id": "obj-21",
+                    "maxclass": "flonum",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "outlettype": [ "", "bang" ],
+                    "parameter_enable": 0,
+                    "patching_rect": [ 1131.0, 703.0, 50.0, 22.0 ]
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 1,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-16",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "vs_lfo.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "float" ],
+                    "patching_rect": [ 675.0, 300.0, 75.0, 73.5 ],
+                    "varname": "vs_lfo",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 1,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-15",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "vs_preview.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 887.0, 620.0, 156.0, 174.0 ],
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 0,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-14",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_lfo.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "float" ],
+                    "patching_rect": [ 871.0, 286.0, 326.0, 232.0 ],
+                    "varname": "f_lfo",
+                    "viewvisibility": 1
+                }
+            },
             {
                 "box": {
                     "bgmode": 1,
@@ -271,6 +366,9 @@
                     "numoutlets": 1,
                     "outlettype": [ "" ],
                     "patching_rect": [ 829.0, 135.75, 138.0, 35.0 ],
+                    "priority": {
+                        "vs_lfo::lfo_freq_range": -1
+                    },
                     "saved_object_attributes": {
                         "client_rect": [ 854, 172, 1208, 300 ],
                         "parameter_enable": 0,
@@ -297,7 +395,9 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "" ],
-                    "patching_rect": [ 894.0, 213.0, 96.85526317358028, 146.5 ],
+                    "patching_rect": [ 653.1447368264197, 76.0, 96.85526317358028, 146.5 ],
+                    "presentation": 1,
+                    "presentation_rect": [ 795.0, 205.0, 96.85526317358028, 146.5 ],
                     "varname": "vs_render",
                     "viewvisibility": 1
                 }
@@ -317,7 +417,7 @@
                     "numinlets": 1,
                     "numoutlets": 0,
                     "offset": [ 0.0, 0.0 ],
-                    "patching_rect": [ 756.0, 632.0, 157.0, 22.0 ],
+                    "patching_rect": [ 675.0, 662.0, 157.0, 22.0 ],
                     "varname": "vs_output[1]",
                     "viewvisibility": 1
                 }
@@ -369,6 +469,18 @@
                     "destination": [ "obj-8", 0 ],
                     "order": 0,
                     "source": [ "obj-13", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-15", 0 ],
+                    "source": [ "obj-14", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-21", 0 ],
+                    "source": [ "obj-14", 1 ]
                 }
             },
             {
@@ -426,6 +538,30 @@
             "obj-13::obj-23": [ "scale[1]", "scale", 0 ],
             "obj-13::obj-26": [ "rotate", "rotate", 0 ],
             "obj-13::obj-29": [ "thresh", "thresh", 0 ],
+            "obj-14::c_bipolar": [ "bipolar[1]", "bipolar", 0 ],
+            "obj-14::c_bpm": [ "bpm", "bpm", 0 ],
+            "obj-14::c_curve": [ "curve", "curve", 0 ],
+            "obj-14::c_cycles": [ "cycles", "cycles", 0 ],
+            "obj-14::c_depth": [ "depth", "depth", 0 ],
+            "obj-14::c_fall": [ "fall", "fall", 0 ],
+            "obj-14::c_freq": [ "freq", "freq", 0 ],
+            "obj-14::c_freq_range": [ "freq_range", "freq_range", 0 ],
+            "obj-14::c_jitter": [ "jitter", "jitter", 0 ],
+            "obj-14::c_note": [ "note", "note", 0 ],
+            "obj-14::c_offset": [ "offset[1]", "offset", 0 ],
+            "obj-14::c_phase": [ "phase", "phase", 0 ],
+            "obj-14::c_pw": [ "pw", "pw", 0 ],
+            "obj-14::c_rate_mode": [ "rate_mode", "rate_mode", 0 ],
+            "obj-14::c_rise": [ "rise", "rise", 0 ],
+            "obj-14::c_seed": [ "seed", "seed", 0 ],
+            "obj-14::c_steps": [ "steps", "steps", 0 ],
+            "obj-14::c_waveform": [ "waveform", "waveform", 0 ],
+            "obj-16::obj-34": [ "live.dial[3]", "Freq", 0 ],
+            "obj-16::obj-35": [ "live.dial[2]", "Freq", 0 ],
+            "obj-16::obj-4": [ "lfo_freq__range", "live.text", 0 ],
+            "obj-16::obj-82": [ "lfo_wave", "lfo_wave", 0 ],
+            "obj-16::obj-9": [ "lfo_freq", "Freq", 0 ],
+            "obj-16::obj-97": [ "lfo_pw", "lfo_pw", 0 ],
             "obj-1::obj-10": [ "vs_preset_name", "vs_preset_name", 0 ],
             "obj-1::obj-11": [ "live.text[5]", "live.text", 0 ],
             "obj-1::obj-15": [ "live.tab", "live.tab", 0 ],
@@ -481,8 +617,6 @@
             "obj-4::obj-41": [ "f_module_8_file", "live.menu", 0 ],
             "obj-4::obj-44": [ "f_module_9_disp", "live.menu", 0 ],
             "obj-4::obj-45": [ "f_module_9_file", "live.menu", 0 ],
-            "obj-4::obj-48": [ "f_module_10_disp", "live.menu", 0 ],
-            "obj-4::obj-49": [ "f_module_10_file", "live.menu", 0 ],
             "obj-4::obj-8": [ "f_module_0_disp", "live.menu", 0 ],
             "obj-4::obj-9": [ "f_module_0_file", "live.menu", 0 ],
             "obj-5::obj-14": [ "live.menu[18]", "live.menu", 0 ],
@@ -561,6 +695,12 @@
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
+                },
+                "obj-14::c_bipolar": {
+                    "parameter_longname": "bipolar[1]"
+                },
+                "obj-14::c_offset": {
+                    "parameter_longname": "offset[1]"
                 },
                 "obj-1::obj-11": {
                     "parameter_longname": "live.text[5]"
