@@ -53,7 +53,7 @@ def dial(name, prect, lo, hi, init, rect, showname=1):
          "showname": showname, "varname": name})
 
 
-INIT = {"pw": 50.0, "cycles": 1.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
+INIT = {"pw": 50.0, "cycles": 1.0, "ripple_rate": 4.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
 
 
 def _numbox(name, prect, lo, hi, rect, integer):
@@ -142,14 +142,18 @@ com("l_cycles", "Cycles", [780, 190, 40, 16], [158, 88, 44, 14])
 integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
 com("l_bipolar", "Output", [900, 190, 40, 16], [268, 88, 40, 14])
 text_button("bipolar", "Uni", "Bi", [268, 102, 40, 16], [900, 210, 40, 20])
-# row 3: the response curve and the restart button (rate is Hz only, the Vsynth convention: no note or BPM)
+# row 3: the response curve, gravity, ripple, ripple rate and the restart button (rate is Hz only, the Vsynth convention: no note or BPM)
 # the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) right of the dial's label, above the dial (inside the dial's rectangle it could not be clicked), tiers named by
 # their upper bound; the engine keeps the `freq_range 0|1` message (vs_lfo compat) so its clamp follows the menu
 menu("freq_range", ["1.0", "10.0"], [38, 21.5, 16, 15], [840, 210, 60, 20])
 com("l_curve", "Curve", [600, 250, 40, 16], [8, 120, 44, 14])
 flonum("curve", [8, 134, 44, 16], -1.0, 1.0, [600, 270, 50, 22])
+# gravity (pulls values toward the extremes, or the middle when negative) and ripple (a small sine on its own Hz clock), spec A12
+com("l_gravity", "Gravity", [660, 250, 40, 16], [58, 120, 48, 14]); flonum("gravity", [58, 134, 44, 16], -1.0, 1.0, [660, 270, 50, 22])
+com("l_ripple", "Ripple", [720, 250, 40, 16], [108, 120, 44, 14]); flonum("ripple", [108, 134, 44, 16], 0.0, 1.0, [720, 270, 50, 22])
+com("l_ripple_rate", "Ripple Hz", [780, 250, 50, 16], [158, 120, 54, 14]); flonum("ripple_rate", [158, 134, 44, 16], 0.05, 20.0, [780, 270, 50, 22])
 add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
-     "presentation": 1, "presentation_rect": [58, 134, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
+     "presentation": 1, "presentation_rect": [268, 134, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
 
 # the freq dial's range follows the range menu (0-1 or 0-10 Hz): the engine clamps to the same range, so a dial that goes to 10 on a 0-1 range would do nothing above 1.
 # `_parameter_range` is the message a live.* object takes for a new range (the builder's range_tiers modules use it)
@@ -159,7 +163,7 @@ ln("c_freq_range", 0, "sel_fr", 0); ln("sel_fr", 0, "fr0", 0); ln("sel_fr", 1, "
 
 # ---- persistence: one plain pattr per setting ----
 y0 = 430
-for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "curve", "cycles")):
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "curve", "gravity", "ripple", "ripple_rate", "cycles")):
     persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
 
 # bypass: the library's way. The pill's output goes straight to the engine; the pill is kept by an `autopattr` (the pill has getvalueof / setvalueof for the host's
