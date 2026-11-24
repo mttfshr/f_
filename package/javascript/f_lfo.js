@@ -4,7 +4,7 @@
 //   tick                          one draw tick: advance the phase by the measured time, send the float out of outlet 0
 //   enable 0|1                    off: tick does nothing, the last value stays; on: resumes with no jump (first tick after enabling has dt 0)
 //   bypass 0|1                    the library's bypass pill: 1 is the same as enable 0 (held), 0 the same as enable 1
-//   waveform 0..5                 0 Sine, 1 Triangle (pw 100 is a saw, 0 a ramp, 50 a triangle), 2 Pulse, 3 Stepped, 4 Wobble (random points, cosine glide), 5 Drunk (a bounded random walk, cosine glide). vs_lfo's Sawtooth, Ramp and S&H are gone (Matt, 2026-11-23), so the indices differ from vs_lfo's
+//   waveform 0..5                 0 Sine, 1 Triangle (pw 100 is a saw, 0 a ramp, 50 a triangle), 2 Pulse, 3 Stepped (the Triangle in `steps` levels, so it steps up and down), 4 Wobble (random points, cosine glide), 5 Drunk (a bounded random walk, cosine glide). vs_lfo's Sawtooth, Ramp and S&H are gone (Matt, 2026-11-23), so the indices differ from vs_lfo's
 //   freq <Hz>                     rate in Hz, clamped to the active range (freq_range 0: 0-1 Hz, 1: 0-10 Hz); the raw value is kept
 //   freq_range 0|1                x1 or x10, as vs_lfo
 //   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty, the Skewed triangle's rise share, and the Sine's skew (the share of the cycle its rise takes, as on the Skewed triangle); unused on the other shapes
@@ -60,7 +60,7 @@ function shape(p) {                                           // p in [0,1) -> 0
     case 0: x = (((1 + d) / 2) + p) % 1; return x < d ? 0.5 - 0.5 * Math.cos(Math.PI * x / d) : 0.5 + 0.5 * Math.cos(Math.PI * (x - d) / (1 - d));   // a skewed sine: a cosine-eased rise over `pw` percent of the cycle (trough to peak) and fall over the rest, started at the midline on the fall so that 50 is exactly vs_lfo's sine
     case 1: return p < d ? p / d : (1 - p) / (1 - d);        // Triangle: rises over pw percent of the cycle, falls over the rest (pw 100 is a saw, 0 a ramp, 50 a symmetric triangle)
     case 2: return p < d ? 1 : 0;                              // Pulse: duty pw percent
-    case 3: if (S.steps <= 1) return 0.5; k = Math.min(S.steps - 1, Math.floor(p * S.steps)); return k / (S.steps - 1);
+    case 3: if (S.steps <= 1) return 0.5; k = Math.min(S.steps - 1, Math.floor((p < d ? p / d : (1 - p) / (1 - d)) * S.steps)); return k / (S.steps - 1);   // Stepped: the Triangle quantized to `steps` levels, so it steps up and then down (pw 100 is the up-only staircase, 0 down-only)
     case 4: case 5: return wa + (wb - wa) * (0.5 - 0.5 * Math.cos(Math.PI * p));   // Wobble and Drunk: a cosine glide from this cycle's point to the next
   }
   return 0;
