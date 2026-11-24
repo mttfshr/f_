@@ -4,9 +4,9 @@ edit in Max is to be written back here.
 
 Signal flow:  r draw -> `tick` -> js f_lfo.js -> `t b f f`
     right: float -> outlet 1 (data)
-    middle: float -> `setcell 0 0 val $1 $1 $1 1.` -> jit.matrix 4 float32 1 1
+    middle: float -> `setcell 0 0 val 1. $1 $1 $1` -> jit.matrix 4 float32 1 1
     left: bang -> that matrix -> jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest -> outlet 0 (texture)
-(the matrix-to-texture stage follows f_halftone's static texture chain; the setcell multi-value form is inferred, not run.)
+(the matrix-to-texture stage follows f_halftone's static texture chain. A Jitter matrix is ARGB: plane 0 is alpha, so the cell is `1. v v v`; the first version wrote `v v v 1.` and the preview showed white and blue, Matt live 2026-11-23.)
 Controls: each control -> plain `pattr f_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a preset
 recall moves it (the f_util_vary pattern, tasks.md T004). The engine's own defaults equal the controls' defaults; the controls that cannot carry an initial
 value (pw, steps, enable, bpm, seed, note) are set by a loadbang.
@@ -152,7 +152,7 @@ for k, (nm, v) in enumerate((("pw", 50), ("steps", 8), ("enable", 1), ("bpm", 12
     msg("d_" + nm, str(v), [340 + 40 * k, 90, 36, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
 msg("restm", "restart", [20, 400, 60, 22]); ln("restart", 0, "restm", 0); ln("restm", 0, "js", 0)
 obj("tr", "t b f f", [20, 130, 60, 22], 1, 3, ["bang", "float", "float"]); ln("js", 0, "tr", 0)
-msg("setc", "setcell 0 0 val $1 $1 $1 1.", [60, 160, 170, 22])
+msg("setc", "setcell 0 0 val 1. $1 $1 $1", [60, 160, 170, 22])
 obj("mx", "jit.matrix 4 float32 1 1", [20, 195, 150, 22], 1, 2, ["jit_matrix", ""])
 obj("tex", "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest", [20, 230, 330, 22], 1, 2, ["jit_gl_texture", ""])
 ln("tr", 1, "setc", 0); ln("setc", 0, "mx", 0); ln("tr", 0, "mx", 0); ln("mx", 0, "tex", 0)
