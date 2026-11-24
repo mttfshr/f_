@@ -4,11 +4,11 @@
 //   tick                          one draw tick: advance the phase by the measured time, send the float out of outlet 0
 //   enable 0|1                    off: tick does nothing, the last value stays; on: resumes with no jump (first tick after enabling has dt 0)
 //   bypass 0|1                    the library's bypass pill: 1 is the same as enable 0 (held), 0 the same as enable 1
-//   waveform 0..5                 0 Sine, 1 Triangle (pw 100 is a saw, 0 a ramp, 50 a triangle), 2 Pulse, 3 Stepped (the Triangle in `steps` levels, so it steps up and down), 4 Wobble (random points, cosine glide), 5 Drunk (a bounded random walk, cosine glide). vs_lfo's Sawtooth, Ramp and S&H are gone (Matt, 2026-11-23), so the indices differ from vs_lfo's
+//   waveform 0..4                 0 Sine, 1 Triangle (pw 100 is a saw, 0 a ramp, 50 a triangle), 2 Pulse, 3 Wobble (random points, cosine glide), 4 Drunk (a bounded random walk, cosine glide). vs_lfo's Sawtooth, Ramp and S&H are gone, and Stepped is the Triangle with `steps` (Matt, 2026-11-23), so the indices differ from vs_lfo's
 //   freq <Hz>                     rate in Hz, clamped to the active range (freq_range 0: 0-1 Hz, 1: 0-10 Hz); the raw value is kept
 //   freq_range 0|1                x1 or x10, as vs_lfo
 //   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty, the Skewed triangle's rise share, and the Sine's skew (the share of the cycle its rise takes, as on the Skewed triangle); unused on the other shapes
-//   steps <n>                     1-64, Stepped levels (rounded)
+//   steps <0..64>                 cuts the shape into n levels k / (n - 1), any shape (0 off, the default; 1 is a constant 0.5), before `curve`
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
 //   phase <0..1>                  start offset in shape cycles; shifts the displayed curve left or right
 //   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
@@ -33,7 +33,7 @@ function anything() {
   catch (e) { post("f_lfo: error handling '" + messagename + "': " + e + "\n"); }
 }
 var V = (function () {
-var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, curve: 0, rate_mode: 0, note: 9, cycles: 1, bpm: 120, phase: 0, bipolar: 0, seed: 1};
+var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 0, depth: 1, offset: 0.5, curve: 0, rate_mode: 0, note: 9, cycles: 1, bpm: 120, phase: 0, bipolar: 0, seed: 1};
 var acc = 0, last = null, wa = 0, wb = 0, segPos = 0, segLen = 1, rng = {s: 1}, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
@@ -60,8 +60,7 @@ function shape(p) {                                           // p in [0,1) -> 0
     case 0: x = (((1 + d) / 2) + p) % 1; return x < d ? 0.5 - 0.5 * Math.cos(Math.PI * x / d) : 0.5 + 0.5 * Math.cos(Math.PI * (x - d) / (1 - d));   // a skewed sine: a cosine-eased rise over `pw` percent of the cycle (trough to peak) and fall over the rest, started at the midline on the fall so that 50 is exactly vs_lfo's sine
     case 1: return p < d ? p / d : (1 - p) / (1 - d);        // Triangle: rises over pw percent of the cycle, falls over the rest (pw 100 is a saw, 0 a ramp, 50 a symmetric triangle)
     case 2: return p < d ? 1 : 0;                              // Pulse: duty pw percent
-    case 3: if (S.steps <= 1) return 0.5; k = Math.min(S.steps - 1, Math.floor((p < d ? p / d : (1 - p) / (1 - d)) * S.steps)); return k / (S.steps - 1);   // Stepped: the Triangle quantized to `steps` levels, so it steps up and then down (pw 100 is the up-only staircase, 0 down-only)
-    case 4: case 5: return wa + (wb - wa) * (0.5 - 0.5 * Math.cos(Math.PI * p));   // Wobble and Drunk: a cosine glide from this cycle's point to the next
+    case 3: case 4: return wa + (wb - wa) * (0.5 - 0.5 * Math.cos(Math.PI * p));   // Wobble and Drunk: a cosine glide from this cycle's point to the next
   }
   return 0;
 }
@@ -69,8 +68,13 @@ function windowed(v) {
   v = clamp(S.offset + S.depth * (v - 0.5), 0, 1);
   return S.bipolar ? 2 * v - 1 : v;
 }
-function shaped(p) { var v = shape(p); return S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve)); }   // shape, then the response curve
-function irregular() { return S.waveform >= 4; }              // Wobble and Drunk time their own segments (below)
+function stepped(v) {                                        // `steps`: 0 is off; 1 is a constant 0.5; 2 to 64 cut the 0..1 value into that many levels k / (steps - 1), each held for an equal share of v
+  if (S.steps === 0) return v;
+  if (S.steps === 1) return 0.5;
+  return Math.min(S.steps - 1, Math.floor(v * S.steps)) / (S.steps - 1);
+}
+function shaped(p) { var v = stepped(shape(p)); return S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve)); }   // shape, then steps, then the response curve
+function irregular() { return S.waveform >= 3; }              // Wobble and Drunk time their own segments (below)
 function value() { return windowed(shaped(irregular() ? segPos / segLen : (acc * S.cycles + S.phase) % 1)); }
 function sendCurve() {                                       // the display's curve
   var c = [], i, x;
@@ -92,13 +96,13 @@ function tick() {
   if (irregular()) {                                         // a new point at the end of each segment; each segment is 0.5 to 1.5 times the nominal length (1 / (freq * cycles)), so the timing is irregular too
     segPos += dt / 1000 * f * S.cycles;
     for (i = 0; i < 64 && segPos >= segLen; i++) {
-      segPos -= segLen; wa = wb; wb = S.waveform == 5 ? drunk(wa) : nxt(rng); segLen = 0.5 + nxt(rng); sw++;
+      segPos -= segLen; wa = wb; wb = S.waveform == 4 ? drunk(wa) : nxt(rng); segLen = 0.5 + nxt(rng); sw++;
     }
     if (segPos >= segLen) segPos = 0;
   }
   out = value();
   outlet(0, out);
-  if (needCurve || (sw > 0 && S.waveform >= 4)) sendCurve();
+  if (needCurve || (sw > 0 && S.waveform >= 3)) sendCurve();
   outlet(1, "marker", irregular() ? segPos / segLen : acc, out);   // the position in the period; the curve is already shifted by `phase`, so the marker sits on it
 }
 var NOCURVE = {tick: 1, freq: 1, freq_range: 1, rate_mode: 1, note: 1, bpm: 1};   // rate moves the marker only (phase shifts the curve)
@@ -108,11 +112,11 @@ function anything_(name, a) {
     case "tick": tick(); break;
     case "enable": S.enable = num(a, 1) ? 1 : 0; if (!S.enable) last = null; break;   // re-enabling restarts the clock: no jump
     case "bypass": S.enable = num(a, 0) ? 0 : 1; if (!S.enable) last = null; break;                // the library bypass pill: 1 holds the module (same as enable 0)
-    case "waveform": S.waveform = clamp(Math.round(num(a, 0)), 0, 5); break;
+    case "waveform": S.waveform = clamp(Math.round(num(a, 0)), 0, 4); break;
     case "freq": S.freq = Math.max(0, num(a, 1)); break;
     case "freq_range": S.freq_range = num(a, 0) ? 1 : 0; break;
     case "pw": S.pw = clamp(num(a, 50), 0, 100); break;
-    case "steps": S.steps = clamp(Math.round(num(a, 8)), 1, 64); break;
+    case "steps": S.steps = clamp(Math.round(num(a, 0)), 0, 64); break;
     case "depth": S.depth = clamp(num(a, 1), 0, 1); break;
     case "offset": S.offset = clamp(num(a, 0.5), 0, 1); break;
     case "phase": S.phase = ((num(a, 0) % 1) + 1) % 1; break;

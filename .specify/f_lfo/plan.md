@@ -107,14 +107,14 @@ State is per instance; nothing global, so two copies do not interact.
 
 | Param | Range | Default | Notes |
 |---|---|---|---|
-| `waveform` | 0-5 | 0 | Sine, Triangle, Pulse, Stepped, Wobble, Drunk (changed 2026-11-23, spec A5 and A7: `vs_lfo`'s Triangle, Sawtooth, Ramp and S&H were removed, so the indices no longer match `vs_lfo`'s) |
+| `waveform` | 0-4 | 0 | Sine, Triangle, Pulse, Wobble, Drunk (changed 2026-11-23, spec A5, A7, A10: `vs_lfo`'s Triangle, Sawtooth, Ramp and S&H were removed, Stepped became `steps`; the indices no longer match `vs_lfo`'s) |
 | `freq` | 0-1 or 0-10 Hz | 1 | `freq_range` x1 / x10 as `vs_lfo` (inferred from its `scale 0. 1. 0. 10.`) |
 | `pw` | 0-100 (percent) | 50 | pulse width as in `vs_lfo` (the message takes a percent); skew for the skewed triangle; unused on the other shapes, including Triangle |
 | `depth` | 0-1 | 1 | window height |
 | `offset` | 0-1 | 0.5 | window center (spec A3) |
 | `phase` | 0-1 | 0 | start offset in cycles |
 | `curve` | -1 to 1 | 0 | ADR-4 |
-| `steps` | 1-64 int | 8 | stepped shape |
+| `steps` | 0-64 int | 0 | cuts any shape into levels; 0 off (spec A10) |
 | `bipolar` | off/on | off | FR-017 |
 | `rate_mode` | hz / note | hz | |
 | `note` | list | 1/4 | ADR-6 |

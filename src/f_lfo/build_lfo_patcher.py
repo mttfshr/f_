@@ -10,7 +10,7 @@ Signal flow:  r draw -> `tick` -> js f_lfo.js -> `t b f f`
 Widgets follow the library's: a live.menu for menus, a live.text button for the bipolar switch, the bypass_toggle.js pill (top right) for bypass.
 Controls: each control -> plain `pattr f_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a preset
 recall moves it (the f_util_vary pattern, tasks.md T004). The engine's own defaults equal the controls' defaults; the controls that cannot carry an initial
-value (pw, steps, bpm, note, cycles, and freq_range so the freq dial gets its 0-1 range) are set by a loadbang.
+value (pw, bpm, note, cycles, and freq_range so the freq dial gets its 0-1 range) are set by a loadbang.
 Display: js outlet 1 -> jsui f_lfo_display.js (range, curve, marker, active); `refresh` after the load delay sends the first curve.
 Outlets: 0 texture, 1 float (as vs_lfo). Inlet 0 takes vs_lfo's messages and the rest (see f_lfo.js). Not opened in Max.
 
@@ -53,7 +53,7 @@ def dial(name, prect, lo, hi, init, rect):
          "showname": 1, "varname": name})
 
 
-INIT = {"pw": 50.0, "steps": 8.0, "bpm": 120.0, "cycles": 1.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
+INIT = {"pw": 50.0, "bpm": 120.0, "cycles": 1.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
 
 
 def _numbox(name, prect, lo, hi, rect, integer):
@@ -120,7 +120,7 @@ for dot_id, y, hint in (("obj-19f", 5.0, "Takes: no vecfield or tensor"), ("obj-
 add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600, 20, 60, 21], "text": "LFO", "fontname": FONT, "fontsize": 12.0,
      "presentation": 1, "presentation_rect": [10.5, 0.0, 50.0, 21.0]})
 # title bar: waveform menu and the enable toggle
-menu("waveform", ["Sine", "Triangle", "Pulse", "Stepped", "Wobble", "Drunk"], [60, 2, 90, 15], [600, 60, 90, 20])
+menu("waveform", ["Sine", "Triangle", "Pulse", "Wobble", "Drunk"], [60, 2, 90, 15], [600, 60, 90, 20])
 bypass_pill(W)                                              # the library bypass pill, top right; 1 = the module is held (spec A2)
 # the waveform display (Phase 5): the engine sends range / curve / marker / active on its outlet 1; the jsui holds no shape math
 add({"id": "disp", "maxclass": "jsui", "filename": "f_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 164, 62],
@@ -133,7 +133,7 @@ for k, (lab, nm) in enumerate((("phase", "phase"), ("pw/skew", "pw"), ("steps", 
     com("l_" + nm, lab, [600 + 60 * k, 190, 40, 16], [8 + 50 * k, 88, 44, 14])
 flonum("phase", [8, 102, 44, 16], 0.0, 1.0, [600, 210, 50, 22])
 flonum("pw", [58, 102, 44, 16], 0.0, 100.0, [660, 210, 50, 22])
-integer("steps", [108, 102, 44, 16], 1, 64, [720, 210, 50, 22])
+integer("steps", [108, 102, 44, 16], 0, 64, [720, 210, 50, 22])
 com("l_cycles", "cycles", [780, 190, 40, 16], [158, 88, 44, 14])
 integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
 com("l_bipolar", "output", [900, 190, 40, 16], [268, 88, 40, 14])
@@ -175,7 +175,7 @@ obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [200, 50, 40
 obj("ld", "loadbang", [200, 90, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [270, 90, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0); ln("dly", 0, "tick", 0)
 msg("refm", "refresh", [270, 120, 60, 22]); ln("dly", 0, "refm", 0); ln("refm", 0, "js", 0)
 # defaults the controls cannot carry themselves (pw 50, steps 8, enable 1); an int into a number box sets and outputs it, so the pattr and engine hear it too
-for k, (nm, v) in enumerate((("pw", 50), ("steps", 8), ("bpm", 120), ("note", 9), ("cycles", 1), ("freq_range", 0))):
+for k, (nm, v) in enumerate((("pw", 50), ("bpm", 120), ("note", 9), ("cycles", 1), ("freq_range", 0))):
     msg("d_" + nm, str(v), [340 + 40 * k, 90, 36, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
 msg("restm", "restart", [20, 400, 60, 22]); ln("restart", 0, "restm", 0); ln("restm", 0, "js", 0)
 obj("tr", "t b f f", [20, 130, 60, 22], 1, 3, ["bang", "float", "float"]); ln("js", 0, "tr", 0)
