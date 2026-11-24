@@ -39,7 +39,7 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 ## Owed to Matt
 
-- **`f_lfo` (2026-11-24):** Matt's live looks still open: preset recall, the pill click (two copies in one patch: fine, Matt 2026-11-24), the outlets against `vs_lfo`, the ms cost (T053, unmeasured), and the preflight's Part 2 sign-off (T065); `.specify/f_lfo/tasks.md`.
+- **`f_lfo` (2026-11-24):** Matt's live looks still open (preset recall, the pill click and two copies in one patch are fine, Matt 2026-11-24): the outlets against `vs_lfo`, the ms cost (T053, unmeasured), and the preflight's Part 2 sign-off (T065); `.specify/f_lfo/tasks.md`.
 
 - **Audio modules, Max (2026-11-16; offline build by Claude, nothing heard):** `f_a_ripple` (`.specify/f_a_ripple/tasks.md` T013), `f_a_purr` (`.specify/f_a_purr/tasks.md` T047: also the first compile of its realism code), `f_a_decorrelate` (`.specify/f_a_decorrelate/tasks.md` T016 spike and T024), and the menu (`.specify/f_modules_menu/tasks.md` T076). Until then the README keeps the warning marks. Audio helpfile shape is an unstarted item.
 - **Runs and looks:** the `f_separate` revision of 2026-11-14 (HSL ink table with clickable swatches, composite on outlet 0, three inks): benched green 2026-11-14 (T054); owed: a live look at the panel, helpfile and four demos (T055), record `.specify/stable/f_separate/tasks.md` Phase 4; the new `f_vf_stamp` helpfile; the regenerated `f_modules` dropdowns; the corrected helpfile (Caustic notes); `f_caustic` demo-patch chain-cost check (untouched since 2026-10-08).
