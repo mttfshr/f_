@@ -21,20 +21,6 @@
 		"boxes": [
 			{
 				"box": {
-					"id": "obj-1",
-					"maxclass": "panel",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						0.0,
-						-2.0,
-						303.0,
-						930.0
-					]
-				}
-			},
-			{
-				"box": {
 					"bgcolor": [
 						0.2,
 						0.2,
@@ -180,6 +166,20 @@
 			},
 			{
 				"box": {
+					"id": "obj-1",
+					"maxclass": "panel",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						0.0,
+						-2.0,
+						303.0,
+						930.0
+					]
+				}
+			},
+			{
+				"box": {
 					"bgcolor": [
 						0.0,
 						0.0,
@@ -234,7 +234,7 @@
 						338.0,
 						90.0,
 						330.0,
-						224.0
+						156.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_lfo"
