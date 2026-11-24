@@ -13,7 +13,7 @@
 //   phase <0..1>                  start offset in shape cycles; shifts the displayed curve left or right
 //   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
 //   shape <-1..1>               symmetric bend about 0.5, after `curve`: x = 2v-1, v = 0.5 + 0.5 * sign(x) * |x| ^ (4 ^ -shape); positive pulls values toward 0 and 1, negative toward the middle, 0 is off
-//   ripple <0..1>                 a sine added before the window: 0.25 * ripple * sin(2 pi rp), clamped to 0..1; 0 is off. Drawn in the display curve as the next period from the marker (the curve is redrawn every tick while ripple > 0); the marker and both outputs have it
+//   ripple <0..1>                 a sine added before the window: 0.25 * ripple * sin(2 pi rp), not clamped there (depth and offset scale it, the window's final clamp to 0..1 is the only one); 0 is off. Drawn in the display curve as the next period from the marker (the curve is redrawn every tick while ripple > 0); the marker and both outputs have it
 //   ripple_rate <0.05..20>        Hz, default 4: the ripple's own free-running clock rp (independent of the period; `restart` zeroes it)
 //   restart                       phase back to the `phase` setting; smoothing and the Wobble and Drunk points keep going
 //   cycles <1..64>                how many times the shape repeats within one period (`freq` sets the period, so the output rate is freq * cycles); Stepped, Wobble and Drunk follow the shape cycle; jitter is per period
@@ -80,7 +80,7 @@ function bend(v) {                                        // symmetric bend abou
   return 0.5 + 0.5 * (x < 0 ? -m : m);
 }
 function shaped(p) { var v = S.steps > 0 ? steppedShape(p) : shape(p); return bend(S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve))); }   // shape (in `steps` rounded steps if set), the response curve, then shape
-function rippled(v, ph) { return S.ripple === 0 ? v : clamp(v + 0.25 * S.ripple * Math.sin(2 * Math.PI * ph), 0, 1); }   // the ripple: a small sine on its own clock, before the window
+function rippled(v, ph) { return S.ripple === 0 ? v : v + 0.25 * S.ripple * Math.sin(2 * Math.PI * ph); }   // the ripple: a small sine on its own clock, added before the window and NOT clamped here (v may leave 0..1), so depth and offset scale it and only the window's final clamp can cut it
 function irregular() { return S.waveform >= 3; }              // Wobble and Drunk time their own segments (below)
 function value() { return windowed(rippled(shaped(irregular() ? segPos / segLen : (acc * S.cycles + S.phase) % 1), rp)); }
 function sendCurve() {                                       // the display's curve

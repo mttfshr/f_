@@ -320,5 +320,9 @@ c.msg("ripple", 0); nr = c.dout.filter(function (x) { return x[1] === "curve"; }
 c = load(); c.saw(); c.msg("ripple", 1); c.msg("freq", 0); c.tick(); c.tick(250); var mk = lastOf(c, "marker"); near(mk[3], c.out[c.out.length - 1][1], 1e-12, "the marker value is the output, ripple included");
 c = load(); c.msg("waveform", 3); c.msg("shape", 0.7); c.msg("ripple", 0.6); c.tick(); for (i = 0; i < 400; i++) { var wq = c.tick(10); assert(wq >= 0 && wq <= 1, "Wobble with shape and ripple stays in 0..1"); }
 c = load(); c.saw(); c.msg("bipolar", 1); c.msg("shape", 1); near(c.at(0.75), 2 * bendRef(0.75, 1) - 1, 1e-12, "bipolar applies after shape");
+// ripple is added before the window and not clamped there: depth and offset scale it, so a shrunk window shows the whole ripple (Matt live 2026-11-24: it clipped at the edges and stayed clipped after depth and offset changed)
+c = load(); c.msg("waveform", 2); c.msg("pw", 100); c.msg("freq", 0); c.msg("ripple", 1); c.msg("ripple_rate", 1); c.msg("depth", 0.5); c.msg("offset", 0.5); c.tick(); near(c.tick(0), 0.75, 1e-9, "Pulse high, depth 0.5: 0.5 + 0.5 * (1 - 0.5)");
+near(c.tick(250), 0.5 + 0.5 * (1.25 - 0.5), 1e-9, "ripple peak on a high Pulse is 1.25 before the window: 0.875, not clipped to 0.75"); c.tick(250); near(c.tick(250), 0.5 + 0.5 * (0.75 - 0.5), 1e-9, "and its trough 0.75 before the window: 0.625");
+c = load(); c.msg("waveform", 2); c.msg("pw", 100); c.msg("freq", 0); c.msg("ripple", 1); c.msg("ripple_rate", 1); c.tick(); c.tick(250); near(c.tick(0), 1, 1e-12, "full depth: the window's final clamp still holds the top at 1");
 
 console.log("ok f_lfo engine check");
