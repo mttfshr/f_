@@ -139,9 +139,9 @@ integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
 com("l_bipolar", "output", [900, 190, 40, 16], [268, 88, 40, 14])
 text_button("bipolar", "Uni", "Bi", [268, 102, 40, 16], [900, 210, 40, 20])
 # row 3: response curve, rate mode, note value, BPM, and the restart button
-# the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) at the top right of the dial it rescales, tiers named by
+# the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) in the title row above the dial it rescales (inside the dial's rectangle it could not be clicked), tiers named by
 # their upper bound; the engine keeps the `freq_range 0|1` message (vs_lfo compat) so its clamp follows the menu
-menu("freq_range", ["1.0", "10.0"], [38, 22, 16, 15], [840, 210, 60, 20])
+menu("freq_range", ["1.0", "10.0"], [40, 3, 16, 15], [840, 210, 60, 20])
 NOTES = [b + t for b in ("1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars") for t in ("", " dot", " trip")]
 for k, (lab, nm, x) in enumerate((("curve", "curve", 8), ("rate", "rate_mode", 58), ("note", "note", 108), ("bpm", "bpm", 186))):
     com("l_" + nm, lab, [600 + 60 * k, 250, 40, 16], [x, 120, 44, 14])

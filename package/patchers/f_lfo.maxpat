@@ -779,8 +779,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						38,
-						22,
+						40,
+						3,
 						16,
 						15
 					],
