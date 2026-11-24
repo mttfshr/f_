@@ -13,7 +13,7 @@
 			100.0,
 			99.0,
 			771.0,
-			780.0
+			880.0
 		],
 		"gridonopen": 2,
 		"toolbarvisible": 0,
@@ -29,7 +29,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						765.0
+						930.0
 					]
 				}
 			},
@@ -139,9 +139,9 @@
 						15.0,
 						500.0,
 						270.0,
-						190.0
+						330.0
 					],
-					"text": "What it is for\n\nPatch the float outlet into any control (a dial, a message to another module). To replace vs_lfo, rename the object: enable, waveform, freq, pw and freq_range mean the same. The texture outlet goes to a modulation inlet as before.\n\nTurn bipolar on only for consumers that expect -1 to 1.",
+					"text": "What it is for\n\nPatch the float outlet into any control (a dial, a message to another module). To replace vs_lfo, rename the object: enable, waveform, freq, pw and freq_range mean the same. The texture outlet goes to a modulation inlet as before.\n\nTurn bipolar on only for consumers that expect -1 to 1.\n\nRipple and freq are two clocks. Ripple Hz runs on its own and adds to the shape; it is not tied to the period that freq sets. If the ratio is a whole number (4 Hz ripple on a 1 Hz LFO) every cycle gets the same ripple and it looks reseeded; use a ratio with a fraction (3.7) and the ripple drifts. The display draws the ripple for the next period from the marker.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -165,7 +165,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15.0,
-						700.0,
+						840.0,
 						270.0,
 						56.0
 					],
