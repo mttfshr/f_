@@ -9,10 +9,10 @@ generated file, edit this and regenerate:
 (build_cleanup T020/T021, 2026-10-05.  Replaces tools/rebuild_modules_menu.py and
 tools/append_nabla_menu.py, which hard-coded this table and edited the patcher in place.)
 
-MARKS  {kind: suffix}
-    The type marks.  A module's display label gets the suffix of every kind it carries, vecfield
-    first: "Caustic \u2207", "Smooth T_", "Axis Flow \u2207 T_".  A category whose label starts with a
-    mark (a nabla, or "T_") holds only modules that carry that kind.
+MARKS  {kind: category prefix}
+    The type marks.  Module names carry no mark (since 2026-11-24 the colored dots in the tie bars show
+    the kind).  A category whose label starts with a mark (a nabla, or "Tensor") is colored by it and holds
+    only modules that carry that kind.
 
 CATEGORIES  [(label, [(display, module, kinds), ...]), ...]
     In menu order.  `module` is the name without the f_ prefix (the file is f_<module>.maxpat).
@@ -20,7 +20,7 @@ CATEGORIES  [(label, [(display, module, kinds), ...]), ...]
     see docs/f-reference/f_tensor_type.md), VT (both: f_tf_axisflow reads a tensor and writes a
     vecfield), or N (neither).  The category labels and their membership must match the README
     Patches table (the same table build/generate_launch.py reads), in the same order.  The module
-    order WITHIN a category is alphabetical by display name (T_ Fields runs in pipeline order: map, smooth, sharpen);
+    order WITHIN a category is alphabetical by display name (Tensor Fields runs in pipeline order: map, smooth, sharpen);
     the README table is alphabetical by patch name.  Regrouped 2026-10-22 (.specify/f_modules_menu/).
 
 SIZE_OVERRIDES  {module: ([w, h], reason)}
@@ -32,7 +32,12 @@ NOT_IN_MENU  {module: reason}
     Every shipped patcher must be in a category or here, so a new module cannot be forgotten.
 """
 
-MARKS = {"vec": " \u2207", "tensor": " T_"}
+MARKS = {"vec": "\u2207", "tensor": "Tensor"}
+
+# Suffix appended to a module's menu text for each kind it carries, vecfield first ("Axis Flow \u2207 \u24C9").
+# Emoji circles (2026-11-24) made the live.menu stop rendering names in Max, so these are plain Unicode
+# symbols; a live.menu item can't take a color.  \u24C9 (circled T) tried 2026-11-24, not yet seen in Max.
+DOT_GLYPHS = {"vec": " \u2207", "tensor": " \u24C9"}
 
 N = ()
 V = ("vec",)
@@ -91,12 +96,12 @@ CATEGORIES = [
         ("Streak", "vf_streak", V),
         ("Warp", "vf_warp", V),
     ]),
-    ("T_ Fields", [
+    ("Tensor Fields", [
         ("Tensormap", "tf_tensormap", T),
         ("Smooth", "tf_smooth", T),
         ("Sharpen", "tf_sharpen", T),
     ]),
-    ("T_ Effects", [
+    ("Tensor Effects", [
         ("Aniso Blur", "tf_aniso_blur", T),
         ("Glyph", "tf_glyph", T),
         ("Hatch", "tf_hatch", T),

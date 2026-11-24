@@ -975,7 +975,7 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "T_ Fields",
+                    "text": "Tensor Fields",
                     "textcolor": [
                         0.85,
                         0.55,
@@ -1025,9 +1025,9 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Tensormap T_",
-                                "Smooth T_",
-                                "Sharpen T_"
+                                "Tensormap \u24c9",
+                                "Smooth \u24c9",
+                                "Sharpen \u24c9"
                             ],
                             "parameter_initial": [
                                 0.0
@@ -1123,7 +1123,7 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "T_ Effects",
+                    "text": "Tensor Effects",
                     "textcolor": [
                         0.85,
                         0.55,
@@ -1173,9 +1173,9 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Aniso Blur T_",
-                                "Glyph T_",
-                                "Hatch T_"
+                                "Aniso Blur \u24c9",
+                                "Glyph \u24c9",
+                                "Hatch \u24c9"
                             ],
                             "parameter_initial": [
                                 0.0
@@ -1321,7 +1321,7 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Axis Flow \u2207 T_",
+                                "Axis Flow \u2207 \u24c9",
                                 "Fieldmap \u2207",
                                 "Potential \u2207",
                                 "Split \u2207",
