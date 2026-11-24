@@ -113,7 +113,7 @@ def expect(frames, tag, v):
 
 def test_static_values_both_outlets():
     f, errors = job([
-        {"params": [["waveform", 1], ["pw", 100]], "wait": SETTLE, "snap": "hi"},
+        {"params": [["waveform", 2], ["pw", 100]], "wait": SETTLE, "snap": "hi"},
         {"params": [["pw", 0]], "wait": SETTLE, "snap": "lo"},
         {"params": [["bipolar", 1]], "wait": SETTLE, "snap": "neg"},
         {"params": [["pw", 100]], "wait": SETTLE, "snap": "pos"},
@@ -124,7 +124,7 @@ def test_static_values_both_outlets():
     if errors:
         note("errors", errors[:5])
     check("no Max errors on load", float(len(errors)), 0.0)
-    expect(f, "hi", 1.0)           # Pulse, pw 100: always high
+    expect(f, "hi", 1.0)           # Pulse (waveform 2 since the 2026-11-23 menu reorder; it was 1), pw 100: always high
     expect(f, "lo", 0.0)           # pw 0: always low
     expect(f, "neg", -1.0)         # bipolar: 2 * 0 - 1; a negative survives the float32 matrix and texture
     expect(f, "pos", 1.0)
