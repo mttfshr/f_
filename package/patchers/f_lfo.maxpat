@@ -760,36 +760,6 @@
 			},
 			{
 				"box": {
-					"id": "l_freq_range",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						840,
-						190,
-						56,
-						16
-					],
-					"text": "freq range",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						206,
-						88,
-						56,
-						14
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "c_freq_range",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
@@ -809,16 +779,16 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						206,
-						102,
-						56,
+						38,
+						22,
+						16,
 						15
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_enum": [
-								"0-1 Hz",
-								"0-10 Hz"
+								"1.0",
+								"10.0"
 							],
 							"parameter_initial": [
 								0.0

@@ -139,9 +139,9 @@ integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
 com("l_bipolar", "output", [900, 190, 40, 16], [268, 88, 40, 14])
 text_button("bipolar", "Uni", "Bi", [268, 102, 40, 16], [900, 210, 40, 20])
 # row 3: response curve, rate mode, note value, BPM, and the restart button
-# the freq range select (vs_lfo's x1 / x10 as a menu on the rate: 0-1 Hz or 0-10 Hz), beside bipolar; the engine keeps the `freq_range 0|1` message
-com("l_freq_range", "freq range", [840, 190, 56, 16], [206, 88, 56, 14])
-menu("freq_range", ["0-1 Hz", "0-10 Hz"], [206, 102, 56, 15], [840, 210, 60, 20])
+# the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) at the top right of the dial it rescales, tiers named by
+# their upper bound; the engine keeps the `freq_range 0|1` message (vs_lfo compat) so its clamp follows the menu
+menu("freq_range", ["1.0", "10.0"], [38, 22, 16, 15], [840, 210, 60, 20])
 NOTES = [b + t for b in ("1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars") for t in ("", " dot", " trip")]
 for k, (lab, nm, x) in enumerate((("curve", "curve", 8), ("rate", "rate_mode", 58), ("note", "note", 108), ("bpm", "bpm", 186))):
     com("l_" + nm, lab, [600 + 60 * k, 250, 40, 16], [x, 120, 44, 14])
@@ -152,7 +152,7 @@ flonum("bpm", [186, 134, 44, 16], 1.0, 999.0, [800, 270, 50, 22])
 add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
      "presentation": 1, "presentation_rect": [236, 134, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
 
-# the freq dial's range follows the range menu (0-1 Hz or 0-10 Hz): the engine clamps to the same range, so a dial that goes to 10 on a 0-1 Hz range would do nothing above 1.
+# the freq dial's range follows the range menu (0-1 or 0-10 Hz): the engine clamps to the same range, so a dial that goes to 10 on a 0-1 range would do nothing above 1.
 # `_parameter_range` is the message a live.* object takes for a new range (the builder's range_tiers modules use it)
 obj("sel_fr", "sel 0 1", [900, 300, 60, 22], 1, 3, ["bang", "bang", ""])
 msg("fr0", "_parameter_range 0. 1.", [900, 330, 140, 22]); msg("fr1", "_parameter_range 0. 10.", [900, 360, 140, 22])
