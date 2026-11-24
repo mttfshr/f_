@@ -326,6 +326,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **A6. `phase` shifts the display (Matt, 2026-11-23).** The displayed curve is shifted left or right by `phase`; the marker is the position in the period and sits on the curve.
 - **A7. Menu reordered, S&H dropped, Wobble and Drunk added (Matt, 2026-11-23).** The menu is 0 Sine, 1 Triangle, 2 Pulse, 3 Stepped, 4 Wobble, 5 Drunk. S&H is removed (Matt: "Drop it"). Wobble: random points in 0..1, one per shape cycle, glided between with a cosine (Matt chose "smooth random"). Drunk: the same glide over a bounded random walk (my reading of "drunk walk": a step of up to 0.35 of the range, reflected at the ends). Both use the module's seeded stream, so `seed` and `restart` repeat them; `pw` does nothing on them.
 - **A8. Rise / fall smoothing, jitter and seed are removed (Matt, 2026-11-23).** Story 9 (jitter and seed), story 11 (smoothing), FR-009 and FR-016 are withdrawn; the engine has no `rise`, `fall`, `jitter` or `seed`. The Wobble and Drunk stream is seeded from the clock at load, so each instance differs and `restart` does not repeat it. Story 8's restart still resets the phase.
+- **A9. Wobble and Drunk time themselves irregularly (Matt, 2026-11-23: "a little more irregular if the cycles param varied too").** Each segment between points is 0.5 to 1.5 times the nominal length (1 / (`freq` x `cycles`)), drawn per segment; the factor range is my choice (Matt gave none, and there is no control for it). `phase` and `pw` do nothing on them.
 
 ## Open questions
 

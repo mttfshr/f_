@@ -34,7 +34,7 @@ function anything() {
 }
 var V = (function () {
 var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, curve: 0, rate_mode: 0, note: 9, cycles: 1, bpm: 120, phase: 0, bipolar: 0, seed: 1};
-var acc = 0, last = null, wa = 0, wb = 0, rng = {s: 1}, out = null, needCurve = true, NPTS = 128;
+var acc = 0, last = null, wa = 0, wb = 0, segPos = 0, segLen = 1, rng = {s: 1}, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -52,7 +52,7 @@ function drunk(x) {                                          // a bounded random
   if (r > 1) r = 2 - r;
   return clamp(r, 0, 1);
 }
-function reseed() { S.seed = now(); rng = {s: mul32(S.seed >>> 0, 2654435761) || 1}; for (var i = 0; i < 3; i++) nxt(rng); wa = nxt(rng); wb = nxt(rng); }   // seeded from the clock at load, so each instance wanders differently (and a test with a fixed clock repeats)
+function reseed() { S.seed = now(); rng = {s: mul32(S.seed >>> 0, 2654435761) || 1}; for (var i = 0; i < 3; i++) nxt(rng); wa = nxt(rng); wb = nxt(rng); segLen = 0.5 + nxt(rng); }   // seeded from the clock at load, so each instance wanders differently (and a test with a fixed clock repeats)
 
 function shape(p) {                                           // p in [0,1) -> 0..1
   var w = S.waveform, d = S.pw / 100, k, x;
@@ -70,10 +70,14 @@ function windowed(v) {
   return S.bipolar ? 2 * v - 1 : v;
 }
 function shaped(p) { var v = shape(p); return S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve)); }   // shape, then the response curve
-function value() { return windowed(shaped((acc * S.cycles + S.phase) % 1)); }
-function sendCurve() {                                       // the display's curve: one cycle of the output window, no phase offset
-  var c = [], i;
-  for (i = 0; i < NPTS; i++) c.push(windowed(shaped((Math.min(i / (NPTS - 1), 1 - 1e-9) * S.cycles + S.phase) % 1)));   // one whole period, so `cycles` repeats show; `phase` shifts it left or right
+function irregular() { return S.waveform >= 4; }              // Wobble and Drunk time their own segments (below)
+function value() { return windowed(shaped(irregular() ? segPos / segLen : (acc * S.cycles + S.phase) % 1)); }
+function sendCurve() {                                       // the display's curve
+  var c = [], i, x;
+  for (i = 0; i < NPTS; i++) {
+    x = Math.min(i / (NPTS - 1), 1 - 1e-9);                  // Wobble and Drunk: the current glide across the whole width; the others: one whole period, so `cycles` repeats show and `phase` shifts it
+    c.push(windowed(shaped(irregular() ? x : (x * S.cycles + S.phase) % 1)));
+  }
   outlet(1, "range", S.bipolar ? -1 : 0, 1);
   outlet(1, "curve", c);
   needCurve = false;
@@ -83,16 +87,19 @@ function tick() {
   if (!S.enable) return;
   var t = now(), dt = last === null ? 0 : clamp(t - last, 0, DT_MAX);
   last = t;
-  var f = rate(), total = acc + dt / 1000 * f, n = Math.floor(total), sw = Math.floor(total * S.cycles + S.phase) - Math.floor(acc * S.cycles + S.phase), i;
+  var f = rate(), total = acc + dt / 1000 * f, n = Math.floor(total), sw = 0, i;
   acc = total - n;
-  for (i = 0; i < Math.min(sw, 64); i++) {                     // Wobble and Drunk: the next point of the glide, at each shape cycle (drawn whatever the shape, so the stream does not depend on it)
-    wa = wb;
-    wb = S.waveform == 5 ? drunk(wa) : nxt(rng);
+  if (irregular()) {                                         // a new point at the end of each segment; each segment is 0.5 to 1.5 times the nominal length (1 / (freq * cycles)), so the timing is irregular too
+    segPos += dt / 1000 * f * S.cycles;
+    for (i = 0; i < 64 && segPos >= segLen; i++) {
+      segPos -= segLen; wa = wb; wb = S.waveform == 5 ? drunk(wa) : nxt(rng); segLen = 0.5 + nxt(rng); sw++;
+    }
+    if (segPos >= segLen) segPos = 0;
   }
   out = value();
   outlet(0, out);
   if (needCurve || (sw > 0 && S.waveform >= 4)) sendCurve();
-  outlet(1, "marker", acc, out);   // the position in the period; the curve is already shifted by `phase`, so the marker sits on it
+  outlet(1, "marker", irregular() ? segPos / segLen : acc, out);   // the position in the period; the curve is already shifted by `phase`, so the marker sits on it
 }
 var NOCURVE = {tick: 1, freq: 1, freq_range: 1, rate_mode: 1, note: 1, bpm: 1};   // rate moves the marker only (phase shifts the curve)
 function num(a, d) { var v = Number(a[0]); return (a[0] === undefined || isNaN(v)) ? d : v; }
@@ -113,7 +120,7 @@ function anything_(name, a) {
     case "rate_mode": S.rate_mode = (a[0] === "note" || Number(a[0]) === 1) ? 1 : 0; break;
     case "note": S.note = clamp(Math.round(num(a, 9)), 0, 26); break;
     case "bpm": if (num(a, 0) > 0) S.bpm = num(a, 120); break;
-    case "restart": acc = 0; break;
+    case "restart": acc = 0; segPos = 0; break;
     case "cycles": S.cycles = clamp(Math.round(num(a, 1)), 1, 64); break;
     case "bipolar": S.bipolar = num(a, 0) ? 1 : 0; break;
     case "refresh": sendState(); return;
