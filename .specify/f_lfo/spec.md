@@ -77,7 +77,7 @@ Phase 0.25 starts the sine a quarter cycle in.
 **Verify**: test: `tests/modules/f_lfo/` -> min and max of the stream equal the computed window for a table of depth/offset values; phase shifts the start by the set fraction
 
 **Acceptance Scenarios**:
-1. **Given** depth 1 and offset 0, **When** a shape runs, **Then** the output matches `vs_lfo`'s 0-1 range.
+1. **Given** the defaults (depth 1, offset 0.5), **When** a shape runs, **Then** the output matches `vs_lfo`'s 0-1 range.
    - **Given** `bipolar` on with the same settings, **Then** the output is the same stream rescaled to -1..1, on both outlets.
 2. **Given** depth and offset that would exceed the output range, **When** the shape runs, **Then** the output is clamped (not wrapped) to the range.
 3. **Given** the phase is changed while running, **When** the new value is applied, **Then** the output moves to the new phase without a restart.
@@ -212,7 +212,7 @@ An existing patch using `vs_lfo` can be switched to `f_lfo` with its settings ke
 
 A user sets a rise time and a fall time that smooth the shape after it is made, on any shape.
 On the stepped shape this rounds the corners of the steps; on a square it gives a trapezoid;
-on the random shape it gives drift. Hard edges at 0, glide at longer times.
+on the S&H shape it gives drift. Hard edges at 0, glide at longer times.
 
 **Why this priority**: Matt asked for it (2026-11-23): "round and shape the steps", meaning
 the slew/smoothing stage (item 10 in `ideas/vsynth_lfo_expansion.md`), with separate rise and
@@ -259,7 +259,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 
 - **NF-001**: The scalar path MUST run no per-frame GPU work beyond making the 1x1 texture from the number.
 - **NF-002**: Phase MUST NOT drift audibly or visibly over an hour (target: under 0.001 cycle, measured on the math mirror).
-- **NF-003**: Output MUST be full float precision (the 8-bit noise path in `vs_lfo`'s random shape is not carried over).
+- **NF-003**: Output MUST be full float precision (the 8-bit noise path in `vs_lfo`'s S&H shape is not carried over).
 - **NF-004**: The module MUST follow the library's UI conventions (dial and number box roles, type dots, US spelling).
 - **NF-005**: The shape, rate and window math MUST be in a form a math mirror can test without Max (tier 1 verification).
 
@@ -287,7 +287,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **Disabled and re-enabled:** the output holds its last value while disabled and resumes from where it stopped, not from phase 0; a restart message is the way back to phase 0 (assumption A2).
 - **Stepped with 1 step:** a constant; with a very high count, close to the underlying shape.
 - **Smoothing time longer than a step or half a cycle:** the output never reaches the level and its swing shrinks; this is expected, and the display shows it.
-- **Smoothing with the random shape:** the smoothed output stays inside the window and moves continuously.
+- **Smoothing with the S&H shape:** the smoothed output stays inside the window and moves continuously.
 - **Smoothing on and rate changed while running:** the smoother keeps its state; no jump.
 - **`steps` changed while running:** the output is taken from the new count at the current phase; it stays inside the window, but one step of it can be different from the one before.
 - **Non-integer step count sent:** rounded to the nearest integer within range.
@@ -313,6 +313,8 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 
 - **A1. `trig_res`:** the module ignores the family's global trigger-reset; only its own restart message restarts it. (The `vs_lfo` patcher shows no reader of `trig_res`; `vs_wfg_3` sends it on load. Inferred from reading, not run.)
 - **A2. Enable:** a disabled module holds its last output value and resumes from there.
+- **A3. Offset is the window's center (spec correction, 2026-11-23, by Claude).** The window is `offset + depth * (shape - 0.5)`, with `offset` defaulting to 0.5. The first draft said depth 1 and offset 0 matches `vs_lfo`, which contradicted story 3's own test (depth 0.25, offset 0.5 gives 0.375 to 0.625). The test was the intent. A shape runs 0 to 1 before the window.
+- **A4. The sixth shape is S&H** (sample and hold of random values), per `vs_lfo`'s menu (Sine, Triangle, Sawtooth, Ramp, Pulse, S&H), not "random" or "empty" as the first draft called it.
 
 ## Open questions
 

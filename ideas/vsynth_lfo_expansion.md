@@ -26,7 +26,7 @@ actual license (the pack or the Hypnus Records site).
 - CPU-side. A `jit.gl.pix` computes the shape from a `time` param; output is a 1x1 float32
   texture sent to the modulated module's inlet (the "mod texture" convention, see
   `named_mod_textures.md`, `f_util_mod_texture.md`).
-- Controls: `waveform` menu (6 shapes: sin, saw, ramp, pulse, trig, empty), `freq` dial with
+- Controls: `waveform` menu (6 shapes, menu order Sine, Triangle, Sawtooth, Ramp, Pulse, S&H; the sixth is sample and hold of noise), `freq` dial with
   an x1 / x10 range toggle (0-1 or 0-10 Hz *(inferred from the `scale 0. 1. 0. 10.` boxes)*),
   `pw` numbox, `enable`.
 - Clocked from `r draw` through a `speedlim`, with `vs_canvasLFO` as the global enable.
