@@ -16,7 +16,7 @@ display and the feel have been looked at in Max only in part (see "Status").
 
 - **Inlet 0**: control messages (below). A `tick` message advances the oscillator; the patcher sends
   one on every `r draw`.
-- **Outlet 0**: texture, 1x1 float32, RGB all equal to the value, alpha 1 (the matrix cell is written alpha first, `1. v v v`, because Jitter matrices are ARGB; the first version had the order wrong and showed blue where the value was 0, Matt live 2026-11-23; the corrected version is not yet looked at).
+- **Outlet 0**: texture, 1x1 float32, RGB all equal to the value, alpha 1 (the matrix cell is written alpha first, `1. v v v`, because Jitter matrices are ARGB; the first version had the order wrong and showed blue where the value was 0, Matt live 2026-11-23; the corrected version shows white and black, Matt live 2026-11-23).
 - **Outlet 1**: float, the same value. (Same order as `vs_lfo`: texture, then data.)
 
 The float is sent first, then the texture is made from it, so the texture is at most one frame behind.
@@ -30,8 +30,9 @@ The five `vs_lfo` messages keep their meaning, so a patch can switch over by ren
 | `enable` | 0 / 1, default 1 | off: no output, the last value stays; on: resumes from where it stopped, no jump |
 | `waveform` | 0-7, default 0 | 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the `vs_lfo` six, same order), 6 Skewed triangle, 7 Stepped |
 | `freq` | Hz, default 1 | rate; clamped to the active range |
-| `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz |
+| `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a menu beside bipolar, not a toggle) |
 | `pw` | 0-100 percent, default 50 | Pulse duty; the Skewed triangle's rising share (50 is symmetric); unused on every other shape, Triangle included |
+| `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. Stepped's `steps` and S&H's new values follow the shape cycle; jitter works per period |
 | `steps` | 1-64, default 8 | Stepped levels, `k / (steps - 1)`; 1 step is 0.5 |
 | `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
 | `phase` | 0-1, default 0 | start offset in cycles; changing it while running moves the output with no restart |
@@ -48,7 +49,7 @@ The five `vs_lfo` messages keep their meaning, so a patch can switch over by ren
 
 ## Order of operations
 
-phase, then shape (0..1), then `curve`, then smoothing, then the window (depth, offset), then `bipolar`.
+phase and `cycles` (the shape phase is `period phase * cycles + phase`), then shape (0..1), then `curve`, then smoothing, then the window (depth, offset), then `bipolar`.
 Smoothing works on the 0..1 shape, so `rise` and `fall` mean the same time whatever the depth.
 
 ## Rate
@@ -59,7 +60,7 @@ jump) and adds `dt * freq` to a wrapped phase, so the period holds at any draw r
 
 ## Display
 
-The jsui draws one cycle of the output window and a marker at the current position. It draws the
+The jsui draws one whole period of the output window (so `cycles` repeats show) and a marker at the current position. It draws the
 shape before smoothing, so rounded steps are not drawn. The display holds no math: the engine sends
 `range`, `curve` (128 points), `marker` and `active`.
 
@@ -75,7 +76,7 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
   reads the texture as 0..1 will clip. Turn it on only for consumers that expect -1..1.
 - **S&H is not 8-bit.** `vs_lfo`'s S&H takes random bytes (inferred); this one draws full floats.
 - **Pulse edge.** `vs_lfo`'s pulse has a smoothstep edge about 0.001 of a cycle wide; this one is a hard step.
-- **Freq dial.** The dial shows 0-10; with `x10` off the engine clamps to 1 Hz.
+- **Freq dial.** The dial shows 0-10; with the range menu on 0-1 Hz the engine clamps to 1 Hz.
 - **Jitter** has its own random stream, so it never changes the S&H values.
 - A `seed` message mid-run redraws the S&H held value (a step) but not the phase.
 - `trig_res` (the family's global reset) is ignored; only `restart` restarts it.

@@ -102,11 +102,10 @@ for k, (lab, nm) in enumerate((("phase", "phase"), ("pw %", "pw"), ("steps", "st
 flonum("phase", [8, 102, 44, 16], 0.0, 1.0, [600, 210, 50, 22])
 flonum("pw", [58, 102, 44, 16], 0.0, 100.0, [660, 210, 50, 22])
 integer("steps", [108, 102, 44, 16], 1, 64, [720, 210, 50, 22])
-com("l_freq_range", "x10", [780, 190, 30, 16], [166, 88, 26, 14])
-toggle("freq_range", [168, 102, 15, 15], [780, 210, 20, 20])
-com("l_bipolar", "bipolar", [820, 190, 40, 16], [196, 88, 40, 14])
-toggle("bipolar", [204, 102, 15, 15], [820, 210, 20, 20])
-
+com("l_cycles", "cycles", [780, 190, 40, 16], [158, 88, 44, 14])
+integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
+com("l_bipolar", "bipolar", [900, 190, 40, 16], [268, 88, 40, 14])
+toggle("bipolar", [276, 102, 15, 15], [900, 210, 20, 20])
 # row 3 (Phase 3): response curve and the rise / fall smoothing times, secondary number boxes
 for k, (lab, nm) in enumerate((("curve", "curve"), ("rise ms", "rise"), ("fall ms", "fall"))):
     com("l_" + nm, lab, [600 + 60 * k, 250, 40, 16], [8 + 50 * k, 120, 44, 14])
@@ -123,6 +122,9 @@ def menu(name, items, prect, rect):
          "items": flat[:-1], "patching_rect": rect, "presentation": 1, "presentation_rect": prect})
 
 
+# the freq range select (vs_lfo's x1 / x10 as a menu on the rate: 0-1 Hz or 0-10 Hz), beside bipolar; the engine keeps the `freq_range 0|1` message
+com("l_freq_range", "freq range", [840, 190, 56, 16], [206, 88, 56, 14])
+menu("freq_range", ["0-1 Hz", "0-10 Hz"], [206, 102, 56, 16], [840, 210, 60, 20])
 NOTES = [b + t for b in ("1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars") for t in ("", " dot", " trip")]
 for k, (lab, nm, x) in enumerate((("rate", "rate_mode", 8), ("note", "note", 58), ("bpm", "bpm", 136))):
     com("l_" + nm, lab, [600 + 60 * k, 310, 40, 16], [x, 152, 44, 14])
@@ -138,7 +140,7 @@ add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "n
 
 # ---- persistence: one plain pattr per setting ----
 y0 = 430
-for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable", "curve", "rise", "fall", "rate_mode", "note", "bpm", "jitter", "seed")):
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable", "curve", "rise", "fall", "rate_mode", "note", "bpm", "jitter", "seed", "cycles")):
     persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
 
 # ---- engine, outputs, tick ----
@@ -148,7 +150,7 @@ obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [200, 50, 40
 obj("ld", "loadbang", [200, 90, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [270, 90, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0); ln("dly", 0, "tick", 0)
 msg("refm", "refresh", [270, 120, 60, 22]); ln("dly", 0, "refm", 0); ln("refm", 0, "js", 0)
 # defaults the controls cannot carry themselves (pw 50, steps 8, enable 1); an int into a number box sets and outputs it, so the pattr and engine hear it too
-for k, (nm, v) in enumerate((("pw", 50), ("steps", 8), ("enable", 1), ("bpm", 120), ("seed", 1), ("note", 9))):
+for k, (nm, v) in enumerate((("pw", 50), ("steps", 8), ("enable", 1), ("bpm", 120), ("seed", 1), ("note", 9), ("cycles", 1))):
     msg("d_" + nm, str(v), [340 + 40 * k, 90, 36, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
 msg("restm", "restart", [20, 400, 60, 22]); ln("restart", 0, "restm", 0); ln("restm", 0, "js", 0)
 obj("tr", "t b f f", [20, 130, 60, 22], 1, 3, ["bang", "float", "float"]); ln("js", 0, "tr", 0)

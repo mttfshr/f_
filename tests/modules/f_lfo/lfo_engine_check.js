@@ -263,4 +263,25 @@ function shVals(jit) { var k = load(); k.msg("waveform", 5); k.msg("seed", 8); k
 var sh0 = shVals(0), sh1 = shVals(0.4); assert.deepStrictEqual(sh0.slice(0, 5), sh1.slice(0, 5), "the S&H sequence of values does not depend on jitter");
 c = load(); c.msg("jitter", 0.5); c.msg("jitter", 0); c.msg("waveform", 2); c.msg("freq", 1); c.tick(); near(c.tick(250), 0.25, 1e-9, "jitter back to 0 is exact at once");
 
+// ---- cycles: how many times the shape repeats within one period (`freq` and the note set the period) ----
+c = load(); c.msg("waveform", 2); c.msg("cycles", 3); c.tick(); near(c.tick(100), 0.3, 1e-9, "3 cycles per period: 100 ms of a 1 Hz period is 0.3 of a shape cycle");
+near(c.tick(250), (0.3 + 0.75) % 1, 1e-9, "and runs on at three times the rate");
+c = load(); c.msg("waveform", 2); c.msg("cycles", 4); c.msg("freq", 0.5); var wr = 0, pv = c.tick(), tt = 0; while (tt < 20000) { tt += 7; var vcy = c.tick(7); if (vcy < pv) wr++; pv = vcy; } assert(Math.abs(wr - 40) <= 1, "0.5 Hz period with 4 cycles: 40 shape cycles in 20 s (got " + wr + ")");
+c = load(); c.msg("waveform", 2); c.msg("cycles", 2); near(c.at(0.3), 0.3, 1e-12, "at() with cycles: the phase setting is an offset in shape cycles (acc 0)");
+[0, -3].forEach(function (bad) { var k = load(); k.msg("waveform", 2); k.msg("cycles", bad); k.tick(); near(k.tick(100), 0.1, 1e-9, "cycles " + bad + " clamps to 1"); });
+c = load(); c.msg("waveform", 2); c.msg("cycles", 500); c.tick(); near(c.tick(1), 0.064, 1e-9, "cycles clamped to 64"); c.msg("cycles", 2.6); c.tick(0); c.msg("restart"); c.tick(0); near(c.tick(100), 0.3, 1e-9, "cycles rounded (3)");
+// the period rate is still the rate: freq 0.5 with note mode too
+c = load(); c.msg("waveform", 2); c.msg("cycles", 2); c.msg("rate_mode", "note"); c.msg("bpm", 120); c.tick(); near(c.tick(125), 0.5, 1e-9, "note mode: a 1/4 period at 120 BPM is 0.5 s, so 2 cycles per 0.5 s");
+// Stepped steps count per shape cycle, so the levels repeat
+c = load(); c.msg("waveform", 7); c.msg("steps", 4); c.msg("cycles", 2); c.tick(); near(c.tick(100), 0, 1e-9, "step 0 at 0.2 of the first cycle"); near(c.tick(200), 2 / 3, 1e-9, "step 2 at 0.6"); near(c.tick(300), 0, 1e-9, "the levels repeat in the second cycle (0.2)");
+// S&H takes a new value at each shape cycle, not each period
+c = load(); c.msg("waveform", 5); c.msg("cycles", 2); var hv = [c.tick()], tcy = 0;
+while (tcy < 2000) { tcy += 31; hv.push(c.tick(31)); }
+var changes = hv.filter(function (x, j) { return j > 0 && x !== hv[j - 1]; }).length; assert(changes === 3 || changes === 4, "S&H changes about every half period with 2 cycles (got " + changes + " changes in 2 s)");
+// the display curve shows the whole period, with the repeats; the marker is the position in the period
+c = load(); c.msg("waveform", 2); c.msg("cycles", 2); c.msg("refresh"); cv = lastOf(c, "curve")[2];
+for (i = 0; i < 128; i++) near(cv[i], (Math.min(i / 127, 1 - 1e-9) * 2) % 1, 1e-9, "curve point " + i + " with 2 cycles");
+c.msg("phase", 0.5); c.dout.length = 0; c.tick(); near(lastOf(c, "marker")[2], 0.25, 1e-9, "marker is the position in the period (phase 0.5 shape cycles = 0.25 of a 2-cycle period)");
+c = load(); c.msg("waveform", 2); c.msg("refresh"); var ncy = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("cycles", 3); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncy + 1, "cycles resends the curve");
+
 console.log("ok f_lfo engine check");
