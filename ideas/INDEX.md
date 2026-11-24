@@ -512,6 +512,10 @@ there, then the chapter-specific files for depth.
   luminance) is furthest along and the shared-architecture template; others
   named but undeveloped. Known gaps: temporal structure, cross-signal
   relationships, conditioning (→ `f_util_envelope`'s job).
+- **[f_util_envelope.md](f_util_envelope.md)** ⚪ — Scalar conditioner (attack/release,
+  slew, hysteresis, sample and hold, scale, list mode) for LFO, analysis and audio-follower
+  values; the step `f_util_analysis.md` leaves to it. Texture/field versions out of scope.
+  One-shot generator question open (maybe an `f_lfo` mode).
 - **[f_util_audio_spectra.md](f_util_audio_spectra.md)** ⚪ — Audio spectral
   *character* extractor (energy/tilt/flatness/flux/bang), fixed 4-band split
   at musically meaningful crossovers, for post-mix/complex-soundscape input.
@@ -644,6 +648,11 @@ placeholders.
 - **[webgpgpu_small_maybes.md](webgpgpu_small_maybes.md)** ⚪ — Five small items: mean and
   variance outlet, marching-squares contour glyphs, sigmoid curve for `f_tone_curve`,
   colormap sampler, scale-selective gradient for `f_vf_fieldmap`.
+
+- **[vsynth_lfo_expansion.md](vsynth_lfo_expansion.md)** 🟡 — Ways to grow `vs_lfo`
+  (depth/offset, phase, sync, jitter, slew, multi-output, display) using Live's M4L LFO
+  and Slink as references. Slink was read from its .amxd; the Live LFO part is still from memory.
+  `f_lfo` specced 2026-11-23 (`.specify/f_lfo/spec.md`), plus a texture-to-scalar reader (`.specify/f_util_scalar/spec.md`). Touches gate P-mod-textures (routing options).
 
 ## Scratchpad & catch-all
 
