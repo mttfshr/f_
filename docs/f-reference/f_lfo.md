@@ -33,15 +33,12 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 | `freq` | Hz, default 1 | rate; clamped to the active range |
 | `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a compact range menu right of the freq label above the dial, as the library's `range_tiers`: tiers 1.0 and 10.0, not a toggle) |
 | `pw` | 0-100 percent, default 50 | a skew, the rising share of the cycle: the Triangle's rise; the Pulse's duty; the Sine's rise (cosine-eased trough to peak over `pw` percent of the cycle, the fall over the rest; it still starts at the midline falling, and 50 is exactly `vs_lfo`'s sine, so a patch at the default is unchanged); unused on Wobble and Drunk |
-| `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. for Wobble and Drunk it sets the nominal segment length |
+| `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` sets the period, so the output rate is `freq * cycles`. for Wobble and Drunk it sets the nominal segment length |
 | `steps` | 0-64, default 0 | steps per cycle, on any shape: the cycle is cut into that many equal slots; the shape's value at each slot start is a flat plateau held over the middle half of the slot, and the move to the next plateau is a rounded cosine glide centered on the slot edge (the other half), so a stepped sine keeps its curve where it is not flat and a stepped Triangle steps up and then down; 0 is off (smooth); applied before `curve`. On a Pulse the edge lands on the slot grid; on Wobble and Drunk it steps the glide. The rounded half is fixed (not a control) |
 | `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
 | `phase` | 0-1, default 0 | start offset in shape cycles; changing it while running moves the output with no restart, and shifts the displayed curve left or right |
 | `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
 | `curve` | -1 to 1, default 0 | `v ^ (4 ^ curve)` on the 0..1 shape: 0 is the identity, the endpoints stay fixed |
-| `rate_mode` | `hz` / `note` (or 0 / 1) | rate from `freq`, or from a note value and a BPM |
-| `note` | 0-26, default 9 | `3 * base + type`; base 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2, 4, 8 bars; type straight, dotted (x1.5 length), triplet (x2/3) |
-| `bpm` | > 0, default 120 | sent in; 0 or less is ignored; the module never reads a clock |
 | `restart` | | phase back to `phase`; the Wobble and Drunk points keep going |
 | `refresh` | | resend the display's state |
 
@@ -52,8 +49,7 @@ phase and `cycles` (the shape phase is `period phase * cycles + phase`), then sh
 ## Rate
 
 Frame-rate independent: each tick measures the elapsed time (clamped to 250 ms, so a stall does not
-jump) and adds `dt * freq` to a wrapped phase, so the period holds at any draw rate. In note mode
-`freq = (bpm / 60) / beats`; a BPM change alters only the increment, so the phase does not jump.
+jump) and adds `dt * freq` to a wrapped phase, so the period holds at any draw rate. Rate is Hz only (the Vsynth convention); note values and BPM were removed 2026-11-24.
 
 ## Panel widgets
 
@@ -88,7 +84,7 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
   `tests/build/test_drift.py`.
 - Live, by Matt, 2026-11-23: the display fills its box (after a sizing fix).
 - Live, by the bench (Claude, Matt's go, 2026-11-23, `tests/modules/f_lfo/bench_lfo_module.py` 3/3): the texture and float outlets agree and carry exact values including a negative; a held module holds; no Max errors.
-- Not yet looked at: the outlets against `vs_lfo`, preset recall, two copies in one patch, note rate and restart, rounding the steps, the pill's click, the ms cost.
+- Not yet looked at: the outlets against `vs_lfo`, preset recall, two copies in one patch, restart, rounding the steps, the pill's click, the ms cost.
 
 ## References
 

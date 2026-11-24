@@ -241,36 +241,16 @@ c = load(); c.msg("waveform", 2); c.msg("curve", 0.7); near(c.at(0.2), 1, 1e-12,
 c = load(); c.saw(); c.msg("curve", 0.5); c.msg("refresh"); cv = lastOf(c, "curve")[2]; near(cv[64], Math.pow(64 / 127, 2), 1e-12, "display curve includes the response curve"); near(cv[0], 0, 1e-12);
 var ncv = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("curve", -0.5); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncv + 1, "curve resends it");
 
-// ---- T040 note values and BPM: freq = (bpm / 60) / beats; a quarter is one beat, a bar is four; dotted x1.5 length, triplet x2/3 length ----
-var NOTE_BEATS = [0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32];                                             // 1/32 .. 8 bars (the oracle, written here)
-function noteFreq(bpm, idx) { var b = NOTE_BEATS[Math.floor(idx / 3)], t = idx % 3; if (t === 1) b *= 1.5; if (t === 2) b *= 2 / 3; return (bpm / 60) / b; }
-[60, 90, 120, 150].forEach(function (bpm) {
-  for (var idx = 0; idx < 27; idx++) {
-    var k = load(); k.saw(); k.msg("rate_mode", "note"); k.msg("bpm", bpm); k.msg("note", idx); k.tick(); var vq = k.tick(10);
-    near(vq, noteFreq(bpm, idx) * 0.01 % 1, 1e-9, "note " + idx + " at " + bpm + " bpm");
-  }
-});
-c = load(); c.saw(); c.msg("rate_mode", "note"); c.msg("note", 9); c.msg("bpm", 120); c.tick(); near(c.tick(250), 0.5, 1e-9, "1/4 at 120 BPM: period 0.5 s");
-c = load(); c.saw(); c.msg("rate_mode", "note"); c.tick(); near(c.tick(125), 0.25, 1e-9, "default BPM is 120 and default note 1/4");
-c = load(); c.saw(); c.msg("rate_mode", 1); c.msg("bpm", 120); c.tick(); near(c.tick(100), 0.2, 1e-9, "rate_mode accepts 1"); c.msg("rate_mode", 0); c.msg("freq", 1); near(c.tick(100), 0.3, 1e-9, "rate_mode 0 is Hz again (0.2 + 0.1)");
-c = load(); c.saw(); c.msg("freq", 1); c.msg("bpm", 240); c.msg("note", 20); c.tick(); near(c.tick(100), 0.1, 1e-9, "Hz mode ignores bpm and note");
-c = load(); c.saw(); c.msg("rate_mode", "note"); c.msg("bpm", 120); c.msg("bpm", 0); c.msg("bpm", -30); c.tick(); near(c.tick(125), 0.25, 1e-9, "bpm 0 and negative are ignored, the last valid bpm stays");
-c = load(); c.saw(); c.msg("rate_mode", "note"); c.msg("bpm", 60); c.tick(); var pa = c.tick(250); c.msg("bpm", 240); near(c.tick(0), pa, 1e-12, "a bpm change leaves the phase where it was"); near(c.tick(100) - pa, 0.4, 1e-9, "then runs at the new rate (4 Hz)");
-c.msg("note", 99); c.msg("note", -4); c.tick(); assert(!isNaN(c.tick(10)), "note index clamped");
-
 // ---- T041 restart: phase back to the `phase` setting, ----
 c = load(); c.saw(); c.msg("freq", 1); c.tick(); c.tick(250); c.tick(250); c.msg("phase", 0.2); c.msg("restart"); near(c.tick(0), 0.2, 1e-12, "the sample after a restart is the start-phase value");
 near(c.tick(100), 0.3, 1e-9, "and the cycle runs on from there");
-c = load(); c.saw(); c.msg("rate_mode", "note"); c.msg("note", 9); c.msg("bpm", 120); c.msg("restart"); near(c.tick(), 0, 1e-12, "restart in note mode");
-// ---- cycles: how many times the shape repeats within one period (`freq` and the note set the period) ----
+// ---- cycles: how many times the shape repeats within one period (`freq` sets the period) ----
 c = load(); c.saw(); c.msg("cycles", 3); c.tick(); near(c.tick(100), 0.3, 1e-9, "3 cycles per period: 100 ms of a 1 Hz period is 0.3 of a shape cycle");
 near(c.tick(250), (0.3 + 0.75) % 1, 1e-9, "and runs on at three times the rate");
 c = load(); c.saw(); c.msg("cycles", 4); c.msg("freq", 0.5); var wr = 0, pv = c.tick(), tt = 0; while (tt < 20000) { tt += 7; var vcy = c.tick(7); if (vcy < pv) wr++; pv = vcy; } assert(Math.abs(wr - 40) <= 1, "0.5 Hz period with 4 cycles: 40 shape cycles in 20 s (got " + wr + ")");
 c = load(); c.saw(); c.msg("cycles", 2); near(c.at(0.3), 0.3, 1e-12, "at() with cycles: the phase setting is an offset in shape cycles (acc 0)");
 [0, -3].forEach(function (bad) { var k = load(); k.saw(); k.msg("cycles", bad); k.tick(); near(k.tick(100), 0.1, 1e-9, "cycles " + bad + " clamps to 1"); });
 c = load(); c.saw(); c.msg("cycles", 500); c.tick(); near(c.tick(1), 0.064, 1e-9, "cycles clamped to 64"); c.msg("cycles", 2.6); c.tick(0); c.msg("restart"); c.tick(0); near(c.tick(100), 0.3, 1e-9, "cycles rounded (3)");
-// the period rate is still the rate: freq 0.5 with note mode too
-c = load(); c.saw(); c.msg("cycles", 2); c.msg("rate_mode", "note"); c.msg("bpm", 120); c.tick(); near(c.tick(125), 0.5, 1e-9, "note mode: a 1/4 period at 120 BPM is 0.5 s, so 2 cycles per 0.5 s");
 // Stepped steps count per shape cycle, so the levels repeat
 c = load(); c.msg("waveform", 1); c.msg("steps", 4); c.msg("cycles", 2); c.tick(); near(c.tick(62.5), 0, 1e-9, "at 0.125 of the first cycle the first slot holds 0"); near(c.tick(250), 1, 1e-9, "at 0.625 the third slot holds the peak"); near(c.tick(250), 0, 1e-9, "the slots repeat in the second cycle (0.125)");
 // the display curve shows the whole period, with the repeats; the marker is the position in the period

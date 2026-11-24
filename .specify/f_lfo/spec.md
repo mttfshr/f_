@@ -332,3 +332,5 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 ## Open questions
 
 None. Outstanding items below the question limit are plan-phase work: the upper limit for the rise and fall times (FR-016), the builder check (FR-018), and the display's drawing details.
+
+- **A11 (2026-11-24, Matt)**: note values and BPM are removed; the rate is Hz only (the Vsynth convention). `rate_mode`, `note` and `bpm` are gone from the engine and the panel; earlier mentions of note rates in this file and in tasks.md describe what was built before then.
