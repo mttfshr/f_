@@ -113,7 +113,7 @@
 						270.0,
 						330.0
 					],
-					"text": "External Control Messages\n\n(from vs_lfo; waveform indices differ)\nenable [0 / 1]\nbypass [0 / 1]\nwaveform [0 – 4]\nfreq [Hz]\nfreq_range [0 / 1]\npw [0 – 100] percent (skew)\n\nand\nsteps [0 – 64]\ndepth, offset [0.0 – 1.0]\nphase [0.0 – 1.0]\nbipolar [0 / 1]\ncurve [-1.0 – 1.0]\nrestart",
+					"text": "External Control Messages\n\n(from vs_lfo; waveform indices differ)\nenable [0 / 1]\nbypass [0 / 1]\nwaveform [0 – 4]\nfreq [Hz]\nfreq_range [0 / 1]\npw [0 – 100] percent (skew)\n\nand\nsteps [0 – 64]\ndepth, offset [0.0 – 1.0]\nphase [0.0 – 1.0]\nbipolar [0 / 1]\ncurve [-1.0 – 1.0]\ngravity [-1.0 – 1.0]\nripple [0.0 – 1.0]\nripple_rate [0.05 – 20.0] Hz\nrestart",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

@@ -976,6 +976,228 @@
 			},
 			{
 				"box": {
+					"id": "l_gravity",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						660,
+						250,
+						40,
+						16
+					],
+					"text": "Gravity",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						58,
+						120,
+						48,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_gravity",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						660,
+						270,
+						50,
+						22
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						58,
+						134,
+						44,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "gravity",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": -1.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "gravity",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "gravity"
+				}
+			},
+			{
+				"box": {
+					"id": "l_ripple",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						720,
+						250,
+						40,
+						16
+					],
+					"text": "Ripple",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						120,
+						44,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_ripple",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						720,
+						270,
+						50,
+						22
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						134,
+						44,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "ripple",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "ripple",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "ripple"
+				}
+			},
+			{
+				"box": {
+					"id": "l_ripple_rate",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						780,
+						250,
+						50,
+						16
+					],
+					"text": "Ripple Hz",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						158,
+						120,
+						54,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_ripple_rate",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						780,
+						270,
+						50,
+						22
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						158,
+						134,
+						44,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								4.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "ripple_rate",
+							"parameter_mmax": 20.0,
+							"parameter_mmin": 0.05,
+							"parameter_modmode": 0,
+							"parameter_shortname": "ripple_rate",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "ripple_rate"
+				}
+			},
+			{
+				"box": {
 					"id": "restart",
 					"maxclass": "textbutton",
 					"text": "restart",
@@ -995,7 +1217,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						58,
+						268,
 						134,
 						48,
 						16
@@ -1627,7 +1849,7 @@
 			},
 			{
 				"box": {
-					"id": "pt_cycles",
+					"id": "pt_gravity",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1638,6 +1860,174 @@
 					],
 					"patching_rect": [
 						20,
+						610,
+						110,
+						22
+					],
+					"text": "pattr f_lfo_gravity"
+				}
+			},
+			{
+				"box": {
+					"id": "p_gravity",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						640,
+						90,
+						22
+					],
+					"text": "prepend gravity"
+				}
+			},
+			{
+				"box": {
+					"id": "s_gravity",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						120,
+						640,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_ripple",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						210,
+						610,
+						110,
+						22
+					],
+					"text": "pattr f_lfo_ripple"
+				}
+			},
+			{
+				"box": {
+					"id": "p_ripple",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						210,
+						640,
+						90,
+						22
+					],
+					"text": "prepend ripple"
+				}
+			},
+			{
+				"box": {
+					"id": "s_ripple",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						310,
+						640,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_ripple_rate",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						400,
+						610,
+						110,
+						22
+					],
+					"text": "pattr f_lfo_ripple_rate"
+				}
+			},
+			{
+				"box": {
+					"id": "p_ripple_rate",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						400,
+						640,
+						90,
+						22
+					],
+					"text": "prepend ripple_rate"
+				}
+			},
+			{
+				"box": {
+					"id": "s_ripple_rate",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						500,
+						640,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_cycles",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						590,
 						610,
 						110,
 						22
@@ -1655,7 +2045,7 @@
 						""
 					],
 					"patching_rect": [
-						20,
+						590,
 						640,
 						90,
 						22
@@ -1673,7 +2063,7 @@
 						""
 					],
 					"patching_rect": [
-						120,
+						690,
 						640,
 						70,
 						22
@@ -2699,6 +3089,186 @@
 					],
 					"destination": [
 						"c_curve",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_gravity",
+						0
+					],
+					"destination": [
+						"pt_gravity",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_gravity",
+						0
+					],
+					"destination": [
+						"p_gravity",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_gravity",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_gravity",
+						0
+					],
+					"destination": [
+						"s_gravity",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_gravity",
+						0
+					],
+					"destination": [
+						"c_gravity",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_ripple",
+						0
+					],
+					"destination": [
+						"pt_ripple",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_ripple",
+						0
+					],
+					"destination": [
+						"p_ripple",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_ripple",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_ripple",
+						0
+					],
+					"destination": [
+						"s_ripple",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_ripple",
+						0
+					],
+					"destination": [
+						"c_ripple",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_ripple_rate",
+						0
+					],
+					"destination": [
+						"pt_ripple_rate",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_ripple_rate",
+						0
+					],
+					"destination": [
+						"p_ripple_rate",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_ripple_rate",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_ripple_rate",
+						0
+					],
+					"destination": [
+						"s_ripple_rate",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_ripple_rate",
+						0
+					],
+					"destination": [
+						"c_ripple_rate",
 						0
 					]
 				}

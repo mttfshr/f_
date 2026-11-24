@@ -39,6 +39,9 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 | `phase` | 0-1, default 0 | start offset in shape cycles; changing it while running moves the output with no restart, and shifts the displayed curve left or right |
 | `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
 | `curve` | -1 to 1, default 0 | `v ^ (4 ^ curve)` on the 0..1 shape: 0 is the identity, the endpoints stay fixed |
+| `gravity` | -1 to 1, default 0 | symmetric bend about 0.5 after `curve`: `x = 2v-1`, `v = 0.5 + 0.5 * sign(x) * abs(x) ^ (4 ^ -gravity)`; positive pulls values toward 0 and 1, negative toward the middle; ends and the middle crossing stay |
+| `ripple` | 0-1, default 0 | a sine added before the window: `0.25 * ripple * sin(2 pi rp)`, clamped to 0..1; on both outlets and the marker, not drawn in the display curve |
+| `ripple_rate` | 0.05-20 Hz, default 4 | the ripple's own free-running clock `rp`, independent of the period; `restart` zeroes it |
 | `restart` | | phase back to `phase`; the Wobble and Drunk points keep going |
 | `refresh` | | resend the display's state |
 
