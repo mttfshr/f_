@@ -68,8 +68,8 @@ c = load(); c.msg("waveform", 2); near(c.at(0.49), 1, 0, "pulse default duty 50:
 [3, 4, 5].forEach(function (wv) { c = load(); c.msg("waveform", wv); var a = c.at(0.3); c.msg("pw", 20); near(c.at(0.3), a, 0, "pw inert on shape " + wv); });
 // ---- Wobble (4) and Drunk (5): a random point at the end of each segment, a cosine glide between points, and each segment 0.5 to 1.5 times the nominal length ----
 // run: ticks of `step` ms for `ms` ms; returns the first value of every curve the engine sends (the glide's starting point) and the time of each new curve after the first
-function run(wv, t0, ms, step, cycles) {
-  var k = load(t0); k.msg("waveform", wv); if (cycles) k.msg("cycles", cycles); k.tick(); var pts = [lastOf(k, "curve")[2][0]], times = [], t = 0, di = k.dout.length;
+function run(wv, t0, ms, step, cycles, pre) {
+  var k = load(t0); k.msg("waveform", wv); if (cycles) k.msg("cycles", cycles); (pre || []).forEach(function (m) { k.msg(m[0], m[1]); }); k.tick(); var pts = [lastOf(k, "curve")[2][0]], times = [], t = 0, di = k.dout.length;
   while (t < ms) { t += step; k.tick(step); for (; di < k.dout.length; di++) if (k.dout[di][1] === "curve") { pts.push(k.dout[di][2][0]); times.push(t); } }   // scan only the new messages
   return {pts: pts, times: times, k: k};
 }
@@ -88,6 +88,18 @@ near(cv[64], (cv[0] + cv[127]) / 2, 0.02, "the curve is a glide between the two 
   assert(Math.max.apply(null, iv) - Math.min.apply(null, iv) > 300, "shape " + wv + ": the timing is irregular (segments differ in length)"); assert(mean > 920 && mean < 1080, "shape " + wv + ": the mean segment is the nominal period (got " + mean.toFixed(0) + " ms)");
   var a4 = run(wv, 7, 120000, 10, 2), iv4 = ivs(a4.times), mean4 = iv4.reduce(function (a, b) { return a + b; }, 0) / iv4.length;
   assert(mean4 > 460 && mean4 < 540, "shape " + wv + ": cycles 2 halves the nominal segment (got " + mean4.toFixed(0) + " ms)");
+});
+// the rate: the mean segment is 1 / (freq x cycles), with freq in its range, and a change of freq or of the range changes it
+function meanSeg(r) { var iv = ivs(r.times); return iv.reduce(function (a, b) { return a + b; }, 0) / iv.length; }
+[4, 5].forEach(function (wv) {
+  var m1 = meanSeg(run(wv, 7, 240000, 10, 0, [["freq", 1]])), m05 = meanSeg(run(wv, 7, 480000, 10, 0, [["freq", 0.5]])), m02 = meanSeg(run(wv, 7, 900000, 10, 0, [["freq", 0.2]]));
+  assert(m1 > 920 && m1 < 1080, "shape " + wv + ": freq 1 gives a 1 s segment (got " + m1.toFixed(0) + ")"); assert(m05 > 1840 && m05 < 2160, "shape " + wv + ": freq 0.5 gives a 2 s segment (got " + m05.toFixed(0) + ")");
+  assert(m02 > 4600 && m02 < 5400, "shape " + wv + ": freq 0.2 gives a 5 s segment (got " + m02.toFixed(0) + ")");
+  var x10 = meanSeg(run(wv, 7, 60000, 5, 0, [["freq_range", 1], ["freq", 4]])); assert(x10 > 230 && x10 < 270, "shape " + wv + ": range 0-10 Hz, freq 4: a 250 ms segment (got " + x10.toFixed(0) + ")");
+  var capped = meanSeg(run(wv, 7, 240000, 10, 0, [["freq", 7]])); assert(capped > 920 && capped < 1080, "shape " + wv + ": range 0-1 Hz clamps freq 7 to 1 Hz (got " + capped.toFixed(0) + ")");
+  var k = load(7); k.msg("waveform", wv); k.msg("freq", 0.25); k.tick(); var slow = 0, tt = 0, nslow = k.dout.length; for (; tt < 60000; tt += 10) k.tick(10); for (var di = nslow; di < k.dout.length; di++) if (k.dout[di][1] === "curve") slow++;
+  k.msg("freq", 1); var nfast = k.dout.length, fast = 0; for (tt = 0; tt < 60000; tt += 10) k.tick(10); for (di = nfast; di < k.dout.length; di++) if (k.dout[di][1] === "curve") fast++;
+  assert(fast > 2.5 * slow, "shape " + wv + ": raising freq mid-run speeds it up (" + slow + " segments in 60 s at 0.25 Hz, " + fast + " at 1 Hz)");
 });
 var dp = run(5, 7, 400000, 10).pts; for (i = 1; i < dp.length; i++) assert(Math.abs(dp[i] - dp[i - 1]) <= 0.35 + 1e-9, "drunk: a step is at most 0.35 of the range");
 assert(meanStep(run(5, 7, 400000, 10).pts) < 0.8 * meanStep(run(4, 7, 400000, 10).pts), "drunk walks in small steps; wobble jumps about");
