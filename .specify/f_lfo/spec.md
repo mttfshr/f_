@@ -1,7 +1,7 @@
 # Feature Specification: f_lfo
 
 **Created**: 2026-11-23
-**Status**: Draft, clarified 2026-11-23 (5 questions; see Clarifications). Two defaults are assumptions, listed at the end.
+**Status**: Built (engine check passes offline); evolved live 2026-11-23/24, see "Current state and how it got here" below. Not yet through preflight Part 2.
 **Design record**: `ideas/vsynth_lfo_expansion.md` (what `vs_lfo` is today, the reference-device
 survey, the 21 candidate ideas). Companion: `ideas/f_util_envelope.md` (the scalar conditioner;
 slew, sample and hold and quantize live there, not here).
@@ -20,6 +20,31 @@ there is no GPU read-back, and the module can keep state across frames.
 - Sample and hold, quantize and rate-of-change (these belong to `f_util_envelope`). The module's own smoothing stage (story 11) is in scope; `f_util_envelope` stays the general-purpose conditioner for any scalar.
 - A texture inlet that modulates rate or phase (FM and PM as in `vs_wfg_3`).
 - Changes to `vs_lfo`, which is in the Vsynth package and stays untouched.
+
+
+## Current state and how it got here (read this first; updated 2026-11-24)
+
+The stories, requirements and assumptions below keep their original text where Matt's live looks changed the design. **This section is the current design; where an older line disagrees, this section and the dated assumptions A5 to A13 win.** Who observed what: the design changes are Matt's, asked live in the session; the numbers marked "Claude's choice" in the assumptions are Claude's defaults; the engine check passed offline (Claude, Matt's go, 2026-11-24; `tests/logs/20261124-085013-offline.log`).
+
+**Now (engine messages)**: `enable`, `bypass`, `waveform 0-4` (Sine, Triangle, Pulse, Wobble, Drunk), `freq` (Hz) with `freq_range 0|1` (a compact range menu on the panel, the library's `range_tiers` form, tiers 1.0 and 10.0), `pw` (percent; acts on Sine, Triangle, Pulse), `steps 0-64`, `cycles 1-64`, `phase`, `depth`, `offset`, `curve`, `shape`, `ripple`, `ripple_rate`, `bipolar`, `restart`, `refresh`. **Pipeline**: phase and `cycles` -> shape (0..1) in `steps` plateaus with rounded moves -> `curve` -> `shape` bend -> `ripple` (own Hz clock, drawn on the display) -> window `offset + depth*(v-0.5)` clamped -> `bipolar`. **Outputs**: float (outlet 1) and a 1x1 float32 texture (outlet 0). **Panel**: waveform menu, bypass pill, freq / depth / offset dials (labels above, range menu right of Freq), a waveform display, row 2 Phase, PW/Skew, Steps, Cycles, Output; row 3 Curve, Shape, Ripple, Ripple Hz, Restart. All labels capitalized, 9.5 pt.
+
+**Removed along the way**: Triangle, Sawtooth and Ramp as separate shapes; Sample and hold; Stepped as a shape; rise/fall smoothing; jitter and seed (stories 9 and 11); note values, `rate_mode` and BPM (Hz only, the Vsynth convention).
+
+| Date | Change | Decided by | Where |
+|---|---|---|---|
+| 2026-11-23 | Spec written; Hz rate with a 0-1 / 0-10 range; output 0..1 with `bipolar`; `pw` a percent; Patterns menu; drift baseline pre-approved | Matt | Clarifications, A1-A4 |
+| 2026-11-23 | The range select became a menu on the panel, not a toggle; `cycles` added | Matt | tasks.md |
+| 2026-11-23 | Triangle / Sawtooth / Ramp removed (skewed triangle covers them); `pw` also on Sine and Pulse; `phase` shifts the display | Matt | A5, A6 |
+| 2026-11-23 | Menu Sine, Triangle, Pulse, Wobble, Drunk; S&H dropped; Wobble and Drunk added | Matt | A7 |
+| 2026-11-23 | Smoothing, jitter and seed removed | Matt | A8 |
+| 2026-11-23 | Wobble and Drunk time themselves irregularly | Matt | A9 |
+| 2026-11-23/24 | `steps` works on every shape; Stepped removed; then a stepped sine keeps its curve; then flat plateaus with rounded moves between them | Matt (live, several rounds) | A10 |
+| 2026-11-24 | Freq range menu moved to the library's `range_tiers` form (compact menu, tiers 1.0 / 10.0) beside the Freq label | Matt | tasks.md |
+| 2026-11-24 | Note values and BPM removed; Hz only | Matt | A11 |
+| 2026-11-24 | All param labels capitalized, 9.5 pt minimum | Matt | tasks.md |
+| 2026-11-24 | `shape` (named gravity at first) and `ripple` added; ripple drawn on the display; ripple and freq are additive clocks, a whole-number ratio repeats each cycle (noted in the helpfile) | Matt | A12, A13 |
+
+**Still open** (see `.specify/gates.md` and tasks.md): Matt's live looks (outlets against `vs_lfo`, preset recall, two copies, restart, redraw cost with ripple on); the ms cost (T053); preflight Part 2; whether the engine keeps its own `freq_range` clamp (Matt kept the range select; the clamp stays).
 
 ---
 
@@ -84,7 +109,7 @@ Phase 0.25 starts the sine a quarter cycle in.
 
 ---
 
-### User Story 4 - More shapes (Priority: P1)
+### User Story 4 - More shapes (Priority: P1) -- AMENDED: the shapes are now Sine, Triangle, Pulse, Wobble, Drunk (A5, A7, A10)
 
 The shape menu has Sine, Triangle, Pulse, Stepped, Wobble and Drunk (a Triangle whose `pw` skews it, replacing `vs_lfo`'s Triangle, Sawtooth and Ramp) (`vs_lfo`'s Triangle, Sawtooth and Ramp were removed by Matt, 2026-11-23, since the skewed triangle gives them through `pw`; see A5). The skewed triangle's (the pulse-width
 control sets the skew) and a stepped shape whose number of steps the user sets with a
@@ -141,7 +166,7 @@ bends the output while keeping the endpoints at the window's ends.
 
 ---
 
-### User Story 7 - Rate in Hz, with note values from a tempo you send (Priority: P2)
+### User Story 7 - Rate in Hz, with note values from a tempo you send (Priority: P2) -- note values and BPM WITHDRAWN 2026-11-24 (A11); Hz only
 
 The rate is a frequency in Hz that the user sets. As a convenience the user can instead pick a
 note value (with dotted and triplet) and send a BPM; the module turns them into Hz. It never

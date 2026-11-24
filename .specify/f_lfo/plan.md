@@ -7,6 +7,21 @@ _Written offline by Claude. Nothing here was run in Max. Items marked (inferred)
 
 ---
 
+## Current design (2026-11-24; supersedes the Summary diagram, Interface, Data Model, Parameters, ADR-4 and ADR-6 below where they differ)
+
+The plan below was written 2026-11-23 before Matt's live looks. Its architecture (ADR-1, 2, 3, 5, 7: a `js` engine, a sampled display curve, measured time, a texture from the number, a hand-built patcher) still holds. The content changed; the spec's "Current state and how it got here" has the dated list.
+
+```
+tick -> dt (clamped 250 ms) -> phase (acc * cycles + phase)
+  -> shape (Sine, Triangle, Pulse; Wobble and Drunk time themselves) in `steps` plateaus with rounded moves
+  -> curve (v ^ (4 ^ curve)) -> shape bend (x = 2v-1, |x| ^ (4 ^ -shape)) -> ripple (+ 0.25 * ripple * sin(2 pi rp))
+  -> window (offset + depth * (v - 0.5), clamped) -> bipolar -> outlet 1 float, 1x1 float32 texture on outlet 0
+display: `curve` (128 floats; ripple drawn from the marker, redrawn each tick while ripple > 0), `marker`, `range`, `active`
+```
+
+State is now `acc` (period phase), `rp` (ripple clock), the Wobble/Drunk glide (`wa`, `wb`, `segPos`, `segLen`) and the settings; there is no `y`, `held`, jitter `cycle_len` or `bpm`. The prng is seeded from the clock at load for Wobble and Drunk only. Parameters: `waveform 0-4`, `freq` 0-1 or 0-10 Hz (`freq_range`), `pw`, `steps 0-64`, `cycles 1-64`, `phase`, `depth`, `offset`, `curve`, `shape -1..1`, `ripple 0-1`, `ripple_rate 0.05-20 Hz`, `bipolar`, `restart`. Rate is Hz only. ADR-4 changes: Stepped, S&H, smoothing and jitter are gone; `steps` is the rounded-plateau form (A10); `shape` and `ripple` are new stages (A12, A13). ADR-6 (note values and BPM) is **withdrawn** (A11).
+Bench: the module bench (`tests/modules/f_lfo/bench_lfo_module.py`) covers static values on both outlets, a running sine, and bypass; its first waveform setting was stale after the menu reorder and was corrected 2026-11-24.
+
 ## Summary
 
 `f_lfo` is a **CPU-side engine** (a Max `js` object) that turns a few settings into one float
@@ -189,7 +204,7 @@ output wiring, read in T002.
 `jit.gl.texture` needs a render context to hold a matrix, that is the one thing the contract
 bench must prove (T021).
 
-### ADR-6: note values and BPM
+### ADR-6: note values and BPM -- WITHDRAWN 2026-11-24 (spec A11; Hz only)
 
 **Decision:** the note list is 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2 bars, 4 bars, 8 bars, each
 with a dotted (x1.5 length) and triplet (x2/3 length) variant. `freq = (bpm / 60) / beats`,

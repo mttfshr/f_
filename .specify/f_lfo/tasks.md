@@ -3,6 +3,7 @@
 **Spec**: `.specify/f_lfo/spec.md` (clarified 2026-11-23; read assumptions A1-A4)
 **Plan**: `.specify/f_lfo/plan.md` (ADR-1 to ADR-7; blocks 0-6)
 **Build order**: sequential by phase; within a phase, `[P]` tasks touch different files.
+**Current design and the dated list of how it got here: spec.md, "Current state and how it got here" (updated 2026-11-24).** The long dated notes below are the record of each change; the early task text (T0xx) describes the first design and several tasks were later superseded (smoothing, jitter, note values, S&H, Stepped).
 **Records**: say who observed what, and when (offline by Claude, or live by Matt). Nothing is
 ticked on a claim that was not observed; a skipped step is written as skipped.
 **Session rules** (from `CLAUDE.md`): one phase per turn; no test or bench run without Matt's go
