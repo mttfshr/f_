@@ -34,7 +34,7 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 | `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a menu beside bipolar, not a toggle) |
 | `pw` | 0-100 percent, default 50 | a skew, the rising share of the cycle: the Triangle's rise; the Pulse's duty; the Sine's rise (cosine-eased trough to peak over `pw` percent of the cycle, the fall over the rest; it still starts at the midline falling, and 50 is exactly `vs_lfo`'s sine, so a patch at the default is unchanged); unused on Wobble and Drunk |
 | `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. for Wobble and Drunk it sets the nominal segment length |
-| `steps` | 0-64, default 0 | steps per cycle, on any shape: the shape's value is held over each of that many equal slots of the cycle (sample and hold at the slot start), so a stepped sine or triangle still follows its curve, and a stepped Triangle steps up and then down; 0 is off (smooth); applied before `curve`. On a Pulse it snaps the edge to the slot grid; on Wobble and Drunk it steps the glide |
+| `steps` | 0-64, default 0 | steps per cycle, on any shape: the cycle is cut into that many equal slots; the shape's value at each slot start is a flat plateau held over the middle half of the slot, and the move to the next plateau is a rounded cosine glide centered on the slot edge (the other half), so a stepped sine keeps its curve where it is not flat and a stepped Triangle steps up and then down; 0 is off (smooth); applied before `curve`. On a Pulse the edge lands on the slot grid; on Wobble and Drunk it steps the glide. The rounded half is fixed (not a control) |
 | `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
 | `phase` | 0-1, default 0 | start offset in shape cycles; changing it while running moves the output with no restart, and shifts the displayed curve left or right |
 | `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
@@ -47,7 +47,7 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 
 ## Order of operations
 
-phase and `cycles` (the shape phase is `period phase * cycles + phase`), then shape (0..1) held in `steps` slots, then `curve`, then the window (depth, offset), then `bipolar`.
+phase and `cycles` (the shape phase is `period phase * cycles + phase`), then shape (0..1) in `steps` rounded steps, then `curve`, then the window (depth, offset), then `bipolar`.
 
 ## Rate
 

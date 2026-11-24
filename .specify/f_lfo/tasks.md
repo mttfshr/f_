@@ -261,6 +261,8 @@ Readings: the curve is the output window (shape, then window, then bipolar) over
 
 **`steps` keeps the curve (Matt, 2026-11-23: "a stepped sine wave should preserve curves", then "same for triangle"; offline by Claude, spec A10 amended):** `steps` no longer cuts the 0..1 height into levels; it holds the shape's value over `steps` equal time slots per cycle (sample and hold at the slot start), so a stepped sine follows its curve and a stepped triangle steps up and then down along its line. This reads Matt's words as time sampling (my reading); the distinct-level counts changed (a symmetric triangle in N steps has N/2 + 1 levels, a pulse's edge snaps to the slot grid, 1 step holds the cycle's start value). The check's steps cases were rewritten for it; **not run**.
 
+**`steps` is rounded where it is not plateaued (Matt, 2026-11-23: "a stepped sine should be rounded where it's not plateaued"; offline by Claude, spec A10 amended):** my time-slot hold (jumps between plateaus) was the wrong reading of "preserve curves". Now each slot's plateau is the shape's value at the slot start, held over the middle half of the slot, and the move between plateaus is a cosine glide centered on the slot edge, taking the other half (a fixed share I chose; no control). Continuity is kept across the cycle wrap. The check's steps cases were rewritten against an independent oracle (`roundedRef`) with plateau, riser-midpoint, no-vertical-jump and plateau-share cases; **not run**.
+
 **Checkpoint**: preflight passes; drift and launch tests green (with go). Commit.
 **Verify**: command: `tests/run.sh -q tests/build/test_drift.py tests/build/test_launch.py` -> pass (with Matt's go); manual: the helpfile says what the module is for.
 
