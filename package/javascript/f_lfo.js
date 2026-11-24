@@ -1,6 +1,6 @@
 // f_lfo.js -- CPU engine of f_lfo: one float per `tick`. Spec: .specify/f_lfo/spec.md; plan: .specify/f_lfo/plan.md (ADR-3, ADR-4).
 //
-// Inlet 0 messages (Phase 1; later phases add curve, note values, restart):
+// Inlet 0 messages (Phase 1; later phases add curve, restart):
 //   tick                          one draw tick: advance the phase by the measured time, send the float out of outlet 0
 //   enable 0|1                    off: tick does nothing, the last value stays; on: resumes with no jump (first tick after enabling has dt 0)
 //   bypass 0|1                    the library's bypass pill: 1 is the same as enable 0 (held), 0 the same as enable 1
@@ -12,11 +12,8 @@
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
 //   phase <0..1>                  start offset in shape cycles; shifts the displayed curve left or right
 //   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
-//   rate_mode hz|note (or 0|1)   Hz from `freq`, or from a note value and the BPM sent in (never a clock)
-//   note <0..26>                  index = 3 * base + type; base 0-8: 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2, 4, 8 bars; type 0 straight, 1 dotted (x1.5 length), 2 triplet (x2/3). Default 9 (1/4)
-//   bpm <n>                       default 120; 0 or less is ignored. freq = (bpm / 60) / beats, a quarter being one beat
 //   restart                       phase back to the `phase` setting; smoothing and the Wobble and Drunk points keep going
-//   cycles <1..64>                how many times the shape repeats within one period (`freq` or the note sets the period, so the output rate is freq * cycles); Stepped, Wobble and Drunk follow the shape cycle; jitter is per period
+//   cycles <1..64>                how many times the shape repeats within one period (`freq` sets the period, so the output rate is freq * cycles); Stepped, Wobble and Drunk follow the shape cycle; jitter is per period
 //   bipolar 0|1                   2v - 1 on the final value
 //   refresh                       resend the display's state (curve, range, active)
 // Outlet 0: the float. Outlet 1: to the jsui display (f_lfo_display.js):
@@ -33,7 +30,7 @@ function anything() {
   catch (e) { post("f_lfo: error handling '" + messagename + "': " + e + "\n"); }
 }
 var V = (function () {
-var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 0, depth: 1, offset: 0.5, curve: 0, rate_mode: 0, note: 9, cycles: 1, bpm: 120, phase: 0, bipolar: 0, seed: 1};
+var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 0, depth: 1, offset: 0.5, curve: 0, cycles: 1, phase: 0, bipolar: 0, seed: 1};
 var acc = 0, last = null, wa = 0, wb = 0, segPos = 0, segLen = 1, rng = {s: 1}, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
@@ -41,9 +38,7 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function now() { return (new Date()).getTime(); }
 function nxt(r) { r.s = (r.s * 1664525 + 1013904223) % 4294967296; return r.s / 4294967296; }   // LCG as f_util_vary
 function mul32(a, b) { return ((((a >>> 16) * b) % 65536) * 65536 + (a & 65535) * b) % 4294967296; }
-var BEATS = [0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32];
-function rate() {                                            // Hz: from the note and BPM, or the `freq` dial within its range
-  if (S.rate_mode) { var b = BEATS[Math.floor(S.note / 3)], t = S.note % 3; if (t === 1) b *= 1.5; else if (t === 2) b *= 2 / 3; return Math.min(1000, (S.bpm / 60) / b); }
+function rate() {                                            // Hz: the `freq` dial within its range
   return clamp(S.freq, 0, S.freq_range ? 10 : 1);
 }
 function drunk(x) {                                          // a bounded random walk: a step of up to 0.35 of the range either way, reflected at 0 and 1
@@ -108,7 +103,7 @@ function tick() {
   if (needCurve || (sw > 0 && S.waveform >= 3)) sendCurve();
   outlet(1, "marker", irregular() ? segPos / segLen : acc, out);   // the position in the period; the curve is already shifted by `phase`, so the marker sits on it
 }
-var NOCURVE = {tick: 1, freq: 1, freq_range: 1, rate_mode: 1, note: 1, bpm: 1};   // rate moves the marker only (phase shifts the curve)
+var NOCURVE = {tick: 1, freq: 1, freq_range: 1};   // rate moves the marker only (phase shifts the curve)
 function num(a, d) { var v = Number(a[0]); return (a[0] === undefined || isNaN(v)) ? d : v; }
 function anything_(name, a) {
   switch (name) {
@@ -124,9 +119,6 @@ function anything_(name, a) {
     case "offset": S.offset = clamp(num(a, 0.5), 0, 1); break;
     case "phase": S.phase = ((num(a, 0) % 1) + 1) % 1; break;
     case "curve": S.curve = clamp(num(a, 0), -1, 1); break;
-    case "rate_mode": S.rate_mode = (a[0] === "note" || Number(a[0]) === 1) ? 1 : 0; break;
-    case "note": S.note = clamp(Math.round(num(a, 9)), 0, 26); break;
-    case "bpm": if (num(a, 0) > 0) S.bpm = num(a, 120); break;
     case "restart": acc = 0; segPos = 0; break;
     case "cycles": S.cycles = clamp(Math.round(num(a, 1)), 1, 64); break;
     case "bipolar": S.bipolar = num(a, 0) ? 1 : 0; break;

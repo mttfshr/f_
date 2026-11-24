@@ -10,7 +10,7 @@ Signal flow:  r draw -> `tick` -> js f_lfo.js -> `t b f f`
 Widgets follow the library's: a live.menu for menus, a live.text button for the bipolar switch, the bypass_toggle.js pill (top right) for bypass.
 Controls: each control -> plain `pattr f_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a preset
 recall moves it (the f_util_vary pattern, tasks.md T004). The engine's own defaults equal the controls' defaults; the controls that cannot carry an initial
-value (pw, bpm, note, cycles, and freq_range so the freq dial gets its 0-1 range) are set by a loadbang.
+value (pw, cycles, and freq_range so the freq dial gets its 0-1 range) are set by a loadbang.
 Display: js outlet 1 -> jsui f_lfo_display.js (range, curve, marker, active); `refresh` after the load delay sends the first curve.
 Outlets: 0 texture, 1 float (as vs_lfo). Inlet 0 takes vs_lfo's messages and the rest (see f_lfo.js). Not opened in Max.
 
@@ -53,7 +53,7 @@ def dial(name, prect, lo, hi, init, rect, showname=1):
          "showname": showname, "varname": name})
 
 
-INIT = {"pw": 50.0, "bpm": 120.0, "cycles": 1.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
+INIT = {"pw": 50.0, "cycles": 1.0}      # defaults the engine already has; a loadbang pushes them (an initial value is not sent out)
 
 
 def _numbox(name, prect, lo, hi, rect, integer):
@@ -142,19 +142,14 @@ com("l_cycles", "cycles", [780, 190, 40, 16], [158, 88, 44, 14])
 integer("cycles", [158, 102, 44, 16], 1, 64, [780, 210, 50, 22])
 com("l_bipolar", "output", [900, 190, 40, 16], [268, 88, 40, 14])
 text_button("bipolar", "Uni", "Bi", [268, 102, 40, 16], [900, 210, 40, 20])
-# row 3: response curve, rate mode, note value, BPM, and the restart button
+# row 3: the response curve and the restart button (rate is Hz only, the Vsynth convention: no note or BPM)
 # the freq range select, as the library's range_tiers (build/spec.md): a compact triangle-only live.menu (16 x 15) right of the dial's label, above the dial (inside the dial's rectangle it could not be clicked), tiers named by
 # their upper bound; the engine keeps the `freq_range 0|1` message (vs_lfo compat) so its clamp follows the menu
 menu("freq_range", ["1.0", "10.0"], [38, 21.5, 16, 15], [840, 210, 60, 20])
-NOTES = [b + t for b in ("1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars") for t in ("", " dot", " trip")]
-for k, (lab, nm, x) in enumerate((("curve", "curve", 8), ("rate", "rate_mode", 58), ("note", "note", 108), ("bpm", "bpm", 186))):
-    com("l_" + nm, lab, [600 + 60 * k, 250, 40, 16], [x, 120, 44, 14])
+com("l_curve", "curve", [600, 250, 40, 16], [8, 120, 44, 14])
 flonum("curve", [8, 134, 44, 16], -1.0, 1.0, [600, 270, 50, 22])
-menu("rate_mode", ["Hz", "Note"], [58, 134, 44, 15], [660, 270, 50, 20])
-menu("note", NOTES, [108, 134, 74, 15], [720, 270, 70, 20])
-flonum("bpm", [186, 134, 44, 16], 1.0, 999.0, [800, 270, 50, 22])
 add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
-     "presentation": 1, "presentation_rect": [236, 134, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
+     "presentation": 1, "presentation_rect": [58, 134, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart the cycle at the phase setting"})
 
 # the freq dial's range follows the range menu (0-1 or 0-10 Hz): the engine clamps to the same range, so a dial that goes to 10 on a 0-1 range would do nothing above 1.
 # `_parameter_range` is the message a live.* object takes for a new range (the builder's range_tiers modules use it)
@@ -164,7 +159,7 @@ ln("c_freq_range", 0, "sel_fr", 0); ln("sel_fr", 0, "fr0", 0); ln("sel_fr", 1, "
 
 # ---- persistence: one plain pattr per setting ----
 y0 = 430
-for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "curve", "rate_mode", "note", "bpm", "cycles")):
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "curve", "cycles")):
     persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
 
 # bypass: the library's way. The pill's output goes straight to the engine; the pill is kept by an `autopattr` (the pill has getvalueof / setvalueof for the host's
@@ -179,7 +174,7 @@ obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [200, 50, 40
 obj("ld", "loadbang", [200, 90, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [270, 90, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0); ln("dly", 0, "tick", 0)
 msg("refm", "refresh", [270, 120, 60, 22]); ln("dly", 0, "refm", 0); ln("refm", 0, "js", 0)
 # defaults the controls cannot carry themselves (pw 50, steps 8, enable 1); an int into a number box sets and outputs it, so the pattr and engine hear it too
-for k, (nm, v) in enumerate((("pw", 50), ("bpm", 120), ("note", 9), ("cycles", 1), ("freq_range", 0))):
+for k, (nm, v) in enumerate((("pw", 50), ("cycles", 1), ("freq_range", 0))):
     msg("d_" + nm, str(v), [340 + 40 * k, 90, 36, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
 msg("restm", "restart", [20, 400, 60, 22]); ln("restart", 0, "restm", 0); ln("restm", 0, "js", 0)
 obj("tr", "t b f f", [20, 130, 60, 22], 1, 3, ["bang", "float", "float"]); ln("js", 0, "tr", 0)
