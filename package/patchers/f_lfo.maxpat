@@ -1202,6 +1202,66 @@
 			},
 			{
 				"box": {
+					"id": "sel_fr",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"bang",
+						"bang",
+						""
+					],
+					"patching_rect": [
+						900,
+						300,
+						60,
+						22
+					],
+					"text": "sel 0 1"
+				}
+			},
+			{
+				"box": {
+					"id": "fr0",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						900,
+						330,
+						140,
+						22
+					],
+					"text": "_parameter_range 0. 1.",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
+					"id": "fr1",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						900,
+						360,
+						140,
+						22
+					],
+					"text": "_parameter_range 0. 10.",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
 					"id": "pt_waveform",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2258,6 +2318,26 @@
 			},
 			{
 				"box": {
+					"id": "d_freq_range",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						540,
+						90,
+						36,
+						22
+					],
+					"text": "0",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
 					"id": "restm",
 					"maxclass": "message",
 					"numinlets": 2,
@@ -2386,6 +2466,66 @@
 			}
 		],
 		"lines": [
+			{
+				"patchline": {
+					"source": [
+						"c_freq_range",
+						0
+					],
+					"destination": [
+						"sel_fr",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"sel_fr",
+						0
+					],
+					"destination": [
+						"fr0",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"sel_fr",
+						1
+					],
+					"destination": [
+						"fr1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"fr0",
+						0
+					],
+					"destination": [
+						"c_freq",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"fr1",
+						0
+					],
+					"destination": [
+						"c_freq",
+						0
+					]
+				}
+			},
 			{
 				"patchline": {
 					"source": [
@@ -3462,6 +3602,30 @@
 					],
 					"destination": [
 						"c_cycles",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"ld",
+						0
+					],
+					"destination": [
+						"d_freq_range",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d_freq_range",
+						0
+					],
+					"destination": [
+						"c_freq_range",
 						0
 					]
 				}
