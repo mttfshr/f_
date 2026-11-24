@@ -1,4 +1,4 @@
-"""Builds package/patchers/f_lfo.maxpat (Phase 2, T020-T023). A hand-built utility (builder check, tasks.md T003: build_patcher.py
+"""Builds package/patchers/f_lfo.maxpat (Phases 2 and 3, T020-T023, T032). A hand-built utility (builder check, tasks.md T003: build_patcher.py
 always keeps a dead jit.gl.pix), so it is on tests/build/drift_baseline.json as out_of_scope; this script is the source, and a hand
 edit in Max is to be written back here.
 
@@ -22,7 +22,7 @@ OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_lfo.maxp
 boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
-W, H = 330, 128
+W, H = 330, 156
 
 
 def add(b): boxes.append({"box": b})
@@ -107,9 +107,16 @@ toggle("freq_range", [168, 102, 15, 15], [780, 210, 20, 20])
 com("l_bipolar", "bipolar", [820, 190, 40, 16], [196, 88, 40, 14])
 toggle("bipolar", [204, 102, 15, 15], [820, 210, 20, 20])
 
+# row 3 (Phase 3): response curve and the rise / fall smoothing times, secondary number boxes
+for k, (lab, nm) in enumerate((("curve", "curve"), ("rise ms", "rise"), ("fall ms", "fall"))):
+    com("l_" + nm, lab, [600 + 60 * k, 250, 40, 16], [8 + 50 * k, 120, 44, 14])
+flonum("curve", [8, 134, 44, 16], -1.0, 1.0, [600, 270, 50, 22])
+flonum("rise", [58, 134, 44, 16], 0.0, 5000.0, [660, 270, 50, 22])
+flonum("fall", [108, 134, 44, 16], 0.0, 5000.0, [720, 270, 50, 22])
+
 # ---- persistence: one plain pattr per setting ----
-y0 = 260
-for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable")):
+y0 = 330
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable", "curve", "rise", "fall")):
     persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
 
 # ---- engine, outputs, tick ----
