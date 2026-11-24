@@ -122,21 +122,20 @@ near(c.at(0), 0, 1e-12, "skewed at 0"); near(c.at(0.5), 1, 1e-12, "skewed peak a
 for (i = 1; i < 50; i++) near(c.at(0.5 - i / 100), c.at(0.5 + i / 100), 1e-12, "pw 50 symmetric");
 c.msg("pw", 25); near(c.at(0.25), 1, 1e-12, "pw 25: peak at 0.25"); near(c.at(0.125), 0.5, 1e-12, "rises over the first quarter"); near(c.at(0.625), 0.5, 1e-12, "falls over the rest"); near(c.at(0.99), (1 - 0.99) / 0.75, 1e-12);
 c.msg("pw", 75); near(c.at(0.75), 1, 1e-12, "pw 75: peak at 0.75");
-// stepped: the Triangle quantized to N levels k/(N-1), so it steps up then down; N distinct levels, 1 step is 0.5
+// steps: the shape is held over N equal time slots per cycle (sample and hold at the slot start), so a stepped shape keeps its curve
+function triRef(p, d) { return p < d ? p / d : (1 - p) / (1 - d); }
 [2, 3, 8, 64].forEach(function (N) {
-  var k = load(); k.msg("waveform", 1); k.msg("steps", N); var lv = {};
-  for (var i = 0; i < 1000; i++) lv[k.at(i / 1000)] = 1;
-  var keys = Object.keys(lv).map(Number).sort(function (a, b) { return a - b; });
-  assert.strictEqual(keys.length, N, N + " distinct levels"); keys.forEach(function (x, j) { near(x, j / (N - 1), 1e-12, "level " + j + " of " + N); });
-  near(k.at(0), 0, 0, "starts on the first step (0)"); near(k.at(0.5), 1, 0, "the top step at the peak"); near(k.at(0.999), 0, 0, "and back down to 0 at the end");
+  var k = load(); k.msg("waveform", 1); k.msg("steps", N);
+  for (var j = 0; j < 1000; j++) { var q = j / 1000, held = Math.floor(q * N) / N; near(k.at(q), triRef(held, 0.5), 1e-12, "Triangle with " + N + " steps at " + q); }
+  var lv = {}; for (j = 0; j < 1000; j++) lv[k.at(j / 1000)] = 1; assert.strictEqual(Object.keys(lv).length, Math.floor(N / 2) + 1, N + " steps on a symmetric triangle: " + (Math.floor(N / 2) + 1) + " distinct levels (up and down share them)");
 });
 c = load(); c.msg("waveform", 1); c.msg("steps", 4); var upd = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map(function (q) { return c.at(q); });
 assert(upd.slice(0, 6).every(function (x, j, a) { return j === 0 || x >= a[j - 1]; }) && upd.slice(5).every(function (x, j, a) { return j === 0 || x <= a[j - 1]; }), "stepped goes up to the peak and down after it");
 assert(upd[8] < upd[5] && upd[9] <= upd[8], "it steps down, not just up");
-c.msg("pw", 100); for (i = 0; i < 100; i++) near(c.at(i / 100), Math.min(3, Math.floor(i / 100 * 4)) / 3, 1e-12, "pw 100: the old up-only staircase");
-c.msg("pw", 0); near(c.at(0.01), 1, 0, "pw 0: starts at the top and steps down"); near(c.at(0.99), 0, 0, "and ends at the bottom");
-c = load(); c.msg("waveform", 1); c.msg("steps", 1); near(c.at(0.1), 0.5, 0, "1 step is 0.5"); near(c.at(0.9), 0.5, 0, "constant");
-c.msg("steps", 3.4); near(c.at(0.5), 1, 0, "steps rounded (3): the top level is 1"); near(c.at(0.3), 0.5, 0, "and the middle level is 0.5"); c.msg("steps", 500); near(c.at(0.5), 1, 0, "steps clamped to 64"); assert.strictEqual(Object.keys(function () { var o = {}; for (var i = 0; i < 2000; i++) o[c.at(i / 2000)] = 1; return o; }()).length, 64);
+c.msg("pw", 100); for (i = 0; i < 100; i++) near(c.at(i / 100), Math.floor(i / 100 * 4) / 4, 1e-12, "pw 100: the up-only staircase");
+c.msg("pw", 0); near(c.at(0.01), 1, 0, "pw 0: starts at the top and steps down"); near(c.at(0.99), 0.25, 1e-12, "and ends one step above the bottom (the slot start)");
+c = load(); c.msg("waveform", 1); c.msg("steps", 1); near(c.at(0.1), 0, 0, "1 step holds the cycle's start value"); near(c.at(0.9), 0, 0, "all cycle");
+c.msg("steps", 3.4); near(c.at(0.5), 2 / 3, 1e-12, "steps rounded (3): the slot at 0.5 holds the triangle at 1/3"); near(c.at(0.3), 0, 0, "and the first slot holds 0"); c.msg("steps", 500); near(c.at(0.5), 1, 0, "steps clamped to 64"); assert.strictEqual(Object.keys(function () { var o = {}; for (var i = 0; i < 2000; i++) o[c.at(i / 2000)] = 1; return o; }()).length, 33, "64 steps on a symmetric triangle: 33 distinct levels");
 c.msg("steps", 0); near(c.at(0.2), 0.4, 1e-12, "steps 0 is off: the plain Triangle");
 c = load(); c.msg("waveform", 1); c.msg("depth", 0.5); c.msg("offset", 0.3);                         // steps change while running: stays in the window
 for (i = 0; i < 100; i++) { c.msg("steps", 1 + (i * 7) % 64); var sv = c.at((i * 0.137) % 1); assert(sv >= 0.05 - 1e-12 && sv <= 0.55 + 1e-12, "steps change stays in the window"); }
@@ -166,7 +165,7 @@ c.msg("depth", 1); c.msg("offset", 0.5); near(c.at(0), -1 + 0, 1e-12, "saw bipol
 
 // ---- T015 the five vs_lfo messages ----
 c = load(); c.msg("waveform", 1); c.msg("pw", 25); near(c.at(0.25), 1, 1e-12, "index 1 is the Triangle (pw 25: peak at 0.25)");
-c = load(); c.msg("waveform", 1); c.msg("steps", 2); near(c.at(0.5), 1, 0, "steps on the Triangle: the top step at the peak"); near(c.at(0.9), 0, 0, "and it steps back down");
+c = load(); c.msg("waveform", 1); c.msg("steps", 2); near(c.at(0.2), 0, 0, "steps on the Triangle: the first half holds 0"); near(c.at(0.9), 1, 0, "the second half holds the peak");
 c = load(); c.msg("waveform", 2); near(c.at(0.2), 1, 0, "index 2 is Pulse"); c.msg("waveform", 1); near(c.at(0.5), 1, 1e-12, "index 1 is the Triangle"); c.msg("waveform", 3); c.msg("waveform", 4); near(c.at(0), c.at(0), 0, "indices 3 and 4 (Wobble, Drunk) are accepted"); c.msg("waveform", 99); c.msg("waveform", 4); c.msg("waveform", -1); near(c.at(0.4), REF[0](0.4), 1e-12, "waveform is clamped to 0..4");
 c.msg("pw", 100); c.msg("waveform", 2); near(c.at(0.99), 1, 0, "pw 100: always high"); c.msg("pw", 0); near(c.at(0.01), 0, 0, "pw 0: always low");
 c.msg("pw", 250); near(c.at(0.999), 1, 0, "pw clamped to 100"); c.msg("pw", 50); near(c.at(0.4), 1, 0); near(c.at(0.6), 0, 0, "pw is a percent, 50 is the default duty");
@@ -204,7 +203,7 @@ assert.deepStrictEqual(lastOf(c, "active").slice(2), [1], "active 1");
 c.msg("depth", 0.5); c.msg("offset", 0.25); cv = lastOf(c, "curve")[2]; near(Math.min.apply(null, cv), 0, 1e-9, "curve follows the window: min 0"); near(Math.max.apply(null, cv), 0.5, 1e-2, "max 0.5");
 c.msg("bipolar", 1); cv = lastOf(c, "curve")[2]; assert.deepStrictEqual(lastOf(c, "range").slice(2), [-1, 1], "bipolar axis"); near(cv[0], -1, 1e-9, "bipolar curve starts at -1");
 c.msg("bipolar", 0); c.msg("depth", 1); c.msg("offset", 0.5);
-c.msg("waveform", 1); c.msg("steps", 4); cv = lastOf(c, "curve")[2]; assert.strictEqual(new Set(cv).size, 4, "stepped curve has 4 levels");
+c.msg("waveform", 1); c.msg("steps", 4); cv = lastOf(c, "curve")[2]; assert.strictEqual(new Set(cv).size, 3, "a Triangle held in 4 steps draws the 3 levels 0, 0.5, 1");
 c.msg("waveform", 0); c.msg("pw", 50); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) near(cv[i], REF[0](Math.min(i / 127, 1 - 1e-9)), 1e-12, "sine curve point " + i);
 var nc = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("freq", 2); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, nc, "a rate change does not resend the curve"); c.msg("phase", 0.3); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, nc + 1, "a phase change does (the curve shifts)");
 c.msg("phase", 0); c.dout.length = 0; var ov = c.tick(); var mk = lastOf(c, "marker"); assert(mk && Math.abs(mk[2] - 0) < 1e-9 && Math.abs(mk[3] - ov) < 1e-12, "marker is [p, output value]");
@@ -263,7 +262,7 @@ c = load(); c.saw(); c.msg("cycles", 500); c.tick(); near(c.tick(1), 0.064, 1e-9
 // the period rate is still the rate: freq 0.5 with note mode too
 c = load(); c.saw(); c.msg("cycles", 2); c.msg("rate_mode", "note"); c.msg("bpm", 120); c.tick(); near(c.tick(125), 0.5, 1e-9, "note mode: a 1/4 period at 120 BPM is 0.5 s, so 2 cycles per 0.5 s");
 // Stepped steps count per shape cycle, so the levels repeat
-c = load(); c.msg("waveform", 1); c.msg("steps", 4); c.msg("cycles", 2); c.tick(); near(c.tick(100), 1 / 3, 1e-9, "step 1 of 4 at 0.2 of the first cycle (the triangle at 0.4)"); near(c.tick(200), 1, 1e-9, "the top step at 0.6 (the triangle at 0.8)"); near(c.tick(300), 1 / 3, 1e-9, "the levels repeat in the second cycle (0.2)");
+c = load(); c.msg("waveform", 1); c.msg("steps", 4); c.msg("cycles", 2); c.tick(); near(c.tick(100), 0, 1e-9, "at 0.2 of the first cycle the first slot holds 0"); near(c.tick(200), 1, 1e-9, "at 0.6 the third slot holds the peak"); near(c.tick(300), 0, 1e-9, "the slots repeat in the second cycle (0.2)");
 // the display curve shows the whole period, with the repeats; the marker is the position in the period
 c = load(); c.saw(); c.msg("cycles", 2); c.msg("refresh"); cv = lastOf(c, "curve")[2];
 for (i = 0; i < 128; i++) near(cv[i], (Math.min(i / 127, 1 - 1e-9) * 2) % 1, 1e-9, "curve point " + i + " with 2 cycles");
@@ -290,18 +289,20 @@ c = load(); c.msg("waveform", 0); c.msg("pw", 0); assert(!isNaN(c.at(0.3)) && !i
 // the display curve carries the skew
 c = load(); c.msg("waveform", 0); c.msg("pw", 25); c.msg("refresh"); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) { var xx = Math.min(i / 127, 1 - 1e-9); near(cv[i], sineSkewRef(xx, 0.25), 1e-12, "display sine skew " + i); }
 
-// ---- steps on any shape (Matt, 2026-11-23): 0 off; 1 constant 0.5; 2 to 64 cut the shape into levels k/(N-1), before curve ----
-function quant(v, N) { return N === 0 ? v : N === 1 ? 0.5 : Math.min(N - 1, Math.floor(v * N)) / (N - 1); }
-[[0, function (p) { return REF[0](p); }], [1, function (p) { return p < 0.5 ? 2 * p : 2 * (1 - p); }]].forEach(function (sh) {
+// ---- steps on any shape (Matt, 2026-11-23): N steps per cycle, the shape held over equal time slots (sample and hold at the slot start), so it keeps its curve; 0 off; before curve ----
+function held(sh, N) { return function (p) { return sh(N === 0 ? p : Math.floor(p * N) / N); }; }
+[[0, function (p) { return REF[0](p); }], [1, function (p) { return triRef(p, 0.5); }]].forEach(function (sh) {
   [0, 1, 2, 3, 8, 64].forEach(function (N) {
-    var k = load(); k.msg("waveform", sh[0]); k.msg("steps", N);
-    for (var j = 0; j < 200; j++) near(k.at(j / 200), quant(sh[1](j / 200), N), 1e-12, "steps " + N + " on shape " + sh[0] + " at " + j / 200);
+    var k = load(); k.msg("waveform", sh[0]); k.msg("steps", N); var f = held(sh[1], N);
+    for (var j = 0; j < 200; j++) near(k.at(j / 200), f(j / 200), 1e-12, "steps " + N + " on shape " + sh[0] + " at " + j / 200);
   });
 });
-c = load(); c.msg("waveform", 0); c.msg("steps", 5); var lvs = {}; for (i = 0; i < 1000; i++) lvs[c.at(i / 1000)] = 1; assert.strictEqual(Object.keys(lvs).length, 5, "a stepped sine has 5 levels");
-c = load(); c.msg("waveform", 2); c.msg("steps", 6); near(c.at(0.2), 1, 0, "steps do not change a Pulse"); near(c.at(0.8), 0, 0);
-c = load(); c.msg("waveform", 3); c.msg("steps", 4); var wlv = {}; for (i = 0; i < 4000; i++) { var wv2 = c.tick(10); wlv[Math.round(wv2 * 3 * 1e6) / 1e6 / 3] = 1; } assert(Object.keys(wlv).length <= 4, "a stepped Wobble holds only the 4 levels");
-c = load(); c.msg("waveform", 1); c.msg("steps", 4); c.msg("curve", 0.5); near(c.at(0.5), 1, 1e-12, "curve leaves the top level at 1"); near(c.at(0.3), Math.pow(2 / 3, 2), 1e-12, "and bends the middle levels (steps first, then curve)");
-c = load(); c.msg("waveform", 1); c.msg("steps", 500); c.tick(); near(c.at(0.5), 1, 0, "steps clamped to 64"); c.msg("steps", -3); near(c.at(0.3), 0.6, 1e-12, "negative steps clamp to 0 (off)"); c.msg("steps", 3.4); near(c.at(0.3), 0.5, 0, "steps are rounded (3)");
+c = load(); c.msg("waveform", 0); c.msg("steps", 8); var sineSteps = []; for (i = 0; i < 8; i++) sineSteps.push(c.at((i + 0.5) / 8));
+for (i = 0; i < 8; i++) near(sineSteps[i], REF[0](i / 8), 1e-12, "a stepped sine's step " + i + " is the sine at the slot start (it keeps its curve)");
+assert(sineSteps[1] < sineSteps[0] && sineSteps[2] < sineSteps[1] && sineSteps[3] > sineSteps[2], "the steps fall along the sine's curve to the trough (step 2) and rise after it");
+c = load(); c.msg("waveform", 0); c.msg("steps", 5); var lvs = {}; for (i = 0; i < 1000; i++) lvs[c.at(i / 1000)] = 1; assert.strictEqual(Object.keys(lvs).length, 5, "a sine in 5 steps has 5 distinct levels");
+c = load(); c.msg("waveform", 2); c.msg("steps", 3); near(c.at(0.55), 1, 0, "steps snap a Pulse's edge to the slot grid (pw 50 would be low at 0.55; the slot holds the value from 0.333)"); near(c.at(0.8), 0, 0);
+c = load(); c.msg("waveform", 3); c.msg("steps", 4); var wprev = c.tick(), wch = 0, wn = 20000; for (i = 0; i < wn; i++) { var wv2 = c.tick(1); if (wv2 !== wprev) wch++; wprev = wv2; } assert(wch < 0.02 * wn, "a stepped Wobble holds its value between steps (" + wch + " changes in " + wn + " ticks)");
+c = load(); c.msg("waveform", 1); c.msg("steps", 4); c.msg("curve", 0.5); near(c.at(0.5), 1, 1e-12, "curve leaves the top at 1"); near(c.at(0.3), Math.pow(0.5, 2), 1e-12, "and bends a step (steps first, then curve)");
 
 console.log("ok f_lfo engine check");

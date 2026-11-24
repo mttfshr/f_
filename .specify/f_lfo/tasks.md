@@ -259,6 +259,8 @@ Readings: the curve is the output window (shape, then window, then bipolar) over
 
 **`steps` on every shape, Stepped removed as a shape (Matt, 2026-11-23, after he saw the Triangle-based Stepped "much better"; asked and answered: remove Stepped, apply to every shape; offline by Claude, spec A10):** the menu is 0 Sine, 1 Triangle, 2 Pulse, 3 Wobble, 4 Drunk; `steps` is 0-64, default 0 (off), applied after the shape and before `curve`; on Pulse it changes nothing. The panel menu has five entries and the `steps` box starts at 0 (no loadbang push). The check was updated (Stepped cases moved to the Triangle with `steps`, the index cases, new cases for steps on Sine, Triangle, Pulse and Wobble, and steps before curve); **not run**. Two earlier ticks (T013's stepped shape) stand as history.
 
+**`steps` keeps the curve (Matt, 2026-11-23: "a stepped sine wave should preserve curves", then "same for triangle"; offline by Claude, spec A10 amended):** `steps` no longer cuts the 0..1 height into levels; it holds the shape's value over `steps` equal time slots per cycle (sample and hold at the slot start), so a stepped sine follows its curve and a stepped triangle steps up and then down along its line. This reads Matt's words as time sampling (my reading); the distinct-level counts changed (a symmetric triangle in N steps has N/2 + 1 levels, a pulse's edge snaps to the slot grid, 1 step holds the cycle's start value). The check's steps cases were rewritten for it; **not run**.
+
 **Checkpoint**: preflight passes; drift and launch tests green (with go). Commit.
 **Verify**: command: `tests/run.sh -q tests/build/test_drift.py tests/build/test_launch.py` -> pass (with Matt's go); manual: the helpfile says what the module is for.
 
