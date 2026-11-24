@@ -8,7 +8,7 @@
 //   freq <Hz>                     rate in Hz, clamped to the active range (freq_range 0: 0-1 Hz, 1: 0-10 Hz); the raw value is kept
 //   freq_range 0|1                x1 or x10, as vs_lfo
 //   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty, the Skewed triangle's rise share, and the Sine's skew (the share of the cycle its rise takes, as on the Skewed triangle); unused on the other shapes
-//   steps <0..64>                 steps per cycle, any shape: the shape's value is held over each of n equal slots of the cycle (sample and hold, so a stepped sine still follows its curve); 0 is off (the default)
+//   steps <0..64>                 steps per cycle, any shape: flat plateaus at the shape's value at each of n equal slot starts, with a rounded (cosine) move between them, so a stepped sine keeps its curve where it is not flat; 0 is off (the default)
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
 //   phase <0..1>                  start offset in shape cycles; shifts the displayed curve left or right
 //   curve <-1..1>                 response curve v ^ (4 ^ curve) on the 0..1 shape: 0 is the identity, 0 and 1 stay fixed (ADR-4)
@@ -68,7 +68,15 @@ function windowed(v) {
   v = clamp(S.offset + S.depth * (v - 0.5), 0, 1);
   return S.bipolar ? 2 * v - 1 : v;
 }
-function shaped(p) { var v = shape(S.steps > 0 ? Math.floor(p * S.steps) / S.steps : p); return S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve)); }   // `steps` holds the shape's value over equal time slots (sample and hold at the slot start, so a stepped sine keeps its curve), then the response curve
+var ROUND = 0.5;                                              // the share of a slot taken by the rounded move between two plateaus (the plateau is the other half)
+function ease(x) { return 0.5 - 0.5 * Math.cos(Math.PI * x); }
+function steppedShape(p) {                                    // `steps` slots per cycle: the shape's value at each slot start is a flat plateau; the move between plateaus is a cosine glide centered on the slot edge, so a stepped sine is rounded where it is not flat
+  var N = S.steps, u = p * N, j = Math.floor(u), f = u - j, g = ROUND / 2, a = shape(j / N), b;
+  if (f < g) { b = shape(((j - 1 + N) % N) / N); return b + (a - b) * ease(0.5 + f / ROUND); }
+  if (f > 1 - g) { b = shape(((j + 1) % N) / N); return a + (b - a) * ease((f - (1 - g)) / ROUND); }
+  return a;
+}
+function shaped(p) { var v = S.steps > 0 ? steppedShape(p) : shape(p); return S.curve === 0 ? v : Math.pow(v, Math.pow(4, S.curve)); }   // shape (in `steps` rounded steps if set), then the response curve
 function irregular() { return S.waveform >= 3; }              // Wobble and Drunk time their own segments (below)
 function value() { return windowed(shaped(irregular() ? segPos / segLen : (acc * S.cycles + S.phase) % 1)); }
 function sendCurve() {                                       // the display's curve
