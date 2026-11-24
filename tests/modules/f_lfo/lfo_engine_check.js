@@ -292,16 +292,18 @@ assert.deepStrictEqual(lastOf(c, "active").slice(2), [0], "bypass 1: display ina
 c.msg("bypass", 0); near(c.tick(100), hb, 1e-9, "bypass 0 resumes at the held phase"); assert.deepStrictEqual(lastOf(c, "active").slice(2), [1], "bypass 0: display active");
 c.msg("enable", 0); c.tick(10); assert.strictEqual(c.out.length, nb + 1, "enable 0 still holds"); c.msg("enable", 1); near(c.tick(0), hb, 1e-9, "enable 1 resumes at the held phase"); near(c.tick(100) - hb, 0.1, 1e-9, "and moves on");
 
-// ---- Sine skew (Matt, 2026-11-23): pw warps the phase; the first half of the sine takes pw percent of the cycle; 50 is the plain sine ----
-function warpRef(p, d) { return p < d ? 0.5 * p / d : 0.5 + 0.5 * (p - d) / (1 - d); }
+// ---- Sine skew (Matt, 2026-11-23): pw is the rising share of the cycle, as on the skewed triangle; cosine-eased; starts at the midline falling; 50 is the plain sine ----
+function sineSkewRef(p, d) { var x = ((1 + d) / 2 + p) % 1; return x < d ? 0.5 - 0.5 * Math.cos(Math.PI * x / d) : 0.5 + 0.5 * Math.cos(Math.PI * (x - d) / (1 - d)); }
 c = load(); c.msg("waveform", 0);
 for (i = 0; i < 100; i++) near(c.at(i / 100), REF[0](i / 100), 1e-12, "pw 50 is the plain vs_lfo sine");
 [25, 75, 10, 90].forEach(function (pwv) { var k = load(); k.msg("waveform", 0); k.msg("pw", pwv); var dd = pwv / 100;
-  for (var j = 0; j < 100; j++) near(k.at(j / 100), 0.5 - 0.5 * Math.sin(2 * Math.PI * warpRef(j / 100, dd)), 1e-12, "skewed sine pw " + pwv + " at " + j / 100);
-  near(k.at(dd / 2), 0, 1e-12, "pw " + pwv + ": the trough is at half the first share"); near(k.at(dd), 0.5, 1e-12, "midline at the pw point"); near(k.at(dd + (1 - dd) / 2), 1, 1e-12, "peak halfway through the rest");
-  near(k.at(0), 0.5, 1e-12, "still starts at the midline"); });
-c = load(); c.msg("waveform", 0); c.msg("pw", 0); assert(!isNaN(c.at(0.3)) && !isNaN(c.at(0)), "pw 0 on the sine is finite"); c.msg("pw", 100); assert(!isNaN(c.at(0.999)), "pw 100 on the sine is finite");
+  for (var j = 0; j < 100; j++) near(k.at(j / 100), sineSkewRef(j / 100, dd), 1e-12, "skewed sine pw " + pwv + " at " + j / 100);
+  near(k.at(0), 0.5, 1e-12, "pw " + pwv + ": starts at the midline"); assert(k.at(0.001) < 0.5, "and falls first");
+  near(k.at((1 - dd) / 2), 0, 1e-12, "pw " + pwv + ": the trough comes after half the fall"); near(k.at((1 + dd) / 2), 1, 1e-12, "the peak comes a rise (pw percent of the cycle) later");
+  var up = 0, prev = k.at((1 - dd) / 2), mono = true; for (var q = 1; q <= 50; q++) { var vv = k.at((1 - dd) / 2 + dd * q / 50); if (vv < prev - 1e-12) mono = false; prev = vv; } assert(mono, "the rise from trough to peak is monotonic and takes pw percent of the cycle (pw " + pwv + ")");
+  near(k.at((1 - dd) / 2 + dd / 2), 0.5, 1e-12, "midway up the rise is the midline"); });
+c = load(); c.msg("waveform", 0); c.msg("pw", 0); assert(!isNaN(c.at(0.3)) && !isNaN(c.at(0)), "pw 0 on the sine is finite"); c.msg("pw", 100); assert(!isNaN(c.at(0.999)) && !isNaN(c.at(0)), "pw 100 on the sine is finite");
 // the display curve carries the skew
-c = load(); c.msg("waveform", 0); c.msg("pw", 25); c.msg("refresh"); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) { var xx = Math.min(i / 127, 1 - 1e-9); near(cv[i], 0.5 - 0.5 * Math.sin(2 * Math.PI * warpRef(xx, 0.25)), 1e-12, "display sine skew " + i); }
+c = load(); c.msg("waveform", 0); c.msg("pw", 25); c.msg("refresh"); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) { var xx = Math.min(i / 127, 1 - 1e-9); near(cv[i], sineSkewRef(xx, 0.25), 1e-12, "display sine skew " + i); }
 
 console.log("ok f_lfo engine check");

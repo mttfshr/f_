@@ -101,7 +101,7 @@ the shape list can follow.
 1. **Given** the skewed triangle with skew at its middle value, **When** it runs, **Then** it is symmetric.
 2. **Given** the stepped shape with N steps, **When** it runs, **Then** the output holds N distinct levels per cycle.
 3. **Given** the `steps` control is changed while running, **When** the new count is applied, **Then** the output follows the new count without a jump outside the output window.
-4. **Given** the pulse-width control (`pw`, a percent), **When** the shape is pulse, the skewed triangle or the sine, **Then** it acts on that shape (on the sine as a skew: the first half of the sine takes `pw` percent of the cycle, 50 being the plain sine); on the other shapes, including Triangle as in `vs_lfo`, it is inert (or hidden). (Sine added by Matt, 2026-11-23.)
+4. **Given** the pulse-width control (`pw`, a percent), **When** the shape is pulse, the skewed triangle or the sine, **Then** it acts on that shape (on the sine as a skew: its rise takes `pw` percent of the cycle and its fall the rest, 50 being the plain sine); on the other shapes, including Triangle as in `vs_lfo`, it is inert (or hidden). (Sine added by Matt, 2026-11-23.)
 
 ---
 
@@ -312,7 +312,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 
 ---
 
-- Q (Matt, 2026-11-23, after Phase 6): should the skew work on the sine too? -> A: yes. `pw` skews the phase of the sine (the first half of the sine takes `pw` percent of the cycle); pulse already takes `pw` as its duty. He also suggested Triangle, Sawtooth and Ramp could go, since the skewed triangle covers them; not decided (it conflicts with the `vs_lfo` index compatibility, story 10).
+- Q (Matt, 2026-11-23, after Phase 6): should the skew work on the sine too? -> A: yes. `pw` skews the sine so that its rise takes `pw` percent of the cycle (first built as a phase warp of the sine's first half, which Matt said did not look right, 2026-11-23; replaced); pulse already takes `pw` as its duty. He also suggested Triangle, Sawtooth and Ramp could go, since the skewed triangle covers them; not decided (it conflicts with the `vs_lfo` index compatibility, story 10).
 
 ---
 
