@@ -37,7 +37,6 @@ patcher = {
     "object_name": "#0_quasi_pix",       # #0_ prefix: per-instance Ob3D name (two live instances must not collide)
     "title":       "Quasi",
     "archetype":   "dual",
-    "signal_type": "∇ out",
 
     # 2026-10-30: `dim` reads 1 inside a live jit.gl.pix, so the aspect cannot come from it.  width / height are
     # internal Params driven from the render size by the builder's `render_dim` key, and the output follows the

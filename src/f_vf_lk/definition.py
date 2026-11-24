@@ -57,7 +57,6 @@ patcher = {
     "name":        "f_vf_lk",
     "prefix":      "opticalflow",
     "title":       "Lucas Kanade",
-    "signal_type": "∇ out",
     "archetype":   "processor",
 
     # Bypass drives the codebox Param `bypass_gate` on stages c and d (Matt, 2026-11-06: a bypassed module

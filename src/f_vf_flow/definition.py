@@ -22,7 +22,6 @@ patcher = {
     "title":              "Flow",
     "archetype":          "processor",
     "pix_type":           "float32",
-    "signal_type":        "∇ out",
 
     # Bypass drives the codebox Param `bypass_gate`, not the native @bypass, which skips the shader
     # and would send the raw input texture downstream as a vecfield (G-bypass-native, Matt 2026-11-06).

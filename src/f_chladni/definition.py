@@ -191,7 +191,6 @@ patcher = {
     "object_name": "chladni_pix",
     "title":       "Chladni",
     "archetype":   "generator",
-    "signal_type": "∇ out",
 
     "pix_type":           "float32",
 

@@ -38,7 +38,6 @@ patcher = {
     "prefix":      "tensormap",
     "object_name": "tensormap_pix",
     "title":       "Map",
-    "signal_type": "T_ out",
     "archetype":   "processor",
     "bypass_mode": "param",
     "bypass_target": "c",

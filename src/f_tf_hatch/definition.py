@@ -33,7 +33,6 @@ patcher = {
     # themselves are ordinary luma/texture renders: not tensor-typed; the
     # per-outlet comments carry the encoding hint so they are never wired as
     # tensor/vecfield.
-    "signal_type": "T_ in",
     "archetype":   "processor",
     "in_type": "tensor",
     "bypass_mode": "param",

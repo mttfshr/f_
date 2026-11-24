@@ -3,7 +3,6 @@ patcher = {
     "prefix":             "split",
     "object_name":        "split_pix",
     "title":              "VF Split",
-    "signal_type":        "∇ in",
     "archetype":          "processor",
     "in_type": "vec",
     "pix_type":           "float32",

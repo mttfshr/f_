@@ -1587,37 +1587,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-8",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 11.0,
-					"textcolor": [
-						0.35,
-						0.75,
-						0.95,
-						1.0
-					],
-					"textjustification": 2,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						1369.5,
-						200.0,
-						60.0,
-						21.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						94.0,
-						0.9,
-						70.0,
-						21.0
-					],
-					"text": "\u2207 in"
-				}
-			},
-			{
-				"box": {
 					"id": "obj-19f",
 					"maxclass": "panel",
 					"background": 0,
@@ -1633,8 +1602,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1279.5,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -1665,8 +1634,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1291.5,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -1697,8 +1666,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1279.5,
+						244.0,
 						5.0,
 						5.0
 					],

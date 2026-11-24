@@ -3,7 +3,6 @@ patcher = {
     "prefix":             "vf_vortex",
     "object_name":        "vf_vortex_pix",
     "title":              "Vortex",
-    "signal_type":        "∇ out",
     "archetype":          "source",
     # default render trigger (`r draw`): a pure generator, it does not read inlet 0 (Matt, 2026-11-06)
     "pix_type":           "float32",

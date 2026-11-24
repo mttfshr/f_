@@ -46,7 +46,6 @@ patcher = {
     "name":               "f_wave_field",
     "prefix":             "wf",
     "title":              "Wave Field",
-    "signal_type":        "∇ out",
 
     "presentation_width":  190,
     "presentation_height": 232,

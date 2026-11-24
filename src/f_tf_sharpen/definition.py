@@ -27,7 +27,6 @@ patcher = {
     "prefix":      "sharpen",
     "object_name": "#0_sharpen_pix",
     "title":       "Sharpen",
-    "signal_type": "T_ in/out",
     "archetype":   "processor",
     "in_type": "tensor",
     "pix_type":    "float32",

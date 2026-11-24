@@ -30,7 +30,6 @@ patcher = {
     "name":               "f_vf_ch",
     "prefix":             "vfimm",
     "title":              "Cahn-Hilliard",
-    "signal_type":        "∇ in/out",
 
     "presentation_width":  190,
     "presentation_height": 160,

@@ -35,7 +35,6 @@ patcher = {
     "prefix":      "smooth",
     "object_name": "#0_smooth_pix",
     "title":       "Smooth",
-    "signal_type": "T_ in/out",
     "archetype":   "processor",
     "in_type": "tensor",
     "bypass_mode": "param",

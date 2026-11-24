@@ -21,7 +21,6 @@ patcher = {
     "name":               "f_vf_stamp",
     "prefix":             "vfstamp",
     "title":              "Stamp",
-    "signal_type":        "∇ in/out",
 
     "presentation_width":  190,
     "presentation_height": 232,

@@ -30,7 +30,6 @@ patcher = {
     "prefix":      "glyph",
     "object_name": "#0_glyph_pix",
     "title":       "Glyph",
-    "signal_type": "T_ in",
     "archetype":   "processor",
     "driving_inlet": True,
     "bypass_mode": "param",
