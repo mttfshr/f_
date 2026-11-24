@@ -3,7 +3,7 @@
 A CPU low-frequency oscillator for control work. Its main job is to **stream a float that drives
 other parameters**; the same value also leaves a second outlet as a 1x1 float32 texture, so it can
 stand in for `vs_lfo` on a modulation inlet. The value is computed in a Max `js` object, so there is
-no GPU read-back and the module keeps state between frames (smoothing, S&H, jitter).
+no GPU read-back and the module keeps state between frames (smoothing, the random shapes, jitter).
 
 Written from `package/javascript/f_lfo.js`, `package/javascript/f_lfo_display.js`, the builder
 `src/f_lfo/build_lfo_patcher.py` and `.specify/f_lfo/{spec,plan,tasks}.md`, offline, 2026-11-23
