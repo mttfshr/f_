@@ -109,7 +109,7 @@ State is per instance; nothing global, so two copies do not interact.
 |---|---|---|---|
 | `waveform` | 0-8 | 0 | Sine, Triangle, Sawtooth, Ramp, Pulse, S&H (the `vs_lfo` six, same order), Skewed triangle, Stepped (two new, appended so indices 0-5 match `vs_lfo`) |
 | `freq` | 0-1 or 0-10 Hz | 1 | `freq_range` x1 / x10 as `vs_lfo` (inferred from its `scale 0. 1. 0. 10.`) |
-| `pw` | 0-1 | 0.5 | pulse width; skew for the skewed triangle; unused elsewhere |
+| `pw` | 0-100 (percent) | 50 | pulse width as in `vs_lfo` (the message takes a percent); skew for the skewed triangle; unused on the other shapes, including Triangle |
 | `depth` | 0-1 | 1 | window height |
 | `offset` | 0-1 | 0.5 | window center (spec A3) |
 | `phase` | 0-1 | 0 | start offset in cycles |
@@ -168,7 +168,8 @@ check drives it with a fake clock.
 **Decision:** phase, then shape (0 to 1), then `curve`, then smoothing, then the window
 (`offset + depth * (v - 0.5)`, clamped to 0..1), then `bipolar` (`2v - 1`).
 - **curve:** `y = v ^ (4 ^ curve)`, so 0 is the identity and 0 and 1 stay fixed (spec story 6).
-- **Skewed triangle:** rises over `pw` of the cycle and falls over the rest; `pw` 0.5 is symmetric.
+- **Skewed triangle:** rises over `pw / 100` of the cycle and falls over the rest; `pw` 50 is symmetric.
+- **Sine** starts at 0.5 and falls first (`0.5 - 0.5 * sin(2*pi*p)`, as `vs_lfo`; tasks.md Phase 0 notes).
 - **Stepped:** the ramp quantized to `steps` levels `k / (steps - 1)`; `steps` 1 gives 0.5.
 - **S&H:** a seeded random value held for each cycle (`held` redrawn when the phase wraps).
 - **Smoothing:** two one-pole filters, `a = 1 - exp(-dt / tau)`, `tau` = rise or fall by direction;

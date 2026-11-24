@@ -40,7 +40,7 @@ outlet in a number box. It cycles at the set rate.
 **Acceptance Scenarios**:
 1. **Given** a sine at 1 Hz, **When** the module runs for 10 seconds, **Then** the float outlet completes 10 cycles, at 30 and at 60 draw rate alike.
 2. **Given** `enable` is off, **When** the user toggles it on, **Then** the float outlet resumes moving without a jump to an unrelated value.
-3. **Given** the module was saved at some settings, **When** the patch is reopened, **Then** shape, rate and shaping settings come back.
+3. **Given** the module was saved at some settings in a preset, **When** that preset is recalled, **Then** shape, rate and shaping settings come back (the settings are saved with presets, as `f_util_vary`'s are; an unembedded module does not keep them across a plain save and reopen).
 
 ---
 
@@ -101,7 +101,7 @@ the shape list can follow.
 1. **Given** the skewed triangle with skew at its middle value, **When** it runs, **Then** it is symmetric.
 2. **Given** the stepped shape with N steps, **When** it runs, **Then** the output holds N distinct levels per cycle.
 3. **Given** the `steps` control is changed while running, **When** the new count is applied, **Then** the output follows the new count without a jump outside the output window.
-4. **Given** the pulse-width control, **When** the shape is pulse, trig or skewed triangle, **Then** it acts on that shape and is inert (or hidden) on the others.
+4. **Given** the pulse-width control (`pw`, a percent), **When** the shape is pulse or the skewed triangle, **Then** it acts on that shape; on the other shapes, including Triangle as in `vs_lfo`, it is inert (or hidden).
 
 ---
 
@@ -248,8 +248,8 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **FR-007**: The rate MUST be set in Hz. It MUST also offer note values (dotted and triplet) converted to Hz from a BPM the user sends in (default 120). It MUST NOT read a global or host clock.
 - **FR-008**: It MUST accept a restart message.
 - **FR-009**: It MUST offer jitter with a seed (P3).
-- **FR-010**: It MUST accept `vs_lfo`'s messages: `enable`, `waveform`, `freq`, `pw`, `freq_range`.
-- **FR-011**: All settings MUST persist with the patch and presets.
+- **FR-010**: It MUST accept `vs_lfo`'s messages: `enable`, `waveform`, `freq`, `pw`, `freq_range`, with `vs_lfo`'s argument meanings; in particular `pw` is a percent, 0 to 100, default 50.
+- **FR-011**: All settings MUST be saved with presets (the library's pattern for unembedded modules: a plain `pattr` per setting, stored by the host `pattrstorage`).
 - **FR-012**: It MUST show a waveform display with a position marker (P2).
 - **FR-013**: It MUST be registered the way every new patcher is: the `f_modules` menu, the README Patches row, an `unbuilt` `demo_f_lfo` stub row in the README Demos table, a reference doc in `docs/f-reference/` and a helpfile (per `CLAUDE.md`).
 - **FR-018**: The plan MUST start by checking whether `build_patcher.py` can express this module; the build route follows from that result (`definition.py` if yes, hand-built with Matt's OK for a baseline entry if no).
@@ -306,6 +306,9 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - Q: `steps` range and smoothing details? -> A: yes (recommended): `steps` 1 to 64; one rise time and one fall time for the whole module (0 to a few seconds); no glide-profile choice in v1.
 - Q: Build route? -> A: C. Try `definition.py` through `build_patcher.py` first; if the builder cannot express a CPU-engine module with a display, fall back to a hand-built utility (like `f_util_vary`) and say so in the plan. The first plan task is that check. A fallback adds the module to `tests/build/drift_baseline.json`, which is meant to shrink, so it needs Matt's OK at that point.
 - Q: Multi-value (field) output and one-shot generator: in `f_lfo` v1, with reserved hooks? -> A: yes, defer both; no reserved outlets or mode slots. Each is a later decision (a module of its own or a mode, when its design is settled).
+
+---
+- Q: After Phase 0 (`.specify/f_lfo/tasks.md`): should `pw` take percent like `vs_lfo`? Should persistence be "with presets"? Should story 4's `pw` line apply to pulse and the skewed triangle only? -> A: yes to all three (Matt, 2026-11-23). `pw` is 0 to 100, default 50 (FR-010); persistence is with presets (story 1 scenario 3, FR-011); `pw` acts on pulse and the skewed triangle only (story 4 scenario 4).
 
 ---
 
