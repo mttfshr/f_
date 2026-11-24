@@ -17,6 +17,7 @@
 //   bpm <n>                       default 120; 0 or less is ignored. freq = (bpm / 60) / beats, a quarter being one beat
 //   restart                       phase back to the `phase` setting; S&H and the jitter stream reseeded from `seed` (so a restart repeats the stream); smoothing keeps its state
 //   jitter <0..1>                 each cycle's length is 1 + jitter * u (u in -1..1 from a seeded stream of its own), floored at 0.1; 0 is exact
+//   cycles <1..64>                how many times the shape repeats within one period (`freq` or the note sets the period, so the output rate is freq * cycles); S&H and Stepped follow the shape cycle; jitter is per period
 //   bipolar 0|1                   2v - 1 on the final value
 //   seed <int>                    seeds the S&H stream (and redraws the held value)
 //   refresh                       resend the display's state (curve, range, active)
@@ -34,7 +35,7 @@ function anything() {
   catch (e) { post("f_lfo: error handling '" + messagename + "': " + e + "\n"); }
 }
 var V = (function () {
-var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, curve: 0, rise: 0, fall: 0, rate_mode: 0, note: 9, bpm: 120, jitter: 0, phase: 0, bipolar: 0, seed: 1};
+var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, curve: 0, rise: 0, fall: 0, rate_mode: 0, note: 9, cycles: 1, bpm: 120, jitter: 0, phase: 0, bipolar: 0, seed: 1};
 var acc = 0, last = null, held = 0, rng = {s: 1}, jrng = {s: 1}, cycleLen = 1, y = 0, haveY = false, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
@@ -75,10 +76,10 @@ function smooth(target, dt) {                                // one pole, tau by
   else y += (1 - Math.exp(-dt / tau)) * (target - y);
   return y;
 }
-function value(dt) { return windowed(smooth(shaped((acc + S.phase) % 1), dt)); }
+function value(dt) { return windowed(smooth(shaped((acc * S.cycles + S.phase) % 1), dt)); }
 function sendCurve() {                                       // the display's curve: one cycle of the output window, no phase offset
   var c = [], i;
-  for (i = 0; i < NPTS; i++) c.push(windowed(shaped(Math.min(i / (NPTS - 1), 1 - 1e-9))));
+  for (i = 0; i < NPTS; i++) c.push(windowed(shaped((Math.min(i / (NPTS - 1), 1 - 1e-9) * S.cycles) % 1)));   // one whole period, so `cycles` repeats show
   outlet(1, "range", S.bipolar ? -1 : 0, 1);
   outlet(1, "curve", c);
   needCurve = false;
@@ -88,16 +89,15 @@ function tick() {
   if (!S.enable) return;
   var t = now(), dt = last === null ? 0 : clamp(t - last, 0, DT_MAX);
   last = t;
-  var f = rate(), total = acc + dt / 1000 * f / cycleLen, n = Math.floor(total), i;
+  var f = rate(), total = acc + dt / 1000 * f / cycleLen, n = Math.floor(total), sw = Math.floor(total * S.cycles) - Math.floor(acc * S.cycles), i;
   acc = total - n;
-  for (i = 0; i < Math.min(n, 64); i++) {                      // a new cycle: S&H takes a new value, jitter draws the next cycle's length
-    held = nxt(rng);
+  for (i = 0; i < Math.min(sw, 64); i++) held = nxt(rng);      // S&H: a new value at each shape cycle
+  for (i = 0; i < Math.min(n, 64); i++)                        // jitter: the next period's length, drawn at each period wrap
     cycleLen = S.jitter > 0 ? Math.max(0.1, 1 + S.jitter * (nxt(jrng) * 2 - 1)) : 1;
-  }
   out = value(dt);
   outlet(0, out);
-  if (needCurve || (n > 0 && S.waveform == 5)) sendCurve();
-  outlet(1, "marker", (acc + S.phase) % 1, out);
+  if (needCurve || (sw > 0 && S.waveform == 5)) sendCurve();
+  outlet(1, "marker", (acc + S.phase / S.cycles) % 1, out);   // the position in the period
 }
 var NOCURVE = {tick: 1, phase: 1, freq: 1, freq_range: 1, rise: 1, fall: 1, rate_mode: 1, note: 1, bpm: 1, jitter: 1};   // phase and rate move the marker only; rise and fall are not in the curve (ADR-2)
 function num(a, d) { var v = Number(a[0]); return (a[0] === undefined || isNaN(v)) ? d : v; }
@@ -121,6 +121,7 @@ function anything_(name, a) {
     case "bpm": if (num(a, 0) > 0) S.bpm = num(a, 120); break;
     case "jitter": S.jitter = clamp(num(a, 0), 0, 1); if (S.jitter === 0) cycleLen = 1; break;
     case "restart": acc = 0; cycleLen = 1; reseed(); break;
+    case "cycles": S.cycles = clamp(Math.round(num(a, 1)), 1, 64); break;
     case "bipolar": S.bipolar = num(a, 0) ? 1 : 0; break;
     case "seed": S.seed = Math.round(num(a, 1)); reseed(); break;
     case "refresh": sendState(); return;

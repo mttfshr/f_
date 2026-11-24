@@ -584,17 +584,17 @@
 			},
 			{
 				"box": {
-					"id": "l_freq_range",
+					"id": "l_cycles",
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
 						780,
 						190,
-						30,
+						40,
 						16
 					],
-					"text": "x10",
+					"text": "cycles",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 8.0,
 					"textcolor": [
@@ -605,36 +605,41 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						166,
+						158,
 						88,
-						26,
+						44,
 						14
 					]
 				}
 			},
 			{
 				"box": {
-					"id": "c_freq_range",
-					"maxclass": "toggle",
+					"id": "c_cycles",
+					"maxclass": "number",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
-						"int"
+						"",
+						"bang"
 					],
+					"minimum": 1,
+					"maximum": 64,
 					"patching_rect": [
 						780,
 						210,
-						20,
-						20
+						50,
+						22
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						168,
+						158,
 						102,
-						15,
-						15
+						44,
+						16
 					],
-					"varname": "freq_range"
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0,
+					"varname": "cycles"
 				}
 			},
 			{
@@ -644,7 +649,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						820,
+						900,
 						190,
 						40,
 						16
@@ -660,7 +665,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						196,
+						268,
 						88,
 						40,
 						14
@@ -677,14 +682,14 @@
 						"int"
 					],
 					"patching_rect": [
-						820,
+						900,
 						210,
 						20,
 						20
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						204,
+						276,
 						102,
 						15,
 						15
@@ -870,6 +875,70 @@
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0,
 					"varname": "fall"
+				}
+			},
+			{
+				"box": {
+					"id": "l_freq_range",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						840,
+						190,
+						56,
+						16
+					],
+					"text": "freq range",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 8.0,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						206,
+						88,
+						56,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_freq_range",
+					"maxclass": "umenu",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"int",
+						"",
+						""
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0,
+					"varname": "freq_range",
+					"items": [
+						"0-1 Hz",
+						",",
+						"0-10 Hz"
+					],
+					"patching_rect": [
+						840,
+						210,
+						60,
+						20
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						206,
+						102,
+						56,
+						16
+					]
 				}
 			},
 			{
@@ -2271,6 +2340,62 @@
 			},
 			{
 				"box": {
+					"id": "pt_cycles",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						590,
+						700,
+						110,
+						22
+					],
+					"text": "pattr f_lfo_cycles"
+				}
+			},
+			{
+				"box": {
+					"id": "p_cycles",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						590,
+						730,
+						90,
+						22
+					],
+					"text": "prepend cycles"
+				}
+			},
+			{
+				"box": {
+					"id": "s_cycles",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						690,
+						730,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
 					"id": "in0",
 					"maxclass": "inlet",
 					"numinlets": 0,
@@ -2517,6 +2642,26 @@
 						22
 					],
 					"text": "9",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
+					"id": "d_cycles",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						580,
+						90,
+						36,
+						22
+					],
+					"text": "1",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0
 				}
@@ -3734,6 +3879,66 @@
 			{
 				"patchline": {
 					"source": [
+						"c_cycles",
+						0
+					],
+					"destination": [
+						"pt_cycles",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_cycles",
+						0
+					],
+					"destination": [
+						"p_cycles",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_cycles",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_cycles",
+						0
+					],
+					"destination": [
+						"s_cycles",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_cycles",
+						0
+					],
+					"destination": [
+						"c_cycles",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"in0",
 						0
 					],
@@ -3967,6 +4172,30 @@
 					],
 					"destination": [
 						"c_note",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"ld",
+						0
+					],
+					"destination": [
+						"d_cycles",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d_cycles",
+						0
+					],
+					"destination": [
+						"c_cycles",
 						0
 					]
 				}
