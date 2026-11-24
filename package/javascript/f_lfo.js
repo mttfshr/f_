@@ -7,7 +7,7 @@
 //   waveform 0..4                 0 Sine, 1 Pulse, 2 S&H, 3 Skewed triangle (pw 100 is a saw, 0 a ramp, 50 a triangle), 4 Stepped. Triangle, Sawtooth and Ramp of vs_lfo are gone (Matt, 2026-11-23), so the indices differ from vs_lfo's
 //   freq <Hz>                     rate in Hz, clamped to the active range (freq_range 0: 0-1 Hz, 1: 0-10 Hz); the raw value is kept
 //   freq_range 0|1                x1 or x10, as vs_lfo
-//   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty, the Skewed triangle's rise share, and the Sine's skew (the share of the cycle taken by the first half of the sine); unused on the other shapes
+//   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty, the Skewed triangle's rise share, and the Sine's skew (the share of the cycle its rise takes, as on the Skewed triangle); unused on the other shapes
 //   steps <n>                     1-64, Stepped levels (rounded)
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
 //   phase <0..1>                  start offset in shape cycles; shifts the displayed curve left or right
@@ -52,9 +52,9 @@ function rate() {                                            // Hz: from the not
 function reseed() { rng = {s: mul32(S.seed >>> 0, 2654435761) || 1}; for (var i = 0; i < 3; i++) nxt(rng); held = nxt(rng); jrng = {s: mul32((S.seed >>> 0) + 1013904223, 2246822519) || 1}; for (i = 0; i < 3; i++) nxt(jrng); }
 
 function shape(p) {                                           // p in [0,1) -> 0..1
-  var w = S.waveform, d = S.pw / 100, k;
+  var w = S.waveform, d = S.pw / 100, k, x;
   switch (w) {
-    case 0: return 0.5 - 0.5 * Math.sin(2 * Math.PI * (p < d ? 0.5 * p / d : 0.5 + 0.5 * (p - d) / (1 - d)));   // pw skews the phase: the first half of the sine (its fall from the midline to the trough and back) takes `pw` percent of the cycle; 50 is the plain sine
+    case 0: x = (((1 + d) / 2) + p) % 1; return x < d ? 0.5 - 0.5 * Math.cos(Math.PI * x / d) : 0.5 + 0.5 * Math.cos(Math.PI * (x - d) / (1 - d));   // a skewed sine: a cosine-eased rise over `pw` percent of the cycle (trough to peak) and fall over the rest, started at the midline on the fall so that 50 is exactly vs_lfo's sine
     case 1: return p < d ? 1 : 0;
     case 2: return held;
     case 3: return p < d ? p / d : (1 - p) / (1 - d);        // pw 100 is a rising saw, 0 a falling ramp, 50 a triangle (peak at the half)
