@@ -18,6 +18,7 @@ function load(t0) {                                                             
   return ctx;
 }
 var near = function (a, b, tol, what) { assert(Math.abs(a - b) <= (tol || 1e-9), (what || "") + " expected " + b + " got " + a); };
+var lastOf = function (k, name) { var m = k.dout.filter(function (x) { return x[1] === name; }); return m[m.length - 1]; };   // the last message of that name sent to the display
 
 // ---- independent oracle (tasks.md Reference formulas) ----
 function sstep(x, e0, e1) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
