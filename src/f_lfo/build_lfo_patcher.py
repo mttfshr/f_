@@ -1,0 +1,136 @@
+"""Builds package/patchers/f_lfo.maxpat (Phase 2, T020-T023). A hand-built utility (builder check, tasks.md T003: build_patcher.py
+always keeps a dead jit.gl.pix), so it is on tests/build/drift_baseline.json as out_of_scope; this script is the source, and a hand
+edit in Max is to be written back here.
+
+Signal flow:  r draw -> `tick` -> js f_lfo.js -> `t b f f`
+    right: float -> outlet 1 (data)
+    middle: float -> `setcell 0 0 val $1 $1 $1 1.` -> jit.matrix 4 float32 1 1
+    left: bang -> that matrix -> jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest -> outlet 0 (texture)
+(the matrix-to-texture stage follows f_halftone's static texture chain; the setcell multi-value form is inferred, not run.)
+Controls: each control -> plain `pattr f_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a preset
+recall moves it (the f_util_vary pattern, tasks.md T004). The engine's own defaults equal the controls' defaults; the controls that cannot carry an initial
+value (pw, steps, enable) are set by a loadbang.
+Outlets: 0 texture, 1 float (as vs_lfo). Inlet 0 takes vs_lfo's messages and the rest (see f_lfo.js). Not opened in Max.
+
+    python3 src/f_lfo/build_lfo_patcher.py
+"""
+import json
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_lfo.maxpat"
+boxes, lines = [], []
+FONT = "Ableton Sans Light"
+LIGHT = [0.8, 0.8, 0.8, 1.0]
+W, H = 250, 128
+
+
+def add(b): boxes.append({"box": b})
+def ln(a, ao, b, bi): lines.append({"patchline": {"source": [a, ao], "destination": [b, bi]}})
+
+
+def obj(i, text, rect, nin, nout, types=None, **kw):
+    b = {"id": i, "maxclass": "newobj", "numinlets": nin, "numoutlets": nout, "outlettype": types or [""] * nout, "patching_rect": rect, "text": text}
+    b.update(kw); add(b)
+
+
+def msg(i, text, rect):
+    add({"id": i, "maxclass": "message", "numinlets": 2, "numoutlets": 1, "outlettype": [""], "patching_rect": rect, "text": text, "fontname": FONT, "fontsize": 9.0})
+
+
+def com(i, text, rect, prect, size=8.0):
+    add({"id": i, "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": rect, "text": text, "fontname": FONT, "fontsize": size,
+         "textcolor": LIGHT, "presentation": 1, "presentation_rect": prect})
+
+
+def dial(name, prect, lo, hi, init, rect):
+    add({"id": "c_" + name, "maxclass": "live.dial", "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
+         "patching_rect": rect, "presentation": 1, "presentation_rect": prect,
+         "saved_attribute_attributes": {"valueof": {"parameter_initial": [init], "parameter_initial_enable": 1, "parameter_linknames": 1, "parameter_longname": name,
+                                                    "parameter_mmax": hi, "parameter_mmin": lo, "parameter_modmode": 3, "parameter_shortname": name,
+                                                    "parameter_type": 0, "parameter_unitstyle": 1}},
+         "showname": 1, "varname": name})
+
+
+def flonum(name, prect, lo, hi, rect):
+    add({"id": "c_" + name, "maxclass": "flonum", "numinlets": 1, "numoutlets": 2, "outlettype": ["", "bang"], "minimum": lo, "maximum": hi, "patching_rect": rect,
+         "presentation": 1, "presentation_rect": prect, "fontname": FONT, "fontsize": 9.0, "varname": name})
+
+
+def integer(name, prect, lo, hi, rect):
+    add({"id": "c_" + name, "maxclass": "number", "numinlets": 1, "numoutlets": 2, "outlettype": ["", "bang"], "minimum": lo, "maximum": hi, "patching_rect": rect,
+         "presentation": 1, "presentation_rect": prect, "fontname": FONT, "fontsize": 9.0, "varname": name})
+
+
+def toggle(name, prect, rect):
+    add({"id": "c_" + name, "maxclass": "toggle", "numinlets": 1, "numoutlets": 1, "outlettype": ["int"], "patching_rect": rect, "presentation": 1,
+         "presentation_rect": prect, "varname": name})
+
+
+def persist(name, x, y):
+    """control c_<name> -> pattr -> prepend <name> -> js, and pattr -> prepend set -> control"""
+    obj("pt_" + name, "pattr f_lfo_" + name, [x, y, 110, 22], 1, 3, ["", "", ""])
+    obj("p_" + name, "prepend " + name, [x, y + 30, 90, 22], 1, 1)
+    obj("s_" + name, "prepend set", [x + 100, y + 30, 70, 22], 1, 1)
+    ln("c_" + name, 0, "pt_" + name, 0); ln("pt_" + name, 0, "p_" + name, 0); ln("p_" + name, 0, "js", 0)
+    ln("pt_" + name, 0, "s_" + name, 0); ln("s_" + name, 0, "c_" + name, 0)
+
+
+# ---- presentation surface ----
+add({"id": "bg", "maxclass": "panel", "angle": 270.0, "background": 1, "bgcolor": [0.0, 0.0, 0.0, 1.0], "border": 1, "bordercolor": [0.0, 0.03529411765, 0.2274509804, 1.0],
+     "mode": 0, "numinlets": 1, "numoutlets": 0, "patching_rect": [600, 20, W, H], "presentation": 1, "presentation_rect": [0, 0, W, H], "proportion": 0.5})
+for dot_id, y, hint in (("obj-19f", 5.0, "Takes: no vecfield or tensor"), ("obj-19g", 12.0, "Outputs: no vecfield or tensor")):
+    add({"id": dot_id, "maxclass": "panel", "background": 0, "bgcolor": [0.28, 0.28, 0.28, 1.0], "border": 0, "mode": 0, "hint": hint, "numinlets": 1, "numoutlets": 0,
+         "patching_rect": [600, 250 + y, 5.0, 5.0], "presentation": 1, "presentation_rect": [4.0, y, 5.0, 5.0], "rounded": 6})
+add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600, 20, 60, 21], "text": "LFO", "fontname": FONT, "fontsize": 12.0,
+     "presentation": 1, "presentation_rect": [10.5, 0.0, 50.0, 21.0]})
+# title bar: waveform menu and the enable toggle
+add({"id": "c_waveform", "maxclass": "umenu", "numinlets": 1, "numoutlets": 3, "outlettype": ["int", "", ""], "fontname": FONT, "fontsize": 9.0, "varname": "waveform",
+     "items": ["Sine", ",", "Triangle", ",", "Sawtooth", ",", "Ramp", ",", "Pulse", ",", "S&H", ",", "Skewed tri", ",", "Stepped"],
+     "patching_rect": [600, 60, 90, 20], "presentation": 1, "presentation_rect": [60, 2, 90, 17]})
+com("l_enable", "on", [600, 90, 20, 16], [212, 3, 16, 14])
+toggle("enable", [226, 3, 15, 15], [630, 90, 20, 20])
+# row 1: the primary dials (rule 1); row 2: secondary number boxes and the two switches (rule 3: no number boxes on the first row)
+dial("freq", [8, 24, 46, 58], 0.0, 10.0, 1.0, [600, 120, 50, 60])
+dial("depth", [58, 24, 46, 58], 0.0, 1.0, 1.0, [660, 120, 50, 60])
+dial("offset", [108, 24, 46, 58], 0.0, 1.0, 0.5, [720, 120, 50, 60])
+for k, (lab, nm) in enumerate((("phase", "phase"), ("pw %", "pw"), ("steps", "steps"))):
+    com("l_" + nm, lab, [600 + 60 * k, 190, 40, 16], [8 + 50 * k, 88, 44, 14])
+flonum("phase", [8, 102, 44, 16], 0.0, 1.0, [600, 210, 50, 22])
+flonum("pw", [58, 102, 44, 16], 0.0, 100.0, [660, 210, 50, 22])
+integer("steps", [108, 102, 44, 16], 1, 64, [720, 210, 50, 22])
+com("l_freq_range", "x10", [780, 190, 30, 16], [166, 88, 26, 14])
+toggle("freq_range", [168, 102, 15, 15], [780, 210, 20, 20])
+com("l_bipolar", "bipolar", [820, 190, 40, 16], [196, 88, 40, 14])
+toggle("bipolar", [204, 102, 15, 15], [820, 210, 20, 20])
+
+# ---- persistence: one plain pattr per setting ----
+y0 = 260
+for k, nm in enumerate(("waveform", "freq", "depth", "offset", "phase", "pw", "steps", "freq_range", "bipolar", "enable")):
+    persist(nm, 20 + 190 * (k % 5), y0 + 90 * (k // 5))
+
+# ---- engine, outputs, tick ----
+add({"id": "in0", "maxclass": "inlet", "numinlets": 0, "numoutlets": 1, "outlettype": [""], "patching_rect": [20, 20, 30, 30], "comment": "vs_lfo messages and the rest"})
+obj("js", "js f_lfo.js", [20, 70, 120, 22], 1, 1, varname="eng"); ln("in0", 0, "js", 0)
+obj("draw", "r draw", [200, 20, 60, 22], 0, 1); msg("tick", "tick", [200, 50, 40, 22]); ln("draw", 0, "tick", 0); ln("tick", 0, "js", 0)
+obj("ld", "loadbang", [200, 90, 60, 22], 1, 1, ["bang"]); obj("dly", "delay 300", [270, 90, 60, 22], 1, 1, ["bang"]); ln("ld", 0, "dly", 0); ln("dly", 0, "tick", 0)
+# defaults the controls cannot carry themselves (pw 50, steps 8, enable 1); an int into a number box sets and outputs it, so the pattr and engine hear it too
+for nm, v in (("pw", 50), ("steps", 8), ("enable", 1)):
+    msg("d_" + nm, str(v), [340 + 40 * ("pw", "steps", "enable").index(nm), 90, 30, 22]); ln("ld", 0, "d_" + nm, 0); ln("d_" + nm, 0, "c_" + nm, 0)
+obj("tr", "t b f f", [20, 130, 60, 22], 1, 3, ["bang", "float", "float"]); ln("js", 0, "tr", 0)
+msg("setc", "setcell 0 0 val $1 $1 $1 1.", [60, 160, 170, 22])
+obj("mx", "jit.matrix 4 float32 1 1", [20, 195, 150, 22], 1, 2, ["jit_matrix", ""])
+obj("tex", "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest", [20, 230, 330, 22], 1, 2, ["jit_gl_texture", ""])
+ln("tr", 1, "setc", 0); ln("setc", 0, "mx", 0); ln("tr", 0, "mx", 0); ln("mx", 0, "tex", 0)
+add({"id": "out0", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patching_rect": [20, 270, 30, 30], "comment": "texture (1x1 float32)"})
+add({"id": "out1", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patching_rect": [100, 270, 30, 30], "comment": "float"})
+ln("tex", 0, "out0", 0); ln("tr", 2, "out1", 0)
+
+patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",
+           "rect": [100.0, 100.0, 1100.0, 560.0], "openinpresentation": 1, "boxes": boxes, "lines": lines, "autosave": 0}
+ids = [b["box"]["id"] for b in boxes]
+assert len(ids) == len(set(ids)), "duplicate ids"
+for l in lines:
+    for e in (l["patchline"]["source"][0], l["patchline"]["destination"][0]):
+        assert e in ids, e
+OUT.write_text(json.dumps({"patcher": patcher}, indent="\t", ensure_ascii=False), encoding="utf-8")
+print("wrote", OUT, len(ids), "boxes", len(lines), "cords")
