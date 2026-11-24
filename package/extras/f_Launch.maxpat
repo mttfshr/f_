@@ -457,7 +457,7 @@
 										150.0,
 										20.0
 									],
-									"text": "CPU LFO: a float and a 1x1 texture out; 5 shapes with skew, window, curve, rise/fall, note rates; display",
+									"text": "CPU LFO: a float and a 1x1 texture out; 6 shapes, skew, window, curve, smoothing, note rates; display",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,

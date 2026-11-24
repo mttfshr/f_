@@ -29,11 +29,11 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 |---|---|---|
 | `bypass` | 0 / 1, default 0 | the library's bypass pill (top right of the panel): 1 holds the module, the same as `enable 0` |
 | `enable` | 0 / 1, default 1 | `vs_lfo`'s message; off: no output, the last value stays; on: resumes from where it stopped, no jump |
-| `waveform` | 0-4, default 0 | 0 Sine, 1 Pulse, 2 S&H, 3 Skewed triangle, 4 Stepped. `vs_lfo`'s Triangle, Sawtooth and Ramp are gone (Matt, 2026-11-23): the Skewed triangle gives them through `pw` (100 a saw, 0 a ramp, 50 a triangle that starts a quarter cycle off `vs_lfo`'s, which `phase` can match), so **the indices differ from `vs_lfo`'s** and a swapped-in patch must renumber `waveform` |
+| `waveform` | 0-5, default 0 | 0 Sine, 1 Triangle, 2 Pulse, 3 Stepped, 4 Wobble, 5 Drunk. Wobble is random points glided between with a cosine, one new point per shape cycle; Drunk is the same glide over a bounded random walk (each point a step of up to 0.35 of the range from the last, reflected at 0 and 1). `vs_lfo`'s Triangle, Sawtooth, Ramp and S&H are gone (Matt, 2026-11-23): the Triangle at `pw` 100 is a saw, at 0 a ramp, at 50 a symmetric triangle that starts a quarter cycle off `vs_lfo`'s (`phase` can match it); so **the indices differ from `vs_lfo`'s** and a swapped-in patch must renumber `waveform` |
 | `freq` | Hz, default 1 | rate; clamped to the active range |
 | `freq_range` | 0 / 1, default 0 | 0: 0-1 Hz, 1: 0-10 Hz (on the panel a menu beside bipolar, not a toggle) |
-| `pw` | 0-100 percent, default 50 | a skew, the rising share of the cycle: Pulse duty; the Skewed triangle's rise; the Sine's rise (cosine-eased trough to peak over `pw` percent of the cycle, the fall over the rest; it still starts at the midline falling, and 50 is exactly `vs_lfo`'s sine, so a patch at the default is unchanged); unused on S&H and Stepped |
-| `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. Stepped's `steps` and S&H's new values follow the shape cycle; jitter works per period |
+| `pw` | 0-100 percent, default 50 | a skew, the rising share of the cycle: the Triangle's rise; the Pulse's duty; the Sine's rise (cosine-eased trough to peak over `pw` percent of the cycle, the fall over the rest; it still starts at the midline falling, and 50 is exactly `vs_lfo`'s sine, so a patch at the default is unchanged); unused on Stepped, Wobble and Drunk |
+| `cycles` | 1-64, default 1 | how many times the shape repeats within one period; `freq` (or the note) sets the period, so the output rate is `freq * cycles`. Stepped's `steps` and the Wobble and Drunk points follow the shape cycle; jitter works per period |
 | `steps` | 1-64, default 8 | Stepped levels, `k / (steps - 1)`; 1 step is 0.5 |
 | `depth`, `offset` | 0-1, defaults 1 and 0.5 | the window: `offset + depth * (v - 0.5)`, clamped to 0-1. Offset is the window's center |
 | `phase` | 0-1, default 0 | start offset in shape cycles; changing it while running moves the output with no restart, and shifts the displayed curve left or right |
@@ -43,9 +43,9 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 | `rate_mode` | `hz` / `note` (or 0 / 1) | rate from `freq`, or from a note value and a BPM |
 | `note` | 0-26, default 9 | `3 * base + type`; base 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2, 4, 8 bars; type straight, dotted (x1.5 length), triplet (x2/3) |
 | `bpm` | > 0, default 120 | sent in; 0 or less is ignored; the module never reads a clock |
-| `restart` | | phase back to `phase`; S&H and jitter reseeded from `seed` |
+| `restart` | | phase back to `phase`; Wobble, Drunk and jitter reseeded from `seed` |
 | `jitter` | 0-1, default 0 | each cycle's length is `1 + jitter * u`, u in -1..1, floored at 0.1 |
-| `seed` | integer, default 1 | seeds S&H and jitter |
+| `seed` | integer, default 1 | seeds Wobble, Drunk and jitter |
 | `refresh` | | resend the display's state |
 
 ## Order of operations
@@ -79,11 +79,12 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
 
 - **Bipolar and texture consumers.** With `bipolar` on, the texture carries -1..1. A consumer that
   reads the texture as 0..1 will clip. Turn it on only for consumers that expect -1..1.
-- **S&H is not 8-bit.** `vs_lfo`'s S&H takes random bytes (inferred); this one draws full floats.
+- **No S&H.** `vs_lfo`'s S&H is gone (Matt, 2026-11-23); Wobble and Drunk are the random shapes, full floats.
 - **Pulse edge.** `vs_lfo`'s pulse has a smoothstep edge about 0.001 of a cycle wide; this one is a hard step.
 - **Freq dial.** The dial shows 0-10; with the range menu on 0-1 Hz the engine clamps to 1 Hz.
-- **Jitter** has its own random stream, so it never changes the S&H values.
-- A `seed` message mid-run redraws the S&H held value (a step) but not the phase.
+- **Jitter** has its own random stream, so it never changes the Wobble and Drunk points.
+- A `seed` message mid-run redraws the current glide's two points (a step in the output) but not the phase.
+- With `cycles` above 1 the display draws the current glide repeated, since the points change only at each cycle's wrap.
 - `trig_res` (the family's global reset) is ignored; only `restart` restarts it.
 - Not built: multi-value outputs, one-shot or ADSR behavior, a texture inlet for FM or PM.
 
