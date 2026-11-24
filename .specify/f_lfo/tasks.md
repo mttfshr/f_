@@ -237,6 +237,8 @@ Readings: the curve is the output window (shape, then window, then bipolar) over
 
 **Number boxes converted (Matt asked, 2026-11-23; offline by Claude):** phase, pw, curve, rise, fall, bpm, jitter (float) and steps, cycles, seed (integer) are now `live.numbox` as `build_patcher.numbox_box` makes them (`parameter_type` 0 float or 1 int), 44 x 15 in presentation (the builder's 34 is too narrow for 5000 or 999999: my choice). Still plain `pattr` plus the loadbang pushes for the non-zero defaults (a `parameter_initial` is not sent out). Patcher rebuilt (116 boxes); no test applies (the builder script only), not opened in Max. Inferred: `live.numbox` takes `set` silently and the pattr chain behaves as it does for the dials.
 
+**Sine skew (Matt, 2026-11-23; offline by Claude):** `pw` now skews the Sine's phase (`p < d ? 0.5 p / d : 0.5 + 0.5 (p - d) / (1 - d)`, d = pw/100, then the same `0.5 - 0.5 sin`): at 50 it equals the old sine exactly, so the `vs_lfo` swap-in only differs for a patch that sends `pw` while on Sine. Pulse already used `pw` as its duty (the same warp of a square gives the same shape). Check cases written (the old "pw inert on Sine" case now covers only Triangle, Sawtooth and Ramp) and **not run** (only `node --check`). Panel label `pw` is now `pw/skew`. Spec story 4 scenario 4 and the clarifications are updated; the Triangle, Sawtooth and Ramp removal Matt floated is not decided and nothing was removed.
+
 **Checkpoint**: preflight passes; drift and launch tests green (with go). Commit.
 **Verify**: command: `tests/run.sh -q tests/build/test_drift.py tests/build/test_launch.py` -> pass (with Matt's go); manual: the helpfile says what the module is for.
 

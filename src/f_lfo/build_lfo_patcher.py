@@ -129,7 +129,7 @@ add({"id": "disp", "maxclass": "jsui", "filename": "f_lfo_display.js", "numinlet
 dial("freq", [8, 24, 46, 58], 0.0, 10.0, 1.0, [600, 120, 50, 60])
 dial("depth", [58, 24, 46, 58], 0.0, 1.0, 1.0, [660, 120, 50, 60])
 dial("offset", [108, 24, 46, 58], 0.0, 1.0, 0.5, [720, 120, 50, 60])
-for k, (lab, nm) in enumerate((("phase", "phase"), ("pw %", "pw"), ("steps", "steps"))):
+for k, (lab, nm) in enumerate((("phase", "phase"), ("pw/skew", "pw"), ("steps", "steps"))):
     com("l_" + nm, lab, [600 + 60 * k, 190, 40, 16], [8 + 50 * k, 88, 44, 14])
 flonum("phase", [8, 102, 44, 16], 0.0, 1.0, [600, 210, 50, 22])
 flonum("pw", [58, 102, 44, 16], 0.0, 100.0, [660, 210, 50, 22])

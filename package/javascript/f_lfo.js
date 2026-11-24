@@ -7,7 +7,7 @@
 //   waveform 0..7                 0 Sine, 1 Triangle, 2 Sawtooth, 3 Ramp, 4 Pulse, 5 S&H (the vs_lfo six, same order), 6 Skewed triangle, 7 Stepped
 //   freq <Hz>                     rate in Hz, clamped to the active range (freq_range 0: 0-1 Hz, 1: 0-10 Hz); the raw value is kept
 //   freq_range 0|1                x1 or x10, as vs_lfo
-//   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty and the Skewed triangle's rise share; unused on the other shapes
+//   pw <percent>                  0-100, default 50, as vs_lfo: Pulse duty, the Skewed triangle's rise share, and the Sine's skew (the share of the cycle taken by the first half of the sine); unused on the other shapes
 //   steps <n>                     1-64, Stepped levels (rounded)
 //   depth <0..1>, offset <0..1>   window = offset + depth * (v - 0.5), clamped to 0..1 (offset is the window's center)
 //   phase <0..1>                  start offset in cycles
@@ -54,7 +54,7 @@ function reseed() { rng = {s: mul32(S.seed >>> 0, 2654435761) || 1}; for (var i 
 function shape(p) {                                           // p in [0,1) -> 0..1
   var w = S.waveform, d = S.pw / 100, k;
   switch (w) {
-    case 0: return 0.5 - 0.5 * Math.sin(2 * Math.PI * p);
+    case 0: return 0.5 - 0.5 * Math.sin(2 * Math.PI * (p < d ? 0.5 * p / d : 0.5 + 0.5 * (p - d) / (1 - d)));   // pw skews the phase: the first half of the sine (its fall from the midline to the trough and back) takes `pw` percent of the cycle; 50 is the plain sine
     case 1: var q = (p + 0.25) % 1; return 1 - Math.abs(2 * q - 1);
     case 2: return p;
     case 3: return 1 - p;

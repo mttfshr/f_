@@ -64,8 +64,8 @@ c = load(); c.msg("waveform", 2); near(c.at(0.3), 0.3, 1e-12, "saw rises"); c.ms
   for (var i = 0; i < 400; i++) { var p = i / 400; if (Math.abs(p - pw / 100) < 0.002) continue; near(c.at(p), refPulse(p, pw), 1e-9, "pulse pw " + pw + " at " + p); assert(c.at(p) === 0 || c.at(p) === 1, "pulse is hard"); }
 });
 c = load(); c.msg("waveform", 4); near(c.at(0.49), 1, 0, "pulse default duty 50: high before the half"); near(c.at(0.51), 0, 0, "low after");
-// pw is inert on Sine, Triangle, Sawtooth, Ramp, S&H (also Triangle, as in vs_lfo)
-[0, 1, 2, 3].forEach(function (wv) { c = load(); c.msg("waveform", wv); var a = c.at(0.3); c.msg("pw", 20); near(c.at(0.3), a, 0, "pw inert on shape " + wv); });
+// pw is inert on Triangle, Sawtooth, Ramp (also Triangle, as in vs_lfo); Sine takes it as a skew (below)
+[1, 2, 3].forEach(function (wv) { c = load(); c.msg("waveform", wv); var a = c.at(0.3); c.msg("pw", 20); near(c.at(0.3), a, 0, "pw inert on shape " + wv); });
 // S&H: seeded PRNG, held for each cycle, new value each cycle, in 0..1, same seed same stream, other seed other stream
 function shRun(seed, cycles) {                                                                       // 1 Hz, ticks of 31 ms (never lands on a cycle boundary before 31 s)
   var k = load(); k.msg("waveform", 5); if (seed !== undefined) k.msg("seed", seed);
@@ -289,5 +289,17 @@ c = load(); c.msg("waveform", 2); c.tick(); var hb = c.tick(300); c.msg("bypass"
 assert.deepStrictEqual(lastOf(c, "active").slice(2), [0], "bypass 1: display inactive");
 c.msg("bypass", 0); near(c.tick(100), hb, 1e-9, "bypass 0 resumes at the held phase"); assert.deepStrictEqual(lastOf(c, "active").slice(2), [1], "bypass 0: display active");
 c.msg("enable", 0); c.tick(10); assert.strictEqual(c.out.length, nb + 1, "enable 0 still holds"); c.msg("enable", 1); near(c.tick(0), hb, 1e-9, "enable 1 resumes at the held phase"); near(c.tick(100) - hb, 0.1, 1e-9, "and moves on");
+
+// ---- Sine skew (Matt, 2026-11-23): pw warps the phase; the first half of the sine takes pw percent of the cycle; 50 is the plain sine ----
+function warpRef(p, d) { return p < d ? 0.5 * p / d : 0.5 + 0.5 * (p - d) / (1 - d); }
+c = load(); c.msg("waveform", 0);
+for (i = 0; i < 100; i++) near(c.at(i / 100), REF[0](i / 100), 1e-12, "pw 50 is the plain vs_lfo sine");
+[25, 75, 10, 90].forEach(function (pwv) { var k = load(); k.msg("waveform", 0); k.msg("pw", pwv); var dd = pwv / 100;
+  for (var j = 0; j < 100; j++) near(k.at(j / 100), 0.5 - 0.5 * Math.sin(2 * Math.PI * warpRef(j / 100, dd)), 1e-12, "skewed sine pw " + pwv + " at " + j / 100);
+  near(k.at(dd / 2), 0, 1e-12, "pw " + pwv + ": the trough is at half the first share"); near(k.at(dd), 0.5, 1e-12, "midline at the pw point"); near(k.at(dd + (1 - dd) / 2), 1, 1e-12, "peak halfway through the rest");
+  near(k.at(0), 0.5, 1e-12, "still starts at the midline"); });
+c = load(); c.msg("waveform", 0); c.msg("pw", 0); assert(!isNaN(c.at(0.3)) && !isNaN(c.at(0)), "pw 0 on the sine is finite"); c.msg("pw", 100); assert(!isNaN(c.at(0.999)), "pw 100 on the sine is finite");
+// the display curve carries the skew
+c = load(); c.msg("waveform", 0); c.msg("pw", 25); c.msg("refresh"); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) { var xx = Math.min(i / 127, 1 - 1e-9); near(cv[i], 0.5 - 0.5 * Math.sin(2 * Math.PI * warpRef(xx, 0.25)), 1e-12, "display sine skew " + i); }
 
 console.log("ok f_lfo engine check");

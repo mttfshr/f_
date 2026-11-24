@@ -426,7 +426,7 @@
 						40,
 						16
 					],
-					"text": "pw %",
+					"text": "pw/skew",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 8.0,
 					"textcolor": [
