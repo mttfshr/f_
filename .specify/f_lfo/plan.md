@@ -115,13 +115,10 @@ State is per instance; nothing global, so two copies do not interact.
 | `phase` | 0-1 | 0 | start offset in cycles |
 | `curve` | -1 to 1 | 0 | ADR-4 |
 | `steps` | 1-64 int | 8 | stepped shape |
-| `rise`, `fall` | 0-5000 ms | 0 | smoothing; 5 s is the plan's choice of "a few seconds" |
 | `bipolar` | off/on | off | FR-017 |
 | `rate_mode` | hz / note | hz | |
 | `note` | list | 1/4 | ADR-6 |
 | `bpm` | > 0 | 120 | sent in; never read from a clock |
-| `jitter` | 0-1 | 0 | |
-| `seed` | int | 1 | |
 
 ## Architecture Decisions
 

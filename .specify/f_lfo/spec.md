@@ -177,7 +177,7 @@ A message or bang on an inlet restarts the cycle at the set phase.
 
 ---
 
-### User Story 9 - Jitter (Priority: P3)
+### User Story 9 - Jitter (Priority: P3) -- WITHDRAWN 2026-11-23 (A8)
 
 A control adds a random per-cycle deviation of phase or rate, with a seed so a saved patch
 can repeat.
@@ -208,7 +208,7 @@ An existing patch using `vs_lfo` can be switched to `f_lfo` with its settings ke
 1. **Given** a `waveform` index, **When** it is sent, **Then** the menu entry with that index is chosen. (Superseded 2026-11-23, A5: the indices no longer match `vs_lfo`'s; a swapped-in patch renumbers `waveform`.)
 2. **Given** `freq_range` x1 or x10, **When** it is sent, **Then** the rate range follows (0-1 and 0-10 Hz as `vs_lfo` does today, per the patcher).
 
-### User Story 11 - Smooth the output with separate rise and fall times (Priority: P2)
+### User Story 11 - Smooth the output with separate rise and fall times (Priority: P2) -- WITHDRAWN 2026-11-23 (A8)
 
 A user sets a rise time and a fall time that smooth the shape after it is made, on any shape.
 On the stepped shape this rounds the corners of the steps; on a square it gives a trapezoid;
@@ -241,13 +241,13 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **FR-003**: The rate MUST be frame-rate independent: the number of cycles per second set by the user is what the module produces, at any draw rate.
 - **FR-004**: It MUST offer Sine, Triangle (skewable by `pw`), Pulse, Stepped, Wobble and Drunk, in that order (index 0-5). (Was: the six `vs_lfo` shapes in `vs_lfo`'s order plus two; changed by Matt 2026-11-23, A5.)
 - **FR-015**: The stepped shape MUST have a `steps` control (integer, 1 to 64) that changes the number of levels per cycle.
-- **FR-016**: The module MUST have a smoothing stage after the shape and curve, with one rise time and one fall time for the whole module, in milliseconds, 0 meaning off, each from 0 up to a few seconds (upper limit to be set in the plan), applying to every shape (P2). It has no glide-profile choice in v1.
+- **FR-016** (WITHDRAWN 2026-11-23, A8): The module MUST have a smoothing stage after the shape and curve, with one rise time and one fall time for the whole module, in milliseconds, 0 meaning off, each from 0 up to a few seconds (upper limit to be set in the plan), applying to every shape (P2). It has no glide-profile choice in v1.
 - **FR-005**: It MUST offer depth, offset and phase; the window is computed in 0..1 and clamped there.
 - **FR-017**: It MUST offer a `bipolar` toggle. Off (default): both outlets carry the 0..1 value. On: both outlets carry `2v - 1` (-1..1), where `v` is the 0..1 value after depth, offset and clamping, so depth and offset mean the same thing in both modes. The texture and the float outlet always carry the same value (FR-002).
 - **FR-006**: It MUST offer a response `curve` that leaves the window's endpoints unchanged.
 - **FR-007**: The rate MUST be set in Hz. It MUST also offer note values (dotted and triplet) converted to Hz from a BPM the user sends in (default 120). It MUST NOT read a global or host clock.
 - **FR-008**: It MUST accept a restart message.
-- **FR-009**: It MUST offer jitter with a seed (P3).
+- **FR-009** (WITHDRAWN 2026-11-23, A8): It MUST offer jitter with a seed (P3).
 - **FR-010**: It MUST accept `vs_lfo`'s messages: `enable`, `waveform`, `freq`, `pw`, `freq_range`, with `vs_lfo`'s argument meanings; in particular `pw` is a percent, 0 to 100, default 50.
 - **FR-011**: All settings MUST be saved with presets (the library's pattern for unembedded modules: a plain `pattr` per setting, stored by the host `pattrstorage`).
 - **FR-012**: It MUST show a waveform display with a position marker (P2).
@@ -325,6 +325,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - **A5. Triangle, Sawtooth and Ramp are removed (Matt, 2026-11-23).** The skewed triangle at `pw` 100 is the Sawtooth, at 0 the Ramp, at 50 a Triangle that starts a quarter cycle off `vs_lfo`'s (`phase` 0.25 matches it). Consequence: `waveform` indices are 0 Sine, 1 Pulse, 2 S&H, 3 Skewed triangle, 4 Stepped, so they no longer match `vs_lfo`'s, and story 10's index promise is withdrawn for `waveform`; the other four messages keep their meaning.
 - **A6. `phase` shifts the display (Matt, 2026-11-23).** The displayed curve is shifted left or right by `phase`; the marker is the position in the period and sits on the curve.
 - **A7. Menu reordered, S&H dropped, Wobble and Drunk added (Matt, 2026-11-23).** The menu is 0 Sine, 1 Triangle, 2 Pulse, 3 Stepped, 4 Wobble, 5 Drunk. S&H is removed (Matt: "Drop it"). Wobble: random points in 0..1, one per shape cycle, glided between with a cosine (Matt chose "smooth random"). Drunk: the same glide over a bounded random walk (my reading of "drunk walk": a step of up to 0.35 of the range, reflected at the ends). Both use the module's seeded stream, so `seed` and `restart` repeat them; `pw` does nothing on them.
+- **A8. Rise / fall smoothing, jitter and seed are removed (Matt, 2026-11-23).** Story 9 (jitter and seed), story 11 (smoothing), FR-009 and FR-016 are withdrawn; the engine has no `rise`, `fall`, `jitter` or `seed`. The Wobble and Drunk stream is seeded from the clock at load, so each instance differs and `restart` does not repeat it. Story 8's restart still resets the phase.
 
 ## Open questions
 

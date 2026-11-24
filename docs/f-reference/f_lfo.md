@@ -3,7 +3,7 @@
 A CPU low-frequency oscillator for control work. Its main job is to **stream a float that drives
 other parameters**; the same value also leaves a second outlet as a 1x1 float32 texture, so it can
 stand in for `vs_lfo` on a modulation inlet. The value is computed in a Max `js` object, so there is
-no GPU read-back and the module keeps state between frames (smoothing, the random shapes, jitter).
+no GPU read-back and the module keeps state between frames (the random shapes).
 
 Written from `package/javascript/f_lfo.js`, `package/javascript/f_lfo_display.js`, the builder
 `src/f_lfo/build_lfo_patcher.py` and `.specify/f_lfo/{spec,plan,tasks}.md`, offline, 2026-11-23
@@ -39,19 +39,15 @@ The five `vs_lfo` messages keep their names and argument meanings (`waveform` in
 | `phase` | 0-1, default 0 | start offset in shape cycles; changing it while running moves the output with no restart, and shifts the displayed curve left or right |
 | `bipolar` | 0 / 1, default 0 | `2v - 1` of the windowed value, on both outlets |
 | `curve` | -1 to 1, default 0 | `v ^ (4 ^ curve)` on the 0..1 shape: 0 is the identity, the endpoints stay fixed |
-| `rise`, `fall` | 0-5000 ms, default 0 | one-pole smoothing: `rise` for upward movement, `fall` for downward; 0 is instant |
 | `rate_mode` | `hz` / `note` (or 0 / 1) | rate from `freq`, or from a note value and a BPM |
 | `note` | 0-26, default 9 | `3 * base + type`; base 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2, 4, 8 bars; type straight, dotted (x1.5 length), triplet (x2/3) |
 | `bpm` | > 0, default 120 | sent in; 0 or less is ignored; the module never reads a clock |
-| `restart` | | phase back to `phase`; Wobble, Drunk and jitter reseeded from `seed` |
-| `jitter` | 0-1, default 0 | each cycle's length is `1 + jitter * u`, u in -1..1, floored at 0.1 |
-| `seed` | integer, default 1 | seeds Wobble, Drunk and jitter |
+| `restart` | | phase back to `phase`; the Wobble and Drunk points keep going |
 | `refresh` | | resend the display's state |
 
 ## Order of operations
 
-phase and `cycles` (the shape phase is `period phase * cycles + phase`), then shape (0..1), then `curve`, then smoothing, then the window (depth, offset), then `bipolar`.
-Smoothing works on the 0..1 shape, so `rise` and `fall` mean the same time whatever the depth.
+phase and `cycles` (the shape phase is `period phase * cycles + phase`), then shape (0..1), then `curve`, then the window (depth, offset), then `bipolar`.
 
 ## Rate
 
@@ -65,8 +61,7 @@ The widgets follow the library's own (`build/build_patcher.py`): menus are `live
 
 ## Display
 
-The jsui draws one whole period of the output window (so `cycles` repeats show), shifted left or right by `phase`, and a marker at the current position in the period (the marker sits on the curve). It draws the
-shape before smoothing, so rounded steps are not drawn. The display holds no math: the engine sends
+The jsui draws one whole period of the output window (so `cycles` repeats show), shifted left or right by `phase`, and a marker at the current position in the period (the marker sits on the curve). The display holds no math: the engine sends
 `range`, `curve` (128 points), `marker` and `active`.
 
 ## Settings and presets
@@ -82,10 +77,9 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
 - **No S&H.** `vs_lfo`'s S&H is gone (Matt, 2026-11-23); Wobble and Drunk are the random shapes, full floats.
 - **Pulse edge.** `vs_lfo`'s pulse has a smoothstep edge about 0.001 of a cycle wide; this one is a hard step.
 - **Freq dial.** The dial shows 0-10; with the range menu on 0-1 Hz the engine clamps to 1 Hz.
-- **Jitter** has its own random stream, so it never changes the Wobble and Drunk points.
-- A `seed` message mid-run redraws the current glide's two points (a step in the output) but not the phase.
 - With `cycles` above 1 the display draws the current glide repeated, since the points change only at each cycle's wrap.
 - `trig_res` (the family's global reset) is ignored; only `restart` restarts it.
+- Removed on request (Matt, 2026-11-23): rise / fall smoothing, jitter and seed. The Wobble and Drunk stream is seeded from the clock when the module loads, so each instance wanders differently and nothing repeats.
 - Not built: multi-value outputs, one-shot or ADSR behavior, a texture inlet for FM or PM.
 
 ## Status
