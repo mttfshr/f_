@@ -191,9 +191,12 @@ Readings: enable gating needs no gate object (a disabled engine ignores `tick`);
 **Verify** (from spec): manual: Matt looks at it live in Max.
 
 - [ ] T050 [US5] Engine: send `curve <N floats>` on any shape-relevant setting change and `marker <phase>` each tick (plan ADR-2); the curve is the shape after curve, window and bipolar, before smoothing. Test: list length, endpoints, bipolar axis.
-- [ ] T051 [P] [US5] Create `package/javascript/f_lfo_display.js` (a `jsui`) per the T005 findings: draw the curve and the marker; an inactive look when disabled.
-- [ ] T052 [US5] Place the display in the panel of `package/patchers/f_lfo.maxpat` via the T020 builder script; connect the engine's display outlet.
+- [x] T051 [P] [US5] Create `package/javascript/f_lfo_display.js` (a `jsui`) per the T005 findings: draw the curve and the marker; an inactive look when disabled.
+- [x] T052 [US5] Place the display in the panel of `package/patchers/f_lfo.maxpat` via the T020 builder script; connect the engine's display outlet.
 - [ ] T053 [US5] Matt live: the drawing follows every setting; record the frame-time cost of the per-tick redraw (unmeasured until Matt records it).
+
+**Phase 5 status (offline by Claude, 2026-11-23, built early at Matt's request, before Phases 3 and 4):** T050 (engine side) is WRITTEN, NOT RUN, so unticked: `f_lfo.js` now has outlet 1 (`range`, `curve` of 128 floats at p = i/127, `marker p y` each tick, `active`, and a `refresh` message), with cases appended to `lfo_engine_check.js`; only `node --check` was run. T051 `package/javascript/f_lfo_display.js` and T052 (jsui in the panel, 330 x 128, js outlet 1 wired, `refresh` after the load delay; patcher rebuilt, 67 boxes, ids and cords checked by a script) are ticked as built; the drawing has never been seen. T053 is Matt's live look, including the redraw cost (unmeasured).
+Readings: the curve is the output window (shape, then window, then bipolar) over one cycle with no phase offset, so a `phase` or rate change moves only the marker; the marker is `[p with offset, output value]`; no smoothing trace (smoothing is Phase 3, and ADR-2 puts the curve before it); S&H resends a flat curve at each new value; a disabled module dims the drawing and the marker stops. Inferred, not run: `outlet(1, "curve", array)` arrives in the jsui as a message with the floats as arguments; the jsui `curve`, `range` and `marker` functions and `anything` for `active` receive them; `box.rect` gives the size in a jsui.
 
 **Checkpoint**: Matt has looked at the display. Commit.
 **Verify**: the manual look (T053).

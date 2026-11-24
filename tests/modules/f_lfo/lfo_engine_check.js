@@ -4,13 +4,13 @@
 var fs = require("fs"), vm = require("vm"), path = require("path"), assert = require("assert");
 
 function load() {
-  var out = [], posts = [], clock = {t: 1000000};
+  var out = [], dout = [], posts = [], clock = {t: 1000000};
   function FakeDate() { this.getTime = function () { return clock.t; }; }
-  var ctx = {outlet: function () { out.push(Array.prototype.slice.call(arguments)); }, post: function () { posts.push(Array.prototype.slice.call(arguments).join(" ")); },
+  var ctx = {outlet: function () { var a = Array.prototype.slice.call(arguments); (a[0] === 0 ? out : dout).push(a); }, post: function () { posts.push(Array.prototype.slice.call(arguments).join(" ")); },
              arrayfromargs: function (x) { return Array.prototype.slice.call(x); }, Date: FakeDate, Math: Math, messagename: ""};
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../../../package/javascript/f_lfo.js"), "utf8"), ctx);
-  ctx.out = out; ctx.posts = posts; ctx.clock = clock;
+  ctx.out = out; ctx.dout = dout; ctx.posts = posts; ctx.clock = clock;
   ctx.msg = function (n) { ctx.messagename = n; ctx.anything.apply(ctx, Array.prototype.slice.call(arguments, 1)); };
   ctx.tick = function (advance_ms) { if (advance_ms) clock.t += advance_ms; var n = out.length; ctx.msg("tick"); return out.length > n ? out[out.length - 1][1] : undefined; };
   ctx.at = function (p) { ctx.msg("phase", p); return ctx.tick(0); };         // value at phase p (dt 0 on a repeated clock reading)
@@ -156,5 +156,26 @@ assert(c.out.every(function (m) { return m.length === 2 && m[0] === 0 && typeof 
   }
   assert(worst < 0.001, "phase error over one hour at " + fps + " fps: " + worst);
 });
+
+// ---- T050 display feed on outlet 1: range, a 128-point curve, marker each tick, active ----
+var lastOf = function (k, name) { var m = k.dout.filter(function (x) { return x[1] === name; }); return m[m.length - 1]; };
+c = load(); c.msg("waveform", 2); c.msg("refresh");
+var cv = lastOf(c, "curve"); assert(cv && cv[2].length === 128, "curve is 128 floats"); assert.deepStrictEqual(lastOf(c, "range").slice(2), [0, 1], "range 0 1");
+near(cv[2][0], 0, 1e-12, "saw curve starts at 0"); near(cv[2][127], 1, 1e-6, "and ends near 1"); near(cv[2][64], 64 / 127, 1e-9, "p = i / 127");
+assert.deepStrictEqual(lastOf(c, "active").slice(2), [1], "active 1");
+c.msg("depth", 0.5); c.msg("offset", 0.25); cv = lastOf(c, "curve")[2]; near(Math.min.apply(null, cv), 0, 1e-9, "curve follows the window: min 0"); near(Math.max.apply(null, cv), 0.5, 1e-2, "max 0.5");
+c.msg("bipolar", 1); cv = lastOf(c, "curve")[2]; assert.deepStrictEqual(lastOf(c, "range").slice(2), [-1, 1], "bipolar axis"); near(cv[0], -1, 1e-9, "bipolar curve starts at -1");
+c.msg("bipolar", 0); c.msg("depth", 1); c.msg("offset", 0.5);
+c.msg("waveform", 7); c.msg("steps", 4); cv = lastOf(c, "curve")[2]; assert.strictEqual(new Set(cv).size, 4, "stepped curve has 4 levels");
+c.msg("waveform", 0); cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) near(cv[i], REF[0](Math.min(i / 127, 1 - 1e-9)), 1e-12, "sine curve point " + i);
+var nc = c.dout.filter(function (x) { return x[1] === "curve"; }).length; c.msg("phase", 0.3); c.msg("freq", 2); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, nc, "phase and rate do not resend the curve");
+c.msg("phase", 0); c.dout.length = 0; var ov = c.tick(); var mk = lastOf(c, "marker"); assert(mk && Math.abs(mk[2] - 0) < 1e-9 && Math.abs(mk[3] - ov) < 1e-12, "marker is [p, output value]");
+c.msg("phase", 0.25); c.tick(0); mk = lastOf(c, "marker"); near(mk[2], 0.25, 1e-9, "marker includes the phase offset");
+c.msg("enable", 0); assert.deepStrictEqual(lastOf(c, "active").slice(2), [0], "disabled: active 0"); c.dout.length = 0; c.tick(100); assert.strictEqual(c.dout.length, 0, "disabled: marker stops");
+// S&H: the curve is resent when the held value changes (each cycle), and not otherwise
+c = load(); c.msg("waveform", 5); c.msg("refresh"); c.tick(); var c0 = lastOf(c, "curve")[2][0]; c.tick(500); assert.strictEqual(lastOf(c, "curve")[2][0], c0, "same value within the cycle");
+c.tick(250); c.tick(250); c.tick(250); assert.notStrictEqual(lastOf(c, "curve")[2][0], c0, "new S&H value sends a new curve"); assert(lastOf(c, "curve")[2].every(function (x) { return x === lastOf(c, "curve")[2][0]; }), "S&H curve is flat");
+// the first tick sends a curve even with no settings message
+c = load(); c.tick(); assert(lastOf(c, "curve"), "first tick sends the curve");
 
 console.log("ok f_lfo engine check");

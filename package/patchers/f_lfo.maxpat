@@ -42,14 +42,14 @@
 					"patching_rect": [
 						600,
 						20,
-						250,
+						330,
 						128
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
-						250,
+						330,
 						128
 					],
 					"proportion": 0.5
@@ -212,7 +212,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						212,
+						292,
 						3,
 						16,
 						14
@@ -236,12 +236,35 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						226,
+						308,
 						3,
 						15,
 						15
 					],
 					"varname": "enable"
+				}
+			},
+			{
+				"box": {
+					"id": "disp",
+					"maxclass": "jsui",
+					"filename": "f_lfo_display.js",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						900,
+						20,
+						164,
+						62
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						162,
+						22,
+						164,
+						62
+					],
+					"hint": "one cycle of the output, and where it is now"
 				}
 			},
 			{
@@ -1252,8 +1275,9 @@
 					"id": "js",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
+						"",
 						""
 					],
 					"patching_rect": [
@@ -1338,6 +1362,26 @@
 						22
 					],
 					"text": "delay 300"
+				}
+			},
+			{
+				"box": {
+					"id": "refm",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						270,
+						120,
+						60,
+						22
+					],
+					"text": "refresh",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
 				}
 			},
 			{
@@ -2125,6 +2169,18 @@
 			{
 				"patchline": {
 					"source": [
+						"js",
+						1
+					],
+					"destination": [
+						"disp",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"draw",
 						0
 					],
@@ -2166,6 +2222,30 @@
 					],
 					"destination": [
 						"tick",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"dly",
+						0
+					],
+					"destination": [
+						"refm",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"refm",
+						0
+					],
+					"destination": [
+						"js",
 						0
 					]
 				}

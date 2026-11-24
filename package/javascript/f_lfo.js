@@ -12,9 +12,15 @@
 //   phase <0..1>                  start offset in cycles
 //   bipolar 0|1                   2v - 1 on the final value
 //   seed <int>                    seeds the S&H stream (and redraws the held value)
-// Outlet 0: the float.
+//   refresh                       resend the display's state (curve, range, active)
+// Outlet 0: the float. Outlet 1: to the jsui display (f_lfo_display.js):
+//   range <lo> <hi>   the value axis (0 1, or -1 1 when bipolar), sent before a curve
+//   curve <128 floats> one cycle of the output window (shape, then window, then bipolar; no phase offset), at p = i / 127; sent on any shape-relevant
+//                     change and, for S&H, at each new value
+//   marker <p> <y>    each tick: the position in the cycle (with the phase offset) and the output value
+//   active 0|1        enable
 // Shapes are 0..1 functions of the phase p in [0,1). Time comes from (new Date()).getTime(), dt clamped to 250 ms (ADR-3).
-inlets = 1; outlets = 1;
+inlets = 1; outlets = 2;
 var G0 = this;
 function anything() {
   try { V.anything(messagename, arrayfromargs(arguments)); }
@@ -22,7 +28,7 @@ function anything() {
 }
 var V = (function () {
 var S = {enable: 1, waveform: 0, freq: 1, freq_range: 0, pw: 50, steps: 8, depth: 1, offset: 0.5, phase: 0, bipolar: 0, seed: 1};
-var acc = 0, last = null, held = 0, rng = {s: 1}, out = null;
+var acc = 0, last = null, held = 0, rng = {s: 1}, out = null, needCurve = true, NPTS = 128;
 var DT_MAX = 250;                                             // ms
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -45,11 +51,19 @@ function shape(p) {                                           // p in [0,1) -> 0
   }
   return 0;
 }
-function value() {
-  var p = (acc + S.phase) % 1, v = shape(p);
+function windowed(v) {
   v = clamp(S.offset + S.depth * (v - 0.5), 0, 1);
   return S.bipolar ? 2 * v - 1 : v;
 }
+function value() { return windowed(shape((acc + S.phase) % 1)); }
+function sendCurve() {                                       // the display's curve: one cycle of the output window, no phase offset
+  var c = [], i;
+  for (i = 0; i < NPTS; i++) c.push(windowed(shape(Math.min(i / (NPTS - 1), 1 - 1e-9))));
+  outlet(1, "range", S.bipolar ? -1 : 0, 1);
+  outlet(1, "curve", c);
+  needCurve = false;
+}
+function sendState() { outlet(1, "active", S.enable); sendCurve(); }
 function tick() {
   if (!S.enable) return;
   var t = now(), dt = last === null ? 0 : clamp(t - last, 0, DT_MAX);
@@ -59,6 +73,8 @@ function tick() {
   for (i = 0; i < Math.min(n, 64); i++) held = nxt(rng);      // S&H: a new value each cycle
   out = value();
   outlet(0, out);
+  if (needCurve || (n > 0 && S.waveform == 5)) sendCurve();
+  outlet(1, "marker", (acc + S.phase) % 1, out);
 }
 function num(a, d) { var v = Number(a[0]); return (a[0] === undefined || isNaN(v)) ? d : v; }
 function anything_(name, a) {
@@ -75,8 +91,11 @@ function anything_(name, a) {
     case "phase": S.phase = ((num(a, 0) % 1) + 1) % 1; break;
     case "bipolar": S.bipolar = num(a, 0) ? 1 : 0; break;
     case "seed": S.seed = Math.round(num(a, 1)); reseed(); break;
-    default: post("f_lfo: unknown message '" + name + "'\n");
+    case "refresh": sendState(); return;
+    default: post("f_lfo: unknown message '" + name + "'\n"); return;
   }
+  if (name == "enable") outlet(1, "active", S.enable);
+  else if (name != "tick" && name != "phase" && name != "freq" && name != "freq_range") sendCurve();   // phase and rate move the marker only
 }
 reseed();
 return {anything: anything_};
