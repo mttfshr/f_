@@ -16,7 +16,7 @@ display and the feel have been looked at in Max only in part (see "Status").
 
 - **Inlet 0**: control messages (below). A `tick` message advances the oscillator; the patcher sends
   one on every `r draw`.
-- **Outlet 0**: texture, 1x1 float32, RGB all equal to the value, alpha 1 (inferred, not checked).
+- **Outlet 0**: texture, 1x1 float32, RGB all equal to the value, alpha 1 (the matrix cell is written alpha first, `1. v v v`, because Jitter matrices are ARGB; the first version had the order wrong and showed blue where the value was 0, Matt live 2026-11-23; the corrected version is not yet looked at).
 - **Outlet 1**: float, the same value. (Same order as `vs_lfo`: texture, then data.)
 
 The float is sent first, then the texture is made from it, so the texture is at most one frame behind.

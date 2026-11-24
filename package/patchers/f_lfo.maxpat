@@ -2576,7 +2576,7 @@
 						170,
 						22
 					],
-					"text": "setcell 0 0 val $1 $1 $1 1.",
+					"text": "setcell 0 0 val 1. $1 $1 $1",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0
 				}
