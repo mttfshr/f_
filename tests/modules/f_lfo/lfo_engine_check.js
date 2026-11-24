@@ -66,31 +66,42 @@ c = load(); c.msg("waveform", 1); for (i = 0; i < 200; i++) near(c.at(((i / 200)
 c = load(); c.msg("waveform", 2); near(c.at(0.49), 1, 0, "pulse default duty 50: high before the half"); near(c.at(0.51), 0, 0, "low after");
 // pw is inert on Stepped, Wobble and Drunk; Sine, Triangle and Pulse take it
 [3, 4, 5].forEach(function (wv) { c = load(); c.msg("waveform", wv); var a = c.at(0.3); c.msg("pw", 20); near(c.at(0.3), a, 0, "pw inert on shape " + wv); });
-// ---- Wobble (4) and Drunk (5): a point from the stream (seeded from the clock at load) at each shape cycle, a cosine glide from one point to the next ----
-c = load(); c.msg("waveform", 4);
-var wp0 = c.at(0), wp1 = c.at(1 - 1e-12);
-assert(wp0 >= 0 && wp0 <= 1 && wp1 >= 0 && wp1 <= 1, "the points are in 0..1");
-near(c.at(0.5), (wp0 + wp1) / 2, 1e-9, "halfway is the mean of the two points"); near(c.at(0.25), wp0 + (wp1 - wp0) * (0.5 - 0.5 * Math.cos(Math.PI * 0.25)), 1e-9, "a cosine glide");
-function points(wv, t0, cycles) {                                                                   // 1 Hz, 250 ms ticks (exact in binary): the 4th tick of each cycle lands on p = 0, which is that cycle's first point
-  var k = load(t0); k.msg("waveform", wv); var pts = [k.tick()];
-  for (var j = 0; j < cycles; j++) { k.tick(250); k.tick(250); k.tick(250); pts.push(k.tick(250)); }
-  return pts;
+// ---- Wobble (4) and Drunk (5): a random point at the end of each segment, a cosine glide between points, and each segment 0.5 to 1.5 times the nominal length ----
+// run: ticks of `step` ms for `ms` ms; returns the first value of every curve the engine sends (the glide's starting point) and the time of each new curve after the first
+function run(wv, t0, ms, step, cycles) {
+  var k = load(t0); k.msg("waveform", wv); if (cycles) k.msg("cycles", cycles); k.tick(); var pts = [lastOf(k, "curve")[2][0]], times = [], t = 0, di = k.dout.length;
+  while (t < ms) { t += step; k.tick(step); for (; di < k.dout.length; di++) if (k.dout[di][1] === "curve") { pts.push(k.dout[di][2][0]); times.push(t); } }   // scan only the new messages
+  return {pts: pts, times: times, k: k};
 }
+function ivs(times) { var r = []; for (var j = 1; j < times.length; j++) r.push(times[j] - times[j - 1]); return r; }
 function meanStep(pts) { var t = 0; for (var j = 1; j < pts.length; j++) t += Math.abs(pts[j] - pts[j - 1]); return t / (pts.length - 1); }
+c = load(); c.msg("waveform", 4); var first = c.tick(); cv = lastOf(c, "curve")[2];
+near(first, cv[0], 1e-12, "the first output is the glide's starting point"); assert(cv[0] >= 0 && cv[0] <= 1 && cv[127] >= 0 && cv[127] <= 1, "the points are in 0..1");
+near(cv[64], (cv[0] + cv[127]) / 2, 0.02, "the curve is a glide between the two points (about the mean at the middle)"); near(cv[32], cv[0] + (cv[127] - cv[0]) * (0.5 - 0.5 * Math.cos(Math.PI * 32 / 127)), 1e-6, "a cosine glide");
 [4, 5].forEach(function (wv) {
-  var a1 = points(wv, 7, 300), a2 = points(wv, 7, 300), a3 = points(wv, 8, 300);
-  assert.deepStrictEqual(a1, a2, "shape " + wv + ": same start time (so the same seed), same points"); assert.notDeepStrictEqual(a1, a3, "shape " + wv + ": another start time, other points");
-  assert(a1.every(function (x) { return x >= 0 && x <= 1; }), "shape " + wv + ": points in 0..1"); assert(new Set(a1).size > 250, "shape " + wv + ": the points vary");
+  var a1 = run(wv, 7, 120000, 10), a2 = run(wv, 7, 120000, 10), a3 = run(wv, 8, 120000, 10);
+  assert.deepStrictEqual(a1.pts, a2.pts, "shape " + wv + ": same start time (so the same seed), same points"); assert.deepStrictEqual(a1.times, a2.times, "and the same timing");
+  assert.notDeepStrictEqual(a1.pts, a3.pts, "shape " + wv + ": another start time, other points");
+  assert(a1.pts.every(function (x) { return x >= 0 && x <= 1; }), "shape " + wv + ": points in 0..1"); assert(new Set(a1.pts).size > 90, "shape " + wv + ": the points vary");
+  var iv = ivs(a1.times), mean = iv.reduce(function (a, b) { return a + b; }, 0) / iv.length;
+  assert(iv.every(function (x) { return x >= 500 - 20 && x <= 1500 + 20; }), "shape " + wv + ": each segment is 0.5 to 1.5 times the period (1 s)");
+  assert(Math.max.apply(null, iv) - Math.min.apply(null, iv) > 300, "shape " + wv + ": the timing is irregular (segments differ in length)"); assert(mean > 920 && mean < 1080, "shape " + wv + ": the mean segment is the nominal period (got " + mean.toFixed(0) + " ms)");
+  var a4 = run(wv, 7, 120000, 10, 2), iv4 = ivs(a4.times), mean4 = iv4.reduce(function (a, b) { return a + b; }, 0) / iv4.length;
+  assert(mean4 > 460 && mean4 < 540, "shape " + wv + ": cycles 2 halves the nominal segment (got " + mean4.toFixed(0) + " ms)");
 });
-var dp = points(5, 7, 400); for (i = 1; i < dp.length; i++) assert(Math.abs(dp[i] - dp[i - 1]) <= 0.35 + 1e-9, "drunk: a step is at most 0.35 of the range");
-assert(meanStep(points(5, 7, 400)) < 0.8 * meanStep(points(4, 7, 400)), "drunk walks in small steps; wobble jumps about (mean step " + meanStep(points(5, 7, 400)).toFixed(3) + " vs " + meanStep(points(4, 7, 400)).toFixed(3) + ")");
-[4, 5].forEach(function (wv) {                                                                         // continuous: no jump at a cycle boundary (the largest slope is pi/2 of the range per cycle)
+var dp = run(5, 7, 400000, 10).pts; for (i = 1; i < dp.length; i++) assert(Math.abs(dp[i] - dp[i - 1]) <= 0.35 + 1e-9, "drunk: a step is at most 0.35 of the range");
+assert(meanStep(run(5, 7, 400000, 10).pts) < 0.8 * meanStep(run(4, 7, 400000, 10).pts), "drunk walks in small steps; wobble jumps about");
+[4, 5].forEach(function (wv) {                                                                         // continuous: no jump at a segment boundary (the largest slope is pi/2 of the range per half period: 3.2e-3 per ms at 1 Hz)
   var k = load(3000); k.msg("waveform", wv); var prev = k.tick(), worst = 0;
-  for (var j = 0; j < 5000; j++) { var v2 = k.tick(1); worst = Math.max(worst, Math.abs(v2 - prev)); prev = v2; }
-  assert(worst < 0.0025, "shape " + wv + ": continuous across cycle boundaries (largest step per ms " + worst.toFixed(5) + ")");
+  for (var j = 0; j < 20000; j++) { var v2 = k.tick(1); worst = Math.max(worst, Math.abs(v2 - prev)); prev = v2; }
+  assert(worst < 0.004, "shape " + wv + ": continuous across segment boundaries (largest step per ms " + worst.toFixed(5) + ")");
 });
-c = load(); c.msg("waveform", 4); c.msg("phase", 0.5); var wph = [c.tick()]; for (i = 0; i < 6; i++) { c.tick(250); c.tick(250); c.tick(250); wph.push(c.tick(250)); }
-assert(new Set(wph).size >= 6, "a phase offset still draws a new point each shape cycle (the glide's wrap follows the phase)");
+// the new curve starts where the old one ended
+c = load(); c.msg("waveform", 4); c.tick(); cw0 = lastOf(c, "curve")[2]; var ncw = c.dout.filter(function (x) { return x[1] === "curve"; }).length; for (i = 0; i < 400 && c.dout.filter(function (x) { return x[1] === "curve"; }).length === ncw; i++) c.tick(10);
+assert(c.dout.filter(function (x) { return x[1] === "curve"; }).length === ncw + 1, "one new curve at the end of the segment"); near(lastOf(c, "curve")[2][0], cw0[127], 1e-6, "the new curve starts where the old one ended (continuous)");
+// phase does nothing here (the glide times itself); restart goes back to the start of the current segment; pw does nothing
+c = load(); c.msg("waveform", 4); c.tick(); c.tick(100); var vph = c.tick(0); c.msg("phase", 0.3); near(c.tick(0), vph, 1e-12, "phase does not move Wobble");
+c.msg("restart"); near(c.tick(0), lastOf(c, "curve")[2][0], 1e-12, "restart goes back to the start of the glide");
 
 // ---- T013 skewed triangle and stepped ----
 c = load(); c.msg("waveform", 1);                                                                    // default pw 50: symmetric, 0 at p=0, 1 at 0.5
@@ -182,11 +193,6 @@ c.msg("phase", 0); c.dout.length = 0; var ov = c.tick(); var mk = lastOf(c, "mar
 c.msg("phase", 0.25); c.tick(0); mk = lastOf(c, "marker"); near(mk[2], 0, 1e-9, "the marker is the position in the period; the phase shifts the curve instead");
 cv = lastOf(c, "curve")[2]; for (i = 0; i < 128; i++) near(cv[i], REF[0]((Math.min(i / 127, 1 - 1e-9) + 0.25) % 1), 1e-9, "phase 0.25 shifts the curve (point " + i + ")"); near(mk[3], cv[0], 1e-9, "the marker value is the curve value at the marker (the curve starts at the output)");
 c.msg("enable", 0); assert.deepStrictEqual(lastOf(c, "active").slice(2), [0], "disabled: active 0"); c.dout.length = 0; c.tick(100); assert.strictEqual(c.dout.length, 0, "disabled: marker stops");
-// Wobble: the curve is resent at each new point (each shape cycle) and not otherwise; the new curve starts where the old one ended
-c = load(); c.msg("waveform", 4); c.msg("refresh"); c.tick(); var cw0 = lastOf(c, "curve")[2]; var ncw = c.dout.filter(function (x) { return x[1] === "curve"; }).length;
-c.tick(250); c.tick(250); c.tick(250); assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncw, "no new curve within the cycle");
-c.tick(250); var cw1 = lastOf(c, "curve")[2]; assert.strictEqual(c.dout.filter(function (x) { return x[1] === "curve"; }).length, ncw + 1, "one new curve at the cycle wrap");
-near(cw1[0], cw0[127], 1e-6, "the new curve starts where the old one ended (continuous)"); near(cw0[64], (cw0[0] + cw0[127]) / 2, 0.02, "the curve is the glide between the two points");
 // the first tick sends a curve even with no settings message
 c = load(); c.tick(); assert(lastOf(c, "curve"), "first tick sends the curve");
 
@@ -240,10 +246,6 @@ c = load(); c.saw(); c.msg("cycles", 500); c.tick(); near(c.tick(1), 0.064, 1e-9
 c = load(); c.saw(); c.msg("cycles", 2); c.msg("rate_mode", "note"); c.msg("bpm", 120); c.tick(); near(c.tick(125), 0.5, 1e-9, "note mode: a 1/4 period at 120 BPM is 0.5 s, so 2 cycles per 0.5 s");
 // Stepped steps count per shape cycle, so the levels repeat
 c = load(); c.msg("waveform", 3); c.msg("steps", 4); c.msg("cycles", 2); c.tick(); near(c.tick(100), 0, 1e-9, "step 0 at 0.2 of the first cycle"); near(c.tick(200), 2 / 3, 1e-9, "step 2 at 0.6"); near(c.tick(300), 0, 1e-9, "the levels repeat in the second cycle (0.2)");
-// Wobble takes a new point at each shape cycle, not each period: with 2 cycles at 1 Hz, a new curve about every half second
-c = load(); c.msg("waveform", 4); c.msg("cycles", 2); c.tick(); var ncy0 = c.dout.filter(function (x) { return x[1] === "curve"; }).length, tcy = 0;
-while (tcy < 2000) { tcy += 31; c.tick(31); }
-var ncy = c.dout.filter(function (x) { return x[1] === "curve"; }).length - ncy0; assert(ncy === 3 || ncy === 4, "Wobble gets a new point about every half period with 2 cycles (got " + ncy + " new curves in 2 s)");
 // the display curve shows the whole period, with the repeats; the marker is the position in the period
 c = load(); c.saw(); c.msg("cycles", 2); c.msg("refresh"); cv = lastOf(c, "curve")[2];
 for (i = 0; i < 128; i++) near(cv[i], (Math.min(i / 127, 1 - 1e-9) * 2) % 1, 1e-9, "curve point " + i + " with 2 cycles");
