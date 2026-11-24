@@ -146,34 +146,16 @@
 			{
 				"box": {
 					"id": "c_waveform",
-					"maxclass": "umenu",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
-						"int",
 						"",
-						""
+						"",
+						"float"
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
-					"varname": "waveform",
-					"items": [
-						"Sine",
-						",",
-						"Triangle",
-						",",
-						"Sawtooth",
-						",",
-						"Ramp",
-						",",
-						"Pulse",
-						",",
-						"S&H",
-						",",
-						"Skewed tri",
-						",",
-						"Stepped"
-					],
+					"parameter_enable": 1,
 					"patching_rect": [
 						600,
 						60,
@@ -185,63 +167,63 @@
 						60,
 						2,
 						90,
-						17
-					]
+						15
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Sine",
+								"Triangle",
+								"Sawtooth",
+								"Ramp",
+								"Pulse",
+								"S&H",
+								"Skewed tri",
+								"Stepped"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "waveform",
+							"parameter_mmax": 7.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "waveform",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "waveform"
 				}
 			},
 			{
 				"box": {
-					"id": "l_enable",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						600,
-						90,
-						20,
-						16
-					],
-					"text": "on",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 8.0,
-					"textcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						292,
-						3,
-						16,
-						14
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "c_enable",
-					"maxclass": "toggle",
+					"id": "c_bypass",
+					"maxclass": "jsui",
+					"filename": "bypass_toggle.js",
+					"hint": "Bypass",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
-						"int"
-					],
-					"patching_rect": [
-						630,
-						90,
-						20,
-						20
+						""
 					],
 					"presentation": 1,
-					"presentation_rect": [
-						308,
-						3,
-						15,
-						15
+					"patching_rect": [
+						308.0,
+						5.0,
+						18.0,
+						12.0
 					],
-					"varname": "enable"
+					"presentation_rect": [
+						308.0,
+						5.0,
+						18.0,
+						12.0
+					],
+					"valuepopuplabel": 1,
+					"varname": "bypass"
 				}
 			},
 			{
@@ -654,7 +636,7 @@
 						40,
 						16
 					],
-					"text": "bipolar",
+					"text": "output",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 8.0,
 					"textcolor": [
@@ -675,25 +657,51 @@
 			{
 				"box": {
 					"id": "c_bipolar",
-					"maxclass": "toggle",
+					"maxclass": "live.text",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
-						"int"
+						"",
+						""
 					],
+					"parameter_enable": 1,
 					"patching_rect": [
 						900,
 						210,
-						20,
+						40,
 						20
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						276,
+						268,
 						102,
-						15,
-						15
+						40,
+						16
 					],
+					"text": "Uni",
+					"texton": "Bi",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Uni",
+								"Bi"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "bipolar",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "bipolar",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
 					"varname": "bipolar"
 				}
 			},
@@ -910,22 +918,16 @@
 			{
 				"box": {
 					"id": "c_freq_range",
-					"maxclass": "umenu",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
-						"int",
 						"",
-						""
+						"",
+						"float"
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
-					"varname": "freq_range",
-					"items": [
-						"0-1 Hz",
-						",",
-						"0-10 Hz"
-					],
+					"parameter_enable": 1,
 					"patching_rect": [
 						840,
 						210,
@@ -937,8 +939,29 @@
 						206,
 						102,
 						56,
-						16
-					]
+						15
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"0-1 Hz",
+								"0-10 Hz"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "freq_range",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "freq_range",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "freq_range"
 				}
 			},
 			{
@@ -1034,22 +1057,16 @@
 			{
 				"box": {
 					"id": "c_rate_mode",
-					"maxclass": "umenu",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
-						"int",
 						"",
-						""
+						"",
+						"float"
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
-					"varname": "rate_mode",
-					"items": [
-						"Hz",
-						",",
-						"Note"
-					],
+					"parameter_enable": 1,
 					"patching_rect": [
 						600,
 						330,
@@ -1062,78 +1079,43 @@
 						166,
 						44,
 						16
-					]
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Hz",
+								"Note"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "rate_mode",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "rate_mode",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "rate_mode"
 				}
 			},
 			{
 				"box": {
 					"id": "c_note",
-					"maxclass": "umenu",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
-						"int",
 						"",
-						""
+						"",
+						"float"
 					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0,
-					"varname": "note",
-					"items": [
-						"1/32",
-						",",
-						"1/32 dot",
-						",",
-						"1/32 trip",
-						",",
-						"1/16",
-						",",
-						"1/16 dot",
-						",",
-						"1/16 trip",
-						",",
-						"1/8",
-						",",
-						"1/8 dot",
-						",",
-						"1/8 trip",
-						",",
-						"1/4",
-						",",
-						"1/4 dot",
-						",",
-						"1/4 trip",
-						",",
-						"1/2",
-						",",
-						"1/2 dot",
-						",",
-						"1/2 trip",
-						",",
-						"1 bar",
-						",",
-						"1 bar dot",
-						",",
-						"1 bar trip",
-						",",
-						"2 bars",
-						",",
-						"2 bars dot",
-						",",
-						"2 bars trip",
-						",",
-						"4 bars",
-						",",
-						"4 bars dot",
-						",",
-						"4 bars trip",
-						",",
-						"8 bars",
-						",",
-						"8 bars dot",
-						",",
-						"8 bars trip"
-					],
+					"parameter_enable": 1,
 					"patching_rect": [
 						660,
 						330,
@@ -1146,7 +1128,53 @@
 						166,
 						74,
 						16
-					]
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"1/32",
+								"1/32 dot",
+								"1/32 trip",
+								"1/16",
+								"1/16 dot",
+								"1/16 trip",
+								"1/8",
+								"1/8 dot",
+								"1/8 trip",
+								"1/4",
+								"1/4 dot",
+								"1/4 trip",
+								"1/2",
+								"1/2 dot",
+								"1/2 trip",
+								"1 bar",
+								"1 bar dot",
+								"1 bar trip",
+								"2 bars",
+								"2 bars dot",
+								"2 bars trip",
+								"4 bars",
+								"4 bars dot",
+								"4 bars trip",
+								"8 bars",
+								"8 bars dot",
+								"8 bars trip"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "note",
+							"parameter_mmax": 26.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "note",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "note"
 				}
 			},
 			{
@@ -1836,7 +1864,7 @@
 			},
 			{
 				"box": {
-					"id": "pt_enable",
+					"id": "pt_bypass",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1851,12 +1879,12 @@
 						110,
 						22
 					],
-					"text": "pattr f_lfo_enable"
+					"text": "pattr f_lfo_bypass"
 				}
 			},
 			{
 				"box": {
-					"id": "p_enable",
+					"id": "p_bypass",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1869,12 +1897,12 @@
 						90,
 						22
 					],
-					"text": "prepend enable"
+					"text": "prepend bypass"
 				}
 			},
 			{
 				"box": {
-					"id": "s_enable",
+					"id": "s_bypass",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1884,10 +1912,10 @@
 					"patching_rect": [
 						880,
 						550,
-						70,
+						90,
 						22
 					],
-					"text": "prepend set"
+					"text": "prepend setvalueof"
 				}
 			},
 			{
@@ -2568,26 +2596,6 @@
 			},
 			{
 				"box": {
-					"id": "d_enable",
-					"maxclass": "message",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						420,
-						90,
-						36,
-						22
-					],
-					"text": "1",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.0
-				}
-			},
-			{
-				"box": {
 					"id": "d_bpm",
 					"maxclass": "message",
 					"numinlets": 2,
@@ -2596,7 +2604,7 @@
 						""
 					],
 					"patching_rect": [
-						460,
+						420,
 						90,
 						36,
 						22
@@ -2616,7 +2624,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						460,
 						90,
 						36,
 						22
@@ -2636,7 +2644,7 @@
 						""
 					],
 					"patching_rect": [
-						540,
+						500,
 						90,
 						36,
 						22
@@ -2656,7 +2664,7 @@
 						""
 					],
 					"patching_rect": [
-						580,
+						540,
 						90,
 						36,
 						22
@@ -3339,11 +3347,11 @@
 			{
 				"patchline": {
 					"source": [
-						"c_enable",
+						"c_bypass",
 						0
 					],
 					"destination": [
-						"pt_enable",
+						"pt_bypass",
 						0
 					]
 				}
@@ -3351,11 +3359,11 @@
 			{
 				"patchline": {
 					"source": [
-						"pt_enable",
+						"pt_bypass",
 						0
 					],
 					"destination": [
-						"p_enable",
+						"p_bypass",
 						0
 					]
 				}
@@ -3363,7 +3371,7 @@
 			{
 				"patchline": {
 					"source": [
-						"p_enable",
+						"p_bypass",
 						0
 					],
 					"destination": [
@@ -3375,11 +3383,11 @@
 			{
 				"patchline": {
 					"source": [
-						"pt_enable",
+						"pt_bypass",
 						0
 					],
 					"destination": [
-						"s_enable",
+						"s_bypass",
 						0
 					]
 				}
@@ -3387,11 +3395,11 @@
 			{
 				"patchline": {
 					"source": [
-						"s_enable",
+						"s_bypass",
 						0
 					],
 					"destination": [
-						"c_enable",
+						"c_bypass",
 						0
 					]
 				}
@@ -4076,30 +4084,6 @@
 					],
 					"destination": [
 						"c_steps",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"ld",
-						0
-					],
-					"destination": [
-						"d_enable",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"d_enable",
-						0
-					],
-					"destination": [
-						"c_enable",
 						0
 					]
 				}
