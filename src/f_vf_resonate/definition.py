@@ -6,8 +6,8 @@ filter: a resonant kernel (a decaying cosine, so edges shed fading ripples). Out
 outlet 1 the isolated signed layer (float32, unclamped; the composite is clamped 0..1). With no field on
 inlet 1 the `angle` dial supplies a uniform direction (G4). See .specify/f_vf_resonate/{spec,plan,tasks}.md.
 
-Phase 1 (2026-11-25): Straight walk, Resonant kernel, `direction` 0/1/2, `jitter`, `color_mix`, `gain`,
-`mix_pct`, bypass. The Comb kernel (Phase 2), Streamline walk (Phase 3) and the radius / frequency mod
+Phase 2 (2026-11-25): Straight walk, Resonant and Comb kernels (`kernel` menu), `direction` 0/1/2, `jitter`, `color_mix`, `gain`,
+`mix_pct`, bypass. The Streamline walk (Phase 3) and the radius / frequency mod
 inlets (Phase 4) are not built; the panel split is `G-ui-density`, decided after the first look, so the
 panel is the builder's automatic layout and carries no overrides yet.
 
@@ -31,7 +31,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 184,     # 11 controls: a third row; the real split is G-ui-density
+    "presentation_height": 184,     # 15 controls: three rows; the real split is G-ui-density
 
     # The signed layer needs float32 (G6); the output follows the render size (NF-004).
     "pix_attrs": "@adapt 0 @dim 256 256 @type float32",
@@ -53,6 +53,8 @@ patcher = {
     ],
 
     "params": [
+        {"name": "kernel",     "type": "text_button", "options": ["Reson", "Comb"], "default": 0, "label": "Kernel",
+         "hint": "Resonant: a decaying cosine, edges shed fading ripples. Comb: evenly spaced fading copies of an edge (feedforward echoes)"},
         {"name": "radius",     "type": "float", "min": 0.0,    "max": 0.3,   "default": 0.1,  "label": "Radius",
          "hint": "Reach of the walk in UV at field magnitude 1; the N taps spread over it"},
         {"name": "freq",       "type": "float", "min": 0.0,    "max": 16.0,  "default": 4.0,  "label": "Freq",
@@ -65,6 +67,12 @@ patcher = {
          "hint": "Taps along the walk (the loop bound). More taps = finer ripple, more cost"},
         {"name": "direction",  "type": "int",   "min": 0,      "max": 2,     "default": 0,    "label": "Dir",
          "hint": "0 = both sides, 1 = forward (+field, a trail), 2 = backward"},
+        {"name": "spacing",    "type": "int",   "widget": "numbox", "min": 1, "max": 16, "default": 3, "label": "Space",
+         "hint": "Comb: steps between echoes (a step is radius / taps); echo m sits at m * spacing steps"},
+        {"name": "echoes",     "type": "int",   "widget": "numbox", "min": 1, "max": 16, "default": 4, "label": "Echoes",
+         "hint": "Comb: number of copies, the original included"},
+        {"name": "echo_decay", "type": "float", "widget": "numbox", "min": -1.0, "max": 1.0, "default": 0.5, "label": "E.Decay",
+         "hint": "Comb: weight of echo m is echo_decay^m; negative alternates sign (odd teeth). Normalized by the sum of |weights|, so it stays bounded"},
         {"name": "angle",      "type": "float", "widget": "numbox", "min": -180.0, "max": 180.0, "default": 0.0, "label": "Angle",
          "hint": "Direction in degrees where there is no field (nothing on inlet 1, or a black texel)"},
         {"name": "jitter",     "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 1.0, "label": "Jitter",
