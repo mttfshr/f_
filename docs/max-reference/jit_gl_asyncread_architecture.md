@@ -93,6 +93,10 @@ is actually needed (e.g. blob/color tracking doesn't need full-res input).
   this project has been burned by before (cf. the `.maxpat` stale-reload
   issue in HANDOFF.md).
 
+## Update 2026-11-24: the "no module needs this" finding below is stale
+
+Offline reads, by Claude, 2026-11-24: `docs/f-reference/f_util_profile.md` documents `jit.gl.asyncread` feeding two `jit.dimop` averages and a `js` in `f_util_profile`, so at least one f_ module reads a texture back. Vsynth itself uses the same readback idiom in `vs_envelope` and `vs_s&h` (inside their `p bang`: `asyncread`, `jit.3m` mean, `> 0.5`, `onebang`) and in `vs_b2b`. Which came first, and whether the Global Context caveat below was ever checked against `f_util_profile`, is not recorded in these docs. The section below is kept as written.
+
 ## Fit assessment for f_ — no established use case yet
 
 Unlike `jit.gl.pass` (researched same session, see

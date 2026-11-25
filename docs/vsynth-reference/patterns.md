@@ -248,7 +248,7 @@ The WFG patcher's inlet/outlet contract, confirmed:
 ---
 
 *Populated: 2026-05-31 (analysis complete)*
-*Last updated: 2026-06-30*
+*Last updated: 2026-06-30 (a later section was added 2026-11-24, below)*
 
 ---
 
@@ -318,3 +318,37 @@ not valid references in the sibling window's context.
 `vsynth` context. This pattern creates a *sibling* context driven by Vsynth's
 clock. Use this for separate output windows; use `jit.gl.node @capture` for
 multi-pass rendering that feeds back into the Vsynth signal chain.
+
+---
+
+## Pattern: A Control Signal Is a Texture (added 2026-11-24)
+
+**Source:** installed package patchers `vs_envelope`, `vs_lfo`, `vs_vca`, `vs_frame_delay`, `vs_filter_temp`, `vs_s&h` (offline read by Claude, 2026-11-24; not run in Max). See `module-inventory.md` "Control signals in Vsynth" for the table.
+
+**Mechanism:** a modulation source writes its value to a `float32` texture (1x1 for a scalar, full frame for a field) and any module with a texture inlet reads it with `sample(in, norm)`. `vs_envelope`'s output is a 1x1 `jit.gl.pix @type float32` whose `amp` Param is the `bline` output. `@type float32` is what keeps the value exact (`char` quantizes, which Vsynth uses on purpose only on feedback paths).
+
+**Consequences for design:**
+- The texture modules (`vs_vca`, `vs_op2`, `vs_frame_delay`, `vs_filter_temp`, `vs_comparator`, `vs_wavefolder`) already work as control-signal processors when fed a 1x1 texture. Check there before building a scalar module.
+- A full-frame control signal is a field of independent voices: the same slew, gate or envelope runs per pixel. A 1xN texture (`f_util_profile`'s outputs) is a list of N.
+- What a pix cannot do alone is keep CPU state or fire events: hysteresis logic on a scalar, clocks, probability and lists with per-element holds are `js` or Max-object work, as in `f_lfo` and `f_util_vary`.
+- `f_lfo` follows this by sending the value on two outlets (the 1x1 texture and a float), so it can stand in for `vs_lfo`.
+
+## Pattern: Triggers Are Bangs and One Global Reset (added 2026-11-24)
+
+`vs_s&h` and `vs_envelope` list `bang` in their `routepass`, and both embed the `vs_b2b` brightness trigger. `trig_res` is the global reset that `vs_newTime` listens for. So an event source needs only to send a `bang` to an existing module, and a source that sends `trig_res` restarts the WFG family's phase together (inferred from `vocabulary.md`'s description of `vs_newTime`; not run). No trigger generator exists in the patchers read (`module-inventory.md`).
+
+## Pattern: Audio-to-Control Boundary (added 2026-11-24)
+
+**Source:** `vs_envelope_follower` (offline read).
+
+DSP stays in signal objects and is sampled at the draw rate: `peakamp~` is polled by `r draw`, the level goes into a 1x1 matrix, `jit.slide` smooths it with separate `slide_up` and `slide_down`, and the result is drawn to a texture. After the sampling point everything is message rate and needs no DSP. `jit.slide` takes a matrix of any size, so the same smoothing applies to a list. The audio entry modules start DSP themselves (`loadbang` → `[1]` → `dac~`), and `vs_render` does not.
+
+## Pattern: The Vector Subsystem Is the Audio-Rate Half (added 2026-11-24)
+
+**Source:** `patchers/vector/` (offline read by Claude, 2026-11-24; see `module-inventory.md` "Vector Subsystem").
+
+Vector modules pass audio-rate XY (and B) as `mc` signals and process them with `gen~`, `mcs.gen~` and `mc.*`. DSP is on by design (192 kHz is recommended). Two bridges meet the raster world: `vector_tex2audio` and the texture-taking generators turn textures into XY signals (a scan, an outline, a grid), and `vector_audio2tex` turns XY-B into a texture through a `line_strip` mesh in a `jit.gl.node`. Control-rate parameters (the `bline` per `r draw`) feed audio-rate `gen~` params, the reverse of the audio-to-control boundary in `vs_envelope_follower`. Here audio tools (delay, filter, quantize, ring modulation) are native and their effect is visible directly in the drawing; `vector_twirl`, `vector_degrader` and `vector_scale_bias` are already examples.
+
+## Pattern: Frame-Counted Time (added 2026-11-24)
+
+Vsynth's temporal controls count frames at an assumed 60 fps: `vs_envelope` times are multiplied by 60, `vs_bline` interpolates over a fixed 6 frames, `vs_filter_temp`'s coefficient is per frame. A module written in ms or Hz from elapsed time (`f_lfo`, clamped to 250 ms per tick) keeps its feel when the render rate changes; a frame-counted one stretches (`ideas/variable_framerate.md`). `f_vf_stamp` counts frames in its patcher on purpose ("counters, never timers").

@@ -514,8 +514,21 @@ there, then the chapter-specific files for depth.
   relationships, conditioning (→ `f_util_envelope`'s job).
 - **[f_util_envelope.md](f_util_envelope.md)** ⚪ — Scalar conditioner (attack/release,
   slew, hysteresis, sample and hold, scale, list mode) for LFO, analysis and audio-follower
-  values; the step `f_util_analysis.md` leaves to it. Texture/field versions out of scope.
-  One-shot generator question open (maybe an `f_lfo` mode).
+  values; the step `f_util_analysis.md` leaves to it. Texture/field versions out of scope
+  here. One-shot generator question open (maybe an `f_lfo` mode); `vs_envelope` already
+  does a simple one. Direction (Matt, 2026-11-24): message-rate `js`, no DSP; a
+  texture-domain route is raised in `dspless_control_modules.md`, not decided.
+- **[dspless_control_modules.md](dspless_control_modules.md)** ⚪ — Audio-tool ideas
+  re-done without DSP (Matt's message-rate `js` decision 2026-11-24): trigger outlets on
+  `f_lfo` as a clock, trigger generators, one-shot envelope with sustain, the conditioner
+  as `js` or as a state pix on 1x1 / 1xN / full-frame textures, self-triggering visual
+  chains, control delay, texture descriptors. Grounded in the installed Vsynth source.
+- **[audio_inspired_visual.md](audio_inspired_visual.md)** ⚪ — Audio ideas that act on
+  images: per-pixel dynamics (asymmetric slew, gate, compressor, ducking), wavetable /
+  additive WFG from a profile texture, a spatial crossover, resonant and comb taps along a
+  field, time-axis effects, cross-synthesis, tuning macro, hard-sync bus, and the vector
+  (oscilloscope) domain where audio tools are native. Matt wants to explore this further
+  (2026-11-24).
 - **[f_util_audio_spectra.md](f_util_audio_spectra.md)** ⚪ — Audio spectral
   *character* extractor (energy/tilt/flatness/flux/bang), fixed 4-band split
   at musically meaningful crossovers, for post-mix/complex-soundscape input.
