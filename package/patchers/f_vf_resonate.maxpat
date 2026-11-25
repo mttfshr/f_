@@ -101,8 +101,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 15,
+					"numoutlets": 16,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -122,10 +123,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1087.0,
+						1159.0,
 						22.0
 					],
-					"text": "route kernel radius freq decay phase taps direction spacing echoes echo_decay angle jitter color_mix gain mix_pct"
+					"text": "route radius freq decay phase taps direction spacing echoes echo_decay angle jitter color_mix gain mix_pct kernel walk"
 				}
 			},
 			{
@@ -194,7 +195,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_vf_resonate codebox, Phase 2: Straight walk, Resonant and Comb kernels (2026-11-25)\n// in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected)\n// Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in\n// .specify/f_vf_resonate/tasks.md.\n//\n// Stages: (1) field decode and the `angle` fallback, (2) step vector, (3) center tap,\n// (4) tap loop i = 1..N-1 with the resonant weights, (5) normalize by the envelope sum,\n// (6) color_mix, composite, bypass.\n// Kernel (Param `kernel`, 0 Resonant, 1 Comb) only changes three things in the one tap loop: how many\n// taps (N = taps, or M = echoes), where they sit (every step, or every `spacing` steps) and the weight\n// (h_i, or g^m with g = echo_decay) with its envelope term (e_i, or |g|^m). The comb is feedforward only\n// (G5, G11). Both are selected with mix(), branchless. Phase 3 (Streamline) re-reads the field inside\n// the loop; Phase 4 (mods) changes radius_eff and freq_eff in stage 2.\n//\n// Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode=\"clamp\" (G15), not clamp().\n// Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and\n// `mix_pct` follow the library names (mix is an operator).\nParam radius(0.1);\nParam taps(32.0);\nParam freq(4.0);\nParam decay(2.0);\nParam phase(0.0);\nParam kernel(0.0);\nParam direction(0.0);\nParam angle(0.0);\nParam spacing(3.0);\nParam echoes(4.0);\nParam echo_decay(0.5);\nParam jitter(1.0);\nParam color_mix(0.0);\nParam gain(0.8);\nParam mix_pct(100.0);\nParam src_vecfield(0.0);\nParam bypass_gate(0.0);\n\n// source at the pixel\nsrc_r = sample(in1, norm).x;\nsrc_g = sample(in1, norm).y;\nsrc_b = sample(in1, norm).z;\nsrc_a = sample(in1, norm).w;\n\n// (1) field decode. A texel with raw_x + raw_y below 0.02 (vs_black), or an unconnected inlet\n// (src_vecfield 0), takes the uniform direction `angle` (G4, G16); no other special case.\nraw_x = sample(in2, norm).x;\nraw_y = sample(in2, norm).y;\nfield_ok = step(0.02, raw_x + raw_y) * step(0.5, src_vecfield);\nang = angle * 0.017453292519943295;\nfx = mix(cos(ang), (raw_x - 0.5) * 2.0, field_ok);\nfy = mix(sin(ang), (raw_y - 0.5) * 2.0, field_ok);\n\n// (2) step vector s = v * radius_eff / N, in UV units. N = taps, freq clamped to the Nyquist\n// limit N / 2 (G9); radius clamped to glow's range.\ntaps_n = clamp(floor(taps + 0.5), 1.0, 64.0);\nradius_eff = clamp(radius, 0.0, 0.3);\nfreq_eff = min(freq, taps_n * 0.5);\n// comb: M echoes every `spacing` steps (G11, G12); loop_n is the number of taps this kernel walks\nechoes_n = clamp(floor(echoes + 0.5), 1.0, 16.0);\nspacing_n = clamp(floor(spacing + 0.5), 1.0, 16.0);\nis_comb = step(0.5, kernel);\nloop_n = mix(taps_n, echoes_n, is_comb);\nstride = mix(1.0, spacing_n, is_comb);\n// echo weight g^m = sign * |g|^m; |g|^m as exp(m log|g|) so g = 0 and negative g never reach pow()\ng_abs = max(abs(echo_decay), 0.00000000001);\ng_neg = 1.0 - step(0.0, echo_decay);\ndx = fx * radius_eff / taps_n;\ndy = fy * radius_eff / taps_n;\nphase_rad = phase * twopi;\n\n// direction weights, branchless (as f_vf_glow): 0 both sides, 1 forward (+field), 2 backward\nfwd_weight = 1.0 - step(1.5, direction);\nbwd_weight = 1.0 - step(0.5, direction) + step(1.5, direction);\n\n// (3) center tap, i = 0: e_0 = 1, h_0 = cos(phase) (Comb: 1), counted once in every direction\nh0 = mix(cos(phase_rad), 1.0, is_comb);\naccum_r = h0 * src_r;\naccum_g = h0 * src_g;\naccum_b = h0 * src_b;\nenv_sum = 0.0;\n\n// (4) taps i = 1 .. loop_n-1. Resonant: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase),\n// at i steps. Comb: |g|^m and g^m, at m * spacing steps.\nfor (i = 1.0; i < loop_n; i += 1.0) {\n  e_res = exp(0.0 - decay * i / taps_n);\n  h_res = e_res * cos(twopi * freq_eff * i / taps_n + phase_rad);\n  e_comb = exp(i * log(g_abs));\n  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(i, 2.0));\n  e_i = mix(e_res, e_comb, is_comb);\n  h_i = mix(h_res, h_comb, is_comb);\n  // jitter dithers the tap position by up to +-0.05 step (glow's hash); 0 is the exact FIR\n  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + i * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;\n  pos = i * stride + jit;\n  fwd_uv = vec(norm.x + dx * pos, norm.y + dy * pos);\n  bwd_uv = vec(norm.x - dx * pos, norm.y - dy * pos);\n  wf = h_i * fwd_weight;\n  wb = h_i * bwd_weight;\n  accum_r = accum_r + sample(in1, fwd_uv, boundmode=\"clamp\").x * wf + sample(in1, bwd_uv, boundmode=\"clamp\").x * wb;\n  accum_g = accum_g + sample(in1, fwd_uv, boundmode=\"clamp\").y * wf + sample(in1, bwd_uv, boundmode=\"clamp\").y * wb;\n  accum_b = accum_b + sample(in1, fwd_uv, boundmode=\"clamp\").z * wf + sample(in1, bwd_uv, boundmode=\"clamp\").z * wb;\n  env_sum = env_sum + e_i;\n}\n\n// (5) normalize by the envelope sum, never the signed sum (G10): >= 1, so no divide by zero and\n// |y| <= max|src|. Both sides: 1 + 2 sum e_i; one side: 1 + sum e_i.\nden = 1.0 + (fwd_weight + bwd_weight) * env_sum;\ny_r = accum_r / den;\ny_g = accum_g / den;\ny_b = accum_b / den;\n\n// (6) color_mix: 0 = full color, 1 = Rec. 709 luma only (FR-010); the layer stays signed\nluma = y_r * 0.2126 + y_g * 0.7152 + y_b * 0.0722;\nlayer_r = mix(y_r, luma, color_mix);\nlayer_g = mix(y_g, luma, color_mix);\nlayer_b = mix(y_b, luma, color_mix);\n\n// composite: driven = clamp(src + layer * gain), comp = mix(src, driven, mix_pct / 100)\ndriven_r = clamp(src_r + layer_r * gain, 0.0, 1.0);\ndriven_g = clamp(src_g + layer_g * gain, 0.0, 1.0);\ndriven_b = clamp(src_b + layer_b * gain, 0.0, 1.0);\ncomp_r = mix(src_r, driven_r, mix_pct / 100.0);\ncomp_g = mix(src_g, driven_g, mix_pct / 100.0);\ncomp_b = mix(src_b, driven_b, mix_pct / 100.0);\n\n// bypass: the source on both outlets (bypass_gate Param, G20); composite alpha is the source's,\n// layer alpha 1\nsrc_px = vec(src_r, src_g, src_b, src_a);\nout1 = mix(vec(comp_r, comp_g, comp_b, src_a), src_px, bypass_gate);\nout2 = mix(vec(layer_r, layer_g, layer_b, 1.0), src_px, bypass_gate);\n",
+									"code": "// f_vf_resonate codebox, Phase 3: Straight and Streamline walks, Resonant and Comb kernels (2026-11-25)\n// in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected)\n// Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in\n// .specify/f_vf_resonate/tasks.md.\n//\n// Stages: (1) field decode and the `angle` fallback, (2) step vector, (3) center tap,\n// (4) tap loop i = 1..N-1 with the resonant weights, (5) normalize by the envelope sum,\n// (6) color_mix, composite, bypass.\n// Kernel (Param `kernel`, 0 Resonant, 1 Comb) only changes three things in the one tap loop: how many\n// taps (N = taps, or M = echoes), where they sit (every step, or every `spacing` steps) and the weight\n// (h_i, or g^m with g = echo_decay) with its envelope term (e_i, or |g|^m). The comb is feedforward only\n// (G5, G11). Both are selected with mix(), branchless.\n// Walk (Param `walk`, 0 Straight, 1 Streamline): Straight reads the field once per pixel (loop A);\n// Streamline re-reads it at every step (loop B), nearest, clamped, and the path is the tap positions\n// (FR-005). Only one of the two loops runs: the other's bound is 1. Direction 0 on a Streamline\n// reflects the one path through the pixel (2 uv - p), as the mirror does; it is not a second walk.\n// Phase 4 (mods) changes radius_eff and freq_eff in stage 2.\n//\n// Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode=\"clamp\" (G15), not clamp().\n// Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and\n// `mix_pct` follow the library names (mix is an operator).\nParam radius(0.1);\nParam taps(32.0);\nParam freq(4.0);\nParam decay(2.0);\nParam phase(0.0);\nParam kernel(0.0);\nParam walk(0.0);\nParam direction(0.0);\nParam angle(0.0);\nParam spacing(3.0);\nParam echoes(4.0);\nParam echo_decay(0.5);\nParam jitter(1.0);\nParam color_mix(0.0);\nParam gain(0.8);\nParam mix_pct(100.0);\nParam src_vecfield(0.0);\nParam bypass_gate(0.0);\n\n// source at the pixel\nsrc_r = sample(in1, norm).x;\nsrc_g = sample(in1, norm).y;\nsrc_b = sample(in1, norm).z;\nsrc_a = sample(in1, norm).w;\n\n// (1) field decode. A texel with raw_x + raw_y below 0.02 (vs_black), or an unconnected inlet\n// (src_vecfield 0), takes the uniform direction `angle` (G4, G16); no other special case.\nraw_x = sample(in2, norm).x;\nraw_y = sample(in2, norm).y;\nfield_ok = step(0.02, raw_x + raw_y) * step(0.5, src_vecfield);\nang = angle * 0.017453292519943295;\nfx = mix(cos(ang), (raw_x - 0.5) * 2.0, field_ok);\nfy = mix(sin(ang), (raw_y - 0.5) * 2.0, field_ok);\n\n// (2) step vector s = v * radius_eff / N, in UV units. N = taps, freq clamped to the Nyquist\n// limit N / 2 (G9); radius clamped to glow's range.\ntaps_n = clamp(floor(taps + 0.5), 1.0, 64.0);\nradius_eff = clamp(radius, 0.0, 0.3);\nfreq_eff = min(freq, taps_n * 0.5);\n// comb: M echoes every `spacing` steps (G11, G12); loop_n is the number of taps this kernel walks\nechoes_n = clamp(floor(echoes + 0.5), 1.0, 16.0);\nspacing_n = clamp(floor(spacing + 0.5), 1.0, 16.0);\nis_comb = step(0.5, kernel);\nloop_n = mix(taps_n, echoes_n, is_comb);\nis_stream = step(0.5, walk);\n// Streamline advances one step per tap (Resonant) or per step between echoes (Comb)\nstream_steps = mix(taps_n - 1.0, (echoes_n - 1.0) * spacing_n, is_comb);\nloop_a_end = mix(loop_n, 1.0, is_stream);\nloop_b_end = mix(1.0, stream_steps + 1.0, is_stream);\nstride = mix(1.0, spacing_n, is_comb);\n// echo weight g^m = sign * |g|^m; |g|^m as exp(m log|g|) so g = 0 and negative g never reach pow()\ng_abs = max(abs(echo_decay), 0.00000000001);\ng_neg = 1.0 - step(0.0, echo_decay);\ndx = fx * radius_eff / taps_n;\ndy = fy * radius_eff / taps_n;\nphase_rad = phase * twopi;\n\n// direction weights, branchless (as f_vf_glow): 0 both sides, 1 forward (+field), 2 backward\nfwd_weight = 1.0 - step(1.5, direction);\nbwd_weight = 1.0 - step(0.5, direction) + step(1.5, direction);\n\n// (3) center tap, i = 0: e_0 = 1, h_0 = cos(phase) (Comb: 1), counted once in every direction\nh0 = mix(cos(phase_rad), 1.0, is_comb);\naccum_r = h0 * src_r;\naccum_g = h0 * src_g;\naccum_b = h0 * src_b;\nenv_sum = 0.0;\n\n// (4) taps i = 1 .. loop_n-1. Resonant: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase),\n// at i steps. Comb: |g|^m and g^m, at m * spacing steps.\n// Loop A, the Straight walk (loop bound 1 under Streamline: no iterations)\nfor (i = 1.0; i < loop_a_end; i += 1.0) {\n  e_res = exp(0.0 - decay * i / taps_n);\n  h_res = e_res * cos(twopi * freq_eff * i / taps_n + phase_rad);\n  e_comb = exp(i * log(g_abs));\n  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(i, 2.0));\n  e_i = mix(e_res, e_comb, is_comb);\n  h_i = mix(h_res, h_comb, is_comb);\n  // jitter dithers the tap position by up to +-0.05 step (glow's hash); 0 is the exact FIR\n  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + i * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;\n  pos = i * stride + jit;\n  fwd_uv = vec(norm.x + dx * pos, norm.y + dy * pos);\n  bwd_uv = vec(norm.x - dx * pos, norm.y - dy * pos);\n  wf = h_i * fwd_weight;\n  wb = h_i * bwd_weight;\n  accum_r = accum_r + sample(in1, fwd_uv, boundmode=\"clamp\").x * wf + sample(in1, bwd_uv, boundmode=\"clamp\").x * wb;\n  accum_g = accum_g + sample(in1, fwd_uv, boundmode=\"clamp\").y * wf + sample(in1, bwd_uv, boundmode=\"clamp\").y * wb;\n  accum_b = accum_b + sample(in1, fwd_uv, boundmode=\"clamp\").z * wf + sample(in1, bwd_uv, boundmode=\"clamp\").z * wb;\n  env_sum = env_sum + e_i;\n}\n\n// (4b) Loop B, the Streamline walk: pos_0 = uv, pos_k = pos_{k-1} + v(pos_{k-1}) * radius_eff / N with the\n// field re-read at each new position (nearest, clamped; the same decode and `angle` fallback as stage 1).\n// A tap sits at every step (Resonant) or every `spacing`-th step (Comb): tap_flag; its index is k / stride.\npx = norm.x;\npy = norm.y;\ncur_fx = fx;\ncur_fy = fy;\nfor (k = 1.0; k < loop_b_end; k += 1.0) {\n  px = px + cur_fx * radius_eff / taps_n;\n  py = py + cur_fy * radius_eff / taps_n;\n  rx = nearest(in2, vec(px, py), boundmode=\"clamp\").x;\n  ry = nearest(in2, vec(px, py), boundmode=\"clamp\").y;\n  ok_k = step(0.02, rx + ry) * step(0.5, src_vecfield);\n  cur_fx = mix(cos(ang), (rx - 0.5) * 2.0, ok_k);\n  cur_fy = mix(sin(ang), (ry - 0.5) * 2.0, ok_k);\n  tap_flag = 1.0 - min(mod(k, stride), 1.0);\n  m_idx = k / stride;\n  e_res = exp(0.0 - decay * m_idx / taps_n);\n  h_res = e_res * cos(twopi * freq_eff * m_idx / taps_n + phase_rad);\n  e_comb = exp(m_idx * log(g_abs));\n  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(m_idx, 2.0));\n  e_i = mix(e_res, e_comb, is_comb);\n  h_i = mix(h_res, h_comb, is_comb);\n  // jitter: a dither along the local step, in steps (0 is the exact path)\n  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + k * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;\n  sx = px + cur_fx * radius_eff / taps_n * jit;\n  sy = py + cur_fy * radius_eff / taps_n * jit;\n  fwd_uv = vec(sx, sy);\n  bwd_uv = vec(2.0 * norm.x - sx, 2.0 * norm.y - sy);\n  wf = h_i * fwd_weight * tap_flag;\n  wb = h_i * bwd_weight * tap_flag;\n  accum_r = accum_r + sample(in1, fwd_uv, boundmode=\"clamp\").x * wf + sample(in1, bwd_uv, boundmode=\"clamp\").x * wb;\n  accum_g = accum_g + sample(in1, fwd_uv, boundmode=\"clamp\").y * wf + sample(in1, bwd_uv, boundmode=\"clamp\").y * wb;\n  accum_b = accum_b + sample(in1, fwd_uv, boundmode=\"clamp\").z * wf + sample(in1, bwd_uv, boundmode=\"clamp\").z * wb;\n  env_sum = env_sum + e_i * tap_flag;\n}\n\n// (5) normalize by the envelope sum, never the signed sum (G10): >= 1, so no divide by zero and\n// |y| <= max|src|. Both sides: 1 + 2 sum e_i; one side: 1 + sum e_i.\nden = 1.0 + (fwd_weight + bwd_weight) * env_sum;\ny_r = accum_r / den;\ny_g = accum_g / den;\ny_b = accum_b / den;\n\n// (6) color_mix: 0 = full color, 1 = Rec. 709 luma only (FR-010); the layer stays signed\nluma = y_r * 0.2126 + y_g * 0.7152 + y_b * 0.0722;\nlayer_r = mix(y_r, luma, color_mix);\nlayer_g = mix(y_g, luma, color_mix);\nlayer_b = mix(y_b, luma, color_mix);\n\n// composite: driven = clamp(src + layer * gain), comp = mix(src, driven, mix_pct / 100)\ndriven_r = clamp(src_r + layer_r * gain, 0.0, 1.0);\ndriven_g = clamp(src_g + layer_g * gain, 0.0, 1.0);\ndriven_b = clamp(src_b + layer_b * gain, 0.0, 1.0);\ncomp_r = mix(src_r, driven_r, mix_pct / 100.0);\ncomp_g = mix(src_g, driven_g, mix_pct / 100.0);\ncomp_b = mix(src_b, driven_b, mix_pct / 100.0);\n\n// bypass: the source on both outlets (bypass_gate Param, G20); composite alpha is the source's,\n// layer alpha 1\nsrc_px = vec(src_r, src_g, src_b, src_a);\nout1 = mix(vec(comp_r, comp_g, comp_b, src_a), src_px, bypass_gate);\nout2 = mix(vec(layer_r, layer_g, layer_b, 1.0), src_px, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -319,7 +320,7 @@
 						""
 					],
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						100.0,
 						56.0,
 						22.0
@@ -351,7 +352,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						260.0,
 						190.0,
 						184.0
@@ -375,7 +376,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						200.0,
 						80.0,
 						21.0
@@ -407,7 +408,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						232.0,
 						5.0,
 						5.0
@@ -439,7 +440,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1435.5,
+						1507.5,
 						232.0,
 						5.0,
 						5.0
@@ -471,7 +472,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						244.0,
 						5.0,
 						5.0
@@ -496,7 +497,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						20.0,
 						60.0,
 						22.0
@@ -514,7 +515,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						50.0,
 						180.0,
 						22.0
@@ -535,7 +536,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						110.0,
 						80.0,
 						22.0
@@ -554,7 +555,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						140.0,
 						60.0,
 						22.0
@@ -572,7 +573,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						170.0,
 						80.0,
 						22.0
@@ -590,7 +591,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						200.0,
 						100.0,
 						22.0
@@ -661,6 +662,1319 @@
 			{
 				"box": {
 					"id": "obj-20",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Reach of the walk in UV at field magnitude 1; the N taps spread over it",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::radius",
+					"parameter_enable": 1,
+					"patching_rect": [
+						46.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.1
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "radius",
+							"parameter_mmax": 0.3,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "radius",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "radius"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-21",
+					"maxclass": "attrui",
+					"attr": "radius",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						26.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-22",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						35.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-7.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Radius",
+					"textjustification": 1,
+					"varname": "lbl_radius"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-23",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Ripples per reach (cycles per reach). Clamped to taps / 2 (Nyquist)",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::freq",
+					"parameter_enable": 1,
+					"patching_rect": [
+						118.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								4.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "freq",
+							"parameter_mmax": 16.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "freq",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "freq"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-24",
+					"maxclass": "attrui",
+					"attr": "freq",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						98.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-25",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						107.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Freq",
+					"textjustification": 1,
+					"varname": "lbl_freq"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-26",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Damping in e-folds per reach. 0 = undamped ripple; Q = pi * freq / decay",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::decay",
+					"parameter_enable": 1,
+					"patching_rect": [
+						190.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								2.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "decay",
+							"parameter_mmax": 10.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "decay",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "decay"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
+					"maxclass": "attrui",
+					"attr": "decay",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						170.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-28",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						179.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Decay",
+					"textjustification": 1,
+					"varname": "lbl_decay"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-29",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Phase of the cosine, in cycles",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::phase",
+					"parameter_enable": 1,
+					"patching_rect": [
+						254.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						38.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "phase",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "phase",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "phase"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-30",
+					"maxclass": "attrui",
+					"attr": "phase",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						242.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-31",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						251.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Phase",
+					"textjustification": 1,
+					"varname": "lbl_phase"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-32",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Taps along the walk (the loop bound). More taps = finer ripple, more cost",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::taps",
+					"parameter_enable": 1,
+					"patching_rect": [
+						326.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						152.0,
+						38.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								32.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "taps",
+							"parameter_mmax": 64.0,
+							"parameter_mmin": 4.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "taps",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "taps"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-33",
+					"maxclass": "attrui",
+					"attr": "taps",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-34",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						323.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						140.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Taps",
+					"textjustification": 1,
+					"varname": "lbl_taps"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-35",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "0 = both sides, 1 = forward (+field, a trail), 2 = backward",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::direction",
+					"parameter_enable": 1,
+					"patching_rect": [
+						398.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "direction",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "direction",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "direction"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-36",
+					"maxclass": "attrui",
+					"attr": "direction",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						386.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-37",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						395.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-7.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Dir",
+					"textjustification": 1,
+					"varname": "lbl_direction"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-38",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Comb: steps between echoes (a step is radius / taps); echo m sits at m * spacing steps",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::spacing",
+					"parameter_enable": 1,
+					"patching_rect": [
+						470.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								3.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "spacing",
+							"parameter_mmax": 16.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "spacing",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "spacing"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-39",
+					"maxclass": "attrui",
+					"attr": "spacing",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						467.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Space",
+					"textjustification": 1,
+					"varname": "lbl_spacing"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Comb: number of copies, the original included",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::echoes",
+					"parameter_enable": 1,
+					"patching_rect": [
+						542.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								4.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "echoes",
+							"parameter_mmax": 16.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "echoes",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "echoes"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-42",
+					"maxclass": "attrui",
+					"attr": "echoes",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-43",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Echoes",
+					"textjustification": 1,
+					"varname": "lbl_echoes"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Comb: weight of echo m is echo_decay^m; negative alternates sign (odd teeth). Normalized by the sum of |weights|, so it stays bounded",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::echo_decay",
+					"parameter_enable": 1,
+					"patching_rect": [
+						614.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.5
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "echo_decay",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": -1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "echo_decay",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "echo_decay"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "echo_decay",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "E.Decay",
+					"textjustification": 1,
+					"varname": "lbl_echo_decay"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Direction in degrees where there is no field (nothing on inlet 1, or a black texel)",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::angle",
+					"parameter_enable": 1,
+					"patching_rect": [
+						686.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						152.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "angle",
+							"parameter_mmax": 180.0,
+							"parameter_mmin": -180.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "angle",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "angle"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-48",
+					"maxclass": "attrui",
+					"attr": "angle",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						674.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-49",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						683.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						140.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Angle",
+					"textjustification": 1,
+					"varname": "lbl_angle"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-50",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Per-pixel dither of the tap positions (hides banding at long reach, smears fast ripples). 0 = exact",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::jitter",
+					"parameter_enable": 1,
+					"patching_rect": [
+						758.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						162.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "jitter",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "jitter",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "jitter"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-51",
+					"maxclass": "attrui",
+					"attr": "jitter",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						746.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-52",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						755.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-7.5,
+						144.0,
+						50.0,
+						18.0
+					],
+					"text": "Jitter",
+					"textjustification": 1,
+					"varname": "lbl_jitter"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "0 = full-color layer, 1 = luma only (Rec. 709)",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::color_mix",
+					"parameter_enable": 1,
+					"patching_rect": [
+						830.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						162.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "color_mix",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "color_mix",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "color_mix"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-54",
+					"maxclass": "attrui",
+					"attr": "color_mix",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						818.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-55",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						827.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						144.0,
+						50.0,
+						18.0
+					],
+					"text": "Color",
+					"textjustification": 1,
+					"varname": "lbl_color_mix"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-56",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Layer intensity added to the source",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::gain",
+					"parameter_enable": 1,
+					"patching_rect": [
+						902.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						162.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.8
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "gain",
+							"parameter_mmax": 1.5,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "gain",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-57",
+					"maxclass": "attrui",
+					"attr": "gain",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						890.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-58",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						899.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						144.0,
+						50.0,
+						18.0
+					],
+					"text": "Gain",
+					"textjustification": 1,
+					"varname": "lbl_gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-59",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Blend toward the driven (source + layer) state. Internal Param named mix_pct (mix is a codebox operator)",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_vfresonate_pix::mix_pct",
+					"parameter_enable": 1,
+					"patching_rect": [
+						974.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						162.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								100.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "mix_pct",
+							"parameter_mmax": 100.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "mix_pct",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "mix_pct"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-60",
+					"maxclass": "attrui",
+					"attr": "mix_pct",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						962.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-61",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						971.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						144.0,
+						50.0,
+						18.0
+					],
+					"text": "Mix",
+					"textjustification": 1,
+					"varname": "lbl_mix_pct"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-62",
 					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
@@ -674,17 +1988,17 @@
 					"param_connect": "#0_vfresonate_pix::kernel",
 					"parameter_enable": 1,
 					"patching_rect": [
-						40.0,
+						1048.0,
 						250.0,
 						40.5,
 						17.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						52.0,
-						40.5,
-						17.0
+						74.0,
+						2.0,
+						42.0,
+						16.0
 					],
 					"text": "Reson",
 					"texton": "Comb",
@@ -728,1296 +2042,9 @@
 			},
 			{
 				"box": {
-					"id": "obj-21",
-					"maxclass": "attrui",
-					"attr": "kernel",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						26.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-23",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"fontname": "Ableton Sans Light",
-					"hint": "Reach of the walk in UV at field magnitude 1; the N taps spread over it",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::radius",
-					"parameter_enable": 1,
-					"patching_rect": [
-						118.5,
-						250.0,
-						27.0,
-						43.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						41.0,
-						38.0,
-						27.0,
-						43.0
-					],
-					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
-						"valueof": {
-							"parameter_initial": [
-								0.1
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "radius",
-							"parameter_mmax": 0.3,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "radius",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "radius"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-24",
-					"maxclass": "attrui",
-					"attr": "radius",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						98.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-25",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						107.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						29.5,
-						20.0,
-						50.0,
-						18.0
-					],
-					"text": "Radius",
-					"textjustification": 1,
-					"varname": "lbl_radius"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-26",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"fontname": "Ableton Sans Light",
-					"hint": "Ripples per reach (cycles per reach). Clamped to taps / 2 (Nyquist)",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::freq",
-					"parameter_enable": 1,
-					"patching_rect": [
-						190.5,
-						250.0,
-						27.0,
-						43.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						78.0,
-						38.0,
-						27.0,
-						43.0
-					],
-					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
-						"valueof": {
-							"parameter_initial": [
-								4.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "freq",
-							"parameter_mmax": 16.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "freq",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "freq"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-27",
-					"maxclass": "attrui",
-					"attr": "freq",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						170.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-28",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						179.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						66.5,
-						20.0,
-						50.0,
-						18.0
-					],
-					"text": "Freq",
-					"textjustification": 1,
-					"varname": "lbl_freq"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-29",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
-					"fontname": "Ableton Sans Light",
-					"hint": "Damping in e-folds per reach. 0 = undamped ripple; Q = pi * freq / decay",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::decay",
-					"parameter_enable": 1,
-					"patching_rect": [
-						262.5,
-						250.0,
-						27.0,
-						43.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						115.0,
-						38.0,
-						27.0,
-						43.0
-					],
-					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
-						"valueof": {
-							"parameter_initial": [
-								2.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "decay",
-							"parameter_mmax": 10.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "decay",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "decay"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-30",
-					"maxclass": "attrui",
-					"attr": "decay",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						242.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-31",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						251.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						103.5,
-						20.0,
-						50.0,
-						18.0
-					],
-					"text": "Decay",
-					"textjustification": 1,
-					"varname": "lbl_decay"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-32",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Phase of the cosine, in cycles",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::phase",
-					"parameter_enable": 1,
-					"patching_rect": [
-						326.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						152.0,
-						38.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "phase",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "phase",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "phase"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-33",
-					"maxclass": "attrui",
-					"attr": "phase",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						314.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-34",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						323.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						140.5,
-						20.0,
-						50.0,
-						18.0
-					],
-					"text": "Phase",
-					"textjustification": 1,
-					"varname": "lbl_phase"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-35",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Taps along the walk (the loop bound). More taps = finer ripple, more cost",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::taps",
-					"parameter_enable": 1,
-					"patching_rect": [
-						398.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						4.0,
-						100.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								32.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "taps",
-							"parameter_mmax": 64.0,
-							"parameter_mmin": 4.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "taps",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "taps"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-36",
-					"maxclass": "attrui",
-					"attr": "taps",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						386.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-37",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						395.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						-7.5,
-						82.0,
-						50.0,
-						18.0
-					],
-					"text": "Taps",
-					"textjustification": 1,
-					"varname": "lbl_taps"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-38",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "0 = both sides, 1 = forward (+field, a trail), 2 = backward",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::direction",
-					"parameter_enable": 1,
-					"patching_rect": [
-						470.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						41.0,
-						100.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "direction",
-							"parameter_mmax": 2.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "direction",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "direction"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-39",
-					"maxclass": "attrui",
-					"attr": "direction",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						458.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-40",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						467.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						29.5,
-						82.0,
-						50.0,
-						18.0
-					],
-					"text": "Dir",
-					"textjustification": 1,
-					"varname": "lbl_direction"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-41",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Comb: steps between echoes (a step is radius / taps); echo m sits at m * spacing steps",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::spacing",
-					"parameter_enable": 1,
-					"patching_rect": [
-						542.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						78.0,
-						100.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								3.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "spacing",
-							"parameter_mmax": 16.0,
-							"parameter_mmin": 1.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "spacing",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "spacing"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-42",
-					"maxclass": "attrui",
-					"attr": "spacing",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						530.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-43",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						539.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						66.5,
-						82.0,
-						50.0,
-						18.0
-					],
-					"text": "Space",
-					"textjustification": 1,
-					"varname": "lbl_spacing"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-44",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Comb: number of copies, the original included",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::echoes",
-					"parameter_enable": 1,
-					"patching_rect": [
-						614.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						115.0,
-						100.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								4.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "echoes",
-							"parameter_mmax": 16.0,
-							"parameter_mmin": 1.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "echoes",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "echoes"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-45",
-					"maxclass": "attrui",
-					"attr": "echoes",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						602.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-46",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						611.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						103.5,
-						82.0,
-						50.0,
-						18.0
-					],
-					"text": "Echoes",
-					"textjustification": 1,
-					"varname": "lbl_echoes"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-47",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Comb: weight of echo m is echo_decay^m; negative alternates sign (odd teeth). Normalized by the sum of |weights|, so it stays bounded",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::echo_decay",
-					"parameter_enable": 1,
-					"patching_rect": [
-						686.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						152.0,
-						100.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.5
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "echo_decay",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": -1.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "echo_decay",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "echo_decay"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-48",
-					"maxclass": "attrui",
-					"attr": "echo_decay",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						674.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-49",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						683.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						140.5,
-						82.0,
-						50.0,
-						18.0
-					],
-					"text": "E.Decay",
-					"textjustification": 1,
-					"varname": "lbl_echo_decay"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-50",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Direction in degrees where there is no field (nothing on inlet 1, or a black texel)",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::angle",
-					"parameter_enable": 1,
-					"patching_rect": [
-						758.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						4.0,
-						162.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "angle",
-							"parameter_mmax": 180.0,
-							"parameter_mmin": -180.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "angle",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "angle"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-51",
-					"maxclass": "attrui",
-					"attr": "angle",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						746.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-52",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						755.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						-7.5,
-						144.0,
-						50.0,
-						18.0
-					],
-					"text": "Angle",
-					"textjustification": 1,
-					"varname": "lbl_angle"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-53",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Per-pixel dither of the tap positions (hides banding at long reach, smears fast ripples). 0 = exact",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::jitter",
-					"parameter_enable": 1,
-					"patching_rect": [
-						830.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						41.0,
-						162.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								1.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "jitter",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "jitter",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "jitter"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-54",
-					"maxclass": "attrui",
-					"attr": "jitter",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						818.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-55",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						827.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						29.5,
-						144.0,
-						50.0,
-						18.0
-					],
-					"text": "Jitter",
-					"textjustification": 1,
-					"varname": "lbl_jitter"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-56",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "0 = full-color layer, 1 = luma only (Rec. 709)",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::color_mix",
-					"parameter_enable": 1,
-					"patching_rect": [
-						902.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						78.0,
-						162.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "color_mix",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "color_mix",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "color_mix"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-57",
-					"maxclass": "attrui",
-					"attr": "color_mix",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						890.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-58",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						899.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						66.5,
-						144.0,
-						50.0,
-						18.0
-					],
-					"text": "Color",
-					"textjustification": 1,
-					"varname": "lbl_color_mix"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-59",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Layer intensity added to the source",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::gain",
-					"parameter_enable": 1,
-					"patching_rect": [
-						974.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						115.0,
-						162.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.8
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "gain",
-							"parameter_mmax": 1.5,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "gain",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "gain"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-60",
-					"maxclass": "attrui",
-					"attr": "gain",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						962.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-61",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						971.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						103.5,
-						144.0,
-						50.0,
-						18.0
-					],
-					"text": "Gain",
-					"textjustification": 1,
-					"varname": "lbl_gain"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-62",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Blend toward the driven (source + layer) state. Internal Param named mix_pct (mix is a codebox operator)",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_vfresonate_pix::mix_pct",
-					"parameter_enable": 1,
-					"patching_rect": [
-						1046.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						152.0,
-						162.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								100.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "mix_pct",
-							"parameter_mmax": 100.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "mix_pct",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "mix_pct"
-				}
-			},
-			{
-				"box": {
 					"id": "obj-63",
 					"maxclass": "attrui",
-					"attr": "mix_pct",
+					"attr": "kernel",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2034,33 +2061,94 @@
 			},
 			{
 				"box": {
-					"id": "obj-64",
-					"maxclass": "comment",
+					"id": "obj-65",
+					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
+					"hint": "Straight: one field read per pixel, a line along it. Stream: the field is re-read at every step, so the taps follow the field's curves (the tap positions are the streamline; both sides are its reflection through the pixel)",
 					"numinlets": 1,
-					"numoutlets": 0,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"param_connect": "#0_vfresonate_pix::walk",
+					"parameter_enable": 1,
 					"patching_rect": [
-						1043.0,
-						180.0,
-						50.0,
-						18.0
+						1110.0,
+						250.0,
+						60.0,
+						17.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						144.0,
-						50.0,
-						18.0
+						118.0,
+						2.0,
+						46.0,
+						16.0
 					],
-					"text": "Mix",
-					"textjustification": 1,
-					"varname": "lbl_mix_pct"
+					"text": "Straight",
+					"texton": "Stream",
+					"saved_attribute_attributes": {
+						"activebgcolor": {
+							"expression": ""
+						},
+						"activebgoncolor": {
+							"expression": ""
+						},
+						"activetextcolor": {
+							"expression": ""
+						},
+						"activetextoncolor": {
+							"expression": ""
+						},
+						"bgoncolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_enum": [
+								"Straight",
+								"Stream"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "walk",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "walk",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "walk"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-65",
+					"id": "obj-66",
+					"maxclass": "attrui",
+					"attr": "walk",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1106.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-68",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2071,7 +2159,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						130.0,
 						18.0,
 						12.0
@@ -2088,7 +2176,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-66",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2096,7 +2184,7 @@
 						""
 					],
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						160.0,
 						131.0,
 						22.0
@@ -2269,11 +2357,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-65",
+						"obj-68",
 						0
 					],
 					"destination": [
-						"obj-66",
+						"obj-69",
 						0
 					]
 				}
@@ -2281,7 +2369,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-66",
+						"obj-69",
 						0
 					],
 					"destination": [
@@ -2893,6 +2981,42 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						15
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -2917,78 +3041,83 @@
 		],
 		"parameters": {
 			"obj-20": [
-				"kernel",
-				"kernel",
+				"radius",
+				"radius",
 				0
 			],
 			"obj-23": [
-				"radius",
-				"radius",
+				"freq",
+				"freq",
 				0
 			],
 			"obj-26": [
-				"freq",
-				"freq",
+				"decay",
+				"decay",
 				0
 			],
 			"obj-29": [
-				"decay",
-				"decay",
+				"phase",
+				"phase",
 				0
 			],
 			"obj-32": [
-				"phase",
-				"phase",
+				"taps",
+				"taps",
 				0
 			],
 			"obj-35": [
-				"taps",
-				"taps",
+				"direction",
+				"direction",
 				0
 			],
 			"obj-38": [
-				"direction",
-				"direction",
+				"spacing",
+				"spacing",
 				0
 			],
 			"obj-41": [
-				"spacing",
-				"spacing",
+				"echoes",
+				"echoes",
 				0
 			],
 			"obj-44": [
-				"echoes",
-				"echoes",
+				"echo_decay",
+				"echo_decay",
 				0
 			],
 			"obj-47": [
-				"echo_decay",
-				"echo_decay",
+				"angle",
+				"angle",
 				0
 			],
 			"obj-50": [
-				"angle",
-				"angle",
+				"jitter",
+				"jitter",
 				0
 			],
 			"obj-53": [
-				"jitter",
-				"jitter",
+				"color_mix",
+				"color_mix",
 				0
 			],
 			"obj-56": [
-				"color_mix",
-				"color_mix",
+				"gain",
+				"gain",
 				0
 			],
 			"obj-59": [
-				"gain",
-				"gain",
+				"mix_pct",
+				"mix_pct",
 				0
 			],
 			"obj-62": [
-				"mix_pct",
-				"mix_pct",
+				"kernel",
+				"kernel",
+				0
+			],
+			"obj-65": [
+				"walk",
+				"walk",
 				0
 			],
 			"parameterbanks": {
