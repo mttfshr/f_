@@ -133,7 +133,7 @@
 				"box": {
 					"id": "obj-5",
 					"maxclass": "newobj",
-					"numinlets": 2,
+					"numinlets": 4,
 					"numoutlets": 3,
 					"outlettype": [
 						"jit_gl_texture",
@@ -195,13 +195,49 @@
 							},
 							{
 								"box": {
-									"code": "// f_vf_resonate codebox, Phase 3: Straight and Streamline walks, Resonant and Comb kernels (2026-11-25)\n// in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected)\n// Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in\n// .specify/f_vf_resonate/tasks.md.\n//\n// Stages: (1) field decode and the `angle` fallback, (2) step vector, (3) center tap,\n// (4) tap loop i = 1..N-1 with the resonant weights, (5) normalize by the envelope sum,\n// (6) color_mix, composite, bypass.\n// Kernel (Param `kernel`, 0 Resonant, 1 Comb) only changes three things in the one tap loop: how many\n// taps (N = taps, or M = echoes), where they sit (every step, or every `spacing` steps) and the weight\n// (h_i, or g^m with g = echo_decay) with its envelope term (e_i, or |g|^m). The comb is feedforward only\n// (G5, G11). Both are selected with mix(), branchless.\n// Walk (Param `walk`, 0 Straight, 1 Streamline): Straight reads the field once per pixel (loop A);\n// Streamline re-reads it at every step (loop B), nearest, clamped, and the path is the tap positions\n// (FR-005). Only one of the two loops runs: the other's bound is 1. Direction 0 on a Streamline\n// reflects the one path through the pixel (2 uv - p), as the mirror does; it is not a second walk.\n// Phase 4 (mods) changes radius_eff and freq_eff in stage 2.\n//\n// Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode=\"clamp\" (G15), not clamp().\n// Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and\n// `mix_pct` follow the library names (mix is an operator).\nParam radius(0.1);\nParam taps(32.0);\nParam freq(4.0);\nParam decay(2.0);\nParam phase(0.0);\nParam kernel(0.0);\nParam walk(0.0);\nParam direction(0.0);\nParam angle(0.0);\nParam spacing(3.0);\nParam echoes(4.0);\nParam echo_decay(0.5);\nParam jitter(1.0);\nParam color_mix(0.0);\nParam gain(0.8);\nParam mix_pct(100.0);\nParam src_vecfield(0.0);\nParam bypass_gate(0.0);\n\n// source at the pixel\nsrc_r = sample(in1, norm).x;\nsrc_g = sample(in1, norm).y;\nsrc_b = sample(in1, norm).z;\nsrc_a = sample(in1, norm).w;\n\n// (1) field decode. A texel with raw_x + raw_y below 0.02 (vs_black), or an unconnected inlet\n// (src_vecfield 0), takes the uniform direction `angle` (G4, G16); no other special case.\nraw_x = sample(in2, norm).x;\nraw_y = sample(in2, norm).y;\nfield_ok = step(0.02, raw_x + raw_y) * step(0.5, src_vecfield);\nang = angle * 0.017453292519943295;\nfx = mix(cos(ang), (raw_x - 0.5) * 2.0, field_ok);\nfy = mix(sin(ang), (raw_y - 0.5) * 2.0, field_ok);\n\n// (2) step vector s = v * radius_eff / N, in UV units. N = taps, freq clamped to the Nyquist\n// limit N / 2 (G9); radius clamped to glow's range.\ntaps_n = clamp(floor(taps + 0.5), 1.0, 64.0);\nradius_eff = clamp(radius, 0.0, 0.3);\nfreq_eff = min(freq, taps_n * 0.5);\n// comb: M echoes every `spacing` steps (G11, G12); loop_n is the number of taps this kernel walks\nechoes_n = clamp(floor(echoes + 0.5), 1.0, 16.0);\nspacing_n = clamp(floor(spacing + 0.5), 1.0, 16.0);\nis_comb = step(0.5, kernel);\nloop_n = mix(taps_n, echoes_n, is_comb);\nis_stream = step(0.5, walk);\n// Streamline advances one step per tap (Resonant) or per step between echoes (Comb)\nstream_steps = mix(taps_n - 1.0, (echoes_n - 1.0) * spacing_n, is_comb);\nloop_a_end = mix(loop_n, 1.0, is_stream);\nloop_b_end = mix(1.0, stream_steps + 1.0, is_stream);\nstride = mix(1.0, spacing_n, is_comb);\n// echo weight g^m = sign * |g|^m; |g|^m as exp(m log|g|) so g = 0 and negative g never reach pow()\ng_abs = max(abs(echo_decay), 0.00000000001);\ng_neg = 1.0 - step(0.0, echo_decay);\ndx = fx * radius_eff / taps_n;\ndy = fy * radius_eff / taps_n;\nphase_rad = phase * twopi;\n\n// direction weights, branchless (as f_vf_glow): 0 both sides, 1 forward (+field), 2 backward\nfwd_weight = 1.0 - step(1.5, direction);\nbwd_weight = 1.0 - step(0.5, direction) + step(1.5, direction);\n\n// (3) center tap, i = 0: e_0 = 1, h_0 = cos(phase) (Comb: 1), counted once in every direction\nh0 = mix(cos(phase_rad), 1.0, is_comb);\naccum_r = h0 * src_r;\naccum_g = h0 * src_g;\naccum_b = h0 * src_b;\nenv_sum = 0.0;\n\n// (4) taps i = 1 .. loop_n-1. Resonant: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase),\n// at i steps. Comb: |g|^m and g^m, at m * spacing steps.\n// Loop A, the Straight walk (loop bound 1 under Streamline: no iterations)\nfor (i = 1.0; i < loop_a_end; i += 1.0) {\n  e_res = exp(0.0 - decay * i / taps_n);\n  h_res = e_res * cos(twopi * freq_eff * i / taps_n + phase_rad);\n  e_comb = exp(i * log(g_abs));\n  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(i, 2.0));\n  e_i = mix(e_res, e_comb, is_comb);\n  h_i = mix(h_res, h_comb, is_comb);\n  // jitter dithers the tap position by up to +-0.05 step (glow's hash); 0 is the exact FIR\n  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + i * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;\n  pos = i * stride + jit;\n  fwd_uv = vec(norm.x + dx * pos, norm.y + dy * pos);\n  bwd_uv = vec(norm.x - dx * pos, norm.y - dy * pos);\n  wf = h_i * fwd_weight;\n  wb = h_i * bwd_weight;\n  accum_r = accum_r + sample(in1, fwd_uv, boundmode=\"clamp\").x * wf + sample(in1, bwd_uv, boundmode=\"clamp\").x * wb;\n  accum_g = accum_g + sample(in1, fwd_uv, boundmode=\"clamp\").y * wf + sample(in1, bwd_uv, boundmode=\"clamp\").y * wb;\n  accum_b = accum_b + sample(in1, fwd_uv, boundmode=\"clamp\").z * wf + sample(in1, bwd_uv, boundmode=\"clamp\").z * wb;\n  env_sum = env_sum + e_i;\n}\n\n// (4b) Loop B, the Streamline walk: pos_0 = uv, pos_k = pos_{k-1} + v(pos_{k-1}) * radius_eff / N with the\n// field re-read at each new position (nearest, clamped; the same decode and `angle` fallback as stage 1).\n// A tap sits at every step (Resonant) or every `spacing`-th step (Comb): tap_flag; its index is k / stride.\npx = norm.x;\npy = norm.y;\ncur_fx = fx;\ncur_fy = fy;\nfor (k = 1.0; k < loop_b_end; k += 1.0) {\n  px = px + cur_fx * radius_eff / taps_n;\n  py = py + cur_fy * radius_eff / taps_n;\n  rx = nearest(in2, vec(px, py), boundmode=\"clamp\").x;\n  ry = nearest(in2, vec(px, py), boundmode=\"clamp\").y;\n  ok_k = step(0.02, rx + ry) * step(0.5, src_vecfield);\n  cur_fx = mix(cos(ang), (rx - 0.5) * 2.0, ok_k);\n  cur_fy = mix(sin(ang), (ry - 0.5) * 2.0, ok_k);\n  tap_flag = 1.0 - min(mod(k, stride), 1.0);\n  m_idx = k / stride;\n  e_res = exp(0.0 - decay * m_idx / taps_n);\n  h_res = e_res * cos(twopi * freq_eff * m_idx / taps_n + phase_rad);\n  e_comb = exp(m_idx * log(g_abs));\n  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(m_idx, 2.0));\n  e_i = mix(e_res, e_comb, is_comb);\n  h_i = mix(h_res, h_comb, is_comb);\n  // jitter: a dither along the local step, in steps (0 is the exact path)\n  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + k * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;\n  sx = px + cur_fx * radius_eff / taps_n * jit;\n  sy = py + cur_fy * radius_eff / taps_n * jit;\n  fwd_uv = vec(sx, sy);\n  bwd_uv = vec(2.0 * norm.x - sx, 2.0 * norm.y - sy);\n  wf = h_i * fwd_weight * tap_flag;\n  wb = h_i * bwd_weight * tap_flag;\n  accum_r = accum_r + sample(in1, fwd_uv, boundmode=\"clamp\").x * wf + sample(in1, bwd_uv, boundmode=\"clamp\").x * wb;\n  accum_g = accum_g + sample(in1, fwd_uv, boundmode=\"clamp\").y * wf + sample(in1, bwd_uv, boundmode=\"clamp\").y * wb;\n  accum_b = accum_b + sample(in1, fwd_uv, boundmode=\"clamp\").z * wf + sample(in1, bwd_uv, boundmode=\"clamp\").z * wb;\n  env_sum = env_sum + e_i * tap_flag;\n}\n\n// (5) normalize by the envelope sum, never the signed sum (G10): >= 1, so no divide by zero and\n// |y| <= max|src|. Both sides: 1 + 2 sum e_i; one side: 1 + sum e_i.\nden = 1.0 + (fwd_weight + bwd_weight) * env_sum;\ny_r = accum_r / den;\ny_g = accum_g / den;\ny_b = accum_b / den;\n\n// (6) color_mix: 0 = full color, 1 = Rec. 709 luma only (FR-010); the layer stays signed\nluma = y_r * 0.2126 + y_g * 0.7152 + y_b * 0.0722;\nlayer_r = mix(y_r, luma, color_mix);\nlayer_g = mix(y_g, luma, color_mix);\nlayer_b = mix(y_b, luma, color_mix);\n\n// composite: driven = clamp(src + layer * gain), comp = mix(src, driven, mix_pct / 100)\ndriven_r = clamp(src_r + layer_r * gain, 0.0, 1.0);\ndriven_g = clamp(src_g + layer_g * gain, 0.0, 1.0);\ndriven_b = clamp(src_b + layer_b * gain, 0.0, 1.0);\ncomp_r = mix(src_r, driven_r, mix_pct / 100.0);\ncomp_g = mix(src_g, driven_g, mix_pct / 100.0);\ncomp_b = mix(src_b, driven_b, mix_pct / 100.0);\n\n// bypass: the source on both outlets (bypass_gate Param, G20); composite alpha is the source's,\n// layer alpha 1\nsrc_px = vec(src_r, src_g, src_b, src_a);\nout1 = mix(vec(comp_r, comp_g, comp_b, src_a), src_px, bypass_gate);\nout2 = mix(vec(layer_r, layer_g, layer_b, 1.0), src_px, bypass_gate);\n",
+									"id": "gen-obj-11",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										138.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 3"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-12",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										196.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 4"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_vf_resonate codebox, Phase 4: Straight and Streamline walks, Resonant and Comb kernels, radius and frequency mods (2026-11-25)\n// in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected),\n// in3 = radius mod, in4 = frequency mod (red channel; vs_black = 0 when unconnected, no modulation)\n// Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in\n// .specify/f_vf_resonate/tasks.md.\n//\n// Stages: (1) field decode and the `angle` fallback, (2) step vector, (3) center tap,\n// (4) tap loop i = 1..N-1 with the resonant weights, (5) normalize by the envelope sum,\n// (6) color_mix, composite, bypass.\n// Kernel (Param `kernel`, 0 Resonant, 1 Comb) only changes three things in the one tap loop: how many\n// taps (N = taps, or M = echoes), where they sit (every step, or every `spacing` steps) and the weight\n// (h_i, or g^m with g = echo_decay) with its envelope term (e_i, or |g|^m). The comb is feedforward only\n// (G5, G11). Both are selected with mix(), branchless.\n// Walk (Param `walk`, 0 Straight, 1 Streamline): Straight reads the field once per pixel (loop A);\n// Streamline re-reads it at every step (loop B), nearest, clamped, and the path is the tap positions\n// (FR-005). Only one of the two loops runs: the other's bound is 1. Direction 0 on a Streamline\n// reflects the one path through the pixel (2 uv - p), as the mirror does; it is not a second walk.\n// Mods (stage 2): radius_eff = radius * (1 + rmod), clamped to 0..0.3 (additive, scaled by radius, as glow);\n// freq_eff = freq * (1 + fmod), clamped to taps / 2 (multiplicative, G21). Each mod is read once at the pixel,\n// and only while its own vs_inState flag says connected. The frequency mod has no effect on the Comb.\n//\n// Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode=\"clamp\" (G15), not clamp().\n// Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and\n// `mix_pct` follow the library names (mix is an operator).\nParam radius(0.1);\nParam taps(32.0);\nParam freq(4.0);\nParam decay(2.0);\nParam phase(0.0);\nParam kernel(0.0);\nParam walk(0.0);\nParam direction(0.0);\nParam angle(0.0);\nParam spacing(3.0);\nParam echoes(4.0);\nParam echo_decay(0.5);\nParam jitter(1.0);\nParam color_mix(0.0);\nParam gain(0.8);\nParam mix_pct(100.0);\nParam src_vecfield(0.0);\nParam src_radius_mod(0.0);\nParam src_freq_mod(0.0);\nParam bypass_gate(0.0);\n\n// source at the pixel\nsrc_r = sample(in1, norm).x;\nsrc_g = sample(in1, norm).y;\nsrc_b = sample(in1, norm).z;\nsrc_a = sample(in1, norm).w;\n\n// (1) field decode. A texel with raw_x + raw_y below 0.02 (vs_black), or an unconnected inlet\n// (src_vecfield 0), takes the uniform direction `angle` (G4, G16); no other special case.\nraw_x = sample(in2, norm).x;\nraw_y = sample(in2, norm).y;\nfield_ok = step(0.02, raw_x + raw_y) * step(0.5, src_vecfield);\nang = angle * 0.017453292519943295;\nfx = mix(cos(ang), (raw_x - 0.5) * 2.0, field_ok);\nfy = mix(sin(ang), (raw_y - 0.5) * 2.0, field_ok);\n\n// (2) mods, then the step vector s = v * radius_eff / N, in UV units. N = taps, freq clamped to the Nyquist\n// limit N / 2 (G9); radius clamped to glow's range.\ntaps_n = clamp(floor(taps + 0.5), 1.0, 64.0);\nrmod = sample(in3, norm).x * step(0.5, src_radius_mod);\nfmod = sample(in4, norm).x * step(0.5, src_freq_mod);\nradius_eff = clamp(radius * (1.0 + rmod), 0.0, 0.3);\nfreq_eff = min(freq * (1.0 + fmod), taps_n * 0.5);\n// comb: M echoes every `spacing` steps (G11, G12); loop_n is the number of taps this kernel walks\nechoes_n = clamp(floor(echoes + 0.5), 1.0, 16.0);\nspacing_n = clamp(floor(spacing + 0.5), 1.0, 16.0);\nis_comb = step(0.5, kernel);\nloop_n = mix(taps_n, echoes_n, is_comb);\nis_stream = step(0.5, walk);\n// Streamline advances one step per tap (Resonant) or per step between echoes (Comb)\nstream_steps = mix(taps_n - 1.0, (echoes_n - 1.0) * spacing_n, is_comb);\nloop_a_end = mix(loop_n, 1.0, is_stream);\nloop_b_end = mix(1.0, stream_steps + 1.0, is_stream);\nstride = mix(1.0, spacing_n, is_comb);\n// echo weight g^m = sign * |g|^m; |g|^m as exp(m log|g|) so g = 0 and negative g never reach pow()\ng_abs = max(abs(echo_decay), 0.00000000001);\ng_neg = 1.0 - step(0.0, echo_decay);\ndx = fx * radius_eff / taps_n;\ndy = fy * radius_eff / taps_n;\nphase_rad = phase * twopi;\n\n// direction weights, branchless (as f_vf_glow): 0 both sides, 1 forward (+field), 2 backward\nfwd_weight = 1.0 - step(1.5, direction);\nbwd_weight = 1.0 - step(0.5, direction) + step(1.5, direction);\n\n// (3) center tap, i = 0: e_0 = 1, h_0 = cos(phase) (Comb: 1), counted once in every direction\nh0 = mix(cos(phase_rad), 1.0, is_comb);\naccum_r = h0 * src_r;\naccum_g = h0 * src_g;\naccum_b = h0 * src_b;\nenv_sum = 0.0;\n\n// (4) taps i = 1 .. loop_n-1. Resonant: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase),\n// at i steps. Comb: |g|^m and g^m, at m * spacing steps.\n// Loop A, the Straight walk (loop bound 1 under Streamline: no iterations)\nfor (i = 1.0; i < loop_a_end; i += 1.0) {\n  e_res = exp(0.0 - decay * i / taps_n);\n  h_res = e_res * cos(twopi * freq_eff * i / taps_n + phase_rad);\n  e_comb = exp(i * log(g_abs));\n  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(i, 2.0));\n  e_i = mix(e_res, e_comb, is_comb);\n  h_i = mix(h_res, h_comb, is_comb);\n  // jitter dithers the tap position by up to +-0.05 step (glow's hash); 0 is the exact FIR\n  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + i * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;\n  pos = i * stride + jit;\n  fwd_uv = vec(norm.x + dx * pos, norm.y + dy * pos);\n  bwd_uv = vec(norm.x - dx * pos, norm.y - dy * pos);\n  wf = h_i * fwd_weight;\n  wb = h_i * bwd_weight;\n  accum_r = accum_r + sample(in1, fwd_uv, boundmode=\"clamp\").x * wf + sample(in1, bwd_uv, boundmode=\"clamp\").x * wb;\n  accum_g = accum_g + sample(in1, fwd_uv, boundmode=\"clamp\").y * wf + sample(in1, bwd_uv, boundmode=\"clamp\").y * wb;\n  accum_b = accum_b + sample(in1, fwd_uv, boundmode=\"clamp\").z * wf + sample(in1, bwd_uv, boundmode=\"clamp\").z * wb;\n  env_sum = env_sum + e_i;\n}\n\n// (4b) Loop B, the Streamline walk: pos_0 = uv, pos_k = pos_{k-1} + v(pos_{k-1}) * radius_eff / N with the\n// field re-read at each new position (nearest, clamped; the same decode and `angle` fallback as stage 1).\n// A tap sits at every step (Resonant) or every `spacing`-th step (Comb): tap_flag; its index is k / stride.\npx = norm.x;\npy = norm.y;\ncur_fx = fx;\ncur_fy = fy;\nfor (k = 1.0; k < loop_b_end; k += 1.0) {\n  px = px + cur_fx * radius_eff / taps_n;\n  py = py + cur_fy * radius_eff / taps_n;\n  rx = nearest(in2, vec(px, py), boundmode=\"clamp\").x;\n  ry = nearest(in2, vec(px, py), boundmode=\"clamp\").y;\n  ok_k = step(0.02, rx + ry) * step(0.5, src_vecfield);\n  cur_fx = mix(cos(ang), (rx - 0.5) * 2.0, ok_k);\n  cur_fy = mix(sin(ang), (ry - 0.5) * 2.0, ok_k);\n  tap_flag = 1.0 - min(mod(k, stride), 1.0);\n  m_idx = k / stride;\n  e_res = exp(0.0 - decay * m_idx / taps_n);\n  h_res = e_res * cos(twopi * freq_eff * m_idx / taps_n + phase_rad);\n  e_comb = exp(m_idx * log(g_abs));\n  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(m_idx, 2.0));\n  e_i = mix(e_res, e_comb, is_comb);\n  h_i = mix(h_res, h_comb, is_comb);\n  // jitter: a dither along the local step, in steps (0 is the exact path)\n  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + k * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;\n  sx = px + cur_fx * radius_eff / taps_n * jit;\n  sy = py + cur_fy * radius_eff / taps_n * jit;\n  fwd_uv = vec(sx, sy);\n  bwd_uv = vec(2.0 * norm.x - sx, 2.0 * norm.y - sy);\n  wf = h_i * fwd_weight * tap_flag;\n  wb = h_i * bwd_weight * tap_flag;\n  accum_r = accum_r + sample(in1, fwd_uv, boundmode=\"clamp\").x * wf + sample(in1, bwd_uv, boundmode=\"clamp\").x * wb;\n  accum_g = accum_g + sample(in1, fwd_uv, boundmode=\"clamp\").y * wf + sample(in1, bwd_uv, boundmode=\"clamp\").y * wb;\n  accum_b = accum_b + sample(in1, fwd_uv, boundmode=\"clamp\").z * wf + sample(in1, bwd_uv, boundmode=\"clamp\").z * wb;\n  env_sum = env_sum + e_i * tap_flag;\n}\n\n// (5) normalize by the envelope sum, never the signed sum (G10): >= 1, so no divide by zero and\n// |y| <= max|src|. Both sides: 1 + 2 sum e_i; one side: 1 + sum e_i.\nden = 1.0 + (fwd_weight + bwd_weight) * env_sum;\ny_r = accum_r / den;\ny_g = accum_g / den;\ny_b = accum_b / den;\n\n// (6) color_mix: 0 = full color, 1 = Rec. 709 luma only (FR-010); the layer stays signed\nluma = y_r * 0.2126 + y_g * 0.7152 + y_b * 0.0722;\nlayer_r = mix(y_r, luma, color_mix);\nlayer_g = mix(y_g, luma, color_mix);\nlayer_b = mix(y_b, luma, color_mix);\n\n// composite: driven = clamp(src + layer * gain), comp = mix(src, driven, mix_pct / 100)\ndriven_r = clamp(src_r + layer_r * gain, 0.0, 1.0);\ndriven_g = clamp(src_g + layer_g * gain, 0.0, 1.0);\ndriven_b = clamp(src_b + layer_b * gain, 0.0, 1.0);\ncomp_r = mix(src_r, driven_r, mix_pct / 100.0);\ncomp_g = mix(src_g, driven_g, mix_pct / 100.0);\ncomp_b = mix(src_b, driven_b, mix_pct / 100.0);\n\n// bypass: the source on both outlets (bypass_gate Param, G20); composite alpha is the source's,\n// layer alpha 1\nsrc_px = vec(src_r, src_g, src_b, src_a);\nout1 = mix(vec(comp_r, comp_g, comp_b, src_a), src_px, bypass_gate);\nout2 = mix(vec(layer_r, layer_g, layer_b, 1.0), src_px, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 2,
+									"numinlets": 4,
 									"numoutlets": 2,
 									"outlettype": [
 										"",
@@ -267,6 +303,30 @@
 									],
 									"source": [
 										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										2
+									],
+									"source": [
+										"gen-obj-11",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										3
+									],
+									"source": [
+										"gen-obj-12",
 										0
 									]
 								}
@@ -643,6 +703,82 @@
 			},
 			{
 				"box": {
+					"id": "obj-103",
+					"maxclass": "inlet",
+					"comment": "radius mod",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						430.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-104",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						430.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-106",
+					"maxclass": "inlet",
+					"comment": "freq mod",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						600.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-107",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						600.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-102",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -657,6 +793,42 @@
 						22.0
 					],
 					"text": "prepend param src_vecfield"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-105",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						430.0,
+						120.0,
+						160.0,
+						22.0
+					],
+					"text": "prepend param src_radius_mod"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-108",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						600.0,
+						120.0,
+						160.0,
+						22.0
+					],
+					"text": "prepend param src_freq_mod"
 				}
 			},
 			{
@@ -2346,6 +2518,102 @@
 				"patchline": {
 					"source": [
 						"obj-102",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-103",
+						0
+					],
+					"destination": [
+						"obj-104",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-104",
+						0
+					],
+					"destination": [
+						"obj-5",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-104",
+						1
+					],
+					"destination": [
+						"obj-105",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-105",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-106",
+						0
+					],
+					"destination": [
+						"obj-107",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-107",
+						0
+					],
+					"destination": [
+						"obj-5",
+						3
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-107",
+						1
+					],
+					"destination": [
+						"obj-108",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-108",
 						0
 					],
 					"destination": [

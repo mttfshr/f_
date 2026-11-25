@@ -360,8 +360,29 @@ def cmd_list(args):
     return 0
 
 
+def dirty_modules(root=ROOT):
+    """Modules with uncommitted changes: a shipped patcher (package/patchers/<name>.maxpat) or anything under
+    src/<name>/, per `git status` (untracked files included). The contract bench's default scope."""
+    import subprocess
+    out = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=root, capture_output=True, text=True).stdout
+    names = set()
+    for line in out.splitlines():
+        path = line[3:].split(" -> ")[-1].strip().strip('"')
+        parts = path.split("/")
+        if len(parts) == 3 and parts[:2] == ["package", "patchers"] and parts[2].endswith(".maxpat"):
+            names.add(parts[2][:-len(".maxpat")])
+        elif len(parts) >= 3 and parts[0] == "src":
+            names.add(parts[1])
+    return sorted(n for n in names if (Path(root) / "package" / "patchers" / f"{n}.maxpat").exists())
+
+
+def cmd_dirty_modules(args):
+    print(",".join(dirty_modules()))
+    return 0
+
+
 def main(argv):
-    cmds = {"list": cmd_list, "plan": cmd_plan, "snapshot": cmd_snapshot, "record": cmd_record, "forget": cmd_forget}
+    cmds = {"dirty-modules": cmd_dirty_modules, "list": cmd_list, "plan": cmd_plan, "snapshot": cmd_snapshot, "record": cmd_record, "forget": cmd_forget}
     if not argv or argv[0] not in cmds:
         print(__doc__)
         return 2
