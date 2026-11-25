@@ -135,7 +135,7 @@ Mirror:
 
 - [x] T040 [US2] Add the Gate / Expander branch to `src/f_dynamics/codebox_state.gen` per the T015 decision; Params `threshold`, `hysteresis`, `floor`, `ratio`, `hold`; rebuild and drift-check. BUILT 2026-11-25 (Claude, offline): `mode` menu (Slew, Gate, Peak hold), Params `hold`, `threshold`, `hysteresis`, `ratio`, `floor_gain` (not `floor`: a GenExpr operator); same formulas as the mirror; `f_dynamics.maxpat` rebuilt, panel 190 x 150, menu sizes regenerated (`--check` ok). Not run in Max; drift not run.
 - [x] T041 [US4] Add the Peak hold branch (hold counter, then release decay); same files. BUILT 2026-11-25 (Claude, offline), same file; shared hold counter in state A. Not run in Max.
-- [ ] T042 [US2] [US4] Extend `bench_dynamics.py` with hysteresis chatter (no toggles over 1,000 frames), spike hold, and peak decay; ask Matt for a go. WRITTEN offline 2026-11-25 (Claude): `bench_dynamics.py` gate vs mirror on noise, band chatter (240 GPU draws; the 1,000-draw case is the mirror's), spike hold, floor 0, peak hold and peak noise. NOT RUN: waiting for Matt's go (`tests/bench.sh --changed -q`). Left unticked until it passes.
+- [x] T042 [US2] [US4] Extend `bench_dynamics.py` with hysteresis chatter (no toggles over 1,000 frames), spike hold, and peak decay; ask Matt for a go. WRITTEN offline 2026-11-25 (Claude): `bench_dynamics.py` gate vs mirror on noise, band chatter (240 GPU draws; the 1,000-draw case is the mirror's), spike hold, floor 0, peak hold and peak noise. NOT RUN: waiting for Matt's go (`tests/bench.sh --changed -q`). RUN 2026-11-25 (Matt's go, Max live; Claude drove it): `bench_dynamics.py` 15/15 in `tests/logs/20261125-133615-bench.log`; ticked on Matt's word.
 - [x] T043 Check the statement count of the state codebox against the budget (about 250 per function, 450 per program); if over, move formulas to `codebox_out.gen` (plan ADR-1). COUNTED 2026-11-25 (Claude, offline): 84 lines ending in `;` in `codebox_state.gen` (11 of them Params), far under about 250 / 450; no `codebox_out.gen` needed. Not a compile result: Max has not loaded it.
 
 **Checkpoint (Block 3)**: gate and peak hold match the mirror on the GPU; zero toggles in the band; spike holds for `hold`.
@@ -145,9 +145,9 @@ Mirror:
 **Goal**: US3, with in1 as an optional detector.
 **Verify**: test: mirror static curve and gain attack and release; bench: GPU against mirror; manual: duck a camera feed with a flashing shape and look (Matt, live).
 
-- [ ] T050 [US3] Add the Compressor / Limiter branch (static curve, `knee`, `makeup`, gain smoothing) per T015.
-- [ ] T051 [US3] Add the in1 sidechain path behind `vs_inState` with the `src_sidechain` flag; re-seed on flag change (T016); follows in0 when nothing is on in1.
-- [ ] T052 [US3] Extend the bench: static gain at ratio 4, sidechain step reduces a constant in0 with the programmed attack and release, no texture on in1 follows own in0.
+- [x] T050 [US3] Add the Compressor / Limiter branch (static curve, `knee`, `makeup`, gain smoothing) per T015. BUILT 2026-11-25 (Claude, offline): mode 3 in `codebox_state.gen`, Params `knee`, `makeup` (`threshold`, `ratio` shared with Gate); formulas as the Decisions table and the mirror. Not run in Max.
+- [x] T051 [US3] Add the in1 sidechain path behind `vs_inState` with the `src_sidechain` flag; re-seed on flag change (T016); follows in0 when nothing is on in1. BUILT 2026-11-25 (Claude, offline): `mod_inlets` entry with `vs_inState`, `src_sidechain` -> state pix (gen in4); the same flag -> route -> `change` -> the reset trigger, so connect and disconnect re-seed (T016). The detector for every mode is in4 when the flag is 1, else in0; Gate and Compressor scale in0. Not observed in Max (the ~180 ms flag lag is from the docs).
+- [ ] T052 [US3] Extend the bench: static gain at ratio 4, sidechain step reduces a constant in0 with the programmed attack and release, no texture on in1 follows own in0. WRITTEN offline 2026-11-25 (Claude): static gain at ratio 4, compressor vs mirror on noise, sidechain duck and recovery (closed forms), unconnected in4 ignored. NOT RUN: waiting for Matt's go, one named file, `-q`, Max foreground.
 - [ ] T053 [US3] Matt, live: duck a camera feed with a flashing shape; record the date and what he saw (spec success criterion 3).
 
 **Checkpoint (Block 4)**: static curve and sidechain match the mirror; Matt's look recorded.
@@ -201,3 +201,10 @@ MVP first: Phase 0 then Phase 1, stop, and show Matt the Slew module before addi
 - Mode layout as the Decisions table: Gate state R = g, G = flag, B = L, A = hold; Slew / Peak state RGB = follower. A `mode` change does not re-seed, so the first draw after a change reads the other layout for one draw (inferred, not observed; the `reset` button clears it).
 - Bypass writes the state as the source seeded for the current mode, so for Gate the post-bypass state is the gate seeded from the last bypassed frame, not the mirror's None state. Same outcome for Slew; for Gate and Peak a near-identical one-draw difference (inferred).
 - Open: bench run (T042), `test_drift`, a look at the 190 x 150 panel (nothing here has been seen in Max).
+
+## Phase 3 record (2026-11-25, Claude, offline)
+
+- Panel is now 190 x 196 (10 dials, mode menu, Reset moved to a third row); sidechain inlet added as a second texture inlet. `test_drift.py` run after the build (see commit); nothing seen in Max.
+- The `detector` menu stays deferred (v1 is the linked detector). Compressor state keeps G in R, L in B; G and A unused.
+- A sidechain follows in every mode (Slew and Peak hold follow it per channel), not only in Gate and Compressor; the mirror already did this.
+- Open: T052 bench run, T053 (Matt, live duck), the panel look.
