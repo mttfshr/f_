@@ -13,7 +13,7 @@
 			100.0,
 			99.0,
 			871.0,
-			780.0
+			810.0
 		],
 		"gridonopen": 2,
 		"toolbarvisible": 0,
@@ -177,7 +177,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						765.0
+						795.0
 					]
 				}
 			},
@@ -228,7 +228,7 @@
 					"patching_rect": [
 						352.0,
 						156.0,
-						200.0,
+						70.0,
 						26.0
 					],
 					"text": "source texture",
@@ -265,7 +265,7 @@
 					],
 					"patching_rect": [
 						338.0,
-						200.0,
+						328.0,
 						190.0,
 						184.0
 					],
@@ -296,11 +296,67 @@
 					],
 					"patching_rect": [
 						338.0,
-						404.0,
+						532.0,
 						236.0,
 						249.0
 					],
 					"viewvisibility": 1
+				}
+			},
+			{
+				"box": {
+					"id": "d-6",
+					"maxclass": "bpatcher",
+					"name": "f_vf_vortex.maxpat",
+					"numinlets": 5,
+					"numoutlets": 1,
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						435.0,
+						156.0,
+						200.0,
+						164.0
+					],
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"viewvisibility": 1,
+					"varname": "f_vf_vortex"
+				}
+			},
+			{
+				"box": {
+					"id": "d-10",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						590.0,
+						532.0,
+						176.0,
+						200.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"bubble": 1,
+					"text": "Source on inlet 0, a vecfield on\ninlet 1. With no field the Angle\ndial sets the direction.\n\nVortex here gives radial lines from\nthe center; raise Curl to swirl\nthem. Walk Stream follows the arms,\nStraight runs tangents. Gain 0.8\nadds the ripples to the source.",
+					"fontsize": 12.0
 				}
 			}
 		],
@@ -325,6 +381,18 @@
 					],
 					"source": [
 						"d-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"d-4",
+						1
+					],
+					"source": [
+						"d-6",
 						0
 					]
 				}
