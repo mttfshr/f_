@@ -87,7 +87,7 @@ File names are proposed, taken from the spec's Verify lines where they exist (`t
 
 ### ADR-7: 1x1 and 1xN textures (US5, FR-012)
 **Decision**: nothing special in the shader: per-texel independent state means 1x1 and 128x1 work if the stage honors the input size. **Open**: whether `render_dim` forces the render size (which would break a 1x1 input); T014 checks the builder's size rule and the f_util_profile precedent before US5.
-**Finding (2026-11-25, Claude, offline; not observed in Max):** `render_dim` `size_stages` forces the output to the render size, so a 1x1 input becomes a render-size texture of one value and a 128x1 input is stretched with independent state per output pixel; US5-2 (a 1x1 output) is not met. Options and Matt's choice are in tasks.md T060.
+**Finding (2026-11-25, Claude, offline; not observed in Max):** `render_dim` `size_stages` forces the output to the render size, so a 1x1 input becomes a render-size texture of one value and a 128x1 input is stretched with independent state per output pixel; US5-2 (a 1x1 output) is not met. **Decided (Matt, 2026-11-25): accept the render size**; the spec's US5-2 and FR-012 were reworded to match.
 
 ---
 
