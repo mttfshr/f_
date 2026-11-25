@@ -1,57 +1,72 @@
 # Reference docs index
 
-_Created 2026-11-25._ These docs exist so we do not rediscover what we already learned.
-`CLAUDE.md` has the trigger table (task → doc); this file has one "read when" line per
-doc. Heads of the docs were read to write the lines; bodies were not, so trust a doc's own
-status line over a summary here. When you add a reference doc, add its line here.
+_Created 2026-11-25; dates added the same day._ These docs exist so we do not rediscover what
+we already learned. `CLAUDE.md` has the trigger table (task → doc); this file has one
+"read when" line per doc and how far to trust it. Heads of the docs were read to write the
+lines; bodies were not, so trust a doc's own status line over a summary here. When you add a
+reference doc, add its row here.
+
+## How to read the dates
+
+- **Doc dated** is the date the doc gives itself (created, written, last updated), copied
+  from its head on 2026-11-25. "not stated" means the head has no date. A git commit date is
+  not used: several of these were touched by repo-wide edits (for example spelling) on
+  2026-11-22 to 2026-11-24 without being re-checked.
+- **Last verified** is the last time someone compared the doc with the thing it describes
+  (Max, the installed objects, or the module code) and recorded it, with who and how.
+  `—` means no verification is recorded; treat the doc as a lead, not a fact, when it matters.
+- **When you verify a doc** (live in Max, or by reading the code it describes), update its
+  row here in the same change: date, who (Claude offline, or Matt live), and what was checked.
+  A fix to a doc is not a verification unless you checked the claim it fixed.
 
 ## Capability maps (start here when asking "does this already exist?")
 
-| Doc | Read when |
-|---|---|
-| [f-reference/module-inventory.md](f-reference/module-inventory.md) | Any "does f_ already do X, or does it need a new module?" question; any "can A feed B" question (I/O, temporal flag, bypass table). Answer from it first; open a per-module doc only for detail. |
-| [vsynth-reference/module-inventory.md](vsynth-reference/module-inventory.md) | "Does Vsynth already do X?" Flat list of every Vsynth module (type, tier, inlets/outlets). |
-| [f-reference/library-characteristics.md](f-reference/library-characteristics.md) | Explaining the library, or checking what a family is *for* and its best-case data flow, before proposing a module in that family. |
-| [jit_fx.md](max-reference/jit_fx.md) | Any idea, spec or module that might already be a shipped `jit.fx.*` object (blurs, temporal filters, analysis, transitions, looks). Offline read, not run in Max. |
-| [jit_fx_vs_ideas.md](max-reference/jit_fx_vs_ideas.md) | Writing or revising an `ideas/` note: which ideas overlap jit.fx and what is still inferred. Update a grade if a check changes it. |
+| Doc | Doc dated | Last verified | Read when |
+|---|---|---|---|
+| [f-reference/module-inventory.md](f-reference/module-inventory.md) | 2026-09-20 (drafted) | — | Any "does f_ already do X, or does it need a new module?" question; any "can A feed B" question (I/O, temporal flag, bypass table). Answer from it first; open a per-module doc only for detail. Modules added since 2026-09-20 may be missing or thin. |
+| [vsynth-reference/module-inventory.md](vsynth-reference/module-inventory.md) | 2026-05-31 | — | "Does Vsynth already do X?" Flat list of every Vsynth module (type, tier, inlets/outlets). Predates later Vsynth versions, if any. |
+| [f-reference/library-characteristics.md](f-reference/library-characteristics.md) | not stated | — | Explaining the library, or checking what a family is *for* and its best-case data flow, before proposing a module in that family. |
+| [max-reference/jit_fx.md](max-reference/jit_fx.md) | 2026-11-25 | 2026-11-25, Claude offline: read against the installed Jitter Tools 1.3.0 files. Not run in Max | Any idea, spec or module that might already be a shipped `jit.fx.*` object (blurs, temporal filters, analysis, transitions, looks). Items marked inferred are unchecked. |
+| [max-reference/jit_fx_vs_ideas.md](max-reference/jit_fx_vs_ideas.md) | 2026-11-25 | — (about 24 of 109 ideas files read; inferred grades unchecked) | Writing or revising an `ideas/` note: which ideas overlap jit.fx. Update a grade if a check changes it. |
 
 ## Type contracts (read before connecting or building modules across a family)
 
-| Doc | Read when |
-|---|---|
-| [f-reference/f_vecfield_type.md](f-reference/f_vecfield_type.md) | Building or consuming a vecfield (float32, RG = XY, 0.5 = zero); any `f_vf_*` module. |
-| [f-reference/f_tensor_type.md](f-reference/f_tensor_type.md) | Building or consuming a tensor field (raw and packed outlets); any `f_tf_*` module. |
-| [f-reference/discrete_item_conventions.md](f-reference/discrete_item_conventions.md) | Building a grid or mark-placement module; naming `density`, `phase`, `size`, `softness`, `shape`. Note its own OPEN item: the `f_weave` description is stale. |
+| Doc | Doc dated | Last verified | Read when |
+|---|---|---|---|
+| [f-reference/f_vecfield_type.md](f-reference/f_vecfield_type.md) | 2026-06-06 (created; head says Draft) | — | Building or consuming a vecfield (float32, RG = XY, 0.5 = zero); any `f_vf_*` module. |
+| [f-reference/f_tensor_type.md](f-reference/f_tensor_type.md) | 2026-10-16 (created) | — | Building or consuming a tensor field (raw and packed outlets); any `f_tf_*` module. |
+| [f-reference/discrete_item_conventions.md](f-reference/discrete_item_conventions.md) | not stated | — | Building a grid or mark-placement module; naming `density`, `phase`, `size`, `softness`, `shape`. Its own OPEN item: the `f_weave` description was stale as of 2026-07-05. |
 
 ## Max and Jitter architecture (what we learned about the platform)
 
-| Doc | Read when |
-|---|---|
-| [max-reference/temporal_synthesis_architecture.md](max-reference/temporal_synthesis_architecture.md) | Any module with frame-to-frame memory, feedback, delay or a ping-pong buffer; how `jit.gl.pix`/`slab` copy on a feedback cycle and where one frame of latency comes from. |
-| [max-reference/intraframe_multipass_architecture.md](max-reference/intraframe_multipass_architecture.md) | Multi-pass work inside one frame, `jit.gl.node @capture`/`@layer`, or when someone claims a pix can bind in a node's sub-context (a falsified claim recorded there). |
-| [max-reference/jit_gl_pass_architecture.md](max-reference/jit_gl_pass_architecture.md) | Considering `jit.gl.pass`: texture-only subpass chains work (scratch-tested 2026-07-01), but it was not used for `f_sirds`. |
-| [max-reference/jit_gl_asyncread_architecture.md](max-reference/jit_gl_asyncread_architecture.md) | Any GPU-to-CPU readback (analysis scalars, `f_util_analysis`, envelope inputs). Sourced from Cycling '74 docs, not run. |
-| [max-reference/packaging.md](max-reference/packaging.md) | Package structure, `package-info.json`, `build/release.sh`, install or Package Manager questions, Max-version minimums. |
+| Doc | Doc dated | Last verified | Read when |
+|---|---|---|---|
+| [max-reference/temporal_synthesis_architecture.md](max-reference/temporal_synthesis_architecture.md) | 2026-06-09 | — | Any module with frame-to-frame memory, feedback, delay or a ping-pong buffer; why a feedback cycle adds one frame of latency (copy on cycle). |
+| [max-reference/intraframe_multipass_architecture.md](max-reference/intraframe_multipass_architecture.md) | 2026-07-05 | — | Multi-pass work inside one frame, `jit.gl.node @capture`/`@layer`, or a claim that a pix can bind in a node's sub-context (falsified there by an isolated test, per the doc). |
+| [max-reference/jit_gl_pass_architecture.md](max-reference/jit_gl_pass_architecture.md) | created 2026-07-01, tightened 2026-07-05 | 2026-07-01 scratch test (per the doc; who not stated): texture-only subpass chains work | Considering `jit.gl.pass`. Not used for `f_sirds`. |
+| [max-reference/jit_gl_asyncread_architecture.md](max-reference/jit_gl_asyncread_architecture.md) | created 2026-07-01, reviewed 2026-07-05 | — (sourced from Cycling '74 docs, not run) | Any GPU-to-CPU readback (analysis scalars, `f_util_analysis`, envelope inputs). |
+| [max-reference/packaging.md](max-reference/packaging.md) | 2026-10-01 | — (the doc marks its own facts verified or unverified; check those marks) | Package structure, `package-info.json`, `build/release.sh`, install or Package Manager questions, Max-version minimums. |
 
 ## Vsynth (Kevin Kripper's library; notes only, CC BY-NC 4.0)
 
-| Doc | Read when |
-|---|---|
-| [vsynth-reference/patterns.md](vsynth-reference/patterns.md) | "How does Kevin solve X?" / "should f_ do the same?"; before inventing an architecture Vsynth may already have. |
-| [vsynth-reference/vocabulary.md](vsynth-reference/vocabulary.md) | A Vsynth term, send/receive name or convention you would otherwise have to reconstruct. |
+| Doc | Doc dated | Last verified | Read when |
+|---|---|---|---|
+| [vsynth-reference/patterns.md](vsynth-reference/patterns.md) | 2026-05-31 | — | "How does Kevin solve X?" / "should f_ do the same?"; before inventing an architecture Vsynth may already have. |
+| [vsynth-reference/vocabulary.md](vsynth-reference/vocabulary.md) | 2026-05-31 | — | A Vsynth term, send/receive name or convention you would otherwise have to reconstruct. |
 
 ## Per-module docs
 
 [f-reference/](f-reference/) holds one doc per shipped module, named `<module>.md`
 (`f_lens.md`, `f_vf_fluid.md`, ...). **Read the module's own doc before changing it, extending it,
-writing its helpfile, or citing its behavior.** For chains or comparisons, read the inventory first.
-Superseded docs are in [f-reference/superseded/](f-reference/superseded/); do not build on them.
+writing its helpfile, or citing its behavior.** Each carries its own dates; none is listed
+here. For chains or comparisons, read the inventory first. Superseded docs are in
+[f-reference/superseded/](f-reference/superseded/); do not build on them.
 
 ## Other places that hold learned facts (outside `docs/`)
 
 | Place | Read when |
 |---|---|
-| `ideas/f_tf_research.md` | Tensor-family evidence, including the 2026-10-17 jit.fx platform audit (section 4) and kuwahara (section 5). |
-| `ideas/INDEX.md` | Orienting in `ideas/`; a pointer map, trust each file's own status line. |
+| `ideas/f_tf_research.md` (last commit 2026-10-18) | Tensor-family evidence, including the 2026-10-17 jit.fx platform audit (section 4) and kuwahara (section 5). |
+| `ideas/INDEX.md` (last brought current 2026-10-25, per its head) | Orienting in `ideas/`; a pointer map, trust each file's own status line. |
 | `.specify/gates.md` | Any idea, result or decision lands: scan the tripwires. |
 | `.claude/local/<skill>.md` | Editing with a skill that has f_-only notes (gen~, jit.gl.pix, maxpat JSON). |
