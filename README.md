@@ -56,6 +56,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_channel_grader` | Per-channel color grading |
+| `f_dynamics` | ⚠ Unverified. Per-pixel dynamics: attack and release slew in ms; level and gate outlets (Slew only so far) |
 | `f_hue_processor` | Hue-selective processing |
 | `f_luma_processor` | Luminance-selective processing |
 | `f_halftone` | Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color |
@@ -194,6 +195,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_chladni_audio | unbuilt | | | f_chladni_audio | stub 2026-11-21: no demo uses this patcher |
 | demo_potential | unbuilt | | | f_vf_potential | stub 2026-11-21: no demo uses this patcher |
 | demo_util_matrix_2 | unbuilt | | | f_util_matrix_2 | stub 2026-11-21: no demo uses this patcher |
+| demo_dynamics | unbuilt | | | f_dynamics | stub 2026-11-25: no demo uses this patcher |
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
 | demo_util_vary_row | unbuilt | | | f_util_vary_row | stub 2026-11-21: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

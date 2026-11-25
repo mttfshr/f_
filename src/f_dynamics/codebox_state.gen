@@ -1,0 +1,51 @@
+// f_dynamics codebox, Phase 1: Slew only (2026-11-25). One pix: the state update AND the three outlets, plus a
+// fourth outlet that only feeds the feedback loop (plan ADR-5, decided at T011: one stage, not two, so the outlets
+// always read the state this same draw computed; a separate outlet stage would depend on cold-inlet order).
+// in1 = `r draw` bang (hot, unused), in2 = source texture (cold), in3 = last draw's state (cold, via `hold`).
+// out1 = processed (Slew: the follower, unclamped float32), out2 = level (Rec.709 luma of out1, A = 1),
+// out3 = gate (0 in Slew, A = 1), out4 = state (R, G, B = follower per channel, A = hold counter in ms; unused in
+// Slew, 0). Bypass: the source on out1..out3, and the state is written as the source, so bypass ending re-seeds.
+// Mirror: tests/modules/dynamics/dynamics_mirror.py (frame, stage_slew); Formulas block in .specify/f_dynamics/tasks.md.
+//
+//   ka = 1 - exp(-dt / attack)  (attack 0 -> 1)        kr = 1 - exp(-dt / release)  (release 0 -> 1)
+//   v += (x > v ? ka : kr) * (x - v)    per channel;    dt = min(max(dt_ms, 0), 250)
+//
+// Seeding: the follower is replaced by this draw's source while `reseed` is 1 (the patcher holds it for three draws
+// after load and after a reset), while bypass_gate is 1, and for any texel whose fed-back state is not finite
+// (abs(x) < 1e30 is false for NaN and Inf; `switch`, not `mix`, because mix(NaN, x, 1) is still NaN).
+// No clamp anywhere in the state path (FR-009).
+// Names: `dt_ms` reaches the pix as a Param from the patcher's timer (never `t`); mode and hold arrive in Phase 2.
+Param dt_ms(16.667);
+Param attack(10.0);
+Param release(250.0);
+Param reseed(0.0);
+Param bypass_gate(0.0);
+
+dtc = min(max(dt_ms, 0.0), 250.0);
+ka = switch(attack > 0.0, 1.0 - exp(0.0 - dtc / max(attack, 0.001)), 1.0);
+kr = switch(release > 0.0, 1.0 - exp(0.0 - dtc / max(release, 0.001)), 1.0);
+
+srcv = sample(in2, norm);
+xr = switch(abs(sample(in2, norm).x) < 1e30, sample(in2, norm).x, 0.0);
+xg = switch(abs(sample(in2, norm).y) < 1e30, sample(in2, norm).y, 0.0);
+xb = switch(abs(sample(in2, norm).z) < 1e30, sample(in2, norm).z, 0.0);
+
+pr = nearest(in3, norm).x;
+pg = nearest(in3, norm).y;
+pb = nearest(in3, norm).z;
+good = switch(abs(pr) < 1e30, 1.0, 0.0) * switch(abs(pg) < 1e30, 1.0, 0.0) * switch(abs(pb) < 1e30, 1.0, 0.0);
+seed = max(max(1.0 - good, switch(reseed >= 0.5, 1.0, 0.0)), switch(bypass_gate >= 0.5, 1.0, 0.0));
+
+vr = pr + switch(xr > pr, ka, kr) * (xr - pr);
+vg = pg + switch(xg > pg, ka, kr) * (xg - pg);
+vb = pb + switch(xb > pb, ka, kr) * (xb - pb);
+vr = switch(seed >= 0.5, xr, vr);
+vg = switch(seed >= 0.5, xg, vg);
+vb = switch(seed >= 0.5, xb, vb);
+
+lv = 0.2126 * vr + 0.7152 * vg + 0.0722 * vb;
+
+out1 = mix(vec(vr, vg, vb, 1.0), srcv, bypass_gate);
+out2 = mix(vec(lv, lv, lv, 1.0), srcv, bypass_gate);
+out3 = mix(vec(0.0, 0.0, 0.0, 1.0), srcv, bypass_gate);
+out4 = vec(vr, vg, vb, 0.0);
