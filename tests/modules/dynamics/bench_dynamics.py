@@ -60,7 +60,9 @@ def gpu(src, state, side=None, **kw):
     params.update(kw)
     outs, r = bc.run_pass(CODE, [tex(0.0, *src.shape[:2]), src, state, side if side is not None else tex(0.0, *src.shape[:2])], params=params, all_outputs=True)
     check("status ok", 0 if r["status"] == "ok" else 1, 0)
-    return outs[0], outs[1], outs[2], outs[3]
+    shp = (src.shape[0], src.shape[1], 4)
+    # A matrix with a height of 1 can come back from Max as (W, 4) (jxf follows the file's dimcount): restore (H, W, 4).
+    return tuple(o.reshape(shp) if o.size == int(np.prod(shp)) else o for o in outs[:4])
 
 
 def story(src, frames, state0, **kw):
@@ -318,6 +320,35 @@ def row_tex(seed, w=128, lo=0.0, hi=1.0):
     return t
 
 
+def test_nonfinite_input_is_contained():
+    """FR-010: a NaN and an Inf in the SOURCE: every outlet and the state stay finite in all four modes, the bad texel reads as
+    0 (the codebox's zap), its neighbours are untouched."""
+    src = noise_tex(9, 0.2, 0.8)
+    bad = src.copy()
+    bad[2, 3, 0] = np.nan
+    bad[6, 7, 1] = np.inf
+    for num in (0, 1, 2, 3):
+        outs = gpu(bad, noise_tex(10, 0.2, 0.8), mode=float(num), attack=0.0, release=0.0)
+        for k, o in enumerate(outs):
+            note(f"mode {num} outlet {k + 1}: non-finite texels", float((~np.isfinite(o)).sum()))
+        check(f"mode {num}: outputs and state finite", float(not all(np.isfinite(o).all() for o in outs)), 0.0)
+    o0, _, _, _ = gpu(bad, bad, mode=0.0, attack=0.0, release=0.0)
+    check("Slew: NaN texel reads as 0 (abs)", float(abs(o0[2, 3, 0])), 1e-6)
+    check("Slew: Inf texel reads as 0 (abs)", float(abs(o0[6, 7, 1])), 1e-6)
+    check("Slew: neighbour untouched (abs)", float(abs(o0[2, 4, 0] - src[2, 4, 0])), 1e-6)
+
+
+def test_reset_reseeds_from_the_next_frame():
+    """FR-011: after 10 draws of white, reseed 1 with a black source gives black on that draw (not a ramp from white), and the
+    follower then stays at black."""
+    outs = story(tex(1.0), 10, tex(1.0), attack=0.0, release=2000.0)
+    st = outs[-1]
+    o0, _, _, st2 = gpu(tex(0.0), st, attack=0.0, release=2000.0, reseed=1.0)
+    check("reseed: out0 is the new source (abs)", float(np.abs(o0[..., :3]).max()), 1e-6)
+    o0b, _, _, _ = gpu(tex(0.0), st2, attack=0.0, release=2000.0)
+    check("after the reseed the follower stays at black (abs)", float(np.abs(o0b[..., :3]).max()), 1e-6)
+
+
 def test_small_sizes_match_mirror_per_element():
     """US5 / FR-012: a 1x1 and a 128x1 texture through Slew, Gate, Peak hold and Compressor, all outlets against the mirror,
     each element with its own history (a different value per column per draw)."""
@@ -339,33 +370,6 @@ def test_elements_do_not_leak_into_neighbours():
     outs = story(src, 8, src.copy(), attack=0.0, release=500.0)
     check("dark columns unchanged (abs)", float(np.abs(outs[-1][0, 1::2, :3] - 0.2).max()), TOL)
     check("white columns unchanged (abs)", float(np.abs(outs[-1][0, ::2, :3] - 1.0).max()), TOL)
-
-
-def test_nonfinite_input_is_contained():
-    """FR-010: a NaN and an Inf in the SOURCE: every outlet and the state stay finite in all four modes, the bad texel reads as
-    0 (the codebox's zap), its neighbours are untouched."""
-    src = noise_tex(9, 0.2, 0.8)
-    bad = src.copy()
-    bad[2, 3, 0] = np.nan
-    bad[6, 7, 1] = np.inf
-    for num in (0, 1, 2, 3):
-        outs = gpu(bad, noise_tex(10, 0.2, 0.8), mode=float(num), attack=0.0, release=0.0)
-        check(f"mode {num}: outputs and state finite", float(not all(np.isfinite(o).all() for o in outs)), 0.0)
-    o0, _, _, _ = gpu(bad, bad, mode=0.0, attack=0.0, release=0.0)
-    check("Slew: NaN texel reads as 0 (abs)", float(abs(o0[2, 3, 0])), 1e-6)
-    check("Slew: Inf texel reads as 0 (abs)", float(abs(o0[6, 7, 1])), 1e-6)
-    check("Slew: neighbour untouched (abs)", float(abs(o0[2, 4, 0] - src[2, 4, 0])), 1e-6)
-
-
-def test_reset_reseeds_from_the_next_frame():
-    """FR-011: after 10 draws of white, reseed 1 with a black source gives black on that draw (not a ramp from white), and the
-    follower then stays at black."""
-    outs = story(tex(1.0), 10, tex(1.0), attack=0.0, release=2000.0)
-    st = outs[-1]
-    o0, _, _, st2 = gpu(tex(0.0), st, attack=0.0, release=2000.0, reseed=1.0)
-    check("reseed: out0 is the new source (abs)", float(np.abs(o0[..., :3]).max()), 1e-6)
-    o0b, _, _, _ = gpu(tex(0.0), st2, attack=0.0, release=2000.0)
-    check("after the reseed the follower stays at black (abs)", float(np.abs(o0b[..., :3]).max()), 1e-6)
 
 
 if __name__ == "__main__":
