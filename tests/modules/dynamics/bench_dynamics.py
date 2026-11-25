@@ -1,12 +1,12 @@
 """
-bench_dynamics.py -- f_dynamics Phases 1-3 (T034, T042, T052): src/f_dynamics/codebox_state.gen (Slew, Gate, Peak hold, Compressor) on the GPU through the codebox
+bench_dynamics.py -- f_dynamics Phases 1-4 (T034, T042, T052, T062): src/f_dynamics/codebox_state.gen (Slew, Gate, Peak hold, Compressor) on the GPU through the codebox
 bench, diffed against dynamics_mirror.frame. One draw per job: in1 the `r draw` bang stand-in (sized like the render, so
 the output follows it), in2 the source, in3 last draw's state (the feedback the shipped patcher closes through `hold`), in4 the sidechain (Param src_sidechain 1 = connected).
 A story over several frames is a Python loop that feeds each job's out4 (the state) to the next job's in3, because the
 harness uploads inputs once per job. All four outlets are read back (float32).
 
-Written offline 2026-11-25 (Claude). Phase 1 part RUN 2026-11-25 (9/9, per the handoff); Phase 2 (gate and peak) RUN 2026-11-25, 15/15; the Phase 3 tests
-(compressor and sidechain, bottom of the file) are NOT RUN. Needs Max with tests/bench/bench.maxpat open and Matt's go.
+Written offline 2026-11-25 (Claude). Phase 1 part RUN 2026-11-25 (9/9, per the handoff); Phase 2 (gate and peak) RUN 2026-11-25, 15/15; the Phase 3 tests RUN
+2026-11-25, 19/19; the Phase 4 tests (small sizes, non-finite input, reset; bottom of the file) are NOT RUN. Needs Max with tests/bench/bench.maxpat open and Matt's go.
 
 Every Param is pinned in every job (the bench keeps a Param's last value between jobs and files): BASE below.
 `mode` is 0 Slew, 1 Gate, 2 Peak hold. The codebox Param for the floor dial is `floor_gain` (`floor` is a GenExpr operator).
@@ -58,7 +58,7 @@ def gpu(src, state, side=None, **kw):
     """One draw on the GPU. Returns (out0, level, gate, state)."""
     params = dict(BASE)
     params.update(kw)
-    outs, r = bc.run_pass(CODE, [tex(0.0), src, state, side if side is not None else tex(0.0)], params=params, all_outputs=True)
+    outs, r = bc.run_pass(CODE, [tex(0.0, *src.shape[:2]), src, state, side if side is not None else tex(0.0, *src.shape[:2])], params=params, all_outputs=True)
     check("status ok", 0 if r["status"] == "ok" else 1, 0)
     return outs[0], outs[1], outs[2], outs[3]
 
@@ -201,7 +201,7 @@ def test_nonfinite_state_is_contained():
 def dual_story(label, mode_name, mode_num, srcs, tol, sides=None, **kw):
     """GPU against the mirror over a list of per-draw sources: draw 0 seeds (reseed 1 on the GPU, state None in the mirror),
     every outlet compared every draw. Returns (gpu_outs, mirror_outs) as lists of (out0, level, gate)."""
-    st_g, st_m = tex(0.0), None
+    st_g, st_m = tex(0.0, *srcs[0].shape[:2]), None
     g_outs, m_outs, worst = [], [], 0.0
     mk = dict(kw)
     mk["floor"] = mk.pop("floor_gain", 0.0)
@@ -305,6 +305,67 @@ def test_unconnected_sidechain_follows_own_input():
     a = gpu(tex(0.8), tex(0.0), side=tex(1.0), mode=3.0, reseed=1.0, threshold=0.3, knee=0.0, attack=0.0, release=0.0)
     b = gpu(tex(0.8), tex(0.0), side=tex(0.0), mode=3.0, reseed=1.0, threshold=0.3, knee=0.0, attack=0.0, release=0.0)
     check("in4 ignored when not connected (abs)", float(max(np.abs(a[i] - b[i]).max() for i in range(3))), 0.0)
+
+
+# ------------------------------------------------------------------------------------------------------ small sizes, containment, reset (Phase 4)
+# Sizes: the bench sizes in1 (the `r draw` stand-in), in2, in3 and in4 alike, so the pix's output follows the input. That
+# shows the SHADER is per-texel independent at 1x1 and 128x1. It does NOT show what the shipped patcher does: there
+# render_dim sets the output to the render size (T060, plan ADR-7).
+
+def row_tex(seed, w=128, lo=0.0, hi=1.0):
+    t = np.random.default_rng(seed).uniform(lo, hi, (1, w, 4)).astype(F32)
+    t[..., 3] = 1.0
+    return t
+
+
+def test_small_sizes_match_mirror_per_element():
+    """US5 / FR-012: a 1x1 and a 128x1 texture through Slew, Gate, Peak hold and Compressor, all outlets against the mirror,
+    each element with its own history (a different value per column per draw)."""
+    for (h, w) in ((1, 1), (1, 128)):
+        srcs = [row_tex(400 + i, w).reshape(h, w, 4) for i in range(16)]
+        for name, num, kw in (("slew", 0, dict(attack=30.0, release=120.0)),
+                              ("gate", 1, dict(hold=40.0, attack=10.0, release=60.0, floor_gain=0.1)),
+                              ("peak", 2, dict(attack=10.0, hold=50.0, release=100.0)),
+                              ("comp", 3, dict(threshold=0.4, knee=0.1, ratio=4.0, attack=10.0, release=80.0))):
+            dual_story(f"{w}x{h} {name}", name, num, srcs, TOL_POW, **kw)
+
+
+def test_elements_do_not_leak_into_neighbours():
+    """US5-1: a 128x1 in which only every other column is white, Slew with attack 0 and release 500: the dark columns stay at
+    the dark value through 8 draws (no smearing along the row)."""
+    src = np.full((1, 128, 4), 0.2, F32)
+    src[0, ::2, :3] = 1.0
+    src[..., 3] = 1.0
+    outs = story(src, 8, src.copy(), attack=0.0, release=500.0)
+    check("dark columns unchanged (abs)", float(np.abs(outs[-1][0, 1::2, :3] - 0.2).max()), TOL)
+    check("white columns unchanged (abs)", float(np.abs(outs[-1][0, ::2, :3] - 1.0).max()), TOL)
+
+
+def test_nonfinite_input_is_contained():
+    """FR-010: a NaN and an Inf in the SOURCE: every outlet and the state stay finite in all four modes, the bad texel reads as
+    0 (the codebox's zap), its neighbours are untouched."""
+    src = noise_tex(9, 0.2, 0.8)
+    bad = src.copy()
+    bad[2, 3, 0] = np.nan
+    bad[6, 7, 1] = np.inf
+    for num in (0, 1, 2, 3):
+        outs = gpu(bad, noise_tex(10, 0.2, 0.8), mode=float(num), attack=0.0, release=0.0)
+        check(f"mode {num}: outputs and state finite", float(not all(np.isfinite(o).all() for o in outs)), 0.0)
+    o0, _, _, _ = gpu(bad, bad, mode=0.0, attack=0.0, release=0.0)
+    check("Slew: NaN texel reads as 0 (abs)", float(abs(o0[2, 3, 0])), 1e-6)
+    check("Slew: Inf texel reads as 0 (abs)", float(abs(o0[6, 7, 1])), 1e-6)
+    check("Slew: neighbour untouched (abs)", float(abs(o0[2, 4, 0] - src[2, 4, 0])), 1e-6)
+
+
+def test_reset_reseeds_from_the_next_frame():
+    """FR-011: after 10 draws of white, reseed 1 with a black source gives black on that draw (not a ramp from white), and the
+    follower then stays at black."""
+    outs = story(tex(1.0), 10, tex(1.0), attack=0.0, release=2000.0)
+    st = outs[-1]
+    o0, _, _, st2 = gpu(tex(0.0), st, attack=0.0, release=2000.0, reseed=1.0)
+    check("reseed: out0 is the new source (abs)", float(np.abs(o0[..., :3]).max()), 1e-6)
+    o0b, _, _, _ = gpu(tex(0.0), st2, attack=0.0, release=2000.0)
+    check("after the reseed the follower stays at black (abs)", float(np.abs(o0b[..., :3]).max()), 1e-6)
 
 
 if __name__ == "__main__":

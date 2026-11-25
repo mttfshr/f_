@@ -157,9 +157,9 @@ Mirror:
 **Goal**: US5 and US6.
 **Verify**: test: mirror on 1x1 and 128x1; bench: contract bench with a small input; bypass exact on out0; manual: `f_lfo` into it and a `vs_vca`.
 
-- [ ] T060 [US5] Make the stage honor a 1x1 or 128x1 input size per the T012 finding; if `render_dim` forces the size, record the decision and the fix in the plan.
-- [ ] T061 [US6] Add NaN or huge texel containment and `reset` to the codebox and Params; first frame and load seed from the input.
-- [ ] T062 [US5] [US6] Extend the bench with the mirror's element-independence and containment cases; ask Matt for a go.
+- [ ] T060 [US5] Make the stage honor a 1x1 or 128x1 input size per the T012 finding; if `render_dim` forces the size, record the decision and the fix in the plan. FINDING 2026-11-25 (Claude, offline, from `build/spec.md`'s render_dim text and `build_render_dim`; not observed in Max): `render_dim` `size_stages` sets the state pix output to the render size (`@adapt 0`, `r dim`), so a 1x1 input comes out as the render size with the value in every texel, and a 128x1 input is stretched (bilinear, `sample` at `norm`) with independent state per OUTPUT pixel. That does not meet US5-2 (a 1x1 output). Left OPEN: the fix is Matt's decision (plan ADR-7).
+- [x] T061 [US6] Add NaN or huge texel containment and `reset` to the codebox and Params; first frame and load seed from the input. The codebox part LANDED in Phase 1 (non-finite state texel re-seeds from the source, non-finite or >= 1e30 input reads as 0, `reset` holds `reseed` for three draws, load seeds after 200 ms); checked again 2026-11-25 (Claude, offline). Its bench cases are T062.
+- [ ] T062 [US5] [US6] Extend the bench with the mirror's element-independence and containment cases; ask Matt for a go. WRITTEN offline 2026-11-25 (Claude): 1x1 and 128x1 against the mirror in all four modes, no leak into neighbour columns, NaN and Inf in the source, reset. The bench sizes all inputs alike, so it shows the shader, not what render_dim does (T060). NOT RUN: waiting for Matt's go.
 - [ ] T063 [US5] Matt, live: patch `f_lfo` into it and a `vs_vca` and look; record the date.
 
 **Checkpoint (Block 5)**: each element of a 128x1 input follows its own step; a bad texel does not persist; reset re-seeds from the next frame.
@@ -208,3 +208,8 @@ MVP first: Phase 0 then Phase 1, stop, and show Matt the Slew module before addi
 - The `detector` menu stays deferred (v1 is the linked detector). Compressor state keeps G in R, L in B; G and A unused.
 - A sidechain follows in every mode (Slew and Peak hold follow it per channel), not only in Gate and Compressor; the mirror already did this.
 - Open: T052 bench run, T053 (Matt, live duck), the panel look.
+
+## Phase 4 record (2026-11-25, Claude, offline)
+
+- T060 is blocked on a decision, not on work: see its line and plan ADR-7. T063 (live `f_lfo` look) waits on it.
+- Huge finite values: the codebox zaps `abs(x) >= 1e30` to 0 while the mirror treats a finite 1e35 as a value (it only zeroes non-finite); the tests use NaN and Inf only, so the difference is untested.
