@@ -44,7 +44,7 @@ Added 2026-11-01, after a workstream was reported closed while its gate row was 
 
 ## Reference docs: read them first
 
-Added 2026-11-25. The docs in `docs/` hold what we have already learned, so we do not rediscover it. **Before the task types below, open the doc named (a short read, not the whole folder) and say which you used.** `docs/INDEX.md` has a "read when" line for every reference doc; when you add a reference doc, add its line there. If a doc is wrong or stale, fix it in the same change.
+Added 2026-11-25. The docs in `docs/` hold what we have already learned, so we do not rediscover it. **Before the task types below, open the doc named (a short read, not the whole folder) and say which you used.** `docs/INDEX.md` has a "read when" line for every reference doc; when you add a reference doc, add its line there. If a doc is wrong or stale, fix it in the same change. The index also has a "Last verified" column (blank means never recorded); when you check a doc against Max or the code, update its row with the date, who (Claude offline or Matt live) and what was checked. Say "not verified" when you lean on a doc whose row is blank.
 
 | Task | Read first |
 |---|---|
