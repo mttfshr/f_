@@ -79,7 +79,7 @@ Bands are differences of a chain of blurs; the low band is the last blur. high +
 `s = sqrt(ln 2 / 2) / (pi * f)` px with `f = cycles / width_px`, half-amplitude (-6 dB) definition, derived by Claude, not checked in Max. The module orders the two dials if they cross; equal dials give an empty mid band. Dial range, default and clamps are open (Nyquist ceiling, one-cycle floor).
 
 ### ADR-4: Mirror boundary (spec G7 decided; mechanism open)
-Mirror at the frame edge in every blur. First choice: native `boundmode` mirror if a probe shows it works on all four edges; otherwise reflect the coordinate in the codebox. T009 is the probe. Sigma is in pixels in both axes so the blur is round on non-square renders (FR-008, US4).
+Mirror at the frame edge in every blur. **Decided by the probe (T017, bench 2026-11-25): reflect the coordinate in the codebox on both axes** with `r = 1 - abs(1 - mod(abs(c), 2))` and read with `boundmode="clamp"`; native `boundmode="mirror"` mirrors on x only and wraps on y, so it is not used. Sigma is in pixels in both axes so the blur is round on non-square renders (FR-008, US4).
 
 ### ADR-5: Channels and alpha (spec G12) — proposed
 R, G and B filtered separately; alpha 1 on all outlets; alternative luma-only bands. Open.
