@@ -133,10 +133,10 @@ Mirror:
 **Goal**: US2 and US4 in the state codebox.
 **Verify**: test: mirror closed forms for open, hold, release, band chatter, peak hold then fall; bench: GPU against mirror.
 
-- [ ] T040 [US2] Add the Gate / Expander branch to `src/f_dynamics/codebox_state.gen` per the T015 decision; Params `threshold`, `hysteresis`, `floor`, `ratio`, `hold`; rebuild and drift-check.
-- [ ] T041 [US4] Add the Peak hold branch (hold counter, then release decay); same files.
-- [ ] T042 [US2] [US4] Extend `bench_dynamics.py` with hysteresis chatter (no toggles over 1,000 frames), spike hold, and peak decay; ask Matt for a go.
-- [ ] T043 Check the statement count of the state codebox against the budget (about 250 per function, 450 per program); if over, move formulas to `codebox_out.gen` (plan ADR-1).
+- [x] T040 [US2] Add the Gate / Expander branch to `src/f_dynamics/codebox_state.gen` per the T015 decision; Params `threshold`, `hysteresis`, `floor`, `ratio`, `hold`; rebuild and drift-check. BUILT 2026-11-25 (Claude, offline): `mode` menu (Slew, Gate, Peak hold), Params `hold`, `threshold`, `hysteresis`, `ratio`, `floor_gain` (not `floor`: a GenExpr operator); same formulas as the mirror; `f_dynamics.maxpat` rebuilt, panel 190 x 150, menu sizes regenerated (`--check` ok). Not run in Max; drift not run.
+- [x] T041 [US4] Add the Peak hold branch (hold counter, then release decay); same files. BUILT 2026-11-25 (Claude, offline), same file; shared hold counter in state A. Not run in Max.
+- [ ] T042 [US2] [US4] Extend `bench_dynamics.py` with hysteresis chatter (no toggles over 1,000 frames), spike hold, and peak decay; ask Matt for a go. WRITTEN offline 2026-11-25 (Claude): `bench_dynamics.py` gate vs mirror on noise, band chatter (240 GPU draws; the 1,000-draw case is the mirror's), spike hold, floor 0, peak hold and peak noise. NOT RUN: waiting for Matt's go (`tests/bench.sh --changed -q`). Left unticked until it passes.
+- [x] T043 Check the statement count of the state codebox against the budget (about 250 per function, 450 per program); if over, move formulas to `codebox_out.gen` (plan ADR-1). COUNTED 2026-11-25 (Claude, offline): 84 lines ending in `;` in `codebox_state.gen` (11 of them Params), far under about 250 / 450; no `codebox_out.gen` needed. Not a compile result: Max has not loaded it.
 
 **Checkpoint (Block 3)**: gate and peak hold match the mirror on the GPU; zero toggles in the band; spike holds for `hold`.
 
@@ -194,3 +194,10 @@ MVP first: Phase 0 then Phase 1, stop, and show Matt the Slew module before addi
 - **Reset and seed:** `reseed` is held for three draw bangs after load (200 ms delay) and after the `reset` message or button (the `f_vf_ch` pattern). Bypass writes the state as the source, so the follower starts from the input when bypass ends. A non-finite state texel is re-seeded from the source (`abs(x) < 1e30` guard, as `f_vf_ch`), so part of T061 is already in; T061 stays open until its bench.
 - **Not done:** re-seed on a render-size change (G3), `detector` and `mode` menus, the sidechain inlet, hold. Panel layout is the builder's grid plus the reset button; not looked at.
 
+
+
+## Phase 2 record (2026-11-25, Claude, offline)
+
+- Mode layout as the Decisions table: Gate state R = g, G = flag, B = L, A = hold; Slew / Peak state RGB = follower. A `mode` change does not re-seed, so the first draw after a change reads the other layout for one draw (inferred, not observed; the `reset` button clears it).
+- Bypass writes the state as the source seeded for the current mode, so for Gate the post-bypass state is the gate seeded from the last bypassed frame, not the mirror's None state. Same outcome for Slew; for Gate and Peak a near-identical one-draw difference (inferred).
+- Open: bench run (T042), `test_drift`, a look at the 190 x 150 panel (nothing here has been seen in Max).

@@ -1,51 +1,114 @@
-// f_dynamics codebox, Phase 1: Slew only (2026-11-25). One pix: the state update AND the three outlets, plus a
-// fourth outlet that only feeds the feedback loop (plan ADR-5, decided at T011: one stage, not two, so the outlets
-// always read the state this same draw computed; a separate outlet stage would depend on cold-inlet order).
+// f_dynamics codebox, Phase 2: Slew, Gate / Expander and Peak hold (2026-11-25). One pix: the state update AND the three
+// outlets, plus a fourth outlet that only feeds the feedback loop (plan ADR-5, decided at T011: one stage, not two, so
+// the outlets always read the state this same draw computed; a separate outlet stage would depend on cold-inlet order).
 // in1 = `r draw` bang (hot, unused), in2 = source texture (cold), in3 = last draw's state (cold, via `hold`).
-// out1 = processed (Slew: the follower, unclamped float32), out2 = level (Rec.709 luma of out1, A = 1),
-// out3 = gate (0 in Slew, A = 1), out4 = state (R, G, B = follower per channel, A = hold counter in ms; unused in
-// Slew, 0). Bypass: the source on out1..out3, and the state is written as the source, so bypass ending re-seeds.
-// Mirror: tests/modules/dynamics/dynamics_mirror.py (frame, stage_slew); Formulas block in .specify/f_dynamics/tasks.md.
+// out1 = processed, out2 = level, out3 = gate, out4 = state (feedback only). Bypass: the source on out1..out3, and the
+// state is written as the source, so bypass ending re-seeds.
+// Mirror: tests/modules/dynamics/dynamics_mirror.py (frame, stage_slew / stage_gate / stage_peak); Formulas block in
+// .specify/f_dynamics/tasks.md.
 //
+//   mode 0 Slew       per channel: v += (x > v ? ka : kr) * (x - v)              state RGB = v, A = 0
+//   mode 1 Gate       linked luma L of the source; open at threshold + hysteresis/2, close below threshold -
+//                     hysteresis/2 (hold keeps it open); g follows the flag with ka / kr;
+//                     out1 = src * mix(closed_gain, 1, g)                         state R = g, G = flag, B = L, A = hold
+//   mode 2 Peak hold  per channel: rises with ka, then holds `hold` ms, then falls with kr; one shared counter
+//                                                                                 state RGB = v, A = hold counter (ms)
 //   ka = 1 - exp(-dt / attack)  (attack 0 -> 1)        kr = 1 - exp(-dt / release)  (release 0 -> 1)
-//   v += (x > v ? ka : kr) * (x - v)    per channel;    dt = min(max(dt_ms, 0), 250)
+//   dt = min(max(dt_ms, 0), 250)
 //
-// Seeding: the follower is replaced by this draw's source while `reseed` is 1 (the patcher holds it for three draws
-// after load and after a reset), while bypass_gate is 1, and for any texel whose fed-back state is not finite
+// Seeding: the follower / gate is replaced by this draw's source while `reseed` is 1 (the patcher holds it for three
+// draws after load and after a reset), while bypass_gate is 1, and for any texel whose fed-back state is not finite
 // (abs(x) < 1e30 is false for NaN and Inf; `switch`, not `mix`, because mix(NaN, x, 1) is still NaN).
-// No clamp anywhere in the state path (FR-009).
-// Names: `dt_ms` reaches the pix as a Param from the patcher's timer (never `t`); mode and hold arrive in Phase 2.
+// A change of `mode` does not re-seed: the first draw in a new mode reads the old mode's state layout (a one-draw
+// glitch; not observed in Max). No clamp anywhere in the state path (FR-009).
+// Names: `dt_ms` reaches the pix as a Param from the patcher's timer (never `t`); `floor` is a GenExpr operator, so the
+// Param is `floor_gain`. Compressor / Limiter (mode 3) arrives in Phase 3.
 Param dt_ms(16.667);
+Param mode(0.0);
 Param attack(10.0);
 Param release(250.0);
+Param hold(100.0);
+Param threshold(0.5);
+Param hysteresis(0.1);
+Param ratio(4.0);
+Param floor_gain(0.0);
 Param reseed(0.0);
 Param bypass_gate(0.0);
 
 dtc = min(max(dt_ms, 0.0), 250.0);
 ka = switch(attack > 0.0, 1.0 - exp(0.0 - dtc / max(attack, 0.001)), 1.0);
 kr = switch(release > 0.0, 1.0 - exp(0.0 - dtc / max(release, 0.001)), 1.0);
+ismode_gate = switch(abs(mode - 1.0) < 0.5, 1.0, 0.0);
+ismode_peak = switch(abs(mode - 2.0) < 0.5, 1.0, 0.0);
 
 srcv = sample(in2, norm);
-xr = switch(abs(sample(in2, norm).x) < 1e30, sample(in2, norm).x, 0.0);
-xg = switch(abs(sample(in2, norm).y) < 1e30, sample(in2, norm).y, 0.0);
-xb = switch(abs(sample(in2, norm).z) < 1e30, sample(in2, norm).z, 0.0);
+xr = switch(abs(srcv.x) < 1e30, srcv.x, 0.0);
+xg = switch(abs(srcv.y) < 1e30, srcv.y, 0.0);
+xb = switch(abs(srcv.z) < 1e30, srcv.z, 0.0);
+xl = 0.2126 * xr + 0.7152 * xg + 0.0722 * xb;
 
-pr = nearest(in3, norm).x;
-pg = nearest(in3, norm).y;
-pb = nearest(in3, norm).z;
-good = switch(abs(pr) < 1e30, 1.0, 0.0) * switch(abs(pg) < 1e30, 1.0, 0.0) * switch(abs(pb) < 1e30, 1.0, 0.0);
+pv = nearest(in3, norm);
+pr = pv.x;
+pg = pv.y;
+pb = pv.z;
+pa = pv.w;
+good = switch(abs(pr) < 1e30, 1.0, 0.0) * switch(abs(pg) < 1e30, 1.0, 0.0) * switch(abs(pb) < 1e30, 1.0, 0.0) * switch(abs(pa) < 1e30, 1.0, 0.0);
 seed = max(max(1.0 - good, switch(reseed >= 0.5, 1.0, 0.0)), switch(bypass_gate >= 0.5, 1.0, 0.0));
 
-vr = pr + switch(xr > pr, ka, kr) * (xr - pr);
-vg = pg + switch(xg > pg, ka, kr) * (xg - pg);
-vb = pb + switch(xb > pb, ka, kr) * (xb - pb);
-vr = switch(seed >= 0.5, xr, vr);
-vg = switch(seed >= 0.5, xg, vg);
-vb = switch(seed >= 0.5, xb, vb);
+// ---- Slew
+sr = switch(seed >= 0.5, xr, pr + switch(xr > pr, ka, kr) * (xr - pr));
+sg = switch(seed >= 0.5, xg, pg + switch(xg > pg, ka, kr) * (xg - pg));
+sb = switch(seed >= 0.5, xb, pb + switch(xb > pb, ka, kr) * (xb - pb));
 
+// ---- Peak hold: a channel that is at or below the input rises; the counter restarts on any rise
+rose_r = switch(xr >= pr, 1.0, 0.0);
+rose_g = switch(xg >= pg, 1.0, 0.0);
+rose_b = switch(xb >= pb, 1.0, 0.0);
+rose = max(max(rose_r, rose_g), rose_b);
+ca = switch(rose >= 0.5, hold, max(switch(pa > 0.0, pa - dtc, pa), 0.0));
+falls = (1.0 - rose) * switch(ca <= 0.0, 1.0, 0.0);
+qr = pr + rose_r * ka * (xr - pr) + falls * kr * (xr - pr);
+qg = pg + rose_g * ka * (xg - pg) + falls * kr * (xg - pg);
+qb = pb + rose_b * ka * (xb - pb) + falls * kr * (xb - pb);
+qr = switch(seed >= 0.5, xr, qr);
+qg = switch(seed >= 0.5, xg, qg);
+qb = switch(seed >= 0.5, xb, qb);
+ca = switch(seed >= 0.5, hold, ca);
+
+// ---- Gate / Expander (state R = g, G = flag, B = L, A = hold counter)
+open_thr = threshold + hysteresis * 0.5;
+close_thr = max(threshold - hysteresis * 0.5, 0.0);
+open_now = switch(xl >= open_thr, 1.0, 0.0);
+in_band = switch(pg > 0.0, 1.0, 0.0) * switch(xl >= close_thr, 1.0, 0.0);
+ticking = switch(pg > 0.0, 1.0, 0.0) * switch(pa > 0.0, 1.0, 0.0);
+gflag = max(max(open_now, in_band), ticking);
+gflag = switch(seed >= 0.5, open_now, gflag);
+ga = switch(max(open_now, in_band) >= 0.5, hold, max(switch(ticking >= 0.5, pa - dtc, pa), 0.0));
+ga = switch(seed >= 0.5, open_now * hold, ga);
+gg = switch(seed >= 0.5, gflag, pr + switch(gflag > pr, ka, kr) * (gflag - pr));
+cgain = pow(max(xl, 0.000001) / max(threshold, 0.000001), max(ratio - 1.0, 0.0));
+cgain = max(min(cgain, 1.0), floor_gain);
+cgain = switch(xl <= 0.0, floor_gain, cgain);
+mult = cgain + gg * (1.0 - cgain);
+
+// ---- per mode selection
+vr = switch(ismode_peak >= 0.5, qr, sr);
+vg = switch(ismode_peak >= 0.5, qg, sg);
+vb = switch(ismode_peak >= 0.5, qb, sb);
 lv = 0.2126 * vr + 0.7152 * vg + 0.0722 * vb;
 
-out1 = mix(vec(vr, vg, vb, 1.0), srcv, bypass_gate);
-out2 = mix(vec(lv, lv, lv, 1.0), srcv, bypass_gate);
-out3 = mix(vec(0.0, 0.0, 0.0, 1.0), srcv, bypass_gate);
-out4 = vec(vr, vg, vb, 0.0);
+or_ = switch(ismode_gate >= 0.5, xr * mult, vr);
+og = switch(ismode_gate >= 0.5, xg * mult, vg);
+ob = switch(ismode_gate >= 0.5, xb * mult, vb);
+ol = switch(ismode_gate >= 0.5, xl, lv);
+oflag = switch(ismode_gate >= 0.5, gflag, 0.0);
+
+sa = switch(ismode_gate >= 0.5, ga, switch(ismode_peak >= 0.5, ca, 0.0));
+st_r = switch(ismode_gate >= 0.5, gg, vr);
+st_g = switch(ismode_gate >= 0.5, gflag, vg);
+st_b = switch(ismode_gate >= 0.5, xl, vb);
+
+out1 = mix(vec(or_, og, ob, 1.0), srcv, bypass_gate);
+out2 = mix(vec(ol, ol, ol, 1.0), srcv, bypass_gate);
+out3 = mix(vec(oflag, oflag, oflag, 1.0), srcv, bypass_gate);
+out4 = vec(st_r, st_g, st_b, sa);
