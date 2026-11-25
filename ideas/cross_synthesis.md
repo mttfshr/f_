@@ -367,8 +367,8 @@ exists.
    reads; a direct DFT is two passes per direction. That trade is the repo's existing decision, not reopened here.
    The `jit.gl.pass` / JXP route (`docs/max-reference/jit_gl_pass_architecture.md`) is a possible home for a
    multi-pass FFT but was not used for any module; I did not look further.
-2. **A spatial band split** is idea C; a sibling session is specifying `.specify/f_crossover/` (not read, not
-   edited). Section 1 depends on its output contract (float32? packed bands? pyramid or full resolution?). Section 2
+2. **A spatial band split** is idea C; its draft spec is `.specify/f_crossover/spec.md` (committed 2026-11-24; this note was
+   written before it and does not rely on it). Section 1 depends on its output contract (float32? packed bands? pyramid or full resolution?). Section 2
    and 3 do not.
 3. **Max's own FFT.** `jit.fft` (CPU, any size, 2-plane float32/float64) and v8 `MaxFFT2D`: see "Facts". Both
    are CPU. Useful for (a) an offline spectrum of an IR or a still, uploaded once; (b) a reference to compare
