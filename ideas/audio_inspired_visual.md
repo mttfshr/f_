@@ -90,16 +90,14 @@ histogram, edge density, periodicity, scene cut, novelty. Reuses the `f_util_pro
 readback and `jit.3m`.
 
 ### H. Cross-synthesis
-- **Spatial vocoder:** A's local band energy sets the gain of the same band in B, a transfer
-  of structure with no pixel copying.
-- **Mid and side for textures:** (A+B)/2 and (A−B)/2. With the current and previous frame,
-  mid is the static part and side the motion; with a stereo pair, the common and different
-  parts. `vs_op2` already does the arithmetic; the value is the encode / process / decode
-  workflow. Overlaps `f_adapt`'s novelty mode.
-- **Convolution as visual reverb** with an impulse-response texture. `vs_convolve` is 3x3
-  only, and a large kernel needs an FFT (`f_wc`'s FFT version is archived as superseded).
-- **Phase and magnitude swap, frequency shifter:** speculative; need an FFT or a quadrature
-  (Gabor-style) pair.
+Fleshed out 2026-11-24 in `ideas/cross_synthesis.md` (signal flows, costs, a ranking). One line each:
+- **Spatial vocoder:** A's local band energy sets the gain of the same band in B; spatial-domain, needs idea C's
+  band split, no FFT.
+- **Mid and side for textures:** (A+B)/2 and (A-B)/2 around mid-gray; time case overlaps `f_adapt` novelty;
+  `vs_op2` is 8-bit, so a float32 encode/decode pair is the real new piece.
+- **Convolution as visual reverb:** an impulse-response texture; needs the repo's GPU DFT (256², about 4 passes).
+- **Phase and magnitude swap, frequency shifter:** the swap shares the convolution's DFT chain; the shifter is
+  speculative (ring mod is already covered, single sideband is the new part).
 
 ### I. Tuning
 A harmonic-ratio macro (`f_util_harmonics`): one fundamental plus a ratio table (just or
