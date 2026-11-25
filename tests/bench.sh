@@ -11,6 +11,11 @@
 #   tests/bench.sh --all           every bench_*.py, slow tests included
 #   tests/bench.sh --list          print what would run, then exit (no Max needed)
 #   tests/bench.sh tests/toolchain/bench_control.py   just the named files
+#   tests/bench.sh -q tests/contracts/bench_modules.py   the contract bench, scoped by default to the modules
+#                                  with uncommitted changes (a package/patchers/<m>.maxpat or src/<m>/ in `git status`);
+#                                  nothing changed = nothing runs. Other scopes: BENCH_MODULES=f_a,f_b (named),
+#                                  --all-modules (every module). A run with no file named (the regression set) and
+#                                  --all always cover every module. A scoped run records only its modules as green.
 #   BENCH_LOG=path                 write the log there instead of tests/logs/<timestamp>-bench.log
 #   MAX_APP=/path/Max.app          the Max install (default /Applications/Max.app)
 #
@@ -39,18 +44,21 @@ cd "$(dirname "$0")/.." || exit 1
 # The regression set is every bench file declaring GROUP = "regression" (run order: ORDER); see
 # `python3 tests/lib/benchdeps.py list --group regression`. Groups: regression | record | perf.
 
-ALL=0; LIST=0; SLOW=0; CHANGED=0; QUIET=0; FILES=()
+USER_BM="${BENCH_MODULES:-}"    # a caller-set module list for the contract bench
+ALL=0; LIST=0; SLOW=0; CHANGED=0; QUIET=0; ALLMODS=0; FILES=()
 for a in "$@"; do
   case "$a" in
     --all)     ALL=1; SLOW=1 ;;
     --slow)    SLOW=1 ;;
     --changed) CHANGED=1 ;;
+    --all-modules) ALLMODS=1 ;;
     --list)    LIST=1 ;;
     -q|--quiet) QUIET=1; export TEST_QUIET=1 ;;   # one line per file; the full output still goes to the log
     *)         FILES+=("$a") ;;
   esac
 done
 if [ "$SLOW" -eq 1 ]; then export BENCH_SLOW=1; fi
+EXPLICIT=${#FILES[@]}           # files named on the command line
 if [ ${#FILES[@]} -eq 0 ]; then
   if [ "$ALL" -eq 1 ]; then
     GROUP_ARGS=()
@@ -83,6 +91,31 @@ if [ "$CHANGED" -eq 1 ]; then
          "(tests/bench.sh without --changed runs everything)"
     exit 0
   fi
+fi
+# The contract bench named on the command line is scoped, unless the caller asked for every module: the modules
+# in BENCH_MODULES, else the ones with uncommitted changes (benchdeps.py dirty-modules). MODS[i] carries the scope to
+# the run and to the green record (a scoped run must not mark the other modules tested).
+if [ "$CHANGED" -eq 0 ] && [ "$EXPLICIT" -gt 0 ]; then
+  KEEP=(); KEEPM=()
+  for idx in "${!FILES[@]}"; do
+    f="${FILES[$idx]}"; m="-"
+    case "$f" in
+      */bench_modules.py|bench_modules.py)
+        if [ "$ALLMODS" -eq 1 ] || [ "$USER_BM" = "all" ]; then m="-"
+        elif [ -n "$USER_BM" ]; then m="$USER_BM"
+        else
+          m=$(python3 tests/lib/benchdeps.py dirty-modules)
+          if [ -z "$m" ]; then
+            echo "$f: no module has uncommitted changes, nothing to run (--all-modules runs every module, BENCH_MODULES=f_name one)"
+            continue
+          fi
+          echo "$f: scoped to the modules with uncommitted changes: $m (--all-modules runs every module)"
+        fi ;;
+    esac
+    KEEP+=("$f"); KEEPM+=("$m")
+  done
+  FILES=("${KEEP[@]}"); MODS=("${KEEPM[@]}")
+  if [ ${#FILES[@]} -eq 0 ]; then exit 0; fi
 fi
 if [ "$LIST" -eq 1 ]; then printf '%s\n' "${FILES[@]}"; exit 0; fi
 

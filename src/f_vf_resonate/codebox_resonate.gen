@@ -1,5 +1,6 @@
-// f_vf_resonate codebox, Phase 3: Straight and Streamline walks, Resonant and Comb kernels (2026-11-25)
-// in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected)
+// f_vf_resonate codebox, Phase 4: Straight and Streamline walks, Resonant and Comb kernels, radius and frequency mods (2026-11-25)
+// in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected),
+// in3 = radius mod, in4 = frequency mod (red channel; vs_black = 0 when unconnected, no modulation)
 // Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in
 // .specify/f_vf_resonate/tasks.md.
 //
@@ -14,7 +15,9 @@
 // Streamline re-reads it at every step (loop B), nearest, clamped, and the path is the tap positions
 // (FR-005). Only one of the two loops runs: the other's bound is 1. Direction 0 on a Streamline
 // reflects the one path through the pixel (2 uv - p), as the mirror does; it is not a second walk.
-// Phase 4 (mods) changes radius_eff and freq_eff in stage 2.
+// Mods (stage 2): radius_eff = radius * (1 + rmod), clamped to 0..0.3 (additive, scaled by radius, as glow);
+// freq_eff = freq * (1 + fmod), clamped to taps / 2 (multiplicative, G21). Each mod is read once at the pixel,
+// and only while its own vs_inState flag says connected. The frequency mod has no effect on the Comb.
 //
 // Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode="clamp" (G15), not clamp().
 // Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and
@@ -36,6 +39,8 @@ Param color_mix(0.0);
 Param gain(0.8);
 Param mix_pct(100.0);
 Param src_vecfield(0.0);
+Param src_radius_mod(0.0);
+Param src_freq_mod(0.0);
 Param bypass_gate(0.0);
 
 // source at the pixel
@@ -53,11 +58,13 @@ ang = angle * 0.017453292519943295;
 fx = mix(cos(ang), (raw_x - 0.5) * 2.0, field_ok);
 fy = mix(sin(ang), (raw_y - 0.5) * 2.0, field_ok);
 
-// (2) step vector s = v * radius_eff / N, in UV units. N = taps, freq clamped to the Nyquist
+// (2) mods, then the step vector s = v * radius_eff / N, in UV units. N = taps, freq clamped to the Nyquist
 // limit N / 2 (G9); radius clamped to glow's range.
 taps_n = clamp(floor(taps + 0.5), 1.0, 64.0);
-radius_eff = clamp(radius, 0.0, 0.3);
-freq_eff = min(freq, taps_n * 0.5);
+rmod = sample(in3, norm).x * step(0.5, src_radius_mod);
+fmod = sample(in4, norm).x * step(0.5, src_freq_mod);
+radius_eff = clamp(radius * (1.0 + rmod), 0.0, 0.3);
+freq_eff = min(freq * (1.0 + fmod), taps_n * 0.5);
 // comb: M echoes every `spacing` steps (G11, G12); loop_n is the number of taps this kernel walks
 echoes_n = clamp(floor(echoes + 0.5), 1.0, 16.0);
 spacing_n = clamp(floor(spacing + 0.5), 1.0, 16.0);

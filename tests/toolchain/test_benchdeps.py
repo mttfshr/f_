@@ -487,7 +487,21 @@ def test_bench_sh_passes_only_the_changed_modules_and_records_them():
         r = _bench_sh(_glue_env(tmp, 0), "--changed", f)
         _t("once it passed, its new hash is recorded: nothing left to run", "nothing to run" in r.stdout)
         r = _bench_sh(_glue_env(tmp, 0), f)
-        _t("a plain run is not limited to any module", "BENCH_MODULES=[]" in r.stdout)
+        # 2026-11-25 (Matt): the contract bench named on the command line is scoped by default, to the modules with
+        # uncommitted changes (or nothing runs); every module only on request. Which modules are dirty depends on the
+        # repo state, so the default is checked by shape.
+        _t("a plain run is scoped (by `git status`), never unlimited",
+           "BENCH_MODULES=[]" not in r.stdout and ("scoped to the modules with uncommitted changes" in r.stdout
+                                                    or "no module has uncommitted changes" in r.stdout))
+        r = _bench_sh(_glue_env(tmp, 0), "--all-modules", f)
+        _t("--all-modules is not limited to any module", "BENCH_MODULES=[]" in r.stdout)
+        r = _bench_sh(dict(_glue_env(tmp, 0), BENCH_MODULES="f_vf_glow,f_vf_prism"), f)
+        _t("a caller's BENCH_MODULES is honored", "BENCH_MODULES=[f_vf_glow,f_vf_prism]" in r.stdout)
+        r = _bench_sh(dict(_glue_env(tmp, 0), BENCH_MODULES="all"), f)
+        _t("BENCH_MODULES=all is not limited either", "BENCH_MODULES=[]" in r.stdout)
+        calls = (Path(tmp) / "pycalls.txt").read_text().splitlines()
+        _t("a named-modules run records only those modules",
+           any("--modules f_vf_glow,f_vf_prism" in c for c in calls if " record " in c))
 
 
 def test_the_default_record_is_state_not_cache():

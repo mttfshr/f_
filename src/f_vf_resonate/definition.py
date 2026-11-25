@@ -6,8 +6,8 @@ filter: a resonant kernel (a decaying cosine, so edges shed fading ripples). Out
 outlet 1 the isolated signed layer (float32, unclamped; the composite is clamped 0..1). With no field on
 inlet 1 the `angle` dial supplies a uniform direction (G4). See .specify/f_vf_resonate/{spec,plan,tasks}.md.
 
-Phase 3 (2026-11-25): Straight and Streamline walks (`walk` menu), Resonant and Comb kernels (`kernel` menu), `direction` 0/1/2, `jitter`, `color_mix`, `gain`,
-`mix_pct`, bypass. The radius / frequency mod inlets (Phase 4) are not built; the panel split is `G-ui-density`, decided after the first look, so the
+Phase 4 (2026-11-25): Straight and Streamline walks (`walk` menu), Resonant and Comb kernels (`kernel` menu), `direction` 0/1/2, `jitter`, `color_mix`, `gain`,
+`mix_pct`, bypass. The radius and frequency mod inlets (Phase 4) are in, each behind its own vs_inState; the panel split is `G-ui-density`, decided after the first look, so the
 panel is the builder's automatic layout and carries no overrides yet.
 
 One pix, `@type float32`, `@adapt 0` with the output following the render size (`render_dim`, NF-004).
@@ -47,8 +47,11 @@ patcher = {
     ],
 
     # Inlet 1: vecfield (optional; with nothing on it the `angle` dial sets the direction)
+    # Inlet 2: radius mod (red channel, additive and scaled by radius); inlet 3: frequency mod (red, multiplicative)
     "mod_inlets": [
         {"type": "vec", "label": "vecfield", "state_param": "src_vecfield"},
+        {"label": "radius mod", "state_param": "src_radius_mod"},
+        {"label": "freq mod", "state_param": "src_freq_mod"},
     ],
 
     "params": [
@@ -85,6 +88,8 @@ patcher = {
         {"name": "walk",       "type": "text_button", "options": ["Straight", "Stream"], "default": 0, "label": "Walk",
          "hint": "Straight: one field read per pixel, a line along it. Stream: the field is re-read at every step, so the taps follow the field's curves (the tap positions are the streamline; both sides are its reflection through the pixel)"},
         {"name": "src_vecfield", "type": "internal"},
+        {"name": "src_radius_mod", "type": "internal"},
+        {"name": "src_freq_mod", "type": "internal"},
         {"name": "bypass",     "type": "bypass"},
     ],
 

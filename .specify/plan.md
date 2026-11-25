@@ -25,7 +25,7 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 8. **`f_lfo`** (CPU LFO, Matt's, 2026-11-23): built, evolved live 2026-11-24 (Hz only, `shape`, `ripple`, steps, range menu); engine test and module bench pass, drift baselined, registered, helpfile and reference doc written; preflight Part 1 run 2026-11-24, Part 2 and Matt's remaining looks owed. Record: `.specify/f_lfo/spec.md` ("Current state"), `tasks.md`.
 
-9. **Four new modules** (`f_dynamics`, `f_crossover`, `f_wavetable`, `f_vf_resonate`; specced 2026-11-24): Phase 0 done 2026-11-25 (mirrors and tests landed, 31 / 21 / 28 / 26 pass; decisions confirmed by Matt; `f_crossover` spike and boundmode probe done). Phase 1: `f_vf_resonate` built offline 2026-11-25 (bench written, not run, bench 14/14, contract bench clean for it); not started for the other three. Records: `.specify/<module>/{spec,plan,tasks}.md`; omp run `../f_omp_runs/phase0-1`.
+9. **Four new modules** (`f_dynamics`, `f_crossover`, `f_wavetable`, `f_vf_resonate`; specced 2026-11-24): Phase 0 done 2026-11-25 (mirrors and tests landed, 31 / 21 / 28 / 26 pass; decisions confirmed by Matt; `f_crossover` spike and boundmode probe done). Phase 1: `f_vf_resonate` Phases 1 to 3 committed 2026-11-25 (bench 24/24, `tests/logs/20261125-112318-bench.log`; Phase 4 mods built, bench 30/30 (`20261125-113200-bench.log`), radius-ramp shape on sharp sources unexplained (tasks T061), contract bench not rerun, uncommitted; T053 live look owed to Matt); not started for the other three. Records: `.specify/<module>/{spec,plan,tasks}.md`; omp run `../f_omp_runs/phase0-1`.
 
 ## Next (Claude's lean; Matt decides)
 

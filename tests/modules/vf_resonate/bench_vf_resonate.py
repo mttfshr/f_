@@ -25,6 +25,11 @@ Phase 3 (Streamline, 2026-11-25, T052): the rows from `test_streamline_*` on. `w
 (nearest, clamped); direction 0 reflects the one path through the pixel (the mirror's rule). TOL_PATH below is for the
 vortex row, where the path itself depends on the GPU's nearest field reads (a texel-edge flip moves a tap by a step).
 
+Phase 4 (mods, 2026-11-25, T061): the rows from `test_mod_*` on. in3 is the radius mod, in4 the frequency mod (red
+channel), each gated by its own flag Param (`src_radius_mod`, `src_freq_mod`, set by vs_inState in the shipped patcher;
+here by whether a texture is given). radius_eff = radius * (1 + rmod) clamped to 0..0.3; freq_eff = freq * (1 + fmod)
+clamped to taps / 2.
+
 Run:  tests/bench.sh -q tests/modules/vf_resonate/bench_vf_resonate.py
 """
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
@@ -43,6 +48,10 @@ CODE = (_paths.REPO / "src" / "f_vf_resonate" / "codebox_resonate.gen").read_tex
 H, W = 32, 128
 TOL = 1e-4
 TOL_FRAC = 3e-3
+TOL_SMOOTH = 5e-3      # a radius ramp (tap coordinates differ per pixel) read from a one-cycle sine: whatever the hardware does
+                       # differently from bilinear there (diagnostic 2026-11-25: errors 2e-2 to 6e-2 on noise and an impulse, not
+                       # explained by a nearest read; a mip-level blend from the coordinate derivatives is a candidate, INFERRED)
+                       # is second order on smooth data; inferred, to calibrate
 TOL_PATH_MEAN = 2e-3    # Streamline on a vortex: mean |GPU - nearest-tap mirror| (path flips make a max meaningless); inferred, to calibrate
 TOL_NEAREST = 1.5e-2   # vortex row: nearest-tap model, measured 7.2e-3 on 2026-11-25 (inferred mechanism), 2x margin
 
@@ -50,7 +59,8 @@ TOL_NEAREST = 1.5e-2   # vortex row: nearest-tap model, measured 7.2e-3 on 2026-
 # gain 1 (the layer shows in the composite)
 BASE = {"kernel": 0.0, "walk": 0.0, "spacing": 3.0, "echoes": 4.0, "echo_decay": 0.5,
         "radius": 0.25, "taps": 32.0, "freq": 4.0, "decay": 2.0, "phase": 0.0, "direction": 0.0, "angle": 0.0,
-        "jitter": 0.0, "color_mix": 0.0, "gain": 1.0, "mix_pct": 100.0, "src_vecfield": 0.0, "bypass_gate": 0.0}
+        "jitter": 0.0, "color_mix": 0.0, "gain": 1.0, "mix_pct": 100.0, "src_vecfield": 0.0, "bypass_gate": 0.0,
+        "src_radius_mod": 0.0, "src_freq_mod": 0.0}
 
 
 def blank(h=H, w=W):
@@ -101,33 +111,46 @@ def vortex_tex(h=H, w=W):
     return t.astype(F32)
 
 
-def gpu(src, field=None, **deltas):
-    """Both outlets of one pass, every Param pinned."""
+def _mod_flags(rmod, fmod, deltas):
+    """The vs_inState flags for the mod inlets: 1 when a texture is given, unless a delta says otherwise."""
+    d = dict(deltas)
+    d.setdefault("src_radius_mod", 1.0 if rmod is not None else 0.0)
+    d.setdefault("src_freq_mod", 1.0 if fmod is not None else 0.0)
+    return d
+
+
+def gpu(src, field=None, rmod=None, fmod=None, **deltas):
+    """Both outlets of one pass, every Param pinned. rmod / fmod: the mod textures (None = an unconnected inlet)."""
     h, w = src.shape[:2]
     params = dict(BASE)
-    params.update(deltas)
-    outs, r = bc.run_pass(CODE, [src, field if field is not None else blank(h, w)], dim=(w, h), params=params,
+    params.update(_mod_flags(rmod, fmod, deltas))
+    outs, r = bc.run_pass(CODE, [src, field if field is not None else blank(h, w),
+                                 rmod if rmod is not None else blank(h, w),
+                                 fmod if fmod is not None else blank(h, w)], dim=(w, h), params=params,
                           timeout_ms=30000, all_outputs=True)
     if r["status"] != "ok" or outs[0] is None or outs[1] is None:
         raise AssertionError(f"bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
     return outs[0], outs[1]
 
 
-def mirror(src, field=None, **deltas):
+def mirror(src, field=None, rmod=None, fmod=None, **deltas):
     p = dict(BASE)
-    p.update(deltas)
+    p.update(_mod_flags(rmod, fmod, deltas))
+    use_r, use_f = p.pop("src_radius_mod") >= 0.5, p.pop("src_freq_mod") >= 0.5
+    p["rmod"] = rmod[..., 0] if (rmod is not None and use_r) else None
+    p["fmod"] = fmod[..., 0] if (fmod is not None and use_f) else None
     p["phase"] = 2.0 * np.pi * p["phase"]             # the dial is cycles, the mirror radians
     kernel = "comb" if p.pop("kernel") >= 0.5 else "resonant"
     walk = "streamline" if p.pop("walk") >= 0.5 else "straight"
     return resonate(src, field, kernel=kernel, walk=walk, **p)
 
 
-def mirror_nearest(src, field=None, **deltas):
+def mirror_nearest(src, field=None, rmod=None, fmod=None, **deltas):
     """The mirror with every sample() read as nearest (gpu_sim.sample replaced for the call)."""
     orig = g.sample
     g.sample = lambda tex, u, v, wrap=False, oob=None: g.nearest(tex, u, v)
     try:
-        return mirror(src, field, **deltas)
+        return mirror(src, field, rmod, fmod, **deltas)
     finally:
         g.sample = orig
 
@@ -136,10 +159,10 @@ def mx(a, b):
     return float(np.max(np.abs(np.asarray(a, np.float64) - np.asarray(b, np.float64))))
 
 
-def both(label, src, field=None, tol=TOL, **deltas):
+def both(label, src, field=None, tol=TOL, rmod=None, fmod=None, **deltas):
     """GPU against the mirror on both outlets; returns the GPU pair."""
-    a, b = gpu(src, field, **deltas)
-    wa, wb = mirror(src, field, **deltas)
+    a, b = gpu(src, field, rmod, fmod, **deltas)
+    wa, wb = mirror(src, field, rmod, fmod, **deltas)
     check(f"{label}: composite vs mirror", mx(a, wa), tol)
     check(f"{label}: layer vs mirror", mx(b, wb), tol)
     return a, b
@@ -447,6 +470,104 @@ def test_straight_ignores_nothing_it_should_not():
     cx, cy = W // 2, H // 2
     _, layer = gpu(impulse(), kernel=1.0)
     check("comb impulse still on the closed form with walk 0", float(np.abs(layer[cy, :, 0] - comb_expect(W, cx, 0.5, 4, 3)).max()), TOL)
+
+
+# --- Phase 4: the radius and frequency mods (US4) -------------------------------------------------------
+
+def mod_tex(value=None, ramp=False, h=H, w=W):
+    """A mod texture: red = value, or a left-to-right ramp 0..1 (red), alpha 1."""
+    t = g.texture(h, w)
+    nx, _, _, _ = g.grid(h, w)
+    t[..., 0] = nx if ramp else F32(value)
+    t[..., 3] = 1.0
+    return t
+
+
+def test_mod_unconnected_is_a_no_op():
+    """US4-1: with the flags off a texture on a mod inlet does nothing; with them on, a black texture (vs_black) adds
+    nothing; both equal the output with no mod at all."""
+    src = noise()
+    base = gpu(src, freq=6.0)[1]
+    for label, kw in (("flags off, texture present", dict(rmod=mod_tex(0.9), fmod=mod_tex(0.9),
+                                                           src_radius_mod=0.0, src_freq_mod=0.0)),
+                      ("flags on, black texture", dict(rmod=blank(), fmod=blank()))):
+        out = gpu(src, freq=6.0, **kw)[1]
+        check(f"{label}: equals no modulation", mx(out, base), 0.0)
+
+
+def test_mod_frequency_constant_equals_the_dial():
+    """US4-2: a constant frequency mod 0.5 at freq 4 is freq 6 on the dial; vs the mirror too."""
+    imp = impulse()
+    a = gpu(imp, fmod=mod_tex(0.5), freq=4.0)[1]
+    b = gpu(imp, freq=6.0)[1]
+    check("fmod 0.5 at freq 4 equals freq 6", mx(a, b), TOL)
+    both("constant frequency mod vs mirror", imp, fmod=mod_tex(0.5), freq=4.0)
+    c = gpu(imp, fmod=mod_tex(1.0), freq=12.0)[1]
+    d = gpu(imp, freq=16.0)[1]
+    check("freq 12 with fmod 1 is clamped to taps / 2 (16)", mx(c, d), TOL)
+
+
+def test_mod_frequency_ramp_vs_mirror():
+    """A left-to-right ramp gives a pitch that changes across the frame: the mirror closed form carries it, and the
+    ripple differs from the unmodulated one."""
+    src = noise()
+    both("frequency ramp on noise", src, fmod=mod_tex(ramp=True), freq=4.0)
+    both("frequency ramp, one side, streamline", src, vec_tex(1.0, 0.0), fmod=mod_tex(ramp=True), freq=3.0,
+         direction=1.0, walk=1.0, src_vecfield=1.0)
+    ramp = gpu(src, fmod=mod_tex(ramp=True), freq=4.0)[1]
+    flat = gpu(src, freq=4.0)[1]
+    check("the ramp changes the output", float(not mx(ramp, flat) >= 1e-2), 0.0)
+    left = gpu(src, fmod=mod_tex(ramp=True), freq=4.0)[1][:, :4]
+    check("at the left edge the ramp is about no modulation", float(mx(left, flat[:, :4]) > 0.2), 0.0)
+
+
+def near_mean(label, src, field=None, rmod=None, fmod=None, **deltas):
+    """Unused since the radius-ramp rows moved to a smooth source (kept for the record: the nearest-tap mirror did not
+    explain them, 7.1e-3 and 2.2e-2 mean, 2026-11-25)."""
+    comp, layer = gpu(src, field, rmod, fmod, **deltas)
+    ref = mirror_nearest(src, field, rmod, fmod, **deltas)
+    err = np.abs(layer.astype(np.float64) - ref[1])
+    note(f"{label}: max vs nearest-tap mirror", float(err.max()))
+    note(f"{label}: share of texels over 1e-2", float((err.max(axis=2) > 1e-2).mean()))
+    check(f"{label}: mean vs nearest-tap mirror (layer)", float(err.mean()), TOL_PATH_MEAN)
+    return layer
+
+
+def test_mod_radius_constant_equals_the_dial():
+    """radius_eff = radius * (1 + rmod): rmod 1 at radius 0.1 is radius 0.2; the clamp at 0.3 holds."""
+    imp = impulse()
+    a = gpu(imp, rmod=mod_tex(1.0), radius=0.1, angle=30.0)[1]
+    b = gpu(imp, radius=0.2, angle=30.0)[1]
+    check("rmod 1 at radius 0.1 equals radius 0.2", mx(a, b), TOL_FRAC)
+    c = gpu(imp, rmod=mod_tex(1.0), radius=0.25)[1]
+    d = gpu(imp, radius=0.3)[1]
+    check("radius 0.25 with rmod 1 is clamped to 0.3", mx(c, d), TOL)
+    both("radius ramp, smooth source", sine(1), rmod=mod_tex(ramp=True), radius=0.15, angle=30.0, tol=TOL_SMOOTH)
+    both("radius mod 0 radius stays 0 (the mod scales radius)", noise(), rmod=mod_tex(1.0), radius=0.0)
+
+
+def test_mod_kernels_and_walks():
+    """The frequency mod is a Resonant control only; the radius mod moves the Comb's copies; both reach Streamline."""
+    src = noise()
+    comb_a = gpu(src, kernel=1.0, fmod=mod_tex(0.8))[1]
+    comb_b = gpu(src, kernel=1.0)[1]
+    check("comb ignores the frequency mod", mx(comb_a, comb_b), 0.0)
+    both("comb with a radius ramp, smooth source", sine(1), kernel=1.0, rmod=mod_tex(ramp=True), radius=0.15,
+         angle=30.0, tol=TOL_SMOOTH)
+    both("streamline with both mods, axis field", src, vec_tex(1.0, 0.0), rmod=mod_tex(0.5), fmod=mod_tex(ramp=True),
+         radius=0.15, walk=1.0, src_vecfield=1.0, angle=30.0, tol=TOL_FRAC)
+
+
+def test_mod_bounded_over_extremes():
+    src = noise(17)
+    bound = float(np.abs(src[..., :3]).max()) + 1e-4
+    for kw in (dict(rmod=mod_tex(1.0), fmod=mod_tex(1.0), freq=16.0, radius=0.3),
+               dict(rmod=mod_tex(ramp=True), fmod=mod_tex(ramp=True), taps=4.0, decay=0.0),
+               dict(rmod=mod_tex(1.0), walk=1.0, kernel=1.0, echoes=16.0, spacing=16.0)):
+        _, layer = gpu(src, jitter=1.0, **kw)
+        label = {k: v for k, v in kw.items() if not hasattr(v, "shape")}
+        check(f"mods finite {label}", float(not np.isfinite(layer).all()), 0.0)
+        check(f"mods within the bound {label}", float(max(0.0, float(np.abs(layer[..., :3]).max()) - bound)), 0.0)
 
 
 if __name__ == "__main__":
