@@ -1,19 +1,21 @@
 """
-bench_dynamics.py -- f_dynamics Phase 1 (T034): src/f_dynamics/codebox_state.gen (Slew) on the GPU through the codebox
+bench_dynamics.py -- f_dynamics Phases 1-2 (T034, T042): src/f_dynamics/codebox_state.gen (Slew, Gate, Peak hold) on the GPU through the codebox
 bench, diffed against dynamics_mirror.frame. One draw per job: in1 the `r draw` bang stand-in (sized like the render, so
 the output follows it), in2 the source, in3 last draw's state (the feedback the shipped patcher closes through `hold`).
 A story over several frames is a Python loop that feeds each job's out4 (the state) to the next job's in3, because the
 harness uploads inputs once per job. All four outlets are read back (float32).
 
-Written offline 2026-11-25 (Claude); NOT RUN. Needs Max with tests/bench/bench.maxpat open and Matt's go.
+Written offline 2026-11-25 (Claude). Phase 1 part RUN 2026-11-25 (9/9, per the handoff); the Phase 2 tests (gate and peak,
+bottom of the file) are NOT RUN. Needs Max with tests/bench/bench.maxpat open and Matt's go.
 
 Every Param is pinned in every job (the bench keeps a Param's last value between jobs and files): BASE below.
-`mode` and `hold` are not Params yet (Phase 2).
+`mode` is 0 Slew, 1 Gate, 2 Peak hold. The codebox Param for the floor dial is `floor_gain` (`floor` is a GenExpr operator).
 
 Tolerances (INFERRED, to calibrate at the first run; each names its mechanism):
   TOL       one-pole update in float32 with exp() from the GPU: a few ulp per frame, accumulating over at most 24 frames;
             2e-5 allowed.
   TOL_EXACT outputs that are copies (bypass, seed): 0.
+  TOL_POW   the gate's closed gain uses pow() on the GPU (exp2 / log2 approximations are inferred); 2e-4 allowed on out0.
 
 Run:  tests/bench.sh -q tests/modules/dynamics/bench_dynamics.py
 """
@@ -33,7 +35,10 @@ H, W = 16, 32
 TOL = 2e-5
 DT = 16.667
 
-BASE = {"dt_ms": DT, "attack": 10.0, "release": 250.0, "reseed": 0.0, "bypass_gate": 0.0}
+TOL_POW = 2e-4
+
+BASE = {"dt_ms": DT, "mode": 0.0, "attack": 10.0, "release": 250.0, "hold": 100.0, "threshold": 0.5, "hysteresis": 0.1,
+        "ratio": 4.0, "floor_gain": 0.0, "reseed": 0.0, "bypass_gate": 0.0}
 
 
 def tex(value, h=H, w=W):
@@ -189,6 +194,75 @@ def test_nonfinite_state_is_contained():
     check("outputs finite", float(not np.isfinite(o0).all()), 0.0)
     check("state finite", float(not np.isfinite(st).all()), 0.0)
     check("bad texel took the source (abs)", float(abs(o0[3, 4, 0] - src[3, 4, 0])) + float(abs(o0[5, 6, 1] - src[5, 6, 1])), TOL)
+
+
+# ------------------------------------------------------------------------------------------------------ Gate and Peak hold (Phase 2)
+
+def dual_story(label, mode_name, mode_num, srcs, tol, **kw):
+    """GPU against the mirror over a list of per-draw sources: draw 0 seeds (reseed 1 on the GPU, state None in the mirror),
+    every outlet compared every draw. Returns (gpu_outs, mirror_outs) as lists of (out0, level, gate)."""
+    st_g, st_m = tex(0.0), None
+    g_outs, m_outs, worst = [], [], 0.0
+    mk = dict(kw)
+    mk["floor"] = mk.pop("floor_gain", 0.0)
+    for i, src in enumerate(srcs):
+        o = gpu(src, st_g, mode=float(mode_num), reseed=1.0 if i == 0 else 0.0, **kw)
+        m = mirror_frame(src, src, st_m, DT, mode=mode_name, **mk)
+        st_g, st_m = o[3], m[3]
+        worst = max(worst, err(o[0], m[0]), err(o[1], m[1]), err(o[2], m[2]))
+        g_outs.append(o[:3])
+        m_outs.append(m[:3])
+    note(f"{label} GPU vs mirror over {len(srcs)} draws, all outlets (abs)", worst)
+    check(f"{label} GPU vs mirror (abs)", worst, tol)
+    return g_outs, m_outs
+
+
+def test_gate_matches_mirror_on_noise():
+    """US2: a noisy source through the gate, hold 50 ms, hysteresis 0.1 at threshold 0.5, floor 0.1, ratio 4."""
+    srcs = [noise_tex(100 + i, 0.0, 1.0) for i in range(40)]
+    dual_story("gate noise", "gate", 1, srcs, TOL_POW, hold=50.0, floor_gain=0.1, attack=20.0, release=80.0)
+
+
+def test_gate_band_chatter_never_toggles():
+    """US2-1: luma wobbling 0.46 / 0.54 at threshold 0.5, hysteresis 0.1 never opens the gate (the band is 0.45 to 0.55).
+    The mirror covers 1,000 draws offline; the GPU runs 240 (cost per job unknown), all outlets against the mirror."""
+    srcs = [tex(0.46 if i % 2 == 0 else 0.54) for i in range(240)]
+    g_outs, _ = dual_story("gate chatter", "gate", 1, srcs, TOL_POW, hold=0.0, attack=0.0, release=0.0)
+    flags = np.array([float(o[2][..., 0].max()) for o in g_outs])
+    check("gate never opened (flag max)", float(flags.max()), 0.0)
+
+
+def test_gate_spike_holds_for_hold_ms():
+    """US2-2: one bright draw, then black. With hold 100 ms and dt 16.667 the flag stays 1 for the spike draw and 6 more
+    (the counter reads 100, 83.3, ... 16.7, then 0), and is 0 by draw 8. Inferred from the formulas, checked here."""
+    srcs = [tex(1.0)] + [tex(0.0)] * 11
+    g_outs, _ = dual_story("gate spike", "gate", 1, srcs, TOL_POW, hold=100.0, attack=0.0, release=0.0)
+    flags = [float(o[2][..., 0].max()) for o in g_outs]
+    check("flag open on the spike and the next 5 draws", min(flags[:6]), 1.0)
+    check("flag closed by draw 8", flags[8], 0.0)
+
+
+def test_gate_floor_zero_is_black_with_alpha_one():
+    """US2-3: a closed gate at floor 0 and ratio 100 gives black on out0, alpha 1."""
+    o0, _, _, _ = gpu(tex(0.2), tex(0.0), mode=1.0, reseed=1.0, ratio=100.0, floor_gain=0.0, attack=0.0, release=0.0)
+    check("closed gate out0 is black (abs)", float(np.abs(o0[..., :3]).max()), 1e-6)
+    check("closed gate out0 alpha is 1", float(np.abs(o0[..., 3] - 1.0).max()), 0.0)
+
+
+def test_peak_hold_matches_mirror_and_holds():
+    """US4: one bright draw into black, attack 0, hold 100, release 200. All outlets against the mirror; during the hold
+    the value stays at the peak."""
+    srcs = [tex(0.0), tex(1.0)] + [tex(0.0)] * 20
+    g_outs, _ = dual_story("peak hold", "peak", 2, srcs, TOL, attack=0.0, hold=100.0, release=200.0)
+    held = [float(o[0][..., 0].max()) for o in g_outs[1:6]]
+    check("peak held through the first 5 draws after the flash (abs)", max(abs(h - 1.0) for h in held), TOL)
+    check("peak is falling by draw 14", 0.0 if float(g_outs[14][0][..., 0].max()) < 0.9 else 1.0, 0.0)
+
+
+def test_peak_hold_noise_matches_mirror():
+    """Peak hold with per-channel independent noise: channels rise and fall on their own, the counter is shared."""
+    srcs = [noise_tex(200 + i, 0.0, 1.0) for i in range(40)]
+    dual_story("peak noise", "peak", 2, srcs, TOL, attack=15.0, hold=60.0, release=150.0)
 
 
 if __name__ == "__main__":

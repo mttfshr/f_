@@ -2,8 +2,8 @@
 f_dynamics -- definition.py
 
 Audio-style dynamics per pixel (or per element of a 1x1 / 128x1 control texture): a float32 follower with separate attack
-and release times in milliseconds, evaluated from elapsed time per draw. Phase 1 (2026-11-25) is the Slew mode only;
-Gate / Expander, Peak hold, Compressor / Limiter, the sidechain inlet and the `mode` and `detector` menus come in later
+and release times in milliseconds, evaluated from elapsed time per draw. Phase 2 (2026-11-25) has Slew, Gate / Expander and Peak hold;
+Compressor / Limiter, the sidechain inlet and the `detector` menu come in later
 phases (.specify/f_dynamics/tasks.md). Outlets: processed texture, level texture (Rec.709 luma of the follower), gate
 texture (0 in Slew). See .specify/f_dynamics/{spec,plan,tasks}.md.
 
@@ -11,8 +11,8 @@ One pix, `@type float32`, `@adapt 0` following the render size (`render_dim`, si
 It computes the state AND the three outlets (plan ADR-5, T011) and has a fourth outlet that only feeds the loop:
     state out4 -> hold (identity, `@adapt 1`) -> state in3 (cold)       last draw's state
 `r draw` is the state pix's hot inlet 0 and the source texture rides cold inlet 2 (the f_vf_stamp pattern), so the
-state advances exactly once per draw, connected or not. In Slew the Params `mode` and `detector` would do nothing, so
-they are not declared yet (a menu of one choice); the `detector` menu is deferred to Phase 3 with the sidechain.
+state advances exactly once per draw, connected or not. The `mode` menu has three entries (Compressor / Limiter is appended in Phase 3); the `detector` menu is
+deferred to Phase 3 with the sidechain.
 
 Elapsed time (G3, T013): `r draw` -> [t b b] -> [timer] (right outlet reads the time since the last draw, left restarts
 it) -> `prepend param dt_ms` -> the state pix. The codebox clamps dt to 250 ms. The timer and the pix both hang on
@@ -37,23 +37,38 @@ patcher = {
     "archetype":          "processor",
     "bypass_mode":        "param",
 
-    "presentation_width":  154,
-    "presentation_height": 96,
+    "presentation_width":  190,
+    "presentation_height": 150,
 
     "outlets": [
-        {"comment": "processed", "hint": "Slew: the follower, per channel, unclamped float32. Bypass: the source."},
+        {"comment": "processed", "hint": "Slew and Peak hold: the follower, per channel, unclamped float32. Gate: the gated source. Bypass: the source."},
         {"comment": "level", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
-         "hint": "Rec.709 luma of the follower, replicated to RGB, A = 1 (float32, unclamped). Bypass: the source."},
+         "hint": "Rec.709 luma of the follower (Gate: of the source), replicated to RGB, A = 1 (float32, unclamped). Bypass: the source."},
         {"comment": "gate", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
-         "hint": "0 or 1 replicated to RGB, A = 1. Always 0 in Slew. Bypass: the source."},
+         "hint": "Gate: the gate flag, 0 or 1 replicated to RGB, A = 1. 0 in Slew and Peak hold. Bypass: the source."},
     ],
 
     "params": [
+        {"name": "mode", "type": "menu", "options": ["Slew", "Gate", "Peak hold"], "default": 0, "label": "Mode",
+         "hint": "Slew: each channel follows its input with an attack and a release. Gate: a luma gate with hysteresis and "
+                 "hold scales the source (an expander when Ratio is low). Peak hold: rises, holds, then falls"},
         {"name": "attack",  "type": "float", "min": 0.0, "max": 2000.0, "default": 10.0, "label": "Attack",
          "hint": "Rise time constant in milliseconds: how fast a pixel follows its input upward. 0 = at once. "
                  "Reaches 63% of a step in this time"},
         {"name": "release", "type": "float", "min": 0.0, "max": 5000.0, "default": 250.0, "label": "Release",
          "hint": "Fall time constant in milliseconds: how fast a pixel follows its input downward. 0 = at once"},
+        {"name": "hold", "type": "float", "min": 0.0, "max": 2000.0, "default": 100.0, "label": "Hold",
+         "hint": "Gate and Peak hold: milliseconds the gate stays open after the level last reached the open threshold "
+                 "(Gate) or the peak stays put (Peak hold) before the release starts"},
+        {"name": "threshold", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Threshold",
+         "hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it"},
+        {"name": "hysteresis", "type": "float", "min": 0.0, "max": 0.5, "default": 0.1, "label": "Hysteresis",
+         "hint": "Gate: total width of the band around Threshold. Opens above Threshold + half, closes below Threshold - half"},
+        {"name": "ratio", "type": "float", "min": 1.0, "max": 100.0, "default": 4.0, "label": "Ratio",
+         "hint": "Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). "
+                 "100 behaves as a hard gate"},
+        {"name": "floor_gain", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Floor",
+         "hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating"},
         {"name": "reset",   "type": "raw_ui"},
         {"name": "bypass",  "type": "bypass"},
 
@@ -117,10 +132,10 @@ def _line(src, so, dst, di):
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[118.0, 56.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[118.0, 118.0, 28.0, 28.0], varname="reset_button",
          hint="Reset: the follower starts from the next frame instead of ramping from its old value"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[107.0, 38.0, 50.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[107.0, 100.0, 50.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),

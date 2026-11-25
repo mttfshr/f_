@@ -50,7 +50,7 @@
 						30.0,
 						30.0
 					],
-					"hint": "Slew: the follower, per channel, unclamped float32. Bypass: the source."
+					"hint": "Slew and Peak hold: the follower, per channel, unclamped float32. Gate: the gated source. Bypass: the source."
 				}
 			},
 			{
@@ -73,7 +73,7 @@
 						0.6588235294117647,
 						1.0
 					],
-					"hint": "Rec.709 luma of the follower, replicated to RGB, A = 1 (float32, unclamped). Bypass: the source."
+					"hint": "Rec.709 luma of the follower (Gate: of the source), replicated to RGB, A = 1 (float32, unclamped). Bypass: the source."
 				}
 			},
 			{
@@ -96,7 +96,7 @@
 						0.6588235294117647,
 						1.0
 					],
-					"hint": "0 or 1 replicated to RGB, A = 1. Always 0 in Slew. Bypass: the source."
+					"hint": "Gate: the gate flag, 0 or 1 replicated to RGB, A = 1. 0 in Slew and Peak hold. Bypass: the source."
 				}
 			},
 			{
@@ -124,8 +124,14 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 9,
 					"outlettype": [
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
 						"",
 						"",
 						""
@@ -133,10 +139,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						223.0,
+						655.0,
 						22.0
 					],
-					"text": "route attack release reset"
+					"text": "route mode attack release hold threshold hysteresis ratio floor_gain reset"
 				}
 			},
 			{
@@ -225,7 +231,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_dynamics codebox, Phase 1: Slew only (2026-11-25). One pix: the state update AND the three outlets, plus a\n// fourth outlet that only feeds the feedback loop (plan ADR-5, decided at T011: one stage, not two, so the outlets\n// always read the state this same draw computed; a separate outlet stage would depend on cold-inlet order).\n// in1 = `r draw` bang (hot, unused), in2 = source texture (cold), in3 = last draw's state (cold, via `hold`).\n// out1 = processed (Slew: the follower, unclamped float32), out2 = level (Rec.709 luma of out1, A = 1),\n// out3 = gate (0 in Slew, A = 1), out4 = state (R, G, B = follower per channel, A = hold counter in ms; unused in\n// Slew, 0). Bypass: the source on out1..out3, and the state is written as the source, so bypass ending re-seeds.\n// Mirror: tests/modules/dynamics/dynamics_mirror.py (frame, stage_slew); Formulas block in .specify/f_dynamics/tasks.md.\n//\n//   ka = 1 - exp(-dt / attack)  (attack 0 -> 1)        kr = 1 - exp(-dt / release)  (release 0 -> 1)\n//   v += (x > v ? ka : kr) * (x - v)    per channel;    dt = min(max(dt_ms, 0), 250)\n//\n// Seeding: the follower is replaced by this draw's source while `reseed` is 1 (the patcher holds it for three draws\n// after load and after a reset), while bypass_gate is 1, and for any texel whose fed-back state is not finite\n// (abs(x) < 1e30 is false for NaN and Inf; `switch`, not `mix`, because mix(NaN, x, 1) is still NaN).\n// No clamp anywhere in the state path (FR-009).\n// Names: `dt_ms` reaches the pix as a Param from the patcher's timer (never `t`); mode and hold arrive in Phase 2.\nParam dt_ms(16.667);\nParam attack(10.0);\nParam release(250.0);\nParam reseed(0.0);\nParam bypass_gate(0.0);\n\ndtc = min(max(dt_ms, 0.0), 250.0);\nka = switch(attack > 0.0, 1.0 - exp(0.0 - dtc / max(attack, 0.001)), 1.0);\nkr = switch(release > 0.0, 1.0 - exp(0.0 - dtc / max(release, 0.001)), 1.0);\n\nsrcv = sample(in2, norm);\nxr = switch(abs(sample(in2, norm).x) < 1e30, sample(in2, norm).x, 0.0);\nxg = switch(abs(sample(in2, norm).y) < 1e30, sample(in2, norm).y, 0.0);\nxb = switch(abs(sample(in2, norm).z) < 1e30, sample(in2, norm).z, 0.0);\n\npr = nearest(in3, norm).x;\npg = nearest(in3, norm).y;\npb = nearest(in3, norm).z;\ngood = switch(abs(pr) < 1e30, 1.0, 0.0) * switch(abs(pg) < 1e30, 1.0, 0.0) * switch(abs(pb) < 1e30, 1.0, 0.0);\nseed = max(max(1.0 - good, switch(reseed >= 0.5, 1.0, 0.0)), switch(bypass_gate >= 0.5, 1.0, 0.0));\n\nvr = pr + switch(xr > pr, ka, kr) * (xr - pr);\nvg = pg + switch(xg > pg, ka, kr) * (xg - pg);\nvb = pb + switch(xb > pb, ka, kr) * (xb - pb);\nvr = switch(seed >= 0.5, xr, vr);\nvg = switch(seed >= 0.5, xg, vg);\nvb = switch(seed >= 0.5, xb, vb);\n\nlv = 0.2126 * vr + 0.7152 * vg + 0.0722 * vb;\n\nout1 = mix(vec(vr, vg, vb, 1.0), srcv, bypass_gate);\nout2 = mix(vec(lv, lv, lv, 1.0), srcv, bypass_gate);\nout3 = mix(vec(0.0, 0.0, 0.0, 1.0), srcv, bypass_gate);\nout4 = vec(vr, vg, vb, 0.0);\n",
+									"code": "// f_dynamics codebox, Phase 2: Slew, Gate / Expander and Peak hold (2026-11-25). One pix: the state update AND the three\n// outlets, plus a fourth outlet that only feeds the feedback loop (plan ADR-5, decided at T011: one stage, not two, so\n// the outlets always read the state this same draw computed; a separate outlet stage would depend on cold-inlet order).\n// in1 = `r draw` bang (hot, unused), in2 = source texture (cold), in3 = last draw's state (cold, via `hold`).\n// out1 = processed, out2 = level, out3 = gate, out4 = state (feedback only). Bypass: the source on out1..out3, and the\n// state is written as the source, so bypass ending re-seeds.\n// Mirror: tests/modules/dynamics/dynamics_mirror.py (frame, stage_slew / stage_gate / stage_peak); Formulas block in\n// .specify/f_dynamics/tasks.md.\n//\n//   mode 0 Slew       per channel: v += (x > v ? ka : kr) * (x - v)              state RGB = v, A = 0\n//   mode 1 Gate       linked luma L of the source; open at threshold + hysteresis/2, close below threshold -\n//                     hysteresis/2 (hold keeps it open); g follows the flag with ka / kr;\n//                     out1 = src * mix(closed_gain, 1, g)                         state R = g, G = flag, B = L, A = hold\n//   mode 2 Peak hold  per channel: rises with ka, then holds `hold` ms, then falls with kr; one shared counter\n//                                                                                 state RGB = v, A = hold counter (ms)\n//   ka = 1 - exp(-dt / attack)  (attack 0 -> 1)        kr = 1 - exp(-dt / release)  (release 0 -> 1)\n//   dt = min(max(dt_ms, 0), 250)\n//\n// Seeding: the follower / gate is replaced by this draw's source while `reseed` is 1 (the patcher holds it for three\n// draws after load and after a reset), while bypass_gate is 1, and for any texel whose fed-back state is not finite\n// (abs(x) < 1e30 is false for NaN and Inf; `switch`, not `mix`, because mix(NaN, x, 1) is still NaN).\n// A change of `mode` does not re-seed: the first draw in a new mode reads the old mode's state layout (a one-draw\n// glitch; not observed in Max). No clamp anywhere in the state path (FR-009).\n// Names: `dt_ms` reaches the pix as a Param from the patcher's timer (never `t`); `floor` is a GenExpr operator, so the\n// Param is `floor_gain`. Compressor / Limiter (mode 3) arrives in Phase 3.\nParam dt_ms(16.667);\nParam mode(0.0);\nParam attack(10.0);\nParam release(250.0);\nParam hold(100.0);\nParam threshold(0.5);\nParam hysteresis(0.1);\nParam ratio(4.0);\nParam floor_gain(0.0);\nParam reseed(0.0);\nParam bypass_gate(0.0);\n\ndtc = min(max(dt_ms, 0.0), 250.0);\nka = switch(attack > 0.0, 1.0 - exp(0.0 - dtc / max(attack, 0.001)), 1.0);\nkr = switch(release > 0.0, 1.0 - exp(0.0 - dtc / max(release, 0.001)), 1.0);\nismode_gate = switch(abs(mode - 1.0) < 0.5, 1.0, 0.0);\nismode_peak = switch(abs(mode - 2.0) < 0.5, 1.0, 0.0);\n\nsrcv = sample(in2, norm);\nxr = switch(abs(srcv.x) < 1e30, srcv.x, 0.0);\nxg = switch(abs(srcv.y) < 1e30, srcv.y, 0.0);\nxb = switch(abs(srcv.z) < 1e30, srcv.z, 0.0);\nxl = 0.2126 * xr + 0.7152 * xg + 0.0722 * xb;\n\npv = nearest(in3, norm);\npr = pv.x;\npg = pv.y;\npb = pv.z;\npa = pv.w;\ngood = switch(abs(pr) < 1e30, 1.0, 0.0) * switch(abs(pg) < 1e30, 1.0, 0.0) * switch(abs(pb) < 1e30, 1.0, 0.0) * switch(abs(pa) < 1e30, 1.0, 0.0);\nseed = max(max(1.0 - good, switch(reseed >= 0.5, 1.0, 0.0)), switch(bypass_gate >= 0.5, 1.0, 0.0));\n\n// ---- Slew\nsr = switch(seed >= 0.5, xr, pr + switch(xr > pr, ka, kr) * (xr - pr));\nsg = switch(seed >= 0.5, xg, pg + switch(xg > pg, ka, kr) * (xg - pg));\nsb = switch(seed >= 0.5, xb, pb + switch(xb > pb, ka, kr) * (xb - pb));\n\n// ---- Peak hold: a channel that is at or below the input rises; the counter restarts on any rise\nrose_r = switch(xr >= pr, 1.0, 0.0);\nrose_g = switch(xg >= pg, 1.0, 0.0);\nrose_b = switch(xb >= pb, 1.0, 0.0);\nrose = max(max(rose_r, rose_g), rose_b);\nca = switch(rose >= 0.5, hold, max(switch(pa > 0.0, pa - dtc, pa), 0.0));\nfalls = (1.0 - rose) * switch(ca <= 0.0, 1.0, 0.0);\nqr = pr + rose_r * ka * (xr - pr) + falls * kr * (xr - pr);\nqg = pg + rose_g * ka * (xg - pg) + falls * kr * (xg - pg);\nqb = pb + rose_b * ka * (xb - pb) + falls * kr * (xb - pb);\nqr = switch(seed >= 0.5, xr, qr);\nqg = switch(seed >= 0.5, xg, qg);\nqb = switch(seed >= 0.5, xb, qb);\nca = switch(seed >= 0.5, hold, ca);\n\n// ---- Gate / Expander (state R = g, G = flag, B = L, A = hold counter)\nopen_thr = threshold + hysteresis * 0.5;\nclose_thr = max(threshold - hysteresis * 0.5, 0.0);\nopen_now = switch(xl >= open_thr, 1.0, 0.0);\nin_band = switch(pg > 0.0, 1.0, 0.0) * switch(xl >= close_thr, 1.0, 0.0);\nticking = switch(pg > 0.0, 1.0, 0.0) * switch(pa > 0.0, 1.0, 0.0);\ngflag = max(max(open_now, in_band), ticking);\ngflag = switch(seed >= 0.5, open_now, gflag);\nga = switch(max(open_now, in_band) >= 0.5, hold, max(switch(ticking >= 0.5, pa - dtc, pa), 0.0));\nga = switch(seed >= 0.5, open_now * hold, ga);\ngg = switch(seed >= 0.5, gflag, pr + switch(gflag > pr, ka, kr) * (gflag - pr));\ncgain = pow(max(xl, 0.000001) / max(threshold, 0.000001), max(ratio - 1.0, 0.0));\ncgain = max(min(cgain, 1.0), floor_gain);\ncgain = switch(xl <= 0.0, floor_gain, cgain);\nmult = cgain + gg * (1.0 - cgain);\n\n// ---- per mode selection\nvr = switch(ismode_peak >= 0.5, qr, sr);\nvg = switch(ismode_peak >= 0.5, qg, sg);\nvb = switch(ismode_peak >= 0.5, qb, sb);\nlv = 0.2126 * vr + 0.7152 * vg + 0.0722 * vb;\n\nor_ = switch(ismode_gate >= 0.5, xr * mult, vr);\nog = switch(ismode_gate >= 0.5, xg * mult, vg);\nob = switch(ismode_gate >= 0.5, xb * mult, vb);\nol = switch(ismode_gate >= 0.5, xl, lv);\noflag = switch(ismode_gate >= 0.5, gflag, 0.0);\n\nsa = switch(ismode_gate >= 0.5, ga, switch(ismode_peak >= 0.5, ca, 0.0));\nst_r = switch(ismode_gate >= 0.5, gg, vr);\nst_g = switch(ismode_gate >= 0.5, gflag, vg);\nst_b = switch(ismode_gate >= 0.5, xl, vb);\n\nout1 = mix(vec(or_, og, ob, 1.0), srcv, bypass_gate);\nout2 = mix(vec(ol, ol, ol, 1.0), srcv, bypass_gate);\nout3 = mix(vec(oflag, oflag, oflag, 1.0), srcv, bypass_gate);\nout4 = vec(st_r, st_g, st_b, sa);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -504,7 +510,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						991.5,
 						100.0,
 						56.0,
 						22.0
@@ -536,17 +542,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						760.0,
+						771.5,
 						260.0,
-						154.0,
-						96.0
+						190.0,
+						150.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						154.0,
-						96.0
+						190.0,
+						150.0
 					],
 					"proportion": 0.5
 				}
@@ -560,7 +566,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						991.5,
 						200.0,
 						80.0,
 						21.0
@@ -592,7 +598,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						991.5,
 						232.0,
 						5.0,
 						5.0
@@ -624,7 +630,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						991.5,
 						244.0,
 						5.0,
 						5.0
@@ -649,7 +655,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						20.0,
 						60.0,
 						22.0
@@ -667,7 +673,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						50.0,
 						180.0,
 						22.0
@@ -688,7 +694,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						110.0,
 						80.0,
 						22.0
@@ -707,7 +713,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						140.0,
 						60.0,
 						22.0
@@ -725,7 +731,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						170.0,
 						80.0,
 						22.0
@@ -743,7 +749,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						200.0,
 						100.0,
 						22.0
@@ -795,67 +801,60 @@
 			{
 				"box": {
 					"id": "obj-20",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Rise time constant in milliseconds: how fast a pixel follows its input upward. 0 = at once. Reaches 63% of a step in this time",
+					"hint": "Slew: each channel follows its input with an attack and a release. Gate: a luma gate with hysteresis and hold scales the source (an expander when Ratio is low). Peak hold: rises, holds, then falls",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"outlettype": [
+						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::attack",
+					"param_connect": "#0_dynamics_state::mode",
 					"parameter_enable": 1,
 					"patching_rect": [
-						46.5,
+						30.0,
 						250.0,
-						27.0,
-						43.0
+						60.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						4.0,
-						38.0,
-						27.0,
-						43.0
+						0.0,
+						52.0,
+						45.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
+							"parameter_enum": [
+								"Slew",
+								"Gate",
+								"Peak hold"
+							],
 							"parameter_initial": [
-								10.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "attack",
-							"parameter_mmax": 2000.0,
+							"parameter_longname": "mode",
+							"parameter_mmax": 2.0,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "attack",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_modmode": 0,
+							"parameter_shortname": "mode",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "attack"
+					"varname": "mode"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-21",
 					"maxclass": "attrui",
-					"attr": "attack",
+					"attr": "mode",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -891,9 +890,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Attack",
+					"text": "Mode",
 					"textjustification": 1,
-					"varname": "lbl_attack"
+					"varname": "lbl_mode"
 				}
 			},
 			{
@@ -907,14 +906,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Fall time constant in milliseconds: how fast a pixel follows its input downward. 0 = at once",
+					"hint": "Rise time constant in milliseconds: how fast a pixel follows its input upward. 0 = at once. Reaches 63% of a step in this time",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::release",
+					"param_connect": "#0_dynamics_state::attack",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -935,15 +934,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								250.0
+								10.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "release",
-							"parameter_mmax": 5000.0,
+							"parameter_longname": "attack",
+							"parameter_mmax": 2000.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "release",
+							"parameter_shortname": "attack",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -952,14 +951,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "release"
+					"varname": "attack"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-24",
 					"maxclass": "attrui",
-					"attr": "release",
+					"attr": "attack",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -995,6 +994,110 @@
 						50.0,
 						18.0
 					],
+					"text": "Attack",
+					"textjustification": 1,
+					"varname": "lbl_attack"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-26",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Fall time constant in milliseconds: how fast a pixel follows its input downward. 0 = at once",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::release",
+					"parameter_enable": 1,
+					"patching_rect": [
+						190.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								250.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "release",
+							"parameter_mmax": 5000.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "release",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "release"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
+					"maxclass": "attrui",
+					"attr": "release",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						170.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-28",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						179.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						20.0,
+						50.0,
+						18.0
+					],
 					"text": "Release",
 					"textjustification": 1,
 					"varname": "lbl_release"
@@ -1002,7 +1105,527 @@
 			},
 			{
 				"box": {
-					"id": "obj-26",
+					"id": "obj-29",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Gate and Peak hold: milliseconds the gate stays open after the level last reached the open threshold (Gate) or the peak stays put (Peak hold) before the release starts",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::hold",
+					"parameter_enable": 1,
+					"patching_rect": [
+						262.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								100.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "hold",
+							"parameter_mmax": 2000.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "hold",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "hold"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-30",
+					"maxclass": "attrui",
+					"attr": "hold",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						242.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-31",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						251.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Hold",
+					"textjustification": 1,
+					"varname": "lbl_hold"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-32",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::threshold",
+					"parameter_enable": 1,
+					"patching_rect": [
+						334.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						152.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.5
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "threshold",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "threshold",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "threshold"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-33",
+					"maxclass": "attrui",
+					"attr": "threshold",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-34",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						323.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						140.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Threshold",
+					"textjustification": 1,
+					"varname": "lbl_threshold"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-35",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Gate: total width of the band around Threshold. Opens above Threshold + half, closes below Threshold - half",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::hysteresis",
+					"parameter_enable": 1,
+					"patching_rect": [
+						406.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						100.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.1
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "hysteresis",
+							"parameter_mmax": 0.5,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "hysteresis",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "hysteresis"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-36",
+					"maxclass": "attrui",
+					"attr": "hysteresis",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						386.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-37",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						395.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-7.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Hysteresis",
+					"textjustification": 1,
+					"varname": "lbl_hysteresis"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-38",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). 100 behaves as a hard gate",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::ratio",
+					"parameter_enable": 1,
+					"patching_rect": [
+						478.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						100.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								4.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "ratio",
+							"parameter_mmax": 100.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "ratio",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "ratio"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-39",
+					"maxclass": "attrui",
+					"attr": "ratio",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						467.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Ratio",
+					"textjustification": 1,
+					"varname": "lbl_ratio"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::floor_gain",
+					"parameter_enable": 1,
+					"patching_rect": [
+						550.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						100.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "floor_gain",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "floor_gain",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "floor_gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-42",
+					"maxclass": "attrui",
+					"attr": "floor_gain",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-43",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Floor",
+					"textjustification": 1,
+					"varname": "lbl_floor_gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1013,13 +1636,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						980.0,
+						991.5,
 						130.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						132.0,
+						168.0,
 						5.0,
 						18.0,
 						12.0
@@ -1030,7 +1653,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-27",
+					"id": "obj-45",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1038,7 +1661,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						991.5,
 						160.0,
 						131.0,
 						22.0
@@ -1116,7 +1739,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						118.0,
-						56.0,
+						118.0,
 						28.0,
 						28.0
 					],
@@ -1141,7 +1764,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						107.0,
-						38.0,
+						100.0,
 						50.0,
 						18.0
 					],
@@ -1507,11 +2130,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-26",
+						"obj-44",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-45",
 						0
 					]
 				}
@@ -1519,7 +2142,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-27",
+						"obj-45",
 						0
 					],
 					"destination": [
@@ -1687,6 +2310,222 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						2
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-26",
+						0
+					],
+					"destination": [
+						"obj-27",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						3
+					],
+					"destination": [
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						0
+					],
+					"destination": [
+						"obj-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						4
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-33",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						5
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-36",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						7
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -1712,7 +2551,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						2
+						8
 					],
 					"destination": [
 						"obj-raw-3",
@@ -1939,13 +2778,43 @@
 		],
 		"parameters": {
 			"obj-20": [
+				"mode",
+				"mode",
+				0
+			],
+			"obj-23": [
 				"attack",
 				"attack",
 				0
 			],
-			"obj-23": [
+			"obj-26": [
 				"release",
 				"release",
+				0
+			],
+			"obj-29": [
+				"hold",
+				"hold",
+				0
+			],
+			"obj-32": [
+				"threshold",
+				"threshold",
+				0
+			],
+			"obj-35": [
+				"hysteresis",
+				"hysteresis",
+				0
+			],
+			"obj-38": [
+				"ratio",
+				"ratio",
+				0
+			],
+			"obj-41": [
+				"floor_gain",
+				"floor_gain",
 				0
 			],
 			"parameterbanks": {
