@@ -7,6 +7,54 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 **Gate convention for this list:** a gate ticked here was decided by Matt on the date shown (from the spec). An unticked `[GATE]` is open and is Matt's decision; nothing here decides it. **Bench and contract-bench runs need Matt's go, one named test, `-q`** (CLAUDE.md). Without asking, only the mirror's own tests may run: `tests/run.sh -q tests/modules/wavetable`, for the thing just changed.
 
+## Worker brief (for an omp subagent: read this first, it overrides nothing in the spec)
+
+**Scope: Phase 0 only.** Tasks T016 to T020 (reads; T018 reads the installed Vsynth package, read-only) and T021 to T027 (mirror and tests). Stop at the Phase 0 checkpoint and report. Every other task is **MATT** (needs Max, a bench go, a live look or a decision) or **LEAD** (shared files) and is not yours. T007 to T015 are decided by the table below; do not wait on Matt for them.
+
+**Owned paths (create and edit only these):** `tests/modules/wavetable/wavetable_mirror.py`, `tests/modules/wavetable/test_wavetable.py`. Everything else is read-only. **Never touch:** `src/f_modules/menu.py`, `README.md`, `docs/`, anything generated (`package/`), `.specify/gates.md`, `.specify/plan.md`, `spec.md`, `plan.md`, this file's checkboxes, any other module's folder, the installed Vsynth or Max packages (read only). No `git add` or `git commit`.
+
+**Only commands you may run:** reading (`rg`, `sed -n`, `ls`, `python3 -m json.tool` on the installed `.maxpat` files) and, from `/Users/matt/Github/f_`, `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`. No bench, no `build/` scripts, no installs.
+
+**Rules.** (1) The table below is binding for this run; for a question it does not cover, take the safest default, record it as `needs_decision` with the options, and continue. (2) Expected values come from the spec's closed forms or the formulas below, never from your own mirror; each test's docstring names its spec scenario (for example `US1-1`). (3) The Vsynth facts in the spec are claims from an offline read: **verify whether they agree** with `vs_wfg_3.maxpat` and `vs_wfg3.genjit` and report any difference as a finding. (4) The trace of `vs_newTime` and `vs_sync` (T018) is read-only and goes in your reply, not in a file. (5) Hard-wrap every file at 100 columns.
+
+**Done when:** the test file passes; every mirror-checkable scenario of US1 to US8 has a test; tolerances are in the test header; your reply lists files written, the test result line, the T018 trace (which pix inlet maps to which gen `in N`, and how `vs_newTime` and `vs_sync` produce `time`) in at most ten lines, the T019 bypass finding in two lines, and every `needs_decision`.
+
+**Run note (2026-11-25):** when this list is worked through the omp harness (`f_omp_runs/phase0-1`), the harness brief's paths and commands replace the owned paths and commands above; the Decisions table and the Formulas block stay binding. The omp wave covers T021 to T027 only. **T018 (the `vs_newTime` and `vs_sync` trace of the installed Vsynth package) and the other reads are done directly by the lead**; the harness workers read only the repo snapshot.
+
+## Decisions (Claude's recommendations, CONFIRMED by Matt 2026-11-25)
+
+| Gate | Recommendation | Reverse it if |
+|---|---|---|
+| G9 | `harmonics` default 16, maximum 64; amplitude `a_k = max(texel k-1, 0)` (no signed amplitudes, no per-harmonic phase); texels past the table width read 0; sum normalized by `sum(a_k)` over the active harmonics (floor 1e-6), so the wave stays in -1..1 | the mirror shows a problem |
+| G10 | wrapped linear read as the spec; `position` clamps (no wrap option in v1); no seam crossfade in v1, document the seam | Matt wants either |
+| G11 | stripes with `rotation`, aspect-correct, as `vs_wfg_3`; no radial `coord` in v1 | Matt pulls radial in |
+| G12 | built-in table of four frames sine, triangle, saw, pulse (duty 0.5), `position` 0 to 1 scans them with linear interpolation | n/a |
+| G13 | **dedicated inlets**, order in0 table A (with control messages), in1 table B, in2 position mod, in3 FM, in4 PM, in5 PWM, each optional one behind its own `vs_inState` with the black fallback (modulation 0). Matt's decided G5 and G8 already gave position mod and table B their own inlets. The tagged-texture alternative is dropped for v1 | the inlet count proves unworkable in the builder |
+| G15 | use the `vs_inState` flag, accept about 180 ms lag, document it | n/a |
+| G16 | `float32` tables recommended and documented; x is always the wave axis; no `table axis` menu (rotate upstream) | n/a |
+| G17 | no anti-aliasing in v1; document it | n/a |
+| G18 | defaults `freq` 6, `fm` 0, `pm` 0, `phase` 0, `rotation` 0, `position` 0, `blend` 0, `harmonics` 16, `pwm` 0, `table` unipolar; ranges via `vs_range` as `vs_wfg_3` (T018 reads them); `speed` and sync defaults as `vs_wfg_3` | n/a |
+| G19, G20, G21 | no cost target before the first bench; menu category Patterns (LEAD checks `menu.py` at T033); tiers as proposed | n/a |
+| Generator bypass (T015) | whatever the library's other self-sufficient generators do, found by T019; if they conflict, out0 black and out1 white | T019 shows a convention |
+
+**Formulas (closed forms; the mirror must show them and the tests must check them independently).**
+
+```
+x, y = aspect-correct coordinates, rotated by `rotation`; only the rotated x is used (as vs_wfg_3)
+p  = fract(x*freq*(1 + fm*in_fm) + pm*in_pm - phase + time)
+w  = clamp(0.5 + pwm*in_pwm, 0.02, 0.98)
+p' = p < w ? 0.5*p/w : 0.5 + 0.5*(p - w)/(1 - w)        # neutral pwm = 0 gives w = 0.5, p' = p
+table read, width W:  u = p'*W - 0.5; i0 = floor(u) mod W; i1 = (i0 + 1) mod W; t = u - floor(u)
+                      value = mix(T[i0], T[i1], t)             # wraps at both ends
+frame scan, height H: r = clamp(pos_eff, 0, 1)*(H - 1); mix of rows floor(r) and ceil(r)
+                      pos_eff = clamp(position + in_position_mod, 0, 1)
+blend:                v = mix(read(A), read(B), blend)         # blend ignored if B unconnected
+table menu:           bipolar: v = 0.5 + 0.5*v
+Additive:             s = sum_k a_k*sin(2*pi*k*p') / max(sum_k a_k, 1e-6), k = 1..harmonics
+                      v = 0.5 + 0.5*s
+out0 = clamp(v, 0, 1) (non-finite -> 0);  out1 = 1 - out0
+```
+
 ## Expected source layout
 
 ```
@@ -28,17 +76,17 @@ Decided (from the spec):
 - [x] T005 [GATE G5, G6] DECIDED (Matt, 2026-11-24): PWM is a phase warp, position modulation gets its own inlet; table values as given, output clamped 0..1, a `table` unipolar/bipolar menu.
 - [x] T006 [GATE G7, G8] DECIDED (Matt, 2026-11-24): `vs_newTime` and `vs_sync` as `vs_wfg_3` (frame-counted); an optional second table inlet with its own `vs_inState`, the dial named `blend`.
 
-Open gates (Matt decides):
+Open gates, now decided: Matt confirmed Claude's recommendations in the "Decisions" table above on 2026-11-25. Each is ticked below with that date. Workers build on the table and do not reopen these:
 
-- [ ] T007 [GATE G9] Additive mode: harmonic count and cap (placeholder default 16, max 64), normalization, signed amplitudes, `harmonics` above the table width.
-- [ ] T008 [GATE G10] Interpolation and wrap at the table ends; `position wrap` option; seam crossfade for non-periodic tables.
-- [ ] T009 [GATE G11] Orientation: stripes with `rotation` (proposed); whether a radial `coord` menu ships in v1.
-- [ ] T010 [GATE G12] Built-in default table: which frames and how many (proposed sine, triangle, saw, pulse).
-- [ ] T011 [GATE G13] Inlet set and polarity: dedicated inlets with black fallback (proposed) versus tagged textures for position mod and blend (`P-mod-textures`, `mod_inlets` `tag`).
-- [ ] T012 [GATE G15] Unconnected detection: use the `vs_inState` flag and accept the lag of about 180 ms (proposed).
-- [ ] T013 [GATE G16, G17] Table type and size (float32 recommended; x is always the wave axis; a `table axis` menu or an upstream rotate), and Additive anti-aliasing (none in v1, documented, proposed).
-- [ ] T014 [GATE G18] Dial set and ranges (`mode`, `freq`, `rotation`, `position`, `blend`, `harmonics`, `fm`, `pm`, `pwm`, `phase`, `speed`, `table`, sync controls) with `vs_wfg_3`'s `vs_range` values; defaults.
-- [ ] T015 [GATE G19, G20, G21] Cost target (set after the first bench); menu category (Patterns, proposed; `G-menu` stays open) and helpfile; verification tiers as proposed; and the generator's bypass result (a generator has no source; `f_lfo` and the dual-mode generators are the references; spec US8).
+- [x] T007 [GATE G9] Additive mode: harmonic count and cap (placeholder default 16, max 64), normalization, signed amplitudes, `harmonics` above the table width. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T008 [GATE G10] Interpolation and wrap at the table ends; `position wrap` option; seam crossfade for non-periodic tables. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T009 [GATE G11] Orientation: stripes with `rotation` (proposed); whether a radial `coord` menu ships in v1. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T010 [GATE G12] Built-in default table: which frames and how many (proposed sine, triangle, saw, pulse). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T011 [GATE G13] Inlet set and polarity: dedicated inlets with black fallback (proposed) versus tagged textures for position mod and blend (`P-mod-textures`, `mod_inlets` `tag`). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T012 [GATE G15] Unconnected detection: use the `vs_inState` flag and accept the lag of about 180 ms (proposed). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T013 [GATE G16, G17] Table type and size (float32 recommended; x is always the wave axis; a `table axis` menu or an upstream rotate), and Additive anti-aliasing (none in v1, documented, proposed). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T014 [GATE G18] Dial set and ranges (`mode`, `freq`, `rotation`, `position`, `blend`, `harmonics`, `fm`, `pm`, `pwm`, `phase`, `speed`, `table`, sync controls) with `vs_wfg_3`'s `vs_range` values; defaults. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T015 [GATE G19, G20, G21] Cost target (set after the first bench); menu category (Patterns, proposed; `G-menu` stays open) and helpfile; verification tiers as proposed; and the generator's bypass result (a generator has no source; `f_lfo` and the dual-mode generators are the references; spec US8). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
 
 Reads (record the source in the line when done; per the CLAUDE.md reference table):
 
@@ -50,13 +98,13 @@ Reads (record the source in the line when done; per the CLAUDE.md reference tabl
 
 Mirror:
 
-- [ ] T021 [US1] Write `tests/modules/wavetable/wavetable_mirror.py`: float32 table read with wrapped linear interpolation from two nearest taps at texel centers, aspect-correct stripes, `rotation`, phase `fract(x * freq * (1 + fm * in2) + pm * in3 - phase + time)` per `vs_wfg_3`.
-- [ ] T022 [US1] Write `tests/modules/wavetable/test_wavetable.py` read cases: a 4x1 table 0, 1, 0, 1 at `freq` 1 interpolates with wrap; a 128x1 sine table matches analytic stripes; `rotation` 90 runs stripes along the other axis. Tolerance set at the first run and recorded.
-- [ ] T023 [US2] Add frame scan to the mirror: `position` 0 and 1 equal the first and last frame, 0.5 the mix of two rows, a ramp texture on the position inlet gives per-pixel frames, clamped ends.
-- [ ] T024 [US3] Add Additive: a single 1 at texel k is a sine at k times the fundamental, two texels sum, `harmonics` caps the count; normalization per the T007 answer.
-- [ ] T025 [US4] Add FM, PM and the PWM phase warp (curve per T014): constant 0.5 on FM with `fm` 1 and `freq` 4 gives 6 stripes; PM from a ramp shifts the phase; PWM neutral gives the unwarped read; unconnected mods contribute nothing.
-- [ ] T026 [US5] Add `blend`: 0 is table A, 1 is table B, 0.5 the mean of the two reads; nothing on table B means `blend` has no effect; tables of different widths read at their own normalized coordinates.
-- [ ] T027 [US6] [US7] [US8] Add the built-in table (T010), outlet 1 equals `1 - outlet 0`, time wrap, `table` unipolar/bipolar mapping, NaN and out-of-range table texels contained, `position` out of 0..1 clamped.
+- [x] T021 [US1] Write `tests/modules/wavetable/wavetable_mirror.py`: float32 table read with wrapped linear interpolation from two nearest taps at texel centers, aspect-correct stripes, `rotation`, phase `fract(x * freq * (1 + fm * in2) + pm * in3 - phase + time)` per `vs_wfg_3`. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus three added tests; 28/28 pass via `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`, log tests/logs/20261125-104106-offline.log).
+- [x] T022 [US1] Write `tests/modules/wavetable/test_wavetable.py` read cases: a 4x1 table 0, 1, 0, 1 at `freq` 1 interpolates with wrap; a 128x1 sine table matches analytic stripes; `rotation` 90 runs stripes along the other axis. Tolerance set at the first run and recorded. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus three added tests; 28/28 pass via `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`, log tests/logs/20261125-104106-offline.log).
+- [x] T023 [US2] Add frame scan to the mirror: `position` 0 and 1 equal the first and last frame, 0.5 the mix of two rows, a ramp texture on the position inlet gives per-pixel frames, clamped ends. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus three added tests; 28/28 pass via `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`, log tests/logs/20261125-104106-offline.log).
+- [x] T024 [US3] Add Additive: a single 1 at texel k is a sine at k times the fundamental, two texels sum, `harmonics` caps the count; normalization per the T007 answer. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus three added tests; 28/28 pass via `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`, log tests/logs/20261125-104106-offline.log).
+- [x] T025 [US4] Add FM, PM and the PWM phase warp (curve per T014): constant 0.5 on FM with `fm` 1 and `freq` 4 gives 6 stripes; PM from a ramp shifts the phase; PWM neutral gives the unwarped read; unconnected mods contribute nothing. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus three added tests; 28/28 pass via `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`, log tests/logs/20261125-104106-offline.log).
+- [x] T026 [US5] Add `blend`: 0 is table A, 1 is table B, 0.5 the mean of the two reads; nothing on table B means `blend` has no effect; tables of different widths read at their own normalized coordinates. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus three added tests; 28/28 pass via `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`, log tests/logs/20261125-104106-offline.log).
+- [x] T027 [US6] [US7] [US8] Add the built-in table (T010), outlet 1 equals `1 - outlet 0`, time wrap, `table` unipolar/bipolar mapping, NaN and out-of-range table texels contained, `position` out of 0..1 clamped. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus three added tests; 28/28 pass via `tests/run.sh -q tests/modules/wavetable/test_wavetable.py`, log tests/logs/20261125-104106-offline.log).
 
 **Checkpoint (Block 1)**: `tests/run.sh -q tests/modules/wavetable` passes for US1 to US8 closed forms; T007, T010 to T015 answered; the `vs_newTime`/`vs_sync` trace is recorded.
 **Verify**: test: `tests/modules/wavetable/test_wavetable.py` (mirror only).

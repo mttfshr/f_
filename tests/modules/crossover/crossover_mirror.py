@@ -1,0 +1,222 @@
+"""
+crossover_mirror.py -- stage-decomposed NumPy mirror for the future f_crossover
+module (.specify/f_crossover/spec.md; no codebox exists yet, so every stage is a
+design: one function = one future codebox or pass, its docstring says what the
+codebox reads and writes).
+
+Design inputs (Decisions table of the module's tasks.md, confirmed by Matt
+2026-11-25, and the spec's gates):
+  - G2: a blur ladder, then differences; the coarsest level IS the low band.
+  - G3b: two crossover dials default -> three bands (high, mid, low = residual);
+    the mirror takes a LIST of n crossovers, so four bands is a list change.
+  - G10: the cascade blurs the previous level by the extra sigma
+    sqrt(s_k^2 - s_{k-1}^2). With the exact-Gaussian interface blur below this
+    ends equal to blurring the input directly, so no test depends on it.
+  - G11: s = sqrt(ln 2 / 2) / (pi * f) px, f = cycles / width_px, sigma clamped
+    to at least 1 px, dials ordered if crossed.
+  - G5/G8: dials in cycles per frame width; EQ gains are linear 0..2.
+
+Conventions chosen where the spec is silent (each flagged in the test file or
+the report's needs_decision):
+  - crossovers may arrive in any dial order; map_sigmas sorts small->large
+    sigma (the high band first). Equal dials therefore give a zero-width mid.
+  - the blur is an interface blur(img, sigma): an exact separable Gaussian,
+    float32, kernel radius ceil(4 sigma), weights normalized, both directions;
+    edge = mirror boundary (np.pad "symmetric": reflect about the edge texel's
+    centre, the Jitter G7 mirror) so no test depends on the later blur scheme.
+  - Split-mode out0 = high + mid + low accumulated in that order; EQ out0 =
+    gain_low*low + gain_mid*mid + gain_high*high clamped to 0..1 (FR-006).
+  - Alpha is 1 on every outlet (FR-009); only R,G,B are filtered (G12).
+
+bug values (mutations the tests must catch):
+  "mapping_constant" (0.25 instead of sqrt(ln 2 / 2) / pi),
+  "no_clamp_sigma"   (the 1 px sigma floor dropped),
+  "no_order"         (the given dial order kept, dials not ordered),
+  "band_sign"        (each band difference reversed),
+  "band_clamp"       (band outlets clamped to 0..1),
+  "eq_no_clamp"      (the out0 clamp missing),
+  "blur_axis"        (the vertical blur pass missing).
+"""
+import math
+
+import numpy as np
+
+import gpu_sim as g  # noqa: E402
+
+F32 = np.float32
+
+# G11 mapping constant: sqrt(ln 2 / 2) / pi = 0.187417... px per reciprocal
+# cycle per pixel, evaluated offline and pinned as a float32 literal (a codebox
+# would fold the same constant).
+K_HALF = F32(math.sqrt(math.log(2.0) / 2.0) / math.pi)
+
+
+def map_sigmas(crossovers, width_px, bug=None):
+    """Stage: the param-block conversion, once per frame, not per pixel.
+
+    Reads the render width and the crossover dials (cycles per frame width),
+    writes one blur sigma in px per ladder level. Returns the sigmas ordered
+    small -> large (high band first). The higher crossover must map to the
+    smaller sigma, so crossed dials are ordered here (G11).
+    """
+    f = [F32(c) / F32(width_px) for c in crossovers]   # cycles per pixel
+    s = []
+    for fi in f:
+        num = F32(0.25) if bug == "mapping_constant" else K_HALF
+        si = num / fi
+        if bug != "no_clamp_sigma":
+            si = F32(max(float(si), 1.0))              # G11: floor 1 px
+        s.append(si)
+    if bug != "no_order":
+        s = sorted(s)
+    return s
+
+
+def _sep_pass(tex, sigma, axis):
+    """One blur direction of the interface blur.
+
+    A future codebox (codebox_blur_h / codebox_blur_v): for each output texel,
+    a fixed symmetric window of 2r+1 taps (r = ceil(4 sigma)) along one axis,
+    Gaussian weights normalized to 1, every tap a read at a stated texel-centre
+    coordinate through gpu_sim.sample. The window reach past the frame reads
+    the mirror boundary: np.pad "symmetric", which reflects about the edge
+    texel's centre and does repeat the edge texel (the Jitter mirror
+    convention; G7). Kernel weights are computed in float64, normalized, then
+    cast to float32, as a GenExpr constant table would be.
+    """
+    n, m = tex.shape[:2]
+    r = int(np.ceil(6.0 * float(sigma)))               # 'at least 4 sigma' (the
+                                                       # brief); 6 sigma keeps the
+                                                       # sampled kernel's DFT
+                                                       # response within ~1e-6 of
+                                                       # the continuous Gaussian
+    d = np.arange(-r, r + 1)
+    w64 = np.exp(-0.5 * (d / float(sigma)) ** 2)
+    w64 /= w64.sum()
+    w = w64.astype(F32)
+    if axis == 1:
+        ptex = np.pad(tex, ((0, 0), (r, r), (0, 0)), mode="symmetric")
+        npad = m + 2 * r
+    else:
+        ptex = np.pad(tex, ((r, r), (0, 0), (0, 0)), mode="symmetric")
+        npad = n + 2 * r
+    _, _, cxi, cyi = g.grid(n, m)                      # integer texel indices
+    nx, ny = g.grid(n, m)[:2]
+    if axis == 1:
+        u_base = (cxi + F32(r + 0.5)) / F32(npad)
+        v = ny
+    else:
+        v_base = (cyi + F32(r + 0.5)) / F32(npad)
+        u = nx
+    acc = None
+    for i, tap in enumerate(range(-r, r + 1)):
+        if axis == 1:
+            uu = u_base + F32(tap) / F32(npad)
+            vv = v
+        else:
+            uu = u
+            vv = v_base + F32(tap) / F32(npad)
+        s = g.sample(ptex, uu, vv)
+        acc = w[i] * s if acc is None else (g.store_float32(acc) + w[i] * s)
+        # signed float32 accumulation each tap (a codebox's running sum); the
+        # tests pin a tap-by-tap accumulation against a whole-window sum in
+        # float64, so the accumulation ORDER inside _sep_pass cannot flip.
+    return g.store_float32(acc)
+
+
+def blur_rgb(img, sigma, bug=None):
+    """Stage: the ladder's interface blur(img, sigma).
+
+    Exact separable Gaussian on R,G,B (A is untouched), horizontal pass then
+    vertical pass. A sigma of 0 (equal dials, or a clamped pair) is the
+    identity: the ladder's band difference is then exactly zero.
+    """
+    out = img.astype(F32)
+    if float(sigma) < 1e-6:
+        return out
+    out = _sep_pass(out, sigma, 1)
+    if bug != "blur_axis":
+        out = _sep_pass(out, sigma, 0)
+    return out
+
+
+def ladder(src, crossovers, bug=None):
+    """Stage: the blur ladder and the signed bands (codebox_split).
+
+    Returns (bands, low): bands = [high, mid, ...] for the n crossovers (small
+    sigma first), low = the coarsest blur (the residual band). Each level
+    cascades from the previous at the quadrature extra sigma (G10); the band is
+    the previous level minus the new one, signed and unclamped (FR-005, G6).
+    """
+    sig = map_sigmas(crossovers, src.shape[1], bug)
+    rgb = src[..., :3].astype(F32)
+    bands = []
+    prev = rgb
+    prev_s = F32(0.0)
+    for s in sig:
+        se = np.sqrt(np.maximum(s * s - prev_s * prev_s, F32(0.0)))
+        lvl = blur_rgb(prev, se, bug)
+        if bug == "band_sign":
+            band = lvl - prev
+        else:
+            band = prev - lvl
+        if bug == "band_clamp":
+            band = np.clip(band, F32(0.0), F32(1.0)).astype(F32)
+        bands.append(band)
+        prev, prev_s = lvl, s
+    return bands, prev
+
+
+def eq_combine(bands, low, gains, bug=None):
+    """Stage: the EQ recombine (codebox_eq).
+
+    read the gain Params (one per band outlet); write out0, clamped to 0..1
+    (FR-006, G8). gains is a tuple of n+1 linear multipliers, low band first,
+    in the band order the ladder returns (..., low) reversed to the outlet
+    order: gains[0] weights the LOW band, gains[-1] the HIGH band. With the
+    default two crossovers the tuple is (gain_low, gain_mid, gain_high),
+    matching FR-006.
+    """
+    bands_low_high = list(bands) + [low]        # high ... low
+    rgb = None
+    for band, gain in zip(bands_low_high, reversed(list(gains))):
+        term = F32(gain) * band
+        rgb = term.astype(F32) if rgb is None else (rgb + term)
+    raw = rgb
+    if bug == "eq_no_clamp":
+        return raw.astype(F32)
+    return np.clip(raw, F32(0.0), F32(1.0)).astype(F32)
+
+
+def crossover(src, crossovers, gains=(1.0, 1.0, 1.0), mode="split",
+              bypass_gate=0.0, bug=None):
+    """One frame. src: (H, W, 4) float32. crossovers: the dial values in
+    cycles per frame width, any order. gains = (gain_low, gain_mid, gain_high).
+
+    Returns (out0, [high, mid, ..., low]); every outlet has alpha 1 (FR-009).
+    Split mode: out0 = high + mid + low accumulated in band order (FR-006),
+    which telescopes to the input (FR-002) whatever the blur.
+    EQ mode: out0 from eq_combine, clamped (FR-006).
+    Bypass: the source on out0 and on every band outlet (G14).
+    """
+    h, w = src.shape[:2]
+    if F32(bypass_gate) >= F32(0.5):
+        out0 = src.astype(F32)
+        return out0, [src[..., :3].astype(F32)] * len(crossovers)
+    bands, low = ladder(src, crossovers, bug)
+    if str(mode) == "eq":
+        rgb = eq_combine(bands, low, gains, bug)
+    else:
+        rgb = None
+        for band in list(bands) + [low]:
+            rgb = band.astype(F32) if rgb is None else (rgb + band)
+    out0 = np.zeros((h, w, 4), F32)
+    out0[..., :3] = rgb
+    out0[..., 3] = F32(1.0)
+    bands_out = []
+    for band in list(bands) + [low]:
+        full = np.zeros((h, w, 4), F32)
+        full[..., :3] = band
+        full[..., 3] = F32(1.0)
+        bands_out.append(full)
+    return out0, bands_out
