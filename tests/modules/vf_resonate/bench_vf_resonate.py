@@ -21,6 +21,10 @@ Phase 2 (Comb, 2026-11-25, T041): the rows after `test_bounded_over_extremes`. `
 still radius / taps, so radius 0.25 and taps 32 keep one pixel per step and `spacing` 3 puts the copies 3 pixels apart.
 The closed-form row reads the layer of an impulse straight from the spec (weights g^m / sum |g|^m), not from the mirror.
 
+Phase 3 (Streamline, 2026-11-25, T052): the rows from `test_streamline_*` on. `walk` 1 re-reads the field at every step
+(nearest, clamped); direction 0 reflects the one path through the pixel (the mirror's rule). TOL_PATH below is for the
+vortex row, where the path itself depends on the GPU's nearest field reads (a texel-edge flip moves a tap by a step).
+
 Run:  tests/bench.sh -q tests/modules/vf_resonate/bench_vf_resonate.py
 """
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
@@ -39,11 +43,12 @@ CODE = (_paths.REPO / "src" / "f_vf_resonate" / "codebox_resonate.gen").read_tex
 H, W = 32, 128
 TOL = 1e-4
 TOL_FRAC = 3e-3
+TOL_PATH_MEAN = 2e-3    # Streamline on a vortex: mean |GPU - nearest-tap mirror| (path flips make a max meaningless); inferred, to calibrate
 TOL_NEAREST = 1.5e-2   # vortex row: nearest-tap model, measured 7.2e-3 on 2026-11-25 (inferred mechanism), 2x margin
 
 # every codebox Param, at the definition's values except radius 0.25 (one pixel per tap at W = 128), jitter 0 and
 # gain 1 (the layer shows in the composite)
-BASE = {"kernel": 0.0, "spacing": 3.0, "echoes": 4.0, "echo_decay": 0.5,
+BASE = {"kernel": 0.0, "walk": 0.0, "spacing": 3.0, "echoes": 4.0, "echo_decay": 0.5,
         "radius": 0.25, "taps": 32.0, "freq": 4.0, "decay": 2.0, "phase": 0.0, "direction": 0.0, "angle": 0.0,
         "jitter": 0.0, "color_mix": 0.0, "gain": 1.0, "mix_pct": 100.0, "src_vecfield": 0.0, "bypass_gate": 0.0}
 
@@ -113,7 +118,8 @@ def mirror(src, field=None, **deltas):
     p.update(deltas)
     p["phase"] = 2.0 * np.pi * p["phase"]             # the dial is cycles, the mirror radians
     kernel = "comb" if p.pop("kernel") >= 0.5 else "resonant"
-    return resonate(src, field, kernel=kernel, walk="straight", **p)
+    walk = "streamline" if p.pop("walk") >= 0.5 else "straight"
+    return resonate(src, field, kernel=kernel, walk=walk, **p)
 
 
 def mirror_nearest(src, field=None, **deltas):
@@ -381,6 +387,66 @@ def test_comb_bounded_over_extremes():
         _, layer = gpu(src, kernel=1.0, jitter=1.0, **d)
         check(f"comb finite {d}", float(not np.isfinite(layer).all()), 0.0)
         check(f"comb within the bound {d}", float(max(0.0, float(np.abs(layer[..., :3]).max()) - bound)), 0.0)
+
+
+# --- Phase 3: the Streamline walk (US3) ------------------------------------------------------------------
+
+def test_streamline_equals_straight_in_a_uniform_field():
+    """FR-005 / US3: in a uniform field the streamline is the straight line. Whole-pixel steps (field (1, 0)) exact;
+    a field (0.6, -0.8) at fractional taps within TOL_FRAC; both kernels, all directions."""
+    src = noise()
+    for label, f, tol in (("axis field", vec_tex(1.0, 0.0), TOL), ("oblique field", vec_tex(0.6, -0.8), TOL_FRAC)):
+        for kern in (0.0, 1.0):
+            for d in (0.0, 1.0, 2.0):
+                a = gpu(src, f, src_vecfield=1.0, kernel=kern, direction=d, walk=0.0)[1]
+                b = gpu(src, f, src_vecfield=1.0, kernel=kern, direction=d, walk=1.0)[1]
+                check(f"{label}, kernel {int(kern)}, direction {int(d)}: Streamline vs Straight", mx(a, b), tol)
+
+
+def test_streamline_vs_mirror_uniform():
+    """The Streamline code path against the mirror where the answer is exact: an axis field, whole-pixel steps."""
+    f = vec_tex(1.0, 0.0)
+    both("streamline, resonant, impulse", impulse(), f, walk=1.0, src_vecfield=1.0)
+    both("streamline, resonant, noise, forward", noise(), f, walk=1.0, src_vecfield=1.0, direction=1.0)
+    both("streamline, comb, noise", noise(), f, walk=1.0, src_vecfield=1.0, kernel=1.0)
+    both("streamline, comb, impulse, backward", impulse(), f, walk=1.0, src_vecfield=1.0, kernel=1.0, direction=2.0)
+    both("streamline with no field = angle fallback", noise(), walk=1.0, angle=30.0, tol=TOL_FRAC)
+    both("streamline, comb, no field, angle 90", noise(), walk=1.0, kernel=1.0, angle=90.0)
+
+
+def test_streamline_on_a_vortex():
+    """US3-2 / US3-3 (the second by Matt's look): the path bends with the field, so Streamline differs from Straight;
+    the output is finite and inside the G10 bound; the mirror (nearest-tap model, the path from nearest field reads)
+    agrees on average. The max is reported, not gated: a GPU texel-edge flip in the path moves one tap by a step."""
+    src, vort = noise(), vortex_tex()
+    comp, layer = gpu(src, vort, src_vecfield=1.0, walk=1.0, radius=0.3)
+    straight = gpu(src, vort, src_vecfield=1.0, walk=0.0, radius=0.3)[1]
+    check("Streamline differs from Straight on a vortex", float(not mx(layer, straight) >= 1e-2), 0.0)
+    check("finite", float(not np.isfinite(layer).all()), 0.0)
+    check("inside the bound", float(max(0.0, float(np.abs(layer[..., :3]).max()) - float(src[..., :3].max()))), 1e-4)
+    ref = mirror_nearest(src, vort, src_vecfield=1.0, walk=1.0, radius=0.3)
+    err = np.abs(layer.astype(np.float64) - ref[1])
+    note("vortex Streamline vs nearest-tap mirror: max", float(err.max()))
+    note("vortex Streamline vs nearest-tap mirror: share of texels over 1e-2", float((err.max(axis=2) > 1e-2).mean()))
+    check("vortex Streamline vs nearest-tap mirror: mean", float(err.mean()), TOL_PATH_MEAN)
+
+
+def test_streamline_bounded_over_extremes():
+    src, vort = noise(13), vortex_tex()
+    bound = float(np.abs(src[..., :3]).max()) + 1e-4
+    for d in (dict(), dict(kernel=1.0, echoes=16.0, spacing=16.0), dict(taps=64.0, freq=16.0, decay=0.0),
+              dict(taps=4.0, direction=1.0), dict(kernel=1.0, echo_decay=-1.0, echoes=16.0, spacing=8.0),
+              dict(radius=0.0)):
+        _, layer = gpu(src, vort, src_vecfield=1.0, walk=1.0, radius=d.pop("radius", 0.3), jitter=1.0, **d)
+        check(f"streamline finite {d}", float(not np.isfinite(layer).all()), 0.0)
+        check(f"streamline within the bound {d}", float(max(0.0, float(np.abs(layer[..., :3]).max()) - bound)), 0.0)
+
+
+def test_straight_ignores_nothing_it_should_not():
+    """Walk 0 is exactly the Phase 1 and 2 behavior: a Straight row from before, unchanged."""
+    cx, cy = W // 2, H // 2
+    _, layer = gpu(impulse(), kernel=1.0)
+    check("comb impulse still on the closed form with walk 0", float(np.abs(layer[cy, :, 0] - comb_expect(W, cx, 0.5, 4, 3)).max()), TOL)
 
 
 if __name__ == "__main__":

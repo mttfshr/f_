@@ -1,4 +1,4 @@
-// f_vf_resonate codebox, Phase 2: Straight walk, Resonant and Comb kernels (2026-11-25)
+// f_vf_resonate codebox, Phase 3: Straight and Streamline walks, Resonant and Comb kernels (2026-11-25)
 // in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected)
 // Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in
 // .specify/f_vf_resonate/tasks.md.
@@ -9,8 +9,12 @@
 // Kernel (Param `kernel`, 0 Resonant, 1 Comb) only changes three things in the one tap loop: how many
 // taps (N = taps, or M = echoes), where they sit (every step, or every `spacing` steps) and the weight
 // (h_i, or g^m with g = echo_decay) with its envelope term (e_i, or |g|^m). The comb is feedforward only
-// (G5, G11). Both are selected with mix(), branchless. Phase 3 (Streamline) re-reads the field inside
-// the loop; Phase 4 (mods) changes radius_eff and freq_eff in stage 2.
+// (G5, G11). Both are selected with mix(), branchless.
+// Walk (Param `walk`, 0 Straight, 1 Streamline): Straight reads the field once per pixel (loop A);
+// Streamline re-reads it at every step (loop B), nearest, clamped, and the path is the tap positions
+// (FR-005). Only one of the two loops runs: the other's bound is 1. Direction 0 on a Streamline
+// reflects the one path through the pixel (2 uv - p), as the mirror does; it is not a second walk.
+// Phase 4 (mods) changes radius_eff and freq_eff in stage 2.
 //
 // Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode="clamp" (G15), not clamp().
 // Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and
@@ -21,6 +25,7 @@ Param freq(4.0);
 Param decay(2.0);
 Param phase(0.0);
 Param kernel(0.0);
+Param walk(0.0);
 Param direction(0.0);
 Param angle(0.0);
 Param spacing(3.0);
@@ -58,6 +63,11 @@ echoes_n = clamp(floor(echoes + 0.5), 1.0, 16.0);
 spacing_n = clamp(floor(spacing + 0.5), 1.0, 16.0);
 is_comb = step(0.5, kernel);
 loop_n = mix(taps_n, echoes_n, is_comb);
+is_stream = step(0.5, walk);
+// Streamline advances one step per tap (Resonant) or per step between echoes (Comb)
+stream_steps = mix(taps_n - 1.0, (echoes_n - 1.0) * spacing_n, is_comb);
+loop_a_end = mix(loop_n, 1.0, is_stream);
+loop_b_end = mix(1.0, stream_steps + 1.0, is_stream);
 stride = mix(1.0, spacing_n, is_comb);
 // echo weight g^m = sign * |g|^m; |g|^m as exp(m log|g|) so g = 0 and negative g never reach pow()
 g_abs = max(abs(echo_decay), 0.00000000001);
@@ -79,7 +89,8 @@ env_sum = 0.0;
 
 // (4) taps i = 1 .. loop_n-1. Resonant: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase),
 // at i steps. Comb: |g|^m and g^m, at m * spacing steps.
-for (i = 1.0; i < loop_n; i += 1.0) {
+// Loop A, the Straight walk (loop bound 1 under Streamline: no iterations)
+for (i = 1.0; i < loop_a_end; i += 1.0) {
   e_res = exp(0.0 - decay * i / taps_n);
   h_res = e_res * cos(twopi * freq_eff * i / taps_n + phase_rad);
   e_comb = exp(i * log(g_abs));
@@ -97,6 +108,43 @@ for (i = 1.0; i < loop_n; i += 1.0) {
   accum_g = accum_g + sample(in1, fwd_uv, boundmode="clamp").y * wf + sample(in1, bwd_uv, boundmode="clamp").y * wb;
   accum_b = accum_b + sample(in1, fwd_uv, boundmode="clamp").z * wf + sample(in1, bwd_uv, boundmode="clamp").z * wb;
   env_sum = env_sum + e_i;
+}
+
+// (4b) Loop B, the Streamline walk: pos_0 = uv, pos_k = pos_{k-1} + v(pos_{k-1}) * radius_eff / N with the
+// field re-read at each new position (nearest, clamped; the same decode and `angle` fallback as stage 1).
+// A tap sits at every step (Resonant) or every `spacing`-th step (Comb): tap_flag; its index is k / stride.
+px = norm.x;
+py = norm.y;
+cur_fx = fx;
+cur_fy = fy;
+for (k = 1.0; k < loop_b_end; k += 1.0) {
+  px = px + cur_fx * radius_eff / taps_n;
+  py = py + cur_fy * radius_eff / taps_n;
+  rx = nearest(in2, vec(px, py), boundmode="clamp").x;
+  ry = nearest(in2, vec(px, py), boundmode="clamp").y;
+  ok_k = step(0.02, rx + ry) * step(0.5, src_vecfield);
+  cur_fx = mix(cos(ang), (rx - 0.5) * 2.0, ok_k);
+  cur_fy = mix(sin(ang), (ry - 0.5) * 2.0, ok_k);
+  tap_flag = 1.0 - min(mod(k, stride), 1.0);
+  m_idx = k / stride;
+  e_res = exp(0.0 - decay * m_idx / taps_n);
+  h_res = e_res * cos(twopi * freq_eff * m_idx / taps_n + phase_rad);
+  e_comb = exp(m_idx * log(g_abs));
+  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(m_idx, 2.0));
+  e_i = mix(e_res, e_comb, is_comb);
+  h_i = mix(h_res, h_comb, is_comb);
+  // jitter: a dither along the local step, in steps (0 is the exact path)
+  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + k * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;
+  sx = px + cur_fx * radius_eff / taps_n * jit;
+  sy = py + cur_fy * radius_eff / taps_n * jit;
+  fwd_uv = vec(sx, sy);
+  bwd_uv = vec(2.0 * norm.x - sx, 2.0 * norm.y - sy);
+  wf = h_i * fwd_weight * tap_flag;
+  wb = h_i * bwd_weight * tap_flag;
+  accum_r = accum_r + sample(in1, fwd_uv, boundmode="clamp").x * wf + sample(in1, bwd_uv, boundmode="clamp").x * wb;
+  accum_g = accum_g + sample(in1, fwd_uv, boundmode="clamp").y * wf + sample(in1, bwd_uv, boundmode="clamp").y * wb;
+  accum_b = accum_b + sample(in1, fwd_uv, boundmode="clamp").z * wf + sample(in1, bwd_uv, boundmode="clamp").z * wb;
+  env_sum = env_sum + e_i * tap_flag;
 }
 
 // (5) normalize by the envelope sum, never the signed sum (G10): >= 1, so no divide by zero and

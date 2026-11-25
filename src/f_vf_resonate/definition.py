@@ -6,9 +6,8 @@ filter: a resonant kernel (a decaying cosine, so edges shed fading ripples). Out
 outlet 1 the isolated signed layer (float32, unclamped; the composite is clamped 0..1). With no field on
 inlet 1 the `angle` dial supplies a uniform direction (G4). See .specify/f_vf_resonate/{spec,plan,tasks}.md.
 
-Phase 2 (2026-11-25): Straight walk, Resonant and Comb kernels (`kernel` menu), `direction` 0/1/2, `jitter`, `color_mix`, `gain`,
-`mix_pct`, bypass. The Streamline walk (Phase 3) and the radius / frequency mod
-inlets (Phase 4) are not built; the panel split is `G-ui-density`, decided after the first look, so the
+Phase 3 (2026-11-25): Straight and Streamline walks (`walk` menu), Resonant and Comb kernels (`kernel` menu), `direction` 0/1/2, `jitter`, `color_mix`, `gain`,
+`mix_pct`, bypass. The radius / frequency mod inlets (Phase 4) are not built; the panel split is `G-ui-density`, decided after the first look, so the
 panel is the builder's automatic layout and carries no overrides yet.
 
 One pix, `@type float32`, `@adapt 0` with the output following the render size (`render_dim`, NF-004).
@@ -31,7 +30,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 184,     # 15 controls: three rows; the real split is G-ui-density
+    "presentation_height": 184,     # 16 controls: three rows; the real split is G-ui-density
 
     # The signed layer needs float32 (G6); the output follows the render size (NF-004).
     "pix_attrs": "@adapt 0 @dim 256 256 @type float32",
@@ -53,8 +52,6 @@ patcher = {
     ],
 
     "params": [
-        {"name": "kernel",     "type": "text_button", "options": ["Reson", "Comb"], "default": 0, "label": "Kernel",
-         "hint": "Resonant: a decaying cosine, edges shed fading ripples. Comb: evenly spaced fading copies of an edge (feedforward echoes)"},
         {"name": "radius",     "type": "float", "min": 0.0,    "max": 0.3,   "default": 0.1,  "label": "Radius",
          "hint": "Reach of the walk in UV at field magnitude 1; the N taps spread over it"},
         {"name": "freq",       "type": "float", "min": 0.0,    "max": 16.0,  "default": 4.0,  "label": "Freq",
@@ -83,6 +80,10 @@ patcher = {
          "hint": "Layer intensity added to the source"},
         {"name": "mix_pct",    "type": "float", "widget": "numbox", "min": 0.0, "max": 100.0, "default": 100.0, "label": "Mix",
          "hint": "Blend toward the driven (source + layer) state. Internal Param named mix_pct (mix is a codebox operator)"},
+        {"name": "kernel",     "type": "text_button", "options": ["Reson", "Comb"], "default": 0, "label": "Kernel",
+         "hint": "Resonant: a decaying cosine, edges shed fading ripples. Comb: evenly spaced fading copies of an edge (feedforward echoes)"},
+        {"name": "walk",       "type": "text_button", "options": ["Straight", "Stream"], "default": 0, "label": "Walk",
+         "hint": "Straight: one field read per pixel, a line along it. Stream: the field is re-read at every step, so the taps follow the field's curves (the tap positions are the streamline; both sides are its reflection through the pixel)"},
         {"name": "src_vecfield", "type": "internal"},
         {"name": "bypass",     "type": "bypass"},
     ],
@@ -90,4 +91,9 @@ patcher = {
     "codebox": (_HERE / "codebox_resonate.gen").open().read(),
 }
 
-patcher["overrides"] = {}
+# The two mode buttons sit in the title bar (as f_weave's mode controls); the builder's default slot for a
+# text button falls outside this panel. The rest of the layout is the builder's grid, provisional (G-ui-density).
+patcher["overrides"] = {
+    "kernel.ctl": {"presentation_rect": [74.0, 2.0, 42.0, 16.0]},
+    "walk.ctl": {"presentation_rect": [118.0, 2.0, 46.0, 16.0]},
+}
