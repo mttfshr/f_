@@ -529,6 +529,11 @@ there, then the chapter-specific files for depth.
   field, time-axis effects, cross-synthesis, tuning macro, hard-sync bus, and the vector
   (oscilloscope) domain where audio tools are native. Matt wants to explore this further
   (2026-11-24).
+- **[cross_synthesis.md](cross_synthesis.md)** ⚪ — Section H of the above, fleshed out
+  (2026-11-24, offline, nothing run): spatial vocoder, mid/side for textures, convolution
+  as visual reverb, phase/magnitude swap and frequency shifter, with signal flows from
+  existing Vsynth parts, costs (inferred), the shared GPU-DFT / `jit.fft` infrastructure,
+  a ranking and a NumPy-first experiment.
 - **[f_util_audio_spectra.md](f_util_audio_spectra.md)** ⚪ — Audio spectral
   *character* extractor (energy/tilt/flatness/flux/bang), fixed 4-band split
   at musically meaningful crossovers, for post-mix/complex-soundscape input.
