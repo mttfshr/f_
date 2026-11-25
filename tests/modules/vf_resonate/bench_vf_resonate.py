@@ -17,6 +17,10 @@ Tolerances (all INFERRED, to be calibrated at the first run; each names its mech
             about 1.2e-4 per read worst case (jit-gen-codebox, sampling.md) summed over the taps with weights
             h_i / sum(e), whose absolute sum can reach about 2x; 3e-3 allowed.
 
+Phase 2 (Comb, 2026-11-25, T041): the rows after `test_bounded_over_extremes`. `kernel` 1 selects the comb; the step is
+still radius / taps, so radius 0.25 and taps 32 keep one pixel per step and `spacing` 3 puts the copies 3 pixels apart.
+The closed-form row reads the layer of an impulse straight from the spec (weights g^m / sum |g|^m), not from the mirror.
+
 Run:  tests/bench.sh -q tests/modules/vf_resonate/bench_vf_resonate.py
 """
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
@@ -39,7 +43,8 @@ TOL_NEAREST = 1.5e-2   # vortex row: nearest-tap model, measured 7.2e-3 on 2026-
 
 # every codebox Param, at the definition's values except radius 0.25 (one pixel per tap at W = 128), jitter 0 and
 # gain 1 (the layer shows in the composite)
-BASE = {"radius": 0.25, "taps": 32.0, "freq": 4.0, "decay": 2.0, "phase": 0.0, "direction": 0.0, "angle": 0.0,
+BASE = {"kernel": 0.0, "spacing": 3.0, "echoes": 4.0, "echo_decay": 0.5,
+        "radius": 0.25, "taps": 32.0, "freq": 4.0, "decay": 2.0, "phase": 0.0, "direction": 0.0, "angle": 0.0,
         "jitter": 0.0, "color_mix": 0.0, "gain": 1.0, "mix_pct": 100.0, "src_vecfield": 0.0, "bypass_gate": 0.0}
 
 
@@ -107,7 +112,8 @@ def mirror(src, field=None, **deltas):
     p = dict(BASE)
     p.update(deltas)
     p["phase"] = 2.0 * np.pi * p["phase"]             # the dial is cycles, the mirror radians
-    return resonate(src, field, kernel="resonant", walk="straight", **p)
+    kernel = "comb" if p.pop("kernel") >= 0.5 else "resonant"
+    return resonate(src, field, kernel=kernel, walk="straight", **p)
 
 
 def mirror_nearest(src, field=None, **deltas):
@@ -293,6 +299,88 @@ def test_bounded_over_extremes():
         _, layer = gpu(src, jitter=1.0, **d)
         check(f"finite {d}", float(not np.isfinite(layer).all()), 0.0)
         check(f"within the bound {d}", float(max(0.0, float(np.abs(layer[..., :3]).max()) - bound)), 0.0)
+
+
+# --- Phase 2: the Comb kernel (US2) ---------------------------------------------------------------------
+
+def comb_expect(width, cx, g, m_count, spacing, both_sides=True):
+    """The impulse's layer along the row, from the spec alone (G11): copy m at m * spacing pixels with weight g^m,
+    divided by sum |g|^m (the center once, every m >= 1 on each side when both sides)."""
+    ws = [g ** m for m in range(m_count)]
+    den = sum(abs(w) for w in ws) * (2 if both_sides else 1) - (1 if both_sides else 0)
+    row = np.zeros(width)
+    for m, w in enumerate(ws):
+        for sgn in ((1, -1) if both_sides else (1,)):
+            if m == 0 and sgn == -1:
+                continue
+            row[cx + sgn * m * spacing] += w / den
+    return row
+
+
+def test_comb_closed_form():
+    """US2-1 / T041: echoes 4, echo_decay 0.5, spacing 3 gives copies at 0, 3, 6, 9 pixels with weights
+    1, 0.5, 0.25, 0.125 over 2.75 (both sides), and nothing between them."""
+    cx, cy = W // 2, H // 2
+    _, layer = gpu(impulse(), kernel=1.0)
+    got = layer[cy, :, 0].astype(np.float64)
+    check("comb impulse row vs the closed form", float(np.abs(got - comb_expect(W, cx, 0.5, 4, 3)).max()), TOL)
+    check("comb: other rows are empty", float(np.abs(layer[0, :, :3]).max()), 1e-6)
+    _, fw = gpu(impulse(), kernel=1.0, direction=1.0)
+    check("comb forward row vs the closed form", float(np.abs(fw[cy, :, 0] - _one_way(W, cx, 0.5, 4, 3, -1)).max()), TOL)
+
+
+def _one_way(width, cx, g, m_count, spacing, sgn):
+    """Forward (+field) puts copy m of the impulse at pixel cx - m * spacing (the pixel reads c + m * spacing)."""
+    ws = [g ** m for m in range(m_count)]
+    den = sum(abs(w) for w in ws)
+    row = np.zeros(width)
+    for m, w in enumerate(ws):
+        row[cx + sgn * m * spacing] += w / den
+    return row
+
+
+def test_comb_negative_and_unit_decay():
+    """US2-2: echo_decay -0.5 alternates sign; US2-3: echo_decay 1 with echoes 8 stays bounded (a box of 8 copies)."""
+    cx, cy = W // 2, H // 2
+    _, neg = gpu(impulse(), kernel=1.0, echo_decay=-0.5)
+    row = neg[cy, :, 0].astype(np.float64)
+    check("negative decay: row vs the closed form", float(np.abs(row - comb_expect(W, cx, -0.5, 4, 3)).max()), TOL)
+    check("negative decay: copy 1 is negative", float(not row[cx + 3] < 0), 0.0)
+    _, one = gpu(impulse(), kernel=1.0, echo_decay=1.0, echoes=8.0)
+    row = one[cy, :, 0].astype(np.float64)
+    check("echo_decay 1, echoes 8: row vs the closed form", float(np.abs(row - comb_expect(W, cx, 1.0, 8, 3)).max()), TOL)
+    check("echo_decay 1: bounded by the source", float(max(0.0, float(np.abs(one[..., :3]).max()) - 1.0)), 1e-6)
+
+
+def test_comb_vs_mirror():
+    for label, kw in (("defaults", {}), ("forward", dict(direction=1.0)), ("backward", dict(direction=2.0)),
+                      ("echoes 16, spacing 16 (clamped at the edge)", dict(echoes=16.0, spacing=16.0)),
+                      ("echo_decay 0 (the source only)", dict(echo_decay=0.0)),
+                      ("echoes 1", dict(echoes=1.0)), ("negative decay", dict(echo_decay=-0.9))):
+        both(f"comb on noise, {label}", noise(), kernel=1.0, **kw)
+    both("comb, hard edge", hard_edge(), kernel=1.0, echoes=6.0, spacing=2.0)
+    both("comb, angle 30 (fractional)", noise(), kernel=1.0, angle=30.0, tol=TOL_FRAC)
+
+
+def test_comb_params_have_an_effect_and_resonant_ignores_them():
+    src = noise()
+    base = gpu(src, kernel=1.0)[1]
+    for k, v in (("spacing", 7.0), ("echoes", 9.0), ("echo_decay", -0.3)):
+        check(f"comb: {k} changes the output", float(not mx(gpu(src, kernel=1.0, **{k: v})[1], base) >= 1e-3), 0.0)
+    res = gpu(src)[1]
+    check("kernel changes the output", float(not mx(res, base) >= 1e-3), 0.0)
+    for k, v in (("spacing", 7.0), ("echoes", 9.0), ("echo_decay", -0.3)):
+        check(f"resonant: {k} is ignored", mx(gpu(src, **{k: v})[1], res), 0.0)
+
+
+def test_comb_bounded_over_extremes():
+    src = noise(11)
+    bound = float(np.abs(src[..., :3]).max()) + 1e-4
+    for d in (dict(echo_decay=1.0, echoes=16.0, spacing=16.0, radius=0.3), dict(echo_decay=-1.0, echoes=16.0),
+              dict(echo_decay=0.0), dict(echoes=1.0), dict(taps=4.0, spacing=16.0, radius=0.3, direction=1.0)):
+        _, layer = gpu(src, kernel=1.0, jitter=1.0, **d)
+        check(f"comb finite {d}", float(not np.isfinite(layer).all()), 0.0)
+        check(f"comb within the bound {d}", float(max(0.0, float(np.abs(layer[..., :3]).max()) - bound)), 0.0)
 
 
 if __name__ == "__main__":

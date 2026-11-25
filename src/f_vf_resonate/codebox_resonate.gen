@@ -1,4 +1,4 @@
-// f_vf_resonate codebox, Phase 1: Straight walk, Resonant kernel (2026-11-25)
+// f_vf_resonate codebox, Phase 2: Straight walk, Resonant and Comb kernels (2026-11-25)
 // in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected)
 // Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in
 // .specify/f_vf_resonate/tasks.md.
@@ -6,9 +6,11 @@
 // Stages: (1) field decode and the `angle` fallback, (2) step vector, (3) center tap,
 // (4) tap loop i = 1..N-1 with the resonant weights, (5) normalize by the envelope sum,
 // (6) color_mix, composite, bypass.
-// Phase 2 (Comb) adds a branch in stage 4 (tap positions every `spacing` steps, weight g^m,
-// denominator sum |g|^m); Phase 3 (Streamline) re-reads the field inside the loop;
-// Phase 4 (mods) changes radius_eff and freq_eff in stage 2. Nothing here needs restructuring.
+// Kernel (Param `kernel`, 0 Resonant, 1 Comb) only changes three things in the one tap loop: how many
+// taps (N = taps, or M = echoes), where they sit (every step, or every `spacing` steps) and the weight
+// (h_i, or g^m with g = echo_decay) with its envelope term (e_i, or |g|^m). The comb is feedforward only
+// (G5, G11). Both are selected with mix(), branchless. Phase 3 (Streamline) re-reads the field inside
+// the loop; Phase 4 (mods) changes radius_eff and freq_eff in stage 2.
 //
 // Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode="clamp" (G15), not clamp().
 // Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and
@@ -18,8 +20,12 @@ Param taps(32.0);
 Param freq(4.0);
 Param decay(2.0);
 Param phase(0.0);
+Param kernel(0.0);
 Param direction(0.0);
 Param angle(0.0);
+Param spacing(3.0);
+Param echoes(4.0);
+Param echo_decay(0.5);
 Param jitter(1.0);
 Param color_mix(0.0);
 Param gain(0.8);
@@ -47,6 +53,15 @@ fy = mix(sin(ang), (raw_y - 0.5) * 2.0, field_ok);
 taps_n = clamp(floor(taps + 0.5), 1.0, 64.0);
 radius_eff = clamp(radius, 0.0, 0.3);
 freq_eff = min(freq, taps_n * 0.5);
+// comb: M echoes every `spacing` steps (G11, G12); loop_n is the number of taps this kernel walks
+echoes_n = clamp(floor(echoes + 0.5), 1.0, 16.0);
+spacing_n = clamp(floor(spacing + 0.5), 1.0, 16.0);
+is_comb = step(0.5, kernel);
+loop_n = mix(taps_n, echoes_n, is_comb);
+stride = mix(1.0, spacing_n, is_comb);
+// echo weight g^m = sign * |g|^m; |g|^m as exp(m log|g|) so g = 0 and negative g never reach pow()
+g_abs = max(abs(echo_decay), 0.00000000001);
+g_neg = 1.0 - step(0.0, echo_decay);
 dx = fx * radius_eff / taps_n;
 dy = fy * radius_eff / taps_n;
 phase_rad = phase * twopi;
@@ -55,20 +70,25 @@ phase_rad = phase * twopi;
 fwd_weight = 1.0 - step(1.5, direction);
 bwd_weight = 1.0 - step(0.5, direction) + step(1.5, direction);
 
-// (3) center tap, i = 0: e_0 = 1, h_0 = cos(phase), counted once in every direction
-h0 = cos(phase_rad);
+// (3) center tap, i = 0: e_0 = 1, h_0 = cos(phase) (Comb: 1), counted once in every direction
+h0 = mix(cos(phase_rad), 1.0, is_comb);
 accum_r = h0 * src_r;
 accum_g = h0 * src_g;
 accum_b = h0 * src_b;
 env_sum = 0.0;
 
-// (4) taps i = 1 .. N-1: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase)
-for (i = 1.0; i < taps_n; i += 1.0) {
-  e_i = exp(0.0 - decay * i / taps_n);
-  h_i = e_i * cos(twopi * freq_eff * i / taps_n + phase_rad);
+// (4) taps i = 1 .. loop_n-1. Resonant: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase),
+// at i steps. Comb: |g|^m and g^m, at m * spacing steps.
+for (i = 1.0; i < loop_n; i += 1.0) {
+  e_res = exp(0.0 - decay * i / taps_n);
+  h_res = e_res * cos(twopi * freq_eff * i / taps_n + phase_rad);
+  e_comb = exp(i * log(g_abs));
+  h_comb = e_comb * (1.0 - 2.0 * g_neg * mod(i, 2.0));
+  e_i = mix(e_res, e_comb, is_comb);
+  h_i = mix(h_res, h_comb, is_comb);
   // jitter dithers the tap position by up to +-0.05 step (glow's hash); 0 is the exact FIR
   jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + i * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;
-  pos = i + jit;
+  pos = i * stride + jit;
   fwd_uv = vec(norm.x + dx * pos, norm.y + dy * pos);
   bwd_uv = vec(norm.x - dx * pos, norm.y - dy * pos);
   wf = h_i * fwd_weight;

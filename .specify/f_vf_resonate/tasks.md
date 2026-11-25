@@ -129,9 +129,9 @@ Mirror:
 **Goal**: US2.
 **Verify**: test: mirror impulse and comb frequency response; bench: GPU against mirror.
 
-- [ ] T040 [US2] Add the Comb branch (`spacing`, `echoes`, `echo_decay`) to the codebox and `definition.py`; rebuild and drift-check.
-- [ ] T041 [US2] Extend `bench_vf_resonate.py` with the impulse at `echoes` 4, `echo_decay` 0.5, `spacing` 3 (copies at 0, 3, 6, 9), negative `echo_decay`, and `echo_decay` 1 with `echoes` 8; ask Matt for a go.
-- [ ] T042 [US2] Matt, live: a real image through Comb; count the echoes; record the date.
+- [x] T040 [US2] BUILT 2026-11-25 (Claude offline; Phase 1 committed first as 7762df6): the Comb branch is in `codebox_resonate.gen` (Params `kernel`, `spacing`, `echoes`, `echo_decay`; one loop, `mix()` between the two kernels; |g|^m as exp(m log|g|) so no `pow()` of a negative or zero base) and `definition.py` (a `kernel` text button Reson/Comb, three numboxes; 15 controls on three rows, panel 190 x 184, layout provisional, `G-ui-density`); `build_patcher.py` wrote the patcher, `test_drift.py` 16/16 (`tests/logs/20261125-111309-offline.log`), `generate_menu.py --check` up to date. Compiled and run on the GPU 2026-11-25 (T041). Statement count about 85, inside the budget (counted by eye, not re-measured).
+- [x] T041 [US2] DONE 2026-11-25 (Claude ran, Matt's go): `bench_vf_resonate.py` 19/19, `tests/logs/20261125-111623-bench.log`. Comb impulse row matches the spec's closed form (copies at 0, 3, 6, 9 with 1, 0.5, 0.25, 0.125 over 2.75) at 1.1e-8, forward row 2.8e-8, negative decay and decay 1 with 8 echoes likewise; comb vs mirror 1e-7 at whole-pixel steps, 2e-4 at angle 30; Params take effect, Resonant ignores them, bounded at all extremes. Phase 1 rows still green.
+- [x] T042 [US2] DONE 2026-11-25 (live, Matt: "t042 passes"; what he looked at and the echo count were not given, per his message).
 
 **Checkpoint (Block 3)**: echo positions and weights match the mirror; the output stays bounded.
 
