@@ -25,7 +25,7 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 8. **`f_lfo`** (CPU LFO, Matt's, 2026-11-23): built, evolved live 2026-11-24 (Hz only, `shape`, `ripple`, steps, range menu); engine test and module bench pass, drift baselined, registered, helpfile and reference doc written; preflight Part 1 run 2026-11-24, Part 2 and Matt's remaining looks owed. Record: `.specify/f_lfo/spec.md` ("Current state"), `tasks.md`.
 
-9. **Four new modules** (`f_dynamics`, `f_crossover`, `f_wavetable`, `f_vf_resonate`; specced 2026-11-24): Phase 0 done 2026-11-25 (mirrors and tests landed, 31 / 21 / 28 / 26 pass; decisions confirmed by Matt; `f_crossover` spike and boundmode probe done). Phase 1: `f_vf_resonate` Phases 1 to 3 committed 2026-11-25 (bench 24/24, `tests/logs/20261125-112318-bench.log`; Phase 4 mods built, bench 30/30 (`20261125-113200-bench.log`), radius-ramp shape on sharp sources unexplained (tasks T061), contract bench clean for it, committed 00ec462; Phase 5 2026-11-25: reference doc, inventory rows and helpfile written (offline), cost bench run (log 20261125-115113, target is Matt's), preflight Part 2 and `test_gates.py` owed); not started for the other three. Records: `.specify/<module>/{spec,plan,tasks}.md`; omp run `../f_omp_runs/phase0-1`.
+9. **Four new modules** (`f_dynamics`, `f_crossover`, `f_wavetable`, `f_vf_resonate`; specced 2026-11-24): Phase 0 done 2026-11-25 (mirrors and tests landed, 31 / 21 / 28 / 26 pass; decisions confirmed by Matt; `f_crossover` spike and boundmode probe done). Phase 1: `f_vf_resonate` Phases 1 to 3 committed 2026-11-25 (bench 24/24, `tests/logs/20261125-112318-bench.log`; Phase 4 mods built, bench 30/30 (`20261125-113200-bench.log`), radius-ramp shape on sharp sources unexplained (tasks T061), contract bench clean for it, committed 00ec462; Phase 5 2026-11-25: reference doc, inventory rows and helpfile written (offline), cost bench run (log 20261125-115113; target 5 ms at 1080p, Matt), preflight Part 2 and `test_gates.py` owed); not started for the other three. Records: `.specify/<module>/{spec,plan,tasks}.md`; omp run `../f_omp_runs/phase0-1`.
 
 ## Next (Claude's lean; Matt decides)
 
@@ -43,7 +43,7 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 ## Owed to Matt
 
-- **`f_vf_resonate` Phase 5 (2026-11-25):** the cost target from the T073 table (G18); a look at the module and `package/help/f_vf_resonate.maxhelp` in Max (preflight Part 2); a go for `test_gates.py`.
+- **`f_vf_resonate` Phase 5 (2026-11-25):** a look at the module and `package/help/f_vf_resonate.maxhelp` in Max (preflight Part 2); a go for `test_gates.py`.
 - **Four new modules (2026-11-25):** a go for each Phase 1 bench run (one named test, `-q`); commit of two edits in `~/Github/agent-skills` (`omp-fanout/references/lessons.md`, `jit-gen-codebox/references/sampling.md`); `tests/build/test_gates.py` was not run this session (run with Matt's go before the commit that lands these records).
 
 - **`f_lfo` (2026-11-24):** Matt's live looks are done (preset recall, pill, two copies, outlets against `vs_lfo`: fine, Matt 2026-11-24). Preflight signed off (Matt, 2026-11-24). Owed: the ms cost (T053, left open on purpose); `.specify/f_lfo/tasks.md`.

@@ -159,7 +159,7 @@ Observed (Claude ran, Matt's go, 2026-11-25, `tests/logs/20261125-115113-bench.l
 | 1080p | Straight | 1.22 (1.22) | 2.10 (2.11) | 3.95 (3.96) |
 | 1080p | Streamline | 1.75 (1.75) | 3.25 (3.22) | 6.39 (6.35) |
 
-"<=" marks an upper bound at the bench's own per-frame floor (the pass was not GPU bound, so it is not resolved). Bypassed cost equals active cost: the loop still runs (G20). Cost grows about linearly with `taps`; Streamline costs about 1.5x Straight (one nearest field read per step). At the default `taps` 32: 1080p is 2.1 ms Straight and 3.3 ms Streamline per pass. Float32 against `char` was not measured. The cost target (G18, NF-002) is Matt's to set from this table. Do not compare with `f_vf_glow`'s 0.057 ms at 512 squared (a different, shorter loop).
+"<=" marks an upper bound at the bench's own per-frame floor (the pass was not GPU bound, so it is not resolved). Bypassed cost equals active cost: the loop still runs (G20). Cost grows about linearly with `taps`; Streamline costs about 1.5x Straight (one nearest field read per step). At the default `taps` 32: 1080p is 2.1 ms Straight and 3.3 ms Streamline per pass. Float32 against `char` was not measured. **Cost target (G18, NF-002; Matt, 2026-11-25): the library's whole-module budget, at most 5 ms at 1080p (the `f_tf_hatch` figure, M3 Max).** Against this table: default `taps` 32 passes on both walks (2.1 ms Straight, 3.3 ms Streamline); `taps` 64 passes on Straight (3.95 ms) and fails on Streamline (6.4 ms), so Streamline above about `taps` 48 is over budget (inferred from the linear growth, not measured). Do not compare with `f_vf_glow`'s 0.057 ms at 512 squared (a different, shorter loop).
 
 ---
 
