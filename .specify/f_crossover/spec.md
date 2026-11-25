@@ -3,7 +3,7 @@
 _Created: 2026-11-24_
 _Status: Draft, not yet built. Gates G1, G2, G3 (outlet count), G4, G5 (units), G6, G7, G8 decided by Matt 2026-11-24; the rest still open, plus one conflict in his G3 answer (G3b). Nothing here was tried in Max._
 _Origin: `ideas/audio_inspired_visual.md` section C ("a spatial crossover, then a spatial EQ"), raised with Matt 2026-11-24, with the crossover first and the EQ second. Grounded in offline reads of the installed Vsynth package (`~/Documents/Max 9/Packages/Vsynth/patchers/`: `vs_filter_lp2x`, `vs_filter_lp4x`, `vs_filter_hp4x`, `vs_filter_spat`, `vs_3bandsplit`, `vs_band_splitter`, `vs_convolve`, `vs_mixer_3`, `vs_vca`, `abstractions/vs_2xblur`, `abstractions/vs_bline`), `docs/vsynth-reference/module-inventory.md`, `docs/f-reference/f_tf_aniso_blur.md` and `docs/max-reference/intraframe_multipass_architecture.md`._
-_Folder note: this file sits in `.specify/f_spatial_eq/` because that was the placeholder name. Matt chose `f_crossover` (G1), so the folder should be renamed (`git mv .specify/f_spatial_eq .specify/f_crossover`) on his go; paths below already use the new name._
+_Folder: renamed from the placeholder `f_spatial_eq` to `f_crossover` on 2026-11-24 (Matt, G1)._
 
 A texture-in module that splits an image by **spatial frequency** (the pitch of the image: broad shapes versus fine detail), the way an audio crossover splits a signal into low, mid and high. Vsynth has no such split: `vs_3bandsplit` and `vs_band_splitter` split by luma value (tonal bands). The first deliverable is the crossover: bands out as textures, and the bands plus the sum reconstruct the input. The second is an EQ, a gain per band inside the same module, that recombines the bands.
 
