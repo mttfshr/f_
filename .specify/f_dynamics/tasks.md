@@ -7,6 +7,60 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 **Gate convention for this list:** a gate ticked here was decided by Matt on the date shown (taken from the spec). An unticked `[GATE]` is open: it is Matt's decision, with Claude's proposal in the spec; nothing in this file decides it. **Bench and contract-bench runs need Matt's go, one named test, `-q`** (CLAUDE.md). The only runs allowed without asking are the mirror's own tests, `tests/run.sh -q tests/modules/dynamics`, and those only for the thing just changed.
 
+## Worker brief (for an omp subagent: read this first, it overrides nothing in the spec)
+
+**Scope: Phase 0 only.** Tasks T005 to T012 (reads) and T020 to T025 (mirror and tests). Stop at the Phase 0 checkpoint and report. Every other task is **MATT** (needs Max, a bench go, a live look or a decision) or **LEAD** (shared files) and is not yours. T013 to T019 are decided by the Decisions table below; do not wait on Matt for them.
+
+**Owned paths (create and edit only these):** `tests/modules/dynamics/dynamics_mirror.py`, `tests/modules/dynamics/test_dynamics.py`. Everything else is read-only. **Never touch:** `src/f_modules/menu.py`, `README.md`, `docs/`, anything generated (`package/`), `.specify/gates.md`, `.specify/plan.md`, `spec.md`, `plan.md`, this file's checkboxes, any other module's folder, the installed Vsynth or Max packages. No `git add` or `git commit`.
+
+**Only commands you may run:** reading (`rg`, `sed -n`, `ls`) and, from `/Users/matt/Github/f_`, `tests/run.sh -q tests/modules/dynamics/test_dynamics.py` (uv plus NumPy; the repo's only test runner). No bench, no `build/` scripts, no installs.
+
+**Rules.** (1) The table below is binding for this run; for a question it does not cover, take the safest default, record it as `needs_decision` with the options, and continue. (2) Expected values come from the spec's closed forms or the formulas below, never from your own mirror; each test's docstring names its spec scenario (for example `US1-2`). (3) A disagreement between spec and a source file you read is a finding to report, not something to fix. (4) The precedent docs in T006 to T009 are claims to check against the files they cite. (5) Hard-wrap every file you write at 100 columns (omp truncates long lines).
+
+**Done when:** `tests/run.sh -q tests/modules/dynamics/test_dynamics.py` passes; every mirror-checkable acceptance scenario of US1 to US6 has a test; tolerances are written in the test file header; your reply lists files written, the test result line, the T008 and T011 and T012 answers in two lines each, and every `needs_decision`.
+
+**Run note (2026-11-25):** when this list is worked through the omp harness (`f_omp_runs/phase0-1`), the harness brief's paths and commands replace the owned paths and commands above (an author writes only into its own `work/` folder and runs only `check.py`); the Decisions table and the Formulas block stay binding. The omp wave covers T020 to T025 only; T005 to T012 (reads that feed later phases) are done directly by the lead.
+
+## Decisions (Claude's recommendations, CONFIRMED by Matt 2026-11-25)
+
+| Gate | Recommendation | Reverse it if |
+|---|---|---|
+| G3 | `dt` in ms reaches the pix as a Param set each draw from the patcher; clamp 250 ms; state follows the render size and re-seeds on resize | T008 shows `f_lfo` cannot do this |
+| G4 encodings | out1 level: luma709 follower, unclamped float32 replicated to RGB, A = 1; out2 gate: 0 or 1 replicated to RGB, A = 1, and 0 in Slew and Peak hold | the mirror cannot make them well defined |
+| G5 units, dials | `mode` Slew; `detector` linked; `threshold` 0.5 (0 to 1); `hysteresis` 0.1 (0 to 0.5); `ratio` 4 (1 to 100); `knee` 0.1 (0 to 0.5); `makeup` 1 (0 to 4); `floor` 0 (0 to 1); `attack` 10 ms (0 to 2000); `hold` 100 ms (0 to 2000); `release` 250 ms (0 to 5000). 0 ms means instant | a closed form below fails |
+| G7 | use the `vs_inState` flag, accept about 180 ms lag, re-seed on connect and disconnect, document it | Matt prefers otherwise |
+| G8 | no cost target before the first bench | never |
+| G9 | menu category of the library's other temporal texture processors (`f_tf_smooth`); LEAD reads `src/f_modules/menu.py` at T033 | n/a |
+| G10 | names `attack`, `hold`, `release` in ms, `threshold`, `hysteresis`, `floor`, `knee` linear 0 to 1, `ratio` and `makeup` plain numbers | n/a |
+
+**State and mode layout (CONFIRMED by Matt 2026-11-25, clarified after the phase0-1 run).** Slew and Peak hold **always follow the image per channel** (state R, G, B = follower value, A = hold counter in ms; out0 is that follower; the sidechain, if connected, is the followed image); the `detector` menu does not change them. Gate / Expander and Compressor / Limiter use the **linked luma709 level** `L` of the detector texture and apply a scalar gain to the source (state R = smoothed gate openness or gain, G = gate flag, B = level, A = hold counter). **v1 ships the linked detector only; the per-channel entry of the `detector` menu is deferred** (this narrows spec G2, Matt's yes of 2026-11-25) and the doc says so.
+
+**Formulas (textbook one-pole, gate with hysteresis and hold, soft-knee compressor; all linear units; the mirror must show them continuous and bounded).**
+
+```
+ka = 1 - exp(-dt/attack)  (attack 0 -> 1)      kr = 1 - exp(-dt/release)  (release 0 -> 1)
+Slew      per channel c:  v_c += (x_c > v_c ? ka : kr) * (x_c - v_c)
+Peak hold per channel c:  if x_c >= v_c: v_c += ka*(x_c - v_c); A = hold
+                          elif A > 0: A -= dt            else: v_c += kr*(x_c - v_c)
+Gate/Exp  open_thr = threshold + hysteresis/2;  close_thr = max(threshold - hysteresis/2, 0)  # hysteresis = band width
+          if L >= open_thr: flag=1, A=hold
+          elif flag and L >= close_thr: A=hold
+          elif flag and A > 0: A -= dt           else: flag = 0
+          g += ((flag>g) ? ka : kr) * (flag - g)
+          closed_gain = (L <= 0) ? floor : max(floor, min(1, (L/max(threshold,1e-6))^(ratio-1)))
+          out0 = src * mix(closed_gain, 1, g)         # ratio 100 behaves as a gate
+Compressor  T=threshold, W=knee, R=ratio
+          y(L) = L                                    if L <= T - W/2
+               = L + (1/R - 1)*(L - T + W/2)^2/(2W)   if |L - T| < W/2  (W > 0)
+               = T + (L - T)/R                        if L >= T + W/2
+          Gt = (L > 1e-6) ? y(L)/L : 1
+          G += ((Gt < G) ? ka : kr) * (Gt - G)        # attack while gain is falling
+          out0 = clamp(src * G * makeup, 0, 1)
+dt = min(dt_ms, 250);  non-finite x or state -> re-seed that texel from x;  first frame seeds from x
+```
+
+**Correction 2026-11-25 (from the phase0-1 run, Claude, to match the spec):** the gate band is centered on `threshold` with total width `hysteresis` (open at threshold + hysteresis/2, close below threshold - hysteresis/2). The first draft opened at `threshold`, which contradicted spec US2-1 (a 0.46 to 0.54 wobble at threshold 0.5 and hysteresis 0.1 must never open the gate); the run's author found this. `closed_gain` is exactly `floor` at `L <= 0`. CONFIRMED by Matt, 2026-11-25.
+
 ## Expected source layout
 
 ```
@@ -37,24 +91,24 @@ Reads (each cites its source in the record line when done; per the CLAUDE.md ref
 - [ ] T011 Read how an existing multi-outlet module is built (`src/f_vf_prism/definition.py`, 3 outlets) and decide whether the outlet stage is one codebox with three outputs or three stages; record in the plan ADR-5.
 - [ ] T012 Read `docs/f-reference/f_util_profile.md` and `docs/f-reference/f_lfo.md` outlet sizes: does the builder's `render_dim` keep a 1x1 or 128x1 input at its own size? Needed for US5 (plan ADR-7).
 
-Open gates (Matt decides; proposals are in the spec):
+Open gates, now decided: Matt confirmed Claude's recommendations in the "Decisions" table above on 2026-11-25. Each is ticked below with that date. Workers build on the table and do not reopen these:
 
-- [ ] T013 [GATE G3] State layout and elapsed time: `dt` as a patcher `Param` with a 250 ms clamp; state follows render size and re-seeds on resize. Record the T008 finding first.
-- [ ] T014 [GATE G4-encodings] Level outlet (unclamped float32, luma replicated, A = 1) and gate outlet (0 or 1, A = 1; 0 in Slew and Peak hold).
-- [ ] T015 [GATE G5-formulas] Gate / expander law, compressor and knee law, `floor`, `ratio`, ranges and defaults. Settle from mirror numbers after T020 to T023, not before.
-- [ ] T016 [GATE G7] Sidechain connection flag: use `vs_inState`'s flag, accept its lag of about 180 ms, re-seed on connect and disconnect, document it.
-- [ ] T017 [GATE G8] Cost target: none; set after the first bench (1080p and 512 squared).
-- [ ] T018 [GATE G9] Menu category (`G-menu` stays open) and helpfile through the `f-helpfile` skill.
-- [ ] T019 [GATE G10] Shared vocabulary: `attack`, `hold`, `release` names, units and ranges become the library reference (`vs_filter_temp` has one `attack`, `f_tf_smooth` has `release` only, `f_vf_stamp` frames, `f_lfo` Hz). Settle before other modules copy them.
+- [x] T013 [GATE G3] State layout and elapsed time: `dt` as a patcher `Param` with a 250 ms clamp; state follows render size and re-seeds on resize. Record the T008 finding first. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T014 [GATE G4-encodings] Level outlet (unclamped float32, luma replicated, A = 1) and gate outlet (0 or 1, A = 1; 0 in Slew and Peak hold). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T015 [GATE G5-formulas] Gate / expander law, compressor and knee law, `floor`, `ratio`, ranges and defaults. Settle from mirror numbers after T020 to T023, not before. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T016 [GATE G7] Sidechain connection flag: use `vs_inState`'s flag, accept its lag of about 180 ms, re-seed on connect and disconnect, document it. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T017 [GATE G8] Cost target: none; set after the first bench (1080p and 512 squared). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T018 [GATE G9] Menu category (`G-menu` stays open) and helpfile through the `f-helpfile` skill. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T019 [GATE G10] Shared vocabulary: `attack`, `hold`, `release` names, units and ranges become the library reference (`vs_filter_temp` has one `attack`, `f_tf_smooth` has `release` only, `f_vf_stamp` frames, `f_lfo` Hz). Settle before other modules copy them. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
 
 Mirror:
 
-- [ ] T020 [US1] Write `tests/modules/dynamics/dynamics_mirror.py`: float32 per-pixel state, `k = 1 - exp(-dt / tau)` with `tau = 0` meaning `k = 1`, dt clamp 250 ms, Slew mode, detector (709 luma linked and per-channel), seed from the first frame.
-- [ ] T021 [US1] Write `tests/modules/dynamics/test_dynamics.py` Slew cases: step up and step down match `B + (A - B) * exp(-t / tau)`; attack 0 and release 0 give out0 = input; 30, 60 and 120 fps agree in time (spec US1 scenarios 1 to 3). Tolerance set at the first run and recorded.
-- [ ] T022 [US2] Add Gate / Expander to the mirror with the T015 proposal, and tests: band chatter gives no toggles; one-frame spike holds the gate for `hold`; floor 0 gives black with alpha 1.
-- [ ] T023 [US3] [US4] Add Compressor / Limiter (static curve, gain smoothing, sidechain detector) and Peak hold; tests: static gain at ratio 4, sidechain duck with attack and release, one-frame flash held then decays.
-- [ ] T024 [US5] [US6] Add 1x1 and 128x1 element independence, NaN or huge input containment, `reset`, and bypass re-seed to the mirror and tests.
-- [ ] T025 Record the closed-form tolerances and the formulas that came out of T022 and T023 in the spec's G5 line (Claude proposes, Matt decides at T015).
+- [x] T020 [US1] Write `tests/modules/dynamics/dynamics_mirror.py`: float32 per-pixel state, `k = 1 - exp(-dt / tau)` with `tau = 0` meaning `k = 1`, dt clamp 250 ms, Slew mode, detector (709 luma linked and per-channel), seed from the first frame. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate, reviewed and corrected by hand to the confirmed decisions; 31/31 pass via `tests/run.sh -q tests/modules/dynamics/test_dynamics.py`, log tests/logs/20261125-103749-offline.log).
+- [x] T021 [US1] Write `tests/modules/dynamics/test_dynamics.py` Slew cases: step up and step down match `B + (A - B) * exp(-t / tau)`; attack 0 and release 0 give out0 = input; 30, 60 and 120 fps agree in time (spec US1 scenarios 1 to 3). Tolerance set at the first run and recorded. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate, reviewed and corrected by hand to the confirmed decisions; 31/31 pass via `tests/run.sh -q tests/modules/dynamics/test_dynamics.py`, log tests/logs/20261125-103749-offline.log).
+- [x] T022 [US2] Add Gate / Expander to the mirror with the T015 proposal, and tests: band chatter gives no toggles; one-frame spike holds the gate for `hold`; floor 0 gives black with alpha 1. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate, reviewed and corrected by hand to the confirmed decisions; 31/31 pass via `tests/run.sh -q tests/modules/dynamics/test_dynamics.py`, log tests/logs/20261125-103749-offline.log).
+- [x] T023 [US3] [US4] Add Compressor / Limiter (static curve, gain smoothing, sidechain detector) and Peak hold; tests: static gain at ratio 4, sidechain duck with attack and release, one-frame flash held then decays. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate, reviewed and corrected by hand to the confirmed decisions; 31/31 pass via `tests/run.sh -q tests/modules/dynamics/test_dynamics.py`, log tests/logs/20261125-103749-offline.log).
+- [x] T024 [US5] [US6] Add 1x1 and 128x1 element independence, NaN or huge input containment, `reset`, and bypass re-seed to the mirror and tests. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate, reviewed and corrected by hand to the confirmed decisions; 31/31 pass via `tests/run.sh -q tests/modules/dynamics/test_dynamics.py`, log tests/logs/20261125-103749-offline.log).
+- [x] T025 Record the closed-form tolerances and the formulas that came out of T022 and T023 in the spec's G5 line (Claude proposes, Matt decides at T015). LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate, reviewed and corrected by hand to the confirmed decisions; 31/31 pass via `tests/run.sh -q tests/modules/dynamics/test_dynamics.py`, log tests/logs/20261125-103749-offline.log).
 
 **Checkpoint (Block 1)**: `tests/run.sh -q tests/modules/dynamics` passes on closed forms for all four modes; T013 to T016 and T019 have answers.
 **Verify**: test: `tests/modules/dynamics/test_dynamics.py` (mirror only, no GPU).

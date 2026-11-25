@@ -3,7 +3,7 @@
 **Date**: 2026-11-25
 **Spec**: .specify/f_wavetable/spec.md (folder renamed from `f_wavetable_wfg` on 2026-11-25, G1)
 
-Written offline by Claude from the spec only. **Open gates stay open**: G9 to G13, G15 to G21 are for Matt (G14 is closed in the spec). Where this plan names a design it says "proposed" and cites the gate. The Vsynth facts (`vs_wfg_3`, `vs_wfg3.genjit`, `vs_inState`, `vs_newTime`, `vs_sync`) are the spec's offline reads of installed JSON, with the wiring of `vs_newTime` and `vs_sync` only partly traced; Phase 0 finishes that trace. Nothing was run in Max.
+Written offline by Claude from the spec only. **Since 2026-11-25 the open gates have recommendations in `tasks.md` ("Decisions"), CONFIRMED by Matt on 2026-11-25; where the wording below says "proposed" and that table differs, the table wins (notably ADR-3: dedicated inlets are chosen, the tagged-texture alternative is dropped for v1).** Originally: **open gates stay open**: G9 to G13, G15 to G21 are for Matt (G14 is closed in the spec). Where this plan names a design it says "proposed" and cites the gate. The Vsynth facts (`vs_wfg_3`, `vs_wfg3.genjit`, `vs_inState`, `vs_newTime`, `vs_sync`) are the spec's offline reads of installed JSON, with the wiring of `vs_newTime` and `vs_sync` only partly traced; Phase 0 finishes that trace. Nothing was run in Max.
 
 ---
 

@@ -3,7 +3,7 @@
 **Date**: 2026-11-25
 **Spec**: .specify/f_vf_resonate/spec.md
 
-Written offline by Claude from the spec only. **Open gates stay open**: G9 to G24 are proposed in the spec and not decided; this plan says "proposed" where it relies on one. `src/f_vf_glow/`, `src/f_vf_streak/` and their docs were **not opened for this plan**; the spec's offline reads of them are quoted, and Phase 0 re-reads what the build copies. Nothing was run in Max.
+Written offline by Claude from the spec only. **Since 2026-11-25 the open gates have recommendations in `tasks.md` ("Decisions"), CONFIRMED by Matt on 2026-11-25; where the wording below says "proposed" and that table differs, the table wins.** Originally: **open gates stay open**: G9 to G24 are proposed in the spec and not decided; this plan says "proposed" where it relies on one. `src/f_vf_glow/`, `src/f_vf_streak/` and their docs were **not opened for this plan**; the spec's offline reads of them are quoted, and Phase 0 re-reads what the build copies. Nothing was run in Max.
 
 ---
 

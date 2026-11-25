@@ -7,6 +7,54 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 **Gate convention for this list:** a gate ticked here was decided by Matt on the date shown (from the spec). An unticked `[GATE]` is open and is Matt's decision; nothing here decides it. **Bench and contract-bench runs need Matt's go, one named test, `-q`** (CLAUDE.md). Without asking, only the mirror's own tests may run: `tests/run.sh -q tests/modules/vf_resonate`, for the thing just changed. **No file under `src/f_vf_glow/` or `src/f_vf_streak/`, or their docs, specs or baselines, is edited** (FR-014).
 
+## Worker brief (for an omp subagent: read this first, it overrides nothing in the spec)
+
+**Scope: Phase 0 only.** Tasks T016 to T020 (reads, read-only) and T021 to T027 (mirror and tests). Stop at the Phase 0 checkpoint and report. Every other task is **MATT** (needs Max, a bench go, a live look or a decision) or **LEAD** (shared files) and is not yours. T007 to T015 are decided by the table below; do not wait on Matt for them.
+
+**Owned paths (create and edit only these):** `tests/modules/vf_resonate/vf_resonate_mirror.py`, `tests/modules/vf_resonate/test_vf_resonate.py`. Everything else is read-only. **Never touch:** `src/f_vf_glow/`, `src/f_vf_streak/` and their docs, specs and baselines (spec FR-014), `src/f_modules/menu.py`, `README.md`, `docs/`, anything generated (`package/`), `.specify/gates.md`, `.specify/plan.md`, `spec.md`, `plan.md`, this file's checkboxes, any other module's folder. No `git add` or `git commit`.
+
+**Only commands you may run:** reading (`rg`, `sed -n`, `ls`) and, from `/Users/matt/Github/f_`, `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`. No bench, no `build/` scripts, no installs.
+
+**Rules.** (1) The table below is binding for this run; for a question it does not cover, take the safest default, record it as `needs_decision` with the options, and continue. (2) Expected values come from the spec's closed forms (FIR impulse response, geometric-series frequency response, the G10 bound), never from your own mirror; each test's docstring names its spec scenario (for example `US1-1`). (3) The spec's claims about `f_vf_glow` and `f_vf_streak` are from an offline read: **verify whether they agree** with the files and report differences; do not edit either module. (4) For every dial whose spec sentence states a direction (more `decay` damps faster, `echo_decay` negative alternates sign), add a test built from those words alone. (5) Hard-wrap every file at 100 columns.
+
+**Done when:** the test file passes; every mirror-checkable scenario of US1 to US5 has a test (US6 is not v1); tolerances (starting at 1e-5, inferred) are in the test header; your reply lists files written, the test result line, the T017 and T018 findings (glow's loop, hash, `radius` clamp and defaults; the walk sign of glow and streak) in at most ten lines, and every `needs_decision`.
+
+**Run note (2026-11-25):** when this list is worked through the omp harness (`f_omp_runs/phase0-1`), the harness brief's paths and commands replace the owned paths and commands above; the Decisions table and the Formulas block stay binding. The omp wave covers T021 to T027 only; T017 and T018 (what `f_vf_glow` and `f_vf_streak` really do, including the walk sign) are read by the author inside the snapshot and by the lead afterwards.
+
+## Decisions (Claude's recommendations, CONFIRMED by Matt 2026-11-25)
+
+| Gate | Recommendation | Reverse it if |
+|---|---|---|
+| G9, G10, G11 | as the spec: envelope-sum normalization is the safety rule; `freq` clamped to `taps / 2` | the boundedness sweep fails |
+| G12 | `taps` default 32, range 4 to 64; `echoes` default 4, range 1 to 16, sharing the loop | first bench |
+| G13 | `jitter` 0 to 1, default 1 (glow's behavior); every closed-form test uses 0 | n/a |
+| G14 | `direction` 0 both sides, 1 forward (+field), 2 backward; **both walks use glow's sign (forward is +field)**, streak's difference is documented, not copied (T018 confirms the sign in each) | T018 shows glow differs |
+| G15 | out-of-frame taps clamp to the edge texel on all four borders (`boundmode="clamp"` on the GPU) | n/a |
+| G16 | the `vs_inState` flag plus the value test `step(0.02, raw_x + raw_y)`; a texel failing it takes the `angle` fallback; **no special case** for a zero vector or its layer (follow glow: the layer is DC gain times the source) | T017 shows glow does otherwise |
+| G17 | defaults `kernel` Resonant, `walk` Straight, `direction` 0, `radius` 0.1 (range 0 to 0.3, confirm against glow in T017), `freq` 4 (0 to 16), `decay` 2 (0 to 10), `phase` 0 (cycles, 0 to 1), `spacing` 3 (1 to 16 taps), `echo_decay` 0.5 (-1 to 1), `angle` 0 (degrees, -180 to 180), `jitter` 1, `color_mix` and `gain` as glow's defaults (T017), `mix_pct` 100 | n/a |
+| G18, G19, G20 | no cost target before the first bench; no impulse-response outlet; bypass puts the source on both outlets, loop keeps running, a `BYPASS_EXPECT` row | n/a |
+| G21 | in0 source, in1 vecfield, in2 radius mod, in3 frequency mod; frequency mod multiplicative, `freq_eff = freq*(1 + mod)`; radius mod additive scaled by `radius`, `radius_eff = radius*(1 + mod)` clamped to glow's range | n/a |
+| G22, G23, G24 | tiers as proposed; menu `∇ Effects` (LEAD checks `menu.py` at T033); the overlap record stands | n/a |
+
+**Formulas (closed forms; the mirror must show them and the tests must check them independently).**
+
+```
+field raw r in 0..1 (RG); v = 2*r - 1; if step(0.02, r_x + r_y) == 0 or no field: v = (cos a, sin a), a = angle
+step vector  s = v * radius_eff / N            (UV units; N = taps; |v| scales the reach)
+Resonant     e_i = exp(-decay*i/N);  h_i = e_i * cos(2*pi*freq_eff*i/N + phase),  i = 0..N-1
+             one-way (forward: +s, backward: -s):  y = sum_i h_i*src(uv + sgn*i*s) / sum_i e_i
+             both sides: center once, each side i = 1..N-1:
+                         y = (h_0*src0 + sum_{i>=1} h_i*(src(uv+i*s) + src(uv-i*s))) / (1 + 2*sum_{i>=1} e_i)
+Comb         echo m = 0..M-1 at uv + sgn*m*spacing*s, weight g^m, g = echo_decay
+             y = sum_m g^m*src(...) / sum_m |g|^m          (both sides: m = 0 once, m >= 1 each side)
+Streamline   pos_0 = uv; pos_{i+1} = pos_i + sgn*v(pos_i)*radius_eff/N  (field re-read, nearest sample)
+layer  = mix(y, luma709(y) replicated, color_mix)        # signed, unclamped; color_mix 0 = full color, 1 = luma only (FR-010, f_vf_glow)
+driven = clamp(src + layer*gain, 0, 1);   comp = mix(src, driven, mix_pct/100)
+bounds: |y| <= max|src| (G10); denominators >= 1; all outputs finite for every dial value
+```
+
+**Correction 2026-11-25 (from the phase0-1 run, Claude, to match FR-010 and f_vf_glow):** the layer's `color_mix` blend was written reversed in the first draft of the Formulas block; the line above is the corrected form. The run's author found it.
+
 ## Expected source layout
 
 ```
@@ -28,17 +76,17 @@ Decided (from the spec):
 - [x] T005 [GATE G5] DECIDED (Matt, 2026-11-24): both kernels in v1, a `kernel` menu (Resonant, Comb); the comb is feedforward only.
 - [x] T006 [GATE G6, G7, G8] DECIDED (Matt, 2026-11-24): float32 with a signed layer, composite clamped 0..1; chromatic is `color_mix` only (per-channel detune is P3); radius mod and frequency mod inlets, each behind its own `vs_inState`.
 
-Open gates (Matt decides; proposals are in the spec):
+Open gates, now decided: Matt confirmed Claude's recommendations in the "Decisions" table above on 2026-11-25. Each is ticked below with that date. Workers build on the table and do not reopen these:
 
-- [ ] T007 [GATE G9] Resonant kernel: envelope and cosine definitions, `freq` in cycles per reach, `decay` in e-folds per reach, `Q = pi * freq / decay`, `freq` clamped to `taps / 2`; dials `freq`, `decay`, `phase`.
-- [ ] T008 [GATE G10/G11] Normalization by the envelope sum, and the comb definition: confirm as the safety rule and the comb law.
-- [ ] T009 [GATE G12] Tap count and loop limit: `taps` 4 to 64, default 32; `echoes` shares the loop. Placeholders until the first bench.
-- [ ] T010 [GATE G13] Jitter: a `jitter` dial 0 to 1, default placeholder 1, 0 for closed-form tests.
-- [ ] T011 [GATE G14/G15] `direction` numbering (0 both, 1 forward, 2 backward) and edge handling (`boundmode="clamp"`).
-- [ ] T012 [GATE G16] Field decoding: `vs_inState` flag plus `step(0.02, raw_x + raw_y)`, the quirk of dropping a real (-1, -1) vector, and what the layer does where the field magnitude is 0.
-- [ ] T013 [GATE G17] Dial set, ranges and defaults (placeholders until the mirror numbers); `mix_pct` default 100; panel split (`G-ui-density`) after the first look.
-- [ ] T014 [GATE G18/G19/G20/G21] Cost target and bench plan (set after the first run); no impulse-response outlet in v1; bypass (source on both outlets, loop keeps running, `BYPASS_EXPECT` row); inlet order and whether frequency mod is multiplicative.
-- [ ] T015 [GATE G22/G23/G24] Verification tiers as proposed; menu category (`∇ Effects`, `G-menu` stays open) and helpfile through `f-helpfile`; confirm the overlap record.
+- [x] T007 [GATE G9] Resonant kernel: envelope and cosine definitions, `freq` in cycles per reach, `decay` in e-folds per reach, `Q = pi * freq / decay`, `freq` clamped to `taps / 2`; dials `freq`, `decay`, `phase`. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T008 [GATE G10/G11] Normalization by the envelope sum, and the comb definition: confirm as the safety rule and the comb law. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T009 [GATE G12] Tap count and loop limit: `taps` 4 to 64, default 32; `echoes` shares the loop. Placeholders until the first bench. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T010 [GATE G13] Jitter: a `jitter` dial 0 to 1, default placeholder 1, 0 for closed-form tests. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T011 [GATE G14/G15] `direction` numbering (0 both, 1 forward, 2 backward) and edge handling (`boundmode="clamp"`). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T012 [GATE G16] Field decoding: `vs_inState` flag plus `step(0.02, raw_x + raw_y)`, the quirk of dropping a real (-1, -1) vector, and what the layer does where the field magnitude is 0. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T013 [GATE G17] Dial set, ranges and defaults (placeholders until the mirror numbers); `mix_pct` default 100; panel split (`G-ui-density`) after the first look. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T014 [GATE G18/G19/G20/G21] Cost target and bench plan (set after the first run); no impulse-response outlet in v1; bypass (source on both outlets, loop keeps running, `BYPASS_EXPECT` row); inlet order and whether frequency mod is multiplicative. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T015 [GATE G22/G23/G24] Verification tiers as proposed; menu category (`∇ Effects`, `G-menu` stays open) and helpfile through `f-helpfile`; confirm the overlap record. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
 
 Reads (record the source in the line when done; per the CLAUDE.md reference table):
 
@@ -50,13 +98,13 @@ Reads (record the source in the line when done; per the CLAUDE.md reference tabl
 
 Mirror:
 
-- [ ] T021 [US1] Write `tests/modules/vf_resonate/vf_resonate_mirror.py`: float32 tap loop along a line, Resonant kernel (`e_i`, `h_i`, envelope-sum normalization, bidirectional center-once rule), `direction` 0/1/2, `jitter` 0, the `angle` fallback, composite and layer formulas.
-- [ ] T022 [US1] Write `tests/modules/vf_resonate/test_vf_resonate.py` Resonant cases: a one-pixel impulse at whole-pixel steps gives `exp(-decay*i/N)*cos(2*pi*freq*i/N + phase)/sum(e)` at the tap offsets; `freq` 0 and `decay` 0 is a box average with DC gain 1; `direction` 1 and 2 put ripples on opposite sides and 0 is their sum; a sinusoid along the line has the amplitude and phase of `H(theta)`. Tolerances start at 1e-5 (inferred) and are recorded.
-- [ ] T023 [US2] Add the Comb kernel to the mirror and tests: `echoes` copies at `m * spacing` with weights `g^m / sum(|g|^m)`; negative `g` alternates sign and stays within bound; `echo_decay` 1 with `echoes` 8 stays bounded; the geometric-series frequency response at three or more frequencies.
-- [ ] T024 [US3] Add the Streamline walk and field decode to the mirror; tests: uniform-field texture equals the `angle` fallback; Streamline equals Straight in a uniform field; a vortex field stays finite and within the G10 bound; `vs_black` pixels take the fallback.
-- [ ] T025 [US4] Add the radius and frequency mods: `freq_eff = freq * (1 + mod)`, `radius_eff = radius + mod * radius` with the clamp read in T017; unconnected mods are a no-op; constant mod 0.5 at `freq` 4 equals `freq` 6.
-- [ ] T026 [US5] Add the composite formula `driven = clamp(src + layer * gain)`, `comp = mix(src, driven, mix_pct / 100)`; `mix_pct` 0 equals the source; negative layer values next to a hard edge with the composite clamped.
-- [ ] T027 Add a boundedness sweep to the mirror: every combination of `kernel`, `walk`, `direction` and a dial sweep including extremes (`freq` above Nyquist, `taps` 1, `decay` 0, zero-vector pixels): no non-finite texel, none above the G10 bound (spec success criterion 2).
+- [x] T021 [US1] Write `tests/modules/vf_resonate/vf_resonate_mirror.py`: float32 tap loop along a line, Resonant kernel (`e_i`, `h_i`, envelope-sum normalization, bidirectional center-once rule), `direction` 0/1/2, `jitter` 0, the `angle` fallback, composite and layer formulas. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two frequency-response tests; 26/26 pass via `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`, log tests/logs/20261125-104022-offline.log).
+- [x] T022 [US1] Write `tests/modules/vf_resonate/test_vf_resonate.py` Resonant cases: a one-pixel impulse at whole-pixel steps gives `exp(-decay*i/N)*cos(2*pi*freq*i/N + phase)/sum(e)` at the tap offsets; `freq` 0 and `decay` 0 is a box average with DC gain 1; `direction` 1 and 2 put ripples on opposite sides and 0 is their sum; a sinusoid along the line has the amplitude and phase of `H(theta)`. Tolerances start at 1e-5 (inferred) and are recorded. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two frequency-response tests; 26/26 pass via `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`, log tests/logs/20261125-104022-offline.log).
+- [x] T023 [US2] Add the Comb kernel to the mirror and tests: `echoes` copies at `m * spacing` with weights `g^m / sum(|g|^m)`; negative `g` alternates sign and stays within bound; `echo_decay` 1 with `echoes` 8 stays bounded; the geometric-series frequency response at three or more frequencies. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two frequency-response tests; 26/26 pass via `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`, log tests/logs/20261125-104022-offline.log).
+- [x] T024 [US3] Add the Streamline walk and field decode to the mirror; tests: uniform-field texture equals the `angle` fallback; Streamline equals Straight in a uniform field; a vortex field stays finite and within the G10 bound; `vs_black` pixels take the fallback. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two frequency-response tests; 26/26 pass via `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`, log tests/logs/20261125-104022-offline.log).
+- [x] T025 [US4] Add the radius and frequency mods: `freq_eff = freq * (1 + mod)`, `radius_eff = radius + mod * radius` with the clamp read in T017; unconnected mods are a no-op; constant mod 0.5 at `freq` 4 equals `freq` 6. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two frequency-response tests; 26/26 pass via `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`, log tests/logs/20261125-104022-offline.log).
+- [x] T026 [US5] Add the composite formula `driven = clamp(src + layer * gain)`, `comp = mix(src, driven, mix_pct / 100)`; `mix_pct` 0 equals the source; negative layer values next to a hard edge with the composite clamped. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two frequency-response tests; 26/26 pass via `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`, log tests/logs/20261125-104022-offline.log).
+- [x] T027 Add a boundedness sweep to the mirror: every combination of `kernel`, `walk`, `direction` and a dial sweep including extremes (`freq` above Nyquist, `taps` 1, `decay` 0, zero-vector pixels): no non-finite texel, none above the G10 bound (spec success criterion 2). LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two frequency-response tests; 26/26 pass via `tests/run.sh -q tests/modules/vf_resonate/test_vf_resonate.py`, log tests/logs/20261125-104022-offline.log).
 
 **Checkpoint (Block 1)**: `tests/run.sh -q tests/modules/vf_resonate` passes impulse, frequency-response, equivalence and boundedness cases; T007 to T015 answered.
 **Verify**: test: `tests/modules/vf_resonate/test_vf_resonate.py` (mirror only).

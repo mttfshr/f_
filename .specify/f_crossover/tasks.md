@@ -7,6 +7,36 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 **Gate convention for this list:** a gate ticked here was decided by Matt on the date shown (from the spec). An unticked `[GATE]` is open and is Matt's decision; nothing here decides it. **Bench and contract-bench runs need Matt's go, one named test, `-q`** (CLAUDE.md). Without asking, only the mirror's own tests may run: `tests/run.sh -q tests/modules/crossover`, for the thing just changed.
 
+## Worker brief (for an omp subagent: read this first, it overrides nothing in the spec)
+
+**Scope: Phase 0 only.** Tasks T015 (reads), T016 (the kernel spike), T017 (**write the probe script only; do not run it**) and T018 to T022 (mirror and tests). Stop at the Phase 0 checkpoint and report. Every other task is **MATT** (needs Max, a bench go, a live look or a decision) or **LEAD** (shared files) and is not yours. T006 to T014 are decided by the table below; do not wait on Matt for them.
+
+**Owned paths (create and edit only these):** `tests/modules/crossover/spike/kernel_spike.py`, `tests/modules/crossover/spike/spike_report.md`, `tests/modules/crossover/spike/probe_mirror_boundmode.py`, `tests/modules/crossover/crossover_mirror.py`, `tests/modules/crossover/test_crossover.py`. Everything else is read-only (including `tests/records/`). **Never touch:** `src/f_modules/menu.py`, `README.md`, `docs/`, anything generated (`package/`), `.specify/gates.md`, `.specify/plan.md`, `spec.md`, `plan.md`, this file's checkboxes, any other module's folder, the installed Vsynth or Max packages. No `git add` or `git commit`.
+
+**Only commands you may run:** reading (`rg`, `sed -n`, `ls`) and, from `/Users/matt/Github/f_`, `tests/run.sh -q tests/modules/crossover/test_crossover.py` and `uv run --no-project --with numpy python3 tests/modules/crossover/spike/kernel_spike.py`. No bench, no `build/` scripts, no installs.
+
+**Rules.** (1) The table below is binding for this run; for a question it does not cover, take the safest default, record it as `needs_decision` with the options, and continue. (2) The mirror's blur is an interface `blur(img, sigma)`; build the mirror and every test on the **exact Gaussian** (separable, mirror boundary, float32) so no test waits on the spike's scheme choice; the spike's scheme is a separate, later swap. (3) Expected values come from the spec's closed forms (telescoping sum, `exp(-2*pi^2*s^2*f^2)`, EQ identities), never from your own mirror; each test's docstring names its spec scenario (for example `US2-1`). (4) Write the mirror for **n crossovers** (a list), with the default test case n = 2, so a four-band decision later changes only the list. (5) Disagreements between the spec and a source file are findings to report, not to fix. (6) Hard-wrap every file at 100 columns.
+
+**Done when:** the test file passes; the spike script runs and `spike_report.md` has the table below; tolerances are in the test header; your reply lists files written, the test result line, the spike's recommendation in three lines, and every `needs_decision`.
+
+**Run note (2026-11-25):** when this list is worked through the omp harness (`f_omp_runs/phase0-1`), the harness brief's paths and commands replace the owned paths and commands above; the Decisions table stays binding. The omp wave covers T018 to T022 only (mirror and tests on the exact Gaussian). **T016 (the kernel spike) and T017 (the boundmode probe) are done directly by the lead, not by omp:** a measurement is a different unit shape the harness does not support, and the spike decides whether the module is buildable.
+
+## Decisions (Claude's recommendations, CONFIRMED by Matt 2026-11-25)
+
+| Gate | Recommendation | Reverse it if |
+|---|---|---|
+| G3b | **Three bands, two crossovers**; out0 processed, out1 high, out2 mid, out3 low. This is the one that most needs Matt's confirmation: his answer was "3 bands + residual low + sum". The mirror takes a list of crossovers so four bands is a list change | Matt wants four bands |
+| G9, G10 | decided by the spike under the rule below | the spike finds no scheme |
+| G11 | the spec's mapping `s = sqrt(ln2/2)/(pi*f) ~ 0.1874/f` px (this is the half-AMPLITUDE, -6 dB point, where the low-pass and its complement are equal; the spec's words 'half power' are loose, per the run's verifier), `f = cycles / width_px`; dials ordered if crossed; `sigma` clamped to at least 1 px; dial range 4 to 128 cycles per frame width; defaults low 8, high 32; the spike reports whether the floor of 4 is buildable at 1080p (sigma about 90 px there, about 24 px at 512) | the spike shows the floor must rise |
+| G12 | R, G, B filtered separately; alpha 1 on every outlet | Matt wants luma-only |
+| G13 | v1 ships true signed outlets only | Matt wants a view option |
+| G14, G15 | bypass puts the source on every outlet; scalar dials only | n/a |
+| G16 | bench plan as the spec; no cost target before the first run | n/a |
+| G17 | the overlap record in the spec stands | n/a |
+| G18 | menu category chosen by LEAD at T033 by reading `src/f_modules/menu.py` | n/a |
+
+**Spike rule (T016).** Schemes: A cascade of small separable passes (G10 quadrature), B looped wide kernel (taps within about 3 sigma, step 1 px), C repeated short kernel, D a reduced-resolution working level for the coarsest blur. For sigma in {1, 2, 4, 8, 16, 32, 64, 90, 180} px, report per scheme: the error against an exact Gaussian in the grating response `exp(-2*pi^2*s^2*f^2)` at f = 0.25, 0.5, 1, 2, 4 times `1/(2*pi*s)`; reads per output pixel (whole ladder, both axes); and passes. **Recommend** the scheme with the fewest reads whose error is at most 2e-3 for every sigma from the 128-cycle value (clamped to 1 px) to the 4-cycle value at 1920 wide, with a soft ceiling of 256 reads per pixel for the whole ladder (an inferred figure; GPU cost is unmeasured, so report, do not fail on it). Ties go to A. D counts only if no other scheme qualifies, and then you write `needs_decision` (the spec's G2 forbids resampled levels without Matt). If none qualifies for 4 cycles, report the lowest cycle count each scheme supports at 1080p and at 512.
+
 ## Expected source layout
 
 ```
@@ -27,31 +57,31 @@ Decided (from the spec):
 - [x] T004 [GATE G5] DECIDED (Matt, 2026-11-24): crossover units are cycles per frame width, two dials.
 - [x] T005 [GATE G6, G7, G8] DECIDED (Matt, 2026-11-24): signed float32 bands with no 0.5 offset; mirror at the frame edge; EQ gain a linear 0 to 2 multiplier, 1 = unity, clamp to 0..1 at out0 only.
 
-Open gates (Matt decides):
+Open gates, now decided: Matt confirmed Claude's recommendations in the "Decisions" table above on 2026-11-25. Each is ticked below with that date. Workers build on the table and do not reopen these:
 
-- [ ] T006 [GATE G3b] Band count versus crossover count. Proposed: three bands and two dials, outlets out0 processed, out1 high, out2 mid, out3 low. If four bands: three dials and an out4. **Settle first; it changes the stage list.**
-- [ ] T007 [GATE G9/G10] Blur kernel, tap budget and cascade rule. **Decided by the spike at T016, with Matt.**
-- [ ] T008 [GATE G11] Crossover to blur-size mapping (half-power, `s = sqrt(ln 2 / 2) / (pi * f)`), ordering of crossed dials, dial range, default, floor and Nyquist ceiling.
-- [ ] T009 [GATE G12] Channels: R, G, B each filtered (proposed) versus luma-only bands.
-- [ ] T010 [GATE G13] Band viewing aid: v1 ships true signed outlets only (proposed); an `encoding` view option stays a later gate.
-- [ ] T011 [GATE G14, G15] Bypass: source on every outlet (proposed). Modulation: scalar dials only in v1 (proposed).
-- [ ] T012 [GATE G16] First-bench plan and cost target (512² and 1080p; default and largest radii; reference chain of `vs_filter_lp4x` plus a subtraction). Target set after the first run.
-- [ ] T013 [GATE G17] Confirm the overlap record as written (`f_tf_aniso_blur`, `f_vf_glow`, `f_tf_sharpen`, `vs_filter_spat`: none splits by spatial frequency with reconstruction). G19 (dominant-frequency tracking) stays out of v1.
-- [ ] T014 [GATE G18] Menu category (`G-menu` stays open) and helpfile through the `f-helpfile` skill.
+- [x] T006 [GATE G3b] Band count versus crossover count. Proposed: three bands and two dials, outlets out0 processed, out1 high, out2 mid, out3 low. If four bands: three dials and an out4. **Settle first; it changes the stage list.** CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+T007 [GATE G9/G10] Blur kernel, tap budget and cascade rule. **Decided by the spike at T016, with Matt.** Rule confirmed (Matt, 2026-11-25); the outcome is the spike's. Spike outcome (2026-11-25): A2 qualifies over the whole range; Matt to confirm A2 as the blur scheme.
+- [x] T008 [GATE G11] Crossover to blur-size mapping (half-power, `s = sqrt(ln 2 / 2) / (pi * f)`), ordering of crossed dials, dial range, default, floor and Nyquist ceiling. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T009 [GATE G12] Channels: R, G, B each filtered (proposed) versus luma-only bands. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T010 [GATE G13] Band viewing aid: v1 ships true signed outlets only (proposed); an `encoding` view option stays a later gate. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T011 [GATE G14, G15] Bypass: source on every outlet (proposed). Modulation: scalar dials only in v1 (proposed). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T012 [GATE G16] First-bench plan and cost target (512² and 1080p; default and largest radii; reference chain of `vs_filter_lp4x` plus a subtraction). Target set after the first run. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T013 [GATE G17] Confirm the overlap record as written (`f_tf_aniso_blur`, `f_vf_glow`, `f_tf_sharpen`, `vs_filter_spat`: none splits by spatial frequency with reconstruction). G19 (dominant-frequency tracking) stays out of v1. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T014 [GATE G18] Menu category (`G-menu` stays open) and helpfile through the `f-helpfile` skill. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
 
 Reads (record the source in the line when done; per the CLAUDE.md reference table):
 
 - [ ] T015 Read `skills/vsynth-bpatcher/SKILL.md`, `skills/jit-gen-codebox/SKILL.md` (loops, `boundmode`, sampling rules), `skills/bench-test-authoring/SKILL.md`; `docs/max-reference/intraframe_multipass_architecture.md`; `docs/f-reference/f_tf_aniso_blur.md` (`@adapt 0`, `render_dim`, 49 taps); `docs/f-reference/f_vf_prism.md` and its definition (a multi-outlet float32 build); `docs/vsynth-reference/patterns.md` for `vs_2xblur` and `vs_bline`. Note in the plan how four outlets are built (plan ADR-6).
-- [ ] T016 [US2] **The kernel spike.** Write `tests/modules/crossover/spike/kernel_spike.py` and `spike_report.md`: for sigma from 1 px to the largest the dial range could ask for (at 512² and 1920x1080), compare the candidate schemes of plan ADR-2 (cascade of small passes, looped wide kernel, repeated short kernel, a reduced-resolution working level) against an exact Gaussian; report the error of the grating response and an estimate of taps and passes per frame. No scheme is chosen in the script. Outcome goes to Matt at T007.
+- [x] T016 [US2] **The kernel spike.** Write `tests/modules/crossover/spike/kernel_spike.py` and `spike_report.md`: for sigma from 1 px to the largest the dial range could ask for (at 512² and 1920x1080), compare the candidate schemes of plan ADR-2 (cascade of small passes, looped wide kernel, repeated short kernel, a reduced-resolution working level) against an exact Gaussian; report the error of the grating response and an estimate of taps and passes per frame. No scheme is chosen in the script. Outcome goes to Matt at T007. DONE 2026-11-25 (Claude offline, run by the lead with Matt's go): `tests/modules/crossover/spike/kernel_spike.py` and `spike_report.md`. Recommendation: scheme A2, a doubling Gaussian cascade (15 taps per pass, sigma 2, 4, 8, ... with step sigma/2): error at most 4.9e-4 up to sigma 90 px, ladder cost 270 to 360 reads per pixel at 1920 wide (default 300, just over the soft 256 ceiling), 146 to 210 at 512. Analysis only; nothing measured on a GPU.
 - [ ] T017 Probe `boundmode` mirror on all four edges: extend or copy `tests/records/bench_boundmode_probes.py` for a mirror case, offline first; ask Matt for a go to run it. If mirror does not work natively, the codebox reflects coordinates (plan ADR-4).
 
 Mirror:
 
-- [ ] T018 [US1] [US2] [US4] Write `tests/modules/crossover/crossover_mirror.py`: float32 ladder per the T007 scheme, signed bands, telescoping sum, mirror boundary, round blur in pixels at any aspect, cycles-per-frame-width mapping (T008).
-- [ ] T019 [US1] Write `tests/modules/crossover/test_crossover.py` sum cases: high + mid + low equals the input on a noise frame, a gradient and an impulse; flat gray gives zero high and mid bands and low equal to the frame; a bright pixel's energy is mostly in the high band at default crossovers. Tolerance set at the first run and recorded.
-- [ ] T020 [US2] Add grating cases: a grating well below, at and well above each crossover splits between the neighboring bands as the G11 closed form predicts within a recorded tolerance, and the same at 512² and 1920x1080.
-- [ ] T021 [US3] Add EQ cases: all gains 1 equal the input; `gain_high` 0 equals mid + low; `gain_mid` 0 equals high + low; boost on a grating equals gain times the band amplitude; out0 clamped, bands not.
-- [ ] T022 [US4] Add edge cases: uniform frame stays uniform in the low band to the border at the largest radius; impulse one pixel from an edge shows the mirrored reflection (no energy lost); impulse at 1920x1080 is equal in x and y extent.
+- [x] T018 [US1] [US2] [US4] Write `tests/modules/crossover/crossover_mirror.py`: float32 ladder per the T007 scheme, signed bands, telescoping sum, mirror boundary, round blur in pixels at any aspect, cycles-per-frame-width mapping (T008). LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two added tests; 21/21 pass via `tests/run.sh -q tests/modules/crossover/test_crossover.py`, log tests/logs/20261125-103936-offline.log).
+- [x] T019 [US1] Write `tests/modules/crossover/test_crossover.py` sum cases: high + mid + low equals the input on a noise frame, a gradient and an impulse; flat gray gives zero high and mid bands and low equal to the frame; a bright pixel's energy is mostly in the high band at default crossovers. Tolerance set at the first run and recorded. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two added tests; 21/21 pass via `tests/run.sh -q tests/modules/crossover/test_crossover.py`, log tests/logs/20261125-103936-offline.log).
+- [x] T020 [US2] Add grating cases: a grating well below, at and well above each crossover splits between the neighboring bands as the G11 closed form predicts within a recorded tolerance, and the same at 512² and 1920x1080. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two added tests; 21/21 pass via `tests/run.sh -q tests/modules/crossover/test_crossover.py`, log tests/logs/20261125-103936-offline.log).
+- [x] T021 [US3] Add EQ cases: all gains 1 equal the input; `gain_high` 0 equals mid + low; `gain_mid` 0 equals high + low; boost on a grating equals gain times the band amplitude; out0 clamped, bands not. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two added tests; 21/21 pass via `tests/run.sh -q tests/modules/crossover/test_crossover.py`, log tests/logs/20261125-103936-offline.log).
+- [x] T022 [US4] Add edge cases: uniform frame stays uniform in the low band to the border at the largest radius; impulse one pixel from an edge shows the mirrored reflection (no energy lost); impulse at 1920x1080 is equal in x and y extent. LANDED 2026-11-25 (Claude offline; omp run phase0-1 candidate plus two added tests; 21/21 pass via `tests/run.sh -q tests/modules/crossover/test_crossover.py`, log tests/logs/20261125-103936-offline.log).
 
 **Checkpoint (Block 1)**: spike report exists with numbers and Matt has answered T006 to T008; `tests/run.sh -q tests/modules/crossover` passes for US1, US2, US3, US4.
 **Verify**: test: `tests/modules/crossover/test_crossover.py` (mirror only).

@@ -3,7 +3,7 @@
 **Date**: 2026-11-25
 **Spec**: .specify/f_crossover/spec.md
 
-Written offline by Claude from the spec only. **Open gates stay open**: G3b, G9 to G19 are Matt's or Phase 0's to decide; this plan says "proposed" where it leans on a spec proposal. Nothing was run in Max. The Vsynth facts below (`vs_2xblur` and friends) are the spec's offline reads of installed patcher JSON, not re-read here.
+Written offline by Claude from the spec only. **Since 2026-11-25 the open gates have recommendations in `tasks.md` ("Decisions"), CONFIRMED by Matt on 2026-11-25; where the wording below says "proposed" and that table differs, the table wins.** Originally: **open gates stay open**: G3b, G9 to G19 are Matt's or Phase 0's to decide; this plan says "proposed" where it leans on a spec proposal. Nothing was run in Max. The Vsynth facts below (`vs_2xblur` and friends) are the spec's offline reads of installed patcher JSON, not re-read here.
 
 ---
 
@@ -72,10 +72,11 @@ Bands are differences of a chain of blurs; the low band is the last blur. high +
 - **B. A looped wide kernel in one pass** (`Param`-bounded tap count, step near one pixel): exact but the tap count scales with sigma.
 - **C. Multiple repeats of a short kernel** (a few passes of the same stage, sigma growing as the square root of the count): cheap per pass, many passes.
 - **D. A reduced-resolution working level for the coarsest blur**: cheap at large radii, but it is a resampling and the spec rules out a Laplacian pyramid (G2); it would need Matt's decision on whether resampling inside one level counts.
+**Spike outcome (2026-11-25, analysis only): scheme A2, a doubling Gaussian cascade, qualifies over the full range; see `tests/modules/crossover/spike/spike_report.md`. CONFIRMED by Matt, 2026-11-25 (T007).**
 **Decision rule**: the spike reports, per scheme and per sigma from 1 px to the dial maximum at 512² and 1080p, the Gaussian error and the cost estimate. The outcome is one of: a scheme meets FR-004 over the full range; or the dial range is bounded (floor and ceiling at G11); or D is proposed to Matt. **Matt decides** (T016).
 
 ### ADR-3: Crossover to sigma mapping (spec G11) — proposed
-`s = sqrt(ln 2 / 2) / (pi * f)` px with `f = cycles / width_px`, half-power definition, derived by Claude, not checked in Max. The module orders the two dials if they cross; equal dials give an empty mid band. Dial range, default and clamps are open (Nyquist ceiling, one-cycle floor).
+`s = sqrt(ln 2 / 2) / (pi * f)` px with `f = cycles / width_px`, half-amplitude (-6 dB) definition, derived by Claude, not checked in Max. The module orders the two dials if they cross; equal dials give an empty mid band. Dial range, default and clamps are open (Nyquist ceiling, one-cycle floor).
 
 ### ADR-4: Mirror boundary (spec G7 decided; mechanism open)
 Mirror at the frame edge in every blur. First choice: native `boundmode` mirror if a probe shows it works on all four edges; otherwise reflect the coordinate in the codebox. T009 is the probe. Sigma is in pixels in both axes so the blur is round on non-square renders (FR-008, US4).

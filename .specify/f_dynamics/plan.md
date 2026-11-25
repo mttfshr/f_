@@ -3,7 +3,7 @@
 **Date**: 2026-11-25
 **Spec**: .specify/f_dynamics/spec.md
 
-Written offline by Claude from the spec only. **Gates still open in the spec stay open here**: where this plan names a design it says "proposed" and cites the gate; nothing below decides G3, the outlet encodings of G4, the formulas of G5, G7, G8, G9 or G10. Precedent modules named here (`f_tf_smooth`, `f_lfo`, `f_vf_stamp`, `f_wave_field`) were **not opened for this plan**; their docs are read in Phase 0 (T006 to T009). Nothing was run in Max.
+Written offline by Claude from the spec only. **Since 2026-11-25 the open gates have recommendations in `tasks.md` ("Decisions"), CONFIRMED by Matt on 2026-11-25; where the wording below says "proposed" and that table differs, the table wins.** Originally: **gates still open in the spec stay open here**: where this plan names a design it says "proposed" and cites the gate; nothing below decides G3, the outlet encodings of G4, the formulas of G5, G7, G8, G9 or G10. Precedent modules named here (`f_tf_smooth`, `f_lfo`, `f_vf_stamp`, `f_wave_field`) were **not opened for this plan**; their docs are read in Phase 0 (T006 to T009). Nothing was run in Max.
 
 ---
 
