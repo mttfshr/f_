@@ -874,6 +874,7 @@
                                 "Chroma \u2207",
                                 "Glow \u2207",
                                 "Prism \u2207",
+                                "Resonate \u2207",
                                 "Streak \u2207",
                                 "Warp \u2207"
                             ],
@@ -882,7 +883,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_4_disp",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -918,6 +919,7 @@
                                 "vf_chroma",
                                 "vf_glow",
                                 "vf_prism",
+                                "vf_resonate",
                                 "vf_streak",
                                 "vf_warp"
                             ],
@@ -926,7 +928,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_4_file",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

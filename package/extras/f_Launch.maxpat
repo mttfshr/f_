@@ -3823,53 +3823,34 @@
 							{
 								"box": {
 									"id": "obj-17",
-									"maxclass": "textbutton",
+									"maxclass": "comment",
 									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										320.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_vf_streak",
+									"text": "f_vf_resonate",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										152.0,
+										154.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
 									"id": "obj-18",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										348.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_vf_streak.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-19",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -3879,19 +3860,25 @@
 										150.0,
 										20.0
 									],
-									"text": "Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets",
+									"text": "⚠ Unverified. Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										154.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-19",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -3908,7 +3895,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_warp",
+									"text": "f_vf_streak",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -3920,7 +3907,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-20",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -3933,12 +3920,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_warp.maxhelp"
+									"text": "loadunique f_vf_streak.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-22",
+									"id": "obj-21",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -3948,11 +3935,80 @@
 										150.0,
 										20.0
 									],
-									"text": "Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion",
+									"text": "Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										182.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-22",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										440.0,
+										150.0,
+										22.0
+									],
+									"text": "f_vf_warp",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										208.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-23",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										468.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_vf_warp.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-24",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										440.0,
+										150.0,
+										20.0
+									],
+									"text": "Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										210.0,
 										720.0,
 										20.0
 									]
@@ -4083,23 +4139,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-17",
+										"obj-19",
 										0
 									],
 									"destination": [
-										"obj-18",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-18",
-										0
-									],
-									"destination": [
-										"obj-1",
+										"obj-20",
 										0
 									]
 								}
@@ -4111,7 +4155,7 @@
 										0
 									],
 									"destination": [
-										"obj-21",
+										"obj-1",
 										0
 									]
 								}
@@ -4119,7 +4163,19 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-21",
+										"obj-22",
+										0
+									],
+									"destination": [
+										"obj-23",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-23",
 										0
 									],
 									"destination": [

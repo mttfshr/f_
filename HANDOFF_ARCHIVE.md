@@ -1,6 +1,17 @@
 # HANDOFF archive
 
-Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 76c2ab8).
+Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 76c2ab8).
+
+## 2026-11-21: preflight spec, Phase 0 measured
+
+- **Written (offline, Claude; not committed):** `.specify/preflight/{spec,plan,tasks}.md`. Edits to `HANDOFF.md` / `HANDOFF_ARCHIVE.md` / `gates.md` (two rows) only. No code, no test or bench runs. Read-only reads of CLAUDE.md, the skill, gates, drift, contracts, launch and menu tests.
+- **Decided with Matt:** a fresh-context reviewer for the text half of Part 2; spec first; PG1-PG5 confirmed ("confirm all"). PG5's count still to be reviewed with him.
+- **Phase 0 (observed offline, 2026-11-21):** helpfile fit over 63 patchers: 33 pass, 12 no helpfile, 18 fail (10 embeds at 154x91 smaller than the frame, 9 content past the frame, f_vf_optical_flow both). The 15 native-bypass definitions equal the `G-bypass-native` row. `generate_launch.validate` and `generate_menu.validate` are library-wide (a per-module wrapper filtering problem strings is inferred, untried).
+- **Gates touched:** `G-bypass-native` (preflight cites it for 15 exemptions), `G-helpfiles` (overlap with its 13 not checked). Notes added to both rows.
+- **Side findings, not mine to fix:** 7 definitions `open()` their codebox at an absolute `/Users/matt/Github/f_/...` path (f_halftone, f_separate, f_vf_chroma, f_vf_flow, f_vf_glow, f_vf_prism, f_vf_streak); `f_sirds` has a definition (native) and `build_sirds.py`, and `drift.py` uses the script first (resolved 2026-11-22: the script builds the patcher, `build/py.sh build/drift.py f_sirds` says `[script] ok`; `definition.py`'s own docstring says it is not built by `build_patcher.py`; rebuilding it with the generic builder gives a one-node patcher, so never do that).
+- **Owed to Matt:** (1) open a couple of the nine content-past-frame modules (`f_halftone`, `f_vf_seeds`) and say whether the content past the frame is a crop or intended; (2) go for Phase 1 (T010 first); (3) later, T033: re-upload `module-preflight` and `skills/check.sh stamp`.
+- **Next conversation (Matt, separate):** spec kit workflow against the two articles (https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills, https://www.anthropic.com/research/property-based-testing). Claude's sketch, not decided: make constitution constraints executable (a command or a rubric line each; `amend-constitution-workflow` closes the loop when one keeps failing); the gap after `implement-workflow` (nothing checks the build against spec acceptance criteria or constitution constraints; `analyze-consistency` checks the documents against each other only); chain implement, verify and `finishing-a-session`; a property tier later where an oracle exists (the bench's NumPy mirrors). Correction to an earlier sketch: no new repo-wide manifest is wanted; `gates.md`, `plan.md`, `tests/check.sh quick|full` and the Claims rules already do that job.
+- Session end: `test_gates.py` not run (nothing committed; run with Matt's go before the commit that lands `.specify/preflight/`).
 
 ## 2026-11-15 (night): runner 2 re-baseline of three skills
 

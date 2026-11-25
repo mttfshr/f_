@@ -93,6 +93,7 @@ CATEGORIES = [
         ("Chroma", "vf_chroma", V),
         ("Glow", "vf_glow", V),
         ("Prism", "vf_prism", V),
+        ("Resonate", "vf_resonate", V),    # placed by Claude 2026-11-25 (T033); G-menu is Matt's to move
         ("Streak", "vf_streak", V),
         ("Warp", "vf_warp", V),
     ]),

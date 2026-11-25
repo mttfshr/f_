@@ -1,0 +1,107 @@
+// f_vf_resonate codebox, Phase 1: Straight walk, Resonant kernel (2026-11-25)
+// in1 = source texture, in2 = vecfield (float32 RG, 0.5 = zero; vs_black when unconnected)
+// Mirror: tests/modules/vf_resonate/vf_resonate_mirror.py (stage for stage); Formulas block in
+// .specify/f_vf_resonate/tasks.md.
+//
+// Stages: (1) field decode and the `angle` fallback, (2) step vector, (3) center tap,
+// (4) tap loop i = 1..N-1 with the resonant weights, (5) normalize by the envelope sum,
+// (6) color_mix, composite, bypass.
+// Phase 2 (Comb) adds a branch in stage 4 (tap positions every `spacing` steps, weight g^m,
+// denominator sum |g|^m); Phase 3 (Streamline) re-reads the field inside the loop;
+// Phase 4 (mods) changes radius_eff and freq_eff in stage 2. Nothing here needs restructuring.
+//
+// Walk sign: forward is +field, as f_vf_glow (G14). Taps use boundmode="clamp" (G15), not clamp().
+// Param names: `phase` is in cycles (0..1), the mirror's radians are twopi * phase; `gain` and
+// `mix_pct` follow the library names (mix is an operator).
+Param radius(0.1);
+Param taps(32.0);
+Param freq(4.0);
+Param decay(2.0);
+Param phase(0.0);
+Param direction(0.0);
+Param angle(0.0);
+Param jitter(1.0);
+Param color_mix(0.0);
+Param gain(0.8);
+Param mix_pct(100.0);
+Param src_vecfield(0.0);
+Param bypass_gate(0.0);
+
+// source at the pixel
+src_r = sample(in1, norm).x;
+src_g = sample(in1, norm).y;
+src_b = sample(in1, norm).z;
+src_a = sample(in1, norm).w;
+
+// (1) field decode. A texel with raw_x + raw_y below 0.02 (vs_black), or an unconnected inlet
+// (src_vecfield 0), takes the uniform direction `angle` (G4, G16); no other special case.
+raw_x = sample(in2, norm).x;
+raw_y = sample(in2, norm).y;
+field_ok = step(0.02, raw_x + raw_y) * step(0.5, src_vecfield);
+ang = angle * 0.017453292519943295;
+fx = mix(cos(ang), (raw_x - 0.5) * 2.0, field_ok);
+fy = mix(sin(ang), (raw_y - 0.5) * 2.0, field_ok);
+
+// (2) step vector s = v * radius_eff / N, in UV units. N = taps, freq clamped to the Nyquist
+// limit N / 2 (G9); radius clamped to glow's range.
+taps_n = clamp(floor(taps + 0.5), 1.0, 64.0);
+radius_eff = clamp(radius, 0.0, 0.3);
+freq_eff = min(freq, taps_n * 0.5);
+dx = fx * radius_eff / taps_n;
+dy = fy * radius_eff / taps_n;
+phase_rad = phase * twopi;
+
+// direction weights, branchless (as f_vf_glow): 0 both sides, 1 forward (+field), 2 backward
+fwd_weight = 1.0 - step(1.5, direction);
+bwd_weight = 1.0 - step(0.5, direction) + step(1.5, direction);
+
+// (3) center tap, i = 0: e_0 = 1, h_0 = cos(phase), counted once in every direction
+h0 = cos(phase_rad);
+accum_r = h0 * src_r;
+accum_g = h0 * src_g;
+accum_b = h0 * src_b;
+env_sum = 0.0;
+
+// (4) taps i = 1 .. N-1: e_i = exp(-decay i / N), h_i = e_i cos(2 pi freq_eff i / N + phase)
+for (i = 1.0; i < taps_n; i += 1.0) {
+  e_i = exp(0.0 - decay * i / taps_n);
+  h_i = e_i * cos(twopi * freq_eff * i / taps_n + phase_rad);
+  // jitter dithers the tap position by up to +-0.05 step (glow's hash); 0 is the exact FIR
+  jit = (fract(sin(norm.x * 127.1 + norm.y * 311.7 + i * 43.7) * 43758.5453) - 0.5) * 0.1 * jitter;
+  pos = i + jit;
+  fwd_uv = vec(norm.x + dx * pos, norm.y + dy * pos);
+  bwd_uv = vec(norm.x - dx * pos, norm.y - dy * pos);
+  wf = h_i * fwd_weight;
+  wb = h_i * bwd_weight;
+  accum_r = accum_r + sample(in1, fwd_uv, boundmode="clamp").x * wf + sample(in1, bwd_uv, boundmode="clamp").x * wb;
+  accum_g = accum_g + sample(in1, fwd_uv, boundmode="clamp").y * wf + sample(in1, bwd_uv, boundmode="clamp").y * wb;
+  accum_b = accum_b + sample(in1, fwd_uv, boundmode="clamp").z * wf + sample(in1, bwd_uv, boundmode="clamp").z * wb;
+  env_sum = env_sum + e_i;
+}
+
+// (5) normalize by the envelope sum, never the signed sum (G10): >= 1, so no divide by zero and
+// |y| <= max|src|. Both sides: 1 + 2 sum e_i; one side: 1 + sum e_i.
+den = 1.0 + (fwd_weight + bwd_weight) * env_sum;
+y_r = accum_r / den;
+y_g = accum_g / den;
+y_b = accum_b / den;
+
+// (6) color_mix: 0 = full color, 1 = Rec. 709 luma only (FR-010); the layer stays signed
+luma = y_r * 0.2126 + y_g * 0.7152 + y_b * 0.0722;
+layer_r = mix(y_r, luma, color_mix);
+layer_g = mix(y_g, luma, color_mix);
+layer_b = mix(y_b, luma, color_mix);
+
+// composite: driven = clamp(src + layer * gain), comp = mix(src, driven, mix_pct / 100)
+driven_r = clamp(src_r + layer_r * gain, 0.0, 1.0);
+driven_g = clamp(src_g + layer_g * gain, 0.0, 1.0);
+driven_b = clamp(src_b + layer_b * gain, 0.0, 1.0);
+comp_r = mix(src_r, driven_r, mix_pct / 100.0);
+comp_g = mix(src_g, driven_g, mix_pct / 100.0);
+comp_b = mix(src_b, driven_b, mix_pct / 100.0);
+
+// bypass: the source on both outlets (bypass_gate Param, G20); composite alpha is the source's,
+// layer alpha 1
+src_px = vec(src_r, src_g, src_b, src_a);
+out1 = mix(vec(comp_r, comp_g, comp_b, src_a), src_px, bypass_gate);
+out2 = mix(vec(layer_r, layer_g, layer_b, 1.0), src_px, bypass_gate);

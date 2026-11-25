@@ -73,6 +73,7 @@ DATA = {
     "bench_halftone_module": _MODULE_BENCH + ["package/patchers/f_halftone.maxpat", "src/f_halftone/codebox_*.gen"],
     "bench_vf_stamp": _MACHINERY + ["src/f_vf_stamp/codebox_*.gen"],
     "bench_vf_stamp_module": _MODULE_BENCH + ["package/patchers/f_vf_stamp.maxpat", "src/f_vf_stamp/codebox_*.gen"],
+    "bench_vf_resonate": _MACHINERY + ["src/f_vf_resonate/codebox_*.gen"],
     "bench_lfo_module": _MODULE_BENCH + ["package/patchers/f_lfo.maxpat"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
     "bench_poincare": _MACHINERY + ["src/f_poincare/codebox_*.gen"],
