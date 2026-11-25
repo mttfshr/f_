@@ -8,7 +8,7 @@ measured._
 run, and every cost figure is a quote of a doc or is labeled *(inferred)*. External claims are labeled
 *(external)* with a source in "Sources". Sibling notes: `dspless_control_modules.md`; sibling specs in progress
 elsewhere (not read, not edited): `.specify/f_dynamics/` (A), `.specify/f_wavetable_wfg/` (B),
-`.specify/f_spatial_eq/` (C), `.specify/f_vf_resonate/` (D).
+`.specify/f_crossover/` (C), `.specify/f_vf_resonate/` (D).
 
 ## The frame
 
@@ -118,7 +118,7 @@ B --> [band split, K bands] --> band_k(B) ------------------------------+
 sum_k out_k (+ B's residual lowpass, optional) --> output
 ```
 
-- Band split: idea C. Until `f_spatial_eq` exists, a hand version from parts: `vs_filter_spat` (low, high, band
+- Band split: idea C. Until `f_crossover` exists, a hand version from parts: `vs_filter_spat` (low, high, band
   modes) or two `vs_2xblur` at different widths and a difference (difference of Gaussians). Three bands is the
   natural start.
 - Envelope: `abs` of a signed band needs a float32 or offset-aware pix (`abs(x - 0.5)` if the band is stored
@@ -141,7 +141,7 @@ patch with three `vs_2xblur` per input and one hand-written float32 pix, no modu
 pix (per its box list), plus the combine. At K = 3 about 12 to 14 small blur passes at render size. The blur
 widths scale with the band, so cost is texture bandwidth, not tap count; there is no measured figure for
 `vs_2xblur` in the repo docs I read. Cheaper if the bands live on a pyramid (half-resolution per band), which
-is a reason to see how `f_spatial_eq` is built before choosing.
+is a reason to see how `f_crossover` is built before choosing.
 
 **Good and bad.** *Good:* B has real texture in every band (noise, a camera, a fine pattern) and A has clear
 structure at several scales (a face, text, a blobby field). Time-varying A gives a "talking texture". *Bad:* B
@@ -367,7 +367,7 @@ exists.
    reads; a direct DFT is two passes per direction. That trade is the repo's existing decision, not reopened here.
    The `jit.gl.pass` / JXP route (`docs/max-reference/jit_gl_pass_architecture.md`) is a possible home for a
    multi-pass FFT but was not used for any module; I did not look further.
-2. **A spatial band split** is idea C; a sibling session is specifying `.specify/f_spatial_eq/` (not read, not
+2. **A spatial band split** is idea C; a sibling session is specifying `.specify/f_crossover/` (not read, not
    edited). Section 1 depends on its output contract (float32? packed bands? pyramid or full resolution?). Section 2
    and 3 do not.
 3. **Max's own FFT.** `jit.fft` (CPU, any size, 2-plane float32/float64) and v8 `MaxFFT2D`: see "Facts". Both
@@ -405,7 +405,7 @@ A **NumPy-only check on one real image pair**, before any Max work: (i) the spat
 normalized forms; (ii) the phase/magnitude swap with and without a Hann window and per tile. One script, two
 figures, under an hour of work, and it answers the two things that decide the order: does the vocoder look like
 structure transfer on Matt's material, and does the swap read as B-with-A's-grain on it. If (i) wins, wait for or
-help shape `f_spatial_eq`. If (ii) wins or Matt wants the reverb look, the next experiment is the scratch patch
+help shape `f_crossover`. If (ii) wins or Matt wants the reverb look, the next experiment is the scratch patch
 that puts a spectrum-multiply pix between `f_ks`'s `fy` and `iy` and tests one bright dot against a star IR.
 This needs Matt's go (nothing here was run).
 
@@ -413,7 +413,7 @@ This needs Matt's go (nothing here was run).
 
 - **Q1.** Is the vocoder's "A" usually a *camera/video* (live structure) or a *generator* (patterned), and is B's
   texture usually a noise or a photo? It decides how many bands and which envelope widths matter.
-- **Q2.** Should the vocoder wait for `f_spatial_eq` (idea C) or be a stand-alone module with its own three-band
+- **Q2.** Should the vocoder wait for `f_crossover` (idea C) or be a stand-alone module with its own three-band
   split? (Depends on the sibling spec's output.)
 - **Q3.** Should mid/side be a mode of `f_adapt` (it already covers the time case) or a tiny stand-alone encode /
   decode pair that also covers stereo pairs?
