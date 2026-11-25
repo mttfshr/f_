@@ -24,7 +24,7 @@ var SIZES = {
     "sirds":          [190, 130],
     "stereo":         [160,  90],
     "channel_grader": [150, 165],
-    "dynamics":       [190, 150],
+    "dynamics":       [190, 196],
     "vf_erode":       [204, 146],
     "halftone":       [290, 164],
     "hue_processor":  [150, 120],

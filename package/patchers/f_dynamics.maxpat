@@ -124,8 +124,10 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 9,
+					"numoutlets": 11,
 					"outlettype": [
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -139,17 +141,17 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						655.0,
+						799.0,
 						22.0
 					],
-					"text": "route mode attack release hold threshold hysteresis ratio floor_gain reset"
+					"text": "route mode attack release hold threshold hysteresis ratio knee makeup floor_gain reset"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-5",
 					"maxclass": "newobj",
-					"numinlets": 3,
+					"numinlets": 4,
 					"numoutlets": 5,
 					"outlettype": [
 						"jit_gl_texture",
@@ -231,13 +233,31 @@
 							},
 							{
 								"box": {
-									"code": "// f_dynamics codebox, Phase 2: Slew, Gate / Expander and Peak hold (2026-11-25). One pix: the state update AND the three\n// outlets, plus a fourth outlet that only feeds the feedback loop (plan ADR-5, decided at T011: one stage, not two, so\n// the outlets always read the state this same draw computed; a separate outlet stage would depend on cold-inlet order).\n// in1 = `r draw` bang (hot, unused), in2 = source texture (cold), in3 = last draw's state (cold, via `hold`).\n// out1 = processed, out2 = level, out3 = gate, out4 = state (feedback only). Bypass: the source on out1..out3, and the\n// state is written as the source, so bypass ending re-seeds.\n// Mirror: tests/modules/dynamics/dynamics_mirror.py (frame, stage_slew / stage_gate / stage_peak); Formulas block in\n// .specify/f_dynamics/tasks.md.\n//\n//   mode 0 Slew       per channel: v += (x > v ? ka : kr) * (x - v)              state RGB = v, A = 0\n//   mode 1 Gate       linked luma L of the source; open at threshold + hysteresis/2, close below threshold -\n//                     hysteresis/2 (hold keeps it open); g follows the flag with ka / kr;\n//                     out1 = src * mix(closed_gain, 1, g)                         state R = g, G = flag, B = L, A = hold\n//   mode 2 Peak hold  per channel: rises with ka, then holds `hold` ms, then falls with kr; one shared counter\n//                                                                                 state RGB = v, A = hold counter (ms)\n//   ka = 1 - exp(-dt / attack)  (attack 0 -> 1)        kr = 1 - exp(-dt / release)  (release 0 -> 1)\n//   dt = min(max(dt_ms, 0), 250)\n//\n// Seeding: the follower / gate is replaced by this draw's source while `reseed` is 1 (the patcher holds it for three\n// draws after load and after a reset), while bypass_gate is 1, and for any texel whose fed-back state is not finite\n// (abs(x) < 1e30 is false for NaN and Inf; `switch`, not `mix`, because mix(NaN, x, 1) is still NaN).\n// A change of `mode` does not re-seed: the first draw in a new mode reads the old mode's state layout (a one-draw\n// glitch; not observed in Max). No clamp anywhere in the state path (FR-009).\n// Names: `dt_ms` reaches the pix as a Param from the patcher's timer (never `t`); `floor` is a GenExpr operator, so the\n// Param is `floor_gain`. Compressor / Limiter (mode 3) arrives in Phase 3.\nParam dt_ms(16.667);\nParam mode(0.0);\nParam attack(10.0);\nParam release(250.0);\nParam hold(100.0);\nParam threshold(0.5);\nParam hysteresis(0.1);\nParam ratio(4.0);\nParam floor_gain(0.0);\nParam reseed(0.0);\nParam bypass_gate(0.0);\n\ndtc = min(max(dt_ms, 0.0), 250.0);\nka = switch(attack > 0.0, 1.0 - exp(0.0 - dtc / max(attack, 0.001)), 1.0);\nkr = switch(release > 0.0, 1.0 - exp(0.0 - dtc / max(release, 0.001)), 1.0);\nismode_gate = switch(abs(mode - 1.0) < 0.5, 1.0, 0.0);\nismode_peak = switch(abs(mode - 2.0) < 0.5, 1.0, 0.0);\n\nsrcv = sample(in2, norm);\nxr = switch(abs(srcv.x) < 1e30, srcv.x, 0.0);\nxg = switch(abs(srcv.y) < 1e30, srcv.y, 0.0);\nxb = switch(abs(srcv.z) < 1e30, srcv.z, 0.0);\nxl = 0.2126 * xr + 0.7152 * xg + 0.0722 * xb;\n\npv = nearest(in3, norm);\npr = pv.x;\npg = pv.y;\npb = pv.z;\npa = pv.w;\ngood = switch(abs(pr) < 1e30, 1.0, 0.0) * switch(abs(pg) < 1e30, 1.0, 0.0) * switch(abs(pb) < 1e30, 1.0, 0.0) * switch(abs(pa) < 1e30, 1.0, 0.0);\nseed = max(max(1.0 - good, switch(reseed >= 0.5, 1.0, 0.0)), switch(bypass_gate >= 0.5, 1.0, 0.0));\n\n// ---- Slew\nsr = switch(seed >= 0.5, xr, pr + switch(xr > pr, ka, kr) * (xr - pr));\nsg = switch(seed >= 0.5, xg, pg + switch(xg > pg, ka, kr) * (xg - pg));\nsb = switch(seed >= 0.5, xb, pb + switch(xb > pb, ka, kr) * (xb - pb));\n\n// ---- Peak hold: a channel that is at or below the input rises; the counter restarts on any rise\nrose_r = switch(xr >= pr, 1.0, 0.0);\nrose_g = switch(xg >= pg, 1.0, 0.0);\nrose_b = switch(xb >= pb, 1.0, 0.0);\nrose = max(max(rose_r, rose_g), rose_b);\nca = switch(rose >= 0.5, hold, max(switch(pa > 0.0, pa - dtc, pa), 0.0));\nfalls = (1.0 - rose) * switch(ca <= 0.0, 1.0, 0.0);\nqr = pr + rose_r * ka * (xr - pr) + falls * kr * (xr - pr);\nqg = pg + rose_g * ka * (xg - pg) + falls * kr * (xg - pg);\nqb = pb + rose_b * ka * (xb - pb) + falls * kr * (xb - pb);\nqr = switch(seed >= 0.5, xr, qr);\nqg = switch(seed >= 0.5, xg, qg);\nqb = switch(seed >= 0.5, xb, qb);\nca = switch(seed >= 0.5, hold, ca);\n\n// ---- Gate / Expander (state R = g, G = flag, B = L, A = hold counter)\nopen_thr = threshold + hysteresis * 0.5;\nclose_thr = max(threshold - hysteresis * 0.5, 0.0);\nopen_now = switch(xl >= open_thr, 1.0, 0.0);\nin_band = switch(pg > 0.0, 1.0, 0.0) * switch(xl >= close_thr, 1.0, 0.0);\nticking = switch(pg > 0.0, 1.0, 0.0) * switch(pa > 0.0, 1.0, 0.0);\ngflag = max(max(open_now, in_band), ticking);\ngflag = switch(seed >= 0.5, open_now, gflag);\nga = switch(max(open_now, in_band) >= 0.5, hold, max(switch(ticking >= 0.5, pa - dtc, pa), 0.0));\nga = switch(seed >= 0.5, open_now * hold, ga);\ngg = switch(seed >= 0.5, gflag, pr + switch(gflag > pr, ka, kr) * (gflag - pr));\ncgain = pow(max(xl, 0.000001) / max(threshold, 0.000001), max(ratio - 1.0, 0.0));\ncgain = max(min(cgain, 1.0), floor_gain);\ncgain = switch(xl <= 0.0, floor_gain, cgain);\nmult = cgain + gg * (1.0 - cgain);\n\n// ---- per mode selection\nvr = switch(ismode_peak >= 0.5, qr, sr);\nvg = switch(ismode_peak >= 0.5, qg, sg);\nvb = switch(ismode_peak >= 0.5, qb, sb);\nlv = 0.2126 * vr + 0.7152 * vg + 0.0722 * vb;\n\nor_ = switch(ismode_gate >= 0.5, xr * mult, vr);\nog = switch(ismode_gate >= 0.5, xg * mult, vg);\nob = switch(ismode_gate >= 0.5, xb * mult, vb);\nol = switch(ismode_gate >= 0.5, xl, lv);\noflag = switch(ismode_gate >= 0.5, gflag, 0.0);\n\nsa = switch(ismode_gate >= 0.5, ga, switch(ismode_peak >= 0.5, ca, 0.0));\nst_r = switch(ismode_gate >= 0.5, gg, vr);\nst_g = switch(ismode_gate >= 0.5, gflag, vg);\nst_b = switch(ismode_gate >= 0.5, xl, vb);\n\nout1 = mix(vec(or_, og, ob, 1.0), srcv, bypass_gate);\nout2 = mix(vec(ol, ol, ol, 1.0), srcv, bypass_gate);\nout3 = mix(vec(oflag, oflag, oflag, 1.0), srcv, bypass_gate);\nout4 = vec(st_r, st_g, st_b, sa);\n",
+									"id": "gen-obj-12",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										196.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 4"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_dynamics codebox, Phase 3: Slew, Gate / Expander, Peak hold and Compressor / Limiter, plus the sidechain (2026-11-25). One pix: the state update AND the three\n// outlets, plus a fourth outlet that only feeds the feedback loop (plan ADR-5, decided at T011: one stage, not two, so\n// the outlets always read the state this same draw computed; a separate outlet stage would depend on cold-inlet order).\n// in1 = `r draw` bang (hot, unused), in2 = source texture (cold), in3 = last draw's state (cold, via `hold`),\n// in4 = sidechain texture (cold, behind its own vs_inState; `src_sidechain` = 1 when something is connected).\n// The DETECTOR is in4 when src_sidechain >= 0.5, else in2. Every mode follows / measures the detector; Gate and\n// Compressor scale the SOURCE (in2) by a gain taken from the detector's level.\n// out1 = processed, out2 = level, out3 = gate, out4 = state (feedback only). Bypass: the source on out1..out3, and the\n// state is written as the source, so bypass ending re-seeds.\n// Mirror: tests/modules/dynamics/dynamics_mirror.py (frame, stage_slew / stage_gate / stage_peak); Formulas block in\n// .specify/f_dynamics/tasks.md.\n//\n//   mode 0 Slew       per channel: v += (x > v ? ka : kr) * (x - v)              state RGB = v, A = 0\n//   mode 1 Gate       linked luma L of the source; open at threshold + hysteresis/2, close below threshold -\n//                     hysteresis/2 (hold keeps it open); g follows the flag with ka / kr;\n//                     out1 = src * mix(closed_gain, 1, g)                         state R = g, G = flag, B = L, A = hold\n//   mode 2 Peak hold  per channel: rises with ka, then holds `hold` ms, then falls with kr; one shared counter\n//                                                                                 state RGB = v, A = hold counter (ms)\n//   mode 3 Compressor L = linked luma of the detector; y(L) = soft-knee static curve (threshold T, knee W, ratio R);\n//                     Gt = y(L) / L; G follows Gt with ka while falling, kr while rising;\n//                     out1 = clamp(src * G * makeup, 0, 1)                         state R = G, B = L\n//   ka = 1 - exp(-dt / attack)  (attack 0 -> 1)        kr = 1 - exp(-dt / release)  (release 0 -> 1)\n//   dt = min(max(dt_ms, 0), 250)\n//\n// Seeding: the follower / gate is replaced by this draw's source while `reseed` is 1 (the patcher holds it for three\n// draws after load and after a reset), while bypass_gate is 1, and for any texel whose fed-back state is not finite\n// (abs(x) < 1e30 is false for NaN and Inf; `switch`, not `mix`, because mix(NaN, x, 1) is still NaN).\n// A change of `mode` does not re-seed: the first draw in a new mode reads the old mode's state layout (a one-draw\n// glitch; not observed in Max). No clamp anywhere in the state path (FR-009).\n// Names: `dt_ms` reaches the pix as a Param from the patcher's timer (never `t`); `floor` is a GenExpr operator, so the\n// Param is `floor_gain`. The patcher re-seeds on a src_sidechain change (T016).\nParam dt_ms(16.667);\nParam mode(0.0);\nParam attack(10.0);\nParam release(250.0);\nParam hold(100.0);\nParam threshold(0.5);\nParam hysteresis(0.1);\nParam ratio(4.0);\nParam knee(0.1);\nParam makeup(1.0);\nParam src_sidechain(0.0);\nParam floor_gain(0.0);\nParam reseed(0.0);\nParam bypass_gate(0.0);\n\ndtc = min(max(dt_ms, 0.0), 250.0);\nka = switch(attack > 0.0, 1.0 - exp(0.0 - dtc / max(attack, 0.001)), 1.0);\nkr = switch(release > 0.0, 1.0 - exp(0.0 - dtc / max(release, 0.001)), 1.0);\nismode_gate = switch(abs(mode - 1.0) < 0.5, 1.0, 0.0);\nismode_peak = switch(abs(mode - 2.0) < 0.5, 1.0, 0.0);\nismode_comp = switch(abs(mode - 3.0) < 0.5, 1.0, 0.0);\nislinked = max(ismode_gate, ismode_comp);\n\nsrcv = sample(in2, norm);\nscv = sample(in4, norm);\nsrr = switch(abs(srcv.x) < 1e30, srcv.x, 0.0);\nsrg = switch(abs(srcv.y) < 1e30, srcv.y, 0.0);\nsrb = switch(abs(srcv.z) < 1e30, srcv.z, 0.0);\nusesc = switch(src_sidechain >= 0.5, 1.0, 0.0);\ndr = switch(usesc >= 0.5, scv.x, srcv.x);\ndg = switch(usesc >= 0.5, scv.y, srcv.y);\ndb = switch(usesc >= 0.5, scv.z, srcv.z);\nxr = switch(abs(dr) < 1e30, dr, 0.0);\nxg = switch(abs(dg) < 1e30, dg, 0.0);\nxb = switch(abs(db) < 1e30, db, 0.0);\nxl = 0.2126 * xr + 0.7152 * xg + 0.0722 * xb;\n\npv = nearest(in3, norm);\npr = pv.x;\npg = pv.y;\npb = pv.z;\npa = pv.w;\ngood = switch(abs(pr) < 1e30, 1.0, 0.0) * switch(abs(pg) < 1e30, 1.0, 0.0) * switch(abs(pb) < 1e30, 1.0, 0.0) * switch(abs(pa) < 1e30, 1.0, 0.0);\nseed = max(max(1.0 - good, switch(reseed >= 0.5, 1.0, 0.0)), switch(bypass_gate >= 0.5, 1.0, 0.0));\n\n// ---- Slew\nsr = switch(seed >= 0.5, xr, pr + switch(xr > pr, ka, kr) * (xr - pr));\nsg = switch(seed >= 0.5, xg, pg + switch(xg > pg, ka, kr) * (xg - pg));\nsb = switch(seed >= 0.5, xb, pb + switch(xb > pb, ka, kr) * (xb - pb));\n\n// ---- Peak hold: a channel that is at or below the input rises; the counter restarts on any rise\nrose_r = switch(xr >= pr, 1.0, 0.0);\nrose_g = switch(xg >= pg, 1.0, 0.0);\nrose_b = switch(xb >= pb, 1.0, 0.0);\nrose = max(max(rose_r, rose_g), rose_b);\nca = switch(rose >= 0.5, hold, max(switch(pa > 0.0, pa - dtc, pa), 0.0));\nfalls = (1.0 - rose) * switch(ca <= 0.0, 1.0, 0.0);\nqr = pr + rose_r * ka * (xr - pr) + falls * kr * (xr - pr);\nqg = pg + rose_g * ka * (xg - pg) + falls * kr * (xg - pg);\nqb = pb + rose_b * ka * (xb - pb) + falls * kr * (xb - pb);\nqr = switch(seed >= 0.5, xr, qr);\nqg = switch(seed >= 0.5, xg, qg);\nqb = switch(seed >= 0.5, xb, qb);\nca = switch(seed >= 0.5, hold, ca);\n\n// ---- Gate / Expander (state R = g, G = flag, B = L, A = hold counter)\nopen_thr = threshold + hysteresis * 0.5;\nclose_thr = max(threshold - hysteresis * 0.5, 0.0);\nopen_now = switch(xl >= open_thr, 1.0, 0.0);\nin_band = switch(pg > 0.0, 1.0, 0.0) * switch(xl >= close_thr, 1.0, 0.0);\nticking = switch(pg > 0.0, 1.0, 0.0) * switch(pa > 0.0, 1.0, 0.0);\ngflag = max(max(open_now, in_band), ticking);\ngflag = switch(seed >= 0.5, open_now, gflag);\nga = switch(max(open_now, in_band) >= 0.5, hold, max(switch(ticking >= 0.5, pa - dtc, pa), 0.0));\nga = switch(seed >= 0.5, open_now * hold, ga);\ngg = switch(seed >= 0.5, gflag, pr + switch(gflag > pr, ka, kr) * (gflag - pr));\ncgain = pow(max(xl, 0.000001) / max(threshold, 0.000001), max(ratio - 1.0, 0.0));\ncgain = max(min(cgain, 1.0), floor_gain);\ncgain = switch(xl <= 0.0, floor_gain, cgain);\nmult = cgain + gg * (1.0 - cgain);\n\n// ---- Compressor / Limiter (state R = G, B = L): soft-knee static curve, gain smoothing\nkw = max(knee, 0.000001);\nky = xl + (1.0 / ratio - 1.0) * (xl - threshold + kw * 0.5) * (xl - threshold + kw * 0.5) / (kw * 2.0);\nyabove = threshold + (xl - threshold) / ratio;\nyc = switch(xl > threshold + knee * 0.5, yabove, switch(xl <= threshold - knee * 0.5, xl, ky));\ngt = switch(xl > 0.000001, yc / max(xl, 0.000001), 1.0);\ncg = switch(seed >= 0.5, gt, pr + switch(gt < pr, ka, kr) * (gt - pr));\n\n// ---- per mode selection\nvr = switch(ismode_peak >= 0.5, qr, sr);\nvg = switch(ismode_peak >= 0.5, qg, sg);\nvb = switch(ismode_peak >= 0.5, qb, sb);\nlv = 0.2126 * vr + 0.7152 * vg + 0.0722 * vb;\n\ncmul = cg * makeup;\nor_ = switch(ismode_gate >= 0.5, srr * mult, switch(ismode_comp >= 0.5, clamp(srr * cmul, 0.0, 1.0), vr));\nog = switch(ismode_gate >= 0.5, srg * mult, switch(ismode_comp >= 0.5, clamp(srg * cmul, 0.0, 1.0), vg));\nob = switch(ismode_gate >= 0.5, srb * mult, switch(ismode_comp >= 0.5, clamp(srb * cmul, 0.0, 1.0), vb));\nol = switch(islinked >= 0.5, xl, lv);\noflag = switch(ismode_gate >= 0.5, gflag, 0.0);\n\nsa = switch(ismode_gate >= 0.5, ga, switch(ismode_peak >= 0.5, ca, 0.0));\nst_r = switch(ismode_gate >= 0.5, gg, switch(ismode_comp >= 0.5, cg, vr));\nst_g = switch(ismode_gate >= 0.5, gflag, switch(ismode_comp >= 0.5, 0.0, vg));\nst_b = switch(islinked >= 0.5, xl, vb);\n\nout1 = mix(vec(or_, og, ob, 1.0), srcv, bypass_gate);\nout2 = mix(vec(ol, ol, ol, 1.0), srcv, bypass_gate);\nout3 = mix(vec(oflag, oflag, oflag, 1.0), srcv, bypass_gate);\nout4 = vec(st_r, st_g, st_b, sa);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 3,
+									"numinlets": 4,
 									"numoutlets": 4,
 									"outlettype": [
 										"",
@@ -354,6 +374,18 @@
 							{
 								"patchline": {
 									"destination": [
+										"gen-obj-2",
+										3
+									],
+									"source": [
+										"gen-obj-12",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
 										"gen-obj-3",
 										0
 									],
@@ -413,7 +445,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -510,7 +542,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1135.5,
 						100.0,
 						56.0,
 						22.0
@@ -542,17 +574,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						771.5,
+						915.5,
 						260.0,
 						190.0,
-						150.0
+						196.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						150.0
+						196.0
 					],
 					"proportion": 0.5
 				}
@@ -566,7 +598,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						200.0,
 						80.0,
 						21.0
@@ -598,7 +630,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						232.0,
 						5.0,
 						5.0
@@ -630,7 +662,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						244.0,
 						5.0,
 						5.0
@@ -655,7 +687,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						20.0,
 						60.0,
 						22.0
@@ -673,7 +705,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						50.0,
 						180.0,
 						22.0
@@ -694,7 +726,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						110.0,
 						80.0,
 						22.0
@@ -713,7 +745,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						140.0,
 						60.0,
 						22.0
@@ -731,7 +763,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						170.0,
 						80.0,
 						22.0
@@ -749,7 +781,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						200.0,
 						100.0,
 						22.0
@@ -800,10 +832,66 @@
 			},
 			{
 				"box": {
+					"id": "obj-100",
+					"maxclass": "inlet",
+					"comment": "sidechain texture (optional; detector when connected)",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						260.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-101",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						260.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-102",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						260.0,
+						120.0,
+						160.0,
+						22.0
+					],
+					"text": "prepend param src_sidechain"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-20",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Slew: each channel follows its input with an attack and a release. Gate: a luma gate with hysteresis and hold scales the source (an expander when Ratio is low). Peak hold: rises, holds, then falls",
+					"hint": "Slew: each channel follows its input with an attack and a release. Gate: a luma gate with hysteresis and hold scales the source (an expander when Ratio is low). Peak hold: rises, holds, then falls. Compressor: turns the source down where the level is above Threshold, by Ratio",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
@@ -831,7 +919,8 @@
 							"parameter_enum": [
 								"Slew",
 								"Gate",
-								"Peak hold"
+								"Peak hold",
+								"Compressor"
 							],
 							"parameter_initial": [
 								0.0
@@ -839,7 +928,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "mode",
-							"parameter_mmax": 2.0,
+							"parameter_mmax": 3.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "mode",
@@ -1218,7 +1307,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it",
+					"hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it. Compressor: the level above which the gain falls",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1426,7 +1515,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). 100 behaves as a hard gate",
+					"hint": "Compressor: input change per output change above Threshold (4 = a quarter). Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). 100 behaves as a hard gate",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1530,14 +1619,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating",
+					"hint": "Compressor: width of the soft knee around Threshold, linear level. 0 = a hard corner",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::floor_gain",
+					"param_connect": "#0_dynamics_state::knee",
 					"parameter_enable": 1,
 					"patching_rect": [
 						550.5,
@@ -1558,15 +1647,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								0.0
+								0.1
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "floor_gain",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "knee",
+							"parameter_mmax": 0.5,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "floor_gain",
+							"parameter_shortname": "knee",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -1575,14 +1664,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "floor_gain"
+					"varname": "knee"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-42",
 					"maxclass": "attrui",
-					"attr": "floor_gain",
+					"attr": "knee",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1618,6 +1707,214 @@
 						50.0,
 						18.0
 					],
+					"text": "Knee",
+					"textjustification": 1,
+					"varname": "lbl_knee"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Compressor: a gain multiplier applied after the compression. The result is clamped to 0 to 1",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::makeup",
+					"parameter_enable": 1,
+					"patching_rect": [
+						622.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						100.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "makeup",
+							"parameter_mmax": 4.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "makeup",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "makeup"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "makeup",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Makeup",
+					"textjustification": 1,
+					"varname": "lbl_makeup"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_dynamics_state::floor_gain",
+					"parameter_enable": 1,
+					"patching_rect": [
+						694.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						152.0,
+						100.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "floor_gain",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "floor_gain",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "floor_gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-48",
+					"maxclass": "attrui",
+					"attr": "floor_gain",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						674.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-49",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						683.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						140.5,
+						82.0,
+						50.0,
+						18.0
+					],
 					"text": "Floor",
 					"textjustification": 1,
 					"varname": "lbl_floor_gain"
@@ -1625,7 +1922,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-50",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1636,7 +1933,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						130.0,
 						18.0,
 						12.0
@@ -1653,7 +1950,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1661,7 +1958,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1135.5,
 						160.0,
 						131.0,
 						22.0
@@ -1738,8 +2035,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						118.0,
-						118.0,
+						4.0,
+						162.0,
 						28.0,
 						28.0
 					],
@@ -1763,8 +2060,8 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
-						100.0,
+						-7.0,
+						144.0,
 						50.0,
 						18.0
 					],
@@ -2028,6 +2325,64 @@
 						""
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-30",
+					"maxclass": "newobj",
+					"patching_rect": [
+						600.0,
+						692.0,
+						70.0,
+						22.0
+					],
+					"text": "route param",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-31",
+					"maxclass": "newobj",
+					"patching_rect": [
+						600.0,
+						722.0,
+						110.0,
+						22.0
+					],
+					"text": "route src_sidechain",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-32",
+					"maxclass": "newobj",
+					"patching_rect": [
+						600.0,
+						752.0,
+						50.0,
+						22.0
+					],
+					"text": "change",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"int",
+						"int",
+						"int"
+					]
+				}
 			}
 		],
 		"lines": [
@@ -2130,11 +2485,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-44",
+						"obj-100",
 						0
 					],
 					"destination": [
-						"obj-45",
+						"obj-101",
 						0
 					]
 				}
@@ -2142,7 +2497,55 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-45",
+						"obj-101",
+						0
+					],
+					"destination": [
+						"obj-5",
+						3
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-101",
+						1
+					],
+					"destination": [
+						"obj-102",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-102",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
 						0
 					],
 					"destination": [
@@ -2158,7 +2561,7 @@
 						3
 					],
 					"destination": [
-						"obj-50",
+						"obj-52",
 						0
 					]
 				}
@@ -2166,7 +2569,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-52",
 						0
 					],
 					"destination": [
@@ -2526,6 +2929,78 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						8
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						9
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -2551,7 +3026,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						8
+						10
 					],
 					"destination": [
 						"obj-raw-3",
@@ -2774,6 +3249,54 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-102",
+						0
+					],
+					"destination": [
+						"obj-raw-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-30",
+						0
+					],
+					"destination": [
+						"obj-raw-31",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-31",
+						0
+					],
+					"destination": [
+						"obj-raw-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-32",
+						0
+					],
+					"destination": [
+						"obj-raw-3",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
@@ -2813,6 +3336,16 @@
 				0
 			],
 			"obj-41": [
+				"knee",
+				"knee",
+				0
+			],
+			"obj-44": [
+				"makeup",
+				"makeup",
+				0
+			],
+			"obj-47": [
 				"floor_gain",
 				"floor_gain",
 				0

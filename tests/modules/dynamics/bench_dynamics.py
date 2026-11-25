@@ -1,12 +1,12 @@
 """
-bench_dynamics.py -- f_dynamics Phases 1-2 (T034, T042): src/f_dynamics/codebox_state.gen (Slew, Gate, Peak hold) on the GPU through the codebox
+bench_dynamics.py -- f_dynamics Phases 1-3 (T034, T042, T052): src/f_dynamics/codebox_state.gen (Slew, Gate, Peak hold, Compressor) on the GPU through the codebox
 bench, diffed against dynamics_mirror.frame. One draw per job: in1 the `r draw` bang stand-in (sized like the render, so
-the output follows it), in2 the source, in3 last draw's state (the feedback the shipped patcher closes through `hold`).
+the output follows it), in2 the source, in3 last draw's state (the feedback the shipped patcher closes through `hold`), in4 the sidechain (Param src_sidechain 1 = connected).
 A story over several frames is a Python loop that feeds each job's out4 (the state) to the next job's in3, because the
 harness uploads inputs once per job. All four outlets are read back (float32).
 
-Written offline 2026-11-25 (Claude). Phase 1 part RUN 2026-11-25 (9/9, per the handoff); the Phase 2 tests (gate and peak,
-bottom of the file) are NOT RUN. Needs Max with tests/bench/bench.maxpat open and Matt's go.
+Written offline 2026-11-25 (Claude). Phase 1 part RUN 2026-11-25 (9/9, per the handoff); Phase 2 (gate and peak) RUN 2026-11-25, 15/15; the Phase 3 tests
+(compressor and sidechain, bottom of the file) are NOT RUN. Needs Max with tests/bench/bench.maxpat open and Matt's go.
 
 Every Param is pinned in every job (the bench keeps a Param's last value between jobs and files): BASE below.
 `mode` is 0 Slew, 1 Gate, 2 Peak hold. The codebox Param for the floor dial is `floor_gain` (`floor` is a GenExpr operator).
@@ -38,7 +38,7 @@ DT = 16.667
 TOL_POW = 2e-4
 
 BASE = {"dt_ms": DT, "mode": 0.0, "attack": 10.0, "release": 250.0, "hold": 100.0, "threshold": 0.5, "hysteresis": 0.1,
-        "ratio": 4.0, "floor_gain": 0.0, "reseed": 0.0, "bypass_gate": 0.0}
+        "ratio": 4.0, "knee": 0.1, "makeup": 1.0, "src_sidechain": 0.0, "floor_gain": 0.0, "reseed": 0.0, "bypass_gate": 0.0}
 
 
 def tex(value, h=H, w=W):
@@ -54,11 +54,11 @@ def noise_tex(seed, lo=0.0, hi=1.0):
     return t
 
 
-def gpu(src, state, **kw):
+def gpu(src, state, side=None, **kw):
     """One draw on the GPU. Returns (out0, level, gate, state)."""
     params = dict(BASE)
     params.update(kw)
-    outs, r = bc.run_pass(CODE, [tex(0.0), src, state], params=params, all_outputs=True)
+    outs, r = bc.run_pass(CODE, [tex(0.0), src, state, side if side is not None else tex(0.0)], params=params, all_outputs=True)
     check("status ok", 0 if r["status"] == "ok" else 1, 0)
     return outs[0], outs[1], outs[2], outs[3]
 
@@ -198,7 +198,7 @@ def test_nonfinite_state_is_contained():
 
 # ------------------------------------------------------------------------------------------------------ Gate and Peak hold (Phase 2)
 
-def dual_story(label, mode_name, mode_num, srcs, tol, **kw):
+def dual_story(label, mode_name, mode_num, srcs, tol, sides=None, **kw):
     """GPU against the mirror over a list of per-draw sources: draw 0 seeds (reseed 1 on the GPU, state None in the mirror),
     every outlet compared every draw. Returns (gpu_outs, mirror_outs) as lists of (out0, level, gate)."""
     st_g, st_m = tex(0.0), None
@@ -206,8 +206,11 @@ def dual_story(label, mode_name, mode_num, srcs, tol, **kw):
     mk = dict(kw)
     mk["floor"] = mk.pop("floor_gain", 0.0)
     for i, src in enumerate(srcs):
-        o = gpu(src, st_g, mode=float(mode_num), reseed=1.0 if i == 0 else 0.0, **kw)
-        m = mirror_frame(src, src, st_m, DT, mode=mode_name, **mk)
+        side = sides[i] if sides is not None else None
+        o = gpu(src, st_g, side=side, mode=float(mode_num), reseed=1.0 if i == 0 else 0.0,
+                src_sidechain=1.0 if sides is not None else 0.0, **kw)
+        m = mirror_frame(src, side if side is not None else src, st_m, DT, mode=mode_name,
+                         connected=1.0 if sides is not None else 0.0, **mk)
         st_g, st_m = o[3], m[3]
         worst = max(worst, err(o[0], m[0]), err(o[1], m[1]), err(o[2], m[2]))
         g_outs.append(o[:3])
@@ -263,6 +266,45 @@ def test_peak_hold_noise_matches_mirror():
     """Peak hold with per-channel independent noise: channels rise and fall on their own, the counter is shared."""
     srcs = [noise_tex(200 + i, 0.0, 1.0) for i in range(40)]
     dual_story("peak noise", "peak", 2, srcs, TOL, attack=15.0, hold=60.0, release=150.0)
+
+
+# ------------------------------------------------------------------------------------------------------ Compressor and sidechain (Phase 3)
+
+def test_comp_static_gain_ratio_4():
+    """US3-1: a constant 0.8 gray, threshold 0.5, ratio 4, knee 0, attack and release 0, makeup 1: the output is the static
+    curve T + (L - T) / R = 0.575 (G = 0.575 / 0.8), on all three channels, alpha 1."""
+    o0, lv, gt, _ = gpu(tex(0.8), tex(0.0), mode=3.0, reseed=1.0, threshold=0.5, knee=0.0, ratio=4.0, attack=0.0, release=0.0)
+    check("out0 is the static curve (abs)", float(np.abs(o0[..., :3] - 0.575).max()), TOL)
+    check("out0 alpha is 1", float(np.abs(o0[..., 3] - 1.0).max()), 0.0)
+    check("level is the detector luma (abs)", float(np.abs(lv[..., 0] - 0.8).max()), TOL)
+    check("gate outlet is 0 in Compressor", float(np.abs(gt[..., :3]).max()), 0.0)
+
+
+def test_comp_matches_mirror_on_noise():
+    """US3: a noisy source through the compressor with a knee, makeup 1.2, attack 20 and release 100 ms, all outlets."""
+    srcs = [noise_tex(300 + i, 0.0, 1.0) for i in range(40)]
+    dual_story("comp noise", "comp", 3, srcs, 1e-4, threshold=0.4, knee=0.2, ratio=6.0, makeup=1.2, attack=20.0, release=100.0)
+
+
+def test_sidechain_duck_and_release():
+    """US3-2 / T052: in0 a constant 0.5 gray, in4 black for 4 draws, white for 6, black again for 14. Threshold 0.3, ratio 4,
+    knee 0, attack 0, release 200 ms. Against the mirror, then the closed forms: white ducks in0 to 0.5 * 0.475 in one draw
+    (y(1) = 0.3 + 0.7 / 4); after n black draws G = 1 - (1 - 0.475) * exp(-n * DT / 200)."""
+    srcs = [tex(0.5)] * 24
+    sides = [tex(0.0)] * 4 + [tex(1.0)] * 6 + [tex(0.0)] * 14
+    g_outs, _ = dual_story("sidechain duck", "comp", 3, srcs, 1e-4, sides=sides,
+                           threshold=0.3, knee=0.0, ratio=4.0, attack=0.0, release=200.0)
+    check("ducked to 0.5 * 0.475 within one draw (abs)", abs(float(g_outs[4][0][..., 0].max()) - 0.5 * 0.475), 1e-4)
+    worst = max(abs(float(g_outs[9 + n][0][..., 0].max()) - 0.5 * (1.0 - (1.0 - 0.475) * np.exp(-n * DT / 200.0)))
+                for n in range(1, 15))
+    check("recovery follows 1 - (1 - 0.475) exp(-t / release) (abs)", worst, 2e-4)
+
+
+def test_unconnected_sidechain_follows_own_input():
+    """FR-001 / T052: with src_sidechain 0 a bright texture on in4 changes nothing: the detector is in0."""
+    a = gpu(tex(0.8), tex(0.0), side=tex(1.0), mode=3.0, reseed=1.0, threshold=0.3, knee=0.0, attack=0.0, release=0.0)
+    b = gpu(tex(0.8), tex(0.0), side=tex(0.0), mode=3.0, reseed=1.0, threshold=0.3, knee=0.0, attack=0.0, release=0.0)
+    check("in4 ignored when not connected (abs)", float(max(np.abs(a[i] - b[i]).max() for i in range(3))), 0.0)
 
 
 if __name__ == "__main__":
