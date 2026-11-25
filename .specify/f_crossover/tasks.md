@@ -1,0 +1,116 @@
+# Tasks: f_crossover
+
+**Spec**: spec.md · **Plan**: plan.md · Created 2026-11-25 (Claude, offline). No module code yet.
+**Build order**: sequential by phase; stop at each checkpoint. All work on main, commits per logical group.
+
+Record format: date, who observed (offline Claude / live Matt), source (log path, commit).
+
+**Gate convention for this list:** a gate ticked here was decided by Matt on the date shown (from the spec). An unticked `[GATE]` is open and is Matt's decision; nothing here decides it. **Bench and contract-bench runs need Matt's go, one named test, `-q`** (CLAUDE.md). Without asking, only the mirror's own tests may run: `tests/run.sh -q tests/modules/crossover`, for the thing just changed.
+
+## Expected source layout
+
+```
+tests/modules/crossover/spike/{kernel_spike.py, spike_report.md}
+src/f_crossover/{definition.py, codebox_blur_h.gen, codebox_blur_v.gen, codebox_split.gen, codebox_eq.gen}
+tests/modules/crossover/{crossover_mirror.py, test_crossover.py, bench_crossover.py, bench_crossover_module.py}
+package/patchers/f_crossover.maxpat    docs/f-reference/f_crossover.md    package/help/f_crossover.maxhelp
+src/f_modules/menu.py (entry)    README.md (Patches row, demo_crossover Demos stub row)
+```
+
+## Phase 0: gates, reads, spike, mirror (BLOCKING)
+
+Decided (from the spec):
+
+- [x] T001 [GATE G1] DECIDED (Matt, 2026-11-24): name `f_crossover`; folder renamed from `f_spatial_eq` (commit da3a98c).
+- [x] T002 [GATE G2] DECIDED (Matt, 2026-11-24): blur ladder then differences; not a Laplacian pyramid, not independent DoG pairs.
+- [x] T003 [GATE G4] DECIDED (Matt, 2026-11-24): EQ in the same module behind a `mode` menu (Split, EQ).
+- [x] T004 [GATE G5] DECIDED (Matt, 2026-11-24): crossover units are cycles per frame width, two dials.
+- [x] T005 [GATE G6, G7, G8] DECIDED (Matt, 2026-11-24): signed float32 bands with no 0.5 offset; mirror at the frame edge; EQ gain a linear 0 to 2 multiplier, 1 = unity, clamp to 0..1 at out0 only.
+
+Open gates (Matt decides):
+
+- [ ] T006 [GATE G3b] Band count versus crossover count. Proposed: three bands and two dials, outlets out0 processed, out1 high, out2 mid, out3 low. If four bands: three dials and an out4. **Settle first; it changes the stage list.**
+- [ ] T007 [GATE G9/G10] Blur kernel, tap budget and cascade rule. **Decided by the spike at T016, with Matt.**
+- [ ] T008 [GATE G11] Crossover to blur-size mapping (half-power, `s = sqrt(ln 2 / 2) / (pi * f)`), ordering of crossed dials, dial range, default, floor and Nyquist ceiling.
+- [ ] T009 [GATE G12] Channels: R, G, B each filtered (proposed) versus luma-only bands.
+- [ ] T010 [GATE G13] Band viewing aid: v1 ships true signed outlets only (proposed); an `encoding` view option stays a later gate.
+- [ ] T011 [GATE G14, G15] Bypass: source on every outlet (proposed). Modulation: scalar dials only in v1 (proposed).
+- [ ] T012 [GATE G16] First-bench plan and cost target (512² and 1080p; default and largest radii; reference chain of `vs_filter_lp4x` plus a subtraction). Target set after the first run.
+- [ ] T013 [GATE G17] Confirm the overlap record as written (`f_tf_aniso_blur`, `f_vf_glow`, `f_tf_sharpen`, `vs_filter_spat`: none splits by spatial frequency with reconstruction). G19 (dominant-frequency tracking) stays out of v1.
+- [ ] T014 [GATE G18] Menu category (`G-menu` stays open) and helpfile through the `f-helpfile` skill.
+
+Reads (record the source in the line when done; per the CLAUDE.md reference table):
+
+- [ ] T015 Read `skills/vsynth-bpatcher/SKILL.md`, `skills/jit-gen-codebox/SKILL.md` (loops, `boundmode`, sampling rules), `skills/bench-test-authoring/SKILL.md`; `docs/max-reference/intraframe_multipass_architecture.md`; `docs/f-reference/f_tf_aniso_blur.md` (`@adapt 0`, `render_dim`, 49 taps); `docs/f-reference/f_vf_prism.md` and its definition (a multi-outlet float32 build); `docs/vsynth-reference/patterns.md` for `vs_2xblur` and `vs_bline`. Note in the plan how four outlets are built (plan ADR-6).
+- [ ] T016 [US2] **The kernel spike.** Write `tests/modules/crossover/spike/kernel_spike.py` and `spike_report.md`: for sigma from 1 px to the largest the dial range could ask for (at 512² and 1920x1080), compare the candidate schemes of plan ADR-2 (cascade of small passes, looped wide kernel, repeated short kernel, a reduced-resolution working level) against an exact Gaussian; report the error of the grating response and an estimate of taps and passes per frame. No scheme is chosen in the script. Outcome goes to Matt at T007.
+- [ ] T017 Probe `boundmode` mirror on all four edges: extend or copy `tests/records/bench_boundmode_probes.py` for a mirror case, offline first; ask Matt for a go to run it. If mirror does not work natively, the codebox reflects coordinates (plan ADR-4).
+
+Mirror:
+
+- [ ] T018 [US1] [US2] [US4] Write `tests/modules/crossover/crossover_mirror.py`: float32 ladder per the T007 scheme, signed bands, telescoping sum, mirror boundary, round blur in pixels at any aspect, cycles-per-frame-width mapping (T008).
+- [ ] T019 [US1] Write `tests/modules/crossover/test_crossover.py` sum cases: high + mid + low equals the input on a noise frame, a gradient and an impulse; flat gray gives zero high and mid bands and low equal to the frame; a bright pixel's energy is mostly in the high band at default crossovers. Tolerance set at the first run and recorded.
+- [ ] T020 [US2] Add grating cases: a grating well below, at and well above each crossover splits between the neighboring bands as the G11 closed form predicts within a recorded tolerance, and the same at 512² and 1920x1080.
+- [ ] T021 [US3] Add EQ cases: all gains 1 equal the input; `gain_high` 0 equals mid + low; `gain_mid` 0 equals high + low; boost on a grating equals gain times the band amplitude; out0 clamped, bands not.
+- [ ] T022 [US4] Add edge cases: uniform frame stays uniform in the low band to the border at the largest radius; impulse one pixel from an edge shows the mirrored reflection (no energy lost); impulse at 1920x1080 is equal in x and y extent.
+
+**Checkpoint (Block 1)**: spike report exists with numbers and Matt has answered T006 to T008; `tests/run.sh -q tests/modules/crossover` passes for US1, US2, US3, US4.
+**Verify**: test: `tests/modules/crossover/test_crossover.py` (mirror only).
+
+## Phase 1: Split module end to end (MVP)
+
+**Goal**: US1 and US2 on the GPU: three signed bands plus the sum, crossovers in cycles per frame width.
+**Independent Test**: high + mid + low equals the input; a grating at a crossover splits as predicted, at two render sizes.
+**Verify**: test: `tests/modules/crossover/test_crossover.py`; bench: `tests/modules/crossover/bench_crossover.py` GPU against mirror.
+
+- [ ] T030 [US1] Write `src/f_crossover/codebox_blur_h.gen` and `codebox_blur_v.gen` for the chosen scheme (T007); `@type float32`, `@adapt 0`; follow `skills/jit-gen-codebox/SKILL.md`; mirror edge per T017.
+- [ ] T031 [US1] Write `src/f_crossover/codebox_split.gen`: out1 high = in - blur_hm, out2 mid = blur_hm - blur_ml, out3 low = blur_ml, signed, unclamped; out0 = the sum in Split mode.
+- [ ] T032 [US1] [US2] Write `src/f_crossover/definition.py` (stages, `render_dim`, Params `crossover_low`, `crossover_high` in cycles per frame width, the sigma conversion, `mode`, `bypass_gate`), then `build/py.sh build/build_patcher.py`, `tests/build/test_drift.py`, JSON validate (offline).
+- [ ] T033 Add the module to `src/f_modules/menu.py`, run `build/py.sh build/generate_menu.py` and `--check`; add the README Patches row (110 characters) and a `demo_crossover` `unbuilt` stub row in `## Demos`; `build/py.sh build/generate_launch.py`.
+- [ ] T034 [US1] [US2] Write `bench_crossover.py` (sum identity and gratings through the real codebox, 512² and 1080p) offline; ask Matt for a go.
+- [ ] T035 [US5] Contract bench: bypass passes the source on out0 to out3; add a `BYPASS_EXPECT` row only if the generic check fails. Read `tests/contracts/bench_modules.py` first; run with Matt's go.
+
+**Checkpoint (Block 2)**: sum identity and grating amplitudes match the mirror at both sizes; bands are signed float32 on the GPU (a negative value reads back).
+
+## Phase 2: Edges and aspect
+
+**Goal**: US4.
+**Verify**: test: mirror uniform, edge-impulse and wide-aspect impulse; bench: GPU at a non-square size.
+
+- [ ] T040 [US4] Put the mirror boundary and the pixel-round blur into the codebox (T017's result decides native or reflected coordinates).
+- [ ] T041 [US4] Extend `bench_crossover.py` with the three edge cases at 1920x1080; ask Matt for a go.
+
+**Checkpoint (Block 3)**: the low band of a uniform frame is uniform to the border at the largest radius; an impulse is round.
+
+## Phase 3: EQ
+
+**Goal**: US3.
+**Verify**: test: mirror EQ cases; bench: GPU against mirror; manual: cut high softens, boost high sharpens, cut low flattens on a camera feed (Matt, live).
+
+- [ ] T050 [US3] Write `src/f_crossover/codebox_eq.gen` (out0 recombine, clamp to 0..1) and add Params `gain_low`, `gain_mid`, `gain_high` (0 to 2, default 1) to `definition.py`; rebuild and drift-check.
+- [ ] T051 [US3] Extend `bench_crossover.py` with the EQ cases; ask Matt for a go.
+- [ ] T052 [US3] Matt, live: camera feed, the three gain moves; record the date and what he saw (spec success criterion 5).
+
+**Checkpoint (Block 4)**: gains all 1 reproduce the input; a gain of 0 removes a band exactly; out0 clamped, bands not.
+
+## Phase 4: Chain behavior and docs
+
+- [ ] T060 [US5] Bench a changing input frame: bands change on frame N, not N+1 (no one-frame lag); manual: patch camera or an `f_lfo`-driven pattern in and look at out0 in EQ mode and each band outlet (Matt).
+- [ ] T061 Write `docs/f-reference/f_crossover.md`: say out1 to out3 are signed and that downstream `char` modules clip them (NF-004); the dial units; the spike's result on range. Add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`.
+- [ ] T062 Helpfile `package/help/f_crossover.maxhelp` through the `f-helpfile` skill, in a Claude session.
+- [ ] T063 Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
+- [ ] T064 Report cost at 512² and 1080p for Split and EQ separately from the bench with the log path (G16, NF-001).
+
+## Dependencies and execution order
+
+Phase 0 blocks everything; inside it T006 (band count) comes first, then the spike (T016). Phase 1 follows. Phases 2 and 3 are independent of each other after Phase 1 (different stages). Phase 4 last.
+
+**Parallel opportunities**: T015 reads; T030 and T031 (different files); T019 to T022 are one test file, write in order.
+
+## Implementation strategy
+
+MVP first: Phase 0 and Phase 1, stop, and let Matt look at the three bands before EQ. If the spike says the full dial range is not buildable, stop at T007 and bring the options (bounded range, or a resampled coarse level) to Matt before any codebox is written.
+
+## Notes
+
+- Stop at any checkpoint to validate; commit at each.
+- If T006 changes the band count, rewrite Phase 1 and the plan's stage list together.
