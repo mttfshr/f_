@@ -153,6 +153,8 @@ A phase-coherent Hz oscillator needs frame-to-frame phase accumulation: `phase[t
 
 `vs_envelope` uses `jit.gl.asyncread` to pull a scalar from a texture into Max's control domain, then uses Max objects (`bline`) for smoothing. The temporal state lives in Max's scheduler, not in a texture. Pattern 1 could work (per-pixel temporal filter applied to the texture before readback), but for a scalar envelope `bline` or `slide` in Max is simpler. **Not necessarily a texture feedback problem.**
 
+**Correction, 2026-11-24 (installed patchers read offline by Claude, not run):** the paragraph above describes `vs_envelope` wrongly. `vs_envelope` is a one-shot A-R envelope *generator*: a button, a `bang` or the `vs_b2b`-style brightness trigger starts a `bline`, and a 1x1 float32 pix outputs the value. `asyncread` and `jit.3m` appear only inside that optional trigger. The follower is `vs_envelope_follower`, which is audio: `peakamp~` polled by `r draw`, smoothed by `jit.slide` with separate up and down factors. Also, `vs_filter_temp` has **one** `attack` coefficient, so its rise and fall are symmetric; separate attack and release per pixel does not exist in Vsynth. Both texture-domain and message-rate routes to a conditioner stay open: a state pix in float32 RGBA works per pixel (as `f_wave_field` and `f_tf_smooth` pack state into channels), and `jit.slide` on a matrix works per list element. See `docs/vsynth-reference/module-inventory.md` and `ideas/dspless_control_modules.md`.
+
 ---
 
 ## Bpatcher integration constraints

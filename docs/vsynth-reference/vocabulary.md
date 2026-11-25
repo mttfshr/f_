@@ -46,7 +46,7 @@ Parameter range selector with 3 preset ranges. Takes integer 0/1/2, outputs `_pa
 ### vs_b2b (black-to-bang)
 *Source: `patchers/abstractions/vs_b2b.maxpat`*
 
-Texture-to-bang converter. Runs `jit.3m` on incoming matrix, extracts mean luma (÷255), thresholds at 0.5, fires a one-shot bang on first frame where mean luma exceeds 0.5. Uses `onebang` to prevent repeated firing. Purpose: detect when a texture "goes bright" and fire a single event. Used for beat/event detection from visual sources.
+Texture-to-bang converter. Runs `jit.3m` on incoming matrix, extracts mean luma (÷255), thresholds at 0.5, fires a one-shot bang on first frame where mean luma exceeds 0.5. Uses `onebang` to prevent repeated firing. Purpose: detect when a texture "goes bright" and fire a single event. Used for beat/event detection from visual sources. The same logic is embedded as the inner `p bang` of `vs_envelope` and `vs_s&h`, where it is their optional brightness trigger (patchers read offline, 2026-11-24; the trigger wiring is inferred from the objects).
 
 ### vs_newTime
 *Source: `patchers/abstractions/vs_newTime.maxpat`*
@@ -84,6 +84,8 @@ From `patchers/vs_public_variables.txt` and patcher reads.
 | `r canvas_lfo` | int | Global LFO enable. Received by all `vs_canvasLFO` abstractions. |
 | `r time` | float | Time signal used directly by WFG gen params. |
 | `r dim` | vec2 | Current render dimensions. Used in source patchers for aspect correction. |
+| `s trig_res` | bang / float | Sent by `vs_scope` and `vs_audio2video` (the send objects exist; what fires them was not traced). The reset that `vs_newTime` listens for: a global hard-sync bus. |
+| `r vs_render_interp` | — | Received by `vs_scope`; not traced further. |
 
 ---
 
@@ -158,5 +160,26 @@ From `patchers/vs_public_variables.txt`. Document self-describes as outdated —
 
 ---
 
+---
+
+## Control idioms (added 2026-11-24)
+
+From the installed package source, offline, by Claude, 2026-11-24; nothing run in Max. See `module-inventory.md` "Control signals in Vsynth" for the modules.
+
+| Idiom | Where | Meaning |
+|---|---|---|
+| `peakamp~` banged by `r draw` | `vs_envelope_follower` | The audio-to-control boundary: DSP stays in the signal objects, and the level is sampled once per frame, so everything after it is message rate on the draw clock. |
+| `jit.slide` with `slide_up` / `slide_down` | `vs_envelope_follower` | Asymmetric slew on a matrix of any size, no DSP. A 1xN matrix is N independent followers. Factors are in ticks (frames here), not ms. |
+| `jit.gl.asyncread` then `jit.3m` | `vs_envelope`, `vs_s&h` (inside `p bang`), `vs_b2b` | Vsynth's readback idiom: mean luma of a texture as a float on the CPU, one frame late (`asyncread` interleaved mode). |
+| `bline` driven by `r draw`, times `* 60.` | `vs_envelope`, `vs_bline` | Frame-counted ramps; the 60 is an assumed frame rate. |
+| `coll` of ratios (`timediv.txt`) | `vs_sync_time` | A time-ratio table (0, 1/16, 1/5, 1/4, 1/3, 1/2, 1, 2, 3, 4, 10, all negative in the file) applied to global time. Not tempo. |
+| `jit.gl.node @capture 1` + `jit.catch~` | `vs_audio2video`, `vs_wfg_av` | Audio waveform to a matrix to a texture. |
+| `loadbang` into `[1]` into `dac~` | `vs_envelope_follower`, `vs_audio2video` | Starts DSP on load. `vs_render` does not. |
+| `multichannelsignal` route, `mc.*`, `mcs.gen~` | `patchers/vector/` modules | The vector subsystem's cable type: an audio-rate XY (and B) signal, not a texture. DSP is required. See `module-inventory.md` "Vector Subsystem". |
+| `p bline` (`r draw` → `pak f 6` → `bline`) | `patchers/vector/` modules | Frame-counted param smoothing feeding audio-rate `gen~` params. |
+| `p detectAudio` / `p detect_connection` | `patchers/vector/` modules | Signal-cable connection detection (`sig~ 1.` into `selector~`, `average~ 1000`, `rampsmooth~ 1000`, `edge~`); inferred to be the signal-domain `vs_inState`. |
+| `vector_io_config.json` | `vector_3ch_out` | Saved X, Y, B output channels and the brightness delay (ms). |
+| `ease` package (`vs_preset_ease`) | preset easing | A function menu of easing curves and a `plot~`; the package is installed (`~/Documents/Max 9/Packages/ease`). Candidate source for response curves. |
+
 *Populated: 2026-05-31 (second analysis pass — vs_bline confirmed, vs_displacement, compositing modules)*
-*Last updated: 2026-05-31*
+*Last updated: 2026-11-24 (control idioms section)*

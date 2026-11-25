@@ -15,8 +15,13 @@ A per-pixel temporal filter on a field is a different idea (a lag or persistence
 field, likely overlapping the temporal modules) and is out of scope here.
 
 Why scalar: the LFO's float stream (`ideas/vsynth_lfo_expansion.md`), the analysis
-utilities' outputs (`f_util_profile` gives a 1xN matrix, which is a list of N), and audio
-followers all produce scalars. One conditioner serves all three.
+utilities' outputs and audio followers all produce scalars. One conditioner serves all three.
+
+**Correction, 2026-11-24 (`docs/f-reference/f_util_profile.md`, offline):** `f_util_profile`
+outputs are 128x1 and 1x128 **GL textures** (made by `js` from matrices after `asyncread`
+and `jit.dimop`), not matrices. A list mode on a profile therefore either taps the matrix
+inside `f_util_profile` or conditions the texture directly. A texture-domain route is
+described in `ideas/dspless_control_modules.md` item 5; it is raised there and not decided.
 
 ## What it is for
 
@@ -66,7 +71,20 @@ inside the LFO because they work on any scalar source. **Exception (Matt, 2026-1
     elements, with an option to give each element its own freeze or hold (the per-channel
     freeze idea from the LFO note). Open: how elements are addressed in a bpatcher UI.
 
+## Implementation direction (Matt, 2026-11-24)
+
+Message-rate `js` on the draw tick, no DSP (decided). `vs_render` has no `dac~` or DSP
+message and runs on a `qmetro`, so a `gen~` module would do nothing in a video-only patch
+*(inferred)*. Templates: `f_lfo.js` and `f_util_vary.js`; give the value on a float outlet
+and a 1x1 float32 texture outlet, as `f_lfo`. Times from elapsed ms with a stall clamp.
+Details, the texture-domain alternative and the related trigger and clock ideas are in
+`ideas/dspless_control_modules.md`.
+
 ## The generator question (not decided)
+
+Update 2026-11-24: `vs_envelope` already is a simple one-shot A-R generator (a 1x1 texture,
+fired by a button, a `bang` or a brightness trigger). What is still open is sustain on a gate,
+ms times, retrigger and per-pixel use.
 
 A **one-shot envelope** (an ADSR-style shape fired by a trigger) is a separate thing from a
 conditioner. It could be a mode of `f_lfo` (retrigger and one-shot, item 7 of the LFO note)
@@ -80,15 +98,46 @@ clearer.
   carrying a 1x1 value. The LFO note recommends scalar-first, which suggests message
   inlets and outlets; the Vsynth pattern for scalar-only modules has not been checked.
 - **What is new compared with Max's own objects?** Smoothing, slew, scale and sample-and-hold
-  all exist as Max objects, and `vs_envelope_follower` exists. The value of a module is the
+  all exist as Max objects, and `vs_envelope_follower` exists (audio only: `peakamp~` polled
+  by `r draw`, then `jit.slide` with separate up and down factors; read offline 2026-11-24).
+  Vsynth's texture modules also work on a 1x1 control texture (`vs_vca`, `vs_frame_delay`,
+  `vs_filter_temp`, `vs_s&h`; table in `docs/vsynth-reference/module-inventory.md`), but
+  `vs_filter_temp` has one coefficient, so no separate rise and fall, and nothing has
+  hysteresis or hold. The value of a module is the
   bundle: one place with frame-rate-independent times, hysteresis, holds, a list mode and a
   display, with `f_` conventions. If a patch can do it with two objects and no UI, the module
   needs to earn its place. Worth a check against what `vs_audio2video` and the Vizzie
   followers in `CV_TRIGGER_INVENTORY.md` already cover.
 - **Where does the CPU state live?** A conditioner needs memory across frames, so it must
-  run in Max (an object or `js`), not in a pix. Which one is not decided and not tried.
+  run in Max (an object or `js`), not in a pix. **Decided (Matt, chat 2026-11-24): message-rate
+  `js`, not `gen~`.** See "Implementation direction" below.
 - **Display.** A small trace of input and output on the module would show what the smoother
   is doing; same jsui question as the LFO's display.
+
+## Implementation direction (decided 2026-11-24; reasoning inferred)
+
+**Message-rate `js`, driven by the `draw` bang (or its own timer), no audio dependency.**
+Matt chose this over a `gen~` engine fed by `sig~`/`snapshot~`.
+
+Why. `vs_render.maxpat` has no `dac~`, `ezdac~`, `startwindow` or DSP message, and its render
+loop is a `qmetro` (Max scheduler), not the audio clock (read from the file
+`QT-revised/patchers/vs_render.maxpat`, offline by Claude, 2026-11-24; the other copies under
+`~/Github/vsynth/` were not checked). So Vsynth video runs with DSP off, and a `gen~` module
+would do nothing there *(inferred; not tried in Max)*.
+
+What follows from it:
+- **Time constants in ms from elapsed time per tick** (`cpuclock` or `Date`), not per-frame
+  coefficients, which keeps item 3 true without the audio clock. Needs a guard for the first
+  tick and for very long gaps (a paused or stalled draw).
+- **Lists (item 16)** are plain arrays in the `js`; no `mc.*` objects. Per-element freeze is
+  an array of flags.
+- **Median (item 5)** is easy here (short ring buffer plus sort), so it no longer has to wait.
+- **Lost compared with audio objects:** no reuse of `slide~`, `schmitt~`, `sah~`. Everything
+  is written and tested in `js`, so each function needs its own check.
+- **Open:** whether to drive from `r draw` (one update per frame, tied to the render) or a
+  separate `qmetro` (works with no render loop running). Not decided or tried.
+- The "audio followers" input in the scope section still works: the audio side converts to a
+  scalar elsewhere (`vs_envelope_follower`, `snapshot~`) and arrives here as a float.
 
 ## Suggested first slice (a recommendation, not a decision)
 
