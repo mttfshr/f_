@@ -136,7 +136,9 @@ st_r = switch(ismode_gate >= 0.5, gg, switch(ismode_comp >= 0.5, cg, vr));
 st_g = switch(ismode_gate >= 0.5, gflag, switch(ismode_comp >= 0.5, 0.0, vg));
 st_b = switch(islinked >= 0.5, xl, vb);
 
-out1 = mix(vec(or_, og, ob, 1.0), srcv, bypass_gate);
-out2 = mix(vec(ol, ol, ol, 1.0), srcv, bypass_gate);
-out3 = mix(vec(oflag, oflag, oflag, 1.0), srcv, bypass_gate);
+// Bypass selects, never mixes: mix(effect, srcv, 0) is 0 * NaN = NaN for a bad source texel (bench 2026-11-25).
+byp = switch(bypass_gate >= 0.5, 1.0, 0.0);
+out1 = vec(switch(byp >= 0.5, srcv.x, or_), switch(byp >= 0.5, srcv.y, og), switch(byp >= 0.5, srcv.z, ob), switch(byp >= 0.5, srcv.w, 1.0));
+out2 = vec(switch(byp >= 0.5, srcv.x, ol), switch(byp >= 0.5, srcv.y, ol), switch(byp >= 0.5, srcv.z, ol), switch(byp >= 0.5, srcv.w, 1.0));
+out3 = vec(switch(byp >= 0.5, srcv.x, oflag), switch(byp >= 0.5, srcv.y, oflag), switch(byp >= 0.5, srcv.z, oflag), switch(byp >= 0.5, srcv.w, 1.0));
 out4 = vec(st_r, st_g, st_b, sa);
