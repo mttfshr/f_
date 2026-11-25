@@ -1,6 +1,6 @@
 # f_ — Focus
 
-_Rewritten 2026-10-31, updated 2026-11-08._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show 76c2ab8:.specify/plan.md`.
+_Rewritten 2026-10-31, updated 2026-11-25._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show 76c2ab8:.specify/plan.md`.
 
 ## Active
 
@@ -25,6 +25,8 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 8. **`f_lfo`** (CPU LFO, Matt's, 2026-11-23): built, evolved live 2026-11-24 (Hz only, `shape`, `ripple`, steps, range menu); engine test and module bench pass, drift baselined, registered, helpfile and reference doc written; preflight Part 1 run 2026-11-24, Part 2 and Matt's remaining looks owed. Record: `.specify/f_lfo/spec.md` ("Current state"), `tasks.md`.
 
+9. **Four new modules** (`f_dynamics`, `f_crossover`, `f_wavetable`, `f_vf_resonate`; specced 2026-11-24): Phase 0 done 2026-11-25 (mirrors and tests landed, 31 / 21 / 28 / 26 pass; decisions confirmed by Matt; `f_crossover` spike and boundmode probe done). Phase 1: `f_vf_resonate` built offline 2026-11-25 (bench written, not run, bench 14/14, contract bench clean for it); not started for the other three. Records: `.specify/<module>/{spec,plan,tasks}.md`; omp run `../f_omp_runs/phase0-1`.
+
 ## Next (Claude's lean; Matt decides)
 
 0. Stable push (Matt, 2026-11-06): batch 3, `f_tf_tensormap`, `f_tf_hatch`, `f_tf_axisflow`, `f_vf_fieldmap`, `f_vf_potential`, `f_vf_flow` and `f_tone_curve` moved, so all seven are in `.specify/stable/`; batch 4 triage is done (`.specify/maintenance/batch4_triage_2026-11-06.md`), Group A (`f_vf_warp`, `f_stipple`, `f_vf_glow`, `f_vf_prism`) moved to `.specify/stable/` 2026-11-06; Group B (`f_vf_advect`, `f_vf_streak`) moved to `.specify/stable/` 2026-11-06; `f_vf_optical_flow` and `f_vf_seeds` bypass passthrough done 2026-11-06 (look and bench passed); `f_vf_vortex` moved to `.specify/stable/` 2026-11-06, batch 4 done; bar is in `HANDOFF_ARCHIVE.md`, 2026-11-06 entries.
@@ -35,9 +37,13 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 4. `f_masonry` adopts tagged textures (Matt, 2026-11-01: later, not yet). Its modulation is by space (slot, brick, pixel) with a depth per appearance param in each: 6 params x 3 spaces = 18 depths, so "one tag per named `<param>_tex`" needs a decision about the spaces. It is the module on the never-regenerate list (`G-masonry`).
 5. The UI design conversation toward a design skill: `ideas/ui_design_concepts.md` (gate `G-ui-density`).
 
+7. **Phase 1 of the four new modules, one Claude Code session each, one at a time (one Max, one bench):** `f_vf_resonate` first, then `f_dynamics`, `f_wavetable` (starts with the unread `vs_newTime` / `vs_sync` trace, T018), `f_crossover` (the 18 to 24 pass ladder is the cost risk).
+
 6. **`f_vf_erode` Live-style panel** (Matt chose the layout 2026-11-18, `ideas/m4l_ui_design.md`; gate `G-m4l`): apply plan drafted as `.specify/stable/f_vf_erode/tasks.md` Phase 4, T100-T107, nothing built; waits on Matt's go and the three T100 choices.
 
 ## Owed to Matt
+
+- **Four new modules (2026-11-25):** a go for each Phase 1 bench run (one named test, `-q`); commit of two edits in `~/Github/agent-skills` (`omp-fanout/references/lessons.md`, `jit-gen-codebox/references/sampling.md`); `tests/build/test_gates.py` was not run this session (run with Matt's go before the commit that lands these records).
 
 - **`f_lfo` (2026-11-24):** Matt's live looks are done (preset recall, pill, two copies, outlets against `vs_lfo`: fine, Matt 2026-11-24). Preflight signed off (Matt, 2026-11-24). Owed: the ms cost (T053, left open on purpose); `.specify/f_lfo/tasks.md`.
 

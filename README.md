@@ -87,6 +87,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_vf_chroma` | Vecfield-driven chromatic aberration -- rainbow streak along field direction; composite / isolated outlets |
 | `f_vf_glow` | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets |
 | `f_vf_prism` | Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets |
+| `f_vf_resonate` | ⚠ Unverified. Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets |
 | `f_vf_streak` | Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets |
 | `f_vf_warp` | Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion |
 
@@ -193,6 +194,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_chladni_audio | unbuilt | | | f_chladni_audio | stub 2026-11-21: no demo uses this patcher |
 | demo_potential | unbuilt | | | f_vf_potential | stub 2026-11-21: no demo uses this patcher |
 | demo_util_matrix_2 | unbuilt | | | f_util_matrix_2 | stub 2026-11-21: no demo uses this patcher |
+| demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
 | demo_util_vary_row | unbuilt | | | f_util_vary_row | stub 2026-11-21: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

@@ -45,6 +45,7 @@ var SIZES = {
     "vf_chroma":      [190, 180],
     "vf_glow":        [190, 122],
     "vf_prism":       [190, 122],
+    "vf_resonate":    [190, 184],
     "vf_streak":      [190, 122],
     "vf_warp":        [ 78,  90],
     "tf_tensormap":   [154,  84],
