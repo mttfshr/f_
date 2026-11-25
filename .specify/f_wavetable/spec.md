@@ -1,7 +1,7 @@
 # Spec: f_wavetable
 
 _Created: 2026-11-24_
-_Status: Draft, not yet built. Gates G1, G2, G3, G4 (unconnected behavior), G5 (PWM), G6 (levels), G7 (time), G8 (blend) decided by Matt 2026-11-24; the rest are still open (listed below). The directory is still named `f_wavetable_wfg`, the placeholder; rename it to match G1 when this is committed. Nothing here was run in Max._
+_Status: Draft, not yet built. Gates G1, G2, G3, G4 (unconnected behavior), G5 (PWM), G6 (levels), G7 (time), G8 (blend) decided by Matt 2026-11-24; the rest are still open (listed below). The directory was renamed from the placeholder `f_wavetable_wfg` to `f_wavetable` on 2026-11-25 (G1). Nothing here was run in Max._
 _Origin: `ideas/audio_inspired_visual.md` section B (wavetable and additive WFG), raised with Matt 2026-11-24. Grounded in an offline read of the installed Vsynth package (`~/Documents/Max 9/Packages/Vsynth/patchers/vs_wfg_3.maxpat`, `code/vs_wfg3.genjit`, `abstractions/vs_inState`, `vs_newTime`, `vs_range`, `vs_bline`, `vs_sync`, and the `vs_wfg_bipolar`, `vs_wfg_polarizer`, `vs_wfg_rad`, `vs_wfg_shapes` patchers), `docs/vsynth-reference/` (patterns, module-inventory), `docs/f-reference/f_util_profile.md`, and the `vsynth-bpatcher` and `jit-gen-codebox` skills._
 
 A dual-mode waveform generator whose waveform is a texture. A 2D float32 table is read along x
