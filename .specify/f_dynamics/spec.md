@@ -125,7 +125,7 @@ no extra readback, and why this module and the scalar conditioner belong togethe
 
 **Acceptance Scenarios**:
 1. **Given** a 128x1 input with different step times per element, **When** run, **Then** each element follows its own step independently.
-2. **Given** a 1x1 float32 input, **When** run, **Then** the output is a 1x1 float32 texture whose value follows the slew mode's closed form.
+2. **Given** a 1x1 float32 input, **When** run, **Then** the output is a render-size float32 texture, every texel holding a value that follows the slew mode's closed form. *(Changed 2026-11-25, Matt's choice at T060: `render_dim` sets the output to the render size, so the output is not 1x1; downstream modules read it as a flat scalar. Was: a 1x1 output.)*
 
 ### User Story 6 - Reset, bypass and safe state (Priority: P3)
 
@@ -159,7 +159,7 @@ A performer can reset the state, bypass the module, and trust that a bad frame c
 - **FR-009**: State MUST be float32 and MUST NOT be clamped in the state path (unbounded values are legal; the clamp belongs at the output).
 - **FR-010**: Non-finite state or input MUST be contained (zeroed or re-seeded) so one bad texel cannot persist.
 - **FR-011**: A `reset` MUST re-seed the state from the next frame; first frame and load MUST also seed from the input, not from black.
-- **FR-012**: The module MUST work on 1x1 and 1xN float32 textures, each element independent.
+- **FR-012**: The module MUST work on 1x1 and 1xN float32 textures, each element independent. A 1xN input is stretched to the render size (bilinear read, independent state per output pixel); the output is render size, not 1xN (Matt, T060, 2026-11-25).
 - **FR-013**: The module MUST have a `bypass` that passes the source on all three outlets, ignores the state while on, and re-seeds from the input when it ends (G4).
 - **FR-014**: The module MUST be built from `src/f_dynamics/definition.py` by `build/build_patcher.py`, placed in the menu through `src/f_modules/menu.py`, with a `parameters` block, `autopattr` and the library's panel conventions (`vsynth-bpatcher` skill).
 
