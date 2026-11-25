@@ -68,6 +68,7 @@ CATEGORIES = [
     ]),
     ("Color / Tone", [
         ("Channel Grader", "channel_grader", N),
+        ("Dynamics", "dynamics", N),       # placed by Claude 2026-11-25 (T033, G9: a temporal texture processor, like Smooth); G-menu is Matt's to move
         ("Erode", "vf_erode", N),          # placed by Claude 2026-11-10 next to Separate (print-styles); G-menu is Matt's to move
         ("Halftone", "halftone", N),       # placed by Claude 2026-11-14 (T040) next to Separate and Erode (print-styles); G-menu is Matt's to move
         ("Hue Processor", "hue_processor", N),

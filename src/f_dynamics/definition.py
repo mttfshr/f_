@@ -1,0 +1,152 @@
+"""
+f_dynamics -- definition.py
+
+Audio-style dynamics per pixel (or per element of a 1x1 / 128x1 control texture): a float32 follower with separate attack
+and release times in milliseconds, evaluated from elapsed time per draw. Phase 1 (2026-11-25) is the Slew mode only;
+Gate / Expander, Peak hold, Compressor / Limiter, the sidechain inlet and the `mode` and `detector` menus come in later
+phases (.specify/f_dynamics/tasks.md). Outlets: processed texture, level texture (Rec.709 luma of the follower), gate
+texture (0 in Slew). See .specify/f_dynamics/{spec,plan,tasks}.md.
+
+One pix, `@type float32`, `@adapt 0` following the render size (`render_dim`, size only: the codebox reads `norm`).
+It computes the state AND the three outlets (plan ADR-5, T011) and has a fourth outlet that only feeds the loop:
+    state out4 -> hold (identity, `@adapt 1`) -> state in3 (cold)       last draw's state
+`r draw` is the state pix's hot inlet 0 and the source texture rides cold inlet 2 (the f_vf_stamp pattern), so the
+state advances exactly once per draw, connected or not. In Slew the Params `mode` and `detector` would do nothing, so
+they are not declared yet (a menu of one choice); the `detector` menu is deferred to Phase 3 with the sidechain.
+
+Elapsed time (G3, T013): `r draw` -> [t b b] -> [timer] (right outlet reads the time since the last draw, left restarts
+it) -> `prepend param dt_ms` -> the state pix. The codebox clamps dt to 250 ms. The timer and the pix both hang on
+`r draw`, so the Param can lag the render by one draw at most.
+Reset (G3, FR-011): the `reset` message, the panel button and a load (after 200 ms) hold the Param `reseed` at 1 for three
+draw bangs (never a timer; the f_vf_ch pattern), during which the follower is the source. Bypass is the codebox Param
+`bypass_gate` (never native @bypass): the source on all three outlets, and the state is written as the source, so the
+follower starts from the input when bypass ends (G4).
+Not yet: re-seed on a render-size change (G3; needs a trigger Matt has not seen in Max), re-seed on a sidechain flag change (Phase 3).
+
+Verification: tests/modules/dynamics (mirror, test_dynamics.py, bench_dynamics.py).
+"""
+from pathlib import Path
+
+_HERE = Path(__file__).resolve().parent
+
+patcher = {
+    "name":               "f_dynamics",
+    "prefix":             "dynamics",
+    "object_name":        "#0_dynamics_state",
+    "title":              "Dynamics",
+    "archetype":          "processor",
+    "bypass_mode":        "param",
+
+    "presentation_width":  154,
+    "presentation_height": 96,
+
+    "outlets": [
+        {"comment": "processed", "hint": "Slew: the follower, per channel, unclamped float32. Bypass: the source."},
+        {"comment": "level", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
+         "hint": "Rec.709 luma of the follower, replicated to RGB, A = 1 (float32, unclamped). Bypass: the source."},
+        {"comment": "gate", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
+         "hint": "0 or 1 replicated to RGB, A = 1. Always 0 in Slew. Bypass: the source."},
+    ],
+
+    "params": [
+        {"name": "attack",  "type": "float", "min": 0.0, "max": 2000.0, "default": 10.0, "label": "Attack",
+         "hint": "Rise time constant in milliseconds: how fast a pixel follows its input upward. 0 = at once. "
+                 "Reaches 63% of a step in this time"},
+        {"name": "release", "type": "float", "min": 0.0, "max": 5000.0, "default": 250.0, "label": "Release",
+         "hint": "Fall time constant in milliseconds: how fast a pixel follows its input downward. 0 = at once"},
+        {"name": "reset",   "type": "raw_ui"},
+        {"name": "bypass",  "type": "bypass"},
+
+        # Driven by the module's own timer and reset logic (`prepend param ...`), never by the route
+        {"name": "dt_ms",   "type": "internal"},
+        {"name": "reseed",  "type": "internal"},
+        # Driven by the bypass jsui (`prepend param bypass_gate`)
+        {"name": "bypass_gate", "type": "internal"},
+    ],
+
+    "inlet_comment": "texture / control",
+    "inlet_fanout": {"texture": [["state", 1]]},
+    "draw_triggers": ["state"],
+
+    "render_dim": {"size_stages": ["state"]},
+
+    "pix_chain": [
+        {"id": "state", "name": "#0_dynamics_state", "gen": "codebox_state.gen", "n_inlets": 3, "n_outlets": 4,
+         "pix_attrs": "@adapt 0 @dim 256 256 @type float32", "primary": True},
+        {"id": "hold",  "name": "#0_dynamics_hold",  "gen": "pass", "n_inlets": 1, "n_outlets": 1,
+         "pix_type": "float32", "adapt": True, "primary": False},
+    ],
+    "pix_wires": [
+        ["state", 3, "hold", 0],     # state (outlet 4 of the codebox) -> hold
+        ["hold",  0, "state", 2],    # last draw's state -> state in3 (cold)
+    ],
+}
+
+
+# ---- elapsed time and reset (raw boxes) --------------------------------------------------------------------------
+#   [r draw] -> [t b b]:  right -> [timer] right inlet (elapsed since the last draw) -> [prepend param dt_ms] -> state
+#                         left  -> [timer] left inlet (restart)
+#   reset: the route's `reset` outlet, the button, and loadbang -> delay 200 -> [t b b b]
+#       right : 0 -> [i] right inlet (restart the draw count)       middle: `param reseed 1` -> state
+#   [r draw] -> [i] -> [+ 1] -> [i] ; [i] -> [sel 3] -> `param reseed 0` -> state       (three draw bangs, as f_vf_ch)
+# Ids: the state pix is the primary (obj-5) and the route obj-4; `reset` is the route's LAST outlet, after the two dials.
+_N_CONTROLS = sum(1 for _p in patcher["params"] if _p["type"] in ("float", "int", "menu"))
+_N_HEADER = sum(1 for _p in patcher["params"] if _p["type"] == "header_toggle")
+_STATE = "obj-5"
+
+
+def _box(i, cls, rect, **kw):
+    b = {"id": f"obj-raw-{i}", "maxclass": cls, "patching_rect": rect}
+    b.update(kw)
+    return {"box": b}
+
+
+def _obj(i, text, nin, nout, rect, otypes=None):
+    return _box(i, "newobj", rect, text=text, numinlets=nin, numoutlets=nout,
+                outlettype=otypes or [""] * nout)
+
+
+def _msg(i, text, rect):
+    return _box(i, "message", rect, text=text, numinlets=2, numoutlets=1, outlettype=[""])
+
+
+def _line(src, so, dst, di):
+    ref = lambda o: o if isinstance(o, str) else f"obj-raw-{o}"      # int = a raw box, str = a full id
+    return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
+
+
+patcher["raw_boxes"] = [
+    _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
+         presentation=1, presentation_rect=[118.0, 56.0, 28.0, 28.0], varname="reset_button",
+         hint="Reset: the follower starts from the next frame instead of ramping from its old value"),
+    _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[107.0, 38.0, 50.0, 18.0],
+         text="Reset", textjustification=1, varname="lbl_reset"),
+    _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
+    _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
+    _obj(5, "delay 200", 2, 1, [200.0, 355.0, 60.0, 22.0], ["bang"]),
+    _msg(6, "0", [150.0, 420.0, 30.0, 22.0]),
+    _msg(7, "param reseed 1", [90.0, 420.0, 80.0, 22.0]),
+    _obj(10, "r draw", 0, 1, [260.0, 420.0, 50.0, 22.0]),
+    _obj(11, "i", 2, 1, [260.0, 450.0, 30.0, 22.0], ["int"]),
+    _obj(12, "+ 1", 2, 1, [300.0, 480.0, 30.0, 22.0], ["int"]),
+    _obj(13, "sel 3", 2, 2, [260.0, 480.0, 40.0, 22.0], ["bang", ""]),
+    _msg(14, "param reseed 0", [260.0, 510.0, 85.0, 22.0]),
+    # elapsed time per draw
+    _obj(20, "r draw", 0, 1, [460.0, 420.0, 50.0, 22.0]),
+    _obj(21, "t b b", 1, 2, [460.0, 450.0, 40.0, 22.0], ["bang", "bang"]),
+    _obj(22, "timer", 2, 1, [460.0, 480.0, 40.0, 22.0], ["float"]),
+    _obj(23, "prepend param dt_ms", 1, 1, [460.0, 510.0, 120.0, 22.0]),
+]
+patcher["raw_lines"] = [
+    _line("obj-4", _N_CONTROLS + _N_HEADER, 3, 0),   # route: `reset` -> trigger (its last outlet)
+    _line(1, 0, 3, 0),               # button -> trigger
+    _line(4, 0, 5, 0), _line(5, 0, 3, 0),     # loadbang -> delay -> trigger
+    _line(3, 2, 6, 0), _line(6, 0, 11, 1),    # trigger right -> 0 -> [i] right inlet
+    _line(3, 1, 7, 0), _line(7, 0, _STATE, 0),      # trigger middle -> reseed 1 -> state
+    _line(10, 0, 11, 0), _line(11, 0, 12, 0), _line(12, 0, 11, 1),    # draw -> [i] -> +1 -> [i]
+    _line(11, 0, 13, 0), _line(13, 0, 14, 0), _line(14, 0, _STATE, 0),  # sel 3 -> reseed 0 -> state
+    _line(20, 0, 21, 0),             # draw -> trigger
+    _line(21, 1, 22, 1), _line(21, 0, 22, 0),   # right: read elapsed; left: restart
+    _line(22, 0, 23, 0), _line(23, 0, _STATE, 0),   # elapsed -> `param dt_ms` -> state
+]

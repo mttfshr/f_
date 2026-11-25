@@ -552,6 +552,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Channel Grader",
+                                "Dynamics",
                                 "Erode",
                                 "Halftone",
                                 "Hue Processor",
@@ -564,7 +565,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_disp",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -596,6 +597,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "channel_grader",
+                                "dynamics",
                                 "vf_erode",
                                 "halftone",
                                 "hue_processor",
@@ -608,7 +610,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_file",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

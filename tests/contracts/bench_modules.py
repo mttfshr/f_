@@ -69,6 +69,7 @@ BYPASS_EXPECT = {
     "f_vf_warp": {2: IN1},      # out2 is the isolated warped layer; bypassed it is the unwarped source (fixed 2026-09-23)
     "f_vf_glow": {2: IN1},
     "f_vf_streak": {2: IN1},
+    "f_dynamics": {2: IN1, 3: IN1},                     # level and gate outlets: bypassed they are the source (G4)
     "f_vf_resonate": {2: IN1},                          # out2 is the isolated signed layer; bypassed it is the source (G20)
     "f_vf_chroma": {2: IN1},
     "f_vf_seeds": {                                     # generator (shape tex on inlet 0); Matt 2026-11-06: bypass passes inlet 0 on out1
@@ -219,6 +220,8 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               # 2026-11-25: f_vf_resonate follows the render size (NF-004); live run 10:59 failed both bypass frames,
               # (640, 640, 4) against the 64 x 64 input.
               "f_vf_resonate": RENDER_DIM_SIZE,
+              # 2026-11-25: f_dynamics follows the render size (render_dim) and passes the source through on all three outlets.
+              "f_dynamics": RENDER_DIM_SIZE,
               # 2026-11-01: f_weave took render_dim (T057); live run 09:53 failed its bypass frame, (640, 640, 4)
               # against the 64 x 64 input, the same shape as f_stipple.
               "f_weave": RENDER_DIM_SIZE,
