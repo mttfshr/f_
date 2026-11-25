@@ -42,6 +42,24 @@ Added 2026-11-01, after a workstream was reported closed while its gate row was 
 
 `src/<module>/` (`definition.py` + `codebox_*.gen`) → `build/build_patcher.py` → `package/patchers/` (the installable Max package). Tests are in `tests/` (math mirrors in `tests/modules/<m>/`, the Max bench via `tests/bench.sh`, contracts in `tests/contracts/`). Planning is in `.specify/` (specs and tasks per module, `stable/` and `paused/`) and `ideas/` (`INDEX.md`). Reference docs are in `docs/f-reference/` (`module-inventory.md` is the one-line-per-module map). Skills are in `skills/`.
 
+## Reference docs: read them first
+
+Added 2026-11-25. The docs in `docs/` hold what we have already learned, so we do not rediscover it. **Before the task types below, open the doc named (a short read, not the whole folder) and say which you used.** `docs/INDEX.md` has a "read when" line for every reference doc; when you add a reference doc, add its line there. If a doc is wrong or stale, fix it in the same change.
+
+| Task | Read first |
+|---|---|
+| "Does f_ already do X?", new module or idea, chain or "can A feed B" | `docs/f-reference/module-inventory.md` |
+| "Does Vsynth already do X?", or how Kevin solves something | `docs/vsynth-reference/module-inventory.md`, `patterns.md`, `vocabulary.md` |
+| Writing, revising or scoping an `ideas/` note, or a spec from one | `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, then `module-inventory.md`; say in the note what overlaps, or that nothing does. Update a grade in `jit_fx_vs_ideas.md` if the check changes it. |
+| Changing, extending, helpfile-writing or citing an existing module | `docs/f-reference/<module>.md` |
+| Vecfield, tensor, or grid/mark-placement modules | `f_vecfield_type.md`, `f_tensor_type.md`, `discrete_item_conventions.md` (same folder) |
+| Feedback, delay, ping-pong, frame memory, multi-pass | `docs/max-reference/temporal_synthesis_architecture.md`, `intraframe_multipass_architecture.md` |
+| `jit.gl.pass`, GPU-to-CPU readback (`asyncread`) | `jit_gl_pass_architecture.md`, `jit_gl_asyncread_architecture.md` |
+| Packaging, `package-info.json`, release, Max-version minimums | `docs/max-reference/packaging.md` |
+| Any jit.fx or other Max-object question | Check `jit_fx.md` before reading the installed Jitter Tools files again |
+
+The jit.fx docs were an offline read (about 24 of 109 ideas files covered); their inferred items are not verified until checked in Max.
+
 ## Editing the README Patches table
 
 The table is the source for the launcher patcher `package/extras/f_Launch.maxpat`. Keep each description to 110 characters, and after editing the table run `build/py.sh build/generate_launch.py` to regenerate the launcher (`tests/run.sh tests/build/test_launch.py` fails if it is stale).
