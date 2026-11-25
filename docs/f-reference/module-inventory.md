@@ -1,6 +1,6 @@
 # f_ Module Inventory
 
-**Status:** Drafted 2026-09-20 from `docs/f-reference/*.md`.
+**Status:** Drafted 2026-09-20 from `docs/f-reference/*.md`. Checked 2026-11-25 against `package/patchers/` (module names, and inlet/outlet counts in the I/O table); fixes from that check are listed in `docs/INDEX.md`. Not checked: descriptions, temporal flags, bypass behavior. Not covered by design: `f_cmap` (paused, patcher present, no row or doc), `f_modules` and the `*_inner`/`_row` internals.
 
 **Purpose:** Flat, load-the-whole-thing capability map for the f_ library — the layer where "does f_ already do X, or does this need a new module?" questions actually get answered. Answer that from this file alone when possible; open the full per-module doc in `docs/f-reference/<module>.md` only for the 1-3 candidates that survive the shortlist. This file intentionally omits algorithm detail, exact param ranges, and build/loose-thread history — that's what the full docs are for.
 
@@ -38,7 +38,7 @@ Stateless, remap sampling coordinates rather than color. No vecfield involved �
 | `f_droste` | tex → tex | Log-polar spiral transform — infinite-zoom Droste/Escher recursion. `n_arms`, `twist`, continuous zoom/rotation |
 | `f_poincare` | tex → tex | Poincaré-disk tiling: folds the texture into a hyperbolic {p,q} tiling (`p_sides` and `q_vertex` live, 1/p + 1/q < 1/2 enforced), Whole (curved tile) or Sliver (kaleidoscope), with a hyperbolic camera (`cam_x`, `cam_y`, `rot`) and a rim fade |
 | `f_mobius` | tex → tex | Möbius-family UV transform (rotation/zoom blended with complex inversion `1/z`). Circles stay circles, no pinching even at extremes; loxodromic spiral motion in the 0.2–0.8 `invert` range |
-| `f_lens` | tex (+4 mod tex) → tex | Multi-effect filmic lens sim: chromatic aberration, barrel/pincushion distortion, vignette, surface-emboss displacement, ghost images, halation, tilt-shift focus, all in one chain. The "physically-evocative lens" module — closest existing thing to a fresnel-style focus/distortion combo. ⚠ bypass incomplete (halation/tiltshift stay live); tilt-shift slated for extraction to a future `f_focus` |
+| `f_lens` | tex (+4 mod tex) → tex | Multi-effect filmic lens sim: chromatic aberration, barrel/pincushion distortion, vignette, surface-emboss displacement, ghost images, halation, all in one chain (tilt-shift was removed 2026-09-23; see `f_lens.md`). The "physically-evocative lens" module — closest existing thing to a fresnel-style focus/distortion combo. ⚠ bypass incomplete (halation/tiltshift stay live); tilt-shift slated for extraction to a future `f_focus` |
 | `f_stereo` | tex → tex (circular) | Wraps a flat texture onto a rotating sphere, projects to a circular disk (ortho↔stereographic blend). **Display-layer** — last processor before a circular screen, not a general effect |
 | `f_sirds` | tex (pattern) + tex (depth, optional) → tex | Single-Image Random Dot Stereogram generator — depth map displaces a repeating pattern into an autostereogram. Narrow, specific technique, not a general depth/parallax tool |
 | `f_ngon` | tex → tex | Kaleidoscope fold: reflects each pixel into the wedge between two mirror lines at `π/n_mirrors`, giving `2·n_mirrors`-fold symmetry and a regular polygonal outline, with live `n_mirrors` (2–18), `rotation` and `scale`. The neutral setting is not a passthrough (the fold symmetrizes the frame). ⚠ No spec, tier-1 mirror only (never run on the GPU bench); a sampler, with no filled-polygon mask outlet |
@@ -150,7 +150,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 
 | Module | Inlets | Outlets | Driving texture | Bypass output |
 |---|---|---|---|---|
-| `f_droste` | 1: tex + ctrl | 1: tex | Required | Source passthrough (convention) |
+| `f_droste` | 2: tex + ctrl; `time_s` scalar (in[1], the texture is on in[0]) | 1: tex | Required | Source passthrough (convention) |
 | `f_mobius` | 1: tex + ctrl | 1: tex | Required | Raw source passthrough |
 | `f_poincare` | 1: tex + ctrl | 1: tex | Required | Source passthrough (contract bench, 2026-11-07) |
 | `f_lens` | 5: source tex + ctrl; 4 `mod` tex (aberration, distortion, transmission, surface/gradient) | 1: tex | Required (source); mods Optional (unconnected = black = no modulation) | Raw source passthrough. ⚠ Incomplete: halation stays live |
