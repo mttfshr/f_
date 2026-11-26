@@ -124,7 +124,7 @@ if [ "$LIST" -eq 1 ]; then printf '%s\n' "${FILES[@]}"; exit 0; fi
 # is nothing to require.
 needs_codebox() {
   case "$1" in
-    */bench_modules.py|*/bench_fluid_module.py|*/bench_caustic_sheets.py|bench_modules.py|bench_fluid_module.py|bench_caustic_sheets.py) return 1 ;;
+    */bench_modules.py|*/bench_fluid_module.py|*/bench_caustic_sheets.py|*/bench_crossover_module_cost.py|*/probe_module_cost_control.py|bench_modules.py|bench_fluid_module.py|bench_caustic_sheets.py|bench_crossover_module_cost.py) return 1 ;;
   esac
   return 0
 }
