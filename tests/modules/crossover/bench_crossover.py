@@ -289,6 +289,21 @@ def test_split_modes():
     check("EQ high band is signed", 0.0 if float(eq_h2[1][..., :3].min()) < 0.0 else 1.0, 0.0)
 
 
+def test_no_frame_lag_a_b_a():
+    """T060 / US5-3: three different frames in a row (A, B, A') through the shipped codeboxes. Each frame's outlets equal the
+    mirror of THAT frame and differ from the neighbouring frame's: no state crosses a frame (the shipped chain is a DAG,
+    test_crossover_patcher.py). A' is A again, so a stale or cached result from B would show as a mismatch."""
+    lo, hi = 4.0, 16.0
+    frames = [noise_tex(51), noise_tex(52), noise_tex(51)]
+    got = [gpu_module(f, lo, hi)[0] for f in frames]
+    for i, f in enumerate(frames):
+        want = m.crossover_a2(f, (lo, hi))
+        for k, name in enumerate(("out0", "high", "mid", "low")):
+            check(f"frame {i} {name} == mirror of frame {i} (abs)", err(got[i][k], want[k]), TOL_CHAIN)
+    check("frame 1 low differs from frame 0 low", 0.0 if err(got[1][3], got[0][3]) > 1e-3 else 1.0, 0.0)
+    check("frame 2 low == frame 0 low (abs)", err(got[2][3], got[0][3]), TOL_EXACT)
+
+
 def test_split_bypass_and_alpha():
     """US5-1: bypass_gate 1 puts the source (all four channels, alpha included) on every outlet; otherwise alpha is 1."""
     src = noise_tex(41)
