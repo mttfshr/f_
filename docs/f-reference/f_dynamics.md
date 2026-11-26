@@ -87,3 +87,11 @@ The module remembers the last frame. Putting it in a chain adds smoothing and me
 - Live (Matt, 2026-11-25): the compressor duck (T053), reset without a jump, the earlier 190 x 196 all-dials panel. The 2026-11-25 role layout (now 190 x 162) was looked at live by Matt and accepted.
 - Not yet looked at live: `f_lfo` into it and a `vs_vca` (T063); the sidechain lag; a render-size change at runtime (G3).
 - The contract bench `tests/contracts/bench_modules.py` fails 0/2 on `f_a_decorrelate` and `f_a_purr`, not on this module (reproduced untouched; the cause is inferred, not verified).
+
+## References
+
+Designed in development; no outside source and no code taken from another implementation.
+
+- Envelope follower: a one-pole per draw, `k = 1 - exp(-dt / tau)`, with `dt` measured in milliseconds (textbook audio dynamics, applied per pixel).
+- Gate: hysteresis band centered on the threshold, plus hold. Compressor: soft-knee static curve (quadratic knee). Both standard audio-dynamics forms; the formulas are in `.specify/f_dynamics/tasks.md` and checked by `tests/modules/dynamics/test_dynamics.py`.
+- Detector: Rec.709 luma.

@@ -85,11 +85,11 @@ Reads (each cites its source in the record line when done; per the CLAUDE.md ref
 - [ ] T005 Read `skills/vsynth-bpatcher/SKILL.md`, `skills/jit-gen-codebox/SKILL.md` (limits, `@type float32`, outlet rules), and `skills/bench-test-authoring/SKILL.md`.
 - [ ] T006 Read `docs/max-reference/temporal_synthesis_architecture.md` (feedback, copy-on-cycle, one frame of latency) and `docs/f-reference/library-characteristics.md` (temporal modules in a chain).
 - [ ] T007 Read `docs/f-reference/f_tf_smooth.md` for the feedback stage, the re-seed on bypass end, and NaN persistence handling; note what to copy.
-- [ ] T008 Read `docs/f-reference/f_lfo.md` and its definition for how elapsed time (`dt`) reaches a pix and the 250 ms stall clamp; note whether the same mechanism applies (feeds G3).
+- [x] T008 (per the Phase 1 record, ADR 'Elapsed time': `f_lfo` is a CPU js module, so `timer` -> `dt_ms` instead; reconciled 2026-11-25, evidence not re-opened) Read `docs/f-reference/f_lfo.md` and its definition for how elapsed time (`dt`) reaches a pix and the 250 ms stall clamp; note whether the same mechanism applies (feeds G3).
 - [ ] T009 Read `docs/f-reference/f_vf_stamp.md` (attack and release in frames; Rec.709, its G7) and `docs/f-reference/f_wave_field.md` (state texture size, resize behavior), for G3 and G10.
-- [ ] T010 Confirm the NumPy runner for the mirror: `tests/run.sh -q tests/modules/dynamics` must import numpy; if it does not, record the runner that does (the f_engrave plan cites `uv run --no-project --with numpy`).
-- [ ] T011 Read how an existing multi-outlet module is built (`src/f_vf_prism/definition.py`, 3 outlets) and decide whether the outlet stage is one codebox with three outputs or three stages; record in the plan ADR-5.
-- [ ] T012 Read `docs/f-reference/f_util_profile.md` and `docs/f-reference/f_lfo.md` outlet sizes: does the builder's `render_dim` keep a 1x1 or 128x1 input at its own size? Needed for US5 (plan ADR-7).
+- [x] T010 (`tests/run.sh -q tests/modules/dynamics/test_dynamics.py` runs, 31/31, `tests/logs/20261125-103749-offline.log`; reconciled 2026-11-25) Confirm the NumPy runner for the mirror: `tests/run.sh -q tests/modules/dynamics` must import numpy; if it does not, record the runner that does (the f_engrave plan cites `uv run --no-project --with numpy`).
+- [x] T011 (decided as ADR-5, Phase 1 record below; reconciled 2026-11-25) Read how an existing multi-outlet module is built (`src/f_vf_prism/definition.py`, 3 outlets) and decide whether the outlet stage is one codebox with three outputs or three stages; record in the plan ADR-5.
+- [x] T012 (answered at T060: `render_dim` keeps the render size, Matt decided to accept; reconciled 2026-11-25) Read `docs/f-reference/f_util_profile.md` and `docs/f-reference/f_lfo.md` outlet sizes: does the builder's `render_dim` keep a 1x1 or 128x1 input at its own size? Needed for US5 (plan ADR-7).
 
 Open gates, now decided: Matt confirmed Claude's recommendations in the "Decisions" table above on 2026-11-25. Each is ticked below with that date. Workers build on the table and do not reopen these:
 
@@ -99,7 +99,7 @@ Open gates, now decided: Matt confirmed Claude's recommendations in the "Decisio
 - [x] T016 [GATE G7] Sidechain connection flag: use `vs_inState`'s flag, accept its lag of about 180 ms, re-seed on connect and disconnect, document it. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
 - [x] T017 [GATE G8] Cost target: none; set after the first bench (1080p and 512 squared). CONFIRMED (Matt, 2026-11-25), as the Decisions table.
 - [x] T018 [GATE G9] Menu category (`G-menu` stays open) and helpfile through the `f-helpfile` skill. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
-- [x] T019 [GATE G10] Shared vocabulary: `attack`, `hold`, `release` names, units and ranges become the library reference (`vs_filter_temp` has one `attack`, `f_tf_smooth` has `release` only, `f_vf_stamp` frames, `f_lfo` Hz). Settle before other modules copy them. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
+- [x] T019 [GATE G10] (recorded 2026-11-25 as the library reference in `docs/f-reference/f_dynamics.md` "Parameters"; G10 has no row in `.specify/gates.md`) Shared vocabulary: `attack`, `hold`, `release` names, units and ranges become the library reference (`vs_filter_temp` has one `attack`, `f_tf_smooth` has `release` only, `f_vf_stamp` frames, `f_lfo` Hz). Settle before other modules copy them. CONFIRMED (Matt, 2026-11-25), as the Decisions table.
 
 Mirror:
 
@@ -167,9 +167,9 @@ Mirror:
 ## Phase 5: Docs and release readiness (Block 6)
 
 - [x] T070 (written 2026-11-25, Claude offline; inventory rows added, INDEX unchanged as module docs are not listed there; not verified against Max) Write `docs/f-reference/f_dynamics.md` including the attack, hold, release vocabulary, units and ranges (G10, NF-004), the temporal-chain note, and the sidechain lag; add its row to `docs/f-reference/module-inventory.md` (I/O table too) and update `docs/INDEX.md` only if a reference doc was added.
-- [ ] T071 Write the helpfile `package/help/f_dynamics.maxhelp` through the `f-helpfile` skill, in a Claude session.
-- [ ] T072 Run the `module-preflight` skill; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
-- [ ] T073 Report cost at 1080p and 512 squared from the bench with the log path (spec success criterion 5); set the G8 target.
+- [x] T071 WRITTEN 2026-11-25 (Claude, offline, `f-helpfile` skill, in this session): `package/help/f_dynamics.maxhelp`, a processor helpfile with two `vs_sources_main` (source on inlet 0, a flashing-shape sidechain on inlet 1), the module bpatcher sized 191 x 162 (the shipped panel's presentation footprint, read from `package/patchers/f_dynamics.maxpat`: x -11 to 190.5, y 0 to 162; the 11 px left of 0 is the Mode label's overhang and is cropped by any bpatcher), preview beside it, a 'What it is for' block (duck, flicker, gate, peak trail; temporal module). JSON valid; NOT opened in Max, so cropping and text-fit are INFERRED. README Patches row reworded (104 chars; it said 'Slew only so far'), `generate_launch.py` run and `--check` ok, `tests/build/test_launch.py` 8/8 (`tests/logs/20261125-173125-offline.log`); the `demo_dynamics` unbuilt row already existed (README Demos). `docs/f-reference/f_dynamics.md` gained a `## References` section. docs/INDEX.md unchanged (module docs are not listed there). Matt's look at the helpfile in Max is owed (preflight Part 2).
+- [ ] T072 PART 1 run 2026-11-25 (Claude, offline; see the Phase 5 record below); `test_gates.py` and Part 2 (Matt's look) owed. Run the `module-preflight` skill; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
+- [ ] T073 PREPARED 2026-11-25 (Claude, offline): `tests/modules/dynamics/bench_dynamics_cost.py` (record group, 2 sizes x 4 modes x active/bypassed = 16 `measure()` calls via `benchclient.measure`, registered in `tests/lib/benchdeps.py`; syntax-checked only, NOT run, so it may need a fix at its first run). Waits for Matt's go and his stepping away. Report cost at 1080p and 512 squared from the bench with the log path (spec success criterion 5); set the G8 target.
 
 ## Dependencies and execution order
 
@@ -222,3 +222,10 @@ MVP first: Phase 0 then Phase 1, stop, and show Matt the Slew module before addi
 - **Panel tweaks 2026-11-25 (Matt: "yes all those"; Claude, offline, after his screenshot):** labels Threshold -> Thresh and Hysteresis -> Hyst (the first touched Release); Mode menu moved to the dial row (x 2, y 40, 40 wide, `overrides`) with its label centered over it; Reset button 28 -> 20 px, label centered over it; panel 190 x 162, `f_addmod.js` regenerated, drift 16/16. Not looked at in Max. INFERRED: a 40 px menu may clip "Compressor".
 
 - **Panel look 2026-11-25 (Matt, live):** the 190 x 162 role-layout panel "looks better" after the tweaks. Compressor menu clipping not reported.
+
+## Phase 5 record (2026-11-25, Claude, offline)
+
+- **T071** helpfile written; see the T071 line. Not opened in Max.
+- **T072 Part 1 (preflight, run by Claude offline):** drift `build/py.sh build/drift.py -v f_dynamics` ok (1 of 1); `generate_menu.py --check` up to date; `generate_launch.py --check` up to date; `tests/build/test_launch.py` 8/8 (`tests/logs/20261125-173125-offline.log`); README row 104 chars; bypass is a codebox `bypass_gate` (T035, contract bench 2/2); reference doc exists and matches shipped state (panel 190 x 162); helpfile exists, d-4 191 x 162 (footprint compared by hand, no script). Not run: `tests/build/test_gates.py` (waits for Matt's go), the full offline suite. Part 2 (open in Max, no console errors, digest/for-block read) is Matt's.
+- **Reconciled:** T008, T010, T011, T012 ticked above on the evidence cited there. T005, T006, T007, T009 stay unticked: no record in this repo shows them read, and nothing here can show it. `.specify/gates.md`: only `G-menu` mentions `f_dynamics` (provisional Color / Tone placement; untouched). `.specify/plan.md` item 9 and Owed to Matt updated.
+- **T063** (live `f_lfo` into it and a `vs_vca`) is still Matt's and open.

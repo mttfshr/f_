@@ -56,7 +56,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_channel_grader` | Per-channel color grading |
-| `f_dynamics` | ⚠ Unverified. Per-pixel dynamics: attack and release slew in ms; level and gate outlets (Slew only so far) |
+| `f_dynamics` | ⚠ Unverified. Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
 | `f_hue_processor` | Hue-selective processing |
 | `f_luma_processor` | Luminance-selective processing |
 | `f_halftone` | Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color |
