@@ -2,7 +2,7 @@
 f_crossover -- definition.py
 
 Spatial-frequency crossover: splits an image into a high, a mid and a low band with a blur ladder and recombines them
-(Split: the sum, which equals the input; EQ: a gain per band). Spec, plan and tasks: .specify/f_crossover/.
+(Split: the sum, which equals the input; EQ: a gain per band). Spec, plan and tasks: .specify/stable/f_crossover/.
 
 Chain (a pure forward chain, no feedback, no frame delay; FR-010): source -> level 1 (3 horizontal then 3 vertical blur pix, each
 doing two cascade passes; blur at sigma_hm) -> level 2 (6 pix, blur by the extra sigma, the coarsest blur is the low band) -> split

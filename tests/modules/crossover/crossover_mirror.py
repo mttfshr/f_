@@ -1,6 +1,6 @@
 """
 crossover_mirror.py -- stage-decomposed NumPy mirror for the future f_crossover
-module (.specify/f_crossover/spec.md; no codebox exists yet, so every stage is a
+module (.specify/stable/f_crossover/spec.md; no codebox exists yet, so every stage is a
 design: one function = one future codebox or pass, its docstring says what the
 codebox reads and writes).
 
