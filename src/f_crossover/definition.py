@@ -4,9 +4,9 @@ f_crossover -- definition.py
 Spatial-frequency crossover: splits an image into a high, a mid and a low band with a blur ladder and recombines them
 (Split: the sum, which equals the input; EQ: a gain per band). Spec, plan and tasks: .specify/f_crossover/.
 
-Chain (a pure forward chain, no feedback, no frame delay; FR-010): source -> level 1 (4 horizontal then 4 vertical blur pix, each
-doing two cascade passes; blur at sigma_hm) -> level 2 (8 pix, blur by the extra sigma, the coarsest blur is the low band) -> split
-= 17 pix.
+Chain (a pure forward chain, no feedback, no frame delay; FR-010): source -> level 1 (3 horizontal then 3 vertical blur pix, each
+doing two cascade passes; blur at sigma_hm) -> level 2 (6 pix, blur by the extra sigma, the coarsest blur is the low band) -> split
+= 13 pix.
 Every blur stage is the same template (src/f_crossover/stages.py, codebox_blur.gen) with the axis, the stage index and the
 level baked in; each computes its own pass sigma from the two dials and the render width (closed form, no state), so a
 stage with nothing left to blur copies its input. The split stage (primary) reads the source, level 1 and level 2:
@@ -60,12 +60,12 @@ patcher = {
         {"name": "mode", "type": "menu", "options": ["Split", "EQ"], "default": 0, "label": "Mode",
          "hint": "Split: the processed outlet is high + mid + low, which equals the input. EQ: the processed outlet is "
                  "the bands scaled by the three gains (clamped to 0 to 1). The band outlets are the same in both"},
-        {"name": "crossover_low", "type": "float", "min": 4.0, "max": 128.0, "default": 8.0, "exponent": 2.0,
+        {"name": "crossover_low", "type": "float", "min": 5.0, "max": 128.0, "default": 8.0, "exponent": 2.0,
          "label": "Low X", "pix_target": _BLUR_IDS, "pix_shared_attrui": True,
          "hint": "Crossover between the low and mid bands, in cycles per frame width (a pattern with this many stripes "
                  "across the frame is split half and half). The same value looks the same at any render size. "
                  "The two crossovers are ordered if you cross them"},
-        {"name": "crossover_high", "type": "float", "min": 4.0, "max": 128.0, "default": 32.0, "exponent": 2.0,
+        {"name": "crossover_high", "type": "float", "min": 5.0, "max": 128.0, "default": 32.0, "exponent": 2.0,
          "label": "High X", "pix_target": _BLUR_IDS, "pix_shared_attrui": True,
          "hint": "Crossover between the mid and high bands, in cycles per frame width. Higher = finer detail counts "
                  "as high band. Equal crossovers leave the mid band empty"},
@@ -104,7 +104,8 @@ patcher = {
     "pix_wires": (
         [[_BLUR_IDS[j], 0, _BLUR_IDS[j + 1], 0] for j in range(len(_BLUR_IDS) - 1)
          if j != 2 * stages.N_STAGES - 1]
-        + [["a3v", 0, "b0h", 0], ["a3v", 0, "split", 1], ["b3v", 0, "split", 2]]
+        + [[f"a{stages.N_STAGES - 1}v", 0, "b0h", 0], [f"a{stages.N_STAGES - 1}v", 0, "split", 1],
+           [f"b{stages.N_STAGES - 1}v", 0, "split", 2]]
     ),
 }
 

@@ -8,8 +8,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 K_HALF = math.sqrt(math.log(2.0) / 2.0) / math.pi
-N_STAGES = 4            # blur pix per level per axis; each does two cascade passes (passes 2J and 2J + 1)
-N_PASSES = 2 * N_STAGES  # 8 cascade passes: capacity sum 4 * (4^8 - 1) / 3 = 87380, sigma up to ~295 px
+N_STAGES = 3            # blur pix per level per axis; each does two cascade passes (passes 2J and 2J + 1)
+N_PASSES = 2 * N_STAGES  # 6 cascade passes: capacity sum 4 * (4^6 - 1) / 3 = 5460, sigma up to ~74 px (5 cycles at 1920 wide)
 
 
 def cum_caps(j):

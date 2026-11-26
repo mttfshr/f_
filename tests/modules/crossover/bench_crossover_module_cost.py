@@ -29,7 +29,7 @@ rng = np.random.default_rng(1)
 
 CASES = [("Split 8 / 32", [["mode", 0], ["crossover_low", 8.0], ["crossover_high", 32.0]]),
          ("EQ 8 / 32", [["mode", 1], ["crossover_low", 8.0], ["crossover_high", 32.0]]),
-         ("Split 4 / 5 (largest radius)", [["mode", 0], ["crossover_low", 4.0], ["crossover_high", 5.0]]),
+         ("Split 5 / 6 (largest radius)", [["mode", 0], ["crossover_low", 5.0], ["crossover_high", 6.0]]),
          ("Bypass (floor)", [["mode", 0], ["crossover_low", 8.0], ["crossover_high", 32.0], ["bypass_gate", 1]])]
 SIZES = [("1080p", 1920, 1080), ("4K", 3840, 2160)]
 

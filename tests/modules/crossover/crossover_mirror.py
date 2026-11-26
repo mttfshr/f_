@@ -227,7 +227,7 @@ def crossover(src, crossovers, gains=(1.0, 1.0, 1.0), mode="split",
 # (rendered per stage by src/f_crossover/stages.py). The exact-Gaussian mirror above stays the ground-truth
 # interface; these functions model what the GPU stages do, including linear interpolation at the fractional taps.
 # ---------------------------------------------------------------------------------------------------------------
-N_STAGES = 4                                    # blur pix per level per axis (stages.N_STAGES); two cascade passes each
+N_STAGES = 3                                    # blur pix per level per axis (stages.N_STAGES); two cascade passes each
 N_PASSES = 2 * N_STAGES
 
 
