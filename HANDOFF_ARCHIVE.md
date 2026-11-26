@@ -2,6 +2,16 @@
 
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 76c2ab8).
 
+## 2026-11-25: four modules planned, Phase 0 landed (commits c2a3bb7, ee4e0ca, d2bc763)
+
+- **Written and landed (offline except two bench runs, Claude; Matt's go throughout):** plan.md and tasks.md for the four modules; reference index `docs/INDEX.md`, `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, and a task-to-doc table in `CLAUDE.md`; the omp run `../f_omp_runs/phase0-1` (4 authors, 4 verifiers); mirrors and tests landed; `kernel_spike.py` and `probe_mirror_boundmode.py` for `f_crossover`. `.specify/stable/f_wavetable_wfg` renamed `f_wavetable`.
+- **Decided with Matt:** every Decisions table confirmed; gate band is `threshold` plus or minus `hysteresis` / 2; Slew and Peak hold always per channel (the `detector` menu is for Gate and Compressor, linked only in v1); crossover is half amplitude (-6 dB); crossover blur is the doubling Gaussian cascade; mirror edge by hand reflection.
+- **omp run result:** 4 candidates, none accepted as is; the authors found 4 errors in Claude's formulas (all fixed); planted controls 0 of 2. Lessons appended to the `omp-fanout` skill (`references/lessons.md`, uncommitted in agent-skills, as is a note in `jit-gen-codebox/references/sampling.md`).
+- **Bench facts (2026-11-25, `tests/logs/20261125-104739-bench.log`):** native `boundmode="mirror"` mirrors x and WRAPS y; a hand reflection read with `boundmode="clamp"` is exact on both axes.
+- **Not verified:** all jit.fx reference text (offline reads); the crossover spike is frequency-response analysis, nothing ran on a GPU; the landed tests were reviewed by Claude only.
+- **Gates touched:** `G-edge-wrap`, `P-tensor-vecfield-ops`, `P-feasibility`, `P-focus` (notes added); none cleared.
+- **Owed to Matt:** go for each Phase 1 bench; commit of the two agent-skills edits; `tests/build/test_gates.py` not run this session (run with his go before the commit that lands these records).
+
 ## 2026-11-21: preflight spec, Phase 0 measured
 
 - **Written (offline, Claude; not committed):** `.specify/preflight/{spec,plan,tasks}.md`. Edits to `HANDOFF.md` / `HANDOFF_ARCHIVE.md` / `gates.md` (two rows) only. No code, no test or bench runs. Read-only reads of CLAUDE.md, the skill, gates, drift, contracts, launch and menu tests.
