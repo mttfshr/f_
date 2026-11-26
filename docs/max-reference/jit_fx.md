@@ -227,7 +227,7 @@ Sourced from this repo's own docs and `.specify/`; this file did not re-verify t
   `mode` radial|linear only) are the candidate gaps to check against.
 - **Temporal smoothing:** `f_tf_smooth` positions itself against `jit.fx.tp.filter`
   and lists its float32 handling, five-knob interface and no-`vs_black` gating as the
-  gaps (`docs/f-reference/f_tf_smooth.md`). `.specify/f_dynamics/spec.md` G6 (CLOSED
+  gaps (`docs/f-reference/f_tf_smooth.md`). `.specify/stable/f_dynamics/spec.md` G6 (CLOSED
   2026-11-24, Claude, offline) records the same biquad read.
 - **Precedents cited as design sources:** `jit.fx.cf.directional` (3-tap line integral,
   `f_tf_aniso_blur.md`), `jit.fx.cf.kuwahara` (in-pixel tensor decode, `f_tf_glyph.md`),

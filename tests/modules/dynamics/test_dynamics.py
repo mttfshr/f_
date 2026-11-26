@@ -1,6 +1,6 @@
 """
 test_dynamics.py -- tier-1 NumPy mirror of the planned f_dynamics shader (no codebox yet;
-sources: .specify/f_dynamics/spec.md User Stories and FRs, plus the confirmed Decisions
+sources: .specify/stable/f_dynamics/spec.md User Stories and FRs, plus the confirmed Decisions
 table in this module's tasks.md for the stage layout).
 
 Independent ground truth used below:

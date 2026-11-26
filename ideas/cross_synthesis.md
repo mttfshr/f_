@@ -7,7 +7,7 @@ measured._
 2026-11-24. Observed offline means read from files this session; nothing was run in Max, no test or bench was
 run, and every cost figure is a quote of a doc or is labeled *(inferred)*. External claims are labeled
 *(external)* with a source in "Sources". Sibling notes: `dspless_control_modules.md`; sibling specs in progress
-elsewhere (not read, not edited): `.specify/f_dynamics/` (A), `.specify/f_wavetable/` (B),
+elsewhere (not read, not edited): `.specify/stable/f_dynamics/` (A), `.specify/f_wavetable/` (B),
 `.specify/f_crossover/` (C), `.specify/f_vf_resonate/` (D).
 
 ## The frame

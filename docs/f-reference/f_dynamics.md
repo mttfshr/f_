@@ -2,7 +2,7 @@
 
 Audio-style dynamics for textures: every pixel gets its own envelope follower, gate or compressor, with attack, hold and release measured in milliseconds across draws. It is a **temporal module** (it remembers the last frame), so it changes the time behavior of any chain it sits in.
 
-Written 2026-11-25 (Claude, offline) from `src/f_dynamics/definition.py`, `src/f_dynamics/codebox_state.gen`, `.specify/f_dynamics/{spec,plan,tasks}.md` and the bench logs named under "Status". Not yet looked at in Max beyond the checks listed there.
+Written 2026-11-25 (Claude, offline) from `src/f_dynamics/definition.py`, `src/f_dynamics/codebox_state.gen`, `.specify/stable/f_dynamics/{spec,plan,tasks}.md` and the bench logs named under "Status". Not yet looked at in Max beyond the checks listed there.
 
 ---
 
@@ -94,5 +94,5 @@ The module remembers the last frame. Putting it in a chain adds smoothing and me
 Designed in development; no outside source and no code taken from another implementation.
 
 - Envelope follower: a one-pole per draw, `k = 1 - exp(-dt / tau)`, with `dt` measured in milliseconds (textbook audio dynamics, applied per pixel).
-- Gate: hysteresis band centered on the threshold, plus hold. Compressor: soft-knee static curve (quadratic knee). Both standard audio-dynamics forms; the formulas are in `.specify/f_dynamics/tasks.md` and checked by `tests/modules/dynamics/test_dynamics.py`.
+- Gate: hysteresis band centered on the threshold, plus hold. Compressor: soft-knee static curve (quadratic knee). Both standard audio-dynamics forms; the formulas are in `.specify/stable/f_dynamics/tasks.md` and checked by `tests/modules/dynamics/test_dynamics.py`.
 - Detector: Rec.709 luma.

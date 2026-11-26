@@ -3,8 +3,8 @@ f_dynamics -- definition.py
 
 Audio-style dynamics per pixel (or per element of a 1x1 / 128x1 control texture): a float32 follower with separate attack
 and release times in milliseconds, evaluated from elapsed time per draw. Phase 2 (2026-11-25) has Slew, Gate / Expander and Peak hold;
-The Compressor mode and the sidechain inlet (Phase 3) are in; the `detector` menu is deferred (.specify/f_dynamics/tasks.md). Outlets: processed texture, level texture (Rec.709 luma of the follower), gate
-texture (0 in Slew). See .specify/f_dynamics/{spec,plan,tasks}.md.
+The Compressor mode and the sidechain inlet (Phase 3) are in; the `detector` menu is deferred (.specify/stable/f_dynamics/tasks.md). Outlets: processed texture, level texture (Rec.709 luma of the follower), gate
+texture (0 in Slew). See .specify/stable/f_dynamics/{spec,plan,tasks}.md.
 
 One pix, `@type float32`, `@adapt 0` following the render size (`render_dim`, size only: the codebox reads `norm`).
 It computes the state AND the three outlets (plan ADR-5, T011) and has a fourth outlet that only feeds the loop:

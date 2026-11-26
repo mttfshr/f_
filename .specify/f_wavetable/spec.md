@@ -241,7 +241,7 @@ A performer can bypass the module and trust that an unusual table cannot break t
 - Bipolar modulation inlets with a mid-gray fallback in v1 (`vs_wfg_bipolar`'s convention; G13).
 - Per-harmonic phase offsets and noise or inharmonic partials in Additive mode.
 - Elapsed-time (Hz) clocking (G7 chose Vsynth's time; revisit later).
-- Anything in `.specify/f_dynamics/`; the per-pixel dynamics idea is a separate spec.
+- Anything in `.specify/stable/f_dynamics/`; the per-pixel dynamics idea is a separate spec.
 
 ## Provenance and verification state
 
