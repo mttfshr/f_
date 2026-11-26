@@ -38,6 +38,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
 | `f_stipple` | 2D hash field stipple texture |
 | `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
+| `f_wavetable` | ⚠ Unverified. Waveform generator read from a texture table: frame scan, blend, additive; FM/PM/PWM |
 | `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
 
 ### Space & Optics
@@ -56,6 +57,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_channel_grader` | Per-channel color grading |
+| `f_crossover` | ⚠ Unverified. Splits an image by spatial frequency into high, mid and low bands; Split sum or EQ gains |
 | `f_dynamics` | ⚠ Unverified. Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
 | `f_hue_processor` | Hue-selective processing |
 | `f_luma_processor` | Luminance-selective processing |
@@ -195,8 +197,10 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_chladni_audio | unbuilt | | | f_chladni_audio | stub 2026-11-21: no demo uses this patcher |
 | demo_potential | unbuilt | | | f_vf_potential | stub 2026-11-21: no demo uses this patcher |
 | demo_util_matrix_2 | unbuilt | | | f_util_matrix_2 | stub 2026-11-21: no demo uses this patcher |
+| demo_crossover | unbuilt | | | f_crossover | stub 2026-11-25: no demo uses this patcher |
 | demo_dynamics | unbuilt | | | f_dynamics | stub 2026-11-25: no demo uses this patcher |
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
+| demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_util_vary_row | unbuilt | | | f_util_vary_row | stub 2026-11-21: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

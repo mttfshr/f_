@@ -13,7 +13,7 @@
 			100.0,
 			100.0,
 			960.0,
-			390.0
+			418.0
 		],
 		"gridsize": [
 			15.0,
@@ -50,7 +50,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -815,6 +815,62 @@
 							{
 								"box": {
 									"id": "obj-33",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										680.0,
+										150.0,
+										20.0
+									],
+									"text": "f_wavetable",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										322.0,
+										210.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-34",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										680.0,
+										150.0,
+										20.0
+									],
+									"text": "⚠ Unverified. Waveform generator read from a texture table: frame scan, blend, additive; FM/PM/PWM",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										322.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-35",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -827,7 +883,7 @@
 									"fontsize": 12.0,
 									"patching_rect": [
 										20.0,
-										680.0,
+										740.0,
 										150.0,
 										22.0
 									],
@@ -835,7 +891,7 @@
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										320.0,
+										348.0,
 										210.0,
 										22.0
 									]
@@ -843,7 +899,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-34",
+									"id": "obj-36",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -852,7 +908,7 @@
 									],
 									"patching_rect": [
 										20.0,
-										708.0,
+										768.0,
 										230.0,
 										22.0
 									],
@@ -861,13 +917,13 @@
 							},
 							{
 								"box": {
-									"id": "obj-35",
+									"id": "obj-37",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										260.0,
-										680.0,
+										740.0,
 										150.0,
 										20.0
 									],
@@ -875,7 +931,7 @@
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
-										322.0,
+										350.0,
 										720.0,
 										20.0
 									]
@@ -1102,11 +1158,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-33",
+										"obj-35",
 										0
 									],
 									"destination": [
-										"obj-34",
+										"obj-36",
 										0
 									]
 								}
@@ -1114,7 +1170,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-34",
+										"obj-36",
 										0
 									],
 									"destination": [
@@ -1155,7 +1211,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -1776,7 +1832,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -1877,53 +1933,34 @@
 							{
 								"box": {
 									"id": "obj-5",
-									"maxclass": "textbutton",
+									"maxclass": "comment",
 									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										80.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_dynamics",
+									"text": "f_crossover",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										40.0,
+										42.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
 									"id": "obj-6",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										108.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_dynamics.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-7",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1933,19 +1970,25 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
+									"text": "⚠ Unverified. Splits an image by spatial frequency into high, mid and low bands; Split sum or EQ gains",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										42.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-8",
+									"id": "obj-7",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -1962,7 +2005,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_hue_processor",
+									"text": "f_dynamics",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -1974,7 +2017,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-9",
+									"id": "obj-8",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -1987,12 +2030,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_hue_processor.maxhelp"
+									"text": "loadunique f_dynamics.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-10",
+									"id": "obj-9",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -2002,7 +2045,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Hue-selective processing",
+									"text": "⚠ Unverified. Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -2014,7 +2057,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-11",
+									"id": "obj-10",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -2031,7 +2074,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_luma_processor",
+									"text": "f_hue_processor",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -2043,7 +2086,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-12",
+									"id": "obj-11",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -2056,12 +2099,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_luma_processor.maxhelp"
+									"text": "loadunique f_hue_processor.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-13",
+									"id": "obj-12",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -2071,7 +2114,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Luminance-selective processing",
+									"text": "Hue-selective processing",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -2083,7 +2126,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-14",
+									"id": "obj-13",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -2100,7 +2143,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_halftone",
+									"text": "f_luma_processor",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -2112,7 +2155,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-15",
+									"id": "obj-14",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -2125,12 +2168,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_halftone.maxhelp"
+									"text": "loadunique f_luma_processor.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-16",
+									"id": "obj-15",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -2140,7 +2183,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color",
+									"text": "Luminance-selective processing",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -2152,7 +2195,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-17",
+									"id": "obj-16",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -2169,7 +2212,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_separate",
+									"text": "f_halftone",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -2181,7 +2224,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-18",
+									"id": "obj-17",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -2194,12 +2237,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_separate.maxhelp"
+									"text": "loadunique f_halftone.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-19",
+									"id": "obj-18",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -2209,7 +2252,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Splits an image into up to three spot-color plates of additive HSL inks, plus their composite",
+									"text": "Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -2221,7 +2264,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-19",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -2238,7 +2281,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tone_curve",
+									"text": "f_separate",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -2250,7 +2293,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-20",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -2263,12 +2306,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tone_curve.maxhelp"
+									"text": "loadunique f_separate.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-22",
+									"id": "obj-21",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -2278,7 +2321,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor",
+									"text": "Splits an image into up to three spot-color plates of additive HSL inks, plus their composite",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -2290,7 +2333,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-23",
+									"id": "obj-22",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -2307,7 +2350,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_erode",
+									"text": "f_tone_curve",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -2319,7 +2362,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-24",
+									"id": "obj-23",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -2332,12 +2375,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_erode.maxhelp"
+									"text": "loadunique f_tone_curve.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-25",
+									"id": "obj-24",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -2347,11 +2390,80 @@
 										150.0,
 										20.0
 									],
-									"text": "Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment",
+									"text": "Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										210.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-25",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										500.0,
+										150.0,
+										22.0
+									],
+									"text": "f_vf_erode",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										236.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-26",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										528.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_vf_erode.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-27",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										500.0,
+										150.0,
+										20.0
+									],
+									"text": "Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										238.0,
 										720.0,
 										20.0
 									]
@@ -2386,23 +2498,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-5",
+										"obj-7",
 										0
 									],
 									"destination": [
-										"obj-6",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-6",
-										0
-									],
-									"destination": [
-										"obj-1",
+										"obj-8",
 										0
 									]
 								}
@@ -2414,7 +2514,7 @@
 										0
 									],
 									"destination": [
-										"obj-9",
+										"obj-1",
 										0
 									]
 								}
@@ -2422,11 +2522,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-9",
+										"obj-10",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-11",
 										0
 									]
 								}
@@ -2438,7 +2538,7 @@
 										0
 									],
 									"destination": [
-										"obj-12",
+										"obj-1",
 										0
 									]
 								}
@@ -2446,11 +2546,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-12",
+										"obj-13",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-14",
 										0
 									]
 								}
@@ -2462,7 +2562,7 @@
 										0
 									],
 									"destination": [
-										"obj-15",
+										"obj-1",
 										0
 									]
 								}
@@ -2470,11 +2570,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-15",
+										"obj-16",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-17",
 										0
 									]
 								}
@@ -2486,7 +2586,7 @@
 										0
 									],
 									"destination": [
-										"obj-18",
+										"obj-1",
 										0
 									]
 								}
@@ -2494,11 +2594,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-18",
+										"obj-19",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-20",
 										0
 									]
 								}
@@ -2510,7 +2610,7 @@
 										0
 									],
 									"destination": [
-										"obj-21",
+										"obj-1",
 										0
 									]
 								}
@@ -2518,11 +2618,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-21",
+										"obj-22",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-23",
 										0
 									]
 								}
@@ -2534,7 +2634,7 @@
 										0
 									],
 									"destination": [
-										"obj-24",
+										"obj-1",
 										0
 									]
 								}
@@ -2542,7 +2642,19 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-24",
+										"obj-25",
+										0
+									],
+									"destination": [
+										"obj-26",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-26",
 										0
 									],
 									"destination": [
@@ -2583,7 +2695,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -3539,7 +3651,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4346,7 +4458,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4688,7 +4800,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -5030,7 +5142,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -5558,7 +5670,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -5975,7 +6087,7 @@
 							0.0,
 							26.0,
 							960.0,
-							364.0
+							392.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
