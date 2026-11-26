@@ -1,0 +1,166 @@
+"""
+f_wavetable -- definition.py   (spec .specify/f_wavetable/{spec,plan,tasks}.md; decisions confirmed by Matt 2026-11-25)
+
+A waveform generator whose waveform is a texture: x is one cycle, y is a stack of frames, `position` scans the frames, an
+optional second table is crossfaded in (`blend`), and Additive mode reads the same row as harmonic amplitudes. FM, PM and PWM
+inlets as vs_wfg_3. With nothing patched it draws stripes from a built-in table (sine, triangle, saw, pulse).
+
+  outlet 1  the waveform, 0..1 (float32)
+  outlet 2  1 - outlet 1
+
+Archetype `dual`: inlet 0 is table A through vs_inState (src_mode 0 = nothing patched = the built-in table); `r draw` renders
+every frame; the output follows the render size (`render_dim`, `@adapt 0`). Dedicated optional inlets, each behind its own
+vs_inState: table B (b_on), position mod, FM, PM, PWM (unconnected = black = no modulation). Bypass is `bypass_gate`:
+outlet 1 black, outlet 2 white (a generator has no source; to be checked against the contract bench, T015).
+
+Table size: a codebox cannot read a texture's size, so `table_w` / `table_h` are controls (default 128 x 1, the f_util_profile
+row). Set them to the table's real size; a wrong size reads the wrong texels.
+
+Sync (T050): messages from Vsynth's vs_sync reach the route only (no panel control), as in vs_wfg_3: `sync_lock` 0 to 3 presets
+the rotation to 0 / 45 / 90 / 135 (expr 45. * $f1 -> the rotation dial); `time` (division index) and `sync_invert` go through
+[vs_oldTime] (a coll of timediv.txt ratios, sign flipped by the invert flag) into the speed dial.
+
+Time (G7, T050): `speed` feeds Vsynth's [vs_newTime] (inlets shape, freq, speed; it reads `r vs_ntime` and `r trig_res`, so a
+global reset needs no wiring) whose `time $1` message loses its word in [zl slice 1] and becomes `param time_clk`. Shape and freq inlets get a loadbang 1, which
+selects the same output branch as vs_wfg_3 with a nonzero shape. NOT wired: sync_lock / sync_invert (in vs_wfg_3 sync_lock
+presets the angle 0/45/90/135 and sync_invert flips the speed, through vs_sync / vs_oldTime; traced offline 2026-11-25).
+
+Verification: tests/modules/wavetable (mirror, 28 tests), tests/modules/wavetable/bench_wavetable.py (the codebox on the GPU).
+"""
+from pathlib import Path
+
+_HERE = Path(__file__).parent
+
+patcher = {
+    "name":        "f_wavetable",
+    "prefix":      "wavetable",
+    "object_name": "#0_wavetable_pix",
+    "title":       "Wavetable",
+    "archetype":   "dual",
+
+    "pix_attrs":   "@adapt 0 @dim 256 256 @type float32",
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["primary"],
+        "size_stages":  ["primary"],
+    },
+    "bypass_mode": "param",
+
+    "presentation_width":  227,
+    "presentation_height": 184,
+
+    "inlet_comment": "table A (texture: x = one cycle, y = frames) / control",
+    "mod_inlets": [
+        {"label": "table B (optional; crossfaded in by blend)", "state_param": "b_on"},
+        {"label": "position modulation (optional; added to position, 0..1)"},
+        {"label": "FM (optional; frequency scaled by 1 + fm * input)"},
+        {"label": "PM (optional; phase shifted by pm * input)"},
+        {"label": "PWM (optional; warps the cycle: a pulse-width skew)"},
+    ],
+
+    "params": [
+        {"name": "wt_mode", "type": "menu", "options": ["Wavetable", "Additive"], "default": 0, "label": "Mode",
+         "hint": "Wavetable: the table row is the waveform. Additive: texel k of the row is the amplitude of harmonic k"},
+        {"name": "tbl_pol", "type": "menu", "options": ["Unipolar", "Bipolar"], "default": 0, "label": "Table",
+         "hint": "Unipolar: table values 0..1 as given. Bipolar: -1..1 mapped to 0..1. Applies to a patched table, not the built-in one"},
+        {"name": "freq", "type": "float", "min": 0.0, "max": 40.0, "default": 6.0, "label": "Freq",
+         "hint": "Cycles across the frame height (aspect-correct stripes)"},
+        {"name": "rotation", "type": "float", "min": 0.0, "max": 360.0, "default": 0.0, "label": "Rot",
+         "hint": "Rotates the stripes (degrees)"},
+        {"name": "frame_pos", "route_name": "position", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Pos",
+         "hint": "Frame scan: 0 is the first row of the table, 1 the last, linear between. Clamps. The position inlet adds to it"},
+        {"name": "tbl_blend", "route_name": "blend", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Blend",
+         "hint": "0 is table A, 1 is table B. No effect without a table on the second inlet"},
+        {"name": "harmonics", "type": "float", "widget": "numbox", "min": 1.0, "max": 64.0, "default": 16.0, "label": "Harm",
+         "hint": "Additive: how many harmonics are summed (the sum is normalized, so the wave stays 0..1)"},
+        {"name": "fm", "type": "float", "min": 0.0, "max": 5.0, "default": 0.0, "label": "FM",
+         "hint": "FM depth: frequency times 1 + fm * the FM inlet"},
+        {"name": "pm", "type": "float", "min": 0.0, "max": 5.0, "default": 0.0, "label": "PM",
+         "hint": "PM depth: phase shifted by pm * the PM inlet, in cycles"},
+        {"name": "pwm", "type": "float", "min": -1.0, "max": 1.0, "default": 0.0, "label": "PWM",
+         "hint": "PWM depth: pulse-width skew of the cycle by pwm * the PWM inlet; 0 is the plain read"},
+        {"name": "phase", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Phase",
+         "hint": "Phase offset in cycles"},
+        {"name": "speed", "type": "float", "widget": "numbox", "min": -10.0, "max": 10.0, "default": 0.0, "label": "Speed", "pix_wire": False,
+         "hint": "Animation speed through vs_newTime (global time times speed, wrapped), either direction. 0 freezes. trig_res resets it"},
+        {"name": "table_w", "type": "int", "min": 1, "max": 4096, "default": 128, "label": "Tbl W",
+         "hint": "Width of the table texture in texels (a codebox cannot read it). 128 is an f_util_profile row"},
+        {"name": "table_h", "type": "int", "min": 1, "max": 4096, "default": 1, "label": "Tbl H",
+         "hint": "Height of the table texture in texels (the number of frames)"},
+        # Messages from Vsynth's [vs_sync] module (no panel control here; they answer to the route only, as in vs_wfg_3)
+        {"name": "sync_lock",   "type": "int", "min": 0, "max": 3, "default": 0, "label": "Sync lock", "ui": False, "pix_wire": False,
+         "hint": "From vs_sync: 0 to 3 presets the angle to 0, 45, 90, 135 degrees"},
+        {"name": "sync_invert", "type": "int", "min": 0, "max": 1, "default": 0, "label": "Sync inv", "ui": False, "pix_wire": False,
+         "hint": "From vs_sync: 1 flips the sign of the speed set by the time division"},
+        {"name": "time_div",    "type": "int", "min": 0, "max": 10, "default": 0, "label": "Sync time", "route_name": "time", "ui": False, "pix_wire": False,
+         "hint": "From vs_sync: time division index into timediv.txt (0, 1/16, 1/5 ... 10, negative); sets speed through vs_oldTime"},
+        {"name": "bypass", "type": "bypass"},
+
+        {"name": "time_clk",    "type": "internal"},
+        {"name": "src_mode",    "type": "internal"},
+        {"name": "b_on",        "type": "internal"},
+        {"name": "bypass_gate", "type": "internal"},
+        {"name": "width",       "type": "internal"},
+        {"name": "height",      "type": "internal"},
+    ],
+
+    "outlets": [
+        {"comment": "waveform (0..1)", "signal_type": "float32"},
+        {"comment": "inverted waveform (1 - outlet 1)", "signal_type": "float32"},
+    ],
+
+    "codebox": (_HERE / "codebox_wavetable.gen").open(newline="").read(),
+}
+
+# ---- time (raw boxes): [loadbang] -> [1] -> vs_newTime shape and freq; speed dial -> vs_newTime; time $1 -> param time_clk
+_UI = [p["name"] for p in patcher["params"] if p["type"] in ("float", "int", "menu")]
+_UI_BASE = 20
+_PIX = "obj-5"
+_ROUTE = "obj-4"       # the control `route`; its outlets follow the control params in order: sync_lock 14, sync_invert 15, time 16
+
+
+def _dial(name):
+    return f"obj-{_UI_BASE + 3 * _UI.index(name)}"
+
+
+def _box(i, cls, rect, **kw):
+    b = {"id": f"obj-raw-{i}", "maxclass": cls, "patching_rect": rect}
+    b.update(kw)
+    return {"box": b}
+
+
+def _obj(i, text, nin, nout, rect, otypes=None):
+    return _box(i, "newobj", rect, text=text, numinlets=nin, numoutlets=nout, outlettype=otypes or [""] * nout)
+
+
+def _line(src, so, dst, di):
+    ref = lambda o: o if isinstance(o, str) else f"obj-raw-{o}"
+    return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
+
+
+patcher["raw_boxes"] = [
+    _obj(1, "r draw", 0, 1, [500.0, 320.0, 50.0, 22.0]),
+    _obj(2, "loadbang", 0, 1, [500.0, 360.0, 60.0, 22.0], ["bang"]),
+    _obj(3, "1", 2, 1, [500.0, 400.0, 30.0, 22.0]),
+    _obj(4, "vs_newTime", 3, 1, [500.0, 440.0, 80.0, 22.0]),
+    _obj(5, "zl slice 1", 2, 2, [500.0, 480.0, 70.0, 22.0]),
+    _obj(6, "prepend param time_clk", 1, 1, [500.0, 520.0, 140.0, 22.0]),
+    _obj(7, "expr 45. * $f1", 1, 1, [700.0, 360.0, 100.0, 22.0], ["float"]),      # sync_lock 0..3 -> 0, 45, 90, 135 degrees
+    _obj(8, "vs_oldTime", 2, 1, [700.0, 440.0, 80.0, 22.0]),                      # invert flag, time index -> speed
+]
+patcher["raw_lines"] = [
+    _line(2, 0, 3, 0),
+    _line(3, 0, 4, 0),             # shape
+    _line(3, 0, 4, 1),             # freq
+    _line(_dial("speed"), 0, 4, 2),
+    _line(4, 0, 5, 0),
+    _line(5, 1, 6, 0),         # the list after the word `time`
+    _line(6, 0, _PIX, 0),
+    _line(_ROUTE, 14, 7, 0),       # sync_lock -> angle preset -> the rotation dial (as vs_wfg_3's oldSync -> angle)
+    _line(7, 0, _dial("rotation"), 0),
+    _line(_ROUTE, 15, 8, 0),       # sync_invert -> vs_oldTime
+    _line(_ROUTE, 16, 8, 1),       # time (division index) -> vs_oldTime
+    _line(8, 0, _dial("speed"), 0),
+    _line(1, 0, _PIX, 0),          # r draw -> the pix (render trigger; vs_black alone does not draw)
+]

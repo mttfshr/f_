@@ -2166,6 +2166,8 @@ def build(defn, debug=None, side_files=None):
     for n, p in enumerate(ui_params):
         pt_ = p.get("pix_target")
         pname = chain_names.get(pt_[0] if isinstance(pt_, list) else pt_, connect_name)   # the pix this control drives
+        if p.get("ui") is False and p.get("pix_wire", True) is False:
+            continue        # route token only: no widget, no attrui, no cord; the module wires the outlet itself (f_wavetable's sync messages)
         if p.get("ui") is False:
             # route token + attrui, no widget / label / panel slot (f_vf_fluid's `taps`); the attrui
             # carries the param's varname so a route token still has a box of its name to reach
@@ -2367,6 +2369,8 @@ def build(defn, debug=None, side_files=None):
         # halation pix), without requiring the primary pix itself to be
         # restructured into a pix_chain.
         target = pix_targets_of(p)[0]      # a pix_target list: the first stage; the rest get extra attruis
+        if p.get("ui") is False and p.get("pix_wire", True) is False:
+            continue                       # route token only
         if p.get("ui") is False:           # no widget: the route outlet feeds the attrui directly
             lines.append(wire(OBJ_ROUTE, n + rb, param_pre_id(n), 0))
             lines.append(wire(param_pre_id(n), 0, target, 0))

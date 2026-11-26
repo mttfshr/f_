@@ -49,6 +49,8 @@ KNOWN = {
     ("f_a_decorrelate", "error", "inlet~: inlet~: No such object"): _AUDIO_NOTE,
     ("f_a_decorrelate", "error", "outlet~: outlet~: No such object"): _AUDIO_NOTE,
     ("f_a_decorrelate", "error", "expr: inlet: wrong message or type"): _AUDIO_NOTE,   # posted twice; one key
+    ("f_wavetable", "param", "rotation"): ("by design, as vs_wfg_3: the bench sends every route message in order and the later "
+                                           "`sync_lock` presets the rotation dial (45 x index), so the readback is the preset, not the sent value"),
 }
 
 # What each outlet must show under bypass: {module: {outlet: expectation}}.  A processor's
@@ -71,6 +73,10 @@ BYPASS_EXPECT = {
     "f_vf_streak": {2: IN1},
     "f_crossover": {2: IN1, 3: IN1, 4: IN1},            # high, mid, low outlets: bypassed they are the source (G14)
     "f_dynamics": {2: IN1, 3: IN1},                     # level and gate outlets: bypassed they are the source (G4)
+    "f_wavetable": {                                    # generator, no source (T015): outlet 1 black, outlet 2 white, A = 1
+        1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),
+        2: ("const", (1.0, 1.0, 1.0, 1.0), 0.0),
+    },
     "f_vf_resonate": {2: IN1},                          # out2 is the isolated signed layer; bypassed it is the source (G20)
     "f_vf_chroma": {2: IN1},
     "f_vf_seeds": {                                     # generator (shape tex on inlet 0); Matt 2026-11-06: bypass passes inlet 0 on out1
