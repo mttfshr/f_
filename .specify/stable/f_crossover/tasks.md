@@ -134,7 +134,7 @@ Mirror:
 
 - [x] T080 Band gains, outlet order, Norm, panel. DONE 2026-11-26 (Claude): Low, Mid and High (0 to 4) scale the band outlets in both modes, Mode only picks outlet 0 (Split plain sum, EQ scaled sum clamped); outlets reordered to processed, low, mid, high; manual Norm menu (`norm_on`, +0.5 on mid and high); panel: gains on the dial row, Mode, Low X and High X (numboxes) and Norm below. Bench live by Claude, `tests/logs/20261126-112722-bench.log`: `bench_crossover.py` 11/11 (1080p slow test skipped), contract bench 2/2; mirror 21/21 and patcher 2/2 offline. Live look PASSED, observed by Matt 2026-11-26 (no details reported). The Norm left/right regression case was not mutation-checked. Cause of the first Norm bug: a Param named `norm` shadows the `sample()` coordinate. Automatic peak normalizer not built.
 
-### Auto-normalize: proposed design, not built (2026-11-26, Claude offline; Matt asked "build it", paced to a fresh session by CLAUDE.md)
+### Auto-normalize: PARKED, design only, not built (2026-11-26; Matt: capture it, don't build it; gate P-crossover-autonorm)
 
 Proposals marked P are Claude's defaults, not confirmed by Matt.
 
