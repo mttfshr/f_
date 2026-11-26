@@ -37,7 +37,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 172,
+    "presentation_height": 162,
 
     "outlets": [
         {"comment": "processed", "hint": "Slew and Peak hold: the follower, per channel, unclamped float32. Gate: the gated source. Bypass: the source."},
@@ -64,7 +64,7 @@ patcher = {
         {"name": "hold", "type": "float", "widget": "numbox", "min": 0.0, "max": 2000.0, "default": 100.0, "label": "Hold",
          "hint": "Gate and Peak hold: milliseconds the gate stays open after the level last reached the open threshold "
                  "(Gate) or the peak stays put (Peak hold) before the release starts"},
-        {"name": "hysteresis", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.5, "default": 0.1, "label": "Hysteresis",
+        {"name": "hysteresis", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.5, "default": 0.1, "label": "Hyst",
          "hint": "Gate: total width of the band around Threshold. Opens above Threshold + half, closes below Threshold - half"},
         {"name": "floor_gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Floor",
          "hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating"},
@@ -142,10 +142,10 @@ def _line(src, so, dst, di):
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[4.0, 140.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[4.0, 137.0, 20.0, 20.0], varname="reset_button",
          hint="Reset: the follower starts from the next frame instead of ramping from its old value"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[-7.0, 122.0, 50.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[-11.0, 120.0, 50.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -180,3 +180,10 @@ patcher["raw_lines"] = [
     _line(22, 0, 23, 0), _line(23, 0, _STATE, 0),   # elapsed -> `param dt_ms` -> state
     _line(_SC_FLAG, 0, 30, 0), _line(30, 0, 31, 0), _line(31, 0, 32, 0), _line(32, 0, 3, 0),   # flag change -> reset trigger
 ]
+
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "mode.ctl": {"presentation_rect": [2.0, 40.0, 40.0, 15.0]},
+    "mode.label": {"presentation_rect": [-3.0, 20.0, 50.0, 18.0]},
+}
+# END overrides
