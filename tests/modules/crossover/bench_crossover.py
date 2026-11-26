@@ -2,8 +2,9 @@
 bench_crossover.py -- f_crossover Phases 1 to 3 (T034, T041, T051): the shipped codeboxes on the GPU through the codebox bench,
 diffed against the A2 mirror in crossover_mirror.py (a2_pass / a2_ladder / split_stage), pass for pass.
 
-The module is a chain of 28 blur stages (src/f_crossover/codebox_blur.gen, a template rendered by src/f_crossover/stages.py:
-level 1 then level 2, each 7 passes x horizontal then vertical) and one split stage (src/f_crossover/codebox_split.gen).
+The module is a chain of 16 blur stages (src/f_crossover/codebox_blur.gen, a template rendered by src/f_crossover/stages.py:
+level 1 then level 2, each 4 horizontal then 4 vertical stages, every stage two cascade passes in one pix; 2026-11-25
+restructure from 28 stages, because the module's frame cost is per pix) and one split stage (src/f_crossover/codebox_split.gen).
 The bench harness runs one codebox per job, so a chain is a Python loop feeding each job's output to the next, exactly as
 the shipped patcher wires them. Every Param is pinned in every job (the bench keeps a Param's last value between jobs and
 files): BLUR_BASE and SPLIT_BASE. Input 1 of every blur job has the render size (the Params width / height carry it).
@@ -16,7 +17,7 @@ Measured: stage vs mirror 1.3e-4 worst (a wide pass, 15 fractional taps; narrow 
 out0 vs the input 6e-8, GPU low band vs the exact Gaussian 9.5e-5. The tolerances below were set from those numbers.
   TOL_STAGE one Gaussian pass read through hardware bilinear taps (8-bit interpolation weights at the fractional taps of a
             wide pass; measured 1.3e-4) plus float32 accumulation: 5e-4.
-  TOL_CHAIN 28 such passes stacked (measured 2.9e-6; the wide passes sit in the early stages of a level): 5e-5.
+  TOL_CHAIN the chain of stages (the 28-stage chain measured 2.9e-6): 5e-5.
   TOL_EXACT copies and exact identities (bypass, uniform frame): 1e-6.
   TOL_SUM   high + mid + low against the input, float32 subtraction chain: 2e-6.
 
@@ -49,7 +50,7 @@ TOL_EXACT = 1e-6
 TOL_SUM = 2e-6
 
 # stage order: level 1 then level 2, each k = 0..6, horizontal (axis 0) then vertical (axis 1)
-ORDER_STAGES = [(lv, k, ax) for lv in (1, 2) for k in range(stages.N_PASSES) for ax in (0, 1)]
+ORDER_STAGES = [(lv, k, ax) for lv in (1, 2) for ax in (0, 1) for k in range(stages.N_STAGES)]
 _CODE = {}
 
 
@@ -102,7 +103,7 @@ def gpu_ladder(src, lo, hi, bypass=0.0):
     cur, lv1 = src, None
     for (lv, k, ax) in ORDER_STAGES:
         cur = run_blur(lv, k, ax, cur, lo, hi, bypass)
-        if lv == 1 and k == stages.N_PASSES - 1 and ax == 1:
+        if lv == 1 and k == stages.N_STAGES - 1 and ax == 1:
             lv1 = cur
     return lv1, cur
 
@@ -126,30 +127,30 @@ def gpu_module(src, lo, hi, **kw):
 # ------------------------------------------------------------------------------------------------ one stage vs mirror
 
 def test_each_stage_matches_mirror():
-    """Blur stages k = 0..2 of both levels and both axes (narrow and wide passes), on noise at 48 x 128, dials 4 and 16
-    (sigma_hm 1.5, sigma_ml 6.0: level 2 has pass sigmas 2, 4, 3.7). Input = a noise frame, so each stage is tested
-    alone, not through the chain."""
+    """Blur stages j = 0..1 of both levels and both axes (a narrow merged pass, a two-pass merge, a wide pass), on noise at
+    48 x 128, dials 4 and 16 (sigma_hm 1.5, sigma_ml 6.0: level 2 has pass variances 4, 16, 13.7, stage 0 merges the
+    first two). Input = a noise frame, so each stage is tested alone, not through the chain."""
     lo, hi = 4.0, 16.0
     s1, s2 = m.a2_sigmas((lo, hi), W)
     total = {1: float(s1) ** 2, 2: float(s2) ** 2 - float(s1) ** 2}
     worst = 0.0
     for lv in (1, 2):
-        for k in range(3):
-            pv = m.pass_variance(total[lv], k)
+        for k in range(2):
+            pva, pvb = m.stage_variances(total[lv], k)
             for ax in (0, 1):
                 src = noise_tex(10 * lv + k)
                 got = run_blur(lv, k, ax, src, lo, hi)
-                want = m.a2_pass(src, pv, 1 if ax == 0 else 0)
+                want = m.a2_pass(src, pva, pvb, 1 if ax == 0 else 0)
                 e = err(got, want)
-                note(f"L{lv} k{k} {'h' if ax == 0 else 'v'}: pass variance {pv:.3f}, GPU vs mirror (abs)", e)
+                note(f"L{lv} stage {k} {'h' if ax == 0 else 'v'}: variances {pva:.3f} + {pvb:.3f}, GPU vs mirror (abs)", e)
                 worst = max(worst, e)
     check("stages vs mirror (abs)", worst, TOL_STAGE)
 
 
 def test_idle_stage_is_a_copy():
-    """A stage with no variance left (level 1, k = 6, dials 4 / 16: sigma_hm is 1.5) copies its input exactly."""
+    """A stage with no variance left (level 1, stage 3, dials 4 / 16: sigma_hm is 1.5) copies its input exactly."""
     src = noise_tex(3)
-    got = run_blur(1, 6, 0, src, 4.0, 16.0)
+    got = run_blur(1, 3, 0, src, 4.0, 16.0)
     check("idle stage == input (abs)", err(got, src), TOL_EXACT)
     check("idle stage alpha", float(np.abs(got[..., 3] - src[..., 3]).max()), TOL_EXACT)
 
@@ -157,14 +158,14 @@ def test_idle_stage_is_a_copy():
 def test_bypass_stage_is_a_copy():
     """bypass_gate 1 makes even an active stage a copy (the module skips its blur work in bypass)."""
     src = noise_tex(4)
-    got = run_blur(2, 1, 1, src, 4.0, 16.0, bypass=1.0)
+    got = run_blur(2, 0, 1, src, 4.0, 16.0, bypass=1.0)
     check("bypassed stage == input (abs)", err(got, src), TOL_EXACT)
 
 
 # ------------------------------------------------------------------------------------------------ the whole module
 
 def test_chain_matches_mirror_and_sums():
-    """US1-1: GPU chain (28 blur stages + split) against the A2 mirror on noise: bands within TOL_CHAIN, and
+    """US1-1: GPU chain (16 blur stages + split) against the A2 mirror on noise: bands within TOL_CHAIN, and
     out0 equals the input within TOL_SUM (a telescoping sum, whatever the blur)."""
     src = noise_tex(21)
     outs, (lv1, lv2) = gpu_module(src, 4.0, 16.0)
@@ -262,7 +263,7 @@ def test_round_and_size_independent_640x360():
 
 @slow
 def test_round_and_size_independent_1080p():
-    """The same at 1920 x 1080 (US2-3 across 640 and 1920; the 1080p bench of T041). Slow: 29 jobs of 33 MB."""
+    """The same at 1920 x 1080 (US2-3 across 640 and 1920; the 1080p bench of T041). Slow: 17 jobs of 33 MB."""
     _round_and_size(1920, 1080, 8.0, 32.0)
 
 

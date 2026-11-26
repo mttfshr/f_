@@ -4,9 +4,10 @@ f_crossover -- definition.py
 Spatial-frequency crossover: splits an image into a high, a mid and a low band with a blur ladder and recombines them
 (Split: the sum, which equals the input; EQ: a gain per band). Spec, plan and tasks: .specify/f_crossover/.
 
-Chain (a pure forward chain, no feedback, no frame delay; FR-010): source -> level 1 (7 passes x horizontal and vertical
-= 14 pix, blur at sigma_hm) -> level 2 (14 pix, blur by the extra sigma, the coarsest blur is the low band) -> split.
-Every blur stage is the same template (src/f_crossover/stages.py, codebox_blur.gen) with the axis, the pass index and the
+Chain (a pure forward chain, no feedback, no frame delay; FR-010): source -> level 1 (4 horizontal then 4 vertical blur pix, each
+doing two cascade passes; blur at sigma_hm) -> level 2 (8 pix, blur by the extra sigma, the coarsest blur is the low band) -> split
+= 17 pix.
+Every blur stage is the same template (src/f_crossover/stages.py, codebox_blur.gen) with the axis, the stage index and the
 level baked in; each computes its own pass sigma from the two dials and the render width (closed form, no state), so a
 stage with nothing left to blur copies its input. The split stage (primary) reads the source, level 1 and level 2:
 out0 processed, out1 high, out2 mid, out3 low (all float32; bands signed and unclamped, alpha 1).
@@ -25,8 +26,8 @@ import stages  # noqa: E402
 _ATTRS = "@adapt 0 @dim 256 256 @type float32"
 _BLUR = []        # (id, level, axis, k) in chain order
 for _lv, _pre in ((1, "a"), (2, "b")):
-    for _k in range(stages.N_PASSES):
-        for _ax, _s in ((0, "h"), (1, "v")):
+    for _ax, _s in ((0, "h"), (1, "v")):
+        for _k in range(stages.N_STAGES):
             _BLUR.append((f"{_pre}{_k}{_s}", _lv, _ax, _k))
 _BLUR_IDS = [b[0] for b in _BLUR]
 
@@ -102,8 +103,8 @@ patcher = {
     ),
     "pix_wires": (
         [[_BLUR_IDS[j], 0, _BLUR_IDS[j + 1], 0] for j in range(len(_BLUR_IDS) - 1)
-         if j != 2 * stages.N_PASSES - 1]
-        + [["a6v", 0, "b0h", 0], ["a6v", 0, "split", 1], ["b6v", 0, "split", 2]]
+         if j != 2 * stages.N_STAGES - 1]
+        + [["a3v", 0, "b0h", 0], ["a3v", 0, "split", 1], ["b3v", 0, "split", 2]]
     ),
 }
 
