@@ -2026,7 +2026,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Splits an image by spatial frequency into high, mid and low bands; Split sum or EQ gains",
+									"text": "Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,

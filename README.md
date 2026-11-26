@@ -57,7 +57,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_channel_grader` | Per-channel color grading |
-| `f_crossover` | ⚠ Unverified. Splits an image by spatial frequency into high, mid and low bands; Split sum or EQ gains |
+| `f_crossover` | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm |
 | `f_dynamics` | ⚠ Unverified. Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
 | `f_hue_processor` | Hue-selective processing |
 | `f_luma_processor` | Luminance-selective processing |
