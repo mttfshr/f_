@@ -166,7 +166,7 @@ Mirror:
 
 ## Phase 5: Docs and release readiness (Block 6)
 
-- [ ] T070 Write `docs/f-reference/f_dynamics.md` including the attack, hold, release vocabulary, units and ranges (G10, NF-004), the temporal-chain note, and the sidechain lag; add its row to `docs/f-reference/module-inventory.md` (I/O table too) and update `docs/INDEX.md` only if a reference doc was added.
+- [x] T070 (written 2026-11-25, Claude offline; inventory rows added, INDEX unchanged as module docs are not listed there; not verified against Max) Write `docs/f-reference/f_dynamics.md` including the attack, hold, release vocabulary, units and ranges (G10, NF-004), the temporal-chain note, and the sidechain lag; add its row to `docs/f-reference/module-inventory.md` (I/O table too) and update `docs/INDEX.md` only if a reference doc was added.
 - [ ] T071 Write the helpfile `package/help/f_dynamics.maxhelp` through the `f-helpfile` skill, in a Claude session.
 - [ ] T072 Run the `module-preflight` skill; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
 - [ ] T073 Report cost at 1080p and 512 squared from the bench with the log path (spec success criterion 5); set the G8 target.
