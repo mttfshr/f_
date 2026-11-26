@@ -81,6 +81,7 @@ DATA = {
     "bench_vf_resonate": _MACHINERY + ["src/f_vf_resonate/codebox_*.gen"],
     "bench_vf_resonate_cost": _MACHINERY + ["src/f_vf_resonate/codebox_*.gen"],
     "bench_wavetable": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
+    "bench_wavetable_cost": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
     "bench_lfo_module": _MODULE_BENCH + ["package/patchers/f_lfo.maxpat"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
     "bench_poincare": _MACHINERY + ["src/f_poincare/codebox_*.gen"],
