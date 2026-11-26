@@ -126,7 +126,7 @@ Mirror:
 
 - [ ] T060 [US5] Bench a changing input frame: bands change on frame N, not N+1 (no one-frame lag); manual: patch camera or an `f_lfo`-driven pattern in and look at out0 in EQ mode and each band outlet (Matt).
 - [x] T061 Write `docs/f-reference/f_crossover.md`: say out1 to out3 are signed and that downstream `char` modules clip them (NF-004); the dial units; the spike's result on range. Add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`. DONE (Claude, offline): `docs/f-reference/f_crossover.md` and the inventory rows (not in `docs/INDEX.md`; add its row with the next doc pass).
-- [ ] T062 Helpfile `package/help/f_crossover.maxhelp` through the `f-helpfile` skill, in a Claude session.
+- [x] T062 Helpfile `package/help/f_crossover.maxhelp` through the `f-helpfile` skill, in a Claude session. DONE 2026-11-25 (Claude, offline; not opened in Max): `package/help/f_crossover.maxhelp`, built from the f_dynamics helpfile layout (one source, bpatcher 191 x 150, one preview on out 0), launcher regenerated, `test_launch.py` 8/8. Matt to look at it live.
 - [ ] T063 Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
 - [x] T064 Report cost at 512² and 1080p for Split and EQ separately from the bench with the log path (G16, NF-001). DONE (Claude, live): `tests/modules/crossover/bench_crossover_cost.py`, log `tests/logs/20261125-192945-bench.log`: at 1080p a blur pix at most 0.8 ms (bench floor), split pix 1.1 ms; module up to about 23 ms (inferred); gates row G-crossover-cost.
 
