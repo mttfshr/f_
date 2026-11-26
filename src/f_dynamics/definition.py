@@ -56,7 +56,7 @@ patcher = {
                  "Reaches 63% of a step in this time"},
         {"name": "release", "type": "float", "min": 0.0, "max": 5000.0, "default": 250.0, "label": "Release",
          "hint": "Fall time constant in milliseconds: how fast a pixel follows its input downward. 0 = at once"},
-        {"name": "threshold", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Threshold",
+        {"name": "threshold", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Thresh",
          "hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it. Compressor: the level above which the gain falls"},
         {"name": "ratio", "type": "float", "min": 1.0, "max": 100.0, "default": 4.0, "label": "Ratio",
          "hint": "Compressor: input change per output change above Threshold (4 = a quarter). Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). "

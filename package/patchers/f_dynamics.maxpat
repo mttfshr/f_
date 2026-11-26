@@ -1291,7 +1291,7 @@
 						50.0,
 						18.0
 					],
-					"text": "Threshold",
+					"text": "Thresh",
 					"textjustification": 1,
 					"varname": "lbl_threshold"
 				}
