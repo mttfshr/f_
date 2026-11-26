@@ -142,7 +142,7 @@ Mirror:
 **Goal**: US7.
 **Verify**: test: outlet 1 = 1 - outlet 0, time wrap; bench: contract bench both outlets float32; manual: lock to a `vs_wfg_3`.
 
-- [x] T050 [US7] Wire `vs_newTime` and `vs_sync` controls (`speed`, `sync_lock`, `sync_invert`, `trig_res`) in `definition.py` as `vs_wfg_3`, per the T018 trace; rebuild and drift-check. PARTLY DONE 2026-11-25 (Claude, offline; Matt's go): speed -> [vs_newTime] -> [zl slice 1] -> prepend param time_clk, trig_res comes with vs_newTime; contract bench 2/2 (tests/logs/20261125-193124-bench.log, patcher loads). sync_lock / sync_invert NOT wired: in vs_wfg_3 they are angle presets (0/45/90/135) and a speed flip via vs_sync / vs_oldTime. Whether time moves is not observed.
+- [x] T050 [US7] Wire `vs_newTime` and `vs_sync` controls (`speed`, `sync_lock`, `sync_invert`, `trig_res`) in `definition.py` as `vs_wfg_3`, per the T018 trace; rebuild and drift-check. PARTLY DONE 2026-11-25 (Claude, offline; Matt's go): speed -> [vs_newTime] -> [zl slice 1] -> prepend param time_clk, trig_res comes with vs_newTime; contract bench 2/2 (tests/logs/20261125-193124-bench.log, patcher loads). sync_lock / sync_invert NOT wired: in vs_wfg_3 they are angle presets (0/45/90/135) and a speed flip via vs_sync / vs_oldTime. Whether time moves is not observed. UPDATE 2026-11-25 (Matt: 'wire sync_lock and sync_invert'): sync_lock (expr 45 x n -> rotation dial), sync_invert and time (division index) -> [vs_oldTime] -> speed dial, as vs_wfg_3; route-only params via new builder key `ui: False` + `pix_wire: False`; contract bench 2/2 (tests/logs/20261125-194544-bench.log) with a KNOWN row (the bench's later sync_lock overrides rotation, by design). Motion and lock not seen live.
 - [ ] T051 [US7] Record the units of `speed` at the first bench (the spec says they are recorded then).
 - [ ] T052 [US7] Matt, live: lock it to a `vs_wfg_3` at the same `freq` and look; record the date.
 
@@ -164,7 +164,7 @@ Mirror:
 
 - [x] T070 [US8] Confirm NaN or huge table texels leave the output finite and in 0..1 on the GPU, and `position` out of range clamps; extend the bench; ask Matt for a go. BENCH PART DONE 2026-11-25 (tests/logs/20261125-192655-bench.log: NaN, inf, +-1e30 texels, finite and in 0..1 in both modes); position clamp covered in the read test.
 - [x] T071 Write `docs/f-reference/f_wavetable.md`: the table convention (x wave, y frame), `table` polarity, the `float32` recommendation, the unconnected lag, the `char` quantization warning; add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`. WRITTEN 2026-11-25 (Claude, offline): docs/f-reference/f_wavetable.md and inventory rows.
-- [ ] T072 Helpfile `package/help/f_wavetable.maxhelp` through the `f-helpfile` skill, in a Claude session.
+- [x] T072 Helpfile `package/help/f_wavetable.maxhelp` through the `f-helpfile` skill, in a Claude session. WRITTEN 2026-11-25 (Claude, offline): package/help/f_wavetable.maxhelp (flat pane, bpatcher 227 x 184, generator: no source, one preview of outlet 1), launcher regenerated (test_launch 8/8). NOT opened in Max; Matt to look. Panel height raised 122 -> 184 (controls reached y 177).
 - [ ] T073 Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
 
 ## Dependencies and execution order
@@ -187,3 +187,8 @@ MVP first: Phase 0 and Phase 1, stop, and let Matt look at stripes from a table 
 Built in one session: codebox, definition, patcher, menu, README, doc, bench. Bench 10/10 live (`tests/logs/20261125-192655-bench.log`, Claude). Open: T036, T043, T052, T063 (Matt live), T050/T051 (vs_newTime / vs_sync wiring, interim `speed` clock instead), T072 helpfile, T073 preflight and test_gates, cost bench (G19). Decisions made without Matt: manual `table_w` / `table_h` controls (a codebox cannot read texture size; A and B share them); built-in Additive amplitudes 1/k; bipolar mapping applies to patched tables only.
 
 2026-11-25 later: T050 wiring built (above); T051 (units of speed) and T052 (lock to a vs_wfg_3) need Matt live. The interim `speed` frame clock is gone; speed range -10..10, default 0.
+
+## Preflight record (2026-11-25, Claude, offline plus Matt's go for benches)
+
+Part 1: drift ok (`drift.py -v f_wavetable`), test_drift 16/16, test_launch 8/8, test_generate_menu 14/14, build_conventions 40/40, render_dim 13/13, test_gates 5/5 (`tests/logs/20261125-195019-offline.log`), mirror 28/28, menu and launcher `--check` up to date, README row (<=110) and demo stub present, bypass via `bypass_gate`, reference doc present, helpfile bpatcher 227 x 184 equals the presentation footprint (227 x 184). Preflight caught a missing `BYPASS_EXPECT` row (test_bench_expect 8/10): added (out1 black, out2 white), contract bench 2/2 live (`tests/logs/20261125-195920-bench.log`). Still failing elsewhere, not this module: test_module_contracts (f_a_decorrelate, f_a_purr, f_util_vary_row).
+Part 2 NOT passed: needs Matt with the module and helpfile open in Max (demo at defaults, no cropping, no console errors, the motion and sync looks). Digest, status caveat (Unverified) and bubble were revised offline this session. T073 stays open for that.

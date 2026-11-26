@@ -15,7 +15,7 @@ var SIZES = {
     "quasi":          [227, 122],
     "vf_seeds":       [190, 205],
     "stipple":        [191, 160],
-    "wavetable":      [227, 122],
+    "wavetable":      [227, 184],
     "weave":          [232, 180],
     "wc":             [272, 160],
     "droste":         [150,  89],
