@@ -871,7 +871,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Waveform generator read from a texture table: frame scan, blend, additive; FM/PM/PWM",
+									"text": "Waveform generator read from a texture table: frame scan, blend, additive; FM/PM/PWM",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
