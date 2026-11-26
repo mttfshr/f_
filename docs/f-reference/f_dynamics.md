@@ -85,7 +85,8 @@ The module remembers the last frame. Putting it in a chain adds smoothing and me
 
 - Offline: mirror tests `tests/modules/dynamics/test_dynamics.py`; GPU bench `bench_dynamics.py` 23/23 (`tests/logs/20261125-154028-bench.log`, Claude drove it with Matt's go, 2026-11-25); drift ok.
 - Live (Matt, 2026-11-25): the compressor duck (T053), reset without a jump, the earlier 190 x 196 all-dials panel. The 2026-11-25 role layout (now 190 x 162) was looked at live by Matt and accepted.
-- Not yet looked at live: `f_lfo` into it and a `vs_vca` (T063); the sidechain lag; a render-size change at runtime (G3).
+- Live (Matt, 2026-11-25): `f_lfo` into it and a `vs_vca` passed (T063; no details reported).
+- Not yet looked at live: the sidechain lag; a render-size change at runtime (G3).
 - The contract bench `tests/contracts/bench_modules.py` fails 0/2 on `f_a_decorrelate` and `f_a_purr`, not on this module (reproduced untouched; the cause is inferred, not verified).
 
 ## References
