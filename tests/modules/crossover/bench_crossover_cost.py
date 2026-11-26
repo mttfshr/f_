@@ -48,7 +48,7 @@ def test_cost_report():
         wide = dict(base, crossover_low=4.0, crossover_high=5.0)
         for name, code, p in (("level 2, stage 1 (a merged two-pass, up to 37 taps), dials 4 / 5", stages.render_blur(0, 1, 2), wide),
                               ("level 1, stage 0 (narrow, radius up to 18), dials 4 / 5", stages.render_blur(0, 0, 1), wide),
-                              ("level 2, stage 3, dials 8 / 32 (idle, a copy)", stages.render_blur(0, 3, 2), dict(base, crossover_low=8.0, crossover_high=32.0))):
+                              ("level 2, stage 2, dials 8 / 32 (idle, a copy)", stages.render_blur(0, 2, 2), dict(base, crossover_low=8.0, crossover_high=32.0))):
             note(f"{label} blur stage {name}", one(code, [src], (w, h), p))
         for mode, mn in ((0.0, "Split"), (1.0, "EQ")):
             p = {"mode": mode, "gain_low": 1.0, "gain_mid": 1.0, "gain_high": 1.0, "bypass_gate": 0.0}

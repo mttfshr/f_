@@ -46,7 +46,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						30.0,
-						1252.0,
+						1052.0,
 						30.0,
 						30.0
 					],
@@ -63,7 +63,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						100.0,
-						1252.0,
+						1052.0,
 						30.0,
 						30.0
 					],
@@ -86,7 +86,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						170.0,
-						1252.0,
+						1052.0,
 						30.0,
 						30.0
 					],
@@ -109,7 +109,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						240.0,
-						1252.0,
+						1052.0,
 						30.0,
 						30.0
 					],
@@ -569,7 +569,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 0.0, 0.0, 4.0);\npvb = clamp(var_level - 0.0 - pva, 0.0, 16.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -637,132 +637,13 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a3h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a3h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-54",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 0.0, 0.0, 4.0);\npvb = clamp(var_level - 0.0 - pva, 0.0, 16.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						580.0,
-						208.0,
-						22.0
-					],
 					"text": "jit.gl.pix vsynth @name #0_crossover_a0v @adapt 0 @dim 256 256 @type float32",
 					"varname": "#0_crossover_a0v"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -871,7 +752,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						630.0,
+						580.0,
 						208.0,
 						22.0
 					],
@@ -881,7 +762,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -990,7 +871,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						680.0,
+						630.0,
 						208.0,
 						22.0
 					],
@@ -1000,126 +881,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						730.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a3v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a3v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-58",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1228,7 +990,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						780.0,
+						680.0,
 						208.0,
 						22.0
 					],
@@ -1238,7 +1000,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1347,7 +1109,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						830.0,
+						730.0,
 						208.0,
 						22.0
 					],
@@ -1357,7 +1119,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1466,7 +1228,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						880.0,
+						780.0,
 						208.0,
 						22.0
 					],
@@ -1476,126 +1238,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						930.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b3h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b3h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-62",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1704,7 +1347,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						980.0,
+						830.0,
 						208.0,
 						22.0
 					],
@@ -1714,7 +1357,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1823,7 +1466,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						1030.0,
+						880.0,
 						208.0,
 						22.0
 					],
@@ -1833,7 +1476,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-64",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1942,131 +1585,12 @@
 					},
 					"patching_rect": [
 						30.0,
-						1080.0,
+						930.0,
 						208.0,
 						22.0
 					],
 					"text": "jit.gl.pix vsynth @name #0_crossover_b2v @adapt 0 @dim 256 256 @type float32",
 					"varname": "#0_crossover_b2v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-65",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1130.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b3v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b3v"
 				}
 			},
 			{
@@ -2327,7 +1851,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						1180.0,
+						980.0,
 						224.0,
 						22.0
 					],
@@ -2759,7 +2283,7 @@
 							"parameter_linknames": 1,
 							"parameter_longname": "crossover_low",
 							"parameter_mmax": 128.0,
-							"parameter_mmin": 4.0,
+							"parameter_mmin": 5.0,
 							"parameter_modmode": 3,
 							"parameter_exponent": 2.0,
 							"parameter_shortname": "crossover_low",
@@ -2864,7 +2388,7 @@
 							"parameter_linknames": 1,
 							"parameter_longname": "crossover_high",
 							"parameter_mmax": 128.0,
-							"parameter_mmin": 4.0,
+							"parameter_mmin": 5.0,
 							"parameter_modmode": 3,
 							"parameter_exponent": 2.0,
 							"parameter_shortname": "crossover_high",
@@ -3288,7 +2812,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1342.0,
+						1142.0,
 						40.0,
 						22.0
 					],
@@ -3306,7 +2830,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						170.0,
-						1342.0,
+						1142.0,
 						60.0,
 						22.0
 					],
@@ -3324,7 +2848,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						170.0,
-						1372.0,
+						1172.0,
 						70.0,
 						22.0
 					],
@@ -3340,7 +2864,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						80.0,
-						1342.0,
+						1142.0,
 						60.0,
 						22.0
 					],
@@ -3359,7 +2883,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						80.0,
-						1372.0,
+						1172.0,
 						60.0,
 						22.0
 					],
@@ -3378,7 +2902,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1402.0,
+						1202.0,
 						120.0,
 						22.0
 					],
@@ -3396,7 +2920,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						160.0,
-						1402.0,
+						1202.0,
 						120.0,
 						22.0
 					],
@@ -3681,54 +3205,6 @@
 						0
 					],
 					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
 						"obj-5",
 						0
 					]
@@ -3797,6 +3273,66 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-55",
 						0
 					],
@@ -3809,115 +3345,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-56",
-						0
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-63",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-64",
-						0
-					],
-					"destination": [
-						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-57",
-						0
-					],
-					"destination": [
-						"obj-58",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-57",
+						"obj-55",
 						0
 					],
 					"destination": [
@@ -3929,7 +3357,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-65",
+						"obj-61",
 						0
 					],
 					"destination": [
@@ -4205,54 +3633,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-4",
 						2
 					],
@@ -4414,54 +3794,6 @@
 					],
 					"destination": [
 						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-65",
 						0
 					]
 				}
@@ -4737,54 +4069,6 @@
 						0
 					],
 					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
 						"obj-5",
 						0
 					]
@@ -4985,54 +4269,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-rd-4",
 						0
 					],
@@ -5170,54 +4406,6 @@
 					],
 					"destination": [
 						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-65",
 						0
 					]
 				}

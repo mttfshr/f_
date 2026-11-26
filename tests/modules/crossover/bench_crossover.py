@@ -2,9 +2,9 @@
 bench_crossover.py -- f_crossover Phases 1 to 3 (T034, T041, T051): the shipped codeboxes on the GPU through the codebox bench,
 diffed against the A2 mirror in crossover_mirror.py (a2_pass / a2_ladder / split_stage), pass for pass.
 
-The module is a chain of 16 blur stages (src/f_crossover/codebox_blur.gen, a template rendered by src/f_crossover/stages.py:
-level 1 then level 2, each 4 horizontal then 4 vertical stages, every stage two cascade passes in one pix; 2026-11-25
-restructure from 28 stages, because the module's frame cost is per pix) and one split stage (src/f_crossover/codebox_split.gen).
+The module is a chain of 12 blur stages (src/f_crossover/codebox_blur.gen, a template rendered by src/f_crossover/stages.py:
+level 1 then level 2, each 3 horizontal then 3 vertical stages, every stage two cascade passes in one pix; 2026-11-25
+restructures from 28, then 16 stages, because the module's frame cost is per pix) and one split stage (src/f_crossover/codebox_split.gen).
 The bench harness runs one codebox per job, so a chain is a Python loop feeding each job's output to the next, exactly as
 the shipped patcher wires them. Every Param is pinned in every job (the bench keeps a Param's last value between jobs and
 files): BLUR_BASE and SPLIT_BASE. Input 1 of every blur job has the render size (the Params width / height carry it).
@@ -148,9 +148,9 @@ def test_each_stage_matches_mirror():
 
 
 def test_idle_stage_is_a_copy():
-    """A stage with no variance left (level 1, stage 3, dials 4 / 16: sigma_hm is 1.5) copies its input exactly."""
+    """A stage with no variance left (level 1, stage 2, dials 4 / 16: sigma_hm is 1.5) copies its input exactly."""
     src = noise_tex(3)
-    got = run_blur(1, 3, 0, src, 4.0, 16.0)
+    got = run_blur(1, 2, 0, src, 4.0, 16.0)
     check("idle stage == input (abs)", err(got, src), TOL_EXACT)
     check("idle stage alpha", float(np.abs(got[..., 3] - src[..., 3]).max()), TOL_EXACT)
 
@@ -165,7 +165,7 @@ def test_bypass_stage_is_a_copy():
 # ------------------------------------------------------------------------------------------------ the whole module
 
 def test_chain_matches_mirror_and_sums():
-    """US1-1: GPU chain (16 blur stages + split) against the A2 mirror on noise: bands within TOL_CHAIN, and
+    """US1-1: GPU chain (12 blur stages + split) against the A2 mirror on noise: bands within TOL_CHAIN, and
     out0 equals the input within TOL_SUM (a telescoping sum, whatever the blur)."""
     src = noise_tex(21)
     outs, (lv1, lv2) = gpu_module(src, 4.0, 16.0)
@@ -263,7 +263,7 @@ def test_round_and_size_independent_640x360():
 
 @slow
 def test_round_and_size_independent_1080p():
-    """The same at 1920 x 1080 (US2-3 across 640 and 1920; the 1080p bench of T041). Slow: 17 jobs of 33 MB."""
+    """The same at 1920 x 1080 (US2-3 across 640 and 1920; the 1080p bench of T041). Slow: 13 jobs of 33 MB."""
     _round_and_size(1920, 1080, 8.0, 32.0)
 
 
