@@ -32,7 +32,7 @@ conditioner for scalars and lists.
 - **G7 Sidechain connection flag.** `vs_inState`'s flag lags about 180 ms at load and disconnect (`vsynth-bpatcher`). A real black sidechain and `vs_black` are indistinguishable by value, so a content gate is not possible here (unlike the vecfield modules, whose B channel differs). Proposed by Claude, not decided: use the flag, accept the lag, re-seed the state on connect and disconnect, and document it.
 - **G8 Cost target.** None measured. Set after a first bench (1080p and 512 squared).
 - **G9 Menu category** (`G-menu` stays open) and helpfile (`f-helpfile` skill).
-- **G10 Shared vocabulary.** `vs_filter_temp` has one `attack` coefficient, `f_tf_smooth` has `release` only, `f_vf_stamp` has attack and release in frames, `f_lfo` uses Hz. This module's names and ranges are the new reference, so settle them before other modules copy them.
+- **G10 Shared vocabulary.** `vs_filter_temp` has one `attack` coefficient, `f_tf_smooth` has `release` only, `f_vf_stamp` has attack and release in frames, `f_lfo` uses Hz. This module's names and ranges are the new reference, so settle them before other modules copy them. RECORDED 2026-11-25 (Claude, offline): the names and ranges are in `docs/f-reference/f_dynamics.md` "Parameters" (confirmed by Matt, tasks.md Decisions).
 
 ---
 
