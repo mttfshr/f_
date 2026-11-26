@@ -198,3 +198,5 @@ Part 2 NOT passed: needs Matt with the module and helpfile open in Max (demo at 
 Re-verified at commit c5feab6: `drift.py -v f_wavetable` ok (1 of 1), `test_wavetable.py` 28/28 (`tests/logs/20261125-204828-offline.log`), `test_gates.py` 5/5 (`tests/logs/20261125-204825-offline.log`). Everything else in the earlier Preflight record was already committed; nothing found missing. New: `bench_wavetable_cost.py` (registered in `benchdeps.py`; py_compile only). Run attempted: `tests/bench.sh -q` returned "bench not reachable" (Max not open), so NO cost numbers; gates row `G-wavetable-cost` added. Still open and not Claude's: T036, T043, T052, T063 (Matt live), T051 (units of speed, first live look), T073 (preflight Part 2, Matt with Max open). Module stays in `.specify/f_wavetable/`.
 
 Cost bench run 2026-11-25 (Claude, Matt's go): `tests/logs/20261125-205009-bench.log`, 1/1; numbers in gates row `G-wavetable-cost`. Target unset (Matt).
+
+Cost decision (Matt, 2026-11-25): accepts the measured costs, including 8 ms at 1080p for Additive with 64 harmonics (`tests/logs/20261125-205009-bench.log`). Gate `G-wavetable-cost` closed and its row removed.
