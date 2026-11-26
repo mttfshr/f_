@@ -227,7 +227,18 @@ def crossover(src, crossovers, gains=(1.0, 1.0, 1.0), mode="split",
 # (rendered per stage by src/f_crossover/stages.py). The exact-Gaussian mirror above stays the ground-truth
 # interface; these functions model what the GPU stages do, including linear interpolation at the fractional taps.
 # ---------------------------------------------------------------------------------------------------------------
-N_PASSES = 7                                    # stages per level per axis (stages.N_PASSES)
+N_STAGES = 4                                    # blur pix per level per axis (stages.N_STAGES); two cascade passes each
+N_PASSES = 2 * N_STAGES
+
+
+def stage_variances(total_var, j):
+    """Stage j covers cascade passes 2j and 2j + 1: (pv_a, pv_b) = clamp(V - cum, 0, 4^(2j+1)) and the next
+    clamp(V - cum - pv_a, 0, 4^(2j+2)), cum = 4 (4^(2j) - 1) / 3."""
+    k = 2 * j
+    cum = 4.0 * (4.0 ** k - 1.0) / 3.0
+    pva = float(min(max(float(total_var) - cum, 0.0), 4.0 ** (k + 1)))
+    pvb = float(min(max(float(total_var) - cum - pva, 0.0), 4.0 ** (k + 2)))
+    return pva, pvb
 
 
 def _refl(c):
@@ -236,27 +247,23 @@ def _refl(c):
     return (F32(1.0) - np.abs(F32(1.0) - np.mod(np.abs(c), F32(2.0)))).astype(F32)
 
 
-def pass_variance(total_var, k):
-    """Stage k's pass variance: clamp(V - cum, 0, cap), cum = 4 (4^k - 1) / 3, cap = 4^(k+1)."""
-    cum = 4.0 * (4.0 ** k - 1.0) / 3.0
-    return float(min(max(float(total_var) - cum, 0.0), 4.0 ** (k + 1)))
-
-
-def a2_pass(tex, pv, axis):
-    """One stage: a Gaussian pass of variance pv along `axis` (1 = x / horizontal, 0 = y / vertical). pv <= 1e-6
-    copies the input (the stage's early out). Sigma <= 2: taps 1 px apart, radius ceil(4 sigma); wider: 15 taps
-    sigma / 2 apart. Taps are read by bilinear interpolation (gpu_sim.sample), the edge by hand reflection."""
+def a2_pass(tex, pva, pvb, axis):
+    """One blur pix: two cascade passes of variances pva, pvb along `axis` (1 = x / horizontal, 0 = y / vertical) as ONE
+    sampled Gaussian of variance pva + pvb on the first pass's lattice (spacing sigma_a / 2, or 1 px when sigma_a <= 2),
+    radius ceil(4 sigma_c / spacing). No variance (<= 1e-6) copies the input. Taps are read by bilinear interpolation
+    (gpu_sim.sample), the edge by hand reflection."""
+    pv = pva + pvb
     if pv <= 1e-6:
         return tex.astype(F32)
     h, w = tex.shape[:2]
     ps = F32(math.sqrt(pv))
-    narrow = float(ps) <= 2.0
-    stp = F32(1.0) if narrow else ps * F32(0.5)
-    nrad = math.ceil(4.0 * float(ps)) if narrow else 7
+    psa = F32(math.sqrt(max(pva, 0.0)))
+    stp = F32(1.0) if float(psa) <= 2.0 else psa * F32(0.5)
+    nrad = math.ceil(4.0 * float(ps) / float(stp))
     nx, ny = g.grid(h, w)[:2]
     acc = np.zeros(tex.shape, F32)
     wsum = F32(0.0)
-    for i in range(-8, 9):
+    for i in range(-18, 19):
         if abs(i) > nrad:
             continue
         d = F32(i) * stp
@@ -270,13 +277,13 @@ def a2_pass(tex, pv, axis):
     return (acc * (F32(1.0) / wsum)).astype(F32)
 
 
-def a2_blur(tex, total_var, n_passes=N_PASSES):
-    """A level: for k = 0.. each pass is horizontal then vertical at the stage's pass variance."""
+def a2_blur(tex, total_var, n_stages=N_STAGES):
+    """A level: all horizontal stages, then all vertical stages (the passes commute)."""
     out = tex.astype(F32)
-    for k in range(n_passes):
-        pv = pass_variance(total_var, k)
-        out = a2_pass(out, pv, 1)
-        out = a2_pass(out, pv, 0)
+    for axis in (1, 0):
+        for j in range(n_stages):
+            pva, pvb = stage_variances(total_var, j)
+            out = a2_pass(out, pva, pvb, axis)
     return out
 
 
@@ -289,7 +296,7 @@ def a2_sigmas(crossovers, width_px):
     return s1, s2
 
 
-def a2_ladder(src, crossovers, n_passes=N_PASSES):
+def a2_ladder(src, crossovers, n_passes=N_STAGES):
     """The shipped chain up to the split stage: returns (level1, level2) as float32 RGBA arrays."""
     s1, s2 = a2_sigmas(crossovers, src.shape[1])
     lv1 = a2_blur(src, float(s1) * float(s1), n_passes)
@@ -318,7 +325,7 @@ def split_stage(src, lv1, lv2, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=
     return outs
 
 
-def crossover_a2(src, crossovers, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0, n_passes=N_PASSES):
+def crossover_a2(src, crossovers, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0, n_passes=N_STAGES):
     """One frame of the shipped module: [out0, high, mid, low]."""
     if float(bypass_gate) >= 0.5:
         return [src.astype(F32)] * 4

@@ -46,7 +46,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						30.0,
-						1852.0,
+						1252.0,
 						30.0,
 						30.0
 					],
@@ -63,7 +63,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						100.0,
-						1852.0,
+						1252.0,
 						30.0,
 						30.0
 					],
@@ -86,7 +86,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						170.0,
-						1852.0,
+						1252.0,
 						30.0,
 						30.0
 					],
@@ -109,7 +109,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						240.0,
-						1852.0,
+						1252.0,
 						30.0,
 						30.0
 					],
@@ -212,7 +212,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 0.0, 0.0, 4.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 0.0, 0.0, 4.0);\npvb = clamp(var_level - 0.0 - pva, 0.0, 16.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -331,7 +331,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 0.0, 0.0, 4.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 20.0, 0.0, 64.0);\npvb = clamp(var_level - 20.0 - pva, 0.0, 256.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -399,8 +399,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a0v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a0v"
+					"text": "jit.gl.pix vsynth @name #0_crossover_a1h @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_a1h"
 				}
 			},
 			{
@@ -450,7 +450,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 4.0, 0.0, 16.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 340.0, 0.0, 1024.0);\npvb = clamp(var_level - 340.0 - pva, 0.0, 4096.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -518,8 +518,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a1h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a1h"
+					"text": "jit.gl.pix vsynth @name #0_crossover_a2h @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_a2h"
 				}
 			},
 			{
@@ -569,7 +569,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 4.0, 0.0, 16.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -637,8 +637,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a1v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a1v"
+					"text": "jit.gl.pix vsynth @name #0_crossover_a3h @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_a3h"
 				}
 			},
 			{
@@ -688,7 +688,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 20.0, 0.0, 64.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 0.0, 0.0, 4.0);\npvb = clamp(var_level - 0.0 - pva, 0.0, 16.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -756,8 +756,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a2h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a2h"
+					"text": "jit.gl.pix vsynth @name #0_crossover_a0v @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_a0v"
 				}
 			},
 			{
@@ -807,7 +807,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 20.0, 0.0, 64.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 20.0, 0.0, 64.0);\npvb = clamp(var_level - 20.0 - pva, 0.0, 256.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -875,8 +875,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a2v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a2v"
+					"text": "jit.gl.pix vsynth @name #0_crossover_a1v @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_a1v"
 				}
 			},
 			{
@@ -926,7 +926,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 84.0, 0.0, 256.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 340.0, 0.0, 1024.0);\npvb = clamp(var_level - 340.0 - pva, 0.0, 4096.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -994,8 +994,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a3h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a3h"
+					"text": "jit.gl.pix vsynth @name #0_crossover_a2v @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_a2v"
 				}
 			},
 			{
@@ -1045,7 +1045,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 84.0, 0.0, 256.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1164,7 +1164,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 340.0, 0.0, 1024.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 0.0, 0.0, 4.0);\npvb = clamp(var_level - 0.0 - pva, 0.0, 16.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1232,8 +1232,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a4h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a4h"
+					"text": "jit.gl.pix vsynth @name #0_crossover_b0h @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_b0h"
 				}
 			},
 			{
@@ -1283,7 +1283,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 340.0, 0.0, 1024.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 20.0, 0.0, 64.0);\npvb = clamp(var_level - 20.0 - pva, 0.0, 256.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1351,8 +1351,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a4v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a4v"
+					"text": "jit.gl.pix vsynth @name #0_crossover_b1h @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_b1h"
 				}
 			},
 			{
@@ -1402,7 +1402,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 1364.0, 0.0, 4096.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 340.0, 0.0, 1024.0);\npvb = clamp(var_level - 340.0 - pva, 0.0, 4096.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1470,8 +1470,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a5h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a5h"
+					"text": "jit.gl.pix vsynth @name #0_crossover_b2h @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_b2h"
 				}
 			},
 			{
@@ -1521,7 +1521,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 1364.0, 0.0, 4096.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1589,8 +1589,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a5v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a5v"
+					"text": "jit.gl.pix vsynth @name #0_crossover_b3h @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_b3h"
 				}
 			},
 			{
@@ -1640,7 +1640,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 5460.0, 0.0, 16384.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 0.0, 0.0, 4.0);\npvb = clamp(var_level - 0.0 - pva, 0.0, 16.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1708,8 +1708,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a6h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a6h"
+					"text": "jit.gl.pix vsynth @name #0_crossover_b0v @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_b0v"
 				}
 			},
 			{
@@ -1759,7 +1759,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_hm * sig_hm;\npv = clamp(var_level - 5460.0, 0.0, 16384.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 20.0, 0.0, 64.0);\npvb = clamp(var_level - 20.0 - pva, 0.0, 256.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1827,8 +1827,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_a6v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_a6v"
+					"text": "jit.gl.pix vsynth @name #0_crossover_b1v @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_b1v"
 				}
 			},
 			{
@@ -1878,7 +1878,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 0.0, 0.0, 4.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 340.0, 0.0, 1024.0);\npvb = clamp(var_level - 340.0 - pva, 0.0, 4096.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1946,8 +1946,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b0h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b0h"
+					"text": "jit.gl.pix vsynth @name #0_crossover_b2v @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_crossover_b2v"
 				}
 			},
 			{
@@ -1997,7 +1997,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 0.0, 0.0, 4.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
+									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. THIS STAGE DOES TWO\n// CASCADE PASSES AT ONCE (2 per pix, the module's frame cost is per pix): stage J covers passes 2J and 2J + 1. Its\n// variances in closed form: pv_a = clamp(V - cum, 0, 4^(2J+1)), pv_b = clamp(V - cum - pv_a, 0, 4^(2J+2)),\n// cum = 4 * (4^(2J) - 1) / 3. The two same-axis passes compose into ONE sampled Gaussian of variance pv_a + pv_b, read on\n// the lattice of the first pass (spacing sigma_a / 2, or 1 px when sigma_a <= 2), radius ceil(4 sigma_c / spacing),\n// at most 18 steps (37 taps); the second pass's lattice (twice as coarse) lies on it. A stage with no variance left copies\n// its input. Capacity of the four stages per level: sigma up to about 295 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npva = clamp(var_level - 5460.0, 0.0, 16384.0);\npvb = clamp(var_level - 5460.0 - pva, 0.0, 65536.0);\npva = switch(bypass_gate >= 0.5, 0.0, pva);\npvb = switch(bypass_gate >= 0.5, 0.0, pvb);\npv = pva + pvb;\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\npsa = sqrt(max(pva, 0.0));\nnarrow = switch(psa <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, psa * 0.5);\nnrad = ceil(4.0 * ps / stp);\nif (pv > 0.000001) {\n    for (tap_i = -18; tap_i <= 18; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2065,1436 +2065,8 @@
 						208.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b0v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b0v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-66",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 4.0, 0.0, 16.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1180.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b1h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b1h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-67",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 4.0, 0.0, 16.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1230.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b1v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b1v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-68",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 20.0, 0.0, 64.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1280.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b2h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b2h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-69",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 20.0, 0.0, 64.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1330.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b2v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b2v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-70",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 84.0, 0.0, 256.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1380.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b3h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b3h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-71",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 84.0, 0.0, 256.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1430.0,
-						208.0,
-						22.0
-					],
 					"text": "jit.gl.pix vsynth @name #0_crossover_b3v @adapt 0 @dim 256 256 @type float32",
 					"varname": "#0_crossover_b3v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-72",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 340.0, 0.0, 1024.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1480.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b4h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b4h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-73",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 340.0, 0.0, 1024.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1530.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b4v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b4v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-74",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 1364.0, 0.0, 4096.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1580.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b5h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b5h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-75",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 1364.0, 0.0, 4096.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1630.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b5v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b5v"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-76",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 5460.0, 0.0, 16384.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(refl_edge(norm.x + dpx / width), norm.y + 0.0 * height), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1680.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b6h @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b6h"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-77",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							700.0,
-							600.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"code": "// f_crossover blur pass: ONE Gaussian cascade pass along one axis. This file is a TEMPLATE: stages.py renders it\n// once per stage, replacing the @@ tokens (axis, pass index, ladder level), so each of the stages is the same code.\n//\n// The ladder (plan ADR-2, scheme A2, spike 2026-11-25): level 1 blurs the source by sigma_hm, level 2 blurs level 1 by\n// the extra sigma sqrt(sigma_ml^2 - sigma_hm^2) (Gaussians add in quadrature). A level of total variance V is built\n// from passes of sigma 2, 4, 8, ... (variance 4, 16, 64, ...) and one last pass for what is left. Stage K computes\n// its own pass variance in closed form: pv = clamp(V - cum, 0, cap), cum = 4 * (4^K - 1) / 3, cap = 4^(K+1). A stage\n// with no variance left copies its input. A pass of sigma <= 2 uses taps 1 px apart, radius ceil(4 sigma); a wider\n// pass uses 15 taps spaced sigma / 2 apart. Capacity of the seven stages per level: sigma up to about 147 px.\n//\n// sigma_hm = max(K_HALF * width / cycles_high, 1), sigma_ml = max(K_HALF * width / cycles_low, sigma_hm), K_HALF =\n// sqrt(ln 2 / 2) / pi (the half-amplitude mapping, G11); the two dials are ordered here. Edge: the coordinate is\n// reflected by hand (r = 1 - abs(1 - mod(abs(c), 2))) and read with boundmode clamp (native mirror wraps on y,\n// bench 2026-11-25). R, G, B and A are all blurred; the split stage sets alpha. Bypass: no work, the input is copied.\nrefl_edge(c) {\n    return 1.0 - abs(1.0 - mod(abs(c), 2.0));\n}\n\nParam crossover_low(8.0);\nParam crossover_high(32.0);\nParam width(256.0);\nParam height(256.0);\nParam bypass_gate(0.0);\n\ncyc_lo = max(min(crossover_low, crossover_high), 0.5);\ncyc_hi = max(max(crossover_low, crossover_high), 0.5);\nsig_hm = max(0.187390625 * width / cyc_hi, 1.0);\nsig_ml = max(0.187390625 * width / cyc_lo, sig_hm);\nvar_level = sig_ml * sig_ml - sig_hm * sig_hm;\npv = clamp(var_level - 5460.0, 0.0, 16384.0);\npv = switch(bypass_gate >= 0.5, 0.0, pv);\n\nres = in1;\nacc = vec(0.0, 0.0, 0.0, 0.0);\nwsum = 0.0;\nps = sqrt(max(pv, 0.0));\nnarrow = switch(ps <= 2.0, 1.0, 0.0);\nstp = switch(narrow >= 0.5, 1.0, ps * 0.5);\nnrad = switch(narrow >= 0.5, ceil(4.0 * ps), 7.0);\nif (pv > 0.000001) {\n    for (tap_i = -8; tap_i <= 8; tap_i += 1) {\n        if (abs(tap_i) <= nrad) {\n            dpx = tap_i * stp;\n            wt = exp(0.0 - 0.5 * (dpx / ps) * (dpx / ps));\n            acc = acc + wt * sample(in1, vec(norm.x, refl_edge(norm.y + dpx / height)), boundmode=\"clamp\");\n            wsum = wsum + wt;\n        }\n    }\n    res = acc * (1.0 / wsum);\n}\nout1 = res;\n",
-									"fontface": 0,
-									"fontname": "<Monospaced>",
-									"fontsize": 12.0,
-									"id": "gen-obj-2",
-									"maxclass": "codebox",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										80.0,
-										550.0,
-										380.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-3",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										0
-									],
-									"source": [
-										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-3",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						1730.0,
-						208.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_crossover_b6v @adapt 0 @dim 256 256 @type float32",
-					"varname": "#0_crossover_b6v"
 				}
 			},
 			{
@@ -3755,7 +2327,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						1780.0,
+						1180.0,
 						224.0,
 						22.0
 					],
@@ -4716,7 +3288,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1942.0,
+						1342.0,
 						40.0,
 						22.0
 					],
@@ -4734,7 +3306,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						170.0,
-						1942.0,
+						1342.0,
 						60.0,
 						22.0
 					],
@@ -4752,7 +3324,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						170.0,
-						1972.0,
+						1372.0,
 						70.0,
 						22.0
 					],
@@ -4768,7 +3340,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						80.0,
-						1942.0,
+						1342.0,
 						60.0,
 						22.0
 					],
@@ -4787,7 +3359,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						80.0,
-						1972.0,
+						1372.0,
 						60.0,
 						22.0
 					],
@@ -4806,7 +3378,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						2002.0,
+						1402.0,
 						120.0,
 						22.0
 					],
@@ -4824,7 +3396,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						160.0,
-						2002.0,
+						1402.0,
 						120.0,
 						22.0
 					],
@@ -5157,150 +3729,6 @@
 						0
 					],
 					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-68",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-70",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-77",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
 						"obj-5",
 						0
 					]
@@ -5393,6 +3821,90 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-61",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-64",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-57",
 						0
 					],
@@ -5405,235 +3917,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-64",
-						0
-					],
-					"destination": [
-						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-65",
-						0
-					],
-					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-66",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-67",
-						0
-					],
-					"destination": [
-						"obj-68",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-68",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-69",
-						0
-					],
-					"destination": [
-						"obj-70",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-70",
-						0
-					],
-					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-71",
-						0
-					],
-					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-72",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-73",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-75",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-76",
-						0
-					],
-					"destination": [
-						"obj-77",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-63",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-63",
+						"obj-57",
 						0
 					],
 					"destination": [
@@ -5645,7 +3929,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-77",
+						"obj-65",
 						0
 					],
 					"destination": [
@@ -5969,150 +4253,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-68",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-70",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-77",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-4",
 						2
 					],
@@ -6322,150 +4462,6 @@
 					],
 					"destination": [
 						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-68",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-70",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-77",
 						0
 					]
 				}
@@ -6789,150 +4785,6 @@
 						0
 					],
 					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-68",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-70",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-77",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
 						"obj-5",
 						0
 					]
@@ -7181,150 +5033,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-68",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-70",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-77",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-rd-4",
 						0
 					],
@@ -7510,150 +5218,6 @@
 					],
 					"destination": [
 						"obj-65",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-68",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-70",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-77",
 						0
 					]
 				}
