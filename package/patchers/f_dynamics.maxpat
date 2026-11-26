@@ -577,14 +577,14 @@
 						915.5,
 						260.0,
 						190.0,
-						172.0
+						162.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						172.0
+						162.0
 					],
 					"proportion": 0.5
 				}
@@ -909,9 +909,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						52.0,
-						45.0,
+						2.0,
+						40.0,
+						40.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -974,7 +974,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						-3.0,
 						20.0,
 						50.0,
 						18.0
@@ -1577,7 +1577,7 @@
 						50.0,
 						18.0
 					],
-					"text": "Hysteresis",
+					"text": "Hyst",
 					"textjustification": 1,
 					"varname": "lbl_hysteresis"
 				}
@@ -1971,9 +1971,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						140.0,
-						28.0,
-						28.0
+						137.0,
+						20.0,
+						20.0
 					],
 					"varname": "reset_button",
 					"hint": "Reset: the follower starts from the next frame instead of ramping from its old value"
@@ -1995,8 +1995,8 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						-7.0,
-						122.0,
+						-11.0,
+						120.0,
 						50.0,
 						18.0
 					],
