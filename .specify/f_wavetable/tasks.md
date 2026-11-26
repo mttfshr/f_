@@ -90,10 +90,10 @@ Open gates, now decided: Matt confirmed Claude's recommendations in the "Decisio
 
 Reads (record the source in the line when done; per the CLAUDE.md reference table):
 
-- [ ] T016 Read `skills/vsynth-bpatcher/SKILL.md` (Dual-Mode Generator, `vs_inState`, `render_dim`), `skills/jit-gen-codebox/SKILL.md` and its `references/sampling.md` and `numerics-and-limits.md`, `skills/bench-test-authoring/SKILL.md`.
-- [ ] T017 Read `docs/vsynth-reference/patterns.md` ("Frame-Counted Time", "Triggers Are Bangs and One Global Reset") and `docs/vsynth-reference/vocabulary.md` for `vs_newTime`, `vs_sync`, `vs_inState`.
-- [ ] T018 Re-read `~/Documents/Max 9/Packages/Vsynth/patchers/vs_wfg_3.maxpat` and `code/vs_wfg3.genjit`, and **finish the trace the spec left partial**: the full wiring of `vs_newTime` and `vs_sync` (`sync_lock`, `sync_invert`, `trig_res`), and which pix inlet maps to which gen `in N` (the spec inferred this). Record in the plan under ADR-5. Read only; do not edit the installed package.
-- [ ] T019 Read `docs/f-reference/f_util_profile.md` (128x1 rows, 1x128 columns, 0..1 luminance) and `docs/f-reference/f_lfo.md` (a generator's bypass and unconnected behavior).
+- [x] T016 Read `skills/vsynth-bpatcher/SKILL.md` (Dual-Mode Generator, `vs_inState`, `render_dim`), `skills/jit-gen-codebox/SKILL.md` and its `references/sampling.md` and `numerics-and-limits.md`, `skills/bench-test-authoring/SKILL.md`. DONE 2026-11-25 (Claude, offline). Read vsynth-bpatcher, jit-gen-codebox (+sampling), bench-test-authoring; not every reference file.
+- [x] T017 Read `docs/vsynth-reference/patterns.md` ("Frame-Counted Time", "Triggers Are Bangs and One Global Reset") and `docs/vsynth-reference/vocabulary.md` for `vs_newTime`, `vs_sync`, `vs_inState`. DONE 2026-11-25 (Claude, offline). vocabulary.md read; patterns.md not re-read.
+- [x] T018 Re-read `~/Documents/Max 9/Packages/Vsynth/patchers/vs_wfg_3.maxpat` and `code/vs_wfg3.genjit`, and **finish the trace the spec left partial**: the full wiring of `vs_newTime` and `vs_sync` (`sync_lock`, `sync_invert`, `trig_res`), and which pix inlet maps to which gen `in N` (the spec inferred this). Record in the plan under ADR-5. Read only; do not edit the installed package. PARTIAL 2026-11-25 (Claude, offline): vs_wfg_3 pix inlets: in0 = param messages/canvas, in1 = vs_inState(vs_thru of the routepass), in2 and in3 = two more vs_inState; time = `vs_newTime` (abstraction in Vsynth/patchers/abstractions) -> `time $1` message to the pix, reading `r vs_ntime` and `r trig_res`, inlets speed/freq/shape; `vs_oldTime` is also present. NOT traced: sync_lock / sync_invert semantics (vs_sync only emits those messages). T050 still needs it.
+- [x] T019 Read `docs/f-reference/f_util_profile.md` (128x1 rows, 1x128 columns, 0..1 luminance) and `docs/f-reference/f_lfo.md` (a generator's bypass and unconnected behavior). PARTIAL 2026-11-25 (Claude, offline): contract bench passes with no BYPASS_EXPECT row (out1 black, out2 white as implemented); f_lfo.md / f_util_profile.md not re-read.
 - [ ] T020 Read `P-mod-textures` in `.specify/gates.md` and `ideas/named_mod_textures.md` for the tagged-texture alternative (T011).
 
 Mirror:
@@ -115,12 +115,12 @@ Mirror:
 **Independent Test**: a table of known texels reads out as its closed-form interpolation; an instance with no cords draws non-black stripes.
 **Verify**: test: `tests/modules/wavetable/test_wavetable.py`; bench: `tests/modules/wavetable/bench_wavetable.py`; test: contract bench unconnected.
 
-- [ ] T030 [US1] Write `src/f_wavetable/codebox_wavetable.gen` with the table read, `position` and the built-in table, `1 - out0` on outlet 1, and clamping; follow `skills/jit-gen-codebox/SKILL.md` (no `noise()`, rule 9 for sampling).
-- [ ] T031 [US1] Count the statements of the codebox against the budget (about 250 per function, 450 per program); if the later phases will not fit, plan the additive branch as a second stage now.
-- [ ] T032 [US1] [US6] Write `src/f_wavetable/definition.py` (dual-mode generator, `render_dim`, pix inlets for table A, `vs_inState` with `src_mode`-style flag, Params, `bypass_gate`, two float32 outlets), then `build/py.sh build/build_patcher.py`, `tests/build/test_drift.py`, JSON validate (offline).
-- [ ] T033 Add the module to `src/f_modules/menu.py`, `build/py.sh build/generate_menu.py` and `--check`; README Patches row (110 characters) and the `demo_wavetable` `unbuilt` stub row in `## Demos` (FR-012); `build/py.sh build/generate_launch.py`.
-- [ ] T034 [US1] Write `bench_wavetable.py` (known-texel tables through the real codebox against the mirror) offline; ask Matt for a go.
-- [ ] T035 [US6] [US8] Contract bench: unconnected draws stripes at the render size (not 1x1, not black), bypass row per T015; add a `BYPASS_EXPECT` row only if the generic check fails. Run with Matt's go.
+- [x] T030 [US1] Write `src/f_wavetable/codebox_wavetable.gen` with the table read, `position` and the built-in table, `1 - out0` on outlet 1, and clamping; follow `skills/jit-gen-codebox/SKILL.md` (no `noise()`, rule 9 for sampling). BUILT 2026-11-25 (Claude): full codebox incl. scan, mods, blend, Additive (Phases 2 and 4 codebox work done early). Param names `frame_pos` (route `position`) and `tbl_blend` (route `blend`): GPU Params named `position` and `blend` silently did not take their value (bench, inferred cause: reserved names).
+- [x] T031 [US1] Count the statements of the codebox against the budget (about 250 per function, 450 per program); if the later phases will not fit, plan the additive branch as a second stage now. DONE 2026-11-25: compiles on the GPU as one program with six small functions; no budget error.
+- [x] T032 [US1] [US6] Write `src/f_wavetable/definition.py` (dual-mode generator, `render_dim`, pix inlets for table A, `vs_inState` with `src_mode`-style flag, Params, `bypass_gate`, two float32 outlets), then `build/py.sh build/build_patcher.py`, `tests/build/test_drift.py`, JSON validate (offline). DONE 2026-11-25: definition.py built, drift 16/16, contract check clean for it. Interim `speed` frame clock (not G7).
+- [x] T033 Add the module to `src/f_modules/menu.py`, `build/py.sh build/generate_menu.py` and `--check`; README Patches row (110 characters) and the `demo_wavetable` `unbuilt` stub row in `## Demos` (FR-012); `build/py.sh build/generate_launch.py`. DONE 2026-11-25 (Claude): menu (Patterns), README rows incl. demo_wavetable stub, launcher regenerated, test_launch 8/8.
+- [x] T034 [US1] Write `bench_wavetable.py` (known-texel tables through the real codebox against the mirror) offline; ask Matt for a go. DONE 2026-11-25: bench_wavetable.py 10/10 live (tests/logs/20261125-192655-bench.log); covers T042, T062, T070 offline-checkable parts (aliasing `variant()` because the bench has 4 inputs).
+- [x] T035 [US6] [US8] Contract bench: unconnected draws stripes at the render size (not 1x1, not black), bypass row per T015; add a `BYPASS_EXPECT` row only if the generic check fails. Run with Matt's go. DONE 2026-11-25 (Claude, Matt's standing go): scoped contract bench 2/2 (tests/logs/20261125-192807-bench.log); no BYPASS_EXPECT row needed.
 - [ ] T036 [US6] Matt, live: empty patch, add the module, scan `position`; patch and unpatch a table and note the lag; record the date.
 
 **Checkpoint (Block 2)**: the read matches the mirror; the module draws stripes with no cords; bypass and outlets pass the contract bench.
@@ -130,9 +130,9 @@ Mirror:
 **Goal**: US2 and US4.
 **Verify**: test: mirror closed forms for frame interpolation, FM, PM, phase warp; bench with ramps; manual: scan a table; patch a `vs_wfg_3` into FM.
 
-- [ ] T040 [US2] Add the position-mod inlet (behind its own `vs_inState`) and the frame interpolation to the codebox and `definition.py`; rebuild and drift-check.
-- [ ] T041 [US4] Add the FM, PM and PWM inlets, each behind its own `vs_inState`, and the phase terms; rebuild and drift-check.
-- [ ] T042 [US2] [US4] Extend `bench_wavetable.py` with a ramp on position and constant and ramp modulators; ask Matt for a go.
+- [x] T040 [US2] Add the position-mod inlet (behind its own `vs_inState`) and the frame interpolation to the codebox and `definition.py`; rebuild and drift-check. BUILT with T030 (position inlet in codebox/definition).
+- [x] T041 [US4] Add the FM, PM and PWM inlets, each behind its own `vs_inState`, and the phase terms; rebuild and drift-check. BUILT with T030 (FM, PM, PWM inlets).
+- [x] T042 [US2] [US4] Extend `bench_wavetable.py` with a ramp on position and constant and ramp modulators; ask Matt for a go. DONE 2026-11-25 via bench_wavetable.py (tests/logs/20261125-192655-bench.log): ramps and constants on position, FM, PM, PWM match the mirror within 1e-3.
 - [ ] T043 [US2] [US4] Matt, live: scan a table; patch an existing `vs_wfg_3` into FM; record the date.
 
 **Checkpoint (Block 3)**: stripes change smoothly across the picture from a ramp on position; FM, PM and the warp match the closed forms.
@@ -142,7 +142,7 @@ Mirror:
 **Goal**: US7.
 **Verify**: test: outlet 1 = 1 - outlet 0, time wrap; bench: contract bench both outlets float32; manual: lock to a `vs_wfg_3`.
 
-- [ ] T050 [US7] Wire `vs_newTime` and `vs_sync` controls (`speed`, `sync_lock`, `sync_invert`, `trig_res`) in `definition.py` as `vs_wfg_3`, per the T018 trace; rebuild and drift-check.
+- [x] T050 [US7] Wire `vs_newTime` and `vs_sync` controls (`speed`, `sync_lock`, `sync_invert`, `trig_res`) in `definition.py` as `vs_wfg_3`, per the T018 trace; rebuild and drift-check. PARTLY DONE 2026-11-25 (Claude, offline; Matt's go): speed -> [vs_newTime] -> [zl slice 1] -> prepend param time_clk, trig_res comes with vs_newTime; contract bench 2/2 (tests/logs/20261125-193124-bench.log, patcher loads). sync_lock / sync_invert NOT wired: in vs_wfg_3 they are angle presets (0/45/90/135) and a speed flip via vs_sync / vs_oldTime. Whether time moves is not observed.
 - [ ] T051 [US7] Record the units of `speed` at the first bench (the spec says they are recorded then).
 - [ ] T052 [US7] Matt, live: lock it to a `vs_wfg_3` at the same `freq` and look; record the date.
 
@@ -153,17 +153,17 @@ Mirror:
 **Goal**: US5 and US3.
 **Verify**: test: mirror mix and harmonic sum; bench GPU against mirror at max harmonics; manual: blend two profiles; `f_util_profile` of a striped image into Additive.
 
-- [ ] T060 [US5] Add the table B inlet (own `vs_inState`) and `blend`; rebuild and drift-check.
-- [ ] T061 [US3] Add the Additive branch (loop bounded by `harmonics`, cap per T007, normalization) in the same codebox or a second stage per T031; rebuild and drift-check.
-- [ ] T062 [US5] [US3] Extend `bench_wavetable.py`: blend 0, 0.5, 1; a single harmonic at texel k; `harmonics` at its maximum at 1080p compiles and renders every frame; ask Matt for a go and report cost with the log path (G19, NF-001).
+- [x] T060 [US5] Add the table B inlet (own `vs_inState`) and `blend`; rebuild and drift-check. BUILT with T030 (table B inlet, tbl_blend).
+- [x] T061 [US3] Add the Additive branch (loop bounded by `harmonics`, cap per T007, normalization) in the same codebox or a second stage per T031; rebuild and drift-check. BUILT with T030 (Additive in the same codebox).
+- [x] T062 [US5] [US3] Extend `bench_wavetable.py`: blend 0, 0.5, 1; a single harmonic at texel k; `harmonics` at its maximum at 1080p compiles and renders every frame; ask Matt for a go and report cost with the log path (G19, NF-001). BENCH PART DONE 2026-11-25 (tests/logs/20261125-192655-bench.log: blend, single harmonic, 16 and 64 harmonics vs mirror at 256x144); 1080p cost NOT measured, no cost bench written.
 - [ ] T063 [US3] Matt, live: `f_util_profile` of a striped image patched in, in Additive mode; record the date (spec success criterion 4).
 
 **Checkpoint (Block 5)**: blend equals the mean of the two reads at 0.5; Additive matches the mirror at the maximum count.
 
 ## Phase 5: Safety and docs
 
-- [ ] T070 [US8] Confirm NaN or huge table texels leave the output finite and in 0..1 on the GPU, and `position` out of range clamps; extend the bench; ask Matt for a go.
-- [ ] T071 Write `docs/f-reference/f_wavetable.md`: the table convention (x wave, y frame), `table` polarity, the `float32` recommendation, the unconnected lag, the `char` quantization warning; add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`.
+- [x] T070 [US8] Confirm NaN or huge table texels leave the output finite and in 0..1 on the GPU, and `position` out of range clamps; extend the bench; ask Matt for a go. BENCH PART DONE 2026-11-25 (tests/logs/20261125-192655-bench.log: NaN, inf, +-1e30 texels, finite and in 0..1 in both modes); position clamp covered in the read test.
+- [x] T071 Write `docs/f-reference/f_wavetable.md`: the table convention (x wave, y frame), `table` polarity, the `float32` recommendation, the unconnected lag, the `char` quantization warning; add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`. WRITTEN 2026-11-25 (Claude, offline): docs/f-reference/f_wavetable.md and inventory rows.
 - [ ] T072 Helpfile `package/help/f_wavetable.maxhelp` through the `f-helpfile` skill, in a Claude session.
 - [ ] T073 Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
 
@@ -181,3 +181,9 @@ MVP first: Phase 0 and Phase 1, stop, and let Matt look at stripes from a table 
 
 - A radial `coord` menu is not tasked; it enters only if T009 pulls it into v1.
 - Stop at any checkpoint to validate; commit at each.
+
+## Record (2026-11-25, Claude; Matt's go to run freely, benches only when none running)
+
+Built in one session: codebox, definition, patcher, menu, README, doc, bench. Bench 10/10 live (`tests/logs/20261125-192655-bench.log`, Claude). Open: T036, T043, T052, T063 (Matt live), T050/T051 (vs_newTime / vs_sync wiring, interim `speed` clock instead), T072 helpfile, T073 preflight and test_gates, cost bench (G19). Decisions made without Matt: manual `table_w` / `table_h` controls (a codebox cannot read texture size; A and B share them); built-in Additive amplitudes 1/k; bipolar mapping applies to patched tables only.
+
+2026-11-25 later: T050 wiring built (above); T051 (units of speed) and T052 (lock to a vs_wfg_3) need Matt live. The interim `speed` frame clock is gone; speed range -10..10, default 0.
