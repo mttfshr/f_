@@ -165,7 +165,7 @@ Mirror:
 - [x] T070 [US8] Confirm NaN or huge table texels leave the output finite and in 0..1 on the GPU, and `position` out of range clamps; extend the bench; ask Matt for a go. BENCH PART DONE 2026-11-25 (tests/logs/20261125-192655-bench.log: NaN, inf, +-1e30 texels, finite and in 0..1 in both modes); position clamp covered in the read test.
 - [x] T071 Write `docs/f-reference/f_wavetable.md`: the table convention (x wave, y frame), `table` polarity, the `float32` recommendation, the unconnected lag, the `char` quantization warning; add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`. WRITTEN 2026-11-25 (Claude, offline): docs/f-reference/f_wavetable.md and inventory rows.
 - [x] T072 Helpfile `package/help/f_wavetable.maxhelp` through the `f-helpfile` skill, in a Claude session. WRITTEN 2026-11-25 (Claude, offline): package/help/f_wavetable.maxhelp (flat pane, bpatcher 227 x 184, generator: no source, one preview of outlet 1), launcher regenerated (test_launch 8/8). NOT opened in Max; Matt to look. Panel height raised 122 -> 184 (controls reached y 177).
-- [ ] T073 Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
+- [x] T073 (Part 1 offline Claude 2026-11-25; Part 2 live, Matt, 2026-11-25, no details reported) Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
 
 ## Dependencies and execution order
 
@@ -204,3 +204,5 @@ Cost decision (Matt, 2026-11-25): accepts the measured costs, including 8 ms at 
 Moved to `.specify/stable/f_wavetable/` (Matt's go, 2026-11-25). Live looks T036, T043, T052, T063 and preflight Part 2 (T073) are NOT recorded as done; they stay open and owed to Matt (README row keeps its Unverified mark).
 
 Live looks T036, T043, T052, T063 passed (Matt, 2026-11-25, 'all pass', no details). Still open: T051 (units of `speed` not reported) and T073 (preflight Part 2 not stated as done; README Unverified mark kept).
+
+Preflight Part 2 done (Matt, live, 2026-11-25, no details). T073 ticked. Still open: T051 (units of `speed`).

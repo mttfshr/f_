@@ -46,7 +46,7 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 - **`f_vf_resonate` Phase 5 (2026-11-25):** nothing (helpfile passed live, Matt 2026-11-25); the stale `G-helpfiles` gate row was closed (removed) at Matt's word, 2026-11-25 (the 13-helpfile audit stays in `ideas/f_helpfile_content_audit_2026-10-13.md`).
 - **Four new modules (2026-11-25):** `f_dynamics`: confirm the G8 target (5 ms proposed) ; a go for each other Phase 1 bench run (one named test, `-q`); commit of two edits in `~/Github/agent-skills` (`omp-fanout/references/lessons.md`, `jit-gen-codebox/references/sampling.md`); `tests/build/test_gates.py` was not run this session (run with Matt's go before the commit that lands these records).
 
-- **`f_wavetable` (2026-11-25):** cost accepted (Matt, 2026-11-25, 8 ms for Additive 64); live looks passed (Matt 2026-11-25); owed: T051 (units of `speed`) and preflight Part 2 (T073) in `.specify/stable/f_wavetable/tasks.md`; Matt's go before moving it to `.specify/stable/`.
+- **`f_wavetable` (2026-11-25):** cost accepted (Matt, 2026-11-25, 8 ms for Additive 64); live looks passed (Matt 2026-11-25); preflight Part 2 done (Matt 2026-11-25); owed: T051 (units of `speed`) in `.specify/stable/f_wavetable/tasks.md`; Matt's go before moving it to `.specify/stable/`.
 
 - **`f_lfo` (2026-11-24):** Matt's live looks are done (preset recall, pill, two copies, outlets against `vs_lfo`: fine, Matt 2026-11-24). Preflight signed off (Matt, 2026-11-24). Owed: the ms cost (T053, left open on purpose); `.specify/f_lfo/tasks.md`.
 
