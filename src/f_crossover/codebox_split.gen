@@ -1,0 +1,40 @@
+// f_crossover split stage (T031, T050): the three signed bands and the processed outlet.
+// Reads the source, level 1 (blur at sigma_hm) and level 2 (blur at sigma_ml, the low band) on the three inlets.
+// high = source - level 1, mid = level 1 - level 2, low = level 2: signed, unclamped float32 (G6, G8), alpha 1 (FR-009).
+// Processed outlet: Split mode (mode 0) the sum high + mid + low, which telescopes to the source (FR-002);
+// EQ mode (mode 1) gain_high * high + gain_mid * mid + gain_low * low clamped to 0..1 (FR-006, G8).
+// Bypass: the source (all four channels) on every outlet (G14).
+Param mode(0.0);
+Param gain_low(1.0);
+Param gain_mid(1.0);
+Param gain_high(1.0);
+Param bypass_gate(0.0);
+
+hx = sample(in1, norm).x - sample(in2, norm).x;
+hy = sample(in1, norm).y - sample(in2, norm).y;
+hz = sample(in1, norm).z - sample(in2, norm).z;
+mx = sample(in2, norm).x - sample(in3, norm).x;
+my = sample(in2, norm).y - sample(in3, norm).y;
+mz = sample(in2, norm).z - sample(in3, norm).z;
+lx = sample(in3, norm).x;
+ly = sample(in3, norm).y;
+lz = sample(in3, norm).z;
+
+sumx = hx + mx + lx;
+sumy = hy + my + ly;
+sumz = hz + mz + lz;
+eqx = clamp(gain_high * hx + gain_mid * mx + gain_low * lx, 0.0, 1.0);
+eqy = clamp(gain_high * hy + gain_mid * my + gain_low * ly, 0.0, 1.0);
+eqz = clamp(gain_high * hz + gain_mid * mz + gain_low * lz, 0.0, 1.0);
+iseq = switch(mode >= 0.5, 1.0, 0.0);
+byp = switch(bypass_gate >= 0.5, 1.0, 0.0);
+
+sr = sample(in1, norm).x;
+sg = sample(in1, norm).y;
+sb = sample(in1, norm).z;
+sa = sample(in1, norm).w;
+
+out1 = vec(switch(byp >= 0.5, sr, switch(iseq >= 0.5, eqx, sumx)), switch(byp >= 0.5, sg, switch(iseq >= 0.5, eqy, sumy)), switch(byp >= 0.5, sb, switch(iseq >= 0.5, eqz, sumz)), switch(byp >= 0.5, sa, 1.0));
+out2 = vec(switch(byp >= 0.5, sr, hx), switch(byp >= 0.5, sg, hy), switch(byp >= 0.5, sb, hz), switch(byp >= 0.5, sa, 1.0));
+out3 = vec(switch(byp >= 0.5, sr, mx), switch(byp >= 0.5, sg, my), switch(byp >= 0.5, sb, mz), switch(byp >= 0.5, sa, 1.0));
+out4 = vec(switch(byp >= 0.5, sr, lx), switch(byp >= 0.5, sg, ly), switch(byp >= 0.5, sb, lz), switch(byp >= 0.5, sa, 1.0));

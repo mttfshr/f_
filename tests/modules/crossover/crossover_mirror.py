@@ -220,3 +220,107 @@ def crossover(src, crossovers, gains=(1.0, 1.0, 1.0), mode="split",
         full[..., 3] = F32(1.0)
         bands_out.append(full)
     return out0, bands_out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Scheme A2 (T007, the shipped blur): a doubling Gaussian cascade, pass for pass as src/f_crossover/codebox_blur.gen
+# (rendered per stage by src/f_crossover/stages.py). The exact-Gaussian mirror above stays the ground-truth
+# interface; these functions model what the GPU stages do, including linear interpolation at the fractional taps.
+# ---------------------------------------------------------------------------------------------------------------
+N_PASSES = 7                                    # stages per level per axis (stages.N_PASSES)
+
+
+def _refl(c):
+    """The codebox's hand reflection r = 1 - abs(1 - mod(abs(c), 2)) (probe 2026-11-25: exact on both axes)."""
+    c = np.asarray(c, F32)
+    return (F32(1.0) - np.abs(F32(1.0) - np.mod(np.abs(c), F32(2.0)))).astype(F32)
+
+
+def pass_variance(total_var, k):
+    """Stage k's pass variance: clamp(V - cum, 0, cap), cum = 4 (4^k - 1) / 3, cap = 4^(k+1)."""
+    cum = 4.0 * (4.0 ** k - 1.0) / 3.0
+    return float(min(max(float(total_var) - cum, 0.0), 4.0 ** (k + 1)))
+
+
+def a2_pass(tex, pv, axis):
+    """One stage: a Gaussian pass of variance pv along `axis` (1 = x / horizontal, 0 = y / vertical). pv <= 1e-6
+    copies the input (the stage's early out). Sigma <= 2: taps 1 px apart, radius ceil(4 sigma); wider: 15 taps
+    sigma / 2 apart. Taps are read by bilinear interpolation (gpu_sim.sample), the edge by hand reflection."""
+    if pv <= 1e-6:
+        return tex.astype(F32)
+    h, w = tex.shape[:2]
+    ps = F32(math.sqrt(pv))
+    narrow = float(ps) <= 2.0
+    stp = F32(1.0) if narrow else ps * F32(0.5)
+    nrad = math.ceil(4.0 * float(ps)) if narrow else 7
+    nx, ny = g.grid(h, w)[:2]
+    acc = np.zeros(tex.shape, F32)
+    wsum = F32(0.0)
+    for i in range(-8, 9):
+        if abs(i) > nrad:
+            continue
+        d = F32(i) * stp
+        wt = F32(math.exp(-0.5 * float(d / ps) * float(d / ps)))
+        if axis == 1:
+            s = g.sample(tex, _refl(nx + d / F32(w)), ny, oob="clamp")
+        else:
+            s = g.sample(tex, nx, _refl(ny + d / F32(h)), oob="clamp")
+        acc = (acc + wt * s).astype(F32)
+        wsum = F32(wsum + wt)
+    return (acc * (F32(1.0) / wsum)).astype(F32)
+
+
+def a2_blur(tex, total_var, n_passes=N_PASSES):
+    """A level: for k = 0.. each pass is horizontal then vertical at the stage's pass variance."""
+    out = tex.astype(F32)
+    for k in range(n_passes):
+        pv = pass_variance(total_var, k)
+        out = a2_pass(out, pv, 1)
+        out = a2_pass(out, pv, 0)
+    return out
+
+
+def a2_sigmas(crossovers, width_px):
+    """(sigma_hm, sigma_ml) as the codebox computes them (float32, min 0.5 cycles guard, 1 px floor)."""
+    lo, hi = min(crossovers), max(crossovers)
+    lo, hi = F32(max(lo, 0.5)), F32(max(hi, 0.5))
+    s1 = F32(max(float(K_HALF * F32(width_px) / hi), 1.0))
+    s2 = F32(max(float(K_HALF * F32(width_px) / lo), float(s1)))
+    return s1, s2
+
+
+def a2_ladder(src, crossovers, n_passes=N_PASSES):
+    """The shipped chain up to the split stage: returns (level1, level2) as float32 RGBA arrays."""
+    s1, s2 = a2_sigmas(crossovers, src.shape[1])
+    lv1 = a2_blur(src, float(s1) * float(s1), n_passes)
+    lv2 = a2_blur(lv1, float(s2) * float(s2) - float(s1) * float(s1), n_passes)
+    return lv1, lv2
+
+
+def split_stage(src, lv1, lv2, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0):
+    """codebox_split.gen: returns the four outlets (out0 processed, high, mid, low), RGBA float32.
+    gains = (gain_low, gain_mid, gain_high)."""
+    if float(bypass_gate) >= 0.5:
+        return [src.astype(F32)] * 4
+    gl, gm, gh = (F32(x) for x in gains)
+    hi = (src[..., :3] - lv1[..., :3]).astype(F32)
+    mid = (lv1[..., :3] - lv2[..., :3]).astype(F32)
+    low = lv2[..., :3].astype(F32)
+    if str(mode) == "eq":
+        o0 = np.clip(gh * hi + gm * mid + gl * low, F32(0.0), F32(1.0)).astype(F32)
+    else:
+        o0 = ((hi + mid) + low).astype(F32)
+    outs = []
+    for rgb in (o0, hi, mid, low):
+        t = np.ones(src.shape[:2] + (4,), F32)
+        t[..., :3] = rgb
+        outs.append(t)
+    return outs
+
+
+def crossover_a2(src, crossovers, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0, n_passes=N_PASSES):
+    """One frame of the shipped module: [out0, high, mid, low]."""
+    if float(bypass_gate) >= 0.5:
+        return [src.astype(F32)] * 4
+    lv1, lv2 = a2_ladder(src, crossovers, n_passes)
+    return split_stage(src, lv1, lv2, mode, gains, bypass_gate)

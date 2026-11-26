@@ -71,7 +71,7 @@ T007 [GATE G9/G10] Blur kernel, tap budget and cascade rule. **Decided by the sp
 
 Reads (record the source in the line when done; per the CLAUDE.md reference table):
 
-- [ ] T015 Read `skills/vsynth-bpatcher/SKILL.md`, `skills/jit-gen-codebox/SKILL.md` (loops, `boundmode`, sampling rules), `skills/bench-test-authoring/SKILL.md`; `docs/max-reference/intraframe_multipass_architecture.md`; `docs/f-reference/f_tf_aniso_blur.md` (`@adapt 0`, `render_dim`, 49 taps); `docs/f-reference/f_vf_prism.md` and its definition (a multi-outlet float32 build); `docs/vsynth-reference/patterns.md` for `vs_2xblur` and `vs_bline`. Note in the plan how four outlets are built (plan ADR-6).
+- [x] T015 Read `skills/vsynth-bpatcher/SKILL.md`, `skills/jit-gen-codebox/SKILL.md` (loops, `boundmode`, sampling rules), `skills/bench-test-authoring/SKILL.md`; `docs/max-reference/intraframe_multipass_architecture.md`; `docs/f-reference/f_tf_aniso_blur.md` (`@adapt 0`, `render_dim`, 49 taps); `docs/f-reference/f_vf_prism.md` and its definition (a multi-outlet float32 build); `docs/vsynth-reference/patterns.md` for `vs_2xblur` and `vs_bline`. Note in the plan how four outlets are built (plan ADR-6). DONE 2026-11-25 (Claude): the skills jit-gen-codebox, bench-test-authoring, vsynth-bpatcher and the builder spec were read; four outlets are one multi-output split pix (primary, `n_outlets` 4) fed by three inlets (source, level 1, level 2), as f_dynamics' three-outlet state pix.
 - [x] T016 [US2] **The kernel spike.** Write `tests/modules/crossover/spike/kernel_spike.py` and `spike_report.md`: for sigma from 1 px to the largest the dial range could ask for (at 512² and 1920x1080), compare the candidate schemes of plan ADR-2 (cascade of small passes, looped wide kernel, repeated short kernel, a reduced-resolution working level) against an exact Gaussian; report the error of the grating response and an estimate of taps and passes per frame. No scheme is chosen in the script. Outcome goes to Matt at T007. DONE 2026-11-25 (Claude offline, run by the lead with Matt's go): `tests/modules/crossover/spike/kernel_spike.py` and `spike_report.md`. Recommendation: scheme A2, a doubling Gaussian cascade (15 taps per pass, sigma 2, 4, 8, ... with step sigma/2): error at most 4.9e-4 up to sigma 90 px, ladder cost 270 to 360 reads per pixel at 1920 wide (default 300, just over the soft 256 ceiling), 146 to 210 at 512. Analysis only; nothing measured on a GPU.
 - [x] T017 Probe `boundmode` mirror on all four edges: extend or copy `tests/records/bench_boundmode_probes.py` for a mirror case, offline first; ask Matt for a go to run it. If mirror does not work natively, the codebox reflects coordinates (plan ADR-4). DONE 2026-11-25 (Claude, live bench with Matt's go; log tests/logs/20261125-104739-bench.log; probe `tests/modules/crossover/spike/probe_mirror_boundmode.py`). Native `boundmode="mirror"` mirrors on x (below 0 and above 1) but behaves as WRAP on y on both sides. The hand reflection `r = 1 - abs(1 - mod(abs(c), 2))` read with `boundmode="clamp"` reproduced a symmetric reflection on x and y, below 0 and above 1, with error 0.0.
 
@@ -92,12 +92,12 @@ Mirror:
 **Independent Test**: high + mid + low equals the input; a grating at a crossover splits as predicted, at two render sizes.
 **Verify**: test: `tests/modules/crossover/test_crossover.py`; bench: `tests/modules/crossover/bench_crossover.py` GPU against mirror.
 
-- [ ] T030 [US1] Write `src/f_crossover/codebox_blur_h.gen` and `codebox_blur_v.gen` for the chosen scheme (T007); `@type float32`, `@adapt 0`; follow `skills/jit-gen-codebox/SKILL.md`; mirror edge per T017.
-- [ ] T031 [US1] Write `src/f_crossover/codebox_split.gen`: out1 high = in - blur_hm, out2 mid = blur_hm - blur_ml, out3 low = blur_ml, signed, unclamped; out0 = the sum in Split mode.
-- [ ] T032 [US1] [US2] Write `src/f_crossover/definition.py` (stages, `render_dim`, Params `crossover_low`, `crossover_high` in cycles per frame width, the sigma conversion, `mode`, `bypass_gate`), then `build/py.sh build/build_patcher.py`, `tests/build/test_drift.py`, JSON validate (offline).
-- [ ] T033 Add the module to `src/f_modules/menu.py`, run `build/py.sh build/generate_menu.py` and `--check`; add the README Patches row (110 characters) and a `demo_crossover` `unbuilt` stub row in `## Demos`; `build/py.sh build/generate_launch.py`.
-- [ ] T034 [US1] [US2] Write `bench_crossover.py` (sum identity and gratings through the real codebox, 512² and 1080p) offline; ask Matt for a go.
-- [ ] T035 [US5] Contract bench: bypass passes the source on out0 to out3; add a `BYPASS_EXPECT` row only if the generic check fails. Read `tests/contracts/bench_modules.py` first; run with Matt's go.
+- [x] T030 [US1] Write `src/f_crossover/codebox_blur_h.gen` and `codebox_blur_v.gen` for the chosen scheme (T007); `@type float32`, `@adapt 0`; follow `skills/jit-gen-codebox/SKILL.md`; mirror edge per T017. DONE (Claude): one template `src/f_crossover/codebox_blur.gen` rendered per stage by `src/f_crossover/stages.py` (28 stages, closed-form pass sigma per stage, hand reflection plus `boundmode=clamp`), instead of separate blur_h and blur_v files. Bench stage vs mirror 1.3e-4 (`tests/logs/20261125-192121-bench.log`).
+- [x] T031 [US1] Write `src/f_crossover/codebox_split.gen`: out1 high = in - blur_hm, out2 mid = blur_hm - blur_ml, out3 low = blur_ml, signed, unclamped; out0 = the sum in Split mode. DONE (Claude): `codebox_split.gen`, the sum, the bands and the EQ recombine in one stage (T050's codebox_eq folded in). Bench: out0 vs input 6e-8, bands signed.
+- [x] T032 [US1] [US2] Write `src/f_crossover/definition.py` (stages, `render_dim`, Params `crossover_low`, `crossover_high` in cycles per frame width, the sigma conversion, `mode`, `bypass_gate`), then `build/py.sh build/build_patcher.py`, `tests/build/test_drift.py`, JSON validate (offline). DONE (Claude): `src/f_crossover/definition.py` (29 pix, render_dim, shared attruis, bypass to every stage), built, `test_drift.py` 16/16, panel layout override for the three gains.
+- [x] T033 Add the module to `src/f_modules/menu.py`, run `build/py.sh build/generate_menu.py` and `--check`; add the README Patches row (110 characters) and a `demo_crossover` `unbuilt` stub row in `## Demos`; `build/py.sh build/generate_launch.py`. DONE (Claude): menu entry (Color / Tone), `generate_menu.py --check` clean, README Patches row and `demo_crossover` stub, launcher regenerated, `test_launch.py` 8/8.
+- [x] T034 [US1] [US2] Write `bench_crossover.py` (sum identity and gratings through the real codebox, 512² and 1080p) offline; ask Matt for a go. DONE (Claude, live with Matt's standing go): `tests/modules/crossover/bench_crossover.py` 11/11 incl. 1920x1080 (`tests/logs/20261125-192121-bench.log`).
+- [x] T035 [US5] Contract bench: bypass passes the source on out0 to out3; add a `BYPASS_EXPECT` row only if the generic check fails. Read `tests/contracts/bench_modules.py` first; run with Matt's go. DONE (Claude, live): `BYPASS_EXPECT` row {2,3,4: IN1} and `RENDER_DIM_SIZE` entry added; scoped contract bench 2/2 (`tests/logs/20261125-193018-bench.log`).
 
 **Checkpoint (Block 2)**: sum identity and grating amplitudes match the mirror at both sizes; bands are signed float32 on the GPU (a negative value reads back).
 
@@ -106,8 +106,8 @@ Mirror:
 **Goal**: US4.
 **Verify**: test: mirror uniform, edge-impulse and wide-aspect impulse; bench: GPU at a non-square size.
 
-- [ ] T040 [US4] Put the mirror boundary and the pixel-round blur into the codebox (T017's result decides native or reflected coordinates).
-- [ ] T041 [US4] Extend `bench_crossover.py` with the three edge cases at 1920x1080; ask Matt for a go.
+- [x] T040 [US4] Put the mirror boundary and the pixel-round blur into the codebox (T017's result decides native or reflected coordinates). DONE (Claude): the reflection is in the template (see T030).
+- [x] T041 [US4] Extend `bench_crossover.py` with the three edge cases at 1920x1080; ask Matt for a go. DONE (Claude, live): edge impulse keeps its energy (3e-7), flat frame border exact, impulse round at 640x360 and 1080p (spread = sigma_ml within 0.11%).
 
 **Checkpoint (Block 3)**: the low band of a uniform frame is uniform to the border at the largest radius; an impulse is round.
 
@@ -116,8 +116,8 @@ Mirror:
 **Goal**: US3.
 **Verify**: test: mirror EQ cases; bench: GPU against mirror; manual: cut high softens, boost high sharpens, cut low flattens on a camera feed (Matt, live).
 
-- [ ] T050 [US3] Write `src/f_crossover/codebox_eq.gen` (out0 recombine, clamp to 0..1) and add Params `gain_low`, `gain_mid`, `gain_high` (0 to 2, default 1) to `definition.py`; rebuild and drift-check.
-- [ ] T051 [US3] Extend `bench_crossover.py` with the EQ cases; ask Matt for a go.
+- [x] T050 [US3] Write `src/f_crossover/codebox_eq.gen` (out0 recombine, clamp to 0..1) and add Params `gain_low`, `gain_mid`, `gain_high` (0 to 2, default 1) to `definition.py`; rebuild and drift-check. DONE (Claude): folded into `codebox_split.gen`; gains 0 to 2 in `definition.py`.
+- [x] T051 [US3] Extend `bench_crossover.py` with the EQ cases; ask Matt for a go. DONE (Claude, live): EQ cases in `test_split_modes` (gains 1, high 0, mid 0, gain 2 clamps out0 only).
 - [ ] T052 [US3] Matt, live: camera feed, the three gain moves; record the date and what he saw (spec success criterion 5).
 
 **Checkpoint (Block 4)**: gains all 1 reproduce the input; a gain of 0 removes a band exactly; out0 clamped, bands not.
@@ -125,10 +125,10 @@ Mirror:
 ## Phase 4: Chain behavior and docs
 
 - [ ] T060 [US5] Bench a changing input frame: bands change on frame N, not N+1 (no one-frame lag); manual: patch camera or an `f_lfo`-driven pattern in and look at out0 in EQ mode and each band outlet (Matt).
-- [ ] T061 Write `docs/f-reference/f_crossover.md`: say out1 to out3 are signed and that downstream `char` modules clip them (NF-004); the dial units; the spike's result on range. Add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`.
+- [x] T061 Write `docs/f-reference/f_crossover.md`: say out1 to out3 are signed and that downstream `char` modules clip them (NF-004); the dial units; the spike's result on range. Add the module's row (and I/O row) to `docs/f-reference/module-inventory.md`. DONE (Claude, offline): `docs/f-reference/f_crossover.md` and the inventory rows (not in `docs/INDEX.md`; add its row with the next doc pass).
 - [ ] T062 Helpfile `package/help/f_crossover.maxhelp` through the `f-helpfile` skill, in a Claude session.
 - [ ] T063 Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
-- [ ] T064 Report cost at 512² and 1080p for Split and EQ separately from the bench with the log path (G16, NF-001).
+- [x] T064 Report cost at 512² and 1080p for Split and EQ separately from the bench with the log path (G16, NF-001). DONE (Claude, live): `tests/modules/crossover/bench_crossover_cost.py`, log `tests/logs/20261125-192945-bench.log`: at 1080p a blur pix at most 0.8 ms (bench floor), split pix 1.1 ms; module up to about 23 ms (inferred); gates row G-crossover-cost.
 
 ## Dependencies and execution order
 
