@@ -55,6 +55,7 @@ Added 2026-11-25. The docs in `docs/` hold what we have already learned, so we d
 | Vecfield, tensor, or grid/mark-placement modules | `f_vecfield_type.md`, `f_tensor_type.md`, `discrete_item_conventions.md` (same folder) |
 | Feedback, delay, ping-pong, frame memory, multi-pass | `docs/max-reference/temporal_synthesis_architecture.md`, `intraframe_multipass_architecture.md` |
 | `jit.gl.pass`, GPU-to-CPU readback (`asyncread`) | `jit_gl_pass_architecture.md`, `jit_gl_asyncread_architecture.md` |
+| Laying out, changing or judging a module's panel (dial vs number box, rows, "does this layout look right?") | `vsynth-bpatcher` skill, `references/parameters-and-ui.md` "Widget roles and panel layout"; say which rule decides each control |
 | Packaging, `package-info.json`, release, Max-version minimums | `docs/max-reference/packaging.md` |
 | Any jit.fx or other Max-object question | Check `jit_fx.md` before reading the installed Jitter Tools files again |
 

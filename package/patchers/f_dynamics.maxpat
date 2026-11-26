@@ -144,7 +144,7 @@
 						799.0,
 						22.0
 					],
-					"text": "route mode attack release hold threshold hysteresis ratio knee makeup floor_gain reset"
+					"text": "route mode attack release threshold ratio hold hysteresis floor_gain knee makeup reset"
 				}
 			},
 			{
@@ -577,14 +577,14 @@
 						915.5,
 						260.0,
 						190.0,
-						196.0
+						172.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						196.0
+						172.0
 					],
 					"proportion": 0.5
 				}
@@ -1203,14 +1203,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Gate and Peak hold: milliseconds the gate stays open after the level last reached the open threshold (Gate) or the peak stays put (Peak hold) before the release starts",
+					"hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it. Compressor: the level above which the gain falls",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::hold",
+					"param_connect": "#0_dynamics_state::threshold",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -1231,15 +1231,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								100.0
+								0.5
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "hold",
-							"parameter_mmax": 2000.0,
+							"parameter_longname": "threshold",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "hold",
+							"parameter_shortname": "threshold",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -1248,14 +1248,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "hold"
+					"varname": "threshold"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-30",
 					"maxclass": "attrui",
-					"attr": "hold",
+					"attr": "threshold",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1291,9 +1291,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Hold",
+					"text": "Threshold",
 					"textjustification": 1,
-					"varname": "lbl_hold"
+					"varname": "lbl_threshold"
 				}
 			},
 			{
@@ -1307,14 +1307,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it. Compressor: the level above which the gain falls",
+					"hint": "Compressor: input change per output change above Threshold (4 = a quarter). Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). 100 behaves as a hard gate",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::threshold",
+					"param_connect": "#0_dynamics_state::ratio",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -1335,15 +1335,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								0.5
+								4.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "threshold",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
+							"parameter_longname": "ratio",
+							"parameter_mmax": 100.0,
+							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "threshold",
+							"parameter_shortname": "ratio",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -1352,14 +1352,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "threshold"
+					"varname": "ratio"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-33",
 					"maxclass": "attrui",
-					"attr": "threshold",
+					"attr": "ratio",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1395,75 +1395,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Threshold",
+					"text": "Ratio",
 					"textjustification": 1,
-					"varname": "lbl_threshold"
+					"varname": "lbl_ratio"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Gate: total width of the band around Threshold. Opens above Threshold + half, closes below Threshold - half",
+					"hint": "Gate and Peak hold: milliseconds the gate stays open after the level last reached the open threshold (Gate) or the peak stays put (Peak hold) before the release starts",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::hysteresis",
+					"param_connect": "#0_dynamics_state::hold",
 					"parameter_enable": 1,
 					"patching_rect": [
-						406.5,
+						398.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
 						100.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								0.1
+								100.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "hysteresis",
-							"parameter_mmax": 0.5,
+							"parameter_longname": "hold",
+							"parameter_mmax": 2000.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "hysteresis",
+							"parameter_shortname": "hold",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "hysteresis"
+					"varname": "hold"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-36",
 					"maxclass": "attrui",
-					"attr": "hysteresis",
+					"attr": "hold",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1499,75 +1486,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Hysteresis",
+					"text": "Hold",
 					"textjustification": 1,
-					"varname": "lbl_hysteresis"
+					"varname": "lbl_hold"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-38",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Compressor: input change per output change above Threshold (4 = a quarter). Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). 100 behaves as a hard gate",
+					"hint": "Gate: total width of the band around Threshold. Opens above Threshold + half, closes below Threshold - half",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::ratio",
+					"param_connect": "#0_dynamics_state::hysteresis",
 					"parameter_enable": 1,
 					"patching_rect": [
-						478.5,
+						470.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
 						100.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								4.0
+								0.1
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "ratio",
-							"parameter_mmax": 100.0,
-							"parameter_mmin": 1.0,
+							"parameter_longname": "hysteresis",
+							"parameter_mmax": 0.5,
+							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "ratio",
+							"parameter_shortname": "hysteresis",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "ratio"
+					"varname": "hysteresis"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-39",
 					"maxclass": "attrui",
-					"attr": "ratio",
+					"attr": "hysteresis",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1603,75 +1577,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Ratio",
+					"text": "Hysteresis",
 					"textjustification": 1,
-					"varname": "lbl_ratio"
+					"varname": "lbl_hysteresis"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-41",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Compressor: width of the soft knee around Threshold, linear level. 0 = a hard corner",
+					"hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::knee",
+					"param_connect": "#0_dynamics_state::floor_gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						550.5,
+						542.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
 						100.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								0.1
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "knee",
-							"parameter_mmax": 0.5,
+							"parameter_longname": "floor_gain",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "knee",
+							"parameter_shortname": "floor_gain",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "knee"
+					"varname": "floor_gain"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-42",
 					"maxclass": "attrui",
-					"attr": "knee",
+					"attr": "floor_gain",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1707,75 +1668,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Knee",
+					"text": "Floor",
 					"textjustification": 1,
-					"varname": "lbl_knee"
+					"varname": "lbl_floor_gain"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-44",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Compressor: a gain multiplier applied after the compression. The result is clamped to 0 to 1",
+					"hint": "Compressor: width of the soft knee around Threshold, linear level. 0 = a hard corner",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::makeup",
+					"param_connect": "#0_dynamics_state::knee",
 					"parameter_enable": 1,
 					"patching_rect": [
-						622.5,
+						614.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
 						100.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								0.1
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "makeup",
-							"parameter_mmax": 4.0,
+							"parameter_longname": "knee",
+							"parameter_mmax": 0.5,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "makeup",
+							"parameter_shortname": "knee",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "makeup"
+					"varname": "knee"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-45",
 					"maxclass": "attrui",
-					"attr": "makeup",
+					"attr": "knee",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1811,75 +1759,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Makeup",
+					"text": "Knee",
 					"textjustification": 1,
-					"varname": "lbl_makeup"
+					"varname": "lbl_knee"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-47",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating",
+					"hint": "Compressor: a gain multiplier applied after the compression. The result is clamped to 0 to 1",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_dynamics_state::floor_gain",
+					"param_connect": "#0_dynamics_state::makeup",
 					"parameter_enable": 1,
 					"patching_rect": [
-						694.5,
+						686.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
 						100.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								0.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "floor_gain",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "makeup",
+							"parameter_mmax": 4.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "floor_gain",
+							"parameter_shortname": "makeup",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "floor_gain"
+					"varname": "makeup"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-48",
 					"maxclass": "attrui",
-					"attr": "floor_gain",
+					"attr": "makeup",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1915,9 +1850,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Floor",
+					"text": "Makeup",
 					"textjustification": 1,
-					"varname": "lbl_floor_gain"
+					"varname": "lbl_makeup"
 				}
 			},
 			{
@@ -2036,7 +1971,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						162.0,
+						140.0,
 						28.0,
 						28.0
 					],
@@ -2061,7 +1996,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.0,
-						144.0,
+						122.0,
 						50.0,
 						18.0
 					],
@@ -3316,38 +3251,38 @@
 				0
 			],
 			"obj-29": [
-				"hold",
-				"hold",
+				"threshold",
+				"threshold",
 				0
 			],
 			"obj-32": [
-				"threshold",
-				"threshold",
+				"ratio",
+				"ratio",
 				0
 			],
 			"obj-35": [
-				"hysteresis",
-				"hysteresis",
+				"hold",
+				"hold",
 				0
 			],
 			"obj-38": [
-				"ratio",
-				"ratio",
+				"hysteresis",
+				"hysteresis",
 				0
 			],
 			"obj-41": [
-				"knee",
-				"knee",
+				"floor_gain",
+				"floor_gain",
 				0
 			],
 			"obj-44": [
-				"makeup",
-				"makeup",
+				"knee",
+				"knee",
 				0
 			],
 			"obj-47": [
-				"floor_gain",
-				"floor_gain",
+				"makeup",
+				"makeup",
 				0
 			],
 			"parameterbanks": {
