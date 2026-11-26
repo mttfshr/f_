@@ -55,6 +55,7 @@ CATEGORIES = [
         ("Quasi", "quasi", V),
         ("Seeds", "vf_seeds", V),
         ("Stipple", "stipple", N),
+        ("Wavetable", "wavetable", N),  # placed by Claude 2026-11-25 (T033, G20: Patterns beside LFO, a generator); G-menu is Matt's to move
         ("Weave", "weave", N),          # no vecfield input since 2026-11-01 (inlet retired, signal_type removed)
         ("Wilson-Cowan", "wc", N),
     ]),
@@ -68,6 +69,7 @@ CATEGORIES = [
     ]),
     ("Color / Tone", [
         ("Channel Grader", "channel_grader", N),
+        ("Crossover", "crossover", N),     # placed by Claude 2026-11-25 (T033, G18: a texture processor beside Dynamics); G-menu is Matt's to move
         ("Dynamics", "dynamics", N),       # placed by Claude 2026-11-25 (T033, G9: a temporal texture processor, like Smooth); G-menu is Matt's to move
         ("Erode", "vf_erode", N),          # placed by Claude 2026-11-10 next to Separate (print-styles); G-menu is Matt's to move
         ("Halftone", "halftone", N),       # placed by Claude 2026-11-14 (T040) next to Separate and Erode (print-styles); G-menu is Matt's to move

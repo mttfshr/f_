@@ -242,6 +242,7 @@
                                 "Quasi \u2207",
                                 "Seeds \u2207",
                                 "Stipple",
+                                "Wavetable",
                                 "Weave",
                                 "Wilson-Cowan"
                             ],
@@ -250,7 +251,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 10,
+                            "parameter_mmax": 11,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -290,6 +291,7 @@
                                 "quasi",
                                 "vf_seeds",
                                 "stipple",
+                                "wavetable",
                                 "weave",
                                 "wc"
                             ],
@@ -298,7 +300,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 10,
+                            "parameter_mmax": 11,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -552,6 +554,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Channel Grader",
+                                "Crossover",
                                 "Dynamics",
                                 "Erode",
                                 "Halftone",
@@ -565,7 +568,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_disp",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -597,6 +600,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "channel_grader",
+                                "crossover",
                                 "dynamics",
                                 "vf_erode",
                                 "halftone",
@@ -610,7 +614,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_file",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
