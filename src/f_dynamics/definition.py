@@ -37,7 +37,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 196,
+    "presentation_height": 172,
 
     "outlets": [
         {"comment": "processed", "hint": "Slew and Peak hold: the follower, per channel, unclamped float32. Gate: the gated source. Bypass: the source."},
@@ -56,22 +56,22 @@ patcher = {
                  "Reaches 63% of a step in this time"},
         {"name": "release", "type": "float", "min": 0.0, "max": 5000.0, "default": 250.0, "label": "Release",
          "hint": "Fall time constant in milliseconds: how fast a pixel follows its input downward. 0 = at once"},
-        {"name": "hold", "type": "float", "min": 0.0, "max": 2000.0, "default": 100.0, "label": "Hold",
-         "hint": "Gate and Peak hold: milliseconds the gate stays open after the level last reached the open threshold "
-                 "(Gate) or the peak stays put (Peak hold) before the release starts"},
         {"name": "threshold", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Threshold",
          "hint": "Gate: linear luma level (Rec.709) where the gate opens, with Hysteresis centered on it. Compressor: the level above which the gain falls"},
-        {"name": "hysteresis", "type": "float", "min": 0.0, "max": 0.5, "default": 0.1, "label": "Hysteresis",
-         "hint": "Gate: total width of the band around Threshold. Opens above Threshold + half, closes below Threshold - half"},
         {"name": "ratio", "type": "float", "min": 1.0, "max": 100.0, "default": 4.0, "label": "Ratio",
          "hint": "Compressor: input change per output change above Threshold (4 = a quarter). Gate: how steeply a closed gate pulls a quiet pixel down: gain = (level / Threshold) ^ (Ratio - 1). "
                  "100 behaves as a hard gate"},
-        {"name": "knee", "type": "float", "min": 0.0, "max": 0.5, "default": 0.1, "label": "Knee",
-         "hint": "Compressor: width of the soft knee around Threshold, linear level. 0 = a hard corner"},
-        {"name": "makeup", "type": "float", "min": 0.0, "max": 4.0, "default": 1.0, "label": "Makeup",
-         "hint": "Compressor: a gain multiplier applied after the compression. The result is clamped to 0 to 1"},
-        {"name": "floor_gain", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Floor",
+        {"name": "hold", "type": "float", "widget": "numbox", "min": 0.0, "max": 2000.0, "default": 100.0, "label": "Hold",
+         "hint": "Gate and Peak hold: milliseconds the gate stays open after the level last reached the open threshold "
+                 "(Gate) or the peak stays put (Peak hold) before the release starts"},
+        {"name": "hysteresis", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.5, "default": 0.1, "label": "Hysteresis",
+         "hint": "Gate: total width of the band around Threshold. Opens above Threshold + half, closes below Threshold - half"},
+        {"name": "floor_gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Floor",
          "hint": "Gate: the lowest gain a closed gate applies to the source. 0 = black, 1 = no gating"},
+        {"name": "knee", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.5, "default": 0.1, "label": "Knee",
+         "hint": "Compressor: width of the soft knee around Threshold, linear level. 0 = a hard corner"},
+        {"name": "makeup", "type": "float", "widget": "numbox", "min": 0.0, "max": 4.0, "default": 1.0, "label": "Makeup",
+         "hint": "Compressor: a gain multiplier applied after the compression. The result is clamped to 0 to 1"},
         {"name": "reset",   "type": "raw_ui"},
         {"name": "bypass",  "type": "bypass"},
 
@@ -142,10 +142,10 @@ def _line(src, so, dst, di):
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[4.0, 162.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[4.0, 140.0, 28.0, 28.0], varname="reset_button",
          hint="Reset: the follower starts from the next frame instead of ramping from its old value"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[-7.0, 144.0, 50.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[-7.0, 122.0, 50.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
