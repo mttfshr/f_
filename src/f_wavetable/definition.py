@@ -1,5 +1,5 @@
 """
-f_wavetable -- definition.py   (spec .specify/f_wavetable/{spec,plan,tasks}.md; decisions confirmed by Matt 2026-11-25)
+f_wavetable -- definition.py   (spec .specify/stable/f_wavetable/{spec,plan,tasks}.md; decisions confirmed by Matt 2026-11-25)
 
 A waveform generator whose waveform is a texture: x is one cycle, y is a stack of frames, `position` scans the frames, an
 optional second table is crossfaded in (`blend`), and Additive mode reads the same row as harmonic amplitudes. FM, PM and PWM
