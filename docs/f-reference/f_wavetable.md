@@ -45,7 +45,7 @@ Each optional inlet has its own `vs_inState`; unconnected, it reads black = 0 = 
 | `pm` | 0 to 5 | 0 | PM depth (cycles) |
 | `pwm` | -1 to 1 | 0 | PWM depth; 0 is the plain read |
 | `phase` | 0 to 1 | 0 | phase offset in cycles |
-| `speed` | -10 to 10 | 0 | animation speed through Vsynth's `vs_newTime` (global time times speed, wrapped); 0 freezes; `trig_res` resets. Units not yet measured |
+| `speed` | -10 to 10 | 0 | animation speed through Vsynth's `vs_newTime` (global time times speed, wrapped); 0 freezes; `trig_res` resets. Units: Hz (Matt, 2026-11-25, stated; not measured by Claude) |
 | `table_w`, `table_h` | 1 to 4096 | 128, 1 | the table's size in texels |
 | bypass | pill | off | outlet 1 black, outlet 2 white (a generator has no source) |
 

@@ -143,7 +143,7 @@ Mirror:
 **Verify**: test: outlet 1 = 1 - outlet 0, time wrap; bench: contract bench both outlets float32; manual: lock to a `vs_wfg_3`.
 
 - [x] T050 [US7] Wire `vs_newTime` and `vs_sync` controls (`speed`, `sync_lock`, `sync_invert`, `trig_res`) in `definition.py` as `vs_wfg_3`, per the T018 trace; rebuild and drift-check. PARTLY DONE 2026-11-25 (Claude, offline; Matt's go): speed -> [vs_newTime] -> [zl slice 1] -> prepend param time_clk, trig_res comes with vs_newTime; contract bench 2/2 (tests/logs/20261125-193124-bench.log, patcher loads). sync_lock / sync_invert NOT wired: in vs_wfg_3 they are angle presets (0/45/90/135) and a speed flip via vs_sync / vs_oldTime. Whether time moves is not observed. UPDATE 2026-11-25 (Matt: 'wire sync_lock and sync_invert'): sync_lock (expr 45 x n -> rotation dial), sync_invert and time (division index) -> [vs_oldTime] -> speed dial, as vs_wfg_3; route-only params via new builder key `ui: False` + `pix_wire: False`; contract bench 2/2 (tests/logs/20261125-194544-bench.log) with a KNOWN row (the bench's later sync_lock overrides rotation, by design). Motion and lock not seen live.
-- [ ] T051 [US7] Record the units of `speed` at the first bench (the spec says they are recorded then).
+- [x] T051 (units: Hz, per Matt 2026-11-25, stated in chat, not measured) [US7] Record the units of `speed` at the first bench (the spec says they are recorded then).
 - [x] T052 (PASSED live, Matt, 2026-11-25, no details reported) [US7] Matt, live: lock it to a `vs_wfg_3` at the same `freq` and look; record the date.
 
 **Checkpoint (Block 4)**: sync reset returns time to its start; both outlets are float32 and complementary.
@@ -206,3 +206,5 @@ Moved to `.specify/stable/f_wavetable/` (Matt's go, 2026-11-25). Live looks T036
 Live looks T036, T043, T052, T063 passed (Matt, 2026-11-25, 'all pass', no details). Still open: T051 (units of `speed` not reported) and T073 (preflight Part 2 not stated as done; README Unverified mark kept).
 
 Preflight Part 2 done (Matt, live, 2026-11-25, no details). T073 ticked. Still open: T051 (units of `speed`).
+
+T051 closed: `speed` is in Hz (Matt, 2026-11-25). No open tasks left on f_wavetable.
