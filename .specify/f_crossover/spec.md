@@ -177,7 +177,7 @@ The module can be bypassed, behaves when nothing is wired in, and sits in a chai
 - Dominant-frequency auto-tracking of the crossovers (G19): needs an analysis module and a readback scalar (`ideas/f_util_analysis.md`), a separate decision.
 - A Laplacian pyramid or any resampled levels (G2).
 - Per-pixel or regional crossover frequencies (a texture-valued crossover).
-- Temporal EQ or any frame-memory effect (`.specify/f_dynamics/spec.md` is the per-pixel time twin of this).
+- Temporal EQ or any frame-memory effect (`.specify/stable/f_dynamics/spec.md` is the per-pixel time twin of this).
 - Oriented or anisotropic bands (`f_tf_aniso_blur` territory).
 - Frequency-domain methods (FFT): the split is made by blurs, not a transform.
 - A band-viewing encoding (G13), more than three bands, per-band dials beyond gain.

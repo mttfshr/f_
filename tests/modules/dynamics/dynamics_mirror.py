@@ -1,6 +1,6 @@
 """
 dynamics_mirror.py -- stage-decomposed NumPy mirror of the planned f_dynamics shader
-(sources: .specify/f_dynamics/spec.md for the behaviour; the Decisions table and Formulas
+(sources: .specify/stable/f_dynamics/spec.md for the behaviour; the Decisions table and Formulas
 block of this module's tasks.md, confirmed by Matt 2026-11-25, for the stage layout).
 
 Stages (each would be one future codebox or pass; every texture read is at the pixel's
