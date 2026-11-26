@@ -2,7 +2,7 @@
 test_wavetable.py -- tier-1 NumPy mirror checks for the future f_wavetable codebox.
 
 Ground truth: the spec's closed forms and acceptance scenarios
-(.specify/f_wavetable/spec.md), not the mirror and not the tasks.md Formulas block
+(.specify/stable/f_wavetable/spec.md), not the mirror and not the tasks.md Formulas block
 (the Decisions table and Formulas are binding design inputs mirrored, but where a
 direction or knee is stated only there the check pins a codebox-dependent convention
 and is paired with a no-formula check; each such case says so in its docstring).

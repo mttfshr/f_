@@ -1,6 +1,6 @@
 // codebox_wavetable.gen -- f_wavetable: a waveform read from a texture (x = one cycle, y = frames), Wavetable and Additive.
 // Mirror: tests/modules/wavetable/wavetable_mirror.py (phase_field, pwm_warp, read_wave, read_additive, builtin_table,
-// wavetable). Bench: tests/modules/wavetable/bench_wavetable.py. Spec: .specify/f_wavetable/{spec,plan,tasks}.md.
+// wavetable). Bench: tests/modules/wavetable/bench_wavetable.py. Spec: .specify/stable/f_wavetable/{spec,plan,tasks}.md.
 //
 // Inlets (codebox): first = table A (vs_inState; src_mode 0 = nothing patched, the built-in table is drawn instead), second =
 // table B (b_on = connected), third = position modulation, fourth = FM, fifth = PM, sixth = PWM. An unconnected modulation
