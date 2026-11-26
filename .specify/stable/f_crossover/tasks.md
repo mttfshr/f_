@@ -134,6 +134,23 @@ Mirror:
 
 - [x] T080 Band gains, outlet order, Norm, panel. DONE 2026-11-26 (Claude): Low, Mid and High (0 to 4) scale the band outlets in both modes, Mode only picks outlet 0 (Split plain sum, EQ scaled sum clamped); outlets reordered to processed, low, mid, high; manual Norm menu (`norm_on`, +0.5 on mid and high); panel: gains on the dial row, Mode, Low X and High X (numboxes) and Norm below. Bench live by Claude, `tests/logs/20261126-112722-bench.log`: `bench_crossover.py` 11/11 (1080p slow test skipped), contract bench 2/2; mirror 21/21 and patcher 2/2 offline. Live look PASSED, observed by Matt 2026-11-26 (no details reported). The Norm left/right regression case was not mutation-checked. Cause of the first Norm bug: a Param named `norm` shadows the `sample()` coordinate. Automatic peak normalizer not built.
 
+### Auto-normalize: proposed design, not built (2026-11-26, Claude offline; Matt asked "build it", paced to a fresh session by CLAUDE.md)
+
+Proposals marked P are Claude's defaults, not confirmed by Matt.
+
+- P1 **What it does.** Per band, scale by that band's frame peak so the band fills the 0 to 1 range. Peak is taken on the raw band (before the gain dial), then the gain applies after, so the dial stays live: `out = gain * band / peak` for low; `0.5 + 0.5 * gain * band / peak` for mid and high (signed, centered; replaces the fixed +0.5). Peak is the max of |value| over R, G, B and all pixels, with a floor so a flat frame does not blow up.
+- P2 **Menu.** Norm becomes Off / Center (today's +0.5) / Auto. Param name stays `norm_on` unless a rename is wanted (never `norm`).
+- P3 **No frame lag, no smoothing.** The peak is read in the same frame (FR-010), so the gain can flicker on live video. Attack/release smoothing needs state, which breaks FR-010; separate decision.
+- P4 **Reduction in pix, not asyncread** (asyncread is a frame late and a readback). A small chain after the ladder: stage R1 reads source, level 1 and level 2, forms the three bands and writes max |band| per block into a reduced `@dim`; R2 reduces again; R3 to 1x1; the split stage gets the 1x1 as a 4th inlet. Reductions use nearest taps (`sample()` does not interpolate here, per `docs/max-reference/jit_fx_vs_ideas.md`). Block sizes are derived from the render size in closed form, as the blur stages do; the reduced `@dim` is a new case for `render_dim` (it sets stage output to the render size today; `downsample` is a declared option, not yet read for this).
+- P5 **Cost.** 3 or 4 more pix, but small outputs. G-crossover-cost was accepted at the 16.7 ms bench cap with 13 pix; this adds work, so it reopens that gate. Cost is a new bench number, not inferred.
+
+- [ ] T081 Matt: confirm or change P1 to P3 (menu shape, peak before or after gain, no smoothing).
+- [ ] T082 Read `jit-gen-codebox` numerics-and-limits (loops, statement budget), `docs/f-reference/f_vf_*` or `f_deflicker` notes for an existing reduction, and `render_dim` `downsample` in `build/build_patcher.py`; record what a reduced-`@dim` stage needs.
+- [ ] T083 Offline: NumPy mirror of the block-max reduction and the three scalings (`tests/modules/crossover/crossover_mirror.py`), tests: flat frame (floor), a single spike, gain after peak, mid centered at 0.5.
+- [ ] T084 Spike on the bench: one reduction stage at 1080p, nearest taps, against the mirror (exactness of the max, and cost per stage).
+- [ ] T085 Codebox and patcher: reduction stages, 4th inlet on the split stage, `definition.py` and panel; rebuild and drift-check.
+- [ ] T086 Bench: Auto against the mirror at 128x128 and 1080p, cost at 1080p Split and EQ; update `G-crossover-cost`; Matt's live look.
+
 ## Dependencies and execution order
 
 Phase 0 blocks everything; inside it T006 (band count) comes first, then the spike (T016). Phase 1 follows. Phases 2 and 3 are independent of each other after Phase 1 (different stages). Phase 4 last.
