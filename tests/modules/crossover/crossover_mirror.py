@@ -304,9 +304,9 @@ def a2_ladder(src, crossovers, n_passes=N_STAGES):
     return lv1, lv2
 
 
-def split_stage(src, lv1, lv2, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0):
-    """codebox_split.gen: returns the four outlets (out0 processed, high, mid, low), RGBA float32.
-    gains = (gain_low, gain_mid, gain_high)."""
+def split_stage(src, lv1, lv2, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0, norm=0.0):
+    """codebox_split.gen: returns the four outlets (out0 processed, low, mid, high: the dial order, 2026-11-26), RGBA float32.
+    gains = (gain_low, gain_mid, gain_high). norm >= 0.5 adds 0.5 to the mid and high outlets."""
     if float(bypass_gate) >= 0.5:
         return [src.astype(F32)] * 4
     gl, gm, gh = (F32(x) for x in gains)
@@ -317,17 +317,21 @@ def split_stage(src, lv1, lv2, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=
         o0 = np.clip(gh * hi + gm * mid + gl * low, F32(0.0), F32(1.0)).astype(F32)
     else:
         o0 = ((hi + mid) + low).astype(F32)
+    # The gains scale the band outlets in both modes (2026-11-26); mode only picks out0 (computed above from the raw bands)
+    hi, mid, low = (gh * hi).astype(F32), (gm * mid).astype(F32), (gl * low).astype(F32)
+    if float(norm) >= 0.5:
+        hi, mid = (hi + F32(0.5)).astype(F32), (mid + F32(0.5)).astype(F32)
     outs = []
-    for rgb in (o0, hi, mid, low):
+    for rgb in (o0, low, mid, hi):
         t = np.ones(src.shape[:2] + (4,), F32)
         t[..., :3] = rgb
         outs.append(t)
     return outs
 
 
-def crossover_a2(src, crossovers, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0, n_passes=N_STAGES):
-    """One frame of the shipped module: [out0, high, mid, low]."""
+def crossover_a2(src, crossovers, mode="split", gains=(1.0, 1.0, 1.0), bypass_gate=0.0, n_passes=N_STAGES, norm=0.0):
+    """One frame of the shipped module: [out0, low, mid, high]."""
     if float(bypass_gate) >= 0.5:
         return [src.astype(F32)] * 4
     lv1, lv2 = a2_ladder(src, crossovers, n_passes)
-    return split_stage(src, lv1, lv2, mode, gains, bypass_gate)
+    return split_stage(src, lv1, lv2, mode, gains, bypass_gate, norm)

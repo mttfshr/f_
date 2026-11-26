@@ -57,7 +57,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "high",
+					"comment": "low",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -73,7 +73,7 @@
 						0.6588235294117647,
 						1.0
 					],
-					"hint": "The finest detail: source minus the first blur. Signed float32, unclamped (negative where the pixel is darker than its surroundings); downstream char modules clip the negative half. Bypass: the source"
+					"hint": "The broad shapes: the second (coarsest) blur itself, the residual, times the Low gain in Split mode. Float32. Bypass: the source"
 				}
 			},
 			{
@@ -96,14 +96,14 @@
 						0.6588235294117647,
 						1.0
 					],
-					"hint": "Between the two crossovers: first blur minus second blur. Signed float32, unclamped. Bypass: the source"
+					"hint": "Between the two crossovers: first blur minus second blur. Times the Mid gain. Signed float32, unclamped; with Norm on, offset by +0.5. Bypass: the source"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-203",
 					"maxclass": "outlet",
-					"comment": "low",
+					"comment": "high",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -119,7 +119,7 @@
 						0.6588235294117647,
 						1.0
 					],
-					"hint": "The broad shapes: the second (coarsest) blur itself, the residual. Float32. Bypass: the source"
+					"hint": "The finest detail: source minus the first blur. Times the High gain. Signed float32, unclamped, +0.5 with Norm on (negative where the pixel is darker than its surroundings); downstream char modules clip the negative half. Bypass: the source"
 				}
 			},
 			{
@@ -147,8 +147,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 7,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -159,10 +160,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						439.0,
+						511.0,
 						22.0
 					],
-					"text": "route mode crossover_low crossover_high gain_low gain_mid gain_high"
+					"text": "route gain_low gain_mid gain_high mode crossover_low crossover_high norm_on"
 				}
 			},
 			{
@@ -1679,7 +1680,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_crossover split stage (T031, T050): the three signed bands and the processed outlet.\n// Reads the source, level 1 (blur at sigma_hm) and level 2 (blur at sigma_ml, the low band) on the three inlets.\n// high = source - level 1, mid = level 1 - level 2, low = level 2: signed, unclamped float32 (G6, G8), alpha 1 (FR-009).\n// Processed outlet: Split mode (mode 0) the sum high + mid + low, which telescopes to the source (FR-002);\n// EQ mode (mode 1) gain_high * high + gain_mid * mid + gain_low * low clamped to 0..1 (FR-006, G8).\n// Bypass: the source (all four channels) on every outlet (G14).\nParam mode(0.0);\nParam gain_low(1.0);\nParam gain_mid(1.0);\nParam gain_high(1.0);\nParam bypass_gate(0.0);\n\nhx = sample(in1, norm).x - sample(in2, norm).x;\nhy = sample(in1, norm).y - sample(in2, norm).y;\nhz = sample(in1, norm).z - sample(in2, norm).z;\nmx = sample(in2, norm).x - sample(in3, norm).x;\nmy = sample(in2, norm).y - sample(in3, norm).y;\nmz = sample(in2, norm).z - sample(in3, norm).z;\nlx = sample(in3, norm).x;\nly = sample(in3, norm).y;\nlz = sample(in3, norm).z;\n\nsumx = hx + mx + lx;\nsumy = hy + my + ly;\nsumz = hz + mz + lz;\neqx = clamp(gain_high * hx + gain_mid * mx + gain_low * lx, 0.0, 1.0);\neqy = clamp(gain_high * hy + gain_mid * my + gain_low * ly, 0.0, 1.0);\neqz = clamp(gain_high * hz + gain_mid * mz + gain_low * lz, 0.0, 1.0);\niseq = switch(mode >= 0.5, 1.0, 0.0);\nbyp = switch(bypass_gate >= 0.5, 1.0, 0.0);\n\nsr = sample(in1, norm).x;\nsg = sample(in1, norm).y;\nsb = sample(in1, norm).z;\nsa = sample(in1, norm).w;\n\nout1 = vec(switch(byp >= 0.5, sr, switch(iseq >= 0.5, eqx, sumx)), switch(byp >= 0.5, sg, switch(iseq >= 0.5, eqy, sumy)), switch(byp >= 0.5, sb, switch(iseq >= 0.5, eqz, sumz)), switch(byp >= 0.5, sa, 1.0));\nout2 = vec(switch(byp >= 0.5, sr, hx), switch(byp >= 0.5, sg, hy), switch(byp >= 0.5, sb, hz), switch(byp >= 0.5, sa, 1.0));\nout3 = vec(switch(byp >= 0.5, sr, mx), switch(byp >= 0.5, sg, my), switch(byp >= 0.5, sb, mz), switch(byp >= 0.5, sa, 1.0));\nout4 = vec(switch(byp >= 0.5, sr, lx), switch(byp >= 0.5, sg, ly), switch(byp >= 0.5, sb, lz), switch(byp >= 0.5, sa, 1.0));\n",
+									"code": "// f_crossover split stage (T031, T050): the three signed bands and the processed outlet.\n// Reads the source, level 1 (blur at sigma_hm) and level 2 (blur at sigma_ml, the low band) on the three inlets.\n// high = source - level 1, mid = level 1 - level 2, low = level 2: signed, unclamped float32 (G6, G8), alpha 1 (FR-009).\n// Processed outlet: Split mode (mode 0) the sum high + mid + low, which telescopes to the source (FR-002);\n// EQ mode (mode 1) gain_high * high + gain_mid * mid + gain_low * low clamped to 0..1 (FR-006, G8).\n// Outlet order follows the dials: out1 processed, out2 low, out3 mid, out4 high (changed 2026-11-26, Matt).\n// Norm (menu Param norm_on, 0 Off / 1 On; never name a Param `norm`, it is the sample() coordinate): adds 0.5 to the two signed band outlets (mid, high) so their negative half survives char\n// downstream; low is never negative and stays as it is. With Norm on the bands no longer sum to the input.\n// The three gains scale the band outlets (out2 low, out3 mid, out4 high) in BOTH modes. Mode only decides the processed\n// outlet: Split = the plain unscaled sum (the input), EQ = the scaled bands summed, clamped to 0..1 (Matt, 2026-11-26).\n// Bypass: the source (all four channels) on every outlet (G14).\nParam mode(0.0);\nParam gain_low(1.0);\nParam gain_mid(1.0);\nParam gain_high(1.0);\nParam norm_on(0.0);\nParam bypass_gate(0.0);\n\nhx = sample(in1, norm).x - sample(in2, norm).x;\nhy = sample(in1, norm).y - sample(in2, norm).y;\nhz = sample(in1, norm).z - sample(in2, norm).z;\nmx = sample(in2, norm).x - sample(in3, norm).x;\nmy = sample(in2, norm).y - sample(in3, norm).y;\nmz = sample(in2, norm).z - sample(in3, norm).z;\nlx = sample(in3, norm).x;\nly = sample(in3, norm).y;\nlz = sample(in3, norm).z;\n\nsumx = hx + mx + lx;\nsumy = hy + my + ly;\nsumz = hz + mz + lz;\neqx = clamp(gain_high * hx + gain_mid * mx + gain_low * lx, 0.0, 1.0);\neqy = clamp(gain_high * hy + gain_mid * my + gain_low * ly, 0.0, 1.0);\neqz = clamp(gain_high * hz + gain_mid * mz + gain_low * lz, 0.0, 1.0);\niseq = switch(mode >= 0.5, 1.0, 0.0);\nnofs = switch(norm_on >= 0.5, 0.5, 0.0);\nbyp = switch(bypass_gate >= 0.5, 1.0, 0.0);\n\nsr = sample(in1, norm).x;\nsg = sample(in1, norm).y;\nsb = sample(in1, norm).z;\nsa = sample(in1, norm).w;\n\nout1 = vec(switch(byp >= 0.5, sr, switch(iseq >= 0.5, eqx, sumx)), switch(byp >= 0.5, sg, switch(iseq >= 0.5, eqy, sumy)), switch(byp >= 0.5, sb, switch(iseq >= 0.5, eqz, sumz)), switch(byp >= 0.5, sa, 1.0));\nout2 = vec(switch(byp >= 0.5, sr, gain_low * lx), switch(byp >= 0.5, sg, gain_low * ly), switch(byp >= 0.5, sb, gain_low * lz), switch(byp >= 0.5, sa, 1.0));\nout3 = vec(switch(byp >= 0.5, sr, gain_mid * mx + nofs), switch(byp >= 0.5, sg, gain_mid * my + nofs), switch(byp >= 0.5, sb, gain_mid * mz + nofs), switch(byp >= 0.5, sa, 1.0));\nout4 = vec(switch(byp >= 0.5, sr, gain_high * hx + nofs), switch(byp >= 0.5, sg, gain_high * hy + nofs), switch(byp >= 0.5, sb, gain_high * hz + nofs), switch(byp >= 0.5, sa, 1.0));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2145,59 +2146,67 @@
 			{
 				"box": {
 					"id": "obj-20",
-					"maxclass": "live.menu",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Split: the processed outlet is high + mid + low, which equals the input. EQ: the processed outlet is the bands scaled by the three gains (clamped to 0 to 1). The band outlets are the same in both",
+					"hint": "Gain on the low band, a linear multiplier; scales its band outlet in both modes, and the band in the EQ composite (1 = unchanged, 0 = removed, 4 = four times)",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
-						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_crossover_split::mode",
+					"param_connect": "#0_crossover_split::gain_low",
 					"parameter_enable": 1,
 					"patching_rect": [
-						30.0,
+						46.5,
 						250.0,
-						60.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						52.0,
-						45.0,
-						15.0
+						4.0,
+						38.0,
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
-							"parameter_enum": [
-								"Split",
-								"EQ"
-							],
 							"parameter_initial": [
-								0.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "mode",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "gain_low",
+							"parameter_mmax": 4.0,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "mode",
-							"parameter_type": 2,
-							"parameter_unitstyle": 0
+							"parameter_modmode": 3,
+							"parameter_shortname": "gain_low",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "mode"
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "gain_low"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-21",
 					"maxclass": "attrui",
-					"attr": "mode",
+					"attr": "gain_low",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2233,9 +2242,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Mode",
+					"text": "Low",
 					"textjustification": 1,
-					"varname": "lbl_mode"
+					"varname": "lbl_gain_low"
 				}
 			},
 			{
@@ -2249,14 +2258,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Crossover between the low and mid bands, in cycles per frame width (a pattern with this many stripes across the frame is split half and half). The same value looks the same at any render size. The two crossovers are ordered if you cross them",
+					"hint": "Gain on the mid band, a linear multiplier; scales its band outlet in both modes, and the band in the EQ composite (1 = unchanged, 0 = removed, 4 = four times)",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_crossover_a0h::crossover_low",
+					"param_connect": "#0_crossover_split::gain_mid",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -2277,16 +2286,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								8.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "crossover_low",
-							"parameter_mmax": 128.0,
-							"parameter_mmin": 5.0,
+							"parameter_longname": "gain_mid",
+							"parameter_mmax": 4.0,
+							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_exponent": 2.0,
-							"parameter_shortname": "crossover_low",
+							"parameter_shortname": "gain_mid",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -2295,14 +2303,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "crossover_low"
+					"varname": "gain_mid"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-24",
 					"maxclass": "attrui",
-					"attr": "crossover_low",
+					"attr": "gain_mid",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2338,9 +2346,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Low X",
+					"text": "Mid",
 					"textjustification": 1,
-					"varname": "lbl_crossover_low"
+					"varname": "lbl_gain_mid"
 				}
 			},
 			{
@@ -2354,14 +2362,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Crossover between the mid and high bands, in cycles per frame width. Higher = finer detail counts as high band. Equal crossovers leave the mid band empty",
+					"hint": "Gain on the high band, a linear multiplier; scales its band outlet in both modes, and the band in the EQ composite (1 = unchanged, 0 = removed, 4 = four times). Above 1 sharpens",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_crossover_a0h::crossover_high",
+					"param_connect": "#0_crossover_split::gain_high",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -2382,16 +2390,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								32.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "crossover_high",
-							"parameter_mmax": 128.0,
-							"parameter_mmin": 5.0,
+							"parameter_longname": "gain_high",
+							"parameter_mmax": 4.0,
+							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_exponent": 2.0,
-							"parameter_shortname": "crossover_high",
+							"parameter_shortname": "gain_high",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -2400,14 +2407,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "crossover_high"
+					"varname": "gain_high"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-27",
 					"maxclass": "attrui",
-					"attr": "crossover_high",
+					"attr": "gain_high",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2443,75 +2450,67 @@
 						50.0,
 						18.0
 					],
-					"text": "High X",
+					"text": "High",
 					"textjustification": 1,
-					"varname": "lbl_crossover_high"
+					"varname": "lbl_gain_high"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "EQ mode: gain on the low band, a linear multiplier (1 = unchanged, 0 = removed, 2 = doubled)",
+					"hint": "Only the processed outlet differs. Split: the plain sum of the bands, which equals the input. EQ: the bands scaled by their gains and added, clamped to 0 to 1. The band outlets are scaled by their gains in both modes",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"outlettype": [
+						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_crossover_split::gain_low",
+					"param_connect": "#0_crossover_split::mode",
 					"parameter_enable": 1,
 					"patching_rect": [
-						262.5,
+						246.0,
 						250.0,
-						27.0,
-						43.0
+						60.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
 						100.0,
-						27.0,
-						43.0
+						45.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
+							"parameter_enum": [
+								"Split",
+								"EQ"
+							],
 							"parameter_initial": [
-								1.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "gain_low",
-							"parameter_mmax": 2.0,
+							"parameter_longname": "mode",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "gain_low",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_modmode": 0,
+							"parameter_shortname": "mode",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "gain_low"
+					"varname": "mode"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-30",
 					"maxclass": "attrui",
-					"attr": "gain_low",
+					"attr": "mode",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2542,80 +2541,67 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						1.5,
 						82.0,
 						50.0,
 						18.0
 					],
-					"text": "Low",
+					"text": "Mode",
 					"textjustification": 1,
-					"varname": "lbl_gain_low"
+					"varname": "lbl_mode"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "EQ mode: gain on the mid band, a linear multiplier (1 = unchanged, 0 = removed, 2 = doubled)",
+					"hint": "Crossover between the low and mid bands, in cycles per frame width (a pattern with this many stripes across the frame is split half and half). The same value looks the same at any render size. The two crossovers are ordered if you cross them",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_crossover_split::gain_mid",
+					"param_connect": "#0_crossover_a0h::crossover_low",
 					"parameter_enable": 1,
 					"patching_rect": [
-						334.5,
+						326.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						41.0,
+						56.0,
 						100.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								8.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "gain_mid",
-							"parameter_mmax": 2.0,
-							"parameter_mmin": 0.0,
+							"parameter_longname": "crossover_low",
+							"parameter_mmax": 128.0,
+							"parameter_mmin": 5.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "gain_mid",
+							"parameter_shortname": "crossover_low",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "gain_mid"
+					"varname": "crossover_low"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-33",
 					"maxclass": "attrui",
-					"attr": "gain_mid",
+					"attr": "crossover_low",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2646,80 +2632,67 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						29.5,
+						48.0,
 						82.0,
 						50.0,
 						18.0
 					],
-					"text": "Mid",
+					"text": "Low X",
 					"textjustification": 1,
-					"varname": "lbl_gain_mid"
+					"varname": "lbl_crossover_low"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "EQ mode: gain on the high band, a linear multiplier (1 = unchanged, 0 = removed, 2 = doubled). Above 1 sharpens",
+					"hint": "Crossover between the mid and high bands, in cycles per frame width. Higher = finer detail counts as high band. Equal crossovers leave the mid band empty",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_crossover_split::gain_high",
+					"param_connect": "#0_crossover_a0h::crossover_high",
 					"parameter_enable": 1,
 					"patching_rect": [
-						406.5,
+						398.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
+						96.0,
 						100.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								32.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "gain_high",
-							"parameter_mmax": 2.0,
-							"parameter_mmin": 0.0,
+							"parameter_longname": "crossover_high",
+							"parameter_mmax": 128.0,
+							"parameter_mmin": 5.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "gain_high",
+							"parameter_shortname": "crossover_high",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "gain_high"
+					"varname": "crossover_high"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-36",
 					"maxclass": "attrui",
-					"attr": "gain_high",
+					"attr": "crossover_high",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2750,19 +2723,115 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
+						88.0,
 						82.0,
 						50.0,
 						18.0
 					],
-					"text": "High",
+					"text": "High X",
 					"textjustification": 1,
-					"varname": "lbl_gain_high"
+					"varname": "lbl_crossover_high"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-38",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "On: adds 0.5 to the two signed band outlets (mid and high) so their negative half survives a char module downstream: 0.5 is zero detail. The low band is never negative and is left alone. With Norm on the bands no longer sum to the input",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_crossover_split::norm_on",
+					"parameter_enable": 1,
+					"patching_rect": [
+						462.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						136.0,
+						100.0,
+						45.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Off",
+								"On"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "norm_on",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "norm_on",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "norm_on"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-39",
+					"maxclass": "attrui",
+					"attr": "norm_on",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						467.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						133.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Norm",
+					"textjustification": 1,
+					"varname": "lbl_norm_on"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2790,7 +2859,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-42",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3045,11 +3114,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-38",
+						"obj-41",
 						0
 					],
 					"destination": [
-						"obj-39",
+						"obj-42",
 						0
 					]
 				}
@@ -3057,7 +3126,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3069,7 +3138,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3081,7 +3150,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3093,7 +3162,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3105,7 +3174,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3117,7 +3186,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3129,7 +3198,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3141,7 +3210,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3153,7 +3222,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3165,7 +3234,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3177,7 +3246,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3189,7 +3258,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3201,7 +3270,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -3493,139 +3562,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-56",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-58",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-61",
+						"obj-5",
 						0
 					]
 				}
@@ -3661,139 +3598,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-56",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-58",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-61",
+						"obj-5",
 						0
 					]
 				}
@@ -3865,7 +3670,139 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-61",
 						0
 					]
 				}
@@ -3898,6 +3835,174 @@
 				"patchline": {
 					"source": [
 						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -4413,33 +4518,38 @@
 		],
 		"parameters": {
 			"obj-20": [
-				"mode",
-				"mode",
+				"gain_low",
+				"gain_low",
 				0
 			],
 			"obj-23": [
-				"crossover_low",
-				"crossover_low",
+				"gain_mid",
+				"gain_mid",
 				0
 			],
 			"obj-26": [
-				"crossover_high",
-				"crossover_high",
+				"gain_high",
+				"gain_high",
 				0
 			],
 			"obj-29": [
-				"gain_low",
-				"gain_low",
+				"mode",
+				"mode",
 				0
 			],
 			"obj-32": [
-				"gain_mid",
-				"gain_mid",
+				"crossover_low",
+				"crossover_low",
 				0
 			],
 			"obj-35": [
-				"gain_high",
-				"gain_high",
+				"crossover_high",
+				"crossover_high",
+				0
+			],
+			"obj-38": [
+				"norm_on",
+				"norm_on",
 				0
 			],
 			"parameterbanks": {
