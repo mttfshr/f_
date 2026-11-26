@@ -3,11 +3,17 @@
 // high = source - level 1, mid = level 1 - level 2, low = level 2: signed, unclamped float32 (G6, G8), alpha 1 (FR-009).
 // Processed outlet: Split mode (mode 0) the sum high + mid + low, which telescopes to the source (FR-002);
 // EQ mode (mode 1) gain_high * high + gain_mid * mid + gain_low * low clamped to 0..1 (FR-006, G8).
+// Outlet order follows the dials: out1 processed, out2 low, out3 mid, out4 high (changed 2026-11-26, Matt).
+// Norm (menu Param norm_on, 0 Off / 1 On; never name a Param `norm`, it is the sample() coordinate): adds 0.5 to the two signed band outlets (mid, high) so their negative half survives char
+// downstream; low is never negative and stays as it is. With Norm on the bands no longer sum to the input.
+// The three gains scale the band outlets (out2 low, out3 mid, out4 high) in BOTH modes. Mode only decides the processed
+// outlet: Split = the plain unscaled sum (the input), EQ = the scaled bands summed, clamped to 0..1 (Matt, 2026-11-26).
 // Bypass: the source (all four channels) on every outlet (G14).
 Param mode(0.0);
 Param gain_low(1.0);
 Param gain_mid(1.0);
 Param gain_high(1.0);
+Param norm_on(0.0);
 Param bypass_gate(0.0);
 
 hx = sample(in1, norm).x - sample(in2, norm).x;
@@ -27,6 +33,7 @@ eqx = clamp(gain_high * hx + gain_mid * mx + gain_low * lx, 0.0, 1.0);
 eqy = clamp(gain_high * hy + gain_mid * my + gain_low * ly, 0.0, 1.0);
 eqz = clamp(gain_high * hz + gain_mid * mz + gain_low * lz, 0.0, 1.0);
 iseq = switch(mode >= 0.5, 1.0, 0.0);
+nofs = switch(norm_on >= 0.5, 0.5, 0.0);
 byp = switch(bypass_gate >= 0.5, 1.0, 0.0);
 
 sr = sample(in1, norm).x;
@@ -35,6 +42,6 @@ sb = sample(in1, norm).z;
 sa = sample(in1, norm).w;
 
 out1 = vec(switch(byp >= 0.5, sr, switch(iseq >= 0.5, eqx, sumx)), switch(byp >= 0.5, sg, switch(iseq >= 0.5, eqy, sumy)), switch(byp >= 0.5, sb, switch(iseq >= 0.5, eqz, sumz)), switch(byp >= 0.5, sa, 1.0));
-out2 = vec(switch(byp >= 0.5, sr, hx), switch(byp >= 0.5, sg, hy), switch(byp >= 0.5, sb, hz), switch(byp >= 0.5, sa, 1.0));
-out3 = vec(switch(byp >= 0.5, sr, mx), switch(byp >= 0.5, sg, my), switch(byp >= 0.5, sb, mz), switch(byp >= 0.5, sa, 1.0));
-out4 = vec(switch(byp >= 0.5, sr, lx), switch(byp >= 0.5, sg, ly), switch(byp >= 0.5, sb, lz), switch(byp >= 0.5, sa, 1.0));
+out2 = vec(switch(byp >= 0.5, sr, gain_low * lx), switch(byp >= 0.5, sg, gain_low * ly), switch(byp >= 0.5, sb, gain_low * lz), switch(byp >= 0.5, sa, 1.0));
+out3 = vec(switch(byp >= 0.5, sr, gain_mid * mx + nofs), switch(byp >= 0.5, sg, gain_mid * my + nofs), switch(byp >= 0.5, sb, gain_mid * mz + nofs), switch(byp >= 0.5, sa, 1.0));
+out4 = vec(switch(byp >= 0.5, sr, gain_high * hx + nofs), switch(byp >= 0.5, sg, gain_high * hy + nofs), switch(byp >= 0.5, sb, gain_high * hz + nofs), switch(byp >= 0.5, sa, 1.0));

@@ -100,7 +100,7 @@
 						270.0,
 						150.0
 					],
-					"text": "External Control Messages\n\nmode [0 – 1] Split, EQ\ncrossover_low [4.0 – 128.0]\ncrossover_high [4.0 – 128.0]\ngain_low [0.0 – 2.0]\ngain_mid [0.0 – 2.0]\ngain_high [0.0 – 2.0]",
+					"text": "External Control Messages\n\nmode [0 – 1] Split, EQ\ncrossover_low [5.0 – 128.0]\ncrossover_high [5.0 – 128.0]\ngain_low [0.0 – 4.0]\ngain_mid [0.0 – 4.0]\ngain_high [0.0 – 4.0]\nnorm_on [0 – 1] Off, On",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -129,7 +129,7 @@
 						270.0,
 						260.0
 					],
-					"text": "Inlets and outlets\n\nIn 0: the source texture.\n\nOut 0: processed. Split: high + mid + low, which equals the input. EQ: the bands times their gains, clamped 0 to 1.\nOut 1: high, the fine detail. Signed.\nOut 2: mid. Signed.\nOut 3: low, the broad shapes.\n\nOut 1 and out 2 hold negative values; char modules downstream (vs_vca, vs_mixer_3) clip them. Bypass puts the source on every outlet.",
+					"text": "Inlets and outlets\n\nIn 0: the source texture.\n\nOut 0: processed. Split: high + mid + low, which equals the input. EQ: the bands times their gains, clamped 0 to 1.\nOut 1: low, the broad shapes.\nOut 2: mid. Signed.\nOut 3: high, the fine detail. Signed.\n\nThe Low, Mid and High dials scale out 1, 2 and 3 in both modes (gain 0 to 4). Out 2 and out 3 hold negative values; char modules downstream (vs_vca, vs_mixer_3) clip them, unless Norm is On, which adds 0.5 to both. Bypass puts the source on every outlet.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -325,7 +325,7 @@
 						420.0,
 						200.0
 					],
-					"text": "What it is for\n\nPull an image apart by the size of its features: fine texture in the high band, shapes in the mid, broad light and color in the low. Two dials set where the splits fall, in cycles per frame width, so the look is the same at any render size. Split mode gives the input back unchanged; EQ mode turns each band up or down: cut High to soften, boost it to sharpen, cut Low to flatten. Take the band outlets to drive other modules with just the detail or just the shapes (they are float32 and signed).",
+					"text": "What it is for\n\nPull an image apart by the size of its features: fine texture in the high band, shapes in the mid, broad light and color in the low. Two dials set where the splits fall, in cycles per frame width, so the look is the same at any render size. Each dial turns its band outlet up or down; Mode only picks out 0: Split gives the input back unchanged, EQ sums the scaled bands: cut High to soften, boost it to sharpen, cut Low to flatten. Take the band outlets to drive other modules with just the detail or just the shapes (they are float32 and signed).",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

@@ -65,8 +65,8 @@ def blur_params(w, h, lo, hi, bypass=0.0):
     return {"crossover_low": lo, "crossover_high": hi, "width": float(w), "height": float(h), "bypass_gate": bypass}
 
 
-def split_params(mode=0.0, gl=1.0, gm=1.0, gh=1.0, bypass=0.0):
-    return {"mode": mode, "gain_low": gl, "gain_mid": gm, "gain_high": gh, "bypass_gate": bypass}
+def split_params(mode=0.0, gl=1.0, gm=1.0, gh=1.0, bypass=0.0, norm=0.0):
+    return {"mode": mode, "norm_on": norm, "gain_low": gl, "gain_mid": gm, "gain_high": gh, "bypass_gate": bypass}
 
 
 def noise_tex(seed, h=H, w=W):
@@ -170,18 +170,18 @@ def test_chain_matches_mirror_and_sums():
     src = noise_tex(21)
     outs, (lv1, lv2) = gpu_module(src, 4.0, 16.0)
     want = m.crossover_a2(src, (4.0, 16.0))
-    for k, name in enumerate(("out0", "high", "mid", "low")):
+    for k, name in enumerate(("out0", "low", "mid", "high")):
         e = err(outs[k], want[k])
         note(f"{name} GPU vs mirror (abs)", e)
         check(f"{name} vs mirror (abs)", e, TOL_CHAIN)
     check("out0 == source (abs)", err(outs[0], src), TOL_SUM)
-    sm = outs[1][..., :3] + outs[2][..., :3] + outs[3][..., :3]
+    sm = outs[3][..., :3] + outs[2][..., :3] + outs[1][..., :3]
     check("high + mid + low == source (abs)", float(np.abs(sm - src[..., :3]).max()), TOL_SUM)
-    check("high is signed float32 (a negative value reads back)", 0.0 if float(outs[1][..., :3].min()) < -0.05 else 1.0, 0.0)
+    check("high is signed float32 (a negative value reads back)", 0.0 if float(outs[3][..., :3].min()) < -0.05 else 1.0, 0.0)
     check("alpha 1 on every outlet", max(float(np.abs(o[..., 3] - 1.0).max()) for o in outs), 0.0)
     exact_b, exact_low = m.ladder(src, (4.0, 16.0))
-    note("GPU high vs the exact-Gaussian mirror (abs)", err(outs[1], np.concatenate([exact_b[0], src[..., 3:]], axis=-1)))
-    note("GPU low vs the exact-Gaussian mirror (abs)", err(outs[3], np.concatenate([exact_low, src[..., 3:]], axis=-1)))
+    note("GPU high vs the exact-Gaussian mirror (abs)", err(outs[3], np.concatenate([exact_b[0], src[..., 3:]], axis=-1)))
+    note("GPU low vs the exact-Gaussian mirror (abs)", err(outs[1], np.concatenate([exact_low, src[..., 3:]], axis=-1)))
 
 
 def test_flat_frame_and_edges():
@@ -189,9 +189,9 @@ def test_flat_frame_and_edges():
     largest radius this size allows (dials 4 / 4: sigma_hm = sigma_ml = 4.7 px on 128 px, equal dials, empty mid)."""
     src = flat_tex(0.37)
     outs, _ = gpu_module(src, 4.0, 4.0)
-    check("flat: high == 0 (abs)", float(np.abs(outs[1][..., :3]).max()), TOL_SUM)
+    check("flat: high == 0 (abs)", float(np.abs(outs[3][..., :3]).max()), TOL_SUM)
     check("flat: mid == 0 (abs)", float(np.abs(outs[2][..., :3]).max()), TOL_SUM)
-    check("flat: low == frame, border included (abs)", err(outs[3], src), 2e-6)
+    check("flat: low == frame, border included (abs)", err(outs[1], src), 2e-6)
 
 
 def test_edge_impulse_keeps_its_energy():
@@ -200,7 +200,7 @@ def test_edge_impulse_keeps_its_energy():
     src = flat_tex(0.0)
     src[H // 2, 1, :3] = 1.0
     outs, _ = gpu_module(src, 4.0, 16.0)
-    low_sum = float(outs[3][..., 0].astype(np.float64).sum())
+    low_sum = float(outs[1][..., 0].astype(np.float64).sum())
     note("low band sum", low_sum)
     check("energy kept at the mirror edge (rel)", abs(low_sum - 1.0), 5e-3)
 
@@ -218,7 +218,7 @@ def test_grating_splits_between_bands():
     for cycles, low_min, high_min in ((1.0, 0.9, None), (4.0, None, None), (32.0, None, 0.9)):
         src = grating_tex(cycles, amp=0.25)
         outs, _ = gpu_module(src, 4.0, 16.0)
-        a_low, a_mid, a_high = amp(outs[3], cycles) / 0.25, amp(outs[2], cycles) / 0.25, amp(outs[1], cycles) / 0.25
+        a_low, a_mid, a_high = amp(outs[1], cycles) / 0.25, amp(outs[2], cycles) / 0.25, amp(outs[3], cycles) / 0.25
         note(f"{cycles} cycles: low / mid / high amplitude fractions", f"{a_low:.4f} {a_mid:.4f} {a_high:.4f}")
         if cycles == 4.0:
             check("4 cycles at the low crossover: low band is half (abs)", abs(a_low - 0.5), 0.02)
@@ -238,7 +238,7 @@ def _round_and_size(w, h, lo, hi):
     src = flat_tex(0.0, h, w)
     src[h // 2, w // 2, :3] = 1.0
     outs, _ = gpu_module(src, lo, hi)
-    low = outs[3][..., 0].astype(np.float64)
+    low = outs[1][..., 0].astype(np.float64)
     tot = low.sum()
     yy, xx = np.mgrid[0:h, 0:w]
     sx = math.sqrt(((xx - w // 2) ** 2 * low).sum() / tot)
@@ -251,7 +251,7 @@ def _round_and_size(w, h, lo, hi):
     gr = grating_tex(lo, h, w, amp=0.25)
     g_outs, _ = gpu_module(gr, lo, hi)
     nxs = (np.arange(w, dtype=np.float64) + 0.5) / w
-    row = g_outs[3][h // 2, :, 0].astype(np.float64)
+    row = g_outs[1][h // 2, :, 0].astype(np.float64)
     a_low = 2.0 * abs(np.mean((row - row.mean()) * np.exp(-2j * np.pi * lo * nxs))) / 0.25
     note(f"{w}x{h}: grating at the low crossover, low-band fraction", a_low)
     check(f"{w}x{h}: half at the crossover (abs)", abs(a_low - 0.5), 0.02)
@@ -277,6 +277,23 @@ def test_split_modes():
     ref = m.split_stage
     sp = run_split(src, lv1, lv2, mode=0.0)
     check("split sum (abs)", err(sp[0], ref(src, lv1, lv2)[0]), TOL_SUM)
+    spg = run_split(src, lv1, lv2, mode=0.0, gl=0.5, gm=2.0, gh=3.0)
+    rg = ref(src, lv1, lv2, "split", (0.5, 2.0, 3.0))
+    check("Split gains scale the band outlets (abs)", max(err(spg[i], rg[i]) for i in (1, 2, 3)), TOL_SUM)
+    check("Split gains leave out0 the plain sum", err(spg[0], sp[0]), TOL_EXACT)
+    spn = run_split(src, lv1, lv2, mode=0.0, norm=1.0)
+    rn = ref(src, lv1, lv2, "split", (1, 1, 1), 0.0, 1.0)
+    check("Norm on: low untouched, mid and high +0.5 (abs)", max(err(spn[i], rn[i]) for i in (1, 2, 3)), TOL_SUM)
+    # Regression (2026-11-26): the Param was once named `norm`, the sample() coordinate, so the +0.5 landed on the right half only.
+    # The offset must be uniform: min and max of (Norm on - Norm off) are both 0.5, and the same on the left and right halves.
+    for nm, k in (("mid", 2), ("high", 3)):
+        d = spn[k][..., :3].astype(np.float64) - sp[k][..., :3].astype(np.float64)
+        wd = d.shape[1]
+        check(f"Norm on: {nm} offset is 0.5 everywhere, min (abs)", abs(float(d.min()) - 0.5), TOL_SUM)
+        check(f"Norm on: {nm} offset is 0.5 everywhere, max (abs)", abs(float(d.max()) - 0.5), TOL_SUM)
+        check(f"Norm on: {nm} left half offset (abs)", abs(float(d[:, : wd // 2].mean()) - 0.5), TOL_SUM)
+        check(f"Norm on: {nm} right half offset (abs)", abs(float(d[:, wd // 2 :].mean()) - 0.5), TOL_SUM)
+    check("Norm on: low equals Norm off (abs)", err(spn[1], sp[1]), TOL_EXACT)
     eq1 = run_split(src, lv1, lv2, mode=1.0)
     check("EQ gains 1 (abs)", err(eq1[0], ref(src, lv1, lv2, "eq")[0]), TOL_SUM)
     eq_h0 = run_split(src, lv1, lv2, mode=1.0, gh=0.0)
@@ -285,8 +302,10 @@ def test_split_modes():
     check("EQ gain_mid 0 (abs)", err(eq_m0[0], ref(src, lv1, lv2, "eq", (1, 0, 1))[0]), TOL_SUM)
     eq_h2 = run_split(src, lv1, lv2, mode=1.0, gh=2.0, gl=2.0, gm=2.0)
     check("EQ gain 2: out0 clamped to <= 1", 0.0 if float(eq_h2[0][..., :3].max()) <= 1.0 else 1.0, 0.0)
-    check("EQ gain 2: bands unclamped and equal to Split's", err(eq_h2[1], sp[1]), TOL_EXACT)
-    check("EQ high band is signed", 0.0 if float(eq_h2[1][..., :3].min()) < 0.0 else 1.0, 0.0)
+    check("EQ gain 2: bands scaled like Split's, unclamped", err(eq_h2[3], ref(src, lv1, lv2, "eq", (2, 2, 2))[3]), TOL_SUM)
+    spg2 = run_split(src, lv1, lv2, mode=0.0, gh=2.0, gl=2.0, gm=2.0)
+    check("Bands identical in Split and EQ at the same gains", max(err(spg2[i], eq_h2[i]) for i in (1, 2, 3)), TOL_EXACT)
+    check("EQ high band is signed", 0.0 if float(eq_h2[3][..., :3].min()) < 0.0 else 1.0, 0.0)
 
 
 def test_no_frame_lag_a_b_a():
@@ -298,10 +317,10 @@ def test_no_frame_lag_a_b_a():
     got = [gpu_module(f, lo, hi)[0] for f in frames]
     for i, f in enumerate(frames):
         want = m.crossover_a2(f, (lo, hi))
-        for k, name in enumerate(("out0", "high", "mid", "low")):
+        for k, name in enumerate(("out0", "low", "mid", "high")):
             check(f"frame {i} {name} == mirror of frame {i} (abs)", err(got[i][k], want[k]), TOL_CHAIN)
-    check("frame 1 low differs from frame 0 low", 0.0 if err(got[1][3], got[0][3]) > 1e-3 else 1.0, 0.0)
-    check("frame 2 low == frame 0 low (abs)", err(got[2][3], got[0][3]), TOL_EXACT)
+    check("frame 1 low differs from frame 0 low", 0.0 if err(got[1][1], got[0][1]) > 1e-3 else 1.0, 0.0)
+    check("frame 2 low == frame 0 low (abs)", err(got[2][1], got[0][1]), TOL_EXACT)
 
 
 def test_split_bypass_and_alpha():

@@ -47,35 +47,39 @@ patcher = {
         {"comment": "processed",
          "hint": "Split: high + mid + low, which equals the input. EQ: the three bands scaled by their gains and added, "
                  "clamped to 0 to 1. Bypass: the source"},
-        {"comment": "high", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
-         "hint": "The finest detail: source minus the first blur. Signed float32, unclamped (negative where the pixel is "
-                 "darker than its surroundings); downstream char modules clip the negative half. Bypass: the source"},
-        {"comment": "mid", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
-         "hint": "Between the two crossovers: first blur minus second blur. Signed float32, unclamped. Bypass: the source"},
         {"comment": "low", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
-         "hint": "The broad shapes: the second (coarsest) blur itself, the residual. Float32. Bypass: the source"},
+         "hint": "The broad shapes: the second (coarsest) blur itself, the residual, times the Low gain in Split mode. Float32. Bypass: the source"},
+        {"comment": "mid", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
+         "hint": "Between the two crossovers: first blur minus second blur. Times the Mid gain. Signed float32, unclamped; with Norm on, offset by +0.5. Bypass: the source"},
+        {"comment": "high", "color": [0.6196078431372549, 0.9529411764705882, 0.6588235294117647, 1.0],
+         "hint": "The finest detail: source minus the first blur. Times the High gain. Signed float32, unclamped, +0.5 with Norm on (negative where the pixel is "
+                 "darker than its surroundings); downstream char modules clip the negative half. Bypass: the source"},
     ],
 
     "params": [
+        {"name": "gain_low", "type": "float", "min": 0.0, "max": 4.0, "default": 1.0, "label": "Low",
+         "hint": "Gain on the low band, a linear multiplier; scales its band outlet in both modes, and the band in the EQ composite (1 = unchanged, 0 = removed, 4 = four times)"},
+        {"name": "gain_mid", "type": "float", "min": 0.0, "max": 4.0, "default": 1.0, "label": "Mid",
+         "hint": "Gain on the mid band, a linear multiplier; scales its band outlet in both modes, and the band in the EQ composite (1 = unchanged, 0 = removed, 4 = four times)"},
+        {"name": "gain_high", "type": "float", "min": 0.0, "max": 4.0, "default": 1.0, "label": "High",
+         "hint": "Gain on the high band, a linear multiplier; scales its band outlet in both modes, and the band in the EQ composite (1 = unchanged, 0 = removed, 4 = four times). "
+                 "Above 1 sharpens"},
         {"name": "mode", "type": "menu", "options": ["Split", "EQ"], "default": 0, "label": "Mode",
-         "hint": "Split: the processed outlet is high + mid + low, which equals the input. EQ: the processed outlet is "
-                 "the bands scaled by the three gains (clamped to 0 to 1). The band outlets are the same in both"},
+         "hint": "Only the processed outlet differs. Split: the plain sum of the bands, which equals the input. EQ: the bands "
+                 "scaled by their gains and added, clamped to 0 to 1. The band outlets are scaled by their gains in both modes"},
         {"name": "crossover_low", "type": "float", "min": 5.0, "max": 128.0, "default": 8.0, "exponent": 2.0,
-         "label": "Low X", "pix_target": _BLUR_IDS, "pix_shared_attrui": True,
+         "label": "Low X", "widget": "numbox", "pix_target": _BLUR_IDS, "pix_shared_attrui": True,
          "hint": "Crossover between the low and mid bands, in cycles per frame width (a pattern with this many stripes "
                  "across the frame is split half and half). The same value looks the same at any render size. "
                  "The two crossovers are ordered if you cross them"},
         {"name": "crossover_high", "type": "float", "min": 5.0, "max": 128.0, "default": 32.0, "exponent": 2.0,
-         "label": "High X", "pix_target": _BLUR_IDS, "pix_shared_attrui": True,
+         "label": "High X", "widget": "numbox", "pix_target": _BLUR_IDS, "pix_shared_attrui": True,
          "hint": "Crossover between the mid and high bands, in cycles per frame width. Higher = finer detail counts "
                  "as high band. Equal crossovers leave the mid band empty"},
-        {"name": "gain_low", "type": "float", "min": 0.0, "max": 2.0, "default": 1.0, "label": "Low",
-         "hint": "EQ mode: gain on the low band, a linear multiplier (1 = unchanged, 0 = removed, 2 = doubled)"},
-        {"name": "gain_mid", "type": "float", "min": 0.0, "max": 2.0, "default": 1.0, "label": "Mid",
-         "hint": "EQ mode: gain on the mid band, a linear multiplier (1 = unchanged, 0 = removed, 2 = doubled)"},
-        {"name": "gain_high", "type": "float", "min": 0.0, "max": 2.0, "default": 1.0, "label": "High",
-         "hint": "EQ mode: gain on the high band, a linear multiplier (1 = unchanged, 0 = removed, 2 = doubled). "
-                 "Above 1 sharpens"},
+        {"name": "norm_on", "type": "menu", "options": ["Off", "On"], "default": 0, "label": "Norm",
+         "hint": "On: adds 0.5 to the two signed band outlets (mid and high) so their negative half survives a char module "
+                 "downstream: 0.5 is zero detail. The low band is never negative and is left alone. With Norm on the bands "
+                 "no longer sum to the input"},
         {"name": "bypass", "type": "bypass"},
 
         # Driven by Vsynth's render size (`render_dim`), by the bypass jsui
@@ -111,11 +115,13 @@ patcher = {
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "gain_low.ctl": {"presentation_rect": [4.0, 100.0, 27.0, 43.0]},
-    "gain_low.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
-    "gain_mid.ctl": {"presentation_rect": [41.0, 100.0, 27.0, 43.0]},
-    "gain_mid.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
-    "gain_high.ctl": {"presentation_rect": [78.0, 100.0, 27.0, 43.0]},
-    "gain_high.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
+    "mode.ctl": {"presentation_rect": [4.0, 100.0, 45.0, 15.0]},
+    "mode.label": {"presentation_rect": [1.5, 82.0, 50.0, 18.0]},
+    "crossover_low.ctl": {"presentation_rect": [56.0, 100.0, 34.0, 15.0]},
+    "crossover_low.label": {"presentation_rect": [48.0, 82.0, 50.0, 18.0]},
+    "crossover_high.ctl": {"presentation_rect": [96.0, 100.0, 34.0, 15.0]},
+    "crossover_high.label": {"presentation_rect": [88.0, 82.0, 50.0, 18.0]},
+    "norm_on.ctl": {"presentation_rect": [136.0, 100.0, 45.0, 15.0]},
+    "norm_on.label": {"presentation_rect": [133.5, 82.0, 50.0, 18.0]},
 }
 # END overrides
