@@ -8,7 +8,7 @@ measured._
 run, and every cost figure is a quote of a doc or is labeled *(inferred)*. External claims are labeled
 *(external)* with a source in "Sources". Sibling notes: `dspless_control_modules.md`; sibling specs in progress
 elsewhere (not read, not edited): `.specify/stable/f_dynamics/` (A), `.specify/f_wavetable/` (B),
-`.specify/f_crossover/` (C), `.specify/f_vf_resonate/` (D).
+`.specify/stable/f_crossover/` (C), `.specify/f_vf_resonate/` (D).
 
 ## The frame
 
@@ -367,7 +367,7 @@ exists.
    reads; a direct DFT is two passes per direction. That trade is the repo's existing decision, not reopened here.
    The `jit.gl.pass` / JXP route (`docs/max-reference/jit_gl_pass_architecture.md`) is a possible home for a
    multi-pass FFT but was not used for any module; I did not look further.
-2. **A spatial band split** is idea C; its draft spec is `.specify/f_crossover/spec.md` (committed 2026-11-24; this note was
+2. **A spatial band split** is idea C; its draft spec is `.specify/stable/f_crossover/spec.md` (committed 2026-11-24; this note was
    written before it and does not rely on it). Section 1 depends on its output contract (float32? packed bands? pyramid or full resolution?). Section 2
    and 3 do not.
 3. **Max's own FFT.** `jit.fft` (CPU, any size, 2-plane float32/float64) and v8 `MaxFFT2D`: see "Facts". Both

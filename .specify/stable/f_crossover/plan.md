@@ -1,7 +1,7 @@
 # Implementation Plan: f_crossover
 
 **Date**: 2026-11-25
-**Spec**: .specify/f_crossover/spec.md
+**Spec**: .specify/stable/f_crossover/spec.md
 
 Written offline by Claude from the spec only. **Since 2026-11-25 the open gates have recommendations in `tasks.md` ("Decisions"), CONFIRMED by Matt on 2026-11-25; where the wording below says "proposed" and that table differs, the table wins.** Originally: **open gates stay open**: G3b, G9 to G19 are Matt's or Phase 0's to decide; this plan says "proposed" where it leans on a spec proposal. Nothing was run in Max. The Vsynth facts below (`vs_2xblur` and friends) are the spec's offline reads of installed patcher JSON, not re-read here.
 

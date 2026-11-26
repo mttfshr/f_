@@ -56,7 +56,7 @@ Level 1 blurs by sigma_hm; level 2 cascades by sqrt(sigma_ml^2 - sigma_hm^2) (G1
 
 ## Reading the numbers
 
-Decision rule (`.specify/f_crossover/tasks.md`, Spike rule): the scheme with the fewest reads whose
+Decision rule (`.specify/stable/f_crossover/tasks.md`, Spike rule): the scheme with the fewest reads whose
 error is at most 2e-3 from sigma 1 px to 90 px (the 4-cycle value at 1920 wide), soft ceiling 256 reads
 per pixel for the whole ladder (inferred; GPU cost unmeasured, so reported, not failed).
 

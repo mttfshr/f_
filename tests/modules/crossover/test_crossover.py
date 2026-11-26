@@ -1,6 +1,6 @@
 """
 test_crossover.py -- tier-1 NumPy mirror tests for the future f_crossover
-module (.specify/f_crossover/spec.md). The module has no codebox yet; the
+module (.specify/stable/f_crossover/spec.md). The module has no codebox yet; the
 mirror (crossover_mirror.py) is the stage design the Phase 1 author translates.
 
 Ground truth is independent of the mirror:

@@ -142,7 +142,7 @@ def main():
             row.append(2 * (r1 + r2))
         out.append(f"| {width} | {lo} | {hi} | {shm:.1f} | {sml:.1f} | {ex:.1f} | {row[0]} | {row[1]} | {row[2]} | {row[3]} |")
     out += ["", "## Reading the numbers", "",
-            "Decision rule (`.specify/f_crossover/tasks.md`, Spike rule): the scheme with the fewest reads whose",
+            "Decision rule (`.specify/stable/f_crossover/tasks.md`, Spike rule): the scheme with the fewest reads whose",
             "error is at most 2e-3 from sigma 1 px to 90 px (the 4-cycle value at 1920 wide), soft ceiling 256 reads",
             "per pixel for the whole ladder (inferred; GPU cost unmeasured, so reported, not failed).", "",
             "- **B wide** is accurate (grating error at most 5.4e-4 up to sigma 90, 1.6e-3 at 180) but needs 884 to 3060",

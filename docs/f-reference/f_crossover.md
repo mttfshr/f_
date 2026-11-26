@@ -2,7 +2,7 @@
 
 Splits an image by spatial frequency, the way an audio crossover splits a signal: a **high** band (fine detail), a **mid** band and a **low** band (broad shapes). In **Split** mode the processed outlet is their sum, which equals the input; in **EQ** mode it is the three bands scaled by a gain each, clamped to 0 to 1. It is a forward chain with no frame delay.
 
-Written 2026-11-25 (Claude, offline) from `src/f_crossover/{definition.py,stages.py,codebox_blur.gen,codebox_split.gen}`, `.specify/f_crossover/` and the bench logs under "Status". Not looked at in Max yet.
+Written 2026-11-25 (Claude, offline) from `src/f_crossover/{definition.py,stages.py,codebox_blur.gen,codebox_split.gen}`, `.specify/stable/f_crossover/` and the bench logs under "Status". Not looked at in Max yet.
 
 ## Inputs and outputs
 
