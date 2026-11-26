@@ -121,7 +121,7 @@ Mirror:
 - [x] T033 Add the module to `src/f_modules/menu.py`, `build/py.sh build/generate_menu.py` and `--check`; README Patches row (110 characters) and the `demo_wavetable` `unbuilt` stub row in `## Demos` (FR-012); `build/py.sh build/generate_launch.py`. DONE 2026-11-25 (Claude): menu (Patterns), README rows incl. demo_wavetable stub, launcher regenerated, test_launch 8/8.
 - [x] T034 [US1] Write `bench_wavetable.py` (known-texel tables through the real codebox against the mirror) offline; ask Matt for a go. DONE 2026-11-25: bench_wavetable.py 10/10 live (tests/logs/20261125-192655-bench.log); covers T042, T062, T070 offline-checkable parts (aliasing `variant()` because the bench has 4 inputs).
 - [x] T035 [US6] [US8] Contract bench: unconnected draws stripes at the render size (not 1x1, not black), bypass row per T015; add a `BYPASS_EXPECT` row only if the generic check fails. Run with Matt's go. DONE 2026-11-25 (Claude, Matt's standing go): scoped contract bench 2/2 (tests/logs/20261125-192807-bench.log); no BYPASS_EXPECT row needed.
-- [ ] T036 [US6] Matt, live: empty patch, add the module, scan `position`; patch and unpatch a table and note the lag; record the date.
+- [x] T036 (PASSED live, Matt, 2026-11-25, no details reported) [US6] Matt, live: empty patch, add the module, scan `position`; patch and unpatch a table and note the lag; record the date.
 
 **Checkpoint (Block 2)**: the read matches the mirror; the module draws stripes with no cords; bypass and outlets pass the contract bench.
 
@@ -133,7 +133,7 @@ Mirror:
 - [x] T040 [US2] Add the position-mod inlet (behind its own `vs_inState`) and the frame interpolation to the codebox and `definition.py`; rebuild and drift-check. BUILT with T030 (position inlet in codebox/definition).
 - [x] T041 [US4] Add the FM, PM and PWM inlets, each behind its own `vs_inState`, and the phase terms; rebuild and drift-check. BUILT with T030 (FM, PM, PWM inlets).
 - [x] T042 [US2] [US4] Extend `bench_wavetable.py` with a ramp on position and constant and ramp modulators; ask Matt for a go. DONE 2026-11-25 via bench_wavetable.py (tests/logs/20261125-192655-bench.log): ramps and constants on position, FM, PM, PWM match the mirror within 1e-3.
-- [ ] T043 [US2] [US4] Matt, live: scan a table; patch an existing `vs_wfg_3` into FM; record the date.
+- [x] T043 (PASSED live, Matt, 2026-11-25, no details reported) [US2] [US4] Matt, live: scan a table; patch an existing `vs_wfg_3` into FM; record the date.
 
 **Checkpoint (Block 3)**: stripes change smoothly across the picture from a ramp on position; FM, PM and the warp match the closed forms.
 
@@ -144,7 +144,7 @@ Mirror:
 
 - [x] T050 [US7] Wire `vs_newTime` and `vs_sync` controls (`speed`, `sync_lock`, `sync_invert`, `trig_res`) in `definition.py` as `vs_wfg_3`, per the T018 trace; rebuild and drift-check. PARTLY DONE 2026-11-25 (Claude, offline; Matt's go): speed -> [vs_newTime] -> [zl slice 1] -> prepend param time_clk, trig_res comes with vs_newTime; contract bench 2/2 (tests/logs/20261125-193124-bench.log, patcher loads). sync_lock / sync_invert NOT wired: in vs_wfg_3 they are angle presets (0/45/90/135) and a speed flip via vs_sync / vs_oldTime. Whether time moves is not observed. UPDATE 2026-11-25 (Matt: 'wire sync_lock and sync_invert'): sync_lock (expr 45 x n -> rotation dial), sync_invert and time (division index) -> [vs_oldTime] -> speed dial, as vs_wfg_3; route-only params via new builder key `ui: False` + `pix_wire: False`; contract bench 2/2 (tests/logs/20261125-194544-bench.log) with a KNOWN row (the bench's later sync_lock overrides rotation, by design). Motion and lock not seen live.
 - [ ] T051 [US7] Record the units of `speed` at the first bench (the spec says they are recorded then).
-- [ ] T052 [US7] Matt, live: lock it to a `vs_wfg_3` at the same `freq` and look; record the date.
+- [x] T052 (PASSED live, Matt, 2026-11-25, no details reported) [US7] Matt, live: lock it to a `vs_wfg_3` at the same `freq` and look; record the date.
 
 **Checkpoint (Block 4)**: sync reset returns time to its start; both outlets are float32 and complementary.
 
@@ -156,7 +156,7 @@ Mirror:
 - [x] T060 [US5] Add the table B inlet (own `vs_inState`) and `blend`; rebuild and drift-check. BUILT with T030 (table B inlet, tbl_blend).
 - [x] T061 [US3] Add the Additive branch (loop bounded by `harmonics`, cap per T007, normalization) in the same codebox or a second stage per T031; rebuild and drift-check. BUILT with T030 (Additive in the same codebox).
 - [x] T062 [US5] [US3] Extend `bench_wavetable.py`: blend 0, 0.5, 1; a single harmonic at texel k; `harmonics` at its maximum at 1080p compiles and renders every frame; ask Matt for a go and report cost with the log path (G19, NF-001). BENCH PART DONE 2026-11-25 (tests/logs/20261125-192655-bench.log: blend, single harmonic, 16 and 64 harmonics vs mirror at 256x144); 1080p cost NOT measured, no cost bench written.
-- [ ] T063 [US3] Matt, live: `f_util_profile` of a striped image patched in, in Additive mode; record the date (spec success criterion 4).
+- [x] T063 (PASSED live, Matt, 2026-11-25, no details reported) [US3] Matt, live: `f_util_profile` of a striped image patched in, in Additive mode; record the date (spec success criterion 4).
 
 **Checkpoint (Block 5)**: blend equals the mean of the two reads at 0.5; Additive matches the mirror at the maximum count.
 
@@ -202,3 +202,5 @@ Cost bench run 2026-11-25 (Claude, Matt's go): `tests/logs/20261125-205009-bench
 Cost decision (Matt, 2026-11-25): accepts the measured costs, including 8 ms at 1080p for Additive with 64 harmonics (`tests/logs/20261125-205009-bench.log`). Gate `G-wavetable-cost` closed and its row removed.
 
 Moved to `.specify/stable/f_wavetable/` (Matt's go, 2026-11-25). Live looks T036, T043, T052, T063 and preflight Part 2 (T073) are NOT recorded as done; they stay open and owed to Matt (README row keeps its Unverified mark).
+
+Live looks T036, T043, T052, T063 passed (Matt, 2026-11-25, 'all pass', no details). Still open: T051 (units of `speed` not reported) and T073 (preflight Part 2 not stated as done; README Unverified mark kept).
