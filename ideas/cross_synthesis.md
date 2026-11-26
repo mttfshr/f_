@@ -10,6 +10,10 @@ run, and every cost figure is a quote of a doc or is labeled *(inferred)*. Exter
 elsewhere (not read, not edited): `.specify/stable/f_dynamics/` (A), `.specify/stable/f_wavetable/` (B),
 `.specify/stable/f_crossover/` (C), `.specify/f_vf_resonate/` (D).
 
+**Specs extracted 2026-11-25** (Claude, offline; nothing decided by Matt): `.specify/cross_synthesis/overview.md`
+(shared decisions, Q1 to Q6, order), and one spec each for `f_midside`, `f_vocoder`, `f_convolve`, `f_phasemag`,
+`f_freqshift` in `.specify/<module>/spec.md`. This note stays the concept record.
+
 ## The frame
 
 Cross-synthesis means one signal supplies a *property* and the other supplies the *material*. In audio the
@@ -174,8 +178,10 @@ separately (widen by boosting S, mono-ize by killing S) and decode L = M+S, R = 
 ```
 A, B --> encode --> M = (A+B)/2    S' = 0.5 + (A-B)/2     (S' stored around mid-gray)
 M --> [process M]         S' --> [process S, mid-gray aware]
-decode: A' = M + 2*(S'-0.5)   B' = M - 2*(S'-0.5)
+decode: A' = M + (S'-0.5)     B' = M - (S'-0.5)
 ```
+
+_Corrected 2026-11-25 (Claude, by hand, one case: A = 1, B = 0 gives M = 0.5, S' = 1.0; the earlier decode with a factor 2 returned 1.5). Not yet checked in NumPy; see `.specify/f_midside/spec.md` User Story 1._
 
 - With existing parts: `M` = `vs_blendmode_mixer` `avg` gen (exists). `S'` is the `0.5*a + 0.5*(1-b)` pattern found
   in `vs_filter_hp4x` *(inferred reading)*. Decode with `vs_op2` add and sub needs the S' re-centered, which is not a
