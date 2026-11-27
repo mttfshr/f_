@@ -168,7 +168,28 @@ def gamma():
         return p.map(gamma_job, [(g, t) for g in (0.05, 0.1, 0.3, 1.0) for t in (0.2, 0.1)])
 
 
-STAGES = {"r1": r1, "seed": seed, "cap": cap, "dx": dx, "gamma": gamma}
+# ------------------------------------------------------------------ T026 follow-up: long-run statistics, scheme (a) against (b)
+def scheme_job(a):
+    seed, grad = a
+    sim = Nematic(N, DX)
+    q0, _ = developed(sim, seed, 2.0, 0.0, grad=grad, dt=0.05, T=100.0)
+    q, ser = run_C(sim, q0, 0.2, 600.0, 2.0, 0.0, grad, rec=10.0, clamp=True)
+    b = band(ser)
+    b.update({"seed": seed, "grad": grad})
+    ux, uy = sim.flow_field(q, 2.0)
+    b["u_rms"] = round(float(np.sqrt((ux ** 2 + uy ** 2).mean())), 3)
+    return b
+
+
+def scheme():
+    with Pool(6) as p:
+        return p.map(scheme_job, [(s, g) for s in (0, 1, 2) for g in ("spectral", "fd")])
+
+
+STAGES = {"scheme": scheme}
+
+
+STAGES.update({"r1": r1, "seed": seed, "cap": cap, "dx": dx, "gamma": gamma})
 
 if __name__ == "__main__":
     name = sys.argv[1]

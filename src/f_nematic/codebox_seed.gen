@@ -1,0 +1,32 @@
+// codebox_seed.gen -- f_nematic stage 0a: the quench noise, a deterministic arithmetic hash per texel. 128x128 float32.
+// Statistics checked on the GPU (bench_nematic.py, seed row): the two components need only be broadband, independent and never constant.
+//
+// Inputs: the first inlet is the `r draw` bang (unused; it only triggers the render every frame).
+// Output: R = noise A in [0, 1), G = noise B in [0, 1). The pass stage reads them only on the frames reseed is 1 (and to heal exact zeros).
+// `salt` changes the pattern: the patcher counts up on every reset, so each reset is a new random start.
+//   - no sin(): a Hoskins-style arithmetic hash (fract and multiply-add only), as f_ks; B uses a different offset and constants
+//   - scalars only: components are never read from a stored vec
+//   - never name a variable e or phi (predefined constants)
+Param salt(0);
+
+px = floor(norm.x * 128) + salt * 61;
+py = floor(norm.y * 128) + salt * 17;
+ha = fract(px * 0.1031);
+hb = fract(py * 0.1031);
+hc = ha;
+hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);
+ha = ha + hd;
+hb = hb + hd;
+hc = hc + hd;
+hn = fract((ha + hb) * hc);
+qx = floor(norm.x * 128) + 53 + salt * 29;
+qy = floor(norm.y * 128) + 97 + salt * 43;
+ja = fract(qx * 0.1030);
+jb = fract(qy * 0.0973);
+jc = ja;
+jd = ja * (jb + 31.41) + jb * (jc + 27.18) + jc * (ja + 19.77);
+ja = ja + jd;
+jb = jb + jd;
+jc = jc + jd;
+jn = fract((ja + jb) * jc);
+out1 = vec(hn, jn, 0, 1);
