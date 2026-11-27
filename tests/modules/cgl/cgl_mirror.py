@@ -238,10 +238,11 @@ def phase_current(t, L):
     return np.sqrt(jx * jx + jy * jy).astype(F32)
 
 
-def look_encode(t, L, view="hue_luma", twist=1, gain=1.0, bypass=0.0):
+def look_encode(t, L, view="hue_luma", twist=1, gain=1.0, bypass=0.0, dt=0.0):
     """Outlet 0. twist n multiplies the phase by n (repeated complex multiplication); the Gradient
     view is clamp(gain * |current|); bypass black with A = 1."""
-    re, im = t[..., 0], t[..., 1]
+    g15 = F32(np.exp(0.5 * dt))                     # D15a: readout gain on A (dt = 0 is no gain)
+    re, im = t[..., 0] * g15, t[..., 1] * g15
     amp, c0, s0 = _unit(re, im)
     c, s = c0, s0
     for _ in range(int(twist) - 1):
@@ -255,7 +256,7 @@ def look_encode(t, L, view="hue_luma", twist=1, gain=1.0, bypass=0.0):
     elif view == "amplitude":
         out_rgb = [a01, a01, a01]
     elif view == "gradient":
-        g = np.clip(F32(gain) * phase_current(t, L), 0.0, 1.0).astype(F32)
+        g = np.clip(F32(gain) * phase_current(t, L) * g15 * g15, 0.0, 1.0).astype(F32)
         out_rgb = [g, g, g]
     else:
         raise ValueError(view)
@@ -266,11 +267,11 @@ def look_encode(t, L, view="hue_luma", twist=1, gain=1.0, bypass=0.0):
     return store_float32(out)
 
 
-def vec_encode(t, bypass=0.0):
+def vec_encode(t, bypass=0.0, dt=0.0):
     """Outlet 1: A as a vecfield per f_vecfield_type.md. Bypass is the zero vector."""
     out = texture(*t.shape[:2])
     for ch in (0, 1):
-        v = np.clip(t[..., ch], -1.0, 1.0)
+        v = np.clip(t[..., ch] * F32(np.exp(0.5 * dt)), -1.0, 1.0)
         v = np.where(bypass >= 0.5, F32(0.0), v)
         out[..., ch] = (F32(0.5) + F32(0.5) * v).astype(F32)
     out[..., 2] = F32(0.5)

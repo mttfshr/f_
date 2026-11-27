@@ -353,6 +353,18 @@ def test_US3_amplitude_view_and_finite_at_zero():
     check("bypass alpha is 1", float(abs(look_encode(t, L, "hue_luma", bypass=1.0)[0, 0, 3] - 1.0)), 0.0)
 
 
+def test_US3_readout_gain_D15a_scales_the_look_and_the_vecfield():
+    """D15a: A is scaled by exp(dt/2) before the views and the vecfield encode; dt = 0 is no gain."""
+    t = np.zeros((2, 2, 4), F32)
+    t[0, 0, 0], t[0, 0, 1] = 0.3, 0.4
+    dt = 0.2
+    a = look_encode(t, L, "amplitude", dt=dt)
+    check("Amplitude view carries the gain", abs(float(a[0, 0, 0]) - 0.5 * np.exp(0.5 * dt)), 2e-6)
+    check("dt = 0 is the old behavior", float(np.abs(look_encode(t, L, "amplitude", dt=0.0) - look_encode(t, L, "amplitude")).max()), 0.0)
+    v = vec_encode(t, dt=dt)
+    check("vecfield carries the gain", abs(float(v[0, 0, 0]) - (0.5 + 0.5 * 0.3 * np.exp(0.5 * dt))), 2e-6)
+
+
 def test_US3_twist_multiplies_the_phase():
     """T017 US3-3: twist n gives the palette of n * phi."""
     ph = np.linspace(-1.0, 1.0, 50)
