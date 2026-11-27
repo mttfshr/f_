@@ -355,5 +355,38 @@ def test_schlieren_matches_sin_squared():
     check("director at 45 degrees to it: bright", abs(float(schlieren(q1, 0.3 + np.pi / 4).max()) - 1.0), 1e-12)
 
 
+def test_render_stage_phase1_properties():
+    """Phase 1 render stage (codebox_enc.gen mirrored): outlets are consistent with ADR-1, the pair geometry is
+    charge-neutral, the clock paths are closed (ph and ph + 1 are the same frame), and bypass gives the neutrals."""
+    from nematic_mirror import encode_outlets, kinematic_render
+    h, w = 72, 128
+    for nd in (1, 2, 4):
+        q = kinematic_render(h, w, nd, 0.37)
+        raw, packed, sch = encode_outlets(q, 20.0)
+        jxx, jxy, jyy = decode_raw(raw)
+        tr, coh, th = eigen_axis(jxx, jxy, jyy)
+        S = np.minimum(np.sqrt((q * q).sum(0)), 1.0)
+        m = S > 0.3
+        check(f"defects {nd}: trace 1", float(np.abs(tr - 1).max()), 1e-12)
+        check(f"defects {nd}: coherence = S", float(np.abs(coh - S).max()), 1e-6)
+        check(f"defects {nd}: axis = director", float(axis_error(th, director(q))[m].max()), 1e-6)
+        check(f"defects {nd}: packed A = S", float(np.abs(packed[..., 3] - S).max()), 1e-12)
+        check(f"defects {nd}: schlieren in [0, 1]", float(max(0.0, -sch[..., 0].min(), sch[..., 0].max() - 1.0)), 1e-12)
+        w_ = winding(q)
+        inner = np.zeros_like(w_, bool)
+        inner[3:-3, 3:-3] = True
+        check(f"defects {nd}: interior charge 0", abs(float(w_[inner].sum())), 0.0)
+        check(f"defects {nd}: {2 * nd} interior defects", abs(float((np.abs(w_) > 0.5)[inner].sum()) - 2 * nd), 0.0)
+    a, b = kinematic_render(h, w, 3, 0.25), kinematic_render(h, w, 3, 1.25)
+    check("ph and ph + 1 give the same frame", float(np.abs(a - b).max()), 1e-6)
+    r, p, s = encode_outlets(a, 0.0, 1.0)
+    check("bypass raw is (0, 0.5, 0, 1)", float(np.abs(r - np.array([0, 0.5, 0, 1.0])).max()), 0.0)
+    check("bypass packed is (0.5, 0.5, 0, 0)", float(np.abs(p - np.array([0.5, 0.5, 0, 0])).max()), 0.0)
+    check("bypass schlieren is black, A = 1", float(np.abs(s - np.array([0, 0, 0, 1.0])).max()), 0.0)
+    q0 = kinematic_render(h, w, 1, 0.0)
+    q1 = kinematic_render(h, w, 1, 0.1)
+    check("the pair moves with ph (a frame differs)", float(np.abs(q0 - q1).max() < 0.05), 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))
