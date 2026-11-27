@@ -16,6 +16,7 @@ from types import SimpleNamespace
 ROOT = _paths.REPO
 import generate_menu as g           # noqa: E402
 import generate_launch as launch    # noqa: E402
+from helpfile_fit import content_extent, embeds  # noqa: E402
 
 from harness import check, run      # noqa: E402
 
@@ -208,20 +209,6 @@ def test_the_type_dots_show_which_port_types_each_module_has():
             _eq(f"{m}: frame border is the standard dark blue", frame_border(m), DARK)
 
 
-def content_extent(path):
-    """((frame w, frame h), (right edge, bottom edge) of everything else shown in presentation)."""
-    boxes = [b["box"] for b in json.loads(path.read_text())["patcher"]["boxes"]]
-    frame = max((b for b in boxes if b.get("maxclass") == "panel" and b.get("presentation")),
-                key=lambda b: b["presentation_rect"][2] * b["presentation_rect"][3])
-    right = bottom = 0.0
-    for b in boxes:
-        if b is frame or not b.get("presentation") or not b.get("presentation_rect"):
-            continue
-        r = b["presentation_rect"]
-        right, bottom = max(right, r[0] + r[2]), max(bottom, r[1] + r[3])
-    return tuple(frame["presentation_rect"][2:]), (right, bottom)
-
-
 def test_the_tensor_modules_are_not_cropped_by_their_frame_or_their_helpfile_embed():
     """f_tf_glyph / hatch / aniso_blur shipped on a 154 x 84 frame and lost their right-hand dials and second row.
     Content may poke 1.5 px past the frame (the 50 px label boxes center their text); the helpfile's bpatcher
@@ -234,10 +221,9 @@ def test_the_tensor_modules_are_not_cropped_by_their_frame_or_their_helpfile_emb
             (fw, fh), (right, bottom) = content_extent(g.PATCHERS_DIR / f"f_{m}.maxpat")
             _eq(f"{m}: content (to {right:.1f} x {bottom:.1f}) fits the {fw:.0f} x {fh:.0f} frame",
                 (right <= fw + 1.5, bottom <= fh + 1.5), (True, True))
-            help_boxes = [b["box"] for b in json.loads((ROOT / "package" / "help" / f"f_{m}.maxhelp").read_text())["patcher"]["boxes"]]
-            embed = [b for b in help_boxes if b.get("maxclass") == "bpatcher" and b.get("name") == f"f_{m}.maxpat"]
+            embed = embeds(m, ROOT / "package" / "help" / f"f_{m}.maxhelp")
             _eq(f"{m}: one embed in its helpfile", len(embed), 1)
-            ew, eh = embed[0]["patching_rect"][2:]
+            ew, eh = embed[0][2:]
             _eq(f"{m}: helpfile embed ({ew:.0f} x {eh:.0f}) is at least the frame size", (ew >= fw, eh >= fh), (True, True))
 
 

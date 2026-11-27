@@ -28,8 +28,10 @@ _Drafted 2026-11-21 (Claude, offline). Nothing is built or run. Ticks mean done 
 
 ## Phase 1: the script
 
-- [ ] T010 — Move `content_extent` and the embed-size comparison into `build/helpfile_fit.py`. `test_generate_menu.py` imports it. The `tf_` test passes unchanged.
-- [ ] T011 — `build/preflight.py` skeleton: single module only, report format (`ok | RED | exempt | owed` plus source), `--json`, exit codes.
+- [x] T010 — Move `content_extent` and the embed-size comparison into `build/helpfile_fit.py`. `test_generate_menu.py` imports it. The `tf_` test passes unchanged.
+  - Done offline by Claude, 2026-11-27. `build/helpfile_fit.py` has `content_extent`, `embeds`, `content_fits`, `embed_fits` and `check(module)`; `tests/build/test_generate_menu.py` imports `content_extent` and `embeds` and its tf_ cropping test keeps its assertions. `tests/run.sh -q` on `test_generate_menu.py`: 14/14 (log `tests/logs/20261127-132051-offline.log`). Not run in Max.
+- [x] T011 — `build/preflight.py` skeleton: single module only, report format (`ok | RED | exempt | owed` plus source), `--json`, exit codes.
+  - Done offline by Claude, 2026-11-27. `Result` (status and source required), `CHECKS` registry holding only a `patcher` exists check, text and `--json` renderers; exit 0 no RED, 1 RED, 2 usage (zero, several or unknown module). New test `tests/build/test_preflight_skeleton.py` (also covers helpfile_fit on synthetic trees): 8/8 in the same log. T012 adds the real checks; T013's `test_preflight.py` is a separate file. The CLI itself was exercised only through the tests (`main()` with a synthetic tree), not from a shell on the shipped library.
 - [ ] T012 — Wire the checks: drift (via `test_drift.problems` and the baseline), contracts, registration, README row, doc exists, helpfile fit, bypass.
 - [ ] T013 — `tests/build/preflight_exemptions.json` and `tests/build/test_preflight.py`: reason required, gate ID must exist in `gates.md`, exemption no longer needed is a failure, check names validated. Unit tests with synthetic modules, in the style of `test_drift.py`.
 - [ ] T014 — `--tests`: the module's `tests/modules/<name>/` files plus the launch and menu tests. Bench steps print as `owed`.
