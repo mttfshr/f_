@@ -188,7 +188,7 @@ not a 32-bit texture). Packed outlet from the same tensor, decoded as the doc's 
 - **Q4 (cores):** at the observed 1.2 defects per 100 core areas, cores are a visible fraction of
   the picture (see `fig3_schlieren.png`: dark brushes meet at each core); Matt looked at `fig3` on 2026-11-27
   (offline image, not in Max) and said the cores look fine, so treat them as a feature for now. Decisions the
-  same day: level C goes to a spec; the γ/η sweep is deferred until after the spec.
+  same day: level C goes to a spec. (The spec kit, `.specify/f_nematic/`, had already run a γ sweep; see the Update below.)
 
 A schlieren look needs no extra state: crossed-polarizer intensity weighted by S² is
 `(q2 cos 2φp − q1 sin 2φp)²`, a polynomial of the two components (`fig3` is exactly that).
@@ -209,8 +209,10 @@ Dials an f_ module would want, in order of effect on what modules react to:
 3. **Flow alignment λ** (−1 to 1 or a sign switch): changes the character (λ = 1 halves defect density at ζ > 0, raises it at ζ < 0) and
    makes the sign of ζ matter. Might be a mode rather than a dial.
 4. **Speed** (time per frame), capped by ζ as above.
-5. A reset/seed. Not swept: γ and η (screening length of the flow), which probably controls the
-   look most after ζ and should be tried before panel design.
+5. A reset/seed. **This spike did not sweep γ or η** (flow screening length). Update 2026-11-27: the
+   spec kit's Phase 0 ran a γ sweep (0.05 to 1, ζ = 2), results in `.specify/f_nematic/tasks.md`
+   "Phase 0 findings" (per the spec session's report; not opened here, not verified). The η sweep
+   was not run. Use that file, not this note, for γ.
 
 Outlets, in the order the note lists plus one it did not: raw tensor, packed tensor (both exact from
 the state), schlieren look, S as a scalar, and, new from this spike, **the flow u as a real vecfield**
@@ -220,7 +222,7 @@ the axis" rule is untouched because u is a true vector, not the director.
 
 ### Not tested (do not rely on these)
 
-γ/η sweep; elastic back-stress; dealiasing; initial states other than the σ = 0.1 noise quench; runs
+γ and η in this spike (γ later swept in the spec kit, η not at all); elastic back-stress; dealiasing; initial states other than the σ = 0.1 noise quench; runs
 longer than 600 time units; more than one Lyapunov pair; float32 at dt_max or on a GPU; non-periodic or
 non-square domains; the Q-tensor in a real consumer in Max; how any of it looks at video resolution.
 Level A was not tested (it is analytic). The extensile/contractile naming was not checked against a source.
