@@ -133,7 +133,7 @@ Two sub-choices, both for Phase 0/3 to settle with the mirror first (T020):
 Recommendation: build (a) with the real-pair packing if its round trip passes, because it is the scheme the evidence covers; keep (b) as a measured cost-saver if the first bench says cost matters. **Cost** (all inferred): about 2 to 3 times f_ks's DFT passes at equal N, and each pass about 1/8 the work at N = 128 (O(N) loop per texel, N9). The spike's "about 5 times f_ks" counted 11 whole transforms against 2 without packing; not used here. **Open reads** before building: whether `gen_dft.py` accepts N = 128, and whether a stage's texture can be read by a non-adjacent later stage in the same frame (the `rhs` and `upd` stages read earlier textures; `f_ks`'s `pass` takes three inlets, `f_vf_fluid`'s `adv` reads `pass` and the force, so the pattern exists; the multi-skip read is not checked).
 
 ### ADR-4: Time step, cap, reset (N8, N7)
-`dt_eff = min(rate, 0.35, c/(zeta (1 + |lambda|)))`, `c` = 0.4 provisional, computed in the patcher (or in `upd`/`rhs` from Params) and sent to `rhs`
+`dt_eff = min(rate, 0.2, c/(zeta (1 + |lambda|)))`, `c` = 0.4 provisional, computed in the patcher (or in `upd`/`rhs` from Params) and sent to `rhs`
 and `upd`; the dial range ends where the cap equals the dial's maximum for the default `zeta`, as f_ks's `rate` ends at its ceiling.
 `reset` follows f_ks (button, message, load; `reseed` held three draw bangs; `salt` counted). Seed stage: uniform noise of std 0.1 on both components,
 zero-texel self-heal in `pass`; `switch()` not `mix()` for NaN safety (`codebox_pass.gen` comment).
