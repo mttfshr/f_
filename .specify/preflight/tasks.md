@@ -44,7 +44,8 @@ _Drafted 2026-11-21 (Claude, offline). Nothing is built or run. Ticks mean done 
 
 ## Phase 2: Part 2
 
-- [ ] T020 — `skills/module-preflight/review-rubric.md` with R1 to R5 (see `spec.md` C).
+- [x] T020 — `skills/module-preflight/review-rubric.md` with R1 to R5 (see `spec.md` C).
+  - Done offline by Claude, 2026-11-27, at Matt's direction in this session: the skills live in agent-skills, so the file is `~/Github/agent-skills/packages/f-library/skills/module-preflight/review-rubric.md` (the `skills/...` path in this task does not exist in either repo), committed there on its own. R1 to R5 as in `spec.md` C, plus ground rules (report-only, listed inputs only, quoted sources, read versus inferred), a report format and how the result is recorded. Not yet used by a reviewer; `SKILL.md` is untouched (T030). Matt's later `skills/check.sh stamp` and re-upload (T033) will need to include this new file; the agent-skills tree also has unrelated uncommitted `.zip` changes I left alone.
 - [ ] T021 — Review procedure in the skill: what the subagent is given, report-only, how the result is recorded in `tasks.md`. State the run count before the first run.
 - [ ] T022 — Preflight prints the live-look items (open in Max, no new lines beyond `P-console`) as `owed` lines for `plan.md`. It does not edit `plan.md`.
 
