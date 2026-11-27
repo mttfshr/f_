@@ -5,7 +5,9 @@
 // Phase 3 adds the solver's state as a second inlet and a `source` Param that switches q between "read the state"
 // and the analytic field below; the emission after the field is shared and does not change.
 //
-// Inputs: in1 = the `r draw` bang (not read: it triggers the render every frame and gives this pix the render size).
+// Inputs: the `source` archetype wires `in 1` to the first inlet and `r draw` to the SECOND; Max gives a codebox only as many
+// inlets as it references, so `in2` is read once and multiplied by 0 (`drv`, added to x): without it the live module reports
+// 'patchcord inlet out of range' (contract bench 2026-11-27). Nothing else is read from either inlet.
 //
 // The field (level A): up to 4 pairs of +1/2 and -1/2 defects. Doubled director angle
 //     2 phi = 2 theta0 + sum_k act_k * (atan2(y - yp_k, x - xp_k) - atan2(y - ym_k, x - xm_k))
@@ -38,8 +40,9 @@ Param bypass_gate(0);
 Param width(640.0);
 Param height(480.0);
 
+drv = in2.x * 0;
 asp = width / height;
-x = (norm.x - 0.5) * asp;
+x = (norm.x - 0.5) * asp + drv;
 y = norm.y - 0.5;
 nd = clamp(floor(defects + 0.5), 1, 4);
 ringw = step(1.5, nd);
