@@ -2,7 +2,7 @@
 
 A waveform generator whose waveform is a texture. One cycle of the wave is read along the x axis of a table, a stack of frames lies along y, and the result draws as stripes (aspect-correct, rotatable) the way `vs_wfg_3` does. It is a **generator**: with nothing patched it draws stripes from a built-in table.
 
-Written 2026-11-25 (Claude, offline) from `src/f_wavetable/definition.py`, `src/f_wavetable/codebox_wavetable.gen`, `.specify/stable/f_wavetable/{spec,plan,tasks}.md` and the mirror `tests/modules/wavetable/wavetable_mirror.py`. **Not looked at in Max.** Codebox benched 10/10 (`tests/logs/20261125-192655-bench.log`).
+Written 2026-11-25 (Claude, offline) from `src/f_wavetable/definition.py`, `src/f_wavetable/codebox_wavetable.gen`, `.specify/f_wavetable/{spec,plan,tasks}.md` and the mirror `tests/modules/wavetable/wavetable_mirror.py`. **Not looked at in Max.** Codebox benched 10/10 (`tests/logs/20261125-192655-bench.log`).
 
 ---
 
@@ -73,7 +73,7 @@ Nothing on inlet 1: four frames, sine, triangle, saw, pulse (duty 0.5), scanned 
 
 ## Status
 
-Claude, 2026-11-25: bench 10/10, contract bench 2/2, mirror 28/28 (`tests/modules/wavetable`), drift 16/16, contracts clean for this module. See `.specify/stable/f_wavetable/tasks.md` for bench and live results.
+Claude, 2026-11-25: bench 10/10, contract bench 2/2, mirror 28/28 (`tests/modules/wavetable`), drift 16/16, contracts clean for this module. See `.specify/f_wavetable/tasks.md` for bench and live results.
 
 ## References
 

@@ -2,6 +2,15 @@
 
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 76c2ab8).
 
+## 2026-11-26: f_crossover refined and called stable (commits 671ae98, 6f8698b, 4bf30fb)
+
+- **Changed (Claude, Matt's requests):** band gains on the band outlets in both modes, gain max 4, outlets reordered to dial order, manual Norm menu, panel swapped (dials top; Mode, Low X and High X numboxes, Norm below). Mirror, bench cases, reference doc, inventory and helpfile text updated; helpfile control list fixed (stale ranges).
+- **Bug found by Matt's look:** a Param named `norm` shadows the `sample()` coordinate, so `norm >= 0.5` tested x and offset only the right half. Renamed `norm_on`; a uniform-offset regression case was added (`test_split_modes`, not mutation-checked). Worth adding to the `jit-gen-codebox` skill in agent-skills (not done).
+- **Verified:** mirror 21/21, patcher 2/2, bench 11/11 and contract 2/2 (`tests/logs/20261126-112722-bench.log`), `test_gates.py` 5/5 and `test_launch.py` 8/8 (`tests/logs/20261126-114537-offline.log`). Live look by Matt, passed.
+- **Parked:** auto peak normalizer, gate `P-crossover-autonorm`; it would reopen G-crossover-cost.
+- **Not mine, untracked:** `package/examples/f_demo_crossover.maxpat`.
+- **Owed to Matt:** decide the three auto-normalize design points (menu shape, peak before gain, no smoothing) only if the gate reopens.
+
 ## 2026-11-25: four modules planned, Phase 0 landed (commits c2a3bb7, ee4e0ca, d2bc763)
 
 - **Written and landed (offline except two bench runs, Claude; Matt's go throughout):** plan.md and tasks.md for the four modules; reference index `docs/INDEX.md`, `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, and a task-to-doc table in `CLAUDE.md`; the omp run `../f_omp_runs/phase0-1` (4 authors, 4 verifiers); mirrors and tests landed; `kernel_spike.py` and `probe_mirror_boundmode.py` for `f_crossover`. `.specify/stable/f_wavetable_wfg` renamed `f_wavetable`.

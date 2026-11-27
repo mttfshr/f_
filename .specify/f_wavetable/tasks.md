@@ -167,6 +167,47 @@ Mirror:
 - [x] T072 Helpfile `package/help/f_wavetable.maxhelp` through the `f-helpfile` skill, in a Claude session. WRITTEN 2026-11-25 (Claude, offline): package/help/f_wavetable.maxhelp (flat pane, bpatcher 227 x 184, generator: no source, one preview of outlet 1), launcher regenerated (test_launch 8/8). NOT opened in Max; Matt to look. Panel height raised 122 -> 184 (controls reached y 177).
 - [x] T073 (Part 1 offline Claude 2026-11-25; Part 2 live, Matt, 2026-11-25, no details reported) Run `module-preflight`; with Matt's go run `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file before closing (CLAUDE.md, Claims).
 
+## Phase 6: Accumulate mode (temporal), PROPOSED 2026-11-26
+
+Written offline by Claude from a design chat with Matt, 2026-11-26. **Nothing built, no test or bench run.** Moved back from `.specify/stable/` for this phase (Matt). Spec: User Story 9, FR-013 to FR-016.
+
+**Why.** The stateless module draws stripes because its phase is a spatial ramp into a 1D cycle; FM, PM and PWM only bend them, and `vs_wfg_3` has all three. The gap is state: a per-pixel phase that integrates a rate input, as audio FM does. Readings looked at in the chat and not chosen (parked): a 2D tile with a matrix phase (`P-wavetable-tile`), a per-pixel frame index into stored frames (`P-wavetable-clip`), a 2D plane-wave spectrum (`P-quasi-nwaves`, a mode of `f_quasi`). Nearest existing pieces, per the docs: `f_vf_potential` (integrates field magnitude into a clamped scalar), `vs_filter_temp`, `vs_feedback`; the state idiom to copy is `f_vf_erode` (hold, load, flag in alpha, `wet_gate` press edge).
+
+**Decisions (Matt, chat 2026-11-26)**
+
+| # | Decision |
+|---|---|
+| D1 | A new temporal mode of `f_wavetable`, not a new module (Claude had leaned to a new module; Matt chose the mode). Menu `phase_mode`: Stateless / Accumulate, separate from `mode`. The Stateless mirror (28/28) and bench (10/10) are the regression gate. |
+| D2 | v1 is leak plus reset. Coupling is parked (`P-wavetable-couple`). |
+| D3 | The FM inlet is the integrated rate input; the PM inlet stays a stateless offset at the readout; no new inlets in v1. Table A and B, position, PWM, `mode` and `harmonics` work as before. |
+| D4 | Units: cycles per frame (frame-based like `f_quasi` Z.rate and `vs_filter_temp`; 60 fps assumed). `speed` (Hz) is Stateless only. |
+| D5 | The seed is flat: the `phase` value for every pixel. Stripes are NOT the default (Matt). A Stripes seed and a seed texture inlet wait until the flat version has been looked at (`P-wavetable-seed`). |
+| D6 | Leak pulls the phase to the seed the short way round the cycle (wrapped difference). Reset is a gate button on its press edge; a held press resets once. A state never written reads (0, 0, 0, 1): the load flag in alpha makes the first frame seed the phase (the `f_vf_erode` flag idiom). |
+
+**Formulas (proposed; the mirror fixes the order)**
+
+```
+phi1 = phi + rate + rate_gain * in_fm          rate in cycles per frame; in_fm 0 when unconnected
+phi2 = phi1 + leak * wrapdiff(seed - phi1)     wrapdiff(d) = d - round(d), in [-0.5, 0.5]; seed = phase
+phi  = fract(phi2)                             float32 state, one texture at the render size: R phase, A load flag
+read = fract(phi + pm * in_pm), then the existing PWM warp and table read (Wavetable or Additive)
+```
+
+Parameter names and ranges are PROVISIONAL (set at the first look): `phase_mode`, `rate`, `rate_gain`, `leak`, `reset` (gate button, `reset_gate`). Default `leak` is a small value in the `f_vf_erode` `fade` range (0.02 there), unmeasured here.
+
+**Tasks**
+
+- [x] T080 [US9] Spec: User Story 9, FR-013 to FR-016, Out of Scope note. WRITTEN 2026-11-26 (Claude, offline, `spec.md`). Edge cases still to add under T081.
+- [ ] T081 [US9] Mirror and tests (offline, free to run, one named test, `-q`): add the accumulate step and readout to `tests/modules/wavetable/wavetable_mirror.py` (float32 NumPy, state carried) and tests in `test_wavetable.py`: uniform rate advances `rate` per frame; a spatial rate makes the phase gradient grow linearly; leak converges to the seed and crosses the seam the short way (0.95 to seed 0.05); leak 1 snaps; reset restores the seed; first frame seeds; non-finite rate and state stay finite; Stateless unchanged (the existing 28 still pass). Fix the order of the two steps here and note it in the Formulas block.
+- [ ] T082 [US9] Design (offline): the inlet budget and stage split. The current codebox already has six inlets (table A, B, position, FM, PM, PWM), and Accumulate needs the state at the readout; the step stage needs the held state and FM. Decide which inlet the state shares (FM is consumed in the step stage in Accumulate, so its readout slot is free there; that needs a switch in Stateless), the `hold` and `step` stages, `render_dim` `atlas_stages`, `draw_triggers`, and that bypass keeps the state running. Read first: `docs/f-reference/f_vf_erode.md` (state atlas, hold, load), `f_vf_lbm.md` (one hot inlet), `jit-gen-codebox`. Record in `plan.md`. The inlet-sharing idea is INFERRED, not checked.
+- [ ] T083 [US9] Codebox and definition: step stage and hold stage, readout from the state, `phase_mode`, `rate`, `rate_gain`, `leak`, `reset_gate`; rebuild and drift-check. Needs T081 and T082.
+- [ ] T084 [US9] [MATT] Panel: which Stateless controls (`freq`, `rotation`, `speed`, the sync messages) hide or stay in Accumulate, and where the four new controls go. Apply `vsynth-bpatcher` `references/parameters-and-ui.md` "Widget roles and panel layout" and say which rule decides each control; see `G-ui-density`.
+- [ ] T085 [US9] Bench (a NEW codebox step: one bench, announced, Matt's go, Max in the foreground, no `--changed`): the step stage against the mirror over N frames with the state carried, reset, leak across the seam, Stateless regression, cost at 1080p. Then the contract bench for this module.
+- [ ] T086 [US9] [MATT, live] A moving blob or video on the FM inlet: wind-up, leak, reset, aliasing at high rates, bypass keeping the state. Record the date. This look is also the tripwire for `P-wavetable-seed` and `P-wavetable-couple`.
+- [ ] T087 [US9] Docs and close: `docs/f-reference/f_wavetable.md` (Accumulate, units, wind-up, state), the helpfile through `f-helpfile` (not cropped), the inventory row, the README row (110 characters) and the launcher (`build/py.sh build/generate_launch.py`); `module-preflight`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file; then Matt's go to move it back to `.specify/stable/`.
+
+**Checkpoint (Block 7)**: Accumulate matches the mirror frame for frame; Stateless is unchanged.
+
 ## Dependencies and execution order
 
 Phase 0 blocks everything. Phase 1 blocks Phases 2 to 5. Phases 2 and 3 are independent after Phase 1 but both edit `definition.py`: run one at a time. Phase 4 needs Phases 1 and 2. Phase 5 last.
@@ -208,3 +249,7 @@ Live looks T036, T043, T052, T063 passed (Matt, 2026-11-25, 'all pass', no detai
 Preflight Part 2 done (Matt, live, 2026-11-25, no details). T073 ticked. Still open: T051 (units of `speed`).
 
 T051 closed: `speed` is in Hz (Matt, 2026-11-25). No open tasks left on f_wavetable.
+
+## Reopened (2026-11-26, Claude offline, Matt's go)
+
+Moved back from `.specify/stable/f_wavetable/` to `.specify/f_wavetable/` for Phase 6 (Accumulate). Phases 0 to 5 stay as recorded above (the earlier lines that name `stable/` are history). README row unchanged; the Stateless behavior is not touched until T083. Nothing built and no test or bench run this session.
