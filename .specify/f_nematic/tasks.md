@@ -1,0 +1,167 @@
+# Tasks: f_nematic
+
+**Spec**: spec.md · **Plan**: plan.md · **Idea note**: ../../ideas/f_nematic.md · Created 2026-11-27 (Claude, offline). No module code yet.
+**Build order**: sequential by phase; stop at each checkpoint. One phase or coherent group per turn (CLAUDE.md session rules).
+
+Record format: date, who observed (offline Claude / live Matt), source (log path, commit).
+
+**Gate convention for this list:** every gate N1 to N22 in the spec is **UNCONFIRMED**: unticked here, Matt's
+decision, Claude's recommendation in the spec. Nothing below decides one. **Owner tags:** `CLAUDE` = offline, no Max;
+`MATT` = needs Max, a bench go, a live look or a decision. **Every bench or contract-bench run needs Matt's go, one named test, `-q`; the bench takes focus,
+so run it only when he steps away; no `--changed`.** Without asking, only the mirror's own tests may run:
+`tests/run.sh -q tests/modules/nematic`, for the thing just changed. No test or bench was run for this kit.
+
+## Decisions awaiting Matt (summary of spec N1 to N22, recommendation first)
+
+| Gate | Recommendation | Status |
+|---|---|---|
+| N1 name | `f_nematic` | [ ] UNCONFIRMED |
+| N2 to N4 levels | C is the module; A is a `source` mode (no cost saved); B no mode (the `zeta` low end) | [ ] UNCONFIRMED |
+| N5, N6 dials | `zeta` 0 to 4, `lambda` -1 to 1, `gamma` after a sweep, `scale`, `rate`, `reset`, `source`, `look` | [ ] UNCONFIRMED |
+| N7 seed | quench noise std 0.1 (uniform); no texture inlet in v1 | [ ] UNCONFIRMED |
+| N8 step | one step per frame, no substeps, `dt_eff = min(rate, 0.35, 0.4/(zeta(1+abs(lambda))))` | [ ] UNCONFIRMED |
+| N9 grid | 128 squared solver, `scale` = L 48 to 192, 256 the fallback | [ ] UNCONFIRMED |
+| N10 float32 | float32 throughout; checked at the cap in Phase 0 | [ ] UNCONFIRMED |
+| N11, N12 outlets | raw, packed, schlieren; no S outlet; flow vecfield deferred (US7) | [ ] UNCONFIRMED |
+| N13 to N15 emission | spike recipe, trace 1, strength 1, look on A before C | [ ] UNCONFIRMED |
+| N16 DFT mapping | f_ks chain, 8 to 12 passes, gradient scheme chosen by the mirror | [ ] UNCONFIRMED |
+| N17 to N19 | `bypass_gate`, neutral per outlet; `render_dim`; menu Patterns (provisional) | [ ] UNCONFIRMED |
+| N20 `G-tensor-t3` | a new source for the live looks; no row cleared | [ ] UNCONFIRMED |
+| N21 cost | no target before the first bench | [ ] UNCONFIRMED |
+| N22 tiers, docs | as proposed | [ ] UNCONFIRMED |
+
+## Expected source layout
+
+```
+src/f_nematic/{definition.py, codebox_seed.gen, codebox_pass.gen, codebox_dft_*.gen, codebox_flow.gen, codebox_rhs.gen, codebox_upd.gen, codebox_enc.gen}
+tests/modules/nematic/{nematic_mirror.py, test_nematic.py, bench_nematic.py, bench_nematic_module.py}
+package/patchers/f_nematic.maxpat   docs/f-reference/f_nematic.md   package/help/f_nematic.maxhelp
+src/f_modules/menu.py (entry)   README.md (Patches row, demo_nematic stub)   tests/contracts/bench_modules.py (BYPASS_EXPECT rows)
+```
+
+## Phase 0: reads, mirror, measurements (BLOCKING; offline)
+
+**Goal**: the spike becomes a tested mirror; R1 and the cap rule are measured before any build. CLAUDE (all of it).
+**Verify**: test: `tests/modules/nematic/test_nematic.py` (mirror only; none exists yet).
+
+Reads (record the source in the line when done):
+
+- [ ] T001 CLAUDE Read `skills/vsynth-bpatcher/SKILL.md` (archetype `source`, `render_dim`, bypass, outlets) and `skills/jit-gen-codebox/SKILL.md` with `references/numerics-and-limits.md` and `sampling.md` (atan2 NaN, `nearest()`, `boundmode`, statement budget).
+- [ ] T002 CLAUDE Read `src/f_ks/gen_dft.py`: can it emit N = 128; how the packing carries two complex fields; and check whether a later stage can read a non-adjacent earlier stage's texture in one frame (plan ADR-3 open reads). Record the answer here.
+- [ ] T003 CLAUDE Read `src/f_vf_fluid/codebox_adv.gen` and `codebox_enc.gen` (periodic 4-tap, content gate) and `docs/f-reference/f_vecfield_type.md` (only for US7).
+- [ ] T004 CLAUDE Read `docs/f-reference/f_tf_hatch.md`, `f_tf_glyph.md`, `f_tf_aniso_blur.md` in full (not grepped) for how each decodes the raw tensor and what they do at coherence 0 and trace 1 (N13, N14 stay inferred until Matt's look).
+- [ ] T005 CLAUDE Read `tests/modules/ks/ks_mirror.py` and `test_ks.py` for the mirror and test layout to copy; `tests/lib/benchdeps.py` for bench registration.
+
+Mirror and tests (expected values from the spec's closed forms or the spike's numbers, never from the mirror itself; each test docstring names its story, for example `US1-1`; tolerances in the test header):
+
+- [ ] T020 [US2] CLAUDE Create `tests/modules/nematic/nematic_mirror.py` from `ideas/f_nematic_spike.py`: the simulator class (`step_C`, `flow_field`, `energy`, `winding`, `defect_counts`), a **test-only** level B integrator (`step_B`, not shipped, N3), float32 and float64, and the **two gradient schemes** of plan ADR-3 (spectral as the spike; real-space central differences). Hard-wrap at 100.
+- [ ] T021 [US2] CLAUDE Test equal counts: at every record of a C run and a B run, +1/2 count equals -1/2 count (spike: equal at all 27 runs, claim 1). Short runs only in the default suite; long runs gated by an environment flag.
+- [ ] T022 [US1] CLAUDE Test the emission: `J = 1/2 [[1 - c1, -c2], [-c2, 1 + c1]]` decodes with the documented raw decode to trace 1, coherence = min(S,1), dominant eigenvector at director + 90 degrees; packed from `(-q1, -q2)/(S + 1e-7)` equals packed from the eigen-decomposition (plan ADR-1); positive semi-definite after the clamp; no NaN at |q| = 0. Float64 tolerance 1e-12; float32 starting point 1e-5 (inferred). Spike reference: 3e-16 and 4e-16 rad.
+- [ ] T023 [US2] CLAUDE **R1:** run the mirror at the shipped step (0.35, then the cap rule) from a developed state at zeta 2, lambda 0, 128 squared dx 0.5, T = 600 time units, seeds 0 to 2, in float32; record the defect band, S, |q|max and whether the population is sustained (spike's band at dt 0.05: 34 to 66). **Estimate first (CLAUDE.md, offline NumPy so no `claude -p` cost):** about 0.8 ms per step times about 1700 steps times 3 seeds is about 4 s of compute plus the developed-state warm-up. Record in this file; if the population decays or blows up, the cap rule (N8) is lowered and the spec's N8 row is updated.
+- [ ] T024 [US3] CLAUDE Test the passive control and the symmetry: `zeta` 0 from a developed state falls below a quarter of its count by t = 100 and does not recover by t = 300 (spike 46 to 4, claim 7); and `(zeta, lambda, q)` against `(-zeta, -lambda, -q)` evolve to equal fields (inferred symmetry, N6; if it fails the dial's sign choice is reopened).
+- [ ] T025 [US3] CLAUDE Test seed independence: uniform noise std 0.1 against Gaussian sigma 0.1 give statistically similar defect counts (spike used Gaussian; N7 inferred equivalence). Report the difference, do not force a pass.
+- [ ] T026 [US3] CLAUDE Cap rule: scan dt over a (zeta, lambda) grid (zeta 0.5, 1, 2, 4; lambda -1, 0, 1) at 128 squared, float32, using the spike's "usable" definition (defect count within 30 percent of the dt 0.02 run over 60 time units); compare with `dt_eff = min(rate, 0.35, 0.4/(zeta(1 + |lambda|)))` and with both gradient schemes of ADR-3. Record the table; set `c` from it (N8) and decide scheme (a) or (b). The `gamma` sweep (0.05, 0.1, 0.3, 1) with the defect density and `u_rms` goes in the same task (N5).
+- [ ] T027 [US3] CLAUDE Test dx and float32: dx 0.375, 0.5, 1.0, 1.5 at 128 squared, zeta 2, bounded and sustained at the capped dt (spike tested 0.5 to 2 at dt 0.05; below 0.5 untested, N9, claim 12); float32 against float64 at the cap (N10). Set the `scale` range from it.
+- [ ] T028 [US4] CLAUDE Test level A closed form: `phi = theta0 + sum s_i atan2(...)`, winding of `2 phi` is +/- 1 at each defect, zero net charge for pairs, core profile `tanh(r/r_core)` goes to 0 at the core; plus the schlieren polynomial `(c2 cos 2p - c1 sin 2p)^2` (US5, spike's fig3) and its zeros (director parallel to the polarizer, `q` = 0).
+- [ ] T029 [US6] CLAUDE Test containment: an injected NaN or Inf texel and an all-zero state are reseeded or zapped; `q = 0` is a fixed point of the unreseeded step (inferred from the equation).
+
+**Checkpoint (Block 1)**: `tests/run.sh -q tests/modules/nematic` passes T021 to T029; R1 answered (T023); cap constant `c`, scheme (a)/(b), `gamma`, `scale` range and `strength` handling recorded here as findings; N1 to N22 still Matt's.
+**Verify**: test: `tests/modules/nematic/test_nematic.py` (mirror only).
+
+## Phase 1: Level A end to end (the cheap first module step) 🎯
+
+**Goal**: a patcher whose render stage emits the three outlets from an analytic field, with the shared emission and bypass, no solver. Needs N2 and N11 confirmed.
+**Independent Test**: the A field's raw tensor decodes to the expected eigenstructure on the GPU.
+**Verify**: test: the mirror tests above; bench: `tests/modules/nematic/bench_nematic.py` GPU render stage against the mirror (MATT's go); test: contract bench rows (MATT's go).
+
+- [ ] T030 [US4] CLAUDE Write `src/f_nematic/codebox_enc.gen`: periodic 4-tap read of the state (unused in A), `source` branch to analytic `q`, clamp, emission of the three outlets, `bypass_gate` neutral values. Count statements by eye and say so (budget 250 per function, skill figure).
+- [ ] T031 [US4] CLAUDE Write `src/f_nematic/definition.py` (archetype `source`, `render_dim`, Params `source`, `defects`, `orbit`, `look`, `bypass`, `bypass_gate`; no solver stages yet) and build with `build/py.sh build/build_patcher.py src/f_nematic/definition.py`; `tests/build/test_drift.py` (MATT's go). Check the phase accumulator against `f_lfo`'s mechanism (plan ADR-2).
+- [ ] T032 CLAUDE Menu entry in `src/f_modules/menu.py` (Patterns, provisional, N19), `build/py.sh build/generate_menu.py`, README Patches row (110 chars, mark Unverified) and the `demo_nematic` unbuilt stub row, `build/py.sh build/generate_launch.py`.
+- [ ] T033 [US4] MATT Write `tests/modules/nematic/bench_nematic.py` (CLAUDE writes it offline) and run it with Matt's go: A render stage against the mirror, per outlet. Record the log path.
+- [ ] T034 [US6] MATT Add `BYPASS_EXPECT` rows (raw (0, 0.5, 0, 1), packed (0.5, 0.5, 0, 0), schlieren black A = 1) and an `INPUT_SIZE` entry to `tests/contracts/bench_modules.py`; run the contract bench with Matt's go (it fails as a whole on the audio modules today per `f_vf_resonate` T035; judge only this module's rows).
+
+**Checkpoint (Block 2)**: outlets match the mirror within the recorded tolerance; contract rows pass.
+
+## Phase 2: Consumer looks on level A (gate for the emission convention)
+
+**Goal**: settle Q1, Q3, Q4 before paying for C. **All MATT (live, Max).**
+**Verify**: manual: `f_tf_hatch`, `f_tf_glyph`, `f_tf_aniso_blur` on outlet 0.
+
+- [ ] T050 [US1] MATT `f_nematic` (Kinematic) raw outlet into `f_tf_hatch`: do strokes follow the director with `angle_offset` 0? Record date and settings. If across, flip the sign in `codebox_enc.gen` (one place) and rebuild.
+- [ ] T051 [US1] MATT Into `f_tf_glyph`: glyphs aligned with the director? Cores: round glyphs (trace 1) or dropped (trace S)? Answers N14 and Q3.
+- [ ] T052 [US1] MATT Into `f_tf_aniso_blur` with a source texture, consumer `strength` set to 1 (N14): blurs along the director? Does the strength pairing note hold?
+- [ ] T053 MATT Cores as feature or flaw (Q4); packed outlet into `f_vf_split` and `f_tf_axisflow` once, to see the type story hold. Record in this file and update N13 to N15.
+
+**Checkpoint (Block 3)**: convention confirmed or changed; N13 to N15 answered by Matt.
+
+## Phase 3: The solver (level C)
+
+**Goal**: US2 on the GPU. Needs N8, N9, N16 confirmed and Phase 0's findings. Each codebox stage is checked against the mirror on the GPU, one stage at a time.
+**Independent Test**: the stage chain's one-frame output equals the mirror's `step_C` within the recorded tolerance, and a module run keeps the defect population alive.
+**Verify**: test: mirror tests; bench: `bench_nematic.py` stage rows (MATT's go); manual: Matt watches 10 minutes (Phase 5).
+
+- [ ] T060 [US2] CLAUDE Generate the DFT stages with `gen_dft.py` at the solver size (T002 says whether N = 128 is supported; else 256) and write `codebox_seed.gen`, `codebox_pass.gen` (ADR-4; zero self-heal) copying f_ks's with the two-component state.
+- [ ] T061 [US2] CLAUDE Write `codebox_flow.gen` (per-bin Stokes force, projection with Nyquist-zeroed operator wavenumbers as `f_vf_fluid/codebox_spec.gen`, divide by `gamma + eta k^2`, gradient hats; the number of parallel stages per T026's choice of scheme) and `codebox_rhs.gen` (advection by central differences with `wrap()` indices, corotation, strain, Landau term).
+- [ ] T062 [US2] CLAUDE Write `codebox_upd.gen` (per-bin semi-implicit update, containment, ADR-5) and update `definition.py`: the stages, the feedback edge, the `source` menu to select. Rebuild; `test_drift.py` with Matt's go.
+- [ ] T063 [US2] MATT Extend `bench_nematic.py` with per-stage rows (flow, rhs, upd, whole step) against the mirror; run with Matt's go; log path. Include a float32 `nearest()` index probe if a stage reads at integer indices (`f_tensor_type.md` rule 6b for sampled reads).
+- [ ] T064 [US2] MATT Module bench `bench_nematic_module.py` (seeds on load, a pattern develops within seconds, evolves, equal-sign defect counts if a readback count is feasible): run with Matt's go.
+
+**Checkpoint (Block 4)**: stage rows match the mirror; the module develops a pattern and keeps moving.
+
+## Phase 4: Dials, cap, reset
+
+**Goal**: US3.
+**Verify**: test: mirror dial sweep; bench: GPU extremes; manual: Matt's feel.
+
+- [ ] T070 [US3] CLAUDE Add Params `zeta`, `lambda`, `gamma` (if T026 keeps it), `scale`, `rate` with the cap computed in the patcher (ADR-4); ranges from T026 and T027; `reset` logic as f_ks; panel provisional (`G-ui-density`).
+- [ ] T071 [US3] MATT Bench: boundedness at dial extremes (all combinations of the ends of `zeta`, `lambda`, `scale`, `rate`) on the GPU; the cap in force; no non-finite texel. Matt's go.
+- [ ] T072 [US3] MATT Live: the dials' feel and ranges, defect density against `zeta`, `scale` look at 1080p (decides N9's 128 against 256).
+
+**Checkpoint (Block 5)**: no extreme produces a non-finite texel; ranges judged.
+
+## Phase 5: Consumer looks on level C
+
+**All MATT (live).**
+**Verify**: manual.
+
+- [ ] T080 [US2] MATT 10-minute watch: the pattern keeps moving; defects nucleate and annihilate; no freeze (spec success criterion 4). Record date.
+- [ ] T081 [US1] MATT Raw outlet into `f_tf_hatch`, `f_tf_glyph`, `f_tf_aniso_blur`, `f_tf_smooth` (the temporal consumer) on the living field; packed into `f_tf_axisflow` then `f_vf_advect`. Record in this file which looks settle any `G-tensor-t3` item (N20): Matt names them; nothing is cleared by Claude.
+- [ ] T082 [US5] MATT Schlieren look at several `look` angles.
+
+**Checkpoint**: the module reads as a demo source with consumers patched.
+
+## Phase 6: Docs, helpfile, preflight, cost
+
+- [ ] T090 CLAUDE `docs/f-reference/f_nematic.md` written from the shipped codeboxes and bench logs (observed against inferred separated; NF-003), a row and an I/O row in `docs/f-reference/module-inventory.md`, a line in `docs/INDEX.md` only if the index lists per-module docs (the resonate record says it does not).
+- [ ] T091 CLAUDE Helpfile `package/help/f_nematic.maxhelp` through the `f-helpfile` skill in a Claude session (never an API call from a script, CLAUDE.md Helpfiles).
+- [ ] T092 MATT Cost bench: per stage and whole chain at the solver size, active and bypassed, 512 squared and 1080p; log path; **the cost target is Matt's decision from it** (N21). Float32 against a `char` variant is not needed here (float32 is the type).
+- [ ] T093 CLAUDE+MATT Run `module-preflight`; with Matt's go `tests/run.sh -q tests/build/test_gates.py`; reconcile `.specify/gates.md`, `.specify/plan.md` and this file (CLAUDE.md Claims); confirm `git diff --stat` shows nothing under `f_tf_*`, `f_ks`, `f_vf_fluid`.
+- [ ] T094 MATT Optional: US7 flow vecfield outlet (Phase 7) if he wants it; otherwise leave unbuilt and add no gates row unless he asks.
+
+## Dependencies and execution order
+
+Phase 0 blocks everything. Phase 1 needs N2, N11, N13 (recommended values may be used for the build, reversed cheaply). Phase 2 is the gate for Phase 3 (convention). Phase 3 needs T023 (R1) and T026 (cap). Phases 4, 5, 6 in order.
+
+**Parallel opportunities**: T001 to T005 reads; T020 to T029 are the same two files (sequential); T030 (`codebox_enc.gen`) and T032 (menu, README) touch different files.
+
+## Implementation strategy
+
+MVP first: Phase 0 and Phase 1, stop, let Matt do Phase 2 on level A. The solver is paid for only after the emission looks right in a consumer. Nothing in this module changes a shipped one, so it can be cut at any checkpoint without cleanup.
+
+## Handover (for the main session; not applied here)
+
+Proposed `.specify/gates.md` changes (the main session owns the file):
+
+- `P-pattern-gen`: its tripwire "the `f_cgl` and `f_nematic` specs land (then this row moves to their folders)" is half met: add "`f_nematic` spec kit landed 2026-11-27 (`.specify/f_nematic/`, Claude, offline; every Decision UNCONFIRMED)".
+- New row **`G-nematic-spec`**: the `f_nematic` Decisions N1 to N22, who decides: Matt; tripwire: Matt answers the table, or says go for the Phase 0 mirror (offline NumPy only). Most needing his answer: N2 (A as a mode), N8 (no substeps), N9 (128 against 256), N12 (flow vecfield).
+- New row **`G-nematic-convention`** (or a note on `G-tensor-t3`): the Q1/Q3/Q4 consumer look (T050 to T053); who decides: Matt, live; tripwire: Phase 1 built.
+- `G-tensor-t3`: add a one-line note that `f_nematic` could be the source for its live looks (N20); **no row cleared**.
+- `G-menu`: `f_nematic` category provisional (Patterns).
+
+Proposed `.specify/plan.md` lines: Next: "`f_nematic` Phase 0 mirror (offline NumPy, `.specify/f_nematic/tasks.md` T020 to T029), after Matt answers N2/N8/N9"; Owed to Matt: "answer the `f_nematic` Decisions table; later the Phase 2 consumer look".
+
+## Notes
+
+- Stop at any checkpoint to validate; commit at each.
+- Placeholders until Phase 0 numbers exist: `c` = 0.4, the containment limit 1.5, `gamma` and `scale` ranges, tolerances.
+- Evidence labels: the spike's numbers are NumPy float64 offline (Claude, 2026-11-27); nothing is observed in Max.
