@@ -178,6 +178,26 @@ A performer can bypass the module and trust that an unusual table cannot break t
 
 ---
 
+### User Story 9 - Accumulate: a phase that remembers (Priority: P2, PROPOSED 2026-11-26)
+
+A performer feeds a moving texture to the FM inlet and each pixel's phase integrates it, so the frame keeps a memory of the motion and shows it through the table.
+
+**Why this priority**: the stateless module draws stripes (its phase is a spatial ramp into a 1D cycle; FM, PM and PWM only bend them) and `vs_wfg_3` already does that with PM, FM and PWM. State is the axis it lacks: in audio FM integrates frequency, while the stateless `fm` only scales the phase. Decided with Matt in chat, 2026-11-26.
+
+**Independent Test**: with `phase_mode` Accumulate and nothing on the FM inlet, every pixel advances by `rate` cycles per frame and the frame cycles through the table in unison; a texture on FM makes the advance per pixel and the phase gradient grows while it is held; `leak` pulls the phase back to the flat seed; `reset` restores the seed.
+
+**Verify**: test: mirror step and readout over many frames (state carried), leak across the wrap seam, reset, first frame; bench: the step stage against the mirror with state carried across frames (new codebox step: one bench); manual (Matt, live): a moving blob on FM, leak, reset, high-rate aliasing.
+
+**Acceptance Scenarios**:
+1. **Given** Accumulate, nothing on FM, `rate` r, **When** N frames render after a reset, **Then** every pixel's phase is `fract(seed + N r)` and the output is the table read there.
+2. **Given** a texture on FM, **When** it is held for many frames, **Then** each pixel's phase has advanced by the sum of its own rate, so the spatial phase gradient grows (wind-up) until `leak` balances it.
+3. **Given** `leak` above 0, **When** the rate input goes to 0, **Then** the phase returns to the seed along the shortest way around the cycle (a pixel at 0.95 with seed 0.05 moves forward across the seam, not back through 0.5).
+4. **Given** the reset button, **When** pressed, **Then** every pixel's phase is the seed on that frame; a held press resets once.
+5. **Given** a state that was never written (a texture nothing has written reads 0, 0, 0, 1), **When** the first frame renders, **Then** the phase is the seed, not garbage.
+6. **Given** `phase_mode` Stateless, **When** rendered, **Then** the output is identical to the module before this story.
+
+---
+
 ## Requirements
 
 ### Functional Requirements
@@ -194,6 +214,10 @@ A performer can bypass the module and trust that an unusual table cannot break t
 - **FR-010**: Non-finite table values MUST NOT reach the output; the output MUST stay finite and in 0..1.
 - **FR-011**: The module MUST apply the library's `render_dim` convention (output follows the render size) and bypass convention (`bypass_gate`, not native `@bypass`).
 - **FR-012**: The module MUST be built from `src/f_wavetable/definition.py` by `build/build_patcher.py`, placed in the menu through `src/f_modules/menu.py`, with a `parameters` block, `autopattr` and the panel conventions (`vsynth-bpatcher`), and a demo stub row `demo_wavetable` in the README Demos table in the same change (CLAUDE.md, Demos).
+- **FR-013** (US9, proposed): The module MUST offer a `phase_mode` menu, Stateless and Accumulate, separate from `mode` (Wavetable and Additive); Stateless MUST be unchanged.
+- **FR-014** (US9): In Accumulate the module MUST hold one float32 phase per pixel at the render size, wrapped to [0, 1), stepped once per rendered frame: `phi1 = phi + rate + rate_gain * in_fm`, then `phi2 = phi1 + leak * wrapdiff(seed - phi1)` with `wrapdiff(d) = d - round(d)`, then `phi = fract(phi2)`; the FM inlet is the rate input (cycles per frame) and the PM inlet stays a stateless offset at the readout. The order of the two steps is fixed by the mirror (T081).
+- **FR-015** (US9): The seed MUST be flat, the `phase` value for every pixel. A `reset` control MUST set the phase to the seed on its press edge; a state never written MUST read as the seed.
+- **FR-016** (US9): Non-finite rate or state MUST NOT reach the output; the state MUST stay finite and wrapped.
 
 ### Non-Functional Requirements
 
@@ -241,6 +265,7 @@ A performer can bypass the module and trust that an unusual table cannot break t
 - Bipolar modulation inlets with a mid-gray fallback in v1 (`vs_wfg_bipolar`'s convention; G13).
 - Per-harmonic phase offsets and noise or inharmonic partials in Additive mode.
 - Elapsed-time (Hz) clocking (G7 chose Vsynth's time; revisit later).
+- Accumulate extras (parked 2026-11-26, `.specify/gates.md`): a seed texture inlet, a Stripes seed (`P-wavetable-seed`), neighbor coupling of the phase (`P-wavetable-couple`).
 - Anything in `.specify/stable/f_dynamics/`; the per-pixel dynamics idea is a separate spec.
 
 ## Provenance and verification state
