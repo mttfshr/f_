@@ -2,6 +2,18 @@
 
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 76c2ab8).
 
+## 2026-11-26: f_wavetable Accumulate mode designed and built offline (commits c018a0f, cb4d05d, and this session's)
+
+- **Discussed with Matt:** a video wavetable beyond stripes; five readings sketched in chat; chosen the stateful phase as a Phase mode of `f_wavetable`. Parked: seed texture and Stripes seed, coupling, 2D tile, clip phase, `f_quasi` wave count (five gate rows).
+- **Decided (Matt):** FM = integrated rate in cycles per frame, flat seed `phase` as read, leak plus reset, D7 reseed while Stateless, D8 bypass keeps the state; T084 panel by Claude's recommendation.
+- **Built (Claude, offline):** mirror and 10 tests (38/38); `codebox_hold.gen`, `codebox_step.gen`, primary with `phase_mode` and a seventh inlet; definition as a `pix_chain`; patcher, `f_addmod.js`, launcher regenerated; bench cases and a cost report written; reference doc, inventory, README row (Unverified), helpfile.
+- **Verified offline:** drift ok, `test_drift` 16/16, overrides 12/12, conventions 40/40, `render_dim` 13/13, menu 14/14, launch 8/8, gates 5/5 (`tests/logs/20261126-202950-offline.log`, gates rerun at commit time). **Not verified:** any GPU compile, bench, contract bench or Max look; the seventh inlet and `dual` with `pix_chain` are first uses.
+- **Not mine:** `test_layout` fails on the `f_vf_erode` pair, and `test_build_multistage` on `f_vf_fluid` (also on a clean `cb4d05d`).
+- **Partial live look (Matt, 2026-11-26, after the fix):** the five-chain scratch patch (`scratch/wavetable_accumulate_chains.maxpat`, built by `scratch/build_wavetable_chains.py`, gitignored) behaves as described; no details. T086 then passed ("all passes for now", Matt, 2026-11-26).
+- **First live load found a compile error (Matt, 2026-11-26):** `phi` assigned in `codebox_step.gen` (a predefined constant). Fixed (`pc`), patcher rebuilt, guard test `tests/build/test_codebox_constants.py` added; NOT committed, NOT re-looked at in Max yet. Cause: I did not check the new codebox against the skill's read-only constants note.
+- **Owed to Matt:** go for the bench (T085), the live look (T086), preflight Part 2, the go to move the module back to `stable/`.
+- **Untracked, not mine:** `package/examples/f_demo_crossover.maxpat`.
+
 ## 2026-11-26: f_crossover refined and called stable (commits 671ae98, 6f8698b, 4bf30fb)
 
 - **Changed (Claude, Matt's requests):** band gains on the band outlets in both modes, gain max 4, outlets reordered to dial order, manual Norm menu, panel swapped (dials top; Mode, Low X and High X numboxes, Norm below). Mirror, bench cases, reference doc, inventory and helpfile text updated; helpfile control list fixed (stale ranges).

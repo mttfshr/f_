@@ -1,6 +1,6 @@
 # f_ — Focus
 
-_Rewritten 2026-10-31, updated 2026-11-25._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show 76c2ab8:.specify/plan.md`.
+_Rewritten 2026-10-31, updated 2026-11-27._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show 76c2ab8:.specify/plan.md`.
 
 ## Active
 
@@ -29,6 +29,8 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 10. **Cross-synthesis specs** (2026-11-25, offline, Claude): five draft specs from `ideas/cross_synthesis.md` (`f_midside`, `f_vocoder`, `f_convolve`, `f_phasemag`, `f_freqshift`) plus `.specify/cross_synthesis/overview.md`. Nothing built or run; no Matt decisions yet (`G-cross-synth`).
 
+12. **Pattern generators and phenomena exploration** (Matt's questions, 2026-11-27; docs only): what could sit near `f_ks` as demo input, then optics, media artifacts and a lens of eight axes. Concept notes in `ideas/` (`f_cgl.md`, `f_nematic.md`, `f_solver_outlets.md`, `phenomena_survey.md`, `media_artifacts_map.md`, `axes_of_investigation.md`) and `docs/f-reference/pattern_formation_orientation.md`; nothing specced or built. Gate `P-pattern-gen`.
+
 ## Next (Claude's lean; Matt decides)
 
 0. Stable push (Matt, 2026-11-06): batch 3, `f_tf_tensormap`, `f_tf_hatch`, `f_tf_axisflow`, `f_vf_fieldmap`, `f_vf_potential`, `f_vf_flow` and `f_tone_curve` moved, so all seven are in `.specify/stable/`; batch 4 triage is done (`.specify/maintenance/batch4_triage_2026-11-06.md`), Group A (`f_vf_warp`, `f_stipple`, `f_vf_glow`, `f_vf_prism`) moved to `.specify/stable/` 2026-11-06; Group B (`f_vf_advect`, `f_vf_streak`) moved to `.specify/stable/` 2026-11-06; `f_vf_optical_flow` and `f_vf_seeds` bypass passthrough done 2026-11-06 (look and bench passed); `f_vf_vortex` moved to `.specify/stable/` 2026-11-06, batch 4 done; bar is in `HANDOFF_ARCHIVE.md`, 2026-11-06 entries.
@@ -46,6 +48,7 @@ Closed 2026-10-30/31: the `render_dim` migration (all tensor modules, vorticity,
 
 ## Owed to Matt
 
+- **Pattern generators (2026-11-27):** which direction, if any: a NumPy spike over the complex Ginzburg–Landau (c1, c3) plane (verifies the regimes, written from memory), an `f_nematic` spike, reading Aranson and Kramer's CGLE review, or none yet. Optional: a look at jit.fx `crt` and `vhs` in Max (judged from attribute names only). Claude owes the `docs/vsynth-reference/` overlap check. Gate `P-pattern-gen`.
 - **Cross-synthesis specs (2026-11-25):** answers to the question table in `.specify/cross_synthesis/overview.md` (names, Q1 to Q6), and a go plus one real image pair for the shared offline NumPy experiment (overview S1). Gate `G-cross-synth`.
 - **`f_vf_resonate` Phase 5 (2026-11-25):** nothing (helpfile passed live, Matt 2026-11-25); the stale `G-helpfiles` gate row was closed (removed) at Matt's word, 2026-11-25 (the 13-helpfile audit stays in `ideas/f_helpfile_content_audit_2026-10-13.md`).
 - **Four new modules (2026-11-25):** `f_dynamics`: confirm the G8 target (5 ms proposed) ; a go for each other Phase 1 bench run (one named test, `-q`); commit of two edits in `~/Github/agent-skills` (`omp-fanout/references/lessons.md`, `jit-gen-codebox/references/sampling.md`); `tests/build/test_gates.py` was not run this session (run with Matt's go before the commit that lands these records).
