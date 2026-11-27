@@ -2,7 +2,7 @@
 """
 preflight.py -- Part 1 of the module-preflight checklist as one command (.specify/preflight/, T011 skeleton).
 
-    build/py.sh build/preflight.py f_name [--json]
+    build/py.sh build/preflight.py f_name [--tests] [--json]
 
 One module per run; more than one name is refused (the skill's one-module-at-a-time rule).  Static and
 read-only: nothing here runs Max, a bench or a test, and nothing calls an LLM.
@@ -21,13 +21,15 @@ Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or
 Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass.  Each reuses the
 library's own code and says so in `source`.  Exemptions-as-data (T013: tests/build/preflight_exemptions.json, a reason and a
 gate per module and check) turn a RED into `exempt`; the existing code also carries its own exemptions (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
-NOT_MODULES).  `--tests` and the `owed` live-look lines are T014 / T022.
+NOT_MODULES).  `--tests` (T014) adds the module's own tests plus the launch and menu tests, and prints bench files as
+`owed`; the live-look `owed` lines are T022.
 """
 import argparse
 import contextlib
 import io
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -80,7 +82,7 @@ def check_patcher(module, ctx):
 
 def default_ctx():
     return {"patchers_dir": PATCHERS_DIR, "help_dir": HELP_DIR, "docs_dir": DOCS_DIR, "readme": README,
-            "exemptions": EXEMPTIONS, "checks": None}
+            "exemptions": EXEMPTIONS, "checks": None, "run_tests": None}
 
 
 def names_module(line, module):
@@ -278,6 +280,54 @@ def run_checks(module, ctx=None, exempt=True):
     return results
 
 
+LIBRARY_TESTS = ("tests/build/test_launch.py", "tests/build/test_generate_menu.py")
+LIBRARY_BENCH = "tests/contracts/bench_modules.py"
+
+
+def module_test_dir(module, tests_root=None):
+    """tests/modules/<name>/ for f_<name> (a few dirs keep the f_ prefix, e.g. f_lfo); None if there is none."""
+    root = Path(tests_root) if tests_root else REPO_ROOT / "tests" / "modules"
+    for name in (module[2:], module):
+        if (root / name).is_dir():
+            return root / name
+    return None
+
+
+def tests_for(module, tests_root=None):
+    """([test files], [bench files]) as repo-relative paths: the module's test_*.py and bench_*.py, then the
+    library-wide launch and menu tests (and the module contract bench, owed)."""
+    d = module_test_dir(module, tests_root)
+    tests = sorted(rel(p) for p in d.glob("test_*.py")) if d else []
+    bench = sorted(rel(p) for p in d.glob("bench_*.py")) if d else []
+    return tests + list(LIBRARY_TESTS), bench + [LIBRARY_BENCH]
+
+
+def run_test_files(files):
+    """Run tests/run.sh -q on files. Returns (exit code, output). The only place preflight starts a process."""
+    p = subprocess.run([str(REPO_ROOT / "tests" / "run.sh"), "-q", *files], cwd=REPO_ROOT,
+                       capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def check_tests(module, ctx):
+    """Opt-in (--tests). Runs the module's tests and the launch and menu tests; bench files are never run."""
+    files, bench = tests_for(module, ctx.get("tests_root"))
+    runner = ctx.get("run_tests") or run_test_files
+    cmd = "tests/run.sh -q " + " ".join(files)
+    code, output = runner(files)
+    log = re.search(r"\(log: ([^)]+)\)|full log: ([^)\s]+)", output)
+    where = f"{cmd}" + (f" (log {next(g for g in log.groups() if g)})" if log else "")
+    if code == 0:
+        out = [Result("tests", "ok", f"{len(files)} test file(s) passed", where)]
+    else:
+        tail = " | ".join(ln.strip() for ln in output.strip().splitlines()[-3:])
+        out = [Result("tests", "RED", f"exit {code}: {tail}"[:300], where)]
+    for b in bench:
+        out.append(Result("bench", "owed", f"{b} not run (needs Max in the foreground; ask Matt first)",
+                          "CLAUDE.md session rules: no bench runs without asking"))
+    return out
+
+
 def exit_code(results):
     return 1 if any(r.status == "RED" for r in results) else 0
 
@@ -296,6 +346,8 @@ def render_json(module, results):
 def main(argv, ctx=None):
     ap = argparse.ArgumentParser(prog="preflight.py", description="Part 1 readiness report for ONE f_ module.")
     ap.add_argument("modules", nargs="*", help="module name, e.g. f_halftone")
+    ap.add_argument("--tests", action="store_true",
+                    help="also run the module's tests and the launch and menu tests; list bench files as owed")
     ap.add_argument("--json", action="store_true", help="machine-readable report")
     args = ap.parse_args(argv)
     if len(args.modules) != 1:
@@ -310,6 +362,8 @@ def main(argv, ctx=None):
               file=sys.stderr)
         return 2
     results = run_checks(module, ctx)
+    if args.tests:
+        results += check_tests(module, ctx)
     print(render_json(module, results) if args.json else render_text(module, results))
     return exit_code(results)
 
