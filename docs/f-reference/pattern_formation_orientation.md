@@ -6,7 +6,7 @@ The only claims checked against a source are tagged **[page]**: the Wikipedia ar
 exact solutions and the Benjamin–Feir threshold and little else. Everything else is
 **[memory]**: standard textbook material recalled without a lookup, including the
 reading list (titles and authors are reliable, years and journal details less so). Treat
-equations as a guide to what to look up, not a spec. Not checked: `docs/vsynth-reference/`.
+equations as a guide to what to look up, not a spec. Vsynth overlap: see item 3 under Open verification items.
 
 **Purpose:** say what field `f_ks`, `f_wc` and their neighbors belong to, so a new generator
 idea can be placed on the map and the right literature found. Read this before scoping a
@@ -97,4 +97,4 @@ All [memory]; verify titles and years before citing.
 1. Compare the regime list and the "KS is the phase limit of CGLE" claim with Aranson &
    Kramer, or with a NumPy run over (c1, c3). Both are tracked in `ideas/f_cgl.md`.
 2. Check the equation forms above against a source before any spec cites them.
-3. Check `docs/vsynth-reference/` for overlap before specifying a new generator here.
+3. DONE 2026-11-27. **Vsynth overlap checked 2026-11-27** (Claude, offline: `docs/vsynth-reference/module-inventory.md`, plus `vs_chemical_osc.maxpat` and its help in the installed package; nothing run in Max). No Vsynth module is a PDE solver, a complex-field generator or a tensor source. Closest: `vs_chemical_osc` (named for the Belousov-Zhabotinsky reaction, but by its object list a feedback video loop: slide, hue+sat, blur x2, rota, luma_key, fixed_sine; the pix code was not read), `vs_feedback` / `vs_filter_temp` / `vs_frame_delay` (frame memory, no spatial dynamics), the WFG and `sources_*` family (authored, stateless), and the vector subsystem (audio-rate XY, not textures). Verdict: no overlap found; `vs_chemical_osc` is the one to look at next to any reaction-type generator, as a feedback-loop look rather than a solver.

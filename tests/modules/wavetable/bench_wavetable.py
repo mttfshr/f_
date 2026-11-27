@@ -306,7 +306,7 @@ def test_step_reset_first_frame_and_stateless():
     s0 = np.zeros((H, W, 4), F32)
     s0[..., 0] = 0.3
     s0[..., 3] = 2.0
-    f = step_gpu(dict(reset_gate=1.0, phase=0.45, rate=0.1, leak=0.0), blank_a, s0, [1, 2])
+    f = step_gpu(dict(reset_gate=1.0, phase=0.45, rate=0.1, rate_gain=0.0, leak=0.0), blank_a, s0, [1, 2])
     check("reset press: step 1 is on the seed (0.45)", circ_worst(f[1][0][..., 0], 0.45), TOL_STEP)
     check("held press: step 2 integrates (0.55), no second reset", circ_worst(f[2][0][..., 0], 0.55), TOL_STEP)
     nw = np.zeros((H, W, 4), F32)
