@@ -1,0 +1,46 @@
+// codebox_step.gen -- f_wavetable Accumulate: one step of the per-pixel phase accumulator (spec User Story 9, FR-013 to
+// FR-016; tasks Phase 6, D1 to D8). Mirror: tests/modules/wavetable/wavetable_mirror.accumulate_step.
+//
+// State: W x H float32 at the render size. R = the phase in [0, 1). A = the load flag 2 * loaded + the reset gate as last
+// seen (the f_vf_erode idiom): a texture nothing has written reads (0, 0, 0, 1), which decodes as not loaded, gate seen 1.
+// Inlets (outer order): first = the held state (hot, from the hold stage), second = the FM texture, the rate input (cold;
+// unconnected reads black = 0 = no rate input).
+//   seed  = phase wrapped to [0, 1)   (the `phase` value AS READ, not minus phase as in Stateless; Matt 2026-11-26)
+//   reseed frame (never loaded, the press edge of reset_gate, or phase_mode 0 = Stateless, D7): the phase IS the seed, no
+//     integration that frame.
+//   otherwise  phi1 = phi + rate + rate_gain * in_fm ;  phi2 = phi1 + leak * wrapdiff(seed - phi1) ;  phi = fract(phi2)
+//   wrapdiff(d) = d - floor(d + 0.5): the shortest signed way round the cycle, in [-0.5, 0.5)
+// Non-finite (NaN, infinite or |x| >= 1e30) state reads as the seed, a non-finite rate texel as 0, a non-finite result as
+// the seed (FR-016). Frame-based: rate is in cycles per frame.
+// Compile hazards avoided (skills/jit-gen-codebox): no type declarations, components read inline on the call, no unary minus
+// before a parenthesis.
+Param rate(0);
+Param rate_gain(0);
+Param leak(0);
+Param phase(0);
+Param reset_gate(0);
+Param phase_mode(0);
+
+seed = phase - floor(phase);
+phi = nearest(in1, norm).x;
+fg = nearest(in1, norm).w;
+fg = switch(abs(fg) < 1e30, fg, 0);
+fg = clamp(floor(fg + 0.5), 0, 3);
+loaded = step(1.5, fg);
+prevg = fg - 2 * loaded;
+gate = step(0.5, reset_gate);
+edge = gate * (1 - prevg);
+reseed = max(max(1 - loaded, edge), 1 - step(0.5, phase_mode));
+
+phi = switch(abs(phi) < 1e30, phi, seed);
+rin = sample(in2, norm).x;
+rin = switch(abs(rin) < 1e30, rin, 0);
+phi1 = phi + rate + rate_gain * rin;
+d = seed - phi1;
+wd = d - floor(d + 0.5);
+phi2 = phi1 + leak * wd;
+stepped = phi2 - floor(phi2);
+stepped = switch(abs(stepped) < 1e30, stepped, seed);
+newp = switch(reseed > 0.5, seed, stepped);
+
+out1 = vec(newp, 0, 0, 2 + gate);

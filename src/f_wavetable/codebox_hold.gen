@@ -1,0 +1,6 @@
+// codebox_hold.gen -- f_wavetable Accumulate: the loop break and one-frame delay of the phase state (the f_vf_erode /
+// f_vf_lbm hold idiom). An identity pass over the state: W x H float32 at the render size, R the phase, A the load flag
+// (see codebox_step.gen). Inlets (outer order): first = the frame bang and the `dim W H` message (hot; unused in the code),
+// second = the state from the step stage (cold). The step stage is triggered by this stage's output, so the loop advances
+// once per frame. Not benched on its own (an identity); the live module bench covers it.
+out1 = nearest(in2, norm);

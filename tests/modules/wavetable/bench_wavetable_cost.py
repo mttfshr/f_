@@ -65,5 +65,24 @@ def test_cost_report():
             print(f"    ...  {label:10s} {name:34s} " + "   ".join(cells))
 
 
+def test_cost_accumulate_stages():
+    """T085 (written 2026-11-26, not run): the two extra passes Accumulate adds and that run all the time, the step stage and
+    the hold identity, at both sizes; plus the primary reading the state in Accumulate. Report only."""
+    from bench_wavetable import step_code, PINNED_STEP
+    hold = "out1 = nearest(in2, norm);\n"
+    for label, w, h in SIZES:
+        st = np.zeros((h, w, 4), np.float32)
+        st[..., 3] = 2.0
+        rate = np.tile(np.linspace(0, 1, w, dtype=np.float32), (h, 1))
+        rate = np.stack([rate, rate, rate, np.ones_like(rate)], -1)
+        for name, code, inputs, params in (
+                ("step", step_code(), [rate, st], dict(PINNED_STEP)),
+                ("hold", hold, [st, st], {}),
+                ("primary, Accumulate", variant(state=2), [tab(), st], {**PINNED, "width": float(w), "height": float(h), "phase_mode": 1.0})):
+            ms, bound = one(code, inputs, (w, h), params)
+            print(f"    ...  {label:10s} {name:22s} {ms:7.3f} ms{'' if bound else ' (UPPER BOUND)'}")
+            note(f"{label} {name} (ms/pass)" + ("" if bound else ", upper bound"), ms)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

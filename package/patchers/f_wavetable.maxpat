@@ -46,7 +46,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						30.0,
-						452.0,
+						552.0,
 						30.0,
 						30.0
 					]
@@ -62,7 +62,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						100.0,
-						452.0,
+						552.0,
 						30.0,
 						30.0
 					]
@@ -93,8 +93,13 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 17,
+					"numoutlets": 22,
 					"outlettype": [
+						"",
+						"",
+						"",
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -116,17 +121,315 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1231.0,
+						1591.0,
 						22.0
 					],
-					"text": "route wt_mode tbl_pol freq rotation position blend harmonics fm pm pwm phase speed table_w table_h sync_lock sync_invert time"
+					"text": "route wt_mode tbl_pol freq rotation position blend harmonics fm pm pwm phase speed table_w table_h sync_lock sync_invert time phase_mode rate rate_gain leak reset"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-85",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_hold.gen -- f_wavetable Accumulate: the loop break and one-frame delay of the phase state (the f_vf_erode /\n// f_vf_lbm hold idiom). An identity pass over the state: W x H float32 at the render size, R the phase, A the load flag\n// (see codebox_step.gen). Inlets (outer order): first = the frame bang and the `dim W H` message (hot; unused in the code),\n// second = the state from the step stage (cold). The step stage is triggered by this stage's output, so the loop advances\n// once per frame. Not benched on its own (an identity); the live module bench covers it.\nout1 = nearest(in2, norm);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						380.0,
+						216.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_wavetable_hold @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_wavetable_hold"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-86",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_step.gen -- f_wavetable Accumulate: one step of the per-pixel phase accumulator (spec User Story 9, FR-013 to\n// FR-016; tasks Phase 6, D1 to D8). Mirror: tests/modules/wavetable/wavetable_mirror.accumulate_step.\n//\n// State: W x H float32 at the render size. R = the phase in [0, 1). A = the load flag 2 * loaded + the reset gate as last\n// seen (the f_vf_erode idiom): a texture nothing has written reads (0, 0, 0, 1), which decodes as not loaded, gate seen 1.\n// Inlets (outer order): first = the held state (hot, from the hold stage), second = the FM texture, the rate input (cold;\n// unconnected reads black = 0 = no rate input).\n//   seed  = phase wrapped to [0, 1)   (the `phase` value AS READ, not minus phase as in Stateless; Matt 2026-11-26)\n//   reseed frame (never loaded, the press edge of reset_gate, or phase_mode 0 = Stateless, D7): the phase IS the seed, no\n//     integration that frame.\n//   otherwise  phi1 = phi + rate + rate_gain * in_fm ;  phi2 = phi1 + leak * wrapdiff(seed - phi1) ;  phi = fract(phi2)\n//   wrapdiff(d) = d - floor(d + 0.5): the shortest signed way round the cycle, in [-0.5, 0.5)\n// Non-finite (NaN, infinite or |x| >= 1e30) state reads as the seed, a non-finite rate texel as 0, a non-finite result as\n// the seed (FR-016). Frame-based: rate is in cycles per frame.\n// Compile hazards avoided (skills/jit-gen-codebox): no type declarations, components read inline on the call, no unary minus\n// before a parenthesis.\nParam rate(0);\nParam rate_gain(0);\nParam leak(0);\nParam phase(0);\nParam reset_gate(0);\nParam phase_mode(0);\n\nseed = phase - floor(phase);\nphi = nearest(in1, norm).x;\nfg = nearest(in1, norm).w;\nfg = switch(abs(fg) < 1e30, fg, 0);\nfg = clamp(floor(fg + 0.5), 0, 3);\nloaded = step(1.5, fg);\nprevg = fg - 2 * loaded;\ngate = step(0.5, reset_gate);\nedge = gate * (1 - prevg);\nreseed = max(max(1 - loaded, edge), 1 - step(0.5, phase_mode));\n\nphi = switch(abs(phi) < 1e30, phi, seed);\nrin = sample(in2, norm).x;\nrin = switch(abs(rin) < 1e30, rin, 0);\nphi1 = phi + rate + rate_gain * rin;\nd = seed - phi1;\nwd = d - floor(d + 0.5);\nphi2 = phi1 + leak * wd;\nstepped = phi2 - floor(phi2);\nstepped = switch(abs(stepped) < 1e30, stepped, seed);\nnewp = switch(reseed > 0.5, seed, stepped);\n\nout1 = vec(newp, 0, 0, 2 + gate);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						430.0,
+						216.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_wavetable_step @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_wavetable_step"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-5",
 					"maxclass": "newobj",
-					"numinlets": 6,
+					"numinlets": 7,
 					"numoutlets": 3,
 					"outlettype": [
 						"jit_gl_texture",
@@ -260,13 +563,31 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_wavetable.gen -- f_wavetable: a waveform read from a texture (x = one cycle, y = frames), Wavetable and Additive.\n// Mirror: tests/modules/wavetable/wavetable_mirror.py (phase_field, pwm_warp, read_wave, read_additive, builtin_table,\n// wavetable). Bench: tests/modules/wavetable/bench_wavetable.py. Spec: .specify/stable/f_wavetable/{spec,plan,tasks}.md.\n//\n// Inlets (codebox): first = table A (vs_inState; src_mode 0 = nothing patched, the built-in table is drawn instead), second =\n// table B (b_on = connected), third = position modulation, fourth = FM, fifth = PM, sixth = PWM. An unconnected modulation\n// inlet reads black = 0 = no modulation.\n// A codebox cannot read a texture's size (references/sampling.md), so the table size is the Params table_w / table_h.\n// Formulas (tasks.md \"Formulas\", G9 to G13 confirmed by Matt 2026-11-25):\n//   p  = fract(x * freq * (1 + fm * in_fm) + pm * in_pm - phase + time_clk)     x = rotated, aspect-correct stripe axis\n//   w  = clamp(0.5 + pwm * in_pwm, 0.02, 0.98);  pp = warped p (identity at pwm 0)\n//   read: u = pp * W - 0.5, two nearest() taps at texel centers, wrapped; rows floor / ceil of clamp(pos) * (H - 1)\n//   Additive: a_k = max(texel k - 1, 0), s = sum a_k sin(2 pi k pp) / max(sum a_k, 1e-6); v = 0.5 + 0.5 s\n//   bipolar table: v = 0.5 + 0.5 v;  out0 = clamp(v, 0, 1), non-finite -> 0;  out1 = 1 - out0\n// Built-in table (nothing patched): four frames sine, triangle, saw, pulse scanned by position; Additive with no table uses\n// the amplitudes 1 / k (a saw spectrum).\n// bypass_gate = 1: first outlet black, second white, alpha 1 (a generator has no source to pass through).\n// Compile hazards avoided (skills/jit-gen-codebox): no type declarations, components read inline on the call, functions\n// before everything with Params passed as arguments, accumulators declared before loops, no unary minus before a parenthesis.\n\nrdw1(pp, w, h, pos) {\n  u = pp * w - 0.5;\n  fl = floor(u);\n  tx = u - fl;\n  i0 = fl - w * floor(fl / w);\n  i1 = i0 + 1.0;\n  x0 = (i0 + 0.5) / w;\n  x1 = (i1 + 0.5) / w;\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  a0 = nearest(in1, vec(x0, y0)).x * (1.0 - tx) + nearest(in1, vec(x1, y0)).x * tx;\n  a1 = nearest(in1, vec(x0, y1)).x * (1.0 - tx) + nearest(in1, vec(x1, y1)).x * tx;\n  return a0 * (1.0 - ty) + a1 * ty;\n}\n\nrdw2(pp, w, h, pos) {\n  u = pp * w - 0.5;\n  fl = floor(u);\n  tx = u - fl;\n  i0 = fl - w * floor(fl / w);\n  i1 = i0 + 1.0;\n  x0 = (i0 + 0.5) / w;\n  x1 = (i1 + 0.5) / w;\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  a0 = nearest(in2, vec(x0, y0)).x * (1.0 - tx) + nearest(in2, vec(x1, y0)).x * tx;\n  a1 = nearest(in2, vec(x0, y1)).x * (1.0 - tx) + nearest(in2, vec(x1, y1)).x * tx;\n  return a0 * (1.0 - ty) + a1 * ty;\n}\n\nrda1(pp, w, h, pos, nh) {\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  acc = 0.0;\n  asum = 0.0;\n  for (k = 1; k <= nh; k += 1) {\n    xk = (k - 0.5) / w;\n    ak = max(nearest(in1, vec(xk, y0)).x * (1.0 - ty) + nearest(in1, vec(xk, y1)).x * ty, 0.0);\n    ak = ak * step(k, w);\n    acc = acc + ak * sin(twopi * k * pp);\n    asum = asum + ak;\n  }\n  return 0.5 + 0.5 * acc / max(asum, 0.000001);\n}\n\nrda2(pp, w, h, pos, nh) {\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  acc = 0.0;\n  asum = 0.0;\n  for (k = 1; k <= nh; k += 1) {\n    xk = (k - 0.5) / w;\n    ak = max(nearest(in2, vec(xk, y0)).x * (1.0 - ty) + nearest(in2, vec(xk, y1)).x * ty, 0.0);\n    ak = ak * step(k, w);\n    acc = acc + ak * sin(twopi * k * pp);\n    asum = asum + ak;\n  }\n  return 0.5 + 0.5 * acc / max(asum, 0.000001);\n}\n\n// built-in table: frames sine, triangle, saw, pulse, linear in position\nrdbi(pp, pos) {\n  r = clamp(pos, 0.0, 1.0) * 3.0;\n  j0 = floor(r);\n  ty = r - j0;\n  f0 = 0.5 + 0.5 * sin(twopi * pp);\n  f1 = 1.0 - 2.0 * abs(pp - 0.5);\n  f2 = pp;\n  f3 = step(pp, 0.4999999);\n  va = mix(f0, f1, step(0.5, j0)) ;\n  va = mix(va, f2, step(1.5, j0));\n  va = mix(va, f3, step(2.5, j0));\n  j1 = min(j0 + 1.0, 3.0);\n  vb = mix(f0, f1, step(0.5, j1));\n  vb = mix(vb, f2, step(1.5, j1));\n  vb = mix(vb, f3, step(2.5, j1));\n  return va * (1.0 - ty) + vb * ty;\n}\n\n// built-in additive: amplitudes 1 / k\nrdbia(pp, nh) {\n  acc = 0.0;\n  asum = 0.0;\n  for (k = 1; k <= nh; k += 1) {\n    ak = 1.0 / k;\n    acc = acc + ak * sin(twopi * k * pp);\n    asum = asum + ak;\n  }\n  return 0.5 + 0.5 * acc / max(asum, 0.000001);\n}\n\nParam wt_mode(0);\nParam freq(6);\nParam fm(0);\nParam pm(0);\nParam pwm(0);\nParam phase(0);\nParam rotation(0);\nParam frame_pos(0);\nParam tbl_blend(0);\nParam harmonics(16);\nParam tbl_pol(0);\nParam table_w(128);\nParam table_h(1);\nParam time_clk(0);\nParam src_mode(0);\nParam b_on(0);\nParam bypass_gate(0);\nParam width(640.0);\nParam height(480.0);\n\nasp = width / height;\nux = norm.x * max(asp, 1.0);\nvy = norm.y * max(1.0 / asp, 1.0);\nrr = rotation * 0.017453292519943295;\nxr = ux * cos(rr) + vy * sin(rr);\n\nin_pos = sample(in3, norm).x;\nin_fm = sample(in4, norm).x;\nin_pm = sample(in5, norm).x;\nin_pwm = sample(in6, norm).x;\n\npa = xr * freq * (1.0 + fm * in_fm) + pm * in_pm - phase + time_clk;\np = pa - floor(pa);\nkw = clamp(0.5 + pwm * in_pwm, 0.02, 0.98);\npp = mix(0.5 * p / kw, 0.5 + 0.5 * (p - kw) / (1.0 - kw), step(kw, p));\npe = clamp(frame_pos + in_pos, 0.0, 1.0);\nnh = floor(clamp(harmonics, 1.0, 64.0));\ntw = max(floor(table_w), 1.0);\nth = max(floor(table_h), 1.0);\n\nvA = rdw1(pp, tw, th, pe);\nvAa = rda1(pp, tw, th, pe, nh);\nvB = rdw2(pp, tw, th, pe);\nvBa = rda2(pp, tw, th, pe, nh);\nvI = rdbi(pp, pe);\nvIa = rdbia(pp, nh);\n\nvA = mix(vA, vAa, step(0.5, wt_mode));\nvB = mix(vB, vBa, step(0.5, wt_mode));\nvI = mix(vI, vIa, step(0.5, wt_mode));\n\nvt = mix(vI, vA, step(0.5, src_mode));\nvt = mix(vt, mix(vt, vB, tbl_blend), step(0.5, b_on) * step(0.5, src_mode));\nvt = mix(vt, 0.5 + 0.5 * vt, step(0.5, tbl_pol) * step(0.5, src_mode));\nif (!(abs(vt) < 1000000.0)) {\n  vt = 0.0;\n}\no0 = clamp(vt, 0.0, 1.0);\no0 = mix(o0, 0.0, bypass_gate);\no1 = mix(1.0 - o0, 1.0, bypass_gate);\n\nout1 = vec(o0, o0, o0, 1.0);\nout2 = vec(o1, o1, o1, 1.0);\n",
+									"id": "gen-obj-15",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										370.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 7"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_wavetable.gen -- f_wavetable: a waveform read from a texture (x = one cycle, y = frames), Wavetable and Additive.\n// Mirror: tests/modules/wavetable/wavetable_mirror.py (phase_field, pwm_warp, read_wave, read_additive, builtin_table,\n// wavetable). Bench: tests/modules/wavetable/bench_wavetable.py. Spec: .specify/f_wavetable/{spec,plan,tasks}.md.\n//\n// Inlets (codebox): first = table A (vs_inState; src_mode 0 = nothing patched, the built-in table is drawn instead), second =\n// table B (b_on = connected), third = position modulation, fourth = FM, fifth = PM, sixth = PWM. An unconnected modulation\n// inlet reads black = 0 = no modulation. Seventh (Accumulate, T083): the phase state from the step stage (R = phase), wired\n// inside the module and always connected; phase_mode 0 (Stateless) ignores it, so the Stateless read is as before.\n// A codebox cannot read a texture's size (references/sampling.md), so the table size is the Params table_w / table_h.\n// Formulas (tasks.md \"Formulas\", G9 to G13 confirmed by Matt 2026-11-25):\n//   p  = fract(x * freq * (1 + fm * in_fm) + pm * in_pm - phase + time_clk)     x = rotated, aspect-correct stripe axis\n//   w  = clamp(0.5 + pwm * in_pwm, 0.02, 0.98);  pp = warped p (identity at pwm 0)\n//   read: u = pp * W - 0.5, two nearest() taps at texel centers, wrapped; rows floor / ceil of clamp(pos) * (H - 1)\n//   Additive: a_k = max(texel k - 1, 0), s = sum a_k sin(2 pi k pp) / max(sum a_k, 1e-6); v = 0.5 + 0.5 s\n//   bipolar table: v = 0.5 + 0.5 v;  out0 = clamp(v, 0, 1), non-finite -> 0;  out1 = 1 - out0\n// Built-in table (nothing patched): four frames sine, triangle, saw, pulse scanned by position; Additive with no table uses\n// the amplitudes 1 / k (a saw spectrum).\n// bypass_gate = 1: first outlet black, second white, alpha 1 (a generator has no source to pass through).\n// Compile hazards avoided (skills/jit-gen-codebox): no type declarations, components read inline on the call, functions\n// before everything with Params passed as arguments, accumulators declared before loops, no unary minus before a parenthesis.\n\nrdw1(pp, w, h, pos) {\n  u = pp * w - 0.5;\n  fl = floor(u);\n  tx = u - fl;\n  i0 = fl - w * floor(fl / w);\n  i1 = i0 + 1.0;\n  x0 = (i0 + 0.5) / w;\n  x1 = (i1 + 0.5) / w;\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  a0 = nearest(in1, vec(x0, y0)).x * (1.0 - tx) + nearest(in1, vec(x1, y0)).x * tx;\n  a1 = nearest(in1, vec(x0, y1)).x * (1.0 - tx) + nearest(in1, vec(x1, y1)).x * tx;\n  return a0 * (1.0 - ty) + a1 * ty;\n}\n\nrdw2(pp, w, h, pos) {\n  u = pp * w - 0.5;\n  fl = floor(u);\n  tx = u - fl;\n  i0 = fl - w * floor(fl / w);\n  i1 = i0 + 1.0;\n  x0 = (i0 + 0.5) / w;\n  x1 = (i1 + 0.5) / w;\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  a0 = nearest(in2, vec(x0, y0)).x * (1.0 - tx) + nearest(in2, vec(x1, y0)).x * tx;\n  a1 = nearest(in2, vec(x0, y1)).x * (1.0 - tx) + nearest(in2, vec(x1, y1)).x * tx;\n  return a0 * (1.0 - ty) + a1 * ty;\n}\n\nrda1(pp, w, h, pos, nh) {\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  acc = 0.0;\n  asum = 0.0;\n  for (k = 1; k <= nh; k += 1) {\n    xk = (k - 0.5) / w;\n    ak = max(nearest(in1, vec(xk, y0)).x * (1.0 - ty) + nearest(in1, vec(xk, y1)).x * ty, 0.0);\n    ak = ak * step(k, w);\n    acc = acc + ak * sin(twopi * k * pp);\n    asum = asum + ak;\n  }\n  return 0.5 + 0.5 * acc / max(asum, 0.000001);\n}\n\nrda2(pp, w, h, pos, nh) {\n  r = clamp(pos, 0.0, 1.0) * (h - 1.0);\n  j0 = floor(r);\n  ty = r - j0;\n  j1 = min(j0 + 1.0, h - 1.0);\n  y0 = (j0 + 0.5) / h;\n  y1 = (j1 + 0.5) / h;\n  acc = 0.0;\n  asum = 0.0;\n  for (k = 1; k <= nh; k += 1) {\n    xk = (k - 0.5) / w;\n    ak = max(nearest(in2, vec(xk, y0)).x * (1.0 - ty) + nearest(in2, vec(xk, y1)).x * ty, 0.0);\n    ak = ak * step(k, w);\n    acc = acc + ak * sin(twopi * k * pp);\n    asum = asum + ak;\n  }\n  return 0.5 + 0.5 * acc / max(asum, 0.000001);\n}\n\n// built-in table: frames sine, triangle, saw, pulse, linear in position\nrdbi(pp, pos) {\n  r = clamp(pos, 0.0, 1.0) * 3.0;\n  j0 = floor(r);\n  ty = r - j0;\n  f0 = 0.5 + 0.5 * sin(twopi * pp);\n  f1 = 1.0 - 2.0 * abs(pp - 0.5);\n  f2 = pp;\n  f3 = step(pp, 0.4999999);\n  va = mix(f0, f1, step(0.5, j0)) ;\n  va = mix(va, f2, step(1.5, j0));\n  va = mix(va, f3, step(2.5, j0));\n  j1 = min(j0 + 1.0, 3.0);\n  vb = mix(f0, f1, step(0.5, j1));\n  vb = mix(vb, f2, step(1.5, j1));\n  vb = mix(vb, f3, step(2.5, j1));\n  return va * (1.0 - ty) + vb * ty;\n}\n\n// built-in additive: amplitudes 1 / k\nrdbia(pp, nh) {\n  acc = 0.0;\n  asum = 0.0;\n  for (k = 1; k <= nh; k += 1) {\n    ak = 1.0 / k;\n    acc = acc + ak * sin(twopi * k * pp);\n    asum = asum + ak;\n  }\n  return 0.5 + 0.5 * acc / max(asum, 0.000001);\n}\n\nParam wt_mode(0);\nParam phase_mode(0);\nParam freq(6);\nParam fm(0);\nParam pm(0);\nParam pwm(0);\nParam phase(0);\nParam rotation(0);\nParam frame_pos(0);\nParam tbl_blend(0);\nParam harmonics(16);\nParam tbl_pol(0);\nParam table_w(128);\nParam table_h(1);\nParam time_clk(0);\nParam src_mode(0);\nParam b_on(0);\nParam bypass_gate(0);\nParam width(640.0);\nParam height(480.0);\n\nasp = width / height;\nux = norm.x * max(asp, 1.0);\nvy = norm.y * max(1.0 / asp, 1.0);\nrr = rotation * 0.017453292519943295;\nxr = ux * cos(rr) + vy * sin(rr);\n\nin_pos = sample(in3, norm).x;\nin_fm = sample(in4, norm).x;\nin_pm = sample(in5, norm).x;\nin_pwm = sample(in6, norm).x;\n\npa = xr * freq * (1.0 + fm * in_fm) + pm * in_pm - phase + time_clk;\nsp = nearest(in7, norm).x;\npa = switch(phase_mode < 0.5, pa, sp + pm * in_pm);\np = pa - floor(pa);\nkw = clamp(0.5 + pwm * in_pwm, 0.02, 0.98);\npp = mix(0.5 * p / kw, 0.5 + 0.5 * (p - kw) / (1.0 - kw), step(kw, p));\npe = clamp(frame_pos + in_pos, 0.0, 1.0);\nnh = floor(clamp(harmonics, 1.0, 64.0));\ntw = max(floor(table_w), 1.0);\nth = max(floor(table_h), 1.0);\n\nvA = rdw1(pp, tw, th, pe);\nvAa = rda1(pp, tw, th, pe, nh);\nvB = rdw2(pp, tw, th, pe);\nvBa = rda2(pp, tw, th, pe, nh);\nvI = rdbi(pp, pe);\nvIa = rdbia(pp, nh);\n\nvA = mix(vA, vAa, step(0.5, wt_mode));\nvB = mix(vB, vBa, step(0.5, wt_mode));\nvI = mix(vI, vIa, step(0.5, wt_mode));\n\nvt = mix(vI, vA, step(0.5, src_mode));\nvt = mix(vt, mix(vt, vB, tbl_blend), step(0.5, b_on) * step(0.5, src_mode));\nvt = mix(vt, 0.5 + 0.5 * vt, step(0.5, tbl_pol) * step(0.5, src_mode));\nif (!(abs(vt) < 1000000.0)) {\n  vt = 0.0;\n}\no0 = clamp(vt, 0.0, 1.0);\no0 = mix(o0, 0.0, bypass_gate);\no1 = mix(1.0 - o0, 1.0, bypass_gate);\n\nout1 = vec(o0, o0, o0, 1.0);\nout2 = vec(o1, o1, o1, 1.0);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 6,
+									"numinlets": 7,
 									"numoutlets": 2,
 									"outlettype": [
 										"",
@@ -387,6 +708,18 @@
 							{
 								"patchline": {
 									"destination": [
+										"gen-obj-2",
+										6
+									],
+									"source": [
+										"gen-obj-15",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
 										"gen-obj-3",
 										0
 									],
@@ -412,7 +745,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						380.0,
+						480.0,
 						208.0,
 						22.0
 					],
@@ -433,7 +766,7 @@
 						""
 					],
 					"patching_rect": [
-						1567.5,
+						1927.5,
 						100.0,
 						56.0,
 						22.0
@@ -465,17 +798,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1347.5,
+						1707.5,
 						260.0,
 						227.0,
-						184.0
+						258.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						227.0,
-						184.0
+						258.0
 					],
 					"proportion": 0.5
 				}
@@ -489,7 +822,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1567.5,
+						1927.5,
 						200.0,
 						80.0,
 						21.0
@@ -521,7 +854,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1567.5,
+						1927.5,
 						232.0,
 						5.0,
 						5.0
@@ -553,7 +886,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1567.5,
+						1927.5,
 						244.0,
 						5.0,
 						5.0
@@ -578,7 +911,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1707.5,
 						20.0,
 						60.0,
 						22.0
@@ -596,7 +929,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1707.5,
 						50.0,
 						180.0,
 						22.0
@@ -617,7 +950,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1707.5,
 						110.0,
 						80.0,
 						22.0
@@ -636,7 +969,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1707.5,
 						140.0,
 						60.0,
 						22.0
@@ -654,7 +987,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1707.5,
 						170.0,
 						80.0,
 						22.0
@@ -672,7 +1005,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1707.5,
 						200.0,
 						100.0,
 						22.0
@@ -719,6 +1052,24 @@
 						22.0
 					],
 					"text": "prepend param src_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-20a",
+					"maxclass": "newobj",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						130.0,
+						120.0,
+						50.0,
+						22.0
+					],
+					"text": "r draw"
 				}
 			},
 			{
@@ -801,7 +1152,7 @@
 				"box": {
 					"id": "obj-106",
 					"maxclass": "inlet",
-					"comment": "FM (optional; frequency scaled by 1 + fm * input)",
+					"comment": "FM (optional; Stateless: frequency scaled by 1 + fm * input. Accumulate: the per-pixel rate input)",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -1945,7 +2296,7 @@
 					"id": "obj-50",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Phase offset in cycles",
+					"hint": "Stateless: phase offset in cycles. Accumulate: the starting phase every pixel resets and leaks to (read as given)",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1999,6 +2350,25 @@
 					"patching_rect": [
 						746.0,
 						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-700",
+					"maxclass": "attrui",
+					"attr": "phase",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						746.0,
+						344.0,
 						68.0,
 						22.0
 					],
@@ -2288,6 +2658,385 @@
 			{
 				"box": {
 					"id": "obj-71",
+					"maxclass": "live.text",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"hint": "Stateless: the phase is the stripe ramp plus time (Freq, Rot, Speed). Accumulate: every pixel keeps its own phase; the FM inlet is its rate (Rate, Gain, Leak, Reset) and the Phase number is the starting phase. Switching to Accumulate starts from the flat seed",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"param_connect": "#0_wavetable_pix::phase_mode",
+					"parameter_enable": 1,
+					"patching_rect": [
+						1250.0,
+						250.0,
+						68.0,
+						17.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						108.0,
+						2.0,
+						78.0,
+						17.0
+					],
+					"text": "Stateless",
+					"texton": "Accumulate",
+					"saved_attribute_attributes": {
+						"activebgcolor": {
+							"expression": ""
+						},
+						"activebgoncolor": {
+							"expression": ""
+						},
+						"activetextcolor": {
+							"expression": ""
+						},
+						"activetextoncolor": {
+							"expression": ""
+						},
+						"bgoncolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_enum": [
+								"Stateless",
+								"Accumulate"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "phase_mode",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "phase_mode",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "phase_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-72",
+					"maxclass": "attrui",
+					"attr": "phase_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1250.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-701",
+					"maxclass": "attrui",
+					"attr": "phase_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1250.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-74",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Accumulate only: phase added to every pixel each frame, in cycles per frame (60 fps assumed). 0.01 is about 0.6 cycles per second. PROVISIONAL",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_wavetable_step::rate",
+					"parameter_enable": 1,
+					"patching_rect": [
+						1334.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						224.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.01
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "rate",
+							"parameter_mmax": 0.1,
+							"parameter_mmin": -0.1,
+							"parameter_modmode": 3,
+							"parameter_shortname": "rate",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "rate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-75",
+					"maxclass": "attrui",
+					"attr": "rate",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1322.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-76",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1331.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						206.0,
+						50.0,
+						18.0
+					],
+					"text": "Rate",
+					"textjustification": 1,
+					"varname": "lbl_rate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-77",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Accumulate only: how much the FM texture adds to the rate, in cycles per frame at full white. Negative runs the other way. PROVISIONAL",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_wavetable_step::rate_gain",
+					"parameter_enable": 1,
+					"patching_rect": [
+						1406.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						224.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.05
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "rate_gain",
+							"parameter_mmax": 0.1,
+							"parameter_mmin": -0.1,
+							"parameter_modmode": 3,
+							"parameter_shortname": "rate_gain",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "rate_gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-78",
+					"maxclass": "attrui",
+					"attr": "rate_gain",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1394.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-79",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1403.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						206.0,
+						50.0,
+						18.0
+					],
+					"text": "R.gain",
+					"textjustification": 1,
+					"varname": "lbl_rate_gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-80",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Accumulate only: how fast each pixel's phase relaxes to the starting phase, the short way round the cycle. 0 never; 1 snaps back each frame. About 1 / Leak frames to fade. PROVISIONAL",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_wavetable_step::leak",
+					"parameter_enable": 1,
+					"patching_rect": [
+						1478.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						152.0,
+						224.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.02
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "leak",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "leak",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "leak"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-81",
+					"maxclass": "attrui",
+					"attr": "leak",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1466.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-82",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1475.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						140.5,
+						206.0,
+						50.0,
+						18.0
+					],
+					"text": "Leak",
+					"textjustification": 1,
+					"varname": "lbl_leak"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-83",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2298,7 +3047,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1567.5,
+						1927.5,
 						130.0,
 						18.0,
 						12.0
@@ -2315,7 +3064,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-72",
+					"id": "obj-84",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2323,7 +3072,7 @@
 						""
 					],
 					"patching_rect": [
-						1567.5,
+						1927.5,
 						160.0,
 						131.0,
 						22.0
@@ -2336,8 +3085,8 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
-						542.0,
+						480.0,
+						642.0,
 						40.0,
 						22.0
 					],
@@ -2354,8 +3103,8 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
-						542.0,
+						620.0,
+						642.0,
 						60.0,
 						22.0
 					],
@@ -2372,8 +3121,8 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
-						572.0,
+						620.0,
+						672.0,
 						70.0,
 						22.0
 					],
@@ -2388,8 +3137,8 @@
 					"id": "obj-rd-1",
 					"maxclass": "newobj",
 					"patching_rect": [
-						80.0,
-						542.0,
+						530.0,
+						642.0,
 						60.0,
 						22.0
 					],
@@ -2407,8 +3156,8 @@
 					"id": "obj-rd-2",
 					"maxclass": "newobj",
 					"patching_rect": [
-						80.0,
-						572.0,
+						530.0,
+						672.0,
 						60.0,
 						22.0
 					],
@@ -2426,8 +3175,8 @@
 					"id": "obj-rd-3",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
-						602.0,
+						480.0,
+						702.0,
 						120.0,
 						22.0
 					],
@@ -2444,8 +3193,8 @@
 					"id": "obj-rd-4",
 					"maxclass": "newobj",
 					"patching_rect": [
-						160.0,
-						602.0,
+						610.0,
+						702.0,
 						120.0,
 						22.0
 					],
@@ -2459,11 +3208,370 @@
 			},
 			{
 				"box": {
+					"id": "obj-gate-reset-face",
+					"maxclass": "panel",
+					"patching_rect": [
+						30.0,
+						642.0,
+						24.0,
+						24.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"background": 1,
+					"ignoreclick": 1,
+					"border": 2,
+					"bordercolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"rounded": 14,
+					"presentation": 1,
+					"presentation_rect": [
+						8.0,
+						224.0,
+						32.0,
+						32.0
+					],
+					"varname": "reset_face"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-button",
+					"maxclass": "ubutton",
+					"patching_rect": [
+						30.0,
+						642.0,
+						24.0,
+						24.0
+					],
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"bang",
+						"bang",
+						"",
+						"int"
+					],
+					"hltcolor": [
+						1.0,
+						1.0,
+						1.0,
+						0.45
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8.0,
+						224.0,
+						32.0,
+						32.0
+					],
+					"varname": "reset_button",
+					"hint": "Accumulate only: put every pixel back on the starting phase. Holding does not reset again"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-outline",
+					"maxclass": "panel",
+					"patching_rect": [
+						30.0,
+						642.0,
+						24.0,
+						24.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"background": 0,
+					"ignoreclick": 1,
+					"border": 1,
+					"bordercolor": [
+						0.75,
+						0.75,
+						0.75,
+						1.0
+					],
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"rounded": 14,
+					"presentation": 1,
+					"presentation_rect": [
+						8.0,
+						224.0,
+						32.0,
+						32.0
+					],
+					"varname": "reset_outline"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-label",
+					"maxclass": "comment",
+					"patching_rect": [
+						30.0,
+						668.0,
+						50.0,
+						18.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"presentation": 1,
+					"presentation_rect": [
+						-1.0,
+						206.0,
+						50.0,
+						18.0
+					],
+					"text": "Reset",
+					"textjustification": 1,
+					"varname": "lbl_reset"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-sel",
+					"maxclass": "newobj",
+					"patching_rect": [
+						30.0,
+						872.0,
+						90.0,
+						22.0
+					],
+					"text": "sel bang 1 0",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"bang",
+						"bang",
+						"bang",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-tap",
+					"maxclass": "newobj",
+					"patching_rect": [
+						30.0,
+						907.0,
+						40.0,
+						22.0
+					],
+					"text": "t b b",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-press",
+					"maxclass": "newobj",
+					"patching_rect": [
+						90.0,
+						942.0,
+						40.0,
+						22.0
+					],
+					"text": "t b b",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-release",
+					"maxclass": "message",
+					"patching_rect": [
+						30.0,
+						977.0,
+						30.0,
+						22.0
+					],
+					"text": "0",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-on",
+					"maxclass": "message",
+					"patching_rect": [
+						90.0,
+						977.0,
+						120.0,
+						22.0
+					],
+					"text": "param reset_gate 1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-arm",
+					"maxclass": "message",
+					"patching_rect": [
+						230.0,
+						977.0,
+						36.0,
+						22.0
+					],
+					"text": "100",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-count",
+					"maxclass": "newobj",
+					"patching_rect": [
+						300.0,
+						872.0,
+						30.0,
+						22.0
+					],
+					"text": "i",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-add",
+					"maxclass": "newobj",
+					"patching_rect": [
+						340.0,
+						902.0,
+						30.0,
+						22.0
+					],
+					"text": "+ 1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-match",
+					"maxclass": "newobj",
+					"patching_rect": [
+						300.0,
+						932.0,
+						40.0,
+						22.0
+					],
+					"text": "sel 2",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-off",
+					"maxclass": "message",
+					"patching_rect": [
+						300.0,
+						962.0,
+						120.0,
+						22.0
+					],
+					"text": "param reset_gate 0",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-draw",
+					"maxclass": "newobj",
+					"patching_rect": [
+						300.0,
+						842.0,
+						50.0,
+						22.0
+					],
+					"text": "r draw",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-reset-load",
+					"maxclass": "newobj",
+					"patching_rect": [
+						230.0,
+						947.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-raw-1",
 					"maxclass": "newobj",
 					"patching_rect": [
-						50.0,
-						542.0,
+						500.0,
+						642.0,
 						50.0,
 						22.0
 					],
@@ -2480,8 +3588,8 @@
 					"id": "obj-raw-2",
 					"maxclass": "newobj",
 					"patching_rect": [
-						50.0,
-						582.0,
+						500.0,
+						682.0,
 						60.0,
 						22.0
 					],
@@ -2498,8 +3606,8 @@
 					"id": "obj-raw-3",
 					"maxclass": "newobj",
 					"patching_rect": [
-						50.0,
-						622.0,
+						500.0,
+						722.0,
 						30.0,
 						22.0
 					],
@@ -2516,8 +3624,8 @@
 					"id": "obj-raw-4",
 					"maxclass": "newobj",
 					"patching_rect": [
-						50.0,
-						662.0,
+						500.0,
+						762.0,
 						80.0,
 						22.0
 					],
@@ -2534,8 +3642,8 @@
 					"id": "obj-raw-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						50.0,
-						702.0,
+						500.0,
+						802.0,
 						70.0,
 						22.0
 					],
@@ -2553,8 +3661,8 @@
 					"id": "obj-raw-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						50.0,
-						742.0,
+						500.0,
+						842.0,
 						140.0,
 						22.0
 					],
@@ -2571,8 +3679,8 @@
 					"id": "obj-raw-7",
 					"maxclass": "newobj",
 					"patching_rect": [
-						250.0,
-						582.0,
+						700.0,
+						682.0,
 						100.0,
 						22.0
 					],
@@ -2589,8 +3697,8 @@
 					"id": "obj-raw-8",
 					"maxclass": "newobj",
 					"patching_rect": [
-						250.0,
-						662.0,
+						700.0,
+						762.0,
 						80.0,
 						22.0
 					],
@@ -2660,6 +3768,18 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20a",
+						0
+					],
+					"destination": [
+						"obj-85",
 						0
 					]
 				}
@@ -2799,6 +3919,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-107",
+						0
+					],
+					"destination": [
+						"obj-86",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-109",
 						0
 					],
@@ -2847,11 +3979,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-71",
+						"obj-83",
 						0
 					],
 					"destination": [
-						"obj-72",
+						"obj-84",
 						0
 					]
 				}
@@ -2859,12 +3991,48 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-72",
+						"obj-84",
 						0
 					],
 					"destination": [
 						"obj-5",
 						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-85",
+						0
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-86",
+						0
+					],
+					"destination": [
+						"obj-85",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-86",
+						0
+					],
+					"destination": [
+						"obj-5",
+						6
 					]
 				}
 			},
@@ -3411,6 +4579,198 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						17
+					],
+					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						0
+					],
+					"destination": [
+						"obj-72",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-72",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						18
+					],
+					"destination": [
+						"obj-74",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-75",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						19
+					],
+					"destination": [
+						"obj-77",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-78",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						20
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						0
+					],
+					"destination": [
+						"obj-81",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-81",
+						0
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-700",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-700",
+						0
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						0
+					],
+					"destination": [
+						"obj-701",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-701",
+						0
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -3428,6 +4788,30 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-85",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-86",
 						0
 					]
 				}
@@ -3500,6 +4884,246 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						21
+					],
+					"destination": [
+						"obj-gate-reset-sel",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-button",
+						1
+					],
+					"destination": [
+						"obj-gate-reset-press",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-button",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-release",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-sel",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-tap",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-sel",
+						1
+					],
+					"destination": [
+						"obj-gate-reset-press",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-sel",
+						2
+					],
+					"destination": [
+						"obj-gate-reset-release",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-tap",
+						1
+					],
+					"destination": [
+						"obj-gate-reset-press",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-tap",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-release",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-press",
+						1
+					],
+					"destination": [
+						"obj-gate-reset-arm",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-arm",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-count",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-press",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-on",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-release",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-count",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-draw",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-count",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-count",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-add",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-add",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-count",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-count",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-match",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-match",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-off",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-load",
+						0
+					],
+					"destination": [
+						"obj-gate-reset-arm",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-on",
+						0
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-reset-off",
+						0
+					],
+					"destination": [
+						"obj-86",
 						0
 					]
 				}
@@ -3730,6 +5354,26 @@
 			"obj-59": [
 				"table_h",
 				"table_h",
+				0
+			],
+			"obj-71": [
+				"phase_mode",
+				"phase_mode",
+				0
+			],
+			"obj-74": [
+				"rate",
+				"rate",
+				0
+			],
+			"obj-77": [
+				"rate_gain",
+				"rate_gain",
+				0
+			],
+			"obj-80": [
+				"leak",
+				"leak",
 				0
 			],
 			"parameterbanks": {

@@ -261,8 +261,11 @@ def accum_state(h, w, phi, gate_seen=0):
 
 
 def accumulate_step(state, in_fm, rate=0.0, rate_gain=0.0, leak=0.0, seed=0.0,
-                    reset_gate=0, bug=None):
-    """One frame of the phase accumulator. Returns the new state texture (h, w, 4)."""
+                    reset_gate=0, bug=None, accumulate=1):
+    """One frame of the phase accumulator. Returns the new state texture (h, w, 4).
+    accumulate=0 is Stateless (D7): the state sits on the seed every frame, so switching to
+    Accumulate always starts from the flat seed. A value counts as non-finite when it is NaN,
+    infinite or |x| >= 1e30 (the codebox's guard `abs(x) < 1e30`)."""
     with np.errstate(all="ignore"):
         seed_w = F32(F32(seed) - np.floor(F32(seed)))
         fg = np.clip(np.floor(state[..., 3] + F32(0.5)), 0, 3)
@@ -272,19 +275,21 @@ def accumulate_step(state, in_fm, rate=0.0, rate_gain=0.0, leak=0.0, seed=0.0,
         edge = (gate * (F32(1) - prevg)) > F32(0.5)
         reseed = edge if bug == "no_first_seed" else ((~loaded) | edge)
         phi = state[..., 0]
-        phi = np.where(np.isfinite(phi), phi, seed_w).astype(F32)
-        r_in = np.where(np.isfinite(in_fm), in_fm, F32(0)).astype(F32)
+        phi = np.where(np.abs(phi) < F32(1e30), phi, seed_w).astype(F32)
+        r_in = np.where(np.abs(in_fm) < F32(1e30), in_fm, F32(0)).astype(F32)
         phi1 = (phi + F32(rate) + F32(rate_gain) * r_in).astype(F32)
         d = (seed_w - phi1).astype(F32)
         wd = d if bug == "leak_nowrap" else wrapdiff(d)
         phi2 = (phi1 + F32(leak) * wd).astype(F32)
         stepped = _fract(phi2)
-        stepped = np.where(np.isfinite(stepped), stepped, seed_w).astype(F32)
+        stepped = np.where(np.abs(stepped) < F32(1e30), stepped, seed_w).astype(F32)
         if bug == "reseed_integrates":
             on_reseed = _fract((seed_w + F32(rate) + F32(rate_gain) * r_in).astype(F32))
         else:
             on_reseed = np.full(stepped.shape, seed_w, F32)
-        new = np.where(reseed, on_reseed, stepped).astype(F32)
+        if accumulate < 0.5:
+            on_reseed = np.full(stepped.shape, seed_w, F32)
+        new = np.where(reseed | (accumulate < 0.5), on_reseed, stepped).astype(F32)
     out = np.zeros(state.shape, F32)
     out[..., 0] = new
     out[..., 3] = F32(2) + gate
@@ -296,7 +301,7 @@ def wavetable_accum(out_h, out_w, state, tableA, tableB, in_pos, in_fm, in_pm, i
                     position=0.0, blend=0.0, harmonics=16, pm=0.0, pwm=0.0, phase=0.0,
                     mode="wavetable", table_pol="unipolar", bug=None):
     """One Accumulate frame. Returns (new_state, out0, out1)."""
-    new = accumulate_step(state, in_fm, rate, rate_gain, leak, phase, reset_gate, bug)
+    new = accumulate_step(state, in_fm, rate, rate_gain, leak, phase, reset_gate, bug)   # accumulate=1
     o0, o1 = wavetable(out_h, out_w, tableA, tableB, in_pos, in_fm, in_pm, in_pwm,
                        position=position, blend=blend, harmonics=harmonics, pm=pm,
                        pwm=pwm, mode=mode, table_pol=table_pol, phi=new[..., 0])
