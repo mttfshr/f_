@@ -113,6 +113,7 @@ BYPASS_EXPECT = {
         3: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6),       # schlieren: black, A = 1
     },
     "f_ks": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},  # generator: bypass_gate = black, A=1 (the solver keeps running)
+    "f_cgl": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},  # generator: bypass_gate = black, A=1 (the solver keeps running; Phase 1 has one outlet)
     "f_wc": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},  # generator: bypass_gate = black, A=1 (the solver keeps running)
     "f_vf_ch": {                                # producer: bypass_gate on enc, both outlets neutral (G5); the solver keeps running
         1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),       # phi grey: mid grey

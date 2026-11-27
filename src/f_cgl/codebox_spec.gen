@@ -1,0 +1,32 @@
+// codebox_spec.gen -- f_cgl stage 3: the spectral step in the co-rotating frame (spec D14, D15).
+// Multiplies every bin of A-hat by exp((1 - K2) dt) * exp(i (c3 - c1 K2) dt), K = 2 pi m / L. 256x256 float32.
+// Mirror: tests/modules/cgl/cgl_mirror.spec_stage().
+//
+// Input in1 = spectral texture (R,G = Re,Im of A-hat). Output R,G = Re,Im; B,A = 0.
+//   - c3 is derived here from the dials: c3 = clamp((eps - 1) / c1, -3, 2) (D2, D3). c1 has a dial floor of
+//     0.5, so there is no division by zero. The same line is in the nl stage; they must agree
+//   - the angle is reduced with mod before cos and sin (large float32 angles lose precision; inferred
+//     unnecessary for one call per bin, kept to match the mirror)
+//   - NO DC special case (D17): the k = 0 bin is multiplied like every other
+//   - signed bin index from floor(norm * N), not `cell`; the upper half maps to index - N
+//   - unary minus before a product or parenthesis mis-parses in GenExpr; none is used here
+Param dt(0.1);
+Param L(200);
+Param c1(2);
+Param eps(-1);
+
+N = 256;
+c3 = clamp((eps - 1) / c1, -3, 2);
+bx = floor(norm.x * N);
+by = floor(norm.y * N);
+mx = switch(bx < N * 0.5, bx, bx - N);
+my = switch(by < N * 0.5, by, by - N);
+kx = twopi / L * mx;
+ky = twopi / L * my;
+k2 = kx * kx + ky * ky;
+g = exp((1 - k2) * dt);
+th = mod((c3 - c1 * k2) * dt, twopi);
+cc = cos(th);
+ss = sin(th);
+
+out1 = vec(g * (cc * nearest(in1, norm).x - ss * nearest(in1, norm).y), g * (ss * nearest(in1, norm).x + cc * nearest(in1, norm).y), 0, 0);
