@@ -388,5 +388,63 @@ def test_render_stage_phase1_properties():
     check("the pair moves with ph (a frame differs)", float(np.abs(q0 - q1).max() < 0.05), 0.0)
 
 
+def test_chain_stages_equal_the_monolithic_step():
+    """Phase 3: the stage-by-stage chain (fwd, flow, inv, rhs, fwd, upd, inv, nl) equals Nematic.step_C(grad='fd')
+    on a developed state, apart from the Nyquist convention (operator wavenumbers zeroed at the Nyquist bin, as
+    f_vf_fluid) and the containment clamp. Tolerance 1e-4 (the Nyquist content of a developed field is tiny)."""
+    from nematic_mirror import pack, step_chain
+    q = developed()
+    sim = Nematic(N)
+    L = N * 0.5
+    for (z, l, dt) in ((2.0, 0.0, 0.2), (1.0, 1.0, 0.2), (4.0, -1.0, 0.05)):
+        ref, _ = sim.step_C(q, dt, z, l, "fd")
+        out = step_chain(pack(q[0], q[1]), dt, z, l, 0.1, L)
+        got = np.stack([out[..., 0], out[..., 2]])
+        check(f"zeta {z}, lambda {l}, dt {dt}: chain vs step_C(fd)", float(np.abs(got - ref).max()), 1e-4)
+
+
+def test_stage_closed_forms():
+    """Stages against closed forms: forward then inverse DFT is the identity; upd on a single mode is the
+    implicit factor 1 / (1 + dt k^2); the flow stage reproduces the oblique-mode closed form u = f / (gam + k^2)."""
+    from nematic_mirror import pack, stage_flow, stage_fwd, stage_inv_real, stage_upd
+    n, L = 64, 32.0
+    rng = np.random.default_rng(5)
+    a, b = rng.normal(size=(n, n)), rng.normal(size=(n, n))
+    rt = stage_inv_real(stage_fwd(pack(a, b)))
+    check("fwd then inv is the identity", float(np.abs(rt[..., 0] - a).max() + np.abs(rt[..., 2] - b).max()), 1e-12)
+    ys, xs = np.mgrid[0:n, 0:n]
+    m = 3
+    k1 = 2 * np.pi * m / L
+    ph = k1 * (xs + ys) * (L / n)
+    q1 = 0.3 * np.cos(ph)
+    st = pack(q1, np.zeros_like(q1))
+    fu = stage_inv_real(stage_flow(stage_fwd(st), 1.7, 0.1, L))
+    den = 0.1 + 2 * k1 * k1
+    check("flow stage ux closed form", float(np.abs(fu[..., 0] - (-1.7 * 0.3 * k1 * np.sin(ph) / den)).max()), 1e-10)
+    check("flow stage uy closed form", float(np.abs(fu[..., 2] - (1.7 * 0.3 * k1 * np.sin(ph) / den)).max()), 1e-10)
+    kk = 2 * np.pi * 4 / L
+    mode = pack(1e-3 * np.cos(kk * xs * (L / n)), np.zeros((n, n)))
+    up = stage_inv_real(stage_upd(stage_fwd(mode), 0.2, L))
+    check("upd on a single mode", float(np.abs(up[..., 0] - mode[..., 0] / (1 + 0.2 * kk * kk)).max()), 1e-12)
+
+
+def test_chain_run_is_alive_float32():
+    """US2: the chain run for 300 steps at the Param-derived step stays bounded, finite, and keeps defects with
+    equal counts (zeta 2, lambda 0, rate 0.2, dt = 0.2)."""
+    from nematic_mirror import dt_frame, pack, step_chain
+    q = developed()
+    st = pack(q[0], q[1]).astype(F32)
+    dt = dt_frame(0.2, 2.0, 0.0)
+    check("dt_frame at zeta 2, rate 0.2", abs(dt - 0.2), 1e-15)
+    for _ in range(300):
+        st = step_chain(st, dt, 2.0, 0.0, 0.1, 64.0).astype(F32)
+    qq = np.stack([st[..., 0], st[..., 2]]).astype(np.float64)
+    check("finite", hard_ok(qq), 0.0)
+    a, b = defect_counts(qq)
+    note("defects after 300 chain steps (+ and -)", f"{a} {b}")
+    check("equal counts", float(a != b), 0.0)
+    check("population alive (> 15)", float(a + b <= 15), 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

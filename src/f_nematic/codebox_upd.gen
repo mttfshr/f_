@@ -1,0 +1,23 @@
+// codebox_upd.gen -- f_nematic stage 9: the implicit elastic term, per Fourier bin. 128x128 float32.
+// Mirror: tests/modules/nematic/nematic_mirror.stage_upd().
+//
+// Input in1 = spectral (q + dt rhs) (R,G = Re,Im of field 1; B,A = field 2). Output the same, divided by (1 + dt K k^2) with K = 1 and the full k^2,
+// every bin, the k = 0 bin included (the mean of q is not conserved). dt = min(rate, 0.4 / (zeta (1 + |lam|))), the same as the rhs stage.
+// L is the domain size in core units (dx = L / 128).
+//   - signed bin index from floor(norm * N); no unary minus before a parenthesis
+Param zeta(2);
+Param lam(0);
+Param rate(0.2);
+Param L(64);
+
+N = 128;
+bx = floor(norm.x * N);
+by = floor(norm.y * N);
+mx = switch(bx < N * 0.5, bx, bx - N);
+my = switch(by < N * 0.5, by, by - N);
+kx = twopi / L * mx;
+ky = twopi / L * my;
+k2 = kx * kx + ky * ky;
+dte = min(rate, 0.4 / max(zeta * (1 + abs(lam)), 0.000000001));
+g = 1 / (1 + dte * k2);
+out1 = vec(nearest(in1, norm).x * g, nearest(in1, norm).y * g, nearest(in1, norm).z * g, nearest(in1, norm).w * g);
