@@ -94,7 +94,9 @@ vecfield is wanted, it goes through `f_tf_axisflow`.
 4. **Defect cores.** Orientation is undefined where S is zero. Fine for a tensor (it decodes
    to zero), awkward for a look. Feature or flaw?
 5. **Resolution.** Same internal-grid question as `f_ks` and `f_wave_field`.
-6. **Overlap.** Not checked against `docs/vsynth-reference/`, `jit_fx.md`, or
+6. **Overlap.** jit.fx checked 2026-11-27 (offline docs, not Max): none generates a tensor;
+   `cf.kuwahara` has an internal structure-tensor pass, derived from an image (`jit_fx.md`).
+   Not checked against `docs/vsynth-reference/` or
    `ideas/f_tensorfield.md` beyond the passages named above.
 
 ## Related

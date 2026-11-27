@@ -137,6 +137,16 @@ These are questions the axes raise. Each is open-ended and none implies the answ
   rhythm and event structure (steady flow versus bursts), and how legible cause and effect is
   to a performer. These may or may not be worth adding.
 
+## Where jit.fx sits (checked 2026-11-27, offline docs, not Max)
+
+As a reference family for the placements, from `docs/max-reference/jit_fx.md`: jit.fx is
+mostly **derived or authored**, **stateless or a one-slab feedback loop**, and **pointwise or
+local**. Its look objects (`crt`, `vhs`, `grain`, `bitcrush`) populate the medium and display
+stages of axis 2 as single-pass overlays (axis 8). The **emergent** pole is nearly empty in
+jit.fx: `conway` (Life only, seeded from the input) and the `slide` and `wake` feedback
+loops are the closest. That is an observation about where the shipped objects cluster, not
+a reason to favor or avoid a region.
+
 ## Caveats
 
 - The axes are **not independent**. Emergent, self-sustaining, spectral and regime-style

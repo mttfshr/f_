@@ -4,7 +4,7 @@ _Status: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) from 
 conversation with Matt that began with `f_ks` being a favorite for demo patches. Every
 item is **from memory**: nothing here was looked up, prototyped or tried in Max, and
 overlap with f_ was checked only against `docs/f-reference/module-inventory.md` as read
-that day (not `docs/vsynth-reference/`, not `jit_fx.md`). Names are placeholders. Matt has
+that day (not `docs/vsynth-reference/`; jit.fx was checked 2026-11-27, see "jit.fx check" below). Names are placeholders. Matt has
 not decided on any of it; he plans follow-up questions._
 
 Companion notes: [f_cgl.md](f_cgl.md) (the first candidate, with follow-up threads) and
@@ -129,9 +129,30 @@ glow, streak, routing) decide how it is shaped.
 
 After the complex Ginzburg–Landau note, which is the nearest relative of `f_ks`.
 
+## jit.fx check (2026-11-27)
+
+Source: `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, an offline read of the
+installed Jitter Tools files, not a run in Max. By that read:
+
+- **No jit.fx object is a pattern-forming solver.** `conway` is Life only: binary state from
+  the input's luminance, merged with its own feedback (per `jit_fx_vs_ideas.md`). It does
+  not cover cyclic CA, Ising, forest fire or the other items in this note.
+- **One-slab feedback loops exist** (`slide`, `wake`, `conway`, all v8 wrappers around a
+  `jit.gl.slab`). They are a precedent for a local-stencil feedback loop, the shape that
+  excitable media or Gray–Scott would take. Whether any is a usable base is unchecked, and
+  f_ builds its chains from `jit.gl.pix`, not v8 wrappers.
+- **`ge.pattern` (Voronoi and Delaunay from the input image), `ge.flowfield`, `ge.randlines`**
+  are derived generators. They touch the growth and network items (cracks, venation) only
+  loosely; those objects were not read in detail.
+- **Nothing covers** waves and interference (speckle, Faraday), thin-film iridescence,
+  nematic or defect textures, sandpiles or coupled map lattices.
+- The "nearer the analog end" items (beats, aliasing) are not in jit.fx either; jit.fx's
+  analog-flavored objects are the stock looks (`crt`, `vhs`), covered in
+  [media_artifacts_map.md](media_artifacts_map.md).
+
 ## Open items
 
-- Overlap check against `docs/vsynth-reference/` and `docs/max-reference/jit_fx.md` /
+- (The jit.fx part was done 2026-11-27, see above.) Overlap check against `docs/vsynth-reference/` and `docs/max-reference/jit_fx.md` /
   `jit_fx_vs_ideas.md` for any candidate before it is scoped.
 - Everything above is from memory; look up the equations or phenomena before specifying.
 - No gates row was touched (grepped `.specify/gates.md` earlier in the session for `f_ks`,

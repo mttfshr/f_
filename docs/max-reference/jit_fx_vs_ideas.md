@@ -87,6 +87,24 @@ same shape as the shelved `f_focus` (gate P-focus: "a UI wrapper around one nati
 - Rows for `f_deflicker`, `f_adapt`, `f_ca`, `f_mosh`, `f_raster`, `f_sparkle`, `f_gabor`: no
   gates row found by name.
 
+## Addendum 2026-11-27 — six ideas notes written after this reading
+
+Offline, Claude, from this file and `jit_fx.md`; nothing run in Max. Six notes were added
+to `ideas/` on 2026-11-27 and were checked against jit.fx. No grade above changed.
+
+| Idea (status in INDEX) | jit.fx candidate | Grade | What it covers, and what it does not |
+|---|---|---|---|
+| `media_artifacts_map` 🔵 | `crt`, `vhs`, `bitcrush`, `grain`, `pixelsorting`, `bsort`, `tp.delay`, `tp.warp`, `repos`, `wake`, `slide` | partial (the stock looks) | `crt` (curvature, scanlines, grille, aberration, interference, noise, roll bar, vignette) and `vhs` (smear, wiggle) are shipped, judged from attribute names only. Not covered: dropouts, tracking band, head switching, held-block faults, key-frame loss, generation loss with a degrade step, moiré. `tp.warp` and `repos` are possible building blocks for `f_mosh` and motion-dependent artifacts (**inferred**) |
+| `f_cgl` ⚪ | none | none | No jit.fx is a PDE solver or complex-field generator |
+| `f_nematic` ⚪ | `cf.kuwahara` (internal structure-tensor pass) | none | Derived from an image, not a generator; no jit.fx emits a tensor texture |
+| `f_solver_outlets` 🔵 | `ge.pattern` (channel-packed faces) | precedent only | jit.fx packs several faces into one texture's channels; f_ uses separate typed outlets |
+| `phenomena_survey` 🔵 | `conway`, `wake`, `slide`, `ge.pattern` | partial, minor | `conway` is Life only; the feedback loops are precedents for a local-stencil loop. Nothing covers waves, thin film, nematics, sandpiles or coupled map lattices |
+| `axes_of_investigation` 🔵 | none | none | A framing note, not a module idea |
+
+Added to "Things in jit.fx the ideas files do not mention": CRT and VHS looks and pixel
+sorting are now named in `ideas/media_artifacts_map.md`, which does not recommend building
+them (they ship in Jitter Tools).
+
 ## What would settle the inferred items (live, in Max)
 
 1. `slide` at equal up/down on a flat-then-step input: is it a plain one-pole, and what
