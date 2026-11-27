@@ -1,5 +1,5 @@
 """
-test_preflight_skeleton.py -- build/preflight.py skeleton and build/helpfile_fit.py (preflight T010/T011).
+test_preflight_skeleton.py -- build/preflight.py (skeleton T011, checks T012) and build/helpfile_fit.py (T010).
 Synthetic trees only; nothing here reads a shipped module's status. test_preflight.py (T013) will own the
 exemption rules.
 
@@ -76,7 +76,7 @@ def _main(argv, ctx=None):
 
 def test_one_module_only_and_unknown_modules_are_refused():
     d = _tree()
-    ctx = {"patchers_dir": d / "patchers"}
+    ctx = {"patchers_dir": d / "patchers", "checks": [pf.check_patcher]}
     assert _main([], ctx)[0] == 2
     assert _main(["f_x", "f_y"], ctx)[0] == 2
     assert _main(["f_nope"], ctx)[0] == 2
@@ -85,7 +85,7 @@ def test_one_module_only_and_unknown_modules_are_refused():
 
 def test_text_report_lines_carry_status_and_source():
     d = _tree()
-    code, out, _ = _main(["f_x"], {"patchers_dir": d / "patchers"})
+    code, out, _ = _main(["f_x"], {"patchers_dir": d / "patchers", "checks": [pf.check_patcher]})
     assert code == 0
     lines = out.splitlines()
     assert lines[0].startswith("preflight f_x:")
@@ -94,7 +94,7 @@ def test_text_report_lines_carry_status_and_source():
 
 def test_json_report_and_exit_code_one_on_red():
     d = _tree()
-    ctx = {"patchers_dir": d / "patchers"}
+    ctx = {"patchers_dir": d / "patchers", "checks": [pf.check_patcher]}
     code, out, _ = _main(["f_x", "--json"], ctx)
     data = json.loads(out)
     assert code == 0 and data["exit"] == 0 and data["module"] == "f_x"
@@ -111,6 +111,49 @@ def test_a_result_needs_a_known_status_and_a_source():
         except ValueError:
             continue
         raise AssertionError(f"accepted {bad}")
+
+
+def _ctx(d, **kw):
+    return {"patchers_dir": d / "patchers", "help_dir": d / "help", "docs_dir": d / "docs",
+            "readme": d / "README.md", **kw}
+
+
+def test_names_module_matches_whole_names_only():
+    assert pf.names_module("patcher f_vf_vortex.maxpat is neither in the menu", "f_vf_vortex")
+    assert not pf.names_module("f_vf_vortex_multi is in README group", "f_vf_vortex")
+    assert pf.names_module("tf_glyph: in the tensor category", "f_tf_glyph")
+    assert not pf.names_module("f_stereo_x: bad", "f_stereo")
+
+
+def test_bypass_kind_reads_the_patcher():
+    def pat(*boxes):
+        return {"patcher": {"boxes": [{"box": b} for b in boxes]}}
+    assert pf.bypass_kind(pat({"maxclass": "attrui", "attr": "bypass"})) == "native"
+    assert pf.bypass_kind(pat({"maxclass": "newobj", "text": "prepend param bypass_gate"})) == "param"
+    assert pf.bypass_kind(pat({"maxclass": "dial"})) == "none"
+
+
+def test_doc_and_helpfile_checks_on_a_synthetic_tree():
+    d = _tree(embed=(90, 80), content=(102, 70))
+    (d / "docs").mkdir()
+    ctx = _ctx(d)
+    assert pf.check_doc("f_x", ctx)[0].status == "RED"
+    (d / "docs" / "f_x.md").write_text("x")
+    assert pf.check_doc("f_x", ctx)[0].status == "ok"
+    got = {r.check: r.status for r in pf.check_helpfile("f_x", ctx)}
+    assert got == {"helpfile": "RED", "content-fit": "owed"}
+    d = _tree()
+    got = {r.check: r.status for r in pf.check_helpfile("f_x", _ctx(d))}
+    assert got == {"helpfile": "ok", "content-fit": "ok"}
+    d = _tree(help_=False)
+    assert pf.check_helpfile("f_x", _ctx(d))[0].status == "RED"
+
+
+def test_every_result_from_the_real_checks_has_a_source():
+    results = pf.run_checks("f_tone_curve")          # shipped module; static checks only
+    assert {r.check for r in results} >= {"patcher", "drift", "contracts", "registration", "readme", "doc",
+                                           "helpfile", "bypass"}
+    assert all(r.source for r in results)
 
 
 if __name__ == "__main__":

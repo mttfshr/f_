@@ -18,16 +18,29 @@ Report: one line per check,
 
 Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or an unknown module).
 
-SKELETON: the registry CHECKS holds only `patcher`, which proves the module is a shipped patcher.  T012 adds
-drift, contracts, registration, README row, doc exists, helpfile fit and bypass; T013 adds exemptions.
+Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass.  Each reuses the
+library's own code and says so in `source`.  Exemptions-as-data (reason + gate, shrink-only) arrive in T013;
+until then a known gap such as a native-bypass module reports RED, not exempt, except where the existing
+code already carries its own exemption (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
+NOT_MODULES).  `--tests` and the `owed` live-look lines are T014 / T022.
 """
 import argparse
+import contextlib
+import io
 import json
+import re
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PATCHERS_DIR = REPO_ROOT / "package" / "patchers"
+HELP_DIR = REPO_ROOT / "package" / "help"
+DOCS_DIR = REPO_ROOT / "docs" / "f-reference"
+README = REPO_ROOT / "README.md"
+
+for _d in ("build", "tests/lib", "tests/build", "tests/contracts"):   # appended: never shadow a build/ module
+    if str(REPO_ROOT / _d) not in sys.path:
+        sys.path.append(str(REPO_ROOT / _d))
 
 STATUSES = ("ok", "RED", "exempt", "owed")
 
@@ -64,14 +77,173 @@ def check_patcher(module, ctx):
     return [Result("patcher", "RED", "no shipped patcher", rel(path))]
 
 
+def default_ctx():
+    return {"patchers_dir": PATCHERS_DIR, "help_dir": HELP_DIR, "docs_dir": DOCS_DIR, "readme": README,
+            "checks": None}
+
+
+def names_module(line, module):
+    """True if a library-wide validator's problem string names this module (with or without the f_ prefix).
+    The validators take no module argument, so the report filters their text (T003, inferred)."""
+    bare = module[2:] if module.startswith("f_") else module
+    pat = r"(?<![A-Za-z0-9_])(?:f_)?" + re.escape(bare) + r"(?![A-Za-z0-9_])"
+    return re.search(pat, line) is not None
+
+
+def _problem_lines(text):
+    return [ln.strip() for ln in str(text).splitlines() if ln.strip() and not ln.strip().startswith("checks failed")]
+
+
+def check_patcher(module, ctx):
+    path = ctx["patchers_dir"] / f"{module}.maxpat"
+    if path.exists():
+        return [Result("patcher", "ok", "shipped patcher exists", rel(path))]
+    return [Result("patcher", "RED", "no shipped patcher", rel(path))]
+
+
+def check_drift(module, ctx):
+    import drift
+    import test_drift
+    src = "build/drift.py + tests/build/drift_baseline.json (test_drift.problems)"
+    cur = test_drift._summary(drift.report(module))
+    base = test_drift.load_baseline().get(module)
+    probs = test_drift.problems(cur, base)
+    if probs:
+        return [Result("drift", "RED", "; ".join(probs), src)]
+    if base is not None:
+        why = base.get("reason") or f"baselined {base['status']} {base.get('counts', '')}".strip()
+        return [Result("drift", "exempt", why, src)]
+    return [Result("drift", "ok", "reproduces exactly from its definition", src)]
+
+
+def check_contracts(module, ctx):
+    import test_module_contracts as tmc
+    src = "tests/contracts/test_module_contracts.py (_check_module)"
+    if module in tmc.NOT_APPLICABLE:
+        return [Result("contracts", "exempt", tmc.NOT_APPLICABLE[module], src + " NOT_APPLICABLE")]
+    path = ctx["patchers_dir"] / f"{module}.maxpat"
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):             # _check_module prints XFAIL lines
+            _, unexpected = tmc._check_module(path)
+    except Exception as e:
+        return [Result("contracts", "RED", f"could not analyze: {type(e).__name__}: {e}"[:200], src)]
+    if unexpected:
+        return [Result("contracts", "RED", "; ".join(unexpected), src)]
+    known = [ln.strip() for ln in buf.getvalue().splitlines() if "XFAIL" in ln]
+    if known:
+        return [Result("contracts", "exempt", f"{len(known)} known issue(s) in KNOWN_ISSUES", src)]
+    return [Result("contracts", "ok", "no undriven or unused params, port gaps or cross-wiring", src)]
+
+
+def check_registration(module, ctx):
+    import generate_launch as gl
+    import generate_menu as gm
+    src = "build/generate_launch.validate + build/generate_menu.validate, problems filtered to this module"
+    if module in gl.NOT_MODULES:
+        return [Result("registration", "exempt", "dependency, not a module (generate_launch.NOT_MODULES)", src)]
+    problems = []
+    for label, fn in (("launch", lambda: gl.validate(gl.parse_readme(ctx["readme"].read_text(encoding="utf-8")))),
+                      ("menu", lambda: gm.validate(gm.load_menu(),
+                                                   gl.parse_readme(ctx["readme"].read_text(encoding="utf-8"))))):
+        try:
+            fn()
+        except Exception as e:
+            problems += [f"{label}: {ln}" for ln in _problem_lines(e) if names_module(ln, module)]
+    if problems:
+        return [Result("registration", "RED", "; ".join(problems), src)]
+    return [Result("registration", "ok", "in the README table and the menu, no problem names it", src)]
+
+
+def check_readme(module, ctx):
+    import generate_launch as gl
+    src = "README.md Patches table (generate_launch.parse_readme, MAX_DESC)"
+    if module in gl.NOT_MODULES:
+        return [Result("readme", "exempt", "dependency, not a module (generate_launch.NOT_MODULES)", src)]
+    rows = {n: d for _, rs in gl.parse_readme(ctx["readme"].read_text(encoding="utf-8")) for n, d in rs}
+    if module not in rows:
+        return [Result("readme", "RED", "no row in the Patches table", src)]
+    n = len(rows[module])
+    if n > gl.MAX_DESC:
+        return [Result("readme", "RED", f"description is {n} chars (limit {gl.MAX_DESC})", src)]
+    return [Result("readme", "ok", f"row present, {n} chars (limit {gl.MAX_DESC})", src)]
+
+
+def check_doc(module, ctx):
+    import generate_launch as gl
+    path = ctx["docs_dir"] / f"{module}.md"
+    if module in gl.NOT_MODULES:
+        return [Result("doc", "exempt", "dependency, not a module (generate_launch.NOT_MODULES)", rel(path))]
+    if path.exists():
+        return [Result("doc", "ok", "reference doc exists (content not judged here)", rel(path))]
+    return [Result("doc", "RED", "no docs/f-reference doc", rel(path))]
+
+
+def check_helpfile(module, ctx):
+    import generate_launch as gl
+    import helpfile_fit
+    help_path = ctx["help_dir"] / f"{module}.maxhelp"
+    src = f"build/helpfile_fit.py on {rel(ctx['patchers_dir'] / (module + '.maxpat'))} and {rel(help_path)}"
+    if module in gl.NOT_MODULES:
+        return [Result("helpfile", "exempt", "dependency, not a module (generate_launch.NOT_MODULES)", src)]
+    if not help_path.exists():
+        return [Result("helpfile", "RED", "no helpfile", rel(help_path))]
+    try:
+        r = helpfile_fit.check(module[2:], ctx["patchers_dir"], ctx["help_dir"])
+    except Exception as e:
+        return [Result("helpfile", "RED", f"cannot measure: {type(e).__name__}: {e}"[:200], src)]
+    (fw, fh), (cr, cb) = r["frame"], r["content"]
+    if r["embeds"] != 1:
+        return [Result("helpfile", "RED", f"{r['embeds']} embeds of {module}.maxpat in its helpfile (need 1)", src)]
+    ew, eh = r["embed"]
+    out = []
+    if not all(r["embed_fits"]):
+        out.append(Result("helpfile", "RED",
+                          f"helpfile embed {ew:.0f}x{eh:.0f} is smaller than the frame {fw:.0f}x{fh:.0f}: cropped", src))
+    else:
+        out.append(Result("helpfile", "ok", f"embed {ew:.0f}x{eh:.0f} covers the frame {fw:.0f}x{fh:.0f}", src))
+    if not all(r["content_fits"]):
+        # PG5 / T001: past-the-frame content is unexplained and not yet enforceable; someone has to look.
+        out.append(Result("content-fit", "owed",
+                          f"content reaches {cr:.1f}x{cb:.1f} past the {fw:.0f}x{fh:.0f} frame (more than "
+                          f"{helpfile_fit.FRAME_SLACK} px): look in Max, not enforced yet (preflight tasks T001)", src))
+    else:
+        out.append(Result("content-fit", "ok", f"content to {cr:.1f}x{cb:.1f} fits the frame", src))
+    return out
+
+
+def bypass_kind(patcher):
+    """'native' (an attrui bound to @bypass), 'param' (bypass_gate present, no native attrui), or 'none'.
+    Read from the shipped patcher, which is what actually runs."""
+    boxes = [b["box"] for b in patcher["patcher"]["boxes"]]
+    if any(b.get("maxclass") == "attrui" and b.get("attr") == "bypass" for b in boxes):
+        return "native"
+    return "param" if "bypass_gate" in json.dumps(patcher) else "none"
+
+
+def check_bypass(module, ctx):
+    path = ctx["patchers_dir"] / f"{module}.maxpat"
+    src = f"{rel(path)} (bypass control; convention in gates row G-bypass-native)"
+    try:
+        kind = bypass_kind(json.loads(path.read_text()))
+    except Exception as e:
+        return [Result("bypass", "RED", f"cannot read patcher: {type(e).__name__}: {e}"[:200], src)]
+    if kind == "param":
+        return [Result("bypass", "ok", "bypass drives a bypass_gate Param", src)]
+    if kind == "none":
+        return [Result("bypass", "ok", "no bypass control (nothing to convert)", src)]
+    return [Result("bypass", "RED", "native @bypass: convert to bypass_mode \"param\" or exempt with gate G-bypass-native", src)]
+
+
 # Each check is fn(module, ctx) -> [Result].  ctx carries paths so tests can point at synthetic trees.
-CHECKS = [check_patcher]
+CHECKS = [check_patcher, check_drift, check_contracts, check_registration, check_readme, check_doc,
+          check_helpfile, check_bypass]
 
 
 def run_checks(module, ctx=None):
-    ctx = ctx or {"patchers_dir": PATCHERS_DIR}
+    ctx = {**default_ctx(), **(ctx or {})}
     results = []
-    for fn in CHECKS:
+    for fn in ctx["checks"] or CHECKS:
         results.extend(fn(module, ctx))
     return results
 
@@ -102,7 +274,7 @@ def main(argv, ctx=None):
     module = args.modules[0]
     if module.endswith(".maxpat"):
         module = module[:-len(".maxpat")]
-    ctx = ctx or {"patchers_dir": PATCHERS_DIR}
+    ctx = {**default_ctx(), **(ctx or {})}
     if not module.startswith("f_") or not (ctx["patchers_dir"] / f"{module}.maxpat").exists():
         print(f"unknown module {module!r}: expected a shipped f_ patcher in {rel(ctx['patchers_dir'])}",
               file=sys.stderr)
