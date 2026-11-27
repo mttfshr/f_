@@ -26,12 +26,62 @@ Spec: `spec.md`. Record of results: this file. Who observed what is stated per t
   | `f_stipple` | none | | none | all params | No mirror exists. |
 
   Consequences (inferred): J3 covers 6 of the 8 pilot modules and 45 params (advect 6 of its 7 numeric params, quasi 7 of 9; seeds and stipple none). Spec success rule 3 ("5 of 7 modules") now has a denominator of 6, so T014 should state the threshold it uses (5 of 6 is a stricter bar than 5 of 7; 4 of 6 the proportional one); say so before looking at results. `f_vf_seeds` and `f_stipple` stay J1/J2-only, as the spec's "skipped for a module with no mirror" says.
-- [ ] T013 J3 sweeps: `sweep.py` in this folder, NumPy only, **written 2026-11-27 (Claude, offline), syntax-checked with `py_compile`, NOT RUN. Waiting on Matt's go.** `sweep.py` runs nothing unless given `--run`; `--plan` prints the count below without importing NumPy.
+- [x] T013 J3 sweeps: `sweep.py` in this folder, NumPy only, written 2026-11-27 (Claude, offline), **run 2026-11-27 on Matt's go (relayed by the handoff session), see Result below.** `sweep.py` runs nothing unless given `--run`; `--plan` prints the count below without importing NumPy.
   - **Run plan (count first, per CLAUDE.md):** 6 modules, 45 params, 5 sweep points per param (int params use their distinct rounded points: `direction` 3, `taps` 5), each param swept at 4 contexts (the defaults plus 3 random draws inside the ranges, the same draws for every param of a module) = **892 renders** of a mirror. Input: one fixed synthetic image/vecfield/tensor per module (seeded), 48 px (advect, glow), 64 px (vortex), 96 px (quasi), 128 px (hatch, ch; ch runs 40 frames, advect 12). Per module: advect 6 params / 120 renders, glow 6 / 112, vortex 9 / 180, quasi 7 / 140, hatch 8 / 160, ch 9 / 180.
   - **Estimated time: about 220 s total (about 4 minutes), range 1.5 to 12 minutes.** Per module (s): advect 4, glow 6, vortex 1, quasi 3, hatch 64, ch 144. **Inferred from counting ops in the mirrors, not timed**; `f_vf_ch` and `f_tf_hatch` carry almost all of it. Model: no model calls, no Max, NumPy only, nothing installed system-wide (uv ephemeral env). `--only f_vf_glow,f_quasi` runs a subset; the cheap four take under 15 s by the same estimate.
   - **Measures** (defined in the `sweep.py` docstring; mine, not yet agreed): `change` = mean pairwise absolute difference between the sweep's images in encoded 0..1 units; `structure` = distance between the images after z-scoring each channel (0.5 * the total-variation distance of the radial power spectra plus that of the gradient-magnitude histograms; shift-invariant, 0 to 1, flat vs non-flat counts 1); `interaction` = spread of both across the 4 contexts (std, and std / mean with a floor). Headline per param is the max over the module's outlets; all outlets are kept. Output: `sweep_results.json` here plus a table on stdout.
   - **Known limits:** one input per module (a different image can reorder ranks); linear sweeps, not each dial's taper; spatial structure only, so rate and drift params look small; `f_vf_vortex` `*_amt` swept with the mod inlet unconnected; `f_vf_ch` at 128 not 256. None of this is verified; a first look at the numbers should check them against the mirrors' own test expectations (e.g. a param known to do nothing reads as dead).
-  - **To run (after Matt's go):** `uv run --no-project --with numpy python3 .specify/ui_primary_params/sweep.py --run`. Per the session rules the run is started in the background and Matt says when it is done; no polling.
+  - **Command used:** `uv run --no-project --with numpy python3 .specify/ui_primary_params/sweep.py --run`. Per the session rules the run is started in the background and Matt says when it is done; no polling.
+
+  - **Result (observed by running, 2026-11-27; `sweep_results.json` is the full record).** 892 renders, **actual wall time 54.6 s** (estimate was about 220 s; per module s: advect 2.9, glow 3.1, vortex 0.1, quasi 0.3, hatch 5.2, ch 43.1). Columns: mean over the 4 contexts of `change` (encoded units) and `structure` (0..1); `int.chg` / `int.str` = interaction (std / mean across contexts). J1 role and typed flag are copied from `roles.json`. Not compared with J1 here (that is T014).
+
+    | Module.param | J1 | typed | change | struct | int.chg | int.str |
+    |---|---|---|---|---|---|---|
+    | advect.dt | P | | 0.024 | 0.082 | 0.86 | 0.73 |
+    | advect.decay | P | | 0.131 | 0.097 | 1.67 | 1.31 |
+    | advect.injection | S | | 0.107 | 0.131 | 1.65 | 1.43 |
+    | advect.gain | S | y | 0.389 | 0.130 | 0.51 | 1.21 |
+    | advect.mix_pct | S | y | 0.237 | 0.162 | 0.27 | 0.92 |
+    | advect.trail | S | | 0.015 | 0.044 | 0.86 | 1.54 |
+    | glow.radius | P | | 0.070 | 0.210 | 0.30 | 0.19 |
+    | glow.falloff | S | | 0.052 | 0.133 | 0.10 | 0.21 |
+    | glow.gain | S | y | 0.152 | 0.078 | 0.69 | 0.92 |
+    | glow.mix_pct | S | y | 0.162 | 0.029 | 0.19 | 0.39 |
+    | glow.color_mix | S | | 0.024 | 0.073 | 0.21 | 0.12 |
+    | glow.direction | P | y | 0.043 | 0.096 | 0.37 | 0.28 |
+    | vortex.cx | S | | 0.064 | 0.029 | 1.12 | 0.45 |
+    | vortex.cy | S | | 0.068 | 0.030 | 1.15 | 0.49 |
+    | vortex.convergence | P | | 0.078 | 0.105 | 0.99 | 1.61 |
+    | vortex.curl | P | | 0.080 | 0.009 | 0.99 | 0.07 |
+    | vortex.falloff | S | | 0.130 | 0.079 | 0.27 | 0.82 |
+    | vortex.cx_amt / cy_amt / convergence_amt / curl_amt | S | y | 0.058 / 0.052 / 0.040 / 0.038 | 0.077 / 0.033 / 0.103 / 0.005 | 1.2 / 1.1 / 1.0 / 1.0 | 1.00 / 0.53 / 1.66 / 0.71 |
+    | quasi.zoom | S | | 0.310 | 0.382 | 0.06 | 0.15 |
+    | quasi.drift | S | | 0.298 | 0.036 | 0.23 | 0.37 |
+    | quasi.density | P | | 0.340 | 0.519 | 0.05 | 0.15 |
+    | quasi.envelope | P | | 0.220 | 0.136 | 0.25 | 0.19 |
+    | quasi.bands | S | | 0.353 | 0.088 | 0.02 | 0.30 |
+    | quasi.angle | S | y | 0.341 | 0.139 | 0.05 | 0.44 |
+    | quasi.gain | S | y | 0.163 | 0.435 | 0.02 | 0.02 |
+    | hatch.reach | P | | 0.142 | 0.458 | 1.09 | 0.05 |
+    | hatch.grain | P | | 0.179 | 0.324 | 1.15 | 0.27 |
+    | hatch.density | P | | 0.117 | 0.130 | 1.39 | 0.13 |
+    | hatch.contrast | S | | 0.046 | 0.046 | 1.37 | 0.57 |
+    | hatch.line_hard | P | | 0.023 | 0.182 | 1.30 | 0.71 |
+    | hatch.structure_floor | S | | 0.063 | 0.113 | 1.42 | 0.83 |
+    | hatch.angle_offset | S | y | 0.109 | 0.047 | 1.45 | 0.62 |
+    | hatch.coh_floor | S | | 0.092 | 0.288 | 1.04 | 0.30 |
+    | ch.dt | P | | 0.231 | 0.022 | 0.81 | 0.84 |
+    | ch.iface | S | | 0.236 | 0.193 | 0.58 | 0.23 |
+    | ch.coarsen | P | | 0.224 | 0.217 | 0.55 | 0.23 |
+    | ch.inject | P | | 0.165 | 0.038 | 0.67 | 0.66 |
+    | ch.thresh | S | | 0.236 | 0.076 | 0.71 | 0.98 |
+    | ch.pull | S | | 0.019 | 0.108 | 0.96 | 1.68 |
+    | ch.fill | S | | 0.282 | 0.070 | 0.57 | 0.63 |
+    | ch.mix_pct | S | y | 0.349 | 0.055 | 0.27 | 0.79 |
+    | ch.taps | S | y | 0.0005 | 0.000 | 0.78 | 0.18 |
+
+  - **Sanity checks (observed in `per_outlet_default`, 2026-11-27):** no param flagged dead. Params known by construction to touch one outlet do: `quasi.gain` change 0.167 on the vecfield, 0.000 on the texture; `quasi.bands` 0.343 on the texture, 0.000 on the vecfield; `glow.mix_pct` 0.161 on out1, 0.000 on the isolated-glow out2; `ch.taps` near 0 (0.002, a box-minify setting). Not checked against the mirrors' own test numbers beyond this.
+  - **First reading, not the verdict (inferred; T014 does the comparison):** magnitude alone does not separate J1's roles (e.g. `quasi` secondaries `bands`, `drift`, `angle` have change above the primary `envelope`; `ch.dt` is J1 primary with the lowest structure in its module, 0.022; `vortex.curl` primary has structure 0.009). `structure` and `interaction` are noisier measures than `change`: interaction is mostly above 1 for hatch and vortex and under 0.3 for quasi, which looks like a module property more than a param one. Caveats from the plan still apply (one input per module, linear sweeps, `*_amt` unconnected, ch at 128).
 - [ ] T014 Compare J1, J2, J3 against the spec's rules; write the result table and a verdict (proceed, park, or amend the definition) at the bottom of this file. Gate row `P-ui-roles` if parked.
 
 ## Phase 2: layout test (only if T014 says proceed)
