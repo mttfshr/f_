@@ -1,0 +1,138 @@
+# Phenomena survey: what else could f_ emulate or model?
+
+_Status: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) from a
+conversation with Matt that began with `f_ks` being a favorite for demo patches. Every
+item is **from memory**: nothing here was looked up, prototyped or tried in Max, and
+overlap with f_ was checked only against `docs/f-reference/module-inventory.md` as read
+that day (not `docs/vsynth-reference/`, not `jit_fx.md`). Names are placeholders. Matt has
+not decided on any of it; he plans follow-up questions._
+
+Companion notes: [f_cgl.md](f_cgl.md) (the first candidate, with follow-up threads) and
+`docs/f-reference/pattern_formation_orientation.md` (the field and its vocabulary).
+
+## What Matt asked for
+
+Generators that make non-repeating shapes, textures or patterns that are not a
+`jit.gl.bfg`-style noise generator. The reference point is `f_ks`: self-sustaining, no
+fuss, one intuitive scale dial.
+
+## The framing that came out of it
+
+Interpretive, not sourced. Analog video synthesis on one end (signal flow: a few
+generators patched together, structure comes from the patch, mostly pointwise in space);
+nonlinear dynamical systems on the other (state evolution: a field with local coupling
+that evolves under its own law, structure emerges). In between sits **feedback with a
+spatial operator** (video feedback, `f_vf_advect`, `f_grain`'s feedback layer,
+`f_vf_fluid`). Axes that separate the ends: composed vs. emergent, pointwise vs.
+spatially coupled, a dial that changes an attribute vs. a dial that changes the regime,
+a specific image vs. a statistical class of image, external clock vs. intrinsic time.
+I recall Crutchfield's 1984 paper on video feedback making the link (not looked up).
+A useful pairing: the dynamical field supplies the life, the synth-style modules (warp,
+glow, streak, routing) decide how it is shaped.
+
+## Practical filter for any candidate
+
+- **Fits the GPU-pix chain:** a local stencil or a spectral step (the PDEs, coupled map
+  lattices, sandpiles, the liquid-crystal and thin-film ideas).
+- **Awkward:** anything needing scatter or agents (Physarum, boids, diffusion-limited
+  aggregation). `f_caustic` accumulates splats; whether that generalizes is unchecked.
+
+## Candidates
+
+### Pattern-forming PDEs (the `f_ks` family)
+
+- **Complex Ginzburg–Landau.** Captured in full in [f_cgl.md](f_cgl.md).
+- **Excitable media (Barkley, FitzHugh–Nagumo).** Rotating, breaking, re-forming spirals;
+  local stencil; dies out unless kicked.
+- **Gray–Scott reaction–diffusion.** Spots, worms, mitosis; many regimes settle, so dials
+  need curating; the most familiar look.
+- **Swift–Hohenberg.** Labyrinths, stripes, hexagons; mostly settles; the page-checked
+  relation is that it yields Ginzburg–Landau near onset.
+- **Cyclic cellular automata (rock-paper-scissors).** Spirals that never freeze; belongs
+  as a rule in [f_ca.md](f_ca.md).
+- **Nonlinear wave modes (sine-Gordon solitons, Gross–Pitaevskii vortices).** Modes of
+  `f_wave_field`, not modules. The Wikipedia GL page lists Gross–Pitaevskii only as "See
+  also", so no relation to GL is established here.
+
+### Waves and interference
+
+- **Faraday waves.** A vibrating surface forms squares, hexagons and sometimes
+  quasi-crystalline standing patterns, driven at audio rate. Ties `f_chladni` to the audio
+  side. (Overlap: `f_chladni` is a fixed modal figure; `f_wave_field` is linear and
+  force-driven.)
+- **Speckle.** Coherent-light interference; a non-repeating texture with its own
+  statistics, a more physical alternative to noise.
+- **Moiré and Talbot carpets.** Emergent patterns from overlapping gratings or diffraction.
+- **Quantum wavepackets and quantum-billiard scars.** Would reuse the spectral solver
+  machinery.
+
+### Fluids and thin layers
+
+- **Thin-film interference (soap-bubble iridescence).** Thickness drains and flows; color
+  follows. A flow field driving an optical effect.
+- **Convection and interfacial instabilities.** Rayleigh–Bénard cells, Rayleigh–Taylor,
+  Kelvin–Helmholtz; marbling and ink in water (mostly advection).
+- **Ferrofluid spikes** (Rosensweig instability).
+
+### Growth and aggregation
+
+- **Dendrites and fractal growth.** Snowflakes (the Reiter model is a cellular
+  automaton), diffusion-limited aggregation, viscous fingering, dielectric breakdown
+  (lightning), frost.
+- **Cracks and craquelure, mineral dendrites.** Network shapes that `f_ca`'s river rule
+  only partly covers.
+
+### Order, defects and coarsening
+
+- **Nematic liquid crystals and active nematics.** Defects with winding ±1/2 self-propel
+  and drift chaotically. The tensor format (`f_tensor_type.md`) stores angle-doubled
+  orientation (cos 2θ, sin 2θ) per the inventory, which is how a nematic order parameter
+  is represented, so an existing type could carry the state. **Inferred from the
+  inventory description; not checked against the code or the type doc.** The most
+  f_-specific idea here.
+- **Soap-foam and grain-boundary coarsening (Potts model), spinodal decomposition.**
+  `f_vf_ch` covers part of the latter.
+
+### Criticality and discrete systems
+
+- **Sandpiles and self-organized criticality.** Event-like, scale-free avalanches rather
+  than flow.
+- **Coupled map lattices.** Chaotic maps (such as the logistic map) coupled across a grid;
+  defect chaos and spatiotemporal intermittency. One cheap pass per frame, a different feel
+  from PDEs.
+- **Escape-time fractals animated (Julia, Newton).** `ideas/f_apollonian.md` already exists
+  nearby.
+- **Strange-attractor density plots (Clifford, de Jong).** Nonrepeating shapes by
+  accumulation, not a field.
+
+### Biology and morphogenesis
+
+- **Turing patterns on growing domains, phyllotaxis, venation networks, animal coat
+  patterns.** Phyllotaxis (Fibonacci spirals) is deterministic and nonrepeating.
+- **Agent systems (Physarum, boids, ant trails).** The scatter problem above.
+- **Lenia.** Probably not: creatures tend to die out or stay isolated (unverified).
+
+### Nearer the analog end
+
+- **Chaotic circuits (Chua's double scroll, Lorenz, Duffing) as modulation sources.**
+  Analog circuits that are chaotic: a bridge between the two ends. The ceyron notes called
+  Lorenz a stretch because it is not a field.
+- **Beats, heterodyne and aliasing** as phenomena in their own right.
+- **Chemical banding.** Liesegang rings (diffusion plus precipitation), cyanotype and
+  solarization-style development processes.
+
+## Candidates Matt may want first (my read, not a decision)
+
+1. Nematic or active-nematic textures, because the tensor-type infrastructure exists.
+2. Faraday-style waves, because they tie to audio.
+3. Coupled map lattices, as the cheapest very different dynamics.
+
+After the complex Ginzburg–Landau note, which is the nearest relative of `f_ks`.
+
+## Open items
+
+- Overlap check against `docs/vsynth-reference/` and `docs/max-reference/jit_fx.md` /
+  `jit_fx_vs_ideas.md` for any candidate before it is scoped.
+- Everything above is from memory; look up the equations or phenomena before specifying.
+- No gates row was touched (grepped `.specify/gates.md` earlier in the session for `f_ks`,
+  ceyron and `f_ca`; nothing for these ideas).

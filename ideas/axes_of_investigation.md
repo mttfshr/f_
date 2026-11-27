@@ -1,0 +1,156 @@
+# Axes of investigation: a lens for finding new things to explore
+
+_Captured 2026-11-27 (Claude offline, docs only), from a conversation with Matt that began
+with `f_ks` and moved through pattern-forming PDEs, optics and media artifacts.
+**Status: 🔵 framing note. Nothing is decided, built or tried in Max.**_
+
+## How to read this note
+
+**This is a lens, not a rule.** The axes below are one way of describing the space f_
+already occupies and might occupy, offered because describing a space can suggest places
+nobody has looked. They are **never** a test an idea must pass, a taxonomy a module must
+fit, or a reason to rule anything out. An idea that sits on none of these axes, or that
+makes the axes look wrong, is as welcome as one that lands neatly. If an axis stops being
+useful, drop it; if a better one turns up, add it.
+
+**Sourcing.** The axes are Claude's synthesis, interpretive, written from the module
+inventory (`docs/f-reference/module-inventory.md`, read this session), the three sibling
+notes, and the conversation. Placements are judgments from module descriptions, **not**
+from the per-module docs, and several are arguable. Nothing here is verified.
+
+**What the repo already has.** The library is organized by *engineering* axes: a module's
+role (producer or consumer) and its type contract (texture, vecfield, tensor, scalar), per
+`docs/f-reference/library-characteristics.md` and the `f_*_type.md` docs. Those axes answer
+"can A feed B?". The axes below answer a different question: **"what kind of phenomenon is
+this, and what else is nearby?"** They sit alongside the engineering axes, not in place of
+them.
+
+## The axes
+
+### 1. Where the structure comes from
+
+- **Authored:** composed by a patch or set by parameters (analog video synthesis,
+  `f_masonry`, `f_weave`).
+- **Derived:** read out of an input image or motion (`f_tf_*`, `f_vf_fieldmap`, `f_halftone`,
+  `f_vf_lk`).
+- **Emergent:** produced by a system's own dynamics (`f_ks`, `f_wc`, `f_vf_fluid`).
+
+Three poles, not two: a derived structure is neither written by hand nor self-made.
+
+### 2. Where in the world-to-percept chain it sits
+
+One long chain connects most of what has come up:
+
+```
+matter and dynamics -> light -> camera -> medium -> display -> eye and brain
+```
+
+- The pattern-forming PDEs (`ideas/f_cgl.md`, `pattern_formation_orientation.md`) sit at the
+  matter-and-dynamics end.
+- Optics ([optics_map.md](optics_map.md)) covers light and camera.
+- Media artifacts ([media_artifacts_map.md](media_artifacts_map.md)) covers camera through
+  display.
+- `f_wc` (form constants) sits near the percept end; the print family (`f_separate`,
+  `f_halftone`, `f_vf_erode`) at the medium stage.
+- **Analog video synthesis sits beside the chain, not in it:** it makes a signal that goes
+  to a screen rather than modeling something upstream. That may be why it composes so freely
+  with everything else.
+
+This is the axis on which the optics and media-artifacts maps fit together in a literal order.
+
+### 3. State and time
+
+Stateless and pointwise, then frame memory (feedback), then self-sustaining dynamics. The
+inventory already flags the **temporal** modules.
+
+### 4. Coupling and locality
+
+Pointwise, then a local neighborhood, then global or spectral. Separates the FFT-based
+solvers (`f_ks`, `f_wave_field`, `f_vf_fluid`) from the stencil solver (`f_vf_lbm`) and from
+per-pixel grading.
+
+### 5. What a dial does
+
+A dial can change an **attribute** (size, color, amount) or the **regime** (a bifurcation
+parameter: spirals freeze into stripes, order breaks into chaos). Related: a patch makes a
+*specific image*; a dynamical system makes a *statistical class* of image, and `reset` gives
+another instance of it.
+
+### 6. How faithful the emulation is
+
+Faithful mechanism (the `f_wc` port of a reference page), phenomenological, or stylized.
+`f_mosh` chose "emulate the consequence, not the mechanism". The right setting probably
+differs per phenomenon, and a deliberately unfaithful version can be the better module.
+
+### 7. What drives it
+
+Nothing (self-sustaining), a texture, video or motion, audio, or a control signal. The
+`f_a_*` modules and `f_chladni_audio` are the audio cases.
+
+### 8. Overlay or system (a taste axis)
+
+A fixed look that sits on the image, versus behavior that depends on content, history or its
+own dynamics. This one is about what Matt currently wants to build, not about the world:
+as of 2026-11-27 he steers away from effects that read as ready-made filters (see
+`media_artifacts_map.md`, "Taste filter"). It is a preference, not a standard, and it can
+change. Overlays can be good; some look like overlays and are not.
+
+## Rough placement (judgment from inventory descriptions; arguable)
+
+| Module or idea | 1 Source | 2 Chain stage | 3 State | 4 Coupling |
+|---|---|---|---|---|
+| Analog video synthesis (Vsynth) | authored | signal (beside the chain) | stateless, some feedback | pointwise |
+| `f_lens`, `f_caustic` | derived | light, camera | stateless; caustic accumulates | local |
+| `f_ks` | emergent | matter and dynamics | self-sustaining | spectral |
+| `f_wc` | emergent | percept | self-sustaining | local |
+| `f_vf_fluid` | derived or emergent | matter and dynamics | self-sustaining | spectral |
+| `f_halftone`, `f_vf_erode` | derived | medium | stateless; erode temporal | local |
+| `f_mosh` (idea) | derived | compress and transmit | held frame | block-local |
+| `f_cgl` (idea) | emergent | matter and dynamics | self-sustaining | spectral |
+
+A placement that is arguable is a sign the axis has more than one reading, not that the
+module is misplaced. `f_vf_fluid` is derived or emergent depending on whether the force
+input counts.
+
+## Using the axes to suggest things (prompts, not recommendations)
+
+These are questions the axes raise. Each is open-ended and none implies the answer is yes.
+
+- **Empty cells.** Almost everything emergent sits at the matter-and-dynamics or percept
+  end. What would an emergent system at the *medium* stage look like (chemical banding,
+  ink-and-paper dynamics, the Liesegang and thin-film ideas in `phenomena_survey.md`)? Or at
+  the *display* stage?
+- **Moving along one axis.** Take a module and slide one axis: what does `f_ks` become if it
+  is *derived* (driven by an input image) rather than emergent? If `f_halftone` were
+  self-sustaining rather than stateless?
+- **Crossing the chain.** Chain stages in physical order on top of an emergent source: a
+  pattern-forming field pushed through a "camera" and a "medium". Does that read as a
+  simulation of something, or as a new image?
+- **Spectral modules that are not spectral.** The spectral solvers share a machinery; which
+  chain-stage phenomena (diffraction, speckle in `optics_map.md`) could reuse it?
+- **Dial type.** Which existing modules have attribute dials where a regime dial would be
+  more interesting, and the reverse?
+- **Fidelity.** Where would an unfaithful version of a physical thing be better than the
+  faithful one?
+- **Axes that are missing.** What does this list not describe at all? Examples that come
+  to mind and are not in it: scale (a single mark versus a texture versus a whole composition),
+  rhythm and event structure (steady flow versus bursts), and how legible cause and effect is
+  to a performer. These may or may not be worth adding.
+
+## Caveats
+
+- The axes are **not independent**. Emergent, self-sustaining, spectral and regime-style
+  dials tend to travel together; a point on one axis constrains nothing about another.
+- **Axis 2** is the least obvious and the most useful so far. It is also the most
+  interpretive: the chain is a convenient order, not a physical law.
+- A few phenomena may not have a position on any axis. Treat that as information, not as a
+  defect.
+
+## Related
+
+[phenomena_survey.md](phenomena_survey.md), [media_artifacts_map.md](media_artifacts_map.md),
+[optics_map.md](optics_map.md), [f_cgl.md](f_cgl.md),
+`docs/f-reference/library-characteristics.md`, `docs/f-reference/pattern_formation_orientation.md`,
+[module_taxonomy_standardization.md](module_taxonomy_standardization.md) (an unrelated
+engineering question about generator, processor and source; named here only to avoid
+confusion).
