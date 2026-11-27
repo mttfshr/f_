@@ -19,9 +19,8 @@ Report: one line per check,
 Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or an unknown module).
 
 Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass.  Each reuses the
-library's own code and says so in `source`.  Exemptions-as-data (reason + gate, shrink-only) arrive in T013;
-until then a known gap such as a native-bypass module reports RED, not exempt, except where the existing
-code already carries its own exemption (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
+library's own code and says so in `source`.  Exemptions-as-data (T013: tests/build/preflight_exemptions.json, a reason and a
+gate per module and check) turn a RED into `exempt`; the existing code also carries its own exemptions (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
 NOT_MODULES).  `--tests` and the `owed` live-look lines are T014 / T022.
 """
 import argparse
@@ -37,6 +36,8 @@ PATCHERS_DIR = REPO_ROOT / "package" / "patchers"
 HELP_DIR = REPO_ROOT / "package" / "help"
 DOCS_DIR = REPO_ROOT / "docs" / "f-reference"
 README = REPO_ROOT / "README.md"
+EXEMPTIONS = REPO_ROOT / "tests" / "build" / "preflight_exemptions.json"
+GATES = REPO_ROOT / ".specify" / "gates.md"
 
 for _d in ("build", "tests/lib", "tests/build", "tests/contracts"):   # appended: never shadow a build/ module
     if str(REPO_ROOT / _d) not in sys.path:
@@ -79,7 +80,7 @@ def check_patcher(module, ctx):
 
 def default_ctx():
     return {"patchers_dir": PATCHERS_DIR, "help_dir": HELP_DIR, "docs_dir": DOCS_DIR, "readme": README,
-            "checks": None}
+            "exemptions": EXEMPTIONS, "checks": None}
 
 
 def names_module(line, module):
@@ -240,11 +241,40 @@ CHECKS = [check_patcher, check_drift, check_contracts, check_registration, check
           check_helpfile, check_bypass]
 
 
-def run_checks(module, ctx=None):
+CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass")
+
+
+def load_exemptions(path):
+    """{module: {check: {"reason", "gate"}}}; a missing file means no exemptions."""
+    path = Path(path)
+    return json.loads(path.read_text())["modules"] if path.exists() else {}
+
+
+def gate_ids(path=GATES):
+    """IDs of the rows in gates.md (first column, e.g. G-bypass-native, P-console)."""
+    return set(re.findall(r"^\|\s*([GP]-[A-Za-z0-9_-]+)\s*\|", Path(path).read_text(encoding="utf-8"), re.M))
+
+
+def apply_exemptions(module, results, exemptions):
+    """RED -> exempt where the module has an exemption for that check. Other statuses are untouched."""
+    mine = exemptions.get(module, {})
+    out = []
+    for r in results:
+        e = mine.get(r.check)
+        if r.status == "RED" and e:
+            r = Result(r.check, "exempt", f"{e['reason']} (gate {e['gate']}; was: {r.detail})",
+                       f"{rel(EXEMPTIONS)}; {r.source}")
+        out.append(r)
+    return out
+
+
+def run_checks(module, ctx=None, exempt=True):
     ctx = {**default_ctx(), **(ctx or {})}
     results = []
     for fn in ctx["checks"] or CHECKS:
         results.extend(fn(module, ctx))
+    if exempt:
+        results = apply_exemptions(module, results, load_exemptions(ctx["exemptions"]))
     return results
 
 
