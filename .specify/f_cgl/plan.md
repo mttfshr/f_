@@ -66,7 +66,7 @@ tests/contracts/bench_modules.py (BYPASS_EXPECT row, INPUT_SIZE if needed)
 docs/f-reference/module-inventory.md (row and I/O row)
 ```
 
-**Structure decision**: the `f_ks` chain with `nl` swapped for the cubic step and `enc` split into two encode stages (look, vecfield) that both read the `nl` output on a cold inlet. The control `c3` derived from `eps` is computed in the patcher (an `expr`, as `f_ks` clamps `rate` by dial range rather than by expression): D3's clamp is a patcher-side `expr` or a dial-range fact, decided at T020.
+**Structure decision**: the `f_ks` chain with `nl` swapped for the cubic step and `enc` split into two encode stages (look, vecfield) that both read the `nl` output on a cold inlet. `c3` derived from `eps` is computed inside the `spec` and `nl` codeboxes from Params `c1` and `eps` (decided at T020, 2026-11-27: no patcher `expr` needed).
 
 ---
 

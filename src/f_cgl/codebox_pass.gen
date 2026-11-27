@@ -1,0 +1,34 @@
+// codebox_pass.gen -- f_cgl stage 0b: holds last frame's state A, or reseeds it. 256x256 float32.
+// Mirror: tests/modules/cgl/cgl_mirror.pass_stage() and seed_values().
+//
+// Inputs: the first inlet is the `r draw` bang (unused; it only triggers the render every frame, and the
+// feedback arrives on a cold inlet so it cannot retrigger the loop), the second is the feedback state
+// (R,G = Re,Im A, from the nl stage through the hold stage), the third is the noise texture (R,G in [0,1),
+// from the seed stage).
+// reseed = 1 replaces the state with the seed value (spec D7):
+//   seedmode 0 (Noise):   Re, Im = 0.5 * n1, 0.5 * n2     n = (2 u - 1) * sqrt(3): uniform noise with std 1, so
+//                         each component has std 0.5 and many initial defects
+//   seedmode 1 (Uniform): Re = 1 + 0.05 * n1, Im = 0.05 * n2    near-uniform, no initial defects (phase turbulence
+//                         is reached only from here, spike result)
+//   - SELF-HEAL (D16): a feedback texel whose Re and Im are both exactly 0 is reseeded from the noise too. A live
+//     field never holds an exact (0, 0) in float32 (A = 0 is unstable, but an exact zero never leaves it), so
+//     this fires only when the state was lost: a fresh module, a GL context rebuilt by a window mode change, or
+//     a non-finite texel the nl stage zapped to 0
+//   - selection uses switch(), not mix(): mix(NaN, x, 1) is still NaN
+//   - the feedback is NaN/Inf-guarded: abs(x) < 1e30 (NaN == NaN is TRUE on this GPU)
+//   - the Param is seedmode, not mode: `mode` is a jit.gl.pix attribute
+Param reseed(0);
+Param seedmode(0);
+
+fr = nearest(in2, norm).x;
+fi = nearest(in2, norm).y;
+fr = switch(abs(fr) < 1e30, fr, 0);
+fi = switch(abs(fi) < 1e30, fi, 0);
+n1 = (nearest(in3, norm).x * 2 - 1) * 1.7320508;
+n2 = (nearest(in3, norm).y * 2 - 1) * 1.7320508;
+sr = switch(seedmode >= 0.5, 1 + 0.05 * n1, 0.5 * n1);
+si = switch(seedmode >= 0.5, 0.05 * n2, 0.5 * n2);
+dead = (fr == 0) && (fi == 0);
+kr = switch(dead, sr, fr);
+ki = switch(dead, si, fi);
+out1 = vec(switch(reseed >= 0.5, sr, kr), switch(reseed >= 0.5, si, ki), 0, 1);
