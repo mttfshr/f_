@@ -95,6 +95,53 @@ def test_a_missing_exemptions_file_means_none():
     assert pf.load_exemptions(Path(tempfile.mkdtemp()) / "nope.json") == {}
 
 
+def _tests_tree():
+    root = Path(tempfile.mkdtemp())
+    for d, files in (("halftone", ["test_a.py", "bench_a.py", "mirror.py"]), ("f_lfo", ["test_l.py"])):
+        (root / d).mkdir()
+        for f in files:
+            (root / d / f).write_text("")
+    return root
+
+
+def test_tests_for_finds_module_tests_and_benches_and_the_library_ones():
+    root = _tests_tree()
+    tests, bench = pf.tests_for("f_halftone", root)
+    assert [Path(t).name for t in tests] == ["test_a.py", "test_launch.py", "test_generate_menu.py"]
+    assert [Path(b).name for b in bench] == ["bench_a.py", "bench_modules.py"]
+    assert [Path(t).name for t in pf.tests_for("f_lfo", root)[0]][0] == "test_l.py"      # keeps its f_ prefix
+    assert [Path(t).name for t in pf.tests_for("f_none", root)[0]] == ["test_launch.py", "test_generate_menu.py"]
+
+
+def test_check_tests_runs_through_the_runner_and_never_runs_a_bench():
+    seen = []
+
+    def runner(files):
+        seen.extend(files)
+        return 0, "ok   x: 1/1\nall test files passed (log: tests/logs/L.log)\n"
+    res = pf.check_tests("f_halftone", {"tests_root": _tests_tree(), "run_tests": runner})
+    assert res[0].status == "ok" and "tests/logs/L.log" in res[0].source
+    assert all(Path(f).name.startswith("test_") for f in seen)
+    assert {r.status for r in res[1:]} == {"owed"} and all(r.check == "bench" for r in res[1:])
+    res = pf.check_tests("f_halftone", {"tests_root": _tests_tree(), "run_tests": lambda f: (1, "FAILED\n")})
+    assert res[0].status == "RED" and pf.exit_code(res) == 1
+
+
+def test_the_tests_flag_is_opt_in():
+    import contextlib
+    import io
+    ctx = {"checks": [pf.check_patcher], "patchers_dir": pf.PATCHERS_DIR,
+           "tests_root": _tests_tree(), "run_tests": lambda f: (0, "")}
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        pf.main(["f_halftone"], ctx)
+        pf.main(["f_halftone", "--tests"], ctx)
+    text = out.getvalue()
+    assert text.count("tests ") >= 1 and text.count("preflight f_halftone") == 2
+    first, second = text.split("preflight f_halftone")[1:]
+    assert " tests " not in first and " tests " in second
+
+
 if __name__ == "__main__":
     import sys
     sys.exit(run(globals()))
