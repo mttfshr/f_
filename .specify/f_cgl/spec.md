@@ -1,7 +1,7 @@
 # Spec: f_cgl
 
 _Created: 2026-11-27_
-_Status: Draft, not built. Every row of the Decisions table is UNCONFIRMED: they are Claude's recommendations, none decided by Matt. Matt's only decision so far is "both" (specify `f_cgl` and `f_nematic`; gate `P-pattern-gen`, 2026-11-27). Nothing here was run in Max or on the GPU._
+_Status: Draft, not built. Matt accepted all of Claude's recommendations in the Decisions table on 2026-11-27 (in chat, "take all your recommendations for all gates"; no per-row discussion). Numeric ranges and defaults stay placeholders until T006, T007 and the first bench; D14 and D15 are reversed if Phase 0 tests T014 or T015 fail; D20 (cost target) stays a gate. Earlier decision: "both" (specify `f_cgl` and `f_nematic`; gate `P-pattern-gen`, 2026-11-27). Nothing here was run in Max or on the GPU._
 _Kit: this file, `plan.md` (how) and `tasks.md` (the record), all in `.specify/f_cgl/`; idea note `ideas/f_cgl.md`._
 _Origin: `ideas/f_cgl.md` (concept note, with its "Spike result" section as the evidence base) and `ideas/f_cgl_spike.py` (the NumPy integrator). Grounded in an offline read of `docs/f-reference/f_ks.md`, `src/f_ks/` (definition and all nine codeboxes), `ideas/f_solver_outlets.md`, `docs/f-reference/pattern_formation_orientation.md`, `docs/f-reference/f_vecfield_type.md` (encoding section), the `jit-gen-codebox` skill (`atan2` and trig notes, grepped), and the comparable kits `.specify/f_vf_resonate/` and `.specify/f_ks/`. See "Provenance"._
 
@@ -27,11 +27,11 @@ the mechanism, not from a post-effect.
 
 ## Clarifications
 
-### Decisions: ALL UNCONFIRMED (Claude's recommendations; Matt decides)
+### Decisions: all CONFIRMED by Matt 2026-11-27 as Claude's recommendations (the "Status" column is the same for every row)
 
 Evidence tags: **[spike]** observed in `ideas/f_cgl.md` "Spike result" (NumPy, CPU, offline, Claude, 2026-11-27; not Matt live); **[code]** read in `src/f_ks/` this session (Claude, offline); **[derived]** worked out by hand in this kit, not run (a Phase 0 test checks it); **[inferred]** reasoning, nothing observed. Nothing is measured on the GPU.
 
-| ID | Question | Recommendation | Why | Reverse it if |
+| ID | Question | Decision (= recommendation) | Why | Reverse it if |
 |---|---|---|---|---|
 | **D1** | Name, title, prefix | File `f_cgl`, prefix `cgl`, title bar "Complex Ginzburg-Landau" (as `f_ks` carries "Kuramoto-Sivashinsky", `src/f_ks/definition.py` [code]) | `f_cgl` is the note's working name; nothing else in the inventory uses `cgl` | Matt prefers a looser name; `f_ks`'s was closed by Matt 2026-11-06 per its tasks T010, so he does decide these |
 | **D2** | Dial pair | **`c1` and `eps`**, with `c3 = (eps - 1) / c1` computed inside. `eps = 1 + c1 c3`; `eps = 0` is the Benjamin-Feir line | [spike] the (c1, c3) rectangle is a poor pair: from a near-uniform start everything with `eps >= 0` stays uniform, PT is a thin sliver, only 6 of 60 coarse points were uniform from white noise. In (c1, eps) the lively part is contiguous: `eps` just below 0 to about `-c1/3` is PT (slow to grow near 0), below that defect turbulence with count rising with `|eps|` ([spike], the `-c1/3` rule is a fit through four columns, not theory). The note itself says this is a design suggestion "not tested as a dial" | A live look shows the (c1, eps) sweep still has dead stretches the sliders cannot avoid |
