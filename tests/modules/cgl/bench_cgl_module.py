@@ -5,7 +5,7 @@ tests/modules/ks/bench_ks_module.py. WRITTEN 2026-11-27 (Claude); thresholds are
 
 Asserted (default dials: c1 2, eps -1, scale 200, rate 0.1, seed Noise):
   - after load the output is finite, inside [0, 1] and opaque (alpha 1)
-  - the output follows the render size (the module bench renders 640 x 640, not n; the solver is a fixed 256 x 256)
+  - the output follows the render size (the module bench renders 512 x 512 (observed), not n; the solver is a fixed 256 x 256)
   - the load reseed fired and the solver runs: from the Noise seed the field is structured at once (white
     complex noise has |A| spread by itself, unlike f_ks whose seed is near-flat after reset), and stays so
   - the output is COLOR, not luma: the channels differ (phase maps to hue)
@@ -44,7 +44,7 @@ def test_live_pattern_after_load():
         check(f"frame {w}: inside [0, 1]", float(a[..., :3].min() < -1e-6 or a[..., :3].max() > 1 + 1e-6), 0.0)
         check(f"frame {w}: opaque", float(abs(a[..., 3] - 1).max()), 1e-6)
         note(f"frame {w}: output shape", str(a.shape))
-        # the module bench renders at its own render size (640, per the INPUT_SIZE note in tests/contracts/bench_modules.py),
+        # the module bench renders at its own render size (observed 512 x 512; the contract bench's own harness note says 640),
         # not at n: the solver is a fixed 256 x 256, so a square output that is NOT 256 means the encode stage follows the render size
         check(f"frame {w}: output is square and not the 256 solver size (follows the render size)",
               float(a.shape[0] != a.shape[1] or a.shape[0] == 256), 0.0)
