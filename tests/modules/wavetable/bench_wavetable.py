@@ -11,6 +11,11 @@ Table A is always the first bench input. Everything else in the file is the ship
 Every job pins every Param (the bench keeps a Param's last value between jobs: bench-test-authoring #2).
 Render 256 x 144 (width / height Params, as render_dim drives them in the module).
 
+Accumulate (T085, written 2026-11-26, NOT RUN): the primary's seventh inlet (the state) is aliased through `variant(state=k)`
+(0.0 for every Stateless test), and the `step` stage (src/f_wavetable/codebox_step.gen) is driven with bc.run_temporal. That
+harness feeds a stage's output back into inlet 2 or 3 only, while the module has the state on in1 and the rate on in2, so
+`step_code()` swaps in1 and in2 in the shipped text (a text swap, nothing else); the rate texture is then constant per job.
+
 Needs Max with tests/bench/bench.maxpat open.
 Run:  tests/bench.sh tests/modules/wavetable/bench_wavetable.py
 """
@@ -31,8 +36,11 @@ import wavetable_mirror as wm
 
 F32 = np.float32
 CODE = (_paths.REPO / "src" / "f_wavetable" / "codebox_wavetable.gen").read_text()
+STEP = (_paths.REPO / "src" / "f_wavetable" / "codebox_step.gen").read_text()
+PINNED_STEP = dict(rate=0.01, rate_gain=0.05, leak=0.02, phase=0.0, reset_gate=0.0, phase_mode=1.0)
+TOL_STEP = 1e-4            # circular phase error after up to 9 float32 steps (about 1e-6 each expected)
 H, W = 144, 256
-PINNED = dict(wt_mode=0.0, freq=6.0, fm=0.0, pm=0.0, pwm=0.0, phase=0.0, rotation=0.0, frame_pos=0.0, tbl_blend=0.0,
+PINNED = dict(wt_mode=0.0, phase_mode=0.0, freq=6.0, fm=0.0, pm=0.0, pwm=0.0, phase=0.0, rotation=0.0, frame_pos=0.0, tbl_blend=0.0,
               harmonics=16.0, tbl_pol=0.0, table_w=128.0, table_h=4.0, time_clk=0.0, src_mode=1.0, b_on=0.0,
               bypass_gate=0.0, width=float(W), height=float(H))
 # Tolerances, per mechanism (bench-test-authoring #7): the read is two linear mixes of float32 texels at exact texel
@@ -64,14 +72,21 @@ def field(kind):
     return a, f
 
 
-def variant(table_b=None, pos=None, fm=None, pm=None, pwm=None):
+def variant(table_b=None, pos=None, fm=None, pm=None, pwm=None, state=None):
     """The shipped codebox with each optional slot bound to a bench input (given as the bench input number) or, for a
     modulation slot, to 0.0. Returns (code, inputs-order is the caller's: table A is input 1)."""
     slots = {"in3": pos, "in4": fm, "in5": pm, "in6": pwm}
     code = re.sub(r"\bin2\b", f"in{table_b}" if table_b else "in1", CODE)   # unused table B reads table A
     for slot, k in slots.items():
         code = code.replace(f"sample({slot}, norm).x", "0.0" if k is None else f"sample(in{k}, norm).x")
+    code = code.replace("nearest(in7, norm).x", "0.0" if state is None else f"nearest(in{state}, norm).x")
     return code
+
+
+def step_code():
+    """The shipped step codebox with the state on in2 and the rate texture on in1 (run_temporal's convention)."""
+    c = re.sub(r"\bin2\b", "@B@", re.sub(r"\bin1\b", "@A@", STEP))
+    return c.replace("@A@", "in2").replace("@B@", "in1")
 
 
 def gpu(params, inputs, **slots):
@@ -82,7 +97,7 @@ def gpu(params, inputs, **slots):
     return outs
 
 
-def mirror(tab_a, params, tab_b=None, pos=None, fm=None, pm=None, pwm=None):
+def mirror(tab_a, params, tab_b=None, pos=None, fm=None, pm=None, pwm=None, phi=None):
     p = {**PINNED, **params}
     z = np.zeros((H, W), F32)
     return wm.wavetable(H, W, tab_a, tab_b, z if pos is None else pos, z if fm is None else fm,
@@ -90,7 +105,33 @@ def mirror(tab_a, params, tab_b=None, pos=None, fm=None, pm=None, pwm=None):
                         freq=p["freq"], rotation=p["rotation"], position=p["frame_pos"], blend=p["tbl_blend"],
                         harmonics=int(p["harmonics"]), fm=p["fm"], pm=p["pm"], pwm=p["pwm"], phase=p["phase"],
                         time=p["time_clk"], mode="additive" if p["wt_mode"] > 0.5 else "wavetable",
-                        table_pol="bipolar" if p["tbl_pol"] > 0.5 else "unipolar")
+                        table_pol="bipolar" if p["tbl_pol"] > 0.5 else "unipolar", phi=phi)
+
+
+def circ_worst(a, b):
+    """Worst circular distance between two phase arrays (a phase of 0.999 and one of 0.001 are 0.002 apart)."""
+    a = np.asarray(a, np.float64)
+    if not np.isfinite(a).all():
+        return float("inf")
+    d = (a - np.asarray(b, np.float64) + 0.5) % 1.0 - 0.5
+    return float(np.abs(d).max())
+
+
+def step_gpu(params, fm_tex, state0, steps):
+    p = {**PINNED_STEP, **params}
+    frames, r = bc.run_temporal(step_code(), [fm_tex, state0], steps, feedback=(1, 2), dim=(W, H), params=p, timeout_ms=30000)
+    if r["status"] != "ok":
+        raise AssertionError(f"bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
+    return frames
+
+
+def step_mirror(state0, fm_f, params, n):
+    p = {**PINNED_STEP, **params}
+    st = state0
+    for _ in range(n):
+        st = wm.accumulate_step(st, fm_f, rate=p["rate"], rate_gain=p["rate_gain"], leak=p["leak"], seed=p["phase"],
+                                reset_gate=p["reset_gate"], accumulate=p["phase_mode"])
+    return st
 
 
 def worst(a, b):
@@ -236,6 +277,82 @@ def test_safety_non_finite_and_huge_texels():
             for i in (0, 1):
                 ok = np.isfinite(o[i]).all() and o[i][..., :3].min() >= 0.0 and o[i][..., :3].max() <= 1.0
                 check(f"position {pos:.2f}, mode {int(mode)}, outlet {i + 1}: finite and in 0..1", 0 if ok else 1, 0)
+
+
+# ---------------------------------------------------------------- Accumulate (T085, written 2026-11-26, not run)
+
+def test_step_matches_mirror_over_frames():
+    """US9-1, US9-2, US9-3: the shipped step stage, fed back for 1, 4 and 9 frames, against the mirror: the rate alone, a rate
+    texture with leak (seed 0.6), and leak 1 (snaps to the seed). Phase compared circularly, the flag exactly."""
+    ramp_a, ramp = field("ramp")
+    s0 = np.zeros((H, W, 4), F32)
+    s0[..., 0] = 0.3
+    s0[..., 3] = 2.0
+    cases = {"rate only": dict(rate=0.013, rate_gain=0.0, leak=0.0),
+             "rate texture + leak": dict(rate=0.0, rate_gain=0.04, leak=0.1, phase=0.6),
+             "leak 1 snaps": dict(rate=0.02, leak=1.0, phase=0.2)}
+    for label, params in cases.items():
+        frames = step_gpu(params, ramp_a, s0, [1, 4, 9])
+        for s in (1, 4, 9):
+            o, m = frames[s][0], step_mirror(s0, ramp, params, s)
+            check(f"[{label}] step {s}: phase vs mirror (circular)", circ_worst(o[..., 0], m[..., 0]), TOL_STEP)
+            check(f"[{label}] step {s}: load flag", worst(o[..., 3], m[..., 3]), 0.0)
+
+
+def test_step_reset_first_frame_and_stateless():
+    """US9-4, US9-5, D7: a reset press lands on the seed then integrates; a never-written state (0, 0, 0, 1) seeds on the first
+    frame; phase_mode 0 holds the seed whatever the rate."""
+    blank_a, blank = field("half")
+    s0 = np.zeros((H, W, 4), F32)
+    s0[..., 0] = 0.3
+    s0[..., 3] = 2.0
+    f = step_gpu(dict(reset_gate=1.0, phase=0.45, rate=0.1, leak=0.0), blank_a, s0, [1, 2])
+    check("reset press: step 1 is on the seed (0.45)", circ_worst(f[1][0][..., 0], 0.45), TOL_STEP)
+    check("held press: step 2 integrates (0.55), no second reset", circ_worst(f[2][0][..., 0], 0.55), TOL_STEP)
+    nw = np.zeros((H, W, 4), F32)
+    nw[..., 3] = 1.0
+    f = step_gpu(dict(phase=0.37, rate=0.1, leak=0.0), blank_a, nw, [1])
+    check("never-written state: the first frame is on the seed (0.37)", circ_worst(f[1][0][..., 0], 0.37), TOL_STEP)
+    f = step_gpu(dict(phase_mode=0.0, phase=0.4, rate=0.2, rate_gain=1.0, leak=0.3), blank_a, s0, [1, 3])
+    check("Stateless: every pixel stays on the seed (0.4)", max(circ_worst(f[1][0][..., 0], 0.4), circ_worst(f[3][0][..., 0], 0.4)), TOL_STEP)
+
+
+def test_step_non_finite_is_contained():
+    """FR-016 on the GPU: NaN, inf and huge rate texels, and a NaN or inf state, leave the phase finite and in [0, 1)."""
+    bad_a, _ = field("ramp")
+    bad_a[3, 5, 0] = np.nan
+    bad_a[7, 9, 0] = np.inf
+    bad_a[11, 13, 0] = 1e30
+    s0 = np.zeros((H, W, 4), F32)
+    s0[..., 0] = 0.5
+    s0[..., 3] = 2.0
+    s0[20, 20, 0] = np.nan
+    s0[22, 22, 0] = np.inf
+    f = step_gpu(dict(rate=0.01, rate_gain=1.0, leak=0.1, phase=0.2), bad_a, s0, [1, 3])
+    for s in (1, 3):
+        ph = f[s][0][..., 0]
+        ok = np.isfinite(ph).all() and ph.min() >= 0.0 and ph.max() < 1.0
+        check(f"step {s}: phase finite and in [0, 1)", 0 if ok else 1, 0)
+
+
+def test_accumulate_readout_matches_mirror_and_stateless_ignores_the_state():
+    """US9-6: with phase_mode 1 the primary reads the phase from its seventh inlet (+ pm * PM); with phase_mode 0 the same
+    inlet is ignored (a garbage state leaves the Stateless read as before)."""
+    tab = table(4)
+    ramp_a, ramp = field("ramp")
+    st = np.zeros((H, W, 4), F32)
+    st[..., 0] = (0.1 + 0.7 * ramp).astype(F32)
+    st[..., 3] = 2.0
+    pm_a, pm_f = field("ramp_y")
+    params = dict(phase_mode=1.0, pm=0.4, frame_pos=0.3)
+    o = gpu(params, [tab, st, pm_a], state=2, pm=3)
+    m = mirror(tab, params, pm=pm_f, phi=st[..., 0])
+    check("Accumulate readout vs mirror (state + PM)", worst(o[0][..., :3], m[0][..., :3]), TOL_MOD)
+    rng = np.random.default_rng(7)
+    junk = rng.uniform(-5, 5, (H, W, 4)).astype(F32)
+    o0 = gpu(dict(phase_mode=0.0, frame_pos=0.3), [tab, junk], state=2)
+    m0 = mirror(tab, dict(frame_pos=0.3))
+    check("Stateless ignores the state inlet", worst(o0[0][..., :3], m0[0][..., :3]), TOL_READ)
 
 
 if __name__ == "__main__":

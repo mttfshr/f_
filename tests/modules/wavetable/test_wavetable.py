@@ -836,6 +836,21 @@ def test_accum_readout_keeps_pm_and_additive():
           float(np.abs(a0[..., 0].astype(np.float64) - 1.0).max()), 1e-5)
 
 
+def test_accum_stateless_mode_holds_the_seed():
+    """D7 (Matt, 2026-11-26): while the mode is Stateless the step puts every pixel on the seed
+    each frame, whatever the state, the rate and the leak, so switching to Accumulate starts
+    from the flat seed: the first Accumulate frame is seed + rate (closed form 0.4 + 0.1)."""
+    st = accum_state(N, N, 0.8)
+    st = accumulate_step(st, const_field(N, N, 0.5), rate=0.2, rate_gain=1.0, leak=0.3, seed=0.4,
+                         accumulate=0)
+    check("Stateless: every pixel is on the seed", float(circ(st[..., 0], 0.4).max()), 1e-6)
+    st = accumulate_step(never_written(N, N), Z(), rate=0.2, seed=0.4, accumulate=0)
+    check("Stateless: a never-written state is on the seed too", float(circ(st[..., 0], 0.4).max()), 1e-6)
+    st = accumulate_step(st, Z(), rate=0.1, leak=0.0, seed=0.4, accumulate=1)
+    check("switching on: the first Accumulate frame is seed + rate",
+          float(circ(st[..., 0], 0.5).max()), 1e-6)
+
+
 def _accum_seam_err(bug=None):
     ph = _seam_run(bug)
     return max(0.0, max(float(circ(p, 0.0).max()) for p in ph) - 0.05)

@@ -143,3 +143,44 @@ Blocks 3 and 4 are independent after Block 2; they touch different parts (codebo
 - Dual-mode generator plus six inlets, two tables and two modes is the largest panel and inlet surface in the generator family (spec G13); the plan keeps dedicated inlets as the default and surfaces the tagged-texture alternative rather than deciding it.
 - One codebox must hold a table read, frame interpolation, a blend, a loop and a built-in table: watch the statement budget (T031).
 - Cost is unmeasured (G19); no target before the first bench.
+
+---
+
+## Accumulate: stages and inlets (T082, 2026-11-26, Claude offline, PROPOSED)
+
+Design only: the builder, `f_vf_erode` and `f_vf_lbm` were read; nothing was built or run. Items marked inferred are worked out from reading, not observed. Spec: User Story 9; tasks: Phase 6.
+
+**Facts that decide it**
+
+- The codebox bench feeds at most four inputs (`benchclient._prepare`, `bench.js` MAX_INPUTS = 4). The "at most four inlets per stage" in `f_vf_erode` is a bench convention, not a Max limit: this codebox already has six and runs live (looks passed, Matt 2026-11-25), benched through `variant()` aliasing in `bench_wavetable.py`.
+- `run_temporal` feeds a stage's output back only into inlet 2 or 3 (`feedback = (from_out, to_in)`), with the initial state in `inputs[to_in - 1]`.
+- The builder already has `dual` with `pix_chain`, `draw_triggers` and a mod inlet `fanout`. `fanout` REPLACES the default feed, so the primary must be listed in it. `size_stages` gives a stage `dim W H` from `r dim` (`@adapt 0`); `atlas_stages` (W x 2H) is not needed for one plane. No existing `dual` module uses a `pix_chain` (grep of `src/*/definition.py`): the first combination, inferred to work from `build_patcher.py` lines near 2140 and 2257.
+
+**Stages** (one pass per `r draw`, after `f_vf_erode`'s hold idiom)
+
+| Stage | Inlets | Job |
+|---|---|---|
+| `hold` | in1 draw bang and `dim` (hot); in2 the state from `step` (cold) | identity, `out1 = nearest(in2, norm)`: the loop break |
+| `step` | in1 the held state (hot); in2 the FM texture (cold, the rate input) | the mirror's `accumulate_step`; Params `rate`, `rate_gain`, `leak`, `phase` (the seed), `reset_gate`, `phase_mode`, `width`, `height` |
+| `primary` | in1 to in6 unchanged (table A, table B, position, FM, PM, PWM); NEW in7 = the state (cold) | today's codebox; with Accumulate, `p = fract(state.R + pm * in_pm)` replaces the phase field |
+
+Wires: `hold` 0 to `step` 0; `step` 0 to `hold` 1 (the feedback, cold); `step` 0 to `primary` 6. The FM texture fans out to `primary` inlet 3 and `step` inlet 1 (list both). `draw_triggers: ["hold"]` plus the existing raw `r draw` to the primary. `render_dim`: `param_stages` primary and step; `size_stages` primary, hold and step.
+
+**State:** one float32 texture at the render size, W x H (`@adapt 0 @dim W H @type float32`): R the phase, A the load flag (2 x loaded + the reset gate as last seen), G and B unused. No atlas.
+
+**Why the state takes a seventh pix inlet and not the FM slot.** In Accumulate the FM texture is consumed by `step`, so the primary's FM slot is free; sharing it would need a router in the patch between two textures, for one saved inlet. The state is appended LAST so in1 to in6 and the existing bench's `variant()` mapping stay valid. The MODULE's outer inlets stay six (the state is wired inside the bpatcher), so the G13 concern (more inlets than any WFG) does not grow.
+
+**Proposed, for Matt (D7, D8 in `tasks.md`)**
+
+- D7: in Stateless the `step` reseeds every frame (the state sits on the seed), so switching to Accumulate always starts from the flat seed. The alternative is to let it integrate underneath, so a switch arrives developed.
+- D8: bypass keeps the state running underneath, as in `f_vf_erode`; reset still works under bypass.
+
+**Risks and unknowns (inferred, not checked)**
+
+1. A seventh pix inlet has not been tried in Max (six has).
+2. `dual` plus `pix_chain` is a first; the build may need a builder fix.
+3. `r draw` fan-out order decides whether the primary reads this frame's state or the previous one (a frame of lag); the mirror does not model it (T085, live look).
+4. Benching `step` with `run_temporal` needs the state on in2: the bench text swaps in1 and in2 of the codebox, as `variant()` already does for other slots.
+5. Cost: two extra W x H float32 passes run all the time, Stateless included. Measure at T085.
+6. `phase` and `phase_mode` must target both `step` and `primary` (`pix_target` lists); `freq`, `rotation`, `fm`, `time_clk` stay primary only.
+7. The patcher regenerates: `test_drift` and the Stateless bench (10/10) are the regression gate.

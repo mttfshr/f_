@@ -2,7 +2,9 @@
 
 A waveform generator whose waveform is a texture. One cycle of the wave is read along the x axis of a table, a stack of frames lies along y, and the result draws as stripes (aspect-correct, rotatable) the way `vs_wfg_3` does. It is a **generator**: with nothing patched it draws stripes from a built-in table.
 
-Written 2026-11-25 (Claude, offline) from `src/f_wavetable/definition.py`, `src/f_wavetable/codebox_wavetable.gen`, `.specify/f_wavetable/{spec,plan,tasks}.md` and the mirror `tests/modules/wavetable/wavetable_mirror.py`. **Not looked at in Max.** Codebox benched 10/10 (`tests/logs/20261125-192655-bench.log`).
+**Phase menu (Stateless / Accumulate).** Stateless is the stripe module described below. In **Accumulate** every pixel keeps its own phase: each frame the phase advances by `rate` plus `rate_gain` times the **FM texture** (so FM is a real, integrated rate input), relaxes back to the starting phase by `leak`, and the table is read at that phase. A moving texture on FM leaves a memory of its motion in the pattern; `reset` clears it. See "Accumulate mode".
+
+Written 2026-11-25 (Claude, offline) from `src/f_wavetable/definition.py`, `src/f_wavetable/codebox_wavetable.gen`, `.specify/f_wavetable/{spec,plan,tasks}.md` and the mirror `tests/modules/wavetable/wavetable_mirror.py`. **Not looked at in Max.** Stateless codebox benched 10/10 on the single-pass build (`tests/logs/20261125-192655-bench.log`). Updated 2026-11-26 (Claude, offline) for the Accumulate mode: the module is now three stages (`hold`, `step`, the primary); the rebuilt module, the new codeboxes and the Accumulate mode have NOT been benched or opened in Max (the bench cases are written, `tests/modules/wavetable/bench_wavetable.py`, not run).
 
 ---
 
@@ -13,7 +15,7 @@ Written 2026-11-25 (Claude, offline) from `src/f_wavetable/definition.py`, `src/
 | Inlet 1 | texture + control | **table A**: x is one cycle of the wave, y is a stack of frames. Nothing patched = the built-in table |
 | Inlet 2 | texture (optional) | **table B**, crossfaded in by `blend`. Ignored without table A |
 | Inlet 3 | texture (optional) | **position modulation**: added to `position` per pixel |
-| Inlet 4 | texture (optional) | **FM**: frequency times `1 + fm * input` |
+| Inlet 4 | texture (optional) | **FM**. Stateless: frequency times `1 + fm * input`. Accumulate: the **per-pixel rate input** (cycles per frame at full white, times `rate_gain`) |
 | Inlet 5 | texture (optional) | **PM**: phase shifted by `pm * input` cycles |
 | Inlet 6 | texture (optional) | **PWM**: skews the cycle, see below |
 | Outlet 1 | texture, float32 | the waveform, 0 to 1 replicated to RGB, A = 1 |
@@ -44,9 +46,14 @@ Each optional inlet has its own `vs_inState`; unconnected, it reads black = 0 = 
 | `fm` | 0 to 5 | 0 | FM depth |
 | `pm` | 0 to 5 | 0 | PM depth (cycles) |
 | `pwm` | -1 to 1 | 0 | PWM depth; 0 is the plain read |
-| `phase` | 0 to 1 | 0 | phase offset in cycles |
+| `phase` | 0 to 1 | 0 | Stateless: phase offset in cycles. Accumulate: the **starting phase** every pixel resets and leaks to, read as given (not subtracted as in Stateless) |
 | `speed` | -10 to 10 | 0 | animation speed through Vsynth's `vs_newTime` (global time times speed, wrapped); 0 freezes; `trig_res` resets. Units: Hz (Matt, 2026-11-25, stated; not measured by Claude) |
 | `table_w`, `table_h` | 1 to 4096 | 128, 1 | the table's size in texels |
+| `phase_mode` (Phase) | menu: Stateless, Accumulate | Stateless | Accumulate: per-pixel phase state (below). Stateless is unchanged. Switching to Accumulate starts from the flat starting phase |
+| `rate` | -0.1 to 0.1 | 0.01 | Accumulate: phase added to every pixel each frame, in cycles per frame (60 fps assumed; 0.01 is about 0.6 cycles per second). PROVISIONAL |
+| `rate_gain` (R.gain) | -0.1 to 0.1 | 0.05 | Accumulate: cycles per frame the FM texture adds at full white; negative runs the other way. PROVISIONAL |
+| `leak` | 0 to 1 | 0.02 | Accumulate: how fast each pixel's phase relaxes to the starting phase, the short way round the cycle; 0 never, 1 snaps back each frame; about 1 / `leak` frames to fade. PROVISIONAL |
+| `reset` | gate button | | Accumulate: every pixel back on the starting phase on the press edge; a held press resets once |
 | bypass | pill | off | outlet 1 black, outlet 2 white (a generator has no source) |
 
 ## Formulas
@@ -59,6 +66,24 @@ Additive:  s = sum_k a_k sin(2 pi k p') / max(sum a_k, 1e-6), a_k = max(texel k-
 out1 = clamp(value, 0, 1), non-finite -> 0;  out2 = 1 - out1
 ```
 
+## Accumulate mode
+
+Designed with Matt 2026-11-26 (`.specify/f_wavetable/tasks.md` Phase 6, User Story 9). Stateless draws stripes because its phase is a spatial ramp read from a 1D cycle, and `vs_wfg_3` already bends such stripes with PM, FM and PWM. What it lacks is state: in audio, FM integrates a frequency, while the stateless `fm` only scales a phase. Accumulate adds that.
+
+```
+phi1 = phi + rate + rate_gain * in_fm          rate in cycles per frame; in_fm 0 when the FM inlet is unconnected
+phi2 = phi1 + leak * wrapdiff(seed - phi1)     wrapdiff(d) = d - floor(d + 0.5), in [-0.5, 0.5); seed = fract(phase)
+phi  = fract(phi2)                             one float32 state per pixel at the render size: R phase, A load flag
+read = fract(phi + pm * in_pm), then the PWM warp, the table read (Wavetable or Additive), blend, polarity, outlets as Stateless
+```
+
+- **First frame, reset, Stateless.** A frame that is the first (a texture nothing has written reads 0, 0, 0, 1), the press edge of `reset`, or any frame in Stateless puts every pixel on the seed with no integration that frame. So Accumulate always starts from the flat seed and the frame cycles through the table in unison at `rate` until a texture on FM makes the rate differ per pixel.
+- **Wind-up.** With a static FM texture each pixel's phase grows linearly, so the spatial phase gradient grows without bound and the pattern gets finer until it aliases; `leak` is what holds it back, and `reset` clears it. Neighbor coupling (self-organizing waves) is not built (gate `P-wavetable-couple`).
+- **Stages.** `hold` (identity, the loop break), `step` (the formulas above, inlets: the held state, the FM texture), and the primary (the existing codebox with the state as a seventh pix inlet). The FM texture goes to both the primary and `step`. Bypass keeps the state running underneath (outlet 1 black, outlet 2 white as before); `reset` still works under bypass.
+- **Not used in Accumulate:** `freq`, `rotation`, `fm` (the depth dial; `rate_gain` replaces it), `speed` and the sync messages. They stay on the panel and do nothing in this mode.
+- **Seed and the sign of Phase.** In Accumulate `phase` is the starting phase as read; in Stateless it is subtracted. A seed texture inlet and a Stripes seed are parked (gate `P-wavetable-seed`).
+- **Mirror and tests.** `tests/modules/wavetable/wavetable_mirror.py` (`accumulate_step`, `wavetable_accum`) and 10 tests (the old 28 plus these, 38/38 on 2026-11-26, `tests/logs/20261126-202508-offline.log`). Non-finite is `NaN`, infinite or `|x| >= 1e30`, matching the codebox guard.
+
 ## Built-in table
 
 Nothing on inlet 1: four frames, sine, triangle, saw, pulse (duty 0.5), scanned by `position` with linear interpolation (position 0 sine, 1 pulse). In Additive mode with no table the amplitudes are 1 / k (a saw spectrum). `table`, `table_w`, `table_h` and `blend` do not apply.
@@ -69,11 +94,14 @@ Nothing on inlet 1: four frames, sine, triangle, saw, pulse (duty 0.5), scanned 
 - Additive cost grows with `harmonics` (max 64 sines per pixel per table).
 - Time comes from `vs_newTime` (`speed`, global `trig_res` reset); not yet seen moving in Max.
 - Sync messages from `vs_sync`, as `vs_wfg_3` (no panel control): `sync_lock` 0 to 3 sets `rotation` to 0, 45, 90, 135 (so it overrides the dial); `time` is a time-division index 0 to 10 that sets `speed` (through `vs_oldTime` and `timediv.txt`); `sync_invert` 1 flips its sign. Wired offline, not seen live.
+- **Accumulate costs two extra full-size float32 passes (`hold`, `step`) that run all the time, Stateless included.** Not measured (the cost report is written, `bench_wavetable_cost.py::test_cost_accumulate_stages`, not run). A seventh pix inlet and the `dual` archetype with a `pix_chain` are first uses; neither has been opened in Max.
 - NaN and infinite table texels are contained: the output stays finite and in 0..1.
 
 ## Status
 
-Claude, 2026-11-25: bench 10/10, contract bench 2/2, mirror 28/28 (`tests/modules/wavetable`), drift 16/16, contracts clean for this module. See `.specify/f_wavetable/tasks.md` for bench and live results.
+Claude, 2026-11-25 (Stateless, before the Accumulate rebuild): bench 10/10, contract bench 2/2, mirror 28/28 (`tests/modules/wavetable`), drift 16/16, contracts clean for this module. Live looks passed (Matt, 2026-11-25, no details).
+
+Claude, 2026-11-26 (offline, after the Accumulate rebuild): mirror 38/38 (`tests/logs/20261126-202508-offline.log`); drift ok and `test_drift` 16/16, `test_overrides` 12/12, conventions 40/40, `render_dim` 13/13, `test_generate_menu` 14/14, `test_launch` 8/8 (`tests/logs/20261126-202703-offline.log`); the rebuilt patcher's wiring read from its JSON (hold to step, step back to hold, step to the primary's seventh inlet, FM to the primary and `step`). NOT done: any bench or contract-bench run on the rebuilt module, a look in Max, the Accumulate live look. See `.specify/f_wavetable/tasks.md` Phase 6.
 
 ## References
 

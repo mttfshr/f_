@@ -13,6 +13,14 @@ every frame; the output follows the render size (`render_dim`, `@adapt 0`). Dedi
 vs_inState: table B (b_on), position mod, FM, PM, PWM (unconnected = black = no modulation). Bypass is `bypass_gate`:
 outlet 1 black, outlet 2 white (a generator has no source; to be checked against the contract bench, T015).
 
+Accumulate (User Story 9, T083; Matt's design 2026-11-26): `phase_mode` Stateless / Accumulate. In Accumulate each pixel keeps its
+own phase (a float32 W x H state, R phase, A load flag), stepped once per frame by the `step` stage: `phi += rate + rate_gain *
+FM texture`, then pulled toward the seed (`phase`, flat) by `leak` the short way round the cycle; `reset` puts it back on the
+seed (press edge). Stage chain (after f_vf_erode's hold idiom):
+    hold -> step -> hold   (step -> hold is the feedback, cold);   step -> primary inlet 7 (the state, cold)
+The FM texture reaches the primary (Stateless FM) and `step` (the rate input). While Stateless the step reseeds every frame (D7);
+bypass keeps the state running (D8). The module's outer inlets stay six; the primary has seven pix inlets.
+
 Table size: a codebox cannot read a texture's size, so `table_w` / `table_h` are controls (default 128 x 1, the f_util_profile
 row). Set them to the table's real size; a wrong size reads the wrong texels.
 
@@ -38,23 +46,24 @@ patcher = {
     "title":       "Wavetable",
     "archetype":   "dual",
 
-    "pix_attrs":   "@adapt 0 @dim 256 256 @type float32",
     "render_dim": {
         "width_param":  "width",
         "height_param": "height",
         "param_stages": ["primary"],
-        "size_stages":  ["primary"],
+        "size_stages":  ["primary", "hold", "step"],
     },
     "bypass_mode": "param",
+    "draw_triggers": ["hold"],
 
     "presentation_width":  227,
-    "presentation_height": 184,
+    "presentation_height": 258,
 
     "inlet_comment": "table A (texture: x = one cycle, y = frames) / control",
     "mod_inlets": [
         {"label": "table B (optional; crossfaded in by blend)", "state_param": "b_on"},
         {"label": "position modulation (optional; added to position, 0..1)"},
-        {"label": "FM (optional; frequency scaled by 1 + fm * input)"},
+        {"label": "FM (optional; Stateless: frequency scaled by 1 + fm * input. Accumulate: the per-pixel rate input)",
+         "fanout": [["primary", 3], ["step", 1]]},
         {"label": "PM (optional; phase shifted by pm * input)"},
         {"label": "PWM (optional; warps the cycle: a pulse-width skew)"},
     ],
@@ -81,7 +90,8 @@ patcher = {
         {"name": "pwm", "type": "float", "min": -1.0, "max": 1.0, "default": 0.0, "label": "PWM",
          "hint": "PWM depth: pulse-width skew of the cycle by pwm * the PWM inlet; 0 is the plain read"},
         {"name": "phase", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Phase",
-         "hint": "Phase offset in cycles"},
+         "pix_target": ["primary", "step"],
+         "hint": "Stateless: phase offset in cycles. Accumulate: the starting phase every pixel resets and leaks to (read as given)"},
         {"name": "speed", "type": "float", "widget": "numbox", "min": -10.0, "max": 10.0, "default": 0.0, "label": "Speed", "pix_wire": False,
          "hint": "Animation speed through vs_newTime (global time times speed, wrapped), either direction. 0 freezes. trig_res resets it"},
         {"name": "table_w", "type": "int", "min": 1, "max": 4096, "default": 128, "label": "Tbl W",
@@ -95,8 +105,25 @@ patcher = {
          "hint": "From vs_sync: 1 flips the sign of the speed set by the time division"},
         {"name": "time_div",    "type": "int", "min": 0, "max": 10, "default": 0, "label": "Sync time", "route_name": "time", "ui": False, "pix_wire": False,
          "hint": "From vs_sync: time division index into timediv.txt (0, 1/16, 1/5 ... 10, negative); sets speed through vs_oldTime"},
+        # Accumulate (T083, D1 to D8). Ranges and defaults are PROVISIONAL (set at the first look, T086).
+        {"name": "phase_mode", "type": "text_button", "options": ["Stateless", "Accumulate"], "default": 0, "label": "Phase",
+         "pix_target": ["primary", "step"],
+         "hint": "Stateless: the phase is the stripe ramp plus time (Freq, Rot, Speed). Accumulate: every pixel keeps its own phase; the FM inlet is its rate (Rate, Gain, Leak, Reset) and the Phase number is the starting phase. Switching to Accumulate starts from the flat seed"},
+        {"name": "rate", "type": "float", "widget": "numbox", "min": -0.1, "max": 0.1, "default": 0.01, "label": "Rate",
+         "pix_target": "step",
+         "hint": "Accumulate only: phase added to every pixel each frame, in cycles per frame (60 fps assumed). 0.01 is about 0.6 cycles per second. PROVISIONAL"},
+        {"name": "rate_gain", "type": "float", "widget": "numbox", "min": -0.1, "max": 0.1, "default": 0.05, "label": "R.gain",
+         "pix_target": "step",
+         "hint": "Accumulate only: how much the FM texture adds to the rate, in cycles per frame at full white. Negative runs the other way. PROVISIONAL"},
+        {"name": "leak", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.02, "label": "Leak",
+         "pix_target": "step",
+         "hint": "Accumulate only: how fast each pixel's phase relaxes to the starting phase, the short way round the cycle. 0 never; 1 snaps back each frame. About 1 / Leak frames to fade. PROVISIONAL"},
+        {"name": "reset", "type": "gate_button", "label": "Reset", "gate_param": "reset_gate",
+         "rect": [8.0, 224.0, 32.0, 32.0], "label_rect": [-1.0, 206.0, 50.0, 18.0],
+         "hint": "Accumulate only: put every pixel back on the starting phase. Holding does not reset again"},
         {"name": "bypass", "type": "bypass"},
 
+        {"name": "reset_gate",  "type": "internal", "pix_target": "step"},
         {"name": "time_clk",    "type": "internal"},
         {"name": "src_mode",    "type": "internal"},
         {"name": "b_on",        "type": "internal"},
@@ -110,7 +137,21 @@ patcher = {
         {"comment": "inverted waveform (1 - outlet 1)", "signal_type": "float32"},
     ],
 
-    "codebox": (_HERE / "codebox_wavetable.gen").open(newline="").read(),
+    "pix_chain": [
+        {"id": "hold",    "name": "#0_wavetable_hold", "gen": "codebox_hold.gen", "n_inlets": 2, "n_outlets": 1,
+         "pix_attrs": "@adapt 0 @dim 256 256 @type float32", "primary": False},
+        {"id": "step",    "name": "#0_wavetable_step", "gen": "codebox_step.gen", "n_inlets": 2, "n_outlets": 1,
+         "pix_attrs": "@adapt 0 @dim 256 256 @type float32", "primary": False},
+        {"id": "primary", "name": "#0_wavetable_pix",  "gen": "codebox_wavetable.gen", "n_inlets": 7, "n_outlets": 2,
+         "pix_attrs": "@adapt 0 @dim 256 256 @type float32", "primary": True},
+    ],
+
+    # [src_id, src_outlet, dst_id, dst_inlet]
+    "pix_wires": [
+        ["hold", 0, "step", 0],           # the state: step's one hot inlet
+        ["step", 0, "hold", 1],           # feedback edge: cold inlet (the draw bang is the hot one)
+        ["step", 0, "primary", 6],        # state -> the primary's seventh inlet (cold)
+    ],
 }
 
 # ---- time (raw boxes): [loadbang] -> [1] -> vs_newTime shape and freq; speed dial -> vs_newTime; time $1 -> param time_clk
@@ -164,3 +205,22 @@ patcher["raw_lines"] = [
     _line(8, 0, _dial("speed"), 0),
     _line(1, 0, _PIX, 0),          # r draw -> the pix (render trigger; vs_black alone does not draw)
 ]
+
+
+# Accumulate controls (T084, Matt's design 2026-11-26; rules from vsynth-bpatcher "Widget roles and panel layout"):
+#   phase_mode  text_button in the title bar, like f_vf_erode's Polarity: rule 2a (a discrete choice of two) and the character switch.
+#   rate        numbox, rule 1 secondary (tuned, like `speed`).      rate_gain  numbox, rule 2b (a companion amount, `gain`).
+#   leak        numbox, rule 1 secondary (tunes how long the memory lasts).   reset  gate_button (a held press, like Wet).
+# Rule 3 (no numbox on the first row) holds: all four sit in a new fourth row under the existing three. The seven existing dials
+# predate the rule and are left as they are (rule 4). Accumulate-only and Stateless-only controls are not hidden by mode: the
+# rules do not cover mode-dependent params, so the hints say which mode each belongs to.
+_ROW4 = 224.0
+patcher["overrides"] = {
+    "phase_mode.ctl": {"presentation_rect": [108.0, 2.0, 78.0, 17.0]},
+    "rate.ctl":       {"presentation_rect": [78.0, _ROW4, 34.0, 15.0]},
+    "rate.label":     {"presentation_rect": [66.5, _ROW4 - 18.0, 50.0, 18.0]},
+    "rate_gain.ctl":  {"presentation_rect": [115.0, _ROW4, 34.0, 15.0]},
+    "rate_gain.label": {"presentation_rect": [103.5, _ROW4 - 18.0, 50.0, 18.0]},
+    "leak.ctl":       {"presentation_rect": [152.0, _ROW4, 34.0, 15.0]},
+    "leak.label":     {"presentation_rect": [140.5, _ROW4 - 18.0, 50.0, 18.0]},
+}

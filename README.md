@@ -38,7 +38,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
 | `f_stipple` | 2D hash field stipple texture |
 | `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
-| `f_wavetable` | Waveform generator read from a texture table: frame scan, blend, additive; FM/PM/PWM |
+| `f_wavetable` | ⚠ Unverified. Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |
 | `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
 
 ### Space & Optics
