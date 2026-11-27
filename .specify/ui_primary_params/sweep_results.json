@@ -1,0 +1,1368 @@
+{
+ "_meta": {
+  "by": "sweep.py (Claude), run requested by Matt",
+  "date": "2026-11-27",
+  "P": 5,
+  "CTX": 3,
+  "ctx_seed": 20261127,
+  "dead_below": 0.0001,
+  "inferred": "see sweep.py docstring"
+ },
+ "no_mirror": {
+  "f_stipple": "no mirror in tests/modules/stipple (only test_stipple_static.py, a patcher wiring check)",
+  "f_vf_seeds": "the mirror covers only Stage 1c (merge) and Stage 4 (composite); every pilot param (density, jitter, size, stretch, strength, ...) acts in the search and render stages, which are not mirrored"
+ },
+ "f_vf_advect": {
+  "params": {
+   "dt": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.0125,
+     0.025,
+     0.037500000000000006,
+     0.05
+    ],
+    "change_default": 0.0140436731283208,
+    "structure_default": 0.14022693576074677,
+    "change_ctx_mean": 0.024212085047562414,
+    "change_ctx_std": 0.020912012928134507,
+    "structure_ctx_mean": 0.08249991315835262,
+    "structure_ctx_std": 0.05986060736231415,
+    "interaction_change": 0.8637014485557433,
+    "interaction_structure": 0.7255838833116836,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.0140436731283208,
+      "structure": 0.14022693576074677
+     },
+     "out3": {
+      "change": 0.002851053747710668,
+      "structure": 0.10172753119061018
+     }
+    }
+   },
+   "decay": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.8,
+     0.9750000000000001,
+     1.15,
+     1.325,
+     1.5
+    ],
+    "change_default": 0.5120838027833358,
+    "structure_default": 0.3104701421498183,
+    "change_ctx_mean": 0.13137938587321885,
+    "change_ctx_std": 0.21985257671696795,
+    "structure_ctx_mean": 0.09688594668921655,
+    "structure_ctx_std": 0.12691106998122567,
+    "interaction_change": 1.6734176009098243,
+    "interaction_structure": 1.30990173826057,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.5120838027833358,
+      "structure": 0.3104701421498183
+     },
+     "out3": {
+      "change": 0.013955291563696745,
+      "structure": 0.2073486321108081
+     }
+    }
+   },
+   "injection": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.05,
+     0.1,
+     0.15000000000000002,
+     0.2
+    ],
+    "change_default": 0.4144162881683938,
+    "structure_default": 0.45198107483116584,
+    "change_ctx_mean": 0.10735714268304475,
+    "change_ctx_std": 0.177375641884658,
+    "structure_ctx_mean": 0.13144775731655903,
+    "structure_ctx_std": 0.1874191334604695,
+    "interaction_change": 1.6522015904273082,
+    "interaction_structure": 1.425807007183222,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.4144162881683938,
+      "structure": 0.45198107483116584
+     },
+     "out3": {
+      "change": 0.018830881932646863,
+      "structure": 0.4382277351778786
+     }
+    }
+   },
+   "gain": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "change_default": 0.5823890949988574,
+    "structure_default": 0.4,
+    "change_ctx_mean": 0.3885148134789662,
+    "change_ctx_std": 0.19636913114829488,
+    "structure_ctx_mean": 0.12978909155101637,
+    "structure_ctx_std": 0.1568463999962378,
+    "interaction_change": 0.5054353768133119,
+    "interaction_structure": 1.2084713601264865,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.5823890949988574,
+      "structure": 0.4
+     },
+     "out3": {
+      "change": 0.00158233063088523,
+      "structure": 0.4
+     }
+    }
+   },
+   "mix_pct": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     25.0,
+     50.0,
+     75.0,
+     100.0
+    ],
+    "change_default": 0.14918019105758437,
+    "structure_default": 0.036595501921408244,
+    "change_ctx_mean": 0.23743589751220182,
+    "change_ctx_std": 0.0631746170629783,
+    "structure_ctx_mean": 0.16245670591938172,
+    "structure_ctx_std": 0.1490187067466529,
+    "interaction_change": 0.2660702013676418,
+    "interaction_structure": 0.9172825824783291,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.14918019105758437,
+      "structure": 0.036595501921408244
+     },
+     "out3": {
+      "change": 0.012281039547330392,
+      "structure": 0.024430043712740924
+     }
+    }
+   },
+   "trail": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     30.0,
+     60.0,
+     90.0,
+     120.0
+    ],
+    "change_default": 0.035318431444502335,
+    "structure_default": 0.002951046271438687,
+    "change_ctx_mean": 0.014888441707520569,
+    "change_ctx_std": 0.01281973520174877,
+    "structure_ctx_mean": 0.04383651260985821,
+    "structure_ctx_std": 0.06753465456192766,
+    "interaction_change": 0.8610528525139849,
+    "interaction_structure": 1.5406028112450734,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.035318431444502335,
+      "structure": 0.002739416914022074
+     },
+     "out3": {
+      "change": 0.0015866062500410612,
+      "structure": 0.002951046271438687
+     }
+    }
+   }
+  },
+  "skipped": {
+   "separate": "chroma separation lives in the pass stage, which has no mirror (marked UNVERIFIED in its source)"
+  },
+  "seconds": 2.851823091506958
+ },
+ "f_vf_glow": {
+  "params": {
+   "radius": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.05,
+     0.1,
+     0.15000000000000002,
+     0.2
+    ],
+    "change_default": 0.10326674016967578,
+    "structure_default": 0.26347224578435935,
+    "change_ctx_mean": 0.06981266688972365,
+    "change_ctx_std": 0.02076231008336294,
+    "structure_ctx_mean": 0.21000251837162076,
+    "structure_ctx_std": 0.04050208219954798,
+    "interaction_change": 0.2974003287420485,
+    "interaction_structure": 0.19286474521165234,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.0,
+      "structure": 0.0
+     },
+     "out2": {
+      "change": 0.10326674016967578,
+      "structure": 0.26347224578435935
+     }
+    }
+   },
+   "falloff": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.0125,
+     0.025,
+     0.037500000000000006,
+     0.05
+    ],
+    "change_default": 0.04617301611115517,
+    "structure_default": 0.11462045793649392,
+    "change_ctx_mean": 0.05162632054155067,
+    "change_ctx_std": 0.005393232998984734,
+    "structure_ctx_mean": 0.13306144605772363,
+    "structure_ctx_std": 0.02832512156944682,
+    "interaction_change": 0.10446673213218965,
+    "interaction_structure": 0.21287249168447372,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.0,
+      "structure": 0.0
+     },
+     "out2": {
+      "change": 0.04617301611115517,
+      "structure": 0.11462045793649392
+     }
+    }
+   },
+   "gain": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     0.375,
+     0.75,
+     1.125,
+     1.5
+    ],
+    "change_default": 0.0,
+    "structure_default": 0.0,
+    "change_ctx_mean": 0.15188237434235313,
+    "change_ctx_std": 0.10523737368430952,
+    "structure_ctx_mean": 0.07836973427175375,
+    "structure_ctx_std": 0.07227517563747923,
+    "interaction_change": 0.6928873356107627,
+    "interaction_structure": 0.9222332614636523,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.0,
+      "structure": 0.0
+     },
+     "out2": {
+      "change": 0.0,
+      "structure": 0.0
+     }
+    }
+   },
+   "mix_pct": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     25.0,
+     50.0,
+     75.0,
+     100.0
+    ],
+    "change_default": 0.16072068857988425,
+    "structure_default": 0.03105975901728736,
+    "change_ctx_mean": 0.16230803816110387,
+    "change_ctx_std": 0.031161389974653543,
+    "structure_ctx_mean": 0.0291870829877661,
+    "structure_ctx_std": 0.01126552968030421,
+    "interaction_change": 0.19198919737864947,
+    "interaction_structure": 0.3859765528821845,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.16072068857988425,
+      "structure": 0.03105975901728736
+     },
+     "out2": {
+      "change": 0.0,
+      "structure": 0.0
+     }
+    }
+   },
+   "color_mix": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.030657298200660286,
+    "structure_default": 0.07286211954927894,
+    "change_ctx_mean": 0.023614630376256107,
+    "change_ctx_std": 0.004844552720927297,
+    "structure_ctx_mean": 0.07302355006196923,
+    "structure_ctx_std": 0.008488571712862368,
+    "interaction_change": 0.20515047848465873,
+    "interaction_structure": 0.11624430345633427,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.0,
+      "structure": 0.0
+     },
+     "out2": {
+      "change": 0.030657298200660286,
+      "structure": 0.07286211954927894
+     }
+    }
+   },
+   "direction": {
+    "role_j1": "primary",
+    "typed": true,
+    "points": [
+     0,
+     1,
+     2
+    ],
+    "change_default": 0.06967682462475941,
+    "structure_default": 0.14217299091377264,
+    "change_ctx_mean": 0.04324716913860929,
+    "change_ctx_std": 0.015801948226493157,
+    "structure_ctx_mean": 0.09631281868137342,
+    "structure_ctx_std": 0.026901369368920555,
+    "interaction_change": 0.3653868806036099,
+    "interaction_structure": 0.27931245017256656,
+    "dead": false,
+    "per_outlet_default": {
+     "out1": {
+      "change": 0.0,
+      "structure": 0.0
+     },
+     "out2": {
+      "change": 0.06967682462475941,
+      "structure": 0.14217299091377264
+     }
+    }
+   }
+  },
+  "skipped": {},
+  "seconds": 3.10969614982605
+ },
+ "f_vf_vortex": {
+  "params": {
+   "cx": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.07336603201983963,
+    "structure_default": 0.046391126057127426,
+    "change_ctx_mean": 0.06379477409263927,
+    "change_ctx_std": 0.07156626071009282,
+    "structure_ctx_mean": 0.02888530194253941,
+    "structure_ctx_std": 0.013067768360555133,
+    "interaction_change": 1.1218201134495474,
+    "interaction_structure": 0.4524019996934918,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.07336603201983963,
+      "structure": 0.046391126057127426
+     }
+    }
+   },
+   "cy": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.07336603201983963,
+    "structure_default": 0.047233317755269004,
+    "change_ctx_mean": 0.06818251984132076,
+    "change_ctx_std": 0.07829394022760093,
+    "structure_ctx_mean": 0.03026352341440757,
+    "structure_ctx_std": 0.01475149982300954,
+    "interaction_change": 1.1482993061830538,
+    "interaction_structure": 0.48743497645706335,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.07336603201983963,
+      "structure": 0.047233317755269004
+     }
+    }
+   },
+   "convergence": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0
+    ],
+    "change_default": 0.15624400369124486,
+    "structure_default": 0.40000000056839485,
+    "change_ctx_mean": 0.07770826929736357,
+    "change_ctx_std": 0.07711295756786578,
+    "structure_ctx_mean": 0.10544522730754906,
+    "structure_ctx_std": 0.17011329041581727,
+    "interaction_change": 0.9923391456934945,
+    "interaction_structure": 1.6132858239249912,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.15624400369124486,
+      "structure": 0.40000000056839485
+     }
+    }
+   },
+   "curl": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0
+    ],
+    "change_default": 0.1562227955175331,
+    "structure_default": 0.007585857346346534,
+    "change_ctx_mean": 0.08015272490720235,
+    "change_ctx_std": 0.07958884666565885,
+    "structure_ctx_mean": 0.00853164024403228,
+    "structure_ctx_std": 0.0005910433332609988,
+    "interaction_change": 0.9929649523182608,
+    "interaction_structure": 0.06927663571778268,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.1562227955175331,
+      "structure": 0.007585857346346534
+     }
+    }
+   },
+   "falloff": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     2.5,
+     5.0,
+     7.5,
+     10.0
+    ],
+    "change_default": 0.07081124789256137,
+    "structure_default": 0.14936023783446586,
+    "change_ctx_mean": 0.12960334746148874,
+    "change_ctx_std": 0.03475194212631128,
+    "structure_ctx_mean": 0.07869697536674161,
+    "structure_ctx_std": 0.06425053697761197,
+    "interaction_change": 0.2681407757360412,
+    "interaction_structure": 0.8164295600713151,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.07081124789256137,
+      "structure": 0.14936023783446586
+     }
+    }
+   },
+   "cx_amt": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.05444494906987529,
+    "structure_default": 0.0533944734360554,
+    "change_ctx_mean": 0.05797458051838475,
+    "change_ctx_std": 0.07108030788550647,
+    "structure_ctx_mean": 0.07693705197645759,
+    "structure_ctx_std": 0.07671650625859376,
+    "interaction_change": 1.22605989124778,
+    "interaction_structure": 0.9971334264545084,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.05444494906987529,
+      "structure": 0.0533944734360554
+     }
+    }
+   },
+   "cy_amt": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.05444494906987529,
+    "structure_default": 0.054608937912637934,
+    "change_ctx_mean": 0.052154049354430757,
+    "change_ctx_std": 0.0584624757690641,
+    "structure_ctx_mean": 0.03252273267828192,
+    "structure_ctx_std": 0.0173419492284745,
+    "interaction_change": 1.120957557327184,
+    "interaction_structure": 0.5332254641706393,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.05444494906987529,
+      "structure": 0.054608937912637934
+     }
+    }
+   },
+   "convergence_amt": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.07812200196203775,
+    "structure_default": 0.4000000022527459,
+    "change_ctx_mean": 0.04011581288359593,
+    "change_ctx_std": 0.03983537606364894,
+    "structure_ctx_mean": 0.10329776335579172,
+    "structure_ctx_std": 0.17132187863765908,
+    "interaction_change": 0.9930093197722121,
+    "interaction_structure": 1.6585245708328629,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.07812200196203775,
+      "structure": 0.4000000022527459
+     }
+    }
+   },
+   "curl_amt": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.07811139775876655,
+    "structure_default": 0.00854453166310909,
+    "change_ctx_mean": 0.037677399498898013,
+    "change_ctx_std": 0.03743891406807604,
+    "structure_ctx_mean": 0.005386204844632619,
+    "structure_ctx_std": 0.0038336579270888474,
+    "interaction_change": 0.993670331976363,
+    "interaction_structure": 0.71175494391178,
+    "dead": false,
+    "per_outlet_default": {
+     "field": {
+      "change": 0.07811139775876655,
+      "structure": 0.00854453166310909
+     }
+    }
+   }
+  },
+  "skipped": {},
+  "seconds": 0.07432007789611816
+ },
+ "f_quasi": {
+  "params": {
+   "zoom": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.30617892387993206,
+    "structure_default": 0.46803960103379055,
+    "change_ctx_mean": 0.3096652089247566,
+    "change_ctx_std": 0.01927435238763314,
+    "structure_ctx_mean": 0.3815695993004584,
+    "structure_ctx_std": 0.05639349807335459,
+    "interaction_change": 0.06224255044523417,
+    "interaction_structure": 0.14779347772134432,
+    "dead": false,
+    "per_outlet_default": {
+     "tex": {
+      "change": 0.30617892387993206,
+      "structure": 0.040635971721614
+     },
+     "vec": {
+      "change": 0.08764714158573446,
+      "structure": 0.46803960103379055
+     }
+    }
+   },
+   "drift": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.19668008105738877,
+    "structure_default": 0.028677709441913633,
+    "change_ctx_mean": 0.2983267198279499,
+    "change_ctx_std": 0.06764468729977054,
+    "structure_ctx_mean": 0.03590970779400296,
+    "structure_ctx_std": 0.013312289015361245,
+    "interaction_change": 0.2267469951695322,
+    "interaction_structure": 0.370715604029071,
+    "dead": false,
+    "per_outlet_default": {
+     "tex": {
+      "change": 0.19668008105738877,
+      "structure": 0.027890669136191176
+     },
+     "vec": {
+      "change": 0.10279163116097659,
+      "structure": 0.028677709441913633
+     }
+    }
+   },
+   "density": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     1.0,
+     3.75,
+     6.5,
+     9.25,
+     12.0
+    ],
+    "change_default": 0.33565250497340965,
+    "structure_default": 0.5959462861063719,
+    "change_ctx_mean": 0.3399541524276151,
+    "change_ctx_std": 0.018248269366253227,
+    "structure_ctx_mean": 0.5188244960911905,
+    "structure_ctx_std": 0.07602765657432675,
+    "interaction_change": 0.05367861882533924,
+    "interaction_structure": 0.1465382940611267,
+    "dead": false,
+    "per_outlet_default": {
+     "tex": {
+      "change": 0.33565250497340965,
+      "structure": 0.11784226603146308
+     },
+     "vec": {
+      "change": 0.09715114361347836,
+      "structure": 0.5959462861063719
+     }
+    }
+   },
+   "envelope": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.25,
+     0.3625,
+     0.475,
+     0.5874999999999999,
+     0.7
+    ],
+    "change_default": 0.23571463699639428,
+    "structure_default": 0.09852098592350503,
+    "change_ctx_mean": 0.21962179958528602,
+    "change_ctx_std": 0.05498797624671139,
+    "structure_ctx_mean": 0.13568216517394263,
+    "structure_ctx_std": 0.02634687772425012,
+    "interaction_change": 0.25037576575069376,
+    "interaction_structure": 0.19418084676400757,
+    "dead": false,
+    "per_outlet_default": {
+     "tex": {
+      "change": 0.23571463699639428,
+      "structure": 0.030946065857873996
+     },
+     "vec": {
+      "change": 0.027021733793339487,
+      "structure": 0.09852098592350503
+     }
+    }
+   },
+   "bands": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     1.0,
+     3.75,
+     6.5,
+     9.25,
+     12.0
+    ],
+    "change_default": 0.3426660379927796,
+    "structure_default": 0.11227866764309238,
+    "change_ctx_mean": 0.3528351459805787,
+    "change_ctx_std": 0.006968050830660904,
+    "structure_ctx_mean": 0.08822791404745073,
+    "structure_ctx_std": 0.026400042123002874,
+    "interaction_change": 0.01974874359892835,
+    "interaction_structure": 0.29922550485330984,
+    "dead": false,
+    "per_outlet_default": {
+     "tex": {
+      "change": 0.3426660379927796,
+      "structure": 0.11227866764309238
+     },
+     "vec": {
+      "change": 0.0,
+      "structure": 0.0
+     }
+    }
+   },
+   "angle": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     45.0,
+     90.0,
+     135.0,
+     180.0
+    ],
+    "change_default": 0.3350410398849887,
+    "structure_default": 0.07499534858779591,
+    "change_ctx_mean": 0.340600075304055,
+    "change_ctx_std": 0.017819712579222664,
+    "structure_ctx_mean": 0.13920766089228032,
+    "structure_ctx_std": 0.0609951178074732,
+    "interaction_change": 0.052318580855611786,
+    "interaction_structure": 0.43815920342682557,
+    "dead": false,
+    "per_outlet_default": {
+     "tex": {
+      "change": 0.3350410398849887,
+      "structure": 0.03891252376905064
+     },
+     "vec": {
+      "change": 0.09969698573727834,
+      "structure": 0.07499534858779591
+     }
+    }
+   },
+   "gain": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     2.0,
+     4.0,
+     6.0,
+     8.0
+    ],
+    "change_default": 0.16681679866160265,
+    "structure_default": 0.44603377583183895,
+    "change_ctx_mean": 0.16287426446522457,
+    "change_ctx_std": 0.003224062723770483,
+    "structure_ctx_mean": 0.43476775812782453,
+    "structure_ctx_std": 0.009775263798896707,
+    "interaction_change": 0.019794795294126134,
+    "interaction_structure": 0.022483874703566945,
+    "dead": false,
+    "per_outlet_default": {
+     "tex": {
+      "change": 0.0,
+      "structure": 0.0
+     },
+     "vec": {
+      "change": 0.16681679866160265,
+      "structure": 0.44603377583183895
+     }
+    }
+   }
+  },
+  "skipped": {
+   "zoom_rate": "per-frame rate, the mirror is stateless (a pure function of coordinates and zoom)",
+   "drift_rate": "per-frame rate, the mirror is stateless"
+  },
+  "seconds": 0.33747410774230957
+ },
+ "f_tf_hatch": {
+  "params": {
+   "reach": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.4072116540205476,
+    "structure_default": 0.49084866381003067,
+    "change_ctx_mean": 0.14177162136054214,
+    "change_ctx_std": 0.15442616591113917,
+    "structure_ctx_mean": 0.457725376350927,
+    "structure_ctx_std": 0.02118247719804754,
+    "interaction_change": 1.0892600679117228,
+    "interaction_structure": 0.04627769901445762,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.4072116540205476,
+      "structure": 0.49084866381003067
+     },
+     "raw": {
+      "change": 0.4072116540205476,
+      "structure": 0.49084866381003067
+     }
+    }
+   },
+   "grain": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.5324758907746603,
+    "structure_default": 0.4605963864875228,
+    "change_ctx_mean": 0.1786414338385102,
+    "change_ctx_std": 0.20510623054868693,
+    "structure_ctx_mean": 0.32445469260093984,
+    "structure_ctx_std": 0.08611237291203533,
+    "interaction_change": 1.1481447844518569,
+    "interaction_structure": 0.2654064646799499,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.5324758907746603,
+      "structure": 0.4605963864875228
+     },
+     "raw": {
+      "change": 0.5324758907746603,
+      "structure": 0.4605963864875228
+     }
+    }
+   },
+   "density": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.3954108732385884,
+    "structure_default": 0.12307148023005773,
+    "change_ctx_mean": 0.11659859194395364,
+    "change_ctx_std": 0.16259120959040996,
+    "structure_ctx_mean": 0.12971766625470516,
+    "structure_ctx_std": 0.01641851502878288,
+    "interaction_change": 1.394452599123701,
+    "interaction_structure": 0.12657115644174907,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.3954108732385884,
+      "structure": 0.12307148023005773
+     },
+     "raw": {
+      "change": 0.3954108732385884,
+      "structure": 0.12307148023005773
+     }
+    }
+   },
+   "contrast": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.154271253934535,
+    "structure_default": 0.0703771394648362,
+    "change_ctx_mean": 0.04627114575093199,
+    "change_ctx_std": 0.06326524302415035,
+    "structure_ctx_mean": 0.046193685159198014,
+    "structure_ctx_std": 0.026415672833945508,
+    "interaction_change": 1.3672720222813168,
+    "interaction_structure": 0.5718459729486566,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.154271253934535,
+      "structure": 0.0703771394648362
+     },
+     "raw": {
+      "change": 0.154271253934535,
+      "structure": 0.0703771394648362
+     }
+    }
+   },
+   "line_hard": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.0729323203681947,
+    "structure_default": 0.157661382235898,
+    "change_ctx_mean": 0.022685091344059022,
+    "change_ctx_std": 0.029472423845434408,
+    "structure_ctx_mean": 0.18220360539496905,
+    "structure_ctx_std": 0.12991052180247908,
+    "interaction_change": 1.299197935702953,
+    "interaction_structure": 0.7129964389061761,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.0729323203681947,
+      "structure": 0.157661382235898
+     },
+     "raw": {
+      "change": 0.0,
+      "structure": 0.0
+     }
+    }
+   },
+   "structure_floor": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.2152416934208067,
+    "structure_default": 0.2677872220574321,
+    "change_ctx_mean": 0.06255507785046122,
+    "change_ctx_std": 0.08900991716787982,
+    "structure_ctx_mean": 0.11273171928346398,
+    "structure_ctx_std": 0.09331257206033343,
+    "interaction_change": 1.4229047461288316,
+    "interaction_structure": 0.8277401662410462,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.2152416934208067,
+      "structure": 0.2677872220574321
+     },
+     "raw": {
+      "change": 0.2152416934208067,
+      "structure": 0.2677872220574321
+     }
+    }
+   },
+   "angle_offset": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0
+    ],
+    "change_default": 0.380560919254926,
+    "structure_default": 0.045973881032208716,
+    "change_ctx_mean": 0.10938890727650326,
+    "change_ctx_std": 0.1580876788681398,
+    "structure_ctx_mean": 0.04681478354152702,
+    "structure_ctx_std": 0.028913365962054592,
+    "interaction_change": 1.4451893048765927,
+    "interaction_structure": 0.6176118690457473,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.380560919254926,
+      "structure": 0.045973881032208716
+     },
+     "raw": {
+      "change": 0.380560919254926,
+      "structure": 0.045973881032208716
+     }
+    }
+   },
+   "coh_floor": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.247795067677258,
+    "structure_default": 0.408256362806841,
+    "change_ctx_mean": 0.0918087470764913,
+    "change_ctx_std": 0.09575094403429754,
+    "structure_ctx_mean": 0.28825544887622523,
+    "structure_ctx_std": 0.08744162531925431,
+    "interaction_change": 1.042939230556341,
+    "interaction_structure": 0.3033476926807413,
+    "dead": false,
+    "per_outlet_default": {
+     "styled": {
+      "change": 0.247795067677258,
+      "structure": 0.408256362806841
+     },
+     "raw": {
+      "change": 0.247795067677258,
+      "structure": 0.408256362806841
+     }
+    }
+   }
+  },
+  "skipped": {},
+  "seconds": 5.158701658248901
+ },
+ "f_vf_ch": {
+  "params": {
+   "dt": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.0125,
+     0.025,
+     0.037500000000000006,
+     0.05
+    ],
+    "change_default": 0.11252944925290649,
+    "structure_default": 0.03730748170914224,
+    "change_ctx_mean": 0.23054270061438728,
+    "change_ctx_std": 0.18618820039917006,
+    "structure_ctx_mean": 0.022193804421597164,
+    "structure_ctx_std": 0.018748690571533617,
+    "interaction_change": 0.8076083081484939,
+    "interaction_structure": 0.8447713702157775,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.11252944925290649,
+      "structure": 0.03730748170914224
+     },
+     "out1": {
+      "change": 0.0491086389443808,
+      "structure": 0.028964236073703537
+     }
+    }
+   },
+   "iface": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     1.5,
+     4.125,
+     6.75,
+     9.375,
+     12.0
+    ],
+    "change_default": 0.3275240868977562,
+    "structure_default": 0.2428555085223723,
+    "change_ctx_mean": 0.23546243677765233,
+    "change_ctx_std": 0.1361755780089464,
+    "structure_ctx_mean": 0.1925760478982896,
+    "structure_ctx_std": 0.04364041038836454,
+    "interaction_change": 0.5783324927429392,
+    "interaction_structure": 0.22661390585507046,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.3275240868977562,
+      "structure": 0.2428555085223723
+     },
+     "out1": {
+      "change": 0.13334826319169224,
+      "structure": 0.2191624333449635
+     }
+    }
+   },
+   "coarsen": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.28341142146018683,
+    "structure_default": 0.13274964162814568,
+    "change_ctx_mean": 0.2237189350555127,
+    "change_ctx_std": 0.12216271229323292,
+    "structure_ctx_mean": 0.2169754295946477,
+    "structure_ctx_std": 0.049412837114305844,
+    "interaction_change": 0.5460544153892023,
+    "interaction_structure": 0.22773471266593934,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.28341142146018683,
+      "structure": 0.13274964162814568
+     },
+     "out1": {
+      "change": 0.11553073547602252,
+      "structure": 0.10077836580158259
+     }
+    }
+   },
+   "inject": {
+    "role_j1": "primary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.27073615549816166,
+    "structure_default": 0.051081203814264495,
+    "change_ctx_mean": 0.1648871332449744,
+    "change_ctx_std": 0.11098977130121747,
+    "structure_ctx_mean": 0.03793304435236429,
+    "structure_ctx_std": 0.025142116068721364,
+    "interaction_change": 0.6731257261676016,
+    "interaction_structure": 0.6628024852203646,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.27073615549816166,
+      "structure": 0.03515332356070015
+     },
+     "out1": {
+      "change": 0.10921305879528517,
+      "structure": 0.051081203814264495
+     }
+    }
+   },
+   "thresh": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.225,
+     0.45,
+     0.675,
+     0.9
+    ],
+    "change_default": 0.3516741051582358,
+    "structure_default": 0.07753895186311856,
+    "change_ctx_mean": 0.2357962049066373,
+    "change_ctx_std": 0.1674814843792581,
+    "structure_ctx_mean": 0.07573735230222835,
+    "structure_ctx_std": 0.07444775035610568,
+    "interaction_change": 0.7102806614108647,
+    "interaction_structure": 0.9829727088824476,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.3516741051582358,
+      "structure": 0.07753895186311856
+     },
+     "out1": {
+      "change": 0.14297113405991696,
+      "structure": 0.07058988604248945
+     }
+    }
+   },
+   "pull": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "change_default": 0.008498717271504575,
+    "structure_default": 0.0013998579875276877,
+    "change_ctx_mean": 0.018923939027990857,
+    "change_ctx_std": 0.01811108846884751,
+    "structure_ctx_mean": 0.10838571369060365,
+    "structure_ctx_std": 0.18248154631277416,
+    "interaction_change": 0.9570464395419452,
+    "interaction_structure": 1.6836309888006407,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.008498717271504575,
+      "structure": 0.0005552817470193339
+     },
+     "out1": {
+      "change": 0.00369770776705991,
+      "structure": 0.0013998579875276877
+     }
+    }
+   },
+   "fill": {
+    "role_j1": "secondary",
+    "typed": false,
+    "points": [
+     -0.6,
+     -0.3,
+     0.0,
+     0.29999999999999993,
+     0.6
+    ],
+    "change_default": 0.35444512406611467,
+    "structure_default": 0.09476726204405267,
+    "change_ctx_mean": 0.2820719844885389,
+    "change_ctx_std": 0.16096900112927956,
+    "structure_ctx_mean": 0.07041478954723977,
+    "structure_ctx_std": 0.04455018144034144,
+    "interaction_change": 0.570666390074694,
+    "interaction_structure": 0.6326821641702653,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.35444512406611467,
+      "structure": 0.09476726204405267
+     },
+     "out1": {
+      "change": 0.14525328668023577,
+      "structure": 0.09365789274247022
+     }
+    }
+   },
+   "mix_pct": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     0.0,
+     25.0,
+     50.0,
+     75.0,
+     100.0
+    ],
+    "change_default": 0.4240203282512084,
+    "structure_default": 0.09582728448286257,
+    "change_ctx_mean": 0.3492106072797469,
+    "change_ctx_std": 0.09555915342873963,
+    "structure_ctx_mean": 0.05525691912566559,
+    "structure_ctx_std": 0.04358411682152059,
+    "interaction_change": 0.2736433299467011,
+    "interaction_structure": 0.7887540150836377,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.4240203282512084,
+      "structure": 0.022789633731879276
+     },
+     "out1": {
+      "change": 0.2148895523227111,
+      "structure": 0.09582728448286257
+     }
+    }
+   },
+   "taps": {
+    "role_j1": "secondary",
+    "typed": true,
+    "points": [
+     1,
+     5,
+     8,
+     12,
+     16
+    ],
+    "change_default": 0.001887586305019795,
+    "structure_default": 0.0004612946521240541,
+    "change_ctx_mean": 0.000533608274463404,
+    "change_ctx_std": 0.0007833190499600761,
+    "structure_ctx_mean": 0.00021235591722287657,
+    "structure_ctx_std": 0.00018376082381901235,
+    "interaction_change": 0.7833190499600761,
+    "interaction_structure": 0.18376082381901235,
+    "dead": false,
+    "per_outlet_default": {
+     "out0": {
+      "change": 0.001887586305019795,
+      "structure": 0.00010383931862370127
+     },
+     "out1": {
+      "change": 0.0008644996056318633,
+      "structure": 0.0004612946521240541
+     }
+    }
+   }
+  },
+  "skipped": {},
+  "seconds": 43.104105949401855
+ }
+}

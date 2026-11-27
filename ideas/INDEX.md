@@ -665,6 +665,10 @@ placeholders.
 - **[f_solver_outlets.md](f_solver_outlets.md)** 🔵 — Design sketch: one solver handing downstream modules
   several faces of its state (look, exact vecfield, tensor, hue, mask), when an extra outlet earns its
   place, and a per-candidate outlet list. Not a rule. 2026-11-27.
+- **[visualpde_survey.md](visualpde_survey.md)** 🔵 — Read of the VisualPDE repo (generic reaction-diffusion
+  solver, 234 presets as data): what it covers, overlap with f_, and a `PDE` menu section that would move
+  `f_ks`, `f_wc`, `f_vf_ch` and `f_wave_field`, with curated candidates (Gray-Scott, excitable, Turing
+  kinetics, Swift-Hohenberg, CGL). Offline read, 2026-11-27.
 - **[axes_of_investigation.md](axes_of_investigation.md)** 🔵 — A lens, explicitly not a rule, for finding new
   things to explore: eight phenomenological axes (source of structure, world-to-percept chain stage, state,
   coupling, dial type, fidelity, driver, overlay vs system) with rough module placement and open prompts.
