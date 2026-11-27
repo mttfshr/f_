@@ -58,6 +58,11 @@ Interpretive; every row is untried.
   per outlet (neutral vecfield, black look). Each new outlet needs a stated bypass value.
 - **Panel.** More outlets are free on the panel, but each new mode or dial adds to a dense
   panel (`G-ui-density` in `.specify/gates.md`: only the title was read).
+- **jit.fx precedent (checked 2026-11-27, offline docs).** `ge.pattern` has a mode that packs
+  cell ID, distance and cell-center UVs into one texture's channels, and the v8 wrappers
+  declare a single outlet, so jit.fx hands over several faces by channel packing. Separate
+  typed outlets are the f_ convention (`f_quasi`); they keep the vecfield and tensor
+  contracts intact, which packing would not.
 - **Unconnected consumers.** Several consumers treat an unconnected input as black, which
   decodes badly for tensors (`f_tensor_type.md`, consumer rule 5). A generator that always
   feeds them avoids the trap.

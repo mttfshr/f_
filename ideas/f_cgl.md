@@ -60,7 +60,10 @@ Regimes (from memory, not on that page), set mostly by `c1` and `c3`:
 Overlap check (`docs/f-reference/module-inventory.md`): nothing in f_ is a
 complex-field oscillator medium. `f_wc` is a neural-field labyrinth (real, driven by a
 pulse); `f_wave_field` is linear and driven; `f_ks` is real-valued. Not checked: core
-Vsynth (`docs/vsynth-reference/`), and `jit_fx.md` / `jit_fx_vs_ideas.md`.
+Vsynth (`docs/vsynth-reference/`). **jit.fx checked 2026-11-27** (`jit_fx.md` and
+`jit_fx_vs_ideas.md`, an offline read, not a run in Max): no jit.fx object is a PDE solver
+or a complex-field generator. `conway` (Life only), `wake` and `slide` are one-slab
+feedback loops, and `cf.kuwahara` contains a structure-tensor pass; none is relevant to CGL.
 
 ## Solver shape (inferred)
 
