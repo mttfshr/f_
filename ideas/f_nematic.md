@@ -96,7 +96,7 @@ vecfield is wanted, it goes through `f_tf_axisflow`.
 5. **Resolution.** Same internal-grid question as `f_ks` and `f_wave_field`.
 6. **Overlap.** jit.fx checked 2026-11-27 (offline docs, not Max): none generates a tensor;
    `cf.kuwahara` has an internal structure-tensor pass, derived from an image (`jit_fx.md`).
-   Not checked against `docs/vsynth-reference/` or
+   Vsynth: **Vsynth overlap checked 2026-11-27** (Claude, offline: `docs/vsynth-reference/module-inventory.md`, plus `vs_chemical_osc.maxpat` and its help in the installed package; nothing run in Max). No Vsynth module is a PDE solver, a complex-field generator or a tensor source. Closest: `vs_chemical_osc` (named for the Belousov-Zhabotinsky reaction, but by its object list a feedback video loop: slide, hue+sat, blur x2, rota, luma_key, fixed_sine; the pix code was not read), `vs_feedback` / `vs_filter_temp` / `vs_frame_delay` (frame memory, no spatial dynamics), the WFG and `sources_*` family (authored, stateless), and the vector subsystem (audio-rate XY, not textures). Verdict: no overlap found; `vs_chemical_osc` is the one to look at next to any reaction-type generator, as a feedback-loop look rather than a solver. Not checked against
    `ideas/f_tensorfield.md` beyond the passages named above.
 
 ## Related

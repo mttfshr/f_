@@ -59,8 +59,7 @@ Regimes (from memory, not on that page), set mostly by `c1` and `c3`:
 
 Overlap check (`docs/f-reference/module-inventory.md`): nothing in f_ is a
 complex-field oscillator medium. `f_wc` is a neural-field labyrinth (real, driven by a
-pulse); `f_wave_field` is linear and driven; `f_ks` is real-valued. Not checked: core
-Vsynth (`docs/vsynth-reference/`). **jit.fx checked 2026-11-27** (`jit_fx.md` and
+pulse); `f_wave_field` is linear and driven; `f_ks` is real-valued. Vsynth: **Vsynth overlap checked 2026-11-27** (Claude, offline: `docs/vsynth-reference/module-inventory.md`, plus `vs_chemical_osc.maxpat` and its help in the installed package; nothing run in Max). No Vsynth module is a PDE solver, a complex-field generator or a tensor source. Closest: `vs_chemical_osc` (named for the Belousov-Zhabotinsky reaction, but by its object list a feedback video loop: slide, hue+sat, blur x2, rota, luma_key, fixed_sine; the pix code was not read), `vs_feedback` / `vs_filter_temp` / `vs_frame_delay` (frame memory, no spatial dynamics), the WFG and `sources_*` family (authored, stateless), and the vector subsystem (audio-rate XY, not textures). Verdict: no overlap found; `vs_chemical_osc` is the one to look at next to any reaction-type generator, as a feedback-loop look rather than a solver. **jit.fx checked 2026-11-27** (`jit_fx.md` and
 `jit_fx_vs_ideas.md`, an offline read, not a run in Max): no jit.fx object is a PDE solver
 or a complex-field generator. `conway` (Life only), `wake` and `slide` are one-slab
 feedback loops, and `cf.kuwahara` contains a structure-tensor pass; none is relevant to CGL.

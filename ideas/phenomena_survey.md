@@ -152,8 +152,7 @@ installed Jitter Tools files, not a run in Max. By that read:
 
 ## Open items
 
-- (The jit.fx part was done 2026-11-27, see above.) Overlap check against `docs/vsynth-reference/` and `docs/max-reference/jit_fx.md` /
-  `jit_fx_vs_ideas.md` for any candidate before it is scoped.
+- Overlap checks: jit.fx done 2026-11-27 (see above). **Vsynth overlap checked 2026-11-27** (Claude, offline: `docs/vsynth-reference/module-inventory.md`, plus `vs_chemical_osc.maxpat` and its help in the installed package; nothing run in Max). No Vsynth module is a PDE solver, a complex-field generator or a tensor source. Closest: `vs_chemical_osc` (named for the Belousov-Zhabotinsky reaction, but by its object list a feedback video loop: slide, hue+sat, blur x2, rota, luma_key, fixed_sine; the pix code was not read), `vs_feedback` / `vs_filter_temp` / `vs_frame_delay` (frame memory, no spatial dynamics), the WFG and `sources_*` family (authored, stateless), and the vector subsystem (audio-rate XY, not textures). Verdict: no overlap found; `vs_chemical_osc` is the one to look at next to any reaction-type generator, as a feedback-loop look rather than a solver. Per-candidate checks are still needed for each idea in this survey.
 - Everything above is from memory; look up the equations or phenomena before specifying.
 - No gates row was touched (grepped `.specify/gates.md` earlier in the session for `f_ks`,
   ceyron and `f_ca`; nothing for these ideas).

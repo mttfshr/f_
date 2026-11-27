@@ -41,7 +41,7 @@ Created 2026-10-20 from the spec's "Open Experiments". Each task says whether th
 
 ## Phase 3: Docs and registration
 
-- [ ] T040 Reference doc, helpfile, `f_modules` menu placement, README row, final name.
+- [x] T040 Reference doc, helpfile, `f_modules` menu placement, README row, final name. PASSES (Matt, 2026-11-27, in chat; no details given; `docs/f-reference/f_ks.md` exists).
 
 ---
 
