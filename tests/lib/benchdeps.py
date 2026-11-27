@@ -84,7 +84,7 @@ DATA = {
     "bench_wavetable_cost": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
     "bench_lfo_module": _MODULE_BENCH + ["package/patchers/f_lfo.maxpat"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
-    "bench_nematic": _MACHINERY + ["src/f_nematic/codebox_*.gen"],
+    "bench_nematic": _MACHINERY + ["src/f_nematic/codebox_*.gen", "tests/modules/nematic/nematic_mirror.py"],
     "bench_poincare": _MACHINERY + ["src/f_poincare/codebox_*.gen"],
     "bench_poincare_module": _MODULE_BENCH + ["package/patchers/f_poincare.maxpat", "src/f_poincare/codebox_*.gen"],
     "bench_cmap": _MACHINERY + ["src/f_cmap/codebox_*.gen"],

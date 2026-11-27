@@ -1,14 +1,13 @@
-// codebox_enc.gen -- f_nematic render stage, PHASE 1 (level A, the kinematic defect field). Runs at RENDER resolution.
+// codebox_enc.gen -- f_nematic render stage (Phase 3: the solver's state, or level A, the kinematic defect field). Runs at RENDER resolution.
 // Mirror: tests/modules/nematic/nematic_mirror.py (kinematic_render, encode_outlets). Spec .specify/f_nematic/spec.md
 // (US1, US4, US5, US6; N11, N13, N14, N17), plan ADR-1 and ADR-2.
 //
-// Phase 3 adds the solver's state as a second inlet and a `source` Param that switches q between "read the state"
-// and the analytic field below; the emission after the field is shared and does not change.
-//
-// Inputs: the `source` archetype wires `in 1` to the first inlet and `r draw` to the SECOND; Max gives a codebox only as many
-// inlets as it references, so `in2` is read once and multiplied by 0 (`drv`, added to x): without it the live module reports
-// 'patchcord inlet out of range' (contract bench 2026-11-27). Nothing else is read from either inlet.
-//
+// Inputs: in1 = the `r draw` bang (not read: it triggers the render every frame and gives this pix the render size), in2 = the solver
+// state (R = q1, B = q2, 128 x 128, from the nl stage; the feedback loop's current state).
+// `source` selects what q is: 0 = Active, the state read below with a periodic bilinear (manual 4-tap, exact at any output size, as
+// f_ks); 1 = Kinematic, the analytic field below. The analytic loop always runs (cheap); the solver stages run underneath in both modes
+// (spec N4: Kinematic saves no cost). The emission after q is shared.
+//   - the state is upsampled as q BEFORE emission, never J after the clamp (spec N18); non-finite maps to 0
 // The field (level A): up to 4 pairs of +1/2 and -1/2 defects. Doubled director angle
 //     2 phi = 2 theta0 + sum_k act_k * (atan2(y - yp_k, x - xp_k) - atan2(y - ym_k, x - xm_k))
 // (2 * s = +/- 1 for s = +/- 1/2), order parameter S = product of tanh(r / r_core) over the active defects, so S -> 0 at every
@@ -33,6 +32,7 @@
 // Compile hazards avoided (skills/jit-gen-codebox): no unary minus before a product or parenthesis, accumulators declared before
 // the loop, no variables named e, phi, pi or cell.
 
+Param source(0);
 Param defects(2);
 Param ph(0);
 Param look(0);
@@ -40,9 +40,8 @@ Param bypass_gate(0);
 Param width(640.0);
 Param height(480.0);
 
-drv = in2.x * 0;
 asp = width / height;
-x = (norm.x - 0.5) * asp + drv;
+x = (norm.x - 0.5) * asp;
 y = norm.y - 0.5;
 nd = clamp(floor(defects + 0.5), 1, 4);
 ringw = step(1.5, nd);
@@ -66,8 +65,30 @@ for (k = 0; k < 4; k += 1) {
 	rm = sqrt((x - xm) * (x - xm) + (y - ym) * (y - ym));
 	smul = smul * mix(1, tanh(rp / 0.05), act) * mix(1, tanh(rm / 0.05), act);
 }
-q1 = smul * cos(ang2);
-q2 = smul * sin(ang2);
+qk1 = smul * cos(ang2);
+qk2 = smul * sin(ang2);
+
+N = 128;
+sx = norm.x * N - 0.5;
+sy = norm.y * N - 0.5;
+x0 = floor(sx);
+y0 = floor(sy);
+tx = sx - x0;
+ty = sy - y0;
+xa = wrap(x0, 0, N);
+xb = wrap(x0 + 1, 0, N);
+ya = wrap(y0, 0, N);
+yb = wrap(y0 + 1, 0, N);
+p00 = vec((xa + 0.5) / N, (ya + 0.5) / N);
+p10 = vec((xb + 0.5) / N, (ya + 0.5) / N);
+p01 = vec((xa + 0.5) / N, (yb + 0.5) / N);
+p11 = vec((xb + 0.5) / N, (yb + 0.5) / N);
+qa1 = mix(mix(nearest(in2, p00).x, nearest(in2, p10).x, tx), mix(nearest(in2, p01).x, nearest(in2, p11).x, tx), ty);
+qa2 = mix(mix(nearest(in2, p00).z, nearest(in2, p10).z, tx), mix(nearest(in2, p01).z, nearest(in2, p11).z, tx), ty);
+qa1 = switch(abs(qa1) < 1e30, qa1, 0);
+qa2 = switch(abs(qa2) < 1e30, qa2, 0);
+q1 = switch(source >= 0.5, qk1, qa1);
+q2 = switch(source >= 0.5, qk2, qa2);
 
 qs = sqrt(q1 * q1 + q2 * q2);
 sc = max(1, qs);

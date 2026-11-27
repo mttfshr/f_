@@ -1,0 +1,22 @@
+// codebox_pass.gen -- f_nematic stage 0b: holds last frame's state, or replaces it with the quench. 128x128 float32.
+// Mirror: tests/modules/nematic/nematic_mirror.reseed_zero (the self-heal); identity otherwise.
+//
+// Inputs: in1 = the `r draw` bang (unused; triggers the render every frame, the feedback and the noise arrive on cold inlets, so the
+// loop advances exactly once per frame), in2 = the held state (R = q1, B = q2, from nl through the hold stage), in3 = the noise (R, G in [0, 1)).
+// State packing: (q1, 0, q2, 0), the DFT template's two-field layout.
+// reseed = 1 replaces the state with uniform noise of standard deviation 0.1 per component (half-width 0.1 sqrt 3 = 0.17320508), spec N7.
+//   - SELF-HEAL: a texel with q1 = q2 = 0 exactly is reseeded from the noise too (q = 0 is a fixed point of the dynamics, inferred from the
+//     equation: every term vanishes; a lost state, a rebuilt GL context or a zapped texel would stay flat forever)
+//   - selection uses switch(), not mix(): mix(NaN, x, 1) is still NaN
+//   - the feedback is NaN/Inf-guarded: abs(x) < 1e30 (NaN == NaN is TRUE on this GPU)
+// The rhs stage re-derives this same resolved state from the same three sources (hold, noise, reseed): keep the two in step.
+Param reseed(0);
+
+fb1 = nearest(in2, norm).x;
+fb2 = nearest(in2, norm).z;
+fb1 = switch(abs(fb1) < 1e30, fb1, 0);
+fb2 = switch(abs(fb2) < 1e30, fb2, 0);
+n1 = (nearest(in3, norm).x * 2 - 1) * 0.17320508;
+n2 = (nearest(in3, norm).y * 2 - 1) * 0.17320508;
+usen = max(step(0.5, reseed), switch(abs(fb1) + abs(fb2) == 0, 1, 0));
+out1 = vec(switch(usen >= 0.5, n1, fb1), 0, switch(usen >= 0.5, n2, fb2), 0);
