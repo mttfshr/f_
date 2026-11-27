@@ -1,0 +1,100 @@
+"""
+test_preflight.py -- the exemption rules for build/preflight.py (preflight T013), modelled on test_drift.py's
+ratchet.  tests/build/preflight_exemptions.json lists, per module and check, a RED that is accepted: each needs a
+non-empty reason and a gate ID that is a row in .specify/gates.md.  It fails when an exemption names an unknown
+check or module, has no reason, cites a gate that is not there, or is no longer needed (the check now passes:
+remove it).  A list that only shrinks.
+
+    tests/run.sh -q tests/build/test_preflight.py
+"""
+import paths as _paths
+import json
+import tempfile
+from pathlib import Path
+
+import preflight as pf      # noqa: E402
+
+from harness import run     # noqa: E402
+
+# check name -> the check function that produces it
+FUNC = {"patcher": pf.check_patcher, "drift": pf.check_drift, "contracts": pf.check_contracts,
+        "registration": pf.check_registration, "readme": pf.check_readme, "doc": pf.check_doc,
+        "helpfile": pf.check_helpfile, "content-fit": pf.check_helpfile, "bypass": pf.check_bypass}
+
+
+def problems(exemptions, gates, shipped, still_red):
+    """Human-readable problems with an exemption table (empty = fine).
+    still_red(module, check) -> True if the check is RED without the exemption."""
+    out = []
+    for module, checks in sorted(exemptions.items()):
+        if module not in shipped:
+            out.append(f"{module}: exempt but not a shipped patcher")
+        for check, e in sorted(checks.items()):
+            where = f"{module}/{check}"
+            if check not in pf.CHECK_NAMES:
+                out.append(f"{where}: unknown check (known: {', '.join(pf.CHECK_NAMES)})")
+                continue
+            if not str(e.get("reason", "")).strip():
+                out.append(f"{where}: no reason recorded")
+            gate = str(e.get("gate", "")).strip()
+            if not gate:
+                out.append(f"{where}: no gate ID")
+            elif gate not in gates:
+                out.append(f"{where}: gate {gate} is not a row in .specify/gates.md")
+            if module in shipped and not still_red(module, check):
+                out.append(f"{where}: no longer needed (the check passes), remove the exemption")
+    return out
+
+
+def _still_red(module, check):
+    ctx = {**pf.default_ctx()}
+    return any(r.check == check and r.status == "RED" for r in FUNC[check](module, ctx))
+
+
+def test_every_shipped_exemption_is_justified_and_still_needed():
+    ex = pf.load_exemptions(pf.EXEMPTIONS)
+    shipped = {p.stem for p in pf.PATCHERS_DIR.glob("f_*.maxpat")}
+    bad = problems(ex, pf.gate_ids(), shipped, _still_red)
+    for b in bad:
+        print(f"    BAD   {b}")
+    assert not bad, f"{len(bad)} exemption problem(s)"
+    print(f"    ({sum(len(v) for v in ex.values())} exemptions in {len(ex)} modules)")
+
+
+def test_problems_rules():
+    gates = {"G-x"}
+    ok = {"f_a": {"bypass": {"reason": "kept", "gate": "G-x"}}}
+    yes = lambda m, c: True            # noqa: E731
+    assert problems(ok, gates, {"f_a"}, yes) == []
+    assert len(problems(ok, gates, {"f_a"}, lambda m, c: False)) == 1        # no longer needed
+    assert len(problems(ok, gates, set(), yes)) == 1                         # not shipped
+    assert len(problems({"f_a": {"bypass": {"reason": " ", "gate": "G-x"}}}, gates, {"f_a"}, yes)) == 1
+    assert len(problems({"f_a": {"bypass": {"reason": "r", "gate": "G-nope"}}}, gates, {"f_a"}, yes)) == 1
+    assert len(problems({"f_a": {"bypass": {"reason": "r"}}}, gates, {"f_a"}, yes)) == 1
+    assert len(problems({"f_a": {"nonsense": {"reason": "r", "gate": "G-x"}}}, gates, {"f_a"}, yes)) == 1
+
+
+def test_gate_ids_reads_the_table_first_column():
+    p = Path(tempfile.mkdtemp()) / "gates.md"
+    p.write_text("| ID | Q |\n|---|---|\n| G-one | a |\n| P-two-2 | b |\n| not-an-id | c |\ntext | G-three |\n")
+    assert pf.gate_ids(p) == {"G-one", "P-two-2"}
+
+
+def test_apply_exemptions_only_turns_red_into_exempt():
+    ex = {"f_a": {"bypass": {"reason": "kept", "gate": "G-x"}, "doc": {"reason": "r", "gate": "G-x"}}}
+    res = [pf.Result("bypass", "RED", "native", "s"), pf.Result("doc", "ok", "", "s"),
+           pf.Result("readme", "RED", "missing", "s")]
+    got = {r.check: r.status for r in pf.apply_exemptions("f_a", res, ex)}
+    assert got == {"bypass": "exempt", "doc": "ok", "readme": "RED"}
+    exempted = [r for r in pf.apply_exemptions("f_a", res, ex) if r.check == "bypass"][0]
+    assert "G-x" in exempted.detail and "kept" in exempted.detail
+    assert pf.apply_exemptions("f_b", res, ex)[0].status == "RED"            # other modules unaffected
+
+
+def test_a_missing_exemptions_file_means_none():
+    assert pf.load_exemptions(Path(tempfile.mkdtemp()) / "nope.json") == {}
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(run(globals()))
