@@ -1,0 +1,81 @@
+// codebox_enc.gen -- f_nematic render stage, PHASE 1 (level A, the kinematic defect field). Runs at RENDER resolution.
+// Mirror: tests/modules/nematic/nematic_mirror.py (kinematic_render, encode_outlets). Spec .specify/f_nematic/spec.md
+// (US1, US4, US5, US6; N11, N13, N14, N17), plan ADR-1 and ADR-2.
+//
+// Phase 3 adds the solver's state as a second inlet and a `source` Param that switches q between "read the state"
+// and the analytic field below; the emission after the field is shared and does not change.
+//
+// Inputs: in1 = the `r draw` bang (not read: it triggers the render every frame and gives this pix the render size).
+//
+// The field (level A): up to 4 pairs of +1/2 and -1/2 defects. Doubled director angle
+//     2 phi = 2 theta0 + sum_k act_k * (atan2(y - yp_k, x - xp_k) - atan2(y - ym_k, x - xm_k))
+// (2 * s = +/- 1 for s = +/- 1/2), order parameter S = product of tanh(r / r_core) over the active defects, so S -> 0 at every
+// core. q = S (cos 2 phi, sin 2 phi). Coordinates are frame-height units: x = (norm.x - 0.5) * aspect, y = norm.y - 0.5, the
+// aspect from the width / height Params (render_dim drives them: `dim` reads 1 in a live jit.gl.pix).
+//   - pair k: centre on a ring (radius 0.34 aspect x 0.30 for defects >= 2, the frame centre for 1) plus a closed wobble;
+//     the two defects sit +/- 0.10 from the centre and rotate about it (k + 1 turns per orbit phase `ph`, ph in [0, 1) from the
+//     patcher clock, so the paths are exactly closed and orbit 0 freezes them). Net charge is zero.
+//   - not periodic across the frame edge (the solver state will be): documented, no seam handling in v1
+//   - atan2 never sees (0, 0): the x argument is biased by 1e-7 (f_tensor_type.md rule 6a; skill rule 11). The +/- pi branch cut
+//     flips phi by 180 degrees, the same axis
+// The emission (plan ADR-1), all float32:
+//   c = q / max(1, |q|)               clamp |q| <= 1 (the solver overshoots to 1.008 at dt 0.05, 1.3 to 1.5 at larger steps)
+//   raw (first outlet)     J = 1/2 [[1 - c1, -c2], [-c2, 1 + c1]]: trace 1, strength 1, so the encoding is
+//                          (Jxx, Jxy * 0.5 + 0.5, Jyy, 1) of f_tensor_type.md; the dominant eigenvector is perpendicular to the
+//                          director (the f_tf_tensormap convention: gradient across, structure along theta + 90 degrees)
+//   packed (second outlet) (cos 2t, sin 2t) of that dominant axis = -c / |c| (no atan2; |c| biased by 1e-7), B = trace 1,
+//                          A = coherence = |c| (exactly S at constant trace)
+//   schlieren (third)      crossed polarizers at the `look` angle: (c2 cos 2p - c1 sin 2p)^2 = S^2 sin^2(2 (phi - p)), grey, A = 1
+// bypass_gate = 1 (never the native @bypass): raw the neutral tensor (0, 0.5, 0, 1) -- NOT black: all zeros decode to a non-SPD
+// phantom (f_tensor_type.md rule 5) --, packed the neutral (0.5, 0.5, 0, 0), schlieren black with alpha 1.
+// Compile hazards avoided (skills/jit-gen-codebox): no unary minus before a product or parenthesis, accumulators declared before
+// the loop, no variables named e, phi, pi or cell.
+
+Param defects(2);
+Param ph(0);
+Param look(0);
+Param bypass_gate(0);
+Param width(640.0);
+Param height(480.0);
+
+asp = width / height;
+x = (norm.x - 0.5) * asp;
+y = norm.y - 0.5;
+nd = clamp(floor(defects + 0.5), 1, 4);
+ringw = step(1.5, nd);
+ang2 = 0.8;
+smul = 1;
+for (k = 0; k < 4; k += 1) {
+	act = step(k + 0.5, nd);
+	ak = twopi * k / nd + 0.6;
+	wob = twopi * 2 * ph + k * 1.7;
+	cx = ringw * 0.34 * asp * cos(ak) + 0.04 * cos(wob);
+	cy = ringw * 0.30 * sin(ak) + 0.04 * sin(wob);
+	th = twopi * ph * (k + 1) + 1.1 * k;
+	dxp = 0.10 * cos(th);
+	dyp = 0.10 * sin(th);
+	xp = cx + dxp;
+	yp = cy + dyp;
+	xm = cx - dxp;
+	ym = cy - dyp;
+	ang2 += act * (atan2(y - yp, x - xp + 0.0000001) - atan2(y - ym, x - xm + 0.0000001));
+	rp = sqrt((x - xp) * (x - xp) + (y - yp) * (y - yp));
+	rm = sqrt((x - xm) * (x - xm) + (y - ym) * (y - ym));
+	smul = smul * mix(1, tanh(rp / 0.05), act) * mix(1, tanh(rm / 0.05), act);
+}
+q1 = smul * cos(ang2);
+q2 = smul * sin(ang2);
+
+qs = sqrt(q1 * q1 + q2 * q2);
+sc = max(1, qs);
+c1 = q1 / sc;
+c2 = q2 / sc;
+
+cm = sqrt(c1 * c1 + c2 * c2);
+cd = cm + 0.0000001;
+pol = look * 0.017453292519943295;
+sch = (c2 * cos(2 * pol) - c1 * sin(2 * pol)) * (c2 * cos(2 * pol) - c1 * sin(2 * pol));
+
+out1 = mix(vec(0.5 * (1 - c1), 0.5 - 0.25 * c2, 0.5 * (1 + c1), 1), vec(0, 0.5, 0, 1), bypass_gate);
+out2 = mix(vec(0.5 - 0.5 * c1 / cd, 0.5 - 0.5 * c2 / cd, 1, min(cm, 1)), vec(0.5, 0.5, 0, 0), bypass_gate);
+out3 = mix(vec(sch, sch, sch, 1), vec(0, 0, 0, 1), bypass_gate);

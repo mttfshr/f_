@@ -254,3 +254,56 @@ def kinematic_q(n, defects, theta0=0.0, r_core=0.08):
         phi += s * np.arctan2(y - yi, x - xi + 1e-12)
         S *= np.tanh(np.hypot(x - xi, y - yi) / r_core)
     return np.stack([S * np.cos(2.0 * phi), S * np.sin(2.0 * phi)])
+
+
+# ---------------------------------------------------------------- render stage, Phase 1 (src/f_nematic/codebox_enc.gen)
+THETA2_0 = 0.8       # 2 * theta0 in the codebox (ang2 starts at 0.8)
+R_CORE = 0.05        # core radius in frame-height units
+PAIR_R = 0.10        # half separation of a +/- 1/2 pair
+
+
+def pair_positions(k, nd, ph, asp):
+    """Centre and the two defect positions of pair k, as in the codebox (frame-height units)."""
+    ringw = 1.0 if nd >= 2 else 0.0
+    ak = TWO_PI * k / nd + 0.6
+    wob = TWO_PI * 2 * ph + k * 1.7
+    cx = ringw * 0.34 * asp * np.cos(ak) + 0.04 * np.cos(wob)
+    cy = ringw * 0.30 * np.sin(ak) + 0.04 * np.sin(wob)
+    th = TWO_PI * ph * (k + 1) + 1.1 * k
+    dx, dy = PAIR_R * np.cos(th), PAIR_R * np.sin(th)
+    return (cx + dx, cy + dy), (cx - dx, cy - dy)
+
+
+def kinematic_render(h, w, defects=1.0, ph=0.0, dtype=np.float64):
+    """Level A at (h, w) exactly as codebox_enc.gen computes it: q (2, h, w). Texel-centre norm."""
+    ys, xs = np.mgrid[0:h, 0:w]
+    nx = (xs + 0.5) / w
+    ny = (ys + 0.5) / h
+    asp = w / h
+    x = (nx - 0.5) * asp
+    y = ny - 0.5
+    nd = int(np.clip(np.floor(defects + 0.5), 1, 4))
+    ang2 = np.full((h, w), THETA2_0, np.float64)
+    smul = np.ones((h, w), np.float64)
+    for k in range(nd):
+        (xp, yp), (xm, ym) = pair_positions(k, nd, ph, asp)
+        ang2 += np.arctan2(y - yp, x - xp + 1e-7) - np.arctan2(y - ym, x - xm + 1e-7)
+        smul *= np.tanh(np.hypot(x - xp, y - yp) / R_CORE) * np.tanh(np.hypot(x - xm, y - ym) / R_CORE)
+    return np.stack([smul * np.cos(ang2), smul * np.sin(ang2)]).astype(dtype)
+
+
+def encode_outlets(q, look=0.0, bypass=0.0):
+    """The codebox's three outlets from q (2, h, w): (raw, packed, schlieren), each (h, w, 4)."""
+    c1, c2 = clamp_unit(q)
+    raw = np.stack([0.5 * (1 - c1), 0.5 - 0.25 * c2, 0.5 * (1 + c1), np.ones_like(c1)], axis=-1)
+    cm = np.sqrt(c1 * c1 + c2 * c2)
+    cd = cm + 1e-7
+    packed = np.stack([0.5 - 0.5 * c1 / cd, 0.5 - 0.5 * c2 / cd, np.ones_like(c1), np.minimum(cm, 1.0)], axis=-1)
+    pol = look * np.pi / 180.0
+    sch = (c2 * np.cos(2 * pol) - c1 * np.sin(2 * pol)) ** 2
+    schl = np.stack([sch, sch, sch, np.ones_like(sch)], axis=-1)
+    if bypass >= 0.5:
+        raw = np.broadcast_to(np.array([0.0, 0.5, 0.0, 1.0]), raw.shape).copy()
+        packed = np.broadcast_to(np.array([0.5, 0.5, 0.0, 0.0]), packed.shape).copy()
+        schl = np.broadcast_to(np.array([0.0, 0.0, 0.0, 1.0]), schl.shape).copy()
+    return raw, packed, schl

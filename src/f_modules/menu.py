@@ -51,6 +51,7 @@ CATEGORIES = [
         ("Kuramoto-Sivashinsky", "ks", N),
         ("LFO", "lfo", N),
         ("Masonry", "masonry", N),
+        ("Nematic", "nematic", T),       # placed by Claude 2026-11-27 (Phase 1, spec N19: Patterns beside Kuramoto-Sivashinsky); G-menu is Matt's to move
         ("Ngon", "ngon", N),
         ("Quasi", "quasi", V),
         ("Seeds", "vf_seeds", V),

@@ -238,6 +238,7 @@
                                 "Kuramoto-Sivashinsky",
                                 "LFO",
                                 "Masonry",
+                                "Nematic \u24c9",
                                 "Ngon",
                                 "Quasi \u2207",
                                 "Seeds \u2207",
@@ -251,7 +252,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 11,
+                            "parameter_mmax": 12,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -287,6 +288,7 @@
                                 "ks",
                                 "lfo",
                                 "masonry",
+                                "nematic",
                                 "ngon",
                                 "quasi",
                                 "vf_seeds",
@@ -300,7 +302,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 11,
+                            "parameter_mmax": 12,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
