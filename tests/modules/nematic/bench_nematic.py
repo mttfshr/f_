@@ -39,7 +39,7 @@ TOL_PACKED = 2e-3
 
 def gpu(params):
     p = {**PINNED, **params}
-    outs, r = bc.run_pass(CODE, [BLANK], dim=(W, H), params=p, timeout_ms=30000, all_outputs=True)
+    outs, r = bc.run_pass(CODE, [BLANK, BLANK], dim=(W, H), params=p, timeout_ms=30000, all_outputs=True)
     if r["status"] != "ok" or outs[0] is None:
         raise AssertionError(f"bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
     return outs
