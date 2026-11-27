@@ -43,7 +43,6 @@ bottom-right in Rect mode). With one line, only A and B are used.
 | `feather` | Edge softness, 0 = hard cut |
 | `gap` | Divider line width, with a color, so the cut can be visible |
 | `fit` | Reveal or Fit (see below) |
-| `space` | Angle measured in Screen (aspect-corrected) or UV |
 
 ### Outlets (draft)
 
@@ -59,7 +58,8 @@ bottom-right in Rect mode). With one line, only A and B are used.
 - **Reveal and Fit both stay**, as a `fit` menu. Fit in Angle and Ring modes is still open
   (a wedge or ring has no natural rectangle; options: bounding box crop, or polar remap).
 - **Name:** `f_splitscreen` accepted.
-- Angle space (UV vs screen) is **not yet answered**, so `space` stays in the draft.
+- **Angle is aspect-corrected, measured on screen** (not in UV), so 45° looks like 45° on any
+  frame shape. No `space` menu. The line math works in aspect-scaled coordinates.
 
 ## Design axes worth deciding
 
@@ -67,10 +67,7 @@ bottom-right in Rect mode). With one line, only A and B are used.
    like a wipe frozen in place. Fit: each image is remapped to fill its own region, a true
    multi-viewport. Fit is easy in Rect mode; in Angle mode a wedge has no natural rectangle,
    so Fit is probably Rect only (or crops to the wedge's bounding box).
-2. **Angle space.** An angle in UV space is not the same line as an angle on screen unless
-   the frame is square (a 45° line in UV on 16:9 is not 45° visually). "UV mode" in the request
-   may mean exactly this, so the module needs to say which one it does, and a `space` menu
-   may be the answer.
+2. **Angle space.** Decided: aspect-corrected on screen (see Decisions).
 3. **Missing inputs.** An unconnected region could be black, or fall back to input A so the
    split reads as a split of one image. Black is the simpler default.
 4. **Edges.** Hard cuts alias on an angled line. `feather` of at least one pixel (a
@@ -112,5 +109,5 @@ See the reply that accompanied this note; also recorded here so they survive the
 
 - Q1. Answered: both wedges and ring.
 - Q2. Answered: both Reveal and Fit; Fit for wedge/ring still open.
-- Q3. Angle in UV or on screen? (item 2) Still open.
+- Q3. Answered: aspect-corrected on screen, no `space` menu.
 - Q4. Name: answered, `f_splitscreen`.
