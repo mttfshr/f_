@@ -7,9 +7,9 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 **Owner tags**: `[CLAUDE]` offline work, no Max. `[GO]` Claude runs it only after Matt's go (an offline NumPy sweep or a named test). `[MATT]` needs Max, a bench go, a live look or a decision. **Every bench and contract-bench run needs Matt's go, one named test, `-q`** (CLAUDE.md); no `--changed`, announce first, run when Matt steps away (memory: bench steals focus), and batch bench runs per new codebox step then once per major feature (memory: batch bench runs). Without asking, only the mirror's own tests may run: `tests/run.sh -q tests/modules/cgl/test_cgl.py`, for the thing just changed. Nothing here edits `src/f_ks/`, `src/f_vf_fluid/` or their docs, tests or baselines (FR-014).
 
-## Decisions: all UNCONFIRMED
+## Decisions: all CONFIRMED (Matt, 2026-11-27)
 
-The Decisions table (D1 to D22) is in `spec.md` "Clarifications". Each is Claude's recommendation; none is decided. Gate tasks T001 to T005 hold the questions for Matt. A task that builds on a decision builds on the **recommendation** and says so; if Matt answers otherwise, the named task is revisited. Defaults and ranges in the spec are placeholders until T006, T007 and the first bench.
+The Decisions table (D1 to D22) is in `spec.md` "Clarifications". Matt accepted every recommendation on 2026-11-27 (chat, no per-row discussion), so T001 to T005 are ticked. Reversals stay possible where a row names a test: D14 and D15 by T014 and T015, D10 by the live look at T042, ranges and defaults by T006, T007, T025 and the first bench; D20 stays a gate until T053. Defaults and ranges in the spec are placeholders until T006, T007 and the first bench.
 
 ## Expected source layout
 
@@ -28,11 +28,11 @@ tests/contracts/bench_modules.py (BYPASS_EXPECT rows)   docs/f-reference/module-
 
 ### Gates (Matt decides; each question has its recommendation in the spec)
 
-- [ ] T001 [MATT] [GATE D2, D3] Dial pair `c1` and `eps` (with `c3` derived, clamped to [-3, 2], ranges `c1` 0.5 to 4, `eps` -1.5 to +0.5), or raw (c1, c3). Recommendation: (c1, eps). Source for the evidence: `ideas/f_cgl.md` "Spike result" (offline, Claude).
-- [ ] T002 [MATT] [GATE D4, D5, D6, D7] `scale` 50 to 200 default 200 at N = 256; `rate` 0 to 0.2 default 0.1, one step per frame; `reset` as `f_ks`, no warm start; `seed` menu Noise and Uniform. Recommendation as the spec; T006 and T007 refine the numbers.
-- [ ] T003 [MATT] [GATE D8, D9, D10, D11, D12] Outputs: no texture inlet in v1; `view` menu (Hue+Luma, Phase, Amplitude, Gradient) with `twist` and `gain`; two outlets (look, `A` as a vecfield); no marks outlet in v1; no `atan2` (cosine palette). The vecfield-of-`A` choice (D10) is the one Claude is least sure Matt will like: it is not a gradient and its magnitude is near 1 almost everywhere.
-- [ ] T004 [MATT] [GATE D13 to D17] Solver internals (complex packing and own `gen_dft.py`, co-rotating frame, merged Strang, containment and self-heal, mean mode not zeroed). Claude's recommendation stands unless Phase 0's equivalence tests (T014, T015) fail; Matt confirms or defers.
-- [ ] T005 [MATT] [GATE D1, D18, D19, D20, D21, D22] Name and title; bypass values per outlet; render-size following; cost target set after the first bench (a gates row); menu category (`G-menu`, provisional); real GL not v1.
+- [x] T001 [MATT] [GATE D2, D3] Dial pair `c1` and `eps` (with `c3` derived, clamped to [-3, 2], ranges `c1` 0.5 to 4, `eps` -1.5 to +0.5), or raw (c1, c3). Recommendation: (c1, eps). Source for the evidence: `ideas/f_cgl.md` "Spike result" (offline, Claude). CONFIRMED (Matt, 2026-11-27, in chat: "take all your recommendations for all gates").
+- [x] T002 [MATT] [GATE D4, D5, D6, D7] `scale` 50 to 200 default 200 at N = 256; `rate` 0 to 0.2 default 0.1, one step per frame; `reset` as `f_ks`, no warm start; `seed` menu Noise and Uniform. Recommendation as the spec; T006 and T007 refine the numbers. CONFIRMED (Matt, 2026-11-27, in chat: "take all your recommendations for all gates").
+- [x] T003 [MATT] [GATE D8, D9, D10, D11, D12] Outputs: no texture inlet in v1; `view` menu (Hue+Luma, Phase, Amplitude, Gradient) with `twist` and `gain`; two outlets (look, `A` as a vecfield); no marks outlet in v1; no `atan2` (cosine palette). The vecfield-of-`A` choice (D10) is the one Claude is least sure Matt will like: it is not a gradient and its magnitude is near 1 almost everywhere. CONFIRMED (Matt, 2026-11-27, in chat: "take all your recommendations for all gates").
+- [x] T004 [MATT] [GATE D13 to D17] Solver internals (complex packing and own `gen_dft.py`, co-rotating frame, merged Strang, containment and self-heal, mean mode not zeroed). Claude's recommendation stands unless Phase 0's equivalence tests (T014, T015) fail; Matt confirms or defers. CONFIRMED (Matt, 2026-11-27, in chat: "take all your recommendations for all gates").
+- [x] T005 [MATT] [GATE D1, D18, D19, D20, D21, D22] Name and title; bypass values per outlet; render-size following; cost target set after the first bench (a gates row); menu category (`G-menu`, provisional); real GL not v1. CONFIRMED (Matt, 2026-11-27, in chat: "take all your recommendations for all gates").
 
 ### Range sweep (offline NumPy, extends the spike where it was silent)
 

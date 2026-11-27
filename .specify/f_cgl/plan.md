@@ -3,7 +3,7 @@
 **Date**: 2026-11-27
 **Spec**: `.specify/f_cgl/spec.md` · **Tasks**: `.specify/f_cgl/tasks.md` · **Idea note**: `ideas/f_cgl.md`
 
-Written offline by Claude from the spec. **Every Decision (D1 to D22) in the spec is UNCONFIRMED**; this plan says "recommended" where it relies on one, and where Matt's answer changes the plan the row is named. Nothing was run in Max or on the GPU; no test was run for this kit.
+Written offline by Claude from the spec. **Every Decision (D1 to D22) was confirmed by Matt on 2026-11-27 as Claude's recommendation** (chat, no per-row discussion); "recommended" below means that confirmed choice. Reversal triggers are named in the spec rows and in the tasks. Nothing was run in Max or on the GPU; no test was run for this kit.
 
 ---
 
