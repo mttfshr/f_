@@ -130,7 +130,7 @@ def reseed_zero(q, noise):
 
 
 # Spec N8 (provisional constants): effective step per frame.
-DT_CAP = 0.35
+DT_CAP = 0.2
 C_CAP = 0.4
 
 

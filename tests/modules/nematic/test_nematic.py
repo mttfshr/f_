@@ -237,8 +237,8 @@ def test_passive_control_decays():
 
 
 def test_cap_rule_values_and_monotone():
-    """Spec N8: dt_eff = min(rate, 0.35, 0.4 / (zeta (1 + |lambda|))). Values worked by hand."""
-    check("zeta 0 -> the 0.35 ceiling", abs(dt_eff(1.0, 0.0, 0.0) - 0.35), 1e-15)
+    """Spec N8: dt_eff = min(rate, 0.2, 0.4 / (zeta (1 + |lambda|))). Values worked by hand."""
+    check("zeta 0 -> the 0.2 ceiling (Matt 2026-11-27)", abs(dt_eff(1.0, 0.0, 0.0) - 0.2), 1e-15)
     check("zeta 2, lambda 0 -> 0.2", abs(dt_eff(1.0, 2.0, 0.0) - 0.2), 1e-15)
     check("zeta 2, lambda 1 -> 0.1", abs(dt_eff(1.0, 2.0, 1.0) - 0.1), 1e-15)
     check("zeta 4, lambda -1 -> 0.05", abs(dt_eff(1.0, 4.0, -1.0) - 0.05), 1e-15)
