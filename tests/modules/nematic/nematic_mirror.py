@@ -307,3 +307,120 @@ def encode_outlets(q, look=0.0, bypass=0.0):
         packed = np.broadcast_to(np.array([0.5, 0.5, 0.0, 0.0]), packed.shape).copy()
         schl = np.broadcast_to(np.array([0.0, 0.0, 0.0, 1.0]), schl.shape).copy()
     return raw, packed, schl
+
+
+# ---------------------------------------------------------------- the solver chain, Phase 3 (stage by stage)
+# Texture packing (float32 RGBA), the DFT template's: state / real fields (field1, 0, field2, 0); spectral
+# R,G = Re,Im of field1 and B,A = Re,Im of field2. State = (q1, 0, q2, 0); u = (ux, 0, uy, 0).
+# Gradient scheme (b) of plan ADR-3 (central differences of u in real space), chosen 2026-11-27 after T026 and the
+# long-run comparison (measure_phase0.py scheme): defect statistics agree with the spike's spectral gradients to a few percent.
+NSOL = 128           # solver size (spec N9)
+ETA = 1.0            # fixed (spike units)
+KELAS = 1.0          # elastic constant K (spike units)
+LAND = 1.0           # Landau coefficient A (spike units)
+
+
+def _bins(n, L):
+    m = np.fft.fftfreq(n, 1.0 / n)                    # signed bin index
+    k = TWO_PI * m / L
+    kx = k[None, :] * np.ones((n, 1))
+    ky = k[:, None] * np.ones((1, n))
+    nyq_x = (np.abs(m)[None, :] == n // 2) * np.ones((n, 1))
+    nyq_y = (np.abs(m)[:, None] == n // 2) * np.ones((1, n))
+    return kx, ky, kx * (1 - nyq_x), ky * (1 - nyq_y)  # full kx, ky, operator kxo, kyo (Nyquist zeroed)
+
+
+def pack(a, b):
+    z = np.zeros_like(a)
+    return np.stack([a, z, b, z], axis=-1)
+
+
+def stage_fwd(tex):
+    """fx then fy: the 2-D forward DFT of the two fields."""
+    f1 = np.fft.fft2(tex[..., 0] + 1j * tex[..., 1])
+    f2 = np.fft.fft2(tex[..., 2] + 1j * tex[..., 3])
+    return np.stack([f1.real, f1.imag, f2.real, f2.imag], axis=-1)
+
+
+def stage_inv_real(tex):
+    """iy then ix: the 2-D inverse DFT, real parts, non-finite zapped: (field1, 0, field2, 0)."""
+    f1 = np.fft.ifft2(tex[..., 0] + 1j * tex[..., 1]).real
+    f2 = np.fft.ifft2(tex[..., 2] + 1j * tex[..., 3]).real
+    f1 = np.where(np.abs(f1) < 1e30, f1, 0.0)
+    f2 = np.where(np.abs(f2) < 1e30, f2, 0.0)
+    return pack(f1, f2)
+
+
+def stage_flow(qh, zeta, gam, L):
+    """Per bin: active force zeta div Q, divergence-free projection, divide by (gam + eta k^2). Output hats of u."""
+    n = qh.shape[0]
+    kx, ky, kxo, kyo = _bins(n, L)
+    k2 = kx * kx + ky * ky
+    k2o = kxo * kxo + kyo * kyo
+    ik2 = np.where(k2o > 0, 1.0 / np.maximum(k2o, 1e-30), 0.0)
+    q1 = qh[..., 0] + 1j * qh[..., 1]
+    q2 = qh[..., 2] + 1j * qh[..., 3]
+    fx = zeta * 1j * (kxo * q1 + kyo * q2)
+    fy = zeta * 1j * (kxo * q2 - kyo * q1)
+    kf = (kxo * fx + kyo * fy) * ik2
+    fx = fx - kxo * kf
+    fy = fy - kyo * kf
+    dc = (np.abs(kx) + np.abs(ky)) == 0
+    inv = np.where(dc, 0.0, 1.0 / (gam + ETA * k2))
+    ux, uy = fx * inv, fy * inv
+    return np.stack([ux.real, ux.imag, uy.real, uy.imag], axis=-1)
+
+
+def _roll_grad(a, dx):
+    gx = (np.roll(a, -1, 1) - np.roll(a, 1, 1)) / (2 * dx)
+    gy = (np.roll(a, -1, 0) - np.roll(a, 1, 0)) / (2 * dx)
+    return gx, gy
+
+
+def stage_rhs(u_tex, q_tex, dt, lam, L):
+    """Real space, periodic central differences: q + dt * rhs, packed (q1', 0, q2', 0)."""
+    n = q_tex.shape[0]
+    dx = L / n
+    q1, q2 = q_tex[..., 0], q_tex[..., 2]
+    ux, uy = u_tex[..., 0], u_tex[..., 2]
+    dq1x, dq1y = _roll_grad(q1, dx)
+    dq2x, dq2y = _roll_grad(q2, dx)
+    dxux, dyux = _roll_grad(ux, dx)
+    dxuy, dyuy = _roll_grad(uy, dx)
+    om = 0.5 * (dxuy - dyux)
+    exx, exy = dxux, 0.5 * (dxuy + dyux)
+    s2 = q1 * q1 + q2 * q2
+    r1 = -(ux * dq1x + uy * dq1y) + LAND * q1 * (1 - s2) - 2.0 * om * q2 + lam * exx
+    r2 = -(ux * dq2x + uy * dq2y) + LAND * q2 * (1 - s2) + 2.0 * om * q1 + lam * exy
+    return pack(q1 + dt * r1, q2 + dt * r2)
+
+
+def stage_upd(tex, dt, L):
+    """Per bin: divide by (1 + dt K k^2) (the implicit elastic term; every bin, the k = 0 bin included)."""
+    n = tex.shape[0]
+    kx, ky, _, _ = _bins(n, L)
+    g = 1.0 / (1.0 + dt * KELAS * (kx * kx + ky * ky))
+    return tex * g[..., None]
+
+
+def stage_nl(tex, lim=QLIM):
+    out = tex.copy()
+    for c in (0, 2):
+        v = np.where(np.abs(out[..., c]) < 1e30, out[..., c], 0.0)
+        out[..., c] = np.clip(v, -lim, lim)
+    return out
+
+
+def step_chain(state, dt, zeta, lam, gam, L):
+    """One solver frame through the stages: state texture (q1, 0, q2, 0) to the next state texture."""
+    qh = stage_fwd(state)
+    uh = stage_flow(qh, zeta, gam, L)
+    u = stage_inv_real(uh)
+    r = stage_rhs(u, state, dt, lam, L)
+    rh = stage_fwd(r)
+    return stage_nl(stage_inv_real(stage_upd(rh, dt, L)))
+
+
+def dt_frame(rate, zeta, lam):
+    """The step the stages compute from the Params (spec N8, ceiling 0.2 per Matt 2026-11-27)."""
+    return min(rate, C_CAP / max(zeta * (1.0 + abs(lam)), 1e-9))

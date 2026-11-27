@@ -1,0 +1,95 @@
+// codebox_rhs.gen -- f_nematic stage 6: the real-space right-hand side. 128x128 float32.
+// Mirror: tests/modules/nematic/nematic_mirror.stage_rhs() (and dt_frame()).
+//
+// Inputs: in1 = u (R = ux, B = uy, from the ix stage; the hot inlet), in2 = the held state (from the hold stage), in3 = the noise (from the seed stage).
+// The state q is re-resolved here exactly as the pass stage does (reseed, zero self-heal) rather than read from pass, because a cord fan-out
+// from pass to the DFT chain and to this stage has no guaranteed order; the cold inlets hold last frame's hold output and this frame's noise.
+// Output: q + dt * rhs packed (q1', 0, q2', 0), whose forward DFT divided by (1 + dt K k^2) is the semi-implicit update (the upd stage).
+//   rhs1 = -(ux d_x q1 + uy d_y q1) + A q1 (1 - |q|^2) - 2 om q2 + lam exx
+//   rhs2 = -(ux d_x q2 + uy d_y q2) + A q2 (1 - |q|^2) + 2 om q1 + lam exy       om = (d_x uy - d_y ux) / 2, exx = d_x ux, exy = (d_x uy + d_y ux) / 2
+// All derivatives are periodic central differences, dx = L / N (gradient scheme (b) of plan ADR-3).
+// dt = min(rate, 0.4 / (zeta (1 + |lam|))): the step cap of spec N8 (the 0.2 ceiling is the range of `rate`); the upd stage computes the same dt.
+//   - neighbors are read at integer indices wrapped by wrap() and normalized texel-centre coordinates: the domain is periodic
+//   - the state is resolved at the five stencil points inline (the same four lines per point)
+Param zeta(2);
+Param lam(0);
+Param rate(0.2);
+Param L(64);
+Param reseed(0);
+
+N = 128;
+bx = floor(norm.x * N);
+by = floor(norm.y * N);
+xp = (wrap(bx + 1, 0, N) + 0.5) / N;
+xm = (wrap(bx - 1, 0, N) + 0.5) / N;
+yp = (wrap(by + 1, 0, N) + 0.5) / N;
+ym = (wrap(by - 1, 0, N) + 0.5) / N;
+p0 = vec(norm.x, norm.y);
+pxp = vec(xp, norm.y);
+pxm = vec(xm, norm.y);
+pyp = vec(norm.x, yp);
+pym = vec(norm.x, ym);
+
+// resolved state at the five points: c = centre, a = x+1, b = x-1, c2 = y+1, d = y-1 (comment names only)
+f0x = nearest(in2, p0).x;
+f0z = nearest(in2, p0).z;
+f0x = switch(abs(f0x) < 1e30, f0x, 0);
+f0z = switch(abs(f0z) < 1e30, f0z, 0);
+u0 = max(step(0.5, reseed), switch(abs(f0x) + abs(f0z) == 0, 1, 0));
+q1 = switch(u0 >= 0.5, (nearest(in3, p0).x * 2 - 1) * 0.17320508, f0x);
+q2 = switch(u0 >= 0.5, (nearest(in3, p0).y * 2 - 1) * 0.17320508, f0z);
+
+f1x = nearest(in2, pxp).x;
+f1z = nearest(in2, pxp).z;
+f1x = switch(abs(f1x) < 1e30, f1x, 0);
+f1z = switch(abs(f1z) < 1e30, f1z, 0);
+u1 = max(step(0.5, reseed), switch(abs(f1x) + abs(f1z) == 0, 1, 0));
+q1xp = switch(u1 >= 0.5, (nearest(in3, pxp).x * 2 - 1) * 0.17320508, f1x);
+q2xp = switch(u1 >= 0.5, (nearest(in3, pxp).y * 2 - 1) * 0.17320508, f1z);
+
+f2x = nearest(in2, pxm).x;
+f2z = nearest(in2, pxm).z;
+f2x = switch(abs(f2x) < 1e30, f2x, 0);
+f2z = switch(abs(f2z) < 1e30, f2z, 0);
+u2 = max(step(0.5, reseed), switch(abs(f2x) + abs(f2z) == 0, 1, 0));
+q1xm = switch(u2 >= 0.5, (nearest(in3, pxm).x * 2 - 1) * 0.17320508, f2x);
+q2xm = switch(u2 >= 0.5, (nearest(in3, pxm).y * 2 - 1) * 0.17320508, f2z);
+
+f3x = nearest(in2, pyp).x;
+f3z = nearest(in2, pyp).z;
+f3x = switch(abs(f3x) < 1e30, f3x, 0);
+f3z = switch(abs(f3z) < 1e30, f3z, 0);
+u3 = max(step(0.5, reseed), switch(abs(f3x) + abs(f3z) == 0, 1, 0));
+q1yp = switch(u3 >= 0.5, (nearest(in3, pyp).x * 2 - 1) * 0.17320508, f3x);
+q2yp = switch(u3 >= 0.5, (nearest(in3, pyp).y * 2 - 1) * 0.17320508, f3z);
+
+f4x = nearest(in2, pym).x;
+f4z = nearest(in2, pym).z;
+f4x = switch(abs(f4x) < 1e30, f4x, 0);
+f4z = switch(abs(f4z) < 1e30, f4z, 0);
+u4 = max(step(0.5, reseed), switch(abs(f4x) + abs(f4z) == 0, 1, 0));
+q1ym = switch(u4 >= 0.5, (nearest(in3, pym).x * 2 - 1) * 0.17320508, f4x);
+q2ym = switch(u4 >= 0.5, (nearest(in3, pym).y * 2 - 1) * 0.17320508, f4z);
+
+h2 = 0.5 * N / L;
+dq1x = (q1xp - q1xm) * h2;
+dq1y = (q1yp - q1ym) * h2;
+dq2x = (q2xp - q2xm) * h2;
+dq2y = (q2yp - q2ym) * h2;
+
+ux = nearest(in1, p0).x;
+uy = nearest(in1, p0).z;
+dxux = (nearest(in1, pxp).x - nearest(in1, pxm).x) * h2;
+dyux = (nearest(in1, pyp).x - nearest(in1, pym).x) * h2;
+dxuy = (nearest(in1, pxp).z - nearest(in1, pxm).z) * h2;
+dyuy = (nearest(in1, pyp).z - nearest(in1, pym).z) * h2;
+om = 0.5 * (dxuy - dyux);
+exx = dxux;
+exy = 0.5 * (dxuy + dyux);
+
+s2 = q1 * q1 + q2 * q2;
+r1 = 0 - (ux * dq1x + uy * dq1y) + q1 * (1 - s2) - 2 * om * q2 + lam * exx;
+r2 = 0 - (ux * dq2x + uy * dq2y) + q2 * (1 - s2) + 2 * om * q1 + lam * exy;
+
+dte = min(rate, 0.4 / max(zeta * (1 + abs(lam)), 0.000000001));
+out1 = vec(q1 + dte * r1, 0, q2 + dte * r2, 0);
