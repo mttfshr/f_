@@ -91,10 +91,10 @@ Nothing on inlet 1: four frames, sine, triangle, saw, pulse (duty 0.5), scanned 
 ## Limits and notes
 
 - **No anti-aliasing** in v1: Additive at a high harmonic count and a high `freq` aliases (G17).
-- Additive cost grows with `harmonics` (max 64 sines per pixel per table).
+- Additive cost grows with `harmonics` (max 64 sines per pixel per table). Measured live 2026-11-26 at 1080p: about 1.9 to 2.2 ms per pass in Wavetable mode and Additive 16, 7.7 to 9.2 ms at 64 harmonics; bypassed 0.6 ms (the loops are skipped when `bypass_gate` is on). 512 x 512: 0.3 to 0.4 ms, 1.2 ms at 64. See `.specify/f_wavetable/tasks.md` Cost record.
 - Time comes from `vs_newTime` (`speed`, global `trig_res` reset); not yet seen moving in Max.
 - Sync messages from `vs_sync`, as `vs_wfg_3` (no panel control): `sync_lock` 0 to 3 sets `rotation` to 0, 45, 90, 135 (so it overrides the dial); `time` is a time-division index 0 to 10 that sets `speed` (through `vs_oldTime` and `timediv.txt`); `sync_invert` 1 flips its sign. Wired offline, not seen live.
-- **Accumulate costs two extra full-size float32 passes (`hold`, `step`) that run all the time, Stateless included.** Not measured (the cost report is written, `bench_wavetable_cost.py::test_cost_accumulate_stages`, not run). A seventh pix inlet and the `dual` archetype with a `pix_chain` are first uses; neither has been opened in Max.
+- **Accumulate costs two extra full-size float32 passes (`hold`, `step`) that run all the time, Stateless included.** Measured live 2026-11-26 at 1080p: step and hold each at most 0.73 ms (upper bound), the primary reading the state 1.94 ms. A seventh pix inlet and the `dual` archetype with a `pix_chain` are first uses; neither has been opened in Max.
 - NaN and infinite table texels are contained: the output stays finite and in 0..1.
 
 ## Status

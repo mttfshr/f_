@@ -165,7 +165,8 @@ p = pa - floor(pa);
 kw = clamp(0.5 + pwm * in_pwm, 0.02, 0.98);
 pp = mix(0.5 * p / kw, 0.5 + 0.5 * (p - kw) / (1.0 - kw), step(kw, p));
 pe = clamp(frame_pos + in_pos, 0.0, 1.0);
-nh = floor(clamp(harmonics, 1.0, 64.0));
+// bypassed: no harmonics, so the loops run zero times (the sums fall to 0.5 and the bypass mix hides them)
+nh = floor(clamp(harmonics, 1.0, 64.0)) * (1.0 - step(0.5, bypass_gate));
 tw = max(floor(table_w), 1.0);
 th = max(floor(table_h), 1.0);
 
