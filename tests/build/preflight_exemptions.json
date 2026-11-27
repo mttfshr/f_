@@ -1,0 +1,95 @@
+{
+ "_about": "Preflight exemptions (build/preflight.py, tests/build/test_preflight.py). Per module and check: a non-empty reason and a gate ID that is a row in .specify/gates.md. Only turns a RED into exempt. The test fails on a missing reason, an unknown gate, an unknown check or module, or an exemption whose check now passes (remove it). Only ever shrinks.",
+ "modules": {
+  "f_channel_grader": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_droste": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_hue_processor": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_lens": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_luma_processor": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_mobius": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_ngon": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_sirds": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_stereo": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_tone_curve": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_vf_repulse": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_vf_vortex": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_vf_vortex_multi": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_vf_vorticity": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  },
+  "f_weave": {
+   "bypass": {
+    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
+    "gate": "G-bypass-native"
+   }
+  }
+ }
+}
