@@ -45,12 +45,44 @@ in2..in5 at norm), channel 0. Unconnected mod inlets are all-zero arrays (the bl
 fallback). tableB None models an unconnected second table inlet. `time` is a plain scalar;
 frame-counted time (vs_newTime/vs_sync) lives outside this mirror.
 
+Accumulate mode (User Story 9, PROPOSED 2026-11-26, tasks.md Phase 6; the formulas and the
+order of the two steps are fixed HERE, T081):
+
+  wrapdiff        -- d - floor(d + 0.5): the shortest signed way round the cycle, in
+                     [-0.5, 0.5). The spec writes d - round(d); floor(d + 0.5) is the same
+                     but for the exact tie at +-0.5, which goes the positive way here (a
+                     codebox must use this form, not round(), whose tie rule is unchecked).
+  accum_state     -- a loaded state texture: R the phase, A the load flag 2 * loaded +
+                     (reset gate as last seen), the f_vf_erode idiom. never_written() is
+                     what a texture nothing has written reads in GL: (0, 0, 0, 1), which
+                     decodes as not loaded, gate seen 1.
+  accumulate_step -- in: the held state, the FM texture (the rate input, read at norm),
+                     rate, rate_gain, leak, seed (the `phase` value, wrapped), reset gate.
+                     reseed = not loaded OR the press edge of the gate (gate 1, last seen 0).
+                     On a reseed frame the phase IS the seed (no integration that frame).
+                     Otherwise  phi1 = phi + rate + rate_gain*in_fm ;
+                     phi2 = phi1 + leak*wrapdiff(seed - phi1) ;  phi = fract(phi2).
+                     Non-finite state reads as the seed, a non-finite rate texel as 0, and a
+                     non-finite result as the seed (FR-016). Frame-based: cycles per frame.
+  wavetable_accum -- one frame: accumulate_step, then the ordinary readout with
+                     p = fract(phi + pm*in_pm) in place of the phase field (the FM inlet is
+                     consumed by the step; freq, rotation, fm depth, time are unused), then
+                     PWM, table read, blend, polarity, containment, outlets as `wavetable`.
+                     The seed is `phase` AS READ, not minus phase as in Stateless (noted for
+                     Matt). The module's hold stage adds one frame of loop delay that this
+                     mirror does not model (step then read in the same call); the bench
+                     (T085) decides whether the module shows it.
+
 `bug` values are the mutations the tests must catch:
   "fm_sign"     -- 1 - fm*v (frequency scaled the wrong way),
   "no_wrap"     -- table x indices clamp at the ends instead of wrapping (mod dropped),
   "pwm_sign"    -- knee w = 0.5 - pwm*v_pwm (warp skews the other way),
   "bipolar_off" -- the bipolar 0.5 + 0.5*v menu mapping is missing,
   "out1_copy"   -- outlet 1 copies outlet 0 instead of 1 - out0.
+Accumulate mutations (accumulate_step):
+  "leak_nowrap"       -- leak pulls along the raw difference seed - phi1, not the short way,
+  "no_first_seed"     -- a never-written state is read as phase 0 instead of the seed,
+  "reseed_integrates" -- the reset frame also integrates the rate instead of landing on the seed.
 """
 import numpy as np
 
@@ -171,14 +203,18 @@ def builtin_table(width, height=4):
 def wavetable(out_h, out_w, tableA, tableB, in_pos, in_fm, in_pm, in_pwm,
               freq=6.0, rotation=0.0, position=0.0, blend=0.0, harmonics=16,
               fm=0.0, pm=0.0, pwm=0.0, phase=0.0, time=0.0,
-              mode="wavetable", table_pol="unipolar", bug=None):
-    """One draw. Returns (out0, out1), each (out_h, out_w, 4) float32.
+              mode="wavetable", table_pol="unipolar", bug=None, phi=None):
+    """One draw. With phi given (Accumulate), p = fract(phi + pm*in_pm) replaces the phase
+    field; phi=None is the Stateless module, unchanged. Returns (out0, out1), each (out_h, out_w, 4) float32.
 
     out_h, out_w: the render size (independent of the table dims). tableA: (H, W, 4)
     float32; tableB: same or None (unconnected second table inlet). in_pos, in_fm,
     in_pm, in_pwm: (out_h, out_w) float32, all-zero when unconnected.
     """
-    p = phase_field(out_h, out_w, freq, rotation, phase, time, in_fm, fm, in_pm, pm, bug)
+    if phi is None:
+        p = phase_field(out_h, out_w, freq, rotation, phase, time, in_fm, fm, in_pm, pm, bug)
+    else:
+        p = _fract((phi + F32(pm) * in_pm).astype(F32))
     p2 = pwm_warp(p, in_pwm, pwm, bug)
     pos_eff = np.clip(F32(position) + in_pos, F32(0), F32(1)).astype(F32)
     if mode == "additive":
@@ -199,3 +235,69 @@ def wavetable(out_h, out_w, tableA, tableB, in_pos, in_fm, in_pm, in_pwm,
     alpha = np.ones_like(out0)
     return (np.stack([out0, out0, out0, alpha], axis=-1).astype(F32),
             np.stack([out1, out1, out1, alpha], axis=-1).astype(F32))
+
+
+# ---- Accumulate (User Story 9, proposed) ------------------------------------------------
+
+def wrapdiff(d):
+    """Shortest signed way round the cycle, in [-0.5, 0.5): d - floor(d + 0.5)."""
+    d = np.asarray(d, F32)
+    return (d - np.floor(d + F32(0.5))).astype(F32)
+
+
+def never_written(h, w):
+    """What a GL texture nothing has written reads: (0, 0, 0, 1)."""
+    t = np.zeros((h, w, 4), F32)
+    t[..., 3] = F32(1)
+    return t
+
+
+def accum_state(h, w, phi, gate_seen=0):
+    """A loaded state texture: R the phase, A = 2 (loaded) + the gate as last seen."""
+    t = np.zeros((h, w, 4), F32)
+    t[..., 0] = np.asarray(phi, F32)
+    t[..., 3] = F32(2 + (1 if gate_seen else 0))
+    return t
+
+
+def accumulate_step(state, in_fm, rate=0.0, rate_gain=0.0, leak=0.0, seed=0.0,
+                    reset_gate=0, bug=None):
+    """One frame of the phase accumulator. Returns the new state texture (h, w, 4)."""
+    with np.errstate(all="ignore"):
+        seed_w = F32(F32(seed) - np.floor(F32(seed)))
+        fg = np.clip(np.floor(state[..., 3] + F32(0.5)), 0, 3)
+        loaded = fg >= 1.5
+        prevg = fg - 2 * loaded.astype(F32)
+        gate = F32(1.0) if reset_gate >= 0.5 else F32(0.0)
+        edge = (gate * (F32(1) - prevg)) > F32(0.5)
+        reseed = edge if bug == "no_first_seed" else ((~loaded) | edge)
+        phi = state[..., 0]
+        phi = np.where(np.isfinite(phi), phi, seed_w).astype(F32)
+        r_in = np.where(np.isfinite(in_fm), in_fm, F32(0)).astype(F32)
+        phi1 = (phi + F32(rate) + F32(rate_gain) * r_in).astype(F32)
+        d = (seed_w - phi1).astype(F32)
+        wd = d if bug == "leak_nowrap" else wrapdiff(d)
+        phi2 = (phi1 + F32(leak) * wd).astype(F32)
+        stepped = _fract(phi2)
+        stepped = np.where(np.isfinite(stepped), stepped, seed_w).astype(F32)
+        if bug == "reseed_integrates":
+            on_reseed = _fract((seed_w + F32(rate) + F32(rate_gain) * r_in).astype(F32))
+        else:
+            on_reseed = np.full(stepped.shape, seed_w, F32)
+        new = np.where(reseed, on_reseed, stepped).astype(F32)
+    out = np.zeros(state.shape, F32)
+    out[..., 0] = new
+    out[..., 3] = F32(2) + gate
+    return out
+
+
+def wavetable_accum(out_h, out_w, state, tableA, tableB, in_pos, in_fm, in_pm, in_pwm,
+                    rate=0.0, rate_gain=0.0, leak=0.0, reset_gate=0,
+                    position=0.0, blend=0.0, harmonics=16, pm=0.0, pwm=0.0, phase=0.0,
+                    mode="wavetable", table_pol="unipolar", bug=None):
+    """One Accumulate frame. Returns (new_state, out0, out1)."""
+    new = accumulate_step(state, in_fm, rate, rate_gain, leak, phase, reset_gate, bug)
+    o0, o1 = wavetable(out_h, out_w, tableA, tableB, in_pos, in_fm, in_pm, in_pwm,
+                       position=position, blend=blend, harmonics=harmonics, pm=pm,
+                       pwm=pwm, mode=mode, table_pol=table_pol, phi=new[..., 0])
+    return new, o0, o1

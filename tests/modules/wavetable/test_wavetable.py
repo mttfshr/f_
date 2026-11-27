@@ -13,6 +13,12 @@ chain. Exact ends (clamps, position 0/1, blend ends) use 1e-6, exact identities
 (out1 = 1 - out0) 0.0. The additive multi-harmonic check sums 16 terms in float32 and
 gets 2e-5. The sine-table check interpolates a 128-tap table whose own interpolation
 error is O((pi/128)^2): 1e-3.
+
+Accumulate (User Story 9, proposed; the "US9" section below): state is carried across
+frames in float32 and each step rounds once, so N steps drift by about N * 6e-8; checks
+against float64 closed forms use 1e-5 (N <= 16) for phase, circular so the wrap seam is not
+an error, and 2e-3 for an output read from the 128-tap sine table. Exact decisions (a reset
+lands on the seed, a held gate resets once, a never-written state seeds) use 1e-6.
 """
 import sys
 
@@ -20,7 +26,8 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 import gpu_sim as g  # noqa: E402
-from wavetable_mirror import wavetable, builtin_table  # noqa: E402
+from wavetable_mirror import (wavetable, builtin_table, accumulate_step, accum_state,  # noqa: E402
+                              never_written, wavetable_accum)
 
 N = 32
 
@@ -664,6 +671,198 @@ def test_mutations_are_caught():
         if not v > 1e-3:
             raise AssertionError(f"mutation not detected: {k} (error {v:.3e})")
     print("    ok   fm sign, missing wrap, pwm knee sign, bipolar mapping and out1 copy are each caught")
+
+
+# ---- US9: Accumulate (proposed 2026-11-26) -----------------------------------------------
+# Expected values are closed forms stated in each test (float64), not read from the mirror.
+
+SINE = tex(1, 128)
+SINE[0, :, 0] = (0.5 + 0.5 * np.sin(2 * np.pi * (np.arange(128, dtype=np.float64) + 0.5) / 128)
+                 ).astype(np.float32)
+
+
+def circ(a, b):
+    """Circular distance between phases, float64, in [0, 0.5]."""
+    d = (np.asarray(a, np.float64) - np.asarray(b, np.float64) + 0.5) % 1.0 - 0.5
+    return np.abs(d)
+
+
+def _frames(state, n, in_fm=None, **kw):
+    f = Z() if in_fm is None else in_fm
+    for _ in range(n):
+        state = accumulate_step(state, f, **kw)
+    return state
+
+
+def test_accum_uniform_rate_cycles_the_whole_frame():
+    """US9-1: after a reset frame and N frames at `rate` r with no FM texture, every pixel's
+    phase is fract(seed + N*r) (float64 closed form: 0.2 + 10*0.07 = 0.9) and the output is
+    the table read there: the 128-sine at 0.9 is 0.5 + 0.5*sin(2*pi*0.9). The reset frame
+    itself is the seed (no integration that frame)."""
+    st = never_written(N, N)
+    st, o0, _ = wavetable_accum(N, N, st, SINE, None, Z(), Z(), Z(), Z(),
+                                rate=0.07, leak=0.0, phase=0.2)
+    check("the first (seeding) frame lands on the seed", float(circ(st[..., 0], 0.2).max()), 1e-6)
+    for _ in range(10):
+        st, o0, _ = wavetable_accum(N, N, st, SINE, None, Z(), Z(), Z(), Z(),
+                                    rate=0.07, leak=0.0, phase=0.2)
+    check("phase after 10 frames is fract(0.2 + 10 * 0.07), the same in every pixel",
+          float(circ(st[..., 0], 0.9).max()), 1e-5)
+    want = 0.5 + 0.5 * np.sin(2 * np.pi * 0.9)
+    check("the output is the sine table read at that phase",
+          float(np.abs(o0[..., 0].astype(np.float64) - want).max()), 2e-3)
+
+
+def test_accum_spatial_rate_winds_up_linearly():
+    """US9-2: a rate texture that ramps across x (value v at column x) with rate_gain g makes
+    the phase fract(seed + n*g*v) after n frames, so the number of cycles across the row is
+    n*g*(v_last - v_first) and doubles when n doubles (wind-up). Closed form in the test:
+    v = (i + 0.5)/32, g = 0.5, so 8 frames give 4*(31/32) = 3.875 cycles and 16 give 7.75;
+    the phase step per column stays under half a cycle so the row can be unwrapped."""
+    ramp = ramp_x(N, N)
+    st = accum_state(N, N, 0.0)
+    cyc = {}
+    done = 0
+    for n in (8, 16):
+        st = _frames(st, n - done, in_fm=ramp, rate=0.0, rate_gain=0.5, leak=0.0, seed=0.0)
+        done = n
+        row = st[0, :, 0].astype(np.float64)
+        un = np.unwrap(2 * np.pi * row) / (2 * np.pi)
+        cyc[n] = float(un[-1] - un[0])
+    note("cycles across the row after 8 and 16 frames", cyc)
+    check("8 frames wind 3.875 cycles across the row", abs(cyc[8] - 3.875), 1e-3)
+    check("16 frames wind 7.75 cycles across the row", abs(cyc[16] - 7.75), 1e-3)
+
+
+def _seam_run(bug=None, leak=0.5, n=6):
+    """Phase 0.95, seed 0.05, no rate: the short way is FORWARD across 1.0 to 0.05, a
+    distance of 0.1; the long way runs back through 0.5. Returns the phases per frame."""
+    st = accum_state(N, N, 0.95)
+    out = [st[..., 0].astype(np.float64)]
+    for _ in range(n):
+        st = accumulate_step(st, Z(), rate=0.0, rate_gain=0.0, leak=leak, seed=0.05, bug=bug)
+        out.append(st[..., 0].astype(np.float64))
+    return out
+
+
+def test_accum_leak_takes_the_short_way_round():
+    """US9-3: leak 0.5 from phase 0.95 toward seed 0.05 closes the 0.1 gap (forward across
+    the seam) by half each frame: the circular distance to the seed after k frames is
+    0.1 * 0.5**k. Every phase on the way lies within 0.05 of 0.0 (the arc 0.95..1.05); the
+    long way round would pass through 0.5."""
+    ph = _seam_run()
+    worst = max(float(np.abs(circ(ph[k], 0.05) - 0.1 * 0.5 ** k).max()) for k in range(len(ph)))
+    check("distance to the seed halves each frame", worst, 1e-6)
+    off_arc = max(float(circ(p, 0.0).max()) for p in ph)
+    check("the path stays on the short arc across the seam", max(0.0, off_arc - 0.05), 1e-6)
+
+
+def test_accum_leak_ends_snap_and_hold():
+    """US9-3, ends: leak 1 puts every pixel on the seed in one frame; leak 0 leaves the
+    phase untouched (rate 0)."""
+    ramp = ramp_x(N, N)
+    snap = accumulate_step(accum_state(N, N, ramp), Z(), leak=1.0, seed=0.3)
+    check("leak 1 lands on the seed", float(circ(snap[..., 0], 0.3).max()), 1e-6)
+    hold = accumulate_step(accum_state(N, N, ramp), Z(), leak=0.0, seed=0.3)
+    check("leak 0 holds the phase", float(np.abs(hold[..., 0] - ramp).max()), 0.0)
+
+
+def test_accum_reset_is_a_press_edge():
+    """US9-4: a press (gate 1, last seen 0) puts every pixel on the seed on that frame, with
+    no integration; held, the next frame integrates again (resets once); released and
+    pressed again resets again. Flag bookkeeping: A = 2 + the gate as last seen."""
+    st = accum_state(N, N, 0.3, gate_seen=0)
+    kw = dict(rate=0.1, leak=0.0, seed=0.6)
+    st = accumulate_step(st, Z(), reset_gate=1, **kw)
+    check("press: every pixel on the seed", float(circ(st[..., 0], 0.6).max()), 1e-6)
+    check("press: flag is loaded + gate seen", float(np.abs(st[..., 3] - 3.0).max()), 0.0)
+    st = accumulate_step(st, Z(), reset_gate=1, **kw)
+    check("held: no second reset, the rate integrates (0.6 + 0.1)",
+          float(circ(st[..., 0], 0.7).max()), 1e-6)
+    st = accumulate_step(st, Z(), reset_gate=0, **kw)
+    check("released: integrates (0.8) and the flag drops the gate",
+          max(float(circ(st[..., 0], 0.8).max()), float(np.abs(st[..., 3] - 2.0).max())), 1e-6)
+    st = accumulate_step(st, Z(), reset_gate=1, **kw)
+    check("pressed again: back on the seed", float(circ(st[..., 0], 0.6).max()), 1e-6)
+
+
+def test_accum_first_frame_seeds_a_never_written_state():
+    """US9-5: a texture nothing has written reads (0, 0, 0, 1); the first frame must put the
+    phase on the seed, not on 0 and not on garbage. A seed outside 0..1 is wrapped (1.25 is
+    0.25). The first frame does not integrate the rate."""
+    st = accumulate_step(never_written(N, N), Z(), rate=0.1, rate_gain=0.0, leak=0.0, seed=0.37)
+    check("a never-written state seeds to 0.37", float(circ(st[..., 0], 0.37).max()), 1e-6)
+    st = accumulate_step(never_written(N, N), Z(), rate=0.1, leak=0.0, seed=1.25)
+    check("a seed of 1.25 wraps to 0.25", float(circ(st[..., 0], 0.25).max()), 1e-6)
+
+
+def test_accum_nonfinite_is_contained():
+    """FR-016: NaN, infinite and huge rate texels, and a NaN or infinite state, leave the phase
+    finite and in [0, 1) and the output finite and in 0..1. Expected: finiteness and range,
+    not values."""
+    bad = Z()
+    bad[0, 0] = np.nan
+    bad[1, 1] = np.inf
+    bad[2, 2] = -np.inf
+    bad[3, 3] = np.float32(1e30)
+    st = accum_state(N, N, 0.5)
+    st[4, 4, 0] = np.nan
+    st[5, 5, 0] = np.inf
+    new, o0, o1 = wavetable_accum(N, N, st, SINE, None, Z(), bad, Z(), Z(),
+                                  rate=0.01, rate_gain=1.0, leak=0.1, phase=0.2)
+    phi = new[..., 0]
+    check("phase is finite", 0.0 if np.isfinite(phi).all() else 1.0, 0.0)
+    check("phase stays in [0, 1)", float(max(0.0, -float(phi.min()), float(phi.max()) - (1 - 1e-7))), 1e-6)
+    ok = np.isfinite(o0).all() and np.isfinite(o1).all() and o0.min() >= 0 and o0.max() <= 1
+    check("the output is finite and within 0..1", 0.0 if ok else 1.0, 0.0)
+
+
+def test_accum_readout_keeps_pm_and_additive():
+    """US9-6 (the readout is the ordinary one): a flat state at phase 0.25 with pm 1 and a
+    constant PM texture 0.1 is read at 0.35, so the sine table gives 0.5 + 0.5*sin(2*pi*0.35);
+    Additive with texel 0 = 1 (one harmonic, normalized by its amplitude) gives
+    0.5 + 0.5*sin(2*pi*phi) at the state's phase, exactly 1.0 at 0.25."""
+    st = accum_state(N, N, 0.25)
+    _, o0, _ = wavetable_accum(N, N, st, SINE, None, Z(), Z(), const_field(N, N, 0.1), Z(),
+                               rate=0.0, leak=0.0, phase=0.25, pm=1.0)
+    want = 0.5 + 0.5 * np.sin(2 * np.pi * 0.35)
+    check("PM offsets the read of the held phase",
+          float(np.abs(o0[..., 0].astype(np.float64) - want).max()), 2e-3)
+    t = tex(1, 4)
+    t[0, 0, 0] = np.float32(1)
+    _, a0, _ = wavetable_accum(N, N, st, t, None, Z(), Z(), Z(), Z(), rate=0.0, leak=0.0,
+                               phase=0.25, mode="additive", harmonics=4)
+    check("Additive reads the accumulated phase (sine crest at 0.25)",
+          float(np.abs(a0[..., 0].astype(np.float64) - 1.0).max()), 1e-5)
+
+
+def _accum_seam_err(bug=None):
+    ph = _seam_run(bug)
+    return max(0.0, max(float(circ(p, 0.0).max()) for p in ph) - 0.05)
+
+
+def _accum_first_err(bug=None):
+    st = accumulate_step(never_written(N, N), Z(), rate=0.1, leak=0.0, seed=0.37, bug=bug)
+    return float(circ(st[..., 0], 0.37).max())
+
+
+def _accum_reset_err(bug=None):
+    st = accumulate_step(accum_state(N, N, 0.3), Z(), rate=0.1, leak=0.0, seed=0.6,
+                         reset_gate=1, bug=bug)
+    return float(circ(st[..., 0], 0.6).max())
+
+
+def test_accum_mutations_are_caught():
+    real = [_accum_seam_err(), _accum_first_err(), _accum_reset_err()]
+    assert max(real) < 1e-6, f"the real mirror must pass the same checks: {real}"
+    bad = {"leak_nowrap": _accum_seam_err("leak_nowrap"),
+           "no_first_seed": _accum_first_err("no_first_seed"),
+           "reseed_integrates": _accum_reset_err("reseed_integrates")}
+    for k, v in bad.items():
+        note(f"mutation '{k}' worst error", v)
+        if not v > 1e-3:
+            raise AssertionError(f"mutation not detected: {k} (error {v:.3e})")
+    print("    ok   a raw (long-way) leak, an unseeded first frame and an integrating reset are each caught")
 
 
 if __name__ == "__main__":

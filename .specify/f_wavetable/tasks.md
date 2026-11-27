@@ -188,7 +188,7 @@ Written offline by Claude from a design chat with Matt, 2026-11-26. **Nothing bu
 
 ```
 phi1 = phi + rate + rate_gain * in_fm          rate in cycles per frame; in_fm 0 when unconnected
-phi2 = phi1 + leak * wrapdiff(seed - phi1)     wrapdiff(d) = d - round(d), in [-0.5, 0.5]; seed = phase
+phi2 = phi1 + leak * wrapdiff(seed - phi1)     wrapdiff(d) = d - floor(d + 0.5), in [-0.5, 0.5); seed = phase (as read)
 phi  = fract(phi2)                             float32 state, one texture at the render size: R phase, A load flag
 read = fract(phi + pm * in_pm), then the existing PWM warp and table read (Wavetable or Additive)
 ```
@@ -198,7 +198,7 @@ Parameter names and ranges are PROVISIONAL (set at the first look): `phase_mode`
 **Tasks**
 
 - [x] T080 [US9] Spec: User Story 9, FR-013 to FR-016, Out of Scope note. WRITTEN 2026-11-26 (Claude, offline, `spec.md`). Edge cases still to add under T081.
-- [ ] T081 [US9] Mirror and tests (offline, free to run, one named test, `-q`): add the accumulate step and readout to `tests/modules/wavetable/wavetable_mirror.py` (float32 NumPy, state carried) and tests in `test_wavetable.py`: uniform rate advances `rate` per frame; a spatial rate makes the phase gradient grow linearly; leak converges to the seed and crosses the seam the short way (0.95 to seed 0.05); leak 1 snaps; reset restores the seed; first frame seeds; non-finite rate and state stay finite; Stateless unchanged (the existing 28 still pass). Fix the order of the two steps here and note it in the Formulas block.
+- [x] T081 [US9] Mirror and tests (offline, Claude, 2026-11-26): `accumulate_step`, `wavetable_accum`, `wrapdiff`, `accum_state`, `never_written` in `tests/modules/wavetable/wavetable_mirror.py` (and `phi=` on `wavetable()`; Stateless untouched); 9 new tests in `test_wavetable.py` under "US9": uniform rate cycles the frame, spatial rate winds up linearly (3.875 and 7.75 cycles), leak takes the short way across the seam, leak 0 and 1, reset is a press edge, never-written state seeds, non-finite contained, PM and Additive readout, three mutations caught (`leak_nowrap`, `no_first_seed`, `reseed_integrates`). Result 37/37 = the old 28 + 9 (`tests/logs/20261126-201759-offline.log`). Order fixed: a reseed frame (never loaded, or the reset press edge) lands on the seed with no integration; otherwise integrate, then leak, then `fract`. NOT checked: the codebox (none yet), the one frame of loop delay the module's hold stage will add (T085), mutation checks beyond the three listed.
 - [ ] T082 [US9] Design (offline): the inlet budget and stage split. The current codebox already has six inlets (table A, B, position, FM, PM, PWM), and Accumulate needs the state at the readout; the step stage needs the held state and FM. Decide which inlet the state shares (FM is consumed in the step stage in Accumulate, so its readout slot is free there; that needs a switch in Stateless), the `hold` and `step` stages, `render_dim` `atlas_stages`, `draw_triggers`, and that bypass keeps the state running. Read first: `docs/f-reference/f_vf_erode.md` (state atlas, hold, load), `f_vf_lbm.md` (one hot inlet), `jit-gen-codebox`. Record in `plan.md`. The inlet-sharing idea is INFERRED, not checked.
 - [ ] T083 [US9] Codebox and definition: step stage and hold stage, readout from the state, `phase_mode`, `rate`, `rate_gain`, `leak`, `reset_gate`; rebuild and drift-check. Needs T081 and T082.
 - [ ] T084 [US9] [MATT] Panel: which Stateless controls (`freq`, `rotation`, `speed`, the sync messages) hide or stay in Accumulate, and where the four new controls go. Apply `vsynth-bpatcher` `references/parameters-and-ui.md` "Widget roles and panel layout" and say which rule decides each control; see `G-ui-density`.
@@ -253,3 +253,5 @@ T051 closed: `speed` is in Hz (Matt, 2026-11-25). No open tasks left on f_waveta
 ## Reopened (2026-11-26, Claude offline, Matt's go)
 
 Moved back from `.specify/stable/f_wavetable/` to `.specify/f_wavetable/` for Phase 6 (Accumulate). Phases 0 to 5 stay as recorded above (the earlier lines that name `stable/` are history). README row unchanged; the Stateless behavior is not touched until T083. Nothing built and no test or bench run this session.
+
+T081 done 2026-11-26 (Claude, offline; Matt's go; the wavetable test run once, `-q`, 37/37). Two points for Matt, both his to reverse: (1) DECIDED, keep as read (Matt, 2026-11-26): the seed is `phase` as read, whereas Stateless subtracts `phase` (the pattern shifts +x); in Accumulate a `phase` of 0.25 starts every pixel reading the table at 0.25. (2) `wrapdiff` uses `d - floor(d + 0.5)`, not `round`, so the exact half-cycle tie goes the positive way; the codebox must copy this form.
