@@ -107,6 +107,11 @@ BYPASS_EXPECT = {
     "f_stipple": {1: IN1, 2: IN1, 3: IN1},              # dual: the source when connected, black when not
     "f_grain": {1: IN1, 2: IN1, 3: IN1},                # dual: the source when connected, black when not
     "f_vf_lbm": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},   # producer: bypass_gate = neutral vecfield (the solver keeps running)
+    "f_nematic": {                                      # generator, no texture input: neutral per outlet (spec N17)
+        1: ("const", (0.0, 0.5, 0.0, 1.0), 1e-6),       # raw tensor: the neutral (zero) tensor, NOT black (f_tensor_type.md rule 5)
+        2: ("const", (0.5, 0.5, 0.0, 0.0), 1e-6),       # packed tensor: neutral
+        3: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6),       # schlieren: black, A = 1
+    },
     "f_ks": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},  # generator: bypass_gate = black, A=1 (the solver keeps running)
     "f_wc": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},  # generator: bypass_gate = black, A=1 (the solver keeps running)
     "f_vf_ch": {                                # producer: bypass_gate on enc, both outlets neutral (G5); the solver keeps running
