@@ -186,8 +186,9 @@ not a 32-bit texture). Packed outlet from the same tensor, decoded as the doc's 
 - **Q3 (trace):** a constant trace makes cores read as isotropic (coherence 0), not absent. A trace
   equal to S would make `f_tf_glyph` drop them. Not tested in a consumer.
 - **Q4 (cores):** at the observed 1.2 defects per 100 core areas, cores are a visible fraction of
-  the picture (see `fig3_schlieren.png`: dark brushes meet at each core); whether it reads as feature
-  or flaw is a live look for Matt.
+  the picture (see `fig3_schlieren.png`: dark brushes meet at each core); Matt looked at `fig3` on 2026-11-27
+  (offline image, not in Max) and said the cores look fine, so treat them as a feature for now. Decisions the
+  same day: level C goes to a spec; the γ/η sweep is deferred until after the spec.
 
 A schlieren look needs no extra state: crossed-polarizer intensity weighted by S² is
 `(q2 cos 2φp − q1 sin 2φp)²`, a polynomial of the two components (`fig3` is exactly that).
