@@ -674,6 +674,12 @@ placeholders.
 
 ## Scratchpad & catch-all
 
+- **[f_splitscreen.md](f_splitscreen.md)** ⚪ — Captured 2026-11-27. Split the frame with one
+  or two lines (Rect: X, Y or both; Angle: lines at degrees) and show up to four textures,
+  one per region; split positions are live params. Composite plus packed RGBA region mask.
+  Nothing overlaps in the inventory; `tr.gridwipe` is the closest jit.fx (two inputs). Decided
+  2026-11-27: radial = wedges and ring, Reveal and Fit both, name accepted. Open: UV vs screen
+  angle, Fit for wedge/ring. Not built or specced.
 - **[scratchpad.md](scratchpad.md)** 🔵 — Loose threads not yet graduated to
   their own file: `f_chladni_audio` spectral normalization, `f_mobius`
   performance-gap complaint, a `f_moire` concept (discovered as an
