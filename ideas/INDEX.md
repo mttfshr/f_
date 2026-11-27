@@ -646,6 +646,29 @@ placeholders.
 - **[f_ca.md](f_ca.md)** ⚪ — Discrete cellular automata generator with a rule menu (Life,
   Ising, forest fire, river growth network). No automaton exists in f_ today; needs a
   per-frame random source (the river rule does not).
+- **[f_cgl.md](f_cgl.md)** ⚪ — Complex Ginzburg–Landau generator, the parent equation of `f_ks`:
+  spiral waves and defect turbulence that never settle, phase to hue, amplitude to luma.
+  Also parks the rest of the pattern-forming shortlist (excitable media, Gray–Scott,
+  Swift–Hohenberg). Concept only, 2026-11-27.
+- **[phenomena_survey.md](phenomena_survey.md)** ⚪ — Survey of other phenomena f_ could emulate or
+  model beyond `f_ks` (waves and interference, fluids, growth, defects and coarsening, criticality,
+  morphogenesis, chaotic circuits), with the analog-video-to-dynamical-systems framing. All from
+  memory, 2026-11-27.
+- **[media_artifacts_map.md](media_artifacts_map.md)** 🔵 — Map of screen and media artifacts as a signal path
+  (capture, encode, compress, store, transmit, display, re-capture), with an inherent / wear / fault split.
+  Parallel to `optics_map.md`; places datamosh (`f_mosh`), VHS, CRT and corruption looks. Framing note, all
+  from memory, 2026-11-27.
+- **[f_nematic.md](f_nematic.md)** ⚪ — Oriented-texture generator that outputs a tensor: a nematic
+  liquid-crystal field with ±1/2 defects, three levels (kinematic defect field, relaxational Q-tensor,
+  active nematic with flow), schlieren look. The first emergent tensor source (the `f_tf_backlog`
+  producers are all derived or authored). Concept only, 2026-11-27.
+- **[f_solver_outlets.md](f_solver_outlets.md)** 🔵 — Design sketch: one solver handing downstream modules
+  several faces of its state (look, exact vecfield, tensor, hue, mask), when an extra outlet earns its
+  place, and a per-candidate outlet list. Not a rule. 2026-11-27.
+- **[axes_of_investigation.md](axes_of_investigation.md)** 🔵 — A lens, explicitly not a rule, for finding new
+  things to explore: eight phenomenological axes (source of structure, world-to-percept chain stage, state,
+  coupling, dial type, fidelity, driver, overlay vs system) with rough module placement and open prompts.
+  Interpretive, 2026-11-27.
 - **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty, change-gating and
   band-pass for plain textures (`f_tf_smooth` is tensor-only). Check core Vsynth overlap
   first.
