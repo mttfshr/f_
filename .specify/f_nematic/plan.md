@@ -4,7 +4,7 @@
 **Spec**: .specify/f_nematic/spec.md · **Tasks**: tasks.md · **Idea note**: ideas/f_nematic.md
 
 Written offline by Claude from the spec and the spike. **Every Decision N1 to N22 in the spec is
-UNCONFIRMED; this plan builds on the recommendations and says "recommended" where it relies on one.**
+accepted by Matt wholesale in chat 2026-11-27 as recommended (subject to Phase 0 findings; N13 to N15 still need his Phase 2 look); this plan builds on the recommendations and says "recommended" where it relies on one.**
 Nothing was run in Max or on a GPU. The stage chain below is **inferred** (read from the `f_ks` and
 `f_vf_fluid` codeboxes, not built).
 
