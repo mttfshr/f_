@@ -66,6 +66,7 @@ DATA = {
     "bench_vf_ch": _MACHINERY + ["src/f_vf_ch/codebox_*.gen"],
     "bench_vf_ch_module": _MODULE_BENCH + ["package/patchers/f_vf_ch.maxpat", "src/f_vf_ch/codebox_*.gen"],
     "bench_ks_module": _MODULE_BENCH + ["package/patchers/f_ks.maxpat", "src/f_ks/codebox_*.gen"],
+    "bench_cgl_module": _MODULE_BENCH + ["package/patchers/f_cgl.maxpat", "src/f_cgl/codebox_*.gen"],
     "bench_wave_field": _MACHINERY + ["src/f_wave_field/codebox_*.gen"],
     "bench_wave_field_module": _MODULE_BENCH + ["package/patchers/f_wave_field.maxpat", "src/f_wave_field/codebox_*.gen"],
     "bench_separate": _MACHINERY + ["src/f_separate/codebox_*.gen"],
