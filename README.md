@@ -31,6 +31,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
 | `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
+| `f_nematic` | ⚠ Unverified. Oriented-texture generator with tensor outlets (raw, packed, schlieren); level A defects only |
 | `f_wc` | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it |
 | `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
 | `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
@@ -200,6 +201,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_crossover | unbuilt | | | f_crossover | stub 2026-11-25: no demo uses this patcher |
 | demo_dynamics | unbuilt | | | f_dynamics | stub 2026-11-25: no demo uses this patcher |
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
+| demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_util_vary_row | unbuilt | | | f_util_vary_row | stub 2026-11-21: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
