@@ -673,6 +673,18 @@ placeholders.
   solver, 234 presets as data): what it covers, overlap with f_, and a `PDE` menu section that would move
   `f_ks`, `f_wc`, `f_vf_ch` and `f_wave_field`, with curated candidates (Gray-Scott, excitable, Turing
   kinetics, Swift-Hohenberg, CGL). Offline read, 2026-11-27.
+- **[f_gs.md](f_gs.md)** ⚪ — Gray-Scott generator: spots, worms, mazes, gliders; regime menu from the Pearson
+  map, a texture-driven feed/kill map. Equations observed in VisualPDE, rest inferred. 2026-11-28.
+- **[f_swift.md](f_swift.md)** ⚪ — Swift-Hohenberg generator: stripes, hexagons, localized patches; spectral,
+  likely reuses the `f_ks` and `f_cgl` stepper; maybe a mode of `f_ks`. 2026-11-28.
+- **[f_excitable.md](f_excitable.md)** ⚪ — Excitable-media generator (FitzHugh-Nagumo and Barkley forms):
+  waves, spirals, stimulus inlet; overlaps `f_cgl` and `f_wc`. 2026-11-28.
+- **[f_turing.md](f_turing.md)** ⚪ — Turing kinetics menu (Brusselator, Gierer-Meinhardt, Schnakenberg) on the
+  `f_gs` stepper; a `Dv / Du` ratio dial. 2026-11-28.
+- **[f_perona.md](f_perona.md)** ⚪ — Perona-Malik edge-preserving diffusion filter, the one PDE candidate that
+  processes an image; overlap with Kuwahara and `f_tf_aniso_blur` unchecked. 2026-11-28.
+- **[f_rd_stepper_spike.md](f_rd_stepper_spike.md)** 🔵 — Spike plan: can a real-space explicit PDE stepper run
+  in a pix chain at 256²? Gates the Gray-Scott, excitable and Turing notes; stop rule 4 ms. Not run. 2026-11-28.
 - **[axes_of_investigation.md](axes_of_investigation.md)** 🔵 — A lens, explicitly not a rule, for finding new
   things to explore: eight phenomenological axes (source of structure, world-to-percept chain stage, state,
   coupling, dial type, fidelity, driver, overlay vs system) with rough module placement and open prompts.

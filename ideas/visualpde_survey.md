@@ -42,42 +42,34 @@ out, not observed. The clone was read in part: `README.md`, `llm-context/what-ca
 | Ecology and epidemics | cyclic competition (RPSLS), Keller-Segel, Klausmeier, forest fires, mask and covid models | none; probably out of scope for a texture library [inferred] |
 | Dynamical systems | Lorenz, Duffing, Van der Pol, synchroRotors | none (`ideas/entrainment.md` is nearby) |
 
-## Where a PDE menu section lands
+## Where a PDE menu section landed
 
-Matt's answers, 2026-11-27: a `PDE` section **means moving existing modules** into it, and the new
-modules are **curated and named**, not one generic solver.
+Done 2026-11-27 (Matt's go; commits `f940ecd`, `87bf5c9`): a `PDE` category after Patterns holds
+Cahn-Hilliard (`f_vf_ch`), Complex Ginzburg-Landau (`f_cgl`, built the same day), Fluid (`f_vf_fluid`),
+Kuramoto-Sivashinsky, Lattice Boltzmann (`f_vf_lbm`), Nematic, Wave Field and Wilson-Cowan. `f_vf_lk` and
+`f_vf_vorticity` stayed in ∇ Fields (an analyzer and an effect, not solvers). Not yet looked at in Max.
+A new module in this family is placed in PDE by default (`menu.py`, README table, regenerated menu and
+launcher). Decisions still Matt's under `G-menu`.
 
-- **Candidates to move** (the move itself is a `G-menu` decision recorded here, not yet done):
-  `f_ks` and `f_wc` from Patterns; `f_vf_ch` from ∇ Fields; `f_wave_field` from ∇ Fields. The last two
-  carry vecfield outlets, so see the rule below before moving them.
-- **Menu rule that bites:** in `menu.py`, a category whose label starts with a mark (a nabla, "Tensor")
-  is colored by it and holds only that kind. A plain `PDE` label has no mark, so `V` modules may sit in
-  it, and the tie-bar dots keep showing the kind (`menu.py` docstring, per the docs, not re-verified).
-- **README Patches table:** category labels and membership must match it in the same order
-  (`generate_menu.py --check`, `generate_launch.py`). A move is therefore menu.py plus README plus a
-  regenerated `f_Launch`.
-- **Not yet decided:** the label (`PDE`, `Pattern PDEs`, `Dynamics`), whether `f_wave_field` and
-  `f_vf_ch` really belong there rather than staying with ∇ Fields, and whether Patterns keeps the
-  non-PDE generators (Chladni, Grain, Masonry, Ngon, Quasi, Seeds, Stipple, Wavetable, Weave, LFO).
+## Candidate named modules (Matt: curated and named, 2026-11-27; promoted to notes 2026-11-28)
 
-## Candidate named modules (all concept, none specified)
+Ranked 2026-11-28; `f_cgl` is built and off the list.
 
-Order is my lean, by gap size and how well the state drives f_'s other families.
-
-| Candidate | Source preset | State | Why it earns a place | Notes |
+| # | Candidate | Note | State | Why here |
 |---|---|---|---|---|
-| `f_gs` (Gray-Scott) | GrayScott, Pearson regimes | 2 scalars | Spots, worms, gliders, mitosis: the most recognizable RD look; a regime menu (Pearson letters) replaces tuning `a`, `b` | Explicit stencil, many substeps per frame **[inferred]**; the hardest case for float32 stability is small `dt` at large `D` |
-| `f_fhn` or `f_excitable` | FitzHugh-Nagumo, spirals | 2 scalars | Waves that annihilate and form spirals; reacts to an input texture as a stimulus (the Wilson-Cowan pulse inlet is the precedent) | Overlaps `f_wc` in character; decide whether `f_wc` stays a distinct form-constant module |
-| `f_turing` | Brusselator, Gierer-Meinhardt, Schnakenberg | 2 scalars | One module with a kinetics menu for the classic activator-inhibitor family, since they share a stepper | A menu inside one named module is still "curated" |
-| `f_sh` (Swift-Hohenberg) | swiftHohenberg, localised | 1 scalar | Stripes, hexagons, localized patterns; slow envelope under KS and CGL | Fourth-order: spectral like `f_ks`, so it could share `f_ks`'s stepper **[inferred]** |
-| `f_cgl` | complexGinzburgLandau, Sofya presets | complex (2 scalars) | Already specified (`f_cgl.md`, spike merged); VisualPDE gives a verified rotation-matrix form and a regime table to cross-check the NumPy spike | The Sofya chaos preset is a ready regime to compare against |
+| 0 | stepper feasibility spike | [f_rd_stepper_spike.md](f_rd_stepper_spike.md) | plan | gates items 1, 3, 4: can a real-space explicit stepper run in a pix chain |
+| 1 | `f_gs` Gray-Scott | [f_gs.md](f_gs.md) | concept | biggest gap, most recognizable RD look; texture-driven parameter map |
+| 2 | `f_swift` Swift-Hohenberg | [f_swift.md](f_swift.md) | concept | cheapest: spectral, same kind of solver as `f_ks` and `f_cgl` (inferred); maybe a mode of `f_ks` |
+| 3 | `f_excitable` | [f_excitable.md](f_excitable.md) | concept | spirals and a stimulus inlet, but `f_cgl` and `f_wc` overlap |
+| 4 | `f_turing` kinetics | [f_turing.md](f_turing.md) | concept | close to Gray-Scott; probably a menu on the `f_gs` stepper |
+| - | `f_perona` | [f_perona.md](f_perona.md) | concept | an image processor, not a generator; overlap (Kuwahara, `f_tf_aniso_blur`) unchecked |
 
-Overlaps with `f_ks`, `f_wave_field` and `f_vf_ch` are by solver method: those three are spectral;
-VisualPDE is real-space finite difference. Neither is better for every case: spectral handles the
-stiff fourth-order terms (KS, SH, CH), explicit real-space handles reaction kinetics with
-nonlinear, spatially varying terms. A real-space stepper for `f_gs` and `f_fhn` is a new solver
-class in the library **[inferred]**; check `docs/max-reference/temporal_synthesis_architecture.md`
-before scoping it.
+Overlaps with `f_ks`, `f_wave_field` and `f_vf_ch` are by solver method: those are spectral; VisualPDE is
+real-space finite difference. Neither is better for every case: spectral handles the stiff fourth-order
+terms (KS, SH, CH), explicit real-space handles reaction kinetics with nonlinear, spatially varying terms.
+A real-space stepper is a new solver class in the library **[inferred]**; the spike note says how to
+find out. `f_vf_fluid` and `f_vf_lbm` are real-space solvers already in the library; how they step was
+not read.
 
 ## Outlets
 
@@ -105,7 +97,7 @@ emergent tensor source.
 
 ## Gates touched
 
-- `G-menu` (Matt's menu redesign): a PDE section means moving four existing modules; not done.
+- `G-menu` (Matt's menu redesign): the PDE section is in `menu.py`; the row is not updated.
 - `P-pattern-gen` (generators near `f_ks`): this note adds RD, excitable and Swift-Hohenberg
   candidates to the shortlist `f_cgl.md` parked. Exact tripwire text was truncated when read; not
   reconciled beyond that.
