@@ -50,7 +50,6 @@ CATEGORIES = [
         ("Grain", "grain", N),
         ("LFO", "lfo", N),
         ("Masonry", "masonry", N),
-        ("Nematic", "nematic", T),       # placed by Claude 2026-11-27 (Phase 1, spec N19: Patterns beside Kuramoto-Sivashinsky); G-menu is Matt's to move
         ("Ngon", "ngon", N),
         ("Quasi", "quasi", V),
         ("Seeds", "vf_seeds", V),
@@ -60,11 +59,14 @@ CATEGORIES = [
     ]),
     # PDE: generators and fields whose state is the solution of a PDE.  Created 2026-11-27 on Matt's go
     # (ideas/visualpde_survey.md): holds f_ks and f_wc (from Patterns), f_cgl (placed in Patterns the same day),
-    # f_vf_ch and f_wave_field (from ∇ Fields).  f_nematic stays in Patterns for now (a tensor source; Matt decides).
+    # f_vf_ch and f_wave_field (from ∇ Fields).  f_nematic moved in from Patterns the same day (Matt), and f_vf_fluid and f_vf_lbm (fluid solvers; Matt 2026-11-27).
     ("PDE", [
         ("Cahn-Hilliard", "vf_ch", V),
         ("Complex Ginzburg-Landau", "cgl", V),
+        ("Fluid", "vf_fluid", V),
         ("Kuramoto-Sivashinsky", "ks", N),
+        ("Lattice Boltzmann", "vf_lbm", V),
+        ("Nematic", "nematic", T),
         ("Wave Field", "wave_field", V),
         ("Wilson-Cowan", "wc", N),
     ]),
@@ -89,8 +91,6 @@ CATEGORIES = [
     ]),
     ("\u2207 Fields", [
         ("Flow", "vf_flow", V),
-        ("Fluid", "vf_fluid", V),
-        ("Lattice Boltzmann", "vf_lbm", V),
         ("Lucas Kanade", "vf_lk", V),
         ("Repulse", "vf_repulse", V),
         ("Vortex", "vf_vortex", V),

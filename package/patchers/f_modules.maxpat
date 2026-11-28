@@ -237,7 +237,6 @@
                                 "Grain",
                                 "LFO",
                                 "Masonry",
-                                "Nematic \u24c9",
                                 "Ngon",
                                 "Quasi \u2207",
                                 "Seeds \u2207",
@@ -250,7 +249,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 10,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -285,7 +284,6 @@
                                 "grain",
                                 "lfo",
                                 "masonry",
-                                "nematic",
                                 "ngon",
                                 "quasi",
                                 "vf_seeds",
@@ -298,7 +296,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 10,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -399,7 +397,10 @@
                             "parameter_enum": [
                                 "Cahn-Hilliard \u2207",
                                 "Complex Ginzburg-Landau \u2207",
+                                "Fluid \u2207",
                                 "Kuramoto-Sivashinsky",
+                                "Lattice Boltzmann \u2207",
+                                "Nematic \u24c9",
                                 "Wave Field \u2207",
                                 "Wilson-Cowan"
                             ],
@@ -408,7 +409,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_1_disp",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -441,7 +442,10 @@
                             "parameter_enum": [
                                 "vf_ch",
                                 "cgl",
+                                "vf_fluid",
                                 "ks",
+                                "vf_lbm",
+                                "nematic",
                                 "wave_field",
                                 "wc"
                             ],
@@ -450,7 +454,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_1_file",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -864,8 +868,6 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Flow \u2207",
-                                "Fluid \u2207",
-                                "Lattice Boltzmann \u2207",
                                 "Lucas Kanade \u2207",
                                 "Repulse \u2207",
                                 "Vortex \u2207",
@@ -877,7 +879,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_4_disp",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 5,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -909,8 +911,6 @@
                         "valueof": {
                             "parameter_enum": [
                                 "vf_flow",
-                                "vf_fluid",
-                                "vf_lbm",
                                 "vf_lk",
                                 "vf_repulse",
                                 "vf_vortex",
@@ -922,7 +922,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_4_file",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 5,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
