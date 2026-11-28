@@ -34,3 +34,6 @@ archive/
 
 # Claude Code: personal, per-machine settings (the shared ones are .claude/settings.json)
 .claude/settings.local.json
+
+# generated review dashboard (build/generate_dashboard.py)
+/DASHBOARD.html
