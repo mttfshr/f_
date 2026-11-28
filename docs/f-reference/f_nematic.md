@@ -104,6 +104,22 @@ The quench: uniform noise, standard deviation 0.1 per component (half-width 0.1 
 
 ---
 
+## Cost
+
+ms per pass of each shipped codebox on the bench (Matt's go 2026-11-27, `tests/logs/20261127-161148-bench.log`). **Nearly every row is an UPPER BOUND at the bench's own per-frame floor**, not a resolved cost: the pass fits inside the CPU overhead. Only the 512 x 512 DFT pass resolved.
+
+| Stage | 128 x 128 | 256 x 256 | 512 x 512 |
+|---|---|---|---|
+| DFT pass (`fx`) | <= 0.21 | <= 0.43 | 0.67 (resolved) |
+| `flow` | <= 0.22 | <= 0.26 | <= 0.21 |
+| `rhs` | <= 0.25 | <= 0.24 | <= 0.26 |
+| `upd` | <= 0.20 | <= 0.45 | <= 0.31 |
+| `nl` | <= 0.33 | <= 0.44 | <= 0.46 |
+
+Render stage `enc` (three outlets): 512 x 512 Active <= 0.49 active / <= 0.40 bypassed, Kinem <= 0.23 / <= 0.24; 1080p Active <= 0.74 / <= 0.74, Kinem <= 0.77 / <= 0.75 (all upper bounds; bypassed equals active, as the solver and loop keep running).
+
+**Per-frame sum at the solver size 128 and 1080p, an upper bound by addition (inferred, not a measured frame):** 8 DFT passes at <= 0.21 plus `flow`, `rhs`, `upd`, `nl` at <= 0.25, 0.20, 0.33 and 0.22 plus `enc` <= 0.77 is about 3.4 ms, plus the small `hold`, `seed` and `pass` stages (not measured separately, each at most about the 0.2 ms floor). The true cost is likely well under this. For comparison `f_ks` measured 2.39 ms per frame for its whole chain at 256 (`f_ks.md`), and `f_vf_resonate`'s target was at most 5 ms at 1080p. The cost target for `f_nematic` is Matt's decision from these numbers; float32 is the type, so no `char` comparison applies.
+
 ## Notes
 
 - **What was observed and where.** NumPy (float64, the spike, `ideas/f_nematic.md` "Spike result", and Phase 0 in `.specify/f_nematic/tasks.md`): defect counts of the two signs equal at every record; level B settles to 0 defects; the passive control (`zeta` 0) decays; +1/2 defects move about twice as fast as -1/2; a long run at the shipped step stays alive (128 squared, T = 600, three seeds, float32: late mean 59 to 60 defects at dt 0.2, 68 to 69 at dt 0.35, 51 to 54 at dt 0.05, so the count is not step-converged: it drifts up about 12 to 15 percent at 0.2). GPU (bench): every stage against the mirror at 1e-7 to 1e-6, twelve whole frames at 6.4e-6, the module reaches order and keeps changing, bypass exact (`tests/logs/20261127-155009-bench.log`, `20261127-155355-bench.log`, `20261127-155350-bench.log`).
@@ -115,7 +131,7 @@ The quench: uniform noise, standard deviation 0.1 per component (half-width 0.1 
 
 ## Known issues / open
 
-- **Cost target not set, nothing measured on the GPU beyond stage correctness.** The cost bench (`tasks.md` T092) needs Matt's go. NumPy per step (float64, one process, the spike): 0.79 ms at 128 squared, 2.9 ms at 256 squared for the spectral-gradient variant; the GPU multiple against f_ks is inferred only.
+- **Cost target not set by Matt.** Measured 2026-11-27 (bench, Matt's go, `tests/logs/20261127-161148-bench.log`, `bench_nematic_cost.py`): see Cost below.
 - **Panel layout** is the builder's default grid (190 x 150), not looked at in Max; `G-ui-density` decides.
 - **Live looks owed (Matt):** glyph, aniso_blur and `f_tf_smooth` on this source, the cores, the schlieren look, dial feel and ranges, the `scale` 192 density (about 570 defects in the frame, NumPy), and the 128 against 256 question at 1080p (tasks T051 to T053, T072, T081, T082).
 - **Sign naming.** Which sign of activity is "extensile" in the literature was not checked; the dial is not labeled. With `align` 0 the sign does not matter (observed), so the dial is nonnegative; the full symmetry `(q, zeta, lambda)` to `(-q, -zeta, -lambda)` holds as an identity of the scheme (tested 1e-12).
