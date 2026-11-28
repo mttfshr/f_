@@ -6,8 +6,8 @@ field A (two floats per texel) on a periodic 256x256 grid, evolving forever with
 hue and amplitude to luma: spiral waves, defects that nucleate and annihilate, and a KS-like phase
 turbulence just past the Benjamin-Feir line. A generator: no texture inlet. See .specify/f_cgl/{spec,plan,tasks}.md.
 
-Phase 1 (T020-T024): the solver chain and ONE look outlet, Hue+Luma only. The view menu, twist, gain and the
-vecfield outlet are Phases 2 and 3.
+Phases 1 and 2 (T020-T024, T030): the solver chain and ONE look outlet with the view menu (Hue+Luma, Phase,
+Amplitude, Gradient), twist and gain. The vecfield outlet is Phase 3.
 
 Stage chain (the f_ks pattern), solver stages at a fixed 256x256 float32:
     hold -> pass (in 1) ; seed -> pass (in 2)
@@ -16,7 +16,7 @@ Stage chain (the f_ks pattern), solver stages at a fixed 256x256 float32:
   seed  two hash noises (Param salt)    pass  hold last state, or reseed (Params reseed, seedmode); self-heals (0,0)
   fx/fy/iy/ix  separable DFT (ix keeps the complex result)   spec  complex per-bin step (Params dt, L, c1, eps)
   nl    exact cubic step + containment (Params dt, c1, eps)   enc  render-res periodic upsample + readout gain
-                                                               + Hue+Luma + bypass gate (Params dt, bypass_gate)
+                                                               + the four views + bypass gate (Params dt, L, look, twist, gain, bypass_gate)
 
 c3 is never a control: both spec and nl derive it, c3 = clamp((eps - 1) / c1, -3, 2) (spec D2, D3), so the
 dials are c1 and eps (eps = 1 + c1 c3; eps = 0 is the Benjamin-Feir line).  The solver evolves in the frame
@@ -37,7 +37,7 @@ patcher = {
     "title":              "Complex Ginzburg-Landau",
 
     "presentation_width":  190,
-    "presentation_height": 120,
+    "presentation_height": 140,
 
     "archetype": "source",
     "pix_type":  "float32",
@@ -54,7 +54,7 @@ patcher = {
          "label": "Eps", "pix_target": ["spec", "nl"],
          "hint": "Distance past the Benjamin-Feir line (eps = 1 + c1 c3). Just below 0 = smooth phase turbulence, lower = defects"},
         {"name": "scale", "type": "float", "min": 50.0, "max": 200.0, "default": 200.0,
-         "label": "Scale", "pix_attr": "L", "pix_target": "spec",
+         "label": "Scale", "pix_attr": "L", "pix_target": ["spec", "enc"],
          "hint": "Domain size: bigger = finer grain, more spirals and defects across the frame"},
         {"name": "rate", "type": "float", "min": 0.0, "max": 0.2, "default": 0.1,
          "label": "Rate", "pix_attr": "dt", "pix_target": ["spec", "nl", "enc"],
@@ -62,6 +62,13 @@ patcher = {
         {"name": "seed", "type": "menu", "options": ["Noise", "Uniform"], "default": 0,
          "label": "Seed", "pix_attr": "seedmode", "pix_target": "pass",
          "hint": "Noise: many defects from the start. Uniform: starts defect-free (needed for phase turbulence)"},
+        {"name": "view", "type": "menu", "options": ["Hue+Luma", "Phase", "Amplitude", "Gradient"], "default": 0,
+         "label": "View", "pix_attr": "look", "pix_target": "enc",
+         "hint": "Hue+Luma: phase as hue, amplitude as brightness. Phase: hue only. Amplitude: brightness only. Gradient: how fast the phase changes (shows phase turbulence)"},
+        {"name": "twist", "type": "int", "min": 1, "max": 4, "default": 1, "label": "Twist", "pix_target": "enc",
+         "hint": "Hue cycles faster: the phase is multiplied by this (1 to 4)"},
+        {"name": "gain", "type": "float", "min": 0.0, "max": 20.0, "default": 5.0, "label": "Gain", "pix_target": "enc",
+         "hint": "Gradient view contrast"},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -148,10 +155,10 @@ patcher["raw_boxes"] = [
     # render size: the vs_mixer_3 convention (@adapt 0, `r dim` -> the pix); the message is "dim W H"
     _obj(15, "r dim", 0, 1, [330.0, 320.0, 40.0, 22.0]),
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[150.0, 76.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[150.0, 96.0, 28.0, 28.0], varname="reset_button",
          hint="Reseed the field from fresh noise"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[139.0, 58.0, 50.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[139.0, 78.0, 50.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -168,7 +175,7 @@ patcher["raw_boxes"] = [
 ]
 patcher["raw_lines"] = [
     _line(15, 0, "obj-5", 0),        # r dim -> enc: the output follows the render size
-    _line("obj-4", 5, 3, 0),         # route: `reset` -> trigger   (route outlet 5: c1, eps, scale, rate, seed, reset)
+    _line("obj-4", 8, 3, 0),         # route: `reset` -> trigger   (route outlet 8: c1, eps, scale, rate, seed, view, twist, gain, reset)
     _line(1, 0, 3, 0),               # button -> trigger
     _line(4, 0, 5, 0), _line(5, 0, 3, 0),     # loadbang -> delay -> trigger
     _line(3, 2, 6, 0), _line(6, 0, 11, 1),    # trigger right -> 0 -> [i] right inlet
