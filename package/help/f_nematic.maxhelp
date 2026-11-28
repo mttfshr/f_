@@ -67,9 +67,9 @@
             15.0,
             75.0,
             270.0,
-            40.0
+            62.0
           ],
-          "text": "Active-nematic generator -- a self-sustaining oriented texture that outputs tensors",
+          "text": "A living oriented texture that outputs tensors, with no input needed. Unverified.",
           "fontsize": 14.0,
           "varname": "autohelp_top_digest[3]",
           "linecount": 3,
@@ -156,9 +156,9 @@
             15.0,
             585.0,
             270.0,
-            165.0
+            185.0
           ],
-          "text": "References\n\nModel: an overdamped active nematic in 2D (Q-tensor with Landau relaxation and an elastic term, coupled to a Stokes flow driven by an active stress zeta Q). Implemented from the equations in development; physics and sign conventions from memory, not checked against a source.\n\nBackground to look up: Landau-de Gennes theory; hydrodynamics of active nematics (Simha and Ramaswamy; Marchetti and co-authors).\n\nTensor encodings: docs/f-reference/f_tensor_type.md",
+          "text": "References\n\nModel: an overdamped active nematic in 2D (Q-tensor with Landau relaxation and an elastic term, coupled to a Stokes flow driven by an active stress zeta Q). Implemented from the equations in development; physics and sign conventions from memory, not checked against a source.\n\nBackground to look up: Landau-de Gennes theory; hydrodynamics of active nematics (Simha and Ramaswamy; Marchetti and co-authors).\n\nTensor encodings: docs/f-reference/f_tensor_type.md\n\nFull reference: docs/f-reference/f_nematic.md",
           "fontsize": 12.0,
           "linecount": 15,
           "saved_attribute_attributes": {
@@ -263,11 +263,11 @@
             600.0,
             38.0,
             260.0,
-            100.0
+            150.0
           ],
-          "text": "Three outlets: the raw tensor, the packed tensor, and the schlieren look (outlet 3, previewed here). Patch outlet 1 into f_tf_hatch, f_tf_glyph or f_tf_aniso_blur. No texture inlet: it needs no input.",
+          "text": "Three outlets: the raw tensor, the packed tensor, and the schlieren look (outlet 3, previewed here). Outlet 1 into f_tf_hatch is the confirmed pairing (strokes follow the pattern, seen live); f_tf_glyph, f_tf_aniso_blur, f_tf_smooth, f_tf_sharpen and, via f_tf_axisflow, the vecfield modules are expected to work but not looked at yet. Set the consumer's strength to 1. No texture inlet.",
           "fontsize": 12.0,
-          "linecount": 5,
+          "linecount": 9,
           "bubble": 1
         }
       }
