@@ -1,0 +1,305 @@
+{
+	"patcher": {
+		"fileversion": 1,
+		"appversion": {
+			"major": 9,
+			"minor": 1,
+			"revision": 4,
+			"architecture": "x64",
+			"modernui": 1
+		},
+		"classnamespace": "box",
+		"rect": [
+			100.0,
+			99.0,
+			871.0,
+			780.0
+		],
+		"gridonopen": 2,
+		"toolbarvisible": 0,
+		"helpsidebarclosed": 1,
+		"boxes": [
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Medium",
+					"id": "h-1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15,
+						15,
+						270,
+						50
+					],
+					"text": "Complex Ginzburg-Landau",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"fontsize": 26.0,
+					"varname": "autohelp_top_digest[4]"
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "h-2",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15,
+						75,
+						270,
+						60
+					],
+					"text": "A self-sustaining color pattern of spirals and defects that never settles; calm and KS-like at one end, swirling at the other",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"fontsize": 14.0,
+					"varname": "autohelp_top_digest[3]",
+					"linecount": 2
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "d-8",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15,
+						150,
+						270,
+						170
+					],
+					"text": "External Control Messages\n\nc1 [0.5 – 4.0]\neps [-1.5 – 0.5]\nscale [50.0 – 200.0]\nrate [0.0 – 0.2]\nseed [0 / 1]\nview [0 – 3]\ntwist [1 – 4]\ngain [0.0 – 20.0]\nreset",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"linecount": 12
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "i-1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15,
+						335,
+						270,
+						230
+					],
+					"text": "Outlets\n\nOut 0: the look. view 0 = phase as hue and amplitude as brightness, 1 = hue only, 2 = brightness only, 3 = Gradient (how fast the phase changes; the view for the smooth phase turbulence).\n\nOut 1: the field A itself as a vecfield (Re A, Im A). Zero at a defect core. Try it in a warp or advect module.\n\nSeed 0 = Noise (many defects at once), 1 = Uniform (defect-free start; needed for phase turbulence, which is slow to appear just below eps 0). Eps above 0 from Uniform stays flat. Bypass: black, and a neutral vecfield; the solver keeps running.",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"linecount": 10
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "r-1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15,
+						580,
+						270,
+						150
+					],
+					"text": "References\n\nComplex Ginzburg-Landau equation:\ndA/dt = A + (1 + i c1) lap A - (1 + i c3)|A|^2 A\nc3 is derived from eps = 1 + c1 c3 (eps 0 is the Benjamin-Feir line).\n\nRegimes mapped in a NumPy spike, 2026-11-27 (see docs/f-reference/f_cgl.md). Solver architecture as f_ks. Not yet looked at in every regime.",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"fontsize": 12.0
+				}
+			},
+			{
+				"box": {
+					"id": "obj-1",
+					"maxclass": "panel",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						0.0,
+						-2.0,
+						303.0,
+						765.0
+					]
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-4",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "f_cgl.maxpat",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338,
+						24,
+						193,
+						143
+					],
+					"viewvisibility": 1,
+					"varname": "f_cgl"
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-5",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "vs_preview.maxpat",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338,
+						190,
+						236,
+						200
+					],
+					"viewvisibility": 1
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-10",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "vs_preview.maxpat",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338,
+						410,
+						236,
+						200
+					],
+					"viewvisibility": 1
+				}
+			}
+		],
+		"lines": [
+			{
+				"patchline": {
+					"destination": [
+						"d-5",
+						0
+					],
+					"source": [
+						"d-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"d-10",
+						0
+					],
+					"source": [
+						"d-4",
+						1
+					]
+				}
+			}
+		],
+		"autosave": 0
+	}
+}

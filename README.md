@@ -27,6 +27,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
+| `f_cgl` | ⚠ Unverified. Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
 | `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
@@ -201,6 +202,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_crossover | unbuilt | | | f_crossover | stub 2026-11-25: no demo uses this patcher |
 | demo_dynamics | unbuilt | | | f_dynamics | stub 2026-11-25: no demo uses this patcher |
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
+| demo_cgl | unbuilt | | | f_cgl | stub 2026-11-27: no demo uses this patcher |
 | demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_util_vary_row | unbuilt | | | f_util_vary_row | stub 2026-11-21: no demo uses this patcher |
