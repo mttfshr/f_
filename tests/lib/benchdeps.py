@@ -61,6 +61,7 @@ DATA = {
     "bench_fluid": _MACHINERY + _FLUID_CODEBOXES,
     "bench_fluid_probes": _MACHINERY + _FLUID_CODEBOXES,
     "bench_ks": _MACHINERY + ["src/f_ks/codebox_*.gen"],
+    "bench_cgl": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_vf_advect": _MACHINERY + ["src/f_vf_advect/codebox_advect.gen"],
     "bench_vf_ch": _MACHINERY + ["src/f_vf_ch/codebox_*.gen"],
     "bench_vf_ch_module": _MODULE_BENCH + ["package/patchers/f_vf_ch.maxpat", "src/f_vf_ch/codebox_*.gen"],

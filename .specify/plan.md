@@ -5,9 +5,9 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 ## Active
 
 1. **`f_wavetable` Accumulate mode** (Matt, 2026-11-26): bench 14/14 (`tests/logs/20261127-130903-bench.log`), helpfile look passed (Matt, 2026-11-27). The move back to `stable/` is HELD by Matt. Record: `.specify/f_wavetable/tasks.md` Phase 6. Parked offshoots: `P-wavetable-*`, `P-quasi-nwaves`.
-2. **Pattern generators and phenomena** (Matt's questions, 2026-11-27; docs only): concept notes in `ideas/` and `docs/f-reference/pattern_formation_orientation.md`; Vsynth and jit.fx overlap checked (none). NumPy spikes for `f_cgl` and `f_nematic` run 2026-11-27 and merged (results in the two idea notes). Matt chose to specify both; spec drafts next. Nothing built. Gate `P-pattern-gen`.
-3. **UI roles spike** (Matt, 2026-11-22): the rule is applied to 22 shipped modules (committed). Open: Matt's look at the 8 pool panels, J2 sheets; J3 sweep running (go given 2026-11-27), T014 after. Gate `G-ui-density`. Record: `.specify/ui_primary_params/`.
-4. **Preflight and verification loops** (`.specify/preflight/`): Phase 0 and Phase 1 (T010, T011) done 2026-11-27; T012 (wire the checks) waits for Matt's go.
+2. **Pattern generators: `f_cgl` and `f_nematic`** (Matt, 2026-11-27; gate `P-pattern-gen`): spikes run, Decisions accepted wholesale by Matt for both, Phase 0 mirrors done, Phase 1 built offline and merged. `f_nematic` (level A): bench 5/5, contract 2/2, level C not built; `f_cgl`: first bench run started, result not yet recorded here. No live look in Max yet for either. Records: `.specify/f_cgl/`, `.specify/f_nematic/`; concept notes in `ideas/`.
+3. **UI roles spike** (Matt, 2026-11-22): the rule is applied to 22 shipped modules (committed). Open: Matt's look at the 8 pool panels, J2 sheets; J3 done, inconclusive (3 of 6, chance level); T014's J1 vs J2 half waits on the T011 sheets. Gate `G-ui-density`. Record: `.specify/ui_primary_params/`.
+4. **Preflight and verification loops** (`.specify/preflight/`): Phase 0 and Phase 1 (T010 to T013) done 2026-11-27; T014 onward waits for Matt's go.
 5. **Cross-synthesis specs** (`f_midside`, `f_vocoder`, `f_convolve`, `f_phasemag`, `f_freqshift`): five draft specs, nothing built, no Matt decisions. Gate `G-cross-synth`.
 6. **`f_modules` menu redesign** (Matt's, in progress; `G-menu`; the Audio dropdown look is T076).
 7. **Record-keeping:** HANDOFF tidied and this file reconciled 2026-11-27. Keep using it; add per-workstream blocks only if `gates.md` is not enough.
@@ -33,7 +33,8 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 - **Audio modules, Max (offline build 2026-11-16, nothing heard):** `f_a_ripple` (`.specify/f_a_ripple/tasks.md` T013), `f_a_purr` (T047, also the first compile of its realism code), `f_a_decorrelate` (T016 spike, T024), and the menu (`.specify/f_modules_menu/tasks.md` T076). The README keeps the warning marks until then. Audio helpfile shape is an unstarted item.
 - **Looks:** the 8 pool panels of the UI roles spike and the `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` panel, helpfile and four demos (T055, `.specify/stable/f_separate/tasks.md` Phase 4); the new `f_vf_stamp` helpfile; the regenerated `f_modules` dropdowns; the corrected `f_caustic` helpfile (Caustic notes) and its demo chain-cost check (untouched since 2026-10-08).
 - **`f_lfo`:** the ms cost (T053, left open on purpose).
-- **Preflight Phase 2 (T012 onward):** a go.
+- **Preflight (T021 onward, the reviewer procedure):** a go. T014 and T020 are done; `review-rubric.md` is in agent-skills (`fa31549`).
+- **`f_nematic` N13 to N15:** your live look at `f_nematic` outlet 1 in `f_tf_hatch`, `f_tf_glyph`, `f_tf_aniso_blur` (strength 1, angle_offset 0; Phase 2 of its tasks). Also your look at `f_cgl` after its bench result is recorded.
 - **Housekeeping Matt owns:** `~/Github/agent-skills` shows pending zip changes (`git status` there, 2026-11-27); an older note named two `.md` edits there (`omp-fanout/references/lessons.md`, `jit-gen-codebox/references/sampling.md`) that no longer show as pending (not verified further). `tests/build/test_gates.py` is run with Matt's go before the last commit of a session (last run 2026-11-27, 5/5, before the tidy; not rerun since).
 - **Optional cleanup:** `scratch/experiments/f_weave_character/` (local, gitignored) is redundant with the shipped `f_weave`; delete whenever.
 - **Later, no date:** the `f_weave` name (`G-weave-scope`, question 6).
