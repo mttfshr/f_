@@ -1,20 +1,28 @@
-// codebox_enc.gen -- f_cgl stage 7: the look outlet (Phase 1: Hue+Luma only). Upsamples the 256x256 state to
-// the render size, applies the readout gain, maps phase to hue and amplitude to luma, applies the bypass gate.
-// Runs at RENDER resolution. Mirror: tests/modules/cgl/cgl_mirror.look_encode(view="hue_luma", dt=...).
+// codebox_enc.gen -- f_cgl stage 7: the look outlet. Upsamples the 256x256 state to the render size,
+// applies the readout gain, and draws one of four views: Hue+Luma, Phase, Amplitude, Gradient.
+// Runs at RENDER resolution. Mirror: tests/modules/cgl/cgl_mirror.look_encode(view=..., twist=..., gain=..., dt=...).
 //
 // Inputs: in1 = `r draw` bang (not referenced; it triggers every frame and gives this pix the render-context
 // size), in2 = the state (R,G = Re,Im A, 256x256, from the nl stage).
 //   - the state is read with a manual periodic 4-tap on BOTH components (exact at any output size)
-//   - D15a: A is scaled by exp(0.5 dt) before anything else. The merged scheme carries P = X e^(-dt/2) at the
-//     uniform state; the gain makes the offset 0.0001 in a PT field and 0.013 in a DT field (mirror test)
+//   - D15a: A is scaled by exp(0.5 dt) before anything else (the merged scheme carries P = X e^(-dt/2))
 //   - NO atan2 (D12): hue is a cosine palette from cos phi = Re/|A| and sin phi = Im/|A| by angle addition,
 //     rgb_j = 0.5 + 0.5 cos(phi - 2 pi j / 3); |A| is guarded as max(|A|, 1e-6)
-//   - luma = clamp(|A|, 0, 1) multiplies the palette
+//   - twist n (1 to 4): the phase is multiplied by n through repeated complex multiplication of (cos, sin)
+//   - look (the `view` menu): 0 Hue+Luma = palette * clamp(|A|); 1 Phase = palette; 2 Amplitude = clamp(|A|);
+//     3 Gradient = clamp(gain * |Im(conj(A) grad A)|), the phase current (bounded, zero at cores, no division),
+//     central differences on the 256 grid with dx = L / N, evaluated at the four corner texels of the 4-tap
+//     and bilinearly interpolated (T031: the 256 grid keeps dx exact; the current of the gained field scales
+//     by exp(dt)). Evaluated every frame whatever the view (GenExpr here has no cheap skip)
 //   - non-finite components map to 0 (abs(x) < 1e30 guard: NaN == NaN is TRUE on this GPU)
 //   - bypass_gate = 1 outputs black with alpha 1 (the f_ks generator convention); the solver keeps running
-//     upstream. The Param is never named `bypass` (native pix attribute).
+//     upstream. The Params are never named `bypass`, `mode` or `view` (pix attributes or risk of one)
 Param bypass_gate(0);
 Param dt(0.1);
+Param L(200);
+Param look(0);
+Param twist(1);
+Param gain(5);
 
 N = 256;
 fx = norm.x * N - 0.5;
@@ -41,11 +49,76 @@ re = re * gn;
 im = im * gn;
 amp = sqrt(re * re + im * im);
 ag = max(amp, 1e-6);
-cs = re / ag;
-sn = im / ag;
+c0 = re / ag;
+s0 = im / ag;
+cs = c0;
+sn = s0;
+tw = clamp(floor(twist + 0.5), 1, 4);
+for (i = 1; i < tw; i += 1) {
+	cnew = cs * c0 - sn * s0;
+	sn = sn * c0 + cs * s0;
+	cs = cnew;
+}
 cr = 0.5 + 0.5 * cs;
 cg = 0.5 - 0.25 * cs + 0.4330127 * sn;
 cb = 0.5 - 0.25 * cs - 0.4330127 * sn;
-kk = clamp(amp, 0, 1) * (1 - bypass_gate);
+luma = clamp(amp, 0, 1);
 
-out1 = vec(cr * kk, cg * kk, cb * kk, 1);
+// current at corner 00: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic
+c00r = nearest(in2, p00).x;
+c00i = nearest(in2, p00).y;
+q00xr = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x;
+q00xi = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y;
+q00yr = nearest(in2, vec((xa + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xa + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).x;
+q00yi = nearest(in2, vec((xa + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xa + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).y;
+j00x = (c00r * q00xi - c00i * q00xr) * (0.5 * N / L);
+j00y = (c00r * q00yi - c00i * q00yr) * (0.5 * N / L);
+m00 = sqrt(j00x * j00x + j00y * j00y);
+m00 = switch(m00 < 1e30, m00, 0);
+
+// current at corner 10: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic
+c10r = nearest(in2, p10).x;
+c10i = nearest(in2, p10).y;
+q10xr = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x;
+q10xi = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y;
+q10yr = nearest(in2, vec((xb + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xb + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).x;
+q10yi = nearest(in2, vec((xb + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xb + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).y;
+j10x = (c10r * q10xi - c10i * q10xr) * (0.5 * N / L);
+j10y = (c10r * q10yi - c10i * q10yr) * (0.5 * N / L);
+m10 = sqrt(j10x * j10x + j10y * j10y);
+m10 = switch(m10 < 1e30, m10, 0);
+
+// current at corner 01: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic
+c01r = nearest(in2, p01).x;
+c01i = nearest(in2, p01).y;
+q01xr = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x;
+q01xi = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y;
+q01yr = nearest(in2, vec((xa + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xa + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).x;
+q01yi = nearest(in2, vec((xa + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xa + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).y;
+j01x = (c01r * q01xi - c01i * q01xr) * (0.5 * N / L);
+j01y = (c01r * q01yi - c01i * q01yr) * (0.5 * N / L);
+m01 = sqrt(j01x * j01x + j01y * j01y);
+m01 = switch(m01 < 1e30, m01, 0);
+
+// current at corner 11: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic
+c11r = nearest(in2, p11).x;
+c11i = nearest(in2, p11).y;
+q11xr = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x;
+q11xi = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y;
+q11yr = nearest(in2, vec((xb + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xb + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).x;
+q11yi = nearest(in2, vec((xb + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xb + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).y;
+j11x = (c11r * q11xi - c11i * q11xr) * (0.5 * N / L);
+j11y = (c11r * q11yi - c11i * q11yr) * (0.5 * N / L);
+m11 = sqrt(j11x * j11x + j11y * j11y);
+m11 = switch(m11 < 1e30, m11, 0);
+
+mg = mix(mix(m00, m10, tx), mix(m01, m11, tx), ty);
+gg = clamp(gain * mg * gn * gn, 0, 1);
+
+v = floor(look + 0.5);
+rr = switch(v == 0, cr * luma, switch(v == 1, cr, switch(v == 2, luma, gg)));
+gr = switch(v == 0, cg * luma, switch(v == 1, cg, switch(v == 2, luma, gg)));
+br = switch(v == 0, cb * luma, switch(v == 1, cb, switch(v == 2, luma, gg)));
+kk = 1 - bypass_gate;
+
+out1 = vec(rr * kk, gr * kk, br * kk, 1);
