@@ -47,6 +47,7 @@ VT = ("vec", "tensor")
 CATEGORIES = [
     ("Patterns", [
         ("Chladni", "chladni", V),
+        ("Complex Ginzburg-Landau", "cgl", V),   # placed by Claude 2026-11-27 (Phase 4, spec D21: Patterns beside Kuramoto-Sivashinsky); G-menu is Matt's to move
         ("Grain", "grain", N),
         ("Kuramoto-Sivashinsky", "ks", N),
         ("LFO", "lfo", N),

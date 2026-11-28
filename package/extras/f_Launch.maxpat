@@ -13,7 +13,7 @@
 			100.0,
 			100.0,
 			960.0,
-			446.0
+			474.0
 		],
 		"gridsize": [
 			15.0,
@@ -50,7 +50,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -98,7 +98,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_chladni",
+									"text": "f_cgl",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -123,7 +123,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_chladni.maxhelp"
+									"text": "loadunique f_cgl.maxhelp"
 								}
 							},
 							{
@@ -138,7 +138,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included",
+									"text": "⚠ Unverified. Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -151,12 +151,81 @@
 							{
 								"box": {
 									"id": "obj-5",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										80.0,
+										150.0,
+										22.0
+									],
+									"text": "f_chladni",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										40.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-6",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										108.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_chladni.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-7",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										80.0,
+										150.0,
+										20.0
+									],
+									"text": "Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										42.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-8",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
-										80.0,
+										140.0,
 										150.0,
 										20.0
 									],
@@ -170,85 +239,10 @@
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										42.0,
+										70.0,
 										210.0,
 										20.0
 									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-6",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										80.0,
-										150.0,
-										20.0
-									],
-									"text": "⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed",
-									"presentation": 1,
-									"presentation_rect": [
-										230.0,
-										42.0,
-										720.0,
-										20.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-7",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
-										20.0,
-										140.0,
-										150.0,
-										22.0
-									],
-									"text": "f_grain",
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										68.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-8",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										168.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_grain.maxhelp"
 								}
 							},
 							{
@@ -263,11 +257,86 @@
 										150.0,
 										20.0
 									],
-									"text": "Stochastic grain field with per-grain displacement and luma gating",
+									"text": "⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										70.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-10",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										200.0,
+										150.0,
+										22.0
+									],
+									"text": "f_grain",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										96.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-11",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										228.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_grain.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-12",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										200.0,
+										150.0,
+										20.0
+									],
+									"text": "Stochastic grain field with per-grain displacement and luma gating",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										98.0,
 										720.0,
 										20.0
 									]
@@ -275,13 +344,13 @@
 							},
 							{
 								"box": {
-									"id": "obj-10",
+									"id": "obj-13",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
-										200.0,
+										260.0,
 										150.0,
 										20.0
 									],
@@ -295,85 +364,10 @@
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										98.0,
+										126.0,
 										210.0,
 										20.0
 									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-11",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										200.0,
-										150.0,
-										20.0
-									],
-									"text": "Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU",
-									"presentation": 1,
-									"presentation_rect": [
-										230.0,
-										98.0,
-										720.0,
-										20.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-12",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
-										20.0,
-										260.0,
-										150.0,
-										22.0
-									],
-									"text": "f_nematic",
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										124.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-13",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										288.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_nematic.maxhelp"
 								}
 							},
 							{
@@ -388,13 +382,19 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Oriented-texture generator with tensor outlets (raw, packed, schlieren); level A defects only",
+									"text": "Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										126.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
@@ -417,7 +417,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_wc",
+									"text": "f_nematic",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -442,7 +442,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_wc.maxhelp"
+									"text": "loadunique f_nematic.maxhelp"
 								}
 							},
 							{
@@ -457,7 +457,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"text": "⚠ Unverified. Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -486,7 +486,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_lfo",
+									"text": "f_wc",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -511,7 +511,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_lfo.maxhelp"
+									"text": "loadunique f_wc.maxhelp"
 								}
 							},
 							{
@@ -526,7 +526,7 @@
 										150.0,
 										20.0
 									],
-									"text": "CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
+									"text": "Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -555,7 +555,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_masonry",
+									"text": "f_lfo",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -580,7 +580,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_masonry.maxhelp"
+									"text": "loadunique f_lfo.maxhelp"
 								}
 							},
 							{
@@ -595,7 +595,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Parametric masonry texture -- courses, bond, mortar, drift, color",
+									"text": "CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -624,7 +624,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_ngon",
+									"text": "f_masonry",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -649,7 +649,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_ngon.maxhelp"
+									"text": "loadunique f_masonry.maxhelp"
 								}
 							},
 							{
@@ -664,7 +664,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented",
+									"text": "Parametric masonry texture -- courses, bond, mortar, drift, color",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -693,7 +693,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_quasi",
+									"text": "f_ngon",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -718,7 +718,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_quasi.maxhelp"
+									"text": "loadunique f_ngon.maxhelp"
 								}
 							},
 							{
@@ -733,7 +733,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
+									"text": "Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -762,7 +762,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_stipple",
+									"text": "f_quasi",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -787,7 +787,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_stipple.maxhelp"
+									"text": "loadunique f_quasi.maxhelp"
 								}
 							},
 							{
@@ -802,7 +802,7 @@
 										150.0,
 										20.0
 									],
-									"text": "2D hash field stipple texture",
+									"text": "Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -831,7 +831,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_seeds",
+									"text": "f_stipple",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -856,7 +856,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_seeds.maxhelp"
+									"text": "loadunique f_stipple.maxhelp"
 								}
 							},
 							{
@@ -871,7 +871,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
+									"text": "2D hash field stipple texture",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -900,7 +900,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_wavetable",
+									"text": "f_vf_seeds",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -925,7 +925,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_wavetable.maxhelp"
+									"text": "loadunique f_vf_seeds.maxhelp"
 								}
 							},
 							{
@@ -940,7 +940,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
+									"text": "Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -969,7 +969,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_weave",
+									"text": "f_wavetable",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -994,7 +994,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_weave.maxhelp"
+									"text": "loadunique f_wavetable.maxhelp"
 								}
 							},
 							{
@@ -1009,11 +1009,80 @@
 										150.0,
 										20.0
 									],
-									"text": "Parametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"text": "⚠ Unverified. Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										378.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-42",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										860.0,
+										150.0,
+										22.0
+									],
+									"text": "f_weave",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										404.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-43",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										888.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_weave.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-44",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										860.0,
+										150.0,
+										20.0
+									],
+									"text": "Parametric distance-field line texture with per-line phase variation; optional across and along inlets",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										406.0,
 										720.0,
 										20.0
 									]
@@ -1048,11 +1117,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-7",
+										"obj-5",
 										0
 									],
 									"destination": [
-										"obj-8",
+										"obj-6",
 										0
 									]
 								}
@@ -1060,7 +1129,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-8",
+										"obj-6",
 										0
 									],
 									"destination": [
@@ -1072,11 +1141,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-12",
+										"obj-10",
 										0
 									],
 									"destination": [
-										"obj-13",
+										"obj-11",
 										0
 									]
 								}
@@ -1084,7 +1153,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-13",
+										"obj-11",
 										0
 									],
 									"destination": [
@@ -1308,6 +1377,30 @@
 										0
 									]
 								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-42",
+										0
+									],
+									"destination": [
+										"obj-43",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-43",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
 							}
 						]
 					}
@@ -1341,7 +1434,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -1962,7 +2055,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -2862,7 +2955,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -3818,7 +3911,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4625,7 +4718,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -4967,7 +5060,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -5309,7 +5402,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -5837,7 +5930,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
@@ -6254,7 +6347,7 @@
 							0.0,
 							26.0,
 							960.0,
-							420.0
+							448.0
 						],
 						"openinpresentation": 1,
 						"gridsize": [
