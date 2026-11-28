@@ -77,8 +77,11 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 9,
 					"outlettype": [
+						"",
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -89,10 +92,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						439.0,
+						655.0,
 						22.0
 					],
-					"text": "route c1 eps scale rate seed reset"
+					"text": "route c1 eps scale rate seed view twist gain reset"
 				}
 			},
 			{
@@ -1258,7 +1261,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_enc.gen -- f_cgl stage 7: the look outlet (Phase 1: Hue+Luma only). Upsamples the 256x256 state to\n// the render size, applies the readout gain, maps phase to hue and amplitude to luma, applies the bypass gate.\n// Runs at RENDER resolution. Mirror: tests/modules/cgl/cgl_mirror.look_encode(view=\"hue_luma\", dt=...).\n//\n// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame and gives this pix the render-context\n// size), in2 = the state (R,G = Re,Im A, 256x256, from the nl stage).\n//   - the state is read with a manual periodic 4-tap on BOTH components (exact at any output size)\n//   - D15a: A is scaled by exp(0.5 dt) before anything else. The merged scheme carries P = X e^(-dt/2) at the\n//     uniform state; the gain makes the offset 0.0001 in a PT field and 0.013 in a DT field (mirror test)\n//   - NO atan2 (D12): hue is a cosine palette from cos phi = Re/|A| and sin phi = Im/|A| by angle addition,\n//     rgb_j = 0.5 + 0.5 cos(phi - 2 pi j / 3); |A| is guarded as max(|A|, 1e-6)\n//   - luma = clamp(|A|, 0, 1) multiplies the palette\n//   - non-finite components map to 0 (abs(x) < 1e30 guard: NaN == NaN is TRUE on this GPU)\n//   - bypass_gate = 1 outputs black with alpha 1 (the f_ks generator convention); the solver keeps running\n//     upstream. The Param is never named `bypass` (native pix attribute).\nParam bypass_gate(0);\nParam dt(0.1);\n\nN = 256;\nfx = norm.x * N - 0.5;\nfy = norm.y * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = wrap(x0, 0, N);\nxb = wrap(x0 + 1, 0, N);\nya = wrap(y0, 0, N);\nyb = wrap(y0 + 1, 0, N);\np00 = vec((xa + 0.5) / N, (ya + 0.5) / N);\np10 = vec((xb + 0.5) / N, (ya + 0.5) / N);\np01 = vec((xa + 0.5) / N, (yb + 0.5) / N);\np11 = vec((xb + 0.5) / N, (yb + 0.5) / N);\nre = mix(mix(nearest(in2, p00).x, nearest(in2, p10).x, tx), mix(nearest(in2, p01).x, nearest(in2, p11).x, tx), ty);\nim = mix(mix(nearest(in2, p00).y, nearest(in2, p10).y, tx), mix(nearest(in2, p01).y, nearest(in2, p11).y, tx), ty);\n\nre = switch(abs(re) < 1e30, re, 0);\nim = switch(abs(im) < 1e30, im, 0);\ngn = exp(0.5 * dt);\nre = re * gn;\nim = im * gn;\namp = sqrt(re * re + im * im);\nag = max(amp, 1e-6);\ncs = re / ag;\nsn = im / ag;\ncr = 0.5 + 0.5 * cs;\ncg = 0.5 - 0.25 * cs + 0.4330127 * sn;\ncb = 0.5 - 0.25 * cs - 0.4330127 * sn;\nkk = clamp(amp, 0, 1) * (1 - bypass_gate);\n\nout1 = vec(cr * kk, cg * kk, cb * kk, 1);\n",
+									"code": "// codebox_enc.gen -- f_cgl stage 7: the look outlet. Upsamples the 256x256 state to the render size,\n// applies the readout gain, and draws one of four views: Hue+Luma, Phase, Amplitude, Gradient.\n// Runs at RENDER resolution. Mirror: tests/modules/cgl/cgl_mirror.look_encode(view=..., twist=..., gain=..., dt=...).\n//\n// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame and gives this pix the render-context\n// size), in2 = the state (R,G = Re,Im A, 256x256, from the nl stage).\n//   - the state is read with a manual periodic 4-tap on BOTH components (exact at any output size)\n//   - D15a: A is scaled by exp(0.5 dt) before anything else (the merged scheme carries P = X e^(-dt/2))\n//   - NO atan2 (D12): hue is a cosine palette from cos phi = Re/|A| and sin phi = Im/|A| by angle addition,\n//     rgb_j = 0.5 + 0.5 cos(phi - 2 pi j / 3); |A| is guarded as max(|A|, 1e-6)\n//   - twist n (1 to 4): the phase is multiplied by n through repeated complex multiplication of (cos, sin)\n//   - look (the `view` menu): 0 Hue+Luma = palette * clamp(|A|); 1 Phase = palette; 2 Amplitude = clamp(|A|);\n//     3 Gradient = clamp(gain * |Im(conj(A) grad A)|), the phase current (bounded, zero at cores, no division),\n//     central differences on the 256 grid with dx = L / N, evaluated at the four corner texels of the 4-tap\n//     and bilinearly interpolated (T031: the 256 grid keeps dx exact; the current of the gained field scales\n//     by exp(dt)). Evaluated every frame whatever the view (GenExpr here has no cheap skip)\n//   - non-finite components map to 0 (abs(x) < 1e30 guard: NaN == NaN is TRUE on this GPU)\n//   - bypass_gate = 1 outputs black with alpha 1 (the f_ks generator convention); the solver keeps running\n//     upstream. The Params are never named `bypass`, `mode` or `view` (pix attributes or risk of one)\nParam bypass_gate(0);\nParam dt(0.1);\nParam L(200);\nParam look(0);\nParam twist(1);\nParam gain(5);\n\nN = 256;\nfx = norm.x * N - 0.5;\nfy = norm.y * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = wrap(x0, 0, N);\nxb = wrap(x0 + 1, 0, N);\nya = wrap(y0, 0, N);\nyb = wrap(y0 + 1, 0, N);\np00 = vec((xa + 0.5) / N, (ya + 0.5) / N);\np10 = vec((xb + 0.5) / N, (ya + 0.5) / N);\np01 = vec((xa + 0.5) / N, (yb + 0.5) / N);\np11 = vec((xb + 0.5) / N, (yb + 0.5) / N);\nre = mix(mix(nearest(in2, p00).x, nearest(in2, p10).x, tx), mix(nearest(in2, p01).x, nearest(in2, p11).x, tx), ty);\nim = mix(mix(nearest(in2, p00).y, nearest(in2, p10).y, tx), mix(nearest(in2, p01).y, nearest(in2, p11).y, tx), ty);\n\nre = switch(abs(re) < 1e30, re, 0);\nim = switch(abs(im) < 1e30, im, 0);\ngn = exp(0.5 * dt);\nre = re * gn;\nim = im * gn;\namp = sqrt(re * re + im * im);\nag = max(amp, 1e-6);\nc0 = re / ag;\ns0 = im / ag;\ncs = c0;\nsn = s0;\ntw = clamp(floor(twist + 0.5), 1, 4);\nfor (i = 1; i < tw; i += 1) {\n\tcnew = cs * c0 - sn * s0;\n\tsn = sn * c0 + cs * s0;\n\tcs = cnew;\n}\ncr = 0.5 + 0.5 * cs;\ncg = 0.5 - 0.25 * cs + 0.4330127 * sn;\ncb = 0.5 - 0.25 * cs - 0.4330127 * sn;\nluma = clamp(amp, 0, 1);\n\n// current at corner 00: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic\nc00r = nearest(in2, p00).x;\nc00i = nearest(in2, p00).y;\nq00xr = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x;\nq00xi = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y;\nq00yr = nearest(in2, vec((xa + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xa + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).x;\nq00yi = nearest(in2, vec((xa + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xa + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).y;\nj00x = (c00r * q00xi - c00i * q00xr) * (0.5 * N / L);\nj00y = (c00r * q00yi - c00i * q00yr) * (0.5 * N / L);\nm00 = sqrt(j00x * j00x + j00y * j00y);\nm00 = switch(m00 < 1e30, m00, 0);\n\n// current at corner 10: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic\nc10r = nearest(in2, p10).x;\nc10i = nearest(in2, p10).y;\nq10xr = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).x;\nq10xi = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (ya + 0.5) / N)).y;\nq10yr = nearest(in2, vec((xb + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xb + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).x;\nq10yi = nearest(in2, vec((xb + 0.5) / N, (wrap(ya + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xb + 0.5) / N, (wrap(ya - 1, 0, N) + 0.5) / N)).y;\nj10x = (c10r * q10xi - c10i * q10xr) * (0.5 * N / L);\nj10y = (c10r * q10yi - c10i * q10yr) * (0.5 * N / L);\nm10 = sqrt(j10x * j10x + j10y * j10y);\nm10 = switch(m10 < 1e30, m10, 0);\n\n// current at corner 01: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic\nc01r = nearest(in2, p01).x;\nc01i = nearest(in2, p01).y;\nq01xr = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x;\nq01xi = nearest(in2, vec((wrap(xa + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y - nearest(in2, vec((wrap(xa - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y;\nq01yr = nearest(in2, vec((xa + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xa + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).x;\nq01yi = nearest(in2, vec((xa + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xa + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).y;\nj01x = (c01r * q01xi - c01i * q01xr) * (0.5 * N / L);\nj01y = (c01r * q01yi - c01i * q01yr) * (0.5 * N / L);\nm01 = sqrt(j01x * j01x + j01y * j01y);\nm01 = switch(m01 < 1e30, m01, 0);\n\n// current at corner 11: Im(conj(A) dA/dx), Im(conj(A) dA/dy), central differences, periodic\nc11r = nearest(in2, p11).x;\nc11i = nearest(in2, p11).y;\nq11xr = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).x;\nq11xi = nearest(in2, vec((wrap(xb + 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y - nearest(in2, vec((wrap(xb - 1, 0, N) + 0.5) / N, (yb + 0.5) / N)).y;\nq11yr = nearest(in2, vec((xb + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).x - nearest(in2, vec((xb + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).x;\nq11yi = nearest(in2, vec((xb + 0.5) / N, (wrap(yb + 1, 0, N) + 0.5) / N)).y - nearest(in2, vec((xb + 0.5) / N, (wrap(yb - 1, 0, N) + 0.5) / N)).y;\nj11x = (c11r * q11xi - c11i * q11xr) * (0.5 * N / L);\nj11y = (c11r * q11yi - c11i * q11yr) * (0.5 * N / L);\nm11 = sqrt(j11x * j11x + j11y * j11y);\nm11 = switch(m11 < 1e30, m11, 0);\n\nmg = mix(mix(m00, m10, tx), mix(m01, m11, tx), ty);\ngg = clamp(gain * mg * gn * gn, 0, 1);\n\nv = floor(look + 0.5);\nrr = switch(v == 0, cr * luma, switch(v == 1, cr, switch(v == 2, luma, gg)));\ngr = switch(v == 0, cg * luma, switch(v == 1, cg, switch(v == 2, luma, gg)));\nbr = switch(v == 0, cb * luma, switch(v == 1, cb, switch(v == 2, luma, gg)));\nkk = 1 - bypass_gate;\n\nout1 = vec(rr * kk, gr * kk, br * kk, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1355,7 +1358,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						991.5,
 						100.0,
 						56.0,
 						22.0
@@ -1387,17 +1390,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						760.0,
+						771.5,
 						260.0,
 						190.0,
-						120.0
+						140.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						120.0
+						140.0
 					],
 					"proportion": 0.5
 				}
@@ -1411,7 +1414,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						991.5,
 						200.0,
 						80.0,
 						21.0
@@ -1443,7 +1446,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						991.5,
 						244.0,
 						5.0,
 						5.0
@@ -1468,7 +1471,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						20.0,
 						60.0,
 						22.0
@@ -1486,7 +1489,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						50.0,
 						180.0,
 						22.0
@@ -1507,7 +1510,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						110.0,
 						80.0,
 						22.0
@@ -1526,7 +1529,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						140.0,
 						60.0,
 						22.0
@@ -1544,7 +1547,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						170.0,
 						80.0,
 						22.0
@@ -1562,7 +1565,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						771.5,
 						200.0,
 						100.0,
 						22.0
@@ -1918,6 +1921,25 @@
 			},
 			{
 				"box": {
+					"id": "obj-702",
+					"maxclass": "attrui",
+					"attr": "L",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						170.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
 					"id": "obj-28",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
@@ -2022,7 +2044,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-702",
+					"id": "obj-703",
 					"maxclass": "attrui",
 					"attr": "dt",
 					"numinlets": 1,
@@ -2041,7 +2063,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-703",
+					"id": "obj-704",
 					"maxclass": "attrui",
 					"attr": "dt",
 					"numinlets": 1,
@@ -2183,6 +2205,299 @@
 			{
 				"box": {
 					"id": "obj-35",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "Hue+Luma: phase as hue, amplitude as brightness. Phase: hue only. Amplitude: brightness only. Gradient: how fast the phase changes (shows phase turbulence)",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_cgl_enc::view",
+					"parameter_enable": 1,
+					"patching_rect": [
+						390.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						114.0,
+						45.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Hue+Luma",
+								"Phase",
+								"Amplitude",
+								"Gradient"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "view",
+							"parameter_mmax": 3.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "view",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "view"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-36",
+					"maxclass": "attrui",
+					"attr": "look",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						386.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-37",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						395.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-7.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "View",
+					"textjustification": 1,
+					"varname": "lbl_view"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-38",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Hue cycles faster: the phase is multiplied by this (1 to 4)",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_cgl_enc::twist",
+					"parameter_enable": 1,
+					"patching_rect": [
+						470.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "twist",
+							"parameter_mmax": 4.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "twist",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "twist"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-39",
+					"maxclass": "attrui",
+					"attr": "twist",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						467.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Twist",
+					"textjustification": 1,
+					"varname": "lbl_twist"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Gradient view contrast",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_cgl_enc::gain",
+					"parameter_enable": 1,
+					"patching_rect": [
+						550.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						100.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								5.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "gain",
+							"parameter_mmax": 20.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "gain",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-42",
+					"maxclass": "attrui",
+					"attr": "gain",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-43",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Gain",
+					"textjustification": 1,
+					"varname": "lbl_gain"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2193,7 +2508,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						980.0,
+						991.5,
 						130.0,
 						18.0,
 						12.0
@@ -2210,7 +2525,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-45",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2218,7 +2533,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						991.5,
 						160.0,
 						131.0,
 						22.0
@@ -2262,7 +2577,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						150.0,
-						76.0,
+						96.0,
 						28.0,
 						28.0
 					],
@@ -2287,7 +2602,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						139.0,
-						58.0,
+						78.0,
 						50.0,
 						18.0
 					],
@@ -2607,11 +2922,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-35",
+						"obj-44",
 						0
 					],
 					"destination": [
-						"obj-36",
+						"obj-45",
 						0
 					]
 				}
@@ -2619,7 +2934,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-36",
+						"obj-45",
 						0
 					],
 					"destination": [
@@ -2991,6 +3306,114 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						5
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-36",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						7
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-20",
 						0
 					],
@@ -3039,7 +3462,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-29",
+						"obj-26",
 						0
 					],
 					"destination": [
@@ -3052,6 +3475,30 @@
 				"patchline": {
 					"source": [
 						"obj-702",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						0
+					],
+					"destination": [
+						"obj-703",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-703",
 						0
 					],
 					"destination": [
@@ -3067,7 +3514,7 @@
 						0
 					],
 					"destination": [
-						"obj-703",
+						"obj-704",
 						0
 					]
 				}
@@ -3075,7 +3522,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-703",
+						"obj-704",
 						0
 					],
 					"destination": [
@@ -3100,7 +3547,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						5
+						8
 					],
 					"destination": [
 						"obj-raw-3",
@@ -3325,6 +3772,21 @@
 			"obj-32": [
 				"seed",
 				"seed",
+				0
+			],
+			"obj-35": [
+				"view",
+				"view",
+				0
+			],
+			"obj-38": [
+				"twist",
+				"twist",
+				0
+			],
+			"obj-41": [
+				"gain",
+				"gain",
 				0
 			],
 			"parameterbanks": {
