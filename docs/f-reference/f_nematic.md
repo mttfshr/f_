@@ -1,7 +1,7 @@
 # f_nematic
 
 **Type:** Generator (no texture inlet, three outlets: two tensors and a look) — **temporal / has memory**
-**Status:** Built through Phase 3 and benched (stages, whole chain and module, GPU against the NumPy mirror); Matt has looked live at the stroke direction (`f_tf_hatch` follows the director) and that the pattern keeps moving (2026-11-27). Dial ranges, the panel layout, the glyph and aniso_blur looks, the cost target and the name are still open. README row marked Unverified.
+**Status:** Built through Phase 3 and benched (stages, whole chain and module, GPU against the NumPy mirror); Matt has looked live at the stroke direction (`f_tf_hatch` follows the director) and that the pattern keeps moving (2026-11-27). Dial ranges, the panel layout, the glyph and aniso_blur looks and the name are still open. The cost target is set (5 ms at 1080p, Matt 2026-11-27; see Cost). README row marked Unverified.
 
 _Reference written 2026-11-27 (Claude, offline) from `src/f_nematic/` (definition and codeboxes), `.specify/f_nematic/{spec,plan,tasks}.md`, the mirror tests in `tests/modules/nematic/` and the bench logs named below. Where this doc and the shipped module differ, the shipped module wins. "Observed" means a number from a NumPy run or a bench log; "inferred" means worked out and not run; nothing about a real consumer chain beyond the two live remarks above has been looked at._
 
@@ -131,7 +131,7 @@ Render stage `enc` (three outlets): 512 x 512 Active <= 0.49 active / <= 0.40 by
 
 ## Known issues / open
 
-- **Cost target set (5 ms at 1080p, Matt 2026-11-27); whole-frame cost not measured, only stage upper bounds.** Measured 2026-11-27 (bench, Matt's go, `tests/logs/20261127-161148-bench.log`, `bench_nematic_cost.py`): see Cost below.
+- **Cost target set (5 ms at 1080p, Matt 2026-11-27); whole-frame cost not measured, only stage upper bounds.** Measured 2026-11-27 (bench, Matt's go, `tests/logs/20261127-161148-bench.log`, `bench_nematic_cost.py`): see the Cost section above.
 - **Panel layout** is the builder's default grid (190 x 150), not looked at in Max; `G-ui-density` decides.
 - **Live looks owed (Matt):** glyph, aniso_blur and `f_tf_smooth` on this source, the cores, the schlieren look, dial feel and ranges, the `scale` 192 density (about 570 defects in the frame, NumPy), and the 128 against 256 question at 1080p (tasks T051 to T053, T072, T081, T082).
 - **Sign naming.** Which sign of activity is "extensile" in the literature was not checked; the dial is not labeled. With `align` 0 the sign does not matter (observed), so the dial is nonnegative; the full symmetry `(q, zeta, lambda)` to `(-q, -zeta, -lambda)` holds as an identity of the scheme (tested 1e-12).
