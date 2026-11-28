@@ -13,6 +13,7 @@ Stage jobs (one pass per job, outputs chained from Python):
     spec  in1 = spectral texture
     nl    in1 = A_lin (the ix output)
     enc   in1 = bang stand-in, in2 = state     (four views, twist, gain: Phase 2)
+    encv  in1 = bang stand-in, in2 = state     (A as a vecfield: Phase 3)
 
 Needs Max with tests/bench/bench.maxpat open. Matt's go, one named test, -q; announce first (bench steals focus).
 Run:  tests/bench.sh -q tests/modules/cgl/bench_cgl.py        (add --slow for the 100-frame chain and the cost rows)
@@ -37,13 +38,14 @@ L = 200.0
 C1, EPS, DT = 2.0, -1.0, 0.1
 FILES = {"seed": "codebox_seed.gen", "pass": "codebox_pass.gen", "fx": "codebox_dft_fx.gen", "fy": "codebox_dft_fy.gen",
          "spec": "codebox_spec.gen", "iy": "codebox_dft_iy.gen", "ix": "codebox_dft_ix.gen",
-         "nl": "codebox_nl.gen", "enc": "codebox_enc.gen"}
+         "nl": "codebox_nl.gen", "enc": "codebox_enc.gen", "encv": "codebox_encv.gen"}
 BANG = np.zeros((4, 4, 4), np.float32)          # stand-in for the `r draw` bang inlet
 # The bench keeps a Param's last value between jobs (bench-test-authoring rule 2): every job pins every Param its
 # codebox declares, from this one base dict plus the case's deltas.
 PINNED = {"seed": {"salt": 0.0}, "pass": {"reseed": 0.0, "seedmode": 0.0},
           "spec": {"dt": DT, "L": L, "c1": C1, "eps": EPS}, "nl": {"dt": DT, "c1": C1, "eps": EPS},
-          "enc": {"bypass_gate": 0.0, "dt": DT, "L": L, "look": 0.0, "twist": 1.0, "gain": 5.0}}
+          "enc": {"bypass_gate": 0.0, "dt": DT, "L": L, "look": 0.0, "twist": 1.0, "gain": 5.0},
+          "encv": {"bypass_gate": 0.0, "dt": DT}}
 
 
 def code(stage):
@@ -121,6 +123,7 @@ def test_every_stage_compiles_and_runs():
         "iy": lambda: gpu("iy", [spectral]), "ix": lambda: gpu("ix", [spectral]),
         "nl": lambda: gpu("nl", [st]),
         "enc": lambda: gpu("enc", [BANG, st], dim=(120, 90)),
+        "encv": lambda: gpu("encv", [BANG, st], dim=(120, 90)),
     }
     for name, fn in runs.items():
         out = fn()
@@ -360,6 +363,37 @@ def test_enc_views_twist_gain_match_mirror_and_independent():
     flat = state_from(np.full((N, N), 0.7 + 0.2j))
     g0 = gpu("enc", [BANG, flat], dim=(N, N), look=3.0)
     check("enc Gradient of a uniform field is 0", float(np.abs(g0[..., :3]).max()), 1e-6)
+
+
+def test_encv_vecfield_matches_mirror_and_contract():
+    """Phase 3 (T040, T041). The vecfield stage against the mirror at 1:1 (tolerance 5e-6: one exp, a clamp and an
+    affine map; starting value) and against an independent float64 encode at off sizes (upsample then gain then
+    0.5 + 0.5 clamp; 2e-6 plus the upsample's float32 rounding: 5e-6). The f_vecfield_type.md contract: B = 0.5,
+    A = 1, zero vector exactly (0.5, 0.5), components above 1 clamp, bypass is the zero vector."""
+    st = smooth_field(8, amp=1.4)
+    got = gpu("encv", [BANG, st], dim=(N, N))
+    check("encv 256x256 (1:1): max err vs the mirror's vec_encode", mx(got, cm.vec_encode(st, dt=DT)), 5e-6)
+    for (h, w) in ((90, 120), (300, 400)):
+        out = gpu("encv", [BANG, st], dim=(w, h))
+        g = np.exp(0.5 * DT)
+        ref = np.stack([0.5 + 0.5 * np.clip(up_periodic(st[..., c], h, w) * g, -1, 1) for c in (0, 1)], -1)
+        check(f"encv {h}x{w}: R,G vs periodic bilinear + gain + encode", mx(out[..., :2], ref), 5e-6)
+        check(f"encv {h}x{w}: B = 0.5, A = 1", max(mx(out[..., 2], 0.5), mx(out[..., 3], 1.0)), 0.0)
+    zero = np.zeros((N, N, 4), F32)
+    zero[..., 3] = 1.0
+    z = gpu("encv", [BANG, zero], dim=(N, N))
+    check("encv: A = 0 is exactly the zero vector (0.5, 0.5, 0.5, 1)", mx(z, np.array([0.5, 0.5, 0.5, 1.0], F32)), 0.0)
+    big = state_from(np.full((N, N), 3.0 - 4.0j))
+    b = gpu("encv", [BANG, big], dim=(N, N))
+    check("encv: components above 1 clamp to the full range (1, 0)", mx(b[..., :2], np.array([1.0, 0.0], F32)), 0.0)
+    byp = gpu("encv", [BANG, st], dim=(120, 90), bypass_gate=1.0)
+    check("encv bypass_gate 1: the zero vector (0.5, 0.5, 0.5, 1)", mx(byp, np.array([0.5, 0.5, 0.5, 1.0], F32)), 0.0)
+    bad = st.copy()
+    bad[20, 20, 0] = np.nan
+    bad[21, 21, 1] = np.inf
+    out = gpu("encv", [BANG, bad], dim=(N, N))
+    check("encv: non-finite state never reaches the outlet", float(np.count_nonzero(~np.isfinite(out))), 0.0)
+    check("encv: dt 0 vs 0.2 differ by the readout gain (the field is scaled)", float(mx(gpu("encv", [BANG, st], dim=(N, N), dt=0.0), gpu("encv", [BANG, st], dim=(N, N), dt=0.2)) < 1e-3), 0.0)
 
 
 # ----------------------------------------------------------------- chain

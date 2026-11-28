@@ -28,12 +28,12 @@ from harness import check, note, run
 N = 64
 
 
-def frame(warmup):
+def frame(warmup, outlet=1):
     r, plan, info = mb.run_module("f_cgl", n=N, warmup=warmup, settle=6)
     assert r["status"] != "stalled", r["errors"][-3:]
     arrs = (r.get("arrays") or {}).get("base", {})
-    assert 1 in arrs, f"no frame on outlet 1 (status {r['status']}, errors {r['errors'][-3:]})"
-    return arrs[1].astype(np.float64)
+    assert outlet in arrs, f"no frame on outlet {outlet} (status {r['status']}, errors {r['errors'][-3:]})"
+    return arrs[outlet].astype(np.float64)
 
 
 def test_live_pattern_after_load():
@@ -53,6 +53,22 @@ def test_live_pattern_after_load():
     check("the load reseed fired and the solver runs: real contrast by frame 600 (luma std > 0.05)",
           float(lum.std() < 0.05), 0.0)
     check("the output is colored, not luma (mean |R - G| > 0.02)", float(color < 0.02), 0.0)
+
+
+def test_vecfield_outlet_follows_the_contract():
+    """Outlet 2 (Phase 3): A as a vecfield: finite, in [0, 1], B = 0.5, A = 1, structured (R and G vary), the same size
+    as the look outlet, and the zero vector 0.5 is hit near defect cores only (not everywhere)."""
+    v = frame(240, outlet=2)
+    look = frame(240, outlet=1)
+    check("outlet 2: finite", float(not np.isfinite(v).all()), 0.0)
+    check("outlet 2: R, G inside [0, 1]", float(v[..., :2].min() < -1e-6 or v[..., :2].max() > 1 + 1e-6), 0.0)
+    check("outlet 2: B = 0.5 and A = 1", float(max(np.abs(v[..., 2] - 0.5).max(), np.abs(v[..., 3] - 1).max())), 1e-6)
+    check("outlet 2: same size as the look outlet", float(v.shape != look.shape), 0.0)
+    sd = float(v[..., :2].std())
+    neutral = float((np.abs(v[..., 0] - 0.5) < 0.02).mean() * (np.abs(v[..., 1] - 0.5) < 0.02).mean())
+    note("outlet 2: R, G std, share of near-neutral texels", f"{sd:.3f}, {neutral:.4f}")
+    check("outlet 2: structured (R, G std > 0.1)", float(sd < 0.1), 0.0)
+    check("outlet 2: not neutral everywhere (near-neutral share below 0.2)", float(neutral > 0.2), 0.0)
 
 
 def test_pattern_evolves():
