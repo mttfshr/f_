@@ -137,7 +137,7 @@ All runs 128 squared, dx 0.5 unless stated, zeta 2, lambda 0, single seeds as st
 **All MATT (live).**
 **Verify**: manual.
 
-- [ ] T080 [US2] MATT 10-minute watch: the pattern keeps moving; defects nucleate and annihilate; no freeze (spec success criterion 4). Record date.
+- [x] T080 [US2] MATT DONE 2026-11-27 (live, Matt: "It keeps moving"; the duration, settings and whether defects visibly nucleate and annihilate were not given, per his message). ORIGINAL: 10-minute watch: the pattern keeps moving; defects nucleate and annihilate; no freeze (spec success criterion 4). Record date.
 - [ ] T081 [US1] MATT Raw outlet into `f_tf_hatch`, `f_tf_glyph`, `f_tf_aniso_blur`, `f_tf_smooth` (the temporal consumer) on the living field; packed into `f_tf_axisflow` then `f_vf_advect`. Record in this file which looks settle any `G-tensor-t3` item (N20): Matt names them; nothing is cleared by Claude.
 - [ ] T082 [US5] MATT Schlieren look at several `look` angles.
 
