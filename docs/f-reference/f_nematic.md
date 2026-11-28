@@ -118,7 +118,7 @@ ms per pass of each shipped codebox on the bench (Matt's go 2026-11-27, `tests/l
 
 Render stage `enc` (three outlets): 512 x 512 Active <= 0.49 active / <= 0.40 bypassed, Kinem <= 0.23 / <= 0.24; 1080p Active <= 0.74 / <= 0.74, Kinem <= 0.77 / <= 0.75 (all upper bounds; bypassed equals active, as the solver and loop keep running).
 
-**Per-frame sum at the solver size 128 and 1080p, an upper bound by addition (inferred, not a measured frame):** 8 DFT passes at <= 0.21 plus `flow`, `rhs`, `upd`, `nl` at <= 0.25, 0.20, 0.33 and 0.22 plus `enc` <= 0.77 is about 3.4 ms, plus the small `hold`, `seed` and `pass` stages (not measured separately, each at most about the 0.2 ms floor). The true cost is likely well under this. For comparison `f_ks` measured 2.39 ms per frame for its whole chain at 256 (`f_ks.md`), and `f_vf_resonate`'s target was at most 5 ms at 1080p. The cost target for `f_nematic` is Matt's decision from these numbers; float32 is the type, so no `char` comparison applies.
+**Per-frame sum at the solver size 128 and 1080p, an upper bound by addition (inferred, not a measured frame):** 8 DFT passes at <= 0.21 plus `flow`, `rhs`, `upd`, `nl` at <= 0.25, 0.20, 0.33 and 0.22 plus `enc` <= 0.77 is about 3.4 ms, plus the small `hold`, `seed` and `pass` stages (not measured separately, each at most about the 0.2 ms floor). The true cost is likely well under this. For comparison `f_ks` measured 2.39 ms per frame for its whole chain at 256 (`f_ks.md`), and `f_vf_resonate`'s target was at most 5 ms at 1080p. **Cost target (Matt, 2026-11-27): at most 5 ms per frame at 1080p**, the `f_tf_hatch` budget and `f_vf_resonate`'s target. The summed upper bound (about 3.4 ms plus the small stages) is already under it; the measured whole-frame cost has not been taken (only per-stage upper bounds). Float32 is the type, so no `char` comparison applies.
 
 ## Notes
 
@@ -131,7 +131,7 @@ Render stage `enc` (three outlets): 512 x 512 Active <= 0.49 active / <= 0.40 by
 
 ## Known issues / open
 
-- **Cost target not set by Matt.** Measured 2026-11-27 (bench, Matt's go, `tests/logs/20261127-161148-bench.log`, `bench_nematic_cost.py`): see Cost below.
+- **Cost target set (5 ms at 1080p, Matt 2026-11-27); whole-frame cost not measured, only stage upper bounds.** Measured 2026-11-27 (bench, Matt's go, `tests/logs/20261127-161148-bench.log`, `bench_nematic_cost.py`): see Cost below.
 - **Panel layout** is the builder's default grid (190 x 150), not looked at in Max; `G-ui-density` decides.
 - **Live looks owed (Matt):** glyph, aniso_blur and `f_tf_smooth` on this source, the cores, the schlieren look, dial feel and ranges, the `scale` 192 density (about 570 defects in the frame, NumPy), and the 128 against 256 question at 1080p (tasks T051 to T053, T072, T081, T082).
 - **Sign naming.** Which sign of activity is "extensile" in the literature was not checked; the dial is not labeled. With `align` 0 the sign does not matter (observed), so the dial is nonnegative; the full symmetry `(q, zeta, lambda)` to `(-q, -zeta, -lambda)` holds as an identity of the scheme (tested 1e-12).
