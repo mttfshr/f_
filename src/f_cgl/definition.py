@@ -7,7 +7,7 @@ hue and amplitude to luma: spiral waves, defects that nucleate and annihilate, a
 turbulence just past the Benjamin-Feir line. A generator: no texture inlet. See .specify/f_cgl/{spec,plan,tasks}.md.
 
 Phases 1 and 2 (T020-T024, T030): the solver chain and ONE look outlet with the view menu (Hue+Luma, Phase,
-Amplitude, Gradient), twist and gain. The vecfield outlet is Phase 3.
+Amplitude, Gradient), twist and gain. Phase 3 (T040): a second outlet carries A itself as a vecfield (stage encv).
 
 Stage chain (the f_ks pattern), solver stages at a fixed 256x256 float32:
     hold -> pass (in 1) ; seed -> pass (in 2)
@@ -17,6 +17,7 @@ Stage chain (the f_ks pattern), solver stages at a fixed 256x256 float32:
   fx/fy/iy/ix  separable DFT (ix keeps the complex result)   spec  complex per-bin step (Params dt, L, c1, eps)
   nl    exact cubic step + containment (Params dt, c1, eps)   enc  render-res periodic upsample + readout gain
                                                                + the four views + bypass gate (Params dt, L, look, twist, gain, bypass_gate)
+  encv  render-res periodic upsample + readout gain + A as a vecfield + bypass gate (Params dt, bypass_gate)
 
 c3 is never a control: both spec and nl derive it, c3 = clamp((eps - 1) / c1, -3, 2) (spec D2, D3), so the
 dials are c1 and eps (eps = 1 + c1 c3; eps = 0 is the Benjamin-Feir line).  The solver evolves in the frame
@@ -44,7 +45,9 @@ patcher = {
 
     "outlets": [
         {"comment": "pattern (hue + luma)"},
+        {"comment": "complex field A (vecfield)"},
     ],
+    "outlet_source": {1: ["encv", 0]},          # outlet 1 comes from the vecfield encode stage
 
     "params": [
         {"name": "c1", "type": "float", "min": 0.5, "max": 4.0, "default": 2.0,
@@ -57,7 +60,7 @@ patcher = {
          "label": "Scale", "pix_attr": "L", "pix_target": ["spec", "enc"],
          "hint": "Domain size: bigger = finer grain, more spirals and defects across the frame"},
         {"name": "rate", "type": "float", "min": 0.0, "max": 0.2, "default": 0.1,
-         "label": "Rate", "pix_attr": "dt", "pix_target": ["spec", "nl", "enc"],
+         "label": "Rate", "pix_attr": "dt", "pix_target": ["spec", "nl", "enc", "encv"],
          "hint": "Time step per frame: how fast the pattern evolves"},
         {"name": "seed", "type": "menu", "options": ["Noise", "Uniform"], "default": 0,
          "label": "Seed", "pix_attr": "seedmode", "pix_target": "pass",
@@ -80,8 +83,9 @@ patcher = {
     ],
 
     "inlet_comment": "control",
-    "draw_triggers": ["seed", "pass", "enc"],
-    "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc (the primary)
+    "draw_triggers": ["seed", "pass", "enc", "encv"],
+    "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc and encv
+    "bypass_target": ["enc", "encv"],
 
     "pix_chain": [
         {"id": "hold", "name": "#0_cgl_hold", "gen": "pass",              "n_inlets": 1, "n_outlets": 1,
@@ -104,6 +108,8 @@ patcher = {
          "pix_attrs": "@adapt 0 @dim 256 256 @type float32", "primary": False},
         {"id": "enc",  "name": "#0_cgl_enc",  "gen": "codebox_enc.gen",   "n_inlets": 2, "n_outlets": 1,
          "pix_attrs": "@adapt 0 @type float32", "primary": True},
+        {"id": "encv", "name": "#0_cgl_encv", "gen": "codebox_encv.gen", "n_inlets": 2, "n_outlets": 1,
+         "pix_attrs": "@adapt 0 @type float32", "primary": False},
     ],
     "pix_wires": [
         ["hold", 0, "pass", 1],     # previous state (cold)
@@ -112,6 +118,7 @@ patcher = {
         ["spec", 0, "iy", 0], ["iy", 0, "ix", 0], ["ix", 0, "nl", 0],
         ["nl", 0, "hold", 0],       # feedback edge
         ["nl", 0, "enc", 1],        # state -> encode (cold)
+        ["nl", 0, "encv", 1],       # state -> vecfield encode (cold)
     ],
 }
 
@@ -175,6 +182,7 @@ patcher["raw_boxes"] = [
 ]
 patcher["raw_lines"] = [
     _line(15, 0, "obj-5", 0),        # r dim -> enc: the output follows the render size
+    _line(15, 0, "obj-59", 0),       # r dim -> encv (support pix 10 of the chain, id obj-59): the same
     _line("obj-4", 8, 3, 0),         # route: `reset` -> trigger   (route outlet 8: c1, eps, scale, rate, seed, view, twist, gain, reset)
     _line(1, 0, 3, 0),               # button -> trigger
     _line(4, 0, 5, 0), _line(5, 0, 3, 0),     # loadbang -> delay -> trigger

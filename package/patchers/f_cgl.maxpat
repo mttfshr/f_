@@ -54,6 +54,22 @@
 			},
 			{
 				"box": {
+					"id": "obj-201",
+					"maxclass": "outlet",
+					"comment": "complex field A (vecfield)",
+					"index": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						100.0,
+						852.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-3",
 					"maxclass": "newobj",
 					"numinlets": 3,
@@ -1347,6 +1363,155 @@
 			},
 			{
 				"box": {
+					"id": "obj-59",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_encv.gen -- f_cgl stage 8: the vecfield outlet. Upsamples the 256x256 state to the render size,\n// applies the readout gain and encodes the complex field A as a vecfield (spec D10, D15a).\n// Runs at RENDER resolution. Mirror: tests/modules/cgl/cgl_mirror.vec_encode(dt=...).\n//\n// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame and gives this pix the render-context\n// size), in2 = the state (R,G = Re,Im A, 256x256, from the nl stage).\n// Contract: docs/f-reference/f_vecfield_type.md: float32, R,G = X,Y = 0.5 + 0.5 * clamp(component, -1, 1),\n// zero vector (0.5, 0.5), B = 0.5, A = 1. The vector is A itself: zero exactly at a defect core (a neutral\n// vector there), |A| about 1 elsewhere, smooth, no wrap and no singularity (Im A maps to Y as written; an\n// arbitrary but consistent choice).\n//   - D15a: A is scaled by exp(0.5 dt) first, as in the look stage (the carried state is offset by e^(-dt/2))\n//   - non-finite components map to 0 (abs(x) < 1e30 guard: NaN == NaN is TRUE on this GPU)\n//   - bypass_gate = 1 outputs the zero vector (0.5, 0.5, 0.5, 1) (the neutral vecfield per outlet convention,\n//     f_solver_outlets.md); the solver keeps running upstream\nParam bypass_gate(0);\nParam dt(0.1);\n\nN = 256;\nfx = norm.x * N - 0.5;\nfy = norm.y * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = wrap(x0, 0, N);\nxb = wrap(x0 + 1, 0, N);\nya = wrap(y0, 0, N);\nyb = wrap(y0 + 1, 0, N);\np00 = vec((xa + 0.5) / N, (ya + 0.5) / N);\np10 = vec((xb + 0.5) / N, (ya + 0.5) / N);\np01 = vec((xa + 0.5) / N, (yb + 0.5) / N);\np11 = vec((xb + 0.5) / N, (yb + 0.5) / N);\nre = mix(mix(nearest(in2, p00).x, nearest(in2, p10).x, tx), mix(nearest(in2, p01).x, nearest(in2, p11).x, tx), ty);\nim = mix(mix(nearest(in2, p00).y, nearest(in2, p10).y, tx), mix(nearest(in2, p01).y, nearest(in2, p11).y, tx), ty);\n\nre = switch(abs(re) < 1e30, re, 0);\nim = switch(abs(im) < 1e30, im, 0);\ngn = exp(0.5 * dt);\nvx = clamp(re * gn, -1, 1);\nvy = clamp(im * gn, -1, 1);\nkk = 1 - bypass_gate;\n\nout1 = vec(0.5 + 0.5 * vx * kk, 0.5 + 0.5 * vy * kk, 0.5, 1);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						250.0,
+						780.0,
+						200.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_cgl_encv @adapt 0 @type float32",
+					"varname": "#0_cgl_encv"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-6",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2074,6 +2239,25 @@
 					"patching_rect": [
 						242.0,
 						368.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-705",
+					"maxclass": "attrui",
+					"attr": "dt",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						242.0,
+						392.0,
 						68.0,
 						22.0
 					],
@@ -2898,6 +3082,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-20a",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-3",
 						2
 					],
@@ -2922,6 +3118,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-201",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-44",
 						0
 					],
@@ -2939,6 +3147,18 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-59",
 						0
 					]
 				}
@@ -3059,6 +3279,18 @@
 					],
 					"destination": [
 						"obj-5",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-59",
 						1
 					]
 				}
@@ -3534,11 +3766,47 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-29",
+						0
+					],
+					"destination": [
+						"obj-705",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-705",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-raw-15",
 						0
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-15",
+						0
+					],
+					"destination": [
+						"obj-59",
 						0
 					]
 				}
