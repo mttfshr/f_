@@ -662,6 +662,10 @@ placeholders.
   liquid-crystal field with ±1/2 defects, three levels (kinematic defect field, relaxational Q-tensor,
   active nematic with flow), schlieren look. The first emergent tensor source (the `f_tf_backlog`
   producers are all derived or authored). Concept only, 2026-11-27.
+- **[f_nematic_sphere.md](f_nematic_sphere.md)** ⚪ — A nematic on a sphere and the hairy-ball constraint
+  (four +1/2 defects, tetrahedral to coplanar orbits), from a read of the Doostmohammadi et al. 2018
+  review. Four routes from `f_nematic` into `f_stereo` (fake) to a spherical active solver (heavy); overlap
+  checked against `f_stereo`. Concept only, `f_nematic` left alone, 2026-11-27.
 - **[f_solver_outlets.md](f_solver_outlets.md)** 🔵 — Design sketch: one solver handing downstream modules
   several faces of its state (look, exact vecfield, tensor, hue, mask), when an extra outlet earns its
   place, and a per-candidate outlet list. Not a rule. 2026-11-27.
