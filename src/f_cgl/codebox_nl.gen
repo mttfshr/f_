@@ -1,0 +1,32 @@
+// codebox_nl.gen -- f_cgl stage 6: the exact per-texel cubic step on the linear-step result (spec D15).
+// s = 1 + 2 |A|^2 dt;  A <- A / sqrt(s) * exp(-i (c3 / 2) ln s). 256x256 float32.
+// Mirror: tests/modules/cgl/cgl_mirror.nonlinear_stage().
+//
+// Input in1 = A_lin (R,G, from the ix stage). Output R,G = A_new, A = 1: this is the solver state and
+// the feedback edge (nl -> pass).
+//   - s >= 1, so log and sqrt never see zero or a negative value
+//   - c3 is derived exactly as in the spec stage: clamp((eps - 1) / c1, -3, 2)
+//   - containment (D16): a non-finite or huge component is zapped to 0, then clamped to +-4. |A| is bounded
+//     near 1 by the cubic term (mirror sweep: largest component 1.12), so the clamp is inactive in normal
+//     running; a backstop for the feedback loop
+//   - no unary minus before a product: the phase is written as 0 - ...
+Param dt(0.1);
+Param c1(2);
+Param eps(-1);
+
+c3 = clamp((eps - 1) / c1, -3, 2);
+re = nearest(in1, norm).x;
+im = nearest(in1, norm).y;
+s = 1 + 2 * (re * re + im * im) * dt;
+f = 1 / sqrt(s);
+ph = 0 - 0.5 * c3 * log(s);
+cc = cos(ph);
+ss = sin(ph);
+ur = f * (re * cc - im * ss);
+ui = f * (re * ss + im * cc);
+ur = switch(abs(ur) < 1e30, ur, 0);
+ui = switch(abs(ui) < 1e30, ui, 0);
+ur = clamp(ur, -4, 4);
+ui = clamp(ui, -4, 4);
+
+out1 = vec(ur, ui, 0, 1);
