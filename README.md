@@ -27,13 +27,10 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_cgl` | ⚠ Unverified. Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
 | `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
-| `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
 | `f_nematic` | ⚠ Unverified. Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets |
-| `f_wc` | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it |
 | `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
 | `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
 | `f_ngon` | Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented |
@@ -42,6 +39,16 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
 | `f_wavetable` | ⚠ Unverified. Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |
 | `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
+
+### PDE
+
+| Patch | Description |
+|---|---|
+| `f_cgl` | ⚠ Unverified. Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
+| `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
+| `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
+| `f_wave_field` | Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out |
+| `f_wc` | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it |
 
 ### Space & Optics
 
@@ -74,14 +81,12 @@ This table is also the source for the package's launcher patcher (`package/extra
 |---|---|
 | `f_vf_flow` | Texture-driven direction field -- the red channel sets the flow angle; feeds any vecfield consumer |
 | `f_vf_fluid` | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow |
-| `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
 | `f_vf_lbm` | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out |
 | `f_vf_lk` | Lucas-Kanade optical flow from source motion -- confidence-gated, with aperture-problem fill; two outlets |
 | `f_vf_repulse` | Texture-driven repulsion vecfield -- 16-sample ring accumulation, luma threshold, four accumulation modes |
 | `f_vf_vortex` | Single fixed-point vortex field -- convergence, curl, position, 4 mod inlets |
 | `f_vf_vortex_multi` | Three-site additive vortex field -- per-site position/conv/curl, 4 global mod inlets |
 | `f_vf_vorticity` | Vorticity confinement ("curl amp"): adds back the fine swirl a vecfield's curl implies; shows via f_vf_advect |
-| `f_wave_field` | Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out |
 
 ### ∇ Effects
 

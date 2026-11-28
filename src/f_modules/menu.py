@@ -47,9 +47,7 @@ VT = ("vec", "tensor")
 CATEGORIES = [
     ("Patterns", [
         ("Chladni", "chladni", V),
-        ("Complex Ginzburg-Landau", "cgl", V),   # placed by Claude 2026-11-27 (Phase 4, spec D21: Patterns beside Kuramoto-Sivashinsky); G-menu is Matt's to move
         ("Grain", "grain", N),
-        ("Kuramoto-Sivashinsky", "ks", N),
         ("LFO", "lfo", N),
         ("Masonry", "masonry", N),
         ("Nematic", "nematic", T),       # placed by Claude 2026-11-27 (Phase 1, spec N19: Patterns beside Kuramoto-Sivashinsky); G-menu is Matt's to move
@@ -59,6 +57,15 @@ CATEGORIES = [
         ("Stipple", "stipple", N),
         ("Wavetable", "wavetable", N),  # placed by Claude 2026-11-25 (T033, G20: Patterns beside LFO, a generator); G-menu is Matt's to move
         ("Weave", "weave", N),          # no vecfield input since 2026-11-01 (inlet retired, signal_type removed)
+    ]),
+    # PDE: generators and fields whose state is the solution of a PDE.  Created 2026-11-27 on Matt's go
+    # (ideas/visualpde_survey.md): holds f_ks and f_wc (from Patterns), f_cgl (placed in Patterns the same day),
+    # f_vf_ch and f_wave_field (from ∇ Fields).  f_nematic stays in Patterns for now (a tensor source; Matt decides).
+    ("PDE", [
+        ("Cahn-Hilliard", "vf_ch", V),
+        ("Complex Ginzburg-Landau", "cgl", V),
+        ("Kuramoto-Sivashinsky", "ks", N),
+        ("Wave Field", "wave_field", V),
         ("Wilson-Cowan", "wc", N),
     ]),
     ("Space & Optics", [
@@ -81,7 +88,6 @@ CATEGORIES = [
         ("Tone Curve", "tone_curve", N),
     ]),
     ("\u2207 Fields", [
-        ("Cahn-Hilliard", "vf_ch", V),
         ("Flow", "vf_flow", V),
         ("Fluid", "vf_fluid", V),
         ("Lattice Boltzmann", "vf_lbm", V),
@@ -90,7 +96,6 @@ CATEGORIES = [
         ("Vortex", "vf_vortex", V),
         ("Vortex Multi", "vf_vortex_multi", V),
         ("Vorticity", "vf_vorticity", V),
-        ("Wave Field", "wave_field", V),   # luma + gradient vecfield outlets; in \u2207 Fields since 2026-11-05 (Matt)
     ]),
     ("\u2207 Effects", [
         ("Advect", "vf_advect", V),
