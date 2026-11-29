@@ -12,7 +12,7 @@ _Renamed 2026-11-29 from `f_defects` to `f_cores` (Matt, chat: \"rename it to f_
 ### Resolved with Matt (2026-11-28)
 
 - **Build it as a module** (chat: "yes built as a module").
-- **One shared reader for several sources**, not a stage inside each source module. The spike's evidence: the identical detector was exact on `f_cgl` outlet 2 and on both `f_nematic` tensor outlets (`ideas/f_defects_spike.md`, "Result, second source").
+- **One shared reader for several sources**, not a stage inside each source module. The spike's evidence: the identical detector was exact on `f_cgl` outlet 1 and on both `f_nematic` tensor outlets (`ideas/f_defects_spike.md`, "Result, second source").
 
 ### What the spike established (the evidence this spec rests on)
 
@@ -21,7 +21,7 @@ All offline by Claude with Matt's go on 2026-11-28 unless marked; nothing here w
 | Fact | Evidence |
 |---|---|
 | A crossing-count winding detector, no `atan2` (f_cgl D12), matched the wrapped-sum reference exactly | 0 missed, 0 invented, 0 flipped over 2528 `f_cgl` cores and 5660 `f_nematic` cores; net charge 0 in every sample |
-| The same detector reads `f_cgl` outlet 2 (D10 encoding) and `f_nematic`'s packed and raw outlets | no per-source change; the packed R, G is already the angle-doubled field |
+| The same detector reads `f_cgl` outlet 1 (D10 encoding) and `f_nematic`'s packed and raw outlets | no per-source change; the packed R, G is already the angle-doubled field |
 | A GPU pix stage matched NumPy texel for texel | 16 inputs: 12 real states, white noise (10,977 + / 10,977 −), uniform, a ± vortex pair on exact texel centers, a 1080 × 1920 input |
 | Thresholding `\|A\|` or `\|q\|` is not a substitute in busy fields | `f_cgl` defect turbulence: about 1 blob in 5 carries no charge; `f_nematic` active regimes: about 1 in 4; cores merge in dense fields |
 | The detector stage costs no more than the bench floor | upper bound 0.418 ms per pass at 256 × 256 (an empty pass reads 0.439); not resolved |
@@ -30,7 +30,7 @@ All offline by Claude with Matt's go on 2026-11-28 unless marked; nothing here w
 ### Decided in Phase 0 (Matt accepted all recommendations on 2026-11-28, chat: "Accept all"; gates T001 to T007 in `tasks.md`)
 
 - **D1 Name.** Accepted as `f_defects` 2026-11-28 (Claude's recommendation: it reads a complex field stored as a vecfield, a packed director tensor and any vecfield, so `f_vf_` and `f_tf_` would each mislead). **REOPENED and CHANGED to `f_cores` 2026-11-29 (Matt, chat: "rename it to f_cores")**: "defects" is the physics word and reads as glitches or damage in a video setting, and Matt could not tell what the helpfile digest meant. Physics, and the `f_cgl` and `f_nematic` docs, still call these points defects.
-- **D2 Input contract.** Recommend **one texture inlet that reads R, G as a signed 2-vector with 0.5 = zero**, the encoding `f_cgl` outlet 2, `f_nematic` outlet 2 (packed) and every f_vecfield share. The raw tensor outlet (a different packing, `c1 = B − R`, `c2 = (0.5 − G) · 4`) is not accepted in v1: patch the packed outlet.
+- **D2 Input contract.** Recommend **one texture inlet that reads R, G as a signed 2-vector with 0.5 = zero**, the encoding `f_cgl` outlet 1, `f_nematic` outlet 1 (packed) and every f_vecfield share. The raw tensor outlet (a different packing, `c1 = B − R`, `c2 = (0.5 − G) · 4`) is not accepted in v1: patch the packed outlet.
 - **D3 Outlets.** Recommend two in v1: **out0 marks** (white discs on black, luma, shaped to feed `f_vf_stamp`) and **out1 signed marks** (R = +1 charge, G = −1 charge, B = 0, for charge-dependent color or for a signed consumer). A **density outlet** (a 1×1 float, the defect count as a control) is Story 5, not v1: it needs a reduction chain nobody has built or measured here. Decide whether an outlet position is held for it.
 - **D4 Mark size.** The detector's mark is ONE texel at the input's resolution, so seeing it needs a spread. Recommend `size` as a **fraction of the frame height** (the performer's unit; the same dial then looks the same at 256² and at 1080p), default about 1%, with a hard cap on the loop (16 texels each side) that is documented in the panel's range. The alternative, `size` in input texels, changes meaning with the render size.
 - **D5 Mark shape and edge.** Recommend a **round disc with a soft edge** from an exact separable Euclidean distance (a horizontal pass finds each row's nearest mark, a vertical pass combines them: exact for the distance, two loops instead of one square one). A square mark (separable max) is cheaper and uglier.
@@ -45,7 +45,7 @@ All offline by Claude with Matt's go on 2026-11-28 unless marked; nothing here w
 
 ### User Story 1 — Mark the cores of an `f_cgl` field (Priority: P1)
 
-A performer patches `f_cgl` outlet 2 into `f_cores`. Each spiral core shows as a mark, + and − distinguishable; they appear and vanish in pairs as the field evolves.
+A performer patches `f_cgl` outlet 1 into `f_cores`. Each spiral core shows as a mark, + and − distinguishable; they appear and vanish in pairs as the field evolves.
 
 **Independent Test**: tier 1 closed forms (a single vortex gives one mark at the plaquette that holds it; the conjugate field flips every sign; a global phase rotation changes no count; a periodic roll rolls the marks; net charge is zero on a periodic grid) and tier 2 GPU against the mirror on the spike's `f_cgl` states.
 
@@ -58,7 +58,7 @@ A performer patches `f_cgl` outlet 2 into `f_cores`. Each spiral core shows as a
 The same module, packed outlet in, marks the ±1/2 defects; the `charge` menu isolates the +1/2 comets.
 
 **Acceptance Scenarios**:
-1. **Given** `f_nematic` outlet 2 and Charge = Plus, **Then** only +1/2 defects are marked.
+1. **Given** `f_nematic` outlet 1 and Charge = Plus, **Then** only +1/2 defects are marked.
 2. **Given** an `f_nematic` field in its Kinem (analytic) source, **Then** the marks sit on the prescribed defects *(not tested: the spike used the mirror's Active solver only)*.
 
 ### User Story 3 — Mark the singular points of any vecfield (Priority: P2)
