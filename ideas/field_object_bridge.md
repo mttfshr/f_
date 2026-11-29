@@ -148,7 +148,7 @@ What it showed:
 2. **They interact like particles.** Opposite charges attract and annihilate; like charges repel;
    +1/2 nematic defects self-propel. *(external)* So a field with defects is a particle system
    with its own physics, and the field solver already computes it.
-3. **A cheap local detector exists** *(inferred, not tried)*. For a phase field, sum the wrapped
+3. **A cheap local detector exists** *(observed, below)*. For a phase field, sum the wrapped
    phase differences around each 2×2 loop of texels and divide by 2π; a nonzero result marks a
    defect and its sign is the charge. That is four gathers per pixel in a pix stage, with no
    scatter. **Observed 2026-11-28 (`f_defects_spike.md`):** a crossing-count version of this loop, with
@@ -224,16 +224,19 @@ the starting list; it would be written as its own section after A is settled.
    module? A stage per module would multiply cost; a shared reader needs a shared input contract
    (`f_cgl` outlet 2 is an `A` vecfield; `f_nematic` gives tensors). Evidence from `f_defects_spike.md`:
    the identical detector worked on both with no per-source change (packed tensor R, G is already the
-   angle-doubled field), which favors one shared reader.
-2. **Marks only, or count and marks?** Marks need a texture outlet; a count needs a 1×1 reduction.
-3. **Tracking: needed or not?** If a performer never needs defect identity, a whole class of cost
-   disappears.
+   angle-doubled field), which favors one shared reader. **Answered 2026-11-29: yes.** `f_cores` is that shared reader and
+   reads `f_cgl`, `f_nematic` and any vecfield through one contract (`docs/f-reference/f_cores.md`).
+2. **Marks only, or count and marks?** *(Partly answered 2026-11-29.)* `f_cores` v1 ships marks only
+   (two texture outlets); a count is the next module-sized step (`cores_next_steps.md` item 3), and
+   the spike found the count differs by regime, so it is worth having as a control signal.
+3. **Tracking: needed or not?** *(Not needed so far.)* Nothing built or looked at needed defect
+   identity; the marks and a count cover what Matt's looks asked for. Unmeasured: a CPU tracking stage.
 4. **How faithful to the topology?** A detector that is exact on a clean field and noisy near
    cores may be fine for a visual module; it is a taste call, in the sense of axis 6 in
    `axes_of_investigation.md`.
 5. Does defect reading also work on **non-emergent** sources (a derived vecfield from video, via
    `f_vf_lk`, or `f_tf_tensormap`'s structure tensor)? Singular points of a derived field are the
-   same objects. That would move the idea from "emergent" to "derived" on axis 1.
+   same objects. That would move the idea from "emergent" to "derived" on axis 1. *(Matt, live: "interesting"; not examined. `cores_next_steps.md` item 1, optional.)*
 6. **Is field versus object a ninth axis, or a reading of the existing ones?** The paper test
    above says it separates rows the existing axes group (it split two pairs), and that it needs two
    columns: what the output reads as, and whether readable objects sit inside. If it is an axis,
