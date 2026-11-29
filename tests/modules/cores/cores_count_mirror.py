@@ -1,4 +1,4 @@
-"""cores_count_mirror.py -- NumPy mirror of f_cores_count (spec .specify/f_cores_count/spec.md D3 to D7, tasks T011).
+"""cores_count_mirror.py -- NumPy mirror of the count chain of f_cores (count stages of f_cores, merged 2026-11-29; spec .specify/stable/f_cores/count/spec.md D3 to D7).
 
 float32, stage for stage, as the planned pix chain will be:
   detect   the f_cores detector (tests/modules/cores/cores_mirror.py), plus + minus as one 0/1 float
@@ -9,12 +9,8 @@ float32, stage for stage, as the planned pix chain will be:
 Bug hooks for the mutation check: "avg" (average stages, rescaled at the end: an.mean's shape), "drop_edge" (the
 partial block at an odd edge is dropped).
 """
-import sys
-from pathlib import Path
-
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cores"))
 from cores_mirror import F32, detect  # noqa: E402
 
 DT_MAX = 0.25                      # seconds; the f_lfo clamp (spec D6)

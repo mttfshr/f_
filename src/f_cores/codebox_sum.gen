@@ -1,4 +1,4 @@
-// codebox_sum.gen -- f_cores_count stages s1 to s4: one block-sum reduction stage (the same code in all four).
+// codebox_sum.gen -- f_cores count stages s1 to s4: one block-sum reduction stage (the same code in all four).
 // Output texel (ox, oy) is the SUM of the 8 by 8 input block that starts at (8 ox, 8 oy); reads past the input edge
 // count as 0. A sum, never an average, so a count of 0 and 1 marks is an exact integer at any frame size
 // (float32 is exact up to 2^24). Four stages cover frames up to 4096 on a side: 4096 > 512 > 64 > 8 > 1.

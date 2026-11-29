@@ -1,4 +1,4 @@
-// codebox_count.gen -- f_cores_count stage count: a 1 x 1 stage, the counter. Four outputs and the feedback state.
+// codebox_count.gen -- f_cores stage count: a 1 x 1 stage, the counter. Four outputs and the feedback state.
 // Mirror: tests/modules/cores_count/cores_count_mirror.py counter_step().
 //
 // Inputs: inlet 1 = the last sum stage (1 x 1, R = the core count, an exact integer); inlet 2 = the state this stage

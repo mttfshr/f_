@@ -1,12 +1,12 @@
 """
-bench_cores_count_cost.py -- cost report for f_cores_count (tasks.md T022). A record, NOT a gate.
+bench_cores_count_cost.py -- cost report for the f_cores count stages (tasks.md T022). A record, NOT a gate.
 
 ms per pass of detect and the four sum stages at 256 x 256 and 1920 x 1080 (the count stage is 1x1: its cost is the bench floor).
 The whole chain per frame is the sum by hand. Method (bench-test-authoring 9): measure() with chain 8; a row is either GPU bound
 (a resolved ms per pass) or an UPPER BOUND at the bench's per-frame floor, and the report prints which. Orientation: f_cores' own
 chain and detector costs are in tests/modules/cores/bench_cores_cost.py's record.
 Needs Max with tests/bench/bench.maxpat open and Matt's go (Max foreground, nothing else benching).
-Run:  tests/bench.sh -q tests/modules/cores_count/bench_cores_count_cost.py
+Run:  tests/bench.sh -q tests/modules/cores/bench_cores_count_cost.py
 """
 GROUP = "record"
 ORDER = 181
@@ -20,7 +20,7 @@ import benchclient as bc
 from cores_count_mirror import F32
 from harness import note, run
 
-SRC = _paths.REPO / "src" / "f_cores_count"
+SRC = _paths.REPO / "src" / "f_cores"
 CODE = {k: (SRC / f"codebox_{k}.gen").read_text() for k in ("detect", "sum")}
 K = 8
 

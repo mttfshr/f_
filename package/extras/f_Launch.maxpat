@@ -5553,7 +5553,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots: a dots outlet and a plus/minus outlet",
+									"text": "Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots, and counts them as control signals",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -6174,81 +6174,12 @@
 							{
 								"box": {
 									"id": "obj-4",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
-										20.0,
-										80.0,
-										150.0,
-										22.0
-									],
-									"text": "f_cores_count",
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										40.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-5",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										108.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_cores_count.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-6",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										80.0,
-										150.0,
-										20.0
-									],
-									"text": "Counts the cores of a field as a control texture, with went-up and went-down pulses and a rate",
-									"presentation": 1,
-									"presentation_rect": [
-										230.0,
-										42.0,
-										720.0,
-										20.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-7",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
-										140.0,
+										80.0,
 										150.0,
 										20.0
 									],
@@ -6262,6 +6193,62 @@
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
+										42.0,
+										210.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-5",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										80.0,
+										150.0,
+										20.0
+									],
+									"text": "4x4 texture routing matrix with preset system",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										42.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-6",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										140.0,
+										150.0,
+										20.0
+									],
+									"text": "f_util_matrix_2",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
 										70.0,
 										210.0,
 										20.0
@@ -6270,7 +6257,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-8",
+									"id": "obj-7",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -6280,7 +6267,7 @@
 										150.0,
 										20.0
 									],
-									"text": "4x4 texture routing matrix with preset system",
+									"text": "Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -6298,30 +6285,49 @@
 							},
 							{
 								"box": {
-									"id": "obj-9",
-									"maxclass": "comment",
+									"id": "obj-8",
+									"maxclass": "textbutton",
 									"numinlets": 1,
-									"numoutlets": 0,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
 									"patching_rect": [
 										20.0,
 										200.0,
 										150.0,
-										20.0
+										22.0
 									],
-									"text": "f_util_matrix_2",
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
+									"text": "f_util_profile",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										98.0,
+										96.0,
 										210.0,
-										20.0
+										22.0
 									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-9",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										228.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_util_profile.maxhelp"
 								}
 							},
 							{
@@ -6336,19 +6342,13 @@
 										150.0,
 										20.0
 									],
-									"text": "Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status",
+									"text": "CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										98.0,
 										720.0,
 										20.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
 									]
 								}
 							},
@@ -6371,7 +6371,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_util_profile",
+									"text": "f_util_vary",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -6396,7 +6396,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_util_profile.maxhelp"
+									"text": "loadunique f_util_vary.maxhelp"
 								}
 							},
 							{
@@ -6411,80 +6411,11 @@
 										150.0,
 										20.0
 									],
-									"text": "CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation",
-									"presentation": 1,
-									"presentation_rect": [
-										230.0,
-										126.0,
-										720.0,
-										20.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-14",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
-										20.0,
-										320.0,
-										150.0,
-										22.0
-									],
-									"text": "f_util_vary",
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										152.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-15",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										348.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_util_vary.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-16",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										320.0,
-										150.0,
-										20.0
-									],
 									"text": "Control utility -- varies named control values per destination (amount, chance, groups, wobble)",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
-										154.0,
+										126.0,
 										720.0,
 										20.0
 									]
@@ -6495,11 +6426,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-4",
+										"obj-8",
 										0
 									],
 									"destination": [
-										"obj-5",
+										"obj-9",
 										0
 									]
 								}
@@ -6507,7 +6438,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-5",
+										"obj-9",
 										0
 									],
 									"destination": [
@@ -6532,30 +6463,6 @@
 								"patchline": {
 									"source": [
 										"obj-12",
-										0
-									],
-									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-14",
-										0
-									],
-									"destination": [
-										"obj-15",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-15",
 										0
 									],
 									"destination": [
