@@ -37,3 +37,6 @@ archive/
 
 # generated review dashboard (build/generate_dashboard.py)
 /DASHBOARD.html
+
+# open-notebook export (build/export_notebook.py)
+build/notebook_out/
