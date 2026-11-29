@@ -254,6 +254,6 @@ Offline by Claude, plus omp audit `advect-streak-audit-1` (all 6 planted doc err
 
 ## Moved to stable/ (2026-11-06)
 
-Matt's helpfile look passed 2026-11-06 (live, by Matt). Live bench `bench_modules.py` 2/2, 0 unexpected live contract issues, roster `f_vf_advect,f_vf_streak` (log `tests/logs/20261106-advect-streak-bench2.log`; `outs=[1, 2] pix=1 bypass-leaves-active=1`; Max 9.2.0, git 98a22fe dirty, by Claude at Matt's go). No module-specific bench exists for streak.
+Matt's helpfile look passed 2026-11-06 (live, by Matt). Live bench `bench_modules.py` 2/2, 0 unexpected live contract issues, roster `f_vf_advect,f_vf_streak` (log `tests/logs/20261106-advect-streak-bench2.log`; `outs=[1, 2] pix=1 bypass-leaves-active=1`; Max 9.2.0, git dc40218 dirty, by Claude at Matt's go). No module-specific bench exists for streak.
 
 Carried over: the codebox has no guard for the zero weight sum at `falloff` 2.0 (the dial stops at 1.99); out-of-frame reads wrap on the GPU (T056 update 2026-10-20).

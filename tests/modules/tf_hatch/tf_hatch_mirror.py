@@ -5,7 +5,7 @@ renderer. Spec: .specify/stable/f_tf_hatch/spec.md (2026-10-28); plan Phases 0 a
 Phase 2 (2026-10-28) folded v1's mirror into this file: `decode` (the canonical
 tensor decode idiom) and `presence` (the structure-floor ramp) are the parts the
 spec says carry over unchanged. v1's lattice-of-marks mirror and tests are gone
-(git a24b8cd has them).
+(git f23e4ae has them).
 
 All coordinates inside the march are PIXEL units (x in [0, W], y in [0, H]),
 texel centres at +0.5. The codebox does the same via `dim`; steps are uniform

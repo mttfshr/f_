@@ -2,7 +2,7 @@
 
 **Spec**: `.specify/stable/f_tf_hatch/spec.md`   **Plan**: `.specify/stable/f_tf_hatch/plan.md`
 **Reference doc**: `docs/f-reference/f_tf_hatch.md`   **Findings**: `findings_2026-10-29.md`
-**Archived v1**: `spec_v1.md`, `plan_v1.md`, `tasks_v1.md` (the 2026-10-28 reset, commit `35ca14a`, renamed
+**Archived v1**: `spec_v1.md`, `plan_v1.md`, `tasks_v1.md` (the 2026-10-28 reset, commit `5f8a79a`, renamed
 `tasks.md` to `tasks_v1.md`; there was no v2 `tasks.md` until this file, written 2026-10-30 from the HANDOFF
 entries and the git log, so the commit hashes below are the record).
 **Test discipline**: as CLAUDE.md. The one affected test, `-q`; ask before any bench run (Max +
@@ -14,31 +14,31 @@ entries and the git log, so the commit hashes below are the record).
 
 ## Phase 0 — Mirror + synthetic tests (DONE 2026-10-28)
 
-- [x] T001 LIC mirror and synthetic coherence tests, gate passed 10/10 (`eacc7bb`). OQ1 provisionally decided.
-- [x] T002 Sparse impulse input noise reads as hatching; test 9 (`231e652`).
+- [x] T001 LIC mirror and synthetic coherence tests, gate passed 10/10 (`dbb37a2`). OQ1 provisionally decided.
+- [x] T002 Sparse impulse input noise reads as hatching; test 9 (`e82c0c1`).
 
 ## Phase 1 — GPU cost spike (DONE 2026-10-28)
 
-- [x] T010 N = 16 nearest taps, one pass: E2 1.7 ms at 1080p (`77f61ea`). Decided OQ2 (`unsigned_nearest`) and OQ3's N.
+- [x] T010 N = 16 nearest taps, one pass: E2 1.7 ms at 1080p (`8431646`). Decided OQ2 (`unsigned_nearest`) and OQ3's N.
 
 ## Phase 2 — Production codeboxes + bench (DONE 2026-10-28/29)
 
-- [x] T020 Codeboxes E1 / E2 / E3 and the rewritten bench (`02a9374`); bench 6/6, E2 1.78 ms, module 3.24 ms (`bb53748`).
-- [x] T021 `definition.py` rewritten, patcher rebuilt (`5a46afb`).
-- [x] T022 Sin-free lattice hash, GPU `sin` loses precision at 1080p cell indices (`b262008`); bench tests for GPU `hash13` and the partial-coherence march (`c141cbb`).
+- [x] T020 Codeboxes E1 / E2 / E3 and the rewritten bench (`42baf0e`); bench 6/6, E2 1.78 ms, module 3.24 ms (`3ebb8cd`).
+- [x] T021 `definition.py` rewritten, patcher rebuilt (`1636922`).
+- [x] T022 Sin-free lattice hash, GPU `sin` loses precision at 1080p cell indices (`118952b`); bench tests for GPU `hash13` and the partial-coherence march (`14805a6`).
 
 ## Phase 3 — Live judgment and the fixes it forced (2026-10-29 onward)
 
-- [x] T030 First live look: axis-aligned rectangles, not strokes (`1085698`, `findings_2026-10-29.md`). The mirror at the same settings drew strokes, so the defect was GPU / pipeline / real tensor.
-- [x] T031 E2 noise rebuilt as band-limited BLOBS; the Strength dial removed; tier 1 13/13, bench 10/10, cost 4.61 ms (`7548844`).
-- [x] T032 ROOT CAUSE: live `dim` reads about 1 in `jit.gl.pix`, so E2's position clamp pinned every step to the frame centre. Fixed with the new builder key `render_dim` and a static guard test (`89359a9`, `37f8886`). Hatch now renders at the render size.
-- [x] T033 Optional stroke-texture inlet (E2 in2, `src_stroke` gate): Grain = zoom, Density = a soft luma threshold (`af7d4ce` mirror, `34ea65c` codebox, `9907a70` bench). Cost probes: the cost is texture footprint x tiling stride (`9e26273`, `d9c914f`).
-- [x] T034 Low-coherence look. Spike of Clouds / Dark / Terminate (`e1dcabe`), then the Coh Floor dial: strokes end where coherence drops and the pixel fades (`e687707` mirror, `ad2f086` codebox + definition). Matt chose BLACK over the pixel's own dot (`4f96789`); GPU parity bench (`21102dd`). Default 0 is bit-for-bit the old look. **Matt's live look passed 2026-10-30.**
+- [x] T030 First live look: axis-aligned rectangles, not strokes (`ca40f50`, `findings_2026-10-29.md`). The mirror at the same settings drew strokes, so the defect was GPU / pipeline / real tensor.
+- [x] T031 E2 noise rebuilt as band-limited BLOBS; the Strength dial removed; tier 1 13/13, bench 10/10, cost 4.61 ms (`26c2405`).
+- [x] T032 ROOT CAUSE: live `dim` reads about 1 in `jit.gl.pix`, so E2's position clamp pinned every step to the frame centre. Fixed with the new builder key `render_dim` and a static guard test (`88dacc6`, `c30013a`). Hatch now renders at the render size.
+- [x] T033 Optional stroke-texture inlet (E2 in2, `src_stroke` gate): Grain = zoom, Density = a soft luma threshold (`cf6ae75` mirror, `9258128` codebox, `392c154` bench). Cost probes: the cost is texture footprint x tiling stride (`b1a2ce2`, `36c1d49`).
+- [x] T034 Low-coherence look. Spike of Clouds / Dark / Terminate (`5e77c4b`), then the Coh Floor dial: strokes end where coherence drops and the pixel fades (`01c0d9c` mirror, `f5d21af` codebox + definition). Matt chose BLACK over the pixel's own dot (`84a56d2`); GPU parity bench (`dbe8d10`). Default 0 is bit-for-bit the old look. **Matt's live look passed 2026-10-30.**
 - [x] T035 Texture PRE-STAGE (2026-10-30): a separable box downsample to render size / 4 on each axis ahead of E2, fixed factor 4, aspect follows the render (Matt switches between 16:9 and 1:1).
-  - Spike: accurate to 1e-7, E2 13.0 to 5.3 ms (`81d58d4`; mipmap route skipped, see Decisions).
-  - Mirror and tier-1 tests 19-22 (`f410365`).
-  - Codeboxes `pre_h` / `pre_v`, the opt-in builder group `render_dim.downsample`, definition, patcher; builder tests +3 (`2d0d0fa`).
-  - Bench 13/13: GPU = mirror with 0.0 error (16:9, 1:1, 250x150); E2 12.18 to 5.01 ms; module in texture mode about 7.4 ms (conservative), gate 8 ms (proposed; Matt has not confirmed it); docs updated (`742e9db`).
+  - Spike: accurate to 1e-7, E2 13.0 to 5.3 ms (`5db05fd`; mipmap route skipped, see Decisions).
+  - Mirror and tier-1 tests 19-22 (`098275b`).
+  - Codeboxes `pre_h` / `pre_v`, the opt-in builder group `render_dim.downsample`, definition, patcher; builder tests +3 (`849b0c3`).
+  - Bench 13/13: GPU = mirror with 0.0 error (16:9, 1:1, 250x150); E2 12.18 to 5.01 ms; module in texture mode about 7.4 ms (conservative), gate 8 ms (proposed; Matt has not confirmed it); docs updated (`7eecbe7`).
 
 ## Phase 4 — Definition, build, drift, contracts (DONE, kept green through every change above)
 
@@ -46,7 +46,7 @@ entries and the git log, so the commit hashes below are the record).
 
 ## Phase 5 — Docs and registration
 
-- [x] T050 Reference doc rewritten for v2 (`0a9daa7`); README row describes v2, launcher regenerated, `test_launch` 8/8 (`b4ce9b1`); pre-stage cost and design in the doc (`742e9db`).
+- [x] T050 Reference doc rewritten for v2 (`077096e`); README row describes v2, launcher regenerated, `test_launch` 8/8 (`76bfcfc`); pre-stage cost and design in the doc (`7eecbe7`).
 - [x] T051 README ⚠ Unverified marker DROPPED (Matt, 2026-10-31, after the passed pre-stage live look); launcher regenerated.
 - [x] T052 v2 helpfile `package/help/f_tf_hatch.maxhelp` WRITTEN 2026-10-31 (title Hatch, nine controls, comment-only wiring like v1, new References; `docs/f-reference/f_tf_hatch.md` References line added). Matt checked it in Max 2026-10-31: looks good.
 
@@ -67,7 +67,7 @@ entries and the git log, so the commit hashes below are the record).
 
 ## Stable preflight (2026-11-06)
 
-Part 1 offline by Claude: drift ok, no baseline entry; menu and launcher `--check` up to date; README row 110 chars or under, no ⚠; bypass is `bypass_gate` on stage e3, and the contract bench asserts black, A = 1 on both outlets (`tests/contracts/bench_modules.py`; `bench_modules.py` 2/2 in `tests/logs/20261106-081412-bench.log`, from before these edits, which touch only a comment there); helpfile box 191x152 against a footprint of 190.5x150; `test_generate_menu.py` 17/17 after the helpfile edit (`tests/logs/20261106-083730-offline.log`). No gate row holds Hatch. No code changed, so `bench_tf_hatch.py` was not re-run: 13/13 rests on commit `742e9db`; no log of that run is in `tests/logs/` (the latest there, `tf_hatch_bench_2026-10-30b.out`, is 12/12, before the pre-stage bench).
+Part 1 offline by Claude: drift ok, no baseline entry; menu and launcher `--check` up to date; README row 110 chars or under, no ⚠; bypass is `bypass_gate` on stage e3, and the contract bench asserts black, A = 1 on both outlets (`tests/contracts/bench_modules.py`; `bench_modules.py` 2/2 in `tests/logs/20261106-081412-bench.log`, from before these edits, which touch only a comment there); helpfile box 191x152 against a footprint of 190.5x150; `test_generate_menu.py` 17/17 after the helpfile edit (`tests/logs/20261106-083730-offline.log`). No gate row holds Hatch. No code changed, so `bench_tf_hatch.py` was not re-run: 13/13 rests on commit `7eecbe7`; no log of that run is in `tests/logs/` (the latest there, `tf_hatch_bench_2026-10-30b.out`, is 12/12, before the pre-stage bench).
 
 Fixed: v1 wording survived in `module-inventory.md` (both rows: distance-field dashes, mark mask, one inlet), `f_tensor_type.md`, `f_tf_sharpen.md` and `library-characteristics.md` (~6 taps, strokes vs dots, the outlet names). The reference doc had old test counts, a chain diagram without the pre-stage, "three stages" for render size, and a `dim` note listing six modules where two remain. The spec still said no v2 code exists, listed `strength`, and had neither the stroke inlet nor `coh_floor`. Comments only in `definition.py` (said width/height are not needed; a misplaced render-size note; 1.8 ms) and `bench_modules.py`; drift still ok.
 
