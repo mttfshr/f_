@@ -1,7 +1,7 @@
 # f_cores patcher definition: a shared defect reader (marks the topological defects / singular points of a
 # signed 2-vector field: f_cgl outlet 2, f_nematic's packed outlet, any f_vecfield).
 # Input to build/build_patcher.py
-# Spec: .specify/f_cores/{spec,plan,tasks}.md   Created: 2026-11-28   Origin: ideas/f_defects_spike.md
+# Spec: .specify/stable/f_cores/{spec,plan,tasks}.md   Created: 2026-11-28   Origin: ideas/f_defects_spike.md
 #
 # ARCHITECTURE NOTE -- three stages, one real output node
 #

@@ -70,4 +70,4 @@ Tracking defect identity across frames (a CPU stage, unmeasured); a raw-tensor i
 
 ## Related
 
-`ideas/field_object_bridge.md`, `ideas/f_defects_spike.md`, `.specify/f_cores/` (spec, plan, tasks and the Record), `docs/f-reference/f_cores.md`, `.specify/plan.md`, `HANDOFF.md`, `.specify/gates.md` (`G-cores-next`, `P-cores-sibling-reader`, `P-cores-particles`).
+`ideas/field_object_bridge.md`, `ideas/f_defects_spike.md`, `.specify/stable/f_cores/` (spec, plan, tasks and the Record), `docs/f-reference/f_cores.md`, `.specify/plan.md`, `HANDOFF.md`, `.specify/gates.md` (`G-cores-next`, `P-cores-sibling-reader`, `P-cores-particles`).
