@@ -47,6 +47,45 @@ The bridge has three directions, and the library covers them unevenly.
 | **C. Both ways at once** | agents in a flow, active matter, chemotaxis | not seen |
 | **D. Objects with no field** | graphs, grammars, integer structure | not seen (section D, unwritten) |
 
+## Where this sits: upstream of presentation, or connected?
+
+_Added 2026-11-28 after Matt asked whether the field/object primitive sits upstream of the
+presentation and surface effects applied downstream. Interpretive (Claude, offline); nothing
+here was tested._
+
+**Short answer: both.** It is partly upstream and mostly connected.
+
+- **The upstream reading.** Field versus object says what the source system is made of: a PDE
+  solver is a field, a defect gas or a particle swarm is a set of objects. That is settled before
+  any look is applied, and in the chain of `axes_of_investigation.md` (matter and dynamics →
+  light → camera → medium → display → percept) it mostly lives at the first stage.
+- **Why it is not only upstream.** It is a different kind of axis from the chain. The chain says
+  *where in the process* something sits; field versus object says *how it is represented*, and
+  that choice recurs at every stage. So it is a representation axis that crosses the chain, not a
+  stage in it.
+- **Presentation effects are often object systems.** Halftone dots, stipple, grain, pixels and
+  scanlines are discrete marks. `f_halftone`, `f_stipple`, `f_grain` and `f_vf_seeds` turn a
+  continuous image into objects, which is bridge direction A (field → objects) used as a
+  presentation effect. Per the inventory, the medium and display stages are where this is
+  most visible.
+- **Rendering objects is bridge direction B.** Once there are defects, particles or a graph,
+  drawing them means splatting, stroking or glyphing them into pixels. For an object system that
+  drawing step *is* the presentation layer and where the look is decided; for a field system the
+  render is nearly trivial.
+- **A downstream effect can change the primitive, not just the style.** Halftoning an `f_cgl`
+  look turns a field into dots. That is a conversion, and it can feed another stage that wants
+  objects (a glyph renderer, a mark placer) as easily as it feeds a display.
+
+So the picture is a loop, not a one-way line: a source can be a field or a set of objects, and
+presentation effects are themselves conversions between the two. This note is closer to a
+vocabulary for those conversions than to a pipeline stage.
+
+**A way to test the reading (not done).** Add a "field or object" column to the placement table
+in `axes_of_investigation.md` and see whether any rows land differently. Inferred guess: the
+medium-stage modules (`f_halftone`, `f_vf_erode`, `f_stipple`) would, since their output is marks
+while their input is a field, which would show the axis carries information the other eight do
+not. If every row lands where its source already was, the axis is redundant with axis 1 there.
+
 ## A. Field → objects: emergent objects
 
 ### What kinds of object a field produces *(external, from memory)*
@@ -156,6 +195,9 @@ the starting list; it would be written as its own section after A is settled.
 5. Does defect reading also work on **non-emergent** sources (a derived vecfield from video, via
    `f_vf_lk`, or `f_tf_tensormap`'s structure tensor)? Singular points of a derived field are the
    same objects. That would move the idea from "emergent" to "derived" on axis 1.
+6. **Is field versus object a ninth axis, or a reading of the existing ones?** See "Where this
+   sits" above for the proposed test. If it is an axis, it is the first one in
+   `axes_of_investigation.md` that is about representation rather than origin, process or taste.
 
 ## A smallest spike (proposed, not run)
 
