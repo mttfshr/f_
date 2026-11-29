@@ -1,6 +1,6 @@
 # f_ngon
 
-_Status: Planned -- not yet specced_
+_Status: 🟢 built; its record is `.specify/stable/f_ngon/` (2026-11-28 (Claude, offline, from where the record sits in `.specify/`; not re-verified)). Written as: Planned, not yet specced._
 _Discovered: 2026-07-09, as a byproduct of f_poincare Phase 0 (kaleidoscope
 diagnostic scratch work, see .specify/stable/f_poincare/)_
 

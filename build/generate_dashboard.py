@@ -23,14 +23,16 @@ ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / ".specify"
 OUT = ROOT / "DASHBOARD.html"
 
-STATUS_ORDER = ["🟡", "⚪", "🔵", "🟢", "🧰", "?"]
+STATUS_ORDER = ["🟡", "⚪", "🔵", "🟢", "🧰", "⏸", "⚫", "?"]
 STATUS_LABEL = {
     "🟡": "Specced or mid-build",
     "⚪": "Concept only",
     "🔵": "Research or analysis note",
     "🟢": "Built or shipped",
     "🧰": "Process or convention",
-    "?": "No status line found",
+    "⏸": "On hold",
+    "⚫": "Superseded or resolved",
+    "?": "No status found",
 }
 
 
@@ -184,7 +186,19 @@ def collect_workstreams(gates):
 
 # ---------- ideas ----------
 
-EMOJI = "🟡⚪🔵🟢🧰"
+EMOJI = "🟡⚪🔵🟢🧰⏸⚫"
+
+# Keyword fallback for notes whose status line carries words but no emoji. First match wins.
+KEYWORDS = [
+    (r"superseded|resolved|closed", "⚫"),
+    (r"on hold|paused|parked", "⏸"),
+    (r"\bopen\b", "🔵"),
+    (r"\bbuilt\b|shipped|\bdone\b", "🟢"),
+    (r"planned|concept|\bidea\b|captured|not (yet )?(specced|built)", "⚪"),
+]
+
+# Stages of a same-named module that make a concept or mid-build note stale.
+BUILT_STAGES = {"stable", "finished, not in stable/", "in progress"}
 
 
 def index_emoji():
@@ -196,35 +210,55 @@ def index_emoji():
     return out
 
 
-def collect_ideas():
+def status_text(lines):
+    """The note's own status: a `_Status:` line, else a `## Status` heading (its text or next paragraph)."""
+    for i, l in enumerate(lines[:200]):
+        m = re.match(r"^#{1,3}\s*Status\b:?\s*(.*)$", l)
+        if l.startswith("_Status:") or l.startswith("_Status ") or m:
+            buf = [m.group(1)] if m and m.group(1).strip() else []
+            for l2 in lines[i + (1 if m else 0):i + 9]:
+                if not l2.strip():
+                    if buf:
+                        break
+                    continue
+                if m and l2.startswith("#"):
+                    break
+                buf.append(l2.strip())
+            return re.sub(r"^Status:\s*", "", " ".join(buf).strip("_ "))
+    return ""
+
+
+def classify(status, title):
+    emoji = next((c for c in status if c in EMOJI), None)
+    if emoji:
+        return emoji, "note"
+    for text, src in ((status, "note words"), (title, "title words")):
+        for pat, e in KEYWORDS:
+            if text and re.search(pat, text, re.I):
+                return e, src
+    return None, ""
+
+
+def collect_ideas(ws):
     fallback = index_emoji()
+    stage_of = {r["name"]: r["stage"] for r in ws}
     rows = []
     for p in sorted((ROOT / "ideas").glob("*.md")):
         if p.name in ("INDEX.md",):
             continue
         lines = p.read_text().splitlines()
         title = next((l.lstrip("# ").strip() for l in lines if l.startswith("# ")), p.stem)
-        status = ""
-        for i, l in enumerate(lines[:30]):
-            if l.startswith("_Status:") or l.startswith("_Status "):
-                buf = []
-                for l2 in lines[i:i + 8]:
-                    if not l2.strip():
-                        break
-                    buf.append(l2.strip())
-                status = " ".join(buf).strip("_ ")
-                status = re.sub(r"^Status:\s*", "", status)
-                break
-        emoji = next((c for c in status if c in EMOJI), None)
-        src = "note"
+        status = status_text(lines)
+        emoji, src = classify(status, title)
         if not emoji and p.name in fallback:
             emoji, src = fallback[p.name], "INDEX"
         if not emoji:
             emoji, src = "?", ""
-        promoted = [str(d.relative_to(SPEC)) for d in
-                    (SPEC / p.stem, SPEC / "stable" / p.stem, SPEC / "paused" / p.stem) if d.exists()]
+        stage = stage_of.get(p.stem, "")
+        stale = ((emoji == "⚪" and stage in BUILT_STAGES) or (emoji == "🟡" and stage == "stable")
+                 or (emoji == "🟢" and stage == "paused"))
         rows.append(dict(file=p.name, title=title, status=status, emoji=emoji, src=src,
-                         promoted=promoted, touched=last_touched(p)))
+                         stage=stage, stale=stale, touched=last_touched(p)))
     return rows
 
 
@@ -339,10 +373,13 @@ def render(plan_active, owed, gates, ws, ideas):
         if not group:
             continue
         h.append(f"<h2>{st} {STATUS_LABEL[st]} ({len(group)})</h2><table><thead><tr><th>Note</th><th>Status line, from the note</th>"
-                 "<th>Promoted</th><th>Touched</th></tr></thead><tbody>")
+                 "<th>Same-named module</th><th>Touched</th></tr></thead><tbody>")
         for i in sorted(group, key=lambda i: i["touched"], reverse=True):
-            pr = " ".join(f"<a href='.specify/{esc(p)}/tasks.md'><span class='pill ok'>{esc(p)}</span></a>" for p in i["promoted"])
-            note = f"<span class=mut>(emoji from INDEX.md)</span> " if i["src"] == "INDEX" else ""
+            cls = {"stable": "ok"}.get(i["stage"], "")
+            pr = f"<span class='pill {cls}'>{esc(i['stage'])}</span>" if i["stage"] else ""
+            if i["stale"]:
+                pr += " <span class='pill warn' title='the note and the same-named module disagree on how far along it is; check the note'>check note</span>"
+            note = f"<span class=mut>({esc(i['src'])} says {i['emoji']})</span> " if i["src"] in ("INDEX", "title words", "note words") else ""
             h.append(f"<tr><td>{link('ideas/' + i['file'], i['file'])}<div class=mut>{esc(i['title'][:90])}</div></td>"
                      f"<td>{note}{md(first_sentence(i['status'], 260)) if i['status'] else ''}</td>"
                      f"<td>{pr}</td><td class=num>{esc(i['touched'])}</td></tr>")
@@ -370,7 +407,7 @@ def main():
     plan_active, owed = parse_plan()
     gates = parse_gates()
     ws = collect_workstreams(gates)
-    ideas = collect_ideas()
+    ideas = collect_ideas(ws)
     OUT.write_text(render(plan_active, owed, gates, ws, ideas))
     print(f"wrote {OUT.relative_to(ROOT)}: {len(gates[0])} waiting, {len(gates[1])} parked, "
           f"{len(ws)} task records, {len(ideas)} ideas, {len(owed)} owed items")

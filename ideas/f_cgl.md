@@ -1,6 +1,6 @@
 # f_cgl — complex Ginzburg–Landau generator (working name)
 
-_Status: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) after Matt
+_Status: 🟡 built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_cgl/tasks.md`). Written as: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) after Matt
 named `f_ks` as a favorite for demo patches and asked what else is like it. Not specced,
 not prototyped, not tried in Max. Everything below about solver behavior is inferred
 from the equation and from the `f_ks` spike, not observed._

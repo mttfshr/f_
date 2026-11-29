@@ -1,5 +1,7 @@
 # Vsynth as Max for Live devices: scope and LOE (first pass)
 
+_Status: 🔵 desk research, first pass; effort figures are inferred, not measured; gate `G-m4l` (2026-11-28, Claude, offline, from the note's own header and `.specify/gates.md`)._
+
 _Started 2026-11-17 (Matt's question). Desk research only: repo reading, the installed Vsynth 1.7.0 package, and one round of web search. **Nothing was built or run in Live; every effort figure is inferred, not measured.**_
 
 ## The question

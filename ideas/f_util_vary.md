@@ -1,7 +1,7 @@
 # f_util_vary
 
 _Captured 2026-11-11 in chat with Matt, from the `f_misregister` experiment. Concept only: nothing built, nothing verified in Max for this idea. The name `f_util_vary` was chosen by Matt 2026-11-12 (this note was `f_util_randomizer.md`; `f_util_variance`, `f_util_press` and others were considered)._
-_Status: Idea. Companion to `ideas/f_util_scoped_presets.md` (the base layer) and `ideas/f_print_styles.md` (Stage 4, `f_misregister`, now folded in here)._
+_Status: 🟢 built; its record is `.specify/stable/f_util_vary/` (2026-11-28 (Claude, offline, from where the record sits in `.specify/`; not re-verified)). Written as: Idea. Companion to `ideas/f_util_scoped_presets.md` (the base layer) and `ideas/f_print_styles.md` (Stage 4, `f_misregister`, now folded in here)._
 
 ## Where it came from
 

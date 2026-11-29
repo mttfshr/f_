@@ -1,6 +1,6 @@
 # f_nematic: an oriented-texture generator that outputs a tensor (working name)
 
-_Status: ⚪ concept; NumPy spike run 2026-11-27, see "Spike result" below (levels B and C simulated, tensor emission checked in math, nothing in Max). Captured 2026-11-27 (Claude offline, docs only), from a
+_Status: 🟡 level A built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_nematic/tasks.md`). Written as: ⚪ concept; NumPy spike run 2026-11-27, see "Spike result" below (levels B and C simulated, tensor emission checked in math, nothing in Max). Captured 2026-11-27 (Claude offline, docs only), from a
 conversation with Matt about a new generator near `f_ks` that makes good demo input for
 other modules. Not specced, not prototyped, not tried in Max. Physics is **[memory]**
 (not looked up); how it would fit f_ is **[inferred]** from the docs read this session:

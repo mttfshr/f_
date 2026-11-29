@@ -1,6 +1,6 @@
 # f_poincare
 
-_Status: Planned — not yet specced_
+_Status: 🟢 built; its record is `.specify/stable/f_poincare/` (2026-11-28 (Claude, offline, from where the record sits in `.specify/`; not re-verified)). Written as: Planned, not yet specced._
 _Last updated: 2026-07-07 — see `ideas/f_apollonian.md` for a closely related idea revisited this session_
 
 ## Concept
