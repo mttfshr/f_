@@ -19,7 +19,7 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 
 ## Next (Claude's lean; Matt decides)
 
-0. **`f_cores` follow-ups** (captured 2026-11-29 in `ideas/cores_next_steps.md`, gate `G-cores-next`): 1 close out (bridge-note update, the fresh-context review, `test_gates`), 2 a demo (`demo_cores`), 3 a count and event outlet; 4 a sibling reader and 5 a particle layer are held (`P-cores-sibling-reader`, `P-cores-particles`). Items 1 and 2 done 2026-11-29; item 3 specified (`.specify/f_cores_count/`, gate `G-cores-count`, Phase 0 gates await Matt).
+0. **`f_cores` follow-ups** (captured 2026-11-29 in `ideas/cores_next_steps.md`, gate `G-cores-next`): 1 close out (bridge-note update, the fresh-context review, `test_gates`), 2 a demo (`demo_cores`), 3 a count and event outlet; 4 a sibling reader and 5 a particle layer are held (`P-cores-sibling-reader`, `P-cores-particles`). Items 1 and 2 done 2026-11-29; item 3 `f_cores_count` specified, Phase 0 gates accepted 2026-11-29 (`.specify/f_cores_count/`); next T011 mirror and T012 builder-reuse question.
 
 1. **Rerun and close `f_wavetable`:** Matt's go to move it to `stable/` (held).
 2. **Print-styles:** review the PRELIMINARY gates (`G-print-prelim`) and clarify `f_engrave` (specified, nothing built; `G-engrave-method`); `f_paper` needs a spec; `f_misregister` is paused (the one-plate chain gives the look, folded into `f_util_vary`).
