@@ -29,7 +29,17 @@ Matt chose on 2026-11-29 (chat): the outlet is a 1x1 float32 texture; events are
 
 ## Phase 2: Matt's looks, Phase 3: registration and docs
 
-Written when Phase 1 is done. Registration follows the `f_cores` list (menu, README row and Demos stub, `BYPASS_EXPECT`, `benchdeps`, inventory, helpfile, reference doc, preflight).
+Phase 2 (Matt's live look) needs a demo patch and the module open in Max; not started.
+
+## Phase 3: registration and docs
+
+- [x] T040 DONE 2026-11-29 (Claude offline): `("Core Count", "cores_count", V)` in the Routing / Mod category of `src/f_modules/menu.py` (provisional, `G-menu` is Matt's to move; the outlets are control textures, so not Adapters like `f_cores`); `build/py.sh build/generate_menu.py` regenerated `f_modules.maxpat` and `f_addmod.js`.
+- [x] T041 DONE 2026-11-29 (Claude offline): README Patches row in Routing / Mod (94 characters; no warning mark yet: nothing has been looked at in Max), an `unbuilt` Demos stub `demo_cores_count`, `generate_launch.py` run (70 modules, 59 clickable, 11 grayed: no helpfile yet); `tests/build/test_launch.py` and `test_generate_menu.py` pass (`tests/logs/20261129-133101-offline.log`).
+- [x] T042a DONE 2026-11-29 (Claude offline): `tests/contracts/bench_modules.py`: `BYPASS_EXPECT` (const black, alpha 1, outlets 1 to 4), `PARTIAL_BYPASS_BY_DESIGN`, `INPUT_SIZE` (render size); two rows in `docs/f-reference/module-inventory.md`. `benchdeps` was done in T022. The contract bench has NOT been run (needs Matt's go, Max foreground, `BENCH_MODULES=f_cores_count`).
+- [ ] T042b `docs/f-reference/f_cores_count.md` (with `## References`): the upstream of the helpfile; plain-language lead (the `f_cores` lesson).
+- [ ] T043 `package/help/f_cores_count.maxhelp` through the `f-helpfile` skill, after T042b.
+- [ ] T044 Dashboard tags (`.specify/dashboard_tags.toml`: `emergent-objects`, `discrete-items`).
+- [ ] T045 Preflight: Part 1 is 6 ok, 2 RED (doc, helpfile) on 2026-11-29; Part 2a review and 2b look after the doc and helpfile exist.
 
 ## Record
 
