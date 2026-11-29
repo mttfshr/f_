@@ -21,9 +21,9 @@ You do not need to recognize the shapes: the module finds the points, and Plus a
 
 Technically, it finds the **defects** of a field and draws them. A defect is a point where a signed 2-vector field has no direction: a **spiral core** in an `f_cgl` field, a **+1/2 comet or −1/2 three-armed defect** in an `f_nematic` director field, or any **zero of a vecfield** (a source, sink, centre or saddle). Each defect carries a charge, plus or minus, and defects are born and die in plus-and-minus pairs, so the two counts are always equal on a wrapping frame.
 
-- **Inlet 0** is the field: a texture whose R and G are a signed 2-vector, `0.5 + 0.5 * (x, y)`, zero = 0.5. That is the encoding of `f_cgl` outlet 2 (A as a vecfield), `f_nematic` outlet 2 (the packed tensor, whose R, G is already the angle-doubled director) and every `f_vecfield`. It must be at the **render size**, which the `f_` solver outlets are. Control messages arrive here too.
-- **Outlet 1, marks:** white soft discs on black (luma), both charges unless Charge says otherwise. Shaped to feed `f_vf_stamp` as its stamp texture, which is what the looks tried.
-- **Outlet 2, signed marks:** R = plus marks, G = minus marks, B = 0, A = 1. Not a vecfield.
+- **Inlet 0** is the field: a texture whose R and G are a signed 2-vector, `0.5 + 0.5 * (x, y)`, zero = 0.5. That is the encoding of `f_cgl` outlet 1 (A as a vecfield), `f_nematic` outlet 1 (the packed tensor, whose R, G is already the angle-doubled director) and every `f_vecfield`. It must be at the **render size**, which the `f_` solver outlets are. Control messages arrive here too.
+- **Outlet 0, marks:** white soft discs on black (luma), both charges unless Charge says otherwise. Shaped to feed `f_vf_stamp` as its stamp texture, which is what the looks tried.
+- **Outlet 1, signed marks:** R = plus marks, G = minus marks, B = 0, A = 1. Not a vecfield.
 
 The module keeps nothing: no feedback, no frame memory, no identity of a defect from one frame to the next. Persistence is downstream (`f_vf_advect`, `f_vf_fluid`, `f_vf_stamp`).
 
@@ -33,10 +33,10 @@ Why a reader and not a threshold: thresholding `|A|` (or `|q|`, the order) finds
 
 ## Signal Flow
 
-Inlet 0: the field plus control messages. Outlet 1: marks. Outlet 2: signed marks. Three `jit.gl.pix` stages, all at the render size (`render_dim`: `dim` reads 1 in a live pix, so the stages read `width` and `height` Params that Vsynth drives).
+Inlet 0: the field plus control messages. Outlet 0: marks. Outlet 1: signed marks. Three `jit.gl.pix` stages, all at the render size (`render_dim`: `dim` reads 1 in a live pix, so the stages read `width` and `height` Params that Vsynth drives).
 
 ```
-field -> detect -> hdist -> shade -> outlet 1 (marks), outlet 2 (signed marks)
+field -> detect -> hdist -> shade -> outlet 0 (marks), outlet 1 (signed marks)
 ```
 
 | Stage | Reads | Writes |
@@ -93,7 +93,7 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 
 ## Related
 
-`f_cgl` (outlet 2 is the natural input; its spec D11 parked a defect-marks outlet, which this module answers), `f_nematic` (outlet 2), `f_vf_stamp` (out0 as the stamp), `f_vf_advect`, `f_vf_fluid`. `ideas/field_object_bridge.md` (why: fields and the objects inside them), `ideas/f_defects_spike.md` (the evidence).
+`f_cgl` (outlet 1 is the natural input; its spec D11 parked a defect-marks outlet, which this module answers), `f_nematic` (outlet 1), `f_vf_stamp` (out0 as the stamp), `f_vf_advect`, `f_vf_fluid`. `ideas/field_object_bridge.md` (why: fields and the objects inside them), `ideas/f_defects_spike.md` (the evidence).
 
 ---
 
