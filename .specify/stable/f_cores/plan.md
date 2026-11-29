@@ -1,7 +1,7 @@
 # Implementation Plan: f_cores
 
 **Date**: 2026-11-28
-**Spec**: .specify/f_cores/spec.md
+**Spec**: .specify/stable/f_cores/spec.md
 
 ---
 

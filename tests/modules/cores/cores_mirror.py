@@ -1,5 +1,5 @@
 """cores_mirror.py -- tier-1 NumPy mirror for the not-yet-built f_cores module
-(spec .specify/f_cores/spec.md, plan ADR-1 to ADR-5; tasks T009).
+(spec .specify/stable/f_cores/spec.md, plan ADR-1 to ADR-5; tasks T009).
 
 Input: a texture (h, w, 4) whose R, G are a signed 2-vector, 0.5 + 0.5 * (x, y), zero = 0.5 (the f_cgl outlet 2,
 f_nematic packed outlet and f_vecfield encoding). Three stages, as in the plan:

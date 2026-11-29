@@ -5,7 +5,7 @@
 **Type:** Processor: stateless, three pix stages. One texture in (a signed 2-vector field), two textures out (marks, signed marks).
 **Status:** Built 2026-11-28 to 2026-11-29. Tier 1 mirror 16/16, codebox bench 7/7, module contract bench 2/2 (logs below). Live looks passed (Matt, chat, 2026-11-28 and 2026-11-29: marks sit on the `f_cgl` cores and come in pairs; out0 into `f_vf_stamp` "yes"; a derived vecfield "interesting"; "panel checks out"; on `f_nematic` Plus marks travel farther than Minus marks). No dial, range or default was changed after the looks. Menu category provisional (`G-menu`).
 
-_Reference written 2026-11-29 from `src/f_cores/` (definition and three codeboxes), `.specify/f_cores/{spec,plan,tasks}.md` (decisions D1 to D9, ADR-1 to ADR-6), `ideas/f_defects_spike.md` and the module's tests._
+_Reference written 2026-11-29 from `src/f_cores/` (definition and three codeboxes), `.specify/stable/f_cores/{spec,plan,tasks}.md` (decisions D1 to D9, ADR-1 to ADR-6), `ideas/f_defects_spike.md` and the module's tests._
 
 ---
 
