@@ -25,8 +25,7 @@ bilateral, co.glow). This reading does not redo it; it covers the rest of the id
   and sends that texture name out. Getting a scalar still needs a readback.
   The pair read uses explicit texel coordinates, which is the pattern `f_deflicker.md`
   says it needed (`sample()` does not interpolate here; build reductions from nearest
-  reads). Whether `an.mean` is exact on odd sizes was not checked (it rounds the next
-  size up).
+  reads). Whether `an.mean` is exact on odd sizes: **read in source 2026-11-29 (Claude, offline, `code/fx/js/jit.fx.an.mean.js` and `jxs/jit.fx.an.mean.h.jxs`; not run): not exact when a stage is odd.** Each stage outputs `floor(w/2 + 0.5)` texels, each the average of texel `x` and `x+1` (`(a+b)*0.5`), so an odd width's last texel reads one past the edge. Whether that read clamps (last column counted twice) or returns 0 depends on the rectangle texture's border mode: not checked. 1080 goes 540, 270, 135 (odd), 68, 34, 17 (odd), 9, 5, 3, 2, 1; 1920 reaches 15 (odd). Power-of-two sizes are exact (halving is exact in binary). The output type follows `autotype` of the input.
 - **`tp.delay` is a 3D-texture ring (read).** One `jit.gl.texture` of size
   `w × h × max_delay`, written at `count % max_delay`, read at a fractional slice.
   Changing the input size or `max_delay` reassigns the texture's dims; that probably
