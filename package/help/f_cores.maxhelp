@@ -99,7 +99,7 @@
 						270,
 						140
 					],
-					"text": "External Control Messages\n\nsize [0.0 – 3.0]\nsoft [0.0 – 1.0]\ncharge [0 – 2]\nrate_ms [0.0 – 2000.0]\nfull_scale [1.0 – 1000.0]",
+					"text": "External Control Messages\n\nsize [0.0 – 3.0]\nsoft [0.0 – 1.0]\ncharge [0 – 2]\ndebounce [0.0 – 1000.0]\nfull_scale [1.0 – 1000.0]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -128,7 +128,7 @@
 						270,
 						285
 					],
-					"text": "What it marks\n\nA core is a point a pattern swirls around, like the center of a whirlpool or a loop in a fingerprint (physics calls them defects). They come in pairs, one turning each way (plus and minus).\n\nIn 0: a field to read: f_cgl out 1, f_nematic out 1, or any vecfield, at the render size.\n\nOut 0: white dots. Feed it to f_vf_stamp.\nOut 1: plus dots red, minus green.\nOut 2: how many cores, / Scale (float).\nOut 3: bang when the count rises.\nOut 4: bang when it falls.\nOut 5: rate of change, smoothed (float).",
+					"text": "What it marks\n\nA core is a point a pattern swirls around, like the center of a whirlpool or a loop in a fingerprint (physics calls them defects). They come in pairs, one turning each way (plus and minus).\n\nIn 0: a field to read: f_cgl out 1, f_nematic out 1, or any vecfield, at the render size.\n\nOut 0: white dots. Feed it to f_vf_stamp.\nOut 1: plus dots red, minus green.\nOut 2: how many cores, / Scale (float).\nOut 3: bang when the count rises.\nOut 4: bang when it falls (Debounce sets a minimum gap).\nOut 5: change in the count since the last frame (float, unsmoothed).",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

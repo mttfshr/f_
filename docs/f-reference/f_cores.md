@@ -29,7 +29,7 @@ The module keeps nothing: no feedback, no frame memory, no identity of a defect 
 
 Why a reader and not a threshold: thresholding `|A|` (or `|q|`, the order) finds the amplitude dips, and they are not the defects in a busy field. In the NumPy spike, about 1 blob in 5 on `f_cgl` defect turbulence and about 1 in 4 on active `f_nematic` carried no defect, and cores merged into shared blobs when dense (`ideas/f_defects_spike.md`).
 
-**The count (outlets 2 to 5).** The same detector also feeds a counter, and its results leave as messages, so they can drive a parameter directly or, through an LFO's phase, become a texture: **count** (a float) is how many cores the field has, divided by Scale; **went up** and **went down** (bangs) fire when the count rose or fell since the last frame; **rate** (a float) is how fast the count is changing, smoothed. It counts plus and minus together, exactly, at any frame size.
+**The count (outlets 2 to 5).** The same detector also feeds a counter, and its results leave as messages, so they can drive a parameter directly or, through an LFO's phase, become a texture: **count** (a float) is how many cores the field has, divided by Scale; **went up** and **went down** (bangs) fire when the count rose or fell since the last frame; **rate** (a float) is how much the count changed since the last frame, unsmoothed (smooth it downstream). It counts plus and minus together, exactly, at any frame size.
 
 ---
 
@@ -50,7 +50,7 @@ field -> detect -> hdist -> shade -> outlet 0 (marks), outlet 1 (signed marks)
 | `s1` to `s4` | the previous stage (`s1`: the detector) | one codebox, four times: the sum of an 8 by 8 block per output texel, reads past the edge 0; 1920 x 1080 goes to 240 x 135, 30 x 17, 4 x 3, 1 x 1 |
 | `pack` | `s4` | the count in every colour plane of a 1x1 texture (the readback reads plane 1, in either matrix order) |
 | `jit.gl.asyncread` | `pack` | the 1x1 texture as a matrix cell, one frame late (interleaved mode) |
-| `cores_count.js` | the cell | outlet 2: count / Scale; outlets 3 and 4: bangs; outlet 5: rate / Scale; messages `full_scale`, `rate_ms`, `param bypass_gate`, `reset` |
+| `cores_count.js` | the cell | outlet 2: count / Scale; outlets 3 and 4: bangs; outlet 5: rate / Scale; messages `full_scale`, `debounce`, `param bypass_gate`, `reset` |
 
 A small patch of Max objects turns Vsynth's render-size broadcast into each sum stage's size. The js takes the time between frames from the clock. The GPU chain and the readback always run, whether or not the outlets are patched.
 
@@ -63,7 +63,7 @@ A small patch of Max objects turns Vsynth's render-size broadcast into each sum 
 | `size` (Size) | float | 0 to 3 | 1 | Mark radius as a percent of the frame height. 0 marks single texels. The spread loops are **capped at 16 texels each side**, so on a tall frame the dial stops growing the marks (about 1.5 percent at 1080p). |
 | `soft` (Soft) | float | 0 to 1 | 0.5 | Edge softness: the share of the radius used as a smooth falloff. 0 is a hard disc. A numbox. |
 | `charge` (Charge) | menu | Both / Plus / Minus | Both | Which defects to mark. Plus is a counterclockwise winding of the field: a **+1/2 defect on `f_nematic`**, the self-propelled one. |
-| `rate_ms` (Smooth) | float | 0 to 2000 | 250 | Smoothing time for the rate outlet, in milliseconds. 0 follows every change at once. |
+| `debounce` (Debounce) | float dial | 0 to 1000 | 0 | Minimum time between went-up bangs, and between went-down bangs, in milliseconds. 0 bangs on every change. A change dropped by the debounce is not queued. The count and rate outlets are not debounced. |
 | `full_scale` (Scale) | float numbox | 1 to 1000 | 64 | The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1. |
 | `bypass` | toggle | 0/1 | 0 | Every outlet goes to the neutral, black with alpha 1 (not a passthrough of the input). Through `bypass_gate` in `shade` (outlets 0 and 1); the float outlets send 0 with no bangs (the js hears the same toggle); the other stages keep running. The native `bypass 1` message has no effect. |
 
@@ -79,7 +79,7 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 
 **The spread.** `size` is a percent of the frame height, `size_texels = min(size / 100 * height, 16)`, radius = ceil of that. `hdist` and `shade` are a two-pass separable distance, exact inside the radius, so each mark becomes a round disc: 1 inside `size * (1 - soft)`, 0 at and beyond `size`, a smoothstep between.
 
-**The count.** On the GPU, `s_n(ox, oy)` is the sum over i, j in 0 to 7 of `s_(n-1)(8 ox + i, 8 oy + j)`, reads past the edge 0: a sum, never an average, so the total is an exact integer at any frame size (float32 sums of whole numbers are exact to 2^24). In the js, with `cnt` the integer from the readback and `prev` the last frame's, `d = cnt - prev`: `up = 1` if `d > 0.5`, `down = 1` if `d < -0.5`, no bangs on the first frame after load or a `reset`. `rate += a * (abs(d) - rate)` with `a = 1 - exp(-dt / tau)`, `dt` the seconds since the last frame from `Date.now()` clamped to 0.25 (as `f_lfo`), `tau = rate_ms / 1000` (`a = 1` at 0). Count and rate are divided by `full_scale`. Messages leave in the order rate, down, up, count.
+**The count.** On the GPU, `s_n(ox, oy)` is the sum over i, j in 0 to 7 of `s_(n-1)(8 ox + i, 8 oy + j)`, reads past the edge 0: a sum, never an average, so the total is an exact integer at any frame size (float32 sums of whole numbers are exact to 2^24). In the js, with `cnt` the integer from the readback and `prev` the last frame's, `d = cnt - prev`: up if `d > 0.5`, down if `d < -0.5`, no bangs on the first frame after load or a `reset`. The rate outlet is `abs(d)`, unsmoothed (0 on the first frame). Debounce: a bang is dropped if the same kind fired less than `debounce` ms ago, by `Date.now()`; up and down have separate timers. Count and rate are divided by `full_scale`. Messages leave in the order rate, down, up, count.
 
 ---
 
@@ -98,7 +98,7 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 - **Count: asyncread is untested here.** The reference note `docs/max-reference/jit_gl_asyncread_architecture.md` says it was never run in this environment and records a Max 9.1.4 bug thread; if the count outlets stay silent, check the Max Global Context preference first. `f_util_profile` already ships an asyncread.
 - **Count: a resize does not reset the state.** The first frame after load fires no bang; a frame-size change can cause at most one stray bang. Send `reset` to clear it.
 - **Count: 4096 cap.** Frames larger than 4096 on a side need a fifth sum stage and are not supported.
-- **Count scale.** The raw count is unbounded. Scale picks what reads as 1; nothing clamps it. Rate is scaled by Scale too (counts per frame, smoothed).
+- **Count scale.** The raw count is unbounded. Scale picks what reads as 1; nothing clamps it. Rate is scaled by Scale too (the absolute change in the count since the last frame, divided by Scale; unsmoothed, because Smooth was removed on 2026-11-29: Matt smooths it downstream).
 - **The count chain always runs.** Detect, four sum stages, pack and the readback run every frame whether or not outlets 2 to 5 are patched; the cost bench (before the readback was added) puts the GPU stages at an upper bound of about 2.4 ms per frame at 1080p (the bench floor repeats in each row, so the real figure is lower; not resolved).
 - **Why not `jit.fx.an.mean`.** It averages pairs of texels per stage and is inexact when a stage has an odd size (1080 and 1920 both reach one). Read in its source, not run (`docs/max-reference/jit_fx_vs_ideas.md`).
 - **Why merged, not a separate module.** First built as `f_cores_count` (gate D2, a separate module with a pinned copy of the detector). Merged on Matt's call: one detector, one module to learn, no duplicate detector pass. The cost is a rebuild of a stable module and the always-on stages. Decision record: `.specify/stable/f_cores/count/`.
@@ -131,4 +131,3 @@ The charge of a defect is the winding number of the field around it, and the ind
 - **The spread** (a two-pass separable exact Euclidean distance): a standard construction, written here from scratch; checked against a brute-force distance.
 - **Sign convention:** plus = the mirror's +1/2 defect of `f_nematic`, checked by motion (the plus marks move about 2.5 times as fast as the minus marks in the mirror, and Matt saw the plus marks travel farther live).
 - **The count's block-sum reduction:** a standard parallel reduction, written here from scratch; checked against the plain sum at odd sizes.
-- **The rate smoothing:** a one-pole filter with a time-based coefficient and a 250 ms clamp on the step, the approach of `f_lfo`.

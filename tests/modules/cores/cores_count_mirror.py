@@ -4,7 +4,7 @@ float32, stage for stage, as the planned pix chain will be:
   detect   the f_cores detector (tests/modules/cores/cores_mirror.py), plus + minus as one 0/1 float
   sums     each stage sums a k by k block per output texel into a ceil(h/k) by ceil(w/k) texture; reads past the
            edge are 0 (a SUM, never an average, so the count is an exact integer at any size)
-  counter  1x1 stage: up / down from the net change against the previous count, rate = one-pole of abs(change)
+  counter  (cores_count.js) up / down from the net change against the previous count, rate = abs(change), unsmoothed
 
 Bug hooks for the mutation check: "avg" (average stages, rescaled at the end: an.mean's shape), "drop_edge" (the
 partial block at an odd edge is dropped).
@@ -12,9 +12,6 @@ partial block at an odd edge is dropped).
 import numpy as np
 
 from cores_mirror import F32, detect  # noqa: E402
-
-DT_MAX = 0.25                      # seconds; the f_lfo clamp (spec D6)
-
 
 def stage_sizes(h, w, k):
     """Texture sizes after each sum stage, ending at (1, 1)."""
@@ -72,16 +69,29 @@ def ancestor_mean_model(a):
     return float(a.reshape(()))
 
 
-def alpha(dt, tau):
-    dt = min(max(float(dt), 0.0), DT_MAX)
-    return 1.0 if tau <= 0 else 1.0 - float(np.exp(-dt / tau))
-
-
-def counter_step(prev, cnt, rate, dt, tau):
-    """prev is None on the first frame after load or a size change: no pulse, the rate stays."""
+def counter_step(prev, cnt):
+    """(up, down, change). prev is None on the first frame after load or a reset: no bang, change 0. change is the
+    unsmoothed abs(count change); smoothing is left to the patch (Matt, 2026-11-29)."""
     if prev is None:
-        return 0.0, 0.0, rate
-    up = 1.0 if cnt > prev else 0.0
-    down = 1.0 if cnt < prev else 0.0
-    a = alpha(dt, tau)
-    return up, down, rate + a * (abs(cnt - prev) - rate)
+        return 0.0, 0.0, 0.0
+    d = cnt - prev
+    return (1.0 if d > 0.5 else 0.0), (1.0 if d < -0.5 else 0.0), abs(d)
+
+
+def bang_sequence(counts, times_ms, gap_ms):
+    """The js's bang rules over a sequence: per frame (up, down) after the debounce (a bang is dropped if the same kind fired
+    less than gap_ms ago; a dropped change is not queued)."""
+    prev, last_up, last_down, out = None, None, None, []
+    for c, t in zip(counts, times_ms):
+        up, down, _ = counter_step(prev, float(c))
+        prev = float(c)
+        if up and last_up is not None and t - last_up < gap_ms:
+            up = 0.0
+        if down and last_down is not None and t - last_down < gap_ms:
+            down = 0.0
+        if up:
+            last_up = t
+        if down:
+            last_down = t
+        out.append((up, down))
+    return out

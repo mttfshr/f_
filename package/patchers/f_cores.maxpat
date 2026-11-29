@@ -171,7 +171,7 @@
 						0.55,
 						1.0
 					],
-					"hint": "A float: how fast the count is changing, smoothed (Smooth, in ms), divided by Scale."
+					"hint": "A float: how much the count changed since the last frame (absolute, unsmoothed), divided by Scale. Smooth it downstream."
 				}
 			},
 			{
@@ -213,7 +213,7 @@
 						367.0,
 						22.0
 					],
-					"text": "route size soft charge rate_ms full_scale"
+					"text": "route size soft charge debounce full_scale"
 				}
 			},
 			{
@@ -1783,14 +1783,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Smoothing time for the rate outlet, in milliseconds. 0 follows every change at once.",
+					"hint": "Minimum time between went-up bangs, and between went-down bangs, in milliseconds. 0 bangs on every change. A dropped change is not queued; the count and rate outlets are not debounced.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_cores_stage_detect::rate_ms",
+					"param_connect": "#0_cores_stage_detect::debounce",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -1811,15 +1811,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								250.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "rate_ms",
-							"parameter_mmax": 2000.0,
+							"parameter_longname": "debounce",
+							"parameter_mmax": 1000.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "rate_ms",
+							"parameter_shortname": "debounce",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -1828,14 +1828,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "rate_ms"
+					"varname": "debounce"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-30",
 					"maxclass": "attrui",
-					"attr": "rate_ms",
+					"attr": "debounce",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1871,9 +1871,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Smooth",
+					"text": "Debounce",
 					"textjustification": 1,
-					"varname": "lbl_rate_ms"
+					"varname": "lbl_debounce"
 				}
 			},
 			{
@@ -4211,8 +4211,8 @@
 				0
 			],
 			"obj-29": [
-				"rate_ms",
-				"rate_ms",
+				"debounce",
+				"debounce",
 				0
 			],
 			"obj-32": [

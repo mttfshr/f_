@@ -14,7 +14,7 @@
 # COUNT (merged 2026-11-29): detect also feeds s1 -> s2 -> s3 -> s4 (one codebox, four 8 by 8 block-sum stages, sizes
 # ceil(in / 8), exact at any frame size, frames up to 4096 on a side) -> pack (1x1, the count in every colour plane) ->
 # jit.gl.asyncread -> js cores_count.js, which makes outlet 2 (count / Scale, float), 3 (went up, bang), 4 (went down, bang)
-# and 5 (rate, float). Matt, 2026-11-29: count and rate are floats and the pulses bangs, so a value can message params
+# and 5 (rate: the unsmoothed absolute change, float; Smooth was removed, smooth it downstream; a Debounce dial sets a minimum gap between the bangs). Matt, 2026-11-29: count and rate are floats and the pulses bangs, so a value can message params
 # directly or drive an LFO's phase; the readback costs one frame of delay. A raw-box network turns Vsynth's `dim W H` into
 # each sum stage's @dim and in_w / in_h / out_w / out_h Params. Bypass: the neutral on the picture outlets (shade) and zeros
 # on the float outlets with no bangs (the js, through the bypass toggle's own message); detect and the sum stages keep running.
@@ -108,7 +108,7 @@ patcher = {
         {"comment": "went down", "color": [0.55, 0.55, 0.55, 1.0],
          "hint": "A bang when the count fell since the last frame."},
         {"comment": "rate", "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "A float: how fast the count is changing, smoothed (Smooth, in ms), divided by Scale."},
+         "hint": "A float: how much the count changed since the last frame (absolute, unsmoothed), divided by Scale. Smooth it downstream."},
     ],
 
     # Outlets 0 and 1 come from stage shade (not the primary).
@@ -137,9 +137,9 @@ patcher = {
             "label": "Charge",
             "pix_target": "shade",
         },
-        {"name": "rate_ms", "type": "float", "min": 0.0, "max": 2000.0, "default": 250.0,
-         "hint": "Smoothing time for the rate outlet, in milliseconds. 0 follows every change at once.",
-         "label": "Smooth", "pix_target": "obj-raw-90"},
+        {"name": "debounce", "type": "float", "min": 0.0, "max": 1000.0, "default": 0.0,
+         "hint": "Minimum time between went-up bangs, and between went-down bangs, in milliseconds. 0 bangs on every change. A dropped change is not queued; the count and rate outlets are not debounced.",
+         "label": "Debounce", "pix_target": "obj-raw-90"},
         {"name": "full_scale", "type": "float", "widget": "numbox", "min": 1.0, "max": 1000.0, "default": 64.0,
          "hint": "The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1.",
          "label": "Scale", "pix_target": "obj-raw-90"},
