@@ -14,8 +14,8 @@ import numpy as np
 
 import paths as _paths
 from harness import check, note, run  # noqa: E402
-from cores_count_mirror import (F32, alpha, ancestor_mean_model, block_sum, count, counter_step, reduce_count,
-                                stage_sizes, total_marks)  # noqa: E402
+from cores_count_mirror import (F32, ancestor_mean_model, block_sum, count, counter_step, reduce_count,
+                                stage_sizes, total_marks, bang_sequence)  # noqa: E402
 
 for sub in ("cgl", "cores"):
     sys.path.insert(0, str(_paths.REPO / "tests" / "modules" / sub))
@@ -88,33 +88,20 @@ def test_uniform_and_neutral_fields_count_zero():
 
 
 def test_counter_pulses():
-    check("rise", float(counter_step(5, 7, 0, 0.016, 0.5)[:2] != (1.0, 0.0)), 0)
-    check("fall", float(counter_step(7, 5, 0, 0.016, 0.5)[:2] != (0.0, 1.0)), 0)
-    check("unchanged", float(counter_step(5, 5, 0, 0.016, 0.5)[:2] != (0.0, 0.0)), 0)
-    check("first frame: no pulse", float(counter_step(None, 5, 0, 0.016, 0.5)[:2] != (0.0, 0.0)), 0)
+    check("rise", float(counter_step(5, 7)[:2] != (1.0, 0.0)), 0)
+    check("fall", float(counter_step(7, 5)[:2] != (0.0, 1.0)), 0)
+    check("unchanged", float(counter_step(5, 5)[:2] != (0.0, 0.0)), 0)
+    check("first frame: no pulse", float(counter_step(None, 5)[:2] != (0.0, 0.0)), 0)
     note("birth and death in one frame", "net change 0 -> no pulse (spec Edge Cases)")
-    check("birth + death same frame: no pulse", float(counter_step(5, 5, 0, 0.016, 0.5)[:2] != (0.0, 0.0)), 0)
+    check("birth + death same frame: no pulse", float(counter_step(5, 5)[:2] != (0.0, 0.0)), 0)
 
 
-def test_rate_closed_form():
-    dt, tau, d = 0.016, 0.5, 2
-    a = alpha(dt, tau)
-    rate, prev = 0.0, 0
-    for n in range(1, 60):
-        cnt = prev + d
-        _, _, rate = counter_step(prev, cnt, rate, dt, tau)
-        prev = cnt
-        check(f"frame {n}: rate vs d (1 - (1-a)^n)", abs(rate - d * (1 - (1 - a) ** n)), 1e-12)
-    check("tau 0: rate is abs(change) at once", abs(counter_step(3, 9, 0.0, 0.016, 0.0)[2] - 6.0), 0)
-    check("dt clamp 250 ms", abs(alpha(10.0, 0.5) - alpha(0.25, 0.5)), 0)
-    check("dt 0: rate holds", abs(counter_step(3, 9, 1.5, 0.0, 0.5)[2] - 1.5), 0)
-
-
-def test_rate_decays_to_zero_with_no_change():
-    rate, prev = 3.0, 4
-    for _ in range(600):
-        _, _, rate = counter_step(prev, prev, rate, 0.016, 0.5)
-    check("rate after 600 quiet frames (3 * exp(-0.032 * 600) is about 1.4e-8)", rate, 1e-6)
+def test_rate_is_the_unsmoothed_absolute_change():
+    """Matt, 2026-11-29: no Smooth control, the rate outlet is abs(count change) / Scale; smooth it downstream."""
+    check("rise by 6", abs(counter_step(3, 9)[2] - 6.0), 0)
+    check("fall by 6", abs(counter_step(9, 3)[2] - 6.0), 0)
+    check("unchanged", abs(counter_step(4, 4)[2]), 0)
+    check("first frame", abs(counter_step(None, 40)[2]), 0)
 
 
 def test_why_not_an_mean():
@@ -153,8 +140,8 @@ JS_SEQ = [(0, 16), (0, 16), (3, 16), (3, 33), (5, 16), (2, 16), (2, 500), (10, 1
 
 def test_js_matches_the_mirror():
     """cores_count.js (the CPU half: count and rate floats, up and down bangs) run under node against counter_step()."""
-    for full_scale, rate_ms in ((64.0, 250.0), (100.0, 100.0), (64.0, 0.0)):
-        steps, t = [{"msg": "full_scale", "args": [full_scale]}, {"msg": "rate_ms", "args": [rate_ms]}], 1000
+    for full_scale in (64.0, 100.0, 7.0):
+        steps, t = [{"msg": "full_scale", "args": [full_scale]}], 1000
         for c, dt_ms in JS_SEQ:
             t += dt_ms
             steps.append({"count": c, "t": t})
@@ -162,19 +149,42 @@ def test_js_matches_the_mirror():
         if out is None:
             note("node", "not found: the js test is skipped")
             return
-        prev, rate = None, 0.0
+        prev = None
         for n, ((c, dt_ms), frame) in enumerate(zip(JS_SEQ, out)):
-            dt = 0.0 if n == 0 else dt_ms / 1000.0
-            up, down, rate = counter_step(prev, float(c), rate, dt, rate_ms * 0.001)
+            up, down, change = counter_step(prev, float(c))
             prev = float(c)
             got = {}
             for o, v in frame["out"]:
                 got.setdefault(o, []).append(v)
-            tag = f"fs {full_scale:g} tau {rate_ms:g} frame {n} count {c}"
+            tag = f"fs {full_scale:g} frame {n} count {c}"
             check(f"{tag}: count/full_scale", abs(got[0][0] - c / full_scale), 1e-12)
-            check(f"{tag}: rate/full_scale", abs(got[3][0] - rate / full_scale), 1e-12)
+            check(f"{tag}: rate/full_scale (abs change)", abs(got[3][0] - change / full_scale), 1e-12)
             check(f"{tag}: up bang", float((1 in got) != bool(up)), 0)
             check(f"{tag}: down bang", float((2 in got) != bool(down)), 0)
+
+
+def test_js_debounce_matches_the_model():
+    """Debounce: a bang is dropped if the same kind fired less than the gap ago; count and rate are not debounced."""
+    counts = [0, 2, 0, 3, 1, 4, 2, 5, 5, 1, 6, 0]
+    times = [1000 + 40 * k for k in range(len(counts))]          # 40 ms frames
+    for gap in (0.0, 50.0, 100.0, 500.0):
+        steps = [{"msg": "debounce", "args": [gap]}] + [{"count": c, "t": t} for c, t in zip(counts, times)]
+        out = run_js(steps)
+        if out is None:
+            note("node", "not found: the js test is skipped")
+            return
+        want = bang_sequence(counts, times, gap)
+        for n, ((c, t), frame, (up, down)) in enumerate(zip(zip(counts, times), out, want)):
+            got = {}
+            for o, v in frame["out"]:
+                got.setdefault(o, []).append(v)
+            check(f"gap {gap:g} frame {n}: up bang", float((1 in got) != bool(up)), 0)
+            check(f"gap {gap:g} frame {n}: down bang", float((2 in got) != bool(down)), 0)
+            check(f"gap {gap:g} frame {n}: count still sent", abs(got[0][0] - c / 64.0), 1e-12)
+    n0 = sum(u + d for u, d in bang_sequence(counts, times, 0.0))
+    n500 = sum(u + d for u, d in bang_sequence(counts, times, 500.0))
+    note("bangs over the 12 frames", f"gap 0: {int(n0)}, gap 500: {int(n500)}")
+    check("a large gap drops bangs", float(n500 >= n0), 0)
 
 
 def test_js_bypass_and_first_frame():
