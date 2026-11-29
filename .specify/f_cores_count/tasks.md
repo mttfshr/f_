@@ -23,8 +23,8 @@ Matt chose on 2026-11-29 (chat): the outlet is a 1x1 float32 texture; events are
 
 ## Phase 1: build (after T001 to T009 and T011)
 
-- [ ] T020 `codebox_detect.gen`, `codebox_sum.gen`, `codebox_count.gen`.
-- [ ] T021 `definition.py` (multi-stage, temporal, four outlets) and the patcher; drift check.
+- [x] T020 DONE 2026-11-29 (offline Claude, never compiled on the GPU): `src/f_cores_count/codebox_detect.gen` (a PINNED COPY of `f_cores`' file, Matt's choice 2026-11-29; the test pins the bytes), `codebox_sum.gen` (one file, four stages, 8 by 8 block sum, out-of-range reads 0), `codebox_count.gen` (counter: out1 count/full_scale, out2 up, out3 down, out4 rate/full_scale, out5 state). Deviations from the spec text, to confirm: `rate` is scaled by `full_scale` like the count (spec D5 named only the count); the state holds at 1x1 so a frame-size change does NOT reset it (at most one pulse after a resize; FR-005 is met for load only); four sum stages cap the frame at 4096 on a side.
+- [x] T021 DONE 2026-11-29 (offline Claude): `src/f_cores_count/definition.py` (detect, s1 to s4, count, hold; raw-box network turns `r dim` into each stage's `@dim` and in/out size Params with `expr ($i1 + 7) / 8`, and a `timer` feeds `dt`), `build/build_patcher.py` wrote `package/patchers/f_cores_count.maxpat`; drift 1 of 1 reproduces; preflight Part 1 (`build/py.sh build/preflight.py f_cores_count`): patcher, drift, contracts, bypass ok; registration, readme, doc, helpfile RED as expected (Phase 3); tests 13/13 (`tests/logs/20261129-122529-offline.log`, adds the detector-copy pin and the stage-id check). NOT checked: that the codeboxes compile on the GPU, that the size network and timer do what they should in Max.
 - [ ] T022 Bench `bench_cores_count.py`; ask Matt for a bench run, state the cost.
 
 ## Phase 2: Matt's looks, Phase 3: registration and docs

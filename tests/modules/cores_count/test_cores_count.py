@@ -127,6 +127,22 @@ def test_why_not_an_mean():
     check("1080x1920: an.mean model is NOT exact (error > 0.5 mark)", float(err <= 0.5), 0)
 
 
+def test_detector_copy_is_pinned_to_f_cores():
+    """Matt 2026-11-29: f_cores_count carries a PINNED COPY of f_cores' detector codebox. Byte for byte, so a change to
+    f_cores' detector fails here until the copy is updated on purpose."""
+    a = (_paths.REPO / "src" / "f_cores" / "codebox_detect.gen").read_bytes()
+    b = (_paths.REPO / "src" / "f_cores_count" / "codebox_detect.gen").read_bytes()
+    check("detector copy differs from f_cores' (bytes)", float(a != b), 0)
+
+
+def test_built_patcher_stage_ids_match_the_definition():
+    import json
+    d = json.load(open(_paths.REPO / "package" / "patchers" / "f_cores_count.maxpat"))["patcher"]
+    names = {b["box"]["id"]: b["box"].get("text", "") for b in d["boxes"]}
+    for oid, stage in (("obj-50", "s1"), ("obj-51", "s2"), ("obj-52", "s3"), ("obj-53", "s4"), ("obj-54", "count")):
+        check(f"{oid} is stage {stage}", float(f"_stage_{stage} " not in names.get(oid, "") + " "), 0)
+
+
 def test_mutations_are_caught():
     a = sparse(1001, 563, 7, p=0.01)
     check("baseline exact", abs(reduce_count(a, 8) - float(a.sum())), 0)
