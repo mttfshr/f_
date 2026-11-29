@@ -1,0 +1,56 @@
+# Concept tags for DASHBOARD.html (build/generate_dashboard.py). Created 2026-11-28 (Claude, offline; Matt's idea).
+#
+# A tag here is a RULE, so new items pick it up on their own: an item gets the tag when any of its
+#   names  matches a module, workstream or ideas-note name (glob allowed: "f_a_*"; ideas match by file stem),
+#   gates  matches a gate ID (glob allowed), or
+#   words  appears (case-insensitive) in the text of a gate row, owed item, or note title and status line.
+# Tags also come for free, with nothing to maintain: the f_modules menu category ("patterns", "pde"),
+# the kind marks ("vecfield", "tensor"), the ideas/INDEX.md section ("index: ..." themes), and any line
+#   _Tags: print-styles, ui-panels_
+# in the first 40 lines of a note or a tasks.md (the in-file route; use it for a one-off).
+# This file is the seed vocabulary: rename, merge or delete tags freely; the dashboard only reads it.
+
+[tags.print-styles]
+names = ["f_halftone", "f_separate", "f_engrave", "f_vf_erode", "f_paper", "f_misregister", "f_print_styles"]
+gates = ["G-print-prelim", "G-engrave-method", "G-linear-light", "G-ink-direction"]
+words = ["print style", "print-style"]
+
+[tags.pattern-generators]
+names = ["f_ks", "f_cgl", "f_nematic", "f_gs", "f_swift", "f_excitable", "f_turing", "f_perona", "f_wc", "f_chladni", "f_wave_field", "f_cymascope", "f_wavetable", "f_quasi"]
+gates = ["P-pattern-gen", "W-cgl-cost", "P-wavetable-*", "P-quasi-nwaves"]
+words = ["pattern generator"]
+
+[tags.ui-panels]
+names = ["ui_primary_params", "ui_design_concepts", "m4l_ui_design", "mod_depth_ui_density", "f_util_compound_dial", "f_modules_menu"]
+gates = ["G-ui-density", "G-m4l", "G-menu"]
+words = ["panel layout", "max for live", "m4l"]
+
+[tags.audio]
+names = ["f_a_*", "f_util_audio_spectra", "audio_inspired_visual"]
+gates = ["G-audio", "P-chladni-audio", "P-pm"]
+words = ["audio module"]
+
+[tags.cross-synthesis]
+names = ["cross_synthesis", "f_midside", "f_vocoder", "f_convolve", "f_phasemag", "f_freqshift"]
+gates = ["G-cross-synth"]
+
+[tags.tensor]
+names = ["f_tf_*", "f_tensorfield", "f_tf_backlog", "f_tf_research"]
+gates = ["G-tensor-t3", "P-tensor-vecfield-ops"]
+
+[tags.vecfield]
+names = ["f_vf_*", "f_vecfield", "vector_field_math_concepts", "vecfield_aware_uv_warps"]
+gates = ["P-uv-vecfield", "P-confinement", "P-optflow"]
+
+[tags.release-packaging]
+names = ["packaging"]
+gates = ["G-packaging"]
+
+[tags.build-and-tests]
+names = ["build_cleanup", "build_layout", "maintenance", "test_bench", "preflight", "helpfiles", "demos"]
+gates = ["G-drift", "G-bypass-native", "G-edge-wrap", "P-mirrors", "P-bypass-guard", "G-preflight-*"]
+
+[tags.max-objects-research]
+names = ["xray_package_candidates", "gpu_gems_research", "genexpr_interpreter", "vsynth_gaps"]
+gates = ["P-web-shim"]
+words = ["jit.fx"]
