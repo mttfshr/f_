@@ -17,7 +17,7 @@ reaction-diffusion and neural-field generators, feedback loops, strobing footage
 (frame-mean E swinging ~0.07 ↔ 0.6), entrained by the pulse, and inseparable from the pattern inside the
 dynamics: no knob removes one without killing the other. A display-side de-flicker was designed and
 partly built in that module (T075), then moved out as a general utility. The work-in-progress is in git at
-`8b33e27` (dial, tracker stage, gain law in the encoder, mirror + tests), removed in the following commit.
+`8b1199d` (dial, tracker stage, gain law in the encoder, mirror + tests), removed in the following commit.
 
 ## Design (as approved for T075)
 

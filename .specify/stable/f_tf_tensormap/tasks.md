@@ -130,7 +130,7 @@ docs/f-reference/f_tf_tensormap.md, f_tensor_type.md   — Phase 5
 - [x] T042 **(2026-10-16: constitution naming entry + Current Bpatchers rows, module-inventory rows; README row done earlier)** Update `README.md` (status table, build queue), `docs/f-reference/module-inventory.md`, and the constitution (Current Bpatchers; naming-convention entry for the family prefix if T002 settled one).
 - [x] T043 **(2026-10-16: hub updated; glow Q12 tasks T039-T043 in .specify/stable/f_vf_glow/tasks.md, with the .w channel correction)** Update `ideas/f_tensorfield.md`: producer built, Phase 2's blocker cleared. Add the `f_vf_glow` anisotropy-inlet work (hub Q12 design) as tasks in `.specify/stable/f_vf_glow/tasks.md` so the first consumer has a place to start.
 - [x] T044 **(2026-10-16)** Update `HANDOFF.md` (short; task-level detail lives here).
-- [x] T045 (2026-11-06, Claude: committed as 2376cd7 and 6355983) Commit. Suggested split: spec/plan/tasks; tests and codeboxes; patcher and registration; docs. Plain message style per the repo's recent history.
+- [x] T045 (2026-11-06, Claude: committed as 691e434 and b63910f) Commit. Suggested split: spec/plan/tasks; tests and codeboxes; patcher and registration; docs. Plain message style per the repo's recent history.
 
 **Checkpoint:** Docs written, README updated, git clean.
 

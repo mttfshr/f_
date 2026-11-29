@@ -331,7 +331,7 @@ and the quality ladder were both dead weight.
   `tests/modules/caustic/test_scatter_scene.py` still references `SOFT`/`SEL_COMP`/`SEL_LAYER`/`MENU_MODE`/`MENU_DETAIL`, and
   `tests/modules/caustic/bench_caustic_codebox.py` / `tests/record_caustic_baseline.py` / `tests/records/spike_caustic_res_cost.py` all
   predate this and haven't been checked against it.
-- Commit: `90cee74`.
+- Commit: `0b07a91`.
 
 ## 2026-10-17: edge mode (Off / Wrap / Mirror / Clamp)
 Why: a one-way field (tensor axis flow into the spectral fluid) made `scale` push light out of the frame: lost on one

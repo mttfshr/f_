@@ -1,6 +1,6 @@
 # f_ — Focus
 
-_Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-27._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show 76c2ab8:.specify/plan.md`. The pre-reconcile version of this file is in git at commit cb360a6.
+_Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-27._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show b170fa1:.specify/plan.md`. The pre-reconcile version of this file is in git at commit 8e7099e.
 
 ## Active
 

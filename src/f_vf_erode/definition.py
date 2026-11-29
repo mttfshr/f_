@@ -143,7 +143,7 @@ patcher = {
 
 # The Darker / Lighter toggle lives in the title bar (Matt, 2026-11-10), like f_weave's mode controls: [Erode] [Darker] ... [bypass].
 # 2026-11-18 (Matt): Live-style panel, 204 x 146: all number boxes in two columns of stacked groups, a header over each group
-# (Run / Pigment over Water / Feed), the label left of its box, Wet far left. The type label was dropped (commit 66374e0).
+# (Run / Pigment over Water / Feed), the label left of its box, Wet far left. The type label was dropped (commit 093d025).
 # The rects come from scratch/experiments/m4l_strip_f_vf_erode/f_vf_erode_strip_2col.maxpat (local mock).
 # Before: title [10.5, 0, 40, 21], polar_sw.ctl [50, 3, 52, 15], nine dials in two rows on the builder's grid.
 _GROUPS = [("Run",     58.0,  17.0, ["flow", "push", "speed"]),

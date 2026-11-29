@@ -6,7 +6,7 @@ mirror, 13/13, 2026-10-30) green; tier 3 live looks passed (the blob strokes, th
 inlet, Coh Floor). The dial defaults are still provisional.
 (v1, a lattice of oriented marks, was replaced on 2026-10-28: it drew origin-anchored concentric
 rings in every source. v1 is archived as `.specify/stable/f_tf_hatch/spec_v1.md`, `plan_v1.md`,
-`tasks_v1.md`, and in git at `a24b8cd`.)
+`tasks_v1.md`, and in git at `f23e4ae`.)
 
 ---
 

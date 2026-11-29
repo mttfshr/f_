@@ -29,7 +29,7 @@ _Created: 2026-10-16_
 - [x] T016 `docs/f-reference/f_tf_axisflow.md`; helpfile + module-preflight.
 - [x] T017 Hub doc: exclusion list points at the bridge; consumer table; HANDOFF entry.
 - [x] T018 Naming entry for `f_tf_` in README/constitution (shared with tensormap T042).
-- [x] T019 (closed 2026-11-06: committed in `53c10df`) Commit only f_tf_* files (Matt commits; suggest message).
+- [x] T019 (closed 2026-11-06: committed in `469ba00`) Commit only f_tf_* files (Matt commits; suggest message).
 
 ## Phase 5: signed gain + per-pixel reference inlet (2026-10-17)
 Why: Axis Flow's flow always has a component along `angle` (mean 0.5 x gain over random edges), and
@@ -59,7 +59,7 @@ rotates it, unconnected = old behavior; title-bar label left as `T_ in ∇ out`.
 
 ## Stable preflight (2026-11-06)
 
-Part 1 offline by Claude: drift ok, no baseline entry; menu and launcher `--check` up to date; README row 110 chars or under, no ⚠; menu entry under Adapters, recipe Tensor Advect; bypass is `bypass_gate` (`bypass_mode: "param"`, neutral vecfield in `BYPASS_EXPECT`; `bench_modules.py` passed with 0 unexpected issues in `tests/logs/20261106-081412-bench.log`, before these edits, which touch no module code); helpfile box 154x90 against a footprint of 154x90; `test_generate_menu.py` 17/17 after the helpfile edit (`tests/logs/20261106-084608-offline.log`). Mirror 24 and bench 9 test functions counted in the files. No gate row holds Axis Flow. No code changed, so `bench_tf_axisflow.py` was not re-run: 9/9 rests on the 2026-10-17 record, no log of it is in `tests/logs/`, and it predates the `render_dim` change (`85c32f6`; the codebox itself is unchanged since `0bdf1c6`).
+Part 1 offline by Claude: drift ok, no baseline entry; menu and launcher `--check` up to date; README row 110 chars or under, no ⚠; menu entry under Adapters, recipe Tensor Advect; bypass is `bypass_gate` (`bypass_mode: "param"`, neutral vecfield in `BYPASS_EXPECT`; `bench_modules.py` passed with 0 unexpected issues in `tests/logs/20261106-081412-bench.log`, before these edits, which touch no module code); helpfile box 154x90 against a footprint of 154x90; `test_generate_menu.py` 17/17 after the helpfile edit (`tests/logs/20261106-084608-offline.log`). Mirror 24 and bench 9 test functions counted in the files. No gate row holds Axis Flow. No code changed, so `bench_tf_axisflow.py` was not re-run: 9/9 rests on the 2026-10-17 record, no log of it is in `tests/logs/`, and it predates the `render_dim` change (`38b2860`; the codebox itself is unchanged since `a4728fc`).
 
 Fixed: `library-characteristics.md` had two chains that cannot work, `f_tf_smooth` and `f_tf_sharpen` into Axis Flow: both output the raw tensor, and Axis Flow reads only packed outlet 1 (from their reference docs and the spec; not run). The Smooth chain now starts at tensormap outlet 1, and the Sharpen idea is replaced by a note saying why not. The spec still had `width` / `height` numboxes, no second inlet, no `angle` rotation, and FR-009 ignored negative gain and long references. `module-inventory.md` and `f_tensor_type.md` said reference angle only; `ideas/f_tensorfield.md` said bench 5/5; `ideas/f_tf_backlog.md` listed the built reference inlet as a v2 idea. The reference doc gained the per-axis clamp, the outlet 1 rule and the bench caveat. `plan.md` got a note that it predates the inlet and `render_dim`.
 
