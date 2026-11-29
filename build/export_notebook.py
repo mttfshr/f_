@@ -11,6 +11,8 @@ Writes to build/notebook_out/ (gitignored; regenerate any time):
     notes/reference/*.md
     mirror/*.py         flat, importable bundle for Pyodide: cgl_mirror, gpu_sim, dft_mirror, paths
     cells.json          cell id -> mirror module, default params, slider ranges, frame function names
+    dashboard.html      the DASHBOARD.html review view (build/generate_dashboard.py, regenerated here), with
+                        repo-relative links rewritten: public notes link into /f/, other paths become plain text
 
 The site copies this directory at site build time (mattfisher.io: scripts/sync-f-notebook.mjs).
 
@@ -22,6 +24,7 @@ Usage:
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -115,6 +118,28 @@ def build():
     return entries
 
 
+def dashboard_html(entries):
+    """Regenerate DASHBOARD.html and return it with repo-relative links made site-safe."""
+    subprocess.run([str(REPO_ROOT / "build" / "py.sh"), str(REPO_ROOT / "build" / "generate_dashboard.py")],
+                   cwd=REPO_ROOT, check=True, stdout=subprocess.DEVNULL)
+    text = (REPO_ROOT / "DASHBOARD.html").read_text(encoding="utf-8")
+    known = {(e["kind"], e["slug"]) for e in entries}
+
+    def fix(m):
+        href, label = m.group(1), m.group(2)
+        if re.match(r"(https?:|mailto:|#|/)", href):
+            return m.group(0)
+        path = href.split("#")[0]
+        stem = Path(path).stem
+        if path.startswith("ideas/") and ("ideas", stem) in known:
+            return f'<a href="/f/ideas/{stem}.html">{label}</a>'
+        if path.startswith("docs/f-reference/") and ("reference", stem) in known:
+            return f'<a href="/f/reference/{stem}.html">{label}</a>'
+        return f'<span class="nolink" title="{href}">{label}</span>'
+
+    return re.sub(r'<a href="([^"]*)">(.*?)</a>', fix, text, flags=re.S)
+
+
 def check():
     missing = [str(p) for p in MIRROR_FILES if not p.exists()]
     for kind, src in SOURCES:
@@ -142,6 +167,7 @@ def main():
     for p in MIRROR_FILES:
         shutil.copyfile(p, OUT / "mirror" / p.name)
     (OUT / "manifest.json").write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / "dashboard.html").write_text(dashboard_html(entries), encoding="utf-8")
     (OUT / "cells.json").write_text(json.dumps(CELLS, indent=1) + "\n", encoding="utf-8")
     nosum = [e["path"] for e in entries if not e["summary"]]
     print(f"{len(entries)} notes, {sum(1 for e in entries if e['status_emoji'])} with an emoji status, "
