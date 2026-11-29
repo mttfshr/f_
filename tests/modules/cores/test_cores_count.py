@@ -131,8 +131,62 @@ def test_built_patcher_stage_ids_match_the_definition():
     import json
     d = json.load(open(_paths.REPO / "package" / "patchers" / "f_cores.maxpat"))["patcher"]
     names = {b["box"]["id"]: b["box"].get("text", "") for b in d["boxes"]}
-    for oid, stage in (("obj-52", "s1"), ("obj-53", "s2"), ("obj-54", "s3"), ("obj-55", "s4"), ("obj-56", "count")):
+    for oid, stage in (("obj-52", "s1"), ("obj-53", "s2"), ("obj-54", "s3"), ("obj-55", "s4"), ("obj-56", "pack")):
         check(f"{oid} is stage {stage}", float(f"_stage_{stage} " not in names.get(oid, "") + " "), 0)
+
+
+def run_js(steps):
+    import json, shutil, subprocess
+    node = shutil.which("node")
+    if node is None:
+        return None
+    r = subprocess.run([node, str(_paths.REPO / "tests" / "modules" / "cores" / "cores_count_js_run.js"),
+                        str(_paths.REPO / "package" / "javascript" / "cores_count.js")],
+                       input=json.dumps({"steps": steps}), capture_output=True, text=True, timeout=30)
+    if r.returncode:
+        raise AssertionError(r.stderr)
+    return json.loads(r.stdout)
+
+
+JS_SEQ = [(0, 16), (0, 16), (3, 16), (3, 33), (5, 16), (2, 16), (2, 500), (10, 16), (9, 16), (9, 16), (9, 16), (40, 16)]
+
+
+def test_js_matches_the_mirror():
+    """cores_count.js (the CPU half: count and rate floats, up and down bangs) run under node against counter_step()."""
+    for full_scale, rate_ms in ((64.0, 250.0), (100.0, 100.0), (64.0, 0.0)):
+        steps, t = [{"msg": "full_scale", "args": [full_scale]}, {"msg": "rate_ms", "args": [rate_ms]}], 1000
+        for c, dt_ms in JS_SEQ:
+            t += dt_ms
+            steps.append({"count": c, "t": t})
+        out = run_js(steps)
+        if out is None:
+            note("node", "not found: the js test is skipped")
+            return
+        prev, rate = None, 0.0
+        for n, ((c, dt_ms), frame) in enumerate(zip(JS_SEQ, out)):
+            dt = 0.0 if n == 0 else dt_ms / 1000.0
+            up, down, rate = counter_step(prev, float(c), rate, dt, rate_ms * 0.001)
+            prev = float(c)
+            got = {}
+            for o, v in frame["out"]:
+                got.setdefault(o, []).append(v)
+            tag = f"fs {full_scale:g} tau {rate_ms:g} frame {n} count {c}"
+            check(f"{tag}: count/full_scale", abs(got[0][0] - c / full_scale), 1e-12)
+            check(f"{tag}: rate/full_scale", abs(got[3][0] - rate / full_scale), 1e-12)
+            check(f"{tag}: up bang", float((1 in got) != bool(up)), 0)
+            check(f"{tag}: down bang", float((2 in got) != bool(down)), 0)
+
+
+def test_js_bypass_and_first_frame():
+    steps = [{"msg": "param", "args": ["bypass_gate", 1]}, {"count": 9, "t": 1000}, {"count": 12, "t": 1016},
+             {"msg": "param", "args": ["bypass_gate", 0]}, {"count": 15, "t": 1032}, {"msg": "reset"}, {"count": 40, "t": 1048}]
+    out = run_js(steps)
+    if out is None:
+        note("node", "not found: the js test is skipped")
+        return
+    check("bypass: outlets 0 and 3 send 0, no bang", float(out[0]["out"] != [[3, 0], [0, 0]] or out[1]["out"] != [[3, 0], [0, 0]]), 0)
+    check("after bypass: up bang on 12 -> 15", float(not any(o == 1 for o, v in out[2]["out"])), 0)
+    check("after reset: first frame, no bang", float(any(o in (1, 2) for o, v in out[3]["out"])), 0)
 
 
 def test_mutations_are_caught():

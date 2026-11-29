@@ -169,7 +169,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_caustic2 | untriaged | | yes | f_caustic, f_ngon, f_vf_fieldmap, f_vf_fluid, f_vf_prism | |
 | demo_ch | untriaged | | yes | f_ks, f_stipple, f_vf_advect, f_vf_ch, f_vf_fieldmap, f_vf_fluid | |
 | demo_chladni | untriaged | | yes | f_chladni, f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow | |
-| demo_cores_count | untriaged | | no | f_cores, f_nematic | built offline 2026-11-29 (Claude), never opened in Max; the count outlets of f_cores in four previews; no presets |
+| demo_cores_count | untriaged | | no | f_cores, f_nematic | built offline 2026-11-29 (Claude), never opened in Max; count and rate as number boxes, up and down as bangs; no presets |
 | demo_cores | untriaged | 2026-11-29 | no | f_cores, f_nematic, f_vf_advect, f_vf_fluid, f_vf_stamp | built offline 2026-11-29 (Claude); Matt, live: "the patch works great"; no presets |
 | demo_erode | untriaged | | yes | f_grain, f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_erode, f_vf_lbm | |
 | demo_fluid | untriaged | | yes | f_droste, f_vf_fieldmap, f_vf_fluid, f_wave_field | |

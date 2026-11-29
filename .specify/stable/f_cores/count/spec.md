@@ -1,7 +1,7 @@
 # Spec: f_cores_count (working name, decision D1)
 
 _Created: 2026-11-29 (Claude offline, with Matt)_
-_Status: **MERGED into `f_cores` 2026-11-29 (Matt: "merge it"), superseding D2** (a separate module with a pinned detector copy). Built as `f_cores_count`, then its stages moved into `src/f_cores/` as outlets 2 to 5; the separate module, demo, doc and helpfile were removed. Item 3 of `ideas/cores_next_steps.md`; `f_cores` User Story 5. This folder is the decision and build record. Where the text below says `f_cores_count`, `src/f_cores_count/` or outlets 0 to 3, read `f_cores` and outlets 2 to 5._
+_Status: **MERGED into `f_cores` 2026-11-29 (Matt: "merge it"), superseding D2** (a separate module with a pinned detector copy). Built as `f_cores_count`, then its stages moved into `src/f_cores/` as outlets 2 to 5; the separate module, demo, doc and helpfile were removed. Item 3 of `ideas/cores_next_steps.md`; `f_cores` User Story 5. This folder is the decision and build record. **Later 2026-11-29 (Matt): count and rate are float outlets, went up and went down bangs (read back from the GPU through `jit.gl.asyncread` into `cores_count.js`); D4, D6 and D7 below describe the earlier texture design and are superseded.** Where the text below says `f_cores_count`, `src/f_cores_count/` or outlets 0 to 3, read `f_cores` and outlets 2 to 5._
 _Origin: `ideas/field_object_bridge.md` section A ("what to do with a readout"), `ideas/f_defects_spike.md` (the per-step counts), `ideas/cores_next_steps.md` item 3, `docs/f-reference/f_cores.md`._
 
 ## Clarifications

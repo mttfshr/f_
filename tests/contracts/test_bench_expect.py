@@ -87,7 +87,8 @@ def uncovered(table, modules):
         covered = set(table.get(name, {}))
         if mb.archetype(name) == "processor" and name not in bm.NEUTRAL_BYPASS_BY_DESIGN:
             covered.add(1)
-        out += [(name, k) for k in range(1, n_out + 1) if k not in covered]
+        n_tex = min(n_out, bm.TEXTURE_OUTLETS.get(name, n_out))      # message outlets (floats, bangs) have no frame to expect
+        out += [(name, k) for k in range(1, n_tex + 1) if k not in covered]
     return out
 
 
