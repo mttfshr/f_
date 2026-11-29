@@ -54,3 +54,14 @@ gates = ["G-drift", "G-bypass-native", "G-edge-wrap", "P-mirrors", "P-bypass-gua
 names = ["xray_package_candidates", "gpu_gems_research", "genexpr_interpreter", "vsynth_gaps"]
 gates = ["P-web-shim"]
 words = ["jit.fx"]
+
+# Added 2026-11-28 (Claude, offline; Matt's request) from ideas/field_object_bridge.md. Two tags, one per side of the
+# bridge. Words are kept to phrases so a bug "defect" in a gate row does not match.
+
+[tags.emergent-objects]
+names = ["field_object_bridge", "f_defects_spike", "f_cgl", "f_nematic", "f_nematic_sphere", "f_vf_ch", "f_gs", "f_swift", "f_excitable", "f_turing", "f_chladni", "f_vf_lbm", "f_vf_fluid"]
+words = ["point defect", "topological defect", "defect core", "phase singularity", "singular point", "singularity index", "soliton", "droplet", "spiral core", "nodal line", "winding number"]
+
+[tags.discrete-items]
+names = ["field_object_bridge", "discrete_item_family", "f_grain", "f_masonry", "f_weave", "f_stipple", "f_vf_seeds", "f_vf_stamp", "f_halftone", "f_ca", "f_caustic"]
+words = ["discrete item", "discrete-item", "mark placement", "seed point", "particle", "agent-based", "splat"]
