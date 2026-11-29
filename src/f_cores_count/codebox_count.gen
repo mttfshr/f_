@@ -1,0 +1,41 @@
+// codebox_count.gen -- f_cores_count stage count: a 1 x 1 stage, the counter. Four outputs and the feedback state.
+// Mirror: tests/modules/cores_count/cores_count_mirror.py counter_step().
+//
+// Inputs: inlet 1 = the last sum stage (1 x 1, R = the core count, an exact integer); inlet 2 = the state this stage
+// wrote last frame, held by the `hold` stage and arriving on a cold inlet (R = count, G = rate, B = 1 once a frame
+// has been seen, A = 1).
+// Outputs (each 1 x 1 float32, RGB equal, alpha 1, the f_lfo convention; bypass_gate = 1 gives black):
+//   out1 count / full_scale (not clamped)     out2 up: 1 on a frame where the count rose
+//   out3 down: 1 where it fell                out4 rate / full_scale, rate = a one-pole of abs(count change)
+//   out5 the state, R = count, G = rate (counts per frame, unscaled), B = 1, A = 1 (feeds `hold`)
+// Up and down are the NET change against the previous frame (a birth and a death in one frame cancel), and the first
+// frame after load pulses nothing (B = 0). The pulses lag the field by one frame (the feedback delay is the state).
+// dt is the elapsed time in seconds since the last draw, fed by the patcher's timer and clamped to 250 ms like f_lfo;
+// rate_ms is the smoothing time constant, 0 = no smoothing.
+Param full_scale(64.0);
+Param rate_ms(250.0);
+Param dt(0.016);
+Param bypass_gate(0.0);
+
+cnt = nearest(in1, vec(0.5, 0.5)).x;
+cnt = switch(abs(cnt) < 1e30, cnt, 0);
+pn = nearest(in2, vec(0.5, 0.5)).x;
+pr = nearest(in2, vec(0.5, 0.5)).y;
+pv = nearest(in2, vec(0.5, 0.5)).z;
+pn = switch(abs(pn) < 1e30, pn, 0);
+pr = switch(abs(pr) < 1e30, pr, 0);
+seen = switch(pv > 0.5, 1, 0);
+d = cnt - pn;
+up = seen * switch(d > 0.5, 1, 0);
+down = seen * switch(d < -0.5, 1, 0);
+dts = min(max(dt, 0), 0.25);
+a = switch(rate_ms <= 0, 1, 1 - exp(0 - dts / (rate_ms * 0.001)));
+rate = switch(seen > 0.5, pr + a * (abs(d) - pr), pr);
+sc = cnt / max(full_scale, 0.000001);
+rs = rate / max(full_scale, 0.000001);
+k = 1 - bypass_gate;
+out1 = vec(sc * k, sc * k, sc * k, 1);
+out2 = vec(up * k, up * k, up * k, 1);
+out3 = vec(down * k, down * k, down * k, 1);
+out4 = vec(rs * k, rs * k, rs * k, 1);
+out5 = vec(cnt, rate, 1, 1);
