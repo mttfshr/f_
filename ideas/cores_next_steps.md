@@ -35,6 +35,8 @@ What is left after the commit:
 - **Verification:** tier 3 only (Matt's look; demos have no bench). Update the Demos row stage (stub, built, looked) and run `tests/build/test_launch.py`; check whether a demo-coverage test exists before adding the patcher.
 - **Risk:** the held press; the marks at the render size are small for stamping.
 
+**Draft 2026-11-29 (Claude, offline; read: `.specify/demos/spec.md`, `docs/f-reference/f_vf_stamp.md`, `f_vf_advect.md` and `f_vf_fluid.md` heads, `f_demo_cgl` and `f_demo_fluid` box lists; nothing built).** Chain: source (`f_cgl` out 1, or `f_nematic` out 1) -> `f_cores` out 0 -> `f_vf_stamp` inlet 0 (a `stamp 1` message held on, since a press is the only trigger and there is no stamp on load) -> stamp out 0 (ink) to `f_vf_advect` inlet 0, stamp out 1 (impulse) to `f_vf_fluid` -> fluid out to `f_vf_advect` inlet 1 -> `vs_output`; the source also on a second `vs_output` or a mixer for the A/B. Existing demos are `vs_render`, `vs_presets` and `pattrstorage` plus bpatchers (14 boxes); `f_demo_cgl` is the closest template. Open: which source and look, and the held press. Coverage: README row `demo_cores` already exists as a stub; no coverage test was found by name (not searched further).
+
 ## 3. A count and event outlet (lean: third; the best next *module*)
 
 **Goal:** make "fields as sources of events" real: defect density as a control signal, and pair births and deaths as triggers. `f_cores` spec User Story 5 (P3, not built).
