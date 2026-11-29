@@ -1476,7 +1476,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Axis Flow \u2207 \u24c9",
-                                "Defects \u2207",
+                                "Cores \u2207",
                                 "Fieldmap \u2207",
                                 "Potential \u2207",
                                 "Split \u2207",
@@ -1519,7 +1519,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "tf_axisflow",
-                                "defects",
+                                "cores",
                                 "vf_fieldmap",
                                 "vf_potential",
                                 "vf_split",

@@ -1,7 +1,7 @@
-# Implementation Plan: f_defects
+# Implementation Plan: f_cores
 
 **Date**: 2026-11-28
-**Spec**: .specify/f_defects/spec.md
+**Spec**: .specify/f_cores/spec.md
 
 ---
 
@@ -16,7 +16,7 @@ A stateless processor: one texture in (a signed 2-vector field, R, G with 0.5 = 
 - **Runtime**: Max 9, `jit.gl.pix` GPU path.
 - **Type**: `@type float32` throughout (the detector reads exact 0.5-offset values; the signed marks are 0/1).
 - **Archetype**: processor (meaningless without an input; `vsynth-bpatcher`, "Two Patcher Archetypes"). Output size follows the render size via `render_dim` (FR-005); the input must be at the render size, and the stages read the frame size from `width` and `height` Params because `dim` reads 1 in a live pix.
-- **Build**: `build/build_patcher.py` from `src/f_defects/definition.py`, a multi-stage pix chain. The multi-stage builder keys (`build/spec.md`, lines 171 onward) and a multi-stage precedent (`f_vf_fluid`, `f_vf_erode` or `f_caustic`) were **not read for this plan**; Phase 1 starts there.
+- **Build**: `build/build_patcher.py` from `src/f_cores/definition.py`, a multi-stage pix chain. The multi-stage builder keys (`build/spec.md`, lines 171 onward) and a multi-stage precedent (`f_vf_fluid`, `f_vf_erode` or `f_caustic`) were **not read for this plan**; Phase 1 starts there.
 - **Test harness**: the codebox bench takes up to four inputs and all four outputs; a chain is host-sequenced stage by stage (the `f_cgl` method).
 
 ---
@@ -25,7 +25,7 @@ A stateless processor: one texture in (a signed 2-vector field, R, G with 0.5 = 
 
 ### ADR-1: The detector is the spike's, unchanged
 
-`codebox_detect.gen` is `tests/records/codebox_defects_spike.gen` made a shipped stage, with the FR-007 guard added and **the loop order flipped** (this texel, the next column, the next row and column, the next row), so a plus mark is a +1/2 defect on `f_nematic`; the scratch codebox walks the opposite order and its signs are swapped (spec FR-002; pinned in tier 1 against `nematic_mirror.winding()`). The GPU parity bench re-confirms it. It was exact against NumPy on 16 inputs. Mirror: `tests/modules/defects/defects_mirror.py` (done, T009), whose `winding_xy` is `w_cross` of `tests/records/spike_defects.py` with `first=1`; the scratch files in `tests/records/` stay as the record.
+`codebox_detect.gen` is `tests/records/codebox_defects_spike.gen` made a shipped stage, with the FR-007 guard added and **the loop order flipped** (this texel, the next column, the next row and column, the next row), so a plus mark is a +1/2 defect on `f_nematic`; the scratch codebox walks the opposite order and its signs are swapped (spec FR-002; pinned in tier 1 against `nematic_mirror.winding()`). The GPU parity bench re-confirms it. It was exact against NumPy on 16 inputs. Mirror: `tests/modules/cores/cores_mirror.py` (done, T009), whose `winding_xy` is `w_cross` of `tests/records/spike_defects.py` with `first=1`; the scratch files in `tests/records/` stay as the record.
 
 ### ADR-2: Spread by an exact separable distance (D5, recommended)
 
@@ -45,8 +45,8 @@ No feedback texture. Persistence, if wanted, is downstream (`f_vf_advect` keeps 
 
 ### ADR-6: Verification tiers (`.specify/constitution.md`)
 
-- **Tier 1** (math): `tests/modules/defects/test_defects.py`: the spec's closed forms (one vortex, conjugation, phase rotation, periodic roll, net charge zero, neutral and uniform fields) and the spread's closed forms (a single mark gives a disc of the stated radius; distance exact against a brute-force NumPy distance).
-- **Tier 2** (bench): `bench_defects.py` stage by stage (detect, hdist, shade) against the mirror, the spike's inputs reused; `bench_defects_cost.py` with the **amplified** per-pass measurement (bench-test-authoring 9: a Param-bounded repeat loop whose coordinates shift per repeat), because the spike's cost was an unresolved upper bound; module contract bench for the shipped patcher.
+- **Tier 1** (math): `tests/modules/cores/test_cores.py`: the spec's closed forms (one vortex, conjugation, phase rotation, periodic roll, net charge zero, neutral and uniform fields) and the spread's closed forms (a single mark gives a disc of the stated radius; distance exact against a brute-force NumPy distance).
+- **Tier 2** (bench): `bench_cores.py` stage by stage (detect, hdist, shade) against the mirror, the spike's inputs reused; `bench_cores_cost.py` with the **amplified** per-pass measurement (bench-test-authoring 9: a Param-bounded repeat loop whose coordinates shift per repeat), because the spike's cost was an unresolved upper bound; module contract bench for the shipped patcher.
 - **Tier 3**: Matt's live looks (Phase 2).
 
 ---
@@ -54,12 +54,12 @@ No feedback texture. Persistence, if wanted, is downstream (`f_vf_advect` keeps 
 ## Files
 
 ```
-src/f_defects/definition.py
-src/f_defects/codebox_detect.gen   codebox_hdist.gen   codebox_shade.gen
-tests/modules/defects/defects_mirror.py   test_defects.py   bench_defects.py   bench_defects_cost.py
-package/patchers/f_defects.maxpat           (generated)
-docs/f-reference/f_defects.md               (Phase 3)
-package/help/f_defects.maxhelp              (Phase 3, through the f-helpfile skill)
+src/f_cores/definition.py
+src/f_cores/codebox_detect.gen   codebox_hdist.gen   codebox_shade.gen
+tests/modules/cores/cores_mirror.py   test_cores.py   bench_cores.py   bench_cores_cost.py
+package/patchers/f_cores.maxpat           (generated)
+docs/f-reference/f_cores.md               (Phase 3)
+package/help/f_cores.maxhelp              (Phase 3, through the f-helpfile skill)
 ```
 
 ## Risks

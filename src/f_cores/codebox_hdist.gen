@@ -1,5 +1,5 @@
-// codebox_hdist.gen -- f_defects stage 2: per texel, the smallest horizontal distance to a mark in its own row.
-// Runs at RENDER resolution. Mirror: tests/modules/defects/defects_mirror.py hdist() (periodic in x).
+// codebox_hdist.gen -- f_cores stage 2: per texel, the smallest horizontal distance to a mark in its own row.
+// Runs at RENDER resolution. Mirror: tests/modules/cores/cores_mirror.py hdist() (periodic in x).
 //
 // Input: inlet 1 = the detector's marks (R = plus, G = minus, 0 or 1).
 // Output: R = the smallest |dx| to a PLUS mark within +-radius in this row, G = the same for MINUS marks, B = 0,

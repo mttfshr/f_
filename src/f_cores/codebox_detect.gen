@@ -1,6 +1,6 @@
-// codebox_detect.gen -- f_defects stage 1: the detector. Marks the plaquettes whose 2x2 loop winds.
+// codebox_detect.gen -- f_cores stage 1: the detector. Marks the plaquettes whose 2x2 loop winds.
 // Runs at RENDER resolution, so each core is ONE texel here; the next two stages spread it into a disc.
-// Mirror: tests/modules/defects/defects_mirror.py detect() (winding_xy, loop order first = 1).
+// Mirror: tests/modules/cores/cores_mirror.py detect() (winding_xy, loop order first = 1).
 //
 // Input: inlet 1 = a signed 2-vector field, R,G = 0.5 + 0.5 * (x, y), zero = 0.5: the f_cgl vecfield outlet,
 // the f_nematic packed outlet, or any f_vecfield. It must be at the RENDER size (the f_ solvers' outlets are):
@@ -9,12 +9,12 @@
 //
 // Loop order: this texel, the next column, the next row and column, the next row. That is counterclockwise in
 // array coordinates, the order of nematic_mirror.winding(), so a plus mark is a +1/2 defect on f_nematic (pinned
-// by tests/modules/defects/test_defects.py). The spike's scratch codebox walked the opposite order.
+// by tests/modules/cores/test_cores.py). The spike's scratch codebox walked the opposite order.
 //
 // No atan2 (f_cgl spec D12): the winding is counted as signed crossings of the positive real axis. An edge from
 // a to b counts +1 for a counterclockwise crossing (Im goes from <= 0 to > 0 with a positive cross product), -1 for
 // a clockwise one; half-open on Im, so an exact zero is a convention, not an error. A plaquette that holds an exact
-// zero VECTOR has no defined winding (see .specify/f_defects/tasks.md, Record).
+// zero VECTOR has no defined winding (see .specify/f_cores/tasks.md, Record).
 // Periodic: neighbor indices wrap. Non-finite components map to 0 (abs(x) < 1e30; NaN == NaN is TRUE on this GPU).
 //
 // Render size. NOT `dim`: a live jit.gl.pix cannot read its own size (dim reads 1 in a Vsynth chain). Vsynth

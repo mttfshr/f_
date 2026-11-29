@@ -92,7 +92,7 @@ Strang split step in the frame **co-rotating with the uniform state** (D14), one
 ## Known issues / open
 
 - Open live looks: T034 (each view on PT and DT), T042 (outlet 2 into a consumer), render-size following in a real Vsynth render.
-- Not v1, unbuilt: Texture seed and a defect-marks outlet (User Story 6), real GL (D22).
+- Not v1, unbuilt: Texture seed (User Story 6), real GL (D22). A defect-marks outlet was dropped 2026-11-29 (Matt): the separate `f_cores` module reads outlet 2 and marks the cores (`f_cores.md`).
 - Menu category (Patterns, beside `f_ks`) is provisional (`G-menu`).
 
 ## Verification

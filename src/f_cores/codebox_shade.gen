@@ -1,6 +1,6 @@
-// codebox_shade.gen -- f_defects stage 3: the exact distance to the nearest mark, the soft disc, the charge filter,
+// codebox_shade.gen -- f_cores stage 3: the exact distance to the nearest mark, the soft disc, the charge filter,
 // the two outlets and the bypass. Runs at RENDER resolution.
-// Mirror: tests/modules/defects/defects_mirror.py distance(), coverage() and chain().
+// Mirror: tests/modules/cores/cores_mirror.py distance(), coverage() and chain().
 //
 // Input: inlet 1 = the horizontal-distance stage (R = nearest plus mark in this row, G = nearest minus mark).
 // Distance: the minimum over the rows within +-radius of sqrt(hdist^2 + dy^2), which is the exact Euclidean distance
