@@ -68,4 +68,4 @@ Matt accepted Claude's recommendation on D1 to D7 on 2026-11-28 (chat: "Accept a
 
 
 
-Reviewed offline by Claude (fresh context, Sonnet), 2026-11-29: R1 pass, R2 pass, R3 concern (stale status lines in this header, spec.md and the doc, fixed afterward, so the report predates those fixes), R4 pass, R5 concern (the doc numbers outlets from 1 and the helpfile from 0: open, Matt decides). Report was in chat, not saved; advisory, Matt decides. Not covered: Max behavior, patcher contents, the rest of this file. Part 2b (console lines) is still owed to Matt.
+Reviewed offline by Claude (fresh context, Sonnet), 2026-11-29: R1 pass, R2 pass, R3 concern (stale status lines in this header, spec.md and the doc, fixed afterward, so the report predates those fixes), R4 pass, R5 concern (the doc numbered outlets from 1, the helpfile from 0; Matt chose 0-based, the doc was converted 2026-11-29). Report was in chat, not saved; advisory, Matt decides. Not covered: Max behavior, patcher contents, the rest of this file. Part 2b (console lines) is still owed to Matt.
