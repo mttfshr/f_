@@ -1,0 +1,9 @@
+// codebox_pack.gen -- f_cores stage pack: a 1 x 1 stage that makes the core count readable as a matrix cell.
+// Input: inlet 1 = the last sum stage (1 x 1, R = the core count, an exact integer; G = B = 0, A = 1).
+// Output: R = G = B = the count, A = 1. The readback (jit.gl.asyncread) reads the cell, and a matrix is ARGB or RGBA
+// depending on who you ask, so every colour plane must carry the count: the js takes plane 1, which is a colour plane
+// in either order. The scaling, the up and down bangs and the rate happen in js (package/javascript/cores_count.js).
+// Mirror: tests/modules/cores/cores_count_mirror.py count().
+cnt = nearest(in1, vec(0.5, 0.5)).x;
+cnt = switch(abs(cnt) < 1e30, cnt, 0);
+out1 = vec(cnt, cnt, cnt, 1);

@@ -11,11 +11,13 @@
 # (never the native @bypass, which skips the shader and flips secondary outlets); detect and hdist keep running
 # under bypass by design (nothing reads them then), as f_tf_hatch's e1 and e2 do.
 #
-# COUNT CHAIN (merged 2026-11-29): detect also feeds s1 -> s2 -> s3 -> s4 (one codebox, four 8 by 8 block-sum stages, sizes
-# ceil(in / 8), exact at any frame size, frames up to 4096 on a side) -> count (1x1; in 2 = last frame's state) -> outlets 2 to 5
-# (count / Scale, went up, went down, rate); count out 5 -> hold -> count in 2. A raw-box network turns Vsynth's `dim W H`
-# into each sum stage's @dim and in_w / in_h / out_w / out_h Params; a [timer] between draws feeds `dt`. Bypass is the neutral
-# on the picture outlets (shade) and on the count outlets (count); detect and the sum stages keep running.
+# COUNT (merged 2026-11-29): detect also feeds s1 -> s2 -> s3 -> s4 (one codebox, four 8 by 8 block-sum stages, sizes
+# ceil(in / 8), exact at any frame size, frames up to 4096 on a side) -> pack (1x1, the count in every colour plane) ->
+# jit.gl.asyncread -> js cores_count.js, which makes outlet 2 (count / Scale, float), 3 (went up, bang), 4 (went down, bang)
+# and 5 (rate, float). Matt, 2026-11-29: count and rate are floats and the pulses bangs, so a value can message params
+# directly or drive an LFO's phase; the readback costs one frame of delay. A raw-box network turns Vsynth's `dim W H` into
+# each sum stage's @dim and in_w / in_h / out_w / out_h Params. Bypass: the neutral on the picture outlets (shade) and zeros
+# on the float outlets with no bangs (the js, through the bypass toggle's own message); detect and the sum stages keep running.
 #
 # Render size: `dim` reads 1 inside a live Vsynth jit.gl.pix, so every stage takes the frame size from the
 # `width` and `height` Params, driven by render_dim, and every stage's OUTPUT follows the render size (@adapt 0).
@@ -32,7 +34,7 @@ patcher = {
     "archetype":   "processor",
     "in_type":     "vec",
     "bypass_mode": "param",
-    "bypass_target": ["shade", "count"],
+    "bypass_target": "shade",
 
     "render_dim": {
         "width_param":  "width",
@@ -80,9 +82,7 @@ patcher = {
          "pix_attrs": "@adapt 0 @dim 1 1 @type float32", "primary": False},
         {"id": "s4", "name": "#0_cores_stage_s4", "gen": "codebox_sum.gen", "n_inlets": 1, "n_outlets": 1,
          "pix_attrs": "@adapt 0 @dim 1 1 @type float32", "primary": False},
-        {"id": "count", "name": "#0_cores_stage_count", "gen": "codebox_count.gen", "n_inlets": 2, "n_outlets": 5,
-         "pix_attrs": "@adapt 0 @dim 1 1 @type float32", "primary": False},
-        {"id": "hold", "name": "#0_cores_stage_hold", "gen": "pass", "n_inlets": 1, "n_outlets": 1,
+        {"id": "pack", "name": "#0_cores_stage_pack", "gen": "codebox_pack.gen", "n_inlets": 1, "n_outlets": 1,
          "pix_attrs": "@adapt 0 @dim 1 1 @type float32", "primary": False},
     ],
 
@@ -91,9 +91,7 @@ patcher = {
         ["detect", 0, "hdist", 0],   # (plus, minus) marks, one texel each -> nearest mark in the row
         ["hdist", 0, "shade", 0],    # (dx plus, dx minus)                  -> exact distance, disc, outlets
         ["detect", 0, "s1", 0], ["s1", 0, "s2", 0], ["s2", 0, "s3", 0], ["s3", 0, "s4", 0],   # the count chain
-        ["s4", 0, "count", 0],
-        ["count", 4, "hold", 0],     # the state, this frame
-        ["hold", 0, "count", 1],     # the state, last frame (cold inlet)
+        ["s4", 0, "pack", 0],
     ],
 
     "outlets": [
@@ -104,17 +102,19 @@ patcher = {
          "color": [0.55, 0.55, 0.55, 1.0],
          "hint": "R = plus marks, G = minus marks, B = 0. Plus is a counterclockwise winding (a +1/2 defect on f_nematic). Not a vecfield."},
         {"comment": "count", "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "How many cores the field has, divided by Scale: a 1x1 float32 texture (RGB equal), not clamped."},
+         "hint": "A float: how many cores the field has, divided by Scale. Not clamped. Read back from the GPU, so a frame late."},
         {"comment": "went up", "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "1 for one frame when the count rose since the last frame, else 0. A 1x1 texture. Lags the field by a frame."},
+         "hint": "A bang when the count rose since the last frame. Lags the field by a frame or two."},
         {"comment": "went down", "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "1 for one frame when the count fell since the last frame, else 0. A 1x1 texture."},
+         "hint": "A bang when the count fell since the last frame."},
         {"comment": "rate", "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "How fast the count is changing, smoothed (Smooth, in ms), divided by Scale: a 1x1 texture."},
+         "hint": "A float: how fast the count is changing, smoothed (Smooth, in ms), divided by Scale."},
     ],
 
-    # Outlets 0 and 1 come from stage shade, outlets 2 to 5 from stage count (not the primary).
-    "outlet_source": {0: ["shade", 0], 1: ["shade", 1], 2: ["count", 0], 3: ["count", 1], 4: ["count", 2], 5: ["count", 3]},
+    # Outlets 0 and 1 come from stage shade (not the primary).
+    "outlet_source": {0: ["shade", 0], 1: ["shade", 1]},
+    # Outlets 2 to 5 come from the js (raw boxes and raw_lines below), not a pix.
+    "outlet_source_override": {2: "js", 3: "js", 4: "js", 5: "js"},
 
     "params": [
         {
@@ -139,12 +139,11 @@ patcher = {
         },
         {"name": "rate_ms", "type": "float", "min": 0.0, "max": 2000.0, "default": 250.0,
          "hint": "Smoothing time for the rate outlet, in milliseconds. 0 follows every change at once.",
-         "label": "Smooth", "pix_target": "count"},
+         "label": "Smooth", "pix_target": "obj-raw-90"},
         {"name": "full_scale", "type": "float", "widget": "numbox", "min": 1.0, "max": 1000.0, "default": 64.0,
          "hint": "The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1.",
-         "label": "Scale", "pix_target": "count"},
+         "label": "Scale", "pix_target": "obj-raw-90"},
         # Driven by the module's own logic (messages from the patcher), never by a dial
-        {"name": "dt", "type": "internal", "pix_target": "count"},
         {"name": "in_w", "type": "internal", "pix_target": ["s1", "s2", "s3", "s4"]},
         {"name": "in_h", "type": "internal", "pix_target": ["s1", "s2", "s3", "s4"]},
         {"name": "out_w", "type": "internal", "pix_target": ["s1", "s2", "s3", "s4"]},
@@ -173,8 +172,8 @@ def _line(src, so, dst, di):
 
 
 # Object ids the builder gave the chain stages (primary detect = obj-5, supports obj-50... in chain order: hdist 50, shade 51,
-# s1 to s4 52 to 55, count 56, hold 57); checked against the built patcher by tests/modules/cores/test_cores_count.py.
-_STAGE = {"s1": "obj-52", "s2": "obj-53", "s3": "obj-54", "s4": "obj-55", "count": "obj-56"}
+# s1 to s4 52 to 55, pack 56); checked against the built patcher by tests/modules/cores/test_cores_count.py.
+_STAGE = {"s1": "obj-52", "s2": "obj-53", "s3": "obj-54", "s4": "obj-55", "pack": "obj-56"}
 
 _raw, _lines = [], []
 # r dim -> route dim -> unpack i i  (the render size W H; unpack fires H first, then W)
@@ -202,14 +201,12 @@ for s in range(1, 5):
     _lines += [_line(_x["w"][s][0], _x["w"][s][1], _n, 0), _line(_x["h"][s][0], _x["h"][s][1], _n, 1),
                _line(_n, 0, _n + 1, 0), _line(_n + 1, 0, stage, 0)]
     _n += 2
-# elapsed seconds per draw: r draw -> [t b b]; right -> [timer] right inlet (report), left -> [timer] left (restart)
-_raw += [_obj(_n, "r draw", 0, 1, [60.0, 560.0, 50.0, 22.0]),
-         _obj(_n + 1, "t b b", 1, 2, [60.0, 590.0, 40.0, 22.0], ["bang", "bang"]),
-         _obj(_n + 2, "timer", 2, 1, [60.0, 620.0, 50.0, 22.0], ["float"]),
-         _obj(_n + 3, "/ 1000.", 2, 1, [60.0, 650.0, 60.0, 22.0], ["float"]),
-         _obj(_n + 4, "prepend param dt", 1, 1, [60.0, 680.0, 110.0, 22.0])]
-_lines += [_line(_n, 0, _n + 1, 0), _line(_n + 1, 1, _n + 2, 1), _line(_n + 1, 0, _n + 2, 0),
-           _line(_n + 2, 0, _n + 3, 0), _line(_n + 3, 0, _n + 4, 0), _line(_n + 4, 0, _STAGE["count"], 0)]
+# the readback: pack -> jit.gl.asyncread -> js cores_count.js -> outlets 2 to 5; the bypass toggle's message also reaches the js
+_raw += [_obj(89, "jit.gl.asyncread vsynth @enable 1", 1, 2, [60.0, 560.0, 220.0, 22.0], ["jit_matrix", ""]),
+         _obj(90, "js cores_count.js", 1, 4, [60.0, 600.0, 120.0, 22.0], ["", "", "", ""])]
+_lines += [_line(_STAGE["pack"], 0, 89, 0), _line(89, 0, 90, 0),
+           _line(90, 0, "obj-202", 0), _line(90, 1, "obj-203", 0), _line(90, 2, "obj-204", 0), _line(90, 3, "obj-205", 0),
+           _line("obj-36", 0, 90, 0)]
 
 patcher["raw_boxes"] = _raw
 patcher["raw_lines"] = _lines

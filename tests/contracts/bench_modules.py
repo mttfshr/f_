@@ -102,7 +102,7 @@ BYPASS_EXPECT = {
     "f_tf_hatch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6),
                    2: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6)},   # out2 (streak field): bypass_gate mixes it to the same black in codebox_stage_e3.gen
                                                         # bypass = the module neutral (black, A=1 per family convention; spec: Outputs the module neutral)
-    "f_cores": {k: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6) for k in (1, 2, 3, 4)},   # spec D7: bypass = the neutral (black, A = 1) on every outlet (6 since the count merge 2026-11-29; the bench checks the first 4); bypass_gate in the shade and count stages
+    "f_cores": {k: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6) for k in (1, 2)},   # spec D7: bypass = the neutral (black, A = 1) on the two texture outlets (outlets 2 to 5 are floats and bangs since 2026-11-29: zeros, no bangs, from cores_count.js; not capturable here); bypass_gate in the shade stage
     "f_vf_advect": {2: IN1, 3: ("vec", 2, 1e-5)},      # out3: the vecfield input (neutral 0.5 if unconnected)
     "f_masonry": {2: IN1},                              # out2 is the brick mask
     "f_stipple": {1: IN1, 2: IN1, 3: IN1},              # dual: the source when connected, black when not
@@ -229,6 +229,9 @@ NEUTRAL_BYPASS_BY_DESIGN = {"f_tf_tensormap", "f_tf_axisflow", "f_vf_ch",
 # Only the modules with a passthrough bypass expectation need it: the const-expectation ones skip the
 # shape check.
 RENDER_DIM_SIZE = 640
+# Modules whose first N outlets are textures and the rest messages (floats, bangs): the bench can only capture textures.
+TEXTURE_OUTLETS = {"f_cores": 2}
+
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_grain": RENDER_DIM_SIZE, "f_tf_aniso_blur": RENDER_DIM_SIZE,
               "f_tf_glyph": RENDER_DIM_SIZE, "f_vf_vorticity": RENDER_DIM_SIZE,
@@ -283,7 +286,7 @@ def module_issues(name):
         issues.append(("stalled", "", str(r["errors"][-1:])))
         return issues, r, info
     base = (r.get("outputs") or {}).get("base", [])
-    for k in range(1, min(info["n_out"], 4) + 1):
+    for k in range(1, min(info["n_out"], 4, TEXTURE_OUTLETS.get(name, 4)) + 1):
         if k not in base:
             issues.append(("outlet", str(k), "no frame"))
     for e in r["errors"]:

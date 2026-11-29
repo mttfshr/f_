@@ -2,8 +2,8 @@
 
 **Name:** `f_cores`, called `f_defects` until 2026-11-29 (Matt). Physics, and the `f_cgl` and `f_nematic` docs, call these points *defects*; here they are *cores*, the center of each swirl.
 
-**Type:** Processor. One texture in (a signed 2-vector field); six textures out: two pictures (marks, signed marks, stateless) and four 1x1 control textures (count, went up, went down, rate; one 1x1 state loop). Nine `jit.gl.pix` stages.
-**Status:** The marks were built 2026-11-28 to 2026-11-29. **The count outlets (2 to 5) were merged in on 2026-11-29** (Matt: "merge it"; first built as a separate `f_cores_count`, since retired). The count chain has been benched offline and on the GPU (below) but **has not been looked at in Max, and the merged module's benches (marks 7/7, contract) have not been re-run since the merge**. Marks: Tier 1 mirror 16/16, codebox bench 7/7, module contract bench 2/2 (logs below). Live looks passed (Matt, chat, 2026-11-28 and 2026-11-29: marks sit on the `f_cgl` cores and come in pairs; out0 into `f_vf_stamp` "yes"; a derived vecfield "interesting"; "panel checks out"; on `f_nematic` Plus marks travel farther than Minus marks). No dial, range or default was changed after the looks. Menu category provisional (`G-menu`).
+**Type:** Processor. One texture in (a signed 2-vector field); six outlets: two pictures (marks, signed marks: textures, stateless) and four messages (count: float, went up: bang, went down: bang, rate: float). Eight `jit.gl.pix` stages, a `jit.gl.asyncread` and a `js`.
+**Status:** The marks were built 2026-11-28 to 2026-11-29. **The count outlets (2 to 5) were merged in on 2026-11-29** (Matt: "merge it"; first built as a separate `f_cores_count`, since retired). **Later the same day (Matt: count and rate floats, pulses bangs)** the count outlets became messages read back from the GPU. The GPU sum chain was benched on the GPU before the merge (below); the readback, the js and the outlets **have been tested only offline (the js under node against the mirror) and have not been looked at in Max; `jit.gl.asyncread` has never been run in this library's benches, and the module's benches (marks, count, contract) have not been re-run since the merge**. Marks: Tier 1 mirror 16/16, codebox bench 7/7, module contract bench 2/2 (logs below). Live looks passed (Matt, chat, 2026-11-28 and 2026-11-29: marks sit on the `f_cgl` cores and come in pairs; out0 into `f_vf_stamp` "yes"; a derived vecfield "interesting"; "panel checks out"; on `f_nematic` Plus marks travel farther than Minus marks). No dial, range or default was changed after the looks. Menu category provisional (`G-menu`).
 
 _Reference written 2026-11-29 from `src/f_cores/` (definition and three codeboxes), `.specify/stable/f_cores/{spec,plan,tasks}.md` (decisions D1 to D9, ADR-1 to ADR-6), `ideas/f_defects_spike.md` and the module's tests._
 
@@ -29,18 +29,17 @@ The module keeps nothing: no feedback, no frame memory, no identity of a defect 
 
 Why a reader and not a threshold: thresholding `|A|` (or `|q|`, the order) finds the amplitude dips, and they are not the defects in a busy field. In the NumPy spike, about 1 blob in 5 on `f_cgl` defect turbulence and about 1 in 4 on active `f_nematic` carried no defect, and cores merged into shared blobs when dense (`ideas/f_defects_spike.md`).
 
-**The count (outlets 2 to 5).** The same detector also feeds a counter: **count** is how many cores the field has, as a 1x1 control texture you can patch into anything that reads a texture; **went up** and **went down** are 1 for one frame when the count rose or fell since the last frame; **rate** is how fast the count is changing, smoothed. It counts plus and minus together, exactly, at any frame size.
+**The count (outlets 2 to 5).** The same detector also feeds a counter, and its results leave as messages, so they can drive a parameter directly or, through an LFO's phase, become a texture: **count** (a float) is how many cores the field has, divided by Scale; **went up** and **went down** (bangs) fire when the count rose or fell since the last frame; **rate** (a float) is how fast the count is changing, smoothed. It counts plus and minus together, exactly, at any frame size.
 
 ---
 
 ## Signal Flow
 
-Inlet 0: the field plus control messages. Outlet 0: marks. Outlet 1: signed marks. Outlet 2: count (count / Scale). Outlet 3: went up. Outlet 4: went down. Outlet 5: rate (rate / Scale). Outlets 2 to 5 are 1x1 float32 textures, RGB equal, A = 1 (the `f_lfo` convention). The picture stages run at the render size (`render_dim`: `dim` reads 1 in a live pix, so the stages read `width` and `height` Params that Vsynth drives).
+Inlet 0: the field plus control messages. Outlet 0: marks. Outlet 1: signed marks. Outlet 2: count (float, count / Scale). Outlet 3: went up (bang). Outlet 4: went down (bang). Outlet 5: rate (float, rate / Scale). The picture stages run at the render size (`render_dim`: `dim` reads 1 in a live pix, so the stages read `width` and `height` Params that Vsynth drives).
 
 ```
 field -> detect -> hdist -> shade -> outlet 0 (marks), outlet 1 (signed marks)
-               detect -> s1 -> s2 -> s3 -> s4 -> count -> outlets 2 to 5
-                                              count -> hold -> count (inlet 1, last frame's state)
+               detect -> s1 -> s2 -> s3 -> s4 -> pack -> jit.gl.asyncread -> js cores_count.js -> outlets 2 to 5
 ```
 
 | Stage | Reads | Writes |
@@ -49,10 +48,11 @@ field -> detect -> hdist -> shade -> outlet 0 (marks), outlet 1 (signed marks)
 | `hdist` | the marks | per texel, the smallest horizontal distance to a plus mark and to a minus mark in its row, within the radius (radius + 1 if none) |
 | `shade` | `hdist` | the exact Euclidean distance (the minimum over the rows within the radius of the root of dx squared plus dy squared), the soft disc, the charge filter, both outlets, bypass |
 | `s1` to `s4` | the previous stage (`s1`: the detector) | one codebox, four times: the sum of an 8 by 8 block per output texel, reads past the edge 0; 1920 x 1080 goes to 240 x 135, 30 x 17, 4 x 3, 1 x 1 |
-| `count` | `s4`, and last frame's state | the four count outlets and the new state (count, rate, seen) |
-| `hold` | `count` | passes the state back: the one frame of delay |
+| `pack` | `s4` | the count in every colour plane of a 1x1 texture (the readback reads plane 1, in either matrix order) |
+| `jit.gl.asyncread` | `pack` | the 1x1 texture as a matrix cell, one frame late (interleaved mode) |
+| `cores_count.js` | the cell | outlet 2: count / Scale; outlets 3 and 4: bangs; outlet 5: rate / Scale; messages `full_scale`, `rate_ms`, `param bypass_gate`, `reset` |
 
-A small patch of Max objects turns Vsynth's render-size broadcast into each sum stage's size, and a `timer` between draws supplies the seconds since the last frame (`dt`). The count chain always runs, whether or not its outlets are patched.
+A small patch of Max objects turns Vsynth's render-size broadcast into each sum stage's size. The js takes the time between frames from the clock. The GPU chain and the readback always run, whether or not the outlets are patched.
 
 ---
 
@@ -65,9 +65,9 @@ A small patch of Max objects turns Vsynth's render-size broadcast into each sum 
 | `charge` (Charge) | menu | Both / Plus / Minus | Both | Which defects to mark. Plus is a counterclockwise winding of the field: a **+1/2 defect on `f_nematic`**, the self-propelled one. |
 | `rate_ms` (Smooth) | float | 0 to 2000 | 250 | Smoothing time for the rate outlet, in milliseconds. 0 follows every change at once. |
 | `full_scale` (Scale) | float numbox | 1 to 1000 | 64 | The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1. |
-| `bypass` | toggle | 0/1 | 0 | Every outlet goes to the neutral, black with alpha 1 (not a passthrough of the input). Through `bypass_gate` in `shade` (outlets 0 and 1) and `count` (outlets 2 to 5); the other stages keep running. The native `bypass 1` message has no effect. |
+| `bypass` | toggle | 0/1 | 0 | Every outlet goes to the neutral, black with alpha 1 (not a passthrough of the input). Through `bypass_gate` in `shade` (outlets 0 and 1); the float outlets send 0 with no bangs (the js hears the same toggle); the other stages keep running. The native `bypass 1` message has no effect. |
 
-Internal, never set by hand: `width`, `height` (the render size, driven by Vsynth), `dt`, and `in_w`, `in_h`, `out_w`, `out_h` on each sum stage.
+Internal, never set by hand: `width`, `height` (the render size, driven by Vsynth), and `in_w`, `in_h`, `out_w`, `out_h` on each sum stage.
 
 ---
 
@@ -79,7 +79,7 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 
 **The spread.** `size` is a percent of the frame height, `size_texels = min(size / 100 * height, 16)`, radius = ceil of that. `hdist` and `shade` are a two-pass separable distance, exact inside the radius, so each mark becomes a round disc: 1 inside `size * (1 - soft)`, 0 at and beyond `size`, a smoothstep between.
 
-**The count.** `s_n(ox, oy)` is the sum over i, j in 0 to 7 of `s_(n-1)(8 ox + i, 8 oy + j)`, reads past the edge 0: a sum, never an average, so the total is an exact integer at any frame size (float32 sums of whole numbers are exact to 2^24). With `cnt` the 1x1 total and `prev` from the held state, `d = cnt - prev`: `up = 1` if `d > 0.5`, `down = 1` if `d < -0.5`, both 0 on the first frame after load. `rate += a * (abs(d) - rate)` with `a = 1 - exp(-dt / tau)`, `dt` the seconds since the last draw clamped to 0.25 (as `f_lfo`), `tau = rate_ms / 1000` (`a = 1` at 0). Count and rate are divided by `full_scale`.
+**The count.** On the GPU, `s_n(ox, oy)` is the sum over i, j in 0 to 7 of `s_(n-1)(8 ox + i, 8 oy + j)`, reads past the edge 0: a sum, never an average, so the total is an exact integer at any frame size (float32 sums of whole numbers are exact to 2^24). In the js, with `cnt` the integer from the readback and `prev` the last frame's, `d = cnt - prev`: `up = 1` if `d > 0.5`, `down = 1` if `d < -0.5`, no bangs on the first frame after load or a `reset`. `rate += a * (abs(d) - rate)` with `a = 1 - exp(-dt / tau)`, `dt` the seconds since the last frame from `Date.now()` clamped to 0.25 (as `f_lfo`), `tau = rate_ms / 1000` (`a = 1` at 0). Count and rate are divided by `full_scale`. Messages leave in the order rate, down, up, count.
 
 ---
 
@@ -93,12 +93,13 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 - **Not built:** a defect-count (density) outlet, tracking of defect identity, a raw-tensor input decode, an analytic-source (Kinem) check.
 - Index of a vecfield's zeros: sources, sinks and centres should wind +1 and saddles −1 *(inferred; the live look on a derived vecfield said "interesting" and did not check this)*.
 
-- **Count: net change only.** A birth and a death on the same frame cancel, so neither pulse fires. In dense defect turbulence the count changed on about 65% of steps by about 2, so the pulses are frequent. Per-core births and deaths, and tracking, are not done (they need the previous frame's marks).
-- **Count: one frame late.** The pulses and the rate come from last frame's state.
-- **Count: a resize does not reset the state.** The first frame after load pulses nothing; a frame-size change can cause at most one stray pulse.
+- **Count: net change only.** A birth and a death on the same frame cancel, so neither bang fires. In dense defect turbulence the count changed on about 65% of steps by about 2, so the bangs are frequent. Per-core births and deaths, and tracking, are not done (they need the previous frame's marks).
+- **Count: late.** `jit.gl.asyncread` delays the matrix by a frame (its interleaved mode), so every count message lags the field by about a frame. A readback also costs a little time every frame.
+- **Count: asyncread is untested here.** The reference note `docs/max-reference/jit_gl_asyncread_architecture.md` says it was never run in this environment and records a Max 9.1.4 bug thread; if the count outlets stay silent, check the Max Global Context preference first. `f_util_profile` already ships an asyncread.
+- **Count: a resize does not reset the state.** The first frame after load fires no bang; a frame-size change can cause at most one stray bang. Send `reset` to clear it.
 - **Count: 4096 cap.** Frames larger than 4096 on a side need a fifth sum stage and are not supported.
 - **Count scale.** The raw count is unbounded. Scale picks what reads as 1; nothing clamps it. Rate is scaled by Scale too (counts per frame, smoothed).
-- **The count chain always runs.** Detect, four sum stages, count and hold run every frame whether or not outlets 2 to 5 are patched; the cost bench puts them at an upper bound of about 2.4 ms per frame at 1080p (the bench floor repeats in each row, so the real figure is lower; not resolved).
+- **The count chain always runs.** Detect, four sum stages, pack and the readback run every frame whether or not outlets 2 to 5 are patched; the cost bench (before the readback was added) puts the GPU stages at an upper bound of about 2.4 ms per frame at 1080p (the bench floor repeats in each row, so the real figure is lower; not resolved).
 - **Why not `jit.fx.an.mean`.** It averages pairs of texels per stage and is inexact when a stage has an odd size (1080 and 1920 both reach one). Read in its source, not run (`docs/max-reference/jit_fx_vs_ideas.md`).
 - **Why merged, not a separate module.** First built as `f_cores_count` (gate D2, a separate module with a pinned copy of the detector). Merged on Matt's call: one detector, one module to learn, no duplicate detector pass. The cost is a rebuild of a stable module and the always-on stages. Decision record: `.specify/stable/f_cores/count/`.
 
@@ -110,8 +111,8 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 - **Tier 2:** `tests/modules/cores/bench_cores.py`, 7/7 (`tests/logs/20261128-232107-bench.log`): GPU against mirror for each stage (detect and hdist exact; shade within 9e-8), a non-square frame, the sign at known plaquettes, `size`, `soft` and `charge` at non-default values, the cap, end to end, bypass. The first run was 3/6 on a compile error (a function after a `Param`), fixed. Module contract bench 2/2 (`tests/logs/20261128-232500-bench.log`). Both re-run after the rename to `f_cores` on 2026-11-29: stage bench 7/7 (`tests/logs/20261129-002459-bench.log`), contract bench 2/2 (`tests/logs/20261129-002505-bench.log`).
 - **Cost** (`bench_cores_cost.py`, `tests/logs/20261128-232114-bench.log`; ms per pass; a record, not a gate; most rows are upper bounds at the bench's per-frame floor): 256 x 256 about 0.25 to 0.46 per stage, all upper bounds; 1920 x 1080 at size 1% about 0.73 per stage, upper bounds; **at the cap (radius 16) at 1080p: hdist 1.035 and shade 1.096, resolved**, detect still an upper bound at 0.734, so the whole chain is at most about 2.9 ms per frame there. For orientation `f_cgl` is 3.47 ms and `f_ks` 2.39 ms.
 - **Count, tier 1:** `tests/modules/cores/test_cores_count.py`, 13 tests before the merge (`tests/logs/20261129-122529-offline.log`; the detector-copy pin was dropped at the merge, and the stage-id check now names the merged ids): the block sum equals the plain sum exactly at nine sizes including 255 x 129, 1001 x 563 and 1 x 7; the count equals the detector's marks and the float64 reference on 12 saved spike states; the counter pulses and closed-form rate; a model of `an.mean` that is inexact at 1080 x 1920 (inferred); a mutation check.
-- **Count, tier 2** (run on the separate module, same codeboxes): `tests/modules/cores/bench_cores_count.py` 7/7 (`tests/logs/20261129-132833-bench.log`): all codeboxes compile, every sum stage and the four-stage ladder equal the mirror exactly at five sizes, detector to count end to end is exact (22054, 187642, 132), the counter matches a scripted sequence (rate within 2e-8), bypass black, first frame silent. Cost `bench_cores_count_cost.py` (`tests/logs/20261129-132902-bench.log`), upper bounds: 1920 x 1080 detect 0.745 plus sum stages 0.34 to 0.45 each, about 2.37 ms per frame; 256 x 256 about 1.06.
-- **After the merge:** drift 1 of 1, preflight Part 1 run; the marks bench, the count bench and the contract bench have **not** been re-run on the merged patcher.
+- **Count, tier 2** (run on the separate module, same sum codeboxes; the pack stage and the js are new since): `tests/modules/cores/bench_cores_count.py` 7/7 (`tests/logs/20261129-132833-bench.log`): all codeboxes compile, every sum stage and the four-stage ladder equal the mirror exactly at five sizes, detector to count end to end is exact (22054, 187642, 132), the old GPU counter matched a scripted sequence (rate within 2e-8); that logic now lives in `cores_count.js`, tested under node against the same mirror (`test_cores_count.py`, 14 tests, `tests/logs/20261129-134636-offline.log`: count and rate floats within 1e-12, bang for bang, bypass, first frame, reset). Cost `bench_cores_count_cost.py` (`tests/logs/20261129-132902-bench.log`), upper bounds: 1920 x 1080 detect 0.745 plus sum stages 0.34 to 0.45 each, about 2.37 ms per frame; 256 x 256 about 1.06.
+- **After the merge:** drift 1 of 1, preflight Part 1 run; the marks bench, the count bench (its count-stage rows were replaced by a pack-stage row) and the contract bench (now limited to the two texture outlets, `TEXTURE_OUTLETS`) have **not** been re-run on the merged patcher.
 - **Live (Matt):** see Status. The helpfile was looked at and approved by Matt, live, 2026-11-29.
 
 ---

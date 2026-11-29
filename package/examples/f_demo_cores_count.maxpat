@@ -13,7 +13,7 @@
 			68.0,
 			152.0,
 			1330.0,
-			640.0
+			520.0
 		],
 		"openinpresentation": 0,
 		"boxes": [
@@ -191,132 +191,12 @@
 					"outlettype": [
 						"jit_gl_texture",
 						"jit_gl_texture",
-						"jit_gl_texture",
-						"jit_gl_texture",
-						"jit_gl_texture",
-						"jit_gl_texture"
+						"float",
+						"bang",
+						"bang",
+						"float"
 					],
 					"varname": "f_cores"
-				}
-			},
-			{
-				"box": {
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"enablehscroll": 0,
-					"enablevscroll": 0,
-					"id": "p0",
-					"lockeddragscroll": 0,
-					"lockedsize": 0,
-					"maxclass": "bpatcher",
-					"name": "vs_preview.maxpat",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"patching_rect": [
-						290,
-						330,
-						190,
-						120
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"enablehscroll": 0,
-					"enablevscroll": 0,
-					"id": "p1",
-					"lockeddragscroll": 0,
-					"lockedsize": 0,
-					"maxclass": "bpatcher",
-					"name": "vs_preview.maxpat",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"patching_rect": [
-						500,
-						330,
-						190,
-						120
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"enablehscroll": 0,
-					"enablevscroll": 0,
-					"id": "p2",
-					"lockeddragscroll": 0,
-					"lockedsize": 0,
-					"maxclass": "bpatcher",
-					"name": "vs_preview.maxpat",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"patching_rect": [
-						710,
-						330,
-						190,
-						120
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
-				}
-			},
-			{
-				"box": {
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"enablehscroll": 0,
-					"enablevscroll": 0,
-					"id": "p3",
-					"lockeddragscroll": 0,
-					"lockedsize": 0,
-					"maxclass": "bpatcher",
-					"name": "vs_preview.maxpat",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"patching_rect": [
-						920,
-						330,
-						190,
-						120
-					],
-					"viewvisibility": 1,
-					"outlettype": [
-						"jit_gl_texture"
-					]
 				}
 			},
 			{
@@ -351,6 +231,148 @@
 			},
 			{
 				"box": {
+					"id": "f2",
+					"maxclass": "flonum",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"bang"
+					],
+					"parameter_enable": 0,
+					"patching_rect": [
+						520,
+						230,
+						70,
+						22
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "b3",
+					"maxclass": "bng",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"parameter_enable": 0,
+					"patching_rect": [
+						620,
+						222,
+						40,
+						40
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "b4",
+					"maxclass": "bng",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"parameter_enable": 0,
+					"patching_rect": [
+						700,
+						222,
+						40,
+						40
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "f5",
+					"maxclass": "flonum",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"bang"
+					],
+					"parameter_enable": 0,
+					"patching_rect": [
+						790,
+						230,
+						70,
+						22
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "l2",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						520,
+						260,
+						120,
+						20
+					],
+					"text": "out 2: count / Scale",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
+					"id": "l3",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						610,
+						265,
+						100,
+						20
+					],
+					"text": "out 3: went up",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
+					"id": "l4",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						690,
+						265,
+						110,
+						20
+					],
+					"text": "out 4: went down",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
+					"id": "l5",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						790,
+						260,
+						100,
+						20
+					],
+					"text": "out 5: rate",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
 					"id": "t1",
 					"maxclass": "comment",
 					"numinlets": 1,
@@ -358,10 +380,10 @@
 					"patching_rect": [
 						290,
 						10,
-						330,
+						430,
 						22
 					],
-					"text": "f_cores demo: marks, and the field's core count as control signals",
+					"text": "f_cores demo: marks, and the field's core count as floats and bangs",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -374,79 +396,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						290,
-						480,
+						300,
 						700,
-						60
+						80
 					],
-					"text": "f_nematic out 1 -> f_cores. The previews below show its count outlets (2 to 5): count / Scale (a gray level, brighter = more cores), went up and went down (flash white for one frame when the count changes), rate (a smoothed gray level). The top-right preview is f_cores' marks (out 0), the cores being counted. Try Scale and Smooth. Set the quench harder or Reset f_nematic to see the count change.",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 13.0
-				}
-			},
-			{
-				"box": {
-					"id": "l0",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						290,
-						455,
-						120,
-						20
-					],
-					"text": "out 2: count",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 13.0
-				}
-			},
-			{
-				"box": {
-					"id": "l1",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						500,
-						455,
-						120,
-						20
-					],
-					"text": "out 3: went up",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 13.0
-				}
-			},
-			{
-				"box": {
-					"id": "l2",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						710,
-						455,
-						120,
-						20
-					],
-					"text": "out 4: went down",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 13.0
-				}
-			},
-			{
-				"box": {
-					"id": "l3",
-					"maxclass": "comment",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						920,
-						455,
-						120,
-						20
-					],
-					"text": "out 5: rate",
+					"text": "f_nematic out 1 -> f_cores. The preview shows the marks (out 0), the cores being counted. Below: count and rate as floats, and a bang each time the count goes up or down. Try Scale and Smooth. Set the quench harder or Reset f_nematic to see the count change. Patch a float into an LFO's phase to turn it back into a texture. Messages lag the field by about a frame (a GPU readback).",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -459,7 +413,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						290,
-						545,
+						390,
 						500,
 						22
 					],
@@ -485,54 +439,6 @@
 			{
 				"patchline": {
 					"destination": [
-						"p0",
-						0
-					],
-					"source": [
-						"c",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"destination": [
-						"p1",
-						0
-					],
-					"source": [
-						"c",
-						3
-					]
-				}
-			},
-			{
-				"patchline": {
-					"destination": [
-						"p2",
-						0
-					],
-					"source": [
-						"c",
-						4
-					]
-				}
-			},
-			{
-				"patchline": {
-					"destination": [
-						"p3",
-						0
-					],
-					"source": [
-						"c",
-						5
-					]
-				}
-			},
-			{
-				"patchline": {
-					"destination": [
 						"pm",
 						0
 					],
@@ -550,7 +456,55 @@
 					],
 					"source": [
 						"c",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"f2",
+						0
+					],
+					"source": [
+						"c",
 						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"b3",
+						0
+					],
+					"source": [
+						"c",
+						3
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"b4",
+						0
+					],
+					"source": [
+						"c",
+						4
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"f5",
+						0
+					],
+					"source": [
+						"c",
+						5
 					]
 				}
 			}

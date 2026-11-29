@@ -46,7 +46,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						30.0,
-						752.0,
+						702.0,
 						30.0,
 						30.0
 					],
@@ -69,7 +69,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						100.0,
-						752.0,
+						702.0,
 						30.0,
 						30.0
 					],
@@ -92,7 +92,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						170.0,
-						752.0,
+						702.0,
 						30.0,
 						30.0
 					],
@@ -102,7 +102,7 @@
 						0.55,
 						1.0
 					],
-					"hint": "How many cores the field has, divided by Scale: a 1x1 float32 texture (RGB equal), not clamped."
+					"hint": "A float: how many cores the field has, divided by Scale. Not clamped. Read back from the GPU, so a frame late."
 				}
 			},
 			{
@@ -115,7 +115,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						240.0,
-						752.0,
+						702.0,
 						30.0,
 						30.0
 					],
@@ -125,7 +125,7 @@
 						0.55,
 						1.0
 					],
-					"hint": "1 for one frame when the count rose since the last frame, else 0. A 1x1 texture. Lags the field by a frame."
+					"hint": "A bang when the count rose since the last frame. Lags the field by a frame or two."
 				}
 			},
 			{
@@ -138,7 +138,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						310.0,
-						752.0,
+						702.0,
 						30.0,
 						30.0
 					],
@@ -148,7 +148,7 @@
 						0.55,
 						1.0
 					],
-					"hint": "1 for one frame when the count fell since the last frame, else 0. A 1x1 texture."
+					"hint": "A bang when the count fell since the last frame."
 				}
 			},
 			{
@@ -161,7 +161,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						380.0,
-						752.0,
+						702.0,
 						30.0,
 						30.0
 					],
@@ -171,7 +171,7 @@
 						0.55,
 						1.0
 					],
-					"hint": "How fast the count is changing, smoothed (Smooth, in ms), divided by Scale: a 1x1 texture."
+					"hint": "A float: how fast the count is changing, smoothed (Smooth, in ms), divided by Scale."
 				}
 			},
 			{
@@ -1082,13 +1082,9 @@
 				"box": {
 					"id": "obj-56",
 					"maxclass": "newobj",
-					"numinlets": 2,
-					"numoutlets": 6,
+					"numinlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
-						"jit_gl_texture",
-						"jit_gl_texture",
-						"jit_gl_texture",
-						"jit_gl_texture",
 						"jit_gl_texture",
 						""
 					],
@@ -1129,37 +1125,15 @@
 							},
 							{
 								"box": {
-									"id": "gen-obj-10",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										80.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 2"
-								}
-							},
-							{
-								"box": {
-									"code": "// codebox_count.gen -- f_cores stage count: a 1 x 1 stage, the counter. Four outputs and the feedback state.\n// Mirror: tests/modules/cores_count/cores_count_mirror.py counter_step().\n//\n// Inputs: inlet 1 = the last sum stage (1 x 1, R = the core count, an exact integer); inlet 2 = the state this stage\n// wrote last frame, held by the `hold` stage and arriving on a cold inlet (R = count, G = rate, B = 1 once a frame\n// has been seen, A = 1).\n// Outputs (each 1 x 1 float32, RGB equal, alpha 1, the f_lfo convention; bypass_gate = 1 gives black):\n//   out1 count / full_scale (not clamped)     out2 up: 1 on a frame where the count rose\n//   out3 down: 1 where it fell                out4 rate / full_scale, rate = a one-pole of abs(count change)\n//   out5 the state, R = count, G = rate (counts per frame, unscaled), B = 1, A = 1 (feeds `hold`)\n// Up and down are the NET change against the previous frame (a birth and a death in one frame cancel), and the first\n// frame after load pulses nothing (B = 0). The pulses lag the field by one frame (the feedback delay is the state).\n// dt is the elapsed time in seconds since the last draw, fed by the patcher's timer and clamped to 250 ms like f_lfo;\n// rate_ms is the smoothing time constant, 0 = no smoothing.\nParam full_scale(64.0);\nParam rate_ms(250.0);\nParam dt(0.016);\nParam bypass_gate(0.0);\n\ncnt = nearest(in1, vec(0.5, 0.5)).x;\ncnt = switch(abs(cnt) < 1e30, cnt, 0);\npn = nearest(in2, vec(0.5, 0.5)).x;\npr = nearest(in2, vec(0.5, 0.5)).y;\npv = nearest(in2, vec(0.5, 0.5)).z;\npn = switch(abs(pn) < 1e30, pn, 0);\npr = switch(abs(pr) < 1e30, pr, 0);\nseen = switch(pv > 0.5, 1, 0);\nd = cnt - pn;\nup = seen * switch(d > 0.5, 1, 0);\ndown = seen * switch(d < -0.5, 1, 0);\ndts = min(max(dt, 0), 0.25);\na = switch(rate_ms <= 0, 1, 1 - exp(0 - dts / (rate_ms * 0.001)));\nrate = switch(seen > 0.5, pr + a * (abs(d) - pr), pr);\nsc = cnt / max(full_scale, 0.000001);\nrs = rate / max(full_scale, 0.000001);\nk = 1 - bypass_gate;\nout1 = vec(sc * k, sc * k, sc * k, 1);\nout2 = vec(up * k, up * k, up * k, 1);\nout3 = vec(down * k, down * k, down * k, 1);\nout4 = vec(rs * k, rs * k, rs * k, 1);\nout5 = vec(cnt, rate, 1, 1);\n",
+									"code": "// codebox_pack.gen -- f_cores stage pack: a 1 x 1 stage that makes the core count readable as a matrix cell.\n// Input: inlet 1 = the last sum stage (1 x 1, R = the core count, an exact integer; G = B = 0, A = 1).\n// Output: R = G = B = the count, A = 1. The readback (jit.gl.asyncread) reads the cell, and a matrix is ARGB or RGBA\n// depending on who you ask, so every colour plane must carry the count: the js takes plane 1, which is a colour plane\n// in either order. The scaling, the up and down bangs and the rate happen in js (package/javascript/cores_count.js).\n// Mirror: tests/modules/cores/cores_count_mirror.py count().\ncnt = nearest(in1, vec(0.5, 0.5)).x;\ncnt = switch(abs(cnt) < 1e30, cnt, 0);\nout1 = vec(cnt, cnt, cnt, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 2,
-									"numoutlets": 5,
+									"numinlets": 1,
+									"numoutlets": 1,
 									"outlettype": [
-										"",
-										"",
-										"",
-										"",
 										""
 									],
 									"patching_rect": [
@@ -1184,66 +1158,6 @@
 									],
 									"text": "out 1"
 								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-4",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										82.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 2"
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-5",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										142.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 3"
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-6",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										202.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 4"
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-7",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										262.0,
-										490.0,
-										35.0,
-										22.0
-									],
-									"text": "out 5"
-								}
 							}
 						],
 						"lines": [
@@ -1255,18 +1169,6 @@
 									],
 									"source": [
 										"gen-obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-2",
-										1
-									],
-									"source": [
-										"gen-obj-10",
 										0
 									]
 								}
@@ -1282,151 +1184,17 @@
 										0
 									]
 								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-4",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										1
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-5",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										2
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-6",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										3
-									]
-								}
-							},
-							{
-								"patchline": {
-									"destination": [
-										"gen-obj-7",
-										0
-									],
-									"source": [
-										"gen-obj-2",
-										4
-									]
-								}
 							}
 						]
 					},
 					"patching_rect": [
 						30.0,
 						630.0,
-						240.0,
-						22.0
-					],
-					"text": "jit.gl.pix vsynth @name #0_cores_stage_count @adapt 0 @dim 1 1 @type float32",
-					"varname": "#0_cores_stage_count"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-57",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"jit_gl_texture",
-						""
-					],
-					"patcher": {
-						"fileversion": 1,
-						"appversion": {
-							"major": 9,
-							"minor": 1,
-							"revision": 4,
-							"architecture": "x64",
-							"modernui": 1
-						},
-						"classnamespace": "jit.gen",
-						"rect": [
-							100.0,
-							100.0,
-							400.0,
-							300.0
-						],
-						"boxes": [
-							{
-								"box": {
-									"id": "gen-obj-1",
-									"maxclass": "newobj",
-									"numinlets": 0,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										22.0,
-										30.0,
-										28.0,
-										22.0
-									],
-									"text": "in 1"
-								}
-							},
-							{
-								"box": {
-									"id": "gen-obj-2",
-									"maxclass": "newobj",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										22.0,
-										100.0,
-										35.0,
-										22.0
-									],
-									"text": "out 1"
-								}
-							}
-						],
-						"lines": [
-							{
-								"patchline": {
-									"source": [
-										"gen-obj-1",
-										0
-									],
-									"destination": [
-										"gen-obj-2",
-										0
-									]
-								}
-							}
-						]
-					},
-					"patching_rect": [
-						30.0,
-						680.0,
 						232.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_cores_stage_hold @adapt 0 @dim 1 1 @type float32",
-					"varname": "#0_cores_stage_hold"
+					"text": "jit.gl.pix vsynth @name #0_cores_stage_pack @adapt 0 @dim 1 1 @type float32",
+					"varname": "#0_cores_stage_pack"
 				}
 			},
 			{
@@ -2022,7 +1790,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_cores_stage_count::rate_ms",
+					"param_connect": "#0_cores_stage_detect::rate_ms",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -2120,7 +1888,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_cores_stage_count::full_scale",
+					"param_connect": "#0_cores_stage_detect::full_scale",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,
@@ -2251,7 +2019,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						450.0,
-						1142.0,
+						1092.0,
 						40.0,
 						22.0
 					],
@@ -2269,7 +2037,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1142.0,
+						1092.0,
 						60.0,
 						22.0
 					],
@@ -2287,7 +2055,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1172.0,
+						1122.0,
 						70.0,
 						22.0
 					],
@@ -2303,7 +2071,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						500.0,
-						1142.0,
+						1092.0,
 						60.0,
 						22.0
 					],
@@ -2322,7 +2090,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						500.0,
-						1172.0,
+						1122.0,
 						60.0,
 						22.0
 					],
@@ -2341,7 +2109,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						450.0,
-						1202.0,
+						1152.0,
 						120.0,
 						22.0
 					],
@@ -2359,7 +2127,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						580.0,
-						1202.0,
+						1152.0,
 						120.0,
 						22.0
 					],
@@ -2377,7 +2145,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						390.0,
-						842.0,
+						792.0,
 						50.0,
 						22.0
 					],
@@ -2395,7 +2163,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						390.0,
-						872.0,
+						822.0,
 						70.0,
 						22.0
 					],
@@ -2414,7 +2182,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						390.0,
-						902.0,
+						852.0,
 						70.0,
 						22.0
 					],
@@ -2433,7 +2201,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						390.0,
-						972.0,
+						922.0,
 						110.0,
 						22.0
 					],
@@ -2451,7 +2219,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						390.0,
-						1002.0,
+						952.0,
 						110.0,
 						22.0
 					],
@@ -2469,7 +2237,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						390.0,
-						1032.0,
+						982.0,
 						110.0,
 						22.0
 					],
@@ -2487,7 +2255,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						390.0,
-						1062.0,
+						1012.0,
 						110.0,
 						22.0
 					],
@@ -2505,7 +2273,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						972.0,
+						922.0,
 						110.0,
 						22.0
 					],
@@ -2523,7 +2291,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						1002.0,
+						952.0,
 						110.0,
 						22.0
 					],
@@ -2541,7 +2309,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						1032.0,
+						982.0,
 						110.0,
 						22.0
 					],
@@ -2559,7 +2327,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						1062.0,
+						1012.0,
 						110.0,
 						22.0
 					],
@@ -2577,7 +2345,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1017.0,
+						967.0,
 						120.0,
 						22.0
 					],
@@ -2595,7 +2363,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1042.0,
+						992.0,
 						120.0,
 						22.0
 					],
@@ -2613,7 +2381,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1067.0,
+						1017.0,
 						120.0,
 						22.0
 					],
@@ -2631,7 +2399,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1092.0,
+						1042.0,
 						120.0,
 						22.0
 					],
@@ -2649,7 +2417,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1222.0,
+						1172.0,
 						60.0,
 						22.0
 					],
@@ -2667,7 +2435,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						590.0,
-						1252.0,
+						1202.0,
 						80.0,
 						22.0
 					],
@@ -2685,7 +2453,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						720.0,
-						967.0,
+						917.0,
 						120.0,
 						22.0
 					],
@@ -2703,7 +2471,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						720.0,
-						992.0,
+						942.0,
 						120.0,
 						22.0
 					],
@@ -2721,7 +2489,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						720.0,
-						1017.0,
+						967.0,
 						120.0,
 						22.0
 					],
@@ -2739,7 +2507,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						720.0,
-						1042.0,
+						992.0,
 						120.0,
 						22.0
 					],
@@ -2757,7 +2525,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						720.0,
-						1222.0,
+						1172.0,
 						60.0,
 						22.0
 					],
@@ -2775,7 +2543,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						720.0,
-						1252.0,
+						1202.0,
 						80.0,
 						22.0
 					],
@@ -2793,7 +2561,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						850.0,
-						1117.0,
+						1067.0,
 						120.0,
 						22.0
 					],
@@ -2811,7 +2579,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						850.0,
-						942.0,
+						892.0,
 						120.0,
 						22.0
 					],
@@ -2829,7 +2597,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						850.0,
-						967.0,
+						917.0,
 						120.0,
 						22.0
 					],
@@ -2847,7 +2615,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						850.0,
-						992.0,
+						942.0,
 						120.0,
 						22.0
 					],
@@ -2865,7 +2633,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						850.0,
-						1222.0,
+						1172.0,
 						60.0,
 						22.0
 					],
@@ -2883,7 +2651,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						850.0,
-						1252.0,
+						1202.0,
 						80.0,
 						22.0
 					],
@@ -2901,7 +2669,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						980.0,
-						1067.0,
+						1017.0,
 						120.0,
 						22.0
 					],
@@ -2919,7 +2687,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						980.0,
-						1092.0,
+						1042.0,
 						120.0,
 						22.0
 					],
@@ -2937,7 +2705,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						980.0,
-						1117.0,
+						1067.0,
 						120.0,
 						22.0
 					],
@@ -2955,7 +2723,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						980.0,
-						942.0,
+						892.0,
 						120.0,
 						22.0
 					],
@@ -2973,7 +2741,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						980.0,
-						1222.0,
+						1172.0,
 						60.0,
 						22.0
 					],
@@ -2991,7 +2759,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						980.0,
-						1252.0,
+						1202.0,
 						80.0,
 						22.0
 					],
@@ -3005,91 +2773,40 @@
 			},
 			{
 				"box": {
-					"id": "obj-raw-42",
+					"id": "obj-raw-89",
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1382.0,
-						50.0,
+						1332.0,
+						220.0,
 						22.0
 					],
-					"text": "r draw",
-					"numinlets": 0,
-					"numoutlets": 1,
+					"text": "jit.gl.asyncread vsynth @enable 1",
+					"numinlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
+						"jit_matrix",
 						""
 					]
 				}
 			},
 			{
 				"box": {
-					"id": "obj-raw-43",
+					"id": "obj-raw-90",
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1412.0,
-						40.0,
+						1372.0,
+						120.0,
 						22.0
 					],
-					"text": "t b b",
+					"text": "js cores_count.js",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 4,
 					"outlettype": [
-						"bang",
-						"bang"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-44",
-					"maxclass": "newobj",
-					"patching_rect": [
-						30.0,
-						1442.0,
-						50.0,
-						22.0
-					],
-					"text": "timer",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						"float"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-45",
-					"maxclass": "newobj",
-					"patching_rect": [
-						30.0,
-						1472.0,
-						60.0,
-						22.0
-					],
-					"text": "/ 1000.",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						"float"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-46",
-					"maxclass": "newobj",
-					"patching_rect": [
-						30.0,
-						1502.0,
-						110.0,
-						22.0
-					],
-					"text": "prepend param dt",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
+						"",
+						"",
+						"",
 						""
 					]
 				}
@@ -3159,54 +2876,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-56",
-						0
-					],
-					"destination": [
-						"obj-202",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-56",
-						1
-					],
-					"destination": [
-						"obj-203",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-56",
-						2
-					],
-					"destination": [
-						"obj-204",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-56",
-						3
-					],
-					"destination": [
-						"obj-205",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-35",
 						0
 					],
@@ -3231,18 +2900,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-36",
-						0
-					],
-					"destination": [
-						"obj-56",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-5",
 						0
 					],
@@ -3321,30 +2978,6 @@
 					"destination": [
 						"obj-56",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-56",
-						4
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-57",
-						0
-					],
-					"destination": [
-						"obj-56",
-						1
 					]
 				}
 			},
@@ -3547,7 +3180,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-raw-90",
 						0
 					]
 				}
@@ -3583,7 +3216,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-raw-90",
 						0
 					]
 				}
@@ -4479,71 +4112,83 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-42",
-						0
-					],
-					"destination": [
-						"obj-raw-43",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-43",
-						1
-					],
-					"destination": [
-						"obj-raw-44",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-43",
-						0
-					],
-					"destination": [
-						"obj-raw-44",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-44",
-						0
-					],
-					"destination": [
-						"obj-raw-45",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-45",
-						0
-					],
-					"destination": [
-						"obj-raw-46",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-46",
-						0
-					],
-					"destination": [
 						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-raw-89",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-89",
+						0
+					],
+					"destination": [
+						"obj-raw-90",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-90",
+						0
+					],
+					"destination": [
+						"obj-202",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-90",
+						1
+					],
+					"destination": [
+						"obj-203",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-90",
+						2
+					],
+					"destination": [
+						"obj-204",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-90",
+						3
+					],
+					"destination": [
+						"obj-205",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-raw-90",
 						0
 					]
 				}
