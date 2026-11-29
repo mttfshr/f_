@@ -24,6 +24,8 @@ What is left after the commit:
 - **Optional:** the resolved cost at default size (the amplified repeat-loop measurement of `bench-test-authoring` rule 9; the spread rows at size 1% are upper bounds); the Kinem (analytic) source check on `f_nematic`; a look at what a derived vecfield's marks mean (sources, sinks, saddles) and which field Matt used.
 - **Housekeeping:** `README.md` Demos row `demo_cgl` still says "unbuilt" though `package/examples/f_demo_cgl.maxpat` was committed (Matt's patch, 2026-11-28, `ba67aa4`); triage with Matt. `f_cgl` User Story 6's Texture seed half is open and unbuilt.
 
+**Progress 2026-11-29 (Claude, offline):** bridge note updated (questions 1, 2, 3, 5; section A item 3 now observed); preflight Part 1 run, 9 ok, 0 RED, 0 exempt (`build/py.sh build/preflight.py f_cores`); `test_gates.py` 5/5 (`tests/logs/20261129-115532-offline.log`). Still owed: Part 2a review (Matt's go, cost stated), Part 2b console lines (Matt), the `demo_cgl` Demos row (Matt), the optional items.
+
 ## 2. A demo, `demo_cores` (lean: second)
 
 **Goal:** test whether the loop is *performable*, not just correct: a field's own cores drive a second field. Chain (from Matt's T031 look, details not recorded): `f_cgl` or `f_nematic` → `f_cores` out 0 → `f_vf_stamp` (the stamp texture) → `f_vf_advect` and/or `f_vf_fluid` → a look. Fills the README `demo_cores` stub.
