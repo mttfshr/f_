@@ -693,6 +693,10 @@ placeholders.
   bridge (field → objects, objects → field, both, neither). Section A is written: reading emergent objects
   (phase and director defects, droplets, vortices) out of `f_cgl`, `f_nematic` and kin; nothing in the
   library does that yet. B to D are stubs. Concept only, 2026-11-28.
+- **[f_defects_spike.md](f_defects_spike.md)** 🔵 — Spike plan: does a winding-number defect readout beat
+  thresholding `|A|` (`f_cgl` spec D11) on `f_cgl` outlet 2? NumPy first, one pix stage second; three stop
+  rules. All run 2026-11-28: detector exact on `f_cgl` and `f_nematic` (NumPy) and on a GPU pix stage; `|A|`
+  threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done.
 - **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty, change-gating and
   band-pass for plain textures (`f_tf_smooth` is tensor-only). Check core Vsynth overlap
   first.

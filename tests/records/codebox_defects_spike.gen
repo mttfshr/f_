@@ -1,0 +1,44 @@
+// codebox_defects_spike.gen -- f_defects_spike tier 2 (ideas/f_defects_spike.md): a scratch defect reader, not a module.
+// Reads a complex field stored as a vecfield and marks the plaquettes whose 2x2 loop winds.
+// Mirror: tests/records/spike_defects.py w_cross() with first = 0 (loop: this texel, the next row, the next row
+// and column, the next column).
+//
+// Input: inlet 1 = the field as a vecfield, R,G = 0.5 + 0.5 * (Re, Im), the f_cgl vecfield outlet encoding (spec
+// D10), at any size. The pass runs at that size, so each core is ONE texel at the input's own resolution.
+// Output: R = 1 where the loop winds +1, G = 1 where it winds -1, B = 0, A = 1.
+//
+// No atan2 (f_cgl spec D12): the winding is counted as signed crossings of the positive real axis. An edge from a
+// to b counts +1 for a counterclockwise crossing (Im goes from <= 0 to > 0 with a positive cross product), -1 for
+// a clockwise one. Half-open on Im, so an exact zero is a convention, not an error.
+// Periodic: neighbor indices wrap with wrap(); coordinates are texel centers (nearest(), normalized).
+
+wedge(ar, ai, br, bi) {
+    cr = ar * bi - ai * br;
+    up = (ai <= 0) * (bi > 0) * (cr > 0);
+    dn = (bi <= 0) * (ai > 0) * (cr < 0);
+    return up - dn;
+}
+
+W = dim.x;
+H = dim.y;
+xa = floor(norm.x * W);
+ya = floor(norm.y * H);
+xb = wrap(xa + 1, 0, W);
+yb = wrap(ya + 1, 0, H);
+ua = (xa + 0.5) / W;
+ub = (xb + 0.5) / W;
+va = (ya + 0.5) / H;
+vb = (yb + 0.5) / H;
+
+re_a = (nearest(in1, vec(ua, va)).x - 0.5) * 2;
+im_a = (nearest(in1, vec(ua, va)).y - 0.5) * 2;
+re_b = (nearest(in1, vec(ua, vb)).x - 0.5) * 2;
+im_b = (nearest(in1, vec(ua, vb)).y - 0.5) * 2;
+re_c = (nearest(in1, vec(ub, vb)).x - 0.5) * 2;
+im_c = (nearest(in1, vec(ub, vb)).y - 0.5) * 2;
+re_d = (nearest(in1, vec(ub, va)).x - 0.5) * 2;
+im_d = (nearest(in1, vec(ub, va)).y - 0.5) * 2;
+
+w = wedge(re_a, im_a, re_b, im_b) + wedge(re_b, im_b, re_c, im_c) + wedge(re_c, im_c, re_d, im_d) + wedge(re_d, im_d, re_a, im_a);
+
+out1 = vec(switch(w > 0.5, 1, 0), switch(w < -0.5, 1, 0), 0, 1);

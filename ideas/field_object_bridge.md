@@ -32,6 +32,13 @@ are marked *(inferred)*.
 - **Nothing in the inventory reads discrete objects back out of a field.** Several modules
   produce defects, droplets and nodal lines; none outputs where they are, how many there are, or
   what charge they carry. That gap is the subject of section A.
+- **`f_cgl` already parked a defect-marks outlet** (`.specify/f_cgl/spec.md` D11 and User Story 6,
+  T055; found 2026-11-28, after this note was first written). D11's argument is that thresholding
+  `|A|` already marks cores and `f_vf_seeds` can take it. A NumPy winding counter also already
+  exists (`defects()` in `tests/modules/cgl/cgl_mirror.py` and `ideas/f_cgl_spike.py`), and the
+  `f_cgl` regime map's defect counts come from it. So what this note adds is not "mark the cores"
+  but sign (charge), a count with a conservation check, and a reader that also works on
+  `f_nematic`; `f_defects_spike.md` tests whether that is worth a stage.
 
 ## The idea
 
@@ -80,11 +87,41 @@ So the picture is a loop, not a one-way line: a source can be a field or a set o
 presentation effects are themselves conversions between the two. This note is closer to a
 vocabulary for those conversions than to a pipeline stage.
 
-**A way to test the reading (not done).** Add a "field or object" column to the placement table
-in `axes_of_investigation.md` and see whether any rows land differently. Inferred guess: the
-medium-stage modules (`f_halftone`, `f_vf_erode`, `f_stipple`) would, since their output is marks
-while their input is a field, which would show the axis carries information the other eight do
-not. If every row lands where its source already was, the axis is redundant with axis 1 there.
+**The test, run on paper (Claude, offline, 2026-11-28; Matt asked for it).** I added field/object
+columns to the placement table of `axes_of_investigation.md` in conversation only; that note is
+unchanged. Placements are inferred from the inventory rows, `docs/f-reference/f_halftone.md` (head)
+and `ideas/f_mosh.md` (head), not from Max. `f_stipple` was not in the axes table and was not
+placed. A texture is always stored as a field, so one column was not enough. The check used two:
+what the output **reads as**, and whether **readable objects sit inside** the dynamics.
+
+| Row (from the axes table) | Input → output reads as | Objects inside, readable? | Differs from the existing axes? |
+|---|---|---|---|
+| Analog video synthesis | field → field | none | no |
+| `f_lens` | field → field | none | splits from `f_caustic` |
+| `f_caustic` | field → field | yes, transient: a lattice of points is splatted along the field (per its inventory row) | splits from `f_lens` |
+| `f_ks` | field → field | weak: cells, ridges, "spiral-ish defects" | no |
+| `f_wc` | field → field | none that I know of | no |
+| `f_vf_fluid` | field → field | possible coherent vortices, unread | no |
+| `f_halftone` | field → **marks** (dots, lines) | the marks are the output | **yes** |
+| `f_vf_erode` | field → field (ink thickness is continuous) | none | no |
+| `f_mosh` (idea) | field → **blocks** (chunks with their own motion) | per-block identity, as the note describes it | **yes** |
+| `f_cgl` | field → field | **yes**: phase defects with a conserved charge | partly |
+
+What it showed:
+
+- **The guess above was half right.** `f_halftone` moves (field → marks) but `f_vf_erode` does not:
+  its ink thickness is a continuous field. The medium stage is not uniformly object-like.
+- **The new axis splits two pairs the old axes grouped.** `f_lens` and `f_caustic` share all four
+  existing axes, and `f_halftone` and `f_vf_erode` share a chain stage. The field/object reading
+  separates both pairs, so it carries information the existing eight axes do not.
+- **The emergent rows read the same on output but differ inside.** `f_ks`, `f_wc`, `f_vf_fluid`
+  and `f_cgl` all read as field → field. Only `f_cgl` (and `f_nematic`) hold objects with a
+  conserved charge that could be counted, which is section A.
+- **It is not redundant with axis 1.** Objects inside appear in emergent rows, but `f_halftone`
+  and `f_mosh` are derived sources with object-like output. Whether derived fields with singular
+  points also count (open question 5) is untested.
+- **Caveats.** `f_mosh` is an idea note, so its row rests on the note's description of block-wise
+  motion. Two calls are arguable: `f_ks` as "weak", `f_wc` as "none".
 
 ## A. Field → objects: emergent objects
 
@@ -114,11 +151,11 @@ not. If every row lands where its source already was, the axis is redundant with
 3. **A cheap local detector exists** *(inferred, not tried)*. For a phase field, sum the wrapped
    phase differences around each 2×2 loop of texels and divide by 2π; a nonzero result marks a
    defect and its sign is the charge. That is four gathers per pixel in a pix stage, with no
-   scatter. For a director field the same loop works with half-angle phases (the director angle is
-   `0.5 * atan2` of the packed tensor) and gives ±1/2. `f_cgl` outlet 2 and `f_nematic` outlets
-   0 and 1 are the two natural inputs. **Not checked:** the exact decode of each outlet's encoding
-   (see `docs/f-reference/f_cgl.md` D15a for the `exp(dt/2)` scaling) and whether noise near a core
-   gives false loops.
+   scatter. **Observed 2026-11-28 (`f_defects_spike.md`):** a crossing-count version of this loop, with
+   no `atan2`, matched the winding reference exactly on `f_cgl` outlet 2 as encoded, and also on both
+   `f_nematic` tensor outlets with no half-angle step (the packed outlet is already the angle-doubled
+   field, so the loop gives ±1/2 directly). It matched a GPU pix stage texel for texel. Noise near cores
+   did not produce false loops in those runs.
 4. **The render choices are many and cheap**, which is the point: once the defects are a mask or a
    list, the image is a design decision rather than a by-product.
 
@@ -185,7 +222,9 @@ the starting list; it would be written as its own section after A is settled.
 
 1. Is a defect reader **one module that serves several sources**, or a stage inside each source
    module? A stage per module would multiply cost; a shared reader needs a shared input contract
-   (`f_cgl` outlet 2 is an `A` vecfield; `f_nematic` gives tensors).
+   (`f_cgl` outlet 2 is an `A` vecfield; `f_nematic` gives tensors). Evidence from `f_defects_spike.md`:
+   the identical detector worked on both with no per-source change (packed tensor R, G is already the
+   angle-doubled field), which favors one shared reader.
 2. **Marks only, or count and marks?** Marks need a texture outlet; a count needs a 1×1 reduction.
 3. **Tracking: needed or not?** If a performer never needs defect identity, a whole class of cost
    disappears.
@@ -195,11 +234,13 @@ the starting list; it would be written as its own section after A is settled.
 5. Does defect reading also work on **non-emergent** sources (a derived vecfield from video, via
    `f_vf_lk`, or `f_tf_tensormap`'s structure tensor)? Singular points of a derived field are the
    same objects. That would move the idea from "emergent" to "derived" on axis 1.
-6. **Is field versus object a ninth axis, or a reading of the existing ones?** See "Where this
-   sits" above for the proposed test. If it is an axis, it is the first one in
-   `axes_of_investigation.md` that is about representation rather than origin, process or taste.
+6. **Is field versus object a ninth axis, or a reading of the existing ones?** The paper test
+   above says it separates rows the existing axes group (it split two pairs), and that it needs two
+   columns: what the output reads as, and whether readable objects sit inside. If it is an axis,
+   it is the first one in `axes_of_investigation.md` that is about representation rather than
+   origin, process or taste. Not yet added to that note; Matt's call.
 
-## A smallest spike (proposed, not run)
+## A smallest spike (proposed; now written up as `f_defects_spike.md`)
 
 One pix stage that takes the `f_cgl` outlet 2 vecfield, decodes the phase, sums wrapped phase
 differences around each 2×2 loop and outputs a signed mask, patched beside `f_cgl` in a scratch
