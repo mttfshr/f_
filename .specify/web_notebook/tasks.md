@@ -11,3 +11,7 @@ Gate: `P-web-shim` in `.specify/gates.md`. Decisions (Matt, 2026-11-29): Pyodide
 - [ ] T005 Matt's look and go to commit (both repos).
 - [ ] T006 `vitepress build` check (not run: `npm run build` also runs `vault-to-db`, which this phase does not touch); hosting for `/f-pyodide/` wasm MIME types.
 - [ ] T007 Not done: inferred-only items. The mirror drifts slightly from native NumPy (cause not checked), so the page claims no bit-exact agreement. Notes written for Max (relative links to src/, package/) lose those links on the site.
+
+## Styling conventions (Matt, in chat, 2026-11-29; applied in `docs/.vitepress/theme/styles/components/f-notebook.css` in mattfisher.io, uncommitted)
+
+Register: technical docs (compact, scannable, tables and code first). Body type: Inter as the site uses. Dark mode: soft gray on charcoal (tokens `--fnb-*`: bg #1f2125, body text #c4c8ce, strong #dcdfe3, muted #8f959d; links the only color in running text). Provenance: minimal (status emoji in the index and the note's own status line; no added chips; the cell keeps its "NumPy mirror, not the Max patch" label). Not yet decided: light mode, mobile, a styling pass for the cell chrome beyond tokens. Matt's feedback so far: wants it easier to read; the contrast was too high.
