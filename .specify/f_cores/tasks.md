@@ -1,12 +1,12 @@
 # Tasks: f_cores (was f_defects until 2026-11-29)
 
-**Spec**: spec.md · **Plan**: plan.md · Created 2026-11-28 (Claude, with Matt). No module code yet. The scratch detector and its bench are `tests/records/codebox_defects_spike.gen` and `bench_defects_spike.py`.
+**Spec**: spec.md · **Plan**: plan.md · Created 2026-11-28 (Claude, with Matt). Built and registered 2026-11-29 (`src/f_cores/`). The spike's scratch detector and bench are `tests/records/codebox_defects_spike.gen` and `bench_defects_spike.py`.
 
 Record format: date, who observed (offline Claude / live Matt), source (log path, commit).
 
 ## Phase 0: gates and the mirror (BLOCKING for Phase 1)
 
-Matt accepted Claude's recommendation on D1 to D7 on 2026-11-28 (chat: "Accept all"); D9 (menu category) stays held by `G-menu`. Phase 0 is complete. Phase 1 is built and checked offline (T020 to T024); the GPU and contract benches have not been run.
+Matt accepted Claude's recommendation on D1 to D7 on 2026-11-28 (chat: "Accept all"); D9 (menu category) stays held by `G-menu`. Phase 0 is complete. Phases 1 to 3 are built, benched (stage 7/7, contract 2/2) and looked at by Matt; the Record section below holds the numbers and logs.
 
 - [x] T001 [GATE D1] DECIDED (Matt, 2026-11-28, chat: "Accept all"): the name `f_defects`. **REOPENED and CHANGED 2026-11-29 (Matt, chat: "rename it to f_cores")**: "defects" reads as glitches in a video setting and the helpfile digest read as jargon. Everything was renamed the same day (folders, files, patcher, menu, README, docs, tests, benches, tags); the spike's own files keep their historical names.
 - [x] T002 [GATE D2] DECIDED (Matt, 2026-11-28, chat: \"Accept all\"): Input contract. Recommend one inlet, R, G as a signed 2-vector (0.5 = zero); raw tensor not accepted in v1.
@@ -66,3 +66,6 @@ Matt accepted Claude's recommendation on D1 to D7 on 2026-11-28 (chat: "Accept a
 - 2026-11-29 (Claude, Matt's go: "Run both benches"): **re-benched after the rename.** `tests/bench.sh -q tests/modules/cores/bench_cores.py`: 7/7 (`tests/logs/20261129-002459-bench.log`); `BENCH_MODULES=f_cores tests/bench.sh -q tests/contracts/bench_modules.py`: 2/2 (`tests/logs/20261129-002505-bench.log`): outlets [1, 2], 3 pix, bypass leaves all 3 stages active by design, no unexpected live contract issues. The rebuilt `f_cores` patcher is verified on the GPU. The cost bench was not re-run (the codebox logic did not change).
 - 2026-11-29 (Matt, live, in chat): the helpfile "looks good now" (after the plain-language rewrite and the rename to Cores). That is the helpfile half of preflight Part 2b and T043's owed look; the console-lines half was not reported, and Part 2a (a fresh-context reviewer) is still not run.
 
+
+
+Reviewed offline by Claude (fresh context, Sonnet), 2026-11-29: R1 pass, R2 pass, R3 concern (stale status lines in this header, spec.md and the doc, fixed afterward, so the report predates those fixes), R4 pass, R5 concern (the doc numbers outlets from 1 and the helpfile from 0: open, Matt decides). Report was in chat, not saved; advisory, Matt decides. Not covered: Max behavior, patcher contents, the rest of this file. Part 2b (console lines) is still owed to Matt.
