@@ -64,7 +64,8 @@ META_START = ("_", "**", "---", "|", "#", ">", "- ", "* ", "```", "<", "1.")
 
 def strip_md(s):
     s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
-    s = re.sub(r"[`*_]", "", s)
+    s = re.sub(r"[`*]", "", s)
+    s = re.sub(r"(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])", "", s)  # emphasis underscores only, keep f_cgl
     return re.sub(r"\s+", " ", s).strip()
 
 
