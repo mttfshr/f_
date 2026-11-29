@@ -1,5 +1,7 @@
 # f_a_purr — realism research
 
+_Status: 🔵 research note supporting `ideas/f_a_purr.md`; nothing here is verified by ear (2026-11-28, Claude, offline, from the note's own header)._
+
 _2026-11-03. Web research on techniques for making the synth sound more like a
 cat. Findings 1-5 come from acoustics and voice-science sources only. A later section
 studies the architecture of one public generator, after Matt relaxed the rule on

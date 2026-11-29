@@ -1,5 +1,7 @@
 # M4L layout: what we would do differently, and what to borrow
 
+_Status: 🔵 layout research from general knowledge, unchecked against Live; gates `G-m4l` and `G-ui-density` (2026-11-28, Claude, offline, from the note's own header and `.specify/gates.md`)._
+
 _Started 2026-11-17. Companion to `ideas/vsynth_as_m4l_research.md` and `ideas/ui_design_concepts.md`. Written from general knowledge of Live and Max for Live conventions; **nothing here was checked against Live or the current Ableton device set this session.** The two open questions at the end are answered as Claude's recommendations, for Matt to confirm._
 
 ## Why layout is a separate question from architecture

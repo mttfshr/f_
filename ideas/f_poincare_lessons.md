@@ -1,5 +1,7 @@
 # What `f_poincare` taught us for `f_apollonian` and `f_conformal_fill`
 
+_Status: 🔵 lessons note from the `f_poincare` build, for `f_apollonian` and `f_conformal_fill`; no module of its own (2026-11-28, Claude, offline, from the note's own header)._
+
 _Written 2026-11-07, at Matt's request, at the end of the `f_poincare` build. Sources are the Record in `.specify/stable/f_poincare/tasks.md` (task ids in brackets), the codebox `src/f_poincare/codebox_poincare.gen` and the mirror `tests/modules/poincare/poincare_mirror.py`. **Observed** = measured offline by Claude in float64 or float32, or on the GPU bench / live by Matt, as the tasks Record says; **inferred** = worked out and not run. `f_apollonian` is paused (gate `P-moebius-tiling`): this note does not resume it, it records what a future resume or spec could reuse._
 
 ## For `f_apollonian` (paused, ADR-8: the parity-tracking bug)
