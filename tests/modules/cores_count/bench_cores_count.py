@@ -64,7 +64,9 @@ def gpu(code, inputs, dim, params):
     out, r = bc.run_pass(code, inputs, dim=dim, params=params, all_outputs=True, timeout_ms=60000)
     if r["status"] != "ok" or out is None:
         raise AssertionError(f"bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
-    return out
+    # a 1 x 1 outlet comes back from the bench as a 2-D array (first run 2026-11-29): reshape to (h, w, 4)
+    w, h = dim
+    return [None if o is None else np.asarray(o).reshape(h, w, 4) for o in out]
 
 
 def detect_gpu(tex):
