@@ -1,15 +1,25 @@
-# f_defects
+# f_cores
+
+**Name:** `f_cores`, called `f_defects` until 2026-11-29 (Matt). Physics, and the `f_cgl` and `f_nematic` docs, call these points *defects*; here they are *cores*, the center of each swirl.
 
 **Type:** Processor: stateless, three pix stages. One texture in (a signed 2-vector field), two textures out (marks, signed marks).
 **Status:** Built 2026-11-28 to 2026-11-29. Tier 1 mirror 16/16, codebox bench 7/7, module contract bench 2/2 (logs below). Live looks passed (Matt, chat, 2026-11-28 and 2026-11-29: marks sit on the `f_cgl` cores and come in pairs; out0 into `f_vf_stamp` "yes"; a derived vecfield "interesting"; "panel checks out"; on `f_nematic` Plus marks travel farther than Minus marks). No dial, range or default was changed after the looks. Menu category provisional (`G-menu`).
 
-_Reference written 2026-11-29 from `src/f_defects/` (definition and three codeboxes), `.specify/f_defects/{spec,plan,tasks}.md` (decisions D1 to D9, ADR-1 to ADR-6), `ideas/f_defects_spike.md` and the module's tests._
+_Reference written 2026-11-29 from `src/f_cores/` (definition and three codeboxes), `.specify/f_cores/{spec,plan,tasks}.md` (decisions D1 to D9, ADR-1 to ADR-6), `ideas/f_defects_spike.md` and the module's tests._
 
 ---
 
 ## What it does
 
-Finds the **defects** of a field and draws them. A defect is a point where a signed 2-vector field has no direction: a **spiral core** in an `f_cgl` field, a **+1/2 comet or −1/2 three-armed defect** in an `f_nematic` director field, or any **zero of a vecfield** (a source, sink, centre or saddle). Each defect carries a charge, plus or minus, and defects are born and die in plus-and-minus pairs, so the two counts are always equal on a wrapping frame.
+In plain terms: a pattern that swirls has points it swirls *around*, and the module puts a dot on each. Examples:
+
+- **A spiral core** (`f_cgl`): the pattern is made of spiral waves, and the core is the center of each spiral, where all the colors meet, like the eye of a whirlpool. In the Phase view it is the point at the middle of each color pinwheel.
+- **A nematic defect** (`f_nematic`): the module draws oriented streaks, like combed hair or wood grain. Where the streaks cannot all line up, there are points they bend around. They look like the **loops and triangles in a fingerprint**: the loop kind (a +1/2 defect, the "comet") is the one that moves; the triangle kind (−1/2) has streaks fanning out three ways and mostly stays put.
+- **A zero of a vecfield** (any `f_vf_*` output): a vecfield is an arrow at every pixel, like wind or a current. A zero is a point where the arrow vanishes: the middle of a whirlpool, a spot water flows out of or into, or a saddle where the flow splits.
+
+You do not need to recognize the shapes: the module finds the points, and Plus and Minus say which way each one turns (counterclockwise or clockwise). They always come in pairs.
+
+Technically, it finds the **defects** of a field and draws them. A defect is a point where a signed 2-vector field has no direction: a **spiral core** in an `f_cgl` field, a **+1/2 comet or −1/2 three-armed defect** in an `f_nematic` director field, or any **zero of a vecfield** (a source, sink, centre or saddle). Each defect carries a charge, plus or minus, and defects are born and die in plus-and-minus pairs, so the two counts are always equal on a wrapping frame.
 
 - **Inlet 0** is the field: a texture whose R and G are a signed 2-vector, `0.5 + 0.5 * (x, y)`, zero = 0.5. That is the encoding of `f_cgl` outlet 2 (A as a vecfield), `f_nematic` outlet 2 (the packed tensor, whose R, G is already the angle-doubled director) and every `f_vecfield`. It must be at the **render size**, which the `f_` solver outlets are. Control messages arrive here too.
 - **Outlet 1, marks:** white soft discs on black (luma), both charges unless Charge says otherwise. Shaped to feed `f_vf_stamp` as its stamp texture, which is what the looks tried.
@@ -74,9 +84,9 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 
 ## Verification
 
-- **Tier 1:** `tests/modules/defects/test_defects.py`, 16/16 (`tests/logs/20261128-230009-offline.log`): a vortex pair at known plaquettes, conjugation flips signs, phase rotation and periodic roll change nothing, net charge zero, uniform and neutral fields, a wrapped-phase-sum reference on a short `f_cgl` run, `f_nematic`'s `winding()` on a short nematic run (the sign), the distance against brute force (worst error under 1e-9), the disc against the lattice-point count, the cap, and five mutations each caught.
-- **Tier 2:** `tests/modules/defects/bench_defects.py`, 7/7 (`tests/logs/20261128-232107-bench.log`): GPU against mirror for each stage (detect and hdist exact; shade within 9e-8), a non-square frame, the sign at known plaquettes, `size`, `soft` and `charge` at non-default values, the cap, end to end, bypass. The first run was 3/6 on a compile error (a function after a `Param`), fixed. Module contract bench 2/2 (`tests/logs/20261128-232500-bench.log`).
-- **Cost** (`bench_defects_cost.py`, `tests/logs/20261128-232114-bench.log`; ms per pass; a record, not a gate; most rows are upper bounds at the bench's per-frame floor): 256 x 256 about 0.25 to 0.46 per stage, all upper bounds; 1920 x 1080 at size 1% about 0.73 per stage, upper bounds; **at the cap (radius 16) at 1080p: hdist 1.035 and shade 1.096, resolved**, detect still an upper bound at 0.734, so the whole chain is at most about 2.9 ms per frame there. For orientation `f_cgl` is 3.47 ms and `f_ks` 2.39 ms.
+- **Tier 1:** `tests/modules/cores/test_cores.py`, 16/16 (`tests/logs/20261128-230009-offline.log`): a vortex pair at known plaquettes, conjugation flips signs, phase rotation and periodic roll change nothing, net charge zero, uniform and neutral fields, a wrapped-phase-sum reference on a short `f_cgl` run, `f_nematic`'s `winding()` on a short nematic run (the sign), the distance against brute force (worst error under 1e-9), the disc against the lattice-point count, the cap, and five mutations each caught.
+- **Tier 2:** `tests/modules/cores/bench_cores.py`, 7/7 (`tests/logs/20261128-232107-bench.log`): GPU against mirror for each stage (detect and hdist exact; shade within 9e-8), a non-square frame, the sign at known plaquettes, `size`, `soft` and `charge` at non-default values, the cap, end to end, bypass. The first run was 3/6 on a compile error (a function after a `Param`), fixed. Module contract bench 2/2 (`tests/logs/20261128-232500-bench.log`). Both re-run after the rename to `f_cores` on 2026-11-29: stage bench 7/7 (`tests/logs/20261129-002459-bench.log`), contract bench 2/2 (`tests/logs/20261129-002505-bench.log`).
+- **Cost** (`bench_cores_cost.py`, `tests/logs/20261128-232114-bench.log`; ms per pass; a record, not a gate; most rows are upper bounds at the bench's per-frame floor): 256 x 256 about 0.25 to 0.46 per stage, all upper bounds; 1920 x 1080 at size 1% about 0.73 per stage, upper bounds; **at the cap (radius 16) at 1080p: hdist 1.035 and shade 1.096, resolved**, detect still an upper bound at 0.734, so the whole chain is at most about 2.9 ms per frame there. For orientation `f_cgl` is 3.47 ms and `f_ks` 2.39 ms.
 - **Live (Matt):** see Status. The helpfile has not been looked at.
 
 ---
@@ -91,6 +101,6 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 
 The charge of a defect is the winding number of the field around it, and the index of a zero of a vector field; the +1/2 and -1/2 defects of a line field (a nematic director) are the standard half-integer charges. These are textbook facts, not looked up for this module.
 
-- **The detector** (signed crossings of the positive real axis around each 2 x 2 loop, no `atan2`): derived in development, no outside source. Checked against a wrapped-phase-sum winding on `f_cgl` states and against `f_nematic`'s own `winding()`, in NumPy and on the GPU (`ideas/f_defects_spike.md`, `tests/modules/defects/`).
+- **The detector** (signed crossings of the positive real axis around each 2 x 2 loop, no `atan2`): derived in development, no outside source. Checked against a wrapped-phase-sum winding on `f_cgl` states and against `f_nematic`'s own `winding()`, in NumPy and on the GPU (`ideas/f_defects_spike.md`, `tests/modules/cores/`).
 - **The spread** (a two-pass separable exact Euclidean distance): a standard construction, written here from scratch; checked against a brute-force distance.
 - **Sign convention:** plus = the mirror's +1/2 defect of `f_nematic`, checked by motion (the plus marks move about 2.5 times as fast as the minus marks in the mirror, and Matt saw the plus marks travel farther live).

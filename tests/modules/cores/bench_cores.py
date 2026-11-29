@@ -1,6 +1,6 @@
 """
-bench_defects.py -- f_defects Phase 1 (tasks.md T023): every stage codebox under src/f_defects/ run on the GPU through
-the codebox bench and diffed against the NumPy mirror in defects_mirror.py, then the three stages host-sequenced end
+bench_cores.py -- f_cores Phase 1 (tasks.md T023): every stage codebox under src/f_cores/ run on the GPU through
+the codebox bench and diffed against the NumPy mirror in cores_mirror.py, then the three stages host-sequenced end
 to end, then the Params checked at non-default values.
 
 WRITTEN OFFLINE 2026-11-28 (Claude); NOT YET RUN. Tolerances are STARTING VALUES with their mechanism named; calibrate at
@@ -19,7 +19,7 @@ Sign convention: plus is a +1/2 defect on f_nematic (loop order first = 1). The 
 order; the flip is confirmed here by GPU == mirror on a field whose marks are all of one sign at known places.
 
 Needs Max with tests/bench/bench.maxpat open. Matt's go, one named test, -q; announce first (bench steals focus).
-Run:  tests/bench.sh -q tests/modules/defects/bench_defects.py
+Run:  tests/bench.sh -q tests/modules/cores/bench_cores.py
 """
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
 ORDER = 58
@@ -31,11 +31,11 @@ import paths as _paths
 import numpy as np
 
 import benchclient as bc
-import defects_mirror as dm
-from defects_mirror import F32
+import cores_mirror as dm
+from cores_mirror import F32
 from harness import check, note, run
 
-SRC = _paths.REPO / "src" / "f_defects"
+SRC = _paths.REPO / "src" / "f_cores"
 FILES = {"detect": "codebox_detect.gen", "hdist": "codebox_hdist.gen", "shade": "codebox_shade.gen"}
 TOL_SHADE = 1e-5          # sqrt and smoothstep, float32 on the GPU against a float64 mirror
 

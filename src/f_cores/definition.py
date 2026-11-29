@@ -1,7 +1,7 @@
-# f_defects patcher definition: a shared defect reader (marks the topological defects / singular points of a
+# f_cores patcher definition: a shared defect reader (marks the topological defects / singular points of a
 # signed 2-vector field: f_cgl outlet 2, f_nematic's packed outlet, any f_vecfield).
 # Input to build/build_patcher.py
-# Spec: .specify/f_defects/{spec,plan,tasks}.md   Created: 2026-11-28   Origin: ideas/f_defects_spike.md
+# Spec: .specify/f_cores/{spec,plan,tasks}.md   Created: 2026-11-28   Origin: ideas/f_defects_spike.md
 #
 # ARCHITECTURE NOTE -- three stages, one real output node
 #
@@ -18,10 +18,10 @@
 CODEBOX_DIR = ""  # gen paths below are relative to this definition.py's own directory
 
 patcher = {
-    "name":        "f_defects",
-    "prefix":      "defects",
-    "object_name": "#0_defects_pix",
-    "title":       "Defects",
+    "name":        "f_cores",
+    "prefix":      "cores",
+    "object_name": "#0_cores_pix",
+    "title":       "Cores",
     "archetype":   "processor",
     "in_type":     "vec",
     "bypass_mode": "param",
@@ -40,7 +40,7 @@ patcher = {
     "pix_chain": [
         {
             "id":        "detect",
-            "name":      "#0_defects_stage_detect",
+            "name":      "#0_cores_stage_detect",
             "gen":       "codebox_detect.gen",
             "n_inlets":  1,
             "n_outlets": 1,
@@ -49,7 +49,7 @@ patcher = {
         },
         {
             "id":        "hdist",
-            "name":      "#0_defects_stage_hdist",
+            "name":      "#0_cores_stage_hdist",
             "gen":       "codebox_hdist.gen",
             "n_inlets":  1,
             "n_outlets": 1,
@@ -58,7 +58,7 @@ patcher = {
         },
         {
             "id":        "shade",
-            "name":      "#0_defects_stage_shade",
+            "name":      "#0_cores_stage_shade",
             "gen":       "codebox_shade.gen",
             "n_inlets":  1,
             "n_outlets": 2,
@@ -76,7 +76,7 @@ patcher = {
     "outlets": [
         {"comment": "marks",
          "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "The defects as white soft discs on black (luma; both charges unless Charge says otherwise). Shaped to feed f_vf_stamp as its stamp texture."},
+         "hint": "The cores as white soft discs on black (luma; both charges unless Charge says otherwise). Shaped to feed f_vf_stamp as its stamp texture."},
         {"comment": "signed marks",
          "color": [0.55, 0.55, 0.55, 1.0],
          "hint": "R = plus marks, G = minus marks, B = 0. Plus is a counterclockwise winding (a +1/2 defect on f_nematic). Not a vecfield."},
@@ -102,7 +102,7 @@ patcher = {
         },
         {
             "name": "charge", "type": "menu", "options": ["Both", "Plus", "Minus"], "default": 0,
-            "hint": "Which defects to mark. Plus is a counterclockwise winding (a +1/2 defect on f_nematic), Minus the clockwise ones.",
+            "hint": "Which cores to mark. Plus is a counterclockwise winding (a +1/2 defect on f_nematic), Minus the clockwise ones.",
             "label": "Charge",
             "pix_target": "shade",
         },

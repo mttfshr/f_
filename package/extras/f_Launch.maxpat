@@ -5513,7 +5513,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_defects",
+									"text": "f_cores",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -5538,7 +5538,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_defects.maxhelp"
+									"text": "loadunique f_cores.maxhelp"
 								}
 							},
 							{
@@ -5553,7 +5553,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Marks the defects of a 2D vector field (f_cgl, f_nematic, any vecfield) as discs: marks and signed outlets",
+									"text": "Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots: a dots outlet and a plus/minus outlet",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,

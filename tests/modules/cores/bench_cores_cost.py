@@ -1,5 +1,5 @@
 """
-bench_defects_cost.py -- cost report for f_defects (tasks.md T024). A record, NOT a gate: the target is set by Matt afterwards.
+bench_cores_cost.py -- cost report for f_cores (tasks.md T024). A record, NOT a gate: the target is set by Matt afterwards.
 
 Records ms per pass of each stage at 256 x 256 and at 1920 x 1080: detect, hdist and shade, the last two at the module's default
 size (1% of the frame height) and at the cap (size 3, which is 16 texels at 1080p and 7.7 at 256), where the loops are
@@ -10,7 +10,7 @@ Method (bench-test-authoring 9): measure() with chain 8; a row is either GPU bou
 bench's per-frame floor, and the report prints which. The heavier spread stages are the ones likely to resolve; the detector
 probably will not, as in the spike.
 Needs Max with tests/bench/bench.maxpat open and Matt's go (Max foreground, nothing else benching).
-Run:  tests/bench.sh -q tests/modules/defects/bench_defects_cost.py
+Run:  tests/bench.sh -q tests/modules/cores/bench_cores_cost.py
 """
 GROUP = "record"
 ORDER = 180
@@ -21,11 +21,11 @@ import paths as _paths
 import numpy as np
 
 import benchclient as bc
-import defects_mirror as dm
-from defects_mirror import F32
+import cores_mirror as dm
+from cores_mirror import F32
 from harness import note, run
 
-SRC = _paths.REPO / "src" / "f_defects"
+SRC = _paths.REPO / "src" / "f_cores"
 CODE = {k: (SRC / f"codebox_{k}.gen").read_text() for k in ("detect", "hdist", "shade")}
 
 

@@ -1,11 +1,11 @@
-"""test_defects.py -- tier-1 tests for the not-yet-built f_defects module (tasks T009, T010; spec Success Criteria).
+"""test_cores.py -- tier-1 tests for the not-yet-built f_cores module (tasks T009, T010; spec Success Criteria).
 
 Ground truth is independent of the mirror: closed forms (a vortex pair on half-integer centers, conjugation, global
 phase rotation, periodic roll, net charge zero, uniform and neutral fields), a float64 wrapped-phase sum (the spike's
 reference) on a short f_cgl run, f_nematic's own winding() on a short nematic run (this pins the sign: plus is a +1/2
 defect), a brute-force Euclidean distance, and the lattice-point count of a disc. A mutation check follows.
 
-Run:  tests/run.sh -q tests/modules/defects/test_defects.py
+Run:  tests/run.sh -q tests/modules/cores/test_cores.py
 """
 import importlib.util
 import sys
@@ -14,7 +14,7 @@ import numpy as np
 
 import paths as _paths
 from harness import check, note, run  # noqa: E402
-from defects_mirror import F32, R_MAX, chain, coverage, detect, distance, encode_xy, hdist, winding_xy  # noqa: E402
+from cores_mirror import F32, R_MAX, chain, coverage, detect, distance, encode_xy, hdist, winding_xy  # noqa: E402
 
 sys.path.insert(0, str(_paths.REPO / "tests" / "modules" / "nematic"))
 import nematic_mirror as nm  # noqa: E402

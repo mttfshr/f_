@@ -39,7 +39,7 @@
 						270,
 						50
 					],
-					"text": "Defects",
+					"text": "Cores",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -69,7 +69,7 @@
 						270,
 						60
 					],
-					"text": "Marks the defects of a field and draws them as discs: spiral cores, nematic comets, vecfield zeros",
+					"text": "Finds the points a pattern swirls around, like whirlpool centers, and marks each with a dot",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -124,11 +124,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						265,
+						258,
 						270,
-						305
+						315
 					],
-					"text": "Inlets and outlets\n\nIn 0: the field, a texture whose R and G are a signed 2D vector (0.5 = zero). f_cgl out 1 and f_nematic out 1 are the usual sources; any vecfield works. It must be at the render size.\n\nOut 0: the marks, white discs on black. Feed it to f_vf_stamp.\n\nOut 1: the signed marks. R = plus (+1/2 on f_nematic), G = minus.\n\nPlus and minus come in pairs: a pair appears or vanishes together.",
+					"text": "What it marks\n\nA core is a point a pattern swirls around, like the center of a whirlpool or a loop in a fingerprint (physics calls them defects). They come in pairs, one turning each way (plus and minus).\n\nIn 0: a field to read: f_cgl out 1, f_nematic out 1, or any vecfield (flow arrows), at the render size.\n\nOut 0: white dots. Feed it to f_vf_stamp.\n\nOut 1: plus dots in red, minus in green.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -156,7 +156,7 @@
 						270,
 						170
 					],
-					"text": "References\n\nDefect charge is the winding number of the field around a point. Counted here as signed crossings of the positive real axis around each 2 x 2 loop: derived in development, no outside source, no atan2.\n\nPlus = counterclockwise = the +1/2 defect of f_nematic. Checked in a NumPy spike (ideas/f_defects_spike.md); see docs/f-reference/f_defects.md.",
+					"text": "References\n\nA core's charge (its defect charge, in physics) is the winding number of the field around the point. Counted here as signed crossings of the positive real axis around each 2 x 2 loop: derived in development, no outside source, no atan2.\n\nPlus = counterclockwise = the +1/2 defect of f_nematic. Checked in a NumPy spike (ideas/f_defects_spike.md); see docs/f-reference/f_cores.md.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -222,7 +222,7 @@
 					"lockeddragscroll": 0,
 					"lockedsize": 0,
 					"maxclass": "bpatcher",
-					"name": "f_defects.maxpat",
+					"name": "f_cores.maxpat",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"offset": [
@@ -240,7 +240,7 @@
 						100
 					],
 					"viewvisibility": 1,
-					"varname": "f_defects"
+					"varname": "f_cores"
 				}
 			},
 			{
@@ -352,7 +352,7 @@
 						170,
 						26
 					],
-					"text": "out 0: marks",
+					"text": "out 0: dots",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -379,9 +379,9 @@
 						584,
 						510,
 						180,
-						50
+						40
 					],
-					"text": "out 1: signed marks (R plus, G minus)",
+					"text": "out 1: plus (red), minus (green)",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

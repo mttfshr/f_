@@ -121,7 +121,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_defects` | Marks the defects of a 2D vector field (f_cgl, f_nematic, any vecfield) as discs: marks and signed outlets |
+| `f_cores` | Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots: a dots outlet and a plus/minus outlet |
 | `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |
 | `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
 | `f_vf_potential` | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets |
@@ -169,7 +169,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_caustic2 | untriaged | | yes | f_caustic, f_ngon, f_vf_fieldmap, f_vf_fluid, f_vf_prism | |
 | demo_ch | untriaged | | yes | f_ks, f_stipple, f_vf_advect, f_vf_ch, f_vf_fieldmap, f_vf_fluid | |
 | demo_chladni | untriaged | | yes | f_chladni, f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow | |
-| demo_defects | unbuilt | | | f_defects | stub 2026-11-29: no demo uses this patcher |
+| demo_cores | unbuilt | | | f_cores | stub 2026-11-29: no demo uses this patcher |
 | demo_erode | untriaged | | yes | f_grain, f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_erode, f_vf_lbm | |
 | demo_fluid | untriaged | | yes | f_droste, f_vf_fieldmap, f_vf_fluid, f_wave_field | |
 | demo_general | untriaged | |  | f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow | |
