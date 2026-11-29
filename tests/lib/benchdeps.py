@@ -61,6 +61,8 @@ DATA = {
     "bench_fluid": _MACHINERY + _FLUID_CODEBOXES,
     "bench_fluid_probes": _MACHINERY + _FLUID_CODEBOXES,
     "bench_ks": _MACHINERY + ["src/f_ks/codebox_*.gen"],
+    "bench_defects": _MACHINERY + ["src/f_defects/codebox_*.gen", "tests/modules/defects/defects_mirror.py"],
+    "bench_defects_cost": _MACHINERY + ["src/f_defects/codebox_*.gen"],
     "bench_cgl": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_cgl_cost": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_vf_advect": _MACHINERY + ["src/f_vf_advect/codebox_advect.gen"],

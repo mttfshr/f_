@@ -119,6 +119,7 @@ CATEGORIES = [
     ]),
     ("Adapters", [
         ("Axis Flow", "tf_axisflow", VT),
+        ("Defects", "defects", V),         # placed by Claude 2026-11-29 (T040, D9): reads a vecfield, outputs marks, like Stamp; G-menu is Matt's to move
         ("Fieldmap", "vf_fieldmap", V),
         ("Potential", "vf_potential", V),
         ("Split", "vf_split", V),

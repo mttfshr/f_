@@ -5513,7 +5513,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tf_axisflow",
+									"text": "f_defects",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -5538,7 +5538,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tf_axisflow.maxhelp"
+									"text": "loadunique f_defects.maxhelp"
 								}
 							},
 							{
@@ -5553,7 +5553,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Tensor map axis to a seam-free vecfield: flow along or across image edges",
+									"text": "Marks the defects of a 2D vector field (f_cgl, f_nematic, any vecfield) as discs: marks and signed outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -5582,7 +5582,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_fieldmap",
+									"text": "f_tf_axisflow",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -5607,7 +5607,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_fieldmap.maxhelp"
+									"text": "loadunique f_tf_axisflow.maxhelp"
 								}
 							},
 							{
@@ -5622,7 +5622,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg",
+									"text": "Tensor map axis to a seam-free vecfield: flow along or across image edges",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -5651,7 +5651,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_potential",
+									"text": "f_vf_fieldmap",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -5676,7 +5676,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_potential.maxhelp"
+									"text": "loadunique f_vf_fieldmap.maxhelp"
 								}
 							},
 							{
@@ -5691,7 +5691,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets",
+									"text": "Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -5720,7 +5720,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_split",
+									"text": "f_vf_potential",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -5745,7 +5745,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_split.maxhelp"
+									"text": "loadunique f_vf_potential.maxhelp"
 								}
 							},
 							{
@@ -5760,7 +5760,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Splits an f_vecfield's X/Y channels to two separate grayscale outlets, unipolar or bipolar",
+									"text": "Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -5789,7 +5789,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_stamp",
+									"text": "f_vf_split",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -5814,7 +5814,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_stamp.maxhelp"
+									"text": "loadunique f_vf_split.maxhelp"
 								}
 							},
 							{
@@ -5829,11 +5829,80 @@
 										150.0,
 										20.0
 									],
-									"text": "Gated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
+									"text": "Splits an f_vecfield's X/Y channels to two separate grayscale outlets, unipolar or bipolar",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										126.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-17",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										320.0,
+										150.0,
+										22.0
+									],
+									"text": "f_vf_stamp",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										152.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-18",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										348.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_vf_stamp.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-19",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										320.0,
+										150.0,
+										20.0
+									],
+									"text": "Gated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet)",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										154.0,
 										720.0,
 										20.0
 									]
@@ -5953,6 +6022,30 @@
 								"patchline": {
 									"source": [
 										"obj-15",
+										0
+									],
+									"destination": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-17",
+										0
+									],
+									"destination": [
+										"obj-18",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-18",
 										0
 									],
 									"destination": [

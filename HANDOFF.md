@@ -15,6 +15,8 @@
 5. **Cross-synthesis specs** (`.specify/cross_synthesis/`, `G-cross-synth`). Five draft specs, nothing built, no Matt decisions. Next: Matt answers the overview's questions and gives an image pair for experiment S1; then `f_midside` Phase 1.
 6. **Audio modules, Max checks** (`f_a_ripple` T013, `f_a_purr` T047 and the first compile of its realism code, `f_a_decorrelate` T016 and T024, menu T076). Built offline 2026-11-16; nothing heard. README keeps the warning marks until then.
 
+7. **`f_defects`** (`.specify/f_defects/`). Done and committed 2026-11-29: spike, spec, mirror and tests 16/16, three codeboxes, `definition.py`, built patcher, benches (stage 7/7, contract 2/2, cost recorded), Matt's live looks T030 to T034 passed, Phase 3 registration (menu, README, launcher, reference doc, helpfile, tags), preflight Part 1 9 ok. Owed to Matt: open the module and helpfile in Max (Part 2b, helpfile never looked at), go or no go on a fresh-context reviewer (Part 2a), T046 (`f_cgl` D11). Not run: `tests/build/test_gates.py`. Untracked and not mine: `package/examples/f_demo_cgl.maxpat`.
+
 ### Candidates (Matt decides)
 
 **A. Needs a pick from Matt**
