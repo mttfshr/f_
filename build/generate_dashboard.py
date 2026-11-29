@@ -480,7 +480,7 @@ def render(plan_active, owed, gates, ws, ideas):
         order = {"in progress": 0, "finished, not in stable/": 1, "specced": 2, "no tasks": 3, "stable": 4, "paused": 5}
         out = [f"<section class=pane id={pane}><h2>{title} ({len(rows)})</h2><table><thead><tr><th>Name</th><th>Stage</th>"
                "<th>Tasks</th><th>Matt</th><th>Gates</th><th>Touched</th></tr></thead><tbody>"]
-        for r in sorted(rows, key=lambda r: (order.get(r["stage"], 9), r["touched"] and -int(r["touched"].replace("-", "")))):
+        for r in sorted(rows, key=lambda r: (order.get(r["stage"], 9), (-int(r["touched"].replace("-", "")) if r["touched"] else 0))):
             pct = int(100 * r["done"] / r["total"]) if r["total"] else 0
             cls = "ok" if r["stage"] == "stable" else ("warn" if r["stage"] == "finished, not in stable/" else "")
             gl = " ".join(f"<code>{esc(g)}</code>" for g in r["gates"])

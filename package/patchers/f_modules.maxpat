@@ -1476,6 +1476,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Axis Flow \u2207 \u24c9",
+                                "Defects \u2207",
                                 "Fieldmap \u2207",
                                 "Potential \u2207",
                                 "Split \u2207",
@@ -1486,7 +1487,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_8_disp",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 5,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1518,6 +1519,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "tf_axisflow",
+                                "defects",
                                 "vf_fieldmap",
                                 "vf_potential",
                                 "vf_split",
@@ -1528,7 +1530,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_8_file",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 5,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

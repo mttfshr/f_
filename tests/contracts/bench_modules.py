@@ -102,6 +102,8 @@ BYPASS_EXPECT = {
     "f_tf_hatch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6),
                    2: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6)},   # out2 (streak field): bypass_gate mixes it to the same black in codebox_stage_e3.gen
                                                         # bypass = the module neutral (black, A=1 per family convention; spec: Outputs the module neutral)
+    "f_defects": {1: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6),
+                  2: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6)},   # spec D7: bypass = the neutral (black, A = 1) on both outlets; bypass_gate in the shade stage
     "f_vf_advect": {2: IN1, 3: ("vec", 2, 1e-5)},      # out3: the vecfield input (neutral 0.5 if unconnected)
     "f_masonry": {2: IN1},                              # out2 is the brick mask
     "f_stipple": {1: IN1, 2: IN1, 3: IN1},              # dual: the source when connected, black when not
@@ -206,6 +208,7 @@ def bypass_issues(name, info, n, bypassed):
 PARTIAL_BYPASS_BY_DESIGN = {"f_vf_advect", "f_vf_seeds", "f_vf_lk",
                             "f_tf_tensormap",   # bypass_gate on stage_c only; stages A/B keep running (spec: Parameters)
                             "f_tf_hatch",       # bypass_gate on stage e3 only; E1/E2 keep decoding (spec: Parameters)
+                            "f_defects",        # bypass_gate on the shade stage only; detect and hdist keep running (spec D7, definition.py)
                             "f_tf_aniso_blur",  # single codebox; bypass_gate inside the pass (spec: bypass = passthrough of inlet 1)
                             "f_vf_fluid",     # fluid: Param gate on enc, not native @bypass (plan ADR-8)
                             "f_vf_ch",  # same: Param gate on enc, the solver keeps running (spec FR-011)

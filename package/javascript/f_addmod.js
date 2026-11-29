@@ -60,6 +60,7 @@ var SIZES = {
     "tf_glyph":       [190, 122],
     "tf_hatch":       [190, 122],
     "tf_axisflow":    [154,  90],
+    "defects":        [190, 100],
     "vf_fieldmap":    [150,  88],
     "vf_potential":   [190, 122],
     "vf_split":       [ 80,  80],
