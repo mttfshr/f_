@@ -1629,7 +1629,6 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Core Count \u2207",
                                 "Matrix 2",
                                 "Profile",
                                 "Vary",
@@ -1640,7 +1639,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_9_disp",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 3,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1671,7 +1670,6 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "cores_count",
                                 "util_matrix_2",
                                 "util_profile",
                                 "util_vary",
@@ -1682,7 +1680,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_9_file",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 3,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

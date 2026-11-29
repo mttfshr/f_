@@ -102,9 +102,7 @@ BYPASS_EXPECT = {
     "f_tf_hatch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6),
                    2: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6)},   # out2 (streak field): bypass_gate mixes it to the same black in codebox_stage_e3.gen
                                                         # bypass = the module neutral (black, A=1 per family convention; spec: Outputs the module neutral)
-    "f_cores": {1: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6),
-                  2: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6)},   # spec D7: bypass = the neutral (black, A = 1) on both outlets; bypass_gate in the shade stage
-    "f_cores_count": {k: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6) for k in (1, 2, 3, 4)},   # spec D8: the neutral (black, A = 1) on all four 1x1 outlets; bypass_gate in the count stage
+    "f_cores": {k: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6) for k in (1, 2, 3, 4)},   # spec D7: bypass = the neutral (black, A = 1) on every outlet (6 since the count merge 2026-11-29; the bench checks the first 4); bypass_gate in the shade and count stages
     "f_vf_advect": {2: IN1, 3: ("vec", 2, 1e-5)},      # out3: the vecfield input (neutral 0.5 if unconnected)
     "f_masonry": {2: IN1},                              # out2 is the brick mask
     "f_stipple": {1: IN1, 2: IN1, 3: IN1},              # dual: the source when connected, black when not
@@ -209,7 +207,6 @@ def bypass_issues(name, info, n, bypassed):
 PARTIAL_BYPASS_BY_DESIGN = {"f_vf_advect", "f_vf_seeds", "f_vf_lk",
                             "f_tf_tensormap",   # bypass_gate on stage_c only; stages A/B keep running (spec: Parameters)
                             "f_tf_hatch",       # bypass_gate on stage e3 only; E1/E2 keep decoding (spec: Parameters)
-                            "f_cores_count",  # bypass_gate on the count stage only; detect and the sum stages keep running (spec D8)
                             "f_cores",        # bypass_gate on the shade stage only; detect and hdist keep running (spec D7, definition.py)
                             "f_tf_aniso_blur",  # single codebox; bypass_gate inside the pass (spec: bypass = passthrough of inlet 1)
                             "f_vf_fluid",     # fluid: Param gate on enc, not native @bypass (plan ADR-8)
@@ -241,8 +238,6 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               # 2026-11-25: f_vf_resonate follows the render size (NF-004); live run 10:59 failed both bypass frames,
               # (640, 640, 4) against the 64 x 64 input.
               "f_vf_resonate": RENDER_DIM_SIZE,
-              # 2026-11-29: f_cores_count follows the render size (detect stage, render_dim); same bypass-frame size check
-              "f_cores_count": RENDER_DIM_SIZE,
               # 2026-11-25: f_dynamics follows the render size (render_dim) and passes the source through on all three outlets.
               "f_dynamics": RENDER_DIM_SIZE,
               "f_crossover": RENDER_DIM_SIZE,

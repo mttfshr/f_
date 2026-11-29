@@ -170,13 +170,13 @@
 					"clickthrough": 0,
 					"enablehscroll": 0,
 					"enablevscroll": 0,
-					"id": "cc",
+					"id": "c",
 					"lockeddragscroll": 0,
 					"lockedsize": 0,
 					"maxclass": "bpatcher",
-					"name": "f_cores_count.maxpat",
+					"name": "f_cores.maxpat",
 					"numinlets": 1,
-					"numoutlets": 4,
+					"numoutlets": 6,
 					"offset": [
 						0.0,
 						0.0
@@ -192,37 +192,7 @@
 						"jit_gl_texture",
 						"jit_gl_texture",
 						"jit_gl_texture",
-						"jit_gl_texture"
-					],
-					"varname": "f_cores_count"
-				}
-			},
-			{
-				"box": {
-					"bgmode": 1,
-					"border": 1,
-					"clickthrough": 0,
-					"enablehscroll": 0,
-					"enablevscroll": 0,
-					"id": "c",
-					"lockeddragscroll": 0,
-					"lockedsize": 0,
-					"maxclass": "bpatcher",
-					"name": "f_cores.maxpat",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"offset": [
-						0.0,
-						0.0
-					],
-					"patching_rect": [
-						520,
-						190,
-						190,
-						100
-					],
-					"viewvisibility": 1,
-					"outlettype": [
+						"jit_gl_texture",
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
@@ -391,7 +361,7 @@
 						330,
 						22
 					],
-					"text": "f_cores_count demo: the field's core count as control signals",
+					"text": "f_cores demo: marks, and the field's core count as control signals",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -408,7 +378,7 @@
 						700,
 						60
 					],
-					"text": "f_nematic out 1 -> f_cores_count. The four previews below show its outlets: count / Scale (a gray level, brighter = more cores), went up and went down (flash white for one frame when the count changes), rate (a smoothed gray level). f_cores marks the same cores for comparison. Try Scale and Smooth. Set the quench harder or Reset f_nematic to see the count change.",
+					"text": "f_nematic out 1 -> f_cores. The previews below show its count outlets (2 to 5): count / Scale (a gray level, brighter = more cores), went up and went down (flash white for one frame when the count changes), rate (a smoothed gray level). The top-right preview is f_cores' marks (out 0), the cores being counted. Try Scale and Smooth. Set the quench harder or Reset f_nematic to see the count change.",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -425,7 +395,7 @@
 						120,
 						20
 					],
-					"text": "out 0: count",
+					"text": "out 2: count",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -442,7 +412,7 @@
 						120,
 						20
 					],
-					"text": "out 1: went up",
+					"text": "out 3: went up",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -459,7 +429,7 @@
 						120,
 						20
 					],
-					"text": "out 2: went down",
+					"text": "out 4: went down",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -476,7 +446,7 @@
 						120,
 						20
 					],
-					"text": "out 3: rate",
+					"text": "out 5: rate",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 13.0
 				}
@@ -503,18 +473,6 @@
 			{
 				"patchline": {
 					"destination": [
-						"cc",
-						0
-					],
-					"source": [
-						"n",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"destination": [
 						"c",
 						0
 					],
@@ -531,8 +489,8 @@
 						0
 					],
 					"source": [
-						"cc",
-						0
+						"c",
+						2
 					]
 				}
 			},
@@ -543,8 +501,8 @@
 						0
 					],
 					"source": [
-						"cc",
-						1
+						"c",
+						3
 					]
 				}
 			},
@@ -555,8 +513,8 @@
 						0
 					],
 					"source": [
-						"cc",
-						2
+						"c",
+						4
 					]
 				}
 			},
@@ -567,8 +525,8 @@
 						0
 					],
 					"source": [
-						"cc",
-						3
+						"c",
+						5
 					]
 				}
 			},
@@ -591,8 +549,8 @@
 						0
 					],
 					"source": [
-						"cc",
-						0
+						"c",
+						2
 					]
 				}
 			}

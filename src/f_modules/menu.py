@@ -126,7 +126,6 @@ CATEGORIES = [
         ("Stamp", "vf_stamp", V),          # placed by Claude 2026-11-06 on Matt's "complete phase 3"; G8 / G-menu are his to move
     ]),
     ("Routing / Mod", [
-        ("Core Count", "cores_count", V),   # placed by Claude 2026-11-29 (D9): outputs control textures, reads a vecfield; G-menu is Matt's to move
         ("Matrix 2", "util_matrix_2", N),
         ("Profile", "util_profile", N),
         ("Vary", "util_vary", N),

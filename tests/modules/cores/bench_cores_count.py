@@ -1,5 +1,5 @@
 """
-bench_cores_count.py -- f_cores_count Phase 1 (tasks.md T022): every stage codebox under src/f_cores_count/ run on the GPU
+bench_cores_count.py -- f_cores count stages (merged 2026-11-29; was f_cores_count) Phase 1 (tasks.md T022): every stage codebox under src/f_cores/ (detect, sum, count) run on the GPU
 through the codebox bench and diffed against the NumPy mirror in cores_count_mirror.py, then the stages host-sequenced end
 to end, then the counter over a scripted sequence.
 
@@ -24,7 +24,7 @@ The state output (out5) is the fifth outlet and the bench returns four, so the s
 reassigned to the state vector (the last assignment wins). Every Param is pinned in every job (bench-test-authoring rule 2).
 
 Needs Max with tests/bench/bench.maxpat open. Matt's go, one named file, -q; announce first (bench steals focus).
-Run:  tests/bench.sh -q tests/modules/cores_count/bench_cores_count.py
+Run:  tests/bench.sh -q tests/modules/cores/bench_cores_count.py
 """
 GROUP = "regression"   # tests/bench.sh runs "regression"; see tests/lib/benchdeps.py list --group
 ORDER = 59
@@ -42,7 +42,7 @@ from harness import check, note, run
 sys.path.insert(0, str(_paths.REPO / "tests" / "modules" / "cgl"))
 import cgl_mirror as cm  # noqa: E402
 
-SRC = _paths.REPO / "src" / "f_cores_count"
+SRC = _paths.REPO / "src" / "f_cores"
 CODE = {k: (SRC / f"codebox_{k}.gen").read_text() for k in ("detect", "sum", "count")}
 STATE_CODE = CODE["count"] + "\nout1 = vec(cnt, rate, 1, 1);\n"       # the state, read through outlet 1
 STATES = _paths.REPO / "scratch" / "experiments" / "defects_spike"

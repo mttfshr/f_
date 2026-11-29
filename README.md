@@ -121,7 +121,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_cores` | Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots: a dots outlet and a plus/minus outlet |
+| `f_cores` | Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots, and counts them as control signals |
 | `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |
 | `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
 | `f_vf_potential` | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets |
@@ -133,7 +133,6 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
-| `f_cores_count` | Counts the cores of a field as a control texture, with went-up and went-down pulses and a rate |
 | `f_texrouter` | 4x4 texture routing matrix with preset system |
 | `f_util_matrix_2` | Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status |
 | `f_util_profile` | CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation |
@@ -170,7 +169,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_caustic2 | untriaged | | yes | f_caustic, f_ngon, f_vf_fieldmap, f_vf_fluid, f_vf_prism | |
 | demo_ch | untriaged | | yes | f_ks, f_stipple, f_vf_advect, f_vf_ch, f_vf_fieldmap, f_vf_fluid | |
 | demo_chladni | untriaged | | yes | f_chladni, f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow | |
-| demo_cores_count | untriaged | | no | f_cores_count, f_cores, f_nematic | built offline 2026-11-29 (Claude), never opened in Max; four previews of the outlets; no presets |
+| demo_cores_count | untriaged | | no | f_cores, f_nematic | built offline 2026-11-29 (Claude), never opened in Max; the count outlets of f_cores in four previews; no presets |
 | demo_cores | untriaged | 2026-11-29 | no | f_cores, f_nematic, f_vf_advect, f_vf_fluid, f_vf_stamp | built offline 2026-11-29 (Claude); Matt, live: "the patch works great"; no presets |
 | demo_erode | untriaged | | yes | f_grain, f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_erode, f_vf_lbm | |
 | demo_fluid | untriaged | | yes | f_droste, f_vf_fieldmap, f_vf_fluid, f_wave_field | |

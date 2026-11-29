@@ -1,4 +1,6 @@
-# Tasks: f_cores_count
+# Tasks: f_cores_count (merged into f_cores 2026-11-29)
+
+**Merge, 2026-11-29 (Matt: "merge it"):** stages, codeboxes and tests moved into `f_cores` (`src/f_cores/codebox_sum.gen`, `codebox_count.gen`, `definition.py`; tests in `tests/modules/cores/`); `f_cores_count`'s patcher, helpfile, doc, demo, menu entry and registrations were removed; the pinned detector copy and its test were dropped (one detector). The task records below describe the separate module as it was built and benched; its bench numbers apply to the same codeboxes. Not re-run since the merge: the marks bench, the count bench, the contract bench.
 
 **Spec**: spec.md · **Plan**: plan.md · Created 2026-11-29 (Claude, with Matt). No module code yet; Phase 0 decisions accepted 2026-11-29.
 

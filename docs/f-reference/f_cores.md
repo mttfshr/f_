@@ -2,8 +2,8 @@
 
 **Name:** `f_cores`, called `f_defects` until 2026-11-29 (Matt). Physics, and the `f_cgl` and `f_nematic` docs, call these points *defects*; here they are *cores*, the center of each swirl.
 
-**Type:** Processor: stateless, three pix stages. One texture in (a signed 2-vector field), two textures out (marks, signed marks).
-**Status:** Built 2026-11-28 to 2026-11-29. Tier 1 mirror 16/16, codebox bench 7/7, module contract bench 2/2 (logs below). Live looks passed (Matt, chat, 2026-11-28 and 2026-11-29: marks sit on the `f_cgl` cores and come in pairs; out0 into `f_vf_stamp` "yes"; a derived vecfield "interesting"; "panel checks out"; on `f_nematic` Plus marks travel farther than Minus marks). No dial, range or default was changed after the looks. Menu category provisional (`G-menu`).
+**Type:** Processor. One texture in (a signed 2-vector field); six textures out: two pictures (marks, signed marks, stateless) and four 1x1 control textures (count, went up, went down, rate; one 1x1 state loop). Nine `jit.gl.pix` stages.
+**Status:** The marks were built 2026-11-28 to 2026-11-29. **The count outlets (2 to 5) were merged in on 2026-11-29** (Matt: "merge it"; first built as a separate `f_cores_count`, since retired). The count chain has been benched offline and on the GPU (below) but **has not been looked at in Max, and the merged module's benches (marks 7/7, contract) have not been re-run since the merge**. Marks: Tier 1 mirror 16/16, codebox bench 7/7, module contract bench 2/2 (logs below). Live looks passed (Matt, chat, 2026-11-28 and 2026-11-29: marks sit on the `f_cgl` cores and come in pairs; out0 into `f_vf_stamp` "yes"; a derived vecfield "interesting"; "panel checks out"; on `f_nematic` Plus marks travel farther than Minus marks). No dial, range or default was changed after the looks. Menu category provisional (`G-menu`).
 
 _Reference written 2026-11-29 from `src/f_cores/` (definition and three codeboxes), `.specify/stable/f_cores/{spec,plan,tasks}.md` (decisions D1 to D9, ADR-1 to ADR-6), `ideas/f_defects_spike.md` and the module's tests._
 
@@ -29,14 +29,18 @@ The module keeps nothing: no feedback, no frame memory, no identity of a defect 
 
 Why a reader and not a threshold: thresholding `|A|` (or `|q|`, the order) finds the amplitude dips, and they are not the defects in a busy field. In the NumPy spike, about 1 blob in 5 on `f_cgl` defect turbulence and about 1 in 4 on active `f_nematic` carried no defect, and cores merged into shared blobs when dense (`ideas/f_defects_spike.md`).
 
+**The count (outlets 2 to 5).** The same detector also feeds a counter: **count** is how many cores the field has, as a 1x1 control texture you can patch into anything that reads a texture; **went up** and **went down** are 1 for one frame when the count rose or fell since the last frame; **rate** is how fast the count is changing, smoothed. It counts plus and minus together, exactly, at any frame size.
+
 ---
 
 ## Signal Flow
 
-Inlet 0: the field plus control messages. Outlet 0: marks. Outlet 1: signed marks. Three `jit.gl.pix` stages, all at the render size (`render_dim`: `dim` reads 1 in a live pix, so the stages read `width` and `height` Params that Vsynth drives).
+Inlet 0: the field plus control messages. Outlet 0: marks. Outlet 1: signed marks. Outlet 2: count (count / Scale). Outlet 3: went up. Outlet 4: went down. Outlet 5: rate (rate / Scale). Outlets 2 to 5 are 1x1 float32 textures, RGB equal, A = 1 (the `f_lfo` convention). The picture stages run at the render size (`render_dim`: `dim` reads 1 in a live pix, so the stages read `width` and `height` Params that Vsynth drives).
 
 ```
 field -> detect -> hdist -> shade -> outlet 0 (marks), outlet 1 (signed marks)
+               detect -> s1 -> s2 -> s3 -> s4 -> count -> outlets 2 to 5
+                                              count -> hold -> count (inlet 1, last frame's state)
 ```
 
 | Stage | Reads | Writes |
@@ -44,6 +48,11 @@ field -> detect -> hdist -> shade -> outlet 0 (marks), outlet 1 (signed marks)
 | `detect` | the field | R = 1 where the 2 x 2 loop winds +1, G = 1 where it winds −1 (one texel per defect) |
 | `hdist` | the marks | per texel, the smallest horizontal distance to a plus mark and to a minus mark in its row, within the radius (radius + 1 if none) |
 | `shade` | `hdist` | the exact Euclidean distance (the minimum over the rows within the radius of the root of dx squared plus dy squared), the soft disc, the charge filter, both outlets, bypass |
+| `s1` to `s4` | the previous stage (`s1`: the detector) | one codebox, four times: the sum of an 8 by 8 block per output texel, reads past the edge 0; 1920 x 1080 goes to 240 x 135, 30 x 17, 4 x 3, 1 x 1 |
+| `count` | `s4`, and last frame's state | the four count outlets and the new state (count, rate, seen) |
+| `hold` | `count` | passes the state back: the one frame of delay |
+
+A small patch of Max objects turns Vsynth's render-size broadcast into each sum stage's size, and a `timer` between draws supplies the seconds since the last frame (`dt`). The count chain always runs, whether or not its outlets are patched.
 
 ---
 
@@ -54,9 +63,11 @@ field -> detect -> hdist -> shade -> outlet 0 (marks), outlet 1 (signed marks)
 | `size` (Size) | float | 0 to 3 | 1 | Mark radius as a percent of the frame height. 0 marks single texels. The spread loops are **capped at 16 texels each side**, so on a tall frame the dial stops growing the marks (about 1.5 percent at 1080p). |
 | `soft` (Soft) | float | 0 to 1 | 0.5 | Edge softness: the share of the radius used as a smooth falloff. 0 is a hard disc. A numbox. |
 | `charge` (Charge) | menu | Both / Plus / Minus | Both | Which defects to mark. Plus is a counterclockwise winding of the field: a **+1/2 defect on `f_nematic`**, the self-propelled one. |
-| `bypass` | toggle | 0/1 | 0 | Both outlets go to the neutral, black with alpha 1 (not a passthrough of the input). Through `bypass_gate` in `shade`; `detect` and `hdist` keep running. The native `bypass 1` message has no effect. |
+| `rate_ms` (Smooth) | float | 0 to 2000 | 250 | Smoothing time for the rate outlet, in milliseconds. 0 follows every change at once. |
+| `full_scale` (Scale) | float numbox | 1 to 1000 | 64 | The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1. |
+| `bypass` | toggle | 0/1 | 0 | Every outlet goes to the neutral, black with alpha 1 (not a passthrough of the input). Through `bypass_gate` in `shade` (outlets 0 and 1) and `count` (outlets 2 to 5); the other stages keep running. The native `bypass 1` message has no effect. |
 
-Internal, never set by hand: `width`, `height` (the render size, driven by Vsynth).
+Internal, never set by hand: `width`, `height` (the render size, driven by Vsynth), `dt`, and `in_w`, `in_h`, `out_w`, `out_h` on each sum stage.
 
 ---
 
@@ -67,6 +78,8 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 **Sign.** The loop order is counterclockwise in array coordinates, the order of `nematic_mirror.winding()`, so a plus mark is the mirror's +1/2 defect. The simulation, not the screen, fixes this: tier 1 requires plus to equal `winding() > 0` on every plaquette of a nematic run, and in the mirror the Plus marks move about 2.5 times as fast as the Minus marks (7 to 8 cells per time unit against about 3 at Active 2, `tests/records/spike_defects_swim.py`), as +1/2 defects do. Matt confirmed live that Plus marks travel farther. The spike's scratch codebox walked the opposite order and its signs were swapped.
 
 **The spread.** `size` is a percent of the frame height, `size_texels = min(size / 100 * height, 16)`, radius = ceil of that. `hdist` and `shade` are a two-pass separable distance, exact inside the radius, so each mark becomes a round disc: 1 inside `size * (1 - soft)`, 0 at and beyond `size`, a smoothstep between.
+
+**The count.** `s_n(ox, oy)` is the sum over i, j in 0 to 7 of `s_(n-1)(8 ox + i, 8 oy + j)`, reads past the edge 0: a sum, never an average, so the total is an exact integer at any frame size (float32 sums of whole numbers are exact to 2^24). With `cnt` the 1x1 total and `prev` from the held state, `d = cnt - prev`: `up = 1` if `d > 0.5`, `down = 1` if `d < -0.5`, both 0 on the first frame after load. `rate += a * (abs(d) - rate)` with `a = 1 - exp(-dt / tau)`, `dt` the seconds since the last draw clamped to 0.25 (as `f_lfo`), `tau = rate_ms / 1000` (`a = 1` at 0). Count and rate are divided by `full_scale`.
 
 ---
 
@@ -80,6 +93,15 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 - **Not built:** a defect-count (density) outlet, tracking of defect identity, a raw-tensor input decode, an analytic-source (Kinem) check.
 - Index of a vecfield's zeros: sources, sinks and centres should wind +1 and saddles −1 *(inferred; the live look on a derived vecfield said "interesting" and did not check this)*.
 
+- **Count: net change only.** A birth and a death on the same frame cancel, so neither pulse fires. In dense defect turbulence the count changed on about 65% of steps by about 2, so the pulses are frequent. Per-core births and deaths, and tracking, are not done (they need the previous frame's marks).
+- **Count: one frame late.** The pulses and the rate come from last frame's state.
+- **Count: a resize does not reset the state.** The first frame after load pulses nothing; a frame-size change can cause at most one stray pulse.
+- **Count: 4096 cap.** Frames larger than 4096 on a side need a fifth sum stage and are not supported.
+- **Count scale.** The raw count is unbounded. Scale picks what reads as 1; nothing clamps it. Rate is scaled by Scale too (counts per frame, smoothed).
+- **The count chain always runs.** Detect, four sum stages, count and hold run every frame whether or not outlets 2 to 5 are patched; the cost bench puts them at an upper bound of about 2.4 ms per frame at 1080p (the bench floor repeats in each row, so the real figure is lower; not resolved).
+- **Why not `jit.fx.an.mean`.** It averages pairs of texels per stage and is inexact when a stage has an odd size (1080 and 1920 both reach one). Read in its source, not run (`docs/max-reference/jit_fx_vs_ideas.md`).
+- **Why merged, not a separate module.** First built as `f_cores_count` (gate D2, a separate module with a pinned copy of the detector). Merged on Matt's call: one detector, one module to learn, no duplicate detector pass. The cost is a rebuild of a stable module and the always-on stages. Decision record: `.specify/stable/f_cores/count/`.
+
 ---
 
 ## Verification
@@ -87,13 +109,16 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 - **Tier 1:** `tests/modules/cores/test_cores.py`, 16/16 (`tests/logs/20261128-230009-offline.log`): a vortex pair at known plaquettes, conjugation flips signs, phase rotation and periodic roll change nothing, net charge zero, uniform and neutral fields, a wrapped-phase-sum reference on a short `f_cgl` run, `f_nematic`'s `winding()` on a short nematic run (the sign), the distance against brute force (worst error under 1e-9), the disc against the lattice-point count, the cap, and five mutations each caught.
 - **Tier 2:** `tests/modules/cores/bench_cores.py`, 7/7 (`tests/logs/20261128-232107-bench.log`): GPU against mirror for each stage (detect and hdist exact; shade within 9e-8), a non-square frame, the sign at known plaquettes, `size`, `soft` and `charge` at non-default values, the cap, end to end, bypass. The first run was 3/6 on a compile error (a function after a `Param`), fixed. Module contract bench 2/2 (`tests/logs/20261128-232500-bench.log`). Both re-run after the rename to `f_cores` on 2026-11-29: stage bench 7/7 (`tests/logs/20261129-002459-bench.log`), contract bench 2/2 (`tests/logs/20261129-002505-bench.log`).
 - **Cost** (`bench_cores_cost.py`, `tests/logs/20261128-232114-bench.log`; ms per pass; a record, not a gate; most rows are upper bounds at the bench's per-frame floor): 256 x 256 about 0.25 to 0.46 per stage, all upper bounds; 1920 x 1080 at size 1% about 0.73 per stage, upper bounds; **at the cap (radius 16) at 1080p: hdist 1.035 and shade 1.096, resolved**, detect still an upper bound at 0.734, so the whole chain is at most about 2.9 ms per frame there. For orientation `f_cgl` is 3.47 ms and `f_ks` 2.39 ms.
+- **Count, tier 1:** `tests/modules/cores/test_cores_count.py`, 13 tests before the merge (`tests/logs/20261129-122529-offline.log`; the detector-copy pin was dropped at the merge, and the stage-id check now names the merged ids): the block sum equals the plain sum exactly at nine sizes including 255 x 129, 1001 x 563 and 1 x 7; the count equals the detector's marks and the float64 reference on 12 saved spike states; the counter pulses and closed-form rate; a model of `an.mean` that is inexact at 1080 x 1920 (inferred); a mutation check.
+- **Count, tier 2** (run on the separate module, same codeboxes): `tests/modules/cores/bench_cores_count.py` 7/7 (`tests/logs/20261129-132833-bench.log`): all codeboxes compile, every sum stage and the four-stage ladder equal the mirror exactly at five sizes, detector to count end to end is exact (22054, 187642, 132), the counter matches a scripted sequence (rate within 2e-8), bypass black, first frame silent. Cost `bench_cores_count_cost.py` (`tests/logs/20261129-132902-bench.log`), upper bounds: 1920 x 1080 detect 0.745 plus sum stages 0.34 to 0.45 each, about 2.37 ms per frame; 256 x 256 about 1.06.
+- **After the merge:** drift 1 of 1, preflight Part 1 run; the marks bench, the count bench and the contract bench have **not** been re-run on the merged patcher.
 - **Live (Matt):** see Status. The helpfile was looked at and approved by Matt, live, 2026-11-29.
 
 ---
 
 ## Related
 
-`f_cgl` (outlet 1 is the natural input; its spec D11 parked a defect-marks outlet, which this module answers), `f_nematic` (outlet 1), `f_vf_stamp` (out0 as the stamp), `f_vf_advect`, `f_vf_fluid`. `ideas/field_object_bridge.md` (why: fields and the objects inside them), `ideas/f_defects_spike.md` (the evidence).
+`f_lfo` and `f_util_profile` (other control-texture sources), `vs_op2`, `vs_comparator` and `vs_vca` (modules that process a 1x1 control texture). `f_cgl` (outlet 1 is the natural input; its spec D11 parked a defect-marks outlet, which this module answers), `f_nematic` (outlet 1), `f_vf_stamp` (out0 as the stamp), `f_vf_advect`, `f_vf_fluid`. `ideas/field_object_bridge.md` (why: fields and the objects inside them), `ideas/f_defects_spike.md` (the evidence).
 
 ---
 
@@ -104,3 +129,5 @@ The charge of a defect is the winding number of the field around it, and the ind
 - **The detector** (signed crossings of the positive real axis around each 2 x 2 loop, no `atan2`): derived in development, no outside source. Checked against a wrapped-phase-sum winding on `f_cgl` states and against `f_nematic`'s own `winding()`, in NumPy and on the GPU (`ideas/f_defects_spike.md`, `tests/modules/cores/`).
 - **The spread** (a two-pass separable exact Euclidean distance): a standard construction, written here from scratch; checked against a brute-force distance.
 - **Sign convention:** plus = the mirror's +1/2 defect of `f_nematic`, checked by motion (the plus marks move about 2.5 times as fast as the minus marks in the mirror, and Matt saw the plus marks travel farther live).
+- **The count's block-sum reduction:** a standard parallel reduction, written here from scratch; checked against the plain sum at odd sizes.
+- **The rate smoothing:** a one-pole filter with a time-based coefficient and a 250 ms clamp on the step, the approach of `f_lfo`.

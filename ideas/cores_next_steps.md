@@ -39,7 +39,7 @@ What is left after the commit:
 
 **`an.mean` check (2026-11-29, Claude, offline from source, no bench run):** `jit.fx.an.mean` averages texel pairs per stage and is inexact at odd stages (1080 and 1920 both hit one), so a count of marks from it would be off at render sizes (see `docs/max-reference/jit_fx_vs_ideas.md`). Jitter being always present removes the dependency concern but not this. Lean for item 3 now: our own halving passes that **sum** (not average) with out-of-range reads as 0, giving an exact integer count in float32 up to 2^24 at any size. A bench run of `an.mean` itself would only confirm the border behavior (inferred) and is not needed for that choice.
 
-**Spec written 2026-11-29: `.specify/f_cores_count/` (spec, plan, tasks; Phase 0 accepted 2026-11-29).**
+**Spec written 2026-11-29, built, then MERGED into `f_cores` as outlets 2 to 5 (Matt: "merge it"): record in `.specify/stable/f_cores/count/` (spec, plan, tasks).**
 
 **Matt, 2026-11-29 (chat):** outlet type = 1x1 float32 texture; events = both triggers and a smoothed rate.
 

@@ -1,11 +1,11 @@
-"""test_cores_count.py -- tier-1 tests for the not-yet-built f_cores_count (tasks T011; spec SC-001).
+"""test_cores_count.py -- tier-1 tests for the count chain of f_cores (merged 2026-11-29) (tasks T011; spec SC-001).
 
 Ground truth is independent of the mirror: the plain sum of a 0/1 image (any size), the stage-size ladder worked by
 hand, the detector's own float64 reference on saved spike states, and closed forms for the counter (a constant change
 per frame gives rate_n = d (1 - (1 - a)^n)). A mutation check follows, and one test shows why jit.fx.an.mean was not
 used (a model of its source, the edge read assumed to clamp: inferred).
 
-Run:  tests/run.sh -q tests/modules/cores_count/test_cores_count.py
+Run:  tests/run.sh -q tests/modules/cores/test_cores_count.py
 """
 import sys
 from pathlib import Path
@@ -127,19 +127,11 @@ def test_why_not_an_mean():
     check("1080x1920: an.mean model is NOT exact (error > 0.5 mark)", float(err <= 0.5), 0)
 
 
-def test_detector_copy_is_pinned_to_f_cores():
-    """Matt 2026-11-29: f_cores_count carries a PINNED COPY of f_cores' detector codebox. Byte for byte, so a change to
-    f_cores' detector fails here until the copy is updated on purpose."""
-    a = (_paths.REPO / "src" / "f_cores" / "codebox_detect.gen").read_bytes()
-    b = (_paths.REPO / "src" / "f_cores_count" / "codebox_detect.gen").read_bytes()
-    check("detector copy differs from f_cores' (bytes)", float(a != b), 0)
-
-
 def test_built_patcher_stage_ids_match_the_definition():
     import json
-    d = json.load(open(_paths.REPO / "package" / "patchers" / "f_cores_count.maxpat"))["patcher"]
+    d = json.load(open(_paths.REPO / "package" / "patchers" / "f_cores.maxpat"))["patcher"]
     names = {b["box"]["id"]: b["box"].get("text", "") for b in d["boxes"]}
-    for oid, stage in (("obj-50", "s1"), ("obj-51", "s2"), ("obj-52", "s3"), ("obj-53", "s4"), ("obj-54", "count")):
+    for oid, stage in (("obj-52", "s1"), ("obj-53", "s2"), ("obj-54", "s3"), ("obj-55", "s4"), ("obj-56", "count")):
         check(f"{oid} is stage {stage}", float(f"_stage_{stage} " not in names.get(oid, "") + " "), 0)
 
 

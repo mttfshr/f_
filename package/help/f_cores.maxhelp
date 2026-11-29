@@ -97,9 +97,9 @@
 						15,
 						150,
 						270,
-						100
+						140
 					],
-					"text": "External Control Messages\n\nsize [0.0 – 3.0]\nsoft [0.0 – 1.0]\ncharge [0 – 2]",
+					"text": "External Control Messages\n\nsize [0.0 – 3.0]\nsoft [0.0 – 1.0]\ncharge [0 – 2]\nrate_ms [0.0 – 2000.0]\nfull_scale [1.0 – 1000.0]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -124,11 +124,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						258,
+						298,
 						270,
-						315
+						285
 					],
-					"text": "What it marks\n\nA core is a point a pattern swirls around, like the center of a whirlpool or a loop in a fingerprint (physics calls them defects). They come in pairs, one turning each way (plus and minus).\n\nIn 0: a field to read: f_cgl out 1, f_nematic out 1, or any vecfield (flow arrows), at the render size.\n\nOut 0: white dots. Feed it to f_vf_stamp.\n\nOut 1: plus dots in red, minus in green.",
+					"text": "What it marks\n\nA core is a point a pattern swirls around, like the center of a whirlpool or a loop in a fingerprint (physics calls them defects). They come in pairs, one turning each way (plus and minus).\n\nIn 0: a field to read: f_cgl out 1, f_nematic out 1, or any vecfield, at the render size.\n\nOut 0: white dots. Feed it to f_vf_stamp.\nOut 1: plus dots red, minus green.\nOut 2: how many cores, / Scale (a 1x1 control).\nOut 3: went up, 1 for a frame.\nOut 4: went down, 1 for a frame.\nOut 5: rate of change, smoothed.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -152,11 +152,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						582,
+						592,
 						270,
-						170
+						165
 					],
-					"text": "References\n\nA core's charge (its defect charge, in physics) is the winding number of the field around the point. Counted here as signed crossings of the positive real axis around each 2 x 2 loop: derived in development, no outside source, no atan2.\n\nPlus = counterclockwise = the +1/2 defect of f_nematic. Checked in a NumPy spike (ideas/f_defects_spike.md); see docs/f-reference/f_cores.md.",
+					"text": "References\n\nA core's charge (its defect charge, in physics) is the winding number of the field around the point. Counted here as signed crossings of the positive real axis around each 2 x 2 loop: derived in development, no outside source, no atan2.\n\nPlus = counterclockwise = the +1/2 defect of f_nematic. Checked in a NumPy spike (ideas/f_defects_spike.md); see docs/f-reference/f_cores.md.\n\nThe count is an exact block-sum, not jit.fx.an.mean (inexact at odd sizes).",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -224,12 +224,16 @@
 					"maxclass": "bpatcher",
 					"name": "f_cores.maxpat",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 6,
 					"offset": [
 						0.0,
 						0.0
 					],
 					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture",
+						"jit_gl_texture",
+						"jit_gl_texture",
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
