@@ -689,6 +689,10 @@ placeholders.
   things to explore: eight phenomenological axes (source of structure, world-to-percept chain stage, state,
   coupling, dial type, fidelity, driver, overlay vs system) with rough module placement and open prompts.
   Interpretive, 2026-11-27.
+- **[field_object_bridge.md](field_object_bridge.md)** ⚪ — Field view vs object view, organized by the
+  bridge (field → objects, objects → field, both, neither). Section A is written: reading emergent objects
+  (phase and director defects, droplets, vortices) out of `f_cgl`, `f_nematic` and kin; nothing in the
+  library does that yet. B to D are stubs. Concept only, 2026-11-28.
 - **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty, change-gating and
   band-pass for plain textures (`f_tf_smooth` is tensor-only). Check core Vsynth overlap
   first.

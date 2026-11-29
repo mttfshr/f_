@@ -1,0 +1,175 @@
+# Field and object: the bridge, starting with emergent objects
+
+_Status: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from a conversation with
+Matt that began with "PDEs versus waveform generators" and moved to "what if we are not talking
+about fields?". Nothing here was built, run or tried in Max. Matt chose the organizing principle
+(by the bridge) and the starting point (emergent objects); he has not decided on any module._
+
+**Sourcing.** Repo facts come from `docs/f-reference/module-inventory.md` (read in full today),
+`ideas/f_cgl.md`, `docs/f-reference/f_cgl.md` (outlet lines only), `ideas/f_nematic.md`,
+`ideas/f_nematic_sphere.md` (defect lines only), `ideas/discrete_item_family.md` and
+`ideas/f_vf_seeds.md` (heads), `ideas/axes_of_investigation.md` and `ideas/phenomena_survey.md`
+(read), and `docs/max-reference/jit_fx_vs_ideas.md` (head). Physics and mathematics claims are
+**from memory** and marked *(external)*; none was looked up. Items worked out rather than observed
+are marked *(inferred)*.
+
+## Overlap check
+
+- **`axes_of_investigation.md`** (2026-11-27) covers a different question: what kind of phenomenon
+  is it, and where in the world-to-percept chain. This note adds one more axis it does not have:
+  **what the primitive is** (a value at every position, or a countable thing with an identity).
+  Its closing prompt on missing axes names "scale", which is nearby but not the same.
+- **`phenomena_survey.md`** lists phenomena to emulate. It does not discuss reading objects out of
+  a running field.
+- **`discrete_item_family.md`** frames `f_grain`, `f_masonry`, `f_weave` and `f_vf_seeds` as
+  fields *of* discrete items, set by arrangement topology. Those items are authored or hashed.
+  The items in this note are **emergent**: nobody places them. That is the new part.
+- **Built and relevant:** `f_cgl` (a self-sustaining phase field with defects, and its outlet 2
+  is `A` itself, zero exactly at a defect core, per its doc), `f_nematic` (comet-shaped +1/2
+  defects that self-propel, nucleate and annihilate, per its inventory row), `f_vf_ch` (droplets
+  that coalesce), `f_chladni` (outlet 2 is a gradient toward nodal lines), `f_vf_lbm` (an
+  obstacle mask is an object that forces a field), `f_vf_stamp` (a press injects ink and impulse).
+- **Nothing in the inventory reads discrete objects back out of a field.** Several modules
+  produce defects, droplets and nodal lines; none outputs where they are, how many there are, or
+  what charge they carry. That gap is the subject of section A.
+
+## The idea
+
+Many systems can be described two ways. The **field view** is a value at every position. The
+**object view** is a list of things with positions, a kind, and a lifetime. A field system often
+contains an object system inside it: the objects are what the field's structure is made of.
+The bridge has three directions, and the library covers them unevenly.
+
+| Direction | Meaning | In f_ today |
+|---|---|---|
+| **A. Field → objects** | find the emergent things in a running field | produced everywhere, **read out nowhere** |
+| **B. Objects → field** | splat, force, obstruct or inject | partly: `f_vf_stamp`, `f_vf_lbm` mask, `f_caustic` splats |
+| **C. Both ways at once** | agents in a flow, active matter, chemotaxis | not seen |
+| **D. Objects with no field** | graphs, grammars, integer structure | not seen (section D, unwritten) |
+
+## A. Field → objects: emergent objects
+
+### What kinds of object a field produces *(external, from memory)*
+
+| Object | Lives in | Why it counts as a thing |
+|---|---|---|
+| **Point defect, phase field** | complex field (CGL, `f_cgl`) | integer winding number ±1 around it; cannot be removed locally |
+| **Point defect, line field** | director or tensor field (`f_nematic`, `f_tf_*`) | winding ±1/2; the +1/2 "comet" self-propels in active nematics |
+| **Singular point, vector field** | any vecfield | index of the zero (source, sink, center, saddle); Poincaré-Hopf ties the sum to the domain |
+| **Spiral tip** | excitable media (`f_excitable` idea) | where two isolines cross; the object a spiral wave rotates around |
+| **Localized spot or pulse** | reaction-diffusion (`f_gs`, `f_swift` ideas) | can persist, split (self-replicate) or die; has a birth and death |
+| **Droplet or domain** | phase separation (`f_vf_ch`) | coarsens by merging; area and count are meaningful |
+| **Coherent vortex** | flow (`f_vf_fluid`, `f_vf_lbm`) | negative Okubo-Weiss region; a long-lived swirl |
+| **Nodal line** | resonance (`f_chladni`) | zero set of a mode; where sand collects |
+
+### What makes defects the best first case
+
+1. **They are conserved and countable.** Defects of a phase or director field carry a topological
+   charge. They are created and destroyed in opposite-charge pairs, so the total charge changes only
+   at a boundary. On a periodic grid (a torus) the total is zero; on a sphere a line field must hold a
+   total of +2, which is the "minimum four +1/2 defects" fact already in `f_nematic_sphere.md`.
+   *(external)* Charge gives a rule for a performer to see: pairs appear, pairs vanish, nothing else.
+2. **They interact like particles.** Opposite charges attract and annihilate; like charges repel;
+   +1/2 nematic defects self-propel. *(external)* So a field with defects is a particle system
+   with its own physics, and the field solver already computes it.
+3. **A cheap local detector exists** *(inferred, not tried)*. For a phase field, sum the wrapped
+   phase differences around each 2×2 loop of texels and divide by 2π; a nonzero result marks a
+   defect and its sign is the charge. That is four gathers per pixel in a pix stage, with no
+   scatter. For a director field the same loop works with half-angle phases (the director angle is
+   `0.5 * atan2` of the packed tensor) and gives ±1/2. `f_cgl` outlet 2 and `f_nematic` outlets
+   0 and 1 are the two natural inputs. **Not checked:** the exact decode of each outlet's encoding
+   (see `docs/f-reference/f_cgl.md` D15a for the `exp(dt/2)` scaling) and whether noise near a core
+   gives false loops.
+4. **The render choices are many and cheap**, which is the point: once the defects are a mask or a
+   list, the image is a design decision rather than a by-product.
+
+### What to do with a readout (the bridge is only useful if something is on the other end)
+
+| Use | How | Reuses |
+|---|---|---|
+| **Mark them** | defect mask, signed by charge, drawn as a glyph, ring or hue | `f_vf_seeds` takes seeds and shapes; `f_tf_glyph` is a renderer for a tensor field |
+| **Make them sources** | a defect injects ink or an impulse into a fluid or advected layer | `f_vf_stamp`, `f_vf_fluid`, `f_vf_advect` |
+| **Count them** | defect density as a 1×1 float, then a control signal | `jit.fx.an.mean` outputs a 1×1 texture (per `jit_fx_vs_ideas.md`); `f_lfo` shows a 1×1 float32 texture is already a convention; `f_util_profile` is a CPU-side reduction precedent |
+| **Track them** | give each defect an identity across frames, so it can leave a trail or have a name | nothing; hard on a fragment shader (inferred); a CPU `js` stage is the usual route |
+| **Show their statistics** | defect count against time, nearest-neighbor distance, charge balance, drawn as a scope | `ideas/audio_inspired_visual.md` style scope modules, not read |
+
+The cheapest useful version is probably *mark them + count them*, which needs no tracking and no
+CPU readback.
+
+### Why this matters beyond a new module
+
+- It turns the library's emergent generators from **look** modules into **sources of events**.
+  A defect annihilation is a discrete, audible-sized event that falls out of the physics; today a
+  performer can see it and nothing can respond to it.
+- It makes `f_cgl`, `f_nematic` and `f_vf_ch` more alike than they look. They share an interface
+  (a field with objects in it), and a single reader might serve two or three of them.
+- The reverse direction is already half-built, so a loop closes: `f_vf_stamp` injects at a point,
+  `f_vf_lbm` takes an obstacle mask. A defect reader on one side and an injector on the other would
+  let a field's objects drive a second field.
+
+### Counter-cases and honest limits
+
+- **Charge is clean only where the field is smooth.** A noisy or under-resolved field gives
+  spurious loops and misses pairs closer than a texel. The `f_cgl` doc warns that phase is
+  undefined at a core, which is also where the detector lands.
+- **Not every object has a cheap detector.** Counting droplets needs connected-component
+  labeling, which a fragment shader cannot do; local maxima are a stencil and may be good enough
+  (inferred).
+- **A filtered view is not new physics.** Marking defects on an `f_cgl` look adds no dynamics; the
+  value is in what the marks are fed to.
+- **Identity is the expensive part.** Everything under "Track them" assumes a CPU stage and a
+  small per-frame match; its cost and latency are unmeasured.
+
+## B. Objects → field (stub)
+
+A set of objects becomes a field by **density** (splat and accumulate; `f_caustic` already scatters
+into a float32 capture), by **force** (each object pushes the field; the `f_vf_vortex_multi` three
+sites are the smallest case), or by **obstruction** (`f_vf_lbm` mask). Chladni sand is the classic
+case: particles slide down the nodal gradient into the lines, and `f_chladni` outlet 2 is already
+that gradient, so a particle layer pushed by it through `f_vf_advect` might approximate the figure
+(inferred, not tried). Not developed further here.
+
+## C. Both ways at once (stub)
+
+Agents that read a field and write one: chemotaxis (slime-mold-style trails), tracers in a flow,
+bubbles, active matter where the objects are the stress source. Active nematics (`f_nematic`) is
+already this, but with the objects implicit. Not developed.
+
+## D. Objects with no field (stub, unwritten)
+
+Graphs, grammars and rewriting, integer and sequence structure, point patterns, curves, packings,
+transport between distributions. These have no field to read out of, so the rendering step (splat,
+stroke, layout, index map) is the whole design. The earlier conversation's table of primitives is
+the starting list; it would be written as its own section after A is settled.
+
+## Open questions
+
+1. Is a defect reader **one module that serves several sources**, or a stage inside each source
+   module? A stage per module would multiply cost; a shared reader needs a shared input contract
+   (`f_cgl` outlet 2 is an `A` vecfield; `f_nematic` gives tensors).
+2. **Marks only, or count and marks?** Marks need a texture outlet; a count needs a 1×1 reduction.
+3. **Tracking: needed or not?** If a performer never needs defect identity, a whole class of cost
+   disappears.
+4. **How faithful to the topology?** A detector that is exact on a clean field and noisy near
+   cores may be fine for a visual module; it is a taste call, in the sense of axis 6 in
+   `axes_of_investigation.md`.
+5. Does defect reading also work on **non-emergent** sources (a derived vecfield from video, via
+   `f_vf_lk`, or `f_tf_tensormap`'s structure tensor)? Singular points of a derived field are the
+   same objects. That would move the idea from "emergent" to "derived" on axis 1.
+
+## A smallest spike (proposed, not run)
+
+One pix stage that takes the `f_cgl` outlet 2 vecfield, decodes the phase, sums wrapped phase
+differences around each 2×2 loop and outputs a signed mask, patched beside `f_cgl` in a scratch
+patch. Looks to check: do marks sit on the cores, do they appear and vanish in pairs, and what do
+they do at the periodic edge. Costs no bench, and the first look is Matt's. Matt's go needed before
+anything is built; this belongs next to `f_cgl`'s open T042 (outlet 2 into a consumer), of which it
+is one possible answer.
+
+## Related
+
+[axes_of_investigation.md](axes_of_investigation.md), [phenomena_survey.md](phenomena_survey.md),
+[discrete_item_family.md](discrete_item_family.md), [f_cgl.md](f_cgl.md),
+[f_nematic.md](f_nematic.md), [f_nematic_sphere.md](f_nematic_sphere.md),
+[f_vf_seeds.md](f_vf_seeds.md), [vector_field_math_concepts.md](vector_field_math_concepts.md)
+(singularity index), `docs/f-reference/module-inventory.md`.
