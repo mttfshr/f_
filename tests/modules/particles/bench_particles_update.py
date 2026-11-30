@@ -35,9 +35,9 @@ import benchclient as bc
 from harness import check, note, run
 
 HERE = _paths.REPO / "tests" / "modules" / "particles"
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(_paths.REPO / "tests" / "records"))      # spike_particles (the NumPy tier 1 model); its particles_mirror is the OLD scratch mirror, shadowed below
 sys.path.insert(0, str(_paths.REPO / "build"))
-sys.path.insert(0, str(_paths.REPO / "tests" / "records"))
+sys.path.insert(0, str(HERE))                                   # LAST, so this directory's particles_mirror is the one imported
 import particles_mirror as pm  # noqa: E402
 import generate_particle_seed as gs  # noqa: E402
 

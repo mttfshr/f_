@@ -103,7 +103,7 @@ out1 (the density layer) feeds a mask, a displacement or another module; it is a
 - **SC-001** Update pass against the float32 mirror: at most 1e-6 per step in both modes (T2.1 measured 5.96e-8 for Field).
 - **SC-002** Scatter against the splat mirror: relative error at most 1e-3 (T2.2 measured at worst 1.9e-5).
 - **SC-003** Chladni sand: at least 90% within 1.5 texels of the nodal lines by frame 200 at notes 40, 60, 80 in Descend with an unclamped scalar (`f_chladni` gain 0.5 or less; Claude's pick; tier 1 reached 0.98 to 1.00).
-- **SC-004** Whole-frame cost of the module (update plus scatter plus composite) at most about 4 ms at 1080p for 262,144 particles on the converged state (the spike's budget, Claude's pick). Known: update 0.04 ms, scatter 1.71 ms; unknown: composite and the sum.
+- **SC-004** Whole-frame cost of the module (update plus scatter plus composite) at most about 4 ms at 1080p for 262,144 particles on the converged state (the spike's budget, Claude's pick). Known: update 0.05 ms (Field) or 0.18 ms (Descend, `tests/logs/20261129-180910-bench.log`), scatter 1.71 ms; unknown: composite and the sum.
 - **SC-005** Tracers keep at least 90% of stripe contrast at frame 200 in the cellular flow.
 - **SC-006** Bypass: both outlets equal the source exactly (`BYPASS_EXPECT`).
 - **SC-007** Matt's live look: sand reads as sand on the Chladni figure; the layer is performable (no stutter at 1080p).
