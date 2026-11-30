@@ -69,7 +69,7 @@
 						270,
 						60
 					],
-					"text": "Finds the points a pattern swirls around, like whirlpool centers, and marks each with a dot",
+					"text": "Marks the points a pattern swirls around with dots, and counts them as floats and bangs that can drive params",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -386,6 +386,35 @@
 						40
 					],
 					"text": "out 1: plus (red), minus (green)",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "d-13",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						540,
+						235,
+						190,
+						90
+					],
+					"text": "outs 2 to 5 are messages: count and rate floats can drive a param, or an LFO's phase to make a texture; outs 3 and 4 are bangs",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
