@@ -50,7 +50,7 @@ MAX_ROW_POINTS = 4
 
 
 def base(n, **over):
-    p = {"fw": float(FW), "fh": float(FH), "nstate": float(n), "push_mode": 0.0, "speed_pct": 0.4 / FH * 100.0, "inertia": 0.0,
+    p = {"fw": float(FW), "fh": float(FH), "nstate": float(n), "push_mode": 0.0, "speed_pct": 0.4 / FH * 100.0, "inertia": 0.0, "ease": 0.0,
          "respawn_pct": 0.0, "rphase": 0.0, "roff": 0.0, "reset_gate": 0.0}
     p.update({k: float(v) for k, v in over.items()})
     return p
@@ -59,7 +59,7 @@ def base(n, **over):
 def kw(n, **over):
     p = base(n, **over)
     return dict(fw=FW, fh=FH, nstate=n, push_mode=p["push_mode"], speed_pct=p["speed_pct"], respawn_pct=p["respawn_pct"],
-                rphase=p["rphase"], roff=p["roff"], reset_gate=p["reset_gate"], inertia=p["inertia"])
+                rphase=p["rphase"], roff=p["roff"], reset_gate=p["reset_gate"], inertia=p["inertia"], ease=p["ease"])
 
 
 def vecfield():
