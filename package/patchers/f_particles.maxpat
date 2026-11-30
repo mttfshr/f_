@@ -207,7 +207,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added\n// to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.\n//\n// Inlet 1 = the source texture (any size; read with sample(), so the output follows the RENDER size, not the source).\n// Inlet 2 = the float32 capture of the scatter: the render size and aspect, HDR; R = how many particles (times the splat weight) landed in each pixel. Read with\n//           sample(), which upscales it bilinearly to the output size.\n// Inlet 3 = the field, read ONLY by the unconnected-field guard (R + G at four fixed points sum to 0 when the inlet is empty: a black texture).\n//\n// First outlet  = composite: mix(source, clamp(source + layer, 0, 1), mix_pct / 100)\n// Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere\n// Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).\n//\n// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).\n// A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds\n// thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).\n\ntm(v, ex) {\n    t = v / (1.0 + v);\n    return pow(t, ex);\n}\n\nParam gain(1.0);\nParam mix_pct(100.0);\nParam expo(0.7);\nParam size(1.0);\nParam capw(1024.0);\nParam caph(1024.0);\nParam hardness(1.0);\nParam thresh(0.0);\nParam bypass_gate(0.0);\n\nk_dens = 0.0625;\nuv = norm;\n\nfsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y\n     + sample(in3, vec(0.75, 0.25)).x + sample(in3, vec(0.75, 0.25)).y\n     + sample(in3, vec(0.25, 0.75)).x + sample(in3, vec(0.25, 0.75)).y\n     + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;\npresent = switch(fsum > 0.0, 1.0, 0.0);\n\n// The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of\n// this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.\n// Size (spec follow-up, Matt 2026-11-29: \"composite dilation, crisp\"): the density is grown by a disk of radius `size` capture pixels (a max filter, so a dot keeps its brightness\n// and gets bigger; 0 is the undilated look). The taps are capture pixels; the capture follows the render size and aspect (capw, caph from the patcher), so a tap is one output pixel and the disk is round.\n// Out-of-frame taps clamp, so dots at the edge do not wrap to the other side. The loop counts come from `size`, so size 0 costs one tap.\n// Hardness (Matt, 2026-11-29: \"edge hardness of dots + threshold\"): 1 is the hard disk; below 1 each tap is weighted 1 - (1 - hardness) * (distance / (size + 0.5))^2,\n// so the dot falls off toward its rim (0: a soft round dot). Thresh is a black point on the tone-mapped layer: below it black, above it rescaled to 0..1, so faint\n// background and thin halos drop out and lines stay crisp.\nrr = floor(size + 0.5);\nnw = 2.0 * rr + 1.0;\ndmax = 0.0;\n// BEGIN dilate\nfor (jj = 0; jj < nw; jj += 1) {\n    oy = jj - rr;\n    for (ii = 0; ii < nw; ii += 1) {\n        ox = ii - rr;\n        dist2 = ox * ox + oy * oy;\n        inside = switch(dist2 <= rr * rr + 0.5, 1.0, 0.0);\n        wgt = max(1.0 - (1.0 - hardness) * dist2 / ((rr + 0.5) * (rr + 0.5)), 0.0);\n        dmax = max(dmax, inside * wgt * sample(in2, vec(uv.x + ox / capw, 1.0 - uv.y + oy / caph), boundmode=\"clamp\").x);\n    }\n}\n// END dilate\ndens = dmax * gain * k_dens;\nlay_tm = tm(dens, expo) * present;\nlay = clamp((lay_tm - thresh) / (1.0 - thresh), 0.0, 1.0);\nlayer_out = vec(lay, lay, lay, 1.0);\n\nsrc_r = sample(in1, uv).x;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\n\ncomposite = vec(clamp(src_r + lay, 0.0, 1.0),\n                clamp(src_g + lay, 0.0, 1.0),\n                clamp(src_b + lay, 0.0, 1.0),\n                1.0);\n\nsource_pass = vec(src_r, src_g, src_b, 1.0);\n\nwet = mix(source_pass, composite, mix_pct / 100.0);\nout1 = mix(wet, source_pass, bypass_gate);\nout2 = mix(layer_out, source_pass, bypass_gate);\n",
+									"code": "// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added\n// to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.\n//\n// Inlet 1 = the source texture, or vs_black when nothing is connected (dual mode, Matt 2026-11-29: an unplugged cable must stop being drawn) (any size; read with sample(), so the output follows the RENDER size, not the source).\n// Inlet 2 = the float32 capture of the scatter: the render size and aspect, HDR; R = how many particles (times the splat weight) landed in each pixel. Read with\n//           sample(), which upscales it bilinearly to the output size.\n// Inlet 3 = the field, read ONLY by the unconnected-field guard (R + G at four fixed points sum to 0 when the inlet is empty: a black texture).\n//\n// First outlet  = composite: mix(source, clamp(source + layer, 0, 1), mix_pct / 100)\n// Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere\n// Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).\n//\n// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).\n// A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds\n// thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).\n\ntm(v, ex) {\n    t = v / (1.0 + v);\n    return pow(t, ex);\n}\n\nParam gain(1.0);\nParam mix_pct(100.0);\nParam expo(0.7);\nParam size(1.0);\nParam capw(1024.0);\nParam caph(1024.0);\nParam hardness(1.0);\nParam thresh(0.0);\nParam bypass_gate(0.0);\nParam src_mode(0.0);   // from vs_inState on inlet 0 (1 = a source is connected); the source is vs_black (all zeros) when nothing is, so an empty inlet draws the layer over black\n\nk_dens = 0.0625;\nuv = norm;\n\nfsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y\n     + sample(in3, vec(0.75, 0.25)).x + sample(in3, vec(0.75, 0.25)).y\n     + sample(in3, vec(0.25, 0.75)).x + sample(in3, vec(0.25, 0.75)).y\n     + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;\npresent = switch(fsum > 0.0, 1.0, 0.0);\n\n// The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of\n// this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.\n// Size (spec follow-up, Matt 2026-11-29: \"composite dilation, crisp\"): the density is grown by a disk of radius `size` capture pixels (a max filter, so a dot keeps its brightness\n// and gets bigger; 0 is the undilated look). The taps are capture pixels; the capture follows the render size and aspect (capw, caph from the patcher), so a tap is one output pixel and the disk is round.\n// Out-of-frame taps clamp, so dots at the edge do not wrap to the other side. The loop counts come from `size`, so size 0 costs one tap.\n// Hardness (Matt, 2026-11-29: \"edge hardness of dots + threshold\"): 1 is the hard disk; below 1 each tap is weighted 1 - (1 - hardness) * (distance / (size + 0.5))^2,\n// so the dot falls off toward its rim (0: a soft round dot). Thresh is a black point on the tone-mapped layer: below it black, above it rescaled to 0..1, so faint\n// background and thin halos drop out and lines stay crisp.\nrr = floor(size + 0.5);\nnw = 2.0 * rr + 1.0;\ndmax = 0.0;\n// BEGIN dilate\nfor (jj = 0; jj < nw; jj += 1) {\n    oy = jj - rr;\n    for (ii = 0; ii < nw; ii += 1) {\n        ox = ii - rr;\n        dist2 = ox * ox + oy * oy;\n        inside = switch(dist2 <= rr * rr + 0.5, 1.0, 0.0);\n        wgt = max(1.0 - (1.0 - hardness) * dist2 / ((rr + 0.5) * (rr + 0.5)), 0.0);\n        dmax = max(dmax, inside * wgt * sample(in2, vec(uv.x + ox / capw, 1.0 - uv.y + oy / caph), boundmode=\"clamp\").x);\n    }\n}\n// END dilate\ndens = dmax * gain * k_dens;\nlay_tm = tm(dens, expo) * present;\nlay = clamp((lay_tm - thresh) / (1.0 - thresh), 0.0, 1.0);\nlayer_out = vec(lay, lay, lay, 1.0);\n\nsrcg = step(0.0, src_mode);   // always 1: it only keeps the Param alive in the compiled shader\nsrc_r = sample(in1, uv).x * srcg;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\n\ncomposite = vec(clamp(src_r + lay, 0.0, 1.0),\n                clamp(src_g + lay, 0.0, 1.0),\n                clamp(src_b + lay, 0.0, 1.0),\n                1.0);\n\nsource_pass = vec(src_r, src_g, src_b, 1.0);\n\nwet = mix(source_pass, composite, mix_pct / 100.0);\nout1 = mix(wet, source_pass, bypass_gate);\nout2 = mix(layer_out, source_pass, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -927,6 +927,43 @@
 			},
 			{
 				"box": {
+					"id": "obj-17",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						30.0,
+						120.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-18",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						30.0,
+						150.0,
+						145.0,
+						22.0
+					],
+					"text": "prepend param src_mode"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-20a",
 					"maxclass": "newobj",
 					"numinlets": 0,
@@ -935,7 +972,7 @@
 						""
 					],
 					"patching_rect": [
-						30.0,
+						130.0,
 						120.0,
 						50.0,
 						22.0
@@ -3082,6 +3119,42 @@
 				"patchline": {
 					"source": [
 						"obj-3",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						1
+					],
+					"destination": [
+						"obj-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-18",
 						0
 					],
 					"destination": [
