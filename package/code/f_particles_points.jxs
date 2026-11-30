@@ -1,0 +1,55 @@
+<jittershader name="f_particles_points">
+	<description>f_particles spike (ideas/f_particles_spike.md, T2.2): one point per particle, placed where the STATE texture says. A scratch shader for the scatter cost and parity bench, derived from f_caustic_sheets.jxs (the same snapped point and tent fragment program); not a module.</description>
+	<param name="tex0" type="int" default="0" />
+	<param name="weight" type="float" default="1.0" />
+	<param name="res" type="float" default="1024.0" />
+	<param name="n" type="float" default="256.0" />
+	<language name="glsl" version="1.2">
+		<bind param="tex0" program="vp" />
+		<bind param="weight" program="vp" />
+		<bind param="res" program="vp" />
+		<bind param="n" program="vp" />
+		<program name="vp" type="vertex">
+<![CDATA[
+#version 120
+
+uniform sampler2D tex0;   // the particle state: n x n texels, R,G = position in [0, 1), periodic
+uniform float weight;     // intensity per splat
+uniform float res;        // capture size in pixels (square)
+uniform float n;          // state (and lattice) size in texels
+
+varying vec4 col;
+varying vec2 ppx;         // the point's exact position in window pixels
+
+void main(void)
+{
+	// the plane gridshape spans [-1, 1] with n vertices per side, so the lattice point of index i has u = i / (n - 1):
+	// recover the integer index, then read the state at that texel's CENTER (a linear fetch at a texel center returns the texel)
+	vec2 u = gl_Vertex.xy * 0.5 + 0.5;
+	vec2 ui = floor(u * (n - 1.0) + 0.5);
+	vec2 uc = (ui + 0.5) / n;
+	vec2 p = texture2D(tex0, uc).xy;                 // the particle's position
+	col = vec4(weight);
+	ppx = p * res;
+	vec2 xs = floor(ppx + 0.5) / res;                // nearest pixel corner: a size-2 point there covers its four neighbors
+	gl_Position = vec4(xs * 2.0 - 1.0, 0.0, 1.0);    // straight to clip space: no camera involved
+}
+]]>
+		</program>
+		<program name="fp" type="fragment">
+<![CDATA[
+#version 120
+
+varying vec4 col;
+varying vec2 ppx;
+
+void main(void)
+{
+	// tent weights from the point's UNsnapped position, as in f_caustic_sheets.jxs
+	vec2 t = max(vec2(0.0), vec2(1.0) - abs(gl_FragCoord.xy - ppx));
+	gl_FragColor = col * (t.x * t.y);
+}
+]]>
+		</program>
+	</language>
+</jittershader>
