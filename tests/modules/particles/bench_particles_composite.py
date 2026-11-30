@@ -49,14 +49,14 @@ def capture_dots(seed=2):
     return c
 
 
-def field():
-    f = np.zeros((N, N, 4), F32)
+def field(n=N):
+    f = np.zeros((n, n, 4), F32)
     f[..., 0], f[..., 1], f[..., 3] = 0.6, 0.5, 1
     return f
 
 
-def source():
-    s = np.zeros((N, N, 4), F32)
+def source(n=N):
+    s = np.zeros((n, n, 4), F32)
     s[..., 3] = 1
     return s
 
@@ -71,7 +71,7 @@ def bilinear_clamp(img, cu, cv):
     return (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty
 
 
-def mirror_layer(cap_r, size, gain=1.0, expo=0.7, n=N, hardness=1.0, thresh=0.0):
+def mirror_layer(cap_r, size, gain=1.0, expo=0.7, n=CAP, hardness=1.0, thresh=0.0):
     j, i = np.mgrid[0:n, 0:n]
     u, v = (i + 0.5) / n, (j + 0.5) / n
     rr = int(np.floor(size + 0.5))
@@ -89,7 +89,7 @@ def mirror_layer(cap_r, size, gain=1.0, expo=0.7, n=N, hardness=1.0, thresh=0.0)
 
 
 def run_one(code, cap, params, dim=(N, N), src=None, fld=None):
-    out, r = bc.run_pass(code, [source() if src is None else src, cap, field() if fld is None else fld], dim=dim, params=params, timeout_ms=30000, all_outputs=True)
+    out, r = bc.run_pass(code, [source(dim[0]) if src is None else src, cap, field(dim[0]) if fld is None else fld], dim=dim, params=params, timeout_ms=30000, all_outputs=True)
     if r["status"] != "ok" or out is None:
         raise AssertionError(f"pass failed: {r['status']} {r['errors']} ({r['job_dir']})")
     return out
@@ -98,13 +98,27 @@ def run_one(code, cap, params, dim=(N, N), src=None, fld=None):
 def test_size_mirror():
     cap = capture_dots()
     for size in (0, 1, 2, 3, 4):
-        out = run_one(CODE, cap, pinned(size))
+        out = run_one(CODE, cap, pinned(size), dim=(CAP, CAP))        # the render size EQUALS the capture size, so every tap lands on a texel center and the bilinear mirror applies
         got = out[1][..., 0].astype(np.float64)
         ref = mirror_layer(cap[..., 0], size)
         e = np.abs(got - ref)
         note(f"size {size}: layer max error / mean error / lit pixels (layer > 0.05)", f"{e.max():.2e} / {e.mean():.2e} / {int((got > 0.05).sum())} (mirror {int((ref > 0.05).sum())})")
         check(f"size {size}: layer against the mirror, mean abs error", float(e.mean()), 1e-3)
-        check(f"size {size}: layer against the mirror, max abs error (8-bit bilinear weights on a sparse capture)", float(e.max()), 2e-2)
+        check(f"size {size}: layer against the mirror, max abs error (render size = capture size)", float(e.max()), 2e-3)
+
+
+def test_minified_capture_loses_dots():
+    """RECORD (first run, tests/logs/20261129-203003-bench.log): rendering 1024 capture pixels into 640 output pixels, the GPU's sample() lit 54 pixels where a bilinear
+    mirror predicts 239 for 150 single-pixel dots: under minification the read is nearest-like and single dots fall between the samples (jit-gen-codebox rule 9, minifying).
+    A Size of 1 or more widens each dot past the sample spacing; at Size 0 and a render size under the capture size, sparse particles flicker."""
+    cap = capture_dots()
+    out = run_one(CODE, cap, pinned(0))
+    got = (out[1][..., 0] > 0.05).sum()
+    ref = (mirror_layer(cap[..., 0], 0, n=N) > 0.05).sum()
+    out1 = run_one(CODE, cap, pinned(1))
+    got1 = (out1[1][..., 0] > 0.05).sum()
+    note("lit pixels at 640 (capture 1024), 150 dots: size 0 GPU / bilinear mirror; size 1 GPU", f"{int(got)} / {int(ref)}; {int(got1)}")
+    check("size 1 lights at least as many pixels as size 0 (it widens dots past the sample spacing)", 0.0 if got1 >= got else 1.0, 0.0)
 
 
 def test_geometry():
@@ -130,7 +144,8 @@ def test_no_wrap():
     cap[:6, :6, 0] = 2000.0                       # the capture's first rows are the TOP of the layer after the 1 - v read: the far corner is the opposite one
     out = run_one(CODE, cap, pinned(4))
     got = out[1][..., 0]
-    check("the corner opposite a corner dot stays dark (max layer in the far 40 x 40 corner)", float(max(got[-40:, -40:].max(), got[:40, -40:].max(), got[-40:, :40].max())), 1e-3)
+    check("the other three corners stay dark (the dot is at the bottom-left after the 1 - v read; clamp, not wrap)", float(max(got[-40:, -40:].max(), got[:40, -40:].max(), got[:40, :40].max())), 1e-3)
+    check("the dot's own corner is lit (the test is not vacuous)", 0.0 if got[-40:, :40].max() > 0.5 else 1.0, 0.0)
 
 
 def amplify(code):
@@ -183,35 +198,35 @@ def test_cost_report():
 def test_hardness_and_threshold_match_the_mirror():
     cap = capture_dots()
     for size, hard, thr in ((2, 1.0, 0.3), (3, 0.0, 0.0), (3, 0.5, 0.2), (4, 0.25, 0.5)):
-        out = run_one(CODE, cap, pinned(size, hardness=hard, thresh=thr))
+        out = run_one(CODE, cap, pinned(size, hardness=hard, thresh=thr), dim=(CAP, CAP))
         got = out[1][..., 0].astype(np.float64)
         ref = mirror_layer(cap[..., 0], size, hardness=hard, thresh=thr)
         e = np.abs(got - ref)
         note(f"size {size} hardness {hard} thresh {thr}: max / mean error", f"{e.max():.2e} / {e.mean():.2e}")
         check(f"size {size} hardness {hard} thresh {thr}: mean abs error against the mirror", float(e.mean()), 1e-3)
-        check(f"size {size} hardness {hard} thresh {thr}: max abs error (8-bit bilinear weights)", float(e.max()), 2e-2)
+        check(f"size {size} hardness {hard} thresh {thr}: max abs error (render size = capture size)", float(e.max()), 2e-3)
 
 
 def test_threshold_removes_the_faint_and_keeps_the_strong():
     cap = np.zeros((CAP, CAP, 4), F32)
     cap[..., 3] = 1
-    cap[300, 300, 0] = 1.0          # a faint dot: v = 1 * 1/16, layer about 0.18
-    cap[700, 700, 0] = 2000.0       # a strong pile: layer about 1
+    cap[298:303, 298:303, 0] = 1.0          # a faint 5 x 5 blob (a blob, not a dot, so the minified read cannot skip it): v = 1/16, layer about 0.18
+    cap[698:703, 698:703, 0] = 2000.0       # a strong pile: layer about 1
     lo = run_one(CODE, cap, pinned(0, thresh=0.0))[1][..., 0]
     hi = run_one(CODE, cap, pinned(0, thresh=0.5))[1][..., 0]
-    check("thresh 0: the faint dot is visible (max near it above 0.05)", 0.0 if lo[170:200, 170:200].max() > 0.05 else 1.0, 0.0)
-    check("thresh 0.5: the faint dot is gone (max near it)", float(hi[170:200, 170:200].max()), 1e-3)
-    check("thresh 0.5: the strong pile is still near 1 (min of the shortfall)", 0.0 if hi[420:450, 420:450].max() > 0.9 else 1.0, 0.0)
+    check("thresh 0: the faint dot is visible (max near it above 0.05)", 0.0 if lo[440:465, 175:200].max() > 0.05 else 1.0, 0.0)
+    check("thresh 0.5: the faint dot is gone (max near it)", float(hi[440:465, 175:200].max()), 1e-3)
+    check("thresh 0.5: the strong pile is still near 1 (min of the shortfall)", 0.0 if hi[190:215, 425:450].max() > 0.9 else 1.0, 0.0)
 
 
 def test_hardness_softens_the_rim():
     cap = np.zeros((CAP, CAP, 4), F32)
     cap[..., 3] = 1
-    cap[512, 512, 0] = 1000.0
-    hard = run_one(CODE, cap, pinned(4, hardness=1.0))[1][..., 0]
-    soft = run_one(CODE, cap, pinned(4, hardness=0.0))[1][..., 0]
-    check("a hard disk lights at least as many pixels above 0.9 as a soft one, strictly more", 0.0 if (hard > 0.9).sum() > (soft > 0.9).sum() else 1.0, 0.0)
-    note("pixels above 0.9: hard / soft", f"{int((hard > 0.9).sum())} / {int((soft > 0.9).sum())}")
+    cap[512, 512, 0] = 40.0          # v = 2.5, layer 0.79 at full weight; a soft rim weight below about 0.4 drops under 0.3 (a dot of 1000 saturates everywhere and hid the difference)
+    hard = run_one(CODE, cap, pinned(4, hardness=1.0), dim=(CAP, CAP))[1][..., 0]
+    soft = run_one(CODE, cap, pinned(4, hardness=0.0), dim=(CAP, CAP))[1][..., 0]
+    check("a hard disk lights strictly more pixels above 0.6 than a soft one", 0.0 if (hard > 0.6).sum() > (soft > 0.6).sum() else 1.0, 0.0)
+    note("pixels above 0.6: hard / soft", f"{int((hard > 0.6).sum())} / {int((soft > 0.6).sum())}")
 
 
 if __name__ == "__main__":
