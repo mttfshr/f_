@@ -66,6 +66,7 @@ DATA = {
     "bench_cores_count": _MACHINERY + ["src/f_cores/codebox_*.gen", "tests/modules/cores/cores_count_mirror.py", "tests/modules/cores/cores_mirror.py"],
     "bench_cores_count_cost": _MACHINERY + ["src/f_cores/codebox_*.gen"],
     "bench_cores_count_cost_amp": _MACHINERY + ["src/f_cores/codebox_*.gen"],
+    "bench_particles_spike": _MACHINERY + ["tests/records/codebox_particles_spike.gen", "tests/records/particles_mirror.py"],
     "bench_cgl": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_cgl_cost": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_vf_advect": _MACHINERY + ["src/f_vf_advect/codebox_advect.gen"],
