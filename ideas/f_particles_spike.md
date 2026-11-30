@@ -2,7 +2,7 @@
 
 _Working name `f_particles` (plain words; the name is Matt's call, gate D1 below)._
 
-_Status: 🔵 spike plan, written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
+_Status: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, tier 1 not started; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
 
 ## The question
 
@@ -73,6 +73,10 @@ State: one float32 texture, N×N texels, one particle per texel, R,G = position 
 - **D5 Path and draw.** Lean to measure both before choosing: the GPU state with the `f_caustic` scatter (it exists and is measured) and the CPU Jitter chain (`jit.p.shiva`, `jit.repos`, `jit.op`, `jit.gl.mesh`; extant objects, nothing measured). A gather-only draw (each pixel searches nearby particles) has no precedent here.
 - **D6 Tiers.** Lean tier 1 now; tier 2 only if stop rules 1 to 3 pass; tier 3 is Matt's.
 - **D7 Stop rules.** Lean as written; Matt may move the 0.8 and 4 ms picks.
+
+## Decisions
+
+**Matt, 2026-11-29 (chat: "Accept all"): D1 to D7 as leaned.** Working name `f_particles` (`f_sand` if Chladni-only); one general module; a new `f_chladni` outlet only after tier 1 confirms the sign is missing; fixed N×N state; measure both the GPU scatter and the CPU Jitter chain before choosing a path; tier 1 NumPy next, tier 2 only if stop rules 1 to 3 pass; stop-rule numbers as written.
 
 ## Gate
 
