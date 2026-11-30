@@ -101,9 +101,9 @@ def build():
     ln += [line(20, 0, 21, 0), line(21, 1, 22, 0), line(22, 0, 23, 0), line(23, 0, 24, 0), line(21, 0, 24, 0), line(24, 0, UPDATE, 2)]
     # --- reset (f_cgl's pattern): button / `reset` message / load -> reset_gate 1 for three draws -> 0 ------------
     b += [box(30, "button", [30, 300, 24, 24], numinlets=1, numoutlets=1, outlettype=["bang"], presentation=1,
-              presentation_rect=[150.0, 96.0, 28.0, 28.0], varname="reset_button", hint="Return every particle to its seed position"),
+              presentation_rect=[152.0, 164.0, 28.0, 28.0], varname="reset_button", hint="Return every particle to its seed position"),
           box(31, "comment", [30, 326, 50, 18], fontname="Ableton Sans Light", fontsize=9.5, numinlets=1, numoutlets=0, presentation=1,
-              presentation_rect=[139.0, 78.0, 50.0, 18.0], text="Reset", textjustification=1, varname="lbl_reset"),
+              presentation_rect=[141.0, 146.0, 50.0, 18.0], text="Reset", textjustification=1, varname="lbl_reset"),
           obj(32, "t b b", 1, 2, [30, 360, 40, 22], ["bang", "bang"]),
           obj(33, "loadbang", 1, 1, [120, 300, 60, 22], ["bang"]),
           obj(34, "delay 400", 2, 1, [120, 330, 60, 22], ["bang"]),

@@ -39,7 +39,7 @@ patcher = {
     },
 
     "presentation_width":  200,
-    "presentation_height": 140,
+    "presentation_height": 200,   # three rows: dials, numboxes, then Push and Reset (the menu sat below a 140 px panel)
 
     # comp is listed first (primary, obj-5); the supports follow in chain order: update obj-50, pass obj-51 (build/spec.md)
     "pix_chain": [
