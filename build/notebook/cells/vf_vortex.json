@@ -69,5 +69,5 @@
     "`display gain` brightens the color mapping of the field only (the field is untouched).",
     "No inputs: this cell renders its own fixed-point field (the module's control inlet only)."
   ],
-  "status": "proposed"
+  "status": "seen"
 }
