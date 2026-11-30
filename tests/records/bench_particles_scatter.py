@@ -53,8 +53,9 @@ def load(n, kind):
     return np.load(p)
 
 
-def tokens(w, r, n, k):
-    return [["weight", float(w)], ["r", int(r)], ["k", int(k)], ["n", int(n)]]       # n LAST: the lattice is built once
+def tokens(w, r, n, k, ry=None):
+    # ry (capture height) goes BEFORE r so the pak's hot side fires once with both; ry defaults to r (a square capture)
+    return [["weight", float(w)], ["ry", int(r if ry is None else ry)], ["r", int(r)], ["k", int(k)], ["n", int(n)]]       # n LAST: the lattice is built once
 
 
 def capture(state, w=1.0, r=R, k=1, module=None, warmup=40):
@@ -142,11 +143,11 @@ def test_tier1_share():
     check("capture share against the tier 1 share (difference)", abs(share - meta["256_c400"]["share_near"]), 0.02)
 
 
-def slope(n, kind, r=R):
+def slope(n, kind, r=R, ry=None):
     state, mod = load(n, kind), MODULE[n]
     pts = []
     for k in KS[n]:
-        ms = cr.period_ms([state], tokens(1.0, r, n, k), mod, n_out=1)
+        ms = cr.period_ms([state], tokens(1.0, r, n, k, ry), mod, n_out=1)
         assert 5.0 < ms < 2000.0, f"invalid frame period {ms:.1f} ms (a stalled bench?)"
         pts.append((k, ms))
         above = [p for p in pts if p[1] > 1.1 * cr.CAP_MS]
@@ -159,6 +160,15 @@ def slope(n, kind, r=R):
         return float(np.polyfit(x, y, 1)[0]), pts, True
     k, ms = pts[-1]
     return ms / k, pts, False
+
+
+def test_cost_render_size():
+    """T2.2 follow-up (2026-11-29): the scatter into a RENDER-SIZE capture, 1920 x 1080 (the shipped module's capture follows the render size)."""
+    for kind in ("u0", "c400"):
+        ms, pts, resolved = slope(512, kind, r=1920, ry=1080)
+        tag = "resolved" if resolved else "UPPER BOUND (every period at or under the 1.1 x cap; period / K at the largest K)"
+        note(f"scatter N = 262144 {kind}, capture 1920 x 1080", f"{ms:.3f} ms per scatter ({tag}); (K, period ms) {[(k, round(m, 2)) for k, m in pts]}")
+    check("ran", 1, 1)
 
 
 def test_cost_report():
