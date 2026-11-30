@@ -135,7 +135,7 @@ Do not build a peaks detector from candidates A or B. If Matt wants droplets as 
 | D2 (16) | 0.09 | 0.94 | 1.00 | 40, 57 |
 | D1 (5) | 0.08 | 1.00 | 1.00 | 41, 58 |
 | STIR (17) | 0.09 | 0.57 | 0.59 | 30, 50 |
-| LAB (6, labyrinth) | 0.03 | 0.50 | 0.75 (σ2), 0.86 (σ2 d4 row: 0.75 to 0.86 across σ) | 63, 97 |
+| LAB (6, labyrinth) | 0.03 | 0.50 | 0.75 | 63, 97 |
 
 - **Compared with the blur-only candidate B (E2 0.92; D2 0.39; STIR 0.52; D1 0.19; LAB 0.05), C reaches about 0.9 or better on E2, D2 and D1, the three configs with compact droplets.** The depth of a blob has one clear maximum where a clamped plateau has none, so a modest σ (1 to 2 texels) is enough, and it does not need to track the droplet radius. On STIR (droplets pulled into elongated shapes by the flow) and LAB (arms of a labyrinth) it does not reach 0.9: a long arm has a ridge of depth, with several maxima. *(Few objects in D1, D2, LAB; the same sample caveat as above.)*
 - **Prominence p 0.5 in depth units fails** (it removes the real peaks: recall 0 to 0.33). Use the blur, not p.
