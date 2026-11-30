@@ -1,6 +1,6 @@
 # f_particles
 
-**Name:** `f_particles`, a working name (README row and menu entry provisional, `G-menu`).
+**Name:** `f_particles` (final, Matt 2026-11-29; the menu entry is still provisional, `G-menu`).
 
 **Type:** Dual-mode processor with a stateful layer. Two texture inlets (source; field), two texture outlets (composite; density layer). Three `jit.gl.pix` stages (`update`, `pass`, `comp`), a points mesh drawing into a float32 `jit.gl.node` capture, a seed loader and a reset network (the raw layer).
 **Status:** Built 2026-11-29. Update stage bench 14/14, functional module bench 6/6, composite bench 10/10 (three rows rerun alone), scatter record 8/8, contract bench 2/2 (the last run after the panel and inlet changes: `tests/logs/20261129-222948-bench.log`). Matt looked live: "much better" (round dots, Inertia), then the panel and both inlets passed (2026-11-29); defaults confirmed ("Defaults are fine"). Not looked at live: two instances in one patch (`demo_particles` built offline 2026-11-29, not opened in Max). Not done: the helpfile and demo looks in Max, preflight Part 2b.
@@ -78,9 +78,9 @@ Internal, never set by hand: `fw`, `fh` (render size), `rphase`, `roff`, `reset_
 - **A black field is not neutral.** Plugged-in black reads as a full -1 vecfield in Field mode; the layer is silenced by the guard, but the hidden state still drifts.
 - **Capture memory.** A render-size float32 capture is about 133 MB at 3840 x 2160 (inferred from size, not measured).
 - **Two instances in one patch:** not checked.
-- **Seed loader:** it uses the builder's `static` mechanism, marked unverified in Max in `build/build_patcher.py`; it worked in the benches and live.
+- **Seed loader:** it uses the builder's `static` mechanism (a texture read from a shipped file at load); it worked in the benches and live, and Matt called it verified (2026-11-29).
 - **No identity or events:** no per-particle color or age, no collisions, no count outlet (that is `f_cores`), positions wrap.
-- **Cost, 1920 x 1080, 262,144 particles, converged, Descend** (ms per frame; amplified method, upper bounds where marked): update 0.19 (Field 0.04; 0.75 at 1,048,576), scatter at most 1.67 (1024 capture 1.68, uniform at most 1.12), composite 0.04 / 0.33 / 0.91 / 1.75 at Size 0 / 1 / 2 / 3; Size 4 timed out twice, about 2.9 inferred. Sum about 2.2 at Size 1 and 3.6 at Size 3; Size 4 about 4.8 (inferred) is over the 4 ms budget (SC-004). Logs in tasks.md "Cost at a render-size capture".
+- **Cost, 1920 x 1080, 262,144 particles, converged, Descend** (ms per frame; amplified method, upper bounds where marked): update 0.19 (Field 0.04; 0.75 at 1,048,576), scatter at most 1.67 (1024 capture 1.68, uniform at most 1.12), composite 0.04 / 0.33 / 0.91 / 1.75 at Size 0 / 1 / 2 / 3; Size 4 was not measured (the job times out; Matt: ignore it, 2026-11-29). Sum about 2.2 at Size 1 and 3.6 at Size 3 (SC-004 budget 4 ms). Logs in tasks.md "Cost at a render-size capture".
 
 ---
 

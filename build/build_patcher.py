@@ -803,8 +803,8 @@ def mod_instate_obj_id(i):
 # from a file shipped with the package (in package/media/, found by name on Max's search path) instead of from an outer inlet.
 # The entry gets no outer inlet and no vs_inState; at load, loadbang -> t b b reads the file into a jit.matrix (right outlet:
 # `read <file>, bang`), the matrix goes into a jit.gl.texture, then the left outlet bangs the texture so it sends its name to the
-# pix inlet.  NOT YET VERIFIED IN MAX (inferred): that the texture's name reaches the pix when the GL context does not exist
-# yet at load, and that the texture keeps its data across a context rebuild.
+# pix inlet.  VERIFIED IN MAX by Matt's word (2026-11-29, f_particles seed texture, worked live and in the benches); not separately tested:
+# that the texture's name reaches the pix when the GL context does not exist yet at load, and that it keeps its data across a context rebuild.
 STATIC_KEYS = {"file", "planes", "type", "dim"}
 
 
