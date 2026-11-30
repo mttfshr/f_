@@ -4131,7 +4131,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29, name provisional",
+									"text": "⚠ Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,

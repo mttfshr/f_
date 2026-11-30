@@ -93,7 +93,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_caustic` | Optical caustic -- GPU forward scatter forming folded sheets; composited / isolated outlets |
-| `f_particles` | ⚠ Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29, name provisional |
+| `f_particles` | ⚠ Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
 | `f_vf_advect` | Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable |
 | `f_vf_chroma` | Vecfield-driven chromatic aberration -- rainbow streak along field direction; composite / isolated outlets |
 | `f_vf_glow` | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets |
