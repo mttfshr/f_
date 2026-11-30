@@ -32,7 +32,7 @@ Param fh(256.0);
 Param nstate(512.0);
 Param push_mode(0.0);
 Param speed_pct(0.15);
-Param inertia(0.7);
+Param inertia(0.85);
 Param respawn_pct(0.0);
 Param rphase(0.0);
 Param roff(0.0);
