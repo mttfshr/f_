@@ -99,8 +99,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 7,
+					"numoutlets": 8,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -112,10 +113,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						511.0,
+						583.0,
 						22.0
 					],
-					"text": "route speed_pct respawn_pct gain expo mix_pct push_mode reset"
+					"text": "route speed_pct respawn_pct gain expo mix_pct size push_mode reset"
 				}
 			},
 			{
@@ -202,7 +203,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added\n// to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.\n//\n// Inlet 1 = the source texture (any size; read with sample(), so the output follows the RENDER size, not the source).\n// Inlet 2 = the float32 capture of the scatter: square, fixed size, HDR; R = how many particles (times the splat weight) landed in each pixel. Read with\n//           sample(), which upscales it bilinearly to the output size.\n// Inlet 3 = the field, read ONLY by the unconnected-field guard (R + G at four fixed points sum to 0 when the inlet is empty: a black texture).\n//\n// First outlet  = composite: mix(source, clamp(source + layer, 0, 1), mix_pct / 100)\n// Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere\n// Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).\n//\n// The exposure: v = count * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).\n// A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds\n// thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).\n\ntm(v, ex) {\n    t = v / (1.0 + v);\n    return pow(t, ex);\n}\n\nParam gain(1.0);\nParam mix_pct(100.0);\nParam expo(0.7);\nParam bypass_gate(0.0);\n\nk_dens = 0.0625;\nuv = norm;\n\nfsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y\n     + sample(in3, vec(0.75, 0.25)).x + sample(in3, vec(0.75, 0.25)).y\n     + sample(in3, vec(0.25, 0.75)).x + sample(in3, vec(0.25, 0.75)).y\n     + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;\npresent = switch(fsum > 0.0, 1.0, 0.0);\n\n// The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of\n// this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.\ndens = sample(in2, vec(uv.x, 1.0 - uv.y)).x * gain * k_dens;\nlay = clamp(tm(dens, expo) * present, 0.0, 1.0);\nlayer_out = vec(lay, lay, lay, 1.0);\n\nsrc_r = sample(in1, uv).x;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\n\ncomposite = vec(clamp(src_r + lay, 0.0, 1.0),\n                clamp(src_g + lay, 0.0, 1.0),\n                clamp(src_b + lay, 0.0, 1.0),\n                1.0);\n\nsource_pass = vec(src_r, src_g, src_b, 1.0);\n\nwet = mix(source_pass, composite, mix_pct / 100.0);\nout1 = mix(wet, source_pass, bypass_gate);\nout2 = mix(layer_out, source_pass, bypass_gate);\n",
+									"code": "// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added\n// to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.\n//\n// Inlet 1 = the source texture (any size; read with sample(), so the output follows the RENDER size, not the source).\n// Inlet 2 = the float32 capture of the scatter: square, fixed size, HDR; R = how many particles (times the splat weight) landed in each pixel. Read with\n//           sample(), which upscales it bilinearly to the output size.\n// Inlet 3 = the field, read ONLY by the unconnected-field guard (R + G at four fixed points sum to 0 when the inlet is empty: a black texture).\n//\n// First outlet  = composite: mix(source, clamp(source + layer, 0, 1), mix_pct / 100)\n// Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere\n// Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).\n//\n// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).\n// A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds\n// thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).\n\ntm(v, ex) {\n    t = v / (1.0 + v);\n    return pow(t, ex);\n}\n\nParam gain(1.0);\nParam mix_pct(100.0);\nParam expo(0.7);\nParam size(1.0);\nParam bypass_gate(0.0);\n\nk_dens = 0.0625;\nuv = norm;\n\nfsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y\n     + sample(in3, vec(0.75, 0.25)).x + sample(in3, vec(0.75, 0.25)).y\n     + sample(in3, vec(0.25, 0.75)).x + sample(in3, vec(0.25, 0.75)).y\n     + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;\npresent = switch(fsum > 0.0, 1.0, 0.0);\n\n// The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of\n// this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.\n// Size (spec follow-up, Matt 2026-11-29: \"composite dilation, crisp\"): the density is grown by a disk of radius `size` capture pixels (a max filter, so a dot keeps its brightness\n// and gets bigger; 0 is the undilated look). The taps are capture pixels (1 / 1024 of the frame), so the grain size is the same fraction of the frame at any render size.\n// Out-of-frame taps clamp, so dots at the edge do not wrap to the other side. The loop counts come from `size`, so size 0 costs one tap.\ncapsz = 1024.0;\nrr = floor(size + 0.5);\nnw = 2.0 * rr + 1.0;\ndmax = 0.0;\n// BEGIN dilate\nfor (jj = 0; jj < nw; jj += 1) {\n    oy = jj - rr;\n    for (ii = 0; ii < nw; ii += 1) {\n        ox = ii - rr;\n        inside = switch(ox * ox + oy * oy <= rr * rr + 0.5, 1.0, 0.0);\n        dmax = max(dmax, inside * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode=\"clamp\").x);\n    }\n}\n// END dilate\ndens = dmax * gain * k_dens;\nlay = clamp(tm(dens, expo) * present, 0.0, 1.0);\nlayer_out = vec(lay, lay, lay, 1.0);\n\nsrc_r = sample(in1, uv).x;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\n\ncomposite = vec(clamp(src_r + lay, 0.0, 1.0),\n                clamp(src_g + lay, 0.0, 1.0),\n                clamp(src_b + lay, 0.0, 1.0),\n                1.0);\n\nsource_pass = vec(src_r, src_g, src_b, 1.0);\n\nwet = mix(source_pass, composite, mix_pct / 100.0);\nout1 = mix(wet, source_pass, bypass_gate);\nout2 = mix(layer_out, source_pass, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1441,59 +1442,54 @@
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.menu",
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient).",
+					"hint": "Grain size: each particle's dot is grown by this many capture pixels (a crisp disk, 1 pixel is 1/1024 of the frame). 0 is the plain dot. Costs output pixels, not particles.",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
-						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_particles_update::push_mode",
+					"param_connect": "#0_particles_comp::size",
 					"parameter_enable": 1,
 					"patching_rect": [
-						390.0,
+						398.0,
 						250.0,
-						60.0,
+						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
-						114.0,
-						45.0,
+						4.0,
+						100.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_enum": [
-								"Field",
-								"Descend"
-							],
 							"parameter_initial": [
-								0.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "push_mode",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "size",
+							"parameter_mmax": 4.0,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "push_mode",
-							"parameter_type": 2,
-							"parameter_unitstyle": 0
+							"parameter_modmode": 3,
+							"parameter_shortname": "size",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "push_mode"
+					"varname": "size"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-36",
 					"maxclass": "attrui",
-					"attr": "push_mode",
+					"attr": "size",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1529,6 +1525,102 @@
 						50.0,
 						18.0
 					],
+					"text": "Size",
+					"textjustification": 1,
+					"varname": "lbl_size"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-38",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient).",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_particles_update::push_mode",
+					"parameter_enable": 1,
+					"patching_rect": [
+						462.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						37.0,
+						114.0,
+						45.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Field",
+								"Descend"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "push_mode",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "push_mode",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "push_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-39",
+					"maxclass": "attrui",
+					"attr": "push_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						467.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						82.0,
+						50.0,
+						18.0
+					],
 					"text": "Push",
 					"textjustification": 1,
 					"varname": "lbl_push_mode"
@@ -1536,7 +1628,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-41",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1564,7 +1656,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-42",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2605,11 +2697,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-38",
+						"obj-41",
 						0
 					],
 					"destination": [
-						"obj-39",
+						"obj-42",
 						0
 					]
 				}
@@ -2617,7 +2709,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-42",
 						0
 					],
 					"destination": [
@@ -2918,6 +3010,42 @@
 				"patchline": {
 					"source": [
 						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
 						0
 					],
 					"destination": [
@@ -3362,7 +3490,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						6
+						7
 					],
 					"destination": [
 						"obj-raw-32",
@@ -3638,6 +3766,11 @@
 				0
 			],
 			"obj-35": [
+				"size",
+				"size",
+				0
+			],
+			"obj-38": [
 				"push_mode",
 				"push_mode",
 				0
