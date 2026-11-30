@@ -102,6 +102,7 @@ CATEGORIES = [
         ("Caustic", "caustic", V),
         ("Chroma", "vf_chroma", V),
         ("Glow", "vf_glow", V),
+        ("Particles", "particles", V),   # placed by Claude 2026-11-29 (spec D9 held by G-menu): takes a field and composites with a source, like Caustic; Matt moves it
         ("Prism", "vf_prism", V),
         ("Resonate", "vf_resonate", V),    # placed by Claude 2026-11-25 (T033); G-menu is Matt's to move
         ("Streak", "vf_streak", V),
