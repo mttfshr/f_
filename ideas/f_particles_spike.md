@@ -2,7 +2,7 @@
 
 _Working name `f_particles` (plain words; the name is Matt's call, gate D1 below)._
 
-_Status: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, **tier 1 (NumPy) run 2026-11-29: no stop rule triggered, cost not measured; tier 2 needs Matt's go**; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
+_Status: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, **tier 1 (NumPy) run 2026-11-29: no stop rule triggered; tier 2: T2.1 and T2.2 run live, GPU path fits the 4 ms budget at 262k particles (about 1.8 ms), T2.3 not run**; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
 
 ## The question
 
@@ -207,6 +207,31 @@ Goal: answer stop rule 3 (ms per frame at 1080p against about 4 ms) for each pat
 - **D12 Capture size.** Lean 1024 x 1024 for the main rows (what `f_caustic` uses) and one 2048 x 2048 row for a 1080p-class capture.
 - **D13 Distributions.** Lean all three (uniform and the converged states at frames 100 and 400), since the pile-up drives cost.
 - **D14 Open `bench_module.maxpat`.** This run needs the module bench instead of `bench.maxpat`; Matt opens it.
+
+### T2.2 result (module bench, run 2026-11-29; Claude, on Matt's go, `bench_module.maxpat` open, Max foreground; `tests/logs/20261129-173908-bench.log`, commit 7c03661)
+
+7 of 7 tests passed. Correctness is clean; cost is resolved for the converged (worst) cases and only bounded for the uniform ones.
+
+**Correctness (all within tolerance, errors far below the 1e-3 borrowed from `f_caustic`)**
+- The shader loads and draws; the capture is 1024x1024 with sum 65,536 for 65,536 particles. Orientation: the matrix is flipped vertically against the framebuffer, and a particle at (0.25, 0.75) lands one pixel from the predicted place.
+- **Energy:** |capture sum minus N| / N is 2e-10 at K = 1 and 1.1e-10 at K = 4 (weight divided by K): every index is drawn once and the copies conserve energy. **N on one pixel:** exact (peak pixel 1024, share outside the 4x4 block 0).
+- **Parity with the NumPy splat mirror:** mean relative error 8e-9 (65k uniform), 2e-8 (262k uniform), **4e-6 (65k converged) and 1.9e-5 (262k converged)**; the converged errors come from additive blend order in float32 where the peak pixel holds 1,095 to 4,498 particles *(inferred from the size and where it appears, not isolated)*.
+- **Tier 1 at the draw level:** 0.975 of the capture's mass lies within 1.5 texels of the nodal lines against 0.980 from the NumPy positions (difference 0.005). The GPU scatter draws what the NumPy model predicted.
+
+**Cost per scatter, by copies** (ms per scatter = the frame period at the largest K over K when that period is above the 16.7 ms pacing, i.e. GPU bound, a slight overestimate; **an upper bound only when the period stayed at the cap**; capture 1024 unless stated). The module bench's pacing hides everything below 16.7 ms, so only one point per row rose above the cap and no slope could be fitted.
+
+| Particles | uniform start | converged, 100 steps | converged, 400 steps |
+|---|---|---|---|
+| 65,536 | at most 0.26 (period 16.4 at K = 64, not GPU bound) | 0.29 (18.8 ms at K = 64, barely above the cap) | **0.42** (26.9 ms at K = 64) |
+| 262,144 | at most 1.03 (16.4 at K = 16) | **1.32** (21.1 at K = 16) | **1.71** (27.3 at K = 16) |
+| 1,048,576 | at most 4.19 (16.8 at K = 4) | not run | not run |
+| 262,144, capture 2048 | at most 1.03 (16.4 at K = 16) | | |
+
+- **The pile-up does cost:** at 262k particles the converged state costs at least 1.3 to 1.7 times the uniform bound, as `f_caustic.md` says (blend contention). The worst case is the one resolved, which is the useful way round.
+- **Roughly linear in count** at fixed distribution: 0.42 ms at 65k and 1.71 ms at 262k for converged-400 (4.1 times the cost for 4 times the particles).
+- **Capture size:** 2048 gave the same upper bound as 1024 at 262k uniform (not resolved, so no claim beyond "no sign it is dearer").
+- **Against `f_caustic`:** about 5 ms per million points at the uniform bound agrees with its 21 to 23 ms for 4.2 million points.
+- **Not measured:** 1M particles when converged (the state generator only made the uniform 1M start; the 1M converged cost is probably several ms *(inferred from the converged to uniform ratio at 262k)*), the composite (tone curve) pass, and the whole loop (update, scatter, composite) as one scene.
 
 ### T2.3 The CPU Jitter chain (the comparison)
 - Contents: a `jit.matrix` of particles (N x 1, float32, planes for x, y), `jit.repos` to gather the field at the particle positions (field = a 256² matrix, standing in for the asyncread readback), `jit.op` to push and wrap, optionally `jit.p.shiva` and `jit.p.bounds` for spawn and limits, and `jit.gl.mesh` to draw.
