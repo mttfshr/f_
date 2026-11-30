@@ -73,6 +73,8 @@ def test_the_capture_follows_the_render_size():
     check("`dim $1 $2` reaches the capture node", float(("obj-raw-62", 0, "obj-raw-6", 0) in have), 1.0)
     check("resx and resy reach the shader", float(("obj-raw-64", 0, "obj-raw-7", 0) in have and ("obj-raw-65", 0, "obj-raw-7", 0) in have), 1.0)
     check("capw and caph reach the composite", float(("obj-raw-66", 0, ps.COMP, 0) in have and ("obj-raw-67", 0, ps.COMP, 0) in have), 1.0)
+    into_node = sorted(l["source"][0] for l in LINES if l["destination"][0] == "obj-raw-6" and l["destination"][1] == 0)
+    check("only the render-size broadcast sets the capture node (an init dim after it left the capture square and drew no particles, 2026-11-29)", float(into_node == ["obj-raw-62"]), 1.0)
     comp = (REPO / "src" / "f_particles" / "codebox_composite.gen").read_text()
     check("the composite declares capw and caph", float("Param capw(" in comp and "Param caph(" in comp), 1.0)
     shader = (REPO / "package" / "code" / "f_particles_points.jxs").read_text()

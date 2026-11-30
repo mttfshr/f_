@@ -67,7 +67,6 @@ def build():
           obj(12, "t b b b b b b", 1, 6, [640, 760, 100, 22], ["bang"] * 6),
           msg(13, "param weight 1", [640, 800, 90, 22]),
           msg(15, f"param n {N_STATE}", [840, 800, 90, 22]),
-          msg(16, f"dim {CAPTURE} {CAPTURE}", [940, 800, 90, 22]),
           msg(17, f"dim {N_STATE} {N_STATE}, bang", [1040, 800, 110, 22]),
           msg(18, f"param nstate {N_STATE}", [1160, 800, 110, 22])]
     ln += [line(UPDATE, 0, 1, 0),                      # the update stage's new state -> the adapter slab
@@ -78,7 +77,8 @@ def build():
            line(10, 0, 11, 0), line(11, 0, 12, 0),
            line(12, 5, 18, 0), line(18, 0, UPDATE, 0),         # the state size, the first message after the delay
            line(12, 4, 13, 0), line(13, 0, 7, 0), line(12, 2, 15, 0), line(15, 0, 7, 0),
-           line(12, 1, 16, 0), line(16, 0, 6, 0), line(12, 0, 17, 0), line(17, 0, 8, 0)]    # the lattice message goes out LAST (the left outlet)
+           line(12, 0, 17, 0), line(17, 0, 8, 0)]    # the lattice message goes out LAST (the left outlet); no init `dim` for the capture: the render-size broadcast sets it
+    # (an init `dim 1024 1024` after the broadcast reset the capture to a square while the shader kept the render size: no particles, 2026-11-29)
     # --- the capture follows the RENDER size (Matt, 2026-11-29: the dots were stretched sideways at 16:9 because the capture was a fixed square): `dim W H` from Vsynth
     #     sets the node's size, the shader's resx / resy and the composite's capw / caph (its dilation taps are one capture pixel).
     b += [obj(60, "r dim", 0, 1, [400, 600, 40, 22], ["dim"]),
