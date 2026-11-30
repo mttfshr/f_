@@ -1,0 +1,25 @@
+{
+  "id": "cgl",
+  "title": "f_cgl: complex Ginzburg-Landau (NumPy mirror)",
+  "module": "f_cgl",
+  "class": "S",
+  "adapter": "cgl.py",
+  "size": 256,
+  "params": {
+    "c1": {"label": "c1", "default": 2.0, "min": -3.0, "max": 3.0, "step": 0.05},
+    "eps": {"label": "eps", "default": -1.0, "min": -3.0, "max": 1.0, "step": 0.05},
+    "rate": {"label": "rate", "default": 0.1, "min": 0.01, "max": 0.3, "step": 0.01}
+  },
+  "fixed": {"L": 200.0},
+  "inputs": null,
+  "reseed": true,
+  "note": "f_cgl",
+  "reference": "f_cgl",
+  "blurb": "A complex Ginzburg-Landau generator: a field of swirling phase that never settles.",
+  "controls": [
+    "`c1` and `eps` pick the regime (`c3` is derived from them, clamped to [-3, 2]).",
+    "`rate` is the time step per frame.",
+    "Reseed starts again from new noise."
+  ],
+  "status": "proposed"
+}

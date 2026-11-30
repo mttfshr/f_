@@ -15,3 +15,9 @@ Gate: `P-web-shim` in `.specify/gates.md`. Decisions (Matt, 2026-11-29): Pyodide
 ## Styling conventions (Matt, in chat, 2026-11-29; applied in `docs/.vitepress/theme/styles/components/f-notebook.css` in mattfisher.io, uncommitted)
 
 Register: technical docs (compact, scannable, tables and code first). Body type: Inter as the site uses. Dark mode: soft gray on charcoal (tokens `--fnb-*`: bg #1f2125, body text #c4c8ce, strong #dcdfe3, muted #8f959d; links the only color in running text). Provenance: minimal (status emoji in the index and the note's own status line; no added chips; the cell keeps its "NumPy mirror, not the Max patch" label). Not yet decided: light mode, mobile, a styling pass for the cell chrome beyond tokens. Matt's feedback so far: wants it easier to read; the contrast was too high.
+
+## Phase 2 (live-cell contract; plan `.specify/notebook/contract.md`)
+
+- [x] T010 Item 1 built 2026-11-30 (Claude, offline code; seen in the built-in browser by Claude, not Matt live): `build/notebook/runtime/{cellrun,sources,viz}.py`, `build/notebook/cells/cgl.{py,json}`, `build/export_notebook.py` reads cell JSONs and computes bundles, generic `worker.js`, `FCell.vue` (choice params, log sliders, input select, buttons, info readout), generated page route `docs/f/cells/[id].md` in mattfisher.io. cgl ran through the generic worker at 126 to 130 fps (256 x 256), Reseed and a slider change raised no error. Differences from phase 1: output now rounds to uint8 (was truncated). Not run: `check_cell.py` (item 2), `vitepress build`, any test.
+- [ ] T011 `check_cell.py` (item 2), ks adapter and Pyodide-in-Node hookup (item 3), brief generator (item 4).
+- Open: the index links `/f/cells/cgl.html`, but cgl is `proposed`, so a production build (which publishes only `seen`) would drop the page and leave a dead link. Matt marks cgl `seen`, or the index link is generated from `cells.json`.

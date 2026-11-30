@@ -9,8 +9,9 @@ Writes to build/notebook_out/ (gitignored; regenerate any time):
     manifest.json       one entry per note: kind, slug, path, title, summary, status_emoji, status_text
     notes/ideas/*.md    copies of the notes
     notes/reference/*.md
-    mirror/*.py         flat, importable bundle for Pyodide: cgl_mirror, gpu_sim, dft_mirror, paths
-    cells.json          cell id -> mirror module, default params, slider ranges, frame function names
+    mirror/*.py         flat, importable bundle for Pyodide: the union of every cell's closure (adapter, mirrors,
+                        tests/lib files, build/notebook/runtime files); see build/notebook/ and .specify/notebook/contract.md
+    cells.json          cell id -> the cell's JSON (build/notebook/cells/<id>.json) plus generated `bundle` (flat file list)
     dashboard.html      the DASHBOARD.html review view (build/generate_dashboard.py, regenerated here), with
                         repo-relative links rewritten: public notes link into /f/, other paths become plain text
 
@@ -36,30 +37,69 @@ SOURCES = [
     ("reference", REPO_ROOT / "docs" / "f-reference"),
 ]
 
-# Flat bundle: the four files cgl_mirror needs. paths.py is imported by dft_mirror and only uses
-# pathlib, so it works as is.
-MIRROR_FILES = [
-    REPO_ROOT / "tests" / "modules" / "cgl" / "cgl_mirror.py",
-    REPO_ROOT / "tests" / "lib" / "gpu_sim.py",
-    REPO_ROOT / "tests" / "lib" / "dft_mirror.py",
-    REPO_ROOT / "tests" / "lib" / "paths.py",
-]
+NB = REPO_ROOT / "build" / "notebook"
+CELLS_DIR = NB / "cells"
+RUNTIME_DIR = NB / "runtime"
+BASE_RUNTIME = ["cellrun", "viz"]  # every cell; sources joins when a cell has inputs
+CELL_STATUSES = ("proposed", "checked", "seen", "parked")
 
-CELLS = {
-    "cgl": {
-        "title": "f_cgl: complex Ginzburg-Landau (NumPy mirror)",
-        "module": "cgl_mirror",
-        "kind": "cgl",
-        "size": 256,
-        "note": "ideas/f_cgl",
-        "params": {
-            "c1": {"default": 2.0, "min": -3.0, "max": 3.0, "step": 0.05},
-            "eps": {"default": -1.0, "min": -3.0, "max": 1.0, "step": 0.05},
-            "rate": {"default": 0.1, "min": 0.01, "max": 0.3, "step": 0.01},
-        },
-        "fixed": {"L": 200.0},
-    },
-}
+
+def file_index():
+    """Module stem -> path for everything a bundle may contain: runtime, adapters, tests/lib, mirrors."""
+    idx = {}
+    for d in [REPO_ROOT / "tests" / "lib", *sorted((REPO_ROOT / "tests" / "modules").glob("*")), RUNTIME_DIR, CELLS_DIR]:
+        if not d.is_dir():
+            continue
+        for p in sorted(d.glob("*.py")):
+            if p.name.startswith(("test_", "bench_")):
+                continue
+            if p.stem in idx and idx[p.stem] != p:
+                raise SystemExit(f"two files named {p.name}: {idx[p.stem]} and {p}")
+            idx[p.stem] = p
+    return idx
+
+
+def imports_of(path):
+    import ast
+    names = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names.update(a.name.split(".")[0] for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            names.add(node.module.split(".")[0])
+    return names
+
+
+def closure(roots, idx):
+    """Transitive imports among files in idx (anything else, such as numpy or math, is not bundled)."""
+    seen, todo = {}, list(roots)
+    while todo:
+        stem = todo.pop()
+        if stem in seen or stem not in idx:
+            continue
+        seen[stem] = idx[stem]
+        todo.extend(imports_of(idx[stem]))
+    return seen
+
+
+def load_cells(idx):
+    """cells.json content: each cells/<id>.json plus a generated flat `bundle`."""
+    cells = {}
+    for jp in sorted(CELLS_DIR.glob("*.json")):
+        c = json.loads(jp.read_text(encoding="utf-8"))
+        if c.get("id") != jp.stem:
+            raise SystemExit(f"{jp.name}: id must equal the file name")
+        if c.get("status") not in CELL_STATUSES:
+            raise SystemExit(f"{jp.name}: status must be one of {CELL_STATUSES}")
+        stem = c["adapter"].rsplit(".", 1)[0]
+        roots = [stem, *BASE_RUNTIME] + (["sources"] if c.get("inputs") else [])
+        kinds = [(c.get("inputs") or {}).get("kind"), ((c.get("inputs") or {}).get("second") or {}).get("kind")]
+        if "tensor" in kinds:
+            roots.append("tf_tensormap_mirror")
+        c["bundle"] = sorted(p.name for p in closure(roots, idx).values())
+        cells[c["id"]] = c
+    return cells
+
 
 EMOJI = "🟢🟡⚪🔵🧰"
 META_START = ("_", "**", "---", "|", "#", ">", "- ", "* ", "```", "<", "1.")
@@ -141,7 +181,13 @@ def dashboard_html(entries):
 
 
 def check():
-    missing = [str(p) for p in MIRROR_FILES if not p.exists()]
+    missing = [str(p) for p in (RUNTIME_DIR / f"{n}.py" for n in [*BASE_RUNTIME, "sources"]) if not p.exists()]
+    idx = file_index()
+    for jp in sorted(CELLS_DIR.glob("*.json")):
+        c = json.loads(jp.read_text(encoding="utf-8"))
+        stem = c["adapter"].rsplit(".", 1)[0]
+        if stem not in idx:
+            missing.append(f"{jp.name}: adapter {c['adapter']} not found")
     for kind, src in SOURCES:
         if not src.is_dir():
             missing.append(str(src))
@@ -164,14 +210,18 @@ def main():
         (OUT / "notes" / kind).mkdir(parents=True)
         for p in sorted(src.glob("*.md")):
             shutil.copyfile(p, OUT / "notes" / kind / p.name)
-    for p in MIRROR_FILES:
-        shutil.copyfile(p, OUT / "mirror" / p.name)
+    idx = file_index()
+    cells = load_cells(idx)
+    names = sorted({n for c in cells.values() for n in c["bundle"]})
+    for stem, p in idx.items():
+        if p.name in names:
+            shutil.copyfile(p, OUT / "mirror" / p.name)
     (OUT / "manifest.json").write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (OUT / "dashboard.html").write_text(dashboard_html(entries), encoding="utf-8")
-    (OUT / "cells.json").write_text(json.dumps(CELLS, indent=1) + "\n", encoding="utf-8")
+    (OUT / "cells.json").write_text(json.dumps(cells, indent=1) + "\n", encoding="utf-8")
     nosum = [e["path"] for e in entries if not e["summary"]]
     print(f"{len(entries)} notes, {sum(1 for e in entries if e['status_emoji'])} with an emoji status, "
-          f"{len(MIRROR_FILES)} mirror files -> {OUT.relative_to(REPO_ROOT)}")
+          f"{len(names)} bundle files, {len(cells)} cells -> {OUT.relative_to(REPO_ROOT)}")
     if nosum:
         print("no summary found:", *nosum, sep="\n  ")
     return 0
