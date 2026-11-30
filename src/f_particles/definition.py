@@ -39,7 +39,7 @@ patcher = {
     },
 
     "presentation_width":  200,
-    "presentation_height": 200,   # three rows: dials, numboxes, then Push and Reset (the menu sat below a 140 px panel)
+    "presentation_height": 160,   # dial row, then two numbox rows; Push is in the title bar
 
     # comp is listed first (primary, obj-5); the supports follow in chain order: update obj-50, pass obj-51 (build/spec.md)
     "pix_chain": [
@@ -114,5 +114,6 @@ patcher = {
 
 
 # BEGIN overrides (build/capture.py rewrites only this block)
-patcher["overrides"] = {}
+# Panel layout (Matt 2026-11-29): dials and Reset on the top row, Push menu in the title bar, two rows of numboxes (4 + 3)
+patcher["overrides"] = {'ease.ctl': {'presentation_rect': [4.0, 100.0, 34.0, 15.0]}, 'ease.label': {'presentation_rect': [-7.5, 82.0, 50.0, 18.0]}, 'gain.ctl': {'presentation_rect': [41.0, 100.0, 34.0, 15.0]}, 'gain.label': {'presentation_rect': [29.5, 82.0, 50.0, 18.0]}, 'expo.ctl': {'presentation_rect': [78.0, 100.0, 34.0, 15.0]}, 'expo.label': {'presentation_rect': [66.5, 82.0, 50.0, 18.0]}, 'mix_pct.ctl': {'presentation_rect': [115.0, 100.0, 34.0, 15.0]}, 'mix_pct.label': {'presentation_rect': [103.5, 82.0, 50.0, 18.0]}, 'size.ctl': {'presentation_rect': [4.0, 136.0, 34.0, 15.0]}, 'size.label': {'presentation_rect': [-7.5, 118.0, 50.0, 18.0]}, 'hardness.ctl': {'presentation_rect': [41.0, 136.0, 34.0, 15.0]}, 'hardness.label': {'presentation_rect': [29.5, 118.0, 50.0, 18.0]}, 'thresh.ctl': {'presentation_rect': [78.0, 136.0, 34.0, 15.0]}, 'thresh.label': {'presentation_rect': [66.5, 118.0, 50.0, 18.0]}, 'push_mode.ctl': {'presentation_rect': [110.0, 3.0, 58.0, 15.0]}, 'push_mode.label': {'presentation': 0}}
 # END overrides
