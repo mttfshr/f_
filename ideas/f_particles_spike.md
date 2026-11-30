@@ -1,5 +1,7 @@
 # f_particles_spike — can a persistent particle layer, pushed by a vecfield and drawn back as a density, run in a Vsynth chain?
 
+_Promoted to a module spec 2026-11-29 (Matt: "Spec the module"): `.specify/f_particles/spec.md`, `plan.md`, `tasks.md`._
+
 _Working name `f_particles` (plain words; the name is Matt's call, gate D1 below)._
 
 _Status: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, **tier 1 (NumPy) run 2026-11-29: no stop rule triggered; tier 2: T2.1 and T2.2 run live, GPU path fits the 4 ms budget at 262k particles (about 1.8 ms), T2.3 not run**; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
