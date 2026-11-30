@@ -10,7 +10,7 @@
 // Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere
 // Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).
 //
-// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).
+// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16 at a 1024 x 1024 capture (scaled by capture area / 1048576 at other sizes), so a pixel holding 16 particles at gain 1 reads v = 1 there (0.62 at expo 0.7).
 // A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds
 // thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).
 
@@ -62,7 +62,9 @@ for (jj = 0; jj < nw; jj += 1) {
     }
 }
 // END dilate
-dens = dmax * gain * k_dens;
+// Size-normalized density (Matt, 2026-11-29): the capture follows the render size, so the same particles land in more or fewer pixels; the count per pixel is scaled by the capture's
+// area over the 1024 x 1024 the exposure was tuned at, so a render of any size reads the same brightness for the same particles per frame.
+dens = dmax * gain * k_dens * (capw * caph) / 1048576.0;
 lay_tm = tm(dens, expo) * present;
 lay = clamp((lay_tm - thresh) / (1.0 - thresh), 0.0, 1.0);
 layer_out = vec(lay, lay, lay, 1.0);

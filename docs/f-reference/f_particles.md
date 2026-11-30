@@ -56,7 +56,7 @@ Panel: dials Speed, Respawn, Inertia and the Reset button on the top row; the Pu
 | `respawn_pct` (Respawn) | dial | 0 to 20 | 0 | Percent of particles moved to a random position each frame. 0 is as sharp as the field allows; 1 percent leaves about two thirds of the sand on the lines (tier 1). |
 | `inertia` (Inertia) | dial | 0 to 0.99 | 0.85 | Each particle's velocity relaxes toward the push: `v = inertia * v + (1 - inertia) * target`. Time constant `1 / (1 - Inertia)` frames. Soft starts and turns; values above about 0.95 overshoot a line and take longer to settle. |
 | `ease` (Ease) | numbox | 0 to 1 | 0.1 | Descend and Ascend: the push shrinks to zero as the scalar nears the attractor level (0 for Descend, 1 for Ascend), within this distance in scalar units. Lowers the residual speed by 2 to 5 times; delays arrival. Field ignores it. |
-| `gain` (Gain) | numbox | 0 to 4 | 1 | Density brightness. |
+| `gain` (Gain) | numbox | 0 to 4 | 1 | Density brightness, the same at any render size (normalized to 1024 x 1024). |
 | `expo` (Expo) | numbox | 0.3 to 1.5 | 0.7 | Exposure curve `(v / (1 + v)) ^ expo`. |
 | `mix_pct` (Mix) | numbox | 0 to 100 | 100 | Source alone (0) to source plus density (100). |
 | `size` (Size) | int numbox | 0 to 4 | 1 | Dot size: the density is grown by a max filter over a disk of this many output pixels. 0 is the plain dot. Costs output pixels, not particles. |
@@ -73,7 +73,7 @@ Internal, never set by hand: `fw`, `fh` (render size), `rphase`, `roff`, `reset_
 ## Notes and limits
 
 - **Descend needs an unclamped scalar.** `f_chladni`'s first outlet is black almost everywhere at its default sharpness (no gradient, so no motion); use its third outlet with Gain 0.5 or lower. At Gain 1 note 60 reaches only 0.88 on the lines because of the clamp (tier 1).
-- **Brightness depends on the render size.** The capture follows the render, so the same particles fall into more or fewer pixels: about 0.4 times the density per pixel at 1920 x 1080 as at a 1024 square. Gain compensates; a size-normalized density is an option, not built.
+- **Brightness is normalized to the render size** (Matt, 2026-11-29): the density is scaled by the capture's area over 1024 x 1024, so the same particles read the same at any render size. Anything tuned before this change at another size reads differently: about 2 times brighter at 1920 x 1080, and 0.4 times at 640 x 640 (inferred from the area ratio, not measured live). Gain still sets the level. Not yet re-benched or looked at live.
 - **Dilation at small renders.** At a render below 1024 the first build read a 1024 capture by minification and sparse dots flickered at Size 0; the capture now equals the render size, which ended that (tasks T037, observed in the composite bench).
 - **A black field is not neutral.** Plugged-in black reads as a full -1 vecfield in Field mode; the layer is silenced by the guard, but the hidden state still drifts.
 - **Capture memory.** A render-size float32 capture is about 133 MB at 3840 x 2160 (inferred from size, not measured).
