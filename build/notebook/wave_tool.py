@@ -260,7 +260,8 @@ def cmd_setup(a):
         missing = [w for w in want if w not in {u["id"] for u in us}]
         if missing:
             sys.exit("unknown units: " + ",".join(missing))
-        us = [u for u in us if u["id"] in want]
+        byid = {u["id"]: u for u in us}
+        us = [byid[w] for w in want]  # the given order is the order the lead runs them in
     elif not a.all:
         sys.exit("give --units a,b or --all")
     for d in ("snapshot", "proposals", "briefs", "check", "scratch"):
