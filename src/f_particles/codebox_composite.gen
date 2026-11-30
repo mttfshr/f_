@@ -33,7 +33,9 @@ fsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y
      + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;
 present = switch(fsum > 0.0, 1.0, 0.0);
 
-dens = sample(in2, uv).x * gain * k_dens;
+// The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of
+// this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.
+dens = sample(in2, vec(uv.x, 1.0 - uv.y)).x * gain * k_dens;
 lay = clamp(tm(dens, expo) * present, 0.0, 1.0);
 layer_out = vec(lay, lay, lay, 1.0);
 

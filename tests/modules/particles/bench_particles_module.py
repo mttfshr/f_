@@ -7,10 +7,10 @@ Jobs (each ~330 frames, so the sand has time to move; `settings` are sent 200 ms
   descend0    Push = Descend, respawn 0, the Chladni out3 field at gain 0.5 (note 60, built at the 640 x 640 render size: the field must be at the render size)
   descend5    the same with respawn 5 percent per frame (tier 1: the sand is far less sharp)
   silent      a black (unconnected-like) field: the layer must be exactly zero (spec D8)
-Inputs reach the module as matrices, and a matrix is stored flipped vertically against texture memory (benchclient / scatter bench findings), so the field is uploaded
-flipud and the read-back layer is flipud'd back; both flips cancel when the module is orientation-clean. The bench also scores the layer against the nodal band under all
-four flip combinations and reports which aligns: if it is not the flipud-both one, the module mirrors the density against the field (T018) and the composite must sample
-the capture at 1 - v.
+Inputs and outputs: a matrix row j IS the pix's norm.y row (the T2.1 bench matched its mirror with no flips on matrix inputs, and the codebox bench reads a pix out with norm.y
+smallest at row 0), so the field is uploaded as is and the layer read as is. The first run (tests/logs/20261129-200122-bench.log) wrongly flipped both, and found the
+density vertically mirrored against the field (T018): the composite now reads the capture at 1 - v. The bench scores the layer against the nodal band under all four flip
+combinations and reports which aligns; it must be the unflipped one.
 The nodal band: texels where |T| / |grad T| <= 1.5 (a first-order distance to the zero set, the same units as tier 1; at the 640 grid this is 1.5 texels of 640).
 
 Rows: layer non-black and not white; ratio of the mean layer inside the band to outside, for descend0 (large) and descend5 (smaller); the alignment table; silent is zero.
@@ -47,7 +47,7 @@ def chladni_total(note_=60.0, n=N, phase=PHASE):
 
 
 def field_texture(T, gain=0.5):
-    """What the module should see as texture memory: R = out3 (|T| * gain, clamped), A = 1; uploaded flipud (the matrix flip)."""
+    """What the module should see: R = out3 (|T| * gain, clamped), A = 1 (row j = norm.y row j)."""
     tex = np.zeros((N, N, 4), F32)
     tex[..., 0], tex[..., 3] = np.clip(np.abs(T) * gain, 0.0, 1.0).astype(F32), 1
     return tex
@@ -82,12 +82,12 @@ def go(field_tex, settings=SETTINGS):
     cr.refresh_file_db()
     src = np.zeros((N, N, 4), F32)
     src[..., 3] = 1
-    res, out = cr.run([src, field_tex[::-1].copy()], [], MODULE, n_out=2, settings=settings, warmup=WARMUP, settle=24)
+    res, out = cr.run([src, field_tex], [], MODULE, n_out=2, settings=settings, warmup=WARMUP, settle=24)
     errs = [e for e in (res.get("errors") or []) if "getattr" not in e]
     assert not errs, f"max errors: {errs[:3]}"
     arrs = out.get("base")
     assert arrs and 2 in arrs, f"layer missing: {sorted(arrs) if arrs else None}"
-    return arrs[1][::-1][..., 0].astype(np.float64), arrs[2][::-1][..., 0].astype(np.float64)       # composite R, layer R, flipped back to texture orientation
+    return arrs[1][..., 0].astype(np.float64), arrs[2][..., 0].astype(np.float64)       # composite R, layer R, as read (row j = norm.y row j)
 
 
 _cache = {}
