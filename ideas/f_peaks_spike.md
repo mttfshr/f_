@@ -2,7 +2,7 @@
 
 _Working name `f_peaks` (plain words on purpose: `f_cores` showed that physics words read as jargon in a video menu). The name is Matt's call (gate D1 below)._
 
-_Status: 🔵 spike plan, written 2026-11-29 (Claude, offline, at Matt's go: "Start item 4, write the spec"). Nothing run, nothing built. This is item 4 of `ideas/cores_next_steps.md`, parked as `P-cores-sibling-reader` in `.specify/gates.md`; Matt reopened it this session. Format follows `ideas/f_defects_spike.md`._
+_Status: 🔵 spike plan, decisions D1 to D6 accepted 2026-11-29, tier 1 not started; written 2026-11-29 (Claude, offline, at Matt's go: "Start item 4, write the spec"). Nothing run, nothing built. This is item 4 of `ideas/cores_next_steps.md`, parked as `P-cores-sibling-reader` in `.specify/gates.md`; Matt reopened it this session. Format follows `ideas/f_defects_spike.md`._
 
 ## The question
 
@@ -52,6 +52,10 @@ The risk is known in advance: a bare local-maximum test fires on every ripple, a
 - **D4 Detector family.** Lean A, then B; C not in this spike.
 - **D5 Tiers.** Lean tier 1 now; tier 2 only if the stop rules pass; tier 3 is Matt's.
 - **D6 Stop rules.** Lean as above; Matt may move the 0.9, 0.5 ms and 10% picks.
+
+## Decisions
+
+**Matt, 2026-11-29 (chat: "Accept all"): D1 to D6 as leaned.** Working name `f_peaks`; D2 (sibling or a mode of `f_cores`) stays open until tier 1 reports; sources `f_vf_ch` phase first, `f_cgl` amplitude second; detector A then B; tier 1 NumPy next, tier 2 only if stop rules 1 to 3 pass; stop-rule numbers as written.
 
 ## Gate
 
