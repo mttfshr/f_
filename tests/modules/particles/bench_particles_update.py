@@ -317,5 +317,28 @@ def test_ascend_step_and_chain():
     check("50 Ascend steps: share of particles more than 1e-3 apart from the mirror (at most 1%)", float((d > 1e-3).mean()), 0.01)
 
 
+def test_ease_step_and_chain():
+    """Ease (the value-based taper): Descend and Ascend, one step and 50 chained steps with inertia 0.85 and ease 0.2, GPU against the mirror."""
+    n = 64
+    s, sd = states(n, lo=0.25, hi=0.75), gs.make_seed(n)
+    f, T = chladni_out3()
+    for mode in (1, 2):
+        out = run_one(CODE, f, s, sd, base(n, push_mode=mode, ease=0.2))
+        ref = pm.step(s, f, sd, **kw(n, push_mode=mode, ease=0.2))
+        e = max(circ(out[..., 0], ref[..., 0]), circ(out[..., 1], ref[..., 1]))
+        note(f"mode {mode}, ease 0.2: one-step circular position error", f"{e:.3e}")
+        check(f"mode {mode}: one step with ease against the mirror", e, 1e-5)
+        frames, r = bc.run_temporal(CODE, [f, s, sd], [50], feedback=(1, 2), dim=(n, n), params=base(n, push_mode=mode, ease=0.2, inertia=0.85), timeout_ms=90000)
+        if r["status"] != "ok":
+            raise AssertionError(f"temporal failed: {r['status']} {r['errors']} ({r['job_dir']})")
+        g = frames[50][0]
+        ref = s
+        for _ in range(50):
+            ref = pm.step(ref, f, sd, **kw(n, push_mode=mode, ease=0.2, inertia=0.85))
+        d = np.maximum(np.minimum(np.abs(g[..., 0] - ref[..., 0]), 1 - np.abs(g[..., 0] - ref[..., 0])), np.minimum(np.abs(g[..., 1] - ref[..., 1]), 1 - np.abs(g[..., 1] - ref[..., 1])))
+        note(f"mode {mode}: 50 steps with ease 0.2 and inertia 0.85, median / 99th percentile / max circular difference", f"{np.median(d):.2e} / {np.percentile(d, 99):.2e} / {d.max():.2e}")
+        check(f"mode {mode}: 50 steps, share of particles more than 1e-3 from the mirror (at most 1%)", float((d > 1e-3).mean()), 0.01)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

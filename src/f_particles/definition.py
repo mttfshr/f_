@@ -95,7 +95,7 @@ patcher = {
         {"name": "thresh", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.95, "default": 0.0, "label": "Thresh",
          "hint": "A black point on the density layer: everything below it goes black and the rest is rescaled, so faint sprinkle and thin halos drop out and the lines stay crisp."},
         {"name": "push_mode", "type": "menu", "options": ["Field", "Descend", "Ascend"], "default": 0, "label": "Push", "pix_target": "update",
-         "hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R, toward the darker (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient). Ascend: the same, toward the brighter (patch any brightness image, or f_chladni's first outlet to gather on its bright nodal lines)."},
+         "hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R, toward the darker (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient). Ascend: the same, toward the brighter (patch a smooth brightness image). A scalar that is flat, clamped to black or white, has no gradient there and the particles do not move: f_chladni's first outlet is black almost everywhere at its default sharpness, so use its third outlet with Descend, or lower the sharpness a lot."},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
