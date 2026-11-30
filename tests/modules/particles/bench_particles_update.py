@@ -264,24 +264,30 @@ def test_inertia_chain_field():
     check("the velocities are not zero (the test would pass vacuously otherwise)", float(np.abs(ref[..., 2:]).max() > 0.1), 1.0)
 
 
-def test_inertia_settles_sand():
-    """Descend on the Chladni out3 field, 100 chained steps, inertia 0.8 against 0: share on the nodal lines and the mean speed at the end."""
+def test_inertia_settle_matches_the_mirror():
+    """Descend on the Chladni out3 field, 100 chained steps, inertia 0 and 0.8: share on the nodal lines and mean speed, GPU against the mirror.
+    (The first version of this row asserted that inertia 0.8 ends with a LOWER mean speed; the first run showed the opposite and the mirror reproduced the GPU exactly
+    -- at 100 steps: plain 0.960 on the lines at mean speed 0.033, inertia 0.8 0.949 at 0.046 -- so the premise was wrong: the plain push already stalls at the node.)"""
     import spike_particles as sp
     n = 64
     s, sd = states(n, lo=0.25, hi=0.75), gs.make_seed(n)
     f, T = chladni_out3()
     dmap, _ = sp.nodal_distance(T)
-    res = {}
     for ine in (0.0, 0.8):
         frames, r = bc.run_temporal(CODE, [f, s, sd], [100], feedback=(1, 2), dim=(n, n), params=base(n, push_mode=1, inertia=ine), timeout_ms=90000)
         if r["status"] != "ok":
             raise AssertionError(f"temporal failed: {r['status']} {r['errors']} ({r['job_dir']})")
         g = frames[100][0]
-        on = float((sp.bilerp(dmap, g[..., 0].ravel().astype(np.float64) * FW - 0.5, g[..., 1].ravel().astype(np.float64) * FH - 0.5) <= sp.NEAR).mean())
-        res[ine] = (on, float(np.hypot(g[..., 2], g[..., 3]).mean()))
-    note("after 100 Descend steps: (share on the nodal lines, mean speed in field texels per frame) at inertia 0 and 0.8", f"{res[0.0]} and {res[0.8]}")
-    check("inertia 0.8 still puts at least 60% on the nodal lines after 100 steps (it is slower to arrive)", 0.0 if res[0.8][0] >= 0.6 else 1.0, 0.0)
-    check("inertia 0.8 ends with a lower mean speed than the plain push", 0.0 if res[0.8][1] < res[0.0][1] else 1.0, 0.0)
+        ref = s
+        for _ in range(100):
+            ref = pm.step(ref, f, sd, **kw(n, push_mode=1, inertia=ine))
+        def stats(a):
+            on = sp.bilerp(dmap, a[..., 0].ravel().astype(np.float64) * FW - 0.5, a[..., 1].ravel().astype(np.float64) * FH - 0.5) <= sp.NEAR
+            return float(on.mean()), float(np.hypot(a[..., 2], a[..., 3]).mean())
+        (gs_on, gs_sp), (rs_on, rs_sp) = stats(g), stats(ref)
+        note(f"inertia {ine}, 100 steps: (share on the lines, mean speed) GPU / mirror", f"({gs_on:.3f}, {gs_sp:.4f}) / ({rs_on:.3f}, {rs_sp:.4f})")
+        check(f"inertia {ine}: share on the lines, GPU against the mirror (difference)", abs(gs_on - rs_on), 0.02)
+        check(f"inertia {ine}: mean speed, GPU against the mirror (difference)", abs(gs_sp - rs_sp), 0.003)
 
 
 if __name__ == "__main__":
