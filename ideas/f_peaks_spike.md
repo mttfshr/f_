@@ -2,7 +2,7 @@
 
 _Working name `f_peaks` (plain words on purpose: `f_cores` showed that physics words read as jargon in a video menu). The name is Matt's call (gate D1 below)._
 
-_Status: 🔵 spike plan, decisions D1 to D6 accepted 2026-11-29, tier 1 not started; written 2026-11-29 (Claude, offline, at Matt's go: "Start item 4, write the spec"). Nothing run, nothing built. This is item 4 of `ideas/cores_next_steps.md`, parked as `P-cores-sibling-reader` in `.specify/gates.md`; Matt reopened it this session. Format follows `ideas/f_defects_spike.md`._
+_Status: 🟡 tier 1 (NumPy) run 2026-11-29, result section below: stop rule 2 triggered on `f_vf_ch` (see "Where the stop rules stand"); decisions D1 to D6 accepted 2026-11-29; written 2026-11-29 (Claude, offline, at Matt's go: "Start item 4, write the spec"). Nothing run, nothing built. This is item 4 of `ideas/cores_next_steps.md`, parked as `P-cores-sibling-reader` in `.specify/gates.md`; Matt reopened it this session. Format follows `ideas/f_defects_spike.md`._
 
 ## The question
 
@@ -56,6 +56,72 @@ The risk is known in advance: a bare local-maximum test fires on every ripple, a
 ## Decisions
 
 **Matt, 2026-11-29 (chat: "Accept all"): D1 to D6 as leaned.** Working name `f_peaks`; D2 (sibling or a mode of `f_cores`) stays open until tier 1 reports; sources `f_vf_ch` phase first, `f_cgl` amplitude second; detector A then B; tier 1 NumPy next, tier 2 only if stop rules 1 to 3 pass; stop-rule numbers as written.
+
+## Result, NumPy tier (run 2026-11-29; Claude, offline, NumPy, no Max, no bench, no API calls)
+
+**What ran.** `tests/records/spike_peaks.py` (`uv run --no-project --with numpy python3 tests/records/spike_peaks.py`, about 150 s; log and `summary.json` in `scratch/experiments/peaks_spike/`, gitignored). Detectors: A = strict 3×3 maximum, half-open tie rule (strict against W, NW, N, NE; ≥ against E, SE, S, SW), plus a prominence p over the largest of the 8 neighbors; B = periodic Gaussian blur of σ texels, then A. C (distance to edge) was not run. Reference: periodic 4-connected components of the superlevel set, one peak per component, three levels (`f_vf_ch` w > 0.5 / 0.75 / 0.9; amplitude maxima > 0.5 / 0.8 / 0.95; minima < 0.1 / 0.2 / 0.4). Scoring: precision = components holding a peak / detected peaks, recall = components holding a peak / components. Numbers below are pooled over five states per config unless noted.
+
+**Sources.** `f_vf_ch` mirror (module defaults, no flow, except STIR) read as outlet 0, `w = clamp((φ+1)/2, 0, 1)`: D1 (fill −0.55, coarsen 0.3, frames 100 to 600), D2 (fill −0.4, coarsen 0.6, same frames), LAB (fill 0, coarsen 0.6), STIR (fill −0.4, a synthetic steady cellular flow in A and B, not a real `f_vf_fluid` pair), and E2 (fill −0.4, coarsen 0.3, frames 40 to 100, **the only config with many droplets: 48 components pooled**). `f_cgl` states from `tests/records/spike_defects.py` (PT, DT, STAB, FRZ, 10 states each), read as the Amplitude view `clamp(|A| e^(dt/2), 0, 1)`.
+**Limits of the sample.** D1, D2, LAB and STIR coarsen to 1 to 3 big objects per state (16 to 17 components pooled for D2 and STIR, 5 to 6 for D1 and LAB), so their precision figures rest on few objects. E1 (fill −0.55, frames 40 to 100) had no droplet above w = 0.75 yet (reference 0), so it scores nothing. The flow in STIR is synthetic. Droplet size is not controlled, which turned out to matter (below).
+
+### Q1 and Q3: agreement, and what fixes it (`f_vf_ch`, maxima of w, level 0.75)
+
+| Config | components | bare A (p 0): detected, precision, recall | B σ3: precision | B σ6: precision | recall |
+|---|---|---|---|---|---|
+| E2 (many small droplets) | 48 | 122, 0.39, 1.00 | 0.84 | **0.92** (52 detected) | 1.00 |
+| D2 | 16 | 89, 0.18, 1.00 | 0.29 | 0.39 | 1.00 |
+| STIR | 17 | 89, 0.19, 1.00 | 0.42 | 0.52 | 1.00 |
+| D1 | 5 | 42, 0.12, 1.00 | 0.16 | 0.19 | 1.00 |
+| LAB | 6 | 122, 0.05, 1.00 | 0.05 | 0.05 | 1.00 |
+
+- **Bare test: recall 1.0, precision 0.05 to 0.39.** Every droplet gets a peak, and most of the peaks are extra ones on the same droplet (E2: 71 extra of 122; LAB: 116 of 122), plus a few outside any droplet (E2: 3). Missed and merged are 0 in every row; the failure is invention and duplication, not loss.
+- **A with prominence p (the "what fixes it" candidate A): does not work.** Any p ≥ 1e-5 drops recall to 0.08 or below on E2 (p 1e-6: 7 peaks for 48 droplets), because a droplet top is flatter than the threshold. Prominence kills the real peaks along with the noise.
+- **B (blur, then the tie rule, p 0) works only where σ is below the droplet radius.** On E2 the precision climbs with σ (σ1 0.05, σ2 0.64, σ3 0.84, σ4 0.89, σ6 0.92, recall 1.0 throughout; the E2 rows at level 0.5 and 0.9 give 0.94 and 0.90 at σ6). On D1, D2, STIR and LAB the droplets and labyrinth arms are larger than σ6, the blurred top is still a plateau, and precision stays 0.05 to 0.52. So B needs a σ matched to the droplet radius, which drifts as coarsening runs, and the object scale is not a number the module has *(inferred; a σ above 6 was not run)*.
+- **Level dependence of the reference** is small here (E2: 49, 48, 47 components at the three levels), and "merged" is 0 or ≤ 4 everywhere: the reference is stable, so the disagreement is in the detector, not the level choice.
+
+### Q2: noise and ties, and the flat-phase hypothesis
+
+**Supported, with a caveat.** Inside droplets (w > 0.9), 44% (E2, STIR) to 78% (LAB) of the texels are **exactly tied with a neighbor at w = 1.0**, because φ overshoots to 1.01 to 1.07 and the outlet clamps it (max φ: D1 1.0713, D2 1.0291, LAB 1.0134, STIR 1.0304, E2 1.0689). The half-open rule turns each tied plateau into one or more peaks (clamped outlet: 122 bare peaks over E2's five states against 48 droplets; the unclamped `(φ+1)/2` gives 53). Even without the clamp the interior is not clean: 49 of 53 unclamped peaks are inside droplets, i.e. rounding-level wiggle on the plateau (D2: 38 bare peaks unclamped for 16 droplets; LAB: 21 for 6). The std of φ inside w > 0.9 (0.04 to 0.07) includes the interface tails, so it is not a measure of flatness by itself; the tie fraction is the cleaner evidence. *(The module doc says "observed |φ| ≤ 1.03"; here D1 and E2 reach 1.07. Cause not examined; the doc line is not changed.)*
+
+### Q4: count stability per step (last 150 steps)
+
+Share of steps where the count changes, with the reference (components of w > 0.75) holding still in nearly all of them:
+
+| Config | reference changes | bare A | B σ6 |
+|---|---|---|---|
+| E2 | 4 of 149 | **95 (64%)** | 9 (6%) |
+| STIR | 1 | 67 (45%) | selected-by-F1 detector found 0 peaks; not a usable row |
+| D2 | 0 | 10 (7%) | 36 (24%) |
+| LAB | 0 | 9 (6%) | not recorded here (see `summary.json`) |
+
+The bare count chatters on E2 and STIR (up to 64% of steps). B at σ6 holds it to 6% on E2 but 24% on D2 (its blurred plateau flickers). **Stop rule 4 (10%) is met only by B on E2, the favorable case.** `f_cgl` minima: in DT the reference itself changes on 137 of 149 steps (defect turbulence), and bare minima change on 137, so the count tracks the field; in STAB the reference changes on 21 steps and bare minima on 113 (97 while the reference holds still), which is the ripple minima outside the cores (below).
+
+### Q5: render size
+
+Bilinear upsample ×4 to 1024². Bare A on E2: 28 solver peaks become 64 render peaks (every solver peak is found, but 26 render peaks have no solver peak nearby); D2: 15 to 49. B with σ scaled ×4 (σ6 → 24 px) on E2: 10 solver peaks, 10 render peaks, all matched; on D2: 8 solver, 100 render (a big plateau again). `f_cgl` DT minima, bare: 410 solver, 636 render (408 found); B σ1 (scaled): 368 vs 367, 357 found. **Detection at the solver grid, not on the upsampled texture, is the safe place, and a scaled blur keeps the objects;** a prominence threshold would have to be divided by the scale squared *(inferred from the p_over_scale2 rows, which found no peaks at all on `f_vf_ch`)*.
+
+### Q6: both signs
+
+`f_vf_ch` minima of w are the continuous background in the droplet configs (E2: 5 sublevel components for 5 states, bare minima 68): not objects unless fill is near 0 and both phases form droplets (LAB: a labyrinth, no separate objects). **`f_cgl` amplitude minima are the cores:** with a level gate (value below τ), bare minima equal the winding cores: STAB 746 reference components at τ 0.4, 746 matched, 0 extra; FRZ 251 at τ 0.2, 248 matched; DT 1591 of 1628 at τ 0.4 with 678 extra (merged cores, 138 merged). Without a level gate they are swamped: STAB bare minima 3544 against 746 cores (2798 of them with |A| > 0.4), because |A| ripples around 1 outside the cores. So on `f_cgl` the minima channel duplicates `f_cores` (as predicted) and needs a level, not a prominence (p 1e-4 changed 3544 to 3183). Amplitude **maxima are not objects**: the superlevel set is one connected sea (1 component per state in STAB, 10 states; 69 in DT), and bare maxima are ripples (3399 in STAB, 3944 in DT).
+
+### Q7: output encoding
+
+- `f_vf_ch` outlet 0 is `w = clamp((φ+1)/2, 0, 1)`; φ reaches 1.07, so the top of every droplet sits at exactly 1.0 (44 to 78% of the interior). **The clamp flattens the peaks** and turns a smooth top into a tie plateau. Reading φ before the clamp would still leave rounding-level wiggle (21 to 53 peaks in the unclamped runs).
+- `f_cgl` Amplitude view is `clamp(|A| e^(dt/2), 0, 1)` (dt = 0.1: gain 1.051): 100% of texels clamp in PT (raw range 1.016 to 1.101, so bare maxima: 0 detected, all tied; unclamped: 1287 ripple maxima over 10 states), 21 to 28% in DT, STAB, FRZ. The clamp discards exactly the information a maxima reader would use; the cores (minima, near 0) are not clipped.
+
+## Where the stop rules stand
+
+1. **Bare 3×3 good enough (about 0.9 / 0.9)?** **No.** `f_vf_ch`: recall 1.0, precision 0.05 to 0.39. `f_cgl` minima with a level gate: yes, but that is `f_cores`' case.
+2. **No cheap candidate reaches about 0.9 on `f_vf_ch`: TRIGGERED, with one exception.** A with prominence fails (recall ≤ 0.08). B reaches 0.92 precision at σ6 on small droplets (E2) and 0.05 to 0.52 on larger droplets and labyrinths. What the droplet object is: a **flat-topped blob** (the outlet clamps its top into a plateau), not a peak. The next idea would be candidate C (a peak of distance-to-edge, or a threshold plus a blob count); that is a multi-pass design and needs Matt's decision before any further work. No stage is built.
+3. **Cost:** not measured (tier 2 only; not run).
+4. **Chatter (10%):** bare fails on E2 (64%) and STIR (45%); B σ6 passes on E2 (6%) and fails on D2 (24%). Not met in general; counts from this family would be marks-only, per the rule.
+5. **Merge not a failure:** the downstream marks and count chain of `f_cores` should apply to a peaks mask unchanged *(inferred, not tried)*; but since rule 2 triggered, nothing is built on that.
+
+## Recommendation on D2 (INFERENCE, not measured)
+
+Do not build a peaks detector from candidates A or B. If Matt wants droplets as objects, the cheapest next step is candidate C, a threshold on w (the level gate that worked for minima on `f_cgl`) followed by a blob count, so the object is a thresholded region rather than a local extremum; that is a design question, not an offline measurement yet. If a scalar reader is built later, I lean **sibling module (or a front end that writes the same R = plus, G = minus mask), not a mode of `f_cores`**: its inlet is a scalar grey (`f_vf_ch` gives R = G = B) while `f_cores` expects a 2-vector with B = 0.5, one inlet cannot tell the two apart safely, and the scalar reader needs its own threshold and scale dials. The `f_cgl` amplitude case needs no new module: `f_cores` already marks the same objects. This is my inference from one NumPy run and a small droplet sample.
+
+**Not tested:** the GPU, any cost, a real `f_vf_fluid` pair as flow, droplet sizes between E2's and D1's, σ above 6, candidate C, a live look, vorticity.
 
 ## Gate
 
