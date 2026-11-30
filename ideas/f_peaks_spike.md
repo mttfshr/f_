@@ -158,6 +158,8 @@ So the count is steady only where droplets are large and round (D2, LAB for d4 Ï
 
 **Untested lead (INFERENCE, not run).** If what the patch needs is the number of droplets rather than marks at their centers, the count of a thresholded region can be read **locally in one pass** (each 2Ã—2 pattern of the mask contributes to the Euler number: components minus holes), which would sum through `f_cores`' existing count chain; the reference here already shows the components are stable per step (0 to 4 changes in 149) while peak counts are not. It would count rings as zero, so it fits droplet regimes, not labyrinths. This is a different reader (count, not marks) and would need its own short NumPy check before anyone builds it.
 
+**Matt, 2026-11-29 (chat: "Park it, close D2"): the spike is parked and D2 is CLOSED as not applicable** (no module is being built, so sibling-or-mode of `f_cores` is not asked; reopen it only if the row is reopened).
+
 ## Gate
 
 `P-cores-sibling-reader` in `.specify/gates.md` is the parent row: reopened by Matt 2026-11-29; its tripwire (items 2 and 3 done) is also met. After the spike, the row either becomes a module spec (a new gates row for D1 and D2) or closes on stop rule 2.
