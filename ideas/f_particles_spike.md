@@ -1,0 +1,83 @@
+# f_particles_spike — can a persistent particle layer, pushed by a vecfield and drawn back as a density, run in a Vsynth chain?
+
+_Working name `f_particles` (plain words; the name is Matt's call, gate D1 below)._
+
+_Status: 🔵 spike plan, written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
+
+## The question
+
+Every module so far reads objects OUT of a field (`f_cores`) or moves a field's own content (`f_vf_advect`). Can a set of **persistent particles** live in the chain: a position state that survives from frame to frame, is pushed by an incoming vecfield, and is drawn back into a texture as a density? The motivating case is Chladni sand: particles slide toward the nodal lines of `f_chladni` and the figure appears as sand collecting there. The bridge note (`ideas/field_object_bridge.md`, "B. Objects to field") says this "might approximate the figure (inferred, not tried)". This spike is where that gets tried, on a CPU model first.
+
+It is the riskiest of the five `f_cores` follow-ups because it needs three things this library has not combined: state per object, a scatter, and a cost that scales with the object count.
+
+## What already overlaps (checked 2026-11-29 offline; per `CLAUDE.md`)
+
+- **f_ library** (`docs/f-reference/module-inventory.md`): no module keeps particles.
+  - `f_vf_advect` is the nearest: it carries a TEXTURE backward along a vecfield with a one-frame feedback loop, so injected content spreads and fades. That moves a density, it does not hold N identities, and a bilinear advection smears. Whether it can concentrate sand onto lines as sharply as particles can is **inferred: it should not**, since the smear is the point of it; the spike's reference comparison tests this.
+  - `f_caustic` is the one scatter precedent: a lattice of points displaced ONE step along a field, drawn with additive blending into a float32 capture by a vertex program (`package/code/f_caustic_sheets.jxs`). It is stateless (the lattice is regenerated each frame), costs about 21 to 23 ms per frame at its fixed setting on an M3 Max, and is driven by points per pixel (blend contention), not the point count (`docs/f-reference/f_caustic.md`, Notes). Its vertex program reads a texture (`texture2D(field, u)`), so a vertex-side texture fetch of a position state is the same mechanism **(inferred, not tried)**.
+  - `f_vf_stamp` injects ink and impulse on a press; `f_vf_lbm` makes an obstacle flow; neither holds particles.
+- **Vsynth** (`docs/vsynth-reference/module-inventory.md`, `patterns.md`): a search for particle, agent and splat finds only the word "scattered" in a note about file copies. Nothing.
+- **jit.fx** (`docs/max-reference/jit_fx.md`, `jit_fx_vs_ideas.md`): nothing for particles or points. `tp.delay` and `cf.radial` appear for other ideas.
+- **Jitter itself HAS a particle family (checked 2026-11-29 offline in the installed refpages and help patchers, `/Applications/Max.app/Contents/Resources/C74/docs/refpages/jit-ref/` and `help/jitter/`; nothing was run).** `jit.p.shiva` ("Generate/eliminate particles": emit rate, life, variance, `init` values), `jit.p.vishnu` ("Apply single force to particles": a world force PER PLANE, plus initial position, speed and direction for newborns) and `jit.p.bounds` ("Limit particles to a region of space": `bounds_lo`, `bounds_hi`, a boundary mode, `squish` bounce). They work on a **particle matrix**: float32 or float64, 2-D, x by 2 (row 2 holds the previous value of row 1); plane 0 is the particle ID, plane 1 the age/life, planes 2 to 4 x, y, z, planes 5 to 7 velocity (up to 30 free planes) (`jit.p.shiva.maxhelp`, `jit.p.vishnu.maxhelp`). These are jit.matrix objects, so CPU **(inferred from "matrix" and "jit.op" in the help; not timed)**.
+  - **What they cannot do:** `jit.p.vishnu` applies ONE force per plane, a constant "wind", not a force that varies with position. The help says so itself: for "a single attractive force" you do "some math" with `jit.op` instead. A vecfield push (force looked up at each particle's own position) is not in the family **(inferred from the attribute list and that help text)**.
+  - **What fills the gap in Jitter:** `jit.repos` ("cell positioning on an input matrix using a second matrix as a spatial map") looks like the gather: field matrix in, particle positions as the map, field values at those positions out **(inferred from its digest, not tried)**; `jit.op` does the push; `jit.gl.mesh` or `jit.gl.multiple` ("repeatedly draw an instance of a jit.gl object", fed by matrices) draws from a matrix. That `jit.gl.mesh` draws points: its `draw_mode` list did not survive in the refpage text (it reads "TEXT_HERE"), so this is **not confirmed from the docs**.
+  - **A GPU-to-CPU readback of the field** (`jit.gl.asyncread`, already used by `f_cores`' count) would be needed to hand a vecfield to a CPU particle matrix, one frame late.
+- **Temporal state** (`docs/max-reference/temporal_synthesis_architecture.md`): Pattern 1, a chained `jit.gl.pix` feedback loop, is how every temporal module here keeps a frame; the one-frame settle is a property of closing a loop. A position state in a float32 texture would use it.
+- **Not read:** how `f_caustic` feeds its lattice (`package/code/f_caustic_sheets.jxs` and `scatter_scene.py` were not opened for this note); the `jit.p.*` snippets (`.maxsnip`) and whether Cycling '74 ships any other particle or instancing example (a search of `help/` and `snippets/` by name found only the three `jit.p.*`); the per-object costs of `jit.repos`, `jit.op` and `jit.gl.mesh` at 100k to 1M cells (never measured here).
+
+## The design question, stated so the NumPy tier can test it
+
+State: one float32 texture, N×N texels, one particle per texel, R,G = position in [0,1) (periodic), B,A free (age or a hash seed). Each frame, a pix stage reads the state and the vecfield and writes the new state:
+
+- **Gather, not scatter, for the push.** The pix stage at texel `i` samples the vecfield at the particle's own position `p_i` and steps `p_i + dt * F(p_i)`. That is a gather and is exactly the kind of read a pix stage does well.
+- **Scatter for the drawing.** Drawing N points at positions read from the state is the scatter: a vertex program reads the state texture and places a point per particle, with additive blending into a float32 capture (the `f_caustic` mechanism), then a composite stage normalizes and exposes the density.
+- **Respawn and boundaries.** Periodic wrap is free in the position update. A respawn rule (where a particle that is lost or too old comes back) is needed for any field that is not conservative; with a hash of (index, frame) as the new position, a bench stays deterministic if the hash is seeded **(a sin hash loses precision at huge arguments; `jit-gen-codebox` skill: the compared quantity needs a tolerance)**.
+
+## Two paths to compare (Jitter's own pieces against a GPU state)
+
+- **CPU path (Jitter objects):** `jit.p.shiva` for spawn and life, a field read back to a matrix (`jit.gl.asyncread`), `jit.repos` to sample the field at the particle positions, `jit.op` to push them, `jit.p.bounds` or a wrap for the edge, `jit.gl.mesh` to draw. It reuses Cycling '74's code and needs no vertex program, and the count is limited by CPU matrix work and the readback; both **unmeasured**.
+- **GPU path (library precedent):** state texture ping-pong in a pix loop, vertex-side texture fetch and additive scatter as in `f_caustic`. No readback, no CPU, and the cost is the scatter's blend contention.
+- The NumPy tier is path-agnostic (same math). Tier 2 benches whichever the cost estimate favors first, and the spike's job is to say which path, if any, is worth building. Measuring the CPU path means a timing test of `jit.repos` plus `jit.op` plus `jit.gl.mesh` on N points, which needs Max but no new codebox.
+
+## What to find out
+
+1. **Can the sand velocity be built from `f_chladni`'s existing outlets?** Sand slides toward the nodes (where `total` is 0), down the gradient of `|total|`. The doc (`docs/f-reference/f_chladni.md`, Outlets, 1-based there: `out1` luma, `out2` gradient of `total` pointing toward antinodes and unit-normalized, `out3` unsigned magnitude `|total|·gain`) suggests the direction toward a node is `-sign(total) * grad(total)/|grad(total)|`, and `sign(total)` is on no outlet (`out1` is `1 - clamp(sqrt(|total|)·sharpness)`, which loses the sign). So the existing outlets may be one signal short. **Inferred from the outlet table, not tried.** This may decide that the module needs a new `f_chladni` outlet or its own field read (a design gate, D3).
+2. **Does the NumPy particle model converge?** On a Chladni `total` field (the mirror of `f_chladni`, if one exists; **not looked for**: `tests/modules/chladni/` was not listed here), do N particles advected by `-grad(|total|)` collect on the zero set, how fast (frames), and at what density contrast against the nodal-line reference (the zero set of `total`)?
+3. **Against the cheap baseline.** The same field through a `f_vf_advect`-style texture advection (a density, bilinear backward advection): is the particle result sharper, and by how much, at equal frame count? If a texture advection gets most of the way there, the particle machinery is not earning its cost (stop rule 1).
+4. **Count against cost, on the CPU model first.** Particles per texel of density at 1080p: how many does the figure need before the density is smooth (the `f_caustic` lesson: noise vs moiré, points per pixel)? A count of N² for N = 256, 512, 1024.
+5. **Conservation and clumping.** Particles that all reach the line stop moving; a respawn that re-injects them keeps the picture alive. Measure how much density is lost or piles on a single texel, and whether a respawn rate fixes it.
+6. **A second field.** Does the same layer do something worth seeing on a field with no nodal lines (a `f_vf_fluid` flow: tracers; a `f_vf_vortex` field: spirals)? Tracers in a flow are the second case in the bridge note ("C. Both ways at once").
+7. **Seeding and determinism.** A hashed uniform seed and a hashed respawn, so a bench against the NumPy model is repeatable. What tolerance does the hash need?
+8. **Which path.** From the cost rows of tier 2 only: is the CPU Jitter chain (readback, `jit.repos`, `jit.op`, mesh draw) cheaper or dearer than the GPU state plus scatter at the same particle count, and which one reads as sand? Nothing about this is known today; this question cannot be answered offline.
+
+## Proposed method (the f_ verification tiers)
+
+- **Tier 1, NumPy** (offline, no Max, no API calls). Script `tests/records/spike_particles.py`, summaries to `scratch/experiments/particles_spike/` (gitignored). Models: a Chladni field from the `f_chladni` algorithm (read `docs/f-reference/f_chladni.md` and its mirror if any), particles, texture advection baseline, density and nodal-line contrast, convergence in frames, N sweep. Answers questions 1 to 7 on the CPU only.
+- **Tier 2, bench** (Max foreground, Matt's go, announce first), only if tier 1 passes stop rules 1 to 3. First the cheap half: the position-update pix stage against the NumPy step, bit-level on a fixed hash seed, and its cost (amplified method, `bench-test-authoring` 9). Then the scatter: one scratch scene in the `f_caustic` style, cost per frame at 1080p against particle count. The scatter needs a vertex program under `package/code/` and a Max relaunch to add that folder (per `f_caustic.md`, Notes). Read `jit-gen-codebox` and `maxpat-json-authoring` first.
+- **Tier 3, live look**: Matt's. Does sand collect on the lines as a Chladni plate does, and is it performable (do you drive it live with the figure's modes, and does it keep up)?
+
+## Stop rules (the numbers are my picks, not derived)
+
+1. **If a texture advection is nearly as good, stop.** If `f_vf_advect`-style density advection reaches about 0.8 of the particle model's nodal-line contrast at the same frame count in tier 1, build the cheaper thing (a Chladni sand mode or a recipe with `f_vf_advect`), not a particle layer.
+2. **If no sand velocity can be made, say so and stop.** If the existing outlets cannot give a node-seeking velocity (question 1) and Matt does not want a new outlet on `f_chladni`, the Chladni case is closed; keep only the tracer case if it earns its place.
+3. **Cost.** On either path, the position update plus the draw plus the composite must fit about 4 ms per frame at 1080p for a figure that reads as sand (the budget `f_rd_stepper_spike` used for a solver). `f_caustic` alone is about 21 to 23 ms at its fixed setting, so a scatter at that scale is already past the budget: the particle count and draw cost are the whole spike. If the cheapest count that reads as sand costs more, park the layer and say so in `.specify/gates.md`.
+4. **Determinism.** If the position update cannot match the NumPy step bit for bit on a fixed seed (hash tolerance aside), tier 2 stops there: a non-repeatable state cannot be benched.
+5. **A one-field result is not enough to build.** If only Chladni converges and the tracer case shows nothing, the module is a Chladni sand effect and should be named and scoped as one (gate D2).
+
+## Phase 0 gates (Matt decides; Claude's lean in each)
+
+- **D1 Name.** Lean `f_particles` as a working name; `f_sand` if it becomes Chladni-only. Matt picks before any build.
+- **D2 Scope.** One module that can do Chladni sand and tracers in any vecfield, or a Chladni-only effect. Lean the general one (a vecfield in, a density out), unless stop rule 5 fires.
+- **D3 The sand velocity.** Use the existing `f_chladni` outlets if question 1 says they suffice; otherwise a new outlet on `f_chladni` (a signed node-seeking field), or the particle layer reads `total` itself. Lean: a new `f_chladni` outlet only after tier 1 says the sign is missing. Matt decides, since it changes a shipped module.
+- **D4 Particle count.** Lean a fixed N×N state with N a build-time constant (256 or 512 first), no live count dial (a count dial is a restart and a state resize, which Vsynth bpatchers handle poorly).
+- **D5 Path and draw.** Lean to measure both before choosing: the GPU state with the `f_caustic` scatter (it exists and is measured) and the CPU Jitter chain (`jit.p.shiva`, `jit.repos`, `jit.op`, `jit.gl.mesh`; extant objects, nothing measured). A gather-only draw (each pixel searches nearby particles) has no precedent here.
+- **D6 Tiers.** Lean tier 1 now; tier 2 only if stop rules 1 to 3 pass; tier 3 is Matt's.
+- **D7 Stop rules.** Lean as written; Matt may move the 0.8 and 4 ms picks.
+
+## Gate
+
+`P-cores-particles` in `.specify/gates.md` is the parent row: reopened by Matt 2026-11-29 ("Item 5, write the spec"). After tier 1 the row either becomes a module spec (a new gates row for D1 to D3) or closes on stop rule 1, 2 or 3.
+
+## Related
+
+[cores_next_steps.md](cores_next_steps.md), [field_object_bridge.md](field_object_bridge.md), [f_peaks_spike.md](f_peaks_spike.md), [f_rd_stepper_spike.md](f_rd_stepper_spike.md), `docs/f-reference/f_caustic.md`, `f_vf_advect.md`, `f_chladni.md`, `docs/max-reference/temporal_synthesis_architecture.md`.

@@ -70,6 +70,7 @@ What is left after the commit:
 - **Read first:** `docs/max-reference/temporal_synthesis_architecture.md` and `intraframe_multipass_architecture.md` (ping-pong and multi-pass), `docs/f-reference/f_caustic.md` (forward scatter into a float32 capture: the only scatter precedent here), `f_vf_advect.md`, `f_chladni.md`.
 - **Risks:** a position-in-texture ping-pong plus scatter is the same shape of risk as `ideas/f_rd_stepper_spike.md` (stop rule: a cost budget in ms); respawn and boundary rules; a random start makes the bench non-deterministic, so seed it; particle count against cost.
 - **Parked:** `P-cores-particles`; reopens when item 3 shows the events idea earns its place, or when Matt says so.
+- **Spec written 2026-11-29 (Claude, offline; Matt: "Item 5, write the spec"):** `ideas/f_particles_spike.md` (question, overlap check, what to find, tiers, stop rules, decisions D1 to D7). Nothing run; gate reopened.
 
 ## Not planned (held in the open)
 
