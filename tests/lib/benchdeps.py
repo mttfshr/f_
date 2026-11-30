@@ -67,6 +67,7 @@ DATA = {
     "bench_cores_count_cost": _MACHINERY + ["src/f_cores/codebox_*.gen"],
     "bench_cores_count_cost_amp": _MACHINERY + ["src/f_cores/codebox_*.gen"],
     "bench_particles_spike": _MACHINERY + ["tests/records/codebox_particles_spike.gen", "tests/records/particles_mirror.py"],
+    "bench_particles_update": _MACHINERY + ["src/f_particles/codebox_update.gen", "tests/modules/particles/particles_mirror.py", "build/generate_particle_seed.py"],
     "bench_particles_scatter": _MACHINERY + ["package/code/f_particles_points.jxs", "tests/records/particles_scene.py", "tests/records/particles_splat_mirror.py", "tests/modules/caustic/caustic_runner.py"],
     "bench_cgl": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_cgl_cost": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
