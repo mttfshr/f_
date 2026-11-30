@@ -213,7 +213,7 @@
 						367.0,
 						22.0
 					],
-					"text": "route size soft charge debounce full_scale"
+					"text": "route size debounce soft full_scale charge"
 				}
 			},
 			{
@@ -1245,14 +1245,14 @@
 						760.0,
 						260.0,
 						190.0,
-						100.0
+						120.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						100.0
+						120.0
 					],
 					"proportion": 0.5
 				}
@@ -1587,54 +1587,67 @@
 			{
 				"box": {
 					"id": "obj-23",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Edge softness: the share of the radius used as a smooth falloff. 0 is a hard disc.",
+					"hint": "Minimum time between went-up bangs, and between went-down bangs, in milliseconds. 0 bangs on every change. A dropped change is not queued; the count and rate outlets are not debounced.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_cores_stage_shade::soft",
+					"param_connect": "#0_cores_stage_detect::debounce",
 					"parameter_enable": 1,
 					"patching_rect": [
-						110.0,
+						118.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
 						38.0,
-						34.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
-								0.5
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "soft",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "debounce",
+							"parameter_mmax": 1000.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "soft",
+							"parameter_shortname": "debounce",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "soft"
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "debounce"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-24",
 					"maxclass": "attrui",
-					"attr": "soft",
+					"attr": "debounce",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1670,68 +1683,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Soft",
+					"text": "Debounce",
 					"textjustification": 1,
-					"varname": "lbl_soft"
+					"varname": "lbl_debounce"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-26",
-					"maxclass": "live.menu",
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Which cores to mark. Plus is a counterclockwise winding (a +1/2 defect on f_nematic), Minus the clockwise ones.",
+					"hint": "Edge softness: the share of the radius used as a smooth falloff. 0 is a hard disc.",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
-						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_cores_stage_shade::charge",
+					"param_connect": "#0_cores_stage_shade::soft",
 					"parameter_enable": 1,
 					"patching_rect": [
-						174.0,
+						182.0,
 						250.0,
-						60.0,
+						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						74.0,
-						52.0,
-						45.0,
+						4.0,
+						100.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_enum": [
-								"Both",
-								"Plus",
-								"Minus"
-							],
 							"parameter_initial": [
-								0.0
+								0.5
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "charge",
-							"parameter_mmax": 2.0,
+							"parameter_longname": "soft",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "charge",
-							"parameter_type": 2,
-							"parameter_unitstyle": 0
+							"parameter_modmode": 3,
+							"parameter_shortname": "soft",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "charge"
+					"varname": "soft"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-27",
 					"maxclass": "attrui",
-					"attr": "charge",
+					"attr": "soft",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1762,80 +1769,67 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						66.5,
-						20.0,
+						-7.5,
+						82.0,
 						50.0,
 						18.0
 					],
-					"text": "Charge",
+					"text": "Soft",
 					"textjustification": 1,
-					"varname": "lbl_charge"
+					"varname": "lbl_soft"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Minimum time between went-up bangs, and between went-down bangs, in milliseconds. 0 bangs on every change. A dropped change is not queued; the count and rate outlets are not debounced.",
+					"hint": "The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_cores_stage_detect::debounce",
+					"param_connect": "#0_cores_stage_detect::full_scale",
 					"parameter_enable": 1,
 					"patching_rect": [
-						262.5,
+						254.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						115.0,
-						38.0,
-						27.0,
-						43.0
+						41.0,
+						100.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								0.0
+								64.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "debounce",
+							"parameter_longname": "full_scale",
 							"parameter_mmax": 1000.0,
-							"parameter_mmin": 0.0,
+							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "debounce",
+							"parameter_shortname": "full_scale",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "debounce"
+					"varname": "full_scale"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-30",
 					"maxclass": "attrui",
-					"attr": "debounce",
+					"attr": "full_scale",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1866,67 +1860,73 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.5,
-						20.0,
+						29.5,
+						82.0,
 						50.0,
 						18.0
 					],
-					"text": "Debounce",
+					"text": "Scale",
 					"textjustification": 1,
-					"varname": "lbl_debounce"
+					"varname": "lbl_full_scale"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.numbox",
+					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1.",
+					"hint": "Which cores to mark. Plus is a counterclockwise winding (a +1/2 defect on f_nematic), Minus the clockwise ones.",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"outlettype": [
+						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_cores_stage_detect::full_scale",
+					"param_connect": "#0_cores_stage_shade::charge",
 					"parameter_enable": 1,
 					"patching_rect": [
-						326.0,
+						318.0,
 						250.0,
-						44.0,
+						60.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						152.0,
-						38.0,
-						34.0,
+						78.0,
+						100.0,
+						45.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
+							"parameter_enum": [
+								"Both",
+								"Plus",
+								"Minus"
+							],
 							"parameter_initial": [
-								64.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "full_scale",
-							"parameter_mmax": 1000.0,
-							"parameter_mmin": 1.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "full_scale",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_longname": "charge",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "charge",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "full_scale"
+					"varname": "charge"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-33",
 					"maxclass": "attrui",
-					"attr": "full_scale",
+					"attr": "charge",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1957,14 +1957,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.5,
-						20.0,
+						66.5,
+						82.0,
 						50.0,
 						18.0
 					],
-					"text": "Scale",
+					"text": "Charge",
 					"textjustification": 1,
-					"varname": "lbl_full_scale"
+					"varname": "lbl_charge"
 				}
 			},
 			{
@@ -3108,7 +3108,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-raw-90",
 						0
 					]
 				}
@@ -3216,7 +3216,7 @@
 						0
 					],
 					"destination": [
-						"obj-raw-90",
+						"obj-51",
 						0
 					]
 				}
@@ -4201,23 +4201,23 @@
 				0
 			],
 			"obj-23": [
-				"soft",
-				"soft",
+				"debounce",
+				"debounce",
 				0
 			],
 			"obj-26": [
-				"charge",
-				"charge",
+				"soft",
+				"soft",
 				0
 			],
 			"obj-29": [
-				"debounce",
-				"debounce",
+				"full_scale",
+				"full_scale",
 				0
 			],
 			"obj-32": [
-				"full_scale",
-				"full_scale",
+				"charge",
+				"charge",
 				0
 			],
 			"parameterbanks": {
