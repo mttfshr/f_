@@ -5,8 +5,8 @@ Field-only scratch mirror, bench-verified in T2.1) with Descend, respawn, reset 
 
 step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pct, rphase, roff, reset_gate)
   state (n, n, 4) float32 (R, G = position); field (fh, fw, 4) float32 (Field: vecfield R, G; Descend: scalar in R); seed (n, n, 4) float32.
-Returns the new state, B = 0, A = 1.
-bug (mutations the tests must catch): "descend_sign" (Descend climbs instead of descends), "swap_xy" (the gradient's x and y swapped).
+Returns the new state: R, G the position, B, A the velocity (field texels per frame).
+bug (mutations the tests must catch): "descend_sign" (Descend climbs instead of descends), "swap_xy" (the gradient's x and y swapped), "inertia_ignored" (the old velocity is dropped).
 """
 import numpy as np
 
@@ -38,7 +38,7 @@ def field_present(field):
     return 1.0 if s > 0.0 else 0.0
 
 
-def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pct=0.0, rphase=0.0, roff=0.0, reset_gate=0.0, bug=None):
+def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pct=0.0, rphase=0.0, roff=0.0, reset_gate=0.0, inertia=0.0, bug=None):
     fw, fh, nstate = F32(fw), F32(fh), F32(nstate)
     px, py = state[..., 0].astype(F32), state[..., 1].astype(F32)
     fx, fy = (px * fw - F32(0.5)).astype(F32), (py * fh - F32(0.5)).astype(F32)
@@ -79,8 +79,16 @@ def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pc
         vx, vy = ((fr - F32(0.5)) * F32(2.0) * spd).astype(F32), ((fg - F32(0.5)) * F32(2.0) * spd).astype(F32)
     vx, vy = (vx * present).astype(F32), (vy * present).astype(F32)
 
-    npx = (px + vx / fw).astype(F32)
-    npy = (py + vy / fh).astype(F32)
+    # inertia: the push is the target velocity; the particle's velocity (state B, A, field texels per frame) relaxes toward it
+    ine = F32(inertia)
+    ovx, ovy = state[..., 2].astype(F32), state[..., 3].astype(F32)
+    if bug == "inertia_ignored":
+        ovx, ovy = np.zeros_like(ovx), np.zeros_like(ovy)
+    svx = (ine * ovx + (F32(1) - ine) * vx).astype(F32)
+    svy = (ine * ovy + (F32(1) - ine) * vy).astype(F32)
+
+    npx = (px + svx / fw).astype(F32)
+    npy = (py + svy / fh).astype(F32)
     npx, npy = (npx - np.floor(npx)).astype(F32), (npy - np.floor(npy)).astype(F32)
 
     n = state.shape[0]
@@ -95,8 +103,10 @@ def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pc
     t = (u + F32(rphase)).astype(F32)
     rsp = ((t - np.floor(t)) < F32(respawn_pct) / F32(100.0))
     npx, npy = np.where(rsp, rx, npx).astype(F32), np.where(rsp, ry, npy).astype(F32)
+    svx, svy = np.where(rsp, F32(0), svx).astype(F32), np.where(rsp, F32(0), svy).astype(F32)
     if reset_gate > 0.5:
         npx, npy = seed[..., 0].astype(F32), seed[..., 1].astype(F32)
+        svx, svy = np.zeros_like(svx), np.zeros_like(svy)
     out = np.zeros(state.shape, F32)
-    out[..., 0], out[..., 1], out[..., 3] = npx, npy, 1
+    out[..., 0], out[..., 1], out[..., 2], out[..., 3] = npx, npy, svx, svy
     return out

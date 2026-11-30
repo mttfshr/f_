@@ -50,7 +50,7 @@ MAX_ROW_POINTS = 4
 
 
 def base(n, **over):
-    p = {"fw": float(FW), "fh": float(FH), "nstate": float(n), "push_mode": 0.0, "speed_pct": 0.4 / FH * 100.0,
+    p = {"fw": float(FW), "fh": float(FH), "nstate": float(n), "push_mode": 0.0, "speed_pct": 0.4 / FH * 100.0, "inertia": 0.0,
          "respawn_pct": 0.0, "rphase": 0.0, "roff": 0.0, "reset_gate": 0.0}
     p.update({k: float(v) for k, v in over.items()})
     return p
@@ -59,7 +59,7 @@ def base(n, **over):
 def kw(n, **over):
     p = base(n, **over)
     return dict(fw=FW, fh=FH, nstate=n, push_mode=p["push_mode"], speed_pct=p["speed_pct"], respawn_pct=p["respawn_pct"],
-                rphase=p["rphase"], roff=p["roff"], reset_gate=p["reset_gate"])
+                rphase=p["rphase"], roff=p["roff"], reset_gate=p["reset_gate"], inertia=p["inertia"])
 
 
 def vecfield():
@@ -88,7 +88,7 @@ def black():
 def states(n, seed=3, lo=0.2, hi=0.8):
     r = np.random.default_rng(seed)
     s = np.zeros((n, n, 4), F32)
-    s[..., 0], s[..., 1], s[..., 3] = r.uniform(lo, hi, (n, n)), r.uniform(lo, hi, (n, n)), 1
+    s[..., 0], s[..., 1] = r.uniform(lo, hi, (n, n)), r.uniform(lo, hi, (n, n))        # B, A = 0: at rest
     return s
 
 
@@ -242,6 +242,46 @@ def test_cost_report():
         shown = f"{slope:.4f} ms per pass" if slope is not None else "NOT RESOLVED (never GPU bound up to reps 512)"
         note(f"update pass, N = {n * n}, {'Descend' if mode else 'Field'}", f"{shown}; points (reps, ms per pass) {[(r, round(m, 3)) for r, m in pts]}")
     check("the 1024x1024 Descend row resolved", int(got[(1024, 1)] is not None), 1)
+
+
+def test_inertia_chain_field():
+    """The velocity lives in the state's B and A: 20 chained Field steps with inertia 0.7 against the mirror (parity of positions AND velocities proves the
+    loop keeps B and A intact, alpha included)."""
+    n = 64
+    s, sd, f = states(n), gs.make_seed(n), vecfield()
+    frames, r = bc.run_temporal(CODE, [f, s, sd], [20], feedback=(1, 2), dim=(n, n), params=base(n, push_mode=0, inertia=0.7, speed_pct=1.0), timeout_ms=60000)
+    if r["status"] != "ok":
+        raise AssertionError(f"temporal failed: {r['status']} {r['errors']} ({r['job_dir']})")
+    g = frames[20][0]
+    ref = s
+    for _ in range(20):
+        ref = pm.step(ref, f, sd, **kw(n, push_mode=0, inertia=0.7, speed_pct=1.0))
+    pe = max(circ(g[..., 0], ref[..., 0]), circ(g[..., 1], ref[..., 1]))
+    ve = float(np.abs(g[..., 2:] - ref[..., 2:]).max())
+    note("20 Field steps, inertia 0.7: position circular error / velocity max error (B, A)", f"{pe:.2e} / {ve:.2e}")
+    check("positions against the mirror after 20 inertial steps", pe, 1e-5)
+    check("velocities (state B, A, alpha included) against the mirror", ve, 1e-5)
+    check("the velocities are not zero (the test would pass vacuously otherwise)", float(np.abs(ref[..., 2:]).max() > 0.1), 1.0)
+
+
+def test_inertia_settles_sand():
+    """Descend on the Chladni out3 field, 100 chained steps, inertia 0.8 against 0: share on the nodal lines and the mean speed at the end."""
+    import spike_particles as sp
+    n = 64
+    s, sd = states(n, lo=0.25, hi=0.75), gs.make_seed(n)
+    f, T = chladni_out3()
+    dmap, _ = sp.nodal_distance(T)
+    res = {}
+    for ine in (0.0, 0.8):
+        frames, r = bc.run_temporal(CODE, [f, s, sd], [100], feedback=(1, 2), dim=(n, n), params=base(n, push_mode=1, inertia=ine), timeout_ms=90000)
+        if r["status"] != "ok":
+            raise AssertionError(f"temporal failed: {r['status']} {r['errors']} ({r['job_dir']})")
+        g = frames[100][0]
+        on = float((sp.bilerp(dmap, g[..., 0].ravel().astype(np.float64) * FW - 0.5, g[..., 1].ravel().astype(np.float64) * FH - 0.5) <= sp.NEAR).mean())
+        res[ine] = (on, float(np.hypot(g[..., 2], g[..., 3]).mean()))
+    note("after 100 Descend steps: (share on the nodal lines, mean speed in field texels per frame) at inertia 0 and 0.8", f"{res[0.0]} and {res[0.8]}")
+    check("inertia 0.8 still puts at least 60% on the nodal lines after 100 steps (it is slower to arrive)", 0.0 if res[0.8][0] >= 0.6 else 1.0, 0.0)
+    check("inertia 0.8 ends with a lower mean speed than the plain push", 0.0 if res[0.8][1] < res[0.0][1] else 1.0, 0.0)
 
 
 if __name__ == "__main__":

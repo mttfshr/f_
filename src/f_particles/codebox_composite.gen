@@ -23,6 +23,8 @@ Param gain(1.0);
 Param mix_pct(100.0);
 Param expo(0.7);
 Param size(1.0);
+Param hardness(1.0);
+Param thresh(0.0);
 Param bypass_gate(0.0);
 
 k_dens = 0.0625;
@@ -39,6 +41,9 @@ present = switch(fsum > 0.0, 1.0, 0.0);
 // Size (spec follow-up, Matt 2026-11-29: "composite dilation, crisp"): the density is grown by a disk of radius `size` capture pixels (a max filter, so a dot keeps its brightness
 // and gets bigger; 0 is the undilated look). The taps are capture pixels (1 / 1024 of the frame), so the grain size is the same fraction of the frame at any render size.
 // Out-of-frame taps clamp, so dots at the edge do not wrap to the other side. The loop counts come from `size`, so size 0 costs one tap.
+// Hardness (Matt, 2026-11-29: "edge hardness of dots + threshold"): 1 is the hard disk; below 1 each tap is weighted 1 - (1 - hardness) * (distance / (size + 0.5))^2,
+// so the dot falls off toward its rim (0: a soft round dot). Thresh is a black point on the tone-mapped layer: below it black, above it rescaled to 0..1, so faint
+// background and thin halos drop out and lines stay crisp.
 capsz = 1024.0;
 rr = floor(size + 0.5);
 nw = 2.0 * rr + 1.0;
@@ -48,13 +53,16 @@ for (jj = 0; jj < nw; jj += 1) {
     oy = jj - rr;
     for (ii = 0; ii < nw; ii += 1) {
         ox = ii - rr;
-        inside = switch(ox * ox + oy * oy <= rr * rr + 0.5, 1.0, 0.0);
-        dmax = max(dmax, inside * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode="clamp").x);
+        dist2 = ox * ox + oy * oy;
+        inside = switch(dist2 <= rr * rr + 0.5, 1.0, 0.0);
+        wgt = max(1.0 - (1.0 - hardness) * dist2 / ((rr + 0.5) * (rr + 0.5)), 0.0);
+        dmax = max(dmax, inside * wgt * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode="clamp").x);
     }
 }
 // END dilate
 dens = dmax * gain * k_dens;
-lay = clamp(tm(dens, expo) * present, 0.0, 1.0);
+lay_tm = tm(dens, expo) * present;
+lay = clamp((lay_tm - thresh) / (1.0 - thresh), 0.0, 1.0);
 layer_out = vec(lay, lay, lay, 1.0);
 
 src_r = sample(in1, uv).x;

@@ -21,7 +21,7 @@ LINES = [l["patchline"] for l in P["lines"]]
 
 
 def test_stage_ids_are_the_ones_the_raw_layer_assumes():
-    for oid, name in ((ps.COMP, "particles_comp"), (ps.UPDATE, "particles_update"), ("obj-51", "particles_pass")):
+    for oid, name in ((ps.COMP, "particles_comp"), (ps.UPDATE, "particles_update"), (ps.PASS, "particles_pass")):
         check(f"{oid} is the {name} pix", float(name in BOXES[oid].get("text", "")), 1.0)
     check("the composite is the primary pix with three inlets and three outlets", float(BOXES[ps.COMP]["numinlets"] == 3 and BOXES[ps.COMP]["numoutlets"] == 3), 1.0)
 
@@ -38,13 +38,13 @@ def test_every_cord_resolves():
 
 
 def test_feedback_seed_capture_and_field_land_on_the_right_inlets():
-    want = {("obj-51", 0, ps.UPDATE, 1): "pass -> update, the previous state",
+    want = {(ps.PASS, 0, ps.UPDATE, 1): "pass -> update, the previous state",
             ("obj-raw-24", 0, ps.UPDATE, 2): "seed texture -> update inlet 3",
             ("obj-raw-6", 0, ps.COMP, 1): "capture -> comp inlet 2"}
     have = {(l["source"][0], l["source"][1], l["destination"][0], l["destination"][1]) for l in LINES}
     for k, why in want.items():
         check(why, float(k in have), 1.0)
-    check("update -> pass (the feedback loop's first half)", float(any(l["source"][0] == ps.UPDATE and l["destination"][0] == "obj-51" for l in LINES)), 1.0)
+    check("update -> pass (the feedback loop's first half)", float(any(l["source"][0] == ps.UPDATE and l["destination"][0] == ps.PASS for l in LINES)), 1.0)
     check("update -> the state adapter slab", float((ps.UPDATE, 0, "obj-raw-1", 0) in have), 1.0)
     fed = {l["destination"][1] for l in LINES if l["destination"][0] == ps.COMP and l["source"][0] not in ("obj-raw-6",)}
     check("the comp's third inlet (the field guard) is fed", float(2 in fed), 1.0)
