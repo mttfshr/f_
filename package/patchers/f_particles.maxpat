@@ -1916,7 +1916,7 @@
 					"id": "obj-50",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R, toward the darker (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient). Ascend: the same, toward the brighter (patch any brightness image, or f_chladni's first outlet to gather on its bright nodal lines).",
+					"hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R, toward the darker (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient). Ascend: the same, toward the brighter (patch a smooth brightness image). A scalar that is flat, clamped to black or white, has no gradient there and the particles do not move: f_chladni's first outlet is black almost everywhere at its default sharpness, so use its third outlet with Descend, or lower the sharpness a lot.",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [

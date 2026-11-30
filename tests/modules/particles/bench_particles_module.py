@@ -143,11 +143,13 @@ def test_black_field_is_silent():
 
 
 def test_ascend_gathers_on_the_bright_lines():
-    """Ascend (Push 2) with the field = f_chladni's FIRST outlet (luma 1 - clamp(sqrt(|T|) * sharpness): BRIGHT on the nodal lines): the sand climbs to the bright lines, the same
-    place Descend puts it from the third outlet (Matt, 2026-11-29: "flowing toward the brighter areas")."""
+    """Ascend (Push 2) with a SMOOTH brightness field that is brightest on the nodal lines (1 - clamp(|T| * 0.5), the inverse of f_chladni's third outlet): the sand climbs to the
+    bright lines, the same place Descend puts it from the third outlet (Matt, 2026-11-29: "flowing toward the brighter areas"). The first run of this row (tests/logs/20261129-214405-bench.log)
+    used f_chladni's FIRST outlet (1 - clamp(sqrt(|T|) * 10)): that field is black almost everywhere (clamped), so it has no gradient there and the particles did not move (ratio 0.7);
+    a flat field cannot attract."""
     T = chladni_total()
     luma = np.zeros((N, N, 4), F32)
-    luma[..., 0], luma[..., 3] = (1.0 - np.clip(np.sqrt(np.abs(T)) * 10.0, 0.0, 1.0)).astype(F32), 1
+    luma[..., 0], luma[..., 3] = (1.0 - np.clip(np.abs(T) * 0.5, 0.0, 1.0)).astype(F32), 1
     comp, layer = go(luma, SETTINGS.replace("push_mode 1", "push_mode 2"))
     band, region = nodal_band(T), annulus()
     r, inside, outside = ratio(layer, band, region)
