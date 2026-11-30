@@ -34,7 +34,7 @@ F32 = np.float32
 MODULE = "f_particles.maxpat"
 N = 640                               # the module bench's render size (INPUT_SIZE in tests/contracts/bench_modules.py)
 WARMUP = 330
-SETTINGS = "push_mode 1, speed_pct 0.15, gain 1, expo 0.7, mix_pct 100"
+SETTINGS = "push_mode 1, speed_pct 0.15, inertia 0.7, gain 1, expo 0.7, mix_pct 100, size 0, hardness 1, thresh 0"
 
 
 PHASE = 0.7        # ph0 of f_chladni: with 0 the figure is symmetric under a vertical flip and a mirrored density would be invisible

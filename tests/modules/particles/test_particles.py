@@ -27,8 +27,7 @@ def state(n=NST, seed=3, lo=0.15, hi=0.85):
     s = np.zeros((n, n, 4), F32)
     s[..., 0] = r.uniform(lo, hi, (n, n)).astype(F32)
     s[..., 1] = r.uniform(lo, hi, (n, n)).astype(F32)
-    s[..., 3] = 1
-    return s
+    return s                                                        # B, A = 0: the particles start at rest
 
 
 def seed_tex(n=NST):
@@ -167,6 +166,64 @@ def test_mutations_are_caught():
     swapped = pm.step(s, f, seed_tex(), **kw(push_mode=1), bug="swap_xy")
     check("mutation descend_sign differs from the mirror", float(np.abs(good - flipped).max() > 1e-3), 1.0)
     check("mutation swap_xy differs from the mirror", float(np.abs(good - swapped).max() > 1e-3), 1.0)
+
+
+
+# ---- inertia (2026-11-29, Matt: "settle more naturally") -------------------------------------------------------------------------
+def test_inertia_zero_is_the_plain_push_and_stores_the_velocity():
+    s = state()
+    f = field(lambda x, y: (x * 0 + F32(0.5 + 0.5 * 0.6), x * 0 + F32(0.5 - 0.5 * 0.4)))
+    a = pm.step(s, f, seed_tex(), **kw(push_mode=0, speed_pct=1.0))
+    spd = 1.0 / 100 * FH
+    check("inertia 0: B holds the target velocity vx in field texels (0.6 * spd)", float(np.abs(a[..., 2] - 0.6 * spd).max()), 1e-5)
+    check("inertia 0: A holds vy (-0.4 * spd)", float(np.abs(a[..., 3] + 0.4 * spd).max()), 1e-5)
+    check("inertia 0: positions equal the earlier plain step", circ(a[..., 0], (s[..., 0].astype(np.float64) + 0.6 * spd / FW) % 1.0), 2e-6)
+
+
+def test_inertia_relaxes_geometrically_toward_the_target():
+    s = state()
+    f = field(lambda x, y: (x * 0 + F32(0.5 + 0.5 * 0.6), x * 0 + F32(0.5)))
+    spd = 1.0 / 100 * FH
+    v = None
+    for k in range(1, 6):
+        s = pm.step(s, f, seed_tex(), **kw(push_mode=0, speed_pct=1.0, inertia=0.7))
+        want = 0.6 * spd * (1.0 - 0.7 ** k)
+        check(f"after {k} steps from rest, velocity = target * (1 - inertia^{k}) (analytic)", float(np.abs(s[..., 2] - want).max()), 1e-5)
+
+
+def test_inertia_eases_particles_to_rest_on_the_node_line():
+    plain = state()
+    soft = state()
+    f = field(lambda x, y: (F32(0.01) * np.abs(x - F32(31.5)), x * 0))
+    for _ in range(200):
+        plain = pm.step(plain, f, seed_tex(), **kw(push_mode=1))
+        soft = pm.step(soft, f, seed_tex(), **kw(push_mode=1, inertia=0.8))
+    d = np.abs(soft[..., 0].astype(np.float64) - 0.5) * FW
+    check("inertia 0.8: share of particles farther than 1.5 texels from the node after 200 steps (at most 1%)", float((d > 1.5).mean()), 0.01)
+    speed_soft = float(np.hypot(soft[..., 2], soft[..., 3]).mean())
+    check("inertia 0.8: mean particle speed at rest, field texels per frame (under 0.02)", speed_soft, 0.02)
+
+
+def test_respawn_and_reset_zero_the_velocity():
+    s, sd = state(), seed_tex()
+    s[..., 2], s[..., 3] = F32(0.3), F32(-0.2)
+    f = np.zeros((FH, FW, 4), F32)
+    f[..., 3] = 1
+    out = pm.step(s, f, sd, **kw(push_mode=0, respawn_pct=10.0, rphase=0.3, roff=777, inertia=0.5))
+    rsp = ((sd[..., 2].astype(np.float64) + 0.3) % 1.0) < 0.10                 # the u rule picks the respawned set (with inertia the others still drift)
+    check("respawned particles have zero velocity", float(np.abs(out[rsp][:, 2:]).max()), 0.0)
+    check("the others keep half the old velocity (no push, inertia 0.5)", float(np.abs(out[~rsp][:, 2] - 0.15).max()), 1e-6)
+    out = pm.step(s, f, sd, **kw(push_mode=0, reset_gate=1.0, inertia=0.5))
+    check("reset: velocity is zero", float(np.abs(out[..., 2:]).max()), 0.0)
+
+
+def test_inertia_mutation_is_caught():
+    s = state()
+    s[..., 2] = F32(0.5)
+    f = field(lambda x, y: (x * 0 + F32(0.5), x * 0 + F32(0.5)))
+    good = pm.step(s, f, seed_tex(), **kw(push_mode=0, speed_pct=1.0, inertia=0.7))
+    bad = pm.step(s, f, seed_tex(), **kw(push_mode=0, speed_pct=1.0, inertia=0.7), bug="inertia_ignored")
+    check("mutation inertia_ignored differs from the mirror", float(np.abs(good - bad).max() > 1e-3), 1.0)
 
 
 if __name__ == "__main__":

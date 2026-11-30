@@ -36,8 +36,8 @@ REPS = (4, 8, 16, 32, 64, 128, 256)
 MAX_ROW_POINTS = 4
 
 
-def pinned(size, gain=1.0, expo=0.7, mix=100.0, bypass=0.0):
-    return {"gain": gain, "expo": expo, "mix_pct": mix, "size": float(size), "bypass_gate": bypass}
+def pinned(size, gain=1.0, expo=0.7, mix=100.0, bypass=0.0, hardness=1.0, thresh=0.0):
+    return {"gain": gain, "expo": expo, "mix_pct": mix, "size": float(size), "hardness": float(hardness), "thresh": float(thresh), "bypass_gate": bypass}
 
 
 def capture_dots(seed=2):
@@ -71,18 +71,21 @@ def bilinear_clamp(img, cu, cv):
     return (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty
 
 
-def mirror_layer(cap_r, size, gain=1.0, expo=0.7, n=N):
+def mirror_layer(cap_r, size, gain=1.0, expo=0.7, n=N, hardness=1.0, thresh=0.0):
     j, i = np.mgrid[0:n, 0:n]
     u, v = (i + 0.5) / n, (j + 0.5) / n
     rr = int(np.floor(size + 0.5))
     dmax = np.zeros((n, n))
     for oy in range(-rr, rr + 1):
         for ox in range(-rr, rr + 1):
-            if ox * ox + oy * oy <= rr * rr + 0.5:
-                dmax = np.maximum(dmax, bilinear_clamp(cap_r.astype(np.float64), u + ox / CAP, (1.0 - v) + oy / CAP))
+            d2 = ox * ox + oy * oy
+            if d2 <= rr * rr + 0.5:
+                w = max(1.0 - (1.0 - hardness) * d2 / ((rr + 0.5) ** 2), 0.0)
+                dmax = np.maximum(dmax, w * bilinear_clamp(cap_r.astype(np.float64), u + ox / CAP, (1.0 - v) + oy / CAP))
     d = dmax * gain * K_DENS
     t = d / (1.0 + d)
-    return np.clip(t ** expo, 0.0, 1.0)
+    lay = t ** expo
+    return np.clip((lay - thresh) / (1.0 - thresh), 0.0, 1.0)
 
 
 def run_one(code, cap, params, dim=(N, N), src=None, fld=None):
@@ -135,8 +138,8 @@ def amplify(code):
     body, tail = rest.split("// END dilate\n", 1)
     a = a.replace("Param size(1.0);", "Param size(1.0);\nParam reps(1.0);")
     assert "Param reps" in a
-    body = body.replace("dmax = max(dmax, inside * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode=\"clamp\").x);",
-                        "dmax = max(dmax, inside * sample(in2, vec(uv.x + ox / capsz + shf, 1.0 - uv.y + oy / capsz + shf), boundmode=\"clamp\").x);")
+    body = body.replace("inside * wgt * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode=\"clamp\").x);",
+                        "inside * wgt * sample(in2, vec(uv.x + ox / capsz + shf, 1.0 - uv.y + oy / capsz + shf), boundmode=\"clamp\").x);")
     assert "shf" in body
     loop = "for (r2 = 0; r2 < reps; r2 += 1) {\nshf = mod(r2, 3) * 0.37 / capsz;\n" + body + "}\n"
     return a + loop + tail
@@ -175,6 +178,40 @@ def test_cost_report():
         shown = f"{slope:.4f} ms per pass" if slope is not None else "NOT RESOLVED (never GPU bound up to reps 256)"
         note(f"composite pass at 1920x1080, size {size}", f"{shown}; points (reps, ms per pass) {[(r, round(m, 3)) for r, m in pts]}")
     check("the size 4 row resolved", int(got[4] is not None), 1)
+
+
+def test_hardness_and_threshold_match_the_mirror():
+    cap = capture_dots()
+    for size, hard, thr in ((2, 1.0, 0.3), (3, 0.0, 0.0), (3, 0.5, 0.2), (4, 0.25, 0.5)):
+        out = run_one(CODE, cap, pinned(size, hardness=hard, thresh=thr))
+        got = out[1][..., 0].astype(np.float64)
+        ref = mirror_layer(cap[..., 0], size, hardness=hard, thresh=thr)
+        e = np.abs(got - ref)
+        note(f"size {size} hardness {hard} thresh {thr}: max / mean error", f"{e.max():.2e} / {e.mean():.2e}")
+        check(f"size {size} hardness {hard} thresh {thr}: mean abs error against the mirror", float(e.mean()), 1e-3)
+        check(f"size {size} hardness {hard} thresh {thr}: max abs error (8-bit bilinear weights)", float(e.max()), 2e-2)
+
+
+def test_threshold_removes_the_faint_and_keeps_the_strong():
+    cap = np.zeros((CAP, CAP, 4), F32)
+    cap[..., 3] = 1
+    cap[300, 300, 0] = 1.0          # a faint dot: v = 1 * 1/16, layer about 0.18
+    cap[700, 700, 0] = 2000.0       # a strong pile: layer about 1
+    lo = run_one(CODE, cap, pinned(0, thresh=0.0))[1][..., 0]
+    hi = run_one(CODE, cap, pinned(0, thresh=0.5))[1][..., 0]
+    check("thresh 0: the faint dot is visible (max near it above 0.05)", 0.0 if lo[170:200, 170:200].max() > 0.05 else 1.0, 0.0)
+    check("thresh 0.5: the faint dot is gone (max near it)", float(hi[170:200, 170:200].max()), 1e-3)
+    check("thresh 0.5: the strong pile is still near 1 (min of the shortfall)", 0.0 if hi[420:450, 420:450].max() > 0.9 else 1.0, 0.0)
+
+
+def test_hardness_softens_the_rim():
+    cap = np.zeros((CAP, CAP, 4), F32)
+    cap[..., 3] = 1
+    cap[512, 512, 0] = 1000.0
+    hard = run_one(CODE, cap, pinned(4, hardness=1.0))[1][..., 0]
+    soft = run_one(CODE, cap, pinned(4, hardness=0.0))[1][..., 0]
+    check("a hard disk lights at least as many pixels above 0.9 as a soft one, strictly more", 0.0 if (hard > 0.9).sum() > (soft > 0.9).sum() else 1.0, 0.0)
+    note("pixels above 0.9: hard / soft", f"{int((hard > 0.9).sum())} / {int((soft > 0.9).sum())}")
 
 
 if __name__ == "__main__":

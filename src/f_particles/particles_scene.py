@@ -6,16 +6,26 @@ Boxes (ids obj-raw-N; builder ids as strings): the state adapter slab and the sc
 blend into a 1024 x 1024 float32 `jit.gl.node` capture), the seed loader (the builder's `static` boxes, replicated here because a static mod inlet can only feed the
 PRIMARY pix and the seed belongs to the update stage), the reset network (f_cgl's pattern: `reset_gate` stays 1 for three draw bangs, never a timer), and the
 frame counters for respawn (`rphase` = fract(frame * 0.61803398875), `roff` = (frame * 7919 + 13) mod 262144).
-Builder ids this relies on (chain order comp, update, pass; build/spec.md): comp obj-5 (primary), update obj-50, pass obj-51; the route box obj-4.
+Builder ids this relies on (chain order comp, update, pass; build/spec.md): comp obj-5 (primary), update and pass at the computed support base (see UPDATE and PASS below), the route box obj-4.
 Run:  python3 src/f_particles/particles_scene.py
 """
 import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+import sys
+sys.path[:0] = [str(REPO / "build"), str(HERE)]
+import build_patcher as bp   # noqa: E402  (chain_id_base: where the builder puts the support pix ids)
+import definition as _defn   # noqa: E402  (its params; it tolerates a missing or stale raw_ui.json)
+
 NODE, SHADER = "#0.pnode", "#0.ps"
-COMP, UPDATE, ROUTE = "obj-5", "obj-50", "obj-4"
-RESET_ROUTE_OUTLET = 7            # the `reset` token's outlet on the route box: checked against the built patcher by tests/modules/particles/test_particles_build.py
+# Builder ids this layer addresses. The support pix ids start at obj-50 only below 10 widgets; from 10 up they start after the per-control objects
+# (build_patcher.chain_id_base), so they are COMPUTED from the definition's controls, never typed (2026-11-29: adding three controls moved update from obj-50 to obj-52).
+_UI = [p for p in _defn.patcher["params"] if p["type"] not in ("raw_ui", "internal", "bypass")]
+_BASE = bp.chain_id_base(len(_UI))
+COMP, UPDATE, PASS, ROUTE = "obj-5", f"obj-{_BASE}", f"obj-{_BASE + 1}", "obj-4"      # chain order: comp (primary), update, pass
+RESET_ROUTE_OUTLET = len(_UI)       # `reset` is appended to the route after the controls; test_particles_build.py checks it against the built patcher
 N_STATE, CAPTURE = 512, 1024
 SEED_FILE = "f_particles_seed512.jxf"
 
