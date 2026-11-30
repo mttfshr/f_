@@ -24,7 +24,7 @@ patcher = {
     "name":        "f_particles",
     "prefix":      "particles",
     "title":       "Particles",
-    "archetype":   "processor",
+    "archetype":   "dual",
 
     # Bypass drives the codebox Param `bypass_gate` of the composite stage; both outlets mix to the source. The state keeps running underneath.
     "bypass_mode":   "param",
@@ -58,6 +58,9 @@ patcher = {
     ],
 
     # One `r draw` bang to each stage's first inlet, so the state advances every frame even when nothing else changes.
+    # Inlet 0 through vs_inState (dual mode): unconnected it is vs_black, so unplugging a cable stops drawing the old texture; the flag reaches the composite as src_mode.
+    "inlet_fanout": {"texture": [["comp", 0]], "state": ["comp"], "state_param": "src_mode"},
+
     "draw_triggers": ["update", "pass", "comp"],
 
     # Inlet 0 = the source texture (the composite). Inlet 1 = the field: it reaches the update stage (the push) and the composite (the unconnected guard).
