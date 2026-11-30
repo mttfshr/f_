@@ -2,7 +2,7 @@
 
 _Working name `f_particles` (plain words; the name is Matt's call, gate D1 below)._
 
-_Status: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, tier 1 not started; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
+_Status: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, **tier 1 (NumPy) run 2026-11-29: no stop rule triggered, cost not measured; tier 2 needs Matt's go**; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
 
 ## The question
 
@@ -73,6 +73,69 @@ State: one float32 texture, N×N texels, one particle per texel, R,G = position 
 - **D5 Path and draw.** Lean to measure both before choosing: the GPU state with the `f_caustic` scatter (it exists and is measured) and the CPU Jitter chain (`jit.p.shiva`, `jit.repos`, `jit.op`, `jit.gl.mesh`; extant objects, nothing measured). A gather-only draw (each pixel searches nearby particles) has no precedent here.
 - **D6 Tiers.** Lean tier 1 now; tier 2 only if stop rules 1 to 3 pass; tier 3 is Matt's.
 - **D7 Stop rules.** Lean as written; Matt may move the 0.8 and 4 ms picks.
+
+## Result, NumPy tier (run 2026-11-29; Claude, offline, NumPy, no Max, no bench, no API calls)
+
+**What ran.** `tests/records/spike_particles.py` (`uv run --no-project --with numpy python3 tests/records/spike_particles.py`, 121 s; output and `summary.json` in `scratch/experiments/particles_spike/`, gitignored; the run text was in the session scratchpad). Field: the `f_chladni` mirror's mode-A total `T` at 256x256 (`tests/modules/chladni/chladni_mirror.py`, `modal_A`), notes 40, 60 and 80, dish radius 1, no reflection. Particles seeded uniformly in the annulus 0.06 < r < 0.38 (rim mask and the center singularity left out), 262,144 of them unless stated, step 0.4 texel per frame, periodic positions, bilinear field reads. "On the line" = within 1.5 texels of the sign changes of `T`; the area share of that band is 6 to 8% (the uniform start). Nothing here is a Max or GPU measurement.
+
+### Q1 and Q2: the sand velocity and convergence (share of particles on the line, frame 100 / 200 / 400)
+
+| Velocity | note 40 | note 60 | note 80 |
+|---|---|---|---|
+| TRUE (descend `|T|`) | 0.96 / 1.00 / 1.00 | 0.91 / 0.98 / 0.98 | 1.00 / 1.00 / 1.00 |
+| SIGNED_OUT (`out2` direction times the true sign of `T`) | same as TRUE | 0.91 / 1.00 / 1.00 | same as TRUE |
+| SIGNLESS (`out2` direction, no sign) | 0.09 / 0.33 / 0.42 | 0.08 / 0.35 / 0.94 | 0.03 / 0.14 / 0.47 |
+| OUT3GRAD (the layer takes a gradient of `out3` = `clamp(|T|·gain)`, gain 1) | same as TRUE | 0.81 / 0.88 / 0.88 | same as TRUE |
+
+- **Convergence works:** with a node-seeking velocity, 96 to 100% of the particles reach the lines by frame 100 to 200 at all three notes.
+- **`out2` alone does not do it.** Its direction needs the sign of `T`, which no outlet carries (`out1` loses it through the square root, `out3` is `|T|`). Without the sign the sand is slow and unreliable (3 to 9% at frame 100).
+- **The existing outlets can still do it, by a gradient taken from `out3`:** the layer reads three taps of `out3` (a gather) and descends it. That matched the true velocity at notes 40 and 80 and reached 0.88 at note 60 (**cause not examined**). It needs `gain` low enough that `out3` does not clamp; at a high `gain` the clamp would flatten it away from the lines *(inferred, not run)*. So a new `f_chladni` outlet is not needed to start; one that carries the sign would be cleaner (0.98 to 1.00).
+
+### Q3: the texture baseline (stop rule 1)
+
+I advected a density-like texture by semi-Lagrangian backward sampling, as an `f_vf_advect`-style loop does. The result is **not a clean comparison**: the texture's mass collapsed to 0, 8 or 3,925 of 29,000 (the TRUE velocity at notes 40, 60, 80) and grew to 51,364 once, so "share near the line" is not meaningful. Cause, **inferred**: backward sampling of a texture that is zero outside the annulus pulls zeros inward, and a gathered scalar is not conserved. The cleaner statement is analytic *(inferred)*: advecting a UNIFORM texture value by any field leaves it uniform, so a gather-based advection cannot make sand collect; the particles accumulate because they carry mass. A mass-conserving texture transport (scatter) was **not run**; it would be the same transport as the particles without identities.
+
+### Q4: count (note 60, TRUE velocity, frame 400)
+
+| Particles | on the line | per band texel | Poisson noise 1/sqrt(n) | most in one texel |
+|---|---|---|---|---|
+| 65,536 | 0.98 | 31 | 0.18 | 2,394 |
+| 262,144 | 0.98 | 126 | 0.09 | 9,831 |
+| 1,048,576 | 0.98 | 502 | 0.045 | 38,330 |
+
+The convergence does not depend on the count; only the smoothness of the drawn density does. Whether 0.09 reads as smooth sand is a tier 3 question. **The pile-up is extreme**: thousands of particles per texel on the lines, so an additive float32 capture saturates and the composite needs a tone curve (as `f_caustic`'s exposure does).
+
+### Q5: respawn (note 60, 262,144 particles, frame 400)
+
+| Respawn per frame | on the line | most in one texel |
+|---|---|---|
+| 0 | 0.98 | 9,831 |
+| 1% | 0.67 | 3,574 |
+| 5% | 0.28 | 549 |
+
+Respawn keeps the picture alive and costs sharpness: 1% of the particles re-injected per frame holds about two thirds on the line, 5% about a quarter. So a respawn control is a liveliness-against-sharpness dial; a plate whose mode changes needs no respawn because the sand moves anyway *(inferred)*.
+
+### Q6: a second field (the tracer case)
+
+A steady divergence-free cellular flow (peak 1.2 texels per frame) carrying 16-texel stripes: the stripe contrast (standard deviation of the 0/1 label) stays at **0.495, 0.488, 0.480, 0.472** for the particles at frames 0, 25, 100, 200, and falls **0.500, 0.433, 0.323, 0.239** for the same stripes carried as a texture. So the tracers keep structure that a texture advection smears. That is the case for a particle layer beyond Chladni sand.
+
+### Q7: determinism
+
+A float32 `fract(sin(i·12.9898)·43758.5453)` against float64 over 262,144 indices: **99.8% differ by more than 1e-3** (maximum 0.5). The shader's float32 hash will not reproduce a NumPy float64 reference. Consequence: seed from an UPLOADED seed texture (or compare against a float32 mirror with a stated tolerance), not an in-shader hash, so a bench can be repeatable. A GPU sin may also differ from NumPy's float32 sin *(the `jit-gen-codebox` skill records this for huge-argument hashes; not tried here)*.
+
+### Q8: which path
+
+Not answerable offline. Needs Max timings of the CPU Jitter chain and of the GPU state plus scatter at one count.
+
+## Where the stop rules stand
+
+1. **Texture advection nearly as good (about 0.8 of the particle contrast): NOT triggered.** The measured baseline was invalid (mass collapse), but the analytic argument (a gathered scalar is not conserved; a uniform fill stays uniform) and the tracer stripes (0.24 against 0.47 at frame 200) both favor the particles. A conservative texture transport was not tested.
+2. **No sand velocity from the existing outlets: NOT triggered.** A gradient of `out3` reaches 0.88 to 1.00; `out2` alone does not. A sign-carrying `f_chladni` outlet would reach 0.98 to 1.00 (D3, Matt's call).
+3. **Cost: not measured** (tier 2 only).
+4. **Determinism: a constraint, not a stop.** Seed from a texture; the in-shader hash is not matchable to NumPy.
+5. **One field only: NOT triggered.** The tracer case shows an advantage too.
+
+**Recommendation (inferred, Matt decides):** proceed to tier 2, starting with the cost question, because everything the NumPy tier can answer is answered favorably and the stop rule that decides the module is rule 3 (ms per frame), which only Max can measure. Suggested first tier 2 run: the position-update stage (a pix pass over an N×N state texture, bit-checked against NumPy on a texture seed), then the CPU Jitter chain timing at 65k and 262k points; the scatter (a vertex program, `f_caustic`-style) last, because it is the expensive and riskiest part.
 
 ## Decisions
 
