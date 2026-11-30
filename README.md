@@ -93,6 +93,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_caustic` | Optical caustic -- GPU forward scatter forming folded sheets; composited / isolated outlets |
+| `f_particles` | ⚠ Particles pushed by a vecfield or a scalar's slope, drawn as density; built 2026-11-29, not seen in Max |
 | `f_vf_advect` | Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable |
 | `f_vf_chroma` | Vecfield-driven chromatic aberration -- rainbow streak along field direction; composite / isolated outlets |
 | `f_vf_glow` | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets |
@@ -212,6 +213,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
 | demo_cgl | unbuilt | | | f_cgl | stub 2026-11-27: no demo uses this patcher |
 | demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
+| demo_particles | unbuilt | | | f_particles | stub 2026-11-29: no demo uses this patcher yet (Chladni sand and a flow tracer planned, tasks T041) |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_util_vary_row | unbuilt | | | f_util_vary_row | stub 2026-11-21: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

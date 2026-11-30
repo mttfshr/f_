@@ -1,0 +1,3 @@
+// codebox_pass.gen -- f_particles state hold: the previous frame's particle state, one frame late (the builder's feedback loop,
+// docs/max-reference/temporal_synthesis_architecture.md Pattern 1). An identity pass at the state size.
+out1 = in1;

@@ -1025,6 +1025,7 @@
                                 "Caustic \u2207",
                                 "Chroma \u2207",
                                 "Glow \u2207",
+                                "Particles \u2207",
                                 "Prism \u2207",
                                 "Resonate \u2207",
                                 "Streak \u2207",
@@ -1035,7 +1036,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_5_disp",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1070,6 +1071,7 @@
                                 "caustic",
                                 "vf_chroma",
                                 "vf_glow",
+                                "particles",
                                 "vf_prism",
                                 "vf_resonate",
                                 "vf_streak",
@@ -1080,7 +1082,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_5_file",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

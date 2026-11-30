@@ -90,6 +90,7 @@ BYPASS_EXPECT = {
     "f_vf_lk": {2: ("const", (0.0, 0.5, 0.5, 1.0), 1e-6)},   # confidence: neutral; out1 is the source frame (implicit)
     "f_vf_prism": {2: IN1, 3: ("vec", 2, 0.0042)},     # out3: the vecfield input (neutral 0.5 if unconnected)
     "f_caustic": {2: IN1},
+    "f_particles": {2: IN1},   # 2026-11-29: both outlets are the source under bypass (composite and density layer; the state keeps running); out1 is the implicit IN1
     "f_vf_split": {2: IN1},
     "f_vf_flow": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},       # bypass_gate: neutral vecfield
     "f_vf_fieldmap": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},   # bypass_gate: neutral vecfield
@@ -210,6 +211,7 @@ def bypass_issues(name, info, n, bypassed):
 PARTIAL_BYPASS_BY_DESIGN = {"f_vf_advect", "f_vf_seeds", "f_vf_lk",
                             "f_tf_tensormap",   # bypass_gate on stage_c only; stages A/B keep running (spec: Parameters)
                             "f_tf_hatch",       # bypass_gate on stage e3 only; E1/E2 keep decoding (spec: Parameters)
+                            "f_particles",    # bypass_gate on the composite stage only; the state loop and the scatter keep running (spec FR-008)
                             "f_cores",        # bypass_gate on the shade stage only; detect and hdist keep running (spec D7, definition.py)
                             "f_tf_aniso_blur",  # single codebox; bypass_gate inside the pass (spec: bypass = passthrough of inlet 1)
                             "f_vf_fluid",     # fluid: Param gate on enc, not native @bypass (plan ADR-8)
@@ -236,6 +238,7 @@ RENDER_DIM_SIZE = 640
 TEXTURE_OUTLETS = {"f_cores": 2}
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
+              "f_particles": RENDER_DIM_SIZE,   # 2026-11-29: the composite follows render_dim, so its bypass frame is (640, 640, 4)
               "f_grain": RENDER_DIM_SIZE, "f_tf_aniso_blur": RENDER_DIM_SIZE,
               "f_tf_glyph": RENDER_DIM_SIZE, "f_vf_vorticity": RENDER_DIM_SIZE,
               # 2026-11-01: f_stipple took render_dim (T045); live run 08:48 failed its three passthrough outlets
