@@ -1,0 +1,35 @@
+{
+  "id": "nematic",
+  "title": "f_nematic: Active nematic (NumPy mirror)",
+  "module": "f_nematic",
+  "class": "S",
+  "adapter": "nematic.py",
+  "size": 128,
+  "params": {
+    "zeta": {"label": "activity", "default": 2.0, "min": 0.0, "max": 4.0, "step": 0.05},
+    "align": {"label": "align", "default": 0.0, "min": -1.0, "max": 1.0, "step": 0.01},
+    "gamma": {"label": "friction", "default": 0.4, "min": 0.1, "max": 1.0, "step": 0.01},
+    "rate": {"label": "rate", "default": 0.2, "min": 0.0, "max": 0.2, "step": 0.005},
+    "steps": {"label": "steps per frame", "default": 2, "min": 1, "max": 4, "step": 1},
+    "look": {"label": "look", "default": 30.0, "min": 0.0, "max": 180.0, "step": 1.0},
+    "view": {"label": "view", "type": "choice", "options": ["schlieren", "tensor", "packed"], "default": "schlieren"},
+    "source": {"label": "source", "type": "choice", "options": ["solver", "kinem"], "default": "solver"}
+  },
+  "fixed": {"L": 64.0},
+  "inputs": null,
+  "reseed": true,
+  "reference": "f_nematic",
+  "blurb": "An active nematic liquid crystal: rodlike molecules stir the fluid they sit in, so pairs of defects nucleate, glide and annihilate in a pattern that never settles.",
+  "controls": [
+    "`activity` is the active stress: below about 0.3 the pattern relaxes away; higher values give more, faster-moving defects.",
+    "`align` is flow alignment; with a nonzero value its sign matters (more or fewer defects).",
+    "`friction` is the flow damping: low gives long swirls, high a calmer, more ordered texture.",
+    "`rate` is the time step per solver step, capped by activity for stability.",
+    "`steps per frame` runs several solver steps per displayed frame so the pattern does not crawl.",
+    "`look` rotates the crossed polarizer of the schlieren image.",
+    "`view` shows the classic schlieren picture, or the module's tensor outlets as hue maps.",
+    "`source` switches between the live solver and an analytic field of orbiting +/-1/2 defect pairs (deterministic).",
+    "Reseed starts again from fresh noise; the pattern takes several seconds to order."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "dynamics",
+  "title": "f_dynamics: dynamics processor (NumPy mirror)",
+  "module": "f_dynamics",
+  "class": "F",
+  "adapter": "dynamics.py",
+  "size": 256,
+  "params": {
+    "mode": {"label": "mode", "type": "choice", "options": ["slew", "peak", "gate", "comp"], "default": "gate"},
+    "attack": {"label": "attack ms", "default": 10.0, "min": 0.0, "max": 250.0, "step": 1.0},
+    "release": {"label": "release ms", "default": 250.0, "min": 0.0, "max": 1000.0, "step": 5.0},
+    "threshold": {"label": "threshold", "default": 0.4, "min": 0.0, "max": 1.0, "step": 0.01},
+    "knee": {"label": "knee", "default": 0.1, "min": 0.0, "max": 1.0, "step": 0.01},
+    "ratio": {"label": "ratio", "default": 4.0, "min": 1.0, "max": 20.0, "step": 0.1},
+    "hold": {"label": "hold ms", "default": 100.0, "min": 0.0, "max": 500.0, "step": 5.0},
+    "makeup": {"label": "makeup", "default": 1.0, "min": 0.5, "max": 4.0, "step": 0.05}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": ["bars", "rings", "noise", "moving", "gradient"],
+    "default": "moving",
+    "second": {"kind": "image", "sources": ["bars", "rings", "noise", "moving", "gradient"], "default": "noise"}
+  },
+  "reference": "f_dynamics",
+  "blurb": "Follows the image the way an audio dynamics processor follows a signal: slew limiting, peak hold, noise gating, and compression on pixel luma.",
+  "controls": [
+    "`mode` picks the detector behavior: slew (one-pole rise/fall per channel), peak hold, gate/expander, or compressor/limiter.",
+    "`attack ms` sets how fast the follower or gain rises (0 means instant).",
+    "`release ms` sets how fast it falls back (0 means instant).",
+    "`threshold` is the luma level the gate and compressor act around (slew and peak ignore it).",
+    "`knee` widens the compressor threshold into a soft knee.",
+    "`ratio` is the gate expansion and compressor slope.",
+    "`hold ms` keeps the gate open and holds peaks before they release.",
+    "`makeup` boosts the compressor output after gain reduction.",
+    "The input menu selects the followed image; the second image is the sidechain the gate and compressor listen to when set."
+  ],
+  "status": "seen"
+}

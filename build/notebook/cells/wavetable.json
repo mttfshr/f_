@@ -1,0 +1,77 @@
+{
+  "id": "wavetable",
+  "title": "f_wavetable: visual wavetable oscillator (NumPy mirror)",
+  "module": "f_wavetable",
+  "class": "G",
+  "adapter": "wavetable.py",
+  "size": 256,
+  "params": {
+    "freq": {
+      "label": "frequency",
+      "default": 6.0,
+      "min": 1.0,
+      "max": 24.0,
+      "step": 0.5
+    },
+    "position": {
+      "label": "position",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "blend": {
+      "label": "blend",
+      "default": 0.25,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "harmonics": {
+      "label": "harmonics",
+      "default": 32,
+      "min": 1,
+      "max": 64,
+      "step": 1
+    },
+    "rotation": {
+      "label": "rotation",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 90.0,
+      "step": 1.0
+    },
+    "mode": {
+      "label": "mode",
+      "type": "choice",
+      "options": [
+        "wavetable",
+        "additive"
+      ],
+      "default": "additive"
+    },
+    "polarity": {
+      "label": "polarity",
+      "type": "choice",
+      "options": [
+        "unipolar",
+        "bipolar"
+      ],
+      "default": "unipolar"
+    }
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_wavetable",
+  "blurb": "A visual oscillator: scans a wavetable of wave shapes across the screen, with phase modulation, pulse-width warp and additive synthesis modes.",
+  "controls": [
+    "`frequency` sets how many wave cycles span the screen width.",
+    "`position` scans along the table's frames (sine, triangle, saw, pulse; harmonic profiles in additive mode); it also drifts slowly on its own.",
+    "`blend` crossfades between the table and a reversed copy of it, so the frame order reverses across the scan.",
+    "`harmonics` (additive mode) sets how many sine partials are summed.",
+    "`rotation` rotates the phase gradient across the screen.",
+    "`mode` picks between the wavetable read and additive sine summation.",
+    "`polarity` remaps the output to 0.5 + 0.5 v (bipolar)."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "tf_glyph",
+  "title": "f_tf_glyph: tensor glyphs (NumPy mirror)",
+  "module": "f_tf_glyph",
+  "class": "P",
+  "adapter": "tf_glyph.py",
+  "size": 256,
+  "params": {
+    "grid": {"label": "grid", "default": 24, "min": 2, "max": 64, "step": 1},
+    "scale": {"label": "glyph scale", "default": 0.8, "min": 0.0, "max": 2.0, "step": 0.01},
+    "thickness": {"label": "thickness", "default": 0.15, "min": 0.0, "max": 1.0, "step": 0.01},
+    "softness": {"label": "softness", "default": 0.1, "min": 0.0, "max": 1.0, "step": 0.01},
+    "gate": {"label": "gate", "default": 0.05, "min": 0.0, "max": 1.0, "step": 0.01},
+    "max_aspect": {"label": "max aspect", "default": 8.0, "min": 1.0, "max": 32.0, "step": 0.1}
+  },
+  "fixed": {},
+  "inputs": {"kind": "tensor", "sources": ["rings", "noise"], "default": "rings",
+             "second": {"kind": "image", "default": "bars"}},
+  "reference": "f_tf_glyph",
+  "blurb": "One oriented ellipse per grid cell over the local structure tensor: where structure is, which way it runs, and how anisotropic it is.",
+  "controls": [
+    "`grid` sets the lattice of cells across the frame; glyphs draw at one sample per cell.",
+    "`glyph scale` sets each glyph's radius relative to its cell (1.0 = glyphs touch).",
+    "`thickness` sets the ring stroke weight as a fraction of the radius.",
+    "`softness` sets the edge falloff of the stroke, independent of thickness.",
+    "`gate` is the minimum trace a cell needs before anything is drawn there.",
+    "`max aspect` clamps how elongated a glyph can get from near-degenerate tensors.",
+    "Input select picks the tensor source (rings shows geometry, noise tests isotropy); the second image input tints the glyphs by luma-modulated ink."
+  ],
+  "status": "seen"
+}

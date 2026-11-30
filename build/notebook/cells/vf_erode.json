@@ -1,0 +1,42 @@
+{
+  "id": "vf_erode",
+  "title": "f_vf_erode: water-ink erosion (NumPy mirror)",
+  "module": "f_vf_erode",
+  "class": "S",
+  "adapter": "vf_erode.py",
+  "size": 128,
+  "params": {
+    "view": {"label": "view", "type": "choice", "options": ["ink", "thickness"], "default": "ink"},
+    "flow": {"label": "flow", "default": 0.4, "min": 0.0, "max": 2.0, "step": 0.01},
+    "lift": {"label": "lift", "default": 0.7, "min": 0.0, "max": 1.0, "step": 0.01},
+    "settle": {"label": "settle", "default": 0.19, "min": 0.0, "max": 1.0, "step": 0.01},
+    "flood": {"label": "flood", "default": 1.0, "min": 0.0, "max": 4.0, "step": 0.05},
+    "feed": {"label": "feed", "default": 0.05, "min": 0.0, "max": 1.0, "step": 0.01},
+    "fade": {"label": "fade", "default": 0.02, "min": 0.0, "max": 1.0, "step": 0.01},
+    "steps": {"label": "steps per frame", "default": 2, "min": 1, "max": 6, "step": 1}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "vecfield",
+    "sources": ["swirl", "shear", "uniform", "curlnoise", "moving"],
+    "default": "swirl",
+    "second": {"kind": "image", "default": "rings"}
+  },
+  "reseed": true,
+  "buttons": [{"id": "strike", "label": "Strike"}],
+  "reference": "f_vf_erode",
+  "blurb": "A water-and-pigment solver: the picture is wet onto the paper, a flow field pushes the water, and ink pools in the lows and drains from the highs.",
+  "controls": [
+    "`view` switches between the ink composite (outlet 0) and the thickness of the pigment on the paper (outlet 1).",
+    "`flow` runs the water downhill; on the flat frame it mainly shapes how far the wash spreads.",
+    "`lift` is how readily running water picks pigment off the paper (a square curve, 0.7 means the old 0.9 rate).",
+    "`settle` is how readily slow water puts pigment back down (a cubic curve), so less ink is carried far.",
+    "`flood` is the water depth a wetting adds; Strike re-wets with this much water.",
+    "`feed` keeps re-depositing the picture each step, so an animated second input continuously repaints; 0 is the wet-once wash.",
+    "`fade` returns pooled ink above what the picture holds toward the picture (only acts while feed is above 0).",
+    "`steps per frame` runs several solver steps per displayed frame; the wash dries in a few hundred steps, so this speeds it up.",
+    "The first input selects the flow field that pushes the water; the second is the picture being washed. Reseed re-wets.",
+    "Strike re-wets the current picture: fresh water, the paper pigment replaced."
+  ],
+  "status": "seen"
+}

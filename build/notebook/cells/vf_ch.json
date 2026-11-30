@@ -1,0 +1,41 @@
+{
+  "id": "vf_ch",
+  "title": "f_vf_ch: Cahn-Hilliard phase blend (NumPy mirror)",
+  "module": "f_vf_ch",
+  "class": "S",
+  "adapter": "vf_ch.py",
+  "size": 256,
+  "params": {
+    "coarsen": {"label": "coarsen", "default": 0.3, "min": 0.0, "max": 1.0, "step": 0.01},
+    "inject": {"label": "inject", "default": 0.3, "min": 0.0, "max": 1.0, "step": 0.01},
+    "dt": {"label": "advection", "default": 0.01, "min": 0.0, "max": 0.05, "step": 0.005},
+    "iface": {"label": "edge width", "default": 4.0, "min": 1.5, "max": 12.0, "step": 0.1},
+    "mix": {"label": "mix", "default": 50.0, "min": 0.0, "max": 100.0, "step": 1.0},
+    "pull": {"label": "balance", "default": 0.3, "min": 0.0, "max": 1.0, "step": 0.01},
+    "fill": {"label": "fill", "default": 0.0, "min": -0.6, "max": 0.6, "step": 0.05},
+    "view": {"label": "view", "type": "choice", "options": ["phase", "velocity"], "default": "phase"}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "vecfield",
+    "sources": ["swirl", "moving", "shear", "uniform", "curlnoise"],
+    "default": "moving",
+    "second": {"kind": "image", "default": "moving"}
+  },
+  "reseed": true,
+  "note": "f_vf_ch",
+  "blurb": "A Cahn-Hilliard phase field decides pixel by pixel which of two flows shows. The phases bead into droplets, coalesce, and keep a crisp boundary instead of smearing; bright parts of the image deposit one phase.",
+  "controls": [
+    "`coarsen` is how fast the phases pull together into bigger blobs (mobility, cubic in the dial); 0 means the pattern is only carried, never re-formed.",
+    "`inject` is how strongly bright parts of the second input deposit phase B (rate cubic in the dial).",
+    "`advection` is how far the pattern is carried by the blended flow each frame; 0 freezes it in place.",
+    "`edge width` sets the width of the boundary between the phases, in solver texels: small is crisp, large is a soft blend zone.",
+    "`mix` biases which flow the picture moves like: 0 everything moves like phase A, 100 like phase B, 50 the phase field decides.",
+    "`balance` relaxes the overall amount of phase B toward `fill`, mostly visible over long runs with a held-on source; 0 turns it off.",
+    "`fill` is the mean phase at reset and the balance point: negative is mostly phase A, positive mostly phase B.",
+    "`view` shows the phase pattern (dark one phase, light the other) or the blended velocity as color by direction, value by speed.",
+    "The input select picks velocity phase A (swirl, shear, uniform, curl noise, or a moving swirl); the paired second input is the image that injects phase B.",
+    "Reseed starts again from new noise: the pattern begins faint and separates into droplets over the first dozen or so frames."
+  ],
+  "status": "seen"
+}

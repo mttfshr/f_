@@ -1,0 +1,37 @@
+{
+  "id": "vf_resonate",
+  "title": "f_vf_resonate: vector-field resonance (NumPy mirror)",
+  "module": "f_vf_resonate",
+  "class": "P",
+  "adapter": "vf_resonate.py",
+  "size": 128,
+  "params": {
+    "kernel": {"label": "kernel", "type": "choice", "options": ["resonant", "comb"], "default": "resonant"},
+    "walk": {"label": "walk", "type": "choice", "options": ["straight", "streamline"], "default": "straight"},
+    "radius": {"label": "radius", "default": 0.25, "min": 0.05, "max": 0.3, "step": 0.005},
+    "taps": {"label": "taps", "default": 16, "min": 4, "max": 24, "step": 1},
+    "freq": {"label": "freq", "default": 1.0, "min": 0.0, "max": 12.0, "step": 0.1},
+    "decay": {"label": "decay", "default": 2.0, "min": 0.0, "max": 6.0, "step": 0.05},
+    "color": {"label": "color", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": ["bars", "rings"],
+    "default": "rings",
+    "second": {"kind": "vecfield", "sources": ["swirl", "shear", "uniform", "curlnoise", "moving"], "default": "swirl"}
+  },
+  "reference": "f_vf_resonate",
+  "blurb": "Re-samples the image along a vector-field walk, weights the taps like a resonant filter, and adds the result back as a ringing layer.",
+  "controls": [
+    "`kernel` picks the tap weights: resonant (a damped cosine band across the reach) or comb (geometrically decaying echoes).",
+    "`walk` picks the tap positions: straight (one field read, taps along a line) or streamline (the field is re-read at every step, so the reach follows the flow).",
+    "`radius` sets how far the reach extends, normalized to the frame.",
+    "`taps` is the number of resamples along the reach (kept low here so the mirror stays quick).",
+    "`freq` is the oscillation of the resonant envelope, in cycles per reach (lowpass at 0; clamped below the tap count).",
+    "`decay` damps the resonant envelope toward the end of the reach.",
+    "`color` fades the layer from full color toward Rec. 709 luma.",
+    "Input select picks the test image (bars shows color, rings shows geometry); the second input is always a vector field (swirl, shear, curl noise) that steers the reach."
+  ],
+  "status": "seen"
+}

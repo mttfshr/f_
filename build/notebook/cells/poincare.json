@@ -1,0 +1,34 @@
+{
+  "id": "poincare",
+  "title": "f_poincare: hyperbolic tessellation (NumPy mirror)",
+  "module": "f_poincare",
+  "class": "G",
+  "adapter": "poincare.py",
+  "size": 128,
+  "params": {
+    "mode": {"label": "mode", "type": "choice", "options": ["a", "b"], "default": "a"},
+    "p": {"label": "p", "default": 4, "min": 3, "max": 10, "step": 1},
+    "q": {"label": "q", "default": 5, "min": 3, "max": 10, "step": 1},
+    "tile_scale": {"label": "tile scale", "default": 0.26, "min": 0.05, "max": 0.5, "step": 0.01},
+    "iters": {"label": "iters", "default": 16, "min": 4, "max": 48, "step": 1},
+    "rim_fade": {"label": "rim fade", "default": 0.99, "min": 0.2, "max": 0.99, "step": 0.01},
+    "cam_x": {"label": "camera x", "default": 0.15, "min": -0.9, "max": 0.9, "step": 0.01},
+    "cam_y": {"label": "camera y", "default": 0.0, "min": -0.9, "max": 0.9, "step": 0.01}
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_poincare",
+  "note": "f_poincare",
+  "blurb": "Folds the Poincare disk by a regular {p,q} tiling group, drawing the settled point as a UV tile; mode b uses a wedge fold.",
+  "controls": [
+    "`mode` picks the fold: a inverts the whole tile in the p edge circles, b reflects into a wedge first.",
+    "`p` sets the number of sides of each tile (its clamped rounded value is what folds).",
+    "`q` sets how many tiles meet at each vertex; the mirror clamps invalid pairs to the nearest hyperbolic one.",
+    "`tile scale` sets how much of each settled tile the camera shows (smaller tiles in, more repeats).",
+    "`iters` is how many fold steps run per frame; low values leave the fold unfinished.",
+    "`rim fade` darkens the outer ring of the disk.",
+    "`camera x` moves the viewing point sideways inside the disk, warping and unrolling the tiling.",
+    "`camera y` moves the viewing point vertically inside the disk."
+  ],
+  "status": "seen"
+}

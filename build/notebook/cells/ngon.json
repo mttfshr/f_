@@ -1,0 +1,25 @@
+{
+  "id": "ngon",
+  "title": "f_ngon: Kaleidoscope Fold (NumPy mirror)",
+  "module": "f_ngon",
+  "class": "P",
+  "adapter": "ngon.py",
+  "size": 256,
+  "params": {
+    "n_mirrors": {"label": "n mirrors", "default": 6.0, "min": 2.0, "max": 18.0, "step": 1.0},
+    "rotation": {"label": "rotation", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "scale": {"label": "scale", "default": 1.0, "min": 0.25, "max": 2.0, "step": 0.01}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["rings", "bars"], "default": "bars"},
+  "note": "f_ngon",
+  "reference": "f_ngon",
+  "blurb": "A kaleidoscope fold of the input: coordinates reflect across two mirror lines until they land in a wedge, so the frame gains 2n-fold symmetry.",
+  "controls": [
+    "`n mirrors` sets the wedge width pi/n: the frame shows 2n-fold symmetry and an n=6 default gives a 12-gon.",
+    "`rotation` turns the mirror axes, radians; a full turn is the identity.",
+    "`scale` zooms the folded coordinate (divides by scale); larger values push the source outward.",
+    "The input selector picks the source texture: rings show the geometry, bars show the color."
+  ],
+  "status": "seen"
+}

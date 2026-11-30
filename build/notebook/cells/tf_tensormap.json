@@ -1,0 +1,22 @@
+{
+  "id": "tf_tensormap",
+  "title": "f_tf_tensormap: structure tensor (NumPy mirror)",
+  "module": "f_tf_tensormap",
+  "class": "P",
+  "adapter": "tf_tensormap.py",
+  "size": 256,
+  "params": {
+    "strength": {"label": "strength", "default": 12.0, "min": 1.0, "max": 1000.0, "step": 1.0, "scale": "log"},
+    "radius": {"label": "radius", "default": 3.0, "min": 0.0, "max": 8.0, "step": 1.0}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["rings", "bars", "noise", "moving"], "default": "rings"},
+  "reference": "f_tf_tensormap",
+  "blurb": "Derives a structure tensor from any texture: at each pixel an orientation line, how strong the local gradient is, and how one-directional (coherent) it is.",
+  "controls": [
+    "`strength` scales the raw tensor terms and the trace before the display clips; raise it on smooth or coarse textures so the tensor is not all near zero.",
+    "`radius` is the box-smoothing radius (in texels); 0 turns smoothing off, and larger radii average direction over wider neighborhoods.",
+    "The input select picks the texture the tensor is computed from: rings shows geometry cleanly, bars show edges between colors, noise shows mixed directions, moving animates the edges."
+  ],
+  "status": "seen"
+}

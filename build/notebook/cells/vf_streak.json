@@ -1,0 +1,30 @@
+{
+  "id": "vf_streak",
+  "title": "f_vf_streak: directional smear (NumPy mirror)",
+  "module": "f_vf_streak",
+  "class": "P",
+  "adapter": "vf_streak.py",
+  "size": 128,
+  "params": {
+    "length": {"label": "length", "default": 0.15, "min": 0.0, "max": 2.0, "step": 0.01},
+    "falloff": {"label": "falloff", "default": 0.5, "min": 0.0, "max": 1.5, "step": 0.01},
+    "gain": {"label": "gain", "default": 0.6, "min": 0.0, "max": 1.5, "step": 0.01},
+    "mix": {"label": "mix", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0},
+    "color_shift": {"label": "color shift", "default": 0.8, "min": 0.0, "max": 3.0, "step": 0.01},
+    "view": {"label": "view", "type": "choice", "options": ["composite", "streak layer"], "default": "composite"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings"], "default": "rings", "second": {"kind": "vecfield", "default": "swirl"}},
+  "reference": "f_vf_streak",
+  "blurb": "Smears the image along a vector field's streamlines: fast regions streak further, slow regions stay sharp, with optional chromatic separation.",
+  "controls": [
+    "`length` sets how far the trace walks along the field (UV units), so longer values smear further.",
+    "`falloff` weights later steps down: 0 is a uniform directional blur, higher is a trailing smear that fades.",
+    "`gain` scales the streak layer's brightness when it is blended into the source.",
+    "`mix` is the wet/dry crossfade toward the fully composited state (source + streak x gain).",
+    "`color shift` separates red and blue channels in opposite directions along the streak, like chromatic aberration.",
+    "`view` shows either the composite with the source or the isolated streak layer.",
+    "Input selects the image (bars or rings); the vector field second input is fixed to a swirl."
+  ],
+  "status": "seen"
+}

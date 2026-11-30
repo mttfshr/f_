@@ -1,0 +1,34 @@
+{
+  "id": "vf_lbm",
+  "title": "f_vf_lbm: Lattice Boltzmann wake (NumPy mirror)",
+  "module": "f_vf_lbm",
+  "class": "S",
+  "adapter": "vf_lbm.py",
+  "size": 256,
+  "params": {
+    "visc": {"label": "viscosity", "default": 1.97, "min": 1.0, "max": 1.98, "step": 0.01},
+    "wind": {"label": "wind", "default": 0.08, "min": 0.02, "max": 0.1, "step": 0.005},
+    "tilt": {"label": "tilt", "default": 0.0, "min": -30.0, "max": 30.0, "step": 1.0},
+    "gain": {"label": "gain", "default": 3.0, "min": 0.5, "max": 8.0, "step": 0.1},
+    "radius": {"label": "obstacle size", "default": 0.12, "min": 0.03, "max": 0.25, "step": 0.01},
+    "steps": {"label": "steps per frame", "default": 2, "min": 1, "max": 4, "step": 1},
+    "view": {"label": "view", "type": "choice", "options": ["encode", "macro"], "default": "encode"}
+  },
+  "fixed": {"obstacle_x": 0.3},
+  "inputs": null,
+  "reseed": true,
+  "buttons": [{"id": "strike", "label": "Reset flow"}],
+  "reference": "f_vf_lbm",
+  "blurb": "A lattice Boltzmann channel flow that blows around a round obstacle and sheds a Kármán vortex street.",
+  "controls": [
+    "`viscosity` sets the BGK relaxation rate (low = thick and smooth, high = thin and nearly turbulent; the top is the stability limit).",
+    "`wind` is the inflow speed in lattice units; slow to start, sheds best around 0.08.",
+    "`tilt` angles the inflow in degrees (positive toward the top); it sweeps in from the left over time.",
+    "`gain` scales the displayed velocity before the 0.5-centered encode.",
+    "`obstacle size` sets the radius of the disc mask on the solver lattice.",
+    "`steps per frame` runs several solver steps per displayed frame, since the wake is slow to develop (shedding needs roughly 10k solver steps).",
+    "`view` switches between the FR-008 velocity encode and a plain RG macro-velocity view.",
+    "Reset flow restarts the state from the seeded inflow equilibrium."
+  ],
+  "status": "seen"
+}

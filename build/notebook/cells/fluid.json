@@ -1,0 +1,38 @@
+{
+  "id": "fluid",
+  "title": "f_vf_fluid: incompressible flow solver (NumPy mirror)",
+  "module": "f_vf_fluid",
+  "class": "S",
+  "adapter": "fluid.py",
+  "size": 256,
+  "params": {
+    "force": {"label": "force", "default": 0.1, "min": 0.0, "max": 0.2, "step": 0.005},
+    "dt": {"label": "speed", "default": 0.01, "min": 0.0, "max": 0.05, "step": 0.001},
+    "viscosity": {"label": "viscosity", "default": 0.085, "min": 0.0, "max": 1.0, "step": 0.01},
+    "drag": {"label": "drag", "default": 0.2, "min": 0.0, "max": 2.0, "step": 0.01},
+    "drift": {"label": "drift", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "steps": {"label": "steps per frame", "default": 3, "min": 1, "max": 6, "step": 1},
+    "gain": {"label": "velocity gain", "default": 2.0, "min": 0.5, "max": 6.0, "step": 0.1},
+    "dgain": {"label": "display gain", "default": 2.0, "min": 0.5, "max": 6.0, "step": 0.1}
+  },
+  "fixed": {"project": 1.0},
+  "inputs": {"kind": "vecfield", "sources": ["swirl", "moving", "shear", "uniform", "curlnoise"], "default": "curlnoise"},
+  "reseed": true,
+  "buttons": [{"id": "strike", "label": "Strike"}],
+  "reference": "f_vf_fluid",
+  "blurb": "A spectral fluid solver: a force field stirs an incompressible swirl flow that keeps moving after the stir stops.",
+  "controls": [
+    "`force` is how strongly the source field stirs the flow each frame (velocity gained per frame at full scale).",
+    "`speed` is the self-advection time step; faster makes the flow move further per frame. It does not change smoothing.",
+    "`viscosity` smooths the flow each frame (0 = off, 1 = honey); most of the useful range is in the lower part of the dial.",
+    "`drag` damps the whole flow uniformly; raise it if the field builds up too fast.",
+    "`drift` controls how much frame-wide uniform current is allowed to build up; 1 = free to build, 0 = zeroed every frame, swirls unaffected.",
+    "`steps per frame` runs several solver steps per displayed frame so the flow evolves faster.",
+    "`velocity gain` scales the velocity before the encode's limiter, so bigger gain means more, faster-moving swirls in the display.",
+    "`display gain` brightens the color mapping of the field only (the solver is untouched).",
+    "`Strike` injects a short random vortex-pair impulse that the flow then carries itself (the source selection also feeds a stir every frame).",
+    "The input select picks the force field that steers the solver; the module stays at rest without one.",
+    "Reseed starts again from a new seeded set of initial vortices."
+  ],
+  "status": "seen"
+}

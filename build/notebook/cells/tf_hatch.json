@@ -1,0 +1,91 @@
+{
+  "id": "tf_hatch",
+  "title": "f_tf_hatch: streamline hatching (NumPy mirror)",
+  "module": "f_tf_hatch",
+  "class": "P",
+  "adapter": "tf_hatch.py",
+  "size": 128,
+  "params": {
+    "density": {
+      "label": "density",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "contrast": {
+      "label": "contrast",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "length": {
+      "label": "length",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "grain": {
+      "label": "grain",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "line": {
+      "label": "line",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "steps": {
+      "label": "steps per side",
+      "default": 8,
+      "min": 1,
+      "max": 16,
+      "step": 1
+    },
+    "angle": {
+      "label": "angle offset",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "cohfloor": {
+      "label": "coherence floor",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    }
+  },
+  "fixed": {
+    "floor": 0.0
+  },
+  "inputs": {
+    "kind": "tensor",
+    "sources": [
+      "rings",
+      "noise"
+    ],
+    "default": "rings"
+  },
+  "reference": "f_tf_hatch",
+  "blurb": "Marches short streamlines along the structure axis of a tensor field and dabs sparse noise blobs along them: directional engraving strokes.",
+  "controls": [
+    "`density` sets how often the noise lattice lights up, so denser strokes; 0 is nearly empty.",
+    "`contrast` stretches the stroke field around its mean, dim strokes to saturated.",
+    "`length` scales how far each streamline marches each way from its pixel.",
+    "`grain` scales the noise cell size: small value = fine speckle, large = coarse blobs.",
+    "`line` blends the smooth stroke field into a hard engraved-line threshold.",
+    "`steps per side` caps the march distance (steps x half-length); fewer steps is faster.",
+    "`angle offset` rotates the stroke axis from the structure axis.",
+    "`coherence floor` ends strokes where the field is undirected and fades those regions to black.",
+    "The input select picks the tensor source: rings (geometry) or noise (texture)."
+  ],
+  "status": "seen"
+}

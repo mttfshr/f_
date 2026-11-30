@@ -1,0 +1,33 @@
+{
+  "id": "vf_vortex_multi",
+  "title": "f_vf_vortex_multi: three-site vortex field (NumPy mirror)",
+  "module": "f_vf_vortex_multi",
+  "class": "G",
+  "adapter": "vf_vortex_multi.py",
+  "size": 256,
+  "params": {
+    "s1_conv": {"label": "site 1 convergence", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "s1_curl": {"label": "site 1 curl", "default": 0.0, "min": -1.0, "max": 1.0, "step": 0.01},
+    "s2_cx": {"label": "site 2 x", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "s2_conv": {"label": "site 2 convergence", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "s2_curl": {"label": "site 2 curl", "default": 0.0, "min": -1.0, "max": 1.0, "step": 0.01},
+    "s3_conv": {"label": "site 3 convergence", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "s3_curl": {"label": "site 3 curl", "default": 0.0, "min": -1.0, "max": 1.0, "step": 0.01},
+    "falloff": {"label": "falloff", "default": 2.0, "min": 0.0, "max": 10.0, "step": 0.1}
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_vf_vortex_multi",
+  "blurb": "Three independent vortex sinks sum into one vecfield: converge, spin each site, and pull them together with falloff.",
+  "controls": [
+    "`site 1 convergence` sets the inward pull of the upper-left site; site 1's position is fixed at (0.3, 0.3).",
+    "`site 1 curl` overlays rotation on site 1; negative spins the other way.",
+    "`site 2 x` slides the center site toward site 1 or site 3; overlapping sites reinforce into one bright zone.",
+    "`site 2 convergence` sets the center site's inward pull (its y is fixed at 0.5).",
+    "`site 2 curl` sets the center site's spin direction and strength.",
+    "`site 3 convergence` sets the lower-right site's inward pull (its position is fixed at (0.7, 0.7)).",
+    "`site 3 curl` sets the lower-right site's spin direction and strength.",
+    "`falloff` shrinks (high) or widens (low) every site's zone of influence."
+  ],
+  "status": "seen"
+}

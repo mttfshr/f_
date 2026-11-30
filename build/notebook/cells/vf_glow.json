@@ -1,0 +1,37 @@
+{
+  "id": "vf_glow",
+  "title": "f_vf_glow: field-aligned glow (NumPy mirror)",
+  "module": "f_vf_glow",
+  "class": "P",
+  "adapter": "vf_glow.py",
+  "size": 256,
+  "params": {
+    "view": {"label": "view", "type": "choice", "options": ["composite", "glow"], "default": "composite"},
+    "radius": {"label": "radius", "default": 0.04, "min": 0.0, "max": 0.2, "step": 0.001},
+    "falloff": {"label": "falloff", "default": 0.002, "min": 0.0, "max": 0.05, "step": 0.0005},
+    "gain": {"label": "gain", "default": 0.8, "min": 0.0, "max": 1.5, "step": 0.01},
+    "mix": {"label": "mix", "default": 80.0, "min": 0.0, "max": 100.0, "step": 1.0},
+    "color_mix": {"label": "color mix", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "direction": {"label": "direction", "type": "choice", "options": ["bidir", "forward", "backward"], "default": "bidir"}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": ["bars", "rings"],
+    "default": "bars",
+    "second": {"kind": "vecfield", "default": "swirl"}
+  },
+  "reference": "f_vf_glow",
+  "blurb": "Averages the source along the local vecfield direction with Gaussian weights: an anisotropic glow that turns with the field instead of radiating evenly.",
+  "controls": [
+    "`view` shows the composite (source plus glow mixed in) or the isolated glow layer alone.",
+    "`radius` is the UV step per accumulation step at full field strength; higher spreads the glow further before it blurs into streaks.",
+    "`falloff` is the Gaussian weight coefficient across the 48 accumulation steps; higher tightens the glow, 0 makes all steps equal.",
+    "`gain` scales the glow into the composite.",
+    "`mix` crossfades the composite from the plain source toward the source plus glow; 0 shows no glow.",
+    "`color mix` blends the glow from full color toward a neutral white (luma) glow.",
+    "`direction` picks bidirectional accumulation, forward only (trail), or backward only (lead) along the field.",
+    "The input select picks the source image; the field arriving on the second input shapes where the glow spreads."
+  ],
+  "status": "seen"
+}

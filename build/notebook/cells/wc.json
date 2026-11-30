@@ -1,0 +1,35 @@
+{
+  "id": "wc",
+  "title": "f_wc: form-constant web (NumPy mirror)",
+  "module": "f_wc",
+  "class": "S",
+  "adapter": "wc.py",
+  "size": 128,
+  "params": {
+    "depth": {"label": "depth", "default": 0.6, "min": 0.0, "max": 1.5, "step": 0.05},
+    "period": {"label": "period", "default": 147.0, "min": 30.0, "max": 600.0, "step": 1.0},
+    "grain": {"label": "grain", "default": 1.0, "min": 0.5, "max": 2.0, "step": 0.01},
+    "gain": {"label": "pulse gain", "default": 1.0, "min": 0.0, "max": 2.0, "step": 0.01},
+    "mix": {"label": "pulse mix", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "steps": {"label": "steps per frame", "default": 2, "min": 1, "max": 4, "step": 1},
+    "view": {"label": "view", "type": "choice", "options": ["retinal", "unwrapped"], "default": "retinal"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "noise", "moving", "gradient"], "default": "rings"},
+  "reseed": true,
+  "note": "f_wc",
+  "reference": "f_wc",
+  "blurb": "A Wilson-Cowan excitatory/inhibitory solver shown through a log-polar retinal map: the silky form-constant web of tunnels, spirals and honeycombs, kept alive by a square-wave pulse.",
+  "controls": [
+    "`depth` is the pulse depth, the excitability added to the excitatory field each half-period; 0.6 is the source, higher kills the web, 0 fades it out.",
+    "`period` is the pulse's square-wave period in frames; shorter pulses drive harder, longer ones breathe slower.",
+    "`grain` spaces the blur taps: under 1 finer wormier stripes, over 1 bigger softer cells (over 1.5 a moire, kept on purpose).",
+    "`pulse gain` scales the input image's brightness before it becomes the pulse (no effect at mix 0).",
+    "`pulse mix` blends the input image's luma with the internal square wave: 0 internal wave only, 1 image only.",
+    "`steps per frame` runs several solver steps per displayed frame so the web forms and evolves sooner.",
+    "`view` switches between the retinal log-polar map and the unwrapped cortical grid (periodic, for wrapping downstream).",
+    "Input: the image's luma is the external pulse. Rings are the natural starting image; the web grows out of its bright bands.",
+    "Reseed starts from fresh noise; reset is slow on purpose, the pattern takes hundreds of frames to form."
+  ],
+  "status": "seen"
+}

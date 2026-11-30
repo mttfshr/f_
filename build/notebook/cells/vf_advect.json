@@ -1,0 +1,35 @@
+{
+  "id": "vf_advect",
+  "title": "f_vf_advect: fluid advection trail (NumPy mirror)",
+  "module": "f_vf_advect",
+  "class": "F",
+  "adapter": "vf_advect.py",
+  "size": 192,
+  "params": {
+    "dt": {"label": "dt", "default": 0.02, "min": 0.0, "max": 0.2, "step": 0.005},
+    "decay": {"label": "decay", "default": 0.97, "min": 0.8, "max": 1.05, "step": 0.005},
+    "injection": {"label": "injection", "default": 0.02, "min": 0.0, "max": 0.2, "step": 0.005},
+    "gain": {"label": "gain", "default": 1.0, "min": 0.0, "max": 4.0, "step": 0.05},
+    "mix": {"label": "mix", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0},
+    "trail": {"label": "trail", "default": 0.0, "min": 0.0, "max": 9.0, "step": 0.1},
+    "view": {"label": "view", "type": "choice", "options": ["composite", "advected", "gradient"], "default": "composite"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["moving", "bars", "rings", "noise", "gradient"], "default": "moving", "second": {"kind": "vecfield", "default": "swirl"}},
+  "buttons": [{"id": "clear", "label": "Clear"}],
+  "reference": "f_vf_advect",
+  "blurb": "Fluid-style advection: the source is washed backward along a vector field frame by frame, leaving spreading trails.",
+  "controls": [
+    "`Input source` picks the texture carried by the flow (a moving image at the start).",
+    "`Second input` picks the vector field the flow follows (a swirl at the start).",
+    "`dt` is the displacement step per frame (in texture units, 0 to 0.2 — the Max dials top out lower but the mirror accepts this range): larger values move the flow faster.",
+    "`decay` sets frame retention: below 1 the trails fade, near 1 they persist, above 1 they amplify.",
+    "`injection` is how much source bleeds into the flow each frame.",
+    "`gain` scales the accumulated flow before the wet/dry blend.",
+    "`mix` is the wet/dry crossfade between the raw source and the advected flow.",
+    "`trail` multiplies how long the fade takes (stretches the same decay over more frames; 0 is the classic loop).",
+    "`view` shows the composite output, the advected result before the mix, or the flow-field gradient.",
+    "Clear resets the feedback state to black."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "tf_aniso_blur",
+  "title": "f_tf_aniso_blur: structure-aligned blur (NumPy mirror)",
+  "module": "f_tf_aniso_blur",
+  "class": "P",
+  "adapter": "tf_aniso_blur.py",
+  "size": 128,
+  "params": {
+    "length": {"label": "length", "default": 16.0, "min": 2.0, "max": 48.0, "step": 1.0},
+    "s_scale": {"label": "energy scale", "default": 0.5, "min": 0.1, "max": 2.0, "step": 0.01},
+    "w_gate": {"label": "width gate", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "floor": {"label": "floor", "default": 0.25, "min": 0.0, "max": 1.0, "step": 0.01},
+    "s_dec": {"label": "decode strength", "default": 6.0, "min": 1.0, "max": 40.0, "step": 0.1},
+    "view": {"label": "view", "type": "choice", "options": ["aniso", "plain"], "default": "aniso"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "tensor", "sources": ["rings", "noise"], "default": "rings",
+             "second": {"kind": "image", "default": "noise"}},
+  "reference": "f_tf_aniso_blur",
+  "blurb": "A coherence-enhancing smoother: blurs along the local structure axis from a tensor field, keeping edges and grain while direction-less speckle averages away.",
+  "controls": [
+    "`length` is the kernel semi-length in pixels along the structure axis; the effect grows with it.",
+    "`energy scale` gates how much tensor energy extends the blur (W = min(1, lambda1 * this)).",
+    "`width gate` shapes how fast the kernel elongates with coherence (0 = always circular).",
+    "`floor` keeps a minimum isotropic fraction everywhere (1 = fully isotropic; A/B vs the plain view).",
+    "`decode strength` undoes the gain the delivered tensor carries; its value in Max pairs with tensormap's own strength dial.",
+    "View switches between the structure-aligned blur and a plain isotropic blur at the same length for comparison.",
+    "Input select picks the tensor source (rings shows geometry, noise is near-isotropic); the second image input is the content being smoothed.",
+    "If the second image input is unselected, the tensor texture itself feeds both inlets (the denoise-mode default hand connection of the reference doc)."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "particles",
+  "title": "f_particles: particles in a field (NumPy mirror)",
+  "module": "f_particles",
+  "class": "S",
+  "adapter": "particles.py",
+  "size": 128,
+  "params": {
+    "push": {"label": "push", "type": "choice", "options": ["field", "descend", "ascend"], "default": "field"},
+    "speed": {"label": "speed", "default": 0.3, "min": 0.0, "max": 2.0, "step": 0.01},
+    "inertia": {"label": "inertia", "default": 0.85, "min": 0.0, "max": 0.99, "step": 0.01},
+    "respawn": {"label": "respawn", "default": 0.0, "min": 0.0, "max": 20.0, "step": 0.1},
+    "ease": {"label": "ease", "default": 0.1, "min": 0.0, "max": 1.0, "step": 0.01},
+    "gain": {"label": "gain", "default": 1.0, "min": 0.1, "max": 4.0, "step": 0.05},
+    "steps": {"label": "steps per frame", "default": 2, "min": 1, "max": 4, "step": 1}
+  },
+  "fixed": {},
+  "inputs": {"kind": "vecfield", "sources": ["swirl", "shear", "uniform", "curlnoise", "moving"], "default": "swirl"},
+  "reseed": true,
+  "reference": "f_particles",
+  "blurb": "Scatters 16,384 dots and moves each one along a field every frame, so they gather where the field leads. The display splats the particle positions into an image; that splat is adapter display math, not a mirrored stage.",
+  "controls": [
+    "`push` chooses what drives the dots: `field` rides the input vector field; `descend` slides down the input's R channel taken as a scalar; `ascend` climbs toward its bright level.",
+    "`speed` is the step per frame, as a percent of the frame height.",
+    "`inertia` is how long each dot's velocity keeps its previous direction; higher values coast and overshoot.",
+    "`respawn` re-places this percent of the dots at their seed positions each frame, loosening the piles.",
+    "`ease` only matters in `descend` and `ascend`: the push shrinks near the dark (or bright) attractor level.",
+    "`gain` brightens the density image only; the particle motion is untouched.",
+    "`steps per frame` runs several update steps per displayed frame, so the dots evolve faster.",
+    "The input select picks which synthetic field the dots follow; the display shows the field beneath the dots.",
+    "Reseed returns every dot to a new seed scatter."
+  ],
+  "status": "seen"
+}

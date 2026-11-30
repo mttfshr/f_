@@ -1,0 +1,28 @@
+{
+  "id": "stereo",
+  "title": "f_stereo: Rotating globe (NumPy mirror)",
+  "module": "f_stereo",
+  "class": "P",
+  "adapter": "stereo.py",
+  "size": 256,
+  "params": {
+    "lon": {"label": "lon", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "lat": {"label": "lat", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "spin": {"label": "spin", "default": 0.0, "min": 0.0, "max": 0.5, "step": 0.01},
+    "proj": {"label": "proj", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "circ": {"label": "shape", "type": "choice", "options": ["circle", "full"], "default": "circle"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings"], "default": "bars"},
+  "reference": "f_stereo",
+  "blurb": "Wraps any texture onto a rotating sphere and shows it as a circular image: orthographic at proj 0, stereographic at proj 1.",
+  "controls": [
+    "`lon` spins the globe on its vertical axis (one full revolution across the range).",
+    "`lat` tilts the pole toward or away from the viewer; 0.5 is the equatorial view.",
+    "`spin` rolls the picture around the viewing axis, independent of the globe rotation; the range covers a half turn.",
+    "`proj` blends the projection: 0 is orthographic (natural globe), 1 is stereographic (edges expanded).",
+    "`shape` picks the circle output or the full projected rectangle including the corners.",
+    "Input select: bars shows color wrapping, rings show the geometry of the projection."
+  ],
+  "status": "seen"
+}
