@@ -51,6 +51,9 @@ KNOWN = {
     ("f_a_decorrelate", "error", "expr: inlet: wrong message or type"): _AUDIO_NOTE,   # posted twice; one key
     ("f_wavetable", "param", "rotation"): ("by design, as vs_wfg_3: the bench sends every route message in order and the later "
                                            "`sync_lock` presets the rotation dial (45 x index), so the readback is the preset, not the sent value"),
+    # 2026-11-29: f_cores' count params go to the cores_count.js (obj-raw-90), not to a pix, so there is no pix attribute to read back.
+    ("f_cores", "param", "debounce"): "targets the cores_count.js, not a pix; its effect is tested under node (test_cores_count.py)",
+    ("f_cores", "param", "full_scale"): "targets the cores_count.js, not a pix; its effect is tested under node (test_cores_count.py)",
 }
 
 # What each outlet must show under bypass: {module: {outlet: expectation}}.  A processor's
