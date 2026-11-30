@@ -44,7 +44,7 @@ patcher = {
     },
 
     "presentation_width":  190,
-    "presentation_height": 100,
+    "presentation_height": 120,
 
     "pix_chain": [
         {
@@ -116,6 +116,7 @@ patcher = {
     # Outlets 2 to 5 come from the js (raw boxes and raw_lines below), not a pix.
     "outlet_source_override": {2: "js", 3: "js", 4: "js", 5: "js"},
 
+    # Panel order (Matt, 2026-11-29): the dials first (size, debounce), then the numboxes (soft, full_scale) and the menu (charge) below.
     "params": [
         {
             "name": "size", "type": "float",
@@ -124,6 +125,9 @@ patcher = {
             "label": "Size",
             "pix_target": ["hdist", "shade"],
         },
+        {"name": "debounce", "type": "float", "min": 0.0, "max": 1000.0, "default": 0.0,
+         "hint": "Minimum time between went-up bangs, and between went-down bangs, in milliseconds. 0 bangs on every change. A dropped change is not queued; the count and rate outlets are not debounced.",
+         "label": "Debounce", "pix_target": "obj-raw-90"},
         {
             "name": "soft", "type": "float", "widget": "numbox",
             "min": 0.0, "max": 1.0, "default": 0.5,
@@ -131,18 +135,15 @@ patcher = {
             "label": "Soft",
             "pix_target": "shade",
         },
+        {"name": "full_scale", "type": "float", "widget": "numbox", "min": 1.0, "max": 1000.0, "default": 64.0,
+         "hint": "The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1.",
+         "label": "Scale", "pix_target": "obj-raw-90"},
         {
             "name": "charge", "type": "menu", "options": ["Both", "Plus", "Minus"], "default": 0,
             "hint": "Which cores to mark. Plus is a counterclockwise winding (a +1/2 defect on f_nematic), Minus the clockwise ones.",
             "label": "Charge",
             "pix_target": "shade",
         },
-        {"name": "debounce", "type": "float", "min": 0.0, "max": 1000.0, "default": 0.0,
-         "hint": "Minimum time between went-up bangs, and between went-down bangs, in milliseconds. 0 bangs on every change. A dropped change is not queued; the count and rate outlets are not debounced.",
-         "label": "Debounce", "pix_target": "obj-raw-90"},
-        {"name": "full_scale", "type": "float", "widget": "numbox", "min": 1.0, "max": 1000.0, "default": 64.0,
-         "hint": "The count that reads as 1 on the count and rate outlets. Not clamped: more cores read above 1.",
-         "label": "Scale", "pix_target": "obj-raw-90"},
         # Driven by the module's own logic (messages from the patcher), never by a dial
         {"name": "in_w", "type": "internal", "pix_target": ["s1", "s2", "s3", "s4"]},
         {"name": "in_h", "type": "internal", "pix_target": ["s1", "s2", "s3", "s4"]},
@@ -212,5 +213,17 @@ patcher["raw_boxes"] = _raw
 patcher["raw_lines"] = _lines
 
 # BEGIN overrides (build/capture.py rewrites only this block)
-patcher["overrides"] = {}
+patcher["overrides"] = {
+    # Row 1 (dials): size, debounce.  Row 2: the numboxes (soft, full_scale), then the menu (charge).  Matt, 2026-11-29.
+    "size.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
+    "size.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
+    "debounce.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
+    "debounce.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
+    "soft.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
+    "soft.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "full_scale.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
+    "full_scale.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "charge.ctl": {"presentation_rect": [78.0, 100.0, 45.0, 15.0]},
+    "charge.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
+}
 # END overrides

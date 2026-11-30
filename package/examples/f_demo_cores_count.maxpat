@@ -149,7 +149,7 @@
                     "numoutlets": 6,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "", "", "", "" ],
-                    "patching_rect": [ 520.0, 60.0, 190.0, 100.0 ],
+                    "patching_rect": [ 520.0, 60.0, 190.0, 120.0 ],
                     "varname": "f_cores",
                     "viewvisibility": 1
                 }

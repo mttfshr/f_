@@ -185,7 +185,7 @@
 						290,
 						250,
 						190,
-						100
+						120
 					],
 					"viewvisibility": 1,
 					"outlettype": [
