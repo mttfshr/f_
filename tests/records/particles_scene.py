@@ -27,7 +27,7 @@ import scatter_scene as sc  # noqa: E402
 NODE = "#0.pnode"
 SHADER = "#0.ps"
 CTRL = "obj-920"
-TOKENS = ("weight", "r", "n", "k")
+TOKENS = ("weight", "r", "n", "k", "ry")   # ry = capture height (send it BEFORE r: r is the hot side of the pak); 1920 x 1080 rows use r 1920, ry 1080
 KS = (4, 16, 64)
 
 
@@ -75,12 +75,15 @@ def scene(kmax):
     g.obj("obj-923", "prepend param resx", 1, 1, [160, 350, 120, 22])
     g.obj("obj-928", "prepend param resy", 1, 1, [160, 380, 120, 22])
     g.obj("obj-927", "prepend param n", 1, 1, [290, 350, 110, 22])
-    g.msg("obj-924", "dim $1 $1", [440, 350, 70, 22])
+    g.obj("obj-937", "pak 1024 1024", 1, 1, [440, 320, 90, 22])
+    g.msg("obj-924", "dim $1 $2", [440, 350, 70, 22])
     g.msg("obj-925", "dim $1 $1, bang", [520, 350, 110, 22])
     g.wire(CTRL, 0, "obj-921", 0)
     g.wire(CTRL, 1, "obj-923", 0)
-    g.wire(CTRL, 1, "obj-928", 0)
-    g.wire(CTRL, 1, "obj-924", 0)
+    g.wire(CTRL, 4, "obj-928", 0)
+    g.wire(CTRL, 4, "obj-937", 1)
+    g.wire(CTRL, 1, "obj-937", 0)
+    g.wire("obj-937", 0, "obj-924", 0)
     g.wire(CTRL, 2, "obj-927", 0)
     g.wire(CTRL, 2, "obj-925", 0)
     for src in ("obj-921", "obj-923", "obj-928", "obj-927"):

@@ -51,10 +51,11 @@
         "box": {
           "id": "obj-920",
           "maxclass": "newobj",
-          "text": "route weight r n k",
+          "text": "route weight r n k ry",
           "numinlets": 1,
-          "numoutlets": 5,
+          "numoutlets": 6,
           "outlettype": [
+            "",
             "",
             "",
             "",
@@ -64,7 +65,7 @@
           "patching_rect": [
             20.0,
             60.0,
-            300.0,
+            360.0,
             22.0
           ]
         }
@@ -3813,9 +3814,27 @@
       },
       {
         "box": {
+          "id": "obj-937",
+          "maxclass": "newobj",
+          "text": "pak 1024 1024",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            440.0,
+            320.0,
+            90.0,
+            22.0
+          ]
+        }
+      },
+      {
+        "box": {
           "id": "obj-924",
           "maxclass": "message",
-          "text": "dim $1 $1",
+          "text": "dim $1 $2",
           "numinlets": 2,
           "numoutlets": 1,
           "outlettype": [
@@ -3901,7 +3920,7 @@
         "patchline": {
           "source": [
             "obj-920",
-            4
+            5
           ],
           "destination": [
             "obj-901",
@@ -7837,7 +7856,7 @@
         "patchline": {
           "source": [
             "obj-920",
-            1
+            4
           ],
           "destination": [
             "obj-928",
@@ -7849,7 +7868,31 @@
         "patchline": {
           "source": [
             "obj-920",
+            4
+          ],
+          "destination": [
+            "obj-937",
             1
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-920",
+            1
+          ],
+          "destination": [
+            "obj-937",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-937",
+            0
           ],
           "destination": [
             "obj-924",
