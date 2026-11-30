@@ -1,7 +1,7 @@
 # Spec: f_particles (working name)
 
 _Created: 2026-11-29 (Claude offline, with Matt)_
-_Status: **spec only, nothing built.** Promoted from the spike `ideas/f_particles_spike.md` (item 5 of `ideas/cores_next_steps.md`) after tier 1 (NumPy) and tier 2 stages T2.1 and T2.2 passed. The decisions D1 to D10 below are Claude's recommendations until Matt ticks them in `tasks.md`._
+_Status: **spec only, nothing built.** Promoted from the spike `ideas/f_particles_spike.md` (item 5 of `ideas/cores_next_steps.md`) after tier 1 (NumPy) and tier 2 stages T2.1 and T2.2 passed. The decisions D1 to D10 below were accepted by Matt on 2026-11-29 ("Accept all"; D9 stays held by `G-menu`)._
 _Origin: `ideas/field_object_bridge.md` section B ("objects into fields"), `ideas/f_particles_spike.md` (results and the tier 2 numbers), `docs/f-reference/f_caustic.md` (the scatter precedent), `docs/max-reference/cv_jit.md` (what Jitter's own particle objects do not do)._
 
 ## Clarifications
@@ -25,13 +25,21 @@ _Origin: `ideas/field_object_bridge.md` section B ("objects into fields"), `idea
 - **Jitter has its own particle objects** (`jit.p.shiva`, `jit.p.vishnu`, `jit.p.bounds`) but they work on CPU matrices with one constant force and cannot look a force up from a field at each particle's position (`docs/max-reference/cv_jit.md`; refpages and help read, nothing run).
 - **Not read for this spec:** `package/code/f_caustic_sheets.jxs`'s sibling composite codebox `src/f_caustic/codebox_sheets.gen` (its tone curve and bypass are taken from `docs/f-reference/f_caustic.md`), `jit.noise`'s documentation, and the Vsynth `vs_render` interplay with a `jit.gl.node` capture beyond what `f_caustic` already does.
 
+### Findings from the Phase 0 offline checks (2026-11-29, Claude, NumPy and file reads; `tests/records/spike_particles_followup.py`)
+
+- **The note-60 shortfall (0.88) is the `out3` clamp.** At `f_chladni` gain 1 about 13% of the annulus is clamped at note 60 (`|T|` median 0.61, max 2.13), so those particles get no push; at gain 0.5 or less the out3 gradient matches the true gradient exactly (0.98 at frame 400). Descend needs an UNCLAMPED scalar: the user keeps `f_chladni` `gain` at 0.5 or lower (note 60 needs it; notes 40 and 80 are fine at 1). This is the tripwire for a sign-carrying or unclamped `f_chladni` outlet (D3).
+- **A constant-speed step does not jitter at the nodes** (on-line particles stall, mean step under 0.01 texel); a speed taper gives a sharper line (median distance 0.5 to 0.2 texel at note 60) and is a Phase 2 tuning option.
+- **Random source:** `jit.noise` has a `seed` attribute but its float32 range is not documented; a shipped deterministic seed asset (shuffled jittered grid, the `f_bluenoise64.jxf` / `static` mod-inlet precedent of `f_halftone`) avoids the question; respawn from it at a frame-dependent offset is uniform and uncorrelated (chi-square 245 for 255 degrees of freedom).
+- **Composite read:** `f_caustic`'s `codebox_sheets.gen` confirms the contract of FR-007 (curve `(v / (1 + v)) ^ expo`, `gain` times 2, `mix_pct`, `bypass_gate` on both outlets).
+- **Builder:** feedback loop (`f_vf_advect`), raw GL scene (`f_caustic`) and pix-output-to-raw-box lines (`f_cores`) each have a precedent; the combination is untried.
+
 ### Decided in Phase 0 (each is a gate in `tasks.md`; Claude's recommendation is stated, Matt decides)
 
 - **D1 Name.** Recommend `f_particles` as the working name (plain words; no physics terms, the lesson of `f_cores`). Alternatives: `f_sand` (Chladni-only), `f_scatter_layer`.
 - **D2 Inlets and push modes.** Recommend two inlets as `f_caustic` has: inlet 0 = the source texture plus control (optional, via `vs_inState`), inlet 1 = the field, with **one `Push` menu**: **Field** (the field is a vecfield; velocity is its decoded R, G times `speed`) and **Descend** (the field is a scalar in R; velocity is minus the normalized gradient of R, three taps per axis, times `speed`). The headline Chladni case needs Descend (patch `f_chladni` out3 into inlet 1); tracers in a flow use Field (patch `f_vf_fluid` out). Alternative: Field only, with an upstream recipe for the sand; rejected because the signless vecfield (`f_chladni` out2) fails.
 - **D3 The sand velocity.** Recommend the layer-side gradient of the scalar (Descend), no change to `f_chladni` in v1. A sign-carrying outlet on `f_chladni` would reach 98 to 100% instead of 88 to 100% but changes a shipped module; revisit only if Descend underperforms live. First work: understand the note-60 shortfall (T015).
 - **D4 Particle count.** Recommend a fixed 512 x 512 state (262,144 particles), the size the measurements say fits the budget. A `Particles` menu (65k, 262k, 1M) is a later option: it is a state rebuild and 1M converged was not measured.
-- **D5 Random source.** Recommend no in-shader hash (a float32 sin hash differs from float64 for 99.8% of indices, spike Q7, so a bench cannot match NumPy). Initial positions and respawn positions come from a static noise texture made once at load; the respawn reads that texture at a frame-dependent offset. **Unverified:** that `jit.noise` (or a `jit.bfg`/`jit.matrix` fill) gives a uniform float32 [0, 1) and that the offset scheme is free of visible correlation; check offline first (T012).
+- **D5 Random source (refined by T012).** Recommend a shipped seed asset instead of `jit.noise` (below). Original wording: no in-shader hash (a float32 sin hash differs from float64 for 99.8% of indices, spike Q7, so a bench cannot match NumPy). Initial positions and respawn positions come from a static noise texture made once at load; the respawn reads that texture at a frame-dependent offset. **Unverified:** that `jit.noise` (or a `jit.bfg`/`jit.matrix` fill) gives a uniform float32 [0, 1) and that the offset scheme is free of visible correlation; check offline first (T012).
 - **D6 Capture size.** Recommend 1024 x 1024 fixed (what `f_caustic` uses and what the measurements used), upscaled bilinearly by the composite to the source size; a 2048 capture showed no sign of being dearer at 262k uniform but was not resolved.
 - **D7 Composite and outlets.** Recommend `f_caustic`'s contract: out0 = composite (source plus density through an exposure curve, `mix_pct`), out1 = the density layer alone; `gain`, `expo` (curve exponent, default 0.7), `mix_pct`, bypass a `bypass_gate` Param. Density is a count per pixel, so the curve matters (the converged state piles thousands of particles on one pixel). Defaults to tune live.
 - **D8 Unconnected field.** Recommend `f_caustic`'s rule: an unconnected field inlet is silent (out0 = the source, out1 = black), not a misleading uniform sprinkle.
@@ -44,7 +52,7 @@ _Origin: `ideas/field_object_bridge.md` section B ("objects into fields"), `idea
 
 A performer patches `f_chladni` out3 into `f_particles` inlet 1, sets Push to Descend, and the particles slide into the nodal figure of the current mode, shown on out1 (and added to a source on out0).
 
-1. **Given** a Chladni field and `Descend`, **when** frames pass, **then** at least 85% of the particles are within 1.5 texels of the nodal lines by frame 200 at notes 40, 60 and 80 (tier 1: 0.96 to 1.00 for the true gradient, 0.88 to 1.00 for the out3 gradient; the 85% is Claude's pick from that).
+1. **Given** a Chladni field, `Descend` and an unclamped scalar (`f_chladni` gain 0.5 or less), **when** frames pass, **then** at least 90% of the particles are within 1.5 texels of the nodal lines by frame 200 at notes 40, 60 and 80 (tier 1: 0.98 to 1.00 for both the true gradient and the out3 gradient at gain 0.5; the 90% is Claude's pick). At gain 1 note 60 reaches only 0.88 because of the clamp.
 2. **Given** the note changes, **then** the sand leaves the old figure and gathers on the new one (not measured; a live check).
 
 ### User Story 2 (P1): tracers in a flow
@@ -84,7 +92,7 @@ out1 (the density layer) feeds a mask, a displacement or another module; it is a
 
 - **Zero gradient** (a flat scalar): Descend normalizes by `max(|grad|, floor)` so particles stay put instead of jumping (floor to choose; tier 1 used 1e-9 in float64).
 - **Step larger than a nodal line's width:** particles jitter across the line (a constant-speed step against a node); a velocity that shrinks near the node (proportional to the gradient) avoids it. Tier 1 used the constant-speed form and still reached 0.96 to 1.00; whether to taper is a tuning question (live).
-- **A clamped scalar** (`f_chladni` out3 at a high `gain`): the gradient vanishes where the clamp is hit. Document the `gain` range to use.
+- **A clamped scalar** (`f_chladni` out3 at a high `gain`): the gradient vanishes where the clamp is hit (measured: 13% of the annulus clamped at note 60, gain 1; 61% at gain 2). Document that Descend wants `f_chladni` gain 0.5 or lower.
 - **Render size change:** the state and the capture are fixed-size, so nothing resizes; the composite upscales.
 - **Particles exactly at 1.0** wrap to 0 (the `floor` in the update).
 - **Pile-up:** thousands of particles may share a pixel on a converged figure; the exposure curve must keep detail (tuned live).
@@ -94,7 +102,7 @@ out1 (the density layer) feeds a mask, a displacement or another module; it is a
 
 - **SC-001** Update pass against the float32 mirror: at most 1e-6 per step in both modes (T2.1 measured 5.96e-8 for Field).
 - **SC-002** Scatter against the splat mirror: relative error at most 1e-3 (T2.2 measured at worst 1.9e-5).
-- **SC-003** Chladni sand: at least 85% within 1.5 texels of the nodal lines by frame 200 at notes 40, 60, 80 in Descend (Claude's pick; tier 1 above).
+- **SC-003** Chladni sand: at least 90% within 1.5 texels of the nodal lines by frame 200 at notes 40, 60, 80 in Descend with an unclamped scalar (`f_chladni` gain 0.5 or less; Claude's pick; tier 1 reached 0.98 to 1.00).
 - **SC-004** Whole-frame cost of the module (update plus scatter plus composite) at most about 4 ms at 1080p for 262,144 particles on the converged state (the spike's budget, Claude's pick). Known: update 0.04 ms, scatter 1.71 ms; unknown: composite and the sum.
 - **SC-005** Tracers keep at least 90% of stripe contrast at frame 200 in the cellular flow.
 - **SC-006** Bypass: both outlets equal the source exactly (`BYPASS_EXPECT`).
