@@ -63,6 +63,13 @@ what some Vsynth source comments imply (verified by observation, 2026-06-06).
   `f_tf_glyph`'s `mix(NaN, 0.0, flag)` did not clear. Every new consumer uses
   the bias idiom.
 
+- **A COMMENT that mentions `outN` (N above 1) or `inN` breaks the compile (2026-11-29, `f_particles` update codebox, bench 1/10 then 10/10 after the fix).** Seen live: a header
+  comment saying "(f_chladni out3)" made every pass fail with `codebox: patchcord outlet out of range: deleting patchcord` (twice); the same code with its comments stripped
+  compiled, and bisecting the comment lines one at a time found that single line. The scan that creates codebox inlets and outlets from `inN` / `outN` evidently reads comments
+  too *(inferred from the symptom; the mechanism was not read)*. Write "the third outlet of f_chladni" instead, and keep `in1` to `in3` in comments only where the codebox really
+  has those inlets. The error text points at the wiring, not at the comment, so a first-compile "outlet out of range" on code that looks right is this until bisected:
+  strip the comments, then restore them line by line (a scratch bisect script over `bc.run_pass` takes seconds).
+
 ## Provenance
 
 - `mod()` banding: `mod_test.maxpat` scratch patch, 2026-07-09.
@@ -113,3 +120,4 @@ what some Vsynth source comments imply (verified by observation, 2026-06-06).
   branch: `f_quasi` codebox bench, 2026-10-26.
 - Call-site overflow and the sin-hash mismatch: `f_halftone`, 2026-11-14
   (codebox bench 19/19 after the fix).
+- A comment mentioning `out3` breaks the compile: `f_particles` update codebox, 2026-11-29 (`tests/logs/20261129-175956-bench.log` 1/10, then `tests/logs/20261129-180910-bench.log` 10/10).
