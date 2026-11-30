@@ -84,6 +84,8 @@ patcher = {
          "hint": "Exposure curve exponent, (v / (1 + v)) ^ expo: lower compresses highlights harder, higher keeps more contrast."},
         {"name": "mix_pct", "type": "float", "widget": "numbox", "min": 0.0, "max": 100.0, "default": 100.0, "label": "Mix",
          "hint": "Crossfade from the source alone (0) to the source plus the particle density (100)."},
+        {"name": "size", "type": "int", "widget": "numbox", "min": 0, "max": 4, "default": 1, "label": "Size",
+         "hint": "Grain size: each particle's dot is grown by this many capture pixels (a crisp disk, 1 pixel is 1/1024 of the frame). 0 is the plain dot. Costs output pixels, not particles."},
         {"name": "push_mode", "type": "menu", "options": ["Field", "Descend"], "default": 0, "label": "Push", "pix_target": "update",
          "hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient)."},
         {"name": "reset", "type": "raw_ui"},

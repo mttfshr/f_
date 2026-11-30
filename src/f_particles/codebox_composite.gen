@@ -10,7 +10,7 @@
 // Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere
 // Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).
 //
-// The exposure: v = count * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).
+// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).
 // A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds
 // thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).
 
@@ -22,6 +22,7 @@ tm(v, ex) {
 Param gain(1.0);
 Param mix_pct(100.0);
 Param expo(0.7);
+Param size(1.0);
 Param bypass_gate(0.0);
 
 k_dens = 0.0625;
@@ -35,7 +36,24 @@ present = switch(fsum > 0.0, 1.0, 0.0);
 
 // The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of
 // this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.
-dens = sample(in2, vec(uv.x, 1.0 - uv.y)).x * gain * k_dens;
+// Size (spec follow-up, Matt 2026-11-29: "composite dilation, crisp"): the density is grown by a disk of radius `size` capture pixels (a max filter, so a dot keeps its brightness
+// and gets bigger; 0 is the undilated look). The taps are capture pixels (1 / 1024 of the frame), so the grain size is the same fraction of the frame at any render size.
+// Out-of-frame taps clamp, so dots at the edge do not wrap to the other side. The loop counts come from `size`, so size 0 costs one tap.
+capsz = 1024.0;
+rr = floor(size + 0.5);
+nw = 2.0 * rr + 1.0;
+dmax = 0.0;
+// BEGIN dilate
+for (jj = 0; jj < nw; jj += 1) {
+    oy = jj - rr;
+    for (ii = 0; ii < nw; ii += 1) {
+        ox = ii - rr;
+        inside = switch(ox * ox + oy * oy <= rr * rr + 0.5, 1.0, 0.0);
+        dmax = max(dmax, inside * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode="clamp").x);
+    }
+}
+// END dilate
+dens = dmax * gain * k_dens;
 lay = clamp(tm(dens, expo) * present, 0.0, 1.0);
 layer_out = vec(lay, lay, lay, 1.0);
 

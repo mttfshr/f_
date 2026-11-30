@@ -44,7 +44,7 @@ _Origin: `ideas/field_object_bridge.md` section B ("objects into fields"), `idea
 - **D7 Composite and outlets.** Recommend `f_caustic`'s contract: out0 = composite (source plus density through an exposure curve, `mix_pct`), out1 = the density layer alone; `gain`, `expo` (curve exponent, default 0.7), `mix_pct`, bypass a `bypass_gate` Param. Density is a count per pixel, so the curve matters (the converged state piles thousands of particles on one pixel). Defaults to tune live.
 - **D8 Unconnected field.** Recommend `f_caustic`'s rule: an unconnected field inlet is silent (out0 = the source, out1 = black), not a misleading uniform sprinkle.
 - **D9 Menu category.** Held by `G-menu`; decide at Phase 3 (not a build blocker).
-- **D10 Scope exclusions for v1.** Recommend: no per-particle color or age effects, no collisions, no particle count or event outlets (that is `f_cores`' count idea, a different readout), no `edge` modes (positions wrap), no live count, no 3-D.
+- **D10 Scope exclusions for v1 (REVERSED for size by Matt, 2026-11-29: a Size control, composite dilation, crisp; tasks T034).** Recommend: no per-particle color or age effects, no collisions, no particle count or event outlets (that is `f_cores`' count idea, a different readout), no `edge` modes (positions wrap), no live count, no 3-D.
 
 ## User Stories
 

@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NODE, SHADER = "#0.pnode", "#0.ps"
 COMP, UPDATE, ROUTE = "obj-5", "obj-50", "obj-4"
-RESET_ROUTE_OUTLET = 6            # the `reset` token's outlet on the route box: checked against the built patcher by tests/modules/particles/test_particles_build.py
+RESET_ROUTE_OUTLET = 7            # the `reset` token's outlet on the route box: checked against the built patcher by tests/modules/particles/test_particles_build.py
 N_STATE, CAPTURE = 512, 1024
 SEED_FILE = "f_particles_seed512.jxf"
 
