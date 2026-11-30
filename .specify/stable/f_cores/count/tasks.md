@@ -46,3 +46,5 @@ Phase 2 (Matt's live look): demo patch `package/examples/f_demo_cores_count.maxp
 ## Record
 
 (empty)
+
+- [x] COST RESOLVED 2026-11-29 (Claude, on Matt's go, Max foreground): `tests/modules/cores/bench_cores_count_cost_amp.py` 2/2 (`tests/logs/20261129-162732-bench.log`), the amplified repeat-loop method (bench-test-authoring 9): the wrapped codeboxes equal the shipped ones at reps 1 (difference 0); the cost scales linearly with reps, slopes are ms per original pass. 1920x1080: detect 0.1046, s1 0.1224, s2 0.0148, s3 0.0024, s4 0.0014, chain 0.246 ms per frame; 256x256: chain 0.039 ms. This replaces the earlier upper bound of 2.4 ms (the bench floor repeated per row). Caveats: repeats shift by 0 to 2 texels, so cache reuse may make the slope slightly low (inferred); the pack stage, the asyncread readback and the js are not covered; one low-rep point on s2 at 256x256 is noisy and its slope (0.0017) is the least reliable.
