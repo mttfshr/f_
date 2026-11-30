@@ -4075,53 +4075,34 @@
 							{
 								"box": {
 									"id": "obj-5",
-									"maxclass": "textbutton",
+									"maxclass": "comment",
 									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										80.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_vf_advect",
+									"text": "f_particles",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										40.0,
+										42.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
 									"id": "obj-6",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										108.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_vf_advect.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-7",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -4131,19 +4112,25 @@
 										150.0,
 										20.0
 									],
-									"text": "Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable",
+									"text": "⚠ Particles pushed by a vecfield or a scalar's slope, drawn as density; built 2026-11-29, not seen in Max",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										42.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-8",
+									"id": "obj-7",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4160,7 +4147,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_chroma",
+									"text": "f_vf_advect",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -4172,7 +4159,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-9",
+									"id": "obj-8",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -4185,12 +4172,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_chroma.maxhelp"
+									"text": "loadunique f_vf_advect.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-10",
+									"id": "obj-9",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -4200,7 +4187,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Vecfield-driven chromatic aberration -- rainbow streak along field direction; composite / isolated outlets",
+									"text": "Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -4212,7 +4199,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-11",
+									"id": "obj-10",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4229,7 +4216,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_glow",
+									"text": "f_vf_chroma",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -4241,7 +4228,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-12",
+									"id": "obj-11",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -4254,12 +4241,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_glow.maxhelp"
+									"text": "loadunique f_vf_chroma.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-13",
+									"id": "obj-12",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -4269,7 +4256,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets",
+									"text": "Vecfield-driven chromatic aberration -- rainbow streak along field direction; composite / isolated outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -4281,7 +4268,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-14",
+									"id": "obj-13",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4298,7 +4285,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_prism",
+									"text": "f_vf_glow",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -4310,7 +4297,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-15",
+									"id": "obj-14",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -4323,12 +4310,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_prism.maxhelp"
+									"text": "loadunique f_vf_glow.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-16",
+									"id": "obj-15",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -4338,7 +4325,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets",
+									"text": "Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -4350,7 +4337,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-17",
+									"id": "obj-16",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4367,7 +4354,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_resonate",
+									"text": "f_vf_prism",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -4379,7 +4366,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-18",
+									"id": "obj-17",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -4392,12 +4379,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_resonate.maxhelp"
+									"text": "loadunique f_vf_prism.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-19",
+									"id": "obj-18",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -4407,7 +4394,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets",
+									"text": "Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -4419,7 +4406,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-19",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4436,7 +4423,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_streak",
+									"text": "f_vf_resonate",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -4448,7 +4435,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-20",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -4461,12 +4448,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_streak.maxhelp"
+									"text": "loadunique f_vf_resonate.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-22",
+									"id": "obj-21",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -4476,7 +4463,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets",
+									"text": "⚠ Unverified. Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -4488,7 +4475,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-23",
+									"id": "obj-22",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4505,7 +4492,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_warp",
+									"text": "f_vf_streak",
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
@@ -4517,7 +4504,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-24",
+									"id": "obj-23",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -4530,12 +4517,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_warp.maxhelp"
+									"text": "loadunique f_vf_streak.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-25",
+									"id": "obj-24",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -4545,11 +4532,80 @@
 										150.0,
 										20.0
 									],
-									"text": "Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion",
+									"text": "Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
 										210.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-25",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										500.0,
+										150.0,
+										22.0
+									],
+									"text": "f_vf_warp",
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										236.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-26",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										528.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_vf_warp.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-27",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										500.0,
+										150.0,
+										20.0
+									],
+									"text": "Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion",
+									"presentation": 1,
+									"presentation_rect": [
+										230.0,
+										238.0,
 										720.0,
 										20.0
 									]
@@ -4584,23 +4640,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-5",
+										"obj-7",
 										0
 									],
 									"destination": [
-										"obj-6",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-6",
-										0
-									],
-									"destination": [
-										"obj-1",
+										"obj-8",
 										0
 									]
 								}
@@ -4612,7 +4656,7 @@
 										0
 									],
 									"destination": [
-										"obj-9",
+										"obj-1",
 										0
 									]
 								}
@@ -4620,11 +4664,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-9",
+										"obj-10",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-11",
 										0
 									]
 								}
@@ -4636,7 +4680,7 @@
 										0
 									],
 									"destination": [
-										"obj-12",
+										"obj-1",
 										0
 									]
 								}
@@ -4644,11 +4688,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-12",
+										"obj-13",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-14",
 										0
 									]
 								}
@@ -4660,7 +4704,7 @@
 										0
 									],
 									"destination": [
-										"obj-15",
+										"obj-1",
 										0
 									]
 								}
@@ -4668,11 +4712,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-15",
+										"obj-16",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-17",
 										0
 									]
 								}
@@ -4684,7 +4728,7 @@
 										0
 									],
 									"destination": [
-										"obj-18",
+										"obj-1",
 										0
 									]
 								}
@@ -4692,11 +4736,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-18",
+										"obj-19",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-20",
 										0
 									]
 								}
@@ -4708,7 +4752,7 @@
 										0
 									],
 									"destination": [
-										"obj-21",
+										"obj-1",
 										0
 									]
 								}
@@ -4716,11 +4760,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-21",
+										"obj-22",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-23",
 										0
 									]
 								}
@@ -4732,7 +4776,7 @@
 										0
 									],
 									"destination": [
-										"obj-24",
+										"obj-1",
 										0
 									]
 								}
@@ -4740,7 +4784,19 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-24",
+										"obj-25",
+										0
+									],
+									"destination": [
+										"obj-26",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-26",
 										0
 									],
 									"destination": [

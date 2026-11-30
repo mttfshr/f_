@@ -1,0 +1,1369 @@
+{
+ "raw_boxes": [
+  {
+   "box": {
+    "id": "obj-raw-1",
+    "maxclass": "newobj",
+    "patching_rect": [
+     20.0,
+     700.0,
+     330.0,
+     22.0
+    ],
+    "text": "jit.gl.slab vsynth @inputs 1 @rectangle 0 @type float32",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "jit_gl_texture",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-2",
+    "maxclass": "newobj",
+    "patching_rect": [
+     20.0,
+     730.0,
+     100.0,
+     22.0
+    ],
+    "text": "route out_name",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-3",
+    "maxclass": "newobj",
+    "patching_rect": [
+     20.0,
+     760.0,
+     110.0,
+     22.0
+    ],
+    "text": "prepend texture",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-4",
+    "maxclass": "newobj",
+    "patching_rect": [
+     180.0,
+     700.0,
+     50.0,
+     22.0
+    ],
+    "text": "r draw",
+    "numinlets": 0,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-5",
+    "maxclass": "message",
+    "patching_rect": [
+     180.0,
+     730.0,
+     90.0,
+     22.0
+    ],
+    "text": "getout_name",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-6",
+    "maxclass": "newobj",
+    "patching_rect": [
+     400.0,
+     700.0,
+     400.0,
+     22.0
+    ],
+    "text": "jit.gl.node vsynth @capture 1 @name #0.pnode @type float32 @adapt 0 @dim 1024 1024 @erase_color 0 0 0 0",
+    "numinlets": 1,
+    "numoutlets": 3,
+    "outlettype": [
+     "jit_gl_texture",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-7",
+    "maxclass": "newobj",
+    "patching_rect": [
+     20.0,
+     800.0,
+     330.0,
+     22.0
+    ],
+    "text": "jit.gl.shader vsynth @name #0.ps @file f_particles_points.jxs",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-8",
+    "maxclass": "newobj",
+    "patching_rect": [
+     20.0,
+     830.0,
+     400.0,
+     22.0
+    ],
+    "text": "jit.gl.gridshape vsynth @shape plane @dim 2 2 @matrixoutput 1 @automatic 0",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "jit_matrix",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-9",
+    "maxclass": "newobj",
+    "patching_rect": [
+     20.0,
+     870.0,
+     600.0,
+     22.0
+    ],
+    "text": "jit.gl.mesh #0.pnode @draw_mode points @shader #0.ps @blend_enable 1 @blend_mode 1 1 @depth_enable 0 @point_size 2 @color 1 1 1 1 @lighting_enable 0",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-10",
+    "maxclass": "newobj",
+    "patching_rect": [
+     640.0,
+     700.0,
+     60.0,
+     22.0
+    ],
+    "text": "loadbang",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-11",
+    "maxclass": "newobj",
+    "patching_rect": [
+     640.0,
+     730.0,
+     60.0,
+     22.0
+    ],
+    "text": "delay 300",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-12",
+    "maxclass": "newobj",
+    "patching_rect": [
+     640.0,
+     760.0,
+     100.0,
+     22.0
+    ],
+    "text": "t b b b b b b",
+    "numinlets": 1,
+    "numoutlets": 6,
+    "outlettype": [
+     "bang",
+     "bang",
+     "bang",
+     "bang",
+     "bang",
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-13",
+    "maxclass": "message",
+    "patching_rect": [
+     640.0,
+     800.0,
+     90.0,
+     22.0
+    ],
+    "text": "param weight 1",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-14",
+    "maxclass": "message",
+    "patching_rect": [
+     740.0,
+     800.0,
+     90.0,
+     22.0
+    ],
+    "text": "param res 1024",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-15",
+    "maxclass": "message",
+    "patching_rect": [
+     840.0,
+     800.0,
+     90.0,
+     22.0
+    ],
+    "text": "param n 512",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-16",
+    "maxclass": "message",
+    "patching_rect": [
+     940.0,
+     800.0,
+     90.0,
+     22.0
+    ],
+    "text": "dim 1024 1024",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-17",
+    "maxclass": "message",
+    "patching_rect": [
+     1040.0,
+     800.0,
+     110.0,
+     22.0
+    ],
+    "text": "dim 512 512, bang",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-18",
+    "maxclass": "message",
+    "patching_rect": [
+     1160.0,
+     800.0,
+     110.0,
+     22.0
+    ],
+    "text": "param nstate 512",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-20",
+    "maxclass": "newobj",
+    "patching_rect": [
+     900.0,
+     20.0,
+     58.0,
+     22.0
+    ],
+    "text": "loadbang",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-21",
+    "maxclass": "newobj",
+    "patching_rect": [
+     900.0,
+     50.0,
+     40.0,
+     22.0
+    ],
+    "text": "t b b",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "bang",
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-22",
+    "maxclass": "message",
+    "patching_rect": [
+     930.0,
+     80.0,
+     190.0,
+     22.0
+    ],
+    "text": "read f_particles_seed512.jxf, bang",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-23",
+    "maxclass": "newobj",
+    "patching_rect": [
+     930.0,
+     110.0,
+     190.0,
+     22.0
+    ],
+    "text": "jit.matrix 4 float32 512 512",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "jit_matrix",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-24",
+    "maxclass": "newobj",
+    "patching_rect": [
+     900.0,
+     140.0,
+     300.0,
+     22.0
+    ],
+    "text": "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "jit_gl_texture",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-30",
+    "maxclass": "button",
+    "patching_rect": [
+     30.0,
+     300.0,
+     24.0,
+     24.0
+    ],
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ],
+    "presentation": 1,
+    "presentation_rect": [
+     150.0,
+     96.0,
+     28.0,
+     28.0
+    ],
+    "varname": "reset_button",
+    "hint": "Return every particle to its seed position"
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-31",
+    "maxclass": "comment",
+    "patching_rect": [
+     30.0,
+     326.0,
+     50.0,
+     18.0
+    ],
+    "fontname": "Ableton Sans Light",
+    "fontsize": 9.5,
+    "numinlets": 1,
+    "numoutlets": 0,
+    "presentation": 1,
+    "presentation_rect": [
+     139.0,
+     78.0,
+     50.0,
+     18.0
+    ],
+    "text": "Reset",
+    "textjustification": 1,
+    "varname": "lbl_reset"
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-32",
+    "maxclass": "newobj",
+    "patching_rect": [
+     30.0,
+     360.0,
+     40.0,
+     22.0
+    ],
+    "text": "t b b",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "bang",
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-33",
+    "maxclass": "newobj",
+    "patching_rect": [
+     120.0,
+     300.0,
+     60.0,
+     22.0
+    ],
+    "text": "loadbang",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-34",
+    "maxclass": "newobj",
+    "patching_rect": [
+     120.0,
+     330.0,
+     60.0,
+     22.0
+    ],
+    "text": "delay 400",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-35",
+    "maxclass": "message",
+    "patching_rect": [
+     90.0,
+     400.0,
+     30.0,
+     22.0
+    ],
+    "text": "0",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-36",
+    "maxclass": "message",
+    "patching_rect": [
+     30.0,
+     400.0,
+     110.0,
+     22.0
+    ],
+    "text": "param reset_gate 1",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-37",
+    "maxclass": "newobj",
+    "patching_rect": [
+     200.0,
+     400.0,
+     50.0,
+     22.0
+    ],
+    "text": "r draw",
+    "numinlets": 0,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-38",
+    "maxclass": "newobj",
+    "patching_rect": [
+     200.0,
+     430.0,
+     30.0,
+     22.0
+    ],
+    "text": "i",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     "int"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-39",
+    "maxclass": "newobj",
+    "patching_rect": [
+     240.0,
+     460.0,
+     30.0,
+     22.0
+    ],
+    "text": "+ 1",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     "int"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-40",
+    "maxclass": "newobj",
+    "patching_rect": [
+     200.0,
+     460.0,
+     40.0,
+     22.0
+    ],
+    "text": "sel 2",
+    "numinlets": 2,
+    "numoutlets": 2,
+    "outlettype": [
+     "bang",
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-41",
+    "maxclass": "message",
+    "patching_rect": [
+     200.0,
+     490.0,
+     120.0,
+     22.0
+    ],
+    "text": "param reset_gate 0",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-50",
+    "maxclass": "newobj",
+    "patching_rect": [
+     400.0,
+     300.0,
+     50.0,
+     22.0
+    ],
+    "text": "r draw",
+    "numinlets": 0,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-51",
+    "maxclass": "newobj",
+    "patching_rect": [
+     400.0,
+     330.0,
+     110.0,
+     22.0
+    ],
+    "text": "counter 0 262143",
+    "numinlets": 5,
+    "numoutlets": 4,
+    "outlettype": [
+     "int",
+     "",
+     "",
+     "int"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-52",
+    "maxclass": "newobj",
+    "patching_rect": [
+     400.0,
+     370.0,
+     330.0,
+     22.0
+    ],
+    "text": "expr $i1*0.61803398875 - floor($i1*0.61803398875)",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     "float"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-53",
+    "maxclass": "newobj",
+    "patching_rect": [
+     400.0,
+     400.0,
+     140.0,
+     22.0
+    ],
+    "text": "prepend param rphase",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-54",
+    "maxclass": "newobj",
+    "patching_rect": [
+     750.0,
+     370.0,
+     190.0,
+     22.0
+    ],
+    "text": "expr ($i1*7919+13) % 262144",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     "int"
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-55",
+    "maxclass": "newobj",
+    "patching_rect": [
+     750.0,
+     400.0,
+     130.0,
+     22.0
+    ],
+    "text": "prepend param roff",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ]
+   }
+  }
+ ],
+ "raw_lines": [
+  {
+   "patchline": {
+    "source": [
+     "obj-50",
+     0
+    ],
+    "destination": [
+     "obj-raw-1",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-4",
+     0
+    ],
+    "destination": [
+     "obj-raw-5",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-5",
+     0
+    ],
+    "destination": [
+     "obj-raw-1",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-1",
+     1
+    ],
+    "destination": [
+     "obj-raw-2",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-2",
+     0
+    ],
+    "destination": [
+     "obj-raw-3",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-3",
+     0
+    ],
+    "destination": [
+     "obj-raw-9",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-8",
+     0
+    ],
+    "destination": [
+     "obj-raw-9",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-6",
+     0
+    ],
+    "destination": [
+     "obj-5",
+     1
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-10",
+     0
+    ],
+    "destination": [
+     "obj-raw-11",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-11",
+     0
+    ],
+    "destination": [
+     "obj-raw-12",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-12",
+     5
+    ],
+    "destination": [
+     "obj-raw-18",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-18",
+     0
+    ],
+    "destination": [
+     "obj-50",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-12",
+     4
+    ],
+    "destination": [
+     "obj-raw-13",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-13",
+     0
+    ],
+    "destination": [
+     "obj-raw-7",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-12",
+     3
+    ],
+    "destination": [
+     "obj-raw-14",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-14",
+     0
+    ],
+    "destination": [
+     "obj-raw-7",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-12",
+     2
+    ],
+    "destination": [
+     "obj-raw-15",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-15",
+     0
+    ],
+    "destination": [
+     "obj-raw-7",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-12",
+     1
+    ],
+    "destination": [
+     "obj-raw-16",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-16",
+     0
+    ],
+    "destination": [
+     "obj-raw-6",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-12",
+     0
+    ],
+    "destination": [
+     "obj-raw-17",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-17",
+     0
+    ],
+    "destination": [
+     "obj-raw-8",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-20",
+     0
+    ],
+    "destination": [
+     "obj-raw-21",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-21",
+     1
+    ],
+    "destination": [
+     "obj-raw-22",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-22",
+     0
+    ],
+    "destination": [
+     "obj-raw-23",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-23",
+     0
+    ],
+    "destination": [
+     "obj-raw-24",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-21",
+     0
+    ],
+    "destination": [
+     "obj-raw-24",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-24",
+     0
+    ],
+    "destination": [
+     "obj-50",
+     2
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-4",
+     6
+    ],
+    "destination": [
+     "obj-raw-32",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-30",
+     0
+    ],
+    "destination": [
+     "obj-raw-32",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-33",
+     0
+    ],
+    "destination": [
+     "obj-raw-34",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-34",
+     0
+    ],
+    "destination": [
+     "obj-raw-32",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-32",
+     1
+    ],
+    "destination": [
+     "obj-raw-35",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-35",
+     0
+    ],
+    "destination": [
+     "obj-raw-38",
+     1
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-32",
+     0
+    ],
+    "destination": [
+     "obj-raw-36",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-36",
+     0
+    ],
+    "destination": [
+     "obj-50",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-37",
+     0
+    ],
+    "destination": [
+     "obj-raw-38",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-38",
+     0
+    ],
+    "destination": [
+     "obj-raw-39",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-39",
+     0
+    ],
+    "destination": [
+     "obj-raw-38",
+     1
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-38",
+     0
+    ],
+    "destination": [
+     "obj-raw-40",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-40",
+     0
+    ],
+    "destination": [
+     "obj-raw-41",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-41",
+     0
+    ],
+    "destination": [
+     "obj-50",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-50",
+     0
+    ],
+    "destination": [
+     "obj-raw-51",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-51",
+     0
+    ],
+    "destination": [
+     "obj-raw-52",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-52",
+     0
+    ],
+    "destination": [
+     "obj-raw-53",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-53",
+     0
+    ],
+    "destination": [
+     "obj-50",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-51",
+     0
+    ],
+    "destination": [
+     "obj-raw-54",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-54",
+     0
+    ],
+    "destination": [
+     "obj-raw-55",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-55",
+     0
+    ],
+    "destination": [
+     "obj-50",
+     0
+    ]
+   }
+  }
+ ],
+ "raw_parameters": {}
+}

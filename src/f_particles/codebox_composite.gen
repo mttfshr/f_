@@ -1,0 +1,53 @@
+// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added
+// to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.
+//
+// Inlet 1 = the source texture (any size; read with sample(), so the output follows the RENDER size, not the source).
+// Inlet 2 = the float32 capture of the scatter: square, fixed size, HDR; R = how many particles (times the splat weight) landed in each pixel. Read with
+//           sample(), which upscales it bilinearly to the output size.
+// Inlet 3 = the field, read ONLY by the unconnected-field guard (R + G at four fixed points sum to 0 when the inlet is empty: a black texture).
+//
+// First outlet  = composite: mix(source, clamp(source + layer, 0, 1), mix_pct / 100)
+// Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere
+// Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).
+//
+// The exposure: v = count * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).
+// A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds
+// thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).
+
+tm(v, ex) {
+    t = v / (1.0 + v);
+    return pow(t, ex);
+}
+
+Param gain(1.0);
+Param mix_pct(100.0);
+Param expo(0.7);
+Param bypass_gate(0.0);
+
+k_dens = 0.0625;
+uv = norm;
+
+fsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y
+     + sample(in3, vec(0.75, 0.25)).x + sample(in3, vec(0.75, 0.25)).y
+     + sample(in3, vec(0.25, 0.75)).x + sample(in3, vec(0.25, 0.75)).y
+     + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;
+present = switch(fsum > 0.0, 1.0, 0.0);
+
+dens = sample(in2, uv).x * gain * k_dens;
+lay = clamp(tm(dens, expo) * present, 0.0, 1.0);
+layer_out = vec(lay, lay, lay, 1.0);
+
+src_r = sample(in1, uv).x;
+src_g = sample(in1, uv).y;
+src_b = sample(in1, uv).z;
+
+composite = vec(clamp(src_r + lay, 0.0, 1.0),
+                clamp(src_g + lay, 0.0, 1.0),
+                clamp(src_b + lay, 0.0, 1.0),
+                1.0);
+
+source_pass = vec(src_r, src_g, src_b, 1.0);
+
+wet = mix(source_pass, composite, mix_pct / 100.0);
+out1 = mix(wet, source_pass, bypass_gate);
+out2 = mix(layer_out, source_pass, bypass_gate);
