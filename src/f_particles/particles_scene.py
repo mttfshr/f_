@@ -66,7 +66,6 @@ def build():
           obj(11, "delay 300", 2, 1, [640, 730, 60, 22], ["bang"]),
           obj(12, "t b b b b b b", 1, 6, [640, 760, 100, 22], ["bang"] * 6),
           msg(13, "param weight 1", [640, 800, 90, 22]),
-          msg(14, f"param res {CAPTURE}", [740, 800, 90, 22]),
           msg(15, f"param n {N_STATE}", [840, 800, 90, 22]),
           msg(16, f"dim {CAPTURE} {CAPTURE}", [940, 800, 90, 22]),
           msg(17, f"dim {N_STATE} {N_STATE}, bang", [1040, 800, 110, 22]),
@@ -78,8 +77,21 @@ def build():
            line(6, 0, COMP, 1),                        # the capture -> the composite stage (its second inlet)
            line(10, 0, 11, 0), line(11, 0, 12, 0),
            line(12, 5, 18, 0), line(18, 0, UPDATE, 0),         # the state size, the first message after the delay
-           line(12, 4, 13, 0), line(13, 0, 7, 0), line(12, 3, 14, 0), line(14, 0, 7, 0), line(12, 2, 15, 0), line(15, 0, 7, 0),
+           line(12, 4, 13, 0), line(13, 0, 7, 0), line(12, 2, 15, 0), line(15, 0, 7, 0),
            line(12, 1, 16, 0), line(16, 0, 6, 0), line(12, 0, 17, 0), line(17, 0, 8, 0)]    # the lattice message goes out LAST (the left outlet)
+    # --- the capture follows the RENDER size (Matt, 2026-11-29: the dots were stretched sideways at 16:9 because the capture was a fixed square): `dim W H` from Vsynth
+    #     sets the node's size, the shader's resx / resy and the composite's capw / caph (its dilation taps are one capture pixel).
+    b += [obj(60, "r dim", 0, 1, [400, 600, 40, 22], ["dim"]),
+          obj(61, "route dim", 1, 2, [400, 630, 70, 22]),
+          msg(62, "dim $1 $2", [400, 660, 70, 22]),
+          obj(63, "unpack i i", 1, 2, [500, 630, 70, 22], ["int", "int"]),
+          obj(64, "prepend param resx", 1, 1, [500, 660, 120, 22]),
+          obj(65, "prepend param resy", 1, 1, [640, 660, 120, 22]),
+          obj(66, "prepend param capw", 1, 1, [500, 690, 120, 22]),
+          obj(67, "prepend param caph", 1, 1, [640, 690, 120, 22])]
+    ln += [line(60, 0, 61, 0), line(61, 0, 62, 0), line(62, 0, 6, 0), line(61, 0, 63, 0),
+           line(63, 0, 64, 0), line(64, 0, 7, 0), line(63, 1, 65, 0), line(65, 0, 7, 0),
+           line(63, 0, 66, 0), line(66, 0, COMP, 0), line(63, 1, 67, 0), line(67, 0, COMP, 0)]
     # --- the seed texture (the builder's static boxes, fed to the update stage's third inlet) -------------------
     b += [obj(20, "loadbang", 1, 1, [900, 20, 58, 22], ["bang"]),
           obj(21, "t b b", 1, 2, [900, 50, 40, 22], ["bang", "bang"]),

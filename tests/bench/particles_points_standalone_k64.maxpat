@@ -3761,7 +3761,7 @@
         "box": {
           "id": "obj-923",
           "maxclass": "newobj",
-          "text": "prepend param res",
+          "text": "prepend param resx",
           "numinlets": 1,
           "numoutlets": 1,
           "outlettype": [
@@ -3770,6 +3770,24 @@
           "patching_rect": [
             160.0,
             350.0,
+            120.0,
+            22.0
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "obj-928",
+          "maxclass": "newobj",
+          "text": "prepend param resy",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            160.0,
+            380.0,
             120.0,
             22.0
           ]
@@ -7822,6 +7840,18 @@
             1
           ],
           "destination": [
+            "obj-928",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-920",
+            1
+          ],
+          "destination": [
             "obj-924",
             0
           ]
@@ -7867,6 +7897,18 @@
         "patchline": {
           "source": [
             "obj-923",
+            0
+          ],
+          "destination": [
+            "obj-910",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-928",
             0
           ],
           "destination": [
