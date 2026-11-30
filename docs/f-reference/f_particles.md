@@ -3,9 +3,9 @@
 **Name:** `f_particles`, a working name (README row and menu entry provisional, `G-menu`).
 
 **Type:** Dual-mode processor with a stateful layer. Two texture inlets (source; field), two texture outlets (composite; density layer). Three `jit.gl.pix` stages (`update`, `pass`, `comp`), a points mesh drawing into a float32 `jit.gl.node` capture, a seed loader and a reset network (the raw layer).
-**Status:** Built 2026-11-29. Update stage bench 14/14, functional module bench 6/6, composite bench 10/10 (three rows rerun alone), scatter record 8/8, contract bench 2/2 (the last run after the panel and inlet changes: `tests/logs/20261129-222948-bench.log`). Matt looked live: "much better" (round dots, Inertia), then the panel and both inlets passed (2026-11-29); defaults confirmed ("Defaults are fine"). Not looked at live: two instances in one patch; Ease alone on a real field (confirmed only through the defaults). Not done: preflight Part 2, the demo look, the helpfile look.
+**Status:** Built 2026-11-29. Update stage bench 14/14, functional module bench 6/6, composite bench 10/10 (three rows rerun alone), scatter record 8/8, contract bench 2/2 (the last run after the panel and inlet changes: `tests/logs/20261129-222948-bench.log`). Matt looked live: "much better" (round dots, Inertia), then the panel and both inlets passed (2026-11-29); defaults confirmed ("Defaults are fine"). Not looked at live: two instances in one patch (`demo_particles` built offline 2026-11-29, not opened in Max). Not done: the helpfile and demo looks in Max, preflight Part 2b.
 
-_Reference written 2026-11-30 from `src/f_particles/` (definition, `codebox_update.gen`, `codebox_composite.gen`, `particles_scene.py`), `.specify/f_particles/{spec,tasks}.md` and the logs cited below._
+_Reference written 2026-11-29 from `src/f_particles/` (definition, `codebox_update.gen`, `codebox_composite.gen`, `particles_scene.py`), `.specify/f_particles/{spec,tasks}.md` and the logs cited below._
 
 ---
 
@@ -13,7 +13,7 @@ _Reference written 2026-11-30 from `src/f_particles/` (definition, `codebox_upda
 
 It scatters a fixed crowd of 262,144 dots (particles) over the frame and moves each one a little every frame, pushed by a field you patch in. The dots keep their positions from frame to frame, so they gather where the field leads them and stay there. The result is drawn as a density picture and added to a source.
 
-- **Sand on a Chladni figure.** Patch `f_chladni`'s third outlet into inlet 1 with Push = Descend (its Gain at 0.5 or lower): the dots slide off the moving parts and pile up on the still lines, like sand on a vibrating plate. Matt's look confirmed the lines fill and the sand follows a note change.
+- **Sand on a Chladni figure.** Patch `f_chladni`'s outlet 2 (its third) into inlet 1 with Push = Descend (its Gain at 0.5 or lower): the dots slide off the moving parts and pile up on the still lines, like sand on a vibrating plate. Matt's look confirmed the lines fill and the sand follows a note change.
 - **Tracers in a flow.** Patch a vecfield (`f_vf_fluid` out) into inlet 1 with Push = Field: the dots ride the flow and keep fine structure that a texture advection smears (tier 1 contrast 0.95 against 0.48 at frame 200).
 
 - **Inlet 0:** the source texture. Optional: unplugged, the layer is drawn over black (`vs_inState`, flag `src_mode`; Matt, 2026-11-29: an unplugged cable must stop drawing the old texture).
@@ -94,7 +94,7 @@ Internal, never set by hand: `fw`, `fh` (render size), `rphase`, `roff`, `reset_
 
 ## Related
 
-`f_chladni` (outlet 3 into inlet 1, Descend), `f_vf_fluid` (a flow for Field), `f_caustic` (the scatter and composite contract this follows), `f_cores` (marks the swirl centers a flow produces), `f_vf_stamp`. `ideas/f_particles_spike.md` (the evidence), `ideas/field_object_bridge.md` (why).
+`f_chladni` (outlet 2, its third, into inlet 1, Descend), `f_vf_fluid` (a flow for Field), `f_caustic` (the scatter and composite contract this follows), `f_cores` (marks the swirl centers a flow produces), `f_vf_stamp`. `ideas/f_particles_spike.md` (the evidence), `ideas/field_object_bridge.md` (why).
 
 ---
 
