@@ -1,0 +1,45 @@
+// codebox_particles_spike.gen -- f_particles spike tier 2, stage T2.1 (ideas/f_particles_spike.md): a scratch particle
+// position update, not a module. One particle per texel of the state texture; the pass moves each particle by the
+// velocity field read at the particle's OWN position.
+// Mirror: tests/records/particles_mirror.py step().
+//
+// Inlets (the state is on inlet 2 because tests/lib/benchclient.run_temporal feeds a pass's outlet back into inlet 2 or 3):
+//   in1 = the velocity field, a float32 texture of fw x fh texels: R = vx, G = vy in TEXELS of that field per frame.
+//         (A scratch encoding so the bench isolates the update from the field's own decode; the module would read a vecfield.)
+//   in2 = the particle state, N x N texels: R = x, G = y in [0, 1), periodic. The pass runs at the state's size
+//         (the bench passes dim = N x N); `dim` and `norm` are used only to find this particle's own texel.
+// Output: R, G = the new position in [0, 1) (periodic), B = 0, A = 1.
+//
+// The velocity is read by four nearest() taps at texel centers, blended by hand: a particle's position is a jumpy,
+// data-dependent coordinate, where sample() would read nearest and quantize the push to texel steps (jit-gen-codebox
+// rule 9). Neighbor indices wrap (periodic field). No hash, no respawn: the state comes from an uploaded seed texture.
+
+Param fw(256.0);
+Param fh(256.0);
+Param vscale(1.0);
+
+px = nearest(in2, norm).x;
+py = nearest(in2, norm).y;
+fx = px * fw - 0.5;
+fy = py * fh - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+// BEGIN gather
+xa = wrap(x0, 0, fw);
+xb = wrap(x0 + 1, 0, fw);
+ya = wrap(y0, 0, fh);
+yb = wrap(y0 + 1, 0, fh);
+ua = (xa + 0.5) / fw;
+ub = (xb + 0.5) / fw;
+va = (ya + 0.5) / fh;
+vb = (yb + 0.5) / fh;
+vx = (nearest(in1, vec(ua, va)).x * (1 - tx) + nearest(in1, vec(ub, va)).x * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).x * (1 - tx) + nearest(in1, vec(ub, vb)).x * tx) * ty;
+vy = (nearest(in1, vec(ua, va)).y * (1 - tx) + nearest(in1, vec(ub, va)).y * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).y * (1 - tx) + nearest(in1, vec(ub, vb)).y * tx) * ty;
+// END gather
+npx = px + vscale * vx / fw;
+npy = py + vscale * vy / fh;
+npx = npx - floor(npx);
+npy = npy - floor(npy);
+out1 = vec(npx, npy, 0, 1);
