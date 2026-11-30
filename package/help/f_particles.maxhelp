@@ -257,7 +257,7 @@
             296.0,
             96
           ],
-          "text": "Field (second inlet), by Push mode:\nField: a vecfield, e.g. f_vf_fluid.\nDescend: a scalar in R, e.g. f_chladni outlet 2\n(Gain 0.5 or lower). Ascend: toward the brighter.\nUnplugged, the layer is silent."
+          "text": "Field (second inlet), by Push mode:\nField: a vecfield, e.g. f_vf_fluid.\nDescend: a scalar in R, e.g. f_chladni outlet 2\n(Gain 0.5 or lower). Ascend: toward the brighter.\nHere vs_sources_main feeds it: set Push to Descend or Ascend. Unplugged, the layer is silent."
         }
       }
     ],
@@ -266,7 +266,7 @@
         "patchline": {
           "destination": [
             "d-4",
-            0
+            1
           ],
           "source": [
             "d-3",
