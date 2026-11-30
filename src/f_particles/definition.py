@@ -64,9 +64,9 @@ patcher = {
     "draw_triggers": ["update", "pass", "comp"],
 
     # Inlet 0 = the source texture (the composite). Inlet 1 = the field: it reaches the update stage (the push) and the composite (the unconnected guard).
-    # No vs_inState on the field: an empty inlet is silent, not a misleading default (spec D8).
+    # vs_inState on the field (Matt 2026-11-29: after a field was connected and unplugged the particles kept showing, the old texture stayed bound): unconnected it is vs_black, which the composite's guard reads as no field (spec D8: silent).
     "mod_inlets": [
-        {"type": "vec", "label": "field (Field: a vecfield; Descend: a scalar in R)", "vs_instate": False,
+        {"type": "vec", "label": "field (Field: a vecfield; Descend: a scalar in R)", "vs_instate": True,
          "fanout": [["update", 0], ["comp", 2]]},
     ],
 
