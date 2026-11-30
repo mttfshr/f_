@@ -121,7 +121,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_cores` | Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots, and counts them as control signals |
+| `f_cores` | Marks swirl centers of a vecfield with dots and counts them as control signals; count seen live once only |
 | `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |
 | `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
 | `f_vf_potential` | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets |

@@ -5553,7 +5553,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Marks the swirl centers of f_cgl, f_nematic or any vecfield with dots, and counts them as control signals",
+									"text": "Marks swirl centers of a vecfield with dots and counts them as control signals; count seen live once only",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
