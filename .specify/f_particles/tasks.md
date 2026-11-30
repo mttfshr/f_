@@ -39,7 +39,7 @@ Matt accepted Claude's recommendations on T001 to T009 and T011 on 2026-11-29 (c
 
 ## Phase 2: verification of the built module
 
-- [ ] T030 Module contract bench: `BYPASS_EXPECT` (both outlets equal the source), `INPUT_SIZE`; ask first, announce, Max foreground.
+- [x] T030 DONE 2026-11-29 (Claude ran it on Matt's go, module bench, Max foreground): `BENCH_MODULES=f_particles tests/bench.sh -q tests/contracts/bench_modules.py` **2/2** (`tests/logs/20261129-181833-bench.log`): the SHIPPED patcher loads in `vs_render` as Max does, both outlets are captured (outs [1, 2]), no unexpected live contract issues (every control's Param reads back on its target pix), and the `BYPASS_EXPECT` entry holds (outlet 2 equals the source under bypass); 3 pix, all stay active under bypass (by design); the documented `bypass 1` message works in 0 of 1 modules, as for every param-bypass module. This does NOT show the module works: the contract bench does not run the state loop, the seed load or the scatter to a result. That is T032 and T033. Original task text: Module contract bench: `BYPASS_EXPECT` (both outlets equal the source), `INPUT_SIZE`; ask first, announce, Max foreground.
 - [ ] T031 Whole-frame cost bench by the amplified method (update plus scatter plus composite at 1080p, 262k particles, converged state); SC-004.
 - [ ] T032 State loop plus scatter together: the vertex fetch from a looped state (plan.md risk 2); a bench or a live look.
 - [ ] T033 Matt's live look: sand on the Chladni figure, tracers in an `f_vf_fluid` flow, respawn, reset, two instances (SC-007, SC-008).
