@@ -1,0 +1,27 @@
+{
+  "id": "ks",
+  "title": "f_ks: Kuramoto-Sivashinsky (NumPy mirror)",
+  "module": "f_ks",
+  "class": "S",
+  "adapter": "ks.py",
+  "size": 192,
+  "params": {
+    "rate": {"label": "rate", "default": 0.5, "min": 0.05, "max": 1.0, "step": 0.01},
+    "sharp": {"label": "sharp", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "gain": {"label": "gain", "default": 1.5, "min": 1.0, "max": 8.0, "step": 0.1},
+    "steps": {"label": "steps per frame", "default": 3, "min": 1, "max": 6, "step": 1}
+  },
+  "fixed": {"L": 50.0},
+  "inputs": null,
+  "reseed": true,
+  "reference": "f_ks",
+  "blurb": "The Kuramoto-Sivashinsky equation: a chaotic, self-organizing field of ridges that keeps rearranging itself.",
+  "controls": [
+    "`rate` scales the time step of each solver step (the mirror caps it at a stability ceiling).",
+    "`sharp` blends the display toward a crisp two-level look.",
+    "`gain` scales the field before display only (the solver is untouched); the pattern starts faint and grows.",
+    "`steps per frame` runs several solver steps per displayed frame, so the pattern evolves faster.",
+    "Reseed starts again from new noise."
+  ],
+  "status": "proposed"
+}

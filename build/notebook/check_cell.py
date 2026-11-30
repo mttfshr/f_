@@ -358,8 +358,8 @@ def check_run(cell, rep, nframes, budget, want_sheet):
         rep.add("PASS" if diff >= 1.0 else "WARN", f"param {key} has a visible effect", f"max mean abs diff {diff:.1f} gray levels")
         if want_sheet:
             for which, v, im in outs:
-                if spec.get("type") == "choice" or which in (0, 1):
-                    (sheet_rows["min"] if which == 0 else sheet_rows["max"]).append(im)
+                label = f"{key}={v:g}" if isinstance(v, float) else f"{key}={v}"
+                (sheet_rows["min"] if which == 0 else sheet_rows["max"]).append((label, im))
     # buttons and inputs
     for b in cell.get("buttons") or []:
         try:
@@ -386,7 +386,7 @@ def check_run(cell, rep, nframes, budget, want_sheet):
         rep.add("INFO", "info readout", info)
     sheet = None
     if want_sheet:
-        sheet = {"frames": [imgs[min(i, nframes) - 1] for i in FRAMES_FOR_SHEET if i <= nframes],
+        sheet = {"frames": [(f"frame {i}", imgs[i - 1]) for i in FRAMES_FOR_SHEET if i <= nframes],
                  "max": sheet_rows["max"][:4], "min": sheet_rows["min"][:4]}
     return result, sheet
 
@@ -406,15 +406,80 @@ def write_png(path, rgb):
     Path(path).write_bytes(png)
 
 
-def make_sheet(sheet, n, path):
+def make_sheet(sheet, n, path, title=""):
+    """Tiles with a label strip above each (PIL if importable; otherwise unlabeled, and the caller is told)."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        Image = None
     rows = [r for r in (sheet["frames"], sheet["max"], sheet["min"]) if r]
     cols = max(len(r) for r in rows)
-    gap = 4
-    canvas = np.full((len(rows) * (n + gap) - gap, cols * (n + gap) - gap, 3), 32, np.uint8)
+    gap, strip = 4, (16 if Image else 0)
+    H = len(rows) * (n + strip + gap) - gap + (strip if Image else 0)
+    canvas = np.full((H, cols * (n + gap) - gap, 3), 32, np.uint8)
+    top = strip if Image else 0
     for ri, row in enumerate(rows):
-        for ci, im in enumerate(row):
-            canvas[ri * (n + gap):ri * (n + gap) + n, ci * (n + gap):ci * (n + gap) + n] = im
+        for ci, (label, im) in enumerate(row):
+            y0 = top + ri * (n + strip + gap) + strip
+            canvas[y0:y0 + n, ci * (n + gap):ci * (n + gap) + n] = im
+    if Image:
+        img = Image.fromarray(canvas)
+        d = ImageDraw.Draw(img)
+        d.text((2, 2), title, fill=(200, 200, 200))
+        for ri, row in enumerate(rows):
+            for ci, (label, im) in enumerate(row):
+                y0 = top + ri * (n + strip + gap)
+                d.text((ci * (n + gap) + 2, y0 + 2), ("MAX " if row is sheet["max"] else "MIN " if row is sheet["min"] else "") + label,
+                       fill=(200, 200, 200))
+        canvas = np.asarray(img)
     write_png(path, canvas)
+    return bool(Image)
+
+
+# ---------- Pyodide pass -------------------------------------------------------------------------
+
+def pyodide_pass(cell, bundle, idx, rep, args, result):
+    """The same Runner in Pyodide under Node (build/notebook/pyodide_check.mjs). Needs node, and the site's
+    node_modules/pyodide plus the self-hosted numpy wheel in docs/public/f-pyodide (npm run f:sync there)."""
+    import base64
+    import shutil
+    node = shutil.which("node")
+    site = Path(args.site)
+    if not node or not (site / "node_modules" / "pyodide").is_dir() or not (site / "docs/public/f-pyodide").is_dir():
+        rep.add("WARN", "pyodide pass", f"skipped: needs node and {site}/node_modules/pyodide and docs/public/f-pyodide")
+        return
+    files = {}
+    for name in bundle:
+        p = idx.get(name[:-3])
+        files[name] = str(p)
+    with tempfile.TemporaryDirectory() as d:
+        spec = Path(d) / "spec.json"
+        spec.write_text(json.dumps({"cell": cell, "files": files, "frames": min(args.n, 30), "site": str(site)}), encoding="utf-8")
+        try:
+            r = subprocess.run([node, str(HERE / "pyodide_check.mjs"), str(spec)], capture_output=True, text=True, timeout=600)
+        except subprocess.TimeoutExpired:
+            rep.add("FAIL", "pyodide pass", "timed out after 600 s")
+            return
+    if r.returncode != 0:
+        rep.add("FAIL", "pyodide pass", (r.stderr or r.stdout).strip().splitlines()[-1][:300] if (r.stderr or r.stdout).strip() else "node failed")
+        return
+    out = json.loads(r.stdout.strip().splitlines()[-1])
+    if out.get("error"):
+        rep.add("FAIL", "pyodide pass", out["error"])
+        return
+    nat = make_runner(cell)
+    nat.reset(1)
+    worst = 0.0
+    for k, b64 in enumerate(out["first"]):
+        a = nat.frame_array().astype(np.int16)
+        b = np.frombuffer(base64.b64decode(b64), np.uint8).reshape(a.shape).astype(np.int16)
+        worst = max(worst, float(np.abs(a - b).max()))
+    ms = out["ms"]
+    med = statistics.median(ms)
+    result["ms_pyodide_median"] = round(med, 2)
+    rep.add("PASS", "pyodide loads and runs", f"{len(ms)} frames, load {out['load_ms']} ms, median {med:.1f} ms"
+            + (f" ({med / result['ms_native_median']:.2f} x native)" if result.get("ms_native_median") else ""))
+    rep.add("PASS" if worst <= 8 else "WARN", "pyodide vs native, first frames", f"max abs diff {worst:.0f} gray levels over the first {len(out['first'])} frames (drift is expected, never bit-exact)")
 
 
 # ---------- driver -------------------------------------------------------------------------------
@@ -444,16 +509,16 @@ def check_one(cid, args, cells_dir=None):
         result, sheet = check_run(cell, rep, args.n, args.budget_ms, args.sheet)
         for m in set(sys.modules) - before:
             sys.modules.pop(m, None)
-    if args.pyodide:
-        rep.add("WARN", "pyodide pass", "not built yet (work item 3)")
+    if args.pyodide and ok:
+        pyodide_pass(cell, bundle, idx, rep, args, result)
     OUT.mkdir(parents=True, exist_ok=True)
     adapter = cj.with_suffix(".py")
     doc = {"id": cid, "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "adapter_mtime": adapter.stat().st_mtime,
            "native": True, "passed": not rep.failed, "lines": rep.lines, **result}
     (OUT / f"{cid}.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     if sheet:
-        make_sheet(sheet, cell["size"], OUT / f"{cid}.png")
-        print(f"  INFO sheet: {OUT / (cid + '.png')}")
+        labeled = make_sheet(sheet, cell["size"], OUT / f"{cid}.png", f"{cid}  (native check, {'PASS' if not rep.failed else 'FAIL'})")
+        print(f"  INFO sheet: {OUT / (cid + '.png')}" + ("" if labeled else " (unlabeled: add --with pillow to the uv run)"))
     print(f"  => {'FAIL' if rep.failed else 'ok'}")
     return rep
 
@@ -467,6 +532,7 @@ def main(argv=None):
     ap.add_argument("--sheet", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--pyodide", action="store_true")
+    ap.add_argument("--site", default=str(REPO.parent / "mattfisher.io"), help="site checkout holding node_modules/pyodide")
     ap.add_argument("--run-dir")
     args = ap.parse_args(argv)
     if not args.id and not args.all:
