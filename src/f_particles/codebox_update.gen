@@ -1,0 +1,113 @@
+// codebox_update.gen -- f_particles UPDATE stage (.specify/f_particles/spec.md FR-002 to FR-005, plan.md): one particle per texel of the state
+// texture; the pass moves each particle by the field read at the particle's OWN position, respawns a share, and can reset to the seed.
+// Mirror: tests/modules/particles/particles_mirror.py step(). Scratch ancestor, bench-verified in Field mode (T2.1): tests/records/codebox_particles_spike.gen.
+//
+// Inlets (the state is on inlet 2 because the temporal bench and the builder's feedback wire the previous state into inlet 2):
+//   in1 = the field, fw x fh texels. push_mode 0 (Field): a vecfield, R, G = 0.5 + 0.5 * F. push_mode 1 (Descend): a scalar in R (f_chladni out3).
+//   in2 = the previous state, nstate x nstate texels, R, G = position in [0, 1), periodic. The pass runs at the state's size.
+//   in3 = the seed (package/media/f_particles_seed512.jxf, 512 x 512, the same size as the state): R, G = a position, B = u in [0, 1), A = 1.
+// Output: R, G = the new position in [0, 1), B = 0, A = 1.
+//
+// Velocity, in field texels per frame: speed_tex = speed_pct / 100 * fh (so a step is isotropic in pixels). Field: (decoded F) * speed_tex.
+// Descend: minus the unit gradient of the scalar, speed_tex long; the gradient is a central difference at each of the four texels around the particle,
+// normalized there (floor gfloor: a flat or clamped scalar gives no push), then blended bilinearly (what tests/records/spike_particles.py did).
+// The field is read by nearest() taps at texel centers, never sample(): a particle position is a jumpy, data-dependent coordinate (jit-gen-codebox rule 9).
+// An unconnected field (black, so a full -1 vecfield) is detected like f_caustic's guard (R + G at four fixed points sum to 0) and gives no push.
+// Respawn: a particle respawns when fract(u + rphase) < respawn_pct / 100 (u is its own seed texel's B, rphase = fract(frame * 0.61803398875) from the patcher),
+// to the seed position read at index (own index + roff) mod nstate^2 (roff an integer from the patcher). nstate must be a power of two.
+// Reset: reset_gate 1 returns every particle to its own seed position. No hash anywhere: positions come from the seed texture.
+
+srd(xi, yi, fw_, fh_) {
+    return nearest(in1, vec((wrap(xi, 0, fw_) + 0.5) / fw_, (wrap(yi, 0, fh_) + 0.5) / fh_)).x;
+}
+cgx(xi, yi, fw_, fh_) {
+    return (srd(xi + 1, yi, fw_, fh_) - srd(xi - 1, yi, fw_, fh_)) * 0.5;
+}
+cgy(xi, yi, fw_, fh_) {
+    return (srd(xi, yi + 1, fw_, fh_) - srd(xi, yi - 1, fw_, fh_)) * 0.5;
+}
+
+Param fw(256.0);
+Param fh(256.0);
+Param nstate(512.0);
+Param push_mode(0.0);
+Param speed_pct(0.15);
+Param respawn_pct(0.0);
+Param rphase(0.0);
+Param roff(0.0);
+Param reset_gate(0.0);
+
+gfloor = 0.00001;
+
+px = nearest(in2, norm).x;
+py = nearest(in2, norm).y;
+fx = px * fw - 0.5;
+fy = py * fh - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+xa = wrap(x0, 0, fw);
+xb = wrap(x0 + 1, 0, fw);
+ya = wrap(y0, 0, fh);
+yb = wrap(y0 + 1, 0, fh);
+ua = (xa + 0.5) / fw;
+ub = (xb + 0.5) / fw;
+va = (ya + 0.5) / fh;
+vb = (yb + 0.5) / fh;
+spd = speed_pct / 100.0 * fh;
+
+fsum = sample(in1, vec(0.25, 0.25)).x + sample(in1, vec(0.25, 0.25)).y
+     + sample(in1, vec(0.75, 0.25)).x + sample(in1, vec(0.75, 0.25)).y
+     + sample(in1, vec(0.25, 0.75)).x + sample(in1, vec(0.25, 0.75)).y
+     + sample(in1, vec(0.75, 0.75)).x + sample(in1, vec(0.75, 0.75)).y;
+present = switch(fsum > 0.0, 1.0, 0.0);
+
+vx = 0.0;
+vy = 0.0;
+if (push_mode > 0.5) {
+    gxa = cgx(xa, ya, fw, fh);
+    gya = cgy(xa, ya, fw, fh);
+    gxb = cgx(xb, ya, fw, fh);
+    gyb = cgy(xb, ya, fw, fh);
+    gxc = cgx(xa, yb, fw, fh);
+    gyc = cgy(xa, yb, fw, fh);
+    gxd = cgx(xb, yb, fw, fh);
+    gyd = cgy(xb, yb, fw, fh);
+    ma = max(sqrt(gxa * gxa + gya * gya), gfloor);
+    mb = max(sqrt(gxb * gxb + gyb * gyb), gfloor);
+    mc = max(sqrt(gxc * gxc + gyc * gyc), gfloor);
+    md = max(sqrt(gxd * gxd + gyd * gyd), gfloor);
+    dx = (gxa / ma * (1 - tx) + gxb / mb * tx) * (1 - ty) + (gxc / mc * (1 - tx) + gxd / md * tx) * ty;
+    dy = (gya / ma * (1 - tx) + gyb / mb * tx) * (1 - ty) + (gyc / mc * (1 - tx) + gyd / md * tx) * ty;
+    vx = 0.0 - dx * spd;
+    vy = 0.0 - dy * spd;
+} else {
+    fr = (nearest(in1, vec(ua, va)).x * (1 - tx) + nearest(in1, vec(ub, va)).x * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).x * (1 - tx) + nearest(in1, vec(ub, vb)).x * tx) * ty;
+    fg = (nearest(in1, vec(ua, va)).y * (1 - tx) + nearest(in1, vec(ub, va)).y * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).y * (1 - tx) + nearest(in1, vec(ub, vb)).y * tx) * ty;
+    vx = (fr - 0.5) * 2.0 * spd;
+    vy = (fg - 0.5) * 2.0 * spd;
+}
+vx = vx * present;
+vy = vy * present;
+
+npx = px + vx / fw;
+npy = py + vy / fh;
+npx = npx - floor(npx);
+npy = npy - floor(npy);
+
+ix = floor(norm.x * nstate);
+iy = floor(norm.y * nstate);
+sidx = mod(iy * nstate + ix + roff, nstate * nstate);
+sx = mod(sidx, nstate);
+sy = floor(sidx / nstate);
+rx = nearest(in3, vec((sx + 0.5) / nstate, (sy + 0.5) / nstate)).x;
+ry = nearest(in3, vec((sx + 0.5) / nstate, (sy + 0.5) / nstate)).y;
+rsp = switch(fract(nearest(in3, norm).z + rphase) < respawn_pct / 100.0, 1.0, 0.0);
+npx = switch(rsp > 0.5, rx, npx);
+npy = switch(rsp > 0.5, ry, npy);
+
+npx = switch(reset_gate > 0.5, nearest(in3, norm).x, npx);
+npy = switch(reset_gate > 0.5, nearest(in3, norm).y, npy);
+
+out1 = vec(npx, npy, 0, 1);
