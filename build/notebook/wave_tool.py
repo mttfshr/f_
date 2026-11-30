@@ -203,7 +203,8 @@ uint8 exactly (n, n, 3); the state must stay finite for 60+ frames at every para
 `inputs` is null or `{{"kind": "image", "sources": ["bars", "rings"], "default": "bars"}}`. `size` is 128, 192 or 256.
 At most 8 params: pick the ones that change the picture most, from the mirror's own parameters; default
 values come from the mirror (a Params dataclass or function defaults); say in notes.md why you chose them.
-Delete keys you do not use (buttons, reseed). US spelling. The text says what the module does, never that the cell
+Delete keys you do not use (buttons, reseed). Never offer a bypass parameter as a control (any class).
+`info` is optional: write it only if it shows a real number from the state, otherwise omit it. US spelling. The text says what the module does, never that the cell
 is identical to or bit-exact with the Max patch (the page already says it is a NumPy mirror, not the patch).
 
 ## Working loop

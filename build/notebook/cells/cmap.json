@@ -1,0 +1,32 @@
+{
+  "id": "cmap",
+  "title": "f_cmap: complex-map feedback (NumPy mirror)",
+  "module": "f_cmap",
+  "class": "F",
+  "adapter": "cmap.py",
+  "size": 256,
+  "params": {
+    "rate": {"label": "rate", "default": 0.0159, "min": 0.0, "max": 0.08, "step": 0.0005},
+    "radius": {"label": "radius", "default": 0.15, "min": 0.0, "max": 0.5, "step": 0.005},
+    "sweep": {"label": "sweep", "default": 0.1, "min": 0.0, "max": 0.3, "step": 0.01},
+    "power": {"label": "power", "default": 2, "min": 2, "max": 6, "step": 1},
+    "decay": {"label": "decay", "default": 0.97, "min": 0.8, "max": 1.0, "step": 0.005},
+    "inject": {"label": "inject", "default": 0.05, "min": 0.0, "max": 0.3, "step": 0.005},
+    "bounds": {"label": "off map", "type": "choice", "options": ["source", "black", "wrap"], "default": "source"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["moving", "rings", "noise", "bars", "gradient"], "default": "moving"},
+  "note": "f_cmap_feedback",
+  "blurb": "A feedback pull: each frame reads the previous frame through a complex-power map that drifts with a rotating offset, while the live source bleeds back in, so images smear into spiraling trails.",
+  "controls": [
+    "`rate` turns the offset around the complex plane over time (turns per frame); 0 freezes the pull.",
+    "`radius` sets the offset's size, which shifts where the pull reads outside the pixel.",
+    "`sweep` breathes the radius once per turn of the rate.",
+    "`power` is the complex-map exponent; higher powers fold the image into more arms.",
+    "`decay` fades the accumulated history each frame toward the source.",
+    "`inject` is how much live source bleeds into the frame each step.",
+    "`off map` chooses what fills pixels whose pulled position falls outside the frame: the source, black, or a wrapped torus read.",
+    "Input picks the texture the frame reads through the pull."
+  ],
+  "status": "proposed"
+}

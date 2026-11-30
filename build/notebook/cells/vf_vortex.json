@@ -1,0 +1,73 @@
+{
+  "id": "vf_vortex",
+  "title": "f_vf_vortex: vortex / sink field (NumPy mirror)",
+  "module": "f_vf_vortex",
+  "class": "G",
+  "adapter": "vf_vortex.py",
+  "size": 256,
+  "params": {
+    "cx": {
+      "label": "center x",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "cy": {
+      "label": "center y",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "convergence": {
+      "label": "convergence",
+      "default": 0.5,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "curl": {
+      "label": "curl",
+      "default": 0.5,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "falloff": {
+      "label": "falloff",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 10.0,
+      "step": 0.1
+    },
+    "bypass": {
+      "label": "bypass",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "gain": {
+      "label": "display gain",
+      "default": 1.0,
+      "min": 0.25,
+      "max": 4.0,
+      "step": 0.05
+    }
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_vf_vortex",
+  "blurb": "A fixed-point vector field that slides between sink, spiral, pure rotation, spiral source and source.",
+  "controls": [
+    "`center x`, `center y` place the fixed point; off-center and off-screen points are valid.",
+    "`convergence` is the inward pull: positive sinks toward the center, negative spreads outward.",
+    "`curl` rotates the field: positive spins counter-clockwise, negative clockwise; combined with convergence it makes spiral sinks or spiral sources.",
+    "`falloff` is the exponential decay rate from the center: 0 gives a uniform field, higher values tighten the vortex.",
+    "`bypass` blends the field toward neutral gray (0.5, 0.5), the f_vecfield zero vector.",
+    "`display gain` brightens the color mapping of the field only (the field is untouched).",
+    "No inputs: this cell renders its own fixed-point field (the module's control inlet only)."
+  ],
+  "status": "proposed"
+}
