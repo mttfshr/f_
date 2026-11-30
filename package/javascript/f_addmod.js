@@ -49,7 +49,7 @@ var SIZES = {
     "caustic":        [227, 122],
     "vf_chroma":      [190, 180],
     "vf_glow":        [190, 122],
-    "particles":      [200, 140],
+    "particles":      [200, 200],
     "vf_prism":       [190, 122],
     "vf_resonate":    [190, 184],
     "vf_streak":      [190, 122],
