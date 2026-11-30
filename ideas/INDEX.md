@@ -697,6 +697,7 @@ placeholders.
   thresholding `|A|` (`f_cgl` spec D11) on `f_cgl` outlet 2? NumPy first, one pix stage second; three stop
   rules. All run 2026-11-28: detector exact on `f_cgl` and `f_nematic` (NumPy) and on a GPU pix stage; `|A|`
   threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done.
+- **[f_peaks_spike.md](f_peaks_spike.md)** 🔵 — Spike plan (2026-11-29, nothing run): can local maxima and minima of a scalar field (`f_vf_ch` droplets, `f_cgl` amplitude) be read out as clean objects with a stable count? Sibling of `f_cores`; asks what a bare 3×3 test needs added (ties, prominence, blur) and whether the shared `f_cores` stages apply.
 - **[cores_next_steps.md](cores_next_steps.md)** ⚪ — What follows `f_cores` (built, committed `ba67aa4`): five steps captured for the next session: close out, a demo, a count and event outlet, a sibling reader for scalar fields (held), a particle layer (held). Lean: 1, 2, 3. Concept only, 2026-11-29.
 - **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty, change-gating and
   band-pass for plain textures (`f_tf_smooth` is tensor-only). Check core Vsynth overlap

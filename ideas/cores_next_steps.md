@@ -61,6 +61,7 @@ What is left after the commit:
 - **First step:** a NumPy spike in the shape of `ideas/f_defects_spike.md` (question, what to find, tiers, stop rules): a 3×3 non-maximum-suppression detector against the objects a blob labelling finds, on `f_vf_ch` and on a scalar made from `f_cgl`'s amplitude. Cheap, a stencil, no scatter.
 - **Name carefully:** the lesson of `f_cores` is that physics words read as jargon in a video menu; pick a plain name with Matt before the build.
 - **Parked:** `P-cores-sibling-reader` in `.specify/gates.md`; reopens when items 2 and 3 are done, or when Matt says so.
+- **Spec written 2026-11-29 (Claude, offline; Matt: "Start item 4, write the spec"):** `ideas/f_peaks_spike.md` (question, overlap check, what to find, tiers, stop rules, decisions D1 to D6). Nothing run; gate reopened.
 
 ## 5. Objects back into fields: a particle layer (held)
 
