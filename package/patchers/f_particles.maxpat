@@ -2353,24 +2353,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-raw-16",
-					"maxclass": "message",
-					"patching_rect": [
-						950.0,
-						1372.0,
-						90.0,
-						22.0
-					],
-					"text": "dim 1024 1024",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "obj-raw-17",
 					"maxclass": "message",
 					"patching_rect": [
@@ -3863,30 +3845,6 @@
 					],
 					"destination": [
 						"obj-raw-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-12",
-						1
-					],
-					"destination": [
-						"obj-raw-16",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-16",
-						0
-					],
-					"destination": [
-						"obj-raw-6",
 						0
 					]
 				}
