@@ -1,0 +1,333 @@
+[
+ {
+  "id": "fluid",
+  "cls": "S",
+  "size": 256,
+  "inputs": "vecfield:moving (force, optional)",
+  "hint": "Entry: zero_state(n), step(state, force, p, fft='np'), enc(...). Needs a force or it stays at rest. fft must be 'np'.",
+  "ref": "f_vf_fluid"
+ },
+ {
+  "id": "nematic",
+  "cls": "S",
+  "size": 256,
+  "inputs": "none",
+  "hint": "Entry: Nematic class, seed_noise, step_chain(state, dt, zeta, lam, gam, L), encode_outlets(q) (raw, packed, schlieren). q is (2,h,w), the stage chain uses a texture (q1,0,q2,0): read run_C and step_chain first. Show schlieren."
+ },
+ {
+  "id": "vf_ch",
+  "cls": "S",
+  "size": 256,
+  "inputs": "image:moving into src; A and B vecfields optional",
+  "hint": "Imports fluid_mirror. Entry: seed(n,p), step(state,A,B,src,p,fft='np'), outputs(state,A,B,p,size)."
+ },
+ {
+  "id": "vf_lbm",
+  "cls": "S",
+  "size": 128,
+  "inputs": "none",
+  "hint": "Entry: equilibrium, pack, lbm_step(planes, mask, omega, U0, gain). No init function seen: build planes from equilibrium + pack; mask = a disc obstacle. Watch for blow-up at high U0."
+ },
+ {
+  "id": "wave_field",
+  "cls": "S",
+  "size": 256,
+  "inputs": "none (force optional)",
+  "hint": "Entry: new_state, struck_state, wave_frame(state,p,force_tex,strike,lfo_tex) -> (state, luma, vec). Add a button 'strike' (event).",
+  "buttons": "strike"
+ },
+ {
+  "id": "particles",
+  "cls": "S",
+  "size": 128,
+  "inputs": "scalar:blobs or vecfield",
+  "hint": "Entry: step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, ...). The mirror has no render: splat points into an image yourself with np.add.at and say so in blurb (untested display math). nstate = particles per side squared."
+ },
+ {
+  "id": "cores",
+  "cls": "S",
+  "size": 256,
+  "inputs": "none (runs the cgl mirror as its source)",
+  "hint": "Entry: chain(tex, size_pct, soft, charge) and detect; cores_count_mirror.count for info(). Needs a complex field texture (R,G = re,im): produce it by stepping cgl_mirror inside the adapter.",
+  "mirrors": [
+   "cores/cores_mirror.py",
+   "cores/cores_count_mirror.py",
+   "cgl/cgl_mirror.py"
+  ]
+ },
+ {
+  "id": "vf_erode",
+  "cls": "S",
+  "size": 128,
+  "inputs": "image: loaded on reset",
+  "hint": "Entry: new_state, load(st,img), feed, step(st, terrain, field, **kw), run, enc(st, picture). Load the image source on reset, several steps per frame."
+ },
+ {
+  "id": "wc",
+  "cls": "S",
+  "size": 128,
+  "inputs": "none",
+  "hint": "TWO mirrors: wc_parity_mirror (module_frame, encode_mode, seed_state) and wc_steadyweb_mirror (fc_frame, encode). Read docs/f-reference/f_wc.md, pick the one matching the shipped module, say why in notes.md.",
+  "mirrors": [
+   "wc/wc_parity_mirror.py",
+   "wc/wc_steadyweb_mirror.py"
+  ]
+ },
+ {
+  "id": "cmap",
+  "cls": "F",
+  "size": 256,
+  "inputs": "image:moving",
+  "hint": "Entry: frame(prev, src, n, w, decay, inject, bounds, sampler), offset(f, rate, angle, radius, sweep). Drive w from offset(ctx.t, ...). Pass float32 arrays (mirror default dtype is float64).",
+  "note": "f_cmap_feedback"
+ },
+ {
+  "id": "dynamics",
+  "cls": "F",
+  "size": 256,
+  "inputs": "image:moving, second = side input",
+  "hint": "Entry: frame(src, side, state, dt_ms, mode, detector, ...). Needs inputs.second (side). Mode as a choice param."
+ },
+ {
+  "id": "tf_smooth",
+  "cls": "F",
+  "size": 256,
+  "inputs": "tensor:rings or noise",
+  "hint": "Entry: smooth_step(prev_state, new_in, release). Output is a tensor: viz.tensor_to_rgb."
+ },
+ {
+  "id": "vf_advect",
+  "cls": "F",
+  "size": 256,
+  "inputs": "image:moving + vecfield second",
+  "hint": "Entry: advect_stage(src, vec, prev, ...) -> (out1,out2,out3), run_frames. Keep prev (last out1) in state."
+ },
+ {
+  "id": "vf_lk",
+  "cls": "F",
+  "size": 256,
+  "inputs": "image:moving",
+  "hint": "Entry: stage_c(in1, in2, gain, mask_lo, mask_hi). Keep the previous frame as in1. Output is a vecfield: viz.vec_to_rgb."
+ },
+ {
+  "id": "vf_potential",
+  "cls": "F",
+  "size": 256,
+  "inputs": "vecfield:moving + image second (color)",
+  "hint": "Entry: potential_stage(vf, color, prev, ...), feedback_frame. Two inputs."
+ },
+ {
+  "id": "chladni",
+  "cls": "G",
+  "size": 256,
+  "inputs": "none",
+  "hint": "Entry: chladni(h, w, note, amp, dishradius, ..., mode, view_mode, gain) -> (luma, vec, mag). No time; note is a slider. Offer a choice of which of the three outputs to show."
+ },
+ {
+  "id": "quasi",
+  "cls": "G",
+  "size": 256,
+  "inputs": "none",
+  "hint": "Entry: render(h, w, *, bands, gain, fade, **params) -> (texture, vecfield, scalar); drift param can animate with ctx.t. Read field()'s docstring for param names."
+ },
+ {
+  "id": "poincare",
+  "cls": "G",
+  "size": 128,
+  "inputs": "none",
+  "hint": "Entry: render(nx, ny, mode, p, q, tile_scale, iters, rim_fade, aspect, cam_x, cam_y, rot), norm_grid. Needs 1/p + 1/q < 1/2 (clamp_pq guards). Fold loop over n*n pixels may be slow: measure."
+ },
+ {
+  "id": "wavetable",
+  "cls": "G",
+  "size": 256,
+  "inputs": "none",
+  "hint": "Entry: wavetable(out_h, out_w, tableA, tableB, in_pos, in_fm, in_pm, in_pwm, freq, ...), builtin_table(width). Leave Accumulate mode out."
+ },
+ {
+  "id": "vf_vortex",
+  "cls": "G",
+  "size": 256,
+  "inputs": "none",
+  "hint": "Entry: vortex(h, w, cx, cy, convergence, curl, falloff, ...). Output is a vecfield: viz.vec_to_rgb."
+ },
+ {
+  "id": "vf_vortex_multi",
+  "cls": "G",
+  "size": 256,
+  "inputs": "none",
+  "hint": "Entry: vortex_multi(in2..in5, h, w, s1_cx, ...). Many params: choose 8 and say why. Output vecfield."
+ },
+ {
+  "id": "caustic",
+  "cls": "P",
+  "size": 128,
+  "inputs": "image + vecfield second",
+  "hint": "Mirror file is scatter_mirror.py (dir caustic). Entry: ref_scatter(src, field, d, n, w, ...), tone, gradient_src, uniform_field. n points per pixel may be slow: measure.",
+  "mirrors": [
+   "caustic/scatter_mirror.py"
+  ],
+  "ref": "f_caustic"
+ },
+ {
+  "id": "channel_grader",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:bars",
+  "hint": "Entry: channel_grader(src, r_lift, r_gamma, r_gain, g_..., b_..., m_...). 12+ params: choose a subset of 8."
+ },
+ {
+  "id": "crossover",
+  "cls": "P",
+  "size": 128,
+  "inputs": "image:bars",
+  "hint": "Entry: crossover_a2(src, crossovers, mode, gains, ...) is the shipped chain (use it); crossover(...) is the older one. Blur ladder may be slow: measure."
+ },
+ {
+  "id": "droste",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:rings",
+  "hint": "Entry: droste_pass(src, zoom, n_arms, time_s, twist, rotation). time_s from ctx.t / 60."
+ },
+ {
+  "id": "halftone",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:gradient or bars",
+  "hint": "Entry: halftone_stage(src, *, screen, pitch, angles, ...), halftone_outlets. Many keyword params: choose 8. Per-plate loops may be slow."
+ },
+ {
+  "id": "hue_processor",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:bars",
+  "hint": "Entry: hue_processor(src, hue_center, hue_lower, hue_upper, edge_falloff, sat_amt, lum_shift, hue_shift, bypass). Simple."
+ },
+ {
+  "id": "lens",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:bars or rings",
+  "hint": "Entry: lens_chain(src, halation, halation_threshold, halation_bypass, **kw) with lens_stage keywords (aberration, distortion, ...). Read lens_stage's signature."
+ },
+ {
+  "id": "luma_processor",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:bars",
+  "hint": "Entry: luma_processor(src, low_mid, mid_high, edge_falloff, sat_amt, lum_shift, hue_shift, bypass). Simple."
+ },
+ {
+  "id": "mobius",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:rings",
+  "hint": "Entry: mobius(src, cx, cy, rotate, zoom, invert, bypass). Simple."
+ },
+ {
+  "id": "ngon",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:rings or bars",
+  "hint": "Entry: ngon(src, n_mirrors, rotation, scale, bypass). Simple."
+ },
+ {
+  "id": "separate",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:bars or noise",
+  "hint": "Entry: separate_stage(src, inks, n_inks, mode, gains, bypass) returns four arrays. Offer outputs and modes as choice params."
+ },
+ {
+  "id": "sirds",
+  "cls": "P",
+  "size": 256,
+  "inputs": "scalar depth (ramp or blobs)",
+  "hint": "Entry: sirds_chain(pattern, depth, depth_factor, bypass). Build the pattern from noise inside the adapter. 13 stages: measure cost."
+ },
+ {
+  "id": "stereo",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:rings or bars",
+  "hint": "Entry: stereo(src, lon, lat, spin, proj, circ, bypass). Simple."
+ },
+ {
+  "id": "tf_tensormap",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:rings or noise",
+  "hint": "Entry: stage_a(src), stage_b(tex, radius, axis), stage_c(tex) -> (outlet0, outlet1). Output a tensor: viz.tensor_to_rgb."
+ },
+ {
+  "id": "tf_axisflow",
+  "cls": "P",
+  "size": 256,
+  "inputs": "tensor (packed outlet 1)",
+  "hint": "Entry: axisflow(t, angle, mode, gain, ...). Input is the packed tensor outlet (second element of the tf_tensormap stage_c result). Output a vecfield."
+ },
+ {
+  "id": "tf_glyph",
+  "cls": "P",
+  "size": 256,
+  "inputs": "tensor + image (both from one image source)",
+  "hint": "Entry: glyph(tensor, source, grid, scale, ...). The tensor input is tf_tensormap outlet 0."
+ },
+ {
+  "id": "tf_aniso_blur",
+  "cls": "P",
+  "size": 128,
+  "inputs": "tensor + image",
+  "hint": "Entry: aniso_pass(tensor, source, ...), iso_reference. May be slow: measure."
+ },
+ {
+  "id": "tf_hatch",
+  "cls": "P",
+  "size": 128,
+  "inputs": "tensor",
+  "hint": "Entry: chain(tex, angle_offset, floor, aux_mode, n_steps, ...). Streamline march per pixel: likely slow, measure and shrink n_steps if needed."
+ },
+ {
+  "id": "tf_sharpen",
+  "cls": "P",
+  "size": 256,
+  "inputs": "tensor",
+  "hint": "Entry: sharpen(t, sharpen, ...). Tensor in and out: viz.tensor_to_rgb."
+ },
+ {
+  "id": "vf_glow",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image + vecfield second",
+  "hint": "Entry: glow_stage(src, vec, mod, radius, falloff, gain, ...)."
+ },
+ {
+  "id": "vf_repulse",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image:bars or rings",
+  "hint": "Entry: repulse(src, gain, reach, threshold, mode). Output a vecfield."
+ },
+ {
+  "id": "vf_resonate",
+  "cls": "P",
+  "size": 128,
+  "inputs": "image + vecfield second",
+  "hint": "Entry: resonate(src, vec, kernel, walk, direction, radius, taps, ...). taps times echoes: measure cost."
+ },
+ {
+  "id": "vf_stamp",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image",
+  "hint": "Entry: stamp_stage(in0, in1, threshold, ...) -> (out0, out1), disc. Choice param for which output to show."
+ },
+ {
+  "id": "vf_streak",
+  "cls": "P",
+  "size": 256,
+  "inputs": "image + vecfield second",
+  "hint": "Entry: streak_stage(src, vec, gain, length, ...) -> (out1 composite, out2 streak layer)."
+ }
+]

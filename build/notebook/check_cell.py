@@ -180,6 +180,9 @@ def check_static(py_path, idx, rep):
 
 
 def check_mirrors_untouched(bundle, idx, rep):
+    if not (REPO / ".git").exists():
+        rep.add("INFO", "mirrors untouched", "skipped: no git checkout (a read-only snapshot)")
+        return True
     dirty = []
     for name in bundle:
         p = idx.get(name[:-3])
@@ -534,6 +537,9 @@ def main(argv=None):
     ap.add_argument("--pyodide", action="store_true")
     ap.add_argument("--site", default=str(REPO.parent / "mattfisher.io"), help="site checkout holding node_modules/pyodide")
     ap.add_argument("--run-dir")
+    ap.add_argument("--out", help="write results here instead of build/notebook_out/check (for worker runs)")
+    ap.add_argument("--count-attempts", action="store_true", help="worker runs: count and cap attempts per unit")
+    ap.add_argument("--max-attempts", type=int, default=3, help="with --run-dir and --out: attempts allowed per unit")
     args = ap.parse_args(argv)
     if not args.id and not args.all:
         ap.error("give a cell id or --all")
@@ -543,6 +549,9 @@ def main(argv=None):
             sys.path.insert(0, str(d))
     import cellrun, viz  # noqa: F401,E401  (baseline modules, kept across cells)
 
+    global OUT
+    if args.out:
+        OUT = Path(args.out)
     tmp = None
     cells_dir = None
     if args.run_dir:
@@ -554,6 +563,15 @@ def main(argv=None):
                 (cells_dir / f.name).write_bytes(f.read_bytes())
         ex.CELLS_DIR = cells_dir
     sys.path.insert(0, str(ex.CELLS_DIR))
+    if args.run_dir and args.out and args.count_attempts:
+        OUT.mkdir(parents=True, exist_ok=True)
+        af = OUT / f"{args.id}.attempts"
+        k = int(af.read_text()) + 1 if af.exists() else 1
+        af.write_text(str(k))
+        print(f"attempt {k} of {args.max_attempts} for {args.id}")
+        if k > args.max_attempts:
+            print("ATTEMPTS EXHAUSTED: stop. Write notes.md with what still fails and end your work.")
+            return 2
     ids = [p.stem for p in sorted(ex.CELLS_DIR.glob("*.json"))] if args.all else [args.id]
     failed = []
     for cid in ids:
