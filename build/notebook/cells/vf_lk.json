@@ -1,0 +1,34 @@
+{
+  "id": "vf_lk",
+  "title": "f_vf_lk: Lucas-Kanade optical flow (NumPy mirror)",
+  "module": "f_vf_lk",
+  "class": "F",
+  "adapter": "vf_lk.py",
+  "size": 192,
+  "params": {
+    "gain": {"label": "gain", "default": 1.0, "min": -10.0, "max": 10.0, "step": 0.1},
+    "scale": {"label": "scale", "default": 0.004, "min": 0.0, "max": 0.05, "step": 0.001},
+    "mask_hi": {"label": "mask hi", "default": 0.03, "min": 0.0, "max": 2.0, "step": 0.01},
+    "decay": {"label": "decay", "default": 0.9, "min": 0.0, "max": 1.5, "step": 0.01},
+    "injection": {"label": "injection", "default": 0.3, "min": 0.0, "max": 2.0, "step": 0.01},
+    "reach": {"label": "reach", "default": 0.01, "min": 0.0, "max": 0.1, "step": 0.001},
+    "view": {"label": "view", "type": "choice", "options": ["accumulated", "fresh confidence", "luma"], "default": "accumulated"},
+    "view_gain": {"label": "view gain", "default": 2.0, "min": 0.5, "max": 8.0, "step": 0.1}
+  },
+  "fixed": {"mask_lo": 0.0},
+  "inputs": {"kind": "image", "sources": ["moving", "bars", "rings", "noise", "gradient"], "default": "moving"},
+  "reference": "f_vf_lk",
+  "blurb": "Lucas-Kanade optical flow: estimates per-pixel motion between frames from local gradients, reports a confidence, and fills aperture-problem gaps along the ambiguous axis.",
+  "controls": [
+    "`gain` scales the flow vectors; negative inverts the direction.",
+    "`scale` is the central-difference step for the spatial gradients.",
+    "`mask hi` sets the high edge of the confidence gate: determinant at or above it passes at full strength, near-zero determinant reads as no-flow.",
+    "`decay` is how much of last frame's accumulated field persists.",
+    "`injection` is how strongly each frame's fresh solve blends into the accumulator.",
+    "`reach` is the tap spacing of the directional fill along low-confidence stripes; 0 turns it off.",
+    "`view` picks the display: the accumulated vecfield, the raw determinant confidence, or the source luma.",
+    "`view gain` brightens the flow display only; the field itself is untouched.",
+    "The input select picks the source texture the flow is computed from; `moving` (a drifting disc and bar) is the source with real motion."
+  ],
+  "status": "seen"
+}

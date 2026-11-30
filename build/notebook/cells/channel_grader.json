@@ -1,0 +1,34 @@
+{
+  "id": "channel_grader",
+  "title": "f_channel_grader: lift/gamma/gain grading (NumPy mirror)",
+  "module": "f_channel_grader",
+  "class": "P",
+  "adapter": "channel_grader.py",
+  "size": 256,
+  "params": {
+    "r_lift": {"label": "R lift", "default": 0.0, "min": -0.5, "max": 0.5, "step": 0.01},
+    "r_gamma": {"label": "R gamma", "default": 0.0, "min": -2.0, "max": 2.0, "step": 0.05},
+    "r_gain": {"label": "R gain", "default": 0.0, "min": -2.0, "max": 2.0, "step": 0.05},
+    "g_lift": {"label": "G lift", "default": 0.0, "min": -0.5, "max": 0.5, "step": 0.01},
+    "g_gamma": {"label": "G gamma", "default": 0.0, "min": -2.0, "max": 2.0, "step": 0.05},
+    "g_gain": {"label": "G gain", "default": 0.0, "min": -2.0, "max": 2.0, "step": 0.05},
+    "b_lift": {"label": "B lift", "default": 0.35, "min": -0.5, "max": 0.5, "step": 0.01},
+    "b_gain": {"label": "B gain", "default": 0.5, "min": -2.0, "max": 2.0, "step": 0.05}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "gradient"], "default": "bars"},
+  "reference": "f_channel_grader",
+  "blurb": "Film-style color grading: separate lift, gamma and gain stops for the red, green and blue bands.",
+  "controls": [
+    "Input select: bars shows clean color fields, rings and gradient show how the grade maps smooth values.",
+    "`R lift` moves the red band's black point (added before the clamp).",
+    "`R gamma` bends the red band's midtones, in stops (power of 1/2^stops).",
+    "`R gain` scales the red band's whites, in stops (2^stops).",
+    "`G lift` moves the green band's black point.",
+    "`G gamma` bends the green band's midtones, in stops.",
+    "`G gain` scales the green band's whites, in stops.",
+    "`B lift` moves the blue band's black point.",
+    "`B gain` scales the blue band's whites, in stops."
+  ],
+  "status": "seen"
+}

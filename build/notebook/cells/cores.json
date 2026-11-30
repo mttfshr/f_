@@ -1,0 +1,33 @@
+{
+  "id": "cores",
+  "title": "f_cores: defect cores of a spinning field (NumPy mirror)",
+  "module": "f_cores",
+  "class": "S",
+  "adapter": "cores.py",
+  "size": 192,
+  "params": {
+    "size": {"label": "mark size", "default": 1.0, "min": 0.0, "max": 3.0, "step": 0.01},
+    "soft": {"label": "soft", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "charge": {"label": "charge", "type": "choice", "options": ["both", "plus", "minus"], "default": "both"},
+    "view": {"label": "view", "type": "choice", "options": ["marks", "signed", "field"], "default": "marks"},
+    "eps": {"label": "field eps", "default": -1.0, "min": -2.0, "max": 2.0, "step": 0.01},
+    "c1": {"label": "field c1", "default": 2.0, "min": 0.5, "max": 4.0, "step": 0.01},
+    "rate": {"label": "field rate", "default": 0.1, "min": 0.02, "max": 0.3, "step": 0.01},
+    "steps": {"label": "field steps per frame", "default": 2, "min": 1, "max": 6, "step": 1}
+  },
+  "fixed": {"L": 200.0},
+  "reseed": true,
+  "reference": "f_cores",
+  "blurb": "Finds the center of each swirl in a simulated Complex Ginzburg-Landau field and puts a dot on it.",
+  "controls": [
+    "`mark size` sets the radius of each dot as a percent of the frame height (it stops growing past 16 texels, as in the module).",
+    "`soft` sets the edge softness of the dots; 0 is a hard disc.",
+    "`charge` shows both dot colors, only the counterclockwise swirls (plus), or only the clockwise ones (minus).",
+    "`view` switches between the white marks, the plus/minus colored signed marks, and the field the marks come from.",
+    "`field eps`, `field c1` and `field rate` shape the simulated Ginzburg-Landau field itself: more chaos means more cores.",
+    "`steps per frame` advances the field several solver steps per displayed frame so it evolves at a watchable speed.",
+    "Reseed starts the field again from new noise.",
+    "The readout line shows the raw core count the detector finds."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "sirds",
+  "title": "f_sirds: SIRDS stereogram (NumPy mirror)",
+  "module": "f_sirds",
+  "class": "P",
+  "adapter": "sirds.py",
+  "size": 128,
+  "params": {
+    "depth_factor": {"label": "depth factor", "default": 0.15, "min": -0.3, "max": 0.3, "step": 0.01},
+    "anim": {"label": "pattern anim", "default": 0.3, "min": 0.0, "max": 1.0, "step": 0.01},
+    "gain": {"label": "pattern gain", "default": 1.0, "min": 0.2, "max": 2.0, "step": 0.05}
+  },
+  "fixed": {},
+  "inputs": {"kind": "scalar", "sources": ["blobs", "ramp", "noise"], "default": "blobs"},
+  "reference": "f_sirds",
+  "blurb": "A single-image random-dot stereogram: a dot-pattern texture is displaced strip by strip by the depth map, and fused in the viewer's eyes the flat image shows a 3D shape.",
+  "controls": [
+    "`depth factor` scales how far each strip's dots are pushed horizontally by the depth map (sign flips the direction).",
+    "`pattern anim` slides the dot pattern sideways a little each frame, which helps the eyes hold the fusion.",
+    "`pattern gain` sets the dot contrast about mid-gray.",
+    "Input source picks the depth map: `blobs` (3-D islands), `ramp` (a smooth depth wedge), `noise` (rough depth)."
+  ],
+  "status": "seen"
+}

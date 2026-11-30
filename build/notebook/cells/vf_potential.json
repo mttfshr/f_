@@ -1,0 +1,26 @@
+{
+  "id": "vf_potential",
+  "title": "f_vf_potential: potential field integrator (NumPy mirror)",
+  "module": "f_vf_potential",
+  "class": "F",
+  "adapter": "vf_potential.py",
+  "size": 256,
+  "params": {
+    "dt": {"label": "dt", "default": 0.035, "min": 0.001, "max": 0.05, "step": 0.001},
+    "decay": {"label": "decay", "default": 0.98, "min": 0.8, "max": 1.0, "step": 0.005},
+    "strength": {"label": "strength", "default": 1.2, "min": 0.3, "max": 1.6, "step": 0.01},
+    "src_color": {"label": "tint", "default": 0.8, "min": 0.0, "max": 1.0, "step": 0.01}
+  },
+  "fixed": {},
+  "inputs": {"kind": "vecfield", "sources": ["moving", "swirl", "curlnoise", "shear", "uniform"], "default": "moving", "second": {"kind": "image", "default": "noise"}},
+  "reference": "f_vf_potential",
+  "blurb": "Accumulates a vecfield's strength over time with ping-pong feedback, drawing bright trails and isolines wherever the field has been strong, ready to feed f_weave's scalar inlet.",
+  "controls": [
+    "`dt` is the accumulation step per frame: larger tracks the field faster.",
+    "`decay` fades the accumulated memory each frame: lower fades faster, higher remembers longer.",
+    "`strength` scales the output and is part of the feedback loop, so above 1 the potential runs up to its clamp.",
+    "`tint` mixes the color input into the output instead of plain white (a dark red tint shortens the trail, since the feedback reads the red channel).",
+    "Input select picks the vecfield being integrated (the color input is a second, separate source)."
+  ],
+  "status": "seen"
+}

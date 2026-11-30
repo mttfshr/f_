@@ -1,0 +1,28 @@
+{
+  "id": "droste",
+  "title": "f_droste: spiral zoom (NumPy mirror)",
+  "module": "f_droste",
+  "class": "P",
+  "adapter": "droste.py",
+  "size": 256,
+  "params": {
+    "zoom": {"label": "zoom", "default": 2.0, "min": 1.1, "max": 16.0, "step": 0.1},
+    "speed": {"label": "speed", "default": 1.0, "min": 0.0, "max": 4.0, "step": 0.1},
+    "n_arms": {"label": "arms", "default": 1.0, "min": 1.0, "max": 16.0, "step": 1.0},
+    "twist": {"label": "twist", "default": 1.0, "min": -8.0, "max": 8.0, "step": 0.05},
+    "rotation": {"label": "rotation", "default": 0.0, "min": 0.0, "max": 0.5, "step": 0.005}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["rings", "bars", "moving", "noise"], "default": "rings"},
+  "reference": "f_droste",
+  "blurb": "A log-polar transform that wraps the input into an endlessly recursive spiral: the picture zooms inward forever along twisting spiral arms.",
+  "controls": [
+    "`zoom` sets the zoom depth per cycle; higher values tile tighter rings.",
+    "`speed` advances the zoom phase with time, scrolling the spiral inward (0 holds it still).",
+    "`arms` sets how many copies of the image wrap around each ring.",
+    "`twist` shears zoom against angle, turning the rings into spirals; the sign sets the hand.",
+    "`rotation` spins the whole pattern (half a cycle per side: a full 0..1 returns to the same image).",
+    "The input select picks the texture fed to the transform."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "crossover",
+  "title": "f_crossover: three-band split (NumPy mirror)",
+  "module": "f_crossover",
+  "class": "P",
+  "adapter": "crossover.py",
+  "size": 128,
+  "params": {
+    "lowx": {"label": "low x", "default": 8.0, "min": 5.0, "max": 128.0, "step": 1.0},
+    "highx": {"label": "high x", "default": 32.0, "min": 5.0, "max": 128.0, "step": 1.0},
+    "low": {"label": "low", "default": 1.0, "min": 0.0, "max": 4.0, "step": 0.05},
+    "mid": {"label": "mid", "default": 0.25, "min": 0.0, "max": 4.0, "step": 0.05},
+    "high": {"label": "high", "default": 1.0, "min": 0.0, "max": 4.0, "step": 0.05},
+    "mode": {"label": "mode", "type": "choice", "options": ["eq", "split"], "default": "eq"},
+    "view": {"label": "view", "type": "choice", "options": ["processed", "low", "mid", "high", "bands"], "default": "processed"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "noise", "moving", "gradient"], "default": "bars"},
+  "reference": "f_crossover",
+  "blurb": "Splits the image into low, mid and high spatial-frequency bands, like an audio crossover, and lets you gain each band.",
+  "controls": [
+    "`low x` sets the low/mid crossover in cycles per frame width (stripes at that count split half and half).",
+    "`high x` sets the mid/high crossover in the same units; it must exceed low x for a nonempty mid band.",
+    "`low` is the gain on the low band: 1 unchanged, 0 removed, 4 four times.",
+    "`mid` is the gain on the mid band.",
+    "`high` is the gain on the high band.",
+    "`mode` picks the composite: split is the plain sum (equals the input at gain 1), eq is the gained sum clamped to 0 to 1.",
+    "`norm` on adds 0.5 to the mid and high bands so their negative half survives display.",
+    "`view` selects what is shown: the composite, one band, or all three at once (low red, mid green, high blue).",
+    "Input select: pick the image the crossover splits (bars, rings, noise, moving, gradient)."
+  ],
+  "status": "seen"
+}

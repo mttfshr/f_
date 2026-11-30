@@ -1,0 +1,33 @@
+{
+  "id": "tf_axisflow",
+  "title": "f_tf_axisflow: edge flow (NumPy mirror)",
+  "module": "f_tf_axisflow",
+  "class": "P",
+  "adapter": "tf_axisflow.py",
+  "size": 256,
+  "params": {
+    "angle": {"label": "angle", "default": 0.0, "min": -180.0, "max": 180.0, "step": 1.0},
+    "mode": {"label": "mode", "type": "choice", "options": ["along", "across"], "default": "along"},
+    "gain": {"label": "gain", "default": 1.0, "min": -4.0, "max": 4.0, "step": 0.1},
+    "gate": {"label": "gate", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "view": {"label": "view", "type": "choice", "options": ["flow", "source"], "default": "flow"},
+    "refsrc": {"label": "reference", "type": "choice", "options": ["angle", "field"], "default": "angle"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "noise", "moving", "gradient"],
+             "default": "rings",
+             "second": {"kind": "vecfield", "sources": ["swirl", "shear", "uniform", "curlnoise"],
+                        "default": "swirl"}},
+  "reference": "f_tf_axisflow",
+  "blurb": "Projects a reference direction onto image edges: turns an axis (no sign) into a signed vecfield with no seam. Flow follows edges parallel to the angle and fades where edges cross it.",
+  "controls": [
+    "`Angle` is the reference direction: flow is full strength where an edge runs parallel to it and fades smoothly to zero where an edge is perpendicular to it.",
+    "`Mode` picks along the edge (default) or across it, i.e. the gradient direction.",
+    "`Gain` signs and scales the flow; negative reverses it. It also doubles as a length limit past the encodable range.",
+    "`Gate` at 1 scales the flow by the tensormap's coherence, so flat or noisy areas stay still; 0 ignores it.",
+    "`Reference` chooses a constant direction (`angle`) or the second input, a per-pixel vecfield whose sign the flow follows; that field is not normalized, so it also acts as a spatial gain map.",
+    "`View` shows the resulting vecfield or the source image.",
+    "The input select picks the image the edges are read from."
+  ],
+  "status": "seen"
+}

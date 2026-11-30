@@ -1,0 +1,34 @@
+{
+  "id": "chladni",
+  "title": "f_chladni: plate patterns (NumPy mirror)",
+  "module": "f_chladni",
+  "class": "G",
+  "adapter": "chladni.py",
+  "size": 256,
+  "params": {
+    "note": {"label": "note", "default": 60, "min": 0, "max": 127, "step": 1},
+    "amp": {"label": "amp", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "dishradius": {"label": "dish radius", "default": 1.0, "min": 0.1, "max": 4.0, "step": 0.05},
+    "reflectamt": {"label": "reflect", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "linesharpness": {"label": "line sharpness", "default": 10.0, "min": 0.1, "max": 60.0, "step": 0.1},
+    "spread": {"label": "spread", "default": 0.18, "min": 0.1, "max": 1.0, "step": 0.01},
+    "mode": {"label": "mode", "type": "choice", "options": ["linear", "snap"], "default": "snap"},
+    "view": {"label": "view", "type": "choice", "options": ["lines", "field", "energy"], "default": "lines"}
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_chladni",
+  "blurb": "A circular Chladni plate: one resonant mode of a vibrating membrane, drawn as nodal lines, gradient field, or raw energy.",
+  "controls": [
+    "`note` (MIDI 0-127) picks the dominant plate mode via its Bessel zero; each note has its own pattern.",
+    "`amp` scales the field's brightness before the nodal lines and energy are drawn.",
+    "`dish radius` scales the plate radius, tightening or widening the figure.",
+    "`reflect` adds a boundary reflection wave, sharpening structure near the rim.",
+    "`line sharpness` makes the nodal lines thinner and crisper when higher.",
+    "`spread` widens (higher) or narrows (lower) the resonance falloff in snap mode.",
+    "`mode` linear blends adjacent modes smoothly; snap locks to one resonance with a Gaussian falloff.",
+    "`view` shows the nodal lines, the unit-gradient field toward antinodes, or the raw modal energy.",
+    "No time: the pattern changes only when a slider moves."
+  ],
+  "status": "seen"
+}

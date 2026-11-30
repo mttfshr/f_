@@ -1,0 +1,33 @@
+{
+  "id": "separate",
+  "title": "f_separate: spot-color plates (NumPy mirror)",
+  "module": "f_separate",
+  "class": "P",
+  "adapter": "separate.py",
+  "size": 192,
+  "params": {
+    "view": {"label": "view", "type": "choice", "options": ["composite", "plate 1", "plate 2", "plate 3"], "default": "composite"},
+    "mode": {"label": "mode", "type": "choice", "options": ["unmix", "nearest", "project"], "default": "unmix"},
+    "inks": {"label": "inks", "type": "choice", "options": ["1", "2", "3"], "default": "3"},
+    "gain": {"label": "gain", "default": 1.0, "min": 0.0, "max": 2.0, "step": 0.01},
+    "hue1": {"label": "ink 1 hue", "default": 15, "min": 0.0, "max": 360.0, "step": 1.0},
+    "hue2": {"label": "ink 2 hue", "default": 180, "min": 0.0, "max": 360.0, "step": 1.0},
+    "hue3": {"label": "ink 3 hue", "default": 267, "min": 0.0, "max": 360.0, "step": 1.0}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings"], "default": "bars"},
+  "reference": "f_separate",
+  "blurb": "Splits the image into up to three spot-color plates, one per ink, plus a composite of the plates summed.",
+  "controls": [
+    "`view` shows the composite (the plates summed and clamped) or one ink's plate, colored by that ink.",
+    "`mode` sets how each pixel's coverage is decided: unmix is a joint least-squares fit, nearest sends each pixel wholly to the closest ink or black, project solves each ink on its own.",
+    "`inks` sets how many of the three inks are active; unused plates are black.",
+    "`gain` scales all three inks' coverage before the clamp; above 1 saturates a plate faster without exceeding its ink color.",
+    "`ink 1 hue` sets ink 1's color; saturation 1 and lightness 0.5 stay at the module's default.",
+    "`ink 2 hue` sets ink 2's color; saturation 1 and lightness 0.3 stay at the module's default.",
+    "`ink 3 hue` sets ink 3's color; saturation 1 and lightness 0.5 stay at the module's default.",
+    "The input selector picks bars (color bands) or rings (concentric color)."
+
+  ],
+  "status": "seen"
+}

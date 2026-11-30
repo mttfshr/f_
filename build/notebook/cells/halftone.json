@@ -1,0 +1,36 @@
+{
+  "id": "halftone",
+  "title": "f_halftone: halftone screening (NumPy mirror)",
+  "module": "f_halftone",
+  "class": "P",
+  "adapter": "halftone.py",
+  "size": 256,
+  "params": {
+    "screen": {"label": "screen", "type": "choice", "options": ["dot", "line", "threshold", "bayer", "random"], "default": "dot"},
+    "plate_mode": {"label": "plates", "type": "choice", "options": ["channels", "single"], "default": "channels"},
+    "pitch": {"label": "pitch", "default": 0.012, "min": 0.009, "max": 0.08, "step": 0.001},
+    "angle": {"label": "angle", "default": 45.0, "min": 0.0, "max": 90.0, "step": 1.0},
+    "softness": {"label": "softness", "default": 0.1, "min": 0.0, "max": 1.0, "step": 0.01},
+    "shape": {"label": "shape", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "jitter": {"label": "jitter", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "level": {"label": "level", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "gradient"], "default": "bars"},
+  "reseed": true,
+  "reference": "f_halftone",
+  "blurb": "Turns the image into halftone marks: rotated dot or line lattices, ordered Bayer or random dither, per color channel or one combined plate.",
+  "controls": [
+    "`screen` picks the screen: rotated dot or line lattice, hard threshold, or Bayer / Random dither (Blue needs a shipped threshold file the cell bundle does not carry).",
+    "`plates` channels screens each color channel as its own plate (color separation); single screens the brightest channel once, color normalized.",
+    "`pitch` is the screen pitch in frame heights; dot and line are floored by the mirror at 0.009.",
+    "`angle` sets the third plate's angle in degrees (the one the single path uses); the other two plates stay at 15 and 75.",
+    "`softness` widens the mark edges; soft edges blend gray, 0 gives hard marks.",
+    "`shape` morphs the dot spot from a round area to a square.",
+    "`jitter` moves each dot off its lattice cell by a hashed amount.",
+    "`level` is the cutoff for the threshold screen (ignored by the other screens).",
+    "Input select picks the source picture: bars, rings or a gradient.",
+    "Reseed changes the seed, which moves the Random dither hash and the jittered dots."
+  ],
+  "status": "seen"
+}

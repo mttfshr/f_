@@ -1,0 +1,28 @@
+{
+  "id": "mobius",
+  "title": "f_mobius: rotate / zoom / inversion (NumPy mirror)",
+  "module": "f_mobius",
+  "class": "P",
+  "adapter": "mobius.py",
+  "size": 256,
+  "params": {
+    "cx": {"label": "center x", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "cy": {"label": "center y", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01},
+    "rotate": {"label": "rotate", "default": 0.25, "min": 0.0, "max": 1.0, "step": 0.01},
+    "zoom": {"label": "zoom", "default": 0.75, "min": 0.0, "max": 1.0, "step": 0.01},
+    "invert": {"label": "invert", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["rings", "bars"], "default": "rings"},
+  "reference": "f_mobius",
+  "blurb": "Warps the input image around a center point: rotate, logarithmic zoom, and a blend toward a 1/z circular inversion.",
+  "controls": [
+    "`center x` sets the pivot's horizontal position; the center is also the point the inversion pulls out to infinity.",
+    "`center y` sets the pivot's vertical position.",
+    "`rotate` turns the whole frame around that center; 0 to 1 is one full revolution.",
+    "`zoom` scales logarithmically, 0.5 = no zoom; below it zooms in, above it zooms out.",
+    "`invert` blends the rotate+zoom result toward a 1/z inversion of the offset from the center.",
+    "Input select: the source image fed through the transform (rings shows the geometry best, bars the color)."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "vf_repulse",
+  "title": "f_vf_repulse: texture repulsion field (NumPy mirror)",
+  "module": "f_vf_repulse",
+  "class": "P",
+  "adapter": "vf_repulse.py",
+  "size": 256,
+  "params": {
+    "gain": {"label": "gain", "default": 4.0, "min": -10.0, "max": 10.0, "step": 0.1},
+    "reach": {"label": "reach", "default": 0.1, "min": 0.0, "max": 0.5, "step": 0.01},
+    "threshold": {"label": "threshold", "default": 0.3, "min": -1.0, "max": 1.0, "step": 0.01},
+    "mode": {"label": "mode", "type": "choice", "options": ["cancel", "max", "abs add", "turbulent"], "default": "cancel"},
+    "disp": {"label": "disp gain", "default": 1.0, "min": 0.2, "max": 4.0, "step": 0.1},
+    "view": {"label": "view", "type": "choice", "options": ["vec", "magnitude"], "default": "vec"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings"], "default": "bars"},
+  "reference": "f_vf_repulse",
+  "blurb": "Turns any texture into a repulsion vector field: 16 ring samples per pixel push away from bright regions. Choice of four accumulation modes.",
+  "controls": [
+    "`gain` scales the field magnitude; negative values attract instead of repel.",
+    "`reach` is the ring sample radius in normalized UV; larger rings push from farther away.",
+    "`threshold` sets the luma level above which a region repels; negative values repel from dark regions.",
+    "`mode` picks how the sixteen samples combine: cancel (opposing pushes neutralize), max (strongest sample wins), abs add (magnitudes reinforce), turbulent (curl injected in stagnation zones).",
+    "`view` picks the display: hue-arrows (vec) or field strength as gray.",
+    "`disp gain` scales the arrow display only (both the vec and the magnitude views), not the field math.",
+    "The source select switches between color bars (color) and rings (geometry)."
+  ],
+  "status": "seen"
+}

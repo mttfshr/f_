@@ -1,0 +1,30 @@
+{
+  "id": "luma_processor",
+  "title": "f_luma_processor: selective luma grading (NumPy mirror)",
+  "module": "f_luma_processor",
+  "class": "P",
+  "adapter": "luma_processor.py",
+  "size": 256,
+  "params": {
+    "low_mid": {"label": "low/mid", "default": 0.33, "min": 0.0, "max": 1.0, "step": 0.01},
+    "mid_high": {"label": "mid/high", "default": 0.66, "min": 0.0, "max": 1.0, "step": 0.01},
+    "edge_falloff": {"label": "edge falloff", "default": 0.1, "min": 0.0, "max": 0.5, "step": 0.01},
+    "sat_amt": {"label": "saturation", "default": 0.6, "min": -1.0, "max": 1.0, "step": 0.01},
+    "lum_shift": {"label": "luma shift", "default": 0.0, "min": -1.0, "max": 1.0, "step": 0.01},
+    "hue_shift": {"label": "hue shift", "default": 0.0, "min": -180.0, "max": 180.0, "step": 1.0}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "gradient"], "default": "bars"},
+  "reference": "f_luma_processor",
+  "blurb": "Isolates a luma band between two breakpoints and shifts only that band's saturation, brightness and hue, leaving the rest of the image untouched.",
+  "controls": [
+    "`low/mid` sets the lower breakpoint of the luma band that gets processed.",
+    "`mid/high` sets the upper breakpoint of the luma band; the two breakpoints are sorted, so the order does not matter.",
+    "`edge falloff` softens the band's boundaries (a smoothstep ramp on each edge).",
+    "`saturation` adds to the band's saturation (clamped to 0-1); negative values gray it out, positive values vivify it.",
+    "`luma shift` adds to the band's brightness (clamped to 0-1).",
+    "`hue shift` rotates the band's hue in degrees (wraps around).",
+    "The input select chooses the texture to grade: bars (color), rings, or a gradient."
+  ],
+  "status": "seen"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "tf_smooth",
+  "title": "f_tf_smooth: tensor inertia (NumPy mirror)",
+  "module": "f_tf_smooth",
+  "class": "F",
+  "adapter": "tf_smooth.py",
+  "size": 256,
+  "params": {
+    "release": {"label": "release", "default": 0.5, "min": 0.0, "max": 0.99, "step": 0.01},
+    "view": {"label": "view", "type": "choice", "options": ["outlet0", "outlet1"], "default": "outlet0"}
+  },
+  "inputs": {"kind": "tensor", "sources": ["rings", "noise"], "default": "rings"},
+  "reference": "f_tf_smooth",
+  "blurb": "Temporal inertia for the tensor field: each pixel's structure tensor becomes a released average of what it has been seeing, so per-frame gradient jitter settles into a stable field while real motion still tracks through.",
+  "controls": [
+    "`release` sets the feedback memory: 0 is fully reactive (the raw tensor passes through), higher values settle the field longer (0.5 halves any residual every frame, 0.99 is near-frozen).",
+    "`view` switches the display between the raw tensor outlets (outlet 0) and the packed form (cos 2theta, sin 2theta, trace, coherence).",
+    "The input select chooses which image the tensor source is derived from: rings or noise."
+  ],
+  "status": "seen"
+}

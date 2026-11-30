@@ -1,0 +1,20 @@
+{
+  "id": "tf_sharpen",
+  "title": "f_tf_sharpen: eigengap sharpen (NumPy mirror)",
+  "module": "f_tf_sharpen",
+  "class": "P",
+  "adapter": "tf_sharpen.py",
+  "size": 256,
+  "params": {
+    "sharpen": {"label": "sharpen", "default": 1.0, "min": 0.0, "max": 4.0, "step": 0.01}
+  },
+  "fixed": {},
+  "inputs": {"kind": "tensor", "sources": ["rings", "noise"], "default": "rings"},
+  "reference": "f_tf_sharpen",
+  "blurb": "A tensor-field contrast dial: scales the eigengap of each pixel's tensor while the trace is held fixed, committing hesitant edges (above 1) or relaxing toward isotropy (below 1).",
+  "controls": [
+    "`sharpen` is the gap multiplier gamma: 0 is the exact isotropic tensor with the trace preserved, 1 is passthrough, above 1 exaggerates anisotropy toward line-like tensors.",
+    "Source selects the tensor input: rings (structure tensor of concentric rings) or noise."
+  ],
+  "status": "seen"
+}

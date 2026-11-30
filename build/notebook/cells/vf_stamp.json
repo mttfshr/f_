@@ -1,0 +1,35 @@
+{
+  "id": "vf_stamp",
+  "title": "f_vf_stamp: gated stamp (NumPy mirror)",
+  "module": "f_vf_stamp",
+  "class": "P",
+  "adapter": "vf_stamp.py",
+  "size": 192,
+  "params": {
+    "gate": {"label": "gate", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "threshold": {"label": "threshold", "default": 0.05, "min": 0.0, "max": 1.0, "step": 0.01},
+    "softness": {"label": "softness", "default": 0.1, "min": 0.0, "max": 1.0, "step": 0.01},
+    "amount": {"label": "amount", "default": 1.0, "min": 0.0, "max": 4.0, "step": 0.05},
+    "force": {"label": "force", "default": 1.0, "min": 0.5, "max": 2.0, "step": 0.05},
+    "rim": {"label": "rim", "default": 0.015, "min": 0.005, "max": 0.15, "step": 0.001},
+    "release": {"label": "release frames", "default": 8.0, "min": 0.0, "max": 120.0, "step": 1.0},
+    "view": {"label": "view", "type": "choice", "options": ["mix", "ink", "vec"], "default": "mix"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "moving", "noise"], "default": "bars"},
+  "reference": "f_vf_stamp",
+  "blurb": "A gated stamp: while pressed, the stamp texture's color goes out as ink and, from its own edge, a push outward (or around, as a swirl).",
+  "controls": [
+    "`gate` holds the stamp button down (the module's gate inlet; the notebook has no held press, so it is a slider). At 0 the outputs go neutral.",
+    "`threshold` sets the stamp's luma above which it covers; low, so saturated colors stamp.",
+    "`softness` widens the mask's edge in luma; it does nothing to a hard-edged stamp.",
+    "`amount` scales the ink strength.",
+    "`force` scales the push strength from the stamp's own edge.",
+    "`rim` sets the push's width around the stamp's edge, in frame widths (as texels, so coarse at small sizes); wider also reaches farther.",
+    "`release frames` sets how fast the ink and push fade when the gate drops.",
+    "`view` shows ink with a push highlight, ink alone, or the impulse vecfield.",
+    "Strike retriggers a press for one frame: a tap's release tail.",
+    "The source picker chooses the stamp texture; the moving source paints a trail while held."
+  ],
+  "status": "seen"
+}
