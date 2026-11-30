@@ -19,7 +19,7 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 
 ## Next (Claude's lean; Matt decides)
 
-0. **`f_particles`** (gate `P-cores-particles`, spec `.specify/f_particles/`): built and benched on the GPU 2026-11-29 (update 14/14, module 6/6, contract 2/2), Matt looked live ("much better"), Ascend and Ease built, not yet tried live. Next: Matt's look at Ease and the defaults; measure the scatter at a render-size capture and composite size 4; doc, helpfile, demo, preflight Part 2 (T040 to T042). `f_cores` is closed (count merged in, live and benched); `f_peaks` (item 4 of the follow-ups) is parked; `f_cores` follow-ups left held: none.
+0. **`f_particles`** (gate `P-cores-particles`, spec `.specify/f_particles/`): built, benched on the GPU, doc, helpfile and demo written, preflight Part 1 9 ok, Part 2a reviewed, Part 2b passed by Matt (live, 2026-11-29). Open, not blocking: brightness vs render size (a size-normalized density, Matt decides), Size 4 composite cost (inferred about 2.9 ms), the README row and menu entry are provisional. `f_cores` is closed; `f_peaks` is parked.
 
 1. **Rerun and close `f_wavetable`:** Matt's go to move it to `stable/` (held).
 2. **Print-styles:** review the PRELIMINARY gates (`G-print-prelim`) and clarify `f_engrave` (specified, nothing built; `G-engrave-method`); `f_paper` needs a spec; `f_misregister` is paused (the one-plate chain gives the look, folded into `f_util_vary`).
