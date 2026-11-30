@@ -33,6 +33,7 @@ Param nstate(512.0);
 Param push_mode(0.0);
 Param speed_pct(0.15);
 Param inertia(0.85);
+Param ease(0.1);
 Param respawn_pct(0.0);
 Param rphase(0.0);
 Param roff(0.0);
@@ -81,9 +82,15 @@ if (push_mode > 0.5) {
     md = max(sqrt(gxd * gxd + gyd * gyd), gfloor);
     dx = (gxa / ma * (1 - tx) + gxb / mb * tx) * (1 - ty) + (gxc / mc * (1 - tx) + gxd / md * tx) * ty;
     dy = (gya / ma * (1 - tx) + gyb / mb * tx) * (1 - ty) + (gyc / mc * (1 - tx) + gyd / md * tx) * ty;
+    // Ease (Matt, 2026-11-29): near the attractor the speed shrinks linearly to zero. The attractor's level is 0 (Descend: dark) or 1 (Ascend: bright); within `ease` of it,
+    // in scalar units, the push is scaled by (distance from that level) / ease. 0 is off. It is what lets a particle come to rest instead of ticking (the residual speed at
+    // the end of a settle fell by a factor of 2 to 7 in the NumPy mirror) and it makes the arrival a little later.
+    sc = (srd(xa, ya, fw, fh) * (1 - tx) + srd(xb, ya, fw, fh) * tx) * (1 - ty) + (srd(xa, yb, fw, fh) * (1 - tx) + srd(xb, yb, fw, fh) * tx) * ty;
+    lvl = switch(push_mode > 1.5, 1.0 - sc, sc);
+    tp = switch(ease > 0.0, clamp(lvl / max(ease, 0.000001), 0.0, 1.0), 1.0);
     sg = switch(push_mode > 1.5, 1.0, -1.0);
-    vx = sg * dx * spd;
-    vy = sg * dy * spd;
+    vx = sg * dx * spd * tp;
+    vy = sg * dy * spd * tp;
 } else {
     fr = (nearest(in1, vec(ua, va)).x * (1 - tx) + nearest(in1, vec(ub, va)).x * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).x * (1 - tx) + nearest(in1, vec(ub, vb)).x * tx) * ty;
     fg = (nearest(in1, vec(ua, va)).y * (1 - tx) + nearest(in1, vec(ub, va)).y * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).y * (1 - tx) + nearest(in1, vec(ub, vb)).y * tx) * ty;

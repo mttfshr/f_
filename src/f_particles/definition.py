@@ -80,6 +80,8 @@ patcher = {
          "hint": "Percent of the particles moved to a random position each frame. 0 is as sharp as the field allows; raising it keeps the picture alive and blurs it (1 percent leaves about two thirds of the sand on the lines)."},
         {"name": "inertia", "type": "float", "min": 0.0, "max": 0.99, "default": 0.85, "label": "Inertia", "pix_target": "update",
          "hint": "How slowly the sand starts and stops. 0 is the plain push (full speed until the particle reaches its resting place). Higher: each particle's velocity relaxes toward the push, so sand starts and turns softly. The time constant is 1 / (1 - Inertia) frames: 0.7 is about 3 frames, 0.9 is 10, 0.95 is 20, 0.99 is 100. Strong values overshoot a line and settle back, and take longer to arrive. Provisional default: tuned live."},
+        {"name": "ease", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Ease", "pix_target": "update",
+         "hint": "Descend and Ascend only: the particles slow down as they near the attractor, which is the darkest level for Descend and the brightest for Ascend (a scalar from 0 to 1). Within this brightness distance of it the speed shrinks to zero, so sand comes to rest instead of ticking. 0 is off. Higher values start slowing earlier and arrive later. Provisional default: tuned live."},
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 4.0, "default": 1.0, "label": "Gain",
          "hint": "Density brightness. Provisional range and default: tuned live."},
         {"name": "expo", "type": "float", "widget": "numbox", "min": 0.3, "max": 1.5, "default": 0.7, "label": "Expo",

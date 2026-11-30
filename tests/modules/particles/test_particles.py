@@ -255,5 +255,62 @@ def test_ascend_is_the_mirror_of_descend():
     check("Ascend moves exactly opposite to Descend (x displacement sum)", float(np.abs(dx_a + dx_b).max()), 2e-6)
 
 
+
+# ---- Ease (2026-11-29, Matt: "build Ease") ----------------------------------------------------------------------------------------
+def test_ease_scales_the_push_by_the_distance_from_the_dark_level():
+    s = state(lo=0.3, hi=0.7)
+    f = field(lambda x, y: (F32(0.004) * x + F32(0.1), x * 0))
+    out = pm.step(s, f, seed_tex(), **kw(push_mode=1, ease=0.5))
+    fx = s[..., 0].astype(np.float64) * FW - 0.5
+    sc = 0.1 + 0.004 * fx                                       # the ramp is linear, so the bilinear read is exact
+    want = s[..., 0].astype(np.float64) - 0.4 * np.clip(sc / 0.5, 0, 1) / FW
+    check("Descend with ease 0.5: x moves by -0.4 texel times clamp(value / ease) (analytic)", circ(out[..., 0], want), 2e-6)
+
+
+def test_ease_ascend_uses_the_distance_from_the_bright_level():
+    s = state(lo=0.3, hi=0.7)
+    f = field(lambda x, y: (F32(0.004) * x + F32(0.1), x * 0))
+    out = pm.step(s, f, seed_tex(), **kw(push_mode=2, ease=1.0))
+    fx = s[..., 0].astype(np.float64) * FW - 0.5
+    sc = 0.1 + 0.004 * fx
+    want = s[..., 0].astype(np.float64) + 0.4 * np.clip((1.0 - sc) / 1.0, 0, 1) / FW
+    check("Ascend with ease 1: x moves by +0.4 texel times clamp((1 - value) / ease) (analytic)", circ(out[..., 0], want), 2e-6)
+
+
+def test_ease_zero_and_field_mode_are_unchanged():
+    s = state(lo=0.3, hi=0.7)
+    f = field(lambda x, y: (F32(0.004) * x + F32(0.1), x * 0))
+    a = pm.step(s, f, seed_tex(), **kw(push_mode=1))
+    b = pm.step(s, f, seed_tex(), **kw(push_mode=1, ease=0.0))
+    check("ease 0 equals the plain Descend step", float(np.abs(a - b).max()), 0.0)
+    v = field(lambda x, y: (x * 0 + F32(0.8), x * 0 + F32(0.5)))
+    c = pm.step(s, v, seed_tex(), **kw(push_mode=0, speed_pct=1.0))
+    d = pm.step(s, v, seed_tex(), **kw(push_mode=0, speed_pct=1.0, ease=0.9))
+    check("Field mode ignores ease", float(np.abs(c - d).max()), 0.0)
+
+
+def test_ease_lowers_the_residual_speed_on_the_chladni_field():
+    """On a PERFECT V the plain push already stalls exactly at the node (residual speed 0) and Ease only delays arrival (checked 2026-11-29); the residual jitter Ease removes
+    appears on a real field. Chladni note 60, out3 at gain 0.5, 64 x 64 particles, inertia 0.85, 200 steps (NumPy tier 1 table: mean speed about 0.013 plain, 0.006 eased at 0.1)."""
+    sys.path.insert(0, str(_paths.REPO / "tests" / "records"))
+    import spike_particles as sp
+    T = sp.field(60.0)
+    H = W = 256
+    fld = np.zeros((H, W, 4), F32)
+    fld[..., 0], fld[..., 3] = np.clip(np.abs(T) * 0.5, 0.0, 1.0).astype(F32), 1
+    rng = np.random.default_rng(5)
+    n = 64
+    s0 = np.zeros((n, n, 4), F32)
+    s0[..., 0], s0[..., 1] = rng.uniform(0.25, 0.75, (n, n)), rng.uniform(0.25, 0.75, (n, n))
+    sd = gs.make_seed(n)
+    res = {}
+    for ease in (0.0, 0.1):
+        s = s0
+        for _ in range(200):
+            s = pm.step(s, fld, sd, fw=W, fh=H, nstate=n, push_mode=1, speed_pct=0.4 / H * 100, inertia=0.85, ease=ease)
+        res[ease] = float(np.hypot(s[..., 2], s[..., 3]).mean())
+    check(f"ease 0.1 leaves a lower mean speed than no ease after 200 steps on the Chladni field ({res[0.1]:.4f} against {res[0.0]:.4f})", 0.0 if res[0.1] < res[0.0] else 1.0, 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

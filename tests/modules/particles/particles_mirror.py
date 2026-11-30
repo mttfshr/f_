@@ -5,7 +5,7 @@ Field-only scratch mirror, bench-verified in T2.1) with Descend, respawn, reset 
 
 step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pct, rphase, roff, reset_gate)
   state (n, n, 4) float32 (R, G = position); field (fh, fw, 4) float32 (Field: vecfield R, G; Descend: scalar in R); seed (n, n, 4) float32.
-Returns the new state: R, G the position, B, A the velocity (field texels per frame).
+Returns the new state: R, G the position, B, A the velocity (field texels per frame). ease: 0 is off; otherwise Descend and Ascend slow down within `ease` (scalar units) of the dark (Descend) or bright (Ascend) attractor level.
 bug (mutations the tests must catch): "descend_sign" (Descend climbs instead of descends), "swap_xy" (the gradient's x and y swapped), "inertia_ignored" (the old velocity is dropped).
 """
 import numpy as np
@@ -38,7 +38,7 @@ def field_present(field):
     return 1.0 if s > 0.0 else 0.0
 
 
-def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pct=0.0, rphase=0.0, roff=0.0, reset_gate=0.0, inertia=0.0, bug=None):
+def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pct=0.0, rphase=0.0, roff=0.0, reset_gate=0.0, inertia=0.0, ease=0.0, bug=None):
     fw, fh, nstate = F32(fw), F32(fh), F32(nstate)
     px, py = state[..., 0].astype(F32), state[..., 1].astype(F32)
     fx, fy = (px * fw - F32(0.5)).astype(F32), (py * fh - F32(0.5)).astype(F32)
@@ -72,7 +72,11 @@ def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pc
         if bug == "swap_xy":
             dx, dy = dy, dx
         sgn = F32(1) if (push_mode > 1.5) != (bug == "descend_sign") else F32(-1)        # Ascend (push_mode 2) climbs, Descend descends
-        vx, vy = (sgn * dx * spd).astype(F32), (sgn * dy * spd).astype(F32)
+        # Ease: slow down near the attractor. The attractor's level is 0 (Descend: dark) or 1 (Ascend: bright); within `ease` of it (in scalar units) the speed shrinks linearly to 0.
+        sc = blend(R[ja, ia], R[ja, ib], R[jb, ia], R[jb, ib])
+        lvl = (F32(1) - sc) if push_mode > 1.5 else sc
+        tp = np.clip(lvl / F32(ease), F32(0), F32(1)).astype(F32) if ease > 0.0 else F32(1)
+        vx, vy = (sgn * dx * spd * tp).astype(F32), (sgn * dy * spd * tp).astype(F32)
     else:
         fr = blend(R[ja, ia], R[ja, ib], R[jb, ia], R[jb, ib])
         fg = blend(G[ja, ia], G[ja, ib], G[jb, ia], G[jb, ib])
