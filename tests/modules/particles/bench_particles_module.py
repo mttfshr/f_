@@ -142,5 +142,18 @@ def test_black_field_is_silent():
     check("an unconnected-like (black) field leaves the density layer at zero (max)", float(layer.max()), 0.0)
 
 
+def test_ascend_gathers_on_the_bright_lines():
+    """Ascend (Push 2) with the field = f_chladni's FIRST outlet (luma 1 - clamp(sqrt(|T|) * sharpness): BRIGHT on the nodal lines): the sand climbs to the bright lines, the same
+    place Descend puts it from the third outlet (Matt, 2026-11-29: "flowing toward the brighter areas")."""
+    T = chladni_total()
+    luma = np.zeros((N, N, 4), F32)
+    luma[..., 0], luma[..., 3] = (1.0 - np.clip(np.sqrt(np.abs(T)) * 10.0, 0.0, 1.0)).astype(F32), 1
+    comp, layer = go(luma, SETTINGS.replace("push_mode 1", "push_mode 2"))
+    band, region = nodal_band(T), annulus()
+    r, inside, outside = ratio(layer, band, region)
+    note("ascend on the bright-line luma: mean layer in the nodal band / outside / ratio", f"{inside:.3f} / {outside:.4f} / {r:.1f}")
+    check("in-band mean at least 5 times the out-of-band mean (at most 0.2 of the reciprocal)", 0.0 if r >= 5.0 else 1.0, 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

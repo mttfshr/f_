@@ -92,8 +92,8 @@ patcher = {
          "hint": "Edge hardness of the grown dots (Size above 0): 1 is a crisp disk, lower falls off toward the rim, 0 is a soft round dot."},
         {"name": "thresh", "type": "float", "widget": "numbox", "min": 0.0, "max": 0.95, "default": 0.0, "label": "Thresh",
          "hint": "A black point on the density layer: everything below it goes black and the rest is rescaled, so faint sprinkle and thin halos drop out and the lines stay crisp."},
-        {"name": "push_mode", "type": "menu", "options": ["Field", "Descend"], "default": 0, "label": "Push", "pix_target": "update",
-         "hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient)."},
+        {"name": "push_mode", "type": "menu", "options": ["Field", "Descend", "Ascend"], "default": 0, "label": "Push", "pix_target": "update",
+         "hint": "Field: the particles ride the field as a vecfield (tracers in a flow; patch an f_vf_fluid out). Descend: the particles slide down the gradient of the scalar in R, toward the darker (sand on a Chladni figure; patch f_chladni's third outlet in with its gain at 0.5 or lower, since a clamped scalar has no gradient). Ascend: the same, toward the brighter (patch any brightness image, or f_chladni's first outlet to gather on its bright nodal lines)."},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
