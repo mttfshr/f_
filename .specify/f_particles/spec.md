@@ -1,7 +1,7 @@
 # Spec: f_particles (working name)
 
 _Created: 2026-11-29 (Claude offline, with Matt)_
-_Status: **spec only, nothing built.** Promoted from the spike `ideas/f_particles_spike.md` (item 5 of `ideas/cores_next_steps.md`) after tier 1 (NumPy) and tier 2 stages T2.1 and T2.2 passed. The decisions D1 to D10 below were accepted by Matt on 2026-11-29 ("Accept all"; D9 stays held by `G-menu`)._
+_Status: **BUILT 2026-11-29 (see tasks.md; the text below is the original spec, kept as written: it still says a fixed 1024 capture, two push modes and no Size, Inertia, Ease, Hard or Thresh controls; the doc `docs/f-reference/f_particles.md` is the current description).** Promoted from the spike `ideas/f_particles_spike.md` (item 5 of `ideas/cores_next_steps.md`) after tier 1 (NumPy) and tier 2 stages T2.1 and T2.2 passed. The decisions D1 to D10 below were accepted by Matt on 2026-11-29 ("Accept all"; D9 stays held by `G-menu`)._
 _Origin: `ideas/field_object_bridge.md` section B ("objects into fields"), `ideas/f_particles_spike.md` (results and the tier 2 numbers), `docs/f-reference/f_caustic.md` (the scatter precedent), `docs/max-reference/cv_jit.md` (what Jitter's own particle objects do not do)._
 
 ## Clarifications
