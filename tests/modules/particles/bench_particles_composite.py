@@ -84,7 +84,7 @@ def mirror_layer(cap_r, size, gain=1.0, expo=0.7, hardness=1.0, thresh=0.0):
             if d2 <= rr * rr + 0.5:
                 wt = max(1.0 - (1.0 - hardness) * d2 / ((rr + 0.5) ** 2), 0.0)
                 dmax = np.maximum(dmax, wt * bilinear_clamp(cap_r.astype(np.float64), u + ox / w, (1.0 - v) + oy / h))
-    d = dmax * gain * K_DENS
+    d = dmax * gain * K_DENS * (w * h) / 1048576.0     # size-normalized density (capture area over 1024 x 1024)
     t = d / (1.0 + d)
     return np.clip((t ** expo - thresh) / (1.0 - thresh), 0.0, 1.0)
 

@@ -86,7 +86,7 @@ patcher = {
         {"name": "ease", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Ease", "pix_target": "update",
          "hint": "Descend and Ascend only: the particles slow down as they near the attractor, which is the darkest level for Descend and the brightest for Ascend (a scalar from 0 to 1). Within this brightness distance of it the speed shrinks to zero, so sand comes to rest instead of ticking. 0 is off. Higher values start slowing earlier and arrive later. Provisional default: tuned live."},
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 4.0, "default": 1.0, "label": "Gain",
-         "hint": "Density brightness. Provisional range and default: tuned live."},
+         "hint": "Density brightness. The same particles read the same brightness at any render size (normalized to a 1024 x 1024 render). Provisional range and default: tuned live."},
         {"name": "expo", "type": "float", "widget": "numbox", "min": 0.3, "max": 1.5, "default": 0.7, "label": "Expo",
          "hint": "Exposure curve exponent, (v / (1 + v)) ^ expo: lower compresses highlights harder, higher keeps more contrast."},
         {"name": "mix_pct", "type": "float", "widget": "numbox", "min": 0.0, "max": 100.0, "default": 100.0, "label": "Mix",
