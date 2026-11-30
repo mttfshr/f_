@@ -36,8 +36,8 @@ REPS = (4, 8, 16, 32, 64, 128, 256)
 MAX_ROW_POINTS = 4
 
 
-def pinned(size, gain=1.0, expo=0.7, mix=100.0, bypass=0.0, hardness=1.0, thresh=0.0):
-    return {"gain": gain, "expo": expo, "mix_pct": mix, "size": float(size), "hardness": float(hardness), "thresh": float(thresh), "bypass_gate": bypass}
+def pinned(size, gain=1.0, expo=0.7, mix=100.0, bypass=0.0, hardness=1.0, thresh=0.0, capw=CAP, caph=CAP):
+    return {"gain": gain, "expo": expo, "mix_pct": mix, "size": float(size), "hardness": float(hardness), "thresh": float(thresh), "capw": float(capw), "caph": float(caph), "bypass_gate": bypass}
 
 
 def capture_dots(seed=2):
@@ -49,14 +49,14 @@ def capture_dots(seed=2):
     return c
 
 
-def field(n=N):
-    f = np.zeros((n, n, 4), F32)
+def field(w=N, h=None):
+    f = np.zeros((w if h is None else h, w, 4), F32)
     f[..., 0], f[..., 1], f[..., 3] = 0.6, 0.5, 1
     return f
 
 
-def source(n=N):
-    s = np.zeros((n, n, 4), F32)
+def source(w=N, h=None):
+    s = np.zeros((w if h is None else h, w, 4), F32)
     s[..., 3] = 1
     return s
 
@@ -71,25 +71,35 @@ def bilinear_clamp(img, cu, cv):
     return (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty
 
 
-def mirror_layer(cap_r, size, gain=1.0, expo=0.7, n=CAP, hardness=1.0, thresh=0.0):
-    j, i = np.mgrid[0:n, 0:n]
-    u, v = (i + 0.5) / n, (j + 0.5) / n
+def mirror_layer(cap_r, size, gain=1.0, expo=0.7, hardness=1.0, thresh=0.0):
+    """The composite's layer when the render size EQUALS the capture size (every tap on a texel center): the dilation, the 1 - v read, the exposure curve and the black point."""
+    h, w = cap_r.shape
+    j, i = np.mgrid[0:h, 0:w]
+    u, v = (i + 0.5) / w, (j + 0.5) / h
     rr = int(np.floor(size + 0.5))
-    dmax = np.zeros((n, n))
+    dmax = np.zeros((h, w))
     for oy in range(-rr, rr + 1):
         for ox in range(-rr, rr + 1):
             d2 = ox * ox + oy * oy
             if d2 <= rr * rr + 0.5:
-                w = max(1.0 - (1.0 - hardness) * d2 / ((rr + 0.5) ** 2), 0.0)
-                dmax = np.maximum(dmax, w * bilinear_clamp(cap_r.astype(np.float64), u + ox / CAP, (1.0 - v) + oy / CAP))
+                wt = max(1.0 - (1.0 - hardness) * d2 / ((rr + 0.5) ** 2), 0.0)
+                dmax = np.maximum(dmax, wt * bilinear_clamp(cap_r.astype(np.float64), u + ox / w, (1.0 - v) + oy / h))
     d = dmax * gain * K_DENS
     t = d / (1.0 + d)
-    lay = t ** expo
-    return np.clip((lay - thresh) / (1.0 - thresh), 0.0, 1.0)
+    return np.clip((t ** expo - thresh) / (1.0 - thresh), 0.0, 1.0)
+
+
+def bilinear_at_render(cap_r, n):
+    """Size 0 layer if the GPU read the capture bilinearly at an n x n render (what a mirror predicts; the GPU minifies nearest-like instead)."""
+    j, i = np.mgrid[0:n, 0:n]
+    u, v = (i + 0.5) / n, (j + 0.5) / n
+    d = bilinear_clamp(cap_r.astype(np.float64), u, 1.0 - v) * K_DENS
+    t = d / (1.0 + d)
+    return t ** 0.7
 
 
 def run_one(code, cap, params, dim=(N, N), src=None, fld=None):
-    out, r = bc.run_pass(code, [source(dim[0]) if src is None else src, cap, field(dim[0]) if fld is None else fld], dim=dim, params=params, timeout_ms=30000, all_outputs=True)
+    out, r = bc.run_pass(code, [source(dim[0], dim[1]) if src is None else src, cap, field(dim[0], dim[1]) if fld is None else fld], dim=dim, params=params, timeout_ms=30000, all_outputs=True)
     if r["status"] != "ok" or out is None:
         raise AssertionError(f"pass failed: {r['status']} {r['errors']} ({r['job_dir']})")
     return out
@@ -114,7 +124,7 @@ def test_minified_capture_loses_dots():
     cap = capture_dots()
     out = run_one(CODE, cap, pinned(0))
     got = (out[1][..., 0] > 0.05).sum()
-    ref = (mirror_layer(cap[..., 0], 0, n=N) > 0.05).sum()
+    ref = (bilinear_at_render(cap[..., 0], N) > 0.05).sum()
     out1 = run_one(CODE, cap, pinned(1))
     got1 = (out1[1][..., 0] > 0.05).sum()
     note("lit pixels at 640 (capture 1024), 150 dots: size 0 GPU / bilinear mirror; size 1 GPU", f"{int(got)} / {int(ref)}; {int(got1)}")
@@ -153,10 +163,10 @@ def amplify(code):
     body, tail = rest.split("// END dilate\n", 1)
     a = a.replace("Param size(1.0);", "Param size(1.0);\nParam reps(1.0);")
     assert "Param reps" in a
-    body = body.replace("inside * wgt * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode=\"clamp\").x);",
-                        "inside * wgt * sample(in2, vec(uv.x + ox / capsz + shf, 1.0 - uv.y + oy / capsz + shf), boundmode=\"clamp\").x);")
+    body = body.replace("inside * wgt * sample(in2, vec(uv.x + ox / capw, 1.0 - uv.y + oy / caph), boundmode=\"clamp\").x);",
+                        "inside * wgt * sample(in2, vec(uv.x + ox / capw + shf, 1.0 - uv.y + oy / caph + shf), boundmode=\"clamp\").x);")
     assert "shf" in body
-    loop = "for (r2 = 0; r2 < reps; r2 += 1) {\nshf = mod(r2, 3) * 0.37 / capsz;\n" + body + "}\n"
+    loop = "for (r2 = 0; r2 < reps; r2 += 1) {\nshf = mod(r2, 3) * 0.37 / capw;\n" + body + "}\n"
     return a + loop + tail
 
 
@@ -227,6 +237,24 @@ def test_hardness_softens_the_rim():
     soft = run_one(CODE, cap, pinned(4, hardness=0.0), dim=(CAP, CAP))[1][..., 0]
     check("a hard disk lights strictly more pixels above 0.6 than a soft one", 0.0 if (hard > 0.6).sum() > (soft > 0.6).sum() else 1.0, 0.0)
     note("pixels above 0.6: hard / soft", f"{int((hard > 0.6).sum())} / {int((soft > 0.6).sum())}")
+
+
+def test_nonsquare_capture_keeps_dots_round():
+    """Matt, 2026-11-29: at 16:9 the dots were stretched sideways (a fixed square capture stretched to the frame). Now the capture follows the render size: a 1024 x 576
+    capture rendered at 1024 x 576 with capw = 1024 and caph = 576 must dilate a dot into a disk that is as wide as it is tall, and match the mirror."""
+    cw, ch = 1024, 576
+    cap = np.zeros((ch, cw, 4), F32)
+    cap[..., 3] = 1
+    cap[288, 512, 0] = 1000.0
+    for size in (2, 3, 4):
+        out = run_one(CODE, cap, pinned(size, capw=cw, caph=ch), dim=(cw, ch))
+        got = out[1][..., 0].astype(np.float64)
+        ref = mirror_layer(cap[..., 0], size)
+        ys, xs = np.nonzero(got > 0.5)
+        wide, tall = int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
+        note(f"size {size} on a 1024 x 576 capture: lit extent wide x tall / mirror error max", f"{wide} x {tall} / {np.abs(got - ref).max():.2e}")
+        check(f"size {size}: the dot is as wide as it is tall (difference in pixels)", float(abs(wide - tall)), 1.0)
+        check(f"size {size}: layer against the mirror on the non-square capture, max abs error", float(np.abs(got - ref).max()), 2e-3)
 
 
 if __name__ == "__main__":

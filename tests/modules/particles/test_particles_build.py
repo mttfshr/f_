@@ -66,5 +66,18 @@ def test_codebox_params_are_driven():
     check(f"update codebox Params with no source of messages {undriven}", float(len(undriven)), 0.0)
 
 
+def test_the_capture_follows_the_render_size():
+    """Matt, 2026-11-29: a fixed square capture stretched the dots at 16:9. The render-size broadcast now sets the capture node's size, the shader's resx and resy, and the
+    composite's capw and caph (all of them driven by `prepend param` boxes from `unpack i i`)."""
+    have = {(l["source"][0], l["source"][1], l["destination"][0], l["destination"][1]) for l in LINES}
+    check("`dim $1 $2` reaches the capture node", float(("obj-raw-62", 0, "obj-raw-6", 0) in have), 1.0)
+    check("resx and resy reach the shader", float(("obj-raw-64", 0, "obj-raw-7", 0) in have and ("obj-raw-65", 0, "obj-raw-7", 0) in have), 1.0)
+    check("capw and caph reach the composite", float(("obj-raw-66", 0, ps.COMP, 0) in have and ("obj-raw-67", 0, ps.COMP, 0) in have), 1.0)
+    comp = (REPO / "src" / "f_particles" / "codebox_composite.gen").read_text()
+    check("the composite declares capw and caph", float("Param capw(" in comp and "Param caph(" in comp), 1.0)
+    shader = (REPO / "package" / "code" / "f_particles_points.jxs").read_text()
+    check("the shader takes resx and resy (no square res)", float('name="resx"' in shader and 'name="resy"' in shader and 'name="res"' not in shader), 1.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

@@ -3,14 +3,95 @@
         "fileversion": 1,
         "appversion": {
             "major": 9,
-            "minor": 1,
-            "revision": 4,
+            "minor": 2,
+            "revision": 0,
             "architecture": "x64",
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 62.0, 179.0, 1000.0, 780.0 ],
+        "rect": [ 452.0, 95.0, 1261.0, 808.0 ],
         "boxes": [
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 1,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-5",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "vs_preview.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 979.0, 381.5, 245.0, 183.0 ],
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 1,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-4",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "vs_preview.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 916.0, 72.0, 245.0, 183.0 ],
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 1,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-3",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "vs_preview.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 970.0, 607.0, 245.0, 183.0 ],
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-2",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_particles.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 754.0, 329.0, 200.0, 140.0 ],
+                    "varname": "f_particles",
+                    "viewvisibility": 1
+                }
+            },
             {
                 "box": {
                     "bgmode": 1,
@@ -119,21 +200,9 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 101.0, 671.0, 178.0, 71.0 ],
+                    "patching_rect": [ 95.0, 611.0, 178.0, 71.0 ],
                     "varname": "vs_offset+rot",
                     "viewvisibility": 1
-                }
-            },
-            {
-                "box": {
-                    "id": "obj-35",
-                    "linecount": 2,
-                    "maxclass": "message",
-                    "numinlets": 2,
-                    "numoutlets": 1,
-                    "outlettype": [ "" ],
-                    "patching_rect": [ 813.0, 479.0, 50.0, 35.0 ],
-                    "text": "54.371519"
                 }
             },
             {
@@ -247,7 +316,7 @@
                     "numinlets": 0,
                     "numoutlets": 0,
                     "offset": [ 0.0, 0.0 ],
-                    "patching_rect": [ 543.0, 21.0, 104.0, 387.0 ],
+                    "patching_rect": [ 555.0, 12.25, 99.0, 466.0 ],
                     "viewvisibility": 1
                 }
             },
@@ -288,7 +357,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 731.5, 539.0, 245.0, 183.0 ],
+                    "patching_rect": [ 684.0, 607.0, 245.0, 183.0 ],
                     "viewvisibility": 1
                 }
             },
@@ -328,7 +397,7 @@
                     "numinlets": 1,
                     "numoutlets": 0,
                     "offset": [ 0.0, 0.0 ],
-                    "patching_rect": [ 128.0, 744.0, 157.0, 22.0 ],
+                    "patching_rect": [ 139.0, 764.0, 157.0, 22.0 ],
                     "varname": "vs_output",
                     "viewvisibility": 1
                 }
@@ -390,13 +459,6 @@
             },
             {
                 "patchline": {
-                    "destination": [ "obj-15", 0 ],
-                    "order": 1,
-                    "source": [ "obj-16", 1 ]
-                }
-            },
-            {
-                "patchline": {
                     "destination": [ "obj-19", 1 ],
                     "order": 0,
                     "source": [ "obj-16", 1 ]
@@ -404,8 +466,29 @@
             },
             {
                 "patchline": {
+                    "destination": [ "obj-2", 1 ],
+                    "order": 0,
+                    "source": [ "obj-16", 2 ]
+                }
+            },
+            {
+                "patchline": {
                     "destination": [ "obj-22", 0 ],
                     "source": [ "obj-16", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-4", 0 ],
+                    "order": 1,
+                    "source": [ "obj-16", 1 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-5", 0 ],
+                    "order": 1,
+                    "source": [ "obj-16", 2 ]
                 }
             },
             {
@@ -424,6 +507,26 @@
                 "patchline": {
                     "destination": [ "obj-37", 0 ],
                     "source": [ "obj-19", 1 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-12", 0 ],
+                    "order": 0,
+                    "source": [ "obj-2", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-15", 0 ],
+                    "order": 1,
+                    "source": [ "obj-2", 0 ]
+                }
+            },
+            {
+                "patchline": {
+                    "destination": [ "obj-3", 0 ],
+                    "source": [ "obj-2", 1 ]
                 }
             },
             {
@@ -452,27 +555,13 @@
             },
             {
                 "patchline": {
-                    "destination": [ "obj-12", 0 ],
-                    "source": [ "obj-36", 0 ]
-                }
-            },
-            {
-                "patchline": {
                     "destination": [ "obj-18", 1 ],
                     "source": [ "obj-37", 0 ]
                 }
             },
             {
                 "patchline": {
-                    "destination": [ "obj-35", 1 ],
-                    "order": 0,
-                    "source": [ "obj-38", 0 ]
-                }
-            },
-            {
-                "patchline": {
                     "destination": [ "obj-39", 0 ],
-                    "order": 1,
                     "source": [ "obj-38", 0 ]
                 }
             },
@@ -552,6 +641,12 @@
             "obj-17::obj-33": [ "f_module_6_file", "live.menu", 0 ],
             "obj-17::obj-36": [ "f_module_7_disp", "live.menu", 0 ],
             "obj-17::obj-37": [ "f_module_7_file", "live.menu", 0 ],
+            "obj-17::obj-40": [ "f_module_8_disp", "live.menu", 0 ],
+            "obj-17::obj-41": [ "f_module_8_file", "live.menu", 0 ],
+            "obj-17::obj-44": [ "f_module_9_disp", "live.menu", 0 ],
+            "obj-17::obj-45": [ "f_module_9_file", "live.menu", 0 ],
+            "obj-17::obj-48": [ "f_module_10_disp", "live.menu", 0 ],
+            "obj-17::obj-49": [ "f_module_10_file", "live.menu", 0 ],
             "obj-17::obj-8": [ "f_module_0_disp", "live.menu", 0 ],
             "obj-17::obj-9": [ "f_module_0_file", "live.menu", 0 ],
             "obj-18::obj-20": [ "radius", "radius", 0 ],
@@ -564,9 +659,10 @@
             "obj-19::obj-23": [ "decay", "decay", 0 ],
             "obj-19::obj-26": [ "injection", "injection", 0 ],
             "obj-19::obj-29": [ "mix_amt", "gain", 0 ],
-            "obj-19::obj-32": [ "separate", "separate", 0 ],
-            "obj-19::obj-35": [ "mode[1]", "mode", 0 ],
-            "obj-19::obj-90": [ "mix_pct", "mix_pct", 0 ],
+            "obj-19::obj-32": [ "separate", "mix_pct", 0 ],
+            "obj-19::obj-35": [ "mode[2]", "separate", 0 ],
+            "obj-19::obj-38": [ "mode[1]", "mode", 0 ],
+            "obj-19::obj-41": [ "trail", "trail", 0 ],
             "obj-1::obj-10": [ "vs_preset_name", "vs_preset_name", 0 ],
             "obj-1::obj-11": [ "live.text", "live.text", 0 ],
             "obj-1::obj-15": [ "live.tab", "live.tab", 0 ],
@@ -594,6 +690,16 @@
             "obj-22::obj-47": [ "ghost_spacing", "ghost_spacing", 0 ],
             "obj-22::obj-50": [ "halation", "halation", 0 ],
             "obj-22::obj-53": [ "halation_threshold", "halation_threshold", 0 ],
+            "obj-2::obj-20": [ "speed_pct", "speed_pct", 0 ],
+            "obj-2::obj-23": [ "respawn_pct", "respawn_pct", 0 ],
+            "obj-2::obj-26": [ "gain[1]", "inertia", 0 ],
+            "obj-2::obj-29": [ "expo", "gain", 0 ],
+            "obj-2::obj-32": [ "mix_pct", "expo", 0 ],
+            "obj-2::obj-35": [ "size", "mix_pct", 0 ],
+            "obj-2::obj-38": [ "size[1]", "size", 0 ],
+            "obj-2::obj-41": [ "hardness", "hardness", 0 ],
+            "obj-2::obj-44": [ "thresh[1]", "thresh", 0 ],
+            "obj-2::obj-47": [ "push_mode", "push_mode", 0 ],
             "obj-36::obj-19": [ "offrot_angle[1]", "Angle", 0 ],
             "obj-36::obj-35": [ "offrot_zoom[1]", "Zoom", 0 ],
             "obj-36::obj-4": [ "MENU[1]", "angle", 0 ],
@@ -605,8 +711,8 @@
             "obj-36::obj-96": [ "offrot_boundmode", "live.menu", 0 ],
             "obj-37::obj-20": [ "strength[1]", "strength", 0 ],
             "obj-37::obj-23": [ "scale", "scale", 0 ],
-            "obj-37::obj-28": [ "rotate", "rotate", 0 ],
-            "obj-37::obj-31": [ "thresh", "thresh", 0 ],
+            "obj-37::obj-26": [ "rotate", "rotate", 0 ],
+            "obj-37::obj-29": [ "thresh", "thresh", 0 ],
             "parameterbanks": {
                 "0": {
                     "index": 0,
@@ -682,6 +788,13 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
+                "obj-16::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
                 "obj-18::obj-20": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
@@ -721,7 +834,12 @@
                     "parameter_unitstyle": 1
                 },
                 "obj-18::obj-35": {
-                    "parameter_longname": "direction[1]"
+                    "parameter_invisible": 0,
+                    "parameter_longname": "direction[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
                 },
                 "obj-19::obj-20": {
                     "parameter_invisible": 0,
@@ -754,8 +872,36 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
+                "obj-19::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "separate",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
                 "obj-19::obj-35": {
-                    "parameter_longname": "mode[1]"
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mode[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-19::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mode[1]",
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
+                "obj-19::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
                 },
                 "obj-1::obj-15": {
                     "parameter_longname": "live.tab"
@@ -772,15 +918,148 @@
                     "parameter_unitstyle": 1
                 },
                 "obj-22::obj-23": {
+                    "parameter_invisible": 0,
                     "parameter_longname": "tilt",
-                    "parameter_range": [ -1.0, 1.0 ]
+                    "parameter_modmode": 3,
+                    "parameter_range": [ -1.0, 1.0 ],
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
                 },
                 "obj-22::obj-26": {
+                    "parameter_invisible": 0,
                     "parameter_longname": "slope",
-                    "parameter_range": [ -1.0, 1.0 ]
+                    "parameter_modmode": 3,
+                    "parameter_range": [ -1.0, 1.0 ],
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-22::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-22::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-22::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-22::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-22::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-22::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
                 },
                 "obj-22::obj-47": {
-                    "parameter_range": [ -1.0, 1.0 ]
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_range": [ -1.0, 1.0 ],
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "gain[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "expo",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mix_pct",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "size",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "size[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "thresh[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
                 },
                 "obj-36::obj-19": {
                     "parameter_range": [ -360.0, 360.0 ]
@@ -801,6 +1080,20 @@
                     "parameter_unitstyle": 1
                 },
                 "obj-37::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-37::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-37::obj-29": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,

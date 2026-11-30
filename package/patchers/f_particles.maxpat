@@ -206,7 +206,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added\n// to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.\n//\n// Inlet 1 = the source texture (any size; read with sample(), so the output follows the RENDER size, not the source).\n// Inlet 2 = the float32 capture of the scatter: square, fixed size, HDR; R = how many particles (times the splat weight) landed in each pixel. Read with\n//           sample(), which upscales it bilinearly to the output size.\n// Inlet 3 = the field, read ONLY by the unconnected-field guard (R + G at four fixed points sum to 0 when the inlet is empty: a black texture).\n//\n// First outlet  = composite: mix(source, clamp(source + layer, 0, 1), mix_pct / 100)\n// Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere\n// Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).\n//\n// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).\n// A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds\n// thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).\n\ntm(v, ex) {\n    t = v / (1.0 + v);\n    return pow(t, ex);\n}\n\nParam gain(1.0);\nParam mix_pct(100.0);\nParam expo(0.7);\nParam size(1.0);\nParam hardness(1.0);\nParam thresh(0.0);\nParam bypass_gate(0.0);\n\nk_dens = 0.0625;\nuv = norm;\n\nfsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y\n     + sample(in3, vec(0.75, 0.25)).x + sample(in3, vec(0.75, 0.25)).y\n     + sample(in3, vec(0.25, 0.75)).x + sample(in3, vec(0.25, 0.75)).y\n     + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;\npresent = switch(fsum > 0.0, 1.0, 0.0);\n\n// The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of\n// this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.\n// Size (spec follow-up, Matt 2026-11-29: \"composite dilation, crisp\"): the density is grown by a disk of radius `size` capture pixels (a max filter, so a dot keeps its brightness\n// and gets bigger; 0 is the undilated look). The taps are capture pixels (1 / 1024 of the frame), so the grain size is the same fraction of the frame at any render size.\n// Out-of-frame taps clamp, so dots at the edge do not wrap to the other side. The loop counts come from `size`, so size 0 costs one tap.\n// Hardness (Matt, 2026-11-29: \"edge hardness of dots + threshold\"): 1 is the hard disk; below 1 each tap is weighted 1 - (1 - hardness) * (distance / (size + 0.5))^2,\n// so the dot falls off toward its rim (0: a soft round dot). Thresh is a black point on the tone-mapped layer: below it black, above it rescaled to 0..1, so faint\n// background and thin halos drop out and lines stay crisp.\ncapsz = 1024.0;\nrr = floor(size + 0.5);\nnw = 2.0 * rr + 1.0;\ndmax = 0.0;\n// BEGIN dilate\nfor (jj = 0; jj < nw; jj += 1) {\n    oy = jj - rr;\n    for (ii = 0; ii < nw; ii += 1) {\n        ox = ii - rr;\n        dist2 = ox * ox + oy * oy;\n        inside = switch(dist2 <= rr * rr + 0.5, 1.0, 0.0);\n        wgt = max(1.0 - (1.0 - hardness) * dist2 / ((rr + 0.5) * (rr + 0.5)), 0.0);\n        dmax = max(dmax, inside * wgt * sample(in2, vec(uv.x + ox / capsz, 1.0 - uv.y + oy / capsz), boundmode=\"clamp\").x);\n    }\n}\n// END dilate\ndens = dmax * gain * k_dens;\nlay_tm = tm(dens, expo) * present;\nlay = clamp((lay_tm - thresh) / (1.0 - thresh), 0.0, 1.0);\nlayer_out = vec(lay, lay, lay, 1.0);\n\nsrc_r = sample(in1, uv).x;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\n\ncomposite = vec(clamp(src_r + lay, 0.0, 1.0),\n                clamp(src_g + lay, 0.0, 1.0),\n                clamp(src_b + lay, 0.0, 1.0),\n                1.0);\n\nsource_pass = vec(src_r, src_g, src_b, 1.0);\n\nwet = mix(source_pass, composite, mix_pct / 100.0);\nout1 = mix(wet, source_pass, bypass_gate);\nout2 = mix(layer_out, source_pass, bypass_gate);\n",
+									"code": "// codebox_composite.gen -- f_particles COMPOSITE stage (.specify/f_particles/spec.md FR-007, D7): the density capture through an exposure curve, added\n// to the source, with the same outlet contract as f_caustic (src/f_caustic/codebox_sheets.gen, read 2026-11-29): the composite and the isolated layer.\n//\n// Inlet 1 = the source texture (any size; read with sample(), so the output follows the RENDER size, not the source).\n// Inlet 2 = the float32 capture of the scatter: the render size and aspect, HDR; R = how many particles (times the splat weight) landed in each pixel. Read with\n//           sample(), which upscales it bilinearly to the output size.\n// Inlet 3 = the field, read ONLY by the unconnected-field guard (R + G at four fixed points sum to 0 when the inlet is empty: a black texture).\n//\n// First outlet  = composite: mix(source, clamp(source + layer, 0, 1), mix_pct / 100)\n// Second outlet = the density layer alone, tone mapped: white where particles pile up, black elsewhere\n// Bypass: bypass_gate mixes both outlets to the source last (every outlet mixes to its passthrough).\n//\n// The exposure: v = (the largest count within `size` capture pixels) * gain * k_dens, layer = (v / (1 + v)) ^ expo. k_dens = 1 / 16, so a pixel holding 16 particles at gain 1 reads v = 1 (0.62 at expo 0.7).\n// A uniform sprinkle of 262,144 particles over a 1024 x 1024 capture is 0.25 per pixel (v = 0.016, layer 0.05, near black); a converged line holds\n// thousands per pixel and saturates. PROVISIONAL: the constants and the gain range are tuned live (tasks T033).\n\ntm(v, ex) {\n    t = v / (1.0 + v);\n    return pow(t, ex);\n}\n\nParam gain(1.0);\nParam mix_pct(100.0);\nParam expo(0.7);\nParam size(1.0);\nParam capw(1024.0);\nParam caph(1024.0);\nParam hardness(1.0);\nParam thresh(0.0);\nParam bypass_gate(0.0);\n\nk_dens = 0.0625;\nuv = norm;\n\nfsum = sample(in3, vec(0.25, 0.25)).x + sample(in3, vec(0.25, 0.25)).y\n     + sample(in3, vec(0.75, 0.25)).x + sample(in3, vec(0.75, 0.25)).y\n     + sample(in3, vec(0.25, 0.75)).x + sample(in3, vec(0.25, 0.75)).y\n     + sample(in3, vec(0.75, 0.75)).x + sample(in3, vec(0.75, 0.75)).y;\npresent = switch(fsum > 0.0, 1.0, 0.0);\n\n// The capture is a jit.gl.node framebuffer texture, stored vertically flipped against a pix's own coordinates (f_caustic bakes the same flip; first live run of\n// this module, tests/logs/20261129-200122-bench.log: the density landed mirrored against the field), so it is read at 1 - v.\n// Size (spec follow-up, Matt 2026-11-29: \"composite dilation, crisp\"): the density is grown by a disk of radius `size` capture pixels (a max filter, so a dot keeps its brightness\n// and gets bigger; 0 is the undilated look). The taps are capture pixels; the capture follows the render size and aspect (capw, caph from the patcher), so a tap is one output pixel and the disk is round.\n// Out-of-frame taps clamp, so dots at the edge do not wrap to the other side. The loop counts come from `size`, so size 0 costs one tap.\n// Hardness (Matt, 2026-11-29: \"edge hardness of dots + threshold\"): 1 is the hard disk; below 1 each tap is weighted 1 - (1 - hardness) * (distance / (size + 0.5))^2,\n// so the dot falls off toward its rim (0: a soft round dot). Thresh is a black point on the tone-mapped layer: below it black, above it rescaled to 0..1, so faint\n// background and thin halos drop out and lines stay crisp.\nrr = floor(size + 0.5);\nnw = 2.0 * rr + 1.0;\ndmax = 0.0;\n// BEGIN dilate\nfor (jj = 0; jj < nw; jj += 1) {\n    oy = jj - rr;\n    for (ii = 0; ii < nw; ii += 1) {\n        ox = ii - rr;\n        dist2 = ox * ox + oy * oy;\n        inside = switch(dist2 <= rr * rr + 0.5, 1.0, 0.0);\n        wgt = max(1.0 - (1.0 - hardness) * dist2 / ((rr + 0.5) * (rr + 0.5)), 0.0);\n        dmax = max(dmax, inside * wgt * sample(in2, vec(uv.x + ox / capw, 1.0 - uv.y + oy / caph), boundmode=\"clamp\").x);\n    }\n}\n// END dilate\ndens = dmax * gain * k_dens;\nlay_tm = tm(dens, expo) * present;\nlay = clamp((lay_tm - thresh) / (1.0 - thresh), 0.0, 1.0);\nlayer_out = vec(lay, lay, lay, 1.0);\n\nsrc_r = sample(in1, uv).x;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\n\ncomposite = vec(clamp(src_r + lay, 0.0, 1.0),\n                clamp(src_g + lay, 0.0, 1.0),\n                clamp(src_b + lay, 0.0, 1.0),\n                1.0);\n\nsource_pass = vec(src_r, src_g, src_b, 1.0);\n\nwet = mix(source_pass, composite, mix_pct / 100.0);\nout1 = mix(wet, source_pass, bypass_gate);\nout2 = mix(layer_out, source_pass, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2335,24 +2335,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-raw-14",
-					"maxclass": "message",
-					"patching_rect": [
-						750.0,
-						1372.0,
-						90.0,
-						22.0
-					],
-					"text": "param res 1024",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "obj-raw-15",
 					"maxclass": "message",
 					"patching_rect": [
@@ -2417,6 +2399,152 @@
 					],
 					"text": "param nstate 512",
 					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-60",
+					"maxclass": "newobj",
+					"patching_rect": [
+						410.0,
+						1172.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						"dim"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-61",
+					"maxclass": "newobj",
+					"patching_rect": [
+						410.0,
+						1202.0,
+						70.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-62",
+					"maxclass": "message",
+					"patching_rect": [
+						410.0,
+						1232.0,
+						70.0,
+						22.0
+					],
+					"text": "dim $1 $2",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-63",
+					"maxclass": "newobj",
+					"patching_rect": [
+						510.0,
+						1202.0,
+						70.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-64",
+					"maxclass": "newobj",
+					"patching_rect": [
+						510.0,
+						1232.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param resx",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-65",
+					"maxclass": "newobj",
+					"patching_rect": [
+						650.0,
+						1232.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param resy",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-66",
+					"maxclass": "newobj",
+					"patching_rect": [
+						510.0,
+						1262.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param capw",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-67",
+					"maxclass": "newobj",
+					"patching_rect": [
+						650.0,
+						1262.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param caph",
+					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
@@ -3719,30 +3847,6 @@
 				"patchline": {
 					"source": [
 						"obj-raw-12",
-						3
-					],
-					"destination": [
-						"obj-raw-14",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-14",
-						0
-					],
-					"destination": [
-						"obj-raw-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-12",
 						2
 					],
 					"destination": [
@@ -3807,6 +3911,150 @@
 					],
 					"destination": [
 						"obj-raw-8",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-60",
+						0
+					],
+					"destination": [
+						"obj-raw-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-61",
+						0
+					],
+					"destination": [
+						"obj-raw-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-62",
+						0
+					],
+					"destination": [
+						"obj-raw-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-61",
+						0
+					],
+					"destination": [
+						"obj-raw-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-63",
+						0
+					],
+					"destination": [
+						"obj-raw-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-64",
+						0
+					],
+					"destination": [
+						"obj-raw-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-63",
+						1
+					],
+					"destination": [
+						"obj-raw-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-65",
+						0
+					],
+					"destination": [
+						"obj-raw-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-63",
+						0
+					],
+					"destination": [
+						"obj-raw-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-66",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-63",
+						1
+					],
+					"destination": [
+						"obj-raw-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-67",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
