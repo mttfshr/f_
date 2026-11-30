@@ -123,6 +123,41 @@ Do not build a peaks detector from candidates A or B. If Matt wants droplets as 
 
 **Not tested:** the GPU, any cost, a real `f_vf_fluid` pair as flow, droplet sizes between E2's and D1's, σ above 6, candidate C, a live look, vorticity.
 
+## Result, candidate C (run 2026-11-29; Claude, offline, NumPy, at Matt's go "Spike candidate C")
+
+**What ran.** `tests/records/spike_peaks_c.py` (about 115 s; `summary_c.json` and `run_c.log` in `scratch/experiments/peaks_spike/`, gitignored). Same states and reference as the tier above (`f_vf_ch`, w = outlet 0; reference = components of w > tau, so the only question is one peak per region). Detector C: mask = w > tau; depth = repeated erosion (8-neighbor "d8" or 4-neighbor "d4"; **the number of erosion passes is the GPU pass count**); optional blur of the depth (σ); then the half-open 3×3 maximum, inside the mask, with prominence p in depth units. Level tau 0.75 below (0.5 is in the log). Pooled over five states per config.
+
+**Agreement (tau 0.75, p 0, precision / recall; recall is 1.0 in every row, missed 0):**
+
+| Config (components) | bare depth peaks (d8, σ0) | d8, σ2 | d4, σ2 | erosion passes (max) |
+|---|---|---|---|---|
+| E2 (48, small droplets) | 0.16 | **0.94** | **0.91** | 18 (d8), 25 (d4) |
+| D2 (16) | 0.09 | 0.94 | 1.00 | 40, 57 |
+| D1 (5) | 0.08 | 1.00 | 1.00 | 41, 58 |
+| STIR (17) | 0.09 | 0.57 | 0.59 | 30, 50 |
+| LAB (6, labyrinth) | 0.03 | 0.50 | 0.75 (σ2), 0.86 (σ2 d4 row: 0.75 to 0.86 across σ) | 63, 97 |
+
+- **Compared with the blur-only candidate B (E2 0.92; D2 0.39; STIR 0.52; D1 0.19; LAB 0.05), C reaches about 0.9 or better on E2, D2 and D1, the three configs with compact droplets.** The depth of a blob has one clear maximum where a clamped plateau has none, so a modest σ (1 to 2 texels) is enough, and it does not need to track the droplet radius. On STIR (droplets pulled into elongated shapes by the flow) and LAB (arms of a labyrinth) it does not reach 0.9: a long arm has a ridge of depth, with several maxima. *(Few objects in D1, D2, LAB; the same sample caveat as above.)*
+- **Prominence p 0.5 in depth units fails** (it removes the real peaks: recall 0 to 0.33). Use the blur, not p.
+- **Bare depth peaks (σ0) are as noisy as the bare test** (precision 0.03 to 0.16; integer depths tie).
+
+**Cost: the structural problem (inferred, not measured on the GPU).** The erosion is iterative: 18 to 97 passes at the deepest state here, and the pass count grows with the biggest droplet's radius (D1 and LAB are the deepest). Each pass is a stage; the detector plan's budget (stop rule 3, about 0.5 ms per detector) has no room for tens of stages beside a 3 to 4 ms solver. A log-pass distance transform (jump flooding) was **not tried**; it was not measured here either.
+
+**Chatter (stop rule 4), per step over the last 150 steps, while the reference holds still:**
+
+| Config (reference changes) | d8 σ2 | d4 σ1 | d4 σ2 |
+|---|---|---|---|
+| E2 (4 of 149) | 33% | 70% | 36% |
+| STIR (1) | 83% | 82% | 55% |
+| D2 (0) | 0% | 0% | 0% |
+| LAB (0) | 5% | 2% | 0% |
+
+So the count is steady only where droplets are large and round (D2, LAB for d4 σ2); in E2 and STIR it changes on a third to four fifths of the steps, **well above 10%**, because an extra peak appears and disappears on a ridge or a thin neck.
+
+**Where C leaves the stop rules.** Rule 2 (accuracy about 0.9): met on compact droplets (E2, D2, D1), not on elongated shapes (STIR, LAB). Rule 3 (cost): very likely failed by the pass count *(inferred)*. Rule 4 (chatter): failed on E2 and STIR. **So C reads droplets better than A or B but is multi-pass and its count still chatters; it is not a cheap detector.** Not tested: render size, both signs, tau 0.9, a log-pass transform.
+
+**Untested lead (INFERENCE, not run).** If what the patch needs is the number of droplets rather than marks at their centers, the count of a thresholded region can be read **locally in one pass** (each 2×2 pattern of the mask contributes to the Euler number: components minus holes), which would sum through `f_cores`' existing count chain; the reference here already shows the components are stable per step (0 to 4 changes in 149) while peak counts are not. It would count rings as zero, so it fits droplet regimes, not labyrinths. This is a different reader (count, not marks) and would need its own short NumPy check before anyone builds it.
+
 ## Gate
 
 `P-cores-sibling-reader` in `.specify/gates.md` is the parent row: reopened by Matt 2026-11-29; its tripwire (items 2 and 3 done) is also met. After the spike, the row either becomes a module spec (a new gates row for D1 and D2) or closes on stop rule 2.
