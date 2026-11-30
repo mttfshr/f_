@@ -128,7 +128,7 @@
 						270,
 						285
 					],
-					"text": "What it marks\n\nA core is a point a pattern swirls around, like the center of a whirlpool or a loop in a fingerprint (physics calls them defects). They come in pairs, one turning each way (plus and minus).\n\nIn 0: a field to read: f_cgl out 1, f_nematic out 1, or any vecfield, at the render size.\n\nOut 0: white dots. Feed it to f_vf_stamp.\nOut 1: plus dots red, minus green.\nOut 2: how many cores, / Scale (float).\nOut 3: bang when the count rises.\nOut 4: bang when it falls (Debounce sets a minimum gap).\nOut 5: change in the count since the last frame (float, unsmoothed).",
+					"text": "What it marks\n\nA core is a point a pattern swirls around, like the center of a whirlpool or a loop in a fingerprint (physics calls them defects). They come in pairs, one turning each way (plus and minus).\n\nIn 0: a field to read: f_cgl out 1, f_nematic out 1, or any vecfield, at the render size.\n\nOut 0: white dots. Feed it to f_vf_stamp.\nOut 1: plus dots red, minus green.\nOut 2: how many cores, / Scale (float).\nOut 3: bang when the count rises (Debounce sets a minimum gap).\nOut 4: bang when it falls (Debounce sets a minimum gap).\nOut 5: size of the change in the count since the last frame, / Scale (float, unsmoothed).",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

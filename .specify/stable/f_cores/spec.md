@@ -1,5 +1,7 @@
 # Spec: f_cores
 
+> **Superseded in part, 2026-11-29:** the density/count outlet this spec leaves out of v1 was built and merged into `f_cores` as outlets 2 to 5 (floats and bangs); see `count/spec.md` and `count/tasks.md`. "Two outlets" below is the marks side only.
+
 _Created: 2026-11-28 (Claude offline, with Matt)_
 _Status: Built 2026-11-29 (`src/f_cores/`); decisions D1 to D9 in `tasks.md`, numbers in its Record. The spike's scratch codebox and bench are in `tests/records/`._
 _Origin: `ideas/field_object_bridge.md` section A (emergent objects), `ideas/f_defects_spike.md` (results 2026-11-28), commit `61678e6`._
