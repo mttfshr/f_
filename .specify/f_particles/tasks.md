@@ -1,6 +1,6 @@
 # Tasks: f_particles
 
-**Spec**: spec.md · **Plan**: plan.md · Created 2026-11-29 (Claude, with Matt). **No module code yet.** Evidence so far is in the spike `ideas/f_particles_spike.md` (tier 1 NumPy, T2.1 and T2.2 benches).
+**Spec**: spec.md · **Plan**: plan.md · Created 2026-11-29 (Claude, with Matt). **Built 2026-11-29 (`src/f_particles/`, `package/patchers/f_particles.maxpat`), benched on the GPU and looked at live by Matt; Phase 3 in progress (doc, helpfile, demo written; preflight Part 2 open).** Evidence in is in the spike `ideas/f_particles_spike.md` (tier 1 NumPy, T2.1 and T2.2 benches).
 
 Record format: date, who observed (offline Claude / live Matt), source (log path, commit). Read `CLAUDE.md` Claims before ticking anything.
 
