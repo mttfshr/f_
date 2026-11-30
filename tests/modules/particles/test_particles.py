@@ -226,5 +226,34 @@ def test_inertia_mutation_is_caught():
     check("mutation inertia_ignored differs from the mirror", float(np.abs(good - bad).max() > 1e-3), 1.0)
 
 
+
+# ---- Ascend (2026-11-29, Matt: "flowing toward the brighter areas") ---------------------------------------------------------------
+def test_ascend_pushes_up_the_ramp():
+    s = state(lo=0.3, hi=0.7)
+    f = field(lambda x, y: (F32(0.004) * x + F32(0.1), x * 0))
+    out = pm.step(s, f, seed_tex(), **kw(push_mode=2))
+    check("Ascend on a ramp rising in x: x moves by +0.4 texel (analytic)", circ(out[..., 0], s[..., 0].astype(np.float64) + 0.4 / FW), 2e-6)
+    check("Ascend on a ramp: y unchanged", circ(out[..., 1], s[..., 1]), 1e-6)
+
+
+def test_ascend_collects_on_the_bright_line():
+    s = state()
+    f = field(lambda x, y: (F32(0.5) - F32(0.01) * np.abs(x - F32(31.5)), x * 0))         # an inverted V: brightest at the line between texels 31 and 32 (u = 0.5)
+    for _ in range(120):
+        s = pm.step(s, f, seed_tex(), **kw(push_mode=2))
+    d = np.abs(s[..., 0].astype(np.float64) - 0.5) * FW
+    check("Ascend: share of particles farther than 1.5 texels from the bright line after 120 steps (at most 1%)", float((d > 1.5).mean()), 0.01)
+
+
+def test_ascend_is_the_mirror_of_descend():
+    s = state(lo=0.3, hi=0.7)
+    f = field(lambda x, y: (F32(0.004) * x + F32(0.002) * y + F32(0.1), x * 0))
+    a = pm.step(s, f, seed_tex(), **kw(push_mode=1))
+    b = pm.step(s, f, seed_tex(), **kw(push_mode=2))
+    dx_a = (a[..., 0].astype(np.float64) - s[..., 0] + 0.5) % 1.0 - 0.5
+    dx_b = (b[..., 0].astype(np.float64) - s[..., 0] + 0.5) % 1.0 - 0.5
+    check("Ascend moves exactly opposite to Descend (x displacement sum)", float(np.abs(dx_a + dx_b).max()), 2e-6)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

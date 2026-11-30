@@ -290,5 +290,32 @@ def test_inertia_settle_matches_the_mirror():
         check(f"inertia {ine}: mean speed, GPU against the mirror (difference)", abs(gs_sp - rs_sp), 0.003)
 
 
+def test_ascend_step_and_chain():
+    """Ascend (push_mode 2): one step and 50 chained steps on the Chladni out3 field against the mirror; Ascend moves exactly opposite to Descend on the first step."""
+    import spike_particles as sp
+    n = 64
+    s, sd = states(n, lo=0.25, hi=0.75), gs.make_seed(n)
+    f, T = chladni_out3()
+    out = run_one(CODE, f, s, sd, base(n, push_mode=2))
+    ref = pm.step(s, f, sd, **kw(n, push_mode=2))
+    e = max(circ(out[..., 0], ref[..., 0]), circ(out[..., 1], ref[..., 1]))
+    note("Ascend step, circular position error", f"{e:.3e}")
+    check("Ascend: one step against the mirror", e, 1e-5)
+    dn = run_one(CODE, f, s, sd, base(n, push_mode=1))
+    dx_up = ((out[..., 0].astype(np.float64) - s[..., 0] + 0.5) % 1.0 - 0.5)
+    dx_dn = ((dn[..., 0].astype(np.float64) - s[..., 0] + 0.5) % 1.0 - 0.5)
+    check("Ascend moves opposite to Descend on the GPU (x displacement sum, max)", float(np.abs(dx_up + dx_dn).max()), 1e-6)
+    frames, r = bc.run_temporal(CODE, [f, s, sd], [50], feedback=(1, 2), dim=(n, n), params=base(n, push_mode=2), timeout_ms=90000)
+    if r["status"] != "ok":
+        raise AssertionError(f"temporal failed: {r['status']} {r['errors']} ({r['job_dir']})")
+    g = frames[50][0]
+    ref = s
+    for _ in range(50):
+        ref = pm.step(ref, f, sd, **kw(n, push_mode=2))
+    d = np.maximum(np.minimum(np.abs(g[..., 0] - ref[..., 0]), 1 - np.abs(g[..., 0] - ref[..., 0])), np.minimum(np.abs(g[..., 1] - ref[..., 1]), 1 - np.abs(g[..., 1] - ref[..., 1])))
+    note("50 Ascend steps: median / 99th percentile / max circular difference", f"{np.median(d):.2e} / {np.percentile(d, 99):.2e} / {d.max():.2e}")
+    check("50 Ascend steps: share of particles more than 1e-3 apart from the mirror (at most 1%)", float((d > 1e-3).mean()), 0.01)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

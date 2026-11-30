@@ -55,7 +55,7 @@ def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pc
     def blend(a, b, c, d):
         return ((a * (F32(1) - tx) + b * tx) * (F32(1) - ty) + (c * (F32(1) - tx) + d * tx) * ty).astype(F32)
 
-    if push_mode > 0.5:
+    if push_mode > 0.5:                      # 1 Descend, 2 Ascend
         H, W = R.shape
 
         def gradx(xi, yi):                       # central difference at texel (xi, yi), periodic wrap
@@ -71,7 +71,7 @@ def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pc
         dy = blend(gy[0] / mg[0], gy[1] / mg[1], gy[2] / mg[2], gy[3] / mg[3])
         if bug == "swap_xy":
             dx, dy = dy, dx
-        sgn = F32(1) if bug == "descend_sign" else F32(-1)
+        sgn = F32(1) if (push_mode > 1.5) != (bug == "descend_sign") else F32(-1)        # Ascend (push_mode 2) climbs, Descend descends
         vx, vy = (sgn * dx * spd).astype(F32), (sgn * dy * spd).astype(F32)
     else:
         fr = blend(R[ja, ia], R[ja, ib], R[jb, ia], R[jb, ib])

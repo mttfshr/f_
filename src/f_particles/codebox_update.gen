@@ -3,13 +3,13 @@
 // Mirror: tests/modules/particles/particles_mirror.py step(). Scratch ancestor, bench-verified in Field mode (T2.1): tests/records/codebox_particles_spike.gen.
 //
 // Inlets (the state is on inlet 2 because the temporal bench and the builder's feedback wire the previous state into inlet 2):
-//   in1 = the field, fw x fh texels. push_mode 0 (Field): a vecfield, R, G = 0.5 + 0.5 * F. push_mode 1 (Descend): a scalar in R (the third outlet of f_chladni).
+//   in1 = the field, fw x fh texels. push_mode 0 (Field): a vecfield, R, G = 0.5 + 0.5 * F. push_mode 1 (Descend) and 2 (Ascend): a scalar in R (the third outlet of f_chladni).
 //   in2 = the previous state, nstate x nstate texels, R, G = position in [0, 1), periodic; B, A = velocity (texels per frame). The pass runs at the state's size.
 //   in3 = the seed (package/media/f_particles_seed512.jxf, 512 x 512, the same size as the state): R, G = a position, B = u in [0, 1), A = 1.
 // Output: R, G = the new position in [0, 1), B, A = the particle's velocity in field texels per frame (vx, vy; 0 after a respawn or a reset).
 //
 // Velocity, in field texels per frame: speed_tex = speed_pct / 100 * fh (so a step is isotropic in pixels). Field: (decoded F) * speed_tex.
-// Descend: minus the unit gradient of the scalar, speed_tex long; the gradient is a central difference at each of the four texels around the particle,
+// Descend: minus the unit gradient of the scalar (toward darker), speed_tex long; Ascend (Matt, 2026-11-29: "flowing toward the brighter areas"): plus the unit gradient (toward brighter); the gradient is a central difference at each of the four texels around the particle,
 // normalized there (floor gfloor: a flat or clamped scalar gives no push), then blended bilinearly (what tests/records/spike_particles.py did).
 // The field is read by nearest() taps at texel centers, never sample(): a particle position is a jumpy, data-dependent coordinate (jit-gen-codebox rule 9).
 // An unconnected field (black, so a full -1 vecfield) is detected like f_caustic's guard (R + G at four fixed points sum to 0) and gives no push.
@@ -81,8 +81,9 @@ if (push_mode > 0.5) {
     md = max(sqrt(gxd * gxd + gyd * gyd), gfloor);
     dx = (gxa / ma * (1 - tx) + gxb / mb * tx) * (1 - ty) + (gxc / mc * (1 - tx) + gxd / md * tx) * ty;
     dy = (gya / ma * (1 - tx) + gyb / mb * tx) * (1 - ty) + (gyc / mc * (1 - tx) + gyd / md * tx) * ty;
-    vx = 0.0 - dx * spd;
-    vy = 0.0 - dy * spd;
+    sg = switch(push_mode > 1.5, 1.0, -1.0);
+    vx = sg * dx * spd;
+    vy = sg * dy * spd;
 } else {
     fr = (nearest(in1, vec(ua, va)).x * (1 - tx) + nearest(in1, vec(ub, va)).x * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).x * (1 - tx) + nearest(in1, vec(ub, vb)).x * tx) * ty;
     fg = (nearest(in1, vec(ua, va)).y * (1 - tx) + nearest(in1, vec(ub, va)).y * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).y * (1 - tx) + nearest(in1, vec(ub, vb)).y * tx) * ty;
