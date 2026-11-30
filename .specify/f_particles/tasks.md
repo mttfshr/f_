@@ -46,7 +46,7 @@ Matt accepted Claude's recommendations on T001 to T009 and T011 on 2026-11-29 (c
 
 ## Phase 3: registration and docs
 
-- [ ] T040 README Patches row (110 characters at most), `f_modules` menu entry (`src/f_modules/menu.py`, then `build/py.sh build/generate_menu.py` and `generate_launch.py`), a Demos stub row `demo_particles` (CLAUDE.md), `docs/f-reference/f_particles.md`, `docs/f-reference/module-inventory.md`, helpfile through the `f-helpfile` skill.
+- [~] T040 DONE 2026-11-29/30 (Claude, offline): `docs/f-reference/f_particles.md` and the module-inventory rows (the README row, menu entry and `demo_particles` stub row existed already; `docs/INDEX.md` lists per-module docs by folder, not by row, so no INDEX row); helpfile `package/help/f_particles.maxhelp` (from the f_caustic layout, embed 200 x 160; `build/py.sh build/preflight.py f_particles` 9 ok, 0 RED); NOT looked at in Max. Original text: README Patches row (110 characters at most), `f_modules` menu entry (`src/f_modules/menu.py`, then `build/py.sh build/generate_menu.py` and `generate_launch.py`), a Demos stub row `demo_particles` (CLAUDE.md), `docs/f-reference/f_particles.md`, `docs/f-reference/module-inventory.md`, helpfile through the `f-helpfile` skill.
 - [ ] T041 Demo patch `demo_particles` (Chladni sand and a flow tracer).
 - [ ] T042 Preflight Part 1 and 2a (fresh-context review, Matt's go, cost stated first); Part 2b is Matt's.
 
@@ -81,3 +81,6 @@ Matt accepted Claude's recommendations on T001 to T009 and T011 on 2026-11-29 (c
 - Panel (`65164ec`): 200 x 160; dials and Reset on the top row, the Push menu in the title bar, two numbox rows (Ease, Gain, Expo, Mix / Size, Hard, Thresh), placed by an `overrides` block in `definition.py`. Earlier (`8cb3d3b`) the Push menu sat below a 140 px panel and Reset overlapped Thresh (Matt's screenshot). Matt's reply to the new layout: none beyond the inlet checks below (not separately recorded).
 - **Defaults confirmed by Matt 2026-11-29 ("Defaults are fine"): Inertia 0.85, Ease 0.1, Gain 1, Size 1 stay; the "provisional" marks on them in `definition.py` hints can go when the doc is written (T040).**
 - Inlet 0 is dual-mode (`00ff692`, Matt: "make inlet 0 dual-mode"): `vs_inState` into the composite, flag as `src_mode`; unplugged, the layer draws over black. The field inlet 1 also goes through `vs_inState` (`4412971`) after Matt saw particles with nothing on inlet 1 and after unplugging a field (cause inferred: the old or an unbound texture stayed read). **Matt's live look PASSED 2026-11-29** ("the look passes"). Module contract bench with the new wiring: NOT run.
+
+### Phase 3 state (2026-11-30, Claude)
+- Contract bench 2/2 after the dual-mode wiring (`tests/logs/20261129-222948-bench.log`, Matt's go). Doc and helpfile written (T040). **T041 (demo) NOT built:** `package/examples/f_demo_chladni.maxpat` already carries an `f_particles` bpatcher (Matt's own edit; left alone, per the HANDOFF rule on demos Matt edits), so a demo exists informally; a separate `f_demo_particles` (Chladni sand plus an `f_vf_fluid` tracer) is still the stub row. T042 preflight Part 2a not run (needs Matt's go and a stated cost).
