@@ -28,5 +28,5 @@
     "`hue shift` rotates the hue of pixels inside the band, in degrees.",
     "Input select: bars shows the color range best; rings and gradient show band shape and the gray gate."
   ],
-  "status": "proposed"
+  "status": "seen"
 }

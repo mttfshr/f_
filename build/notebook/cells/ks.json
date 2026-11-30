@@ -23,5 +23,5 @@
     "`steps per frame` runs several solver steps per displayed frame, so the pattern evolves faster.",
     "Reseed starts again from new noise."
   ],
-  "status": "proposed"
+  "status": "seen"
 }

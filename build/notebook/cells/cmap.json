@@ -28,5 +28,5 @@
     "`off map` chooses what fills pixels whose pulled position falls outside the frame: the source, black, or a wrapped torus read.",
     "Input picks the texture the frame reads through the pull."
   ],
-  "status": "proposed"
+  "status": "seen"
 }
