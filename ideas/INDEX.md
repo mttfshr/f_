@@ -1,7 +1,9 @@
 # Ideas Index
 
-_Created: 2026-09-17; last brought current 2026-10-25 (87 notes plus one parked
-script)._ A refresher map of `ideas/` so you don't have
+_Created: 2026-09-17; last brought current 2026-11-30 (127 notes plus three scripts: `type_dots.js`,
+`f_cgl_spike.py`, `f_nematic_spike.py`). Statuses were reconciled that day against each note's own status
+line, `.specify/plan.md` and `.specify/gates.md`; the notes added 2026-11-27 to 11-29 sit under Simulation & physics
+research and Standalone research._ A refresher map of `ideas/` so you don't have
 to reread everything to remember where a thread stands. Grouped by theme, not
 date. Each entry: one-line gist + status. When a file's own status line is
 more precise than what's here, trust the file — this index is a pointer, not
@@ -24,26 +26,29 @@ substantially move a file in `ideas/`, update its entry here too.
 - **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** 🟡 — Cross-frequency
   de-correlating tinnitus stimulus generator (Yukhnovich et al. 2025). T1–T7
   verified; shipped as `package/patchers/f_a_ripple.maxpat` and, as the `pfft~`
-  processor `f_a_decorrelate` (2026-10-12, at the `f_a_ripple` packaging bar; PM
-  un-scoped for v1, ADR-4). Both are still ⚠ in the README. Open: UI to `f_`
-  convention, docs/helpfile, `f_a_ripple` T002 (checkhearing comparison), T8.
+  processor `f_a_decorrelate` (PM un-scoped for v1, ADR-4). Both were rebuilt
+  2026-11-16 on the audio archetypes and have reference docs (`docs/f-reference/`), but
+  nothing has been heard in Max since the rebuild, so both are still ⚠ in the README
+  (per `.specify/plan.md`, Owed to Matt). Open: Matt's Max checks (`f_a_ripple` T013,
+  `f_a_decorrelate` T016 and T024), a helpfile (none yet), `f_a_ripple` T002 (checkhearing comparison).
 - **[f_a_build_process.md](f_a_build_process.md)** ⚪ — Can `build_patcher.py` extend
   to `f_a_` (audio) modules, or does audio need its own builder? Analysis done
   (UI-grid half reusable, `gen_subpatcher`/`pix_box` half is not). **The wider
-  audio-integration question was TABLED 2026-10-18** (HANDOFF): options are a
-  hand-built sibling family made official, an audio archetype in the builder, or
-  control-rate bridge modules only (lean: first + third, defer the second). Three
-  questions to Matt unanswered. Small items that don't wait on it: how the module
-  bench treats `f_a_*` (since decided: XFAIL), and the README "unfinished" marker
-  vs `f_a_decorrelate`'s spec saying "complete".
+  audio-integration question was TABLED 2026-10-18 and then answered by building:** the
+  `G-audio` gate closed 2026-11-16 when the audio archetypes (A to D) were built into
+  `build_patcher.py` (per `.specify/gates.md` and `.specify/plan.md`; the note's own status line still says
+  "Scoped, not started"). The module bench treats `f_a_*` as XFAIL; two `f_a_` modules fail the contract
+  bench (per HANDOFF known failures). Read the note as the analysis that preceded the build.
 
 ## Audio modules (`f_a_` prefix)
 
 - **[f_a_purr.md](f_a_purr.md)** 🟡 — Fully parametric cat-purr synthesis
   (glottal click → pulse train → breath cycle → resonance → behavioral
   scheduler, 6 layers). Layers 0–2/4 + resonator verified in scratch. Q2, Q4,
-  Q6, Q7 still open; the build-pipeline gate (T026) is held with the tabled
-  audio-integration question. First `f_a_` module; established the prefix.
+  Q6, Q7 still open. Built as `f_a_purr` 2026-11-16 on the audio archetypes (⚠ in the README: not
+  yet heard in Max, T047); it has no reference doc yet. First `f_a_` module; established the prefix.
+- **[f_a_purr_realism_research.md](f_a_purr_realism_research.md)** 🔵 — Web research (2026-11-03) on making
+  the purr more cat-like (acoustics and voice science); supports `f_a_purr.md`; nothing here is verified by ear.
 - **[f_a_breath_phase.md](f_a_breath_phase.md)** ⚪ — Input utility: read
   wearer's breathing (contact mic/piezo, plain `adc~`, no MIDI bridge needed)
   and drive a downstream generator's phase directly. Pure ideation, no signal
@@ -80,8 +85,9 @@ substantially move a file in `ideas/`, update its entry here too.
   `f_vf_repulse`, `f_vf_lk` (sources) and `f_vf_glow`, `f_vf_advect`,
   `f_vf_prism`, `f_vf_potential`, `f_vf_split` (consumers) joined the originals
   (`f_vf_vortex(_multi)`, `f_vf_fieldmap`, `f_caustic`, `f_vf_warp`, `f_vf_streak`).
-  The README Patches table is the current module list; `f_vf_chroma` and
-  `f_vf_vorticity` was paused, now shippable (2026-10-21).
+  The README Patches table is the current module list. `f_vf_vorticity` was paused and is now shipped
+  (README row, no ⚠; its record still sits in `.specify/paused/`); `f_vf_chroma` is still paused (gate
+  `P-vf-chroma`, ⚠ Paused in the README).
 - **[f_tensorfield.md](f_tensorfield.md)** 🟡 — Tensor field family hub (sibling to
   `f_vecfield.md`): status of the seven built `f_tf_` modules, decisions, live open
   questions (Q12-Q17) and the vecfield-consumer audit. The active working doc.
@@ -646,10 +652,10 @@ placeholders.
 - **[f_ca.md](f_ca.md)** ⚪ — Discrete cellular automata generator with a rule menu (Life,
   Ising, forest fire, river growth network). No automaton exists in f_ today; needs a
   per-frame random source (the river rule does not).
-- **[f_cgl.md](f_cgl.md)** ⚪ — Complex Ginzburg–Landau generator, the parent equation of `f_ks`:
+- **[f_cgl.md](f_cgl.md)** 🟡 — **Built as `f_cgl` (2026-11-27), benched, not closed** (`.specify/f_cgl/`; ⚠ Unverified in the README; open: Matt's looks, preflight Part 2, the cost target `W-cgl-cost`). Complex Ginzburg–Landau generator, the parent equation of `f_ks`:
   spiral waves and defect turbulence that never settle, phase to hue, amplitude to luma.
   Also parks the rest of the pattern-forming shortlist (excitable media, Gray–Scott,
-  Swift–Hohenberg). Concept only, 2026-11-27.
+  Swift–Hohenberg). Captured 2026-11-27.
 - **[phenomena_survey.md](phenomena_survey.md)** ⚪ — Survey of other phenomena f_ could emulate or
   model beyond `f_ks` (waves and interference, fluids, growth, defects and coarsening, criticality,
   morphogenesis, chaotic circuits), with the analog-video-to-dynamical-systems framing. All from
@@ -658,10 +664,10 @@ placeholders.
   (capture, encode, compress, store, transmit, display, re-capture), with an inherent / wear / fault split.
   Parallel to `optics_map.md`; places datamosh (`f_mosh`), VHS, CRT and corruption looks. Framing note, all
   from memory, 2026-11-27.
-- **[f_nematic.md](f_nematic.md)** ⚪ — Oriented-texture generator that outputs a tensor: a nematic
+- **[f_nematic.md](f_nematic.md)** 🟡 — **Level A built as `f_nematic` (2026-11-27), benched, not closed** (`.specify/f_nematic/`; ⚠ Unverified; open: Matt's live look at outlet 1 in the tensor consumers; level C not built). Oriented-texture generator that outputs a tensor: a nematic
   liquid-crystal field with ±1/2 defects, three levels (kinematic defect field, relaxational Q-tensor,
   active nematic with flow), schlieren look. The first emergent tensor source (the `f_tf_backlog`
-  producers are all derived or authored). Concept only, 2026-11-27.
+  producers are all derived or authored). Captured 2026-11-27.
 - **[f_nematic_sphere.md](f_nematic_sphere.md)** ⚪ — A nematic on a sphere and the hairy-ball constraint
   (four +1/2 defects, tetrahedral to coplanar orbits), from a read of the Doostmohammadi et al. 2018
   review. Four routes from `f_nematic` into `f_stereo` (fake) to a spherical active solver (heavy); overlap
@@ -693,13 +699,14 @@ placeholders.
   bridge (field → objects, objects → field, both, neither). Section A is written: reading emergent objects
   (phase and director defects, droplets, vortices) out of `f_cgl`, `f_nematic` and kin; nothing in the
   library does that yet. B to D are stubs. Concept only, 2026-11-28.
-- **[f_defects_spike.md](f_defects_spike.md)** 🔵 — Spike plan: does a winding-number defect readout beat
+- **[f_defects_spike.md](f_defects_spike.md)** 🔵 — (Became `f_cores`, renamed from `f_defects` 2026-11-29; built, stable, `.specify/stable/f_cores/`.) Spike plan: does a winding-number defect readout beat
   thresholding `|A|` (`f_cgl` spec D11) on `f_cgl` outlet 2? NumPy first, one pix stage second; three stop
   rules. All run 2026-11-28: detector exact on `f_cgl` and `f_nematic` (NumPy) and on a GPU pix stage; `|A|`
-  threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done.
-- **[f_peaks_spike.md](f_peaks_spike.md)** 🔵 — Spike plan (2026-11-29, nothing run): can local maxima and minima of a scalar field (`f_vf_ch` droplets, `f_cgl` amplitude) be read out as clean objects with a stable count? Sibling of `f_cores`; asks what a bare 3×3 test needs added (ties, prominence, blur) and whether the shared `f_cores` stages apply.
-- **[f_particles_spike.md](f_particles_spike.md)** 🔵 — Spike plan (2026-11-29, nothing run): can a persistent particle layer (position state in a float32 texture, pushed by a vecfield, drawn back as a density) run in a Vsynth chain? The Chladni-sand case; asks whether `f_chladni`'s outlets can give a node-seeking velocity, whether a texture advection already does the job, what the scatter costs (`f_caustic` is 21 to 23 ms), and how Jitter's own `jit.p.*` particle objects (CPU matrices, one constant force, no field lookup) compare.
-- **[cores_next_steps.md](cores_next_steps.md)** ⚪ — What follows `f_cores` (built, committed `ba67aa4`): five steps captured for the next session: close out, a demo, a count and event outlet, a sibling reader for scalar fields (held), a particle layer (held). Lean: 1, 2, 3. Concept only, 2026-11-29.
+  threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done (later done: `f_cores` was looked at live 2026-11-29, per plan.md).
+- **[f_peaks_spike.md](f_peaks_spike.md)** 🟡 — Spike (2026-11-29; tier 1 NumPy run, stop rule 2 triggered on `f_vf_ch`; **PARKED** by Matt as `P-cores-sibling-reader`, `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`): can local maxima and minima of a scalar field (`f_vf_ch` droplets, `f_cgl` amplitude) be read out as clean objects with a stable count? Sibling of `f_cores`; asks what a bare 3×3 test needs added (ties, prominence, blur) and whether the shared `f_cores` stages apply.
+- **[f_particles_spike.md](f_particles_spike.md)** 🔵 — Spike (2026-11-29; NumPy tier and GPU path run, about 1.8 ms at 262k particles; **promoted to the module `f_particles`**, built, spec in `.specify/f_particles/`, gate `P-cores-particles`): can a persistent particle layer (position state in a float32 texture, pushed by a vecfield, drawn back as a density) run in a Vsynth chain? The Chladni-sand case; asks whether `f_chladni`'s outlets can give a node-seeking velocity, whether a texture advection already does the job, what the scatter costs (`f_caustic` is 21 to 23 ms), and how Jitter's own `jit.p.*` particle objects (CPU matrices, one constant force, no field lookup) compare.
+- **[f_cgl_spike.py](f_cgl_spike.py), [f_nematic_spike.py](f_nematic_spike.py)** 🧰 — The NumPy scripts behind the 2026-11-27 spike results in `f_cgl.md` and `f_nematic.md` (parked scripts, not notes; the tested mirrors are in `tests/modules/`).
+- **[cores_next_steps.md](cores_next_steps.md)** 🧰 — What follows `f_cores` (built, committed `ba67aa4`): five steps captured 2026-11-29: close out, a demo, a count and event outlet, a sibling reader for scalar fields, a particle layer. Items 1 to 3 done and the particle layer built as `f_particles`; the sibling reader is parked (`P-cores-sibling-reader`). Gate `G-cores-next` tracks it.
 - **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty, change-gating and
   band-pass for plain textures (`f_tf_smooth` is tensor-only). Check core Vsynth overlap
   first.
@@ -734,6 +741,7 @@ placeholders.
   Nothing overlaps in the inventory; `tr.gridwipe` is the closest jit.fx (two inputs). Decided
   2026-11-27: radial = wedges and ring, Reveal and Fit both, name accepted. Angle is aspect-corrected
   on screen. Open: Fit for wedge/ring. Not built or specced.
+- **[f_weave_scope_questions.md](f_weave_scope_questions.md)** ⚪ — OPEN (captured 2026-11-01): much of what `f_weave` does could be had from straight marks warped by a vecfield; what should the module be, and what should it be called? Tracked as gate `G-weave-scope`; Matt kept the name for now.
 - **[scratchpad.md](scratchpad.md)** 🔵 — Loose threads not yet graduated to
   their own file: `f_chladni_audio` spectral normalization, `f_mobius`
   performance-gap complaint, a `f_moire` concept (discovered as an

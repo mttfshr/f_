@@ -8,7 +8,14 @@ This repo is more than the patchers themselves — it also documents the process
 
 You need Max 9 and the Vsynth package (see Requirements below).
 
-There's no release yet. It's not stable enough for that. I will eventually make this installable via Max's Package Manager, but for now you need to clone the repository and symlink or copy its `package/` folder into your Max Packages folder as described in the development instructions.
+There's no release yet. It's not stable enough for that. I will eventually make this installable via Max's Package Manager, but for now you need to clone the repository and link or copy its `package/` folder into your Max Packages folder under the name `f_`. On a Mac the default Packages folder is `~/Documents/Max 9/Packages/`:
+
+```bash
+git clone https://github.com/mttfshr/f_.git
+ln -s "$PWD/f_/package" "$HOME/Documents/Max 9/Packages/f_"
+```
+
+Restart Max afterwards (a Max that was already running cannot see files added to a package), then open **f_Launch** from the Extras menu: it lists every module by category and opens its help patch.
 
 Please note that this repository is intended for development and experimentation. The modules may change, and there is no guarantee of stability or backward compatibility. I won't be posting a changelog with breaking changes until some time in the future.
 
@@ -19,7 +26,7 @@ Please note that this repository is intended for development and experimentation
 
 ## Patches
 
-Every patcher in `package/patchers/` is listed here, grouped by category and alphabetical within each category (the menu puts `Tensor Fields` in pipeline order instead). The categories are the ones in the `f_modules` menu (a ∇ in a category name means every module in it takes or produces a vecfield, a Tensor prefix means the same for a tensor), plus Audio for the audio modules (`gen~`, `pfft~`, and the `f_chladni` companion); a few modules not yet in the menu are filed under the category they belong to. Entries marked ⚠ are built but unfinished, unverified or undocumented: don't rely on them. The `f_vf_` modules work with float32 `f_vecfield` textures, produced by the `f_vf_` generators and consumed by `f_caustic`, `f_vf_warp`, `f_vf_streak` and `f_vf_seeds`. The `f_tf_` modules work with `f_tensor` textures produced by `f_tf_tensormap` (`docs/f-reference/f_tensor_type.md`).
+Every patcher in `package/patchers/` is listed here, grouped by category and alphabetical within each category (the menu puts `Tensor Fields` in pipeline order instead). The categories are the ones in the `f_modules` menu (a ∇ in a category name means every module in it takes or produces a vecfield, a Tensor prefix means the same for a tensor), plus Audio for the audio modules (`gen~`, `pfft~`, and the `f_chladni` companion); a few modules not yet in the menu are filed under the category they belong to. Two patchers in `package/patchers/` are internal and have no row: `f_a_decorrelate_inner` (loaded by `f_a_decorrelate`'s `pfft~`) and `f_util_vary_row` (one row, scripted into `f_util_vary` by its **+** button). Entries marked ⚠ are built but unfinished, unverified or undocumented: don't rely on them. The `f_vf_` modules work with float32 `f_vecfield` textures, produced by the `f_vf_` generators and consumed by `f_caustic`, `f_vf_warp`, `f_vf_streak` and `f_vf_seeds`. The `f_tf_` modules work with `f_tensor` textures produced by `f_tf_tensormap` (`docs/f-reference/f_tensor_type.md`).
 
 This table is also the source for the package's launcher patcher (`package/extras/f_Launch.maxpat`, opened by the Package Manager's Launch button and the Extras menu), which lists every module on one tab per group below.
 
@@ -69,7 +76,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 |---|---|
 | `f_channel_grader` | Per-channel color grading |
 | `f_crossover` | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm |
-| `f_dynamics` | ⚠ Unverified. Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
+| `f_dynamics` | Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
 | `f_hue_processor` | Hue-selective processing |
 | `f_luma_processor` | Luminance-selective processing |
 | `f_halftone` | Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color |
@@ -95,7 +102,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_caustic` | Optical caustic -- GPU forward scatter forming folded sheets; composited / isolated outlets |
 | `f_particles` | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
 | `f_vf_advect` | Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable |
-| `f_vf_chroma` | Vecfield-driven chromatic aberration -- rainbow streak along field direction; composite / isolated outlets |
+| `f_vf_chroma` | ⚠ Paused. Vecfield-driven chromatic aberration -- rainbow streak along the field; composite / isolated outlets |
 | `f_vf_glow` | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets |
 | `f_vf_prism` | Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets |
 | `f_vf_resonate` | ⚠ Unverified. Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets |
@@ -240,7 +247,7 @@ This repo has six parts. The map first, details below.
 | `build/` | The build system that generates patchers from definition files. |
 | `src/` | Build inputs, per module. |
 | `tests/` | Verification: math mirrors and a Max test bench. |
-| `ideas/`, `.specify/`, `docs/` | Planning and reference material. |
+| `ideas/`, `.specify/`, `docs/` | Planning and reference material. Start at `docs/INDEX.md`, `ideas/INDEX.md` and `.specify/plan.md`. |
 | `.claude/local/` | f_-only notes that extend the shared skills (the skills themselves live in agent-skills). |
 
 ### `package/`
@@ -259,6 +266,11 @@ The build system that generates patchers from definition files, plus supporting 
 - `release.sh` — the release zip script.
 - `generate_launch.py` — builds the `f_Launch` homepatcher from the Patches table above.
 - `generate_menu.py` — builds the `f_modules` menu from `src/f_modules/menu.py`.
+- `preflight.py`, `helpfile_fit.py` — the per-module readiness checks and the helpfile-cropping check.
+- `layout.py` — the panel layout rules the builder applies.
+- `export_notebook.py` and `notebook/` — the export behind the open notebook on mattfisher.io: a manifest of the public notes, the NumPy mirrors, and per-cell adapters (`notebook/cells/`) that run a mirror live in the browser through Pyodide, with `notebook/check_cell.py` as their checker. Records: `.specify/web_notebook/`, `.specify/notebook/`.
+- `generate_dashboard.py` — builds `DASHBOARD.html` at the repo root (gitignored), a read-only view over `plan.md`, `gates.md`, the task files and the idea notes.
+- `generate_bluenoise.py`, `generate_particle_seed.py`, `extract_params.py`, `clear_max_cache.sh` — small supporting scripts.
 
 ### `src/`
 
@@ -282,10 +294,10 @@ How-to in `tests/README.md`; design in `.specify/test_bench/`.
 Planning and reference material. Kept public as a reference and conversation starter, not as polished documentation: expect dead ends, superseded approaches, and in-progress modules alongside finished ones.
 
 - **`ideas/`** — half-formed module ideas.
-- **`.specify/`** — specs, plans and ADRs for modules. The root holds modules under active development. Two subdirectories hold the rest, a reorganization rather than a rename of the module's own directory:
+- **`.specify/`** — specs, plans and ADRs for modules, plus the records that run the project: `plan.md` (one-page focus), `gates.md` (everything blocked or parked, with who decides), `constitution.md` (the verification tiers and standing rules). Session state is in `HANDOFF.md` at the repo root. The root holds modules under active development. Two subdirectories hold the rest, a reorganization rather than a rename of the module's own directory:
   - `.specify/stable/f_name/` — shipped and verified with nothing outstanding. Its content there is archival reference (the ADR and decision history); the active source of truth passes to `docs/f-reference/f_name.md`, which should already have distilled anything worth keeping from `spec.md`, `plan.md` and `tasks.md` before the move.
   - `.specify/paused/f_name/` — shelved on a real open question, not to be resumed by default.
-- **`docs/`** — as-built reference docs, plus research notes on Vsynth/Max internals. `docs/f-reference/module-inventory.md` and `docs/vsynth-reference/module-inventory.md` are flat one-line-per-module capability maps (the `f_` layer and the core Vsynth layer, respectively): the fast way to answer "does something here already do X" without reading full per-module docs.
+- **`docs/`** — as-built reference docs, plus research notes on Vsynth/Max internals; `docs/INDEX.md` has a "read when" line for each and says how far to trust it. `docs/f-reference/module-inventory.md` and `docs/vsynth-reference/module-inventory.md` are flat one-line-per-module capability maps (the `f_` layer and the core Vsynth layer, respectively): the fast way to answer "does something here already do X" without reading full per-module docs.
 
 ### Skills
 
