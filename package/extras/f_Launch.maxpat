@@ -2679,7 +2679,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
+									"text": "Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,
@@ -4269,7 +4269,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Vecfield-driven chromatic aberration -- rainbow streak along field direction; composite / isolated outlets",
+									"text": "⚠ Paused. Vecfield-driven chromatic aberration -- rainbow streak along the field; composite / isolated outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,

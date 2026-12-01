@@ -1,6 +1,6 @@
 # f_ — Focus
 
-_Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-27._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show b170fa1:.specify/plan.md`. The pre-reconcile version of this file is in git at commit 8e7099e.
+_Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-27; item 9 and the Conventions line brought current against git and the notebook tasks file on 2026-11-30 (a docs review, nothing re-run)._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md` (START HERE block). The previous full plan (resolved history, "Still open" 1-14, workstream prose) is in git: `git show b170fa1:.specify/plan.md`. The pre-reconcile version of this file is in git at commit 8e7099e.
 
 ## Active
 
@@ -12,7 +12,7 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 6. **`f_modules` menu redesign** (Matt's, in progress; `G-menu`; the Audio dropdown look is T076).
 7. **`f_cores`** (renamed from `f_defects` 2026-11-29, Matt): a shared reader that marks the swirl centers of `f_cgl`, `f_nematic` and any vecfield. Built, benched (tier 1 16/16, codebox bench 7/7, contract bench 2/2, re-run after the rename), registered and committed (`ba67aa4`); Matt's live looks and helpfile look passed. Preflight Part 2a done offline 2026-11-29 (two concerns, status lines fixed), Part 2b console lines passed (Matt, live, 2026-11-29), `test_gates` 5/5. Open: the five follow-ups above. Record: `.specify/stable/f_cores/tasks.md`.
 8. **Record-keeping:** HANDOFF tidied and this file reconciled 2026-11-27. Keep using it; add per-workstream blocks only if `gates.md` is not enough.
-9. **Notebook live-cell contract** (plan only, 2026-11-30; gate `P-web-shim`): `.specify/notebook/contract.md` decides the adapter shape, cells JSON, inventory of all mirrors, `check_cell.py` and the fanout proposal format; waits for Matt's go and his numbered questions there.
+9. **Open notebook for mattfisher.io** (gate `P-web-shim`; records `.specify/web_notebook/tasks.md` and `.specify/notebook/contract.md`): the live-cell contract is built (runtime, `check_cell.py`, wave tooling), and per the tasks file and `build/notebook/cells/*.json` 46 cells exist, all marked `seen` (cgl, ks, the three pilot cells and omp wave 1; commit 277ac66). `wave_field` is parked by Matt (T016). Open: Matt's look and go to commit the site repo, which `git status` shows with uncommitted edits (T005), and a `vitepress build` check (T006). `build/export_notebook.py` has an uncommitted edit (README descriptions and source links per cell; not read through).
 
 **Finished, not yet `stable/` (Matt's call):** `f_vf_resonate` (Phases 0 to 5, preflight Part 2 passed 2026-11-25; open: T061 radius ramp on sharp sources, unexplained) and `f_lfo` (preflight signed off 2026-11-24; T053 ms cost open on purpose). `f_wave_field` is done except T041 (the `f_cymascope` front end, not started). `f_vf_stamp` is done; its helpfile still wants a look (per the docs, not verified), menu category provisional.
 
@@ -45,7 +45,7 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 
 ## Conventions in force
 
-Detail is in `CLAUDE.md`, `.specify/constitution.md` and `skills/`; the ones that most often decide what a module must look like:
+Detail is in `CLAUDE.md`, `.specify/constitution.md` and the skills (installed from agent-skills, not in this repo); the ones that most often decide what a module must look like:
 
 - `definition.py` is the source of truth; a hand edit in Max is written back; `tests/build/test_drift.py` ratchets a shrinking baseline.
 - Verification tiers: math mirror, bench execution, live judgment. Pre-convention modules need tier 1 when a closed-form check exists at moderate cost, otherwise a recorded skip.

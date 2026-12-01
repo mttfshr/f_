@@ -42,7 +42,7 @@ Added 2026-11-01, after a workstream was reported closed while its gate row was 
 
 ## Repo map
 
-`src/<module>/` (`definition.py` + `codebox_*.gen`) → `build/build_patcher.py` → `package/patchers/` (the installable Max package). Tests are in `tests/` (math mirrors in `tests/modules/<m>/`, the Max bench via `tests/bench.sh`, contracts in `tests/contracts/`). Planning is in `.specify/` (specs and tasks per module, `stable/` and `paused/`) and `ideas/` (`INDEX.md`). Reference docs are in `docs/f-reference/` (`module-inventory.md` is the one-line-per-module map). Skills are in `skills/`.
+`src/<module>/` (`definition.py` + `codebox_*.gen`) → `build/build_patcher.py` → `package/patchers/` (the installable Max package). Tests are in `tests/` (math mirrors in `tests/modules/<m>/`, the Max bench via `tests/bench.sh`, contracts in `tests/contracts/`). Planning is in `.specify/` (specs and tasks per module, `stable/` and `paused/`; `plan.md`, `gates.md` and `constitution.md` at its root) and `ideas/` (`INDEX.md`). Reference docs are in `docs/` (`INDEX.md` lists them; `f-reference/module-inventory.md` is the one-line-per-module map). The skills are in the agent-skills repo (see Skills below), not here. Two things sit beside the library: the open notebook export for mattfisher.io (`build/export_notebook.py`, `build/notebook/`, records in `.specify/web_notebook/` and `.specify/notebook/`; its README-table reader means a Patches description starting `⚠ Status.` keeps that form) and `DASHBOARD.html`, a gitignored read-only view made by `build/generate_dashboard.py`.
 
 ## Reference docs: read them first
 
@@ -60,6 +60,8 @@ Added 2026-11-25. The docs in `docs/` hold what we have already learned, so we d
 | Laying out, changing or judging a module's panel (dial vs number box, rows, "does this layout look right?") | `vsynth-bpatcher` skill, `references/parameters-and-ui.md` "Widget roles and panel layout"; say which rule decides each control |
 | Packaging, `package-info.json`, release, Max-version minimums | `docs/max-reference/packaging.md` |
 | Any jit.fx or other Max-object question | Check `jit_fx.md` before reading the installed Jitter Tools files again |
+| `cv.jit` blob or tracking routes, Jitter's `jit.p.*` particle objects | `docs/max-reference/cv_jit.md` |
+| Scoping a self-sustaining or pattern-forming generator (`f_ks`, `f_cgl`, `f_nematic` family) | `docs/f-reference/pattern_formation_orientation.md` |
 
 The jit.fx docs were an offline read (about 24 of 109 ideas files covered); their inferred items are not verified until checked in Max.
 
