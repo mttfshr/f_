@@ -93,9 +93,27 @@ def menu_places():
             for ci, (cat, items) in enumerate(menu.CATEGORIES) for ii, (display, mod, kinds) in enumerate(items)}
 
 
+def readme_descriptions():
+    """{module (with f_): one-line description} from the README Patches table (the same table generate_launch.py
+    reads). A leading status marker ("⚠ Paused." and the like) is dropped: it is for the repo, not the site."""
+    out, on = {}, False
+    for line in (REPO_ROOT / "README.md").read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            on = line.strip() == "## Patches"
+            continue
+        m = re.match(r"\|\s*`(f_[a-z0-9_]+)`\s*\|\s*(.+?)\s*\|\s*$", line) if on else None
+        if m:
+            d = re.sub(r"^⚠ [A-Za-z ]+\.\s*", "", m.group(2)).replace("`", "")
+            # clauses that report the repo's verification state ("seen live ...", "not yet confirmed") are dropped too
+            d = re.sub(r"[;,] [^;,]*\b(seen live|confirmed|benched|documented)\b[^;]*$", "", d)
+            out[m.group(1)] = d
+    return out
+
+
 def load_cells(idx):
     """cells.json content: each cells/<id>.json plus a generated flat `bundle` and menu `place`."""
     places = menu_places()
+    descs = readme_descriptions()
     cells = {}
     for jp in sorted(CELLS_DIR.glob("*.json")):
         c = json.loads(jp.read_text(encoding="utf-8"))
@@ -109,6 +127,14 @@ def load_cells(idx):
         if "tensor" in kinds:
             roots.append("tf_tensormap_mirror")
         c["bundle"] = sorted(p.name for p in closure(roots, idx).values())
+        # Where the cell's sources live in the repo (the site links to them on GitHub): the Max patcher, and the
+        # mirror file(s) the adapter imports directly from tests/modules/.
+        mirrors = sorted(str(idx[n].relative_to(REPO_ROOT)) for n in imports_of(CELLS_DIR / c["adapter"])
+                         if n in idx and idx[n].is_relative_to(REPO_ROOT / "tests" / "modules"))
+        own = [m for m in mirrors if m.split("/")[2] == c["module"][2:]]  # not another module's mirror the adapter borrows
+        mirrors = own or mirrors
+        c["repo"] = {"patcher": f"package/patchers/{c['module']}.maxpat", "mirrors": mirrors}
+        c["desc"] = descs.get(c["module"], "")
         pl = places.get(c["module"][2:])
         c["menu"] = ({"category": pl[0], "display": pl[1], "kinds": pl[2], "order": pl[3]} if pl
                      else {"category": "Not in the menu", "display": c["module"][2:], "kinds": [], "order": 9999})
