@@ -82,8 +82,20 @@ def closure(roots, idx):
     return seen
 
 
+def menu_places():
+    """{module (no f_): (category, display, kinds, order)} from src/f_modules/menu.py, the f_modules menu's data,
+    so the site groups cells the way the Max menu does. A module not in the menu gets no entry."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("f_menu", REPO_ROOT / "src" / "f_modules" / "menu.py")
+    menu = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(menu)
+    return {mod: (cat, display, list(kinds), ci * 100 + ii)
+            for ci, (cat, items) in enumerate(menu.CATEGORIES) for ii, (display, mod, kinds) in enumerate(items)}
+
+
 def load_cells(idx):
-    """cells.json content: each cells/<id>.json plus a generated flat `bundle`."""
+    """cells.json content: each cells/<id>.json plus a generated flat `bundle` and menu `place`."""
+    places = menu_places()
     cells = {}
     for jp in sorted(CELLS_DIR.glob("*.json")):
         c = json.loads(jp.read_text(encoding="utf-8"))
@@ -97,6 +109,9 @@ def load_cells(idx):
         if "tensor" in kinds:
             roots.append("tf_tensormap_mirror")
         c["bundle"] = sorted(p.name for p in closure(roots, idx).values())
+        pl = places.get(c["module"][2:])
+        c["menu"] = ({"category": pl[0], "display": pl[1], "kinds": pl[2], "order": pl[3]} if pl
+                     else {"category": "Not in the menu", "display": c["module"][2:], "kinds": [], "order": 9999})
         cells[c["id"]] = c
     return cells
 
