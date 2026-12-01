@@ -86,7 +86,7 @@ substantially move a file in `ideas/`, update its entry here too.
   `f_vf_prism`, `f_vf_potential`, `f_vf_split` (consumers) joined the originals
   (`f_vf_vortex(_multi)`, `f_vf_fieldmap`, `f_caustic`, `f_vf_warp`, `f_vf_streak`).
   The README Patches table is the current module list. `f_vf_vorticity` was paused and is now shipped
-  (README row, no ⚠; its record still sits in `.specify/paused/`); `f_vf_chroma` is still paused (gate
+  (README row, no ⚠; its record moved from `.specify/paused/` to `.specify/f_vf_vorticity/` 2026-11-30, Matt); `f_vf_chroma` is still paused (gate
   `P-vf-chroma`, ⚠ Paused in the README).
 - **[f_tensorfield.md](f_tensorfield.md)** 🟡 — Tensor field family hub (sibling to
   `f_vecfield.md`): status of the seven built `f_tf_` modules, decisions, live open

@@ -4476,7 +4476,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets",
+									"text": "Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										230.0,

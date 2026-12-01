@@ -1,10 +1,10 @@
 # f_ Library: Characteristics and Example Data Flow
 
-What the f_ library does, per family, with the pipeline characteristic that defines it and a data flow that demonstrates the characteristic at its best. Module behavior per `docs/f-reference/module-inventory.md`; type contracts per `f_vecfield_type.md`, `f_tensor_type.md`, `discrete_item_conventions.md`. Modules marked ⚠ in the README are noted. `f_cmap` (paused), `f_wave_field` (unfinished), `f_a_ripple` (unfinished), `f_chladni_audio` (stale vs. `f_chladni` note/amp protocol), `f_util_matrix_2` (draft) are outside scope: they're excluded from planning per repo rules and not part of a finished pipeline.
+What the f_ library does, per family, with the pipeline characteristic that defines it and a data flow that demonstrates the characteristic at its best. Module behavior per `docs/f-reference/module-inventory.md`; type contracts per `f_vecfield_type.md`, `f_tensor_type.md`, `discrete_item_conventions.md`. Modules marked ⚠ in the README are noted. `f_cmap` (paused) and `f_vf_chroma` (paused), `f_chladni_audio` (stale vs. `f_chladni` note/amp protocol) and `f_util_matrix_2` (draft) are outside scope: they are not part of a finished pipeline. `f_wave_field` is done except its `f_cymascope` front end. Updated 2026-11-30 (Claude, offline, from the inventory's rows and I/O tables; no module opened in Max) to cover the modules added since: `f_a_purr`, `f_cgl`, `f_cores`, `f_crossover`, `f_dynamics`, `f_halftone`, `f_lfo`, `f_nematic`, `f_particles`, `f_poincare`, `f_separate`, `f_util_vary`, `f_vf_erode`, `f_vf_resonate`, `f_vf_stamp`, `f_wavetable`. Flows for them are type-correct chains from those tables, not looks anyone has confirmed.
 
 ## Pattern generators — self-sustaining dynamics
 
-Characteristic: the module is a **solver, not a filter**. It runs a differential system (Bessel modes, Kuramoto-Sivashinsky chaos, Wilson-Cowan neural fields, spectral wave field) on a fixed internal grid, driven by audio/note or pulse, and keeps going without input. It outputs the pattern itself, and — crucially — a coherent derived field as a byproduct.
+Characteristic: the module is a **solver, not a filter**. It runs a differential system (Bessel modes, Kuramoto-Sivashinsky chaos, Wilson-Cowan neural fields, spectral wave field, complex Ginzburg-Landau spirals, an active-nematic Q-tensor) on a fixed internal grid, driven by audio/note or pulse, and keeps going without input. It outputs the pattern itself, and — crucially — a coherent derived field as a byproduct.
 
 Data flow (Chladni → field effect chain):
 
@@ -13,6 +13,20 @@ Data flow (Chladni → field effect chain):
 - `f_vf_glow` consumes the luma + vecfield to accumulate anisotropic, field-aligned bloom on the pattern.
 
 This shows the characteristic sharply: the generator is self-sufficient (no texture input at all), yet hands downstream consumers a full `f_vecfield`, not just pixels.
+
+Two solvers hand over other types. `f_cgl` outlet 2 is the complex amplitude as a vecfield, and `f_nematic` is the first *emergent tensor source*: its outlet 1 is a raw tensor for `f_tf_hatch`, `f_tf_glyph` and `f_tf_aniso_blur`. Both are temporal and keep running under bypass.
+
+Data flow (solver, defect reader, count):
+
+- `f_cgl` (or `f_nematic`) runs with no input; `f_cgl` outlet 2 (or `f_nematic`'s packed outlet) carries the field.
+- `f_cores` reads the defects of that signed 2-vector field and draws them as soft discs (plus in R, minus in G), and sends an exact count, two bangs (went up, went down) and a rate as control values.
+
+The pattern is both an image and a source of events, with no texture input anywhere in the chain.
+
+Data flow (sand and tracers):
+
+- `f_chladni` out1 luma (a scalar) into the field inlet of `f_particles` in Descend mode: 262,144 particles settle on the nodal lines. In Field mode a vecfield (`f_vf_fluid`, for one) pushes them instead.
+- The source texture inlet is optional; the density layer is the second outlet.
 
 Data flow (self-sustaining solver chain):
 
@@ -118,7 +132,7 @@ Data flow (CV-matrix-style modulation):
 
 ## Audio — parallel subsystem, no texture path
 
-Characteristic: gen~/pfft~ modules with **no GL context**, driven by MSP cables, out of the texture type system. `f_a_decorrelate` (audio in/out, shipped) is the processor form of `f_a_ripple` (generator, unfinished), and `f_chladni_audio` is the audio-to-control bridge into `f_chladni` (but protocol-stale: sends m0amp…m7amp while `f_chladni` now takes `note`/`amp`).
+Characteristic: gen~/pfft~ modules with **no GL context**, driven by MSP cables, out of the texture type system. `f_a_decorrelate` (audio in/out) is the processor form of `f_a_ripple` (generator); both were rebuilt 2026-11-16 and neither has been heard in Max since (⚠ in the README). `f_a_purr` (generator, same build, ⚠) adds a breath-phase control outlet. And `f_chladni_audio` is the audio-to-control bridge into `f_chladni` (but protocol-stale: sends m0amp…m7amp while `f_chladni` now takes `note`/`amp`).
 
 ## Cross-cutting conventions worth knowing
 
@@ -131,20 +145,20 @@ Characteristic: gen~/pfft~ modules with **no GL context**, driven by MSP cables,
 
 | Category | Modules | Character |
 |---|---|---|
-| Patterns | f_chladni, f_ks, f_wc, f_quasi, f_cmap⚠ | Solver-driven, self-sustaining, field byproduct |
+| Patterns | f_chladni, f_ks, f_wc, f_quasi, f_cgl⚠, f_nematic⚠, f_particles, f_wavetable⚠, f_lfo, f_cmap⚠ | Solver-driven, self-sustaining, field byproduct |
 | Generators/Discrete | f_grain, f_masonry, f_weave, f_stipple, f_vf_seeds | Arranged marks, shared param vocabulary |
-| Geometry/UV | f_droste, f_mobius, f_lens, f_stereo, f_sirds, f_ngon⚠, f_cmap⚠ | Stateless analytic coordinate warps |
-| Color/Tone | f_channel_grader, f_hue_processor, f_luma_processor, f_tone_curve, f_cmap⚠ | Terminal, tonal segmentation, pixel-value only |
+| Geometry/UV | f_droste, f_mobius, f_poincare, f_lens, f_stereo, f_sirds, f_ngon⚠, f_cmap⚠ | Stateless analytic coordinate warps |
+| Color/Tone | f_channel_grader, f_hue_processor, f_luma_processor, f_tone_curve, f_crossover, f_dynamics, f_halftone, f_separate, f_vf_erode, f_cmap⚠ | Terminal, tonal segmentation, pixel-value only |
 | ∇ Fields | f_vf_vortex, f_vf_vortex_multi, f_vf_fieldmap, f_vf_flow, f_vf_repulse, f_vf_lk, f_vf_fluid, f_vf_ch, f_vf_lbm, f_vf_vorticity, f_wave_field, f_chladni (partly) | Coherent jointly-computed RG vecfield producers |
-| ∇ Effects | f_vf_warp, f_vf_streak, f_vf_glow, f_vf_chroma, f_vf_prism, f_vf_advect, f_caustic | Shared-field consumers, differing accumulation operator |
+| ∇ Effects | f_vf_warp, f_vf_streak, f_vf_glow, f_vf_chroma, f_vf_prism, f_vf_advect, f_vf_resonate, f_caustic | Shared-field consumers, differing accumulation operator |
 | T_ Fields | f_tf_tensormap, f_tf_smooth, f_tf_sharpen | Structure (axis+anisotropy) signal, angle-doubled, NOT vecfield |
 | T_ Effects | f_tf_aniso_blur, f_tf_glyph, f_tf_hatch | Axis-aligned renderers, axis-blind or bridged |
-| Adapters | f_tf_axisflow, f_vf_fieldmap, f_vf_potential, f_vf_split | Type-conversion and bridging |
-| Routing/Utility | f_texrouter, f_util_matrix_2⚠, f_util_profile, f_modules, f_util_matrix_2 draft | Plumbing, matrices, profiling, no visual effect of their own |
-| Audio | f_a_decorrelate, f_a_ripple⚠, f_chladni_audio⚠ | Signal domain, no textures, MSP cables |
+| Adapters | f_tf_axisflow, f_vf_fieldmap, f_vf_potential, f_vf_split, f_vf_stamp, f_cores | Type-conversion and bridging |
+| Routing/Utility | f_texrouter, f_util_matrix_2 (draft), f_util_profile, f_util_vary, f_modules | Plumbing, matrices, profiling, no visual effect of their own |
+| Audio | f_a_decorrelate⚠, f_a_ripple⚠, f_a_purr⚠, f_chladni_audio⚠ | Signal domain, no textures, MSP cables |
 | Launcher/Menu | f_modules, f_Launch (extras) | Generated menus and launcher, not effects |
 
-f_ngon has no reference doc (tier-1 mirror only, "not yet confirmed or documented" per README); f_quasi and f_chladni doc files exist. Verify any given module by its own doc (`docs/f-reference/<name>.md`) before wiring beyond these flows.
+`f_a_purr` has no reference doc and `f_cmap` has none either (per the docs folder, 2026-11-30); every other patcher except the internals and `f_modules` has one. Verify any given module by its own doc (`docs/f-reference/<name>.md`) before wiring beyond these flows.
 
 ---
 
@@ -181,6 +195,26 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 **f_cmap** ⚠ paused (built and benched, look not confirmed)
 1. Feedback pull on live input: camera → `f_cmap` (z^n + w feedback) → `f_grain` — the complex-map pull warps footage, grain re-attaches stochastic detail.
 2. Recursion pair: `f_cmap` output → `f_droste` — the complex-map pull nested inside log-polar recursion, both infinite-recursion mechanisms combined.
+
+**f_cgl** ⚠
+1. Spirals into counted events: `f_cgl` outlet 2 (A as a vecfield) → `f_cores` — the discs mark the spiral cores and the count and bangs go out as control values.
+2. Plain texture use: `f_cgl` outlet 1 (a color look, Hue+Luma view) → `f_lens` — the self-sustaining pattern gets a filmic treatment; no input needed upstream.
+
+**f_nematic** ⚠
+1. Emergent tensor into streamlines: `f_nematic` outlet 1 (raw tensor, strength 1) → `f_tf_hatch` — strokes follow the oriented texture as defects drift.
+2. Debug view: the same outlet → `f_tf_glyph` — one ellipse per cell, to see the director field the schlieren look (outlet 3) only suggests.
+
+**f_particles**
+1. Chladni sand: `f_chladni` out1 luma → `f_particles` field inlet, Descend — grains slide down the plate's gradient onto the nodal lines.
+2. Flow tracers: camera → `f_particles` source inlet, `f_vf_fluid` vecfield → field inlet, Field mode — particles drawn over the image as the flow carries them.
+
+**f_wavetable** ⚠
+1. Unpatched generator: no table inlet — the built-in table gives stripes with rotation → `f_vf_fieldmap` → `f_vf_advect`.
+2. Accumulate: a texture on the FM inlet becomes the integrated rate of a per-pixel phase (`leak` pulls it back, `reset` restarts); `f_ks` luma as that texture is a natural try (inferred, not looked at).
+
+**f_lfo**
+1. Float outlet → a control message to any module dial in place of `vs_lfo` (frame-rate independent: elapsed time, clamped to 250 ms per tick).
+2. The 1x1 texture outlet → a modulation inlet that expects a texture, with `depth`, `offset` and `curve` set on the LFO rather than on each destination.
 
 ## Discrete-item generators
 
@@ -230,6 +264,10 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 1. Kaleidoscope of the web: `f_wc` RGB → `f_ngon` (n = 8) → `f_vf_glow` inlet 0, `f_vf_vortex` on inlet 1 — the form-constant web symmetrized and bloomed.
 2. Folded tensor hatching: `f_tf_hatch` marks → `f_ngon` → `f_stereo` — hatching mirrors into n-fold symmetry, rendered as a disk.
 
+**f_poincare**
+1. Texture into a tiling: `f_quasi` out1 → `f_poincare` (Whole, a {p,q} with 1/p + 1/q < 1/2) — a quasicrystal folded into a hyperbolic tiling.
+2. Moving camera: live camera → `f_poincare` Sliver mode, `cam_x`, `cam_y` and `rot` driven by `f_lfo` — the kaleidoscope drifts across the disk.
+
 ## Color / tone
 
 **f_channel_grader**
@@ -247,6 +285,26 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 **f_tone_curve**
 1. Pulse conditioning: camera → `f_tone_curve` (crushed shadows) → `f_wc` pulse inlet (1) — dark frames stop pulsing the Wilson-Cowan web entirely; the web rests between bright beats.
 2. Luma-band field: camera → `f_tone_curve` (crushed shadows, Falloff raised) → `f_vf_fieldmap` → `f_vf_advect` inlet 1, with a source on inlet 0 — only the mids' and highlights' gradient advects; shadows stall the flow. At Falloff 0 the jump at `low_mid` is a hard edge, likely the strongest gradient in the frame.
+
+**f_crossover**
+1. EQ for pictures: camera → `f_crossover` in EQ mix, mid gain up — local contrast without touching the broad tones or the finest grain.
+2. Smooth scalar for a gradient: the low band outlet (signed float32) → `f_vf_fieldmap` → `f_vf_advect` — the fine detail is gone so the gradient field is calm (inferred; mind the signed range).
+
+**f_dynamics**
+1. Ducking: camera → `f_dynamics` Compressor, `f_ks` luma on the sidechain inlet — the sidechain, not the picture, is the detector.
+2. Slew: camera → `f_dynamics` Slew with attack and release in ms — trails and slow fades per pixel; the level and gate outlets are the detector's own signals.
+
+**f_halftone**
+1. Spot-color print: `f_separate` plates 1-3 → `f_halftone` in Plates mode — one screen per plate at its own angle, plate outlets gray or color.
+2. Straight screen: camera → `f_halftone` in Channels mode with Bayer or Blue marks — a dither look from one module.
+
+**f_separate**
+1. Plates out: `f_separate` plates 1-3 → `f_halftone` (Plates mode).
+2. Composite into ink: `f_separate` composite → `f_vf_erode` picture inlet — the separated colors become the pigment that pools.
+
+**f_vf_erode**
+1. Pooling ink: picture → `f_vf_erode`, `f_ks` luma as the terrain, `f_vf_lbm` velocity as the vecfield — pigment gathers in the low places and is pushed along.
+2. Thickness as a signal: outlet 2 (thickness) → `f_vf_fieldmap` → `f_vf_streak` — streaks follow where the ink is deep.
 
 ## ∇ Fields (producers)
 
@@ -324,6 +382,10 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 1. Depth for stereogram: `f_vf_potential` scalar → `f_sirds` depth — flow topology as stereogram relief.
 2. Isoline stipple: `f_vf_potential` scalar → `f_stipple` processor mode — stipple density tracks the potential isolines rather than the source image.
 
+**f_vf_resonate**
+1. Rippling edges along a flow: camera source + `f_vf_flow` vecfield → `f_vf_resonate` (Resonant) — edges shed fading ripples in the flow's direction.
+2. No field: leave the vecfield inlet empty and set `angle`, Comb mode — fading echoes along one uniform direction; the signed layer outlet gives the ripples alone.
+
 ## T_ fields and effects
 
 **f_tf_tensormap**
@@ -362,6 +424,14 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 
 **f_tf_axisflow** — see T_ fields/effects above; both its modes are exercised there.
 
+**f_vf_stamp**
+1. Ink and a push: stamp texture + held press → `f_vf_stamp` ink → `f_vf_advect` source, impulse vecfield → `f_vf_fluid` force — a shape is injected and then flows.
+2. Radial or swirl impulse from the stamp's edge (no vecfield on inlet 1) → `f_vf_advect` only — a shape that bursts or spins outward.
+
+**f_cores**
+1. Counts as control: `f_cgl` outlet 2 → `f_cores` count outlet → a module dial (scaled), bangs for events — more spirals, more of something.
+2. Signed overlay: `f_nematic`'s packed outlet → `f_cores` signed-marks outlet (plus in R, minus in G) — the two defect kinds in two colors over the pattern.
+
 ## Routing / mod
 
 **f_texrouter**
@@ -391,3 +461,7 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 2. f0 as control: gen~ out3 `f0_h` → scaled to `f_chladni` note messages — a new f0 every `stim_dur` re-tunes the plate; requires the band→note bridge noted above to be built.
 
 **f_chladni_audio** ⚠ unverified, protocol-stale — see its two flows in the Patterns section; both end at known-stale interfaces (`m0amp`…`m7amp` vs. `f_chladni`'s `note`/`amp`), so they need the band→note bridge before anything downstream is reachable.
+
+**f_a_purr** ⚠ (not heard in Max)
+1. Breath phase as a visual clock: `f_a_purr` outlet 2 (0-1 phase) → scaled into a dial message on a texture module — the picture breathes with the purr.
+2. Processed purr: `f_a_purr` audio → `f_a_decorrelate` — the generator through the processor sibling (both MSP, same domain).

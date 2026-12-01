@@ -2,7 +2,7 @@
 
 No `tasks.md` existed for this module before this maintenance pass
 (2026-10-09, `.specify/maintenance/SKILL.md`) — only `spec.md`/`plan.md`.
-Staying in `paused/`: a maintenance finding isn't itself a decision to
+Moved out of `paused/` to `.specify/f_vf_vorticity/` on 2026-11-30 (Matt: the module is shipped and unmarked in the README). Written while it was paused: a maintenance finding isn't itself a decision to
 resume. These tasks are what "resuming" would need to address first,
 not a resumption.
 
