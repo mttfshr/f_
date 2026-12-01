@@ -12,8 +12,10 @@ Writes to build/notebook_out/ (gitignored; regenerate any time):
     mirror/*.py         flat, importable bundle for Pyodide: the union of every cell's closure (adapter, mirrors,
                         tests/lib files, build/notebook/runtime files); see build/notebook/ and .specify/notebook/contract.md
     cells.json          cell id -> the cell's JSON (build/notebook/cells/<id>.json) plus generated `bundle` (flat file list)
-    dashboard.html      the DASHBOARD.html review view (build/generate_dashboard.py, regenerated here), with
-                        repo-relative links rewritten: public notes link into /f/, other paths become plain text
+    status.html         the DASHBOARD.html review view (build/generate_dashboard.py, regenerated here) as a body fragment
+                        for the site's /f/status page: no <style> or <script> (the site supplies both), header/nav/main
+                        renamed to divs, repo-relative links rewritten (public notes link into /f/, other paths become
+                        plain text)
 
 The site copies this directory at site build time (mattfisher.io: scripts/sync-f-notebook.mjs).
 
@@ -22,6 +24,7 @@ Usage:
     build/py.sh build/export_notebook.py --check    # exit 1 if a mirror file or cell source is missing
 """
 
+import html
 import json
 import re
 import shutil
@@ -199,7 +202,7 @@ def build():
     return entries
 
 
-def dashboard_html(entries):
+def dashboard_html(entries, cells):
     """Regenerate DASHBOARD.html and return it with repo-relative links made site-safe."""
     subprocess.run([str(REPO_ROOT / "build" / "py.sh"), str(REPO_ROOT / "build" / "generate_dashboard.py")],
                    cwd=REPO_ROOT, check=True, stdout=subprocess.DEVNULL)
@@ -218,7 +221,48 @@ def dashboard_html(entries):
             return f'<a href="/f/reference/{stem}.html">{label}</a>'
         return f'<span class="nolink" title="{href}">{label}</span>'
 
-    return re.sub(r'<a href="([^"]*)">(.*?)</a>', fix, text, flags=re.S)
+    text = re.sub(r'<a href="([^"]*)">(.*?)</a>', fix, text, flags=re.S)
+    return status_fragment(text, reference_pane(entries, cells))
+
+
+def reference_pane(entries, cells):
+    """A Reference tab for the status view: the reference notes the /f/ Mirrors list does not already link.
+    The Mirrors list links a module's reference note when a seen cell names it (same rule as the site's
+    f-cells loader: the cell's own `reference`, else its module); the rest, mostly the type contracts,
+    architecture notes and Vsynth notes, would otherwise have no way in from /f/."""
+    known = {e["slug"] for e in entries if e["kind"] == "reference"}
+    linked = set()
+    for c in cells.values():
+        if c.get("status") == "seen":
+            for x in (c.get("reference"), c.get("module")):
+                if x in known:
+                    linked.add(x)
+                    break
+    rows = []
+    for e in entries:
+        if e["kind"] != "reference" or e["slug"] in linked:
+            continue
+        badge = html.escape(e.get("status_emoji") or "")
+        rows.append(f'<tr><td><a href="/f/reference/{e["slug"]}.html">{html.escape(e["title"])}</a>'
+                    f'<div class=mut>{html.escape(e["summary"])}</div></td><td class=num>{badge}</td></tr>')
+    return ("<section class=pane id=reference><h2>Reference notes (%d) &mdash; not already linked from the module list</h2>"
+            "<table><tbody>%s</tbody></table></section>" % (len(rows), "".join(rows)))
+
+
+def status_fragment(text, reference=""):
+    """The dashboard document reduced to what sits inside the site's page: from <header> to </main>."""
+    a, b = text.index("<header>"), text.index("</main>") + len("</main>")
+    frag = text[a:b]
+    for old, new in (("<header>", "<div class=fs-head>"), ("</header>", "</div>"),
+                     ("<nav>", "<div class=fs-tabs>"), ("</nav>", "</div>"),
+                     ("<main>", "<div class=fs-main>"), ("</main>", "</div>"),
+                     ("<h1>f_ dashboard</h1>", ""),
+                     ("<button data-t=parked>Parked</button>", "<button data-t=parked>Parked</button><button data-t=reference>Reference</button>"),
+                     ("Rerun <code>build/py.sh build/generate_dashboard.py</code> to refresh.",
+                      "A snapshot, rebuilt each time the notebook is exported.")):
+        assert old in frag, old
+        frag = frag.replace(old, new)
+    return frag[:-len("</div>")] + reference + "</div>"
 
 
 def check():
@@ -258,7 +302,7 @@ def main():
         if p.name in names:
             shutil.copyfile(p, OUT / "mirror" / p.name)
     (OUT / "manifest.json").write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    (OUT / "dashboard.html").write_text(dashboard_html(entries), encoding="utf-8")
+    (OUT / "status.html").write_text(dashboard_html(entries, cells), encoding="utf-8")
     (OUT / "cells.json").write_text(json.dumps(cells, indent=1) + "\n", encoding="utf-8")
     nosum = [e["path"] for e in entries if not e["summary"]]
     print(f"{len(entries)} notes, {sum(1 for e in entries if e['status_emoji'])} with an emoji status, "
