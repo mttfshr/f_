@@ -1,12 +1,14 @@
 # HANDOFF
 
-## START HERE (2026-11-30, intro docs reviewed)
+## START HERE (2026-12-03, notebook chains and browser routes noted)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md` (one-page focus), `.specify/gates.md`. README.md is NOT required. Older entries and the pre-tidy block (2026-11-27, with the full narrative of every closed workstream) are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 **Closed, one line each (records in the module's `tasks.md`, detail in the archive):** `f_crossover` stable 2026-11-26 (auto-normalize parked, `P-crossover-autonorm`); `f_dynamics` stable (Phases 0 to 5, G8 target confirmed by Matt 2026-11-25, `.specify/stable/f_dynamics/tasks.md` T017); per-channel saturation in vecfield encoders (nine modules fixed, benched and looked at 2026-11-16; `f_vf_vortex` and `f_vf_vorticity` left alone on purpose); audio archetypes A to D built 2026-11-16 (Matt's Max checks still owed, below); `f_halftone`, `f_vf_erode`, `f_separate`, `f_poincare`, `f_util_vary` stable; skill evals closed 2026-11-15; `f_vf_optical_flow` renamed `f_vf_lk` 2026-11-22 (Recipes menu off, `RECIPES = []`).
 
 ### In progress (one line each: where it stopped, next step)
+
+**Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 
 **`f_particles` (built, nearly closed; the demo row in the README says rebuilt offline and not opened in Max, which differs from the Part 2b note below, so Matt's call which is current):** (`.specify/f_particles/`; module `src/f_particles/`; menu entry provisional). Built, benched on the GPU, looked at live by Matt (2026-11-29): panel (dials and Reset on top, Push in the title bar, two numbox rows), inlet 0 dual-mode and the field inlet through `vs_inState` (both PASSED his look), defaults confirmed (Inertia 0.85, Ease 0.1, Gain 1, Size 1). Costs at 1080p, 262k particles, Descend: update 0.19 ms, scatter at most 1.67, composite 0.33 at Size 1 (sum about 2.2 ms; Size 4 about 4.8 inferred, its bench timed out twice). Contract bench 2/2 on the final wiring (`tests/logs/20261129-222948-bench.log`). Phase 3 DONE: reference doc, helpfile and `f_demo_particles` written; preflight Part 1 9 ok, Part 2a reviewed (Claude, fresh context), Part 2b passed (Matt, live, 2026-11-29: helpfile, demo with two instances, no new console lines). **Open, not blocking:** the menu entry is provisional (`G-menu`); two decisions from Matt 2026-11-29: ignore the Size 4 composite measurement, the name is final, and the seed loader's `static` mechanism counts as verified. Gate `P-cores-particles`. Also done this session: `f_cores` closed (count merged in, helpfile and doc reviewed, benches live 7/7, 5/5, 2/2; item 3 of `ideas/cores_next_steps.md`), the `f_peaks` spike run and PARKED (`ideas/f_peaks_spike.md`, `P-cores-sibling-reader`; droplets are flat-topped blobs, not peaks; `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`). Lessons recorded: a codebox COMMENT that mentions `outN` breaks the compile (`.claude/local/jit-gen-codebox.md`); the builder moves support pix ids from obj-50 to after the widgets from 10 controls up (the raw layer computes them).
 
@@ -42,13 +44,9 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-11-27: pattern-generator, phenomena, media-artifact and axes notes, docs only (commits ebf7870, 395a1c0, 1d9a589, and this session's)
+## 2026-12-03: notebook chains and browser routes, ideas note only
 
-- **Discussed with Matt:** what could sit near `f_ks` as a demo-source generator; then optics, media artifacts and a lens of eight axes, always as prompts, never rules. Matt's taste (saved to memory): avoid effects that look like ready-made Instagram filters.
-- **Written (Claude, offline, docs only):** `ideas/{f_cgl,f_nematic,f_solver_outlets,phenomena_survey,media_artifacts_map,axes_of_investigation}.md`, `docs/f-reference/pattern_formation_orientation.md`, rows in `ideas/INDEX.md` and `docs/INDEX.md`, an addendum in `docs/max-reference/jit_fx_vs_ideas.md`, gate row `P-pattern-gen`, plan item 12.
-- **Checked:** the GL equation and the Benjamin-Feir threshold against the Wikipedia page (fetched 2026-11-27); jit.fx against `jit_fx.md` (offline docs, not Max). **Not checked:** every regime claim and "KS is the phase limit of CGLE" (memory); the other equation forms (KS, Swift-Hohenberg, Gray-Scott); overlap with `docs/vsynth-reference/`.
-- **Found:** jit.fx ships `crt`, `vhs`, `bitcrush` and `grain`; my first overlap list missed them and the media map was corrected. `f_nematic` would be the first emergent tensor source (the `f_tf_backlog` producers are derived or authored).
-- **Also:** committed Matt's `package/examples/f_demo_crossover.maxpat` and `f_demo_wavetable.maxpat` as a save checkpoint (1d9a589; not reviewed by Claude).
-- **Verified:** `tests/build/test_gates.py` 5/5 after the gate row, with Matt's go (`tests/logs/20261127-104027-offline.log`). No other test run. Nothing built, benched or looked at in Max.
-- **Noticed, not changed:** `.specify/f_ks/tasks.md` T040 is unticked while `docs/f-reference/f_ks.md` exists (not opened); the START HERE wavetable lines were stale (corrected above).
-- **Owed / next (Matt decides):** see Candidates and plan Owed (a CGL spike, an `f_nematic` spike, or neither).
+- **Written (Claude):** `ideas/notebook_chains.md` (multi-mirror chains; JS library routes; Hydra and Gibber import; a small JS runtime), `ideas/notebook_chains_spike.py`, index row, a line on gate `P-web-shim`.
+- **Observed (Claude, offline, native Python):** `f_vf_fluid` into `f_particles` runs, about 54 ms per frame at a 256² field and 16 ms at 128². The saved spike script has changed paths and was not rerun. No browser or Max check.
+- **Read, not run:** Hydra and Gibber loading mechanisms (docs and source, through a web-fetch subagent).
+- **Not run:** `tests/build/test_gates.py` (needs Matt's go).

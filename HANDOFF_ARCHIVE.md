@@ -3,6 +3,17 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit b170fa1).
 
 
+## 2026-11-27: pattern-generator, phenomena, media-artifact and axes notes, docs only (commits ebf7870, 395a1c0, 1d9a589, and this session's)
+
+- **Discussed with Matt:** what could sit near `f_ks` as a demo-source generator; then optics, media artifacts and a lens of eight axes, always as prompts, never rules. Matt's taste (saved to memory): avoid effects that look like ready-made Instagram filters.
+- **Written (Claude, offline, docs only):** `ideas/{f_cgl,f_nematic,f_solver_outlets,phenomena_survey,media_artifacts_map,axes_of_investigation}.md`, `docs/f-reference/pattern_formation_orientation.md`, rows in `ideas/INDEX.md` and `docs/INDEX.md`, an addendum in `docs/max-reference/jit_fx_vs_ideas.md`, gate row `P-pattern-gen`, plan item 12.
+- **Checked:** the GL equation and the Benjamin-Feir threshold against the Wikipedia page (fetched 2026-11-27); jit.fx against `jit_fx.md` (offline docs, not Max). **Not checked:** every regime claim and "KS is the phase limit of CGLE" (memory); the other equation forms (KS, Swift-Hohenberg, Gray-Scott); overlap with `docs/vsynth-reference/`.
+- **Found:** jit.fx ships `crt`, `vhs`, `bitcrush` and `grain`; my first overlap list missed them and the media map was corrected. `f_nematic` would be the first emergent tensor source (the `f_tf_backlog` producers are derived or authored).
+- **Also:** committed Matt's `package/examples/f_demo_crossover.maxpat` and `f_demo_wavetable.maxpat` as a save checkpoint (1d9a589; not reviewed by Claude).
+- **Verified:** `tests/build/test_gates.py` 5/5 after the gate row, with Matt's go (`tests/logs/20261127-104027-offline.log`). No other test run. Nothing built, benched or looked at in Max.
+- **Noticed, not changed:** `.specify/f_ks/tasks.md` T040 is unticked while `docs/f-reference/f_ks.md` exists (not opened); the START HERE wavetable lines were stale (corrected above).
+- **Owed / next (Matt decides):** see Candidates and plan Owed (a CGL spike, an `f_nematic` spike, or neither).
+
 ## 2026-11-27: START HERE block as it stood before the tidy (moved verbatim; narrative of closed workstreams)
 
 _Moved by the 2026-11-27 HANDOFF tidy. Statuses in this text are as of their own dates; the live block is in `HANDOFF.md`. Known stale in it: `f_wavetable` T085 was run (13/14), the G8 target for `f_dynamics` was confirmed (tasks.md T017), and every "not committed" note here is committed (git clean at dce91db)._

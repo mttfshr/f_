@@ -499,6 +499,11 @@ there, then the chapter-specific files for depth.
   FluCoMa's `onsetslice~`/`onsetfeature~`/`ampslice~`/`ampgate~`) with output
   types tabulated, for designing a routing-matrix message protocol around
   what these modules actually emit.
+- **[notebook_chains.md](notebook_chains.md)** 🟡 — Running several NumPy mirrors as one chain in the open notebook:
+  what is missing beyond single cells; `f_vf_fluid` into `f_particles` spike run offline 2026-12-03
+  ([notebook_chains_spike.py](notebook_chains_spike.py)), about 19 fps native at 256². Also routes to a browser JavaScript library from codebox and definition,
+  importing into Hydra or Gibber, and a small JavaScript runtime.
+  Nothing decided (`P-web-shim`).
 - **[walkthrough_and_capture.md](walkthrough_and_capture.md)** ⚪ — Public
   walkthrough of `f_` on mattfisher.io (authored "stops" rather than the
   current slideshow workbook) plus a proposed capture pipeline for recording
