@@ -502,7 +502,8 @@ there, then the chapter-specific files for depth.
 - **[notebook_chains.md](notebook_chains.md)** 🟡 — Running several NumPy mirrors as one chain in the open notebook:
   what is missing beyond single cells; `f_vf_fluid` into `f_particles` spike run offline 2026-12-03
   ([notebook_chains_spike.py](notebook_chains_spike.py)), about 19 fps native at 256². Also routes to a browser JavaScript library from codebox and definition,
-  importing into Hydra or Gibber, and a small JavaScript runtime.
+  importing into Hydra or Gibber, a small JavaScript runtime,
+  RNBO (audio only) and other targets (ISF first).
   Nothing decided (`P-web-shim`).
 - **[walkthrough_and_capture.md](walkthrough_and_capture.md)** ⚪ — Public
   walkthrough of `f_` on mattfisher.io (authored "stops" rather than the
@@ -704,14 +705,15 @@ placeholders.
   bridge (field → objects, objects → field, both, neither). Section A is written: reading emergent objects
   (phase and director defects, droplets, vortices) out of `f_cgl`, `f_nematic` and kin; nothing in the
   library does that yet. B to D are stubs. Concept only, 2026-11-28.
-- **[f_defects_spike.md](f_defects_spike.md)** 🔵 — (Became `f_cores`, renamed from `f_defects` 2026-11-29; built, stable, `.specify/stable/f_cores/`.) Spike plan: does a winding-number defect readout beat
+- **[f_defects_spike.md](f_defects_spike.md)** 🔵 — (Became `f_cores` (renamed from `f_defects` 2026-11-29), then `f_singularities` (2026-12-05); built, stable, `.specify/stable/f_singularities/`.) Spike plan: does a winding-number defect readout beat
   thresholding `|A|` (`f_cgl` spec D11) on `f_cgl` outlet 2? NumPy first, one pix stage second; three stop
   rules. All run 2026-11-28: detector exact on `f_cgl` and `f_nematic` (NumPy) and on a GPU pix stage; `|A|`
-  threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done (later done: `f_cores` was looked at live 2026-11-29, per plan.md).
-- **[f_peaks_spike.md](f_peaks_spike.md)** 🟡 — Spike (2026-11-29; tier 1 NumPy run, stop rule 2 triggered on `f_vf_ch`; **PARKED** by Matt as `P-cores-sibling-reader`, `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`): can local maxima and minima of a scalar field (`f_vf_ch` droplets, `f_cgl` amplitude) be read out as clean objects with a stable count? Sibling of `f_cores`; asks what a bare 3×3 test needs added (ties, prominence, blur) and whether the shared `f_cores` stages apply.
+  threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done (later done: `f_singularities` was looked at live 2026-11-29, per plan.md).
+- **[f_peaks_spike.md](f_peaks_spike.md)** 🟡 — Spike (2026-11-29; tier 1 NumPy run, stop rule 2 triggered on `f_vf_ch`; **PARKED** by Matt as `P-cores-sibling-reader`, `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`): can local maxima and minima of a scalar field (`f_vf_ch` droplets, `f_cgl` amplitude) be read out as clean objects with a stable count? Sibling of `f_singularities`; asks what a bare 3×3 test needs added (ties, prominence, blur) and whether the shared `f_singularities` stages apply.
 - **[f_particles_spike.md](f_particles_spike.md)** 🔵 — Spike (2026-11-29; NumPy tier and GPU path run, about 1.8 ms at 262k particles; **promoted to the module `f_particles`**, built, spec in `.specify/f_particles/`, gate `P-cores-particles`): can a persistent particle layer (position state in a float32 texture, pushed by a vecfield, drawn back as a density) run in a Vsynth chain? The Chladni-sand case; asks whether `f_chladni`'s outlets can give a node-seeking velocity, whether a texture advection already does the job, what the scatter costs (`f_caustic` is 21 to 23 ms), and how Jitter's own `jit.p.*` particle objects (CPU matrices, one constant force, no field lookup) compare.
 - **[f_cgl_spike.py](f_cgl_spike.py), [f_nematic_spike.py](f_nematic_spike.py)** 🧰 — The NumPy scripts behind the 2026-11-27 spike results in `f_cgl.md` and `f_nematic.md` (parked scripts, not notes; the tested mirrors are in `tests/modules/`).
-- **[cores_next_steps.md](cores_next_steps.md)** 🧰 — What follows `f_cores` (built, committed `ba67aa4`): five steps captured 2026-11-29: close out, a demo, a count and event outlet, a sibling reader for scalar fields, a particle layer. Items 1 to 3 done and the particle layer built as `f_particles`; the sibling reader is parked (`P-cores-sibling-reader`). Gate `G-cores-next` tracks it.
+- **[cores_next_steps.md](cores_next_steps.md)** 🧰 — What follows `f_singularities` (built, committed `ba67aa4`): five steps captured 2026-11-29: close out, a demo, a count and event outlet, a sibling reader for scalar fields, a particle layer. Items 1 to 3 done and the particle layer built as `f_particles`; the sibling reader is parked (`P-cores-sibling-reader`). Gate `G-cores-next` tracks it.
+- **[point_readers_downstream.md](point_readers_downstream.md)** ⚪ — Concept (2026-12-05, Claude offline, nothing run): what a point-reader like `f_singularities` can emit (marks, field, scalar, event, list, tracks) and ten ways to use it downstream; the first concrete case is cores to a force field with controllable curl and convergence (`f_singularities` out1 to a blur to `f_vf_fieldmap` `rotate`, a chain of existing modules to check), with a NumPy spike plan T1.1 to T1.5; shared traits across readers; boids as the objects-first case via the same density-to-force chain. Touches `G-cores-next`.
 - **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty, change-gating and
   band-pass for plain textures (`f_tf_smooth` is tensor-only). Check core Vsynth overlap
   first.

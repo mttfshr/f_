@@ -1,0 +1,62 @@
+// codebox_detect.gen -- f_singularities stage 1: the detector. Marks the plaquettes whose 2x2 loop winds.
+// Runs at RENDER resolution, so each core is ONE texel here; the next two stages spread it into a disc.
+// Mirror: tests/modules/singularities/singularities_mirror.py detect() (winding_xy, loop order first = 1).
+//
+// Input: inlet 1 = a signed 2-vector field, R,G = 0.5 + 0.5 * (x, y), zero = 0.5: the f_cgl vecfield outlet,
+// the f_nematic packed outlet, or any f_vecfield. It must be at the RENDER size (the f_ solvers' outlets are):
+// the loop steps one render texel, so a smaller input would be read at the wrong pitch.
+// Output: R = 1 where the loop winds +1, G = 1 where it winds -1, B = 0, A = 1.
+//
+// Loop order: this texel, the next column, the next row and column, the next row. That is counterclockwise in
+// array coordinates, the order of nematic_mirror.winding(), so a plus mark is a +1/2 defect on f_nematic (pinned
+// by tests/modules/singularities/test_singularities.py). The spike's scratch codebox walked the opposite order.
+//
+// No atan2 (f_cgl spec D12): the winding is counted as signed crossings of the positive real axis. An edge from
+// a to b counts +1 for a counterclockwise crossing (Im goes from <= 0 to > 0 with a positive cross product), -1 for
+// a clockwise one; half-open on Im, so an exact zero is a convention, not an error. A plaquette that holds an exact
+// zero VECTOR has no defined winding (see .specify/stable/f_singularities/tasks.md, Record).
+// Periodic: neighbor indices wrap. Non-finite components map to 0 (abs(x) < 1e30; NaN == NaN is TRUE on this GPU).
+//
+// Render size. NOT `dim`: a live jit.gl.pix cannot read its own size (dim reads 1 in a Vsynth chain). Vsynth
+// broadcasts it and the definition's render_dim feeds these two Params; nobody sets them by hand.
+// The function comes first: GenExpr rejects a function definition after any statement, Param declarations included.
+wedge(ar, ai, br, bi) {
+    cr = ar * bi - ai * br;
+    up = (ai <= 0) * (bi > 0) * (cr > 0);
+    dn = (bi <= 0) * (ai > 0) * (cr < 0);
+    return up - dn;
+}
+
+Param width(1920.0);
+Param height(1080.0);
+
+xa = floor(norm.x * width);
+ya = floor(norm.y * height);
+xb = wrap(xa + 1, 0, width);
+yb = wrap(ya + 1, 0, height);
+ua = (xa + 0.5) / width;
+ub = (xb + 0.5) / width;
+va = (ya + 0.5) / height;
+vb = (yb + 0.5) / height;
+
+re_a = (nearest(in1, vec(ua, va)).x - 0.5) * 2;
+im_a = (nearest(in1, vec(ua, va)).y - 0.5) * 2;
+re_b = (nearest(in1, vec(ub, va)).x - 0.5) * 2;
+im_b = (nearest(in1, vec(ub, va)).y - 0.5) * 2;
+re_c = (nearest(in1, vec(ub, vb)).x - 0.5) * 2;
+im_c = (nearest(in1, vec(ub, vb)).y - 0.5) * 2;
+re_d = (nearest(in1, vec(ua, vb)).x - 0.5) * 2;
+im_d = (nearest(in1, vec(ua, vb)).y - 0.5) * 2;
+
+re_a = switch(abs(re_a) < 1e30, re_a, 0);
+im_a = switch(abs(im_a) < 1e30, im_a, 0);
+re_b = switch(abs(re_b) < 1e30, re_b, 0);
+im_b = switch(abs(im_b) < 1e30, im_b, 0);
+re_c = switch(abs(re_c) < 1e30, re_c, 0);
+im_c = switch(abs(im_c) < 1e30, im_c, 0);
+re_d = switch(abs(re_d) < 1e30, re_d, 0);
+im_d = switch(abs(im_d) < 1e30, im_d, 0);
+
+w = wedge(re_a, im_a, re_b, im_b) + wedge(re_b, im_b, re_c, im_c) + wedge(re_c, im_c, re_d, im_d) + wedge(re_d, im_d, re_a, im_a);
+
+out1 = vec(switch(w > 0.5, 1, 0), switch(w < -0.5, 1, 0), 0, 1);

@@ -162,13 +162,13 @@
                     "lockeddragscroll": 0,
                     "lockedsize": 0,
                     "maxclass": "bpatcher",
-                    "name": "f_cores.maxpat",
+                    "name": "f_singularities.maxpat",
                     "numinlets": 1,
                     "numoutlets": 6,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "", "", "", "" ],
                     "patching_rect": [ 685.0, 169.0, 190.0, 120.0 ],
-                    "varname": "f_cores",
+                    "varname": "f_singularities",
                     "viewvisibility": 1
                 }
             },

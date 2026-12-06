@@ -1,0 +1,59 @@
+// codebox_shade.gen -- f_singularities stage 3: the exact distance to the nearest mark, the soft disc, the charge filter,
+// the two outlets and the bypass. Runs at RENDER resolution.
+// Mirror: tests/modules/singularities/singularities_mirror.py distance(), coverage() and chain().
+//
+// Input: inlet 1 = the horizontal-distance stage (R = nearest plus mark in this row, G = nearest minus mark).
+// Distance: the minimum over the rows within +-radius of sqrt(hdist^2 + dy^2), which is the exact Euclidean distance
+// to the nearest mark (a two-pass separable distance: exact inside the radius, and anything farther reads beyond it).
+// Disc: coverage 1 inside size * (1 - soft), 0 at and beyond size, a smoothstep between; soft 0 is a hard edge.
+//   size is a percent of the frame height, capped at 16 texels (spec D4).
+// charge: 0 Both, 1 Plus, 2 Minus (a menu; the value arrives as a float).
+// Output 1: the marks, white discs on black (R = G = B = the larger of the two coverages), A = 1: luma, shaped to feed
+// f_vf_stamp. Output 2: the signed marks, R = plus coverage, G = minus coverage, B = 0, A = 1.
+// bypass_gate = 1 gives the neutral on both: (0, 0, 0, 1) (spec D7), through bypass_mode "param", never native @bypass.
+Param size(1.0);
+Param soft(0.5);
+Param charge(0);
+Param bypass_gate(0);
+Param width(1920.0);
+Param height(1080.0);
+
+sz = min(size / 100 * height, 16);
+rad = ceil(sz);
+n_taps = 2 * rad + 1;
+
+xa = floor(norm.x * width);
+ya = floor(norm.y * height);
+ua = (xa + 0.5) / width;
+
+bp = 1000000;
+bm = 1000000;
+for (i = 0; i < n_taps; i += 1) {
+    dy = i - rad;
+    ys = wrap(ya + dy, 0, height);
+    vs = (ys + 0.5) / height;
+    hp = nearest(in1, vec(ua, vs)).x;
+    hm = nearest(in1, vec(ua, vs)).y;
+    bp = min(bp, hp * hp + dy * dy);
+    bm = min(bm, hm * hm + dy * dy);
+}
+dp = sqrt(bp);
+dm = sqrt(bm);
+
+e0 = sz * (1 - soft);
+band = max(sz - e0, 0.000001);
+tp = clamp((dp - e0) / band, 0, 1);
+tm = clamp((dm - e0) / band, 0, 1);
+cp = 1 - tp * tp * (3 - 2 * tp);
+cm = 1 - tm * tm * (3 - 2 * tm);
+
+ch = floor(charge + 0.5);
+use_p = switch(ch > 1.5, 0, 1);
+use_m = switch(ch > 0.5 && ch < 1.5, 0, 1);
+cp = cp * use_p;
+cm = cm * use_m;
+mk = max(cp, cm);
+kk = 1 - bypass_gate;
+
+out1 = vec(mk * kk, mk * kk, mk * kk, 1);
+out2 = vec(cp * kk, cm * kk, 0, 1);

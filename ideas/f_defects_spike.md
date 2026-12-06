@@ -1,6 +1,6 @@
 # f_defects_spike — does a winding-number readout beat thresholding |A| on f_cgl?
 
-_Renamed 2026-11-29: the module built from this spike is **`f_cores`** (was `f_defects`; Matt, chat). This note and the `tests/records/*defects*` files keep their historical names; module paths below that say `f_defects` or `modules/defects` are now `f_cores` and `modules/cores`._
+_Renamed 2026-11-29: the module built from this spike is **`f_cores`** (was `f_defects`; Matt, chat). This note and the `tests/records/*defects*` files keep their historical names; module paths below that say `f_defects` or `modules/defects` are now `f_cores` and `modules/cores`. Renamed again 2026-12-05 to `f_singularities` (Matt)._
 
 _Status: 🔵 spike plan, **all three offline and bench steps run 2026-11-28** (Claude, with Matt's go in chat; the
 bench was open): the `f_cgl` NumPy tier, the `f_nematic` NumPy tier, and the Max codebox tier. Results below.

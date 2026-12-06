@@ -31,7 +31,7 @@ inlet 0 (source + control) -> vs_inState -> composite
 
 ## Risks (known unknowns)
 
-- **State loop plus raw scene in one module:** each ingredient has a precedent (feedback in `f_vf_advect`, a raw scene in `f_caustic`, a pix output wired into raw boxes in `f_cores`); the combination is untried (T016).
+- **State loop plus raw scene in one module:** each ingredient has a precedent (feedback in `f_vf_advect`, a raw scene in `f_caustic`, a pix output wired into raw boxes in `f_singularities`); the combination is untried (T016).
 - **The scatter reads a state texture that is itself a feedback product**: vertex texture fetch through a `jit.gl.slab` was proven for a static texture only (T2.2 fed matrices, not a loop).
 - **The composite and the whole-frame cost are unmeasured**; the budget could be missed at 1080p by the sum.
 - **Descend depends on an unclamped scalar** (T015: the note-60 shortfall is `f_chladni`'s out3 clamp at gain 1; fine at gain 0.5 or lower).

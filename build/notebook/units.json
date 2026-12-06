@@ -48,10 +48,10 @@
   "cls": "S",
   "size": 256,
   "inputs": "none (runs the cgl mirror as its source)",
-  "hint": "Entry: chain(tex, size_pct, soft, charge) and detect; cores_count_mirror.count for info(). Needs a complex field texture (R,G = re,im): produce it by stepping cgl_mirror inside the adapter.",
+  "hint": "Entry: chain(tex, size_pct, soft, charge) and detect; singularities_count_mirror.count for info(). Needs a complex field texture (R,G = re,im): produce it by stepping cgl_mirror inside the adapter.",
   "mirrors": [
-   "cores/cores_mirror.py",
-   "cores/cores_count_mirror.py",
+   "singularities/singularities_mirror.py",
+   "singularities/singularities_count_mirror.py",
    "cgl/cgl_mirror.py"
   ]
  },

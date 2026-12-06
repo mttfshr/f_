@@ -1,0 +1,33 @@
+// codebox_sum.gen -- f_singularities count stages s1 to s4: one block-sum reduction stage (the same code in all four).
+// Output texel (ox, oy) is the SUM of the 8 by 8 input block that starts at (8 ox, 8 oy); reads past the input edge
+// count as 0. A sum, never an average, so a count of 0 and 1 marks is an exact integer at any frame size
+// (float32 is exact up to 2^24). Four stages cover frames up to 4096 on a side: 4096 > 512 > 64 > 8 > 1.
+// Mirror: tests/modules/singularities/singularities_count_mirror.py block_sum() with k = 8.
+//
+// Input: inlet 1 = the previous stage. Stage s1 reads the detector (R = plus marks, G = minus marks); every later
+// stage reads R only, because s1 writes G = 0. Reading R + G in every stage lets one file serve all four.
+// Output: R = the block sum, G = 0, B = 0, A = 1.
+//
+// Sizes. NOT `dim`: a live jit.gl.pix cannot read its own size (dim reads 1 in a Vsynth chain). The patcher turns
+// Vsynth's render-size broadcast into these four Params per stage (in = the previous stage's size, out = this
+// stage's size = ceil(in / 8)) and into the stage's own @dim; nobody sets them by hand. The defaults are the 256 x 256
+// ladder for stage s1 and are replaced on the first size message.
+Param in_w(256.0);
+Param in_h(256.0);
+Param out_w(32.0);
+Param out_h(32.0);
+
+ox = floor(norm.x * out_w);
+oy = floor(norm.y * out_h);
+acc = 0;
+for (j = 0; j < 8; j += 1) {
+    yy = oy * 8 + j;
+    for (i = 0; i < 8; i += 1) {
+        xx = ox * 8 + i;
+        inside = (xx < in_w) * (yy < in_h);
+        u = (min(xx, in_w - 1) + 0.5) / in_w;
+        v = (min(yy, in_h - 1) + 0.5) / in_h;
+        acc = acc + inside * (nearest(in1, vec(u, v)).x + nearest(in1, vec(u, v)).y);
+    }
+}
+out1 = vec(acc, 0, 0, 1);

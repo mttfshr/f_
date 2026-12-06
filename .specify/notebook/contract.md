@@ -49,7 +49,7 @@ Frame contract: the runtime calls `step` (if defined) then `render` once per dis
 
 **Why one `ctx` and not `init(params, seed)` / `step(state, params, t)` positional signatures:** every added input (a field, a second image, an event) would otherwise change three signatures across 45 files. A single object keeps the worker brief to four function names.
 
-**Mirror imports.** `gpu_sim`, `dft_mirror`, `paths` come from `tests/lib/`; a few mirrors import a sibling mirror (`vf_ch_mirror` imports `fluid_mirror`; `cores_count_mirror` imports `cores_mirror`), which the closure walk handles. Name collisions in the flat bundle: none seen among the file names listed; the export fails loudly if two files of one name appear.
+**Mirror imports.** `gpu_sim`, `dft_mirror`, `paths` come from `tests/lib/`; a few mirrors import a sibling mirror (`vf_ch_mirror` imports `fluid_mirror`; `singularities_count_mirror` imports `singularities_mirror`), which the closure walk handles. Name collisions in the flat bundle: none seen among the file names listed; the export fails loudly if two files of one name appear.
 
 ## 3. cells.json schema (one JSON file per cell, merged by the export)
 
@@ -108,7 +108,7 @@ Classes: **S** time-stepping simulation or generator with state; **F** feedback 
 | `vf_lbm` | S | `equilibrium`, `pack`, `lbm_step(planes, mask, omega, U0, gain)`, `encode` | 3 RGBA planes; mask | 128 | No init function seen: adapter builds it from `equilibrium` + `pack`; mask = a disc obstacle. Blow-up risk at high `U0` (inferred) |
 | `wave_field` | S | `new_state`, `struck_state`, `wave_frame(state, p, force_tex, strike, lfo_tex) -> (state, luma, vec)` | state; optional force; `strike` | 256 | Button `strike`. Natural first cell with a button |
 | `particles` | S | `step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, ...)` | state `(n,n,4)` R,G = position, B,A = velocity; `vecfield` or `scalar` field | 128 (nstate = 128² = 16k points) | **The mirror has no render**: the composite is a GPU stage, so the adapter must splat points itself (`np.add.at`). That splat is not tested math; label it on the page |
-| `cores` | S | `chain(tex, size_pct, soft, charge)`, `detect`, + `cores_count_mirror.count` | needs a complex field texture (R, G = re, im) | 256 | Cell runs the `cgl` mirror inside the adapter as its source (closure adds cgl). `cores_count` becomes the `info()` readout (marks plus/minus). No separate `cores_count` cell |
+| `cores` | S | `chain(tex, size_pct, soft, charge)`, `detect`, + `singularities_count_mirror.count` | needs a complex field texture (R, G = re, im) | 256 | Cell runs the `cgl` mirror inside the adapter as its source (closure adds cgl). `singularities_count` becomes the `info()` readout (marks plus/minus). No separate `singularities_count` cell |
 | `vf_erode` | S | `new_state`, `load(st, img)`, `feed`, `step(st, terrain, field, **kw)`, `run`, `enc(st, picture)` | dict-like state; picture + optional terrain/field | 128 | `load` on reset from the `image` source; several steps per frame. Cost unknown |
 | `wc` | S | `wc_parity_mirror`: `seed_state`, `module_frame(state, frameno, rate, ...)`, `encode_mode`; `wc_steadyweb_mirror`: `fc_frame(state, P)`, `encode` | state `(n,n,4)` | 128 | **Two mirrors, one module name.** Which one is "the module" is a decision (Question 6). `blur_pass` radius kernels: cost risk. Worker reads `docs/f-reference/f_wc.md` first |
 | `cmap` | F | `frame(prev, src, n, w, decay, inject, bounds, sampler)`, `offset(f, ...)`, `run_temporal` | prev `(n,n,4)`; `image` (`moving`) | 256 | `w` path from `offset(f, rate, angle, radius, sweep)` driven by `ctx.t`. Mirror default dtype float64: pass float32 |
@@ -153,7 +153,7 @@ Classes: **S** time-stepping simulation or generator with state; **F** feedback 
 | `stipple` | X | none (`test_stipple_static.py`) | n/a | n/a | No mirror |
 | `weave` | X | none (`test_weave_static.py`) | n/a | n/a | No mirror |
 | `vf_encode_limit` | X | none (bench only) | n/a | n/a | No mirror |
-| `cores_count` | X | folded into `cores` | n/a | n/a | Mirror lives in `tests/modules/cores/`; the count is `cores`' `info()` |
+| `singularities_count` | X | folded into `cores` | n/a | n/a | Mirror lives in `tests/modules/singularities/`; the count is `cores`' `info()` |
 
 Totals (by my read of the table): **S 11, F 6, G 6, P 24 = 47 cells** (cgl and ks are the two proofs, so 45 for the fanout), 7 directories X. Counted from the AST dump, not from the tests.
 
@@ -253,7 +253,7 @@ Both proofs run through `check_cell.py` native and `--pyodide` before any fanout
 | 4 | yes, not a hard limit | 60 ms native is a flag, not a fail: over-budget cells get a warning and a `slow` label (no `slow_ok` gate). |
 | 5 | synthetic | No upload in version 1. |
 | 6 | don't know | Default: the worker reads `docs/f-reference/f_wc.md` and picks the mirror that matches the shipped module, saying why in `notes.md`; Matt sees it on the sheet. |
-| 7 | yes | `vf_seeds`, `f_lfo`, `f_util_vary`, `stipple`, `weave`, `vf_encode_limit` get no cell; `cores_count` folds into `cores`. |
+| 7 | yes | `vf_seeds`, `f_lfo`, `f_util_vary`, `stipple`, `weave`, `vf_encode_limit` get no cell; `singularities_count` folds into `cores`. |
 | 8 | accept | `particles` splat in the adapter, labeled untested. |
 | 9 | don't know | Recommendation: one worker per mirror (45), report-only, the model Matt's omp already defaults to; Claude states run count, model and token estimate (inferred) when item 4 starts. |
 | 10 | yes | The `P-web-shim` rewrite and the `web_notebook/tasks.md` Phase 2 entry are authorized for the commit. |

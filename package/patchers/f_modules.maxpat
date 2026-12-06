@@ -1478,9 +1478,9 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Axis Flow \u2207 \u24c9",
-                                "Cores \u2207",
                                 "Fieldmap \u2207",
                                 "Potential \u2207",
+                                "Singularities \u2207",
                                 "Split \u2207",
                                 "Stamp \u2207"
                             ],
@@ -1521,9 +1521,9 @@
                         "valueof": {
                             "parameter_enum": [
                                 "tf_axisflow",
-                                "cores",
                                 "vf_fieldmap",
                                 "vf_potential",
+                                "singularities",
                                 "vf_split",
                                 "vf_stamp"
                             ],

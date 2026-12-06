@@ -224,9 +224,9 @@ the starting list; it would be written as its own section after A is settled.
    module? A stage per module would multiply cost; a shared reader needs a shared input contract
    (`f_cgl` outlet 2 is an `A` vecfield; `f_nematic` gives tensors). Evidence from `f_defects_spike.md`:
    the identical detector worked on both with no per-source change (packed tensor R, G is already the
-   angle-doubled field), which favors one shared reader. **Answered 2026-11-29: yes.** `f_cores` is that shared reader and
-   reads `f_cgl`, `f_nematic` and any vecfield through one contract (`docs/f-reference/f_cores.md`).
-2. **Marks only, or count and marks?** *(Partly answered 2026-11-29.)* `f_cores` v1 ships marks only
+   angle-doubled field), which favors one shared reader. **Answered 2026-11-29: yes.** `f_singularities` is that shared reader and
+   reads `f_cgl`, `f_nematic` and any vecfield through one contract (`docs/f-reference/f_singularities.md`).
+2. **Marks only, or count and marks?** *(Partly answered 2026-11-29.)* `f_singularities` v1 ships marks only
    (two texture outlets); a count is the next module-sized step (`cores_next_steps.md` item 3), and
    the spike found the count differs by regime, so it is worth having as a control signal.
 3. **Tracking: needed or not?** *(Not needed so far.)* Nothing built or looked at needed defect

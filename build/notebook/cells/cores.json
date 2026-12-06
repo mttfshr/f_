@@ -1,7 +1,7 @@
 {
   "id": "cores",
-  "title": "f_cores: defect cores of a spinning field (NumPy mirror)",
-  "module": "f_cores",
+  "title": "f_singularities: defect cores of a spinning field (NumPy mirror)",
+  "module": "f_singularities",
   "class": "S",
   "adapter": "cores.py",
   "size": 192,
@@ -17,7 +17,7 @@
   },
   "fixed": {"L": 200.0},
   "reseed": true,
-  "reference": "f_cores",
+  "reference": "f_singularities",
   "blurb": "Finds the center of each swirl in a simulated Complex Ginzburg-Landau field and puts a dot on it.",
   "controls": [
     "`mark size` sets the radius of each dot as a percent of the frame height (it stops growing past 16 texels, as in the module).",

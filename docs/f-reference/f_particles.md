@@ -79,7 +79,7 @@ Internal, never set by hand: `fw`, `fh` (render size), `rphase`, `roff`, `reset_
 - **Capture memory.** A render-size float32 capture is about 133 MB at 3840 x 2160 (inferred from size, not measured).
 - **Two instances in one patch:** not checked.
 - **Seed loader:** it uses the builder's `static` mechanism (a texture read from a shipped file at load); it worked in the benches and live, and Matt called it verified (2026-11-29).
-- **No identity or events:** no per-particle color or age, no collisions, no count outlet (that is `f_cores`), positions wrap.
+- **No identity or events:** no per-particle color or age, no collisions, no count outlet (that is `f_singularities`), positions wrap.
 - **Cost, 1920 x 1080, 262,144 particles, converged, Descend** (ms per frame; amplified method, upper bounds where marked): update 0.19 (Field 0.04; 0.75 at 1,048,576), scatter at most 1.67 (1024 capture 1.68, uniform at most 1.12), composite 0.04 / 0.33 / 0.91 / 1.75 at Size 0 / 1 / 2 / 3; Size 4 was not measured (the job times out; Matt: ignore it, 2026-11-29). Sum about 2.2 at Size 1 and 3.6 at Size 3 (SC-004 budget 4 ms). Logs in tasks.md "Cost at a render-size capture".
 
 ---
@@ -94,7 +94,7 @@ Internal, never set by hand: `fw`, `fh` (render size), `rphase`, `roff`, `reset_
 
 ## Related
 
-`f_chladni` (outlet 2, its third, into inlet 1, Descend), `f_vf_fluid` (a flow for Field), `f_caustic` (the scatter and composite contract this follows), `f_cores` (marks the swirl centers a flow produces), `f_vf_stamp`. `ideas/f_particles_spike.md` (the evidence), `ideas/field_object_bridge.md` (why).
+`f_chladni` (outlet 2, its third, into inlet 1, Descend), `f_vf_fluid` (a flow for Field), `f_caustic` (the scatter and composite contract this follows), `f_singularities` (marks the swirl centers a flow produces), `f_vf_stamp`. `ideas/f_particles_spike.md` (the evidence), `ideas/field_object_bridge.md` (why).
 
 ---
 

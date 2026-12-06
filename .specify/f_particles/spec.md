@@ -31,11 +31,11 @@ _Origin: `ideas/field_object_bridge.md` section B ("objects into fields"), `idea
 - **A constant-speed step does not jitter at the nodes** (on-line particles stall, mean step under 0.01 texel); a speed taper gives a sharper line (median distance 0.5 to 0.2 texel at note 60) and is a Phase 2 tuning option.
 - **Random source:** `jit.noise` has a `seed` attribute but its float32 range is not documented; a shipped deterministic seed asset (shuffled jittered grid, the `f_bluenoise64.jxf` / `static` mod-inlet precedent of `f_halftone`) avoids the question; respawn from it at a frame-dependent offset is uniform and uncorrelated (chi-square 245 for 255 degrees of freedom).
 - **Composite read:** `f_caustic`'s `codebox_sheets.gen` confirms the contract of FR-007 (curve `(v / (1 + v)) ^ expo`, `gain` times 2, `mix_pct`, `bypass_gate` on both outlets).
-- **Builder:** feedback loop (`f_vf_advect`), raw GL scene (`f_caustic`) and pix-output-to-raw-box lines (`f_cores`) each have a precedent; the combination is untried.
+- **Builder:** feedback loop (`f_vf_advect`), raw GL scene (`f_caustic`) and pix-output-to-raw-box lines (`f_singularities`) each have a precedent; the combination is untried.
 
 ### Decided in Phase 0 (each is a gate in `tasks.md`; Claude's recommendation is stated, Matt decides)
 
-- **D1 Name.** Recommend `f_particles` as the working name (plain words; no physics terms, the lesson of `f_cores`). Alternatives: `f_sand` (Chladni-only), `f_scatter_layer`.
+- **D1 Name.** Recommend `f_particles` as the working name (plain words; no physics terms, the lesson of `f_singularities`). Alternatives: `f_sand` (Chladni-only), `f_scatter_layer`.
 - **D2 Inlets and push modes.** Recommend two inlets as `f_caustic` has: inlet 0 = the source texture plus control (optional, via `vs_inState`), inlet 1 = the field, with **one `Push` menu**: **Field** (the field is a vecfield; velocity is its decoded R, G times `speed`) and **Descend** (the field is a scalar in R; velocity is minus the normalized gradient of R, three taps per axis, times `speed`). The headline Chladni case needs Descend (patch `f_chladni` out3 into inlet 1); tracers in a flow use Field (patch `f_vf_fluid` out). Alternative: Field only, with an upstream recipe for the sand; rejected because the signless vecfield (`f_chladni` out2) fails.
 - **D3 The sand velocity.** Recommend the layer-side gradient of the scalar (Descend), no change to `f_chladni` in v1. A sign-carrying outlet on `f_chladni` would reach 98 to 100% instead of 88 to 100% but changes a shipped module; revisit only if Descend underperforms live. First work: understand the note-60 shortfall (T015).
 - **D4 Particle count.** Recommend a fixed 512 x 512 state (262,144 particles), the size the measurements say fits the budget. A `Particles` menu (65k, 262k, 1M) is a later option: it is a state rebuild and 1M converged was not measured.
@@ -44,7 +44,7 @@ _Origin: `ideas/field_object_bridge.md` section B ("objects into fields"), `idea
 - **D7 Composite and outlets.** Recommend `f_caustic`'s contract: out0 = composite (source plus density through an exposure curve, `mix_pct`), out1 = the density layer alone; `gain`, `expo` (curve exponent, default 0.7), `mix_pct`, bypass a `bypass_gate` Param. Density is a count per pixel, so the curve matters (the converged state piles thousands of particles on one pixel). Defaults to tune live.
 - **D8 Unconnected field.** Recommend `f_caustic`'s rule: an unconnected field inlet is silent (out0 = the source, out1 = black), not a misleading uniform sprinkle.
 - **D9 Menu category.** Held by `G-menu`; decide at Phase 3 (not a build blocker).
-- **D10 Scope exclusions for v1 (REVERSED for size by Matt, 2026-11-29: a Size control, composite dilation, crisp; tasks T034).** Recommend: no per-particle color or age effects, no collisions, no particle count or event outlets (that is `f_cores`' count idea, a different readout), no `edge` modes (positions wrap), no live count, no 3-D.
+- **D10 Scope exclusions for v1 (REVERSED for size by Matt, 2026-11-29: a Size control, composite dilation, crisp; tasks T034).** Recommend: no per-particle color or age effects, no collisions, no particle count or event outlets (that is `f_singularities`' count idea, a different readout), no `edge` modes (positions wrap), no live count, no 3-D.
 
 ## User Stories
 
@@ -85,7 +85,7 @@ out1 (the density layer) feeds a mask, a displacement or another module; it is a
 - **FR-008** Bypass is a `Param bypass_gate` mixing both outlets to the source last; `BYPASS_EXPECT` states it.
 - **FR-009** An unconnected field inlet is silent (D8).
 - **FR-010** Every stage and the scene is `#0`-scoped so two instances do not collide (`f_caustic` precedent; two instances were not checked live there either).
-- **FR-011** No stage reads `dim`; sizes arrive as Params from the render-size broadcast as in `f_cores` (`render_dim`).
+- **FR-011** No stage reads `dim`; sizes arrive as Params from the render-size broadcast as in `f_singularities` (`render_dim`).
 - **FR-012** Deterministic: given the seed texture, `reset` then N frames gives the same positions (to float32 arithmetic), so a bench can compare with a mirror.
 
 ## Edge Cases
@@ -111,7 +111,7 @@ out1 (the density layer) feeds a mask, a displacement or another module; it is a
 
 ## Out of Scope (v1)
 
-Per-particle identity or tracking; counts and events (a different readout, `f_cores`); collisions or particle interaction; color per particle; a live particle-count control; 3-D; the CPU Jitter chain (T2.3 not run); a sign-carrying outlet on `f_chladni`.
+Per-particle identity or tracking; counts and events (a different readout, `f_singularities`); collisions or particle interaction; color per particle; a live particle-count control; 3-D; the CPU Jitter chain (T2.3 not run); a sign-carrying outlet on `f_chladni`.
 
 ## Key Entities
 

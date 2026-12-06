@@ -129,7 +129,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_cores` | Marks swirl centers of a vecfield with dots and counts them as control signals; count seen live once only |
+| `f_singularities` | Marks swirl centers of a vecfield with dots and counts them as control signals; count seen live once only |
 | `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |
 | `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
 | `f_vf_potential` | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets |
@@ -177,8 +177,8 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_caustic2 | untriaged | | yes | f_caustic, f_ngon, f_vf_fieldmap, f_vf_fluid, f_vf_prism | |
 | demo_ch | untriaged | | yes | f_ks, f_stipple, f_vf_advect, f_vf_ch, f_vf_fieldmap, f_vf_fluid | |
 | demo_chladni | untriaged | | yes | f_chladni, f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow | |
-| demo_cores_count | polishing | 2026-11-29 | no | f_cores, f_nematic | Matt, live: count and bangs move, debounce works; stale `rate_ms` entry in its parameters block (re-save from Max); no presets |
-| demo_cores | untriaged | 2026-11-29 | no | f_cores, f_nematic, f_vf_advect, f_vf_fluid, f_vf_stamp | built offline 2026-11-29 (Claude); Matt, live: "the patch works great"; no presets |
+| demo_singularities_count | polishing | 2026-11-29 | no | f_singularities, f_nematic | Matt, live: count and bangs move, debounce works; stale `rate_ms` entry in its parameters block (re-save from Max); no presets |
+| demo_singularities | untriaged | 2026-11-29 | no | f_singularities, f_nematic, f_vf_advect, f_vf_fluid, f_vf_stamp | built offline 2026-11-29 (Claude); Matt, live: "the patch works great"; no presets |
 | demo_erode | untriaged | | yes | f_grain, f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_erode, f_vf_lbm | |
 | demo_fluid | untriaged | | yes | f_droste, f_vf_fieldmap, f_vf_fluid, f_wave_field | |
 | demo_general | untriaged | |  | f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow | |
@@ -220,7 +220,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
 | demo_cgl | unbuilt | | | f_cgl | stub 2026-11-27: no demo uses this patcher |
 | demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
-| demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_cores, f_vf_stamp, f_vf_fluid | built offline 2026-11-30 (Claude), not opened in Max: Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
+| demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_singularities, f_vf_stamp, f_vf_fluid | built offline 2026-11-30 (Claude), not opened in Max: Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

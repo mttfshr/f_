@@ -120,9 +120,9 @@ CATEGORIES = [
     ]),
     ("Adapters", [
         ("Axis Flow", "tf_axisflow", VT),
-        ("Cores", "cores", V),         # placed by Claude 2026-11-29 (T040, D9): reads a vecfield, outputs marks, like Stamp; G-menu is Matt's to move
         ("Fieldmap", "vf_fieldmap", V),
         ("Potential", "vf_potential", V),
+        ("Singularities", "singularities", V),  # placed by Claude 2026-11-29 as "Cores" (T040, D9), renamed 2026-12-05: reads a vecfield, outputs marks, like Stamp; G-menu is Matt's to move
         ("Split", "vf_split", V),
         ("Stamp", "vf_stamp", V),          # placed by Claude 2026-11-06 on Matt's "complete phase 3"; G8 / G-menu are his to move
     ]),

@@ -2,12 +2,12 @@
 unmodified on it (defect/core marks for a signed 2-vector field). Not the Max patch.
 
 The field is f_cgl outlet 1 (A as a vecfield per f_vecfield_type.md), produced by stepping
-cgl_mirror.cgl_frame; cores_mirror.chain reads it and draws the marks. cores_count_mirror.count
+cgl_mirror.cgl_frame; singularities_mirror.chain reads it and draws the marks. singularities_count_mirror.count
 gives the raw core count for the info() readout.
 """
 import numpy as np
-import cores_mirror as cores
-import cores_count_mirror as cc
+import singularities_mirror as cores
+import singularities_count_mirror as cc
 import cgl_mirror as cgl
 from gpu_sim import F32
 

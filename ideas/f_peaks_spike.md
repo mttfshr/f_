@@ -1,34 +1,34 @@
 # f_peaks_spike — can local maxima and minima of a scalar field be read out as clean objects?
 
-_Working name `f_peaks` (plain words on purpose: `f_cores` showed that physics words read as jargon in a video menu). The name is Matt's call (gate D1 below)._
+_Working name `f_peaks` (plain words on purpose: `f_singularities` showed that physics words read as jargon in a video menu). The name is Matt's call (gate D1 below)._
 
 _Status: 🟡 tier 1 (NumPy) run 2026-11-29, result section below: stop rule 2 triggered on `f_vf_ch` (see "Where the stop rules stand"); decisions D1 to D6 accepted 2026-11-29; written 2026-11-29 (Claude, offline, at Matt's go: "Start item 4, write the spec"). Nothing run, nothing built. This is item 4 of `ideas/cores_next_steps.md`, parked as `P-cores-sibling-reader` in `.specify/gates.md`; Matt reopened it this session. Format follows `ideas/f_defects_spike.md`._
 
 ## The question
 
-`f_cores` reads one kind of object out of a field: the points where a signed 2-vector field winds. Does the same reader idea work for a **scalar** field: mark each local maximum (and, as the second channel, each local minimum) as an object, with a clean count, on the scalar fields this library already makes? The cases named in the next-steps note: droplets of `f_vf_ch` (its phase outlet), and blobs in a scalar made from `f_cgl`'s amplitude. Vorticity of `f_vf_fluid` is a third candidate **(from memory, not looked up; out of v1 until it is)**.
+`f_singularities` reads one kind of object out of a field: the points where a signed 2-vector field winds. Does the same reader idea work for a **scalar** field: mark each local maximum (and, as the second channel, each local minimum) as an object, with a clean count, on the scalar fields this library already makes? The cases named in the next-steps note: droplets of `f_vf_ch` (its phase outlet), and blobs in a scalar made from `f_cgl`'s amplitude. Vorticity of `f_vf_fluid` is a third candidate **(from memory, not looked up; out of v1 until it is)**.
 
-The risk is known in advance: a bare local-maximum test fires on every ripple, and on every flat top (ties). `f_cores` was easy because winding is topological, so noise does not create it. A maximum is not, so this spike is mostly about **what has to be added to a 3×3 comparison to make it trustworthy**, and whether that addition is cheap on the GPU.
+The risk is known in advance: a bare local-maximum test fires on every ripple, and on every flat top (ties). `f_singularities` was easy because winding is topological, so noise does not create it. A maximum is not, so this spike is mostly about **what has to be added to a 3×3 comparison to make it trustworthy**, and whether that addition is cheap on the GPU.
 
 ## What already overlaps (checked 2026-11-29 offline; per `CLAUDE.md`)
 
-- **f_ library** (`docs/f-reference/module-inventory.md`): nothing finds extrema of a scalar. `f_cores` finds windings of a 2-vector; `f_vf_seeds` places marks from a vecfield and takes an external mask; `f_vf_ch` outputs the phase as grey and never reports droplets as objects; `f_vf_vorticity` adds swirl back to a field, it does not read objects out.
+- **f_ library** (`docs/f-reference/module-inventory.md`): nothing finds extrema of a scalar. `f_singularities` finds windings of a 2-vector; `f_vf_seeds` places marks from a vecfield and takes an external mask; `f_vf_ch` outputs the phase as grey and never reports droplets as objects; `f_vf_vorticity` adds swirl back to a field, it does not read objects out.
 - **jit.fx** (`docs/max-reference/jit_fx.md`, `jit_fx_vs_ideas.md`): `an.mean`, `an.min`, `an.max` give GLOBAL 1×1 values only; centroid and regional analysis are listed there as not covered. No local-extremum or blob object.
 - **cv.jit (added 2026-11-29; the original check missed it, found when Matt asked; see `docs/max-reference/cv_jit.md`).** The installed `cv.jit` package (a third-party dependency, CPU matrices) has `cv.jit.label` (connected components) with `cv.jit.blobs.centroids` (a center of mass and area per blob, char matrix, at most 255 blobs) and a `cv.jit.extrema` whose own behavior is undocumented in its help. So a CPU blob route to droplet centers exists. It does not change the NumPy result for the GPU detectors; it is a different module (a blob reader) that Matt may reopen.
 - **Vsynth** (`docs/vsynth-reference/module-inventory.md`, `patterns.md`): only audio peak followers (`peakamp~`) turn up in a search; nothing for image extrema.
-- **Reusable from `f_cores`:** its downstream stages draw marks from a one-texel (plus, minus) mask in R and G, and its sum chain, readback and js turn a mask into count, bangs and rate. If a peaks detector writes maxima to R and minima to G, those stages should apply unchanged **(inferred from the definition's data flow, not tried)**.
+- **Reusable from `f_singularities`:** its downstream stages draw marks from a one-texel (plus, minus) mask in R and G, and its sum chain, readback and js turn a mask into count, bangs and rate. If a peaks detector writes maxima to R and minima to G, those stages should apply unchanged **(inferred from the definition's data flow, not tried)**.
 
 ## What to find out
 
 1. **Agreement with a reference.** Define the reference object count per field by a method independent of the detector: a connected-component labelling of a superlevel set, one peak per component, swept over a few levels (a persistence-style reference). How often does each candidate detector (below) agree with it, per source and regime? Report missed, invented, and merged objects.
 2. **Noise and ties.** How many spurious maxima does a bare strict 3×3 test (with a fixed tie rule) invent on each source? **Hypothesis to test, not a finding:** `f_vf_ch`'s phase should be close to flat inside a droplet (Cahn-Hilliard drives the bulk toward ±1), so the interior is a plateau and a bare test either misses droplets or fires on rounding noise. The spike measures this on real states.
 3. **What fixes it, and what it costs.** Candidates, cheapest first:
-   - **A.** strict 3×3 maximum with a half-open tie rule (the same idea as `f_cores`' half-open crossing convention) plus a **prominence** threshold (the peak must beat its eight neighbors by at least `p`);
+   - **A.** strict 3×3 maximum with a half-open tie rule (the same idea as `f_singularities`' half-open crossing convention) plus a **prominence** threshold (the peak must beat its eight neighbors by at least `p`);
    - **B.** a blur at the object scale, then candidate A (a blur module exists in the library; the spike measures how wide);
    - **C.** only if A and B fail: a peak of distance-to-edge for flat-topped blobs. Multi-pass and likely heavy, so it is a stop-and-ask, not part of v1 here.
-4. **Count stability.** The count outlets drive bangs (`f_cores` outlets 3 and 4). A detector whose count flips by plus or minus one on noise would chatter. Measure, in each regime, the share of steps where the count changes against the share where the reference changes (the `f_cores` spike did this per step).
-5. **Render size.** As for `f_cores` (input must be at the render size): does the detector run on a bilinearly upsampled field and give the same objects as on the solver grid? Counts and positions.
-6. **Both signs.** Maxima in one channel, minima in the other: is the minima channel useful on these sources, or empty or redundant (`f_cgl` amplitude minima are exactly `f_cores`' cores, so they duplicate it there)?
+4. **Count stability.** The count outlets drive bangs (`f_singularities` outlets 3 and 4). A detector whose count flips by plus or minus one on noise would chatter. Measure, in each regime, the share of steps where the count changes against the share where the reference changes (the `f_singularities` spike did this per step).
+5. **Render size.** As for `f_singularities` (input must be at the render size): does the detector run on a bilinearly upsampled field and give the same objects as on the solver grid? Counts and positions.
+6. **Both signs.** Maxima in one channel, minima in the other: is the minima channel useful on these sources, or empty or redundant (`f_cgl` amplitude minima are exactly `f_singularities`' cores, so they duplicate it there)?
 7. **Output contract.** One inlet, R = the scalar (the gray a module already outputs, such as `f_vf_ch` outlet 0)? Which encoding range does each source emit, and does clamping (as in the D10 vecfield encode) flatten the very peaks being looked for? **Not read yet:** the exact range of `f_vf_ch` outlet 0 and of `f_cgl`'s Amplitude view; read `docs/f-reference/f_vf_ch.md` and `f_cgl.md` first.
 
 ## Proposed method (the f_ verification tiers)
@@ -39,16 +39,16 @@ The risk is known in advance: a bare local-maximum test fires on every ripple, a
 
 ## Stop rules (the numbers are my picks, not derived)
 
-1. **If a bare 3×3 test already agrees** at roughly 0.9 precision and 0.9 recall on both sources, no blur or prominence is needed; the finding is that the reader is as cheap as the `f_cores` one.
+1. **If a bare 3×3 test already agrees** at roughly 0.9 precision and 0.9 recall on both sources, no blur or prominence is needed; the finding is that the reader is as cheap as the `f_singularities` one.
 2. **If no cheap candidate (A or B) reaches about 0.9 on `f_vf_ch`,** stop and say what the droplet object really is (a blob, not a peak), who decides, and that C would be the next idea. No stage is built.
 3. **Cost (tier 2 only):** a detector pass above about 0.5 ms per frame at the solver grid is too heavy beside a 3 to 4 ms solver (the budget `f_defects_spike` used).
 4. **Chatter:** if, in a settled regime, the count changes on more than about 10% of steps where the reference does not, the count outlets would be unusable from this detector: marks only, and say so.
-5. **A merge is not a failure:** if the shared stages of `f_cores` apply unchanged, record that and stop; the module question is gate D2.
+5. **A merge is not a failure:** if the shared stages of `f_singularities` apply unchanged, record that and stop; the module question is gate D2.
 
 ## Phase 0 gates (Matt decides; Claude's lean in each)
 
 - **D1 Name.** Lean `f_peaks` as a working name. Matt picks before any build; the spike scripts can use it.
-- **D2 Sibling or a mode of `f_cores`.** Matt's own question on the count was "why isn't this part of cores?", and the answer was to merge. Same question here: the downstream marks and count chain are shared; the input differs (a 2-vector against a scalar). Lean: decide after tier 1, because a `Source` menu (Field winding / Scalar peaks) on `f_cores` is plausible only if one inlet can carry both, and nothing here says so yet.
+- **D2 Sibling or a mode of `f_singularities`.** Matt's own question on the count was "why isn't this part of cores?", and the answer was to merge. Same question here: the downstream marks and count chain are shared; the input differs (a 2-vector against a scalar). Lean: decide after tier 1, because a `Source` menu (Field winding / Scalar peaks) on `f_singularities` is plausible only if one inlet can carry both, and nothing here says so yet.
 - **D3 Sources in v1.** Lean `f_vf_ch` phase (droplets) first, `f_cgl` amplitude second; vorticity only after it is looked up.
 - **D4 Detector family.** Lean A, then B; C not in this spike.
 - **D5 Tiers.** Lean tier 1 now; tier 2 only if the stop rules pass; tier 3 is Matt's.
@@ -56,7 +56,7 @@ The risk is known in advance: a bare local-maximum test fires on every ripple, a
 
 ## Decisions
 
-**Matt, 2026-11-29 (chat: "Accept all"): D1 to D6 as leaned.** Working name `f_peaks`; D2 (sibling or a mode of `f_cores`) stays open until tier 1 reports; sources `f_vf_ch` phase first, `f_cgl` amplitude second; detector A then B; tier 1 NumPy next, tier 2 only if stop rules 1 to 3 pass; stop-rule numbers as written.
+**Matt, 2026-11-29 (chat: "Accept all"): D1 to D6 as leaned.** Working name `f_peaks`; D2 (sibling or a mode of `f_singularities`) stays open until tier 1 reports; sources `f_vf_ch` phase first, `f_cgl` amplitude second; detector A then B; tier 1 NumPy next, tier 2 only if stop rules 1 to 3 pass; stop-rule numbers as written.
 
 ## Result, NumPy tier (run 2026-11-29; Claude, offline, NumPy, no Max, no bench, no API calls)
 
@@ -103,7 +103,7 @@ Bilinear upsample ×4 to 1024². Bare A on E2: 28 solver peaks become 64 render 
 
 ### Q6: both signs
 
-`f_vf_ch` minima of w are the continuous background in the droplet configs (E2: 5 sublevel components for 5 states, bare minima 68): not objects unless fill is near 0 and both phases form droplets (LAB: a labyrinth, no separate objects). **`f_cgl` amplitude minima are the cores:** with a level gate (value below τ), bare minima equal the winding cores: STAB 746 reference components at τ 0.4, 746 matched, 0 extra; FRZ 251 at τ 0.2, 248 matched; DT 1591 of 1628 at τ 0.4 with 678 extra (merged cores, 138 merged). Without a level gate they are swamped: STAB bare minima 3544 against 746 cores (2798 of them with |A| > 0.4), because |A| ripples around 1 outside the cores. So on `f_cgl` the minima channel duplicates `f_cores` (as predicted) and needs a level, not a prominence (p 1e-4 changed 3544 to 3183). Amplitude **maxima are not objects**: the superlevel set is one connected sea (1 component per state in STAB, 10 states; 69 in DT), and bare maxima are ripples (3399 in STAB, 3944 in DT).
+`f_vf_ch` minima of w are the continuous background in the droplet configs (E2: 5 sublevel components for 5 states, bare minima 68): not objects unless fill is near 0 and both phases form droplets (LAB: a labyrinth, no separate objects). **`f_cgl` amplitude minima are the cores:** with a level gate (value below τ), bare minima equal the winding cores: STAB 746 reference components at τ 0.4, 746 matched, 0 extra; FRZ 251 at τ 0.2, 248 matched; DT 1591 of 1628 at τ 0.4 with 678 extra (merged cores, 138 merged). Without a level gate they are swamped: STAB bare minima 3544 against 746 cores (2798 of them with |A| > 0.4), because |A| ripples around 1 outside the cores. So on `f_cgl` the minima channel duplicates `f_singularities` (as predicted) and needs a level, not a prominence (p 1e-4 changed 3544 to 3183). Amplitude **maxima are not objects**: the superlevel set is one connected sea (1 component per state in STAB, 10 states; 69 in DT), and bare maxima are ripples (3399 in STAB, 3944 in DT).
 
 ### Q7: output encoding
 
@@ -112,15 +112,15 @@ Bilinear upsample ×4 to 1024². Bare A on E2: 28 solver peaks become 64 render 
 
 ## Where the stop rules stand
 
-1. **Bare 3×3 good enough (about 0.9 / 0.9)?** **No.** `f_vf_ch`: recall 1.0, precision 0.05 to 0.39. `f_cgl` minima with a level gate: yes, but that is `f_cores`' case.
+1. **Bare 3×3 good enough (about 0.9 / 0.9)?** **No.** `f_vf_ch`: recall 1.0, precision 0.05 to 0.39. `f_cgl` minima with a level gate: yes, but that is `f_singularities`' case.
 2. **No cheap candidate reaches about 0.9 on `f_vf_ch`: TRIGGERED, with one exception.** A with prominence fails (recall ≤ 0.08). B reaches 0.92 precision at σ6 on small droplets (E2) and 0.05 to 0.52 on larger droplets and labyrinths. What the droplet object is: a **flat-topped blob** (the outlet clamps its top into a plateau), not a peak. The next idea would be candidate C (a peak of distance-to-edge, or a threshold plus a blob count); that is a multi-pass design and needs Matt's decision before any further work. No stage is built.
 3. **Cost:** not measured (tier 2 only; not run).
 4. **Chatter (10%):** bare fails on E2 (64%) and STIR (45%); B σ6 passes on E2 (6%) and fails on D2 (24%). Not met in general; counts from this family would be marks-only, per the rule.
-5. **Merge not a failure:** the downstream marks and count chain of `f_cores` should apply to a peaks mask unchanged *(inferred, not tried)*; but since rule 2 triggered, nothing is built on that.
+5. **Merge not a failure:** the downstream marks and count chain of `f_singularities` should apply to a peaks mask unchanged *(inferred, not tried)*; but since rule 2 triggered, nothing is built on that.
 
 ## Recommendation on D2 (INFERENCE, not measured)
 
-Do not build a peaks detector from candidates A or B. If Matt wants droplets as objects, the cheapest next step is candidate C, a threshold on w (the level gate that worked for minima on `f_cgl`) followed by a blob count, so the object is a thresholded region rather than a local extremum; that is a design question, not an offline measurement yet. If a scalar reader is built later, I lean **sibling module (or a front end that writes the same R = plus, G = minus mask), not a mode of `f_cores`**: its inlet is a scalar grey (`f_vf_ch` gives R = G = B) while `f_cores` expects a 2-vector with B = 0.5, one inlet cannot tell the two apart safely, and the scalar reader needs its own threshold and scale dials. The `f_cgl` amplitude case needs no new module: `f_cores` already marks the same objects. This is my inference from one NumPy run and a small droplet sample.
+Do not build a peaks detector from candidates A or B. If Matt wants droplets as objects, the cheapest next step is candidate C, a threshold on w (the level gate that worked for minima on `f_cgl`) followed by a blob count, so the object is a thresholded region rather than a local extremum; that is a design question, not an offline measurement yet. If a scalar reader is built later, I lean **sibling module (or a front end that writes the same R = plus, G = minus mask), not a mode of `f_singularities`**: its inlet is a scalar grey (`f_vf_ch` gives R = G = B) while `f_singularities` expects a 2-vector with B = 0.5, one inlet cannot tell the two apart safely, and the scalar reader needs its own threshold and scale dials. The `f_cgl` amplitude case needs no new module: `f_singularities` already marks the same objects. This is my inference from one NumPy run and a small droplet sample.
 
 **Not tested:** the GPU, any cost, a real `f_vf_fluid` pair as flow, droplet sizes between E2's and D1's, σ above 6, candidate C, a live look, vorticity.
 
@@ -157,9 +157,9 @@ So the count is steady only where droplets are large and round (D2, LAB for d4 �
 
 **Where C leaves the stop rules.** Rule 2 (accuracy about 0.9): met on compact droplets (E2, D2, D1), not on elongated shapes (STIR, LAB). Rule 3 (cost): very likely failed by the pass count *(inferred)*. Rule 4 (chatter): failed on E2 and STIR. **So C reads droplets better than A or B but is multi-pass and its count still chatters; it is not a cheap detector.** Not tested: render size, both signs, tau 0.9, a log-pass transform.
 
-**Untested lead (INFERENCE, not run).** If what the patch needs is the number of droplets rather than marks at their centers, the count of a thresholded region can be read **locally in one pass** (each 2×2 pattern of the mask contributes to the Euler number: components minus holes), which would sum through `f_cores`' existing count chain; the reference here already shows the components are stable per step (0 to 4 changes in 149) while peak counts are not. It would count rings as zero, so it fits droplet regimes, not labyrinths. This is a different reader (count, not marks) and would need its own short NumPy check before anyone builds it.
+**Untested lead (INFERENCE, not run).** If what the patch needs is the number of droplets rather than marks at their centers, the count of a thresholded region can be read **locally in one pass** (each 2×2 pattern of the mask contributes to the Euler number: components minus holes), which would sum through `f_singularities`' existing count chain; the reference here already shows the components are stable per step (0 to 4 changes in 149) while peak counts are not. It would count rings as zero, so it fits droplet regimes, not labyrinths. This is a different reader (count, not marks) and would need its own short NumPy check before anyone builds it.
 
-**Matt, 2026-11-29 (chat: "Park it, close D2"): the spike is parked and D2 is CLOSED as not applicable** (no module is being built, so sibling-or-mode of `f_cores` is not asked; reopen it only if the row is reopened).
+**Matt, 2026-11-29 (chat: "Park it, close D2"): the spike is parked and D2 is CLOSED as not applicable** (no module is being built, so sibling-or-mode of `f_singularities` is not asked; reopen it only if the row is reopened).
 
 ## Gate
 
@@ -167,4 +167,4 @@ So the count is steady only where droplets are large and round (D2, LAB for d4 �
 
 ## Related
 
-[cores_next_steps.md](cores_next_steps.md), [field_object_bridge.md](field_object_bridge.md), [f_defects_spike.md](f_defects_spike.md) (the format this follows), `docs/f-reference/f_cores.md`, `docs/f-reference/f_vf_ch.md`, `docs/f-reference/f_cgl.md`, `docs/max-reference/jit_fx.md`.
+[cores_next_steps.md](cores_next_steps.md), [field_object_bridge.md](field_object_bridge.md), [f_defects_spike.md](f_defects_spike.md) (the format this follows), `docs/f-reference/f_singularities.md`, `docs/f-reference/f_vf_ch.md`, `docs/f-reference/f_cgl.md`, `docs/max-reference/jit_fx.md`.

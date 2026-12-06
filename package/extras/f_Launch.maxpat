@@ -8970,7 +8970,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_cores",
+									"text": "f_singularities",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -8995,7 +8995,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_cores.maxhelp"
+									"text": "loadunique f_singularities.maxhelp"
 								}
 							},
 							{
@@ -9030,7 +9030,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_cores_thumb.png",
+									"pic": "f_singularities_thumb.png",
 									"patching_rect": [
 										800.0,
 										20.0,

@@ -1,0 +1,33 @@
+// codebox_hdist.gen -- f_singularities stage 2: per texel, the smallest horizontal distance to a mark in its own row.
+// Runs at RENDER resolution. Mirror: tests/modules/singularities/singularities_mirror.py hdist() (periodic in x).
+//
+// Input: inlet 1 = the detector's marks (R = plus, G = minus, 0 or 1).
+// Output: R = the smallest |dx| to a PLUS mark within +-radius in this row, G = the same for MINUS marks, B = 0,
+// A = 1. Where there is none the value is radius + 1 (a sentinel that cannot fall inside any disc).
+// radius = ceil(min(size / 100 * height, 16)): the spread is capped at 16 texels each side (plan ADR-2, spec D4), so
+// `size` stops growing the discs past that; the same radius is recomputed in the shade stage from the same Params.
+// Values are small integers held in float32, so every read is exact.
+Param size(1.0);
+Param width(1920.0);
+Param height(1080.0);
+
+sz = min(size / 100 * height, 16);
+rad = ceil(sz);
+n_taps = 2 * rad + 1;
+
+xa = floor(norm.x * width);
+ya = floor(norm.y * height);
+va = (ya + 0.5) / height;
+
+dp = rad + 1;
+dm = rad + 1;
+for (i = 0; i < n_taps; i += 1) {
+    dx = i - rad;
+    xs = wrap(xa + dx, 0, width);
+    us = (xs + 0.5) / width;
+    ax = abs(dx);
+    dp = switch(nearest(in1, vec(us, va)).x > 0.5, min(dp, ax), dp);
+    dm = switch(nearest(in1, vec(us, va)).y > 0.5, min(dm, ax), dm);
+}
+
+out1 = vec(dp, dm, 0, 1);

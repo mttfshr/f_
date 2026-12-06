@@ -1,6 +1,6 @@
 # f_ Library: Characteristics and Example Data Flow
 
-What the f_ library does, per family, with the pipeline characteristic that defines it and a data flow that demonstrates the characteristic at its best. Module behavior per `docs/f-reference/module-inventory.md`; type contracts per `f_vecfield_type.md`, `f_tensor_type.md`, `discrete_item_conventions.md`. Modules marked ⚠ in the README are noted. `f_cmap` (paused) and `f_vf_chroma` (paused), `f_chladni_audio` (stale vs. `f_chladni` note/amp protocol) and `f_util_matrix_2` (draft) are outside scope: they are not part of a finished pipeline. `f_wave_field` is done except its `f_cymascope` front end. Updated 2026-11-30 (Claude, offline, from the inventory's rows and I/O tables; no module opened in Max) to cover the modules added since: `f_a_purr`, `f_cgl`, `f_cores`, `f_crossover`, `f_dynamics`, `f_halftone`, `f_lfo`, `f_nematic`, `f_particles`, `f_poincare`, `f_separate`, `f_util_vary`, `f_vf_erode`, `f_vf_resonate`, `f_vf_stamp`, `f_wavetable`. Flows for them are type-correct chains from those tables, not looks anyone has confirmed.
+What the f_ library does, per family, with the pipeline characteristic that defines it and a data flow that demonstrates the characteristic at its best. Module behavior per `docs/f-reference/module-inventory.md`; type contracts per `f_vecfield_type.md`, `f_tensor_type.md`, `discrete_item_conventions.md`. Modules marked ⚠ in the README are noted. `f_cmap` (paused) and `f_vf_chroma` (paused), `f_chladni_audio` (stale vs. `f_chladni` note/amp protocol) and `f_util_matrix_2` (draft) are outside scope: they are not part of a finished pipeline. `f_wave_field` is done except its `f_cymascope` front end. Updated 2026-11-30 (Claude, offline, from the inventory's rows and I/O tables; no module opened in Max) to cover the modules added since: `f_a_purr`, `f_cgl`, `f_singularities`, `f_crossover`, `f_dynamics`, `f_halftone`, `f_lfo`, `f_nematic`, `f_particles`, `f_poincare`, `f_separate`, `f_util_vary`, `f_vf_erode`, `f_vf_resonate`, `f_vf_stamp`, `f_wavetable`. Flows for them are type-correct chains from those tables, not looks anyone has confirmed.
 
 ## Pattern generators — self-sustaining dynamics
 
@@ -19,7 +19,7 @@ Two solvers hand over other types. `f_cgl` outlet 2 is the complex amplitude as 
 Data flow (solver, defect reader, count):
 
 - `f_cgl` (or `f_nematic`) runs with no input; `f_cgl` outlet 2 (or `f_nematic`'s packed outlet) carries the field.
-- `f_cores` reads the defects of that signed 2-vector field and draws them as soft discs (plus in R, minus in G), and sends an exact count, two bangs (went up, went down) and a rate as control values.
+- `f_singularities` reads the defects of that signed 2-vector field and draws them as soft discs (plus in R, minus in G), and sends an exact count, two bangs (went up, went down) and a rate as control values.
 
 The pattern is both an image and a source of events, with no texture input anywhere in the chain.
 
@@ -153,7 +153,7 @@ Characteristic: gen~/pfft~ modules with **no GL context**, driven by MSP cables,
 | ∇ Effects | f_vf_warp, f_vf_streak, f_vf_glow, f_vf_chroma, f_vf_prism, f_vf_advect, f_vf_resonate, f_caustic | Shared-field consumers, differing accumulation operator |
 | T_ Fields | f_tf_tensormap, f_tf_smooth, f_tf_sharpen | Structure (axis+anisotropy) signal, angle-doubled, NOT vecfield |
 | T_ Effects | f_tf_aniso_blur, f_tf_glyph, f_tf_hatch | Axis-aligned renderers, axis-blind or bridged |
-| Adapters | f_tf_axisflow, f_vf_fieldmap, f_vf_potential, f_vf_split, f_vf_stamp, f_cores | Type-conversion and bridging |
+| Adapters | f_tf_axisflow, f_vf_fieldmap, f_vf_potential, f_vf_split, f_vf_stamp, f_singularities | Type-conversion and bridging |
 | Routing/Utility | f_texrouter, f_util_matrix_2 (draft), f_util_profile, f_util_vary, f_modules | Plumbing, matrices, profiling, no visual effect of their own |
 | Audio | f_a_decorrelate⚠, f_a_ripple⚠, f_a_purr⚠, f_chladni_audio⚠ | Signal domain, no textures, MSP cables |
 | Launcher/Menu | f_modules, f_Launch (extras) | Generated menus and launcher, not effects |
@@ -197,7 +197,7 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 2. Recursion pair: `f_cmap` output → `f_droste` — the complex-map pull nested inside log-polar recursion, both infinite-recursion mechanisms combined.
 
 **f_cgl** ⚠
-1. Spirals into counted events: `f_cgl` outlet 2 (A as a vecfield) → `f_cores` — the discs mark the spiral cores and the count and bangs go out as control values.
+1. Spirals into counted events: `f_cgl` outlet 2 (A as a vecfield) → `f_singularities` — the discs mark the spiral cores and the count and bangs go out as control values.
 2. Plain texture use: `f_cgl` outlet 1 (a color look, Hue+Luma view) → `f_lens` — the self-sustaining pattern gets a filmic treatment; no input needed upstream.
 
 **f_nematic** ⚠
@@ -428,9 +428,9 @@ Two additional example data flows per patcher, beyond the family-level chains ab
 1. Ink and a push: stamp texture + held press → `f_vf_stamp` ink → `f_vf_advect` source, impulse vecfield → `f_vf_fluid` force — a shape is injected and then flows.
 2. Radial or swirl impulse from the stamp's edge (no vecfield on inlet 1) → `f_vf_advect` only — a shape that bursts or spins outward.
 
-**f_cores**
-1. Counts as control: `f_cgl` outlet 2 → `f_cores` count outlet → a module dial (scaled), bangs for events — more spirals, more of something.
-2. Signed overlay: `f_nematic`'s packed outlet → `f_cores` signed-marks outlet (plus in R, minus in G) — the two defect kinds in two colors over the pattern.
+**f_singularities**
+1. Counts as control: `f_cgl` outlet 2 → `f_singularities` count outlet → a module dial (scaled), bangs for events — more spirals, more of something.
+2. Signed overlay: `f_nematic`'s packed outlet → `f_singularities` signed-marks outlet (plus in R, minus in G) — the two defect kinds in two colors over the pattern.
 
 ## Routing / mod
 

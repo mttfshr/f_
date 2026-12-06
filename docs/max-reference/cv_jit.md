@@ -17,7 +17,7 @@ _Written 2026-11-29 by Claude, offline, from the installed package and refpage t
 | `cv.jit.centroids` | Center of mass and mass of a greyscale or binary image. | One global centroid, not per blob. |
 | `cv.jit.extrema` | The help patcher only says it is used by `cv.jit.hough2lines`. | **Its own behavior is not documented in the help.** The name suggests local extrema (inferred, not verified; by Baker and Herczka 2004, modified 2006). Needs a test patch to learn what it does. |
 | `cv.jit.track` | A Lucas-Kanade pyramid tracker (Bouguet) that tracks chosen points through frames; output planes x, y, status. | Tracks image feature points, not defect cores (inferred). It is a candidate for the held "track defect identity" idea only if cores behave as trackable features, which was not tested. |
-| `cv.jit.features2track`, `cv.jit.kalman` | `features2track` finds corner-like points to start `track`; `kalman` smooths a noisy measurement sequence. | `kalman` could smooth a count or centroid sequence; not needed for `f_cores`. |
+| `cv.jit.features2track`, `cv.jit.kalman` | `features2track` finds corner-like points to start `track`; `kalman` smooths a noisy measurement sequence. | `kalman` could smooth a count or centroid sequence; not needed for `f_singularities`. |
 | `cv.jit.lkflow`, `cv.jit.opticalflow`, `cv.jit.hsflow` | Optical flow objects (names only; help not read). | The library already has `f_vf_optical_flow`; not read for overlap. |
 | others by name | `findcontours`, `floodfill`, `threshold`, `erode`, `dilate`, `moments`, `hough`, `faces`, ... | Not read. |
 

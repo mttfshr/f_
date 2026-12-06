@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""spike_defects_swim.py -- f_cores T032, offline half: in the f_nematic mirror, do the module's PLUS marks move more than its
+"""spike_defects_swim.py -- f_singularities T032, offline half: in the f_nematic mirror, do the module's PLUS marks move more than its
 MINUS marks? (An active nematic's +1/2 defects self-propel; its -1/2 defects mostly do not.)
 
     uv run --no-project --with numpy python3 tests/records/spike_defects_swim.py
 
 Offline, CPU, float64 mirror (not the GPU module). Settings: solver 128 x 128, scale 64 (dx 0.5), uniform quench noise seed 3, gamma 0.1,
 gradient scheme "fd", dt 0.2, containment each step; 400 steps to settle, then 40 samples per case. Marks come from the SHIPPED convention
-(cores_mirror.detect on the packed outlet). Each mark is matched to its mutual nearest neighbor of the same sign one interval
+(singularities_mirror.detect on the packed outlet). Each mark is matched to its mutual nearest neighbor of the same sign one interval
 later (periodic, within 6 cells); the mean displacement over the interval is the speed. Cases: zeta 2 with 1 and 2 steps, zeta 1 with 2 steps.
 Longer intervals (5 to 25 steps) were tried first and are NOT usable: matching falls to 4 to 40 percent and says nothing.
 Result 2026-11-28 (Claude offline): PLUS about 7 to 8 cells per time unit against MINUS about 3 at zeta 2; 4.8 against 2.2 at zeta 1.
 """
 import sys
-sys.path.insert(0, "/Users/matt/Github/f_/tests/modules/nematic"); sys.path.insert(0, "/Users/matt/Github/f_/tests/modules/cores"); sys.path.insert(0, "/Users/matt/Github/f_/tests/lib")
+sys.path.insert(0, "/Users/matt/Github/f_/tests/modules/nematic"); sys.path.insert(0, "/Users/matt/Github/f_/tests/modules/singularities"); sys.path.insert(0, "/Users/matt/Github/f_/tests/lib")
 import numpy as np
 import nematic_mirror as nm
-import cores_mirror as dm
+import singularities_mirror as dm
 F32 = np.float32
 N = 128
 def marks(q):
