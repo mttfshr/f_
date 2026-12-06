@@ -7,6 +7,9 @@ f_Launch is the package homepatcher (package-info.json "homepatcher"): the Packa
 A module with package/help/<name>.maxhelp gets a clickable name that opens that helpfile
 (textbutton -> "loadunique <name>.maxhelp" -> pcontrol); a module without one gets plain gray
 text, because a click on a missing helpfile fails silently in Max.
+A row shows package/media/thumbs/<name>_thumb.png when it exists (build/sync_thumbs.py); where
+there is also a helpfile, an invisible ubutton over the picture opens it like the name does.
+Every tab starts with a "New patch" button (package/javascript/f_newpatch.js).
 
 Source of truth: the README "## Patches" table. Never hand-edit f_Launch.maxpat -- edit the
 README and regenerate.
@@ -34,6 +37,7 @@ PATCHERS_DIR = REPO_ROOT / "package" / "patchers"
 # dependencies, not modules: no README row, exempt from module checks.
 NOT_MODULES = {"f_a_decorrelate_inner", "f_util_vary_row"}
 HELP_DIR = REPO_ROOT / "package" / "help"
+THUMB_DIR = REPO_ROOT / "package" / "media" / "thumbs"
 OUT = REPO_ROOT / "package" / "extras" / "f_Launch.maxpat"
 
 MAX_DESC = 110
@@ -41,10 +45,14 @@ APP = {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui":
 GRAY = [0.55, 0.55, 0.55, 1.0]
 
 # Layout (pixels). One-liners are at most 110 characters: about 720 px at 12 pt.
-ROW_H, TOP = 28, 12
-NAME_X, NAME_W = 10, 210
-DESC_X, DESC_W = 230, 720
-WIN_W, WIN_H_MAX = 960, 700
+ROW_H, TOP = 68, 12
+THUMB_X, THUMB_SIZE = 10, 64
+HEAD_H = 34  # the "New patch" button above the rows, repeated on every tab
+NEW_TEXT, NEW_SCRIPT = "New patch", "f_newpatch.js"
+NAME_X, NAME_W = 84, 210
+DESC_X, DESC_W = 304, 720
+WIN_W, WIN_H_MAX = 1034, 700
+TEXT_DY = (THUMB_SIZE - 22) // 2  # center the one-line name and description on the picture
 
 
 class LaunchError(Exception):
@@ -119,7 +127,7 @@ def build_tab(rows):
     lines = []
     n = 2
     for i, (name, desc) in enumerate(rows):
-        y = float(TOP + ROW_H * i)
+        y = float(TOP + HEAD_H + ROW_H * i)
         clickable = (HELP_DIR / f"{name}.maxhelp").exists()
         py = 20.0 + 60 * i  # patching-view position (hidden: tabs open in presentation mode)
         if clickable:
@@ -127,7 +135,7 @@ def build_tab(rows):
             boxes.append({"box": {"id": btn, "maxclass": "textbutton", "numinlets": 1, "numoutlets": 3,
                                   "outlettype": ["", "", "int"], "parameter_enable": 0, "fontsize": 12.0,
                                   "patching_rect": [20.0, py, 150.0, 22.0], "text": name,
-                                  "presentation": 1, "presentation_rect": [float(NAME_X), y, float(NAME_W), 22.0]}})
+                                  "presentation": 1, "presentation_rect": [float(NAME_X), y + TEXT_DY, float(NAME_W), 22.0]}})
             boxes.append({"box": {"id": msg, "maxclass": "message", "numinlets": 2, "numoutlets": 1,
                                   "outlettype": [""], "patching_rect": [20.0, py + 28, 230.0, 22.0],
                                   "text": f"loadunique {name}.maxhelp"}})
@@ -138,20 +146,48 @@ def build_tab(rows):
             boxes.append({"box": {"id": f"obj-{n}", "maxclass": "comment", "numinlets": 1, "numoutlets": 0,
                                   "patching_rect": [20.0, py, 150.0, 20.0], "text": name, "textcolor": GRAY,
                                   "presentation": 1,
-                                  "presentation_rect": [float(NAME_X), y + 2, float(NAME_W), 20.0]}})
+                                  "presentation_rect": [float(NAME_X), y + TEXT_DY + 2, float(NAME_W), 20.0]}})
             n += 1
         desc_box = {"id": f"obj-{n}", "maxclass": "comment", "numinlets": 1, "numoutlets": 0,
                     "patching_rect": [260.0, py, 150.0, 20.0], "text": display(desc),
-                    "presentation": 1, "presentation_rect": [float(DESC_X), y + 2, float(DESC_W), 20.0]}
+                    "presentation": 1, "presentation_rect": [float(DESC_X), y + TEXT_DY + 2, float(DESC_W), 20.0]}
         if not clickable:
             desc_box["textcolor"] = GRAY
         boxes.append({"box": desc_box})
         n += 1
+        thumb = f"{name}_thumb.png"
+        if (THUMB_DIR / thumb).exists():
+            rect = [float(THUMB_X), y, float(THUMB_SIZE), float(THUMB_SIZE)]
+            boxes.append({"box": {"id": f"obj-{n}", "maxclass": "fpic", "numinlets": 1, "numoutlets": 1,
+                                  "outlettype": ["jit_matrix"], "autofit": 1, "pic": thumb,
+                                  "patching_rect": [800.0, py, 64.0, 64.0],
+                                  "presentation": 1, "presentation_rect": rect}})
+            n += 1
+            if clickable:  # after the fpic in the list, so it sits in front and takes the click
+                boxes.append({"box": {"id": f"obj-{n}", "maxclass": "ubutton", "numinlets": 1,
+                                      "numoutlets": 4, "outlettype": ["bang", "bang", "", "int"],
+                                      "parameter_enable": 0, "patching_rect": [880.0, py, 64.0, 64.0],
+                                      "presentation": 1, "presentation_rect": rect}})
+                lines.append({"patchline": {"source": [f"obj-{n}", 0], "destination": [msg, 0]}})
+                n += 1
+    # Header button -> "bang" -> js. Kept off NAME_X, which marks the per-row name boxes.
+    btn, msg, js = (f"obj-{n + k}" for k in range(3))
+    boxes.append({"box": {"id": btn, "maxclass": "textbutton", "numinlets": 1, "numoutlets": 3,
+                          "outlettype": ["", "", "int"], "parameter_enable": 0, "fontsize": 12.0,
+                          "patching_rect": [620.0, 20.0, 150.0, 22.0], "text": NEW_TEXT,
+                          "presentation": 1, "presentation_rect": [float(DESC_X), float(TOP), 120.0, 24.0]}})
+    boxes.append({"box": {"id": msg, "maxclass": "message", "numinlets": 2, "numoutlets": 1,
+                          "outlettype": [""], "patching_rect": [620.0, 48.0, 40.0, 22.0], "text": "bang"}})
+    boxes.append({"box": {"id": js, "maxclass": "newobj", "numinlets": 1, "numoutlets": 1,
+                          "outlettype": [""], "patching_rect": [620.0, 76.0, 120.0, 22.0],
+                          "text": f"js {NEW_SCRIPT}"}})
+    lines.append({"patchline": {"source": [btn, 0], "destination": [msg, 0]}})
+    lines.append({"patchline": {"source": [msg, 0], "destination": [js, 0]}})
     return boxes, lines
 
 
 def build_patcher(groups):
-    height = min(max(len(rows) for _, rows in groups) * ROW_H + 2 * TOP + 4, WIN_H_MAX)
+    height = min(max(len(rows) for _, rows in groups) * ROW_H + HEAD_H + 2 * TOP + 4, WIN_H_MAX)
     root_boxes = []
     for i, (heading, rows) in enumerate(groups):
         label = tab_label(heading)

@@ -115,6 +115,41 @@ def test_clickable_iff_helpfile_and_wired():
     check("buttons not wired button -> loadunique <name>.maxhelp -> pcontrol", unwired, 0)
 
 
+def test_thumbnails():
+    shown, unwired = [], 0
+    for t in _tabs(_committed()):
+        boxes = {b["box"]["id"]: b["box"] for b in t["patcher"]["boxes"]}
+        out = {ln["patchline"]["source"][0]: ln["patchline"]["destination"][0] for ln in t["patcher"]["lines"]}
+        for b in boxes.values():
+            if b["maxclass"] != "fpic":
+                continue
+            name = b["pic"].removesuffix("_thumb.png")
+            shown.append(name)
+            hits = [i for i, u in boxes.items()
+                    if u["maxclass"] == "ubutton" and u["presentation_rect"] == b["presentation_rect"]]
+            if (gl.HELP_DIR / f"{name}.maxhelp").exists():
+                ok = len(hits) == 1 and boxes.get(out.get(hits[0]), {}).get("text") == f"loadunique {name}.maxhelp"
+            else:
+                ok = not hits
+            unwired += 0 if ok else 1
+    have = {p.name.removesuffix("_thumb.png") for p in gl.THUMB_DIR.glob("*_thumb.png")}
+    check("thumbnails on disk but not shown, or the reverse", len(set(shown) ^ have), 0)
+    check("thumbnails whose click does not match the helpfile", unwired, 0)
+
+
+def test_new_patch_button_on_every_tab():
+    bad = 0
+    for t in _tabs(_committed()):
+        boxes = {b["box"]["id"]: b["box"] for b in t["patcher"]["boxes"]}
+        out = {ln["patchline"]["source"][0]: ln["patchline"]["destination"][0] for ln in t["patcher"]["lines"]}
+        btns = [i for i, b in boxes.items() if b["maxclass"] == "textbutton" and b["text"] == gl.NEW_TEXT]
+        ok = len(btns) == 1 and boxes.get(out.get(out.get(btns[0])), {}).get("text") == f"js {gl.NEW_SCRIPT}"
+        bad += 0 if ok else 1
+    check("tabs without a wired New patch button", bad, 0)
+    check("new-patch script missing (1 = missing)",
+          0 if (gl.REPO_ROOT / "package" / "javascript" / gl.NEW_SCRIPT).exists() else 1, 0)
+
+
 def test_validation_rejects_bad_readmes():
     good = _groups()
     check("real README passes validate()", 0 if not _raises(gl.validate, good) else 1, 0)
