@@ -141,6 +141,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
+| `f_search` | Module search -- type a name, click a match (or press Return) to add it as a bpatcher; not yet seen in Max |
 | `f_texrouter` | 4x4 texture routing matrix with preset system |
 | `f_util_matrix_2` | Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status |
 | `f_util_profile` | CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation |

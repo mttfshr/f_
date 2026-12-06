@@ -54,8 +54,10 @@ def shipped_patcher():
 # ---- the shipped files are the generated ones
 
 def test_the_shipped_menu_and_sizes_are_what_the_generator_writes():
-    patcher_text, js_text = g.generate()
+    patcher_text, search_text, js_text = None, None, None
+    patcher_text, js_text, search_text = g.generate()
     _eq("f_modules.maxpat is byte-identical to the generated one", g.OUT_PATCHER.read_text(), patcher_text)
+    _eq("f_search.maxpat is byte-identical to the generated one", g.OUT_SEARCH.read_text(), search_text)
     _eq("f_addmod.js is identical to the regenerated one", g.OUT_JS.read_text(), js_text)
     _eq("--check exits 0", g.main(["--check"]), 0)
     _eq("an unknown argument is refused", g.main(["--nope"]), 2)
@@ -115,6 +117,26 @@ def test_the_menu_patcher_is_wired_the_way_f_addmod_expects():
     _eq("the last label sits at the slot pitch and the whole menu fits the panel",
         (ys[-1] == g.MENU_TOP + g.SLOT * (len(ys) - 1), ys[-1] + g.SLOT_CONTENT <= g.PANEL_H), (True, True))
     _eq("every live.menu is a saved parameter", all(i in p["parameters"] for i, b in boxes.items() if b["maxclass"] == "live.menu"), True)
+
+
+def test_the_search_patcher_is_wired_and_its_name_table_matches_the_menu():
+    """2026-12-05: f_search.maxpat: textedit -> prepend search -> js; rows -> prepend pickname -> js; js -> textedit."""
+    p = json.loads(g.OUT_SEARCH.read_text())["patcher"]
+    boxes = {b["box"]["id"]: b["box"] for b in p["boxes"]}
+    cords = {(tuple(l["patchline"]["source"]), tuple(l["patchline"]["destination"])) for l in p["lines"]}
+    rows = {b["varname"] for b in boxes.values() if b.get("varname", "").startswith("row")}
+    _eq("ten hidden result rows named row0..row9", (rows, all(boxes[i].get("hidden") for i in boxes if boxes[i].get("varname", "").startswith("row"))),
+        ({f"row{i}" for i in range(g.SEARCH_ROWS)}, True))
+    _eq("every cord joins existing boxes", all(s[0] in boxes and d[0] in boxes for s, d in cords), True)
+    for c in [(("obj-3", 0), ("obj-5", 0)), (("obj-5", 0), ("obj-8", 0)), (("obj-7", 0), ("obj-8", 0)), (("obj-8", 0), ("obj-3", 0))]:
+        _eq(f"cord {c[0]} -> {c[1]}", c in cords, True)
+    _eq("the js box loads f_addmod.js", boxes["obj-8"]["text"], "js f_addmod.js")
+    _eq("the menu has no search objects left", [b for b in shipped_patcher()["boxes"] if b["box"]["maxclass"] in ("textedit", "textbutton")], [])
+    menu = g.load_menu()
+    block = g.OUT_JS.read_text().split(g.NAMES_BEGIN)[1].split(g.NAMES_END)[0]
+    names = json.loads(block.split("var NAMES =", 1)[1].rsplit(";", 1)[0])
+    _eq("NAMES lists every menu module in menu order", [r[1] for r in names],
+        [m for _, items in menu.CATEGORIES for _, m, _ in items])
 
 
 _ONE = "(?:\u2207|T_) (?:in|out|in/out)"

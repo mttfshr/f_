@@ -172,5 +172,6 @@ SIZE_OVERRIDES = {
 NOT_IN_MENU = {
     "f_modules":       "the menu itself",
     "f_chladni_audio": "audio companion of f_chladni, not a Vsynth bpatcher (README marks it)",
+    "f_search":        "the module search, a separate bpatcher (2026-12-05); it loads f_addmod.js, not a menu entry",
     "f_cmap":          "Phase 1 built (codeboxes + patcher, 2026-10-27); menu placement, helpfile and reference doc are Phase 3",
 }

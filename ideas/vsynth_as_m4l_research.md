@@ -44,6 +44,15 @@ Vsynth is CC BY-NC 4.0 (`docs/vsynth-reference/*`). An adaptation needs attribut
 
 All LOE figures are **inferred** from module counts and my guess of per-module effort (re-skin, Live parameter visibility and naming, I/O adapter, freeze, test), with no timing data from this repo. Treat them as order of magnitude.
 
+## A0. Standalone device per module, no sharing (added 2026-12-06, Matt's point)
+
+Matt's observation (stated in chat 2026-12-06; **not tested by Claude, and whether an `f_` or Vsynth module has been exported and run in Live this way is not yet recorded**): a Max patcher can already be exported as an `.amxd`. Exporting a module this way is the trivial end of B: one patcher per device, its own `jit.world` and chain inside, opaque to Live, like a VST.
+
+- **Gains:** no texture sharing across devices, so none of the A risks (shared GL context, reload order, global `r draw` / `vs_ntime` ownership). Fastest route to something that loads in Live.
+- **Loses:** nothing crosses a device boundary, so Live's device chain is a container, not the signal path. Two devices cannot feed each other a texture.
+- **The gap:** if the patcher must be opened to be used, the Live wins listed above (per-device automation, Macros, native feel) mostly disappear. A usable version needs a strip UI: a few `live.*` macro dials and a `jit.pwindow` preview, with the full panel behind an unfold. That is the layout direction in `ideas/m4l_ui_design.md` (items 1 to 5, which need no architecture decision).
+- **What it settles:** it answers "can a module run as a device" (spike S2 below). It does not answer "can modules talk across devices" (spike S1), which still decides A versus B.
+
 ## Cost drivers (inferred)
 
 1. **The hub and the routing model** (A and C): the one real unknown. A spike would settle it.

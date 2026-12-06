@@ -169,3 +169,54 @@ Second milestone: `f_vf_fluid` into `f_particles`, to set beside the NumPy chain
 **Where it would live:** perhaps a separate repo, clear of the Max package. Licensing for it and for any ported
 shaders falls under the note above.
 
+## RNBO: audio only (2026-12-04, search results and docs summaries; nothing run)
+
+RNBO exports DSP and MIDI, not Jitter, so no `jit.gl.pix` module can go through it. Its web target compiles
+to WebAssembly (by a cloud compiler, so the patch is sent to Cycling '74) and runs from JavaScript.
+`gallery_playback_hardware.md` already lists it as audio only.
+
+| Module | Fit |
+|---|---|
+| `f_a_ripple` | best candidate: a `gen~` generator; rebuild inside `rnbo~`, codebox syntax differs a little |
+| `f_a_decorrelate` | harder: uses `pfft~`, which RNBO does not provide; rewrite with its FFT objects |
+| `f_a_purr` | not checked |
+
+- Hear the modules in Max before porting any (not yet heard as of the 2026-11-30 handoff).
+- Needs an RNBO license. Export license terms go on the same "need to look at" list.
+- Possible pairing (not checked): RNBO for audio, the JS runtime for textures, a thin control-value bridge.
+
+Sources: [key differences](https://rnbo.cycling74.com/learn/key-differences),
+[web export target](https://rnbo.cycling74.com/learn/the-web-export-target),
+[using the FFT](https://rnbo.cycling74.com/learn/using-the-fft), [codebox](https://rnbo.cycling74.com/codebox),
+[export license FAQ](https://support.cycling74.com/hc/en-us/articles/10730637742483)
+
+## Other shader targets (2026-12-04, partial search, not a survey; nothing run)
+
+**ISF first.** A file format: GLSL with a JSON header.
+
+- The header declares params, which could be generated from `definition.py`.
+- Multiple passes and persistent buffers, with a float option, so feedback and some solvers could fit.
+- A JavaScript renderer for the browser; also used by desktop VJ software such as VDMX.
+- `exportcode isf` produced a file in the `f_vf_split` trial; not known to have been run in an ISF host.
+- Open: whether the JS renderer honors float buffers; two-output modules (probably one file per output, from
+  memory); point-scatter stages likely do not fit.
+
+| Target | What it is | Worth it? | Basis |
+|---|---|---|---|
+| cables.gl | browser visual patcher, custom ops, standalone export | second; closest in feel to patching | docs search; multipass and float not confirmed |
+| three.js | 3D library | a place to embed shaders, on demand | memory |
+| p5.js | creative coding library, loadable by Gibber | thin wrappers for single-pass modules | memory, apart from Gibber's loader |
+| Shadertoy | shader sharing site with buffer passes | showing single pieces, not a library target | mostly memory |
+| `regl`, `twgl` | WebGL helpers | bases for our runtime, not targets | memory |
+
+**Possible order (not decided):** `f_mobius` by hand as ISF and as a Hydra function; then a feedback module in
+ISF with a float buffer. If that holds, ISF could be a translator's main output, with our own runtime for what
+it cannot express.
+
+Sources: [ISF multipass](https://docs.isf.video/ref_multipass),
+[persistent buffers](https://docs.isf.video/primer_chapter_7),
+[ISF JS renderer](https://www.github.com/msfeldstein/interactive-shader-format-js),
+[VDMX on ISF](https://vdmx.vidvox.net/blog/isf),
+[cables shaders](https://cables.gl/docs/5_writing_ops/shader/shader),
+[cables standalone export](https://cables.gl/docs/4_export_embed/dev_embed/export_standalone/export_standalone)
+

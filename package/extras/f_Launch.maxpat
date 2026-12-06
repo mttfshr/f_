@@ -9993,7 +9993,7 @@
 										150.0,
 										20.0
 									],
-									"text": "f_texrouter",
+									"text": "f_search",
 									"textcolor": [
 										0.55,
 										0.55,
@@ -10021,7 +10021,7 @@
 										150.0,
 										20.0
 									],
-									"text": "4x4 texture routing matrix with preset system",
+									"text": "Module search -- type a name, click a match (or press Return) to add it as a bpatcher; not yet seen in Max",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -10049,7 +10049,7 @@
 										150.0,
 										20.0
 									],
-									"text": "f_util_matrix_2",
+									"text": "f_texrouter",
 									"textcolor": [
 										0.55,
 										0.55,
@@ -10077,7 +10077,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status",
+									"text": "4x4 texture routing matrix with preset system",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -10096,53 +10096,34 @@
 							{
 								"box": {
 									"id": "obj-8",
-									"maxclass": "textbutton",
+									"maxclass": "comment",
 									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										200.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_util_profile",
+									"text": "f_util_matrix_2",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										271.0,
+										273.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
 									"id": "obj-9",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										228.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_util_profile.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-10",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -10152,19 +10133,25 @@
 										150.0,
 										20.0
 									],
-									"text": "CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation",
+									"text": "Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										273.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-11",
+									"id": "obj-10",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -10181,7 +10168,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_util_vary",
+									"text": "f_util_profile",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -10193,7 +10180,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-12",
+									"id": "obj-11",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -10206,12 +10193,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_util_vary.maxhelp"
+									"text": "loadunique f_util_profile.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-13",
+									"id": "obj-12",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -10221,7 +10208,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Control utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"text": "CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -10233,7 +10220,76 @@
 							},
 							{
 								"box": {
+									"id": "obj-13",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										320.0,
+										150.0,
+										22.0
+									],
+									"text": "f_util_vary",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										407.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
 									"id": "obj-14",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										348.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_util_vary.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-15",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										320.0,
+										150.0,
+										20.0
+									],
+									"text": "Control utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										409.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-16",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -10262,7 +10318,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-15",
+									"id": "obj-17",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -10280,7 +10336,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-16",
+									"id": "obj-18",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -10301,23 +10357,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-8",
+										"obj-10",
 										0
 									],
 									"destination": [
-										"obj-9",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-9",
-										0
-									],
-									"destination": [
-										"obj-1",
+										"obj-11",
 										0
 									]
 								}
@@ -10329,7 +10373,7 @@
 										0
 									],
 									"destination": [
-										"obj-12",
+										"obj-1",
 										0
 									]
 								}
@@ -10337,11 +10381,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-12",
+										"obj-13",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-14",
 										0
 									]
 								}
@@ -10353,7 +10397,7 @@
 										0
 									],
 									"destination": [
-										"obj-15",
+										"obj-1",
 										0
 									]
 								}
@@ -10361,11 +10405,23 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-15",
+										"obj-16",
 										0
 									],
 									"destination": [
-										"obj-16",
+										"obj-17",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-17",
+										0
+									],
+									"destination": [
+										"obj-18",
 										0
 									]
 								}
