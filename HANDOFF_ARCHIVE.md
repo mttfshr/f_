@@ -1498,3 +1498,10 @@ f_vf_immiscible (2026-10-28, closed out): DONE. Phase 3 committed (`a814765`: re
 - **Unmeasured:** whether `sample()` interpolates (`ideas/f_deflicker.md` and the `f_vf_stamp` spec FR-009 disagree), the `f_ink` spread cap and blur cost, `f_screen`'s round-dot area function (an inferred derivation). `f_engrave`'s candidates D and E are from memory of the literature, not read.
 - **Gates:** `G-print-prelim`, `G-engrave-method`, `G-linear-light` added; `G-menu`, `G-ui-density`, `P-mod-textures` annotated. `tests/build/test_gates.py` 5/5 on them (log `tests/logs/20261108-195048-offline.log`).
 - **Next (Matt picks the order):** (1) Matt reviews the preliminary calls (`G-print-prelim`), above all `f_separate`'s overprint model: compare the preview of the density model with his prepress app (`f_separate/tasks.md` T008). (2) Clarify sessions, one question at a time (clarify-spec-workflow), for `f_screen`, `f_separate`, `f_engrave`; none asked yet. (3) `f_ink` Phase 0, the NumPy mirror (T016); nothing runs without his go. (4) `f_paper` and `f_misregister` have no spec; `f_paper` must inherit the `f_separate` overprint model, so write it after (1). Pacing: one phase per turn (CLAUDE.md); the specs, plans and tasks are all in `.specify/<module>/`.
+
+## 2026-12-03: notebook chains and browser routes, ideas note only
+
+- **Written (Claude):** `ideas/notebook_chains.md` (multi-mirror chains; JS library routes; Hydra and Gibber import; a small JS runtime), `ideas/notebook_chains_spike.py`, index row, a line on gate `P-web-shim`.
+- **Observed (Claude, offline, native Python):** `f_vf_fluid` into `f_particles` runs, about 54 ms per frame at a 256² field and 16 ms at 128². The saved spike script has changed paths and was not rerun. No browser or Max check.
+- **Read, not run:** Hydra and Gibber loading mechanisms (docs and source, through a web-fetch subagent).
+- **Verified:** `tests/build/test_gates.py` 5/5 with Matt's go (`tests/logs/20261203-081925-offline.log`), run after commit 44a33e1.
