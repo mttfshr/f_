@@ -3508,7 +3508,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Per-pixel frame delay: slit scan and time displacement up to 120 frames back",
+									"text": "Per-pixel frame delay: slit scan and time displacement up to 120 frames back",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

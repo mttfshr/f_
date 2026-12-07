@@ -37,9 +37,9 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 ## Phase 4: looks (Matt, live)
 
-- [ ] T040 [MATT] US1: a ramp texture on inlet 1 spreads time across the picture; Depth 0 matches the input.
-- [ ] T041 [MATT] US2: noise or a shape on inlet 1; unplugging leaves only the Offset delay.
-- [ ] T042 [MATT] US3: freeze, sweep Offset; Reset.
+- [x] T040 [MATT] (Matt, live, 2026-12-06: the ramp texture behaves as wanted; Depth 0 = input is from the bench) US1: a ramp texture on inlet 1 spreads time across the picture; Depth 0 matches the input.
+- [x] T041 [MATT] (Matt, live, 2026-12-06: works) US2: noise or a shape on inlet 1; unplugging leaves only the Offset delay.
+- [x] T042 [MATT] (Matt, live, 2026-12-06: works) US3: freeze, sweep Offset; Reset.
 - [x] T043 [MATT] (Matt, live, 2026-12-06: bypass, two copies and a render size change good; panel and console lines not mentioned) Two instances, a render size change, bypass, panel, console lines. Edits go back to `definition.py`.
 
 - 2026-12-06 (Matt, live, first look): with camera input the lag shows and the Map modes differed; earlier "all live" with another source not explained. Matt: the ramp should come from a texture, so the Map menu was removed. Step against Blend not yet judged.
@@ -52,3 +52,4 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 - [x] T051 [CLAUDE] (2026-12-06, offline, not opened in Max) Helpfile. Skill: `f-helpfile`.
 - [x] T052 [MATT] Helpfile look: good (Matt, live, 2026-12-06).
 - [ ] T053 [CLAUDE] Preflight; update gate `P-wavetable-clip`. Skill: `module-preflight`.
+  - 2026-12-06 (Claude): Part 1 `build/preflight.py f_timemap --tests`: 9 ok, 0 RED, 1 exempt; benches not re-run since the 3 px Reset move. Part 2a (fresh-context review) NOT done. Part 2b: helpfile passed (Matt); console lines not explicitly confirmed.

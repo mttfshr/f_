@@ -8,7 +8,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
-**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). MODULE BUILT (Phase 2, T020 to T024) and seen live: map from inlet 1 only, 121 frames, Depth 120 smooth (Matt). T040 to T043 not ticked; Phase 3 benches pass and cost is at most about 0.8 ms at 1080p (T030 to T032). Doc and helpfile written (T050, T051). Matt: helpfile, bypass, two copies, render size good. Next: confirm T041 (noise map, unplug) and T042 (freeze sweep, Reset), then preflight (T053) and the README mark.
+**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). MODULE BUILT (Phase 2, T020 to T024) and seen live: map from inlet 1 only, 121 frames, Depth 120 smooth (Matt). T040 to T043 not ticked; Phase 3 benches pass and cost is at most about 0.8 ms at 1080p (T030 to T032). Doc and helpfile written (T050, T051). Matt: helpfile, bypass, two copies, render size good. T040 to T043 passed, README mark removed, preflight Part 1 green. Next: preflight Part 2a (needs a reviewer subagent, Matt's go) and console lines, then move to stable/ on Matt's go.
 
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 

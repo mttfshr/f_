@@ -1,7 +1,7 @@
 # f_timemap
 
 **Type:** Processor. Inlet 0: picture and control messages. Inlet 1: time map (optional). Outlet 0: texture.
-**Status:** Built 2026-12-06. Module bench and contract bench pass (`tests/logs/20261206-201826-bench.log`), cost measured (`tests/logs/20261206-202847-bench.log`). Matt saw it live the same day: the ramp from a texture behaves as wanted and Depth 120 runs smoothly. Not yet looked at: bypass, Reset, two instances of the module, a render size change, the helpfile. Menu category provisional (`G-menu`).
+**Status:** Built 2026-12-06. Module bench and contract bench pass (`tests/logs/20261206-201826-bench.log`), cost measured (`tests/logs/20261206-202847-bench.log`). Matt saw it live the same day: the ramp from a texture behaves as wanted and Depth 120 runs smoothly. Later the same day Matt also passed the helpfile, bypass, two copies, a render size change, Freeze, Reset and other maps. Menu category provisional (`G-menu`).
 
 ## What it does
 
