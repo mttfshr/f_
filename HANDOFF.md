@@ -8,7 +8,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
-**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). Phase 1 probe passed except cost: about 8 to 10 ms at 1080p against a 2 ms target (Matt, live). Module not built. Next: T013 (split the cost), then Phase 2 (T020 to T024); the probe's `timemap_ring2.js` and `timemap_read2.jxs` in `scratch/timemap_probe/` are the starting point.
+**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). Phase 1 probe passed except cost: about 6 ms per instance at 1080p against a 2 ms target (Matt, live). Module not built. Next: T013 (split the cost), then Phase 2 (T020 to T024); the probe's `timemap_ring2.js` and `timemap_read2.jxs` in `scratch/timemap_probe/` are the starting point.
 
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 

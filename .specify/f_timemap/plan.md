@@ -84,6 +84,7 @@ numbered frames need a small addition (a segment that loads a new input). It has
 
 Phase 1 run (Matt, live, 2026-12-06): risks 1, 2 and 4 pass. **Risk 3 fails as probed:** 10 to 11.5 ms
 a frame with the chain on against about 1 to 2 off, at 1080p. Which part costs it is not known (T013).
+By fps: A (1080p source) adds about 6 ms, B (320 x 180 source) about 4 ms more.
 
 1. Two instances sharing a texture, or a size change leaving stale frames.
 2. A `char` ring fed a float32 source: converted correctly or not.
