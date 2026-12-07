@@ -8,6 +8,8 @@
 
 ### In progress (one line each: where it stopped, next step)
 
+**`f_timemap` (working name), per-pixel frame delay** (`.specify/f_timemap/spec.md`, 2026-12-06): draft spec, nothing built; shader read probed (Matt, live). Next: Matt answers the four open questions, then plan and tasks.
+
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 
 **`f_particles` (built, nearly closed; the demo row in the README says rebuilt offline and not opened in Max, which differs from the Part 2b note below, so Matt's call which is current):** (`.specify/f_particles/`; module `src/f_particles/`; menu entry provisional). Built, benched on the GPU, looked at live by Matt (2026-11-29): panel (dials and Reset on top, Push in the title bar, two numbox rows), inlet 0 dual-mode and the field inlet through `vs_inState` (both PASSED his look), defaults confirmed (Inertia 0.85, Ease 0.1, Gain 1, Size 1). Costs at 1080p, 262k particles, Descend: update 0.19 ms, scatter at most 1.67, composite 0.33 at Size 1 (sum about 2.2 ms; Size 4 about 4.8 inferred, its bench timed out twice). Contract bench 2/2 on the final wiring (`tests/logs/20261129-222948-bench.log`). Phase 3 DONE: reference doc, helpfile and `f_demo_particles` written; preflight Part 1 9 ok, Part 2a reviewed (Claude, fresh context), Part 2b passed (Matt, live, 2026-11-29: helpfile, demo with two instances, no new console lines). **Open, not blocking:** the menu entry is provisional (`G-menu`); two decisions from Matt 2026-11-29: ignore the Size 4 composite measurement, the name is final, and the seed loader's `static` mechanism counts as verified. Gate `P-cores-particles`. Also done this session: `f_singularities` closed (count merged in, helpfile and doc reviewed, benches live 7/7, 5/5, 2/2; item 3 of `ideas/cores_next_steps.md`), the `f_peaks` spike run and PARKED (`ideas/f_peaks_spike.md`, `P-cores-sibling-reader`; droplets are flat-topped blobs, not peaks; `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`). Lessons recorded: a codebox COMMENT that mentions `outN` breaks the compile (`.claude/local/jit-gen-codebox.md`); the builder moves support pix ids from obj-50 to after the widgets from 10 controls up (the raw layer computes them).
@@ -48,4 +50,4 @@
 
 - **Matt, live:** `f_cgl` and `f_nematic` helpfiles are fine. No new console lines.
 - **Fixed:** removed the stale `f_cores` rename item (closed, `babb72e`).
-- **Open question:** scope the frame store (`P-wavetable-clip`, wanted by Matt 2026-12-06)?
+- **Frame store (`P-wavetable-clip`):** probed and specced the same day; see the In progress line.
