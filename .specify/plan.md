@@ -4,7 +4,7 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 
 ## Active
 
-1. **`f_wavetable` Accumulate mode** (Matt, 2026-11-26): bench 14/14 (`tests/logs/20261127-130903-bench.log`), helpfile look passed (Matt, 2026-11-27). The move back to `stable/` is HELD by Matt. Record: `.specify/f_wavetable/tasks.md` Phase 6. Parked offshoots: `P-wavetable-*`, `P-quasi-nwaves`.
+1. **`f_wavetable` Accumulate mode** (Matt, 2026-11-26): bench 14/14 (`tests/logs/20261127-130903-bench.log`), helpfile look passed (Matt, 2026-11-27). MOVED back to `stable/` 2026-12-06 on Matt's go. Record: `.specify/stable/f_wavetable/tasks.md` Phase 6 and the 2026-12-06 note at its end (the README row still says Unverified: Matt's call). Parked offshoots: `P-wavetable-*`, `P-quasi-nwaves`.
 2. **Pattern generators: `f_cgl` and `f_nematic`** (Matt, 2026-11-27; gate `P-pattern-gen`): spikes run, Decisions accepted wholesale by Matt for both, Phase 0 mirrors done, Phase 1 built offline and merged. `f_nematic` (level A): bench 5/5, contract 2/2, level C not built; `f_cgl`: Phases 2 to 4 built offline, bench 10/12 (two slow rows timed out) and contract 2/2, module bench 3/3, docs and helpfile written; built and benched; Matt's looks T028, T034, T042 and the helpfile look passed (live, 2026-12-06, per `.specify/f_cgl/tasks.md`); NOT closed: open are the `module-preflight` run (T054, Part 1 and 2a not run since) and the D20 cost target (gate `W-cgl-cost`). `f_nematic` Phase 2 consumer looks passed (T050 to T053, Matt, live, 2026-11-27 and 2026-12-06, Kinem source; Q4 and the strength-100 trap not explicitly answered). Records: `.specify/f_cgl/`, `.specify/f_nematic/`; concept notes in `ideas/`.
 3. **UI roles spike** (Matt, 2026-11-22): the rule is applied to 22 shipped modules (committed). Open: Matt's look at the 8 pool panels, J2 sheets; J3 done, inconclusive (3 of 6, chance level); T014's J1 vs J2 half waits on the T011 sheets. Gate `G-ui-density`. Record: `.specify/ui_primary_params/`.
 4. **Preflight and verification loops** (`.specify/preflight/`): Phase 0 and Phase 1 (T010 to T013) done 2026-11-27; T014 onward waits for Matt's go.
@@ -22,7 +22,7 @@ _Rewritten 2026-10-31; reconciled against tasks.md, gates.md and git on 2026-11-
 
 0. **`f_particles`** (gate `P-cores-particles`, spec `.specify/f_particles/`): built, benched on the GPU, doc, helpfile and demo written, preflight Part 1 9 ok, Part 2a reviewed, Part 2b passed by Matt (live, 2026-11-29). Open, not blocking: brightness vs render size (normalized 2026-11-29, Matt looked: right). The menu entry is provisional (`G-menu`); Size 4 composite cost is not measured (Matt: ignore, 2026-11-29). `f_singularities` is closed; `f_peaks` is parked.
 
-1. **Rerun and close `f_wavetable`:** Matt's go to move it to `stable/` (held).
+1. (Done 2026-12-06: `f_wavetable` moved to `stable/`. `f_vf_resonate` and `f_lfo` are still waiting for Matt's go.)
 2. **Print-styles:** review the PRELIMINARY gates (`G-print-prelim`) and clarify `f_engrave` (specified, nothing built; `G-engrave-method`); `f_paper` needs a spec; `f_misregister` is paused (the one-plate chain gives the look, folded into `f_util_vary`).
 3. **Packaging** (`G-packaging`): the biggest strategic gap; no tag, icon or install test yet.
 4. **`f_masonry` adopts tagged textures** (later, not yet; 6 params x 3 spaces = 18 depths; `G-masonry`, the never-regenerate module).

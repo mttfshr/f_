@@ -4,7 +4,7 @@ A waveform generator whose waveform is a texture. One cycle of the wave is read 
 
 **Phase menu (Stateless / Accumulate).** Stateless is the stripe module described below. In **Accumulate** every pixel keeps its own phase: each frame the phase advances by `rate` plus `rate_gain` times the **FM texture** (so FM is a real, integrated rate input), relaxes back to the starting phase by `leak`, and the table is read at that phase. A moving texture on FM leaves a memory of its motion in the pattern; `reset` clears it. See "Accumulate mode".
 
-Written 2026-11-25 (Claude, offline) from `src/f_wavetable/definition.py`, `src/f_wavetable/codebox_wavetable.gen`, `.specify/f_wavetable/{spec,plan,tasks}.md` and the mirror `tests/modules/wavetable/wavetable_mirror.py`. **Not looked at in Max.** Stateless codebox benched 10/10 on the single-pass build (`tests/logs/20261125-192655-bench.log`). Updated 2026-11-26 (Claude, offline) for the Accumulate mode: the module is now three stages (`hold`, `step`, the primary); the rebuilt module, the new codeboxes and the Accumulate mode have NOT been benched or opened in Max (the bench cases are written, `tests/modules/wavetable/bench_wavetable.py`, not run).
+Written 2026-11-25 (Claude, offline) from `src/f_wavetable/definition.py`, `src/f_wavetable/codebox_wavetable.gen`, `.specify/stable/f_wavetable/{spec,plan,tasks}.md` and the mirror `tests/modules/wavetable/wavetable_mirror.py`. **Not looked at in Max.** Stateless codebox benched 10/10 on the single-pass build (`tests/logs/20261125-192655-bench.log`). Updated 2026-11-26 (Claude, offline) for the Accumulate mode: the module is now three stages (`hold`, `step`, the primary); the rebuilt module, the new codeboxes and the Accumulate mode have NOT been benched or opened in Max (the bench cases are written, `tests/modules/wavetable/bench_wavetable.py`, not run).
 
 ---
 
@@ -68,7 +68,7 @@ out1 = clamp(value, 0, 1), non-finite -> 0;  out2 = 1 - out1
 
 ## Accumulate mode
 
-Designed with Matt 2026-11-26 (`.specify/f_wavetable/tasks.md` Phase 6, User Story 9). Stateless draws stripes because its phase is a spatial ramp read from a 1D cycle, and `vs_wfg_3` already bends such stripes with PM, FM and PWM. What it lacks is state: in audio, FM integrates a frequency, while the stateless `fm` only scales a phase. Accumulate adds that.
+Designed with Matt 2026-11-26 (`.specify/stable/f_wavetable/tasks.md` Phase 6, User Story 9). Stateless draws stripes because its phase is a spatial ramp read from a 1D cycle, and `vs_wfg_3` already bends such stripes with PM, FM and PWM. What it lacks is state: in audio, FM integrates a frequency, while the stateless `fm` only scales a phase. Accumulate adds that.
 
 ```
 phi1 = phi + rate + rate_gain * in_fm          rate in cycles per frame; in_fm 0 when the FM inlet is unconnected
@@ -91,7 +91,7 @@ Nothing on inlet 1: four frames, sine, triangle, saw, pulse (duty 0.5), scanned 
 ## Limits and notes
 
 - **No anti-aliasing** in v1: Additive at a high harmonic count and a high `freq` aliases (G17).
-- Additive cost grows with `harmonics` (max 64 sines per pixel per table). Measured live 2026-11-26 at 1080p: about 1.9 to 2.2 ms per pass in Wavetable mode and Additive 16, 7.7 to 9.2 ms at 64 harmonics; bypassed 0.6 ms (the loops are skipped when `bypass_gate` is on). 512 x 512: 0.3 to 0.4 ms, 1.2 ms at 64. See `.specify/f_wavetable/tasks.md` Cost record.
+- Additive cost grows with `harmonics` (max 64 sines per pixel per table). Measured live 2026-11-26 at 1080p: about 1.9 to 2.2 ms per pass in Wavetable mode and Additive 16, 7.7 to 9.2 ms at 64 harmonics; bypassed 0.6 ms (the loops are skipped when `bypass_gate` is on). 512 x 512: 0.3 to 0.4 ms, 1.2 ms at 64. See `.specify/stable/f_wavetable/tasks.md` Cost record.
 - Time comes from `vs_newTime` (`speed`, global `trig_res` reset); not yet seen moving in Max.
 - Sync messages from `vs_sync`, as `vs_wfg_3` (no panel control): `sync_lock` 0 to 3 sets `rotation` to 0, 45, 90, 135 (so it overrides the dial); `time` is a time-division index 0 to 10 that sets `speed` (through `vs_oldTime` and `timediv.txt`); `sync_invert` 1 flips its sign. Wired offline, not seen live.
 - **Accumulate costs two extra full-size float32 passes (`hold`, `step`) that run all the time, Stateless included.** Measured live 2026-11-26 at 1080p: step and hold each at most 0.73 ms (upper bound), the primary reading the state 1.94 ms. A seventh pix inlet and the `dual` archetype with a `pix_chain` are first uses; neither has been opened in Max.
@@ -101,7 +101,7 @@ Nothing on inlet 1: four frames, sine, triangle, saw, pulse (duty 0.5), scanned 
 
 Claude, 2026-11-25 (Stateless, before the Accumulate rebuild): bench 10/10, contract bench 2/2, mirror 28/28 (`tests/modules/wavetable`), drift 16/16, contracts clean for this module. Live looks passed (Matt, 2026-11-25, no details).
 
-Claude, 2026-11-26 (offline, after the Accumulate rebuild): mirror 38/38 (`tests/logs/20261126-202508-offline.log`); drift ok and `test_drift` 16/16, `test_overrides` 12/12, conventions 40/40, `render_dim` 13/13, `test_generate_menu` 14/14, `test_launch` 8/8 (`tests/logs/20261126-202703-offline.log`); the rebuilt patcher's wiring read from its JSON (hold to step, step back to hold, step to the primary's seventh inlet, FM to the primary and `step`). NOT done: any bench or contract-bench run on the rebuilt module, a look in Max, the Accumulate live look. See `.specify/f_wavetable/tasks.md` Phase 6.
+Claude, 2026-11-26 (offline, after the Accumulate rebuild): mirror 38/38 (`tests/logs/20261126-202508-offline.log`); drift ok and `test_drift` 16/16, `test_overrides` 12/12, conventions 40/40, `render_dim` 13/13, `test_generate_menu` 14/14, `test_launch` 8/8 (`tests/logs/20261126-202703-offline.log`); the rebuilt patcher's wiring read from its JSON (hold to step, step back to hold, step to the primary's seventh inlet, FM to the primary and `step`). NOT done: any bench or contract-bench run on the rebuilt module, a look in Max, the Accumulate live look. See `.specify/stable/f_wavetable/tasks.md` Phase 6.
 
 ## References
 

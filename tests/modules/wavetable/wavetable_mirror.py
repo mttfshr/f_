@@ -5,7 +5,7 @@ Phase 1 codebox author's translation targets, one function = one codebox pass (o
 inlined body of a single-pass codebox).
 
 Design inputs (binding, confirmed by Matt 2026-11-25 -- the Decisions table and Formulas
-block of .specify/f_wavetable/tasks.md): the formulas fix the phase, PWM warp, wrapped
+block of .specify/stable/f_wavetable/tasks.md): the formulas fix the phase, PWM warp, wrapped
 table read, frame scan, blend, polarity and Additive normalization. They are the mirror's
 design, NOT ground truth for expected values (spec closed forms and identities are).
 
