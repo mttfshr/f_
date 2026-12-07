@@ -1,0 +1,26 @@
+{
+  "id": "timemap",
+  "title": "f_timemap: per-pixel frame delay (NumPy mirror)",
+  "module": "f_timemap",
+  "class": "F",
+  "adapter": "timemap.py",
+  "size": 128,
+  "params": {
+    "depth": {"label": "depth", "default": 60.0, "min": 0.0, "max": 120.0, "step": 1.0},
+    "offset": {"label": "offset", "default": 0.0, "min": 0.0, "max": 120.0, "step": 1.0},
+    "map": {"label": "map", "type": "choice", "options": ["left to right", "top to bottom", "radial"], "default": "left to right"},
+    "interp": {"label": "interp", "type": "choice", "options": ["on", "off"], "default": "on"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["moving"], "default": "moving"},
+  "reference": "f_timemap",
+  "blurb": "Each pixel reads the source from its own number of frames back, set by a map: slit scan and time displacement.",
+  "controls": [
+    "`depth` is how many frames back a white map value reaches.",
+    "`offset` delays the whole picture by a fixed number of frames.",
+    "`map` picks the delay map (in Max this is whatever texture is in inlet 1).",
+    "`interp` blends between neighboring frames, or snaps to the nearest one.",
+    "The source is a moving test pattern, so the delay has motion to show."
+  ],
+  "status": "seen"
+}

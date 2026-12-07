@@ -12,6 +12,7 @@ Writes to build/notebook_out/ (gitignored; regenerate any time):
     mirror/*.py         flat, importable bundle for Pyodide: the union of every cell's closure (adapter, mirrors,
                         tests/lib files, build/notebook/runtime files); see build/notebook/ and .specify/notebook/contract.md
     cells.json          cell id -> the cell's JSON (build/notebook/cells/<id>.json) plus generated `bundle` (flat file list)
+    listed.json         modules with no "seen" cell (name, description, patcher): listed on the site without a demo
     status.html         the DASHBOARD.html review view (build/generate_dashboard.py, regenerated here) as a body fragment
                         for the site's /f/status page: no <style> or <script> (the site supplies both), header/nav/main
                         renamed to divs, repo-relative links rewritten (public notes link into /f/, other paths become
@@ -113,6 +114,26 @@ def readme_descriptions():
     return out
 
 
+def listed_modules(cells, entries):
+    """Modules with no published ("seen") cell, so the site's Mirrors list can still show them, without a demo.
+    The set is the README Patches table minus rows marked Paused."""
+    places, descs = menu_places(), readme_descriptions()
+    paused = {m.group(1) for m in re.finditer(r"^\|\s*`(f_\w+)`\s*\|\s*⚠ Paused", (REPO_ROOT / "README.md").read_text(encoding="utf-8"), re.M)}
+    seen = {c["module"] for c in cells.values() if c.get("status") == "seen"}
+    refs = {e["slug"] for e in entries if e["kind"] == "reference"}
+    out = []
+    for module in sorted(set(descs) - seen - paused):
+        pl = places.get(module[2:])
+        patcher = f"package/patchers/{module}.maxpat"
+        if not (REPO_ROOT / patcher).exists():
+            continue
+        out.append({"module": module, "desc": descs[module], "patcher": patcher,
+                    "reference": module if module in refs else None,
+                    "menu": ({"category": pl[0], "display": pl[1], "kinds": pl[2], "order": pl[3]} if pl
+                             else {"category": "Not in the menu", "display": module[2:], "kinds": [], "order": 9999})})
+    return out
+
+
 def load_cells(idx):
     """cells.json content: each cells/<id>.json plus a generated flat `bundle` and menu `place`."""
     places = menu_places()
@@ -202,7 +223,7 @@ def build():
     return entries
 
 
-def dashboard_html(entries, cells):
+def dashboard_html(entries, cells, listed):
     """Regenerate DASHBOARD.html and return it with repo-relative links made site-safe."""
     subprocess.run([str(REPO_ROOT / "build" / "py.sh"), str(REPO_ROOT / "build" / "generate_dashboard.py")],
                    cwd=REPO_ROOT, check=True, stdout=subprocess.DEVNULL)
@@ -222,10 +243,10 @@ def dashboard_html(entries, cells):
         return f'<span class="nolink" title="{href}">{label}</span>'
 
     text = re.sub(r'<a href="([^"]*)">(.*?)</a>', fix, text, flags=re.S)
-    return status_fragment(text, reference_pane(entries, cells))
+    return status_fragment(text, reference_pane(entries, cells, listed))
 
 
-def reference_pane(entries, cells):
+def reference_pane(entries, cells, listed):
     """A Reference tab for the status view: the reference notes the /f/ Mirrors list does not already link.
     The Mirrors list links a module's reference note when a seen cell names it (same rule as the site's
     f-cells loader: the cell's own `reference`, else its module); the rest, mostly the type contracts,
@@ -238,6 +259,7 @@ def reference_pane(entries, cells):
                 if x in known:
                     linked.add(x)
                     break
+    linked.update(x["reference"] for x in listed if x["reference"])
     rows = []
     for e in entries:
         if e["kind"] != "reference" or e["slug"] in linked:
@@ -301,8 +323,10 @@ def main():
     for stem, p in idx.items():
         if p.name in names:
             shutil.copyfile(p, OUT / "mirror" / p.name)
+    listed = listed_modules(cells, entries)
+    (OUT / "listed.json").write_text(json.dumps(listed, indent=1) + "\n", encoding="utf-8")
     (OUT / "manifest.json").write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    (OUT / "status.html").write_text(dashboard_html(entries, cells), encoding="utf-8")
+    (OUT / "status.html").write_text(dashboard_html(entries, cells, listed), encoding="utf-8")
     (OUT / "cells.json").write_text(json.dumps(cells, indent=1) + "\n", encoding="utf-8")
     nosum = [e["path"] for e in entries if not e["summary"]]
     print(f"{len(entries)} notes, {sum(1 for e in entries if e['status_emoji'])} with an emoji status, "

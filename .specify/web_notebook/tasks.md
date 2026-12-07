@@ -26,3 +26,8 @@ Register: technical docs (compact, scannable, tables and code first). Body type:
 - [x] T015 Wave 1 (omp, about 18 minutes; Claude read REPORT.md): 41 of 42 passed `check_cell`; `wave_field` FAILED (not constant, 97 ms at 192) and is parked by Matt, not applied. The 41 were applied (adapters in `build/notebook/cells/`) and each ran in the built-in browser with no errors (Claude, 2026-11-30; slowest: fluid 4 fps, vf_ch 4, crossover 7, vf_repulse 7, chladni 8, all native WARN slow except chladni, whose browser rate is lower than its native timing implies). Matt looked at the contact sheets (build/notebook_out/wave1_sheets/) and set the 41 to `seen` 'for now' (2026-11-30); not a per-cell look. `wc` uses wc_parity_mirror.py, the mirror f_wc.md names (not checked against the patch). cgl, ks, hue_processor, cmap and vf_vortex were also set `seen` by Matt (2026-11-30).
 - [ ] T016 `wave_field` cell: parked by Matt (2026-11-30).
 - Open: the index links `/f/cells/cgl.html`, but cgl is `proposed`, so a production build (which publishes only `seen`) would drop the page and leave a dead link. Matt marks cgl `seen`, or the index link is generated from `cells.json`.
+
+## Modules without a demo (2026-12-07)
+
+- [x] T020 The Mirrors list now shows every README Patches module (Paused ones left out): `export_notebook.py` writes `listed.json`, and the site's loader lists those with no `seen` cell as "no demo". Checked offline by Claude: `vitepress build` passed (46 thumbnails, 25 no-demo entries); looked at in the dev server by Claude, not by Matt.
+- [x] T021 `timemap` cell (`seen`: Matt looked, 2026-12-07): `check_cell.py --sheet --pyodide` ok (one warning: `interp` changed 0.0 gray levels). 
