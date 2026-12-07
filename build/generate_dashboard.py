@@ -2,9 +2,9 @@
 """Generate DASHBOARD.html at the repo root: a read-only view over the records.
 
 Derived entirely from files that already exist (nothing is stored here):
-  .specify/plan.md          Active items, Owed to Matt
+  .specify/plan.md          Owed to Matt
   .specify/gates.md         Waiting and Parked rows
-  .specify/**/tasks.md      tick counts, unticked [MATT] tasks, stage by directory
+  .specify/**/tasks.md      tick counts, unticked [MATT] tasks, stage by directory; recently touched ones head the page
   ideas/*.md                each note's own "_Status:" line (INDEX.md emoji as fallback)
   git log                   last-touched dates
 
@@ -94,11 +94,10 @@ def section(text, heading):
 
 def parse_plan():
     text = (SPEC / "plan.md").read_text()
-    active = re.findall(r"^\d+\. \*\*(.+?)\*\*(.*)$", section(text, "Active"), re.M)
     owed = []
     for m in re.finditer(r"^- \*\*(.+?)\*\*:?\s*(.*)$", section(text, "Owed to Matt"), re.M):
         owed.append((m.group(1).rstrip(":"), m.group(2)))
-    return active, owed
+    return owed
 
 
 # ---------- gates.md ----------
@@ -185,6 +184,13 @@ def collect_workstreams(gates):
             built=src.exists(),
         ))
     return rows
+
+
+def recent_work(ws, days=7):
+    """Header cards: unfinished-or-unmoved records with a task list, touched in the last `days` days."""
+    rows = [r for r in ws if r["stage"] not in ("stable", "paused", "no tasks")
+            and r["touched"][:1].isdigit() and age_days(r["touched"]) <= days]
+    return sorted(rows, key=lambda r: r["touched"], reverse=True)
 
 
 # ---------- ideas ----------
@@ -425,7 +431,7 @@ def chips(tags):
     return '<span class=tags>' + "".join(f"<a class=tag data-tag='{esc(t)}'>{esc(t)}</a>" for t in sorted(tags)) + "</span>"
 
 
-def render(plan_active, owed, gates, ws, ideas):
+def render(owed, gates, ws, ideas):
     waiting, parked = gates
     commit = git("rev-parse", "--short", "HEAD")
     dirty = " + uncommitted changes" if git("status", "--porcelain") else ""
@@ -439,8 +445,9 @@ def render(plan_active, owed, gates, ws, ideas):
              "Derived from the repo's own records; shows what the docs say, not a verified status. "
              "Rerun <code>build/py.sh build/generate_dashboard.py</code> to refresh.</div>")
     h.append('<div class=focus>' + "".join(
-        f"<div><b>{esc(t)}</b><div class=mut>{md(first_sentence(r, 110))}</div></div>"
-        for t, r in plan_active) + "</div></header>")
+        f"<div><b>{esc(r['name'])}</b><div class=mut>{r['done']} of {r['total']} tasks, touched {esc(r['touched'])}"
+        f"{'<br>finished, not yet moved to stable' if r['stage'] == 'finished, not in stable/' else ''}</div></div>"
+        for r in recent_work(ws)) + "</div></header>")
     from collections import Counter
     count = Counter()
     for item in [*waiting, *parked, *ws, *ideas, *[{"tags": o[2]} for o in owed]]:
@@ -531,12 +538,12 @@ def render(plan_active, owed, gates, ws, ideas):
 
 
 def main():
-    plan_active, owed = parse_plan()
+    owed = parse_plan()
     gates = parse_gates()
     ws = collect_workstreams(gates)
     ideas = collect_ideas(ws)
     owed = assign_tags(ws, ideas, gates, owed, load_rules())
-    OUT.write_text(render(plan_active, owed, gates, ws, ideas))
+    OUT.write_text(render(owed, gates, ws, ideas))
     print(f"wrote {OUT.relative_to(ROOT)}: {len(gates[0])} waiting, {len(gates[1])} parked, "
           f"{len(ws)} task records, {len(ideas)} ideas, {len(owed)} owed items")
 
