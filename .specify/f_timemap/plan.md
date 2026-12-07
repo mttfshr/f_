@@ -66,8 +66,8 @@ plan that say 60 or 59 are the earlier version; memory at 1080p is about 1 GB (a
 - Bypass by `bypass_gate`, never native (mechanical: preflight).
 - `definition.py` is the source of truth (mechanical: drift).
 - Numbers before eyes: mirror, then module bench, then looks (judged).
-- Cost at or under 2 ms at 1080p (mechanical: cost bench). **At risk**: not measured, and the per-frame
-  3D slice upload is outside what a pix cost bench times.
+- Cost at or under 2 ms at 1080p (mechanical: cost bench). **Met** (2026-12-06, T031): at most about 0.8 ms an
+  instance at 1080p, copy into the store included.
 
 ## Verification
 

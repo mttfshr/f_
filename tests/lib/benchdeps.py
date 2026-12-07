@@ -68,6 +68,8 @@ DATA = {
     "bench_singularities_count_cost_amp": _MACHINERY + ["src/f_singularities/codebox_*.gen"],
     "bench_particles_spike": _MACHINERY + ["tests/records/codebox_particles_spike.gen", "tests/records/particles_mirror.py"],
     "bench_particles_composite": _MACHINERY + ["src/f_particles/codebox_composite.gen"],
+    "bench_timemap": _MODULE_BENCH + ["package/patchers/f_timemap.maxpat", "package/code/f_timemap_read.jxs", "package/javascript/f_timemap_ring.js", "src/f_timemap/codebox_*.gen"],
+    "bench_timemap_cost": _MODULE_BENCH + ["package/patchers/f_timemap.maxpat", "package/code/f_timemap_read.jxs", "package/javascript/f_timemap_ring.js", "src/f_timemap/codebox_*.gen"] + ["tests/modules/timemap/bench_timemap.py"],
     "bench_particles_module": _MODULE_BENCH + ["package/patchers/f_particles.maxpat", "src/f_particles/codebox_*.gen", "package/code/f_particles_points.jxs", "package/media/f_particles_seed512.jxf"],
     "bench_particles_update": _MACHINERY + ["src/f_particles/codebox_update.gen", "tests/modules/particles/particles_mirror.py", "build/generate_particle_seed.py"],
     "bench_particles_scatter": _MACHINERY + ["package/code/f_particles_points.jxs", "tests/records/particles_scene.py", "tests/records/particles_splat_mirror.py", "tests/modules/caustic/caustic_runner.py"],

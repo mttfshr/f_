@@ -185,6 +185,18 @@ function buildSegmentsTimeline() {
     var f = Math.max(job.warmup || 10, 4);
     var segs = job.segments || [];
     for (var i = 0; i < segs.length; i++) (function (seg) {
+        // Optional, at the segment start: "inputs": [file or null per inlet] swaps input textures;
+        // "vsctl": [[msg, args...]] goes to vs_render (dim, fps); "mark": tag records the clock.
+        if (seg.inputs || seg.vsctl || seg.mark) at(f, function () {
+            var ins = seg.inputs || [];
+            for (var k = 0; k < ins.length; k++) if (ins[k]) {
+                var m = obj("bench_mmat" + (k + 1));
+                m.message("read", jobDir + "/" + ins[k]);
+                m.message("bang");
+            }
+            (seg.vsctl || []).forEach(function (msg) { messnamed.apply(null, ["bench_vsctl"].concat(msg)); });
+            if (seg.mark) extra[seg.mark] = { ms: Date.now(), frame: frames };
+        });
         var ps = seg.params || [];
         for (var j = 0; j < ps.length; j++) {
             (function (msg, atframe) { at(atframe, function () { messnamed.apply(null, ["bench_min1"].concat(msg)); }); })(ps[j], f + j);
@@ -388,6 +400,7 @@ function finish(status, extraError) {
     if (extraError) errors.push("bench_module: " + extraError);
     if (watchdog) { watchdog.cancel(); watchdog = null; }
     for (var k = 1; k <= N_OUT; k++) { var g = obj("bench_mgate" + k); if (g) g.message(0); }
+    (job.restore || []).forEach(function (msg) { messnamed.apply(null, ["bench_vsctl"].concat(msg)); });
     var result = { id: job.id, status: status, errors: errors, frames_rendered: frames,
                    elapsed_ms: Date.now() - t0 };
     for (var key in extra) if (extra.hasOwnProperty(key)) result[key] = extra[key];

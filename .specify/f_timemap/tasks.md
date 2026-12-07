@@ -31,9 +31,9 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 ## Phase 3: GPU (ask once, one bench session)
 
-- [ ] T030 [CLAUDE] `tests/modules/timemap/bench_timemap.py`: numbered frames; constant and ramp maps, Depth 0, offset, interp, freeze, reset; register in `benchdeps.py`. Skill: `bench-test-authoring`.
-- [ ] T031 [CLAUDE] Cost (not `measure()`, which times one codebox: plan.md): whole chain at 1080p against 2 ms (Constraint 7); over 5 ms needs a gates row.
-- [ ] T032 [CLAUDE] Contract bench, `BENCH_MODULES=f_timemap`.
+- [x] T030 [CLAUDE] (2026-12-06, run by Claude on Matt's ask: all checks pass, `tests/logs/20261206-201826-bench.log`; size change not covered) `tests/modules/timemap/bench_timemap.py`: numbered frames; constant and ramp maps, Depth 0, offset, interp, freeze, reset; register in `benchdeps.py`. Skill: `bench-test-authoring`.
+- [x] T031 [CLAUDE] (2026-12-06, `tests/logs/20261206-202847-bench.log`: 0, 4, 8, 12 instances at 1080p read 8.37, 8.67, 8.61, 9.43 ms a frame, floor near 8.4; **at most about 0.8 ms an instance, inferred from 9.43 / 12**, within NF-001) Cost (not `measure()`, which times one codebox: plan.md): whole chain at 1080p against 2 ms (Constraint 7); over 5 ms needs a gates row.
+- [x] T032 [CLAUDE] (2026-12-06: contract bench 2/2) Contract bench, `BENCH_MODULES=f_timemap`.
 
 ## Phase 4: looks (Matt, live)
 

@@ -8,7 +8,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
-**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). MODULE BUILT (Phase 2, T020 to T024) and seen live: map from inlet 1 only, 121 frames, Depth 120 smooth (Matt). T040 to T043 not ticked; cost UNMEASURED (T013). Next: Phase 3 benches (T030 to T032; the module bench needs an input swap per segment, plan.md).
+**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). MODULE BUILT (Phase 2, T020 to T024) and seen live: map from inlet 1 only, 121 frames, Depth 120 smooth (Matt). T040 to T043 not ticked; Phase 3 benches pass and cost is at most about 0.8 ms at 1080p (T030 to T032). Next: Matt's looks, then Phase 5 (doc, helpfile).
 
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 
