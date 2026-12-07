@@ -1,7 +1,7 @@
-# Feature Specification: f_timemap (working name)
+# Feature Specification: f_timemap
 
 **Created**: 2026-12-06
-**Status**: Draft. Nothing built. Name, defaults and the open questions are not decided by Matt.
+**Status**: Draft. Nothing built. Name decided (Matt, 2026-12-06); defaults and the open questions are not.
 **Origin**: gate `P-wavetable-clip`; `ideas/touchdesigner_gap_survey.md` item 1.
 
 A processor that keeps the last N frames of its input and lets each pixel choose how far back
@@ -95,7 +95,7 @@ fixed taps; feedback into the ring; audio.
 
 ## Open questions (Matt)
 
-1. **Name:** `f_timemap`, or another.
+1. ~~Name~~: `f_timemap` (Matt, 2026-12-06).
 2. **Frames:** is 60 enough? Should there be a Frames control (more memory), or a half-size store?
 3. **Outlets:** one, or a second one with the usual processor companion output?
 4. **Clock:** one stored frame per input frame (proposed), or per render tick?
