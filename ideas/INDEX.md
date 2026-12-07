@@ -793,7 +793,7 @@ placeholders.
 
 - **[touchdesigner_gap_survey.md](touchdesigner_gap_survey.md)** 🔵 — 2026-12-06: TouchDesigner's operator
   families (TOP, CHOP, SOP, POP, DAT, MAT, COMP, names from Derivative's category pages) read against f_ and
-  Vsynth. Top finding: per-pixel stored-frame access (Cache / Time Machine) is already gate
-  `P-wavetable-clip`, and Matt said yes to it 2026-12-06. Also Spring and Corner Pin (no module found), the
+  Vsynth. Top finding: per-pixel stored-frame access (Cache / Time Machine), built the same day as
+  `f_timemap`. Also Spring and Corner Pin (no module found), the
   CHOP vocabulary against `dspless_control_modules`, and 3D / point data (POP) recorded as out of scope for
-  now (Matt). Touches `P-wavetable-clip`.
+  now (Matt).

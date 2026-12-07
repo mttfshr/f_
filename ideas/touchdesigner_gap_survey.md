@@ -37,7 +37,10 @@ have a Vsynth or f_ counterpart. The richness is in the CHOP and POP families.
 TouchDesigner keeps N frames and lets a texture choose which frame each pixel reads: slit
 scan, time displacement, echo.
 
-**Already on the books.** This is gate **P-wavetable-clip** (Parked 2026-11-26; Matt listed
+**Built 2026-12-06: `f_timemap`** (`docs/f-reference/f_timemap.md`), a 3D-texture ring read per pixel by a
+shader. The gate named below is closed; the rest of this item is the survey as written before the build.
+
+**Already on the books.** This was gate **P-wavetable-clip** (Parked 2026-11-26; Matt listed
 it among the readings most like what to build and chose the accumulator first, which became
 `f_wavetable`'s Accumulate mode). Related notes: `ideas/xray_package_candidates.md` §1
 (`3dbuffer` + `timecube`, whose map mode is a per-pixel frame index on the CPU, and whose
@@ -136,6 +139,6 @@ POP point-data type (parked), and the converter-pair concept.
 
 ## Gates touched
 
-**P-wavetable-clip** (tripwire met by decision 2; annotated). **P-cores-sibling-reader**
+**P-wavetable-clip** (closed: built as `f_timemap`, row removed 2026-12-06). **P-cores-sibling-reader**
 (blob route, unchanged). **G-linear-light** (tone map, unchanged). Not scanned beyond a
 read of the gates table; no other row names these topics.
