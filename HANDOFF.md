@@ -8,7 +8,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
-**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/spec.md`, 2026-12-06): draft spec, nothing built; shader read probed (Matt, live). Next: Matt answers the three open questions (frames, outlets, clock), then plan and tasks.
+**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/spec.md`, 2026-12-06): draft spec, nothing built; shader read probed (Matt, live). Next: plan and tasks (spec decisions all made, Matt, 2026-12-06).
 
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 

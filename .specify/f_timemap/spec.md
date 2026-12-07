@@ -1,7 +1,7 @@
 # Feature Specification: f_timemap
 
 **Created**: 2026-12-06
-**Status**: Draft. Nothing built. Name decided (Matt, 2026-12-06); defaults and the open questions are not.
+**Status**: Draft. Nothing built. Name, frame count, outlets and clock decided (Matt, 2026-12-06); other defaults are not.
 **Origin**: gate `P-wavetable-clip`; `ideas/touchdesigner_gap_survey.md` item 1.
 
 A processor that keeps the last N frames of its input and lets each pixel choose how far back
@@ -60,7 +60,7 @@ Hold the stored frames and move through them.
 ### Functional
 
 - **FR-001**: Inlet 0 takes a picture; inlet 1 takes an optional time map (0 to 1, red channel).
-- **FR-002**: The module MUST hold up to a set number of recent input frames (default 60).
+- **FR-002**: The module MUST hold the 60 most recent input frames, one per incoming frame.
 - **FR-003**: Delay per pixel is Offset + map x Depth, in frames, clamped to the stored range. It never wraps from oldest to newest.
 - **FR-004**: Map source is selectable: ramp X, ramp Y, radial, inlet 1 (inlet used when patched).
 - **FR-005**: Interp on blends neighboring frames; off reads whole frames.
@@ -93,12 +93,12 @@ Hold the stored frames and move through them.
 Triggered record, slots, loop points, rate and direction (`f_texture_sampler`); multiple
 fixed taps; feedback into the ring; audio.
 
-## Open questions (Matt)
+## Decisions (Matt, 2026-12-06)
 
-1. ~~Name~~: `f_timemap` (Matt, 2026-12-06).
-2. **Frames:** is 60 enough? Should there be a Frames control (more memory), or a half-size store?
-3. **Outlets:** one, or a second one with the usual processor companion output?
-4. **Clock:** one stored frame per input frame (proposed), or per render tick?
+1. **Name:** `f_timemap`.
+2. **Frames:** fixed at 60; no Frames control in the first version.
+3. **Outlets:** one.
+4. **Clock:** one stored frame per incoming frame, so delay time follows the source's frame rate.
 
 ## For the plan
 
