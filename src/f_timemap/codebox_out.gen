@@ -1,0 +1,8 @@
+// f_timemap out stage.  in1: the shader's read, in2: the source (inlet 0).
+// No source: black.  Bypass: the source.
+Param src_mode(0.0);
+Param bypass_gate(0.0);
+
+held = sample(in1, norm) * src_mode;
+live = sample(in2, norm);
+out1 = mix(vec(held.x, held.y, held.z, 1.0), live, bypass_gate);

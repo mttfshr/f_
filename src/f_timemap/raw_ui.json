@@ -1,0 +1,604 @@
+{
+ "raw_boxes": [
+  {
+   "box": {
+    "id": "obj-raw-1",
+    "maxclass": "newobj",
+    "text": "v8 f_timemap_ring.js vsynth",
+    "numinlets": 2,
+    "numoutlets": 3,
+    "outlettype": [
+     "",
+     "",
+     ""
+    ],
+    "patching_rect": [
+     400.0,
+     400.0,
+     180.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-2",
+    "maxclass": "newobj",
+    "text": "unpack i i",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "int",
+     "int"
+    ],
+    "patching_rect": [
+     460.0,
+     440.0,
+     70.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-3",
+    "maxclass": "newobj",
+    "text": "prepend param head",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     460.0,
+     470.0,
+     120.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-5",
+    "maxclass": "newobj",
+    "text": "prepend param written",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     590.0,
+     470.0,
+     130.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-4",
+    "maxclass": "newobj",
+    "text": "jit.gl.slab vsynth @file f_timemap_read.jxs @inputs 2 @adapt 0 @dim 640 640 @type char",
+    "numinlets": 2,
+    "numoutlets": 2,
+    "outlettype": [
+     "jit_gl_texture",
+     ""
+    ],
+    "patching_rect": [
+     400.0,
+     540.0,
+     480.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-6",
+    "maxclass": "newobj",
+    "text": "r dim",
+    "numinlets": 0,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     900.0,
+     440.0,
+     40.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-7",
+    "maxclass": "newobj",
+    "text": "route dim",
+    "numinlets": 1,
+    "numoutlets": 2,
+    "outlettype": [
+     "",
+     ""
+    ],
+    "patching_rect": [
+     900.0,
+     470.0,
+     70.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-8",
+    "maxclass": "newobj",
+    "text": "prepend dim",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     900.0,
+     500.0,
+     80.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-10",
+    "maxclass": "newobj",
+    "text": "prepend param depth",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     100.0,
+     300.0,
+     130.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-11",
+    "maxclass": "newobj",
+    "text": "prepend param offset",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     100.0,
+     330.0,
+     130.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-12",
+    "maxclass": "newobj",
+    "text": "prepend param mode",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     100.0,
+     360.0,
+     130.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-13",
+    "maxclass": "newobj",
+    "text": "prepend param interp",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     100.0,
+     390.0,
+     130.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-20",
+    "maxclass": "newobj",
+    "text": "prepend freeze",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "patching_rect": [
+     250.0,
+     300.0,
+     90.0,
+     22.0
+    ]
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-30",
+    "maxclass": "button",
+    "numinlets": 1,
+    "numoutlets": 1,
+    "outlettype": [
+     "bang"
+    ],
+    "patching_rect": [
+     250.0,
+     350.0,
+     24.0,
+     24.0
+    ],
+    "presentation": 1,
+    "presentation_rect": [
+     114.0,
+     40.0,
+     28.0,
+     28.0
+    ],
+    "varname": "reset_button",
+    "hint": "Forget the stored frames and start again"
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-31",
+    "maxclass": "comment",
+    "numinlets": 1,
+    "numoutlets": 0,
+    "text": "Reset",
+    "fontname": "Ableton Sans Light",
+    "fontsize": 9.5,
+    "textjustification": 1,
+    "patching_rect": [
+     250.0,
+     376.0,
+     50.0,
+     18.0
+    ],
+    "presentation": 1,
+    "presentation_rect": [
+     103.0,
+     22.0,
+     50.0,
+     18.0
+    ],
+    "varname": "lbl_reset"
+   }
+  },
+  {
+   "box": {
+    "id": "obj-raw-32",
+    "maxclass": "message",
+    "numinlets": 2,
+    "numoutlets": 1,
+    "outlettype": [
+     ""
+    ],
+    "text": "reset",
+    "patching_rect": [
+     250.0,
+     400.0,
+     45.0,
+     22.0
+    ]
+   }
+  }
+ ],
+ "raw_lines": [
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-1",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-1",
+     1
+    ],
+    "destination": [
+     "obj-raw-2",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-1",
+     2
+    ],
+    "destination": [
+     "obj-raw-4",
+     1
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-2",
+     0
+    ],
+    "destination": [
+     "obj-raw-3",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-2",
+     1
+    ],
+    "destination": [
+     "obj-raw-5",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-3",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-5",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-4",
+     0
+    ],
+    "destination": [
+     "obj-5",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-6",
+     0
+    ],
+    "destination": [
+     "obj-raw-7",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-7",
+     0
+    ],
+    "destination": [
+     "obj-raw-8",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-8",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-20",
+     0
+    ],
+    "destination": [
+     "obj-raw-10",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-10",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-23",
+     0
+    ],
+    "destination": [
+     "obj-raw-11",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-11",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-26",
+     0
+    ],
+    "destination": [
+     "obj-raw-12",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-12",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-29",
+     0
+    ],
+    "destination": [
+     "obj-raw-13",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-13",
+     0
+    ],
+    "destination": [
+     "obj-raw-4",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-32",
+     0
+    ],
+    "destination": [
+     "obj-raw-20",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-20",
+     0
+    ],
+    "destination": [
+     "obj-raw-1",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-30",
+     0
+    ],
+    "destination": [
+     "obj-raw-32",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-4",
+     5
+    ],
+    "destination": [
+     "obj-raw-30",
+     0
+    ]
+   }
+  },
+  {
+   "patchline": {
+    "source": [
+     "obj-raw-32",
+     0
+    ],
+    "destination": [
+     "obj-raw-1",
+     0
+    ]
+   }
+  }
+ ],
+ "raw_parameters": {}
+}

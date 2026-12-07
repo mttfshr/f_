@@ -1,0 +1,66 @@
+<jittershader name="f_timemap_read">
+	<description>f_timemap: per-pixel read from a 60-slice ring. delay = offset + map * depth, never past the frames written.</description>
+	<param name="tex0" type="int" default="0" />
+	<param name="tex1" type="int" default="1" />
+	<param name="uv" type="vec2" state="TEXCOORD" />
+	<param name="head" type="float" default="0.0" />
+	<param name="written" type="float" default="0.0" />
+	<param name="depth" type="float" default="59.0" />
+	<param name="offset" type="float" default="0.0" />
+	<param name="interp" type="float" default="1.0" />
+	<param name="mode" type="float" default="0.0" />
+	<param name="map_on" type="float" default="0.0" />
+	<language name="glsl" version="1.5">
+		<bind param="tex0" program="fp" />
+		<bind param="tex1" program="fp" />
+		<bind param="uv" program="vp" />
+		<bind param="head" program="fp" />
+		<bind param="written" program="fp" />
+		<bind param="depth" program="fp" />
+		<bind param="offset" program="fp" />
+		<bind param="interp" program="fp" />
+		<bind param="mode" program="fp" />
+		<bind param="map_on" program="fp" />
+		<program name="vp" type="vertex">
+<![CDATA[
+#version 330 core
+in vec2 uv;
+out jit_PerVertex { vec2 uv; } jit_out;
+void main(void) {
+	gl_Position = vec4(uv*2 - 1, 0, 1);
+	jit_out.uv = vec2(uv.x, 1 - uv.y);
+}
+]]>
+		</program>
+		<program name="fp" type="fragment">
+<![CDATA[
+#version 330 core
+layout (location = 0) out vec4 outColor;
+uniform sampler3D tex0;
+uniform sampler2D tex1;
+uniform float head;
+uniform float written;
+uniform float depth;
+uniform float offset;
+uniform float interp;
+uniform float mode;
+uniform float map_on;
+in jit_PerVertex { vec2 uv; } jit_in;
+vec4 slot(float d) {
+	return texture(tex0, vec3(jit_in.uv, (mod(head - d, 60.0) + 0.5) / 60.0));
+}
+void main(void) {
+	float m = jit_in.uv.x;
+	if (mode > 0.5) m = jit_in.uv.y;
+	if (mode > 1.5) m = length(jit_in.uv - 0.5) * 2.0;
+	if (map_on > 0.5) m = texture(tex1, jit_in.uv).r;
+	m = clamp(m, 0.0, 1.0);
+	if (written < 0.5) { outColor = vec4(0, 0, 0, 1); return; }
+	float d = clamp(offset + m * depth, 0.0, written - 1.0);
+	if (interp < 0.5) { outColor = slot(floor(d + 0.5)); return; }
+	outColor = mix(slot(floor(d)), slot(ceil(d)), fract(d));
+}
+]]>
+		</program>
+	</language>
+</jittershader>

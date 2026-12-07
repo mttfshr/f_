@@ -77,6 +77,7 @@ CATEGORIES = [
         ("Poincare", "poincare", N),
         ("SIRDS", "sirds", N),
         ("Stereo", "stereo", N),
+        ("Timemap", "timemap", N),        # placed by Claude 2026-12-06 (provisional, G-menu is Matt's to move): a processor that resamples the picture, across time
     ]),
     ("Color / Tone", [
         ("Channel Grader", "channel_grader", N),

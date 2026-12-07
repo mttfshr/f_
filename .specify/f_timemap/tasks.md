@@ -23,11 +23,11 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 ## Phase 2: mirror and build (US1, US2, US3)
 
-- [ ] T020 [CLAUDE] `tests/modules/timemap/timemap_mirror.py` and `test_timemap.py`: head and written, delay clamp, rounding, two-slice mix, no wrap, `written` 0 and 1, restart, frozen. Run that one file with Matt's go.
-- [ ] T021 [CLAUDE] `package/javascript/f_timemap_ring.js` (write, freeze, reset, restart on size change).
-- [ ] T022 [CLAUDE] `package/code/f_timemap_read.jxs` (plan Decision 3; ramps; `map_on`).
-- [ ] T023 [CLAUDE] `src/f_timemap/` `definition.py`, `codebox_out.gen`, `timemap_scene.py`; build, drift, offline contract test. Skills: `vsynth-bpatcher`, `jit-gen-codebox`.
-- [ ] T024 [CLAUDE] README: Patches row (marked unverified), `demo_timemap` stub row; menu entry in `src/f_modules/menu.py` (category provisional, `G-menu`); run both generators.
+- [x] T020 [CLAUDE] (2026-12-06, offline: 6/6, `tests/logs/20261206-195625-offline.log`) `tests/modules/timemap/timemap_mirror.py` and `test_timemap.py`: head and written, delay clamp, rounding, two-slice mix, no wrap, `written` 0 and 1, restart, frozen. Run that one file with Matt's go.
+- [x] T021 [CLAUDE] (2026-12-06, offline, not run in Max) `package/javascript/f_timemap_ring.js` (write, freeze, reset, restart on size change).
+- [x] T022 [CLAUDE] (2026-12-06, offline, not run in Max) `package/code/f_timemap_read.jxs` (plan Decision 3; ramps; `map_on`).
+- [x] T023 [CLAUDE] (2026-12-06, offline: builds, drift 1 of 1, no contract flags beyond the documented `freeze`, `reset`; not opened in Max. Freeze is an Off/On menu, not a header toggle) `src/f_timemap/` `definition.py`, `codebox_out.gen`, `timemap_scene.py`; build, drift, offline contract test. Skills: `vsynth-bpatcher`, `jit-gen-codebox`.
+- [x] T024 [CLAUDE] (2026-12-06; menu: Space & Optics, provisional) README: Patches row (marked unverified), `demo_timemap` stub row; menu entry in `src/f_modules/menu.py` (category provisional, `G-menu`); run both generators.
 
 ## Phase 3: GPU (ask once, one bench session)
 

@@ -3452,6 +3452,62 @@
 							{
 								"box": {
 									"id": "obj-32",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										380.0,
+										150.0,
+										20.0
+									],
+									"text": "f_timemap",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										477.0,
+										210.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-33",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										380.0,
+										150.0,
+										20.0
+									],
+									"text": "⚠ Unverified. Per-pixel frame delay: slit scan and time displacement over the last 60 frames",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										477.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-34",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -3480,7 +3536,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-33",
+									"id": "obj-35",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -3498,7 +3554,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-34",
+									"id": "obj-36",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -3735,11 +3791,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-32",
+										"obj-34",
 										0
 									],
 									"destination": [
-										"obj-33",
+										"obj-35",
 										0
 									]
 								}
@@ -3747,11 +3803,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-33",
+										"obj-35",
 										0
 									],
 									"destination": [
-										"obj-34",
+										"obj-36",
 										0
 									]
 								}

@@ -82,6 +82,11 @@ KNOWN_ISSUES[("f_vf_stamp", "unrouted", "stamp")] = (
     "(FR-007, FR-008, src/f_vf_stamp/definition.py). The pix is one hop past reach()'s max_depth of 6 and is found at 7. "
     "The gate's logic is tested in tests/build/test_build_gate_button.py, the path by bench_vf_stamp_module.py")
 
+for _n in ("freeze", "reset"):
+    KNOWN_ISSUES[("f_timemap", "unrouted", _n)] = (
+        "drives the frame store script (v8 f_timemap_ring.js), not a pix (src/f_timemap/definition.py); "
+        "the script's behavior is tested in tests/modules/timemap/test_timemap.py")
+
 # default_mismatch: f_masonry (mortar/width) and f_hue_processor (hue_upper) were initially
 # flagged here pending Matt's call on which side -- dial or codebox literal -- was stale.
 # Resolved 2026-10-15: masonry's shipped dial (0.5/0.5) confirmed as an intentional hand
