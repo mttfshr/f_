@@ -19,7 +19,7 @@ for f_timemap is those differences. Matt confirms that before the build (T001).
 
 ```
 inlet 0 (picture + control) -> vs_inState -> v8 f_timemap_ring.js -> ring (3D, char) + head, written
-inlet 1 (map)               -> vs_inState -> slab input 1; state flag -> shader map_on
+inlet 1 (map)               -> vs_inState -> script (copy to a rectangle=0 texture) -> slab input 1; state flag -> shader map_on
 ring -> jit.gl.slab f_timemap_read.jxs (render size) -> out pix (bypass_gate, black with no input) -> out0
 ```
 
@@ -85,4 +85,6 @@ numbered frames need a small addition (a segment that loads a new input). It has
 1. Two instances sharing a texture, or a size change leaving stale frames.
 2. A `char` ring fed a float32 source: converted correctly or not.
 3. Cost at 1080p, and the 0.5 GB allocation (NF-002 figure is arithmetic).
-4. Row orientation of the map against the ring (the probe's vertex shader flips y).
+4. Answered (Matt, live, 2026-12-06): the map is the right way up, once the script copies it to a
+   `rectangle = 0` texture as `jit.fx.tp.warp` does. Without the copy the corner map did not work
+   (cause inferred: a rectangle texture read with 0 to 1 coordinates). T021 and T022 carry this.
