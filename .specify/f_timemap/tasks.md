@@ -18,6 +18,7 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 - [x] T012 [CLAUDE] (2026-12-06, offline; answer in plan.md) Read `tests/lib/modulebench.py` and `benchclient.py`: can a module bench step frames and time this chain? Write the answer in plan.md. Skill: `bench-test-authoring`.
 
 - [ ] T013 [MATT] Split the cost: at 1080p with the chain on, read ms with Freeze on (read and display only, no slice write).
+  - 2026-12-06 (Matt, live; 1080p, A only): about 125 fps normal, 95 frozen with preview, 120 frozen without preview (baseline about 500). So with no per-frame copy and no preview it is still about 6 ms above baseline. Frozen being slower than normal is unexplained. Next reading: the same at a 640 x 360 output.
 
 ## Phase 2: mirror and build (US1, US2, US3)
 
