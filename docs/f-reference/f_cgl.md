@@ -1,7 +1,7 @@
 # f_cgl
 
 **Type:** Generator (no texture inlet, color out plus a vecfield out) — **temporal / has memory**
-**Status:** Built and benched on the GPU (Claude ran, Matt's go, 2026-11-27); first live look passed (Matt, 2026-11-27, "look passes" in chat, T025; the settings looked at were not recorded); T034 (views, Gradient informative on PT) and T042 (outlet 1 into `f_vf_warp`: useful) passed live (Matt, 2026-12-06, no further details; advect not separately reported); the helpfile look passed the same day. README marks it ⚠ Unverified (Matt's call to clear). Outlets here count from 0 (converted 2026-12-06).
+**Status:** Built and benched on the GPU (Claude ran, Matt's go, 2026-11-27); first live look passed (Matt, 2026-11-27, "look passes" in chat, T025; the settings looked at were not recorded); T034 (views, Gradient informative on PT) and T042 (outlet 1 into `f_vf_warp`: useful) passed live (Matt, 2026-12-06, no further details; advect not separately reported); the helpfile look passed the same day. The README ⚠ Unverified mark was cleared 2026-12-06 (Matt, after the looks and a look at low Scale, which he said is good). Outlets here count from 0 (converted 2026-12-06).
 
 _Reference written 2026-11-27 (Claude, offline) from `src/f_cgl/` (definition and codeboxes), `.specify/f_cgl/{spec,tasks}.md`, `ideas/f_cgl.md` "Spike result" and `tests/modules/cgl/`. Where the spec and the shipped module differ, this doc follows the shipped module. Bench figures are quoted from `tasks.md` (T026, T027), not re-run here._
 

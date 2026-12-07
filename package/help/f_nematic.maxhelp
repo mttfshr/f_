@@ -69,7 +69,7 @@
             270.0,
             63.0
           ],
-          "text": "A tensor-field source that needs no input:\na living oriented texture to patch into\nthe f_tf_ modules. Unverified.",
+          "text": "A tensor-field source that needs no input:\na living oriented texture to patch into\nthe f_tf_ modules.",
           "fontsize": 14.0,
           "varname": "autohelp_top_digest[3]",
           "linecount": 3,

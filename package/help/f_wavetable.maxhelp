@@ -69,7 +69,7 @@
 						270.0,
 						40.0
 					],
-					"text": "Unverified. Waveform from a texture table; in Accumulate each pixel's phase remembers the FM texture",
+					"text": "Waveform from a texture table; in Accumulate each pixel's phase remembers the FM texture",
 					"fontsize": 14.0,
 					"varname": "autohelp_top_digest[3]",
 					"linecount": 3,

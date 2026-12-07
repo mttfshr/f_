@@ -934,7 +934,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
+									"text": "Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1566,7 +1566,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet",
+									"text": "Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1771,7 +1771,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
+									"text": "Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

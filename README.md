@@ -43,16 +43,16 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
 | `f_stipple` | 2D hash field stipple texture |
 | `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
-| `f_wavetable` | ⚠ Unverified. Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |
+| `f_wavetable` | Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |
 | `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
 
 ### PDE
 
 | Patch | Description |
 |---|---|
-| `f_cgl` | ⚠ Unverified. Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
+| `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
-| `f_nematic` | ⚠ Unverified. Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets |
+| `f_nematic` | Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets |
 | `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
 | `f_vf_fluid` | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow |
 | `f_vf_lbm` | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out |
