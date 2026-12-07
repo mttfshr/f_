@@ -52,4 +52,5 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 - [x] T051 [CLAUDE] (2026-12-06, offline, not opened in Max) Helpfile. Skill: `f-helpfile`.
 - [x] T052 [MATT] Helpfile look: good (Matt, live, 2026-12-06).
 - [ ] T053 [CLAUDE] Preflight; update gate `P-wavetable-clip`. Skill: `module-preflight`.
+  - reviewed offline by Claude (fresh context, sonnet), 2026-12-06: R1 pass, R2 concern, R3 fail, R4 concern, R5 pass; report in chat, not saved; advisory, Matt decides. Not covered: Max behavior, patcher contents.
   - 2026-12-06 (Claude): Part 1 `build/preflight.py f_timemap --tests`: 9 ok, 0 RED, 1 exempt; benches not re-run since the 3 px Reset move. Part 2a (fresh-context review) NOT done. Part 2b: helpfile passed (Matt); console lines not explicitly confirmed.
