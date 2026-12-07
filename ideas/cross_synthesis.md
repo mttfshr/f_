@@ -8,7 +8,7 @@ measured._
 run, and every cost figure is a quote of a doc or is labeled *(inferred)*. External claims are labeled
 *(external)* with a source in "Sources". Sibling notes: `dspless_control_modules.md`; sibling specs in progress
 elsewhere (not read, not edited): `.specify/stable/f_dynamics/` (A), `.specify/stable/f_wavetable/` (B),
-`.specify/stable/f_crossover/` (C), `.specify/f_vf_resonate/` (D).
+`.specify/stable/f_crossover/` (C), `.specify/stable/f_vf_resonate/` (D).
 
 **Specs extracted 2026-11-25** (Claude, offline; nothing decided by Matt): `.specify/cross_synthesis/overview.md`
 (shared decisions, Q1 to Q6, order), and one spec each for `f_midside`, `f_vocoder`, `f_convolve`, `f_phasemag`,

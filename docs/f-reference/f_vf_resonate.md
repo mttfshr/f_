@@ -1,7 +1,7 @@
 # f_vf_resonate
 
 **Type:** Processor (f_vecfield consumer)
-**Status:** Built and benched 2026-11-25 (Claude offline plus live bench runs with Matt's go); the Straight-vs-Streamline look passed live (Matt, 2026-11-25, T053). Panel layout is provisional (`G-ui-density`). Cost measured 2026-11-25 (T073, below). Doc written 2026-11-25 (Claude, offline) from `src/f_vf_resonate/{definition.py,codebox_resonate.gen}`, `.specify/f_vf_resonate/tasks.md` and the bench logs named below.
+**Status:** Built and benched 2026-11-25 (Claude offline plus live bench runs with Matt's go); the Straight-vs-Streamline look passed live (Matt, 2026-11-25, T053). Panel layout is provisional (`G-ui-density`). Cost measured 2026-11-25 (T073, below). Doc written 2026-11-25 (Claude, offline) from `src/f_vf_resonate/{definition.py,codebox_resonate.gen}`, `.specify/stable/f_vf_resonate/tasks.md` and the bench logs named below.
 
 ---
 
@@ -74,7 +74,7 @@ For the Resonant kernel the quality factor is `Q = pi * freq / decay`. The reach
 
 ## Algorithm
 
-Mirror: `tests/modules/vf_resonate/vf_resonate_mirror.py`; formulas binding in `.specify/f_vf_resonate/tasks.md` ("Formulas").
+Mirror: `tests/modules/vf_resonate/vf_resonate_mirror.py`; formulas binding in `.specify/stable/f_vf_resonate/tasks.md` ("Formulas").
 
 ```
 field raw r in 0..1 (RG); v = 2*r - 1

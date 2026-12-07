@@ -1,6 +1,6 @@
 """
 vf_resonate_mirror.py -- stage-decomposed NumPy mirror for the future f_vf_resonate codebox
-(no codebox exists yet; stage boundaries follow .specify/f_vf_resonate/spec.md constrained by
+(no codebox exists yet; stage boundaries follow .specify/stable/f_vf_resonate/spec.md constrained by
 the Decisions table and Formulas block in the module tasks (copied as codebox_tasks.md.txt),
 which are binding design inputs for the layout).
 

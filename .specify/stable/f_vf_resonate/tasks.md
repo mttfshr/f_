@@ -179,3 +179,7 @@ MVP first: Phase 0 and Phase 1, stop, and let Matt look at ringing on a real ima
 
 - Stop at any checkpoint to validate; commit at each.
 - The G12 and G17 numbers (tap counts, ranges, defaults) are placeholders until the mirror and first bench exist.
+
+## 2026-12-06: moved to stable/ (Matt's go, "f_vf_resonate next")
+
+Moved from `.specify/f_vf_resonate/` to `.specify/stable/f_vf_resonate/` (git mv). Path references fixed in `docs/f-reference/f_vf_resonate.md`, `ideas/cross_synthesis.md`, a comment in `tests/modules/vf_resonate/vf_resonate_mirror.py` and the files in this folder; left alone: path comments in `src/f_vf_resonate/` and the generated `package/patchers/f_vf_resonate.maxpat`, the "Read offline" history lines in `.specify/f_cgl/spec.md` and `.specify/f_nematic/spec.md`, and `HANDOFF_ARCHIVE.md`. Known open item carried into stable: the radius-ramp rows (T061) match the nearest-tap mirror, not the bilinear one; the cause is INFERRED (per-pixel tap coordinates make `sample()` read nearest-like), not confirmed. T016 to T020 are old reading tasks left unticked (history). Preflight Part 2 passed live 2026-11-25 (Matt).
