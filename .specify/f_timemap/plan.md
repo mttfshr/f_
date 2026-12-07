@@ -82,9 +82,9 @@ numbered frames need a small addition (a segment that loads a new input). It has
 
 ## Open risks (Phase 1 answers them before the build)
 
-Phase 1 run (Matt, live, 2026-12-06): risks 1, 2 and 4 pass. **Risk 3 fails as probed:** 10 to 11.5 ms
-a frame with the chain on against about 1 to 2 off, at 1080p. Which part costs it is not known (T013).
-By fps: A (1080p source) adds about 6 ms, B (320 x 180 source) about 4 ms more.
+Phase 1 run (Matt, live, 2026-12-06): risks 1, 2 and 4 pass. **Risk 3, cost, is unmeasured:** the probe's
+readings were capped near 125 fps and its baseline did not reproduce (T013). T031 measures it on the
+built module with several instances, so the load rises above any cap.
 
 1. Two instances sharing a texture, or a size change leaving stale frames.
 2. A `char` ring fed a float32 source: converted correctly or not.
