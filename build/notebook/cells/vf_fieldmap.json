@@ -1,0 +1,58 @@
+{
+  "id": "vf_fieldmap",
+  "title": "f_vf_fieldmap: gradient to vecfield (NumPy mirror)",
+  "module": "f_vf_fieldmap",
+  "class": "P",
+  "adapter": "vf_fieldmap.py",
+  "size": 192,
+  "params": {
+    "gain": {
+      "label": "gain",
+      "default": 4.0,
+      "min": -10,
+      "max": 10,
+      "step": 0.1
+    },
+    "scale": {
+      "label": "scale",
+      "default": 0.02,
+      "min": -0.05,
+      "max": 0.05,
+      "step": 0.001
+    },
+    "rotate": {
+      "label": "rotate",
+      "default": 0,
+      "min": -180,
+      "max": 180,
+      "step": 1
+    },
+    "thresh": {
+      "label": "thresh",
+      "default": 0.0,
+      "min": -2,
+      "max": 2,
+      "step": 0.01
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "scalar",
+    "sources": [
+      "blobs",
+      "noise",
+      "ramp"
+    ],
+    "default": "blobs"
+  },
+  "blurb": "Turns a scalar texture into a vecfield by taking its gradient (shown as hue for direction, brightness for strength).",
+  "controls": [
+    "`gain` scales the gradient.",
+    "`scale` is the step between the samples compared.",
+    "`rotate` turns every vector, in degrees.",
+    "`thresh` blanks the field where the source is darker than this.",
+    "The source picker chooses the input texture."
+  ],
+  "status": "proposed",
+  "reference": "f_vf_fieldmap"
+}

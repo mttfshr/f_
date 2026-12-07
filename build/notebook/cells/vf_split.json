@@ -1,0 +1,50 @@
+{
+  "id": "vf_split",
+  "title": "f_vf_split: vecfield to X and Y (NumPy mirror)",
+  "module": "f_vf_split",
+  "class": "P",
+  "adapter": "vf_split.py",
+  "size": 192,
+  "params": {
+    "bipolar": {
+      "label": "range",
+      "type": "choice",
+      "options": [
+        "unipolar",
+        "bipolar"
+      ],
+      "default": "unipolar"
+    },
+    "view": {
+      "label": "outlet",
+      "type": "choice",
+      "options": [
+        "X",
+        "Y"
+      ],
+      "default": "X"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "vecfield",
+    "sources": [
+      "swirl",
+      "shear",
+      "uniform",
+      "curlnoise",
+      "moving"
+    ],
+    "default": "swirl"
+  },
+  "blurb": "Splits a vecfield's X and Y channels into two grayscale outputs.",
+  "controls": [
+    "`range` passes the stored 0 to 1 values, or remaps to -1 to 1 (negative values show black here).",
+    "`outlet` picks X or Y.",
+    "The source picker chooses the vecfield.",
+    "Mid gray is zero in unipolar.",
+    "In bipolar, black covers zero and below."
+  ],
+  "status": "proposed",
+  "reference": "f_vf_split"
+}

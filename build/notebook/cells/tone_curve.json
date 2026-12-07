@@ -1,0 +1,76 @@
+{
+  "id": "tone_curve",
+  "title": "f_tone_curve: shadows, mids, highlights (NumPy mirror)",
+  "module": "f_tone_curve",
+  "class": "P",
+  "adapter": "tone_curve.py",
+  "size": 192,
+  "params": {
+    "shadows": {
+      "label": "shadows",
+      "default": 0.3,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    "midtones": {
+      "label": "midtones",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    "highlights": {
+      "label": "highlights",
+      "default": -0.3,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    "low_mid": {
+      "label": "low/mid",
+      "default": 0.33,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "mid_high": {
+      "label": "mid/high",
+      "default": 0.67,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "edge_falloff": {
+      "label": "falloff",
+      "default": 0.1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "gradient",
+      "bars",
+      "rings",
+      "noise",
+      "moving"
+    ],
+    "default": "gradient"
+  },
+  "blurb": "Lifts or lowers shadows, mids and highlights separately, with movable crossovers.",
+  "controls": [
+    "`shadows` adds to pixels below the low/mid crossover.",
+    "`midtones` adds to pixels between the crossovers.",
+    "`highlights` adds to pixels above the mid/high crossover.",
+    "`low/mid` and `mid/high` move the crossovers.",
+    "`falloff` softens the band edges.",
+    "The source picker chooses the input.",
+    "Moving all three lifts together shifts the whole picture."
+  ],
+  "status": "proposed",
+  "reference": "f_tone_curve"
+}
