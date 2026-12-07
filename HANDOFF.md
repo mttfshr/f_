@@ -49,3 +49,4 @@
 - **Done:** plan to `stable/` in one session; module and cost benches pass (at most about 0.8 ms at 1080p); Matt's looks passed.
 - **Changed:** gate `P-wavetable-clip` removed (built); the shared module bench gained input swap, vs_render control and timing marks.
 - **Next:** nothing owed on `f_timemap` except its menu place (`G-menu`).
+- **Site sync (later):** `npm run f:sync` committed in mattfisher.io (`0c72445`), NOT pushed. `vitepress build` fails there: `DOMPurify.sanitize is not a function` (probably from its commit `c867502`, inferred). Older START HERE text saying the site has uncommitted edits is stale.
