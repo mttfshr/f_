@@ -47,7 +47,7 @@ pass -> fx -> fy -> spec -> iy -> ix -> nl       (nl -> hold: the feedback edge)
 |---|---|---|---|---|
 | `c1` | float | 0.5–4 | 2 | Diffusive dispersion: how much the waves twist. Low = calm, high = spiral-rich |
 | `eps` | float | −1.5–0.5 | −1 | Distance past the Benjamin-Feir line, `eps = 1 + c1·c3`. `c3` is never a control: `c3 = clamp((eps − 1) / c1, −3, 2)` |
-| `scale` | float | 50–200 | 200 | Domain size `L`; bigger = finer grain, more spirals across the frame |
+| `scale` | float | 10–200 | 200 | Domain size `L`; bigger = finer grain, more spirals across the frame. Lowered from 50 to 10 on 2026-12-06 (Matt). Below about 20 the frame holds only a few pattern wavelengths: in the NumPy mirror (256², 600 frames, offline, inferred) Defect turbulence at c1 2, eps -1 went from 69 defect pairs at 200 to 5 at 50, 2 at 20 and none at 10 (smooth, near-uniform), and phase turbulence stays flat; stable and finite at all four. Not checked in Max |
 | `rate` | float | 0–0.2 | 0.1 | `dt` per frame |
 | `seed` | menu | Noise, Uniform | Noise | Noise: many defects from the start. Uniform: defect-free start (needed for phase turbulence) |
 | `view` | menu | Hue+Luma, Phase, Amplitude, Gradient | Hue+Luma | Gradient is `Im(conj(A) grad A)`, central differences with `dx = L / N` on the 256 texels, then upsampled |

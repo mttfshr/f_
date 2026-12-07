@@ -13,7 +13,7 @@
 			100.0,
 			99.0,
 			871.0,
-			780.0
+			938
 		],
 		"gridonopen": 2,
 		"toolbarvisible": 0,
@@ -37,9 +37,9 @@
 						15,
 						15,
 						270,
-						50
+						76
 					],
-					"text": "Complex Ginzburg-Landau",
+					"text": "Complex\nGinzburg-Landau",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -65,11 +65,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						75,
+						100,
 						270,
-						60
+						63
 					],
-					"text": "A self-sustaining color pattern of spirals and defects that never settles; calm and KS-like at one end, swirling at the other",
+					"text": "A self-sustaining color pattern of spirals\nand defects that never settles; calm and\nKS-like at one end, swirling at the other",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -77,7 +77,7 @@
 					},
 					"fontsize": 14.0,
 					"varname": "autohelp_top_digest[3]",
-					"linecount": 2
+					"linecount": 3
 				}
 			},
 			{
@@ -96,17 +96,17 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						150,
+						185,
 						270,
-						170
+						193
 					],
-					"text": "External Control Messages\n\nc1 [0.5 – 4.0]\neps [-1.5 – 0.5]\nscale [50.0 – 200.0]\nrate [0.0 – 0.2]\nseed [0 / 1]\nview [0 – 3]\ntwist [1 – 4]\ngain [0.0 – 20.0]\nreset",
+					"text": "External Control Messages\n\nc1 [0.5 – 4.0]\neps [-1.5 – 0.5]\nscale [10.0 – 200.0]\nrate [0.0 – 0.2]\nseed [0 / 1]\nview [0 – 3]\ntwist [1 – 4]\ngain [0.0 – 20.0]\nreset",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"linecount": 12
+					"linecount": 11
 				}
 			},
 			{
@@ -125,17 +125,17 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						335,
+						404,
 						270,
-						230
+						312
 					],
-					"text": "Outlets\n\nOut 0: the look. view 0 = phase as hue and amplitude as brightness, 1 = hue only, 2 = brightness only, 3 = Gradient (how fast the phase changes; the view for the smooth phase turbulence).\n\nOut 1: the field A itself as a vecfield (Re A, Im A). Zero at a defect core. Try it in a warp or advect module.\n\nSeed 0 = Noise (many defects at once), 1 = Uniform (defect-free start; needed for phase turbulence, which is slow to appear just below eps 0). Eps above 0 from Uniform stays flat. Bypass: black, and a neutral vecfield; the solver keeps running.",
+					"text": "Outlets\n\nOut 0: the look. view 0 = phase as hue and\namplitude as brightness, 1 = hue only, 2 =\nbrightness only, 3 = Gradient (how fast the\nphase changes; the view for the smooth phase\nturbulence).\n\nOut 1: the field A itself as a vecfield (Re A,\nIm A). Zero at a defect core. Try it in a warp\nor advect module.\n\nSeed 0 = Noise (many defects at once), 1 =\nUniform (defect-free start; needed for phase\nturbulence, which is slow to appear just below\neps 0). Eps above 0 from Uniform stays flat.\nBypass: black, and a neutral vecfield; the\nsolver keeps running.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"linecount": 10
+					"linecount": 18
 				}
 			},
 			{
@@ -154,11 +154,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						580,
+						742,
 						270,
-						150
+						166
 					],
-					"text": "References\n\nComplex Ginzburg-Landau equation:\ndA/dt = A + (1 + i c1) lap A - (1 + i c3)|A|^2 A\nc3 is derived from eps = 1 + c1 c3 (eps 0 is the Benjamin-Feir line).\n\nRegimes mapped in a NumPy spike, 2026-11-27 (see docs/f-reference/f_cgl.md). Solver architecture as f_ks. Not yet looked at in every regime.",
+					"text": "References\n\nComplex Ginzburg-Landau equation:\ndA/dt = A + (1 + i c1) lap A - (1 + i c3)|A|^2 A\nc3 is derived from eps = 1 + c1 c3 (eps 0 is the\nBenjamin-Feir line).\n\nRegimes mapped in a NumPy spike, 2026-11-27 (see\ndocs/f-reference/f_cgl.md). Solver architecture as\nf_ks. Not yet looked at in every regime.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -177,7 +177,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						765.0
+						938
 					]
 				}
 			},

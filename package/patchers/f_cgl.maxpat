@@ -2051,7 +2051,7 @@
 							"parameter_linknames": 1,
 							"parameter_longname": "scale",
 							"parameter_mmax": 200.0,
-							"parameter_mmin": 50.0,
+							"parameter_mmin": 10.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "scale",
 							"parameter_type": 0,

@@ -56,7 +56,7 @@ patcher = {
         {"name": "eps", "type": "float", "min": -1.5, "max": 0.5, "default": -1.0,
          "label": "Eps", "pix_target": ["spec", "nl"],
          "hint": "Distance past the Benjamin-Feir line (eps = 1 + c1 c3). Just below 0 = smooth phase turbulence, lower = defects"},
-        {"name": "scale", "type": "float", "min": 50.0, "max": 200.0, "default": 200.0,
+        {"name": "scale", "type": "float", "min": 10.0, "max": 200.0, "default": 200.0,
          "label": "Scale", "pix_attr": "L", "pix_target": ["spec", "enc"],
          "hint": "Domain size: bigger = finer grain, more spirals and defects across the frame"},
         {"name": "rate", "type": "float", "min": 0.0, "max": 0.2, "default": 0.1,
