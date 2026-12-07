@@ -100,7 +100,7 @@
 						270.0,
 						125.0
 					],
-					"text": "External Control Messages\n\ndepth [0 \u2013 120]\noffset [0 \u2013 120]\ninterp [0 / 1]\nfreeze [0 / 1]\nreset",
+					"text": "External Control Messages\n\ndepth [0 \u2013 120]\noffset [0 \u2013 120]\ninterp [0 Step / 1 Blend]\nfreeze [0 / 1]\nreset",
 					"linecount": 7,
 					"saved_attribute_attributes": {
 						"textcolor": {
@@ -127,11 +127,11 @@
 						15.0,
 						320.0,
 						270.0,
-						145.0
+						165.0
 					],
-					"text": "References\n\nSlit scan and time displacement -- established\ntechniques, no single source.\n\nThe stored-frame ring follows Cycling '74's\njit.fx.tp.delay; the read shader is original.\nSee docs/f-reference/f_timemap.md.",
+					"text": "References\n\nSlit scan and time displacement -- established\ntechniques, no single source.\n\nThe stored-frame ring follows Cycling '74's\njit.fx.tp.delay, the map copy\njit.fx.tp.warp; the read shader is original.\nSee docs/f-reference/f_timemap.md.",
 					"fontsize": 12.0,
-					"linecount": 8,
+					"linecount": 9,
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -262,11 +262,11 @@
 						590.0,
 						330.0,
 						240.0,
-						175.0
+						240.0
 					],
-					"text": "Inlet 1: the time map. Black shows now,\nwhite shows Depth frames ago. Here a\nramp makes a slit scan; try noise,\nshapes or another video.\n\nFreeze, then sweep Offset to move\nthrough the stored frames.\n\nDelay is counted in frames, so it\nfollows the source's frame rate.",
+					"text": "Inlet 0: any picture or video. Outlet 0\ngoes on down the chain like any texture.\n\nInlet 1: the time map. Black shows now,\nwhite shows Depth frames ago. Here a\nramp makes a slit scan; try noise,\nshapes or another video.\n\nFreeze, then sweep Offset to move\nthrough the stored frames.\n\nDelay is counted in frames, so it\nfollows the source's frame rate.",
 					"fontsize": 12.0,
-					"linecount": 10,
+					"linecount": 14,
 					"bubble": 1
 				}
 			},

@@ -1,7 +1,7 @@
 # Feature Specification: f_timemap
 
 **Created**: 2026-12-06
-**Status**: Draft. Nothing built. Name, frame count, outlets and clock decided (Matt, 2026-12-06); other defaults are not.
+**Status**: Built 2026-12-06 and looked at live (tasks.md). Changed during the build (Matt): the map comes from inlet 1 only, and 121 frames (Depth and Offset 0 to 120).
 **Origin**: gate `P-wavetable-clip`; `ideas/touchdesigner_gap_survey.md` item 1.
 
 A processor that keeps the last N frames of its input and lets each pixel choose how far back
@@ -23,17 +23,17 @@ looked at).
 
 ### User Story 1 - Slit scan from a ramp texture (P1)
 
-_Changed 2026-12-06 (Matt): the ramp is patched into inlet 1; the "no cords" wording and acceptance 1 and 3 below are superseded by FR-004._
-
-Patch a moving source in and see time spread across the picture.
+Patch a ramp into inlet 1 and see time spread across the picture.
 
 **Why**: the smallest useful module.
-**Independent test**: one source, no other cords.
-**Verify**: manual: moving footage, X and Y ramps
+**Independent test**: one source and one ramp.
+**Verify**: manual: moving footage, a ramp on inlet 1
 **Acceptance**:
-1. **Given** no map is patched and the ramp is X, **When** the source moves, **Then** the left edge is current and the right edge is Depth frames old.
-2. **Given** Depth is 0, **Then** the output matches the input.
-3. **Given** the ramp is switched to Y, **Then** the spread runs top to bottom.
+1. **Given** a left-to-right ramp, **When** the source moves, **Then** the left edge is current and the right edge is Depth frames old.
+2. **Given** Depth is 0 and Offset is 0, **Then** the output matches the input.
+3. **Given** the ramp runs top to bottom, **Then** so does the spread.
+
+---
 
 ### User Story 2 - Time map from a texture (P1)
 
@@ -100,7 +100,7 @@ fixed taps; feedback into the ring; audio.
 ## Decisions (Matt, 2026-12-06)
 
 1. **Name:** `f_timemap`.
-2. **Frames:** fixed at 60; no Frames control in the first version.
+2. **Frames:** fixed at 121 (first 60, raised the same day); no Frames control.
 3. **Outlets:** one.
 4. **Clock:** one stored frame per incoming frame, so delay time follows the source's frame rate.
 
