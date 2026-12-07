@@ -48,7 +48,7 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 ## Phase 5: docs and close
 
-- [ ] T050 [CLAUDE] `docs/f-reference/f_timemap.md` (include the `jit.fx.tp.warp` difference) and `module-inventory.md` rows.
-- [ ] T051 [CLAUDE] Helpfile. Skill: `f-helpfile`.
+- [x] T050 [CLAUDE] (2026-12-06, offline) `docs/f-reference/f_timemap.md` (include the `jit.fx.tp.warp` difference) and `module-inventory.md` rows.
+- [x] T051 [CLAUDE] (2026-12-06, offline, not opened in Max) Helpfile. Skill: `f-helpfile`.
 - [ ] T052 [MATT] Helpfile look.
 - [ ] T053 [CLAUDE] Preflight; update gate `P-wavetable-clip`. Skill: `module-preflight`.

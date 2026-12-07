@@ -1260,7 +1260,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						114.0,
+						111.0,
 						40.0,
 						28.0,
 						28.0
@@ -1287,7 +1287,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.0,
+						100.0,
 						22.0,
 						50.0,
 						18.0

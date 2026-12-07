@@ -42,6 +42,7 @@ Stateless, remap sampling coordinates rather than color. No vecfield involved �
 | `f_stereo` | tex → tex (circular) | Wraps a flat texture onto a rotating sphere, projects to a circular disk (ortho↔stereographic blend). **Display-layer** — last processor before a circular screen, not a general effect |
 | `f_sirds` | tex (pattern) + tex (depth, optional) → tex | Single-Image Random Dot Stereogram generator — depth map displaces a repeating pattern into an autostereogram. Narrow, specific technique, not a general depth/parallax tool |
 | `f_ngon` | tex → tex | Kaleidoscope fold: reflects each pixel into the wedge between two mirror lines at `π/n_mirrors`, giving `2·n_mirrors`-fold symmetry and a regular polygonal outline, with live `n_mirrors` (2–18), `rotation` and `scale`. The neutral setting is not a passthrough (the fold symmetrizes the frame). ⚠ No spec, tier-1 mirror only (never run on the GPU bench); a sampler, with no filled-polygon mask outlet |
+| `f_timemap` | tex + tex (time map, optional) → tex | Per-pixel frame delay over the last 121 frames: slit scan and time displacement. `depth`, `offset`, `interp`, `freeze` |
 
 ## Vecfield Producers
 
@@ -166,6 +167,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 | `f_poincare` | 1: tex + ctrl | 1: tex | Required | Source passthrough (contract bench, 2026-11-07) |
 | `f_lens` | 5: source tex + ctrl; 4 `mod` tex (aberration, distortion, transmission, surface/gradient) | 1: tex | Required (source); mods Optional (unconnected = black = no modulation) | Raw source passthrough. ⚠ Incomplete: halation stays live |
 | `f_stereo` | 1: tex | 1: tex (circular disk) | Required | Raw unwarped texture, circular mask removed |
+| `f_timemap` | 2: tex, tex (time map) | 1: tex | Required (map optional) | Inlet 0 |
 | `f_sirds` | 2: pattern tex (+ctrl); depth tex | 1: tex | Pattern Required; depth Optional (unconnected = zero displacement, flat tiled pattern) | Raw pattern, undisplaced |
 | `f_ngon` | 1: tex + ctrl | 1: tex | Required | Raw unwarped source (mixed in by `bypass`; a value between 0 and 1 is a mix) |
 

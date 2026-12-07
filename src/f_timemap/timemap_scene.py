@@ -52,12 +52,12 @@ def build(control_ids, reset_outlet):
     # Reset: the button or the `reset` message
     b += [{"box": {"id": "obj-raw-30", "maxclass": "button", "numinlets": 1, "numoutlets": 1, "outlettype": ["bang"],
                    "patching_rect": [250.0, 350.0, 24.0, 24.0], "presentation": 1,
-                   "presentation_rect": [114.0, 40.0, 28.0, 28.0], "varname": "reset_button",
+                   "presentation_rect": [111.0, 40.0, 28.0, 28.0], "varname": "reset_button",
                    "hint": "Forget the stored frames and start again"}},
           {"box": {"id": "obj-raw-31", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "text": "Reset",
                    "fontname": "Ableton Sans Light", "fontsize": 9.5, "textjustification": 1,
                    "patching_rect": [250.0, 376.0, 50.0, 18.0], "presentation": 1,
-                   "presentation_rect": [103.0, 22.0, 50.0, 18.0], "varname": "lbl_reset"}},
+                   "presentation_rect": [100.0, 22.0, 50.0, 18.0], "varname": "lbl_reset"}},
           {"box": {"id": "obj-raw-32", "maxclass": "message", "numinlets": 2, "numoutlets": 1, "outlettype": [""],
                    "text": "reset", "patching_rect": [250.0, 400.0, 45.0, 22.0]}}]
     ln += [line("obj-raw-30", 0, "obj-raw-32", 0), line(ROUTE, reset_outlet, "obj-raw-30", 0),
