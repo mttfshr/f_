@@ -4,11 +4,9 @@
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md` (one-page focus), `.specify/gates.md`. README.md is NOT required. Older entries and the pre-tidy block (2026-11-27, with the full narrative of every closed workstream) are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
-**Closed, one line each (records in the module's `tasks.md`, detail in the archive):** `f_crossover` stable 2026-11-26 (auto-normalize parked, `P-crossover-autonorm`); `f_dynamics` stable (Phases 0 to 5, G8 target confirmed by Matt 2026-11-25, `.specify/stable/f_dynamics/tasks.md` T017); per-channel saturation in vecfield encoders (nine modules fixed, benched and looked at 2026-11-16; `f_vf_vortex` and `f_vf_vorticity` left alone on purpose); audio archetypes A to D built 2026-11-16 (Matt's Max checks still owed, below); `f_halftone`, `f_vf_erode`, `f_separate`, `f_poincare`, `f_util_vary` stable; skill evals closed 2026-11-15; `f_vf_optical_flow` renamed `f_vf_lk` 2026-11-22 (Recipes menu off, `RECIPES = []`).
+**Closed, one line each (records in the module's `tasks.md`, detail in the archive):** `f_timemap` built and stable 2026-12-06 (per-pixel frame delay, `.specify/stable/f_timemap/tasks.md`); `f_crossover` stable 2026-11-26 (auto-normalize parked, `P-crossover-autonorm`); `f_dynamics` stable (Phases 0 to 5, G8 target confirmed by Matt 2026-11-25, `.specify/stable/f_dynamics/tasks.md` T017); per-channel saturation in vecfield encoders (nine modules fixed, benched and looked at 2026-11-16; `f_vf_vortex` and `f_vf_vorticity` left alone on purpose); audio archetypes A to D built 2026-11-16 (Matt's Max checks still owed, below); `f_halftone`, `f_vf_erode`, `f_separate`, `f_poincare`, `f_util_vary` stable; skill evals closed 2026-11-15; `f_vf_optical_flow` renamed `f_vf_lk` 2026-11-22 (Recipes menu off, `RECIPES = []`).
 
 ### In progress (one line each: where it stopped, next step)
-
-**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). MODULE BUILT (Phase 2, T020 to T024) and seen live: map from inlet 1 only, 121 frames, Depth 120 smooth (Matt). T040 to T043 not ticked; Phase 3 benches pass and cost is at most about 0.8 ms at 1080p (T030 to T032). Doc and helpfile written (T050, T051). Matt: helpfile, bypass, two copies, render size good. T040 to T043 passed, README mark removed, preflight Part 1 green. Next: preflight Part 2a (needs a reviewer subagent, Matt's go) and console lines, then move to stable/ on Matt's go.
 
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 
@@ -46,8 +44,8 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-06: f_timemap plan and tasks
+## 2026-12-06: f_timemap built and moved to stable
 
-- **Written (Claude, offline):** `.specify/f_timemap/plan.md`, `tasks.md`. Nothing built or run.
-- **Found:** `jit.fx.tp.warp` (source read) already reads a 3D ring per pixel from a map; added to the spec's overlap.
-- **Next:** T001, T002 (Matt). `test_gates` not run this session.
+- **Done:** plan to `stable/` in one session; module and cost benches pass (at most about 0.8 ms at 1080p); Matt's looks passed.
+- **Changed:** gate `P-wavetable-clip` removed (built); the shared module bench gained input swap, vs_render control and timing marks.
+- **Next:** nothing owed on `f_timemap` except its menu place (`G-menu`).

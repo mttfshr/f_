@@ -1,6 +1,6 @@
 """
 timemap_scene.py -- generates src/f_timemap/raw_ui.json: the frame store script, the read shader and their
-wiring (.specify/f_timemap/plan.md).  Depth, Offset, Interp and Freeze do not drive a pix, so their
+wiring (.specify/stable/f_timemap/plan.md).  Depth, Offset, Interp and Freeze do not drive a pix, so their
 widgets are wired here; their ids are looked up by varname in a build of the definition without this layer.
 Run:  build/py.sh src/f_timemap/timemap_scene.py     (before a build)
 """

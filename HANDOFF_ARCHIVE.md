@@ -1511,3 +1511,9 @@ f_vf_immiscible (2026-10-28, closed out): DONE. Phase 3 committed (`a814765`: re
 - **Matt, live:** `f_cgl` and `f_nematic` helpfiles are fine. No new console lines.
 - **Fixed:** removed the stale `f_cores` rename item (closed, `babb72e`).
 - **Frame store (`P-wavetable-clip`):** probed and specced the same day; see the In progress line.
+
+## 2026-12-06: f_timemap plan and tasks
+
+- **Written (Claude, offline):** `.specify/f_timemap/plan.md`, `tasks.md`. Nothing built or run.
+- **Found:** `jit.fx.tp.warp` (source read) already reads a 3D ring per pixel from a map; added to the spec's overlap.
+- **Next:** T001, T002 (Matt). `test_gates` not run this session.

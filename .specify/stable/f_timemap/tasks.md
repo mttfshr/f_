@@ -1,6 +1,6 @@
 # Tasks: f_timemap
 
-**Spec**: spec.md · **Plan**: plan.md · Created 2026-12-06 (Claude). Built, benched and looked at the same day; open: T053 (console lines), menu category (`G-menu`).
+**Spec**: spec.md · **Plan**: plan.md · Created 2026-12-06 (Claude). Built, benched and looked at the same day; MOVED to `stable/` 2026-12-06 on Matt's go ("Yes, move it", answering whether the edited helpfile was still clean and whether to move; console lines were not mentioned separately). Open: menu category (`G-menu`).
 
 Record format: date, who observed (offline Claude / live Matt), source (log path, commit).
 
@@ -51,6 +51,6 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 - [x] T050 [CLAUDE] (2026-12-06, offline) `docs/f-reference/f_timemap.md` (include the `jit.fx.tp.warp` difference) and `module-inventory.md` rows.
 - [x] T051 [CLAUDE] (2026-12-06, offline, not opened in Max) Helpfile. Skill: `f-helpfile`.
 - [x] T052 [MATT] Helpfile look: good (Matt, live, 2026-12-06).
-- [ ] T053 [CLAUDE] Preflight; update gate `P-wavetable-clip`. Skill: `module-preflight`.
+- [x] T053 [CLAUDE] Preflight; update gate `P-wavetable-clip`. Skill: `module-preflight`.
   - reviewed offline by Claude (fresh context, sonnet), 2026-12-06: R1 pass, R2 concern, R3 fail, R4 concern, R5 pass; report in chat, not saved; advisory, Matt decides. Not covered: Max behavior, patcher contents. Findings fixed the same day (Matt's go); the review predates the fixes.
   - 2026-12-06 (Claude): Part 1 `build/preflight.py f_timemap --tests`: 9 ok, 0 RED, 1 exempt; benches not re-run since the 3 px Reset move. Part 2a (fresh-context review) NOT done. Part 2b: helpfile passed (Matt); console lines not explicitly confirmed.

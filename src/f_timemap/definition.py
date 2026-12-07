@@ -1,5 +1,5 @@
 """
-f_timemap -- per-pixel frame delay (slit scan, time displacement); .specify/f_timemap/.  Input to build/build_patcher.py.
+f_timemap -- per-pixel frame delay (slit scan, time displacement); .specify/stable/f_timemap/.  Input to build/build_patcher.py.
 Written 2026-12-06 (Claude, offline); not opened in Max.
 
   v8 f_timemap_ring.js    keeps the last 121 frames in a 3D texture
