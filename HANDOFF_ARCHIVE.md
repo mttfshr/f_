@@ -1505,3 +1505,9 @@ f_vf_immiscible (2026-10-28, closed out): DONE. Phase 3 committed (`a814765`: re
 - **Observed (Claude, offline, native Python):** `f_vf_fluid` into `f_particles` runs, about 54 ms per frame at a 256² field and 16 ms at 128². The saved spike script has changed paths and was not rerun. No browser or Max check.
 - **Read, not run:** Hydra and Gibber loading mechanisms (docs and source, through a web-fetch subagent).
 - **Verified:** `tests/build/test_gates.py` 5/5 with Matt's go (`tests/logs/20261203-081925-offline.log`), run after commit 44a33e1.
+
+## 2026-12-06: helpfile looks recorded, stale lines fixed
+
+- **Matt, live:** `f_cgl` and `f_nematic` helpfiles are fine. No new console lines.
+- **Fixed:** removed the stale `f_cores` rename item (closed, `babb72e`).
+- **Frame store (`P-wavetable-clip`):** probed and specced the same day; see the In progress line.

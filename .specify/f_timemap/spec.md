@@ -9,6 +9,8 @@ to read: slit scan and time displacement.
 
 **Overlap.** `jit.fx.tp.delay` and `vs_frame_delay` delay the whole picture by one amount
 (per the docs and, for `tp.delay`, its source). No f_ module does a per-pixel read.
+Stock `jit.fx.tp.warp` does one from a map input, with no depth, offset, freeze or reset, and it
+wraps oldest to newest (source read 2026-12-06, not run; plan.md, task T001).
 `ideas/f_texture_sampler.md` and `ideas/f_loop_to_cycle.md` share the stored frames.
 
 **Probe** (Matt, live, 2026-12-06; `scratch/timemap_probe/`, gitignored): a 3D-texture ring

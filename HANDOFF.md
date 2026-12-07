@@ -8,7 +8,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
-**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/spec.md`, 2026-12-06): draft spec, nothing built; shader read probed (Matt, live). Next: plan and tasks (spec decisions all made, Matt, 2026-12-06).
+**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, nothing built. Stock `jit.fx.tp.warp` overlaps the core. Next: Matt does T001 (try it, build or drop) and T002 (accept the plan decisions).
 
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 
@@ -46,8 +46,8 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-06: helpfile looks recorded, stale lines fixed
+## 2026-12-06: f_timemap plan and tasks
 
-- **Matt, live:** `f_cgl` and `f_nematic` helpfiles are fine. No new console lines.
-- **Fixed:** removed the stale `f_cores` rename item (closed, `babb72e`).
-- **Frame store (`P-wavetable-clip`):** probed and specced the same day; see the In progress line.
+- **Written (Claude, offline):** `.specify/f_timemap/plan.md`, `tasks.md`. Nothing built or run.
+- **Found:** `jit.fx.tp.warp` (source read) already reads a 3D ring per pixel from a map; added to the spec's overlap.
+- **Next:** T001, T002 (Matt). `test_gates` not run this session.

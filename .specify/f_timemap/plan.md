@@ -1,0 +1,84 @@
+# Implementation Plan: f_timemap
+
+**Date**: 2026-12-06 (Claude, offline). **Spec**: spec.md. Nothing built.
+
+## Summary
+
+A script keeps the last 60 input frames in one 3D texture; a `.jxs` shader on `jit.gl.slab` reads a
+different frame at each pixel; one pix stage does bypass and output. The write side follows the probe
+(`scratch/timemap_probe/`, Matt live, 2026-12-06), which follows Jitter's `jit.fx.tp.delay`.
+
+## Overlap with stock Jitter (read 2026-12-06, source only, not run)
+
+`jit.fx.tp.warp` does the core of US1 and US2: a 3D ring (`num_slices`, default 80) read at
+`fract(slice + map.r)`. By its source it has no Depth, Offset, Freeze, Reset or built-in ramps, it
+wraps from oldest to newest (against FR-003), and it does not hold back unwritten slices. The case
+for f_timemap is those differences. Matt confirms that before the build (T001).
+
+## Signal chain
+
+```
+inlet 0 (picture + control) -> vs_inState -> v8 f_timemap_ring.js -> ring (3D, char) + head, written
+inlet 1 (map)               -> vs_inState -> slab input 1; state flag -> shader map_on
+ring -> jit.gl.slab f_timemap_read.jxs (render size) -> out pix (bypass_gate, black with no input) -> out0
+```
+
+## Files
+
+```
+src/f_timemap/definition.py          controls, out pix, inlets, bypass
+src/f_timemap/codebox_out.gen        bypass and the no-input case
+src/f_timemap/timemap_scene.py       generates raw_ui.json (script, slab, wiring), as f_particles
+package/javascript/f_timemap_ring.js ring writer, freeze, reset
+package/code/f_timemap_read.jxs      per-pixel read
+tests/modules/timemap/               timemap_mirror.py, test_timemap.py, bench_timemap.py, bench_timemap_cost.py
+```
+
+## State (in the script)
+
+`count` (frames written since the last restart), `head = (count - 1) mod 60`, `written = min(count, 60)`,
+`frozen`. A restart (load, Reset, input size change) sets `count = 0`. While frozen nothing is written
+and a size change is ignored until unfreeze, so a frozen clip is not lost (the probe resized first).
+
+## Decisions (Claude's proposals; T002 is Matt's yes)
+
+1. **Controls.** Depth 0 to 59 (default 59), Offset 0 to 59 (default 0), Map: Ramp X / Ramp Y / Radial
+   (default X), Interp (default on), Freeze (off), Reset, Bypass.
+2. **Map selection.** The menu picks the built-in ramp; a patched inlet 1 overrides it. This reads
+   FR-004 and US2 acceptance 2 together: there is no "inlet 1" menu entry.
+3. **Read.** `d = clamp(offset + map * depth, 0, written - 1)`. Interp off rounds `d`. Interp on fetches
+   the two neighboring slices at their centers and mixes them in the shader, so nothing depends on the
+   3D texture's wrap mode and oldest never blends with newest. `written = 0` gives black.
+4. **Storage type.** The ring is forced to `char` (NF-002). The probe used the input's type, which would
+   make a float32 source four times the memory.
+5. **Sizes.** The ring is at the input size; the slab and out pix follow the render size (FR-009).
+6. **Bypass.** `bypass_gate` on the out pix; the ring keeps recording underneath.
+
+## Constitution check
+
+- Codebox-first: second exception, shader on `jit.gl.slab` with a script managing the texture (judged).
+- Bypass by `bypass_gate`, never native (mechanical: preflight).
+- `definition.py` is the source of truth (mechanical: drift).
+- Numbers before eyes: mirror, then module bench, then looks (judged).
+- Cost at or under 2 ms at 1080p (mechanical: cost bench). **At risk**: not measured, and the per-frame
+  3D slice upload is outside what a pix cost bench times.
+
+## Verification
+
+| Story | Mechanism | When |
+|---|---|---|
+| US1 | mirror; module bench (ramp X and Y, Depth 0); Matt looks | Phase 3, 4 |
+| US2 | `bench_timemap.py`: constant and ramp maps against numbered frames; Matt looks with noise | Phase 3, 4 |
+| US3 | module bench (freeze, offset); Matt sweeps Offset | Phase 3, 4 |
+| NF-001 | cost bench | Phase 1 (probe), 3 |
+| NF-003 | two instances, live | Phase 1, 4 |
+
+The codebox bench cannot run a slab or a script, so tier 2 is a module-level bench on the built
+patcher. Whether `tests/lib/modulebench.py` can step frames and time this chain is not known (T012).
+
+## Open risks (Phase 1 answers them before the build)
+
+1. Two instances sharing a texture, or a size change leaving stale frames.
+2. A `char` ring fed a float32 source: converted correctly or not.
+3. Cost at 1080p, and the 0.5 GB allocation (NF-002 figure is arithmetic).
+4. Row orientation of the map against the ring (the probe's vertex shader flips y).
