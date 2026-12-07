@@ -82,6 +82,9 @@ numbered frames need a small addition (a segment that loads a new input). It has
 
 ## Open risks (Phase 1 answers them before the build)
 
+Phase 1 run (Matt, live, 2026-12-06): risks 1, 2 and 4 pass. Risk 3 is not settled: no visible on/off
+difference in 10 to 11.5 ms frames at 1080p, which is a hint, not a measurement against 2 ms.
+
 1. Two instances sharing a texture, or a size change leaving stale frames.
 2. A `char` ring fed a float32 source: converted correctly or not.
 3. Cost at 1080p, and the 0.5 GB allocation (NF-002 figure is arithmetic).

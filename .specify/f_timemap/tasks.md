@@ -13,8 +13,8 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 ## Phase 1: risks (scratch, before the build)
 
 - [x] T010 [CLAUDE] (2026-12-06, offline, never opened in Max: `timemap_probe2.maxpat`) Extend `scratch/timemap_probe/`: `char` ring, two instances, a size switch, a float32 source, 1920 x 1080.
-- [ ] T011 [MATT] Run it: instances independent, no stale frames after a size change, float32 source looks right, map the right way up, console lines.
-  - 2026-12-06 (Matt, live): A and B stay independent; a float32 source looks the same as char; console showed a 1920 x 1080 ring stored as char. Corner map lags the top-left corner after the map is copied to a non-rectangle texture (so orientation is right). Open: size-change restart, fps on and off at 1080p, console errors.
+- [x] T011 [MATT] Run it: instances independent, no stale frames after a size change, float32 source looks right, map the right way up, console lines.
+  - 2026-12-06 (Matt, live): A and B stay independent; a float32 source looks the same as char; console showed a 1920 x 1080 ring stored as char. Corner map lags the top-left corner after the map is copied to a non-rectangle texture (so orientation is right). Size changes are clean. Frame time at 1080p read 10 to 11.5 ms with the chain both on and off (jit.fpsgui in ms), so the cost is not resolved above about 1.5 ms of jitter; T031 measures it properly. Console errors: none reported, not explicitly confirmed.
 - [x] T012 [CLAUDE] (2026-12-06, offline; answer in plan.md) Read `tests/lib/modulebench.py` and `benchclient.py`: can a module bench step frames and time this chain? Write the answer in plan.md. Skill: `bench-test-authoring`.
 
 ## Phase 2: mirror and build (US1, US2, US3)
