@@ -69,7 +69,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_poincare` | Poincare disk tiling: folds a texture into a hyperbolic {p,q} tiling, Whole or Sliver, with a camera |
 | `f_sirds` | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern |
 | `f_stereo` | Stereographic projection display layer |
-| `f_timemap` | ⚠ Unverified. Per-pixel frame delay: slit scan and time displacement over the last 60 frames |
+| `f_timemap` | ⚠ Unverified. Per-pixel frame delay: slit scan and time displacement up to 120 frames back |
 
 ### Color / Tone
 

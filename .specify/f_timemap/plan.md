@@ -57,6 +57,9 @@ and a size change is ignored until unfreeze, so a frozen clip is not lost (the p
 **Changed 2026-12-06 (Matt, live):** the Map menu and built-in ramps are removed (Decisions 1 and 2); the map is
 inlet 1 only and reads 0 unpatched. That also drops "works with one cord" as a difference from `jit.fx.tp.warp`.
 
+**Changed again 2026-12-06 (Matt):** 121 frames, Depth and Offset 0 to 120, Depth default 60. Numbers elsewhere in this
+plan that say 60 or 59 are the earlier version; memory at 1080p is about 1 GB (arithmetic).
+
 ## Constitution check
 
 - Codebox-first: second exception, shader on `jit.gl.slab` with a script managing the texture (judged).

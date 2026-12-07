@@ -44,6 +44,8 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 - 2026-12-06 (Matt, live, first look): with camera input the lag shows and the Map modes differed; earlier "all live" with another source not explained. Matt: the ramp should come from a texture, so the Map menu was removed. Step against Blend not yet judged.
 
+- 2026-12-06 (Matt, live): a ramp from a texture behaves as wanted. Then Depth raised to 120 at Matt's request (not yet seen live).
+
 ## Phase 5: docs and close
 
 - [ ] T050 [CLAUDE] `docs/f-reference/f_timemap.md` (include the `jit.fx.tp.warp` difference) and `module-inventory.md` rows.

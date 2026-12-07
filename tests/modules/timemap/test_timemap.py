@@ -29,16 +29,16 @@ def filled(n, shape=(2, 5, 1)):
 
 def test_read_is_newest_minus_delay():
     worst = 0.0
-    for n in (1, 2, 59, 60, 61, 200):
+    for n in (1, 2, 120, 121, 122, 300):
         for m in (0.0, 0.25, 0.5, 1.0):
             out = tm.read(filled(n), np.full((2, 5), m), depth=40, offset=3)
-            worst = max(worst, err(out, n - 1 - min(3 + m * 40, min(n, 60) - 1)))
+            worst = max(worst, err(out, n - 1 - min(3 + m * 40, min(n, 121) - 1)))
     check("read = newest - clamped delay, 6 fill counts x 4 map values", worst, 1e-9)
 
 
 def test_oldest_never_blends_with_newest():
-    out = tm.read(filled(75), np.full((2, 5), 1.0), depth=59, offset=59)
-    check("max delay gives the oldest stored frame", err(out, 75 - 60), 1e-9)
+    out = tm.read(filled(150), np.full((2, 5), 1.0), depth=120, offset=120)
+    check("max delay gives the oldest stored frame", err(out, 150 - 121), 1e-9)
 
 
 def test_interp_off_rounds():
@@ -47,7 +47,7 @@ def test_interp_off_rounds():
 
 
 def test_restart_on_size_change_and_reset():
-    r = filled(80)
+    r = filled(140)
     check("a size change restarts the count", float(r.push(np.zeros((3, 3, 1))) != (0, 1)), 0.0)
     r.reset()
     check("after reset the read is black", err(tm.read(r, np.ones((3, 3))), 0), 0.0)
@@ -70,12 +70,12 @@ def test_shipped_script_matches_mirror():
         function JitterObject() { this.name = "t"; this.dim = size; this.jit_gl_texture = function () {}; this.freepeer = function () {}; }
     """) + script + textwrap.dedent("""
         function push(n) { for (var i = 0; i < n; i++) jit_gl_texture("x"); }
-        push(61); freeze(1); size = [2, 2]; texIn.dim = size; push(1); freeze(0); push(1); reset(); push(1);
-        console.log(JSON.stringify(log.slice(60)));
+        push(122); freeze(1); size = [2, 2]; texIn.dim = size; push(1); freeze(0); push(1); reset(); push(1);
+        console.log(JSON.stringify(log.slice(121)));
     """)
     got = json.loads(subprocess.run(["node", "-e", harness], capture_output=True, text=True, check=True).stdout)
     check("shipped script: head and written through wrap, freeze, size change, reset",
-          float(got != [[0, 60], [0, 60], [0, 1], [0, 1]]), 0.0)
+          float(got != [[0, 121], [0, 121], [0, 1], [0, 1]]), 0.0)
 
 
 if __name__ == "__main__":

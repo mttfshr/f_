@@ -2,7 +2,7 @@
 package/code/f_timemap_read.jxs).  Delays are in frames back from the newest."""
 import numpy as np
 
-N = 60
+N = 121
 
 
 class Ring:
@@ -21,7 +21,7 @@ class Ring:
         self.count = 0
 
 
-def read(ring, m, depth=59.0, offset=0.0, interp=True):
+def read(ring, m, depth=60.0, offset=0.0, interp=True):
     """m: map in 0..1, shape (h, w); returns (h, w, c)."""
     head, written = (ring.count + N - 1) % N, min(ring.count, N)
     if written == 0:

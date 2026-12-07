@@ -2,7 +2,7 @@
 f_timemap -- per-pixel frame delay (slit scan, time displacement); .specify/f_timemap/.  Input to build/build_patcher.py.
 Written 2026-12-06 (Claude, offline); not opened in Max.
 
-  v8 f_timemap_ring.js    keeps the last 60 frames in a 3D texture
+  v8 f_timemap_ring.js    keeps the last 121 frames in a 3D texture
   f_timemap_read.jxs      on jit.gl.slab: each pixel reads offset + map * depth frames back
   out pix                 black with no source; bypass = the source
 
@@ -47,14 +47,14 @@ patcher = {
     "outlets": [{"comment": "texture out"}],
 
     "params": [
-        {"name": "depth", "type": "float", "min": 0.0, "max": 59.0, "default": 59.0, "label": "Depth", "pix_wire": False,
+        {"name": "depth", "type": "float", "min": 0.0, "max": 120.0, "default": 60.0, "label": "Depth", "pix_wire": False,
          "hint": "Frames back where the time map is 1 (white). 0 shows the live picture."},
-        {"name": "offset", "type": "float", "min": 0.0, "max": 59.0, "default": 0.0, "label": "Offset", "pix_wire": False,
+        {"name": "offset", "type": "float", "min": 0.0, "max": 120.0, "default": 0.0, "label": "Offset", "pix_wire": False,
          "hint": "Frames back added everywhere. With Freeze on, sweep it to move through the stored frames."},
         {"name": "interp", "type": "menu", "options": ["Step", "Blend"], "default": 1, "label": "Interp",
          "pix_wire": False, "hint": "Step: whole frames. Blend: mixes neighboring frames."},
         {"name": "freeze", "type": "menu", "options": ["Off", "On"], "default": 0, "label": "Freeze",
-         "pix_wire": False, "hint": "On: stop storing new frames; the 60 held ones stay."},
+         "pix_wire": False, "hint": "On: stop storing new frames; the stored ones stay."},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
         {"name": "src_mode", "type": "internal"},

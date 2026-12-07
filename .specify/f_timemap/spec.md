@@ -64,7 +64,7 @@ Hold the stored frames and move through them.
 ### Functional
 
 - **FR-001**: Inlet 0 takes a picture; inlet 1 takes an optional time map (0 to 1, red channel).
-- **FR-002**: The module MUST hold the 60 most recent input frames, one per incoming frame.
+- **FR-002**: The module MUST hold the 121 most recent input frames (delay 0 to 120), one per incoming frame.
 - **FR-003**: Delay per pixel is Offset + map x Depth, in frames, clamped to the stored range. It never wraps from oldest to newest.
 - **FR-004**: The time map comes from inlet 1 only; unpatched it reads 0 (Offset alone delays). No built-in ramps (Matt, 2026-12-06, live; replaces the Map menu).
 - **FR-005**: Interp on blends neighboring frames; off reads whole frames.
@@ -76,7 +76,7 @@ Hold the stored frames and move through them.
 ### Non-functional
 
 - **NF-001**: At or under 2 ms at 1080p, default settings (Constraint 7).
-- **NF-002**: Stored frames are 8-bit. At 1080p, 60 frames is about 0.5 GB (arithmetic, not measured).
+- **NF-002**: Stored frames are 8-bit. At 1080p, 121 frames is about 1 GB (arithmetic, not measured).
 - **NF-003**: Two instances in one patch do not share or disturb each other's frames.
 
 ## Success Criteria
@@ -103,6 +103,8 @@ fixed taps; feedback into the ring; audio.
 2. **Frames:** fixed at 60; no Frames control in the first version.
 3. **Outlets:** one.
 4. **Clock:** one stored frame per incoming frame, so delay time follows the source's frame rate.
+
+_2026-12-06, later (Matt): Depth to 120, so 121 frames, replacing decision 2. Offset also 0 to 120, Depth default 60._
 
 ## For the plan
 

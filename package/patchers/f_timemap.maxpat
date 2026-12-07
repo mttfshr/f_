@@ -639,12 +639,12 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								59.0
+								60.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "depth",
-							"parameter_mmax": 59.0,
+							"parameter_mmax": 120.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "depth",
@@ -729,7 +729,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "offset",
-							"parameter_mmax": 59.0,
+							"parameter_mmax": 120.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "offset",
@@ -852,7 +852,7 @@
 					"id": "obj-29",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "On: stop storing new frames; the 60 held ones stay.",
+					"hint": "On: stop storing new frames; the stored ones stay.",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
