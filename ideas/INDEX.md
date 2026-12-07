@@ -739,7 +739,7 @@ placeholders.
 - **[vsynth_lfo_expansion.md](vsynth_lfo_expansion.md)** 🟡 — Ways to grow `vs_lfo`
   (depth/offset, phase, sync, jitter, slew, multi-output, display) using Live's M4L LFO
   and Slink as references. Slink was read from its .amxd; the Live LFO part is still from memory.
-  `f_lfo` specced 2026-11-23 (`.specify/f_lfo/spec.md`), plus a texture-to-scalar reader (`.specify/f_util_scalar/spec.md`). Touches gate P-mod-textures (routing options).
+  `f_lfo` specced 2026-11-23 (`.specify/stable/f_lfo/spec.md`), plus a texture-to-scalar reader (`.specify/f_util_scalar/spec.md`). Touches gate P-mod-textures (routing options).
 
 ## Scratchpad & catch-all
 

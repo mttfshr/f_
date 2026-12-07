@@ -1,7 +1,7 @@
 # Implementation Plan: f_lfo
 
 _Date: 2026-11-23_
-_Spec: `.specify/f_lfo/spec.md` (clarified 2026-11-23; read A1-A4 there first)_
+_Spec: `.specify/stable/f_lfo/spec.md` (clarified 2026-11-23; read A1-A4 there first)_
 _Design record: `ideas/vsynth_lfo_expansion.md`. Companion: `.specify/f_util_scalar/spec.md`._
 _Written offline by Claude. Nothing here was run in Max. Items marked (inferred) are worked out from reading, not observed._
 

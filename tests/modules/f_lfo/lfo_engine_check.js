@@ -1,6 +1,6 @@
 // node lfo_engine_check.js : offline check of package/javascript/f_lfo.js under a tiny Max-js shim and a fake clock (T010-T016).
 // Tier 1 only. The shape oracle is written here, independently of the engine, from the Reference formulas in
-// .specify/f_lfo/tasks.md (Phase 0 notes, read from the vs_lfo gens by Claude, offline, 2026-11-23).
+// .specify/stable/f_lfo/tasks.md (Phase 0 notes, read from the vs_lfo gens by Claude, offline, 2026-11-23).
 var fs = require("fs"), vm = require("vm"), path = require("path"), assert = require("assert");
 
 function load(t0) {                                                                                      // t0: the fake clock's start, which also seeds Wobble and Drunk (the engine seeds from the clock at load)

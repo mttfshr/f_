@@ -3,7 +3,7 @@
 **Created**: 2026-11-23
 **Status**: Draft; clarified in chat 2026-11-23 (see Decided); one open question left
 **Design record**: the LFO conversation of 2026-11-23, summarized in `ideas/vsynth_lfo_expansion.md`
-("The scalar stream", "Overlap with the WFG family"). Companions: `.specify/f_lfo/spec.md`
+("The scalar stream", "Overlap with the WFG family"). Companions: `.specify/stable/f_lfo/spec.md`
 (the CPU LFO with a display) and `ideas/f_util_envelope.md` (the scalar conditioner).
 
 **What it is.** A small utility that reads one point of any texture and outputs it as a float,

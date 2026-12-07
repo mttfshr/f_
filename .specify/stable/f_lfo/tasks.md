@@ -1,7 +1,7 @@
 # Tasks: f_lfo
 
-**Spec**: `.specify/f_lfo/spec.md` (clarified 2026-11-23; read assumptions A1-A4)
-**Plan**: `.specify/f_lfo/plan.md` (ADR-1 to ADR-7; blocks 0-6)
+**Spec**: `.specify/stable/f_lfo/spec.md` (clarified 2026-11-23; read assumptions A1-A4)
+**Plan**: `.specify/stable/f_lfo/plan.md` (ADR-1 to ADR-7; blocks 0-6)
 **Build order**: sequential by phase; within a phase, `[P]` tasks touch different files.
 **Current design and the dated list of how it got here: spec.md, "Current state and how it got here" (updated 2026-11-24).** The long dated notes below are the record of each change; the early task text (T0xx) describes the first design and several tasks were later superseded (smoothing, jitter, note values, S&H, Stepped).
 **Records**: say who observed what, and when (offline by Claude, or live by Matt). Nothing is
@@ -344,3 +344,7 @@ One writer at a time on `f_lfo.js` and the builder script. Reading tasks (T001, 
 - 2026-11-24 (live by Matt): preset recall works (controls and output come back) and the bypass pill click holds and releases the output. Remaining unlooked-at: the outlets against vs_lfo, the ms cost (T053), preflight Part 2 sign-off (T065).
 - 2026-11-24 (live by Matt): f_lfo float and texture outlets behave like vs_lfo's side by side (T025 outlets). README row stays without a warning mark (Matt's call). Remaining: the ms cost (T053, unmeasured) and the preflight Part 2 sign-off (T065); T066 reconcile open (test_gates.py fails on another module's G-helpfiles row).
 - 2026-11-24 (live by Matt): preflight Part 2 SIGNED OFF (module and helpfile opened, digest, caveats accepted). T053 (ms cost) is left open on purpose. T065 ticked. T066 ticked on a grep of `.specify/gates.md`, `.specify/plan.md` and this file: gates.md has no f_lfo row except the provisional `G-menu` mention (Patterns), plan.md's f_lfo lines are current, and `test_gates.py` (run in the preflight, log `tests/logs/20261124-090622-offline.log`) flags only the other module's `G-helpfiles` row, not f_lfo.
+
+## 2026-12-06: moved to stable/ (Matt's go, "f_lfo next")
+
+Moved from `.specify/f_lfo/` to `.specify/stable/f_lfo/` (git mv). Path references fixed in `docs/f-reference/f_lfo.md`, the ideas notes that cite it, `.specify/f_util_scalar/spec.md`, `tests/modules/f_lfo/lfo_engine_check.js` (a comment), the `f_lfo` reason string in `tests/build/drift_baseline.json` and the files in this folder; left alone: `package/javascript/f_lfo.js` (a comment in a shipped file) and `HANDOFF_ARCHIVE.md`. **Not ticked, deliberately (sources are the 2026-11-24 lines above):** T025 was observed live in part (two copies, preset recall, the bypass pill, the outlets against `vs_lfo`; Matt, 2026-11-24), but the float rate, the texture-into-modulation-inlet, save and reopen, and the rename swap from `vs_lfo` have no recorded pass; T033 (stepped with rise/fall) and T044 (`bpm 120`, restart) have none; T053 (ms cost) is open on purpose. Preflight Part 2 was signed off live 2026-11-24 (T065). These are known open items of a stable module, not claims that they pass.

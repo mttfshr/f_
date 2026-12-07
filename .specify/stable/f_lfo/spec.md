@@ -333,7 +333,7 @@ upward edges round, the downward edges stay hard. Raise fall only: the reverse.
 - Q: Multi-value (field) output and one-shot generator: in `f_lfo` v1, with reserved hooks? -> A: yes, defer both; no reserved outlets or mode slots. Each is a later decision (a module of its own or a mode, when its design is settled).
 
 ---
-- Q: After Phase 0 (`.specify/f_lfo/tasks.md`): should `pw` take percent like `vs_lfo`? Should persistence be "with presets"? Should story 4's `pw` line apply to pulse and the skewed triangle only? -> A: yes to all three (Matt, 2026-11-23). `pw` is 0 to 100, default 50 (FR-010); persistence is with presets (story 1 scenario 3, FR-011); `pw` acts on pulse and the skewed triangle only (story 4 scenario 4).
+- Q: After Phase 0 (`.specify/stable/f_lfo/tasks.md`): should `pw` take percent like `vs_lfo`? Should persistence be "with presets"? Should story 4's `pw` line apply to pulse and the skewed triangle only? -> A: yes to all three (Matt, 2026-11-23). `pw` is 0 to 100, default 50 (FR-010); persistence is with presets (story 1 scenario 3, FR-011); `pw` acts on pulse and the skewed triangle only (story 4 scenario 4).
 
 ---
 

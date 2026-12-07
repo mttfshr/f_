@@ -27,7 +27,7 @@
 
 **A. Needs a pick from Matt**
 - Pattern generators, `P-pattern-gen`: (a) NumPy spike over the complex Ginzburg-Landau (c1, c3) plane (`ideas/f_cgl.md`; verifies regimes written from memory), (b) `f_nematic` spike (`ideas/f_nematic.md`), (c) read Aranson and Kramer's CGLE review, (d) none yet.
-- `f_vf_resonate` and `f_lfo` are finished (Phases 0 to 5, preflight Part 2 passed live 2026-11-25 and 2026-11-24) but still sit in `.specify/`, not `stable/`. Open on each: resonate T061 (radius ramp on sharp sources, unexplained), lfo T053 (ms cost, open on purpose). Move both, or name what blocks?
+- `f_vf_resonate` is finished (Phases 0 to 5, preflight Part 2 passed live 2026-11-25) but still sits in `.specify/`, not `stable/`; `f_lfo` MOVED to `stable/` 2026-12-06 on Matt's go (T053, T025 partly, T033, T044 stay open, see its tasks.md). Open on each: resonate T061 (radius ramp on sharp sources, unexplained), lfo T053 (ms cost, open on purpose). Move both, or name what blocks?
 - `f_vf_fluid` fails the contract bench on frame size (640 x 640 against 512 x 512): update the expectation or fix the module.
 - Print-styles: the PRELIMINARY gates (`G-print-prelim`), the `f_separate` default mode, `f_engrave` method (`G-engrave-method`).
 

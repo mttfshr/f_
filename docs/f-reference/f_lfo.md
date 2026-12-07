@@ -6,7 +6,7 @@ stand in for `vs_lfo` on a modulation inlet. The value is computed in a Max `js`
 no GPU read-back and the module keeps state between frames (the random shapes).
 
 Written from `package/javascript/f_lfo.js`, `package/javascript/f_lfo_display.js`, the builder
-`src/f_lfo/build_lfo_patcher.py` and `.specify/f_lfo/{spec,plan,tasks}.md`, offline, 2026-11-23
+`src/f_lfo/build_lfo_patcher.py` and `.specify/stable/f_lfo/{spec,plan,tasks}.md`, offline, 2026-11-23
 (Claude). Status: the math passes an offline Node check; the patcher, the texture outlet, the
 display and the feel have been looked at in Max only in part (see "Status").
 

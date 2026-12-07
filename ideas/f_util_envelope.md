@@ -29,7 +29,7 @@ described in `ideas/dspless_control_modules.md` item 5; it is raised there and n
 "the GPU produces a number" and "that number usefully drives a parameter" is mostly
 conditioning. This is that step. It also covers the shaping ideas that came up for the LFO
 (slew, sample and hold, quantize, a response curve, invert), which belong here rather than
-inside the LFO because they work on any scalar source. **Exception (Matt, 2026-11-23):** `f_lfo` also gets its own rise/fall smoothing stage (`.specify/f_lfo/spec.md`, story 11) so the LFO can round its steps; this module stays the general conditioner for any other scalar.
+inside the LFO because they work on any scalar source. **Exception (Matt, 2026-11-23):** `f_lfo` also gets its own rise/fall smoothing stage (`.specify/stable/f_lfo/spec.md`, story 11) so the LFO can round its steps; this module stays the general conditioner for any other scalar.
 
 ## Candidate functions
 

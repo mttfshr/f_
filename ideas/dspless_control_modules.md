@@ -49,7 +49,7 @@ asymmetric per-pixel slew, quantize, median, lists.
 `f_lfo` has `steps` (the cycle cut into N slots) and `cycles`, but only a float and a
 texture outlet. A step-boundary bang, a cycle-end bang and a pulse gate would make it a
 Hz-based clock and divider, which fits Matt's Hz-only call (BPM and note values were removed
-from `f_lfo` 2026-11-24; `.specify/f_lfo/spec.md` Q: not from a clock). Consumers that take a
+from `f_lfo` 2026-11-24; `.specify/stable/f_lfo/spec.md` Q: not from a clock). Consumers that take a
 `bang` today: `vs_s&h`, `vs_envelope`, `f_vf_stamp` (`stamp` tap), `f_wave_field` (`strike`
 tap), `f_util_vary` (`roll`). **Needs Matt's decision;** he has removed LFO features before.
 

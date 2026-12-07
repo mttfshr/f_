@@ -1,6 +1,6 @@
 # Expanding the Vsynth LFO (Live LFO and Slink as references)
 
-_Started 2026-11-23. **Status:** 🟡 `f_lfo` specced 2026-11-23 (`.specify/f_lfo/spec.md`, Draft, not clarified); nothing built._
+_Started 2026-11-23. **Status:** 🟡 `f_lfo` specced 2026-11-23 (`.specify/stable/f_lfo/spec.md`, Draft, not clarified); nothing built._
 
 **Provenance and licensing, read this first.** The Vsynth side is from reading `vs_lfo.maxpat`
 and `vs_lfo_sin.genjit` / `vs_lfo_trig.genjit` in the installed Vsynth package (offline, Claude,
