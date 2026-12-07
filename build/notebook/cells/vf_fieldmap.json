@@ -53,6 +53,6 @@
     "`thresh` blanks the field where the source is darker than this.",
     "The source picker chooses the input texture."
   ],
-  "status": "proposed",
+  "status": "seen",
   "reference": "f_vf_fieldmap"
 }
