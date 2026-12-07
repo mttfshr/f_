@@ -23,7 +23,7 @@ so run it only when he steps away; no `--changed`.** Without asking, only the mi
 | N9 grid | 128 squared solver, `scale` = L 48 to 192, 256 the fallback | [x] accepted (Matt, wholesale in chat, 2026-11-27) |
 | N10 float32 | float32 throughout; checked at the cap in Phase 0 | [x] accepted (Matt, wholesale in chat, 2026-11-27) |
 | N11, N12 outlets | raw, packed, schlieren; no S outlet; flow vecfield deferred (US7) | [x] accepted (Matt, wholesale in chat, 2026-11-27) |
-| N13 to N15 emission | spike recipe, trace 1, strength 1, look on A before C | [x] accepted wholesale 2026-11-27; **still inferred, Matt's live look owed in Phase 2 (T050 to T053)** |
+| N13 to N15 emission | spike recipe, trace 1, strength 1, look on A before C | [x] accepted wholesale 2026-11-27; **live look DONE (Matt, 2026-12-06, Kinem source): strokes along the director (T050), glyphs aligned with round cores (T051), blur along the director at strength 1 (T052), packed outlet fine (T053); the strength-100 trap and Q4 not explicitly answered** |
 | N16 DFT mapping | f_ks chain, 8 to 12 passes, gradient scheme chosen by the mirror | [x] accepted (Matt, wholesale in chat, 2026-11-27) |
 | N17 to N19 | `bypass_gate`, neutral per outlet; `render_dim`; menu Patterns (provisional) | [x] accepted (Matt, wholesale in chat, 2026-11-27) |
 | N20 `G-tensor-t3` | a new source for the live looks; no row cleared | [x] accepted (Matt, wholesale in chat, 2026-11-27) |
@@ -101,9 +101,9 @@ All runs 128 squared, dx 0.5 unless stated, zeta 2, lambda 0, single seeds as st
 **Verify**: manual: `f_tf_hatch`, `f_tf_glyph`, `f_tf_aniso_blur` on outlet 0.
 
 - [x] T050 [US1] MATT DONE 2026-11-27 (live, Matt: "Strokes run along the director"; which consumer, the settings and whether `angle_offset` was 0 were not given, per his message): the emission convention of N13 holds for the stroke direction, no sign flip. T051 to T053 (glyph, aniso_blur, cores, packed and axisflow, schlieren) were not reported and stay open. ORIGINAL: `f_nematic` (Kinematic) raw outlet into `f_tf_hatch`: do strokes follow the director with `angle_offset` 0? Record date and settings. If across, flip the sign in `codebox_enc.gen` (one place) and rebuild.
-- [ ] T051 [US1] MATT Into `f_tf_glyph`: glyphs aligned with the director? Cores: round glyphs (trace 1) or dropped (trace S)? Answers N14 and Q3.
-- [ ] T052 [US1] MATT Into `f_tf_aniso_blur` with a source texture, consumer `strength` set to 1 (N14): blurs along the director? Does the strength pairing note hold?
-- [ ] T053 MATT Cores as feature or flaw (Q4); packed outlet into `f_vf_split` and `f_tf_axisflow` once, to see the type story hold. Record in this file and update N13 to N15.
+- [x] T051 [US1] MATT PASSED (Matt, live, 2026-12-06, scratch patch `scratch/nematic_looks.maxpat`, Kinem source, outlet 0 into `f_tf_glyph`: "Glyphs aligned, cores round"; no further settings given): glyphs aligned with the director and round at the cores, as the docs predicted for trace 1. Answers the glyph half of N14 and Q3. ORIGINAL: Into `f_tf_glyph`: glyphs aligned with the director? Cores: round glyphs (trace 1) or dropped (trace S)? Answers N14 and Q3.
+- [x] T052 [US1] MATT PASSED (Matt, live, 2026-12-06, scratch patch, Kinem source, consumer `strength` 1, `f_ks` picture as content: "Blur along", i.e. along the director). The strength-100 trap (default, expect almost no blur) was not reported on; the pairing note is untested live. ORIGINAL: Into `f_tf_aniso_blur` with a source texture, consumer `strength` set to 1 (N14): blurs along the director? Does the strength pairing note hold?
+- [x] T053 MATT PASSED (Matt, live, 2026-12-06, scratch patch column 5, packed outlet into `f_vf_split` and `f_tf_axisflow`: "T053 fine"; no details, and the cores feature-or-flaw question (Q4) was not answered explicitly, though he saw round glyph cores in T051). ORIGINAL: Cores as feature or flaw (Q4); packed outlet into `f_vf_split` and `f_tf_axisflow` once, to see the type story hold. Record in this file and update N13 to N15.
 
 **Checkpoint (Block 3)**: convention confirmed or changed; N13 to N15 answered by Matt.
 
