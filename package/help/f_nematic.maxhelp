@@ -13,7 +13,7 @@
       100.0,
       99.0,
       871.0,
-      780.0
+      974.0
     ],
     "gridonopen": 2,
     "toolbarvisible": 0,
@@ -67,9 +67,9 @@
             15.0,
             75.0,
             270.0,
-            62.0
+            63.0
           ],
-          "text": "A living oriented texture that outputs tensors, with no input needed. Unverified.",
+          "text": "A tensor-field source that needs no input:\na living oriented texture to patch into\nthe f_tf_ modules. Unverified.",
           "fontsize": 14.0,
           "varname": "autohelp_top_digest[3]",
           "linecount": 3,
@@ -96,12 +96,12 @@
           "numoutlets": 0,
           "patching_rect": [
             15.0,
-            150.0,
+            160.0,
             270.0,
-            190.0
+            210.0
           ],
           "text": "External Control Messages\n\nzeta [0.0 – 4.0]\nalign [-1.0 – 1.0]\ngamma [0.1 – 1.0]\nscale [48.0 – 192.0]\nrate [0.0 – 0.2]\ndefects [1 – 4]\norbit [-0.02 – 0.02]\nlook [0.0 – 180.0]\nsource [0 / 1]\nreset [bang]",
-          "linecount": 11,
+          "linecount": 12,
           "saved_attribute_attributes": {
             "textcolor": {
               "expression": "themecolor.live_control_fg"
@@ -125,12 +125,12 @@
           "numoutlets": 0,
           "patching_rect": [
             15.0,
-            355.0,
+            396.0,
             270.0,
-            215.0
+            244.0
           ],
-          "text": "Reading the dials\n\nActive (zeta): sustained above about 0.3; defect density grows with it. The step shrinks as it rises, so the motion saturates.\nAlign: 0 = the sign of Active does not matter.\nFriction: low = long swirls, high = calm and ordered.\nScale: bigger = more, finer defects.\nRate: time step per frame (0.2 is the ceiling).\nSource Kinem: analytic moving defect pairs (Pairs, Orbit); the solver still runs.\nSet a consumer's own strength dial to 1.",
-          "linecount": 9,
+          "text": "Reading the dials\n\nActive (zeta): sustained above about 0.3;\ndefect density grows with it. The step shrinks\nas it rises, so the motion saturates.\nAlign: 0 = the sign of Active does not matter.\nFriction: low = long swirls, high = calm and\nordered.\nScale: bigger = more, finer defects.\nRate: time step per frame (0.2 is the\nceiling).\nSource Kinem: analytic moving defect pairs\n(Pairs, Orbit); the solver still runs.\nSet a consumer's own strength dial to 1.",
+          "linecount": 14,
           "saved_attribute_attributes": {
             "textcolor": {
               "expression": "themecolor.live_control_fg"
@@ -154,13 +154,13 @@
           "numoutlets": 0,
           "patching_rect": [
             15.0,
-            585.0,
+            666.0,
             270.0,
-            185.0
+            278.0
           ],
-          "text": "References\n\nModel: an overdamped active nematic in 2D (Q-tensor with Landau relaxation and an elastic term, coupled to a Stokes flow driven by an active stress zeta Q). Implemented from the equations in development; physics and sign conventions from memory, not checked against a source.\n\nBackground to look up: Landau-de Gennes theory; hydrodynamics of active nematics (Simha and Ramaswamy; Marchetti and co-authors).\n\nTensor encodings: docs/f-reference/f_tensor_type.md\n\nFull reference: docs/f-reference/f_nematic.md",
+          "text": "References\n\nModel: an overdamped active nematic in 2D\n(Q-tensor with Landau relaxation and an elastic\nterm, coupled to a Stokes flow driven by an active\nstress zeta Q). Implemented from the equations in\ndevelopment; physics and sign conventions from\nmemory, not checked against a source.\n\nBackground to look up: Landau-de Gennes theory;\nhydrodynamics of active nematics (Simha and\nRamaswamy; Marchetti and co-authors).\n\nTensor encodings:\ndocs/f-reference/f_tensor_type.md\n\nFull reference: docs/f-reference/f_nematic.md",
           "fontsize": 12.0,
-          "linecount": 15,
+          "linecount": 17,
           "saved_attribute_attributes": {
             "textcolor": {
               "expression": "themecolor.live_control_fg"
@@ -178,7 +178,7 @@
             0.0,
             -2.0,
             303.0,
-            765.0
+            974.0
           ]
         }
       },
@@ -263,11 +263,11 @@
             600.0,
             38.0,
             260.0,
-            150.0
+            166.0
           ],
-          "text": "Three outlets: the raw tensor, the packed tensor, and the schlieren look (outlet 3, previewed here). Outlet 1 into f_tf_hatch is the confirmed pairing (strokes follow the pattern, seen live); f_tf_glyph, f_tf_aniso_blur, f_tf_smooth, f_tf_sharpen and, via f_tf_axisflow, the vecfield modules are expected to work but not looked at yet. Set the consumer's strength to 1. No texture inlet.",
+          "text": "Three outlets: 0 the raw tensor, 1 the packed\ntensor, 2 the schlieren look (previewed here).\nOutlet 0 into f_tf_hatch, f_tf_glyph and\nf_tf_aniso_blur has been seen live with the\nKinem source (strokes follow the director,\nglyphs aligned, blur along it); f_tf_smooth,\nf_tf_sharpen and, via f_tf_axisflow, the\nvecfield modules are expected to work but not\nlooked at yet. Set the consumer's strength to\n1. No texture inlet.",
           "fontsize": 12.0,
-          "linecount": 9,
+          "linecount": 10,
           "bubble": 1
         }
       }

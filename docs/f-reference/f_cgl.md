@@ -1,7 +1,7 @@
 # f_cgl
 
 **Type:** Generator (no texture inlet, color out plus a vecfield out) — **temporal / has memory**
-**Status:** Built and benched on the GPU (Claude ran, Matt's go, 2026-11-27); first live look passed (Matt, 2026-11-27, "look passes" in chat, T025; the settings looked at were not recorded); T034 (views) and T042 (outlet 2) are still open. README marks it ⚠ Unverified.
+**Status:** Built and benched on the GPU (Claude ran, Matt's go, 2026-11-27); first live look passed (Matt, 2026-11-27, "look passes" in chat, T025; the settings looked at were not recorded); T034 (views, Gradient informative on PT) and T042 (outlet 1 into `f_vf_warp`: useful) passed live (Matt, 2026-12-06, no further details; advect not separately reported); the helpfile look passed the same day. README marks it ⚠ Unverified (Matt's call to clear). Outlets here count from 0 (converted 2026-12-06).
 
 _Reference written 2026-11-27 (Claude, offline) from `src/f_cgl/` (definition and codeboxes), `.specify/f_cgl/{spec,tasks}.md`, `ideas/f_cgl.md` "Spike result" and `tests/modules/cgl/`. Where the spec and the shipped module differ, this doc follows the shipped module. Bench figures are quoted from `tasks.md` (T026, T027), not re-run here._
 
@@ -11,7 +11,7 @@ _Reference written 2026-11-27 (Claude, offline) from `src/f_cgl/` (definition an
 
 A **complex Ginzburg-Landau** generator on the GPU: `dA/dt = A + (1 + i c1) lap A - (1 + i c3)|A|² A`, a complex field `A` (two floats per texel) on a periodic grid, evolving forever with no forcing. Spiral waves, defects that nucleate and annihilate, and, in a narrow band, a smooth phase turbulence that is the KS-like look. Phase becomes hue and amplitude becomes luma, so unlike `f_ks` (luma only) the main outlet is color.
 
-Two outlets: **1** the look (view menu), **2** `A` itself as a vecfield (R, G = Re A, Im A, B = 0.5, A = 1). The solver is a fixed **256 × 256** float32 grid; only the two encode stages follow the render size.
+Two outlets: **0** the look (view menu), **1** `A` itself as a vecfield (R, G = Re A, Im A, B = 0.5, A = 1). The solver is a fixed **256 × 256** float32 grid; only the two encode stages follow the render size.
 
 Overlap: nothing else in the library is a complex-field oscillator medium (`module-inventory.md`). `f_ks` is real-valued, `f_wc` is a driven neural field.
 
@@ -24,8 +24,8 @@ One control inlet (messages and the draw bang, no texture), two outlets. Same st
 ```
 hold -> pass (in 1)        seed -> pass (in 2)
 pass -> fx -> fy -> spec -> iy -> ix -> nl       (nl -> hold: the feedback edge)
-                                         nl -> enc  (render size) -> outlet 1
-                                         nl -> encv (render size) -> outlet 2
+                                         nl -> enc  (render size) -> outlet 0
+                                         nl -> encv (render size) -> outlet 1
 ```
 
 | Stage | Job |
@@ -54,7 +54,7 @@ pass -> fx -> fy -> spec -> iy -> ix -> nl       (nl -> hold: the feedback edge)
 | `twist` | int | 1–4 | 1 | Hue cycles faster: the phase is multiplied by this (repeated complex multiplication, no `atan2`) |
 | `gain` | float | 0–20 | 5 | Gradient view contrast |
 | `reset` | button / message | — | — | Reseeds from the selected seed with a new `salt`; fires once on load (200 ms) |
-| `bypass` | toggle | 0/1 | 0 | Outlet 1 black with alpha 1; outlet 2 the neutral vector (0.5, 0.5, 0.5, 1); the solver keeps running |
+| `bypass` | toggle | 0/1 | 0 | Outlet 0 black with alpha 1; outlet 1 the neutral vector (0.5, 0.5, 0.5, 1); the solver keeps running |
 
 Internal: `reseed`, `salt`, `bypass_gate`. Dial ranges and defaults were set by the spec and the Phase 0 spike; the first look (T025) and Matt's use may change them.
 
@@ -81,29 +81,29 @@ Strang split step in the frame **co-rotating with the uniform state** (D14), one
 ## Notes
 
 - **The `c3` clamp** to [−3, 2] only bites when `c1` is small and `eps` is far from 1; the dial pair is `(c1, eps)` so the Benjamin-Feir line sits at one end.
-- **Outlet 2** is `A` itself: zero exactly at a defect core, |A| about 1 elsewhere, smooth, not a gradient. Whether that drives `f_vf_warp` or `f_vf_advect` usefully is the open live look (T042; revert D10 if not).
+- **Outlet 1** is `A` itself: zero exactly at a defect core, |A| about 1 elsewhere, smooth, not a gradient. Whether that drives `f_vf_warp` or `f_vf_advect` usefully was looked at live (T042, Matt, 2026-12-06): with `f_vf_warp` it is useful, so D10 stands; `f_vf_advect` was not separately reported.
 - **A = 0 is still a fixed point of the equation** (an unstable one: the linear term grows it), so a frozen zero state is possible; `pass` self-heals exact (0, 0) texels (also after a GL context rebuild).
 - **Containment:** non-finite becomes 0 and values are clamped (500 clamps to 4 in the bench).
 - **Mean mode** is never zeroed; |A| stayed bounded in all 308 spike runs.
-- **Bypass** matches `f_ks` (solver running, releasing resumes a warm field); outlet 2 is the neutral vecfield. The native `bypass 1` message has no effect (param-bypass module; the jsui sets `bypass_gate`).
+- **Bypass** matches `f_ks` (solver running, releasing resumes a warm field); outlet 1 is the neutral vecfield. The native `bypass 1` message has no effect (param-bypass module; the jsui sets `bypass_gate`).
 - **Cost (observed, GPU, 2026-11-27, slow rows):** about **3.47 ms per frame, an upper bound** (four of eight stages unresolved), DFT passes 2.13 ms for four; `f_ks` is 2.39 ms. Bypassed cost, 512² and 1080p encodes: **not measured** (T053). The cost target (D20) is still a gate.
 - **Chaos limits verification:** 30 frames against the mirror 1.1e-5, 100 frames 2.1e-4 (float32 rounding growing about 2× per 25 to 30 frames); long runs compare statistics (mean |A| 0.75126 on both).
 
 ## Known issues / open
 
-- Open live looks: T034 (each view on PT and DT), T042 (outlet 2 into a consumer), render-size following in a real Vsynth render.
-- Not v1, unbuilt: Texture seed (User Story 6), real GL (D22). A defect-marks outlet was dropped 2026-11-29 (Matt): the separate `f_singularities` module reads outlet 2 and marks the cores (`f_singularities.md`).
+- Open live looks: render-size following in a real Vsynth render. T034 and T042 passed 2026-12-06 (Matt, live).
+- Not v1, unbuilt: Texture seed (User Story 6), real GL (D22). A defect-marks outlet was dropped 2026-11-29 (Matt): the separate `f_singularities` module reads outlet 1 and marks the cores (`f_singularities.md`).
 - Menu category (Patterns, beside `f_ks`) is provisional (`G-menu`).
 
 ## Verification
 
-- `tests/modules/cgl/test_cgl.py` — NumPy mirror, 26 fast tests plus slow tests 30/30 (`tests/logs/20261127-152150-offline.log`, per the docs).
+- `tests/modules/cgl/test_cgl.py` — NumPy mirror, 26 fast tests plus slow tests 30/30 (`tests/logs/20261127-152150-offline.log`, per the docs); rerun 2026-12-06: 27 run, 4 slow skipped, passed (`tests/logs/20261206-183205-offline.log`).
 - `tests/modules/cgl/bench_cgl.py` — GPU against mirror (8/8 and 10/10 with `--slow` on 2026-11-27; the view and `encv` rows were added after and are recorded in `tasks.md` T032 and T041).
 - `tests/modules/cgl/bench_cgl_module.py` — the real patcher; contract bench bypass row for both outlets.
 
 ## References
 
-- `ideas/f_cgl.md` (concept note and spike result), `ideas/f_cgl_spike.py`, `docs/f-reference/pattern_formation_orientation.md`, `f_ks.md` (same solver architecture), `f_vecfield_type.md` (outlet 2 contract).
+- `ideas/f_cgl.md` (concept note and spike result), `ideas/f_cgl_spike.py`, `docs/f-reference/pattern_formation_orientation.md`, `f_ks.md` (same solver architecture), `f_vecfield_type.md` (outlet 1 contract).
 - Benjamin-Feir threshold and the GL equation checked against Wikipedia (2026-11-27); everything else from the spike or memory.
 
 ## Source Files

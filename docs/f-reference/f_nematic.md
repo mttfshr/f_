@@ -1,7 +1,7 @@
 # f_nematic
 
 **Type:** Generator (no texture inlet, three outlets: two tensors and a look) — **temporal / has memory**
-**Status:** Built through Phase 3 and benched (stages, whole chain and module, GPU against the NumPy mirror); Matt has looked live at the stroke direction (`f_tf_hatch` follows the director) and that the pattern keeps moving (2026-11-27). Dial ranges, the panel layout, the glyph and aniso_blur looks and the name are still open. The cost target is set (5 ms at 1080p, Matt 2026-11-27; see Cost). README row marked Unverified.
+**Status:** Built through Phase 3 and benched (stages, whole chain and module, GPU against the NumPy mirror); Matt has looked live at the stroke direction (`f_tf_hatch` follows the director) and that the pattern keeps moving (2026-11-27), and, with the Kinem source, at `f_tf_glyph` (glyphs aligned, round cores), `f_tf_aniso_blur` at strength 1 (blurs along the director) and the packed outlet into `f_vf_split` and `f_tf_axisflow` ("fine") (2026-12-06, no further settings recorded). Dial ranges, the panel layout and the name are still open. Outlets here count from 0 (converted 2026-12-06). The cost target is set (5 ms at 1080p, Matt 2026-11-27; see Cost). README row marked Unverified.
 
 _Reference written 2026-11-27 (Claude, offline) from `src/f_nematic/` (definition and codeboxes), `.specify/f_nematic/{spec,plan,tasks}.md`, the mirror tests in `tests/modules/nematic/` and the bench logs named below. Where this doc and the shipped module differ, the shipped module wins. "Observed" means a number from a NumPy run or a bench log; "inferred" means worked out and not run; nothing about a real consumer chain beyond the two live remarks above has been looked at._
 
@@ -15,7 +15,7 @@ The outlets are **f_ tensors** (`docs/f-reference/f_tensor_type.md`): the raw te
 
 A second source, **Kinem**, ignores the solver and draws an analytic field of 1 to 4 pairs of +1/2 and -1/2 defects moving on closed paths. It is deterministic and controllable, but saves no cost: the solver runs underneath in both modes.
 
-Typical use: patch outlet 1 into `f_tf_hatch` or `f_tf_glyph` for strokes or marks that follow a living oriented field; outlet 3 alone for a schlieren-style texture.
+Typical use: patch outlet 0 (the raw tensor) into `f_tf_hatch` or `f_tf_glyph` for strokes or marks that follow a living oriented field; outlet 2 alone for a schlieren-style texture.
 
 The solver is a fixed **128 x 128** float32 periodic grid; the three outlets are render-size textures (the last stage follows the render size).
 
@@ -29,7 +29,7 @@ One control inlet (messages and the draw bang, no texture), three outlets.
 hold -> pass (in 1)      seed -> pass (in 2)
 hold -> rhs (in 2)       seed -> rhs (in 3)
 pass -> fx -> fy -> flow -> iy -> ix -> rhs -> fx2 -> fy2 -> upd -> iy2 -> ix2 -> nl     (nl -> hold: the feedback edge)
-                                                             nl -> enc (render resolution) -> outlets 1, 2, 3
+                                                             nl -> enc (render resolution) -> outlets 0, 1, 2
 ```
 
 | Stage | Job |
@@ -55,11 +55,11 @@ Eight separable DFT passes per frame (f_ks has four), each a 128-term loop per t
 
 ## Outlets
 
-| # | Content | Encoding | Neutral (bypass) |
+| Outlet | Content | Encoding | Neutral (bypass) |
 |---|---|---|---|
-| 1 | Raw tensor | `(Jxx, Jxy * 0.5 + 0.5, Jyy, 1)` at strength 1, `J = 1/2 [[1 - c1, -c2], [-c2, 1 + c1]]`, `c = q / max(1, abs q)`; trace 1, coherence = S | `(0, 0.5, 0, 1)`, the zero tensor (not black: all zeros decode to a non-SPD phantom, `f_tensor_type.md` rule 5) |
-| 2 | Packed tensor | `(cos 2t * 0.5 + 0.5, sin 2t * 0.5 + 0.5, trace = 1, coherence = S)` with `(cos 2t, sin 2t) = -c / abs c` (no `atan2`, `abs c` biased by 1e-7); angle-doubled, do not feed R, G to sign-sensitive consumers | `(0.5, 0.5, 0, 0)` |
-| 3 | Schlieren look | `(c2 cos 2p - c1 sin 2p)^2 = S^2 sin^2(2 (phi - p))` replicated to RGB, A = 1; `p` is `Look` | black, A = 1 |
+| 0 | Raw tensor | `(Jxx, Jxy * 0.5 + 0.5, Jyy, 1)` at strength 1, `J = 1/2 [[1 - c1, -c2], [-c2, 1 + c1]]`, `c = q / max(1, abs q)`; trace 1, coherence = S | `(0, 0.5, 0, 1)`, the zero tensor (not black: all zeros decode to a non-SPD phantom, `f_tensor_type.md` rule 5) |
+| 1 | Packed tensor | `(cos 2t * 0.5 + 0.5, sin 2t * 0.5 + 0.5, trace = 1, coherence = S)` with `(cos 2t, sin 2t) = -c / abs c` (no `atan2`, `abs c` biased by 1e-7); angle-doubled, do not feed R, G to sign-sensitive consumers | `(0.5, 0.5, 0, 0)` |
+| 2 | Schlieren look | `(c2 cos 2p - c1 sin 2p)^2 = S^2 sin^2(2 (phi - p))` replicated to RGB, A = 1; `p` is `Look` | black, A = 1 |
 
 **Set a consumer's own `strength` dial to 1** (for `f_tf_aniso_blur`: its `strength` pairing note): the tensor is already unit scale, trace 1.
 
@@ -133,7 +133,7 @@ Render stage `enc` (three outlets): 512 x 512 Active <= 0.49 active / <= 0.40 by
 
 - **Cost target set (5 ms at 1080p, Matt 2026-11-27); whole-frame cost not measured, only stage upper bounds.** Measured 2026-11-27 (bench, Matt's go, `tests/logs/20261127-161148-bench.log`, `bench_nematic_cost.py`): see the Cost section above.
 - **Panel layout** is the builder's default grid (190 x 150), not looked at in Max; `G-ui-density` decides.
-- **Live looks owed (Matt):** glyph, aniso_blur and `f_tf_smooth` on this source, the cores, the schlieren look, dial feel and ranges, the `scale` 192 density (about 570 defects in the frame, NumPy), and the 128 against 256 question at 1080p (tasks T051 to T053, T072, T081, T082).
+- **Live looks owed (Matt):** `f_tf_smooth` on this source, whether the cores are a feature or a flaw (Q4; the glyph cores are round), the `strength` 100 pairing trap (not looked at), the schlieren look, dial feel and ranges, the `scale` 192 density (about 570 defects in the frame, NumPy), and the 128 against 256 question at 1080p (tasks T051 to T053, T072, T081, T082).
 - **Sign naming.** Which sign of activity is "extensile" in the literature was not checked; the dial is not labeled. With `align` 0 the sign does not matter (observed), so the dial is nonnegative; the full symmetry `(q, zeta, lambda)` to `(-q, -zeta, -lambda)` holds as an identity of the scheme (tested 1e-12).
 - **Not tested:** `eta`, the elastic back-stress, dealiasing, other seed shapes, non-square or non-periodic domains, runs longer than 600 time units, float32 FFT arithmetic on the GPU over long runs, how it looks at video resolution.
 - The flow `u` is computed every step but has no outlet (a vecfield outlet is spec story US7, not built).

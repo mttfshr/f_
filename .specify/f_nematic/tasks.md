@@ -178,3 +178,9 @@ Proposed `.specify/plan.md` lines: Next: "`f_nematic` Phase 0 mirror (offline Nu
 - Stop at any checkpoint to validate; commit at each.
 - Placeholders until Phase 0 numbers exist: `c` = 0.4, the containment limit 1.5, `gamma` and `scale` ranges, tolerances.
 - Evidence labels: the spike's numbers are NumPy float64 offline (Claude, 2026-11-27); nothing is observed in Max.
+
+## 2026-12-06: preflight Part 1 (Claude, offline, Matt's go for --tests)
+
+`build/py.sh build/preflight.py f_nematic` and `--tests`: 0 RED, 0 exempt. Tests: `test_nematic.py`, `test_launch.py`, `test_generate_menu.py` passed; content-fit ok. Benches not run (owed, need Max and Matt's go). Part 2a (fresh-context review) and 2b (live) not done. Source: this command, 2026-12-06; logs `tests/logs/20261206-183216-offline.log`.
+
+- reviewed offline by Claude (fresh context), 2026-12-06: R1 concern, R2 concern, R3 concern, R4 pass, R5 concern; report pasted in the session, not saved to a file; advisory, Matt decides. Findings fixed the same day at Matt's word: doc outlet numbering now from 0 (doc table and text, helpfile), digest now says what it is for, helpfile side comment and doc status say which consumers were seen live (hatch, glyph, aniso_blur on the Kinem source; Matt 2026-11-27 and 2026-12-06), doc open-looks list updated. Also on Matt's request: the helpfile text boxes hard-wrapped and the left column made taller (the text overflowed under the module). **The review predates these fixes and has not been rerun.** Still not done: Matt's helpfile look after the layout change (Part 2b), benches. Not covered: Max behavior, patcher contents.
