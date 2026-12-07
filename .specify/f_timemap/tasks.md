@@ -6,15 +6,15 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 ## Phase 0: gates (blocking)
 
-- [ ] T001 [MATT] Try `jit.fx.tp.warp` on moving footage with a gradient map (its help patch), then say: build f_timemap anyway, or drop it.
-- [ ] T002 [MATT] Accept or change plan.md Decisions 1 to 6 (ranges, defaults, map selection).
-- [ ] T003 [CLAUDE] Record the tiers: tier 1 mirrors the read math, tier 2 is a module bench, no codebox bench for the shader (reason in plan.md).
+- [x] T001 [MATT] Build or drop, given `jit.fx.tp.warp`: **build** (Matt, chat, 2026-12-06: "Yes, build it"). Whether Matt tried `tp.warp` live was not said.
+- [x] T002 [MATT] plan.md Decisions 1 to 6 accepted (same message, answering "with those controls?"; the chat listed Decisions 1 and 2, 3 to 6 are in plan.md).
+- [x] T003 [CLAUDE] (2026-12-06, offline) Record the tiers: tier 1 mirrors the read math, tier 2 is a module bench, no codebox bench for the shader (reason in plan.md).
 
 ## Phase 1: risks (scratch, before the build)
 
-- [ ] T010 [CLAUDE] Extend `scratch/timemap_probe/`: `char` ring, two instances, a size switch, a float32 source, 1920 x 1080.
+- [x] T010 [CLAUDE] (2026-12-06, offline, never opened in Max: `timemap_probe2.maxpat`) Extend `scratch/timemap_probe/`: `char` ring, two instances, a size switch, a float32 source, 1920 x 1080.
 - [ ] T011 [MATT] Run it: instances independent, no stale frames after a size change, float32 source looks right, map the right way up, console lines.
-- [ ] T012 [CLAUDE] Read `tests/lib/modulebench.py` and `benchclient.py`: can a module bench step frames and time this chain? Write the answer in plan.md. Skill: `bench-test-authoring`.
+- [x] T012 [CLAUDE] (2026-12-06, offline; answer in plan.md) Read `tests/lib/modulebench.py` and `benchclient.py`: can a module bench step frames and time this chain? Write the answer in plan.md. Skill: `bench-test-authoring`.
 
 ## Phase 2: mirror and build (US1, US2, US3)
 
@@ -27,7 +27,7 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 ## Phase 3: GPU (ask once, one bench session)
 
 - [ ] T030 [CLAUDE] `tests/modules/timemap/bench_timemap.py`: numbered frames; constant and ramp maps, Depth 0, offset, interp, freeze, reset; register in `benchdeps.py`. Skill: `bench-test-authoring`.
-- [ ] T031 [CLAUDE] `bench_timemap_cost.py`: whole chain at 1080p against 2 ms (Constraint 7); over 5 ms needs a gates row.
+- [ ] T031 [CLAUDE] Cost (not `measure()`, which times one codebox: plan.md): whole chain at 1080p against 2 ms (Constraint 7); over 5 ms needs a gates row.
 - [ ] T032 [CLAUDE] Contract bench, `BENCH_MODULES=f_timemap`.
 
 ## Phase 4: looks (Matt, live)

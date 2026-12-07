@@ -8,7 +8,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
-**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, nothing built. Stock `jit.fx.tp.warp` overlaps the core. Next: Matt does T001 (try it, build or drop) and T002 (accept the plan decisions).
+**`f_timemap`, per-pixel frame delay** (`.specify/f_timemap/`, 2026-12-06): spec, plan and tasks written, Matt said build and accepted the controls (T001, T002). Nothing built; Phase 1 probe written, not opened. Next: Matt runs `scratch/timemap_probe/timemap_probe2.maxpat` (T011).
 
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 

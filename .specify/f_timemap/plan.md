@@ -74,7 +74,11 @@ and a size change is ignored until unfreeze, so a frozen clip is not lost (the p
 | NF-003 | two instances, live | Phase 1, 4 |
 
 The codebox bench cannot run a slab or a script, so tier 2 is a module-level bench on the built
-patcher. Whether `tests/lib/modulebench.py` can step frames and time this chain is not known (T012).
+patcher. Read for T012 (2026-12-06, source only): `bench_module.js` has a `segments` timeline (params,
+wait N frames, snapshot), so frames can be stepped. Its input textures are loaded once per job, so
+numbered frames need a small addition (a segment that loads a new input). It has no timing, and
+`benchclient.measure()` runs one codebox only, so cost is a frame-rate difference read in a patch
+(the probe now; the built module at T031).
 
 ## Open risks (Phase 1 answers them before the build)
 
