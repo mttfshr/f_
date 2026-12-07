@@ -77,9 +77,8 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 5,
 					"outlettype": [
-						"",
 						"",
 						"",
 						"",
@@ -89,10 +88,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						439.0,
+						367.0,
 						22.0
 					],
-					"text": "route depth offset map_mode interp freeze reset"
+					"text": "route depth offset interp freeze reset"
 				}
 			},
 			{
@@ -776,84 +775,6 @@
 					"id": "obj-26",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "The built-in time map, used when nothing is patched into the second inlet.",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						"float"
-					],
-					"param_connect": "#0_timemap_out::map_mode",
-					"parameter_enable": 1,
-					"patching_rect": [
-						174.0,
-						250.0,
-						60.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						4.0,
-						102.0,
-						44.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_enum": [
-								"Ramp X",
-								"Ramp Y",
-								"Radial"
-							],
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "map_mode",
-							"parameter_mmax": 2.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "map_mode",
-							"parameter_type": 2,
-							"parameter_unitstyle": 0
-						}
-					},
-					"varname": "map_mode"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-28",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						179.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						1.0,
-						84.0,
-						50.0,
-						18.0
-					],
-					"text": "Map",
-					"textjustification": 1,
-					"varname": "lbl_map_mode"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-29",
-					"maxclass": "live.menu",
-					"fontname": "Ableton Sans Light",
 					"hint": "Step: whole frames. Blend: mixes neighboring frames.",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -865,14 +786,14 @@
 					"param_connect": "#0_timemap_out::interp",
 					"parameter_enable": 1,
 					"patching_rect": [
-						246.0,
+						174.0,
 						250.0,
 						60.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						53.0,
+						20.0,
 						102.0,
 						44.0,
 						15.0
@@ -902,21 +823,21 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-28",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						251.0,
+						179.0,
 						180.0,
 						50.0,
 						18.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						50.0,
+						17.0,
 						84.0,
 						50.0,
 						18.0
@@ -928,7 +849,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-29",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
 					"hint": "On: stop storing new frames; the 60 held ones stay.",
@@ -942,14 +863,14 @@
 					"param_connect": "#0_timemap_out::freeze",
 					"parameter_enable": 1,
 					"patching_rect": [
-						318.0,
+						246.0,
 						250.0,
 						60.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						102.0,
+						86.0,
 						102.0,
 						44.0,
 						15.0
@@ -979,21 +900,21 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-31",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						323.0,
+						251.0,
 						180.0,
 						50.0,
 						18.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						99.0,
+						83.0,
 						84.0,
 						50.0,
 						18.0
@@ -1005,7 +926,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-32",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1033,7 +954,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-33",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1290,24 +1211,6 @@
 				"box": {
 					"id": "obj-raw-12",
 					"maxclass": "newobj",
-					"text": "prepend param mode",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						30.0,
-						602.0,
-						130.0,
-						22.0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-13",
-					"maxclass": "newobj",
 					"text": "prepend param interp",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1316,7 +1219,7 @@
 					],
 					"patching_rect": [
 						30.0,
-						632.0,
+						602.0,
 						130.0,
 						22.0
 					]
@@ -1559,11 +1462,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-35",
+						"obj-32",
 						0
 					],
 					"destination": [
-						"obj-36",
+						"obj-33",
 						0
 					]
 				}
@@ -1571,7 +1474,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-36",
+						"obj-33",
 						0
 					],
 					"destination": [
@@ -1684,18 +1587,6 @@
 					],
 					"destination": [
 						"obj-29",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-4",
-						4
-					],
-					"destination": [
-						"obj-32",
 						0
 					]
 				}
@@ -1935,30 +1826,6 @@
 						0
 					],
 					"destination": [
-						"obj-raw-13",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-13",
-						0
-					],
-					"destination": [
-						"obj-raw-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
 						"obj-raw-20",
 						0
 					]
@@ -1992,7 +1859,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						5
+						4
 					],
 					"destination": [
 						"obj-raw-30",
@@ -2025,16 +1892,11 @@
 				0
 			],
 			"obj-26": [
-				"map_mode",
-				"map_mode",
+				"interp",
+				"interp",
 				0
 			],
 			"obj-29": [
-				"interp",
-				"interp",
-				0
-			],
-			"obj-32": [
 				"freeze",
 				"freeze",
 				0

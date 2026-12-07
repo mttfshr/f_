@@ -54,6 +54,9 @@ and a size change is ignored until unfreeze, so a frozen clip is not lost (the p
 5. **Sizes.** The ring is at the input size; the slab and out pix follow the render size (FR-009).
 6. **Bypass.** `bypass_gate` on the out pix; the ring keeps recording underneath.
 
+**Changed 2026-12-06 (Matt, live):** the Map menu and built-in ramps are removed (Decisions 1 and 2); the map is
+inlet 1 only and reads 0 unpatched. That also drops "works with one cord" as a difference from `jit.fx.tp.warp`.
+
 ## Constitution check
 
 - Codebox-first: second exception, shader on `jit.gl.slab` with a script managing the texture (judged).

@@ -21,7 +21,9 @@ looked at).
 
 ## User Stories
 
-### User Story 1 - Slit scan with no cords (P1)
+### User Story 1 - Slit scan from a ramp texture (P1)
+
+_Changed 2026-12-06 (Matt): the ramp is patched into inlet 1; the "no cords" wording and acceptance 1 and 3 below are superseded by FR-004._
 
 Patch a moving source in and see time spread across the picture.
 
@@ -42,7 +44,7 @@ A second inlet sets the delay per pixel.
 **Verify**: test: tests/modules/timemap/bench_timemap.py (constant and ramp maps against known frames) | manual: noise map
 **Acceptance**:
 1. **Given** a map of 0, **Then** the current frame is shown; **Given** 1, **Then** the frame Depth back is shown.
-2. **Given** the map is unpatched, **Then** the selected built-in ramp is used.
+2. **Given** the map is unpatched, **Then** it reads 0 everywhere.
 
 ### User Story 3 - Freeze and Offset (P2)
 
@@ -64,7 +66,7 @@ Hold the stored frames and move through them.
 - **FR-001**: Inlet 0 takes a picture; inlet 1 takes an optional time map (0 to 1, red channel).
 - **FR-002**: The module MUST hold the 60 most recent input frames, one per incoming frame.
 - **FR-003**: Delay per pixel is Offset + map x Depth, in frames, clamped to the stored range. It never wraps from oldest to newest.
-- **FR-004**: Map source is selectable: ramp X, ramp Y, radial, inlet 1 (inlet used when patched).
+- **FR-004**: The time map comes from inlet 1 only; unpatched it reads 0 (Offset alone delays). No built-in ramps (Matt, 2026-12-06, live; replaces the Map menu).
 - **FR-005**: Interp on blends neighboring frames; off reads whole frames.
 - **FR-006**: Freeze stops writing. Reset clears the stored frames.
 - **FR-007**: Bypass passes inlet 0 through (constitution and plan.md convention).

@@ -8,7 +8,6 @@
 	<param name="depth" type="float" default="59.0" />
 	<param name="offset" type="float" default="0.0" />
 	<param name="interp" type="float" default="1.0" />
-	<param name="mode" type="float" default="0.0" />
 	<param name="map_on" type="float" default="0.0" />
 	<language name="glsl" version="1.5">
 		<bind param="tex0" program="fp" />
@@ -19,7 +18,6 @@
 		<bind param="depth" program="fp" />
 		<bind param="offset" program="fp" />
 		<bind param="interp" program="fp" />
-		<bind param="mode" program="fp" />
 		<bind param="map_on" program="fp" />
 		<program name="vp" type="vertex">
 <![CDATA[
@@ -43,16 +41,13 @@ uniform float written;
 uniform float depth;
 uniform float offset;
 uniform float interp;
-uniform float mode;
 uniform float map_on;
 in jit_PerVertex { vec2 uv; } jit_in;
 vec4 slot(float d) {
 	return texture(tex0, vec3(jit_in.uv, (mod(head - d, 60.0) + 0.5) / 60.0));
 }
 void main(void) {
-	float m = jit_in.uv.x;
-	if (mode > 0.5) m = jit_in.uv.y;
-	if (mode > 1.5) m = length(jit_in.uv - 0.5) * 2.0;
+	float m = 0.0;   // nothing patched: no map, so Offset alone delays
 	if (map_on > 0.5) m = texture(tex1, jit_in.uv).r;
 	m = clamp(m, 0.0, 1.0);
 	if (written < 0.5) { outColor = vec4(0, 0, 0, 1); return; }

@@ -51,8 +51,6 @@ patcher = {
          "hint": "Frames back where the time map is 1 (white). 0 shows the live picture."},
         {"name": "offset", "type": "float", "min": 0.0, "max": 59.0, "default": 0.0, "label": "Offset", "pix_wire": False,
          "hint": "Frames back added everywhere. With Freeze on, sweep it to move through the stored frames."},
-        {"name": "map_mode", "type": "menu", "options": ["Ramp X", "Ramp Y", "Radial"], "default": 0, "label": "Map",
-         "pix_wire": False, "hint": "The built-in time map, used when nothing is patched into the second inlet."},
         {"name": "interp", "type": "menu", "options": ["Step", "Blend"], "default": 1, "label": "Interp",
          "pix_wire": False, "hint": "Step: whole frames. Blend: mixes neighboring frames."},
         {"name": "freeze", "type": "menu", "options": ["Off", "On"], "default": 0, "label": "Freeze",
@@ -69,6 +67,6 @@ patcher = {
 
 
 # BEGIN overrides (build/capture.py rewrites only this block)
-# Dials and Reset on the top row, the three choices on the second
-patcher["overrides"] = {'map_mode.ctl': {'presentation_rect': [4.0, 102.0, 44.0, 15.0]}, 'map_mode.label': {'presentation_rect': [1.0, 84.0, 50.0, 18.0]}, 'interp.ctl': {'presentation_rect': [53.0, 102.0, 44.0, 15.0]}, 'interp.label': {'presentation_rect': [50.0, 84.0, 50.0, 18.0]}, 'freeze.ctl': {'presentation_rect': [102.0, 102.0, 44.0, 15.0]}, 'freeze.label': {'presentation_rect': [99.0, 84.0, 50.0, 18.0]}}
+# Dials and Reset on the top row, the two choices on the second
+patcher["overrides"] = {'interp.ctl': {'presentation_rect': [20.0, 102.0, 44.0, 15.0]}, 'interp.label': {'presentation_rect': [17.0, 84.0, 50.0, 18.0]}, 'freeze.ctl': {'presentation_rect': [86.0, 102.0, 44.0, 15.0]}, 'freeze.label': {'presentation_rect': [83.0, 84.0, 50.0, 18.0]}}
 # END overrides

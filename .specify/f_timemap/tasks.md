@@ -37,10 +37,12 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 
 ## Phase 4: looks (Matt, live)
 
-- [ ] T040 [MATT] US1: one source, ramps X, Y, radial; Depth 0 matches the input.
-- [ ] T041 [MATT] US2: gradient, then noise or a shape on inlet 1; unplugging returns to the ramp.
+- [ ] T040 [MATT] US1: a ramp texture on inlet 1 spreads time across the picture; Depth 0 matches the input.
+- [ ] T041 [MATT] US2: noise or a shape on inlet 1; unplugging leaves only the Offset delay.
 - [ ] T042 [MATT] US3: freeze, sweep Offset; Reset.
 - [ ] T043 [MATT] Two instances, a render size change, bypass, panel, console lines. Edits go back to `definition.py`.
+
+- 2026-12-06 (Matt, live, first look): with camera input the lag shows and the Map modes differed; earlier "all live" with another source not explained. Matt: the ramp should come from a texture, so the Map menu was removed. Step against Blend not yet judged.
 
 ## Phase 5: docs and close
 

@@ -189,24 +189,6 @@
    "box": {
     "id": "obj-raw-12",
     "maxclass": "newobj",
-    "text": "prepend param mode",
-    "numinlets": 1,
-    "numoutlets": 1,
-    "outlettype": [
-     ""
-    ],
-    "patching_rect": [
-     100.0,
-     360.0,
-     130.0,
-     22.0
-    ]
-   }
-  },
-  {
-   "box": {
-    "id": "obj-raw-13",
-    "maxclass": "newobj",
     "text": "prepend param interp",
     "numinlets": 1,
     "numoutlets": 1,
@@ -215,7 +197,7 @@
     ],
     "patching_rect": [
      100.0,
-     390.0,
+     360.0,
      130.0,
      22.0
     ]
@@ -522,30 +504,6 @@
      0
     ],
     "destination": [
-     "obj-raw-13",
-     0
-    ]
-   }
-  },
-  {
-   "patchline": {
-    "source": [
-     "obj-raw-13",
-     0
-    ],
-    "destination": [
-     "obj-raw-4",
-     0
-    ]
-   }
-  },
-  {
-   "patchline": {
-    "source": [
-     "obj-32",
-     0
-    ],
-    "destination": [
      "obj-raw-20",
      0
     ]
@@ -579,7 +537,7 @@
    "patchline": {
     "source": [
      "obj-4",
-     5
+     4
     ],
     "destination": [
      "obj-raw-30",
