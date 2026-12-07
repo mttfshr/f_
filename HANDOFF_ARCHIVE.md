@@ -1517,3 +1517,10 @@ f_vf_immiscible (2026-10-28, closed out): DONE. Phase 3 committed (`a814765`: re
 - **Written (Claude, offline):** `.specify/f_timemap/plan.md`, `tasks.md`. Nothing built or run.
 - **Found:** `jit.fx.tp.warp` (source read) already reads a 3D ring per pixel from a map; added to the spec's overlap.
 - **Next:** T001, T002 (Matt). `test_gates` not run this session.
+
+## 2026-12-06: f_timemap built and moved to stable
+
+- **Done:** plan to `stable/` in one session; module and cost benches pass (at most about 0.8 ms at 1080p); Matt's looks passed.
+- **Changed:** gate `P-wavetable-clip` removed (built); the shared module bench gained input swap, vs_render control and timing marks.
+- **Next:** nothing owed on `f_timemap` except its menu place (`G-menu`).
+- **Site sync (later):** `npm run f:sync` committed in mattfisher.io (`0c72445`), NOT pushed. The build failure there (DOMPurify during the server render) is fixed and `vitepress build` passes. Older START HERE text saying the site has uncommitted edits is stale.

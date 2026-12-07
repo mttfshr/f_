@@ -8,6 +8,8 @@
 
 ### In progress (one line each: where it stopped, next step)
 
+**Notebook mirrors** (2026-12-07): five modules still without one plus masonry and vf_seeds; next batch listed in the entry below.
+
 **Notebook chains and browser routes** (`ideas/notebook_chains.md`, gate `P-web-shim`; discussion plus one offline spike, 2026-12-03): nothing decided or built. Next: Matt picks one, if any: a curated chain cell, the `f_mobius` Hydra and Gibber test, a translator spike, or a one-page JS runtime spec.
 
 **`f_particles` (built, nearly closed; the demo row in the README says rebuilt offline and not opened in Max, which differs from the Part 2b note below, so Matt's call which is current):** (`.specify/f_particles/`; module `src/f_particles/`; menu entry provisional). Built, benched on the GPU, looked at live by Matt (2026-11-29): panel (dials and Reset on top, Push in the title bar, two numbox rows), inlet 0 dual-mode and the field inlet through `vs_inState` (both PASSED his look), defaults confirmed (Inertia 0.85, Ease 0.1, Gain 1, Size 1). Costs at 1080p, 262k particles, Descend: update 0.19 ms, scatter at most 1.67, composite 0.33 at Size 1 (sum about 2.2 ms; Size 4 about 4.8 inferred, its bench timed out twice). Contract bench 2/2 on the final wiring (`tests/logs/20261129-222948-bench.log`). Phase 3 DONE: reference doc, helpfile and `f_demo_particles` written; preflight Part 1 9 ok, Part 2a reviewed (Claude, fresh context), Part 2b passed (Matt, live, 2026-11-29: helpfile, demo with two instances, no new console lines). **Open, not blocking:** the menu entry is provisional (`G-menu`); two decisions from Matt 2026-11-29: ignore the Size 4 composite measurement, the name is final, and the seed loader's `static` mechanism counts as verified. Gate `P-cores-particles`. Also done this session: `f_singularities` closed (count merged in, helpfile and doc reviewed, benches live 7/7, 5/5, 2/2; item 3 of `ideas/cores_next_steps.md`), the `f_peaks` spike run and PARKED (`ideas/f_peaks_spike.md`, `P-cores-sibling-reader`; droplets are flat-topped blobs, not peaks; `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`). Lessons recorded: a codebox COMMENT that mentions `outN` breaks the compile (`.claude/local/jit-gen-codebox.md`); the builder moves support pix ids from obj-50 to after the widgets from 10 controls up (the raw layer computes them).
@@ -44,9 +46,9 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-06: f_timemap built and moved to stable
+## 2026-12-07: Mirrors section covers every module
 
-- **Done:** plan to `stable/` in one session; module and cost benches pass (at most about 0.8 ms at 1080p); Matt's looks passed.
-- **Changed:** gate `P-wavetable-clip` removed (built); the shared module bench gained input swap, vs_render control and timing marks.
-- **Next:** nothing owed on `f_timemap` except its menu place (`G-menu`).
-- **Site sync (later):** `npm run f:sync` committed in mattfisher.io (`0c72445`), NOT pushed. The build failure there (DOMPurify during the server render) is fixed and `vitepress build` passes. Older START HERE text saying the site has uncommitted edits is stale.
+- **Done:** site lists all unpaused README modules ("no demo" where none); demos for timemap and five new mirrors, all `seen` (Matt). Record: `.specify/web_notebook/tasks.md` T020 to T022.
+- **Not verified:** the five new mirrors have not been benched against the GPU.
+- **Next:** mirrors for grain, vf_vorticity, vf_prism, stipple, weave; then masonry and the rest of vf_seeds.
+- **Push:** `f_` and `mattfisher.io` are committed; check `git status -sb` for whether they are pushed.
