@@ -1,0 +1,34 @@
+{
+  "id": "weave",
+  "title": "f_weave: marks along lines (NumPy mirror)",
+  "module": "f_weave",
+  "class": "P",
+  "adapter": "weave.py",
+  "size": 192,
+  "params": {
+    "density": {"label": "density", "default": 0.7, "min": 0, "max": 1, "step": 0.01},
+    "angle": {"label": "angle", "default": 0.15, "min": 0, "max": 1, "step": 0.005},
+    "weight": {"label": "weight", "default": 0.15, "min": 0, "max": 1, "step": 0.01},
+    "marklen": {"label": "mark length", "default": 0.35, "min": 0, "max": 1, "step": 0.01},
+    "softness": {"label": "soft", "default": 0.2, "min": 0, "max": 2, "step": 0.01},
+    "variant": {"label": "variant", "type": "choice", "options": ["Off", "Wobble", "Smooth", "Hashed", "Both"], "default": "Both"},
+    "irreg": {"label": "irreg", "default": 0.6, "min": 0, "max": 1, "step": 0.01},
+    "across": {"label": "across", "type": "choice", "options": ["generator", "picture"], "default": "generator"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["bars", "rings", "noise", "moving", "gradient"], "default": "rings"},
+  "blurb": "Draws soft marks along a family of parallel lines; a picture can bend the lines and tint them.",
+  "controls": [
+    "`density` sets line spacing and mark frequency.",
+    "`angle` turns the lines.",
+    "`weight` sets line thickness.",
+    "`mark length` sets how long each mark is.",
+    "`soft` feathers the edges.",
+    "`variant` picks the kind of irregularity.",
+    "`irreg` sets its depth.",
+    "`across` draws on its own or follows the picture.",
+    "The source picker chooses the picture."
+  ],
+  "status": "proposed",
+  "reference": "f_weave"
+}
