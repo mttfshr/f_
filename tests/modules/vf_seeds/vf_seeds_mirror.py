@@ -3,8 +3,10 @@ vf_seeds_mirror.py -- NumPy mirror of the f_vf_seeds chain's Stage 1c (merge) an
 (composite), float32, in the codeboxes' own order of operations.
 
 Sources: src/f_vf_seeds/codebox_seeds_merge.gen and codebox_seeds_composite.gen (Stage 1c
-of the six-stage pix_chain, then Stage 4). The search stages (1a/1b, hash-driven candidate
-grids) and the render stages (2/3) are NOT mirrored here.
+of the six-stage pix_chain, then Stage 4). The search stages (1a/1b) and the render stages
+(2/3) were added 2026-12-07 from codebox_seeds_search.gen and codebox_seeds_render.gen (not
+benched against the GPU; the seed positions come from a sin() hash, so they are not expected
+to match the GPU's seed for seed).
 
 All six merge reads are at exactly vec(norm.x, norm.y), so the codebox reads the pixel at
 its own position; the mirror takes the textures as (H, W, 4) arrays directly (per the brief,
@@ -27,6 +29,7 @@ i.e. ties go to the A-pair's rank-2 slot.
   "no_bypass_out2"    -- Stage 4's bypass blend dropped from the out2 mark-mask path
 """
 import numpy as np
+import gpu_sim as g
 
 F32 = np.float32
 
@@ -168,3 +171,83 @@ def seeds_chain(coordA1, coordA2, priA, coordB1, coordB2, priB, render1, render2
     out1, out2, out3 = merge_stage(coordA1, coordA2, priA, coordB1, coordB2, priB, bypass=bypass, bug=bug)
     c1, mask = composite_stage(render1, render2, bypass=bypass, bug=bug)
     return c1, mask, out3
+
+SALTS_A = (127.1, 311.7, 269.5, 183.3)
+SALTS_B = (419.2, 371.9, 133.7, 197.3)
+
+
+def search_stage(field, salts, density=0.5, jitter=0.5, field_priority=0.0, field_gain=0.0, active_blend=1.0,
+                 sentinel=5.0):
+    """Stage 1a / 1b: nine candidate cells, keep the two with the LOWEST priority. Returns (coord1, coord2, pri)."""
+    h, w = field.shape[:2]
+    x, y, _, _ = g.grid(h, w)
+    scale = F32(2.0 ** (density * 9.0 - 1.0))
+    aspect = F32(w) / F32(h)
+    icx, icy = np.floor(x * scale * aspect), np.floor(y * scale)
+    s1, s2, s3, s4 = (F32(v) for v in salts)
+
+    def fract(a):
+        return a - np.floor(a)
+
+    best = second = None  # each: (priority, gx, gy, dx, dy) stacked on the last axis
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            cx, cy = icx + F32(ox), icy + F32(oy)
+            jx = fract(np.sin(cx * s1 + cy * s2) * F32(43758.5453)) - F32(0.5)
+            jy = fract(np.sin(cx * s3 + cy * s4) * F32(43758.5453)) - F32(0.5)
+            sx = (cx + F32(0.5) + jx * F32(jitter)) / (scale * aspect)
+            sy = (cy + F32(0.5) + jy * F32(jitter)) / scale
+            dx, dy = x - sx, y - sy
+            v = (g.sample(field, sx, sy)[..., :2] - F32(0.5)) * F32(2)
+            mag = np.sqrt(v[..., 0] ** 2 + v[..., 1] ** 2)
+            pri = _mix(dx * dx + dy * dy, -mag * F32(field_gain), F32(field_priority))
+            pri = _mix(F32(sentinel), pri, F32(active_blend)).astype(F32)
+            c = np.stack([pri, sx, sy, dx, dy], axis=-1).astype(F32)
+            if best is None:
+                best = c
+            elif second is None:
+                swap = (best[..., 0] >= c[..., 0])[..., None]
+                best, second = np.where(swap, c, best), np.where(swap, best, c)
+            else:
+                wins = (best[..., 0] >= c[..., 0])[..., None]
+                loser = np.where(wins, best, c)
+                best = np.where(wins, c, best)
+                second = np.where((second[..., 0] >= loser[..., 0])[..., None], loser, second)
+    pri = np.zeros((h, w, 4), F32)
+    pri[..., 0], pri[..., 1], pri[..., 3] = best[..., 0], second[..., 0], 1.0
+    return best[..., 1:].copy(), second[..., 1:].copy(), pri
+
+
+def render_stage(coord, shape_tex, field, mod=None, drive=None, size=0.2, stretch=0.0, strength=1.0,
+                 mag_weight=0.0, phase=0.0, size_mod=0.0, stretch_mod=0.0, color_mode=0.0, src_shape=1.0):
+    """Stage 2 / 3: one rank's marks. mod / drive None stand for unconnected inlets. Stored 8-bit."""
+    h, w = coord.shape[:2]
+    aspect = F32(w) / F32(h)
+    gx, gy, dx, dy = (coord[..., i] for i in range(4))
+    v = (g.sample(field, gx, gy)[..., :2] - F32(0.5)) * F32(2)
+    fmag = np.sqrt(v[..., 0] ** 2 + v[..., 1] ** 2)
+    mag = np.maximum(fmag, F32(0.0001))
+    cs = _mix(F32(1), v[..., 0] / mag, F32(strength))
+    sn = _mix(F32(0), v[..., 1] / mag, F32(strength))
+    m2 = np.maximum(np.sqrt(cs * cs + sn * sn), F32(0.0001))
+    cs, sn = cs / m2, sn / m2
+    odx, ody = dx * aspect, dy
+    along = odx * cs + ody * sn
+    across = -odx * sn + ody * cs
+
+    m = F32(0) if mod is None else g.sample(mod, gx, gy)[..., 0]
+    size_eff = np.clip(F32(size) + m * F32(size_mod) + fmag * F32(mag_weight), F32(0.001), F32(0.5))
+    factor = F32(1) + (F32(stretch) + m * F32(stretch_mod))
+    length = size_eff * factor
+    width = size_eff / np.maximum(factor, F32(0.0001))
+    shifted = along - F32(phase) * length
+    gate = ((np.abs(shifted) <= length) & (np.abs(across) <= width)).astype(F32)
+    shape = g.sample(shape_tex, shifted / length * F32(0.5) + F32(0.5), across / width * F32(0.5) + F32(0.5))
+    luma = (shape[..., 0] + shape[..., 1] + shape[..., 2]) / F32(3)
+    rgb = shape[..., :3]
+    if drive is not None:
+        rgb = _mix(rgb, g.sample(drive, gx, gy)[..., :3], (F32(color_mode) * luma)[..., None])
+    out = np.empty((h, w, 4), F32)
+    out[..., :3] = rgb * (gate * F32(src_shape))[..., None]
+    out[..., 3] = luma * gate * F32(src_shape)
+    return g.store_char(out)
