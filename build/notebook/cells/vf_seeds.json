@@ -1,0 +1,40 @@
+{
+  "id": "vf_seeds",
+  "title": "f_vf_seeds: marks scattered along a vecfield (NumPy mirror)",
+  "module": "f_vf_seeds",
+  "class": "P",
+  "adapter": "vf_seeds.py",
+  "size": 128,
+  "params": {
+    "density": {"label": "density", "default": 0.5, "min": 0, "max": 1, "step": 0.01},
+    "jitter": {"label": "jitter", "default": 0.6, "min": 0, "max": 1, "step": 0.01},
+    "size": {"label": "size", "default": 0.05, "min": 0, "max": 0.5, "step": 0.005},
+    "stretch": {"label": "stretch", "default": 0.5, "min": 0, "max": 1, "step": 0.01},
+    "strength": {"label": "strength", "default": 1, "min": 0, "max": 1, "step": 0.01},
+    "color_mode": {"label": "color mode", "default": 1, "min": 0, "max": 1, "step": 0.01},
+    "bomb": {"label": "bomb", "type": "choice", "options": ["off", "on"], "default": "off"},
+    "view": {"label": "view", "type": "choice", "options": ["color", "mask", "seed coord"], "default": "color"}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": ["bars", "rings", "noise", "moving", "gradient"],
+    "default": "rings",
+    "second": {"kind": "vecfield", "sources": ["swirl", "shear", "uniform", "curlnoise", "moving"], "default": "swirl"}
+  },
+  "blurb": "Scatters one mark per cell, turns each along a vecfield, and can color it from a picture.",
+  "controls": [
+    "`density` sets how close the seeds are.",
+    "`jitter` moves seeds off the grid.",
+    "`size` sets the mark size.",
+    "`stretch` lengthens marks along the field.",
+    "`strength` sets how far marks turn with the field.",
+    "`color mode` takes each mark's color from the picture.",
+    "`bomb` adds a second set of seeds.",
+    "`view` picks the outlet.",
+    "The first source picker chooses the color picture.",
+    "The second picker chooses the vecfield."
+  ],
+  "status": "proposed",
+  "reference": "f_vf_seeds"
+}
