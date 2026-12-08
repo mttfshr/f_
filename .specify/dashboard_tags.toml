@@ -12,7 +12,7 @@
 
 [tags.print-styles]
 names = ["f_halftone", "f_separate", "f_engrave", "f_vf_erode", "f_paper", "f_misregister", "f_print_styles"]
-gates = ["G-print-prelim", "G-engrave-method", "G-linear-light", "G-ink-direction"]
+gates = ["G-print-prelim", "G-linear-light", "G-ink-direction"]
 words = ["print style", "print-style"]
 
 [tags.pattern-generators]

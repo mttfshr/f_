@@ -17,7 +17,7 @@ _Origin: `ideas/f_print_styles.md` (stage 2, the form-following line module for 
 - **Plates are RGB channels, up to three;** alpha is not a plate. Each plate carries one ink's tone.
 - **Fixed-angle screens belong to `f_halftone`.** Marks that follow the image's form belong here (the tentative decision in the idea file).
 - **Dot-stretching is not this module's job;** the continuous, evenly spaced line field is.
-- **Angle from a texture belongs here, not in `f_halftone` (Matt, 2026-11-14).** Lines whose angle follows an incoming texture (an angle map, not a structure tensor) are this module's problem: modulating `f_halftone`'s lattice angle per pixel tears it away from the frame centre, since a rotation by d moves a pixel |p| d / pitch cells (about 1.3 cells per degree at the frame edge at pitch 0.012; inferred from the lattice formula, not measured), which is the same tear `G-engrave-method` must solve for a tensor. An angle map is a constant-coherence tensor with that axis, so it can enter as a converter upstream (angle texture to raw tensor) or as a second direction mode on in0; which one is open, and waits on the method (Phase 0). The method candidates should be judged on an angle-map input as well as a tensor. Dots following a field are not covered by either module: a dot lattice needs two continuous phases, which a varying field generally cannot keep (lattice defects; inferred).
+- **Angle from a texture belongs here, not in `f_halftone` (Matt, 2026-11-14).** Lines whose angle follows an incoming texture (an angle map, not a structure tensor) are this module's problem: modulating `f_halftone`'s lattice angle per pixel tears it away from the frame centre, since a rotation by d moves a pixel |p| d / pitch cells (about 1.3 cells per degree at the frame edge at pitch 0.012; inferred from the lattice formula, not measured), which is the same tear the line-field method must solve for a tensor. An angle map is a constant-coherence tensor with that axis, so it can enter as a converter upstream (angle texture to raw tensor) or as a second direction mode on in0; which one is open, and waits on the method (Phase 0). The method candidates should be judged on an angle-map input as well as a tensor. Dots following a field are not covered by either module: a dot lattice needs two continuous phases, which a varying field generally cannot keep (lattice defects; inferred).
 
 ### Preliminary decisions taken by Claude (Matt, 2026-11-08: "accept your own recommendations for preliminary gates")
 
@@ -128,7 +128,7 @@ Controls for the character of the line: `softness` of the edge, a `min_width` ha
 - **FR-002**: Each channel of in1 MUST be drawn as its own plate of lines, independently of the other channels (P4, P5).
 - **FR-003**: Lines MUST follow the axis decoded from the tensor, offset by the plate's angle (User Story 4), and MUST have spacing `pitch` in frame units (P10).
 - **FR-004**: Line width MUST be set by the tone at the line's centre (P9, G8) so that on constant tone and direction the inked fraction equals the tone (P8); tone 0 or below gives exactly 0 and tone 1 or above gives exactly 1.
-- **FR-005**: The lines MUST meet the geometric criteria SC-001 to SC-004 on smooth synthetic fields, or the module is not built (G2 stop rule).
+- **FR-005**: The lines MUST meet the geometric criteria SC-001 to SC-003 on smooth synthetic fields (G2 stop rule: passed by candidate E in the spike, 2026-12-07).
 - **FR-006**: The output MUST be stable under small input changes (SC-005) and identical on identical input.
 - **FR-007**: Where coherence is low, the direction MUST blend to `fallback_angle` (P7, G6); a zero tensor MUST NOT produce an arbitrary angle or NaN (the `f_tf_hatch` guard `eps_trace`, read in its reference doc, is the model).
 - **FR-008**: The output MUST be float32 and bounded to 0..1; no NaN or Inf MAY reach the outlet (non-finite input texels are zapped).
@@ -158,13 +158,13 @@ Controls for the character of the line: `softness` of the edge, a `min_width` ha
 
 ## Success Criteria
 
-Numeric limits marked `[set in Phase 0]` are fixed from the spike's measurements, not guessed here.
+Limits set by Matt, 2026-12-07, from the spike's measurements (`tests/modules/engrave/spike/spike_report.md`).
 
-- **SC-001**: Area law and extremes: on constant tone and a uniform axis, the inked fraction equals the tone within `[set in Phase 0]`; tone 0 gives exactly 0 and tone 1 exactly 1.
-- **SC-002**: Spacing: on a smooth high-coherence field, the coefficient of variation of the spacing between neighbouring lines is below `[set in Phase 0]`.
-- **SC-003**: Alignment: the mean angle between the drawn lines and the tensor axis in high-coherence regions is below `[set in Phase 0]` degrees.
-- **SC-004**: Continuity: a line crossing the frame in a smooth field has no break longer than `[set in Phase 0]` pitches.
-- **SC-005**: Stability: for a small perturbation of the tensor, the mean absolute change of the output is below `[set in Phase 0]` of what the same perturbation would cause by re-phasing; identical input gives identical output.
+- **SC-001**: Area law and extremes: on constant tone and a uniform axis, the inked fraction equals the tone within 0.01; tone 0 gives exactly 0 and tone 1 exactly 1.
+- **SC-002**: Spacing: on the straight, ring and bend fields (F1 to F3), the coefficient of variation of the spacing between neighbouring lines is at most 0.10. Rays and singular fields are judged by eye.
+- **SC-003**: Alignment: the mean angle between the drawn lines and the tensor axis in high-coherence regions is at most 7 degrees.
+- **SC-004**: Continuity: no numeric limit; line ends and forks are judged by eye (Matt, 2026-12-07).
+- **SC-005**: Stability: with one align sweep per frame and the field drifting about one texel per frame, the frame-to-frame change is at most 0.10 of what re-phasing would cause; the draw stage gives identical output for identical input and phase state.
 - **SC-006**: Plate independence: changing one plate's offset or tone leaves the others unchanged.
 - **SC-007**: Render-size scaling: the line count across the frame is unchanged by a render-size change.
 - **SC-008**: Tier-3 look (Matt): a photo through `f_tf_tensormap`, smoothing, and `f_engrave` reads as an engraving, with crosshatch from a second plate, and followed by `f_vf_erode` and `f_paper` it reads as an intaglio print; one bent use (lines on a simulation, or lines whose pitch is very coarse) reads as intentionally digital.
