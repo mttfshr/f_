@@ -28,6 +28,6 @@
     "`drift` moves bricks along their row.",
     "`brick color` tints bricks one by one."
   ],
-  "status": "proposed",
+  "status": "seen",
   "reference": "f_masonry"
 }
