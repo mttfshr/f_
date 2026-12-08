@@ -161,7 +161,7 @@ Controls for the character of the line: `softness` of the edge, a `min_width` ha
 Limits set by Matt, 2026-12-07, from the spike's measurements (`tests/modules/engrave/spike/spike_report.md`).
 
 - **SC-001**: Area law and extremes: on constant tone and a uniform axis, the inked fraction equals the tone within 0.01; tone 0 gives exactly 0 and tone 1 exactly 1.
-- **SC-002**: Spacing: on the straight, ring and bend fields (F1 to F3), the coefficient of variation of the spacing between neighbouring lines is at most 0.10. Rays and singular fields are judged by eye.
+- **SC-002**: Spacing: on the straight and bend fields (F1, F3), the coefficient of variation of the spacing between neighbouring lines is at most 0.10; on rings (F2) at most 0.18 (Matt, 2026-12-07, from the mirror). Rays and singular fields are judged by eye.
 - **SC-003**: Alignment: the mean angle between the drawn lines and the tensor axis in high-coherence regions is at most 7 degrees.
 - **SC-004**: Continuity: no numeric limit; line ends and forks are judged by eye (Matt, 2026-12-07).
 - **SC-005**: Stability: with one align sweep per frame and the field drifting about one texel per frame, the frame-to-frame change is at most 0.10 of what re-phasing would cause; the draw stage gives identical output for identical input and phase state.
