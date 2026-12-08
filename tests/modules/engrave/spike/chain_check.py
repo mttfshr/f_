@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import correlate, gaussian_filter, uniform_filter
 from skimage import data
 
-import engrave_mirror as m
+import flow_mirror as m
 
 F32 = np.float32
 N, P = 1080, 0.012

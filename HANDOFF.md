@@ -5,7 +5,7 @@
 ### In progress (one line each: where it stopped, next step)
 
 - **Notebook mirrors:** every image module has one (T023 to T030); all `seen`. Audio and control cells would need a new cell type (undecided).
-- **`f_engrave` spike** (`.specify/f_engrave/tasks.md`): Phase 0 done (T007 to T016), report `tests/modules/engrave/spike/spike_report.md`; Matt picked E, aligned kernels (2026-12-07); limits set (T030 closed); mirror 12/12, module built offline (T040 to T043), loads clean in Max (Matt, 2026-12-07) but reads as hatching, not engraving; Matt wants lines that define areas, with mixed marks; mocked (`spike/areas_check.py`), waiting on his read before any redesign; T044 (bench) on hold.
+- **`f_engrave`** (`.specify/f_engrave/tasks.md`, Record): rebuilt as area-defined engraving (spec Revision 2), mirror 9/9, built offline, **not yet loaded in Max**; next Matt's look, then T044 (bench, with his go), reference doc, helpfile, menu.
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.
 - **Preflight:** T021 waits for Matt's go.
 - **UI roles spike:** J2 sheets (T011) are Matt's.

@@ -1,0 +1,15 @@
+// f_engrave -- blurred luminance, vertical pass (17 taps, every soften / 3). Mirror: tests/modules/engrave/engrave_mirror.py
+
+Param soften(0.005);
+total = 0.0;
+norm_sum = 0.0;
+for (i = -8; i <= 8; i += 1) {
+    wt = exp(-0.5 * (i / 3.0) * (i / 3.0));
+    off = i * soften / 3.0;
+    uv = vec(norm.x, clamp(norm.y + off, 0.0014, 0.9986));
+    val = sample(in1, uv).x;
+    total += wt * val;
+    norm_sum += wt;
+}
+lum = total / norm_sum;
+out1 = vec(lum, lum, lum, 1.0);

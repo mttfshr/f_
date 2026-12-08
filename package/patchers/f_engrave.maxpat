@@ -21,7 +21,7 @@
 				"box": {
 					"id": "obj-1",
 					"maxclass": "inlet",
-					"comment": "tensor (raw) / control",
+					"comment": "picture / control",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -40,13 +40,13 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "line plates",
+					"comment": "print",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
 						30.0,
-						552.0,
+						852.0,
 						30.0,
 						30.0
 					],
@@ -56,7 +56,30 @@
 						0.55,
 						1.0
 					],
-					"hint": "Engraved lines, one plate per channel; alpha from the tone input. float32, 0 to 1."
+					"hint": "Dark ink on warm paper. float32, 0 to 1."
+				}
+			},
+			{
+				"box": {
+					"id": "obj-201",
+					"maxclass": "outlet",
+					"comment": "ink mask",
+					"index": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						100.0,
+						852.0,
+						30.0,
+						30.0
+					],
+					"tricolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"hint": "The ink alone: 1 where there is ink. For coloring or compositing the engraving yourself."
 				}
 			},
 			{
@@ -84,8 +107,13 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 11,
 					"outlettype": [
+						"",
+						"",
+						"",
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -96,15 +124,491 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						439.0,
+						799.0,
 						22.0
 					],
-					"text": "route pitch offset_r offset_g offset_b fallback_angle coh_floor"
+					"text": "route pitch stroke_len line_angle marks areas soften bend outline swell hairline cross_hatch"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-5",
+					"id": "obj-55",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_engrave -- blurred luminance, horizontal pass (17 taps, every soften / 3). Mirror: tests/modules/engrave/engrave_mirror.py\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\nluma(r, gr, b) { return finite(r) * 0.299 + finite(gr) * 0.587 + finite(b) * 0.114; }\n\n\nParam soften(0.005);\nParam width(640.0);\nParam height(480.0);\naspect = width / max(height, 1.0);\ntotal = 0.0;\nnorm_sum = 0.0;\nfor (i = -8; i <= 8; i += 1) {\n    wt = exp(-0.5 * (i / 3.0) * (i / 3.0));\n    off = i * soften / 3.0;\n    uv = vec(clamp(norm.x + off / aspect, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986));\n    val = luma(sample(in1, uv).x, sample(in1, uv).y, sample(in1, uv).z);\n    total += wt * val;\n    norm_sum += wt;\n}\nlum = total / norm_sum;\nout1 = vec(lum, lum, lum, 1.0);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						380.0,
+						208.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_engrave_pre_h @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_engrave_pre_h"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-56",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_engrave -- blurred luminance, vertical pass (17 taps, every soften / 3). Mirror: tests/modules/engrave/engrave_mirror.py\n\nParam soften(0.005);\ntotal = 0.0;\nnorm_sum = 0.0;\nfor (i = -8; i <= 8; i += 1) {\n    wt = exp(-0.5 * (i / 3.0) * (i / 3.0));\n    off = i * soften / 3.0;\n    uv = vec(norm.x, clamp(norm.y + off, 0.0014, 0.9986));\n    val = sample(in1, uv).x;\n    total += wt * val;\n    norm_sum += wt;\n}\nlum = total / norm_sum;\nout1 = vec(lum, lum, lum, 1.0);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						430.0,
+						208.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_engrave_pre_v @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_engrave_pre_v"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-57",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_engrave -- the four level masks, blurred, horizontal pass (19 taps). Mirror: tests/modules/engrave/engrave_mirror.py\n// tone level 0..n-1 (the area a pixel belongs to)\ncut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }\ncut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }\ncut3(n) { return switch(n < 3.5, 9.0, 0.66); }\nlevel_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }\n\nParam areas(4.0);\nParam width(640.0);\nParam height(480.0);\naspect = width / max(height, 1.0);\nn = clamp(floor(areas + 0.5), 2.0, 4.0);\ntotal = vec(0.0, 0.0, 0.0, 0.0);\nnorm_sum = 0.0;\nfor (i = -9; i <= 9; i += 1) {\n    wt = exp(-0.5 * (i / 3.6) * (i / 3.6));\n    off = i * 0.02 / 3.6;\n    uv = vec(clamp(norm.x + off / aspect, 0.0016, 0.9984), clamp(norm.y, 0.0028, 0.9972));\n    lv = level_of(sample(in1, uv).x, n);\n    tap = vec(lv == 0.0, lv == 1.0, lv == 2.0, lv == 3.0);\n    total += tap * wt;\n    norm_sum += wt;\n}\nout1 = total / norm_sum;\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						480.0,
+						216.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_engrave_mask_h @adapt 0 @dim 320 180 @type float32",
+					"varname": "#0_engrave_mask_h"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-58",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_engrave -- the four level masks, blurred, vertical pass (19 taps). Mirror: tests/modules/engrave/engrave_mirror.py\ntotal = vec(0.0, 0.0, 0.0, 0.0);\nnorm_sum = 0.0;\nfor (i = -9; i <= 9; i += 1) {\n    wt = exp(-0.5 * (i / 3.6) * (i / 3.6));\n    off = i * 0.02 / 3.6;\n    uv = vec(norm.x, clamp(norm.y + off, 0.0028, 0.9972));\n    tap = sample(in1, uv);\n    total += tap * wt;\n    norm_sum += wt;\n}\nout1 = total / norm_sum;\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						530.0,
+						216.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_engrave_mask_v @adapt 0 @dim 320 180 @type float32",
+					"varname": "#0_engrave_mask_v"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -167,7 +671,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- stage 1: align (one sweep per frame). Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: raw tensor.  in2: previous state (R, G, B = phase of plates R, G, B; A = line axis at the kernel).\n// out1: the new state.\n\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n\n// line axis (radians) from raw tensor channels; weak structure blends to the fallback angle\nline_axis(r, gr, b, fb_deg, floor_c) {\n    jxx = finite(r);\n    jxy = (finite(gr) - 0.5) * 2.0;\n    jyy = finite(b);\n    trace = jxx + jyy;\n    diff = jxx - jyy;\n    root = sqrt(max(diff * diff + 4.0 * jxy * jxy, 0.0));\n    coh = clamp(root / max(trace, 0.0001), 0.0, 1.0);\n    w = switch(floor_c > 0.0, clamp((coh - floor_c) / 0.2 + 1.0, 0.0, 1.0), 1.0);\n    w = switch(trace > 0.0001 && coh > 0.0001, w, 0.0);\n    inv = 1.0 / max(root, 0.000000001);\n    fb = fb_deg * 2.0 * DEGTORAD;\n    x = w * (0.0 - diff * inv) + (1.0 - w) * cos(fb);\n    y = w * (0.0 - 2.0 * jxy * inv) + (1.0 - w) * sin(fb);\n    return 0.5 * atan2(y, x + 0.0000001);\n}\n\n// one neighbor's wave read at this kernel's center, for the three plates\nwave_near(jx, jy, cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ox = (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    oy = (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    ex = cx - ox;\n    ey = cy - oy;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (0.49 * p * p));\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    ax = nearest(in2, uv).w;\n\n    mx = cos(ax + q0);\n    my = sin(ax + q0);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    there = nearest(in2, uv).x + k * (mx * ex + my * ey);\n    re0 = wt * cos(there);\n    im0 = wt * s * sin(there);\n\n    mx = cos(ax + q1);\n    my = sin(ax + q1);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    there = nearest(in2, uv).y + k * (mx * ex + my * ey);\n    re1 = wt * cos(there);\n    im1 = wt * s * sin(there);\n\n    mx = cos(ax + q2);\n    my = sin(ax + q2);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    there = nearest(in2, uv).z + k * (mx * ex + my * ey);\n    re2 = wt * cos(there);\n    im2 = wt * s * sin(there);\n    return re0, im0, re1, im1, re2, im2;\n}\n\nParam pitch(0.012);\nParam offset_r(0.0);\nParam offset_g(90.0);\nParam offset_b(45.0);\nParam fallback_angle(45.0);\nParam coh_floor(0.1);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\nk = twopi / p;\nq0 = halfpi + offset_r * DEGTORAD;\nq1 = halfpi + offset_g * DEGTORAD;\nq2 = halfpi + offset_b * DEGTORAD;\n\nix = floor(norm.x * 320.0);\niy = floor(norm.y * 180.0);\ncx = (ix + 0.35 + 0.3 * hash01(ix, iy, 0.0)) * p;\ncy = (iy + 0.35 + 0.3 * hash01(ix, iy, 1.0)) * p;\ntu = vec(clamp(cx / aspect, 0.5 / width, 1.0 - 0.5 / width), clamp(cy, 0.5 / height, 1.0 - 0.5 / height));\naxis = line_axis(nearest(in1, tu).x, nearest(in1, tu).y, nearest(in1, tu).z, fallback_angle, coh_floor);\na0x = cos(axis + q0);\na0y = sin(axis + q0);\na1x = cos(axis + q1);\na1y = sin(axis + q1);\na2x = cos(axis + q2);\na2y = sin(axis + q2);\n\n// own phase; the axis is modulo pi, so a normal that now points the other way conjugates the stored phase\nflip = switch(cos(axis - nearest(in2, norm).w) < 0.0, -1.0, 1.0);\nr0 = cos(flip * finite(nearest(in2, norm).x));\ni0 = sin(flip * finite(nearest(in2, norm).x));\nr1 = cos(flip * finite(nearest(in2, norm).y));\ni1 = sin(flip * finite(nearest(in2, norm).y));\nr2 = cos(flip * finite(nearest(in2, norm).z));\ni2 = sin(flip * finite(nearest(in2, norm).z));\n\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\n\nout1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), axis);\n",
+									"code": "// f_engrave -- line axis and level per texel. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: blurred level masks.  in2: blurred luminance.\n// tone level 0..n-1 (the area a pixel belongs to)\ncut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }\ncut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }\ncut3(n) { return switch(n < 3.5, 9.0, 0.66); }\nlevel_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }\n\n// the mask of this pixel's own level\nown_mask(u, v, k0, k1, k2, k3) {\n    uv = vec(clamp(u, 0.0016, 0.9984), clamp(v, 0.0028, 0.9972));\n    return sample(in1, uv).x * k0 + sample(in1, uv).y * k1 + sample(in1, uv).z * k2 + sample(in1, uv).w * k3;\n}\n\nParam areas(4.0);\nParam line_angle(0.0);\nParam bend(0.8);\nParam width(640.0);\nParam height(480.0);\naspect = width / max(height, 1.0);\nn = clamp(floor(areas + 0.5), 2.0, 4.0);\nlv = level_of(sample(in2, norm).x, n);\nk0 = lv == 0.0;\nk1 = lv == 1.0;\nk2 = lv == 2.0;\nk3 = lv == 3.0;\nd = 1.0 / 180.0;\ngx = (own_mask(norm.x + d / aspect, norm.y, k0, k1, k2, k3) - own_mask(norm.x - d / aspect, norm.y, k0, k1, k2, k3)) / (2.0 * d);\ngy = (own_mask(norm.x, norm.y + d, k0, k1, k2, k3) - own_mask(norm.x, norm.y - d, k0, k1, k2, k3)) / (2.0 * d);\n\n// line direction per level, darkest first; the lightest used level is horizontal\nidx = clamp(lv + 4.0 - n, 0.0, 3.0);\nbase = switch(idx < 0.5, 62.0, switch(idx < 1.5, 18.0, switch(idx < 2.5, 128.0, 0.0)));\na = (base + line_angle) * DEGTORAD + halfpi;\namount = bend * 0.02 * 2.5;\nnx = cos(a) + amount * gx;\nny = sin(a) + amount * gy;\ntheta = atan2(ny, nx + 0.0000001) - halfpi;\naxis = 0.5 * atan2(sin(2.0 * theta), cos(2.0 * theta) + 0.0000001);\nout1 = vec(axis, lv, 0.0, 1.0);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -243,7 +747,156 @@
 					},
 					"patching_rect": [
 						30.0,
-						380.0,
+						580.0,
+						208.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_engrave_field @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_engrave_field"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-5",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_engrave -- one alignment sweep per frame. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: field (axis, level).  in2: previous state (R, G, B = phase across, along, cross; A = level * 8 + axis + 4).\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n\n// one neighbor's wave read at this kernel's center\nwave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    code = nearest(in2, uv).w;\n    lv = floor(code / 8.0);\n    ax = code - lv * 8.0 - 4.0;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (0.49 * p * p)) * switch(lv == level, 1.0, 0.02);\n\n    q = ax + halfpi + 0.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.0) * (mx * ex + my * ey) + nearest(in2, uv).x;\n    re0 = wt * cos(ph);\n    im0 = wt * s * sin(ph);\n\n    q = ax + halfpi + 90.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 9.0) * (mx * ex + my * ey) + nearest(in2, uv).y;\n    re1 = wt * cos(ph);\n    im1 = wt * s * sin(ph);\n\n    q = ax + halfpi + 62.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.5) * (mx * ex + my * ey) + nearest(in2, uv).z;\n    re2 = wt * cos(ph);\n    im2 = wt * s * sin(ph);\n    return re0, im0, re1, im1, re2, im2;\n}\n\nParam pitch(0.0095);\nParam width(640.0);\nParam height(480.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\n\nix = floor(norm.x * 320.0);\niy = floor(norm.y * 180.0);\ncx = (ix + 0.35 + 0.3 * hash01(ix, iy, 0.0)) * p;\ncy = (iy + 0.35 + 0.3 * hash01(ix, iy, 1.0)) * p;\ntu = vec(clamp(cx / aspect, 0.0008, 0.9992), clamp(cy, 0.0014, 0.9986));\naxis = nearest(in1, tu).x;\nlevel = nearest(in1, tu).y;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\na1x = cos(axis + pi);\na1y = sin(axis + pi);\na2x = cos(axis + halfpi + 62.0 * DEGTORAD);\na2y = sin(axis + halfpi + 62.0 * DEGTORAD);\n\n// own phase; the axis is modulo pi, so a normal that now points the other way conjugates the stored phase\nold = finite(nearest(in2, norm).w);\nold_axis = old - floor(old / 8.0) * 8.0 - 4.0;\nflip = switch(cos(axis - old_axis) < 0.0, -1.0, 1.0);\nr0 = 0.3 * cos(flip * finite(nearest(in2, norm).x));\ni0 = 0.3 * sin(flip * finite(nearest(in2, norm).x));\nr1 = 0.3 * cos(flip * finite(nearest(in2, norm).y));\ni1 = 0.3 * sin(flip * finite(nearest(in2, norm).y));\nr2 = 0.3 * cos(flip * finite(nearest(in2, norm).z));\ni2 = 0.3 * sin(flip * finite(nearest(in2, norm).z));\n\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\n\nout1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), level * 8.0 + axis + 4.0);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						630.0,
 						208.0,
 						22.0
 					],
@@ -253,7 +906,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -362,7 +1015,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						430.0,
+						680.0,
 						200.0,
 						22.0
 					],
@@ -372,7 +1025,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -453,7 +1106,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- stage 2: draw. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: kernel state.  in2: raw tensor.  in3: tone plates (one ink per channel).  out1: the line plates.\n\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n\n// line axis (radians) from raw tensor channels; weak structure blends to the fallback angle\nline_axis(r, gr, b, fb_deg, floor_c) {\n    jxx = finite(r);\n    jxy = (finite(gr) - 0.5) * 2.0;\n    jyy = finite(b);\n    trace = jxx + jyy;\n    diff = jxx - jyy;\n    root = sqrt(max(diff * diff + 4.0 * jxy * jxy, 0.0));\n    coh = clamp(root / max(trace, 0.0001), 0.0, 1.0);\n    w = switch(floor_c > 0.0, clamp((coh - floor_c) / 0.2 + 1.0, 0.0, 1.0), 1.0);\n    w = switch(trace > 0.0001 && coh > 0.0001, w, 0.0);\n    inv = 1.0 / max(root, 0.000000001);\n    fb = fb_deg * 2.0 * DEGTORAD;\n    x = w * (0.0 - diff * inv) + (1.0 - w) * cos(fb);\n    y = w * (0.0 - 2.0 * jxy * inv) + (1.0 - w) * sin(fb);\n    return 0.5 * atan2(y, x + 0.0000001);\n}\n\n// one kernel's weighted wave at this pixel, for the three plates\nkern(jx, jy, x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (p * p));\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    ax = nearest(in1, uv).w;\n\n    mx = cos(ax + q0);\n    my = sin(ax + q0);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    ph = k * (mx * ex + my * ey) + nearest(in1, uv).x;\n    re0 = wt * cos(ph);\n    im0 = wt * s * sin(ph);\n\n    mx = cos(ax + q1);\n    my = sin(ax + q1);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    ph = k * (mx * ex + my * ey) + nearest(in1, uv).y;\n    re1 = wt * cos(ph);\n    im1 = wt * s * sin(ph);\n\n    mx = cos(ax + q2);\n    my = sin(ax + q2);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    ph = k * (mx * ex + my * ey) + nearest(in1, uv).z;\n    re2 = wt * cos(ph);\n    im2 = wt * s * sin(ph);\n    return re0, im0, re1, im1, re2, im2;\n}\n\n// where the tone is read: the center of the line this pixel belongs to\ntone_uv(frac_s, nx, ny, p, aspect, width, height) {\n    u = clamp(norm.x - frac_s * p * nx / aspect, 0.5 / width, 1.0 - 0.5 / width);\n    v = clamp(norm.y - frac_s * p * ny, 0.5 / height, 1.0 - 0.5 / height);\n    return vec(u, v);\n}\n\nink(t, frac_s, aa) {\n    cover = clamp((t * 0.5 - abs(frac_s)) / aa + 0.5, 0.0, 1.0);\n    return switch(t >= 1.0, 1.0, switch(t <= 0.0, 0.0, cover));\n}\n\nParam pitch(0.012);\nParam offset_r(0.0);\nParam offset_g(90.0);\nParam offset_b(45.0);\nParam fallback_angle(45.0);\nParam coh_floor(0.1);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_tensor(0.0);\nParam src_tone(0.0);\nParam bypass_gate(0.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\nk = twopi / p;\nq0 = halfpi + offset_r * DEGTORAD;\nq1 = halfpi + offset_g * DEGTORAD;\nq2 = halfpi + offset_b * DEGTORAD;\n\nx = norm.x * aspect;\ny = norm.y;\ncol = floor(x / p);\nrow = floor(y / p);\naxis = line_axis(nearest(in2, norm).x, nearest(in2, norm).y, nearest(in2, norm).z, fallback_angle, coh_floor);\na0x = cos(axis + q0);\na0y = sin(axis + q0);\na1x = cos(axis + q1);\na1y = sin(axis + q1);\na2x = cos(axis + q2);\na2y = sin(axis + q2);\nr0 = 0.0; i0 = 0.0; r1 = 0.0; i1 = 0.0; r2 = 0.0; i2 = 0.0;\n\nc0, d0, c1, d1, c2, d2 = kern(col + (-1.0), row + (-1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (0.0), row + (-1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (1.0), row + (-1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (-1.0), row + (0.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (0.0), row + (0.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (1.0), row + (0.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (-1.0), row + (1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (0.0), row + (1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = kern(col + (1.0), row + (1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\n\n// signed distance from the line center, in pitches\nf0 = atan2(i0, r0 + 0.0000001) / twopi;\nf1 = atan2(i1, r1 + 0.0000001) / twopi;\nf2 = atan2(i2, r2 + 0.0000001) / twopi;\naa = 1.0 / (p * height);\nink_r = ink(finite(nearest(in3, tone_uv(f0, a0x, a0y, p, aspect, width, height)).x), f0, aa);\nink_g = ink(finite(nearest(in3, tone_uv(f1, a1x, a1y, p, aspect, width, height)).y), f1, aa);\nink_b = ink(finite(nearest(in3, tone_uv(f2, a2x, a2y, p, aspect, width, height)).z), f2, aa);\nalpha = finite(nearest(in3, norm).w);\n\nlive = step(0.5, src_tensor) * step(0.5, src_tone);\neffect = vec(ink_r * live, ink_g * live, ink_b * live, mix(1.0, alpha, live));\nout1 = switch(bypass_gate >= 0.5, nearest(in3, norm), effect);\n",
+									"code": "// f_engrave -- sum the 3x3 kernels at each output pixel. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: kernel state.  in2: field.  in3: blurred luminance.  out1: position across, along, cross (cycles).\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\n// tone level 0..n-1 (the area a pixel belongs to)\ncut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }\ncut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }\ncut3(n) { return switch(n < 3.5, 9.0, 0.66); }\nlevel_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }\n\n// one kernel's weighted wave at this pixel\nwave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    code = nearest(in1, uv).w;\n    lv = floor(code / 8.0);\n    ax = code - lv * 8.0 - 4.0;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (1.0 * p * p)) * switch(lv == level, 1.0, 0.02);\n\n    q = ax + halfpi + 0.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.0) * (mx * ex + my * ey) + nearest(in1, uv).x;\n    re0 = wt * cos(ph);\n    im0 = wt * s * sin(ph);\n\n    q = ax + halfpi + 90.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 9.0) * (mx * ex + my * ey) + nearest(in1, uv).y;\n    re1 = wt * cos(ph);\n    im1 = wt * s * sin(ph);\n\n    q = ax + halfpi + 62.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.5) * (mx * ex + my * ey) + nearest(in1, uv).z;\n    re2 = wt * cos(ph);\n    im2 = wt * s * sin(ph);\n    return re0, im0, re1, im1, re2, im2;\n}\n\nParam pitch(0.0095);\nParam areas(4.0);\nParam width(640.0);\nParam height(480.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\nn = clamp(floor(areas + 0.5), 2.0, 4.0);\nx = norm.x * aspect;\ny = norm.y;\ncol = floor(x / p);\nrow = floor(y / p);\nlevel = level_of(sample(in3, vec(clamp(norm.x, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986))).x, n);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\na1x = cos(axis + pi);\na1y = sin(axis + pi);\na2x = cos(axis + halfpi + 62.0 * DEGTORAD);\na2y = sin(axis + halfpi + 62.0 * DEGTORAD);\nr0 = 0.0; i0 = 0.0; r1 = 0.0; i1 = 0.0; r2 = 0.0; i2 = 0.0;\n\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\n\nout1 = vec(atan2(i0, r0 + 0.0000001) / twopi, atan2(i1, r1 + 0.0000001) / twopi, atan2(i2, r2 + 0.0000001) / twopi, 1.0);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -541,7 +1194,245 @@
 					},
 					"patching_rect": [
 						30.0,
-						480.0,
+						730.0,
+						208.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_engrave_phase @adapt 0 @dim 256 256 @type float32",
+					"varname": "#0_engrave_phase"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-62",
+					"maxclass": "newobj",
+					"numinlets": 4,
+					"numoutlets": 3,
+					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-11",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										138.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 3"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-12",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										196.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 4"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.\n// out1: the print.  out2: the ink mask.\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n// tone level 0..n-1 (the area a pixel belongs to)\ncut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }\ncut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }\ncut3(n) { return switch(n < 3.5, 9.0, 0.66); }\nlevel_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }\n\nvnoise(x, y, k) {\n    ix = floor(x);\n    iy = floor(y);\n    fx = x - ix;\n    fy = y - iy;\n    fx = fx * fx * (3.0 - 2.0 * fx);\n    fy = fy * fy * (3.0 - 2.0 * fy);\n    a = hash01(ix, iy, k);\n    b = hash01(ix + 1.0, iy, k);\n    c = hash01(ix, iy + 1.0, k);\n    d = hash01(ix + 1.0, iy + 1.0, k);\n    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;\n}\nlum_at(u, v) {\n    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;\n}\n// coverage of a line of width wd (pitches) at distance away from its center\nstroke(wd, away, aa) {\n    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);\n}\n// n segments per along-period, tapered ends\nseg(count, duty, along, stagger) {\n    s = count * along + stagger;\n    q = abs(s - floor(s + 0.5)) / (duty * 0.5);\n    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));\n}\n\n\nParam pitch(0.0095);\nParam areas(4.0);\nParam stroke_len(1.0);\nParam marks(1.0);\nParam swell(1.6);\nParam hairline(0.08);\nParam cross_hatch(1.0);\nParam outline(0.9);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_picture(0.0);\nParam bypass_gate(0.0);\n\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\nn = clamp(floor(areas + 0.5), 2.0, 4.0);\nx = norm.x * aspect;\ny = norm.y;\nlum = lum_at(norm.x, norm.y);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\n\nacross = nearest(in1, norm).x;\nalong = nearest(in1, norm).y;\ncrossing = nearest(in1, norm).z;\naa = 1.0 / (p * height);\ntone = lum_at(norm.x - across * p * a0x / aspect, norm.y - across * p * a0y);\ngrain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;\ndark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);\naway = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));\nstagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);\nwide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);\n\ncount = max(floor(pow(3.0, 1.0 - stroke_len) * switch(stroke_len > 0.5, 1.0, 1.4) + 0.5), 1.0);\nbroken = stroke(wide * seg(count, 0.8 + 0.18 * stroke_len, along, stagger), away, aa);\nsingle = switch(stroke_len >= 0.99, stroke(wide, away, aa), broken);\ndots = stroke(0.42 * seg(6.0, 0.55, along, stagger), away, aa);\ndashes = stroke((0.2 + 0.5 * dark) * seg(3.0, 0.8, along, stagger), away, aa);\nlines = stroke(wide * seg(1.0, 0.96, along, stagger), away, aa);\nmixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, lines)));\nink = mix(single, mixed, marks);\n\ncaa = 1.0 / (p * 1.5 * height);\ncrossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);\nink = max(ink, crossed * cross_hatch);\n\n// outline: within about a pixel of a level cut, where the luminance actually changes\ndu = 1.0 / width;\ndv = 1.0 / height;\ngx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;\ngy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;\nslope = sqrt(gx * gx + gy * gy);\ngap = min(abs(lum - cut1(n)), min(abs(lum - cut2(n)), abs(lum - cut3(n))));\nedge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);\nink = max(ink, edge * outline);\n\nlive = step(0.5, src_picture);\nink = clamp(ink, 0.0, 1.0) * live;\nspeck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);\npr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;\npg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;\npb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;\ndry = nearest(in4, norm);\ndry_r = nearest(in4, norm).x;\nout1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));\nout2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 4,
+									"numoutlets": 2,
+									"outlettype": [
+										"",
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-4",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										82.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 2"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										2
+									],
+									"source": [
+										"gen-obj-11",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										3
+									],
+									"source": [
+										"gen-obj-12",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-4",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										1
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						780.0,
 						200.0,
 						22.0
 					],
@@ -562,7 +1453,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						1135.5,
 						100.0,
 						56.0,
 						22.0
@@ -594,17 +1485,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						760.0,
+						915.5,
 						260.0,
 						190.0,
-						122.0
+						185.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						122.0
+						185.0
 					],
 					"proportion": 0.5
 				}
@@ -618,14 +1509,14 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						1135.5,
 						200.0,
 						80.0,
 						21.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						17.0,
+						10.5,
 						0.0,
 						92.0,
 						21.0
@@ -650,7 +1541,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						1135.5,
 						232.0,
 						5.0,
 						5.0
@@ -658,38 +1549,6 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						5.0,
-						5.0,
-						5.0
-					],
-					"rounded": 6
-				}
-			},
-			{
-				"box": {
-					"id": "obj-19h",
-					"maxclass": "panel",
-					"background": 0,
-					"bgcolor": [
-						0.85,
-						0.55,
-						0.2,
-						1.0
-					],
-					"border": 0,
-					"mode": 0,
-					"hint": "Takes tensor",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						992.0,
-						232.0,
-						5.0,
-						5.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						10.5,
 						5.0,
 						5.0,
 						5.0
@@ -714,7 +1573,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						1135.5,
 						244.0,
 						5.0,
 						5.0
@@ -739,7 +1598,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						20.0,
 						60.0,
 						22.0
@@ -757,7 +1616,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						50.0,
 						180.0,
 						22.0
@@ -778,7 +1637,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						110.0,
 						80.0,
 						22.0
@@ -797,7 +1656,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						140.0,
 						60.0,
 						22.0
@@ -815,7 +1674,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						170.0,
 						80.0,
 						22.0
@@ -833,7 +1692,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						200.0,
 						100.0,
 						22.0
@@ -876,66 +1735,10 @@
 					"patching_rect": [
 						30.0,
 						150.0,
-						158.39999999999998,
+						165.0,
 						22.0
 					],
-					"text": "prepend param src_tensor"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-100",
-					"maxclass": "inlet",
-					"comment": "tone plates (one ink per red, green, blue); bypass passes this through",
-					"index": 0,
-					"numinlets": 0,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						260.0,
-						20.0,
-						30.0,
-						30.0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-101",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						""
-					],
-					"patching_rect": [
-						260.0,
-						70.0,
-						80.0,
-						22.0
-					],
-					"text": "vs_inState"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-102",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						260.0,
-						120.0,
-						160.0,
-						22.0
-					],
-					"text": "prepend param src_tone"
+					"text": "prepend param src_picture"
 				}
 			},
 			{
@@ -949,7 +1752,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Line spacing in frame heights, for all plates. The lines take a few seconds to settle after a change.",
+					"hint": "Line spacing in frame heights. The lines take a few seconds to settle after a change.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -977,12 +1780,12 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								0.012
+								0.0095
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "pitch",
-							"parameter_mmax": 0.1,
+							"parameter_mmax": 0.05,
 							"parameter_mmin": 0.006,
 							"parameter_modmode": 3,
 							"parameter_shortname": "pitch",
@@ -1037,6 +1840,25 @@
 			},
 			{
 				"box": {
+					"id": "obj-701",
+					"maxclass": "attrui",
+					"attr": "pitch",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						26.0,
+						368.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
 					"id": "obj-22",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
@@ -1072,14 +1894,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Red plate's lines, in degrees from the image's contours (0 = along them).",
+					"hint": "1 = unbroken lines, lower = shorter strokes, 0 = short flicks. Heard fully with Marks at 0.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::offset_r",
+					"param_connect": "#0_engrave_draw::stroke_len",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -1100,15 +1922,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								0.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "offset_r",
-							"parameter_mmax": 180.0,
-							"parameter_mmin": -180.0,
+							"parameter_longname": "stroke_len",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "offset_r",
+							"parameter_shortname": "stroke_len",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -1117,14 +1939,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "offset_r"
+					"varname": "stroke_len"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-24",
 					"maxclass": "attrui",
-					"attr": "offset_r",
+					"attr": "stroke_len",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1133,25 +1955,6 @@
 					"patching_rect": [
 						98.0,
 						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-701",
-					"maxclass": "attrui",
-					"attr": "offset_r",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						98.0,
-						344.0,
 						68.0,
 						22.0
 					],
@@ -1179,9 +1982,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Angle R",
+					"text": "Length",
 					"textjustification": 1,
-					"varname": "lbl_offset_r"
+					"varname": "lbl_stroke_len"
 				}
 			},
 			{
@@ -1195,14 +1998,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Green plate's lines, in degrees from the contours (90 = across them).",
+					"hint": "Turns the line directions of all areas, in degrees.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::offset_g",
+					"param_connect": "#0_engrave_field::line_angle",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1223,15 +2026,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								90.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "offset_g",
+							"parameter_longname": "line_angle",
 							"parameter_mmax": 180.0,
 							"parameter_mmin": -180.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "offset_g",
+							"parameter_shortname": "line_angle",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -1240,14 +2043,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "offset_g"
+					"varname": "line_angle"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-27",
 					"maxclass": "attrui",
-					"attr": "offset_g",
+					"attr": "line_angle",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1256,25 +2059,6 @@
 					"patching_rect": [
 						170.0,
 						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-702",
-					"maxclass": "attrui",
-					"attr": "offset_g",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						170.0,
-						344.0,
 						68.0,
 						22.0
 					],
@@ -1302,75 +2086,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Angle G",
+					"text": "Angle",
 					"textjustification": 1,
-					"varname": "lbl_offset_g"
+					"varname": "lbl_line_angle"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Blue plate's lines, in degrees from the contours.",
+					"hint": "Mix of marks by tone: dots in the lights, dashes in the middle, lines in the darks. 0 = one kind.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::offset_b",
+					"param_connect": "#0_engrave_draw::marks",
 					"parameter_enable": 1,
 					"patching_rect": [
-						262.5,
+						254.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
 						38.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								45.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "offset_b",
-							"parameter_mmax": 180.0,
-							"parameter_mmin": -180.0,
+							"parameter_longname": "marks",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "offset_b",
+							"parameter_shortname": "marks",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "offset_b"
+					"varname": "marks"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-30",
 					"maxclass": "attrui",
-					"attr": "offset_b",
+					"attr": "marks",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1379,25 +2150,6 @@
 					"patching_rect": [
 						242.0,
 						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-703",
-					"maxclass": "attrui",
-					"attr": "offset_b",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						242.0,
-						344.0,
 						68.0,
 						22.0
 					],
@@ -1425,75 +2177,62 @@
 						50.0,
 						18.0
 					],
-					"text": "Angle B",
+					"text": "Marks",
 					"textjustification": 1,
-					"varname": "lbl_offset_b"
+					"varname": "lbl_marks"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Line direction where the tensor has none (flat areas).",
+					"hint": "Number of tone levels the picture is cut into (2 to 4). Each has its own line direction.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::fallback_angle",
+					"param_connect": "#0_engrave_mask_h::areas",
 					"parameter_enable": 1,
 					"patching_rect": [
-						334.5,
+						326.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
 						38.0,
-						27.0,
-						43.0
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
-								45.0
+								4.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "fallback_angle",
-							"parameter_mmax": 180.0,
-							"parameter_mmin": -180.0,
+							"parameter_longname": "areas",
+							"parameter_mmax": 4.0,
+							"parameter_mmin": 2.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "fallback_angle",
+							"parameter_shortname": "areas",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
-					"varname": "fallback_angle"
+					"varname": "areas"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-33",
 					"maxclass": "attrui",
-					"attr": "fallback_angle",
+					"attr": "areas",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1510,9 +2249,9 @@
 			},
 			{
 				"box": {
-					"id": "obj-704",
+					"id": "obj-702",
 					"maxclass": "attrui",
-					"attr": "fallback_angle",
+					"attr": "areas",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1521,6 +2260,44 @@
 					"patching_rect": [
 						314.0,
 						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-703",
+					"maxclass": "attrui",
+					"attr": "areas",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						368.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-704",
+					"maxclass": "attrui",
+					"attr": "areas",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						392.0,
 						68.0,
 						22.0
 					],
@@ -1548,9 +2325,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Fallback",
+					"text": "Areas",
 					"textjustification": 1,
-					"varname": "lbl_fallback_angle"
+					"varname": "lbl_areas"
 				}
 			},
 			{
@@ -1558,14 +2335,14 @@
 					"id": "obj-35",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Coherence below which the lines turn toward the Fallback angle (ramped over the 0.2 below it).",
+					"hint": "Blur before the areas are cut, in frame heights. Higher = larger, simpler areas.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::coh_floor",
+					"param_connect": "#0_engrave_pre_h::soften",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -1583,27 +2360,27 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								0.1
+								0.005
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "coh_floor",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
+							"parameter_longname": "soften",
+							"parameter_mmax": 0.03,
+							"parameter_mmin": 0.002,
 							"parameter_modmode": 3,
-							"parameter_shortname": "coh_floor",
+							"parameter_shortname": "soften",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "coh_floor"
+					"varname": "soften"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-36",
 					"maxclass": "attrui",
-					"attr": "coh_floor",
+					"attr": "soften",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1622,7 +2399,7 @@
 				"box": {
 					"id": "obj-705",
 					"maxclass": "attrui",
-					"attr": "coh_floor",
+					"attr": "soften",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1658,14 +2435,469 @@
 						50.0,
 						18.0
 					],
-					"text": "Coh Floor",
+					"text": "Soften",
 					"textjustification": 1,
-					"varname": "lbl_coh_floor"
+					"varname": "lbl_soften"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-38",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How much the lines bend to follow the shape of their area.",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_field::bend",
+					"parameter_enable": 1,
+					"patching_rect": [
+						470.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.8
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "bend",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "bend",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "bend"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-39",
+					"maxclass": "attrui",
+					"attr": "bend",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						467.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						29.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Bend",
+					"textjustification": 1,
+					"varname": "lbl_bend"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Thin line around each area. 0 removes it.",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_draw::outline",
+					"parameter_enable": 1,
+					"patching_rect": [
+						542.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						78.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.9
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "outline",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "outline",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "outline"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-42",
+					"maxclass": "attrui",
+					"attr": "outline",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-43",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						66.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Outline",
+					"textjustification": 1,
+					"varname": "lbl_outline"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How line width grows with darkness. Higher = thinner until the deep darks.",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_draw::swell",
+					"parameter_enable": 1,
+					"patching_rect": [
+						614.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.6
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "swell",
+							"parameter_mmax": 3.0,
+							"parameter_mmin": 0.5,
+							"parameter_modmode": 3,
+							"parameter_shortname": "swell",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "swell"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "swell",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Swell",
+					"textjustification": 1,
+					"varname": "lbl_swell"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Thinnest line width, as a fraction of the pitch.",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_draw::hairline",
+					"parameter_enable": 1,
+					"patching_rect": [
+						686.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						152.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.08
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "hairline",
+							"parameter_mmax": 0.3,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "hairline",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "hairline"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-48",
+					"maxclass": "attrui",
+					"attr": "hairline",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						674.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-49",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						683.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						140.5,
+						82.0,
+						50.0,
+						18.0
+					],
+					"text": "Hairline",
+					"textjustification": 1,
+					"varname": "lbl_hairline"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-50",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Second set of lines across the darkest tones.",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_draw::cross_hatch",
+					"parameter_enable": 1,
+					"patching_rect": [
+						758.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						162.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "cross_hatch",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "cross_hatch",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "cross_hatch"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-51",
+					"maxclass": "attrui",
+					"attr": "cross_hatch",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						746.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-52",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						755.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-7.5,
+						144.0,
+						50.0,
+						18.0
+					],
+					"text": "Cross",
+					"textjustification": 1,
+					"varname": "lbl_cross_hatch"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1676,7 +2908,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						980.0,
+						1135.5,
 						130.0,
 						18.0,
 						12.0
@@ -1693,7 +2925,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1701,7 +2933,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						1135.5,
 						160.0,
 						131.0,
 						22.0
@@ -1715,7 +2947,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						642.0,
+						942.0,
 						40.0,
 						22.0
 					],
@@ -1733,7 +2965,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						170.0,
-						642.0,
+						942.0,
 						60.0,
 						22.0
 					],
@@ -1751,7 +2983,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						170.0,
-						672.0,
+						972.0,
 						70.0,
 						22.0
 					],
@@ -1767,7 +2999,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						80.0,
-						642.0,
+						942.0,
 						60.0,
 						22.0
 					],
@@ -1786,7 +3018,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						80.0,
-						672.0,
+						972.0,
 						60.0,
 						22.0
 					],
@@ -1805,7 +3037,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						702.0,
+						1002.0,
 						120.0,
 						22.0
 					],
@@ -1823,7 +3055,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						160.0,
-						702.0,
+						1002.0,
 						120.0,
 						22.0
 					],
@@ -1868,7 +3100,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-55",
 						0
 					]
 				}
@@ -1880,8 +3112,8 @@
 						0
 					],
 					"destination": [
-						"obj-51",
-						1
+						"obj-62",
+						3
 					]
 				}
 			},
@@ -1904,7 +3136,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-62",
 						0
 					]
 				}
@@ -1924,7 +3156,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-62",
 						0
 					],
 					"destination": [
@@ -1936,11 +3168,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-100",
-						0
+						"obj-62",
+						1
 					],
 					"destination": [
-						"obj-101",
+						"obj-201",
 						0
 					]
 				}
@@ -1948,11 +3180,71 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-53",
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-59",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-61",
 						2
 					]
 				}
@@ -1960,48 +3252,72 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-62",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-61",
 						1
-					],
-					"destination": [
-						"obj-102",
-						0
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-102",
+						"obj-59",
 						0
 					],
 					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-38",
-						0
-					],
-					"destination": [
-						"obj-39",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
+						"obj-62",
+						1
 					]
 				}
 			},
@@ -2012,7 +3328,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
+						"obj-60",
 						0
 					]
 				}
@@ -2020,7 +3336,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-60",
 						0
 					],
 					"destination": [
@@ -2032,11 +3348,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-60",
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-61",
+						0
+					],
+					"destination": [
+						"obj-62",
 						0
 					]
 				}
@@ -2168,7 +3496,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-62",
 						0
 					]
 				}
@@ -2204,7 +3532,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-59",
 						0
 					]
 				}
@@ -2240,7 +3568,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-62",
 						0
 					]
 				}
@@ -2276,7 +3604,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-57",
 						0
 					]
 				}
@@ -2312,7 +3640,187 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						7
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						8
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						9
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						10
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-62",
 						0
 					]
 				}
@@ -2336,7 +3844,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-61",
 						0
 					]
 				}
@@ -2344,7 +3852,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-23",
+						"obj-20",
 						0
 					],
 					"destination": [
@@ -2360,7 +3868,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-62",
 						0
 					]
 				}
@@ -2368,7 +3876,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-26",
+						"obj-32",
 						0
 					],
 					"destination": [
@@ -2384,7 +3892,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-59",
 						0
 					]
 				}
@@ -2392,7 +3900,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-29",
+						"obj-32",
 						0
 					],
 					"destination": [
@@ -2408,7 +3916,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-61",
 						0
 					]
 				}
@@ -2432,7 +3940,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-62",
 						0
 					]
 				}
@@ -2456,7 +3964,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-56",
 						0
 					]
 				}
@@ -2480,7 +3988,19 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-62",
 						0
 					]
 				}
@@ -2540,6 +4060,42 @@
 						0
 					],
 					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
 						"obj-5",
 						0
 					]
@@ -2552,7 +4108,55 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-59",
 						0
 					]
 				}
@@ -2576,7 +4180,19 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-62",
 						0
 					]
 				}
@@ -2589,28 +4205,53 @@
 				0
 			],
 			"obj-23": [
-				"offset_r",
-				"offset_r",
+				"stroke_len",
+				"stroke_len",
 				0
 			],
 			"obj-26": [
-				"offset_g",
-				"offset_g",
+				"line_angle",
+				"line_angle",
 				0
 			],
 			"obj-29": [
-				"offset_b",
-				"offset_b",
+				"marks",
+				"marks",
 				0
 			],
 			"obj-32": [
-				"fallback_angle",
-				"fallback_angle",
+				"areas",
+				"areas",
 				0
 			],
 			"obj-35": [
-				"coh_floor",
-				"coh_floor",
+				"soften",
+				"soften",
+				0
+			],
+			"obj-38": [
+				"bend",
+				"bend",
+				0
+			],
+			"obj-41": [
+				"outline",
+				"outline",
+				0
+			],
+			"obj-44": [
+				"swell",
+				"swell",
+				0
+			],
+			"obj-47": [
+				"hairline",
+				"hairline",
+				0
+			],
+			"obj-50": [
+				"cross_hatch",
+				"cross_hatch",
 				0
 			],
 			"parameterbanks": {

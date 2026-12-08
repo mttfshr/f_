@@ -1,0 +1,40 @@
+// f_engrave -- line axis and level per texel. Mirror: tests/modules/engrave/engrave_mirror.py
+// in1: blurred level masks.  in2: blurred luminance.
+// tone level 0..n-1 (the area a pixel belongs to)
+cut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }
+cut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }
+cut3(n) { return switch(n < 3.5, 9.0, 0.66); }
+level_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }
+
+// the mask of this pixel's own level
+own_mask(u, v, k0, k1, k2, k3) {
+    uv = vec(clamp(u, 0.0016, 0.9984), clamp(v, 0.0028, 0.9972));
+    return sample(in1, uv).x * k0 + sample(in1, uv).y * k1 + sample(in1, uv).z * k2 + sample(in1, uv).w * k3;
+}
+
+Param areas(4.0);
+Param line_angle(0.0);
+Param bend(0.8);
+Param width(640.0);
+Param height(480.0);
+aspect = width / max(height, 1.0);
+n = clamp(floor(areas + 0.5), 2.0, 4.0);
+lv = level_of(sample(in2, norm).x, n);
+k0 = lv == 0.0;
+k1 = lv == 1.0;
+k2 = lv == 2.0;
+k3 = lv == 3.0;
+d = 1.0 / 180.0;
+gx = (own_mask(norm.x + d / aspect, norm.y, k0, k1, k2, k3) - own_mask(norm.x - d / aspect, norm.y, k0, k1, k2, k3)) / (2.0 * d);
+gy = (own_mask(norm.x, norm.y + d, k0, k1, k2, k3) - own_mask(norm.x, norm.y - d, k0, k1, k2, k3)) / (2.0 * d);
+
+// line direction per level, darkest first; the lightest used level is horizontal
+idx = clamp(lv + 4.0 - n, 0.0, 3.0);
+base = switch(idx < 0.5, 62.0, switch(idx < 1.5, 18.0, switch(idx < 2.5, 128.0, 0.0)));
+a = (base + line_angle) * DEGTORAD + halfpi;
+amount = bend * 0.02 * 2.5;
+nx = cos(a) + amount * gx;
+ny = sin(a) + amount * gy;
+theta = atan2(ny, nx + 0.0000001) - halfpi;
+axis = 0.5 * atan2(sin(2.0 * theta), cos(2.0 * theta) + 0.0000001);
+out1 = vec(axis, lv, 0.0, 1.0);

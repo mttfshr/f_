@@ -13,7 +13,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, label, median
 from skimage import data
 from skimage.segmentation import felzenszwalb, find_boundaries
 
-import engrave_mirror as m
+import flow_mirror as m
 
 F32 = np.float32
 N, P = 1080, 0.0095

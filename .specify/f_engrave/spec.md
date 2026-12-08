@@ -1,8 +1,22 @@
 # Spec: f_engrave
 
 _Created: 2026-11-08_
-_Status: Draft: not yet built, not yet clarified. **The method is not chosen:** Phase 0 is a spike that decides whether this module can be built (gate G2)._
+_Status: built offline to Revision 2 below (2026-12-07); not yet loaded in Max in that form._
 _Origin: `ideas/f_print_styles.md` (stage 2, the form-following line module for intaglio and engraving looks). Name `f_engrave` is a placeholder (plain `f_`, no family prefix: Matt, 2026-11-07)._
+
+---
+
+## Revision 2 (2026-12-07, Matt): area-defined engraving
+
+After a live look and three mock rounds, Matt approved a rebuild (yes, rebuild it, with an option to remove the area outlines). **Where it conflicts with the text below, this section wins.**
+
+- Input is the picture alone (inlet 0): no tensor map, no angle map, no separate tone inlet.
+- The picture is cut into 2 to 4 tone levels (areas); each has its own line direction, bent around the area's shape, and lines stop at area edges.
+- One ink. The three RGB plates and their angle offsets are gone.
+- Marks by tone: dots, dashes, swelling lines, a cross set in the darks. Controls: Length (down to short flicks), Marks, Swell, Hairline, Cross.
+- Outline around areas, removable (Outline 0).
+- Outputs: the print (outlet 0) and the ink mask (outlet 1).
+- SC-001 to SC-003 and SC-005 were set for the flow-field design; ink area no longer equals tone. The mirror's tests (`tests/modules/engrave/test_engrave.py`) are the current checks; the look is judged by eye (SC-004).
 
 ---
 

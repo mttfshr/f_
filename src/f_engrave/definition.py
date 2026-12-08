@@ -1,25 +1,34 @@
-# f_engrave patcher definition: form-following engraving lines (aligned phasor kernels)
+# f_engrave patcher definition: area-defined engraving (aligned phasor kernels), revision 2
 # Input to build/build_patcher.py
 # Spec, plan, tasks: .specify/f_engrave/   Mirror: tests/modules/engrave/engrave_mirror.py   Created: 2026-12-07
 #
-# CHAIN:  align -> hold -> draw
-#   align  (primary): in1 = raw tensor, in2 = the state one frame back. A FIXED 320 x 180 float32 state texture,
-#          one texel per line kernel (R, G, B = phase per plate, A = line axis). One sweep per frame.
-#   hold   identity; its outlet feeds draw and loops back into align (the f_tf_smooth feedback shape).
-#   draw   in1 = state, in2 = tensor, in3 = tone plates. Output at the render size.
+# CHAIN:  pre_h -> pre_v -> mask_h -> mask_v -> field -> align -> hold -> phase -> draw
+#   pre    blurred luminance, 640 x 360 (cuts the tone levels; also the tone)
+#   mask   the four level masks, blurred, 320 x 180 (their gradient bends the lines around an area)
+#   field  line axis and level per texel, 640 x 360
+#   align  (primary) a FIXED 320 x 180 float32 state texture, one texel per line kernel; one sweep per frame,
+#          fed back through hold.
+#   phase  render size: sums the 3 x 3 kernels around each pixel (split from draw for the statement budget)
+#   draw   render size: dots, dashes, lines, cross set, outline -> print and ink mask
 #
-# Inlet 0 is the raw tensor (to align and draw); inlet 1 is the tone. With either unconnected the output is black.
-# BYPASS: param, on draw only: the tone (inlet 1) passes through; align keeps running underneath.
+# Inlet 0 is the picture. Unconnected, the output is black.
+# BYPASS: param, on draw only: the picture passes through; the chain keeps running underneath.
 #
-# Panel (parameters-and-ui "Widget roles and panel layout"): Pitch is primary (dial); the angles are circular
-# quantities (rule 2c, dials); Coh Floor is set once (rule 1, numbox).
-
-_BOTH = ["align", "draw"]
+# Panel (parameters-and-ui "Widget roles and panel layout"): Pitch and Length are primary (dials); Angle is a
+# circular quantity (rule 2c, dial); the rest are amounts or set once (numboxes).
 
 
-def _angle(name, default, label, hint):
-    return {"name": name, "type": "float", "min": -180.0, "max": 180.0, "default": default, "label": label,
-            "pix_target": _BOTH, "hint": hint}
+def _p(name, label, lo, hi, default, targets, hint, numbox=True):
+    d = {"name": name, "type": "float", "min": lo, "max": hi, "default": default, "label": label,
+         "pix_target": targets, "hint": hint}
+    if numbox:
+        d["widget"] = "numbox"
+    return d
+
+
+def _stage(node, n_inlets, size, n_outlets=1, primary=False):
+    return {"id": node, "name": "#0_engrave_" + node, "gen": "codebox_%s.gen" % node, "n_inlets": n_inlets,
+            "n_outlets": n_outlets, "pix_attrs": "@adapt 0 @dim %d %d @type float32" % size, "primary": primary}
 
 
 patcher = {
@@ -28,62 +37,84 @@ patcher = {
     "object_name": "#0_engrave_pix",
     "title":       "Engrave",
     "archetype":   "processor",
-    "in_type":     "tensor",
-    "inlet_comment": "tensor (raw) / control",
+    "inlet_comment": "picture / control",
     "bypass_mode": "param",
     "bypass_target": "draw",
 
     "render_dim": {
         "width_param":  "width",
         "height_param": "height",
-        "param_stages": ["align", "draw"],
-        "size_stages":  ["draw"],
+        "param_stages": ["pre_h", "mask_h", "field", "align", "phase", "draw"],
+        "size_stages":  ["phase", "draw"],
     },
 
     "presentation_width":  190,
-    "presentation_height": 122,
+    "presentation_height": 185,
 
     "pix_chain": [
-        {"id": "align", "name": "#0_engrave_align", "gen": "codebox_align.gen", "n_inlets": 2, "n_outlets": 1,
-         "pix_attrs": "@adapt 0 @dim 320 180 @type float32", "primary": True},
-        {"id": "hold", "name": "#0_engrave_hold", "gen": "codebox_hold.gen", "n_inlets": 1, "n_outlets": 1,
-         "pix_attrs": "@adapt 0 @dim 320 180 @type float32", "primary": False},
-        {"id": "draw", "name": "#0_engrave_draw", "gen": "codebox_draw.gen", "n_inlets": 3, "n_outlets": 1,
-         "pix_attrs": "@adapt 0 @dim 256 256 @type float32", "primary": False},
+        _stage("pre_h", 1, (640, 360)),
+        _stage("pre_v", 1, (640, 360)),
+        _stage("mask_h", 1, (320, 180)),
+        _stage("mask_v", 1, (320, 180)),
+        _stage("field", 2, (640, 360)),
+        _stage("align", 2, (320, 180), primary=True),
+        _stage("hold", 1, (320, 180)),
+        _stage("phase", 3, (256, 256)),
+        _stage("draw", 4, (256, 256), n_outlets=2),
     ],
 
     "pix_wires": [
-        ["align", 0, "hold", 0],
-        ["hold",  0, "align", 1],   # previous state (feedback)
-        ["hold",  0, "draw", 0],
+        ["pre_h",  0, "pre_v",  0],
+        ["pre_v",  0, "mask_h", 0],
+        ["pre_v",  0, "field",  1],
+        ["pre_v",  0, "phase",  2],
+        ["pre_v",  0, "draw",   2],
+        ["mask_h", 0, "mask_v", 0],
+        ["mask_v", 0, "field",  0],
+        ["field",  0, "align",  0],
+        ["field",  0, "phase",  1],
+        ["field",  0, "draw",   1],
+        ["align",  0, "hold",   0],
+        ["hold",   0, "align",  1],   # previous state (feedback)
+        ["hold",   0, "phase",  0],
+        ["phase",  0, "draw",   0],
     ],
 
-    "inlet_fanout": {"texture": [["align", 0], ["draw", 1]], "state": ["draw"], "state_param": "src_tensor"},
-
-    "mod_inlets": [
-        {"label": "tone plates (one ink per red, green, blue); bypass passes this through",
-         "state_param": "src_tone", "fanout": [["draw", 2]], "state_nodes": ["draw"]},
-    ],
+    "inlet_fanout": {"texture": [["pre_h", 0], ["draw", 3]], "state": ["draw"], "state_param": "src_picture"},
 
     "outlets": [
-        {"comment": "line plates", "color": [0.55, 0.55, 0.55, 1.0],
-         "hint": "Engraved lines, one plate per channel; alpha from the tone input. float32, 0 to 1."},
+        {"comment": "print", "color": [0.55, 0.55, 0.55, 1.0],
+         "hint": "Dark ink on warm paper. float32, 0 to 1."},
+        {"comment": "ink mask", "color": [0.55, 0.55, 0.55, 1.0],
+         "hint": "The ink alone: 1 where there is ink. For coloring or compositing the engraving yourself."},
     ],
-    "outlet_source": {0: ["draw", 0]},
+    "outlet_source": {0: ["draw", 0], 1: ["draw", 1]},
 
     "params": [
-        {"name": "pitch", "type": "float", "min": 0.006, "max": 0.1, "default": 0.012, "label": "Pitch",
-         "pix_target": _BOTH,
-         "hint": "Line spacing in frame heights, for all plates. The lines take a few seconds to settle after a change."},
-        _angle("offset_r", 0.0, "Angle R", "Red plate's lines, in degrees from the image's contours (0 = along them)."),
-        _angle("offset_g", 90.0, "Angle G", "Green plate's lines, in degrees from the contours (90 = across them)."),
-        _angle("offset_b", 45.0, "Angle B", "Blue plate's lines, in degrees from the contours."),
-        _angle("fallback_angle", 45.0, "Fallback", "Line direction where the tensor has none (flat areas)."),
-        {"name": "coh_floor", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.1,
-         "label": "Coh Floor", "pix_target": _BOTH,
-         "hint": "Coherence below which the lines turn toward the Fallback angle (ramped over the 0.2 below it)."},
-        {"name": "src_tensor", "type": "internal"},
-        {"name": "src_tone", "type": "internal"},
+        _p("pitch", "Pitch", 0.006, 0.05, 0.0095, ["align", "phase", "draw"],
+           "Line spacing in frame heights. The lines take a few seconds to settle after a change.", numbox=False),
+        _p("stroke_len", "Length", 0.0, 1.0, 1.0, ["draw"],
+           "1 = unbroken lines, lower = shorter strokes, 0 = short flicks. Heard fully with Marks at 0.",
+           numbox=False),
+        _p("line_angle", "Angle", -180.0, 180.0, 0.0, ["field"],
+           "Turns the line directions of all areas, in degrees.", numbox=False),
+        _p("marks", "Marks", 0.0, 1.0, 1.0, ["draw"],
+           "Mix of marks by tone: dots in the lights, dashes in the middle, lines in the darks. 0 = one kind."),
+        _p("areas", "Areas", 2.0, 4.0, 4.0, ["mask_h", "field", "phase", "draw"],
+           "Number of tone levels the picture is cut into (2 to 4). Each has its own line direction."),
+        _p("soften", "Soften", 0.002, 0.03, 0.005, ["pre_h", "pre_v"],
+           "Blur before the areas are cut, in frame heights. Higher = larger, simpler areas."),
+        _p("bend", "Bend", 0.0, 2.0, 0.8, ["field"],
+           "How much the lines bend to follow the shape of their area."),
+        _p("outline", "Outline", 0.0, 1.0, 0.9, ["draw"],
+           "Thin line around each area. 0 removes it."),
+        _p("swell", "Swell", 0.5, 3.0, 1.6, ["draw"],
+           "How line width grows with darkness. Higher = thinner until the deep darks."),
+        _p("hairline", "Hairline", 0.0, 0.3, 0.08, ["draw"],
+           "Thinnest line width, as a fraction of the pitch."),
+        _p("cross_hatch", "Cross", 0.0, 1.0, 1.0, ["draw"],
+           "Second set of lines across the darkest tones."),
+        {"name": "src_picture", "type": "internal"},
         {"name": "width", "type": "internal"},
         {"name": "height", "type": "internal"},
         {"name": "bypass", "type": "bypass"},

@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
 
 import chain_check as c
-import engrave_mirror as m
+import flow_mirror as m
 
 F32 = np.float32
 N, P = c.N, c.P

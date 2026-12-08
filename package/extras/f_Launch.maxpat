@@ -4966,6 +4966,62 @@
 							{
 								"box": {
 									"id": "obj-45",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										560.0,
+										150.0,
+										20.0
+									],
+									"text": "f_engrave",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										681.0,
+										210.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-46",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										560.0,
+										150.0,
+										20.0
+									],
+									"text": "⚠ Unverified. Engraving of a picture: lines, dashes and dots that define its tone areas",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										681.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-47",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -4994,7 +5050,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-46",
+									"id": "obj-48",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -5012,7 +5068,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-47",
+									"id": "obj-49",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -5345,11 +5401,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-45",
+										"obj-47",
 										0
 									],
 									"destination": [
-										"obj-46",
+										"obj-48",
 										0
 									]
 								}
@@ -5357,11 +5413,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-46",
+										"obj-48",
 										0
 									],
 									"destination": [
-										"obj-47",
+										"obj-49",
 										0
 									]
 								}
@@ -8787,62 +8843,6 @@
 							{
 								"box": {
 									"id": "obj-17",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										20.0,
-										200.0,
-										150.0,
-										20.0
-									],
-									"text": "f_engrave",
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										84.0,
-										273.0,
-										210.0,
-										20.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-18",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										200.0,
-										150.0,
-										20.0
-									],
-									"text": "⚠ Unverified. Engraved lines that follow the tensor's contours, width set by a tone texture",
-									"presentation": 1,
-									"presentation_rect": [
-										304.0,
-										273.0,
-										720.0,
-										20.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-19",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -8871,7 +8871,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-18",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -8889,7 +8889,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-19",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -9018,11 +9018,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-19",
+										"obj-17",
 										0
 									],
 									"destination": [
-										"obj-20",
+										"obj-18",
 										0
 									]
 								}
@@ -9030,11 +9030,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-20",
+										"obj-18",
 										0
 									],
 									"destination": [
-										"obj-21",
+										"obj-19",
 										0
 									]
 								}

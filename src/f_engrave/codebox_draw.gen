@@ -1,6 +1,6 @@
-// f_engrave -- stage 2: draw. Mirror: tests/modules/engrave/engrave_mirror.py
-// in1: kernel state.  in2: raw tensor.  in3: tone plates (one ink per channel).  out1: the line plates.
-
+// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py
+// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.
+// out1: the print.  out2: the ink mask.
 // float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)
 perm(x) {
     v = (34.0 * x + 1.0) * x;
@@ -11,133 +11,104 @@ hash01(ix, iy, k) {
     return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;
 }
 finite(x) { return switch(abs(x) < 1e30, x, 0.0); }
+// tone level 0..n-1 (the area a pixel belongs to)
+cut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }
+cut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }
+cut3(n) { return switch(n < 3.5, 9.0, 0.66); }
+level_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }
 
-// line axis (radians) from raw tensor channels; weak structure blends to the fallback angle
-line_axis(r, gr, b, fb_deg, floor_c) {
-    jxx = finite(r);
-    jxy = (finite(gr) - 0.5) * 2.0;
-    jyy = finite(b);
-    trace = jxx + jyy;
-    diff = jxx - jyy;
-    root = sqrt(max(diff * diff + 4.0 * jxy * jxy, 0.0));
-    coh = clamp(root / max(trace, 0.0001), 0.0, 1.0);
-    w = switch(floor_c > 0.0, clamp((coh - floor_c) / 0.2 + 1.0, 0.0, 1.0), 1.0);
-    w = switch(trace > 0.0001 && coh > 0.0001, w, 0.0);
-    inv = 1.0 / max(root, 0.000000001);
-    fb = fb_deg * 2.0 * DEGTORAD;
-    x = w * (0.0 - diff * inv) + (1.0 - w) * cos(fb);
-    y = w * (0.0 - 2.0 * jxy * inv) + (1.0 - w) * sin(fb);
-    return 0.5 * atan2(y, x + 0.0000001);
+vnoise(x, y, k) {
+    ix = floor(x);
+    iy = floor(y);
+    fx = x - ix;
+    fy = y - iy;
+    fx = fx * fx * (3.0 - 2.0 * fx);
+    fy = fy * fy * (3.0 - 2.0 * fy);
+    a = hash01(ix, iy, k);
+    b = hash01(ix + 1.0, iy, k);
+    c = hash01(ix, iy + 1.0, k);
+    d = hash01(ix + 1.0, iy + 1.0, k);
+    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;
+}
+lum_at(u, v) {
+    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;
+}
+// coverage of a line of width wd (pitches) at distance away from its center
+stroke(wd, away, aa) {
+    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);
+}
+// n segments per along-period, tapered ends
+seg(count, duty, along, stagger) {
+    s = count * along + stagger;
+    q = abs(s - floor(s + 0.5)) / (duty * 0.5);
+    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));
 }
 
-// one kernel's weighted wave at this pixel, for the three plates
-kern(jx, jy, x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2) {
-    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);
-    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;
-    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;
-    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (p * p));
-    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);
-    ax = nearest(in1, uv).w;
 
-    mx = cos(ax + q0);
-    my = sin(ax + q0);
-    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);
-    ph = k * (mx * ex + my * ey) + nearest(in1, uv).x;
-    re0 = wt * cos(ph);
-    im0 = wt * s * sin(ph);
-
-    mx = cos(ax + q1);
-    my = sin(ax + q1);
-    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);
-    ph = k * (mx * ex + my * ey) + nearest(in1, uv).y;
-    re1 = wt * cos(ph);
-    im1 = wt * s * sin(ph);
-
-    mx = cos(ax + q2);
-    my = sin(ax + q2);
-    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);
-    ph = k * (mx * ex + my * ey) + nearest(in1, uv).z;
-    re2 = wt * cos(ph);
-    im2 = wt * s * sin(ph);
-    return re0, im0, re1, im1, re2, im2;
-}
-
-// where the tone is read: the center of the line this pixel belongs to
-tone_uv(frac_s, nx, ny, p, aspect, width, height) {
-    u = clamp(norm.x - frac_s * p * nx / aspect, 0.5 / width, 1.0 - 0.5 / width);
-    v = clamp(norm.y - frac_s * p * ny, 0.5 / height, 1.0 - 0.5 / height);
-    return vec(u, v);
-}
-
-ink(t, frac_s, aa) {
-    cover = clamp((t * 0.5 - abs(frac_s)) / aa + 0.5, 0.0, 1.0);
-    return switch(t >= 1.0, 1.0, switch(t <= 0.0, 0.0, cover));
-}
-
-Param pitch(0.012);
-Param offset_r(0.0);
-Param offset_g(90.0);
-Param offset_b(45.0);
-Param fallback_angle(45.0);
-Param coh_floor(0.1);
+Param pitch(0.0095);
+Param areas(4.0);
+Param stroke_len(1.0);
+Param marks(1.0);
+Param swell(1.6);
+Param hairline(0.08);
+Param cross_hatch(1.0);
+Param outline(0.9);
 Param width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)
 Param height(480.0);
-Param src_tensor(0.0);
-Param src_tone(0.0);
+Param src_picture(0.0);
 Param bypass_gate(0.0);
 
-// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.
 aspect = width / max(height, 1.0);
 p = max(max(pitch, 1.0 / 180.0), aspect / 320.0);
-cols = ceil(aspect / p - 0.0001);
-rows = ceil(1.0 / p - 0.0001);
-k = twopi / p;
-q0 = halfpi + offset_r * DEGTORAD;
-q1 = halfpi + offset_g * DEGTORAD;
-q2 = halfpi + offset_b * DEGTORAD;
-
+n = clamp(floor(areas + 0.5), 2.0, 4.0);
 x = norm.x * aspect;
 y = norm.y;
-col = floor(x / p);
-row = floor(y / p);
-axis = line_axis(nearest(in2, norm).x, nearest(in2, norm).y, nearest(in2, norm).z, fallback_angle, coh_floor);
-a0x = cos(axis + q0);
-a0y = sin(axis + q0);
-a1x = cos(axis + q1);
-a1y = sin(axis + q1);
-a2x = cos(axis + q2);
-a2y = sin(axis + q2);
-r0 = 0.0; i0 = 0.0; r1 = 0.0; i1 = 0.0; r2 = 0.0; i2 = 0.0;
+lum = lum_at(norm.x, norm.y);
+axis = nearest(in2, norm).x;
+a0x = cos(axis + halfpi);
+a0y = sin(axis + halfpi);
 
-c0, d0, c1, d1, c2, d2 = kern(col + (-1.0), row + (-1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (0.0), row + (-1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (1.0), row + (-1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (-1.0), row + (0.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (0.0), row + (0.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (1.0), row + (0.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (-1.0), row + (1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (0.0), row + (1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = kern(col + (1.0), row + (1.0), x, y, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-
-// signed distance from the line center, in pitches
-f0 = atan2(i0, r0 + 0.0000001) / twopi;
-f1 = atan2(i1, r1 + 0.0000001) / twopi;
-f2 = atan2(i2, r2 + 0.0000001) / twopi;
+across = nearest(in1, norm).x;
+along = nearest(in1, norm).y;
+crossing = nearest(in1, norm).z;
 aa = 1.0 / (p * height);
-ink_r = ink(finite(nearest(in3, tone_uv(f0, a0x, a0y, p, aspect, width, height)).x), f0, aa);
-ink_g = ink(finite(nearest(in3, tone_uv(f1, a1x, a1y, p, aspect, width, height)).y), f1, aa);
-ink_b = ink(finite(nearest(in3, tone_uv(f2, a2x, a2y, p, aspect, width, height)).z), f2, aa);
-alpha = finite(nearest(in3, norm).w);
+tone = lum_at(norm.x - across * p * a0x / aspect, norm.y - across * p * a0y);
+grain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;
+dark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);
+away = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));
+stagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);
+wide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);
 
-live = step(0.5, src_tensor) * step(0.5, src_tone);
-effect = vec(ink_r * live, ink_g * live, ink_b * live, mix(1.0, alpha, live));
-out1 = switch(bypass_gate >= 0.5, nearest(in3, norm), effect);
+count = max(floor(pow(3.0, 1.0 - stroke_len) * switch(stroke_len > 0.5, 1.0, 1.4) + 0.5), 1.0);
+broken = stroke(wide * seg(count, 0.8 + 0.18 * stroke_len, along, stagger), away, aa);
+single = switch(stroke_len >= 0.99, stroke(wide, away, aa), broken);
+dots = stroke(0.42 * seg(6.0, 0.55, along, stagger), away, aa);
+dashes = stroke((0.2 + 0.5 * dark) * seg(3.0, 0.8, along, stagger), away, aa);
+lines = stroke(wide * seg(1.0, 0.96, along, stagger), away, aa);
+mixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, lines)));
+ink = mix(single, mixed, marks);
+
+caa = 1.0 / (p * 1.5 * height);
+crossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);
+ink = max(ink, crossed * cross_hatch);
+
+// outline: within about a pixel of a level cut, where the luminance actually changes
+du = 1.0 / width;
+dv = 1.0 / height;
+gx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;
+gy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;
+slope = sqrt(gx * gx + gy * gy);
+gap = min(abs(lum - cut1(n)), min(abs(lum - cut2(n)), abs(lum - cut3(n))));
+edge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);
+ink = max(ink, edge * outline);
+
+live = step(0.5, src_picture);
+ink = clamp(ink, 0.0, 1.0) * live;
+speck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);
+pr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;
+pg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;
+pb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;
+dry = nearest(in4, norm);
+dry_r = nearest(in4, norm).x;
+out1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));
+out2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));
