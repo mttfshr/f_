@@ -125,6 +125,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_tf_aniso_blur` | ⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction |
 | `f_tf_glyph` | ⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool) |
 | `f_tf_hatch` | Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks |
+| `f_engrave` | ⚠ Unverified. Engraved lines that follow the tensor's contours, width set by a tone texture |
 
 ### Adapters
 
@@ -179,6 +180,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_caustic2 | untriaged | | yes | f_caustic, f_ngon, f_vf_fieldmap, f_vf_fluid, f_vf_prism | |
 | demo_ch | untriaged | | yes | f_ks, f_stipple, f_vf_advect, f_vf_ch, f_vf_fieldmap, f_vf_fluid | |
 | demo_chladni | untriaged | | yes | f_chladni, f_lens, f_vf_advect, f_vf_fieldmap, f_vf_glow | |
+| demo_engrave | unbuilt | | | f_engrave | |
 | demo_singularities_count | polishing | 2026-11-29 | no | f_singularities, f_nematic | Matt, live: count and bangs move, debounce works; stale `rate_ms` entry in its parameters block (re-save from Max); no presets |
 | demo_singularities | untriaged | 2026-11-29 | no | f_singularities, f_nematic, f_vf_advect, f_vf_fluid, f_vf_stamp | built offline 2026-11-29 (Claude); Matt, live: "the patch works great"; no presets |
 | demo_erode | untriaged | | yes | f_grain, f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_erode, f_vf_lbm | |

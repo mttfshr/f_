@@ -5,7 +5,7 @@
 ### In progress (one line each: where it stopped, next step)
 
 - **Notebook mirrors:** every image module has one (T023 to T030); all `seen`. Audio and control cells would need a new cell type (undecided).
-- **`f_engrave` spike** (`.specify/f_engrave/tasks.md`): Phase 0 done (T007 to T016), report `tests/modules/engrave/spike/spike_report.md`; Matt picked E, aligned kernels (2026-12-07); limits set (T030 closed); T040 mirror done, 12/12 (ring spacing limit 0.18, Matt); next T042, the codebox.
+- **`f_engrave` spike** (`.specify/f_engrave/tasks.md`): Phase 0 done (T007 to T016), report `tests/modules/engrave/spike/spike_report.md`; Matt picked E, aligned kernels (2026-12-07); limits set (T030 closed); mirror 12/12, module built offline (T040 to T043), **never loaded in Max**; next Matt opens it, then T044, the bench.
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.
 - **Preflight:** T021 waits for Matt's go.
 - **UI roles spike:** J2 sheets (T011) are Matt's.

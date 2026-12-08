@@ -1,0 +1,2 @@
+// f_engrave -- state hold: passes the aligned state on; its outlet feeds the draw stage and loops back to align.
+out1 = nearest(in1, norm);

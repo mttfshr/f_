@@ -1,0 +1,126 @@
+// f_engrave -- stage 1: align (one sweep per frame). Mirror: tests/modules/engrave/engrave_mirror.py
+// in1: raw tensor.  in2: previous state (R, G, B = phase of plates R, G, B; A = line axis at the kernel).
+// out1: the new state.
+
+// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)
+perm(x) {
+    v = (34.0 * x + 1.0) * x;
+    return v - floor((v + 0.5) / 289.0) * 289.0;
+}
+wrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }
+hash01(ix, iy, k) {
+    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;
+}
+finite(x) { return switch(abs(x) < 1e30, x, 0.0); }
+
+// line axis (radians) from raw tensor channels; weak structure blends to the fallback angle
+line_axis(r, gr, b, fb_deg, floor_c) {
+    jxx = finite(r);
+    jxy = (finite(gr) - 0.5) * 2.0;
+    jyy = finite(b);
+    trace = jxx + jyy;
+    diff = jxx - jyy;
+    root = sqrt(max(diff * diff + 4.0 * jxy * jxy, 0.0));
+    coh = clamp(root / max(trace, 0.0001), 0.0, 1.0);
+    w = switch(floor_c > 0.0, clamp((coh - floor_c) / 0.2 + 1.0, 0.0, 1.0), 1.0);
+    w = switch(trace > 0.0001 && coh > 0.0001, w, 0.0);
+    inv = 1.0 / max(root, 0.000000001);
+    fb = fb_deg * 2.0 * DEGTORAD;
+    x = w * (0.0 - diff * inv) + (1.0 - w) * cos(fb);
+    y = w * (0.0 - 2.0 * jxy * inv) + (1.0 - w) * sin(fb);
+    return 0.5 * atan2(y, x + 0.0000001);
+}
+
+// one neighbor's wave read at this kernel's center, for the three plates
+wave_near(jx, jy, cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2) {
+    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);
+    ox = (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;
+    oy = (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;
+    ex = cx - ox;
+    ey = cy - oy;
+    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (0.49 * p * p));
+    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);
+    ax = nearest(in2, uv).w;
+
+    mx = cos(ax + q0);
+    my = sin(ax + q0);
+    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);
+    there = nearest(in2, uv).x + k * (mx * ex + my * ey);
+    re0 = wt * cos(there);
+    im0 = wt * s * sin(there);
+
+    mx = cos(ax + q1);
+    my = sin(ax + q1);
+    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);
+    there = nearest(in2, uv).y + k * (mx * ex + my * ey);
+    re1 = wt * cos(there);
+    im1 = wt * s * sin(there);
+
+    mx = cos(ax + q2);
+    my = sin(ax + q2);
+    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);
+    there = nearest(in2, uv).z + k * (mx * ex + my * ey);
+    re2 = wt * cos(there);
+    im2 = wt * s * sin(there);
+    return re0, im0, re1, im1, re2, im2;
+}
+
+Param pitch(0.012);
+Param offset_r(0.0);
+Param offset_g(90.0);
+Param offset_b(45.0);
+Param fallback_angle(45.0);
+Param coh_floor(0.1);
+Param width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)
+Param height(480.0);
+
+// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.
+aspect = width / max(height, 1.0);
+p = max(max(pitch, 1.0 / 180.0), aspect / 320.0);
+cols = ceil(aspect / p - 0.0001);
+rows = ceil(1.0 / p - 0.0001);
+k = twopi / p;
+q0 = halfpi + offset_r * DEGTORAD;
+q1 = halfpi + offset_g * DEGTORAD;
+q2 = halfpi + offset_b * DEGTORAD;
+
+ix = floor(norm.x * 320.0);
+iy = floor(norm.y * 180.0);
+cx = (ix + 0.35 + 0.3 * hash01(ix, iy, 0.0)) * p;
+cy = (iy + 0.35 + 0.3 * hash01(ix, iy, 1.0)) * p;
+tu = vec(clamp(cx / aspect, 0.5 / width, 1.0 - 0.5 / width), clamp(cy, 0.5 / height, 1.0 - 0.5 / height));
+axis = line_axis(nearest(in1, tu).x, nearest(in1, tu).y, nearest(in1, tu).z, fallback_angle, coh_floor);
+a0x = cos(axis + q0);
+a0y = sin(axis + q0);
+a1x = cos(axis + q1);
+a1y = sin(axis + q1);
+a2x = cos(axis + q2);
+a2y = sin(axis + q2);
+
+// own phase; the axis is modulo pi, so a normal that now points the other way conjugates the stored phase
+flip = switch(cos(axis - nearest(in2, norm).w) < 0.0, -1.0, 1.0);
+r0 = cos(flip * finite(nearest(in2, norm).x));
+i0 = sin(flip * finite(nearest(in2, norm).x));
+r1 = cos(flip * finite(nearest(in2, norm).y));
+i1 = sin(flip * finite(nearest(in2, norm).y));
+r2 = cos(flip * finite(nearest(in2, norm).z));
+i2 = sin(flip * finite(nearest(in2, norm).z));
+
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, k, a0x, a0y, a1x, a1y, a2x, a2y, q0, q1, q2);
+r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+
+out1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), axis);

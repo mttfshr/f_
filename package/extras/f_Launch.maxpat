@@ -8787,6 +8787,62 @@
 							{
 								"box": {
 									"id": "obj-17",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										200.0,
+										150.0,
+										20.0
+									],
+									"text": "f_engrave",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										273.0,
+										210.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-18",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										200.0,
+										150.0,
+										20.0
+									],
+									"text": "⚠ Unverified. Engraved lines that follow the tensor's contours, width set by a tone texture",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										273.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-19",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -8815,7 +8871,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-18",
+									"id": "obj-20",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -8833,7 +8889,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-19",
+									"id": "obj-21",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -8962,11 +9018,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-17",
+										"obj-19",
 										0
 									],
 									"destination": [
-										"obj-18",
+										"obj-20",
 										0
 									]
 								}
@@ -8974,11 +9030,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-18",
+										"obj-20",
 										0
 									],
 									"destination": [
-										"obj-19",
+										"obj-21",
 										0
 									]
 								}

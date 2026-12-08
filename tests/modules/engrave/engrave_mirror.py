@@ -22,12 +22,14 @@ PI = F32(np.pi)
 TWOPI = F32(2 * np.pi)
 EPS_TRACE = F32(1e-4)
 OFFSETS = (0.0, 90.0, 45.0)
+STATE_ROWS, STATE_COLS = 180, 320  # the state texture is fixed; the grid uses its top-left corner
 JITTER = 0.3  # kernel position spread, in cells
 ALIGN_SIGMA = 0.7  # neighbor weight in align: Gaussian width in pitches (equal weights jittered under motion)
 
 
 def _perm(x):
-    return np.mod((F32(34.0) * x + F32(1.0)) * x, F32(289.0))
+    v = (F32(34.0) * x + F32(1.0)) * x
+    return v - np.floor((v + F32(0.5)) / F32(289.0)) * F32(289.0)
 
 
 def hash01(ix, iy, k):
@@ -40,6 +42,11 @@ def centers(ix, iy, pitch):
     p = F32(pitch)
     lo, j = F32(0.5 - 0.5 * JITTER), F32(JITTER)
     return ((ix + lo + j * hash01(ix, iy, 0)) * p, (iy + lo + j * hash01(ix, iy, 1)) * p)
+
+
+def pitch_used(width, height, pitch):
+    """The grid must fit the state texture."""
+    return max(pitch, 1.0 / STATE_ROWS, width / height / STATE_COLS)
 
 
 def grid_dim(width, height, pitch):
@@ -79,20 +86,22 @@ def _tensor_at(tensor, x, y, aspect):
     return g.nearest(tensor, u, v)
 
 
-def _state_at(state, ix, iy, rows, cols):
-    return g.nearest(state, (ix + F32(0.5)) / F32(cols), (iy + F32(0.5)) / F32(rows))
+def _state_at(state, ix, iy):
+    return g.nearest(state, (ix + F32(0.5)) / F32(STATE_COLS), (iy + F32(0.5)) / F32(STATE_ROWS))
 
 
 def align(state, tensor, width, height, pitch, offsets=OFFSETS, fallback_angle=45.0, coh_floor=0.1):
-    """One sweep. `state` is the previous output (any size: a pitch change resamples it, and it settles again)."""
+    """One sweep over the grid's texels (the shader also computes the unused ones, which nothing reads)."""
     aspect = width / height
+    pitch = pitch_used(width, height, pitch)
     rows, cols = grid_dim(width, height, pitch)
     _, _, ix, iy = g.grid(rows, cols)
     cx, cy = centers(ix, iy, pitch)
     axis = line_axis(_tensor_at(tensor, cx, cy, aspect), fallback_angle, coh_floor)
-    own = _state_at(state, ix, iy, rows, cols)
+    own = _state_at(state, ix, iy)
     k = TWOPI / F32(pitch)
-    out = np.zeros((rows, cols, 4), F32)
+    full = np.zeros((STATE_ROWS, STATE_COLS, 4), F32)
+    out = full[:rows, :cols]
     out[..., 3] = axis
     # the axis is modulo pi: if the stored normal now points the other way, its phase is the conjugate
     flip = np.where(np.cos(axis - own[..., 3]) < 0, F32(-1.0), F32(1.0))
@@ -104,7 +113,7 @@ def align(state, tensor, width, height, pitch, offsets=OFFSETS, fallback_angle=4
                 inside = ((jx >= 0) & (jx < cols) & (jy >= 0) & (jy < rows)).astype(F32)
                 ox, oy = centers(jx, jy, pitch)
                 inside = inside * np.exp(0 - ((cx - ox) ** 2 + (cy - oy) ** 2) / F32((ALIGN_SIGMA * pitch) ** 2))
-                near.append((inside, (ox, oy), _state_at(state, jx, jy, rows, cols)))
+                near.append((inside, (ox, oy), _state_at(state, jx, jy)))
     for p, offset in enumerate(offsets):
         nx, ny = _normal(axis, offset)
         phi = flip * own[..., p]
@@ -116,7 +125,7 @@ def align(state, tensor, width, height, pitch, offsets=OFFSETS, fallback_angle=4
             re = re + inside * np.cos(there)
             im = im + inside * s * np.sin(there)
         out[..., p] = np.arctan2(im, re + F32(1e-7))
-    return out
+    return full
 
 
 def draw(state, tensor, tone, pitch, offsets=OFFSETS, fallback_angle=45.0, coh_floor=0.1, bypass=0.0, parts=False):
@@ -125,6 +134,7 @@ def draw(state, tensor, tone, pitch, offsets=OFFSETS, fallback_angle=45.0, coh_f
     if bypass >= 0.5:
         return tone.copy()
     aspect = w / h
+    pitch = pitch_used(w, h, pitch)
     rows, cols = grid_dim(w, h, pitch)
     nxn, nyn, _, _ = g.grid(h, w)
     x, y = nxn * F32(aspect), nyn
@@ -139,7 +149,7 @@ def draw(state, tensor, tone, pitch, offsets=OFFSETS, fallback_angle=45.0, coh_f
             cx, cy = centers(jx, jy, pitch)
             ex, ey = x - cx, y - cy
             weight = inside * np.exp(0 - (ex * ex + ey * ey) / F32(pitch * pitch))
-            cells.append((weight, ex, ey, _state_at(state, jx, jy, rows, cols)))
+            cells.append((weight, ex, ey, _state_at(state, jx, jy)))
     out = np.zeros((h, w, 4), F32)
     phases = np.zeros((h, w, 3), F32)
     aa = F32(1.0 / (pitch * h))  # one texel, in pitches
@@ -166,7 +176,7 @@ def draw(state, tensor, tone, pitch, offsets=OFFSETS, fallback_angle=45.0, coh_f
 
 def settle(tensor, width, height, pitch, sweeps, state=None, **kw):
     if state is None:
-        state = np.zeros(grid_dim(width, height, pitch) + (4,), F32)
+        state = np.zeros((STATE_ROWS, STATE_COLS, 4), F32)
     for _ in range(sweeps):
         state = align(state, tensor, width, height, pitch, **kw)
     return state
