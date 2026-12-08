@@ -19,6 +19,6 @@
     "`view` shows the output, the added force alone, or the input.",
     "The source picker chooses the vecfield. A uniform field gets no force."
   ],
-  "status": "proposed",
+  "status": "seen",
   "reference": "f_vf_vorticity"
 }
