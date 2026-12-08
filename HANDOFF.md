@@ -4,7 +4,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
-- **Notebook mirrors:** `grain` done (T023), `vf_vorticity` done (T024); `vf_prism` done (T025); `stipple` done (T026); `weave` done (T027); `vf_seeds` awaits Matt's look (T028); next masonry.
+- **Notebook mirrors:** `grain` done (T023), `vf_vorticity` done (T024); `vf_prism` done (T025); `stipple` done (T026); `weave` done (T027); `vf_seeds` done (T028); next masonry.
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.
 - **Preflight:** T021 waits for Matt's go.
 - **UI roles spike:** J2 sheets (T011) are Matt's.
