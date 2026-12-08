@@ -1,0 +1,24 @@
+{
+  "id": "vf_vorticity",
+  "title": "f_vf_vorticity: sharpen the swirls in a vecfield (NumPy mirror)",
+  "module": "f_vf_vorticity",
+  "class": "P",
+  "adapter": "vf_vorticity.py",
+  "size": 128,
+  "params": {
+    "confinement": {"label": "confinement", "default": 0.1, "min": 0, "max": 1, "step": 0.005},
+    "step_n": {"label": "step N", "default": 64, "min": 16, "max": 256, "step": 1},
+    "view": {"label": "view", "type": "choice", "options": ["output", "force only", "input"], "default": "output"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "vecfield", "sources": ["swirl", "shear", "uniform", "curlnoise", "moving"], "default": "swirl"},
+  "blurb": "Adds a force to a vecfield that tightens its swirls. Color is direction, brightness is strength.",
+  "controls": [
+    "`confinement` sets the strength of the added force.",
+    "`step N` measures the swirl over steps of 1/N: lower is broader and smoother.",
+    "`view` shows the output, the added force alone, or the input.",
+    "The source picker chooses the vecfield. A uniform field gets no force."
+  ],
+  "status": "proposed",
+  "reference": "f_vf_vorticity"
+}
