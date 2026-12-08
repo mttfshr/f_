@@ -100,6 +100,18 @@ def spacing(img, along, pitch):
     return float(g.mean()), float(g.std() / g.mean()), len(g)
 
 
+def _run_center(v):
+    """Middle index of the inked run nearest the window's center (a median over two runs falls between them)."""
+    on = np.where(v)[0]
+    i = int(on[np.argmin(np.abs(on - len(v) // 2))])
+    lo, hi = i, i
+    while lo > 0 and v[lo - 1]:
+        lo -= 1
+    while hi < len(v) - 1 and v[hi + 1]:
+        hi += 1
+    return (lo + hi) // 2
+
+
 def continuity(img, along, pitch, length=8.0):
     """SC-004: from inked line centers, follow the axis for `length` pitches and take the longest un-inked run.
     Returns (median, 95th percentile) of that run, in pitches."""
@@ -115,7 +127,7 @@ def continuity(img, along, pitch, length=8.0):
     keep = inked.any(axis=0)
     if not keep.any():
         return float(length), float(length)
-    pick = [int(np.median(np.where(inked[:, i])[0])) for i in np.where(keep)[0]]
+    pick = [_run_center(inked[:, i]) for i in np.where(keep)[0]]
     x0 = cx[pick, np.where(keep)[0]]
     y0 = cy[pick, np.where(keep)[0]]
     xs, ys, ok = _march(along, x0, y0, 0.0, int(length * pitch / ds), ds)

@@ -45,6 +45,13 @@ def test_ideal_lines_measure_as_ideal():
         check(name + " gap", mt.continuity(img, along, P)[1], 0.1)
 
 
+def test_gap_is_zero_at_any_phase():
+    along = f.axis("F1_45", *f.coords(N))
+    for k in range(8):
+        img = _ideal("F1_45", (0, k / 8 * P * np.sqrt(2)))
+        check(f"phase {k}/8 gap", mt.continuity(img, along, P)[1], 0.1)
+
+
 def test_faults_are_caught():
     along = f.axis("F1_0", *f.coords(N))
     x, y = f.coords(N)

@@ -5,7 +5,7 @@
 ### In progress (one line each: where it stopped, next step)
 
 - **Notebook mirrors:** every image module has one (T023 to T030); all `seen`. Audio and control cells would need a new cell type (undecided).
-- **`f_engrave` spike** (`.specify/f_engrave/tasks.md`): harness done (T007 to T009); next the candidates T010 to T014 (D from memory unless Matt lets us fetch the paper), then the report T015.
+- **`f_engrave` spike** (`.specify/f_engrave/tasks.md`): harness done (T007 to T009), candidate D done from the paper (T013); next candidates A, B, C, E (T010 to T012, T014), then the report T015.
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.
 - **Preflight:** T021 waits for Matt's go.
 - **UI roles spike:** J2 sheets (T011) are Matt's.
