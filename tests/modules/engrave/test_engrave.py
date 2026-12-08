@@ -15,7 +15,7 @@ import metrics as mt  # noqa: E402
 
 N, P = 384, 0.03
 F32 = np.float32
-PLAIN = dict(pitch=P, mix=0.0, cross=0.0, outline=0.0, bend=0.0)
+PLAIN = dict(pitch=P, mix=0.0, cross=0.0, outline=0.0, bend=0.0, length=3.0)
 
 
 def ok(label, cond):
@@ -78,6 +78,32 @@ def test_length_breaks_the_lines():
     flick = mt.continuity(m.render(flat(0.5), **dict(PLAIN, length=0.0))[1], along, P)[0]
     print(f"  median gap: unbroken {long_:.2f}, flicks {flick:.2f} pitches")
     ok("flicks have gaps", flick > long_ + 0.2)
+
+
+def test_length_past_one_lengthens_mixed_marks_too():
+    along = np.full((N, N), np.radians(m.ANGLES[2]))
+    mean = [float(m.render(flat(0.5), **dict(PLAIN, mix=1.0, length=v))[1].mean()) for v in (0.0, 1.0, 3.0)]
+    print(f"  ink at length 0, 1, 3: {mean[0]:.3f} {mean[1]:.3f} {mean[2]:.3f}")
+    ok("longer is more joined", mean[0] < mean[1] < mean[2])
+
+
+def test_eight_areas_are_distinct_and_keep_their_angles():
+    got = m.levels_of(np.linspace(0, 1, 1000, dtype=F32), 8)
+    ok("eight levels", sorted(set(got.tolist())) == list(range(8)))
+    lum = 0.52  # level 4 of 8
+    ink = m.render(flat(lum), **dict(PLAIN, areas=8))[1]
+    k = int(m.levels_of(np.array([lum], F32), 8)[0])
+    check("angle deg", mt.angle_error(ink, np.full((N, N), np.radians(m.ANGLES8[k])), P)[0], 7.0)
+
+
+def test_vecfield_steers_the_lines_where_it_has_strength():
+    vec = flat(0.5)
+    vec[..., 1] = 1.0  # pointing down: vertical lines
+    up = np.full((N, N), np.pi / 2)
+    check("along the vectors", mt.angle_error(m.render(flat(0.5), vec=vec, **PLAIN)[1], up, P)[0], 7.0)
+    none = m.render(flat(0.5), **PLAIN)[1]
+    ok("zero vectors change nothing", np.array_equal(none, m.render(flat(0.5), vec=flat(0.5), **PLAIN)[1]))
+    ok("amount 0 changes nothing", np.array_equal(none, m.render(flat(0.5), vec=vec, field_amt=0.0, **PLAIN)[1]))
 
 
 def test_hairline_and_swell_set_the_width():

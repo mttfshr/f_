@@ -12,7 +12,7 @@ hash01(ix, iy, k) {
 finite(x) { return switch(abs(x) < 1e30, x, 0.0); }
 
 // one neighbor's wave read at this kernel's center
-wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {
+wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch) {
     inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);
     ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;
     ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;
@@ -34,7 +34,7 @@ wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {
     mx = cos(q);
     my = sin(q);
     s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);
-    ph = twopi / (p * 9.0) * (mx * ex + my * ey) + nearest(in2, uv).y;
+    ph = twopi / (p * (9.0 * stretch)) * (mx * ex + my * ey) + nearest(in2, uv).y;
     re1 = wt * cos(ph);
     im1 = wt * s * sin(ph);
 
@@ -49,6 +49,7 @@ wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {
 }
 
 Param pitch(0.0095);
+Param stroke_len(1.0);
 Param width(640.0);
 Param height(480.0);
 
@@ -57,6 +58,7 @@ aspect = width / max(height, 1.0);
 p = max(max(pitch, 1.0 / 180.0), aspect / 320.0);
 cols = ceil(aspect / p - 0.0001);
 rows = ceil(1.0 / p - 0.0001);
+stretch = max(stroke_len, 1.0);
 
 ix = floor(norm.x * 320.0);
 iy = floor(norm.y * 180.0);
@@ -83,21 +85,21 @@ i1 = 0.3 * sin(flip * finite(nearest(in2, norm).y));
 r2 = 0.3 * cos(flip * finite(nearest(in2, norm).z));
 i2 = 0.3 * sin(flip * finite(nearest(in2, norm).z));
 
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
 
 out1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), level * 8.0 + axis + 4.0);

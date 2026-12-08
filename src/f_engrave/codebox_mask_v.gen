@@ -1,12 +1,14 @@
-// f_engrave -- the four level masks, blurred, vertical pass (19 taps). Mirror: tests/modules/engrave/engrave_mirror.py
-total = vec(0.0, 0.0, 0.0, 0.0);
+// f_engrave -- the eight level masks (levels 0-3 on out1, 4-7 on out2), blurred, vertical pass (19 taps). Mirror: tests/modules/engrave/engrave_mirror.py
+low = vec(0.0, 0.0, 0.0, 0.0);
+high = vec(0.0, 0.0, 0.0, 0.0);
 norm_sum = 0.0;
 for (i = -9; i <= 9; i += 1) {
     wt = exp(-0.5 * (i / 3.6) * (i / 3.6));
     off = i * 0.02 / 3.6;
     uv = vec(norm.x, clamp(norm.y + off, 0.0028, 0.9972));
-    tap = sample(in1, uv);
-    total += tap * wt;
+    low += sample(in1, uv) * wt;
+    high += sample(in2, uv) * wt;
     norm_sum += wt;
 }
-out1 = total / norm_sum;
+out1 = low / norm_sum;
+out2 = high / norm_sum;

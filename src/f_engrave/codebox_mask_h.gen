@@ -1,24 +1,33 @@
-// f_engrave -- the four level masks, blurred, horizontal pass (19 taps). Mirror: tests/modules/engrave/engrave_mirror.py
-// tone level 0..n-1 (the area a pixel belongs to)
-cut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }
-cut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }
-cut3(n) { return switch(n < 3.5, 9.0, 0.66); }
-level_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }
+// f_engrave -- the eight level masks (levels 0-3 on out1, 4-7 on out2), blurred, horizontal pass (19 taps). Mirror: tests/modules/engrave/engrave_mirror.py
+// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused
+cut(i, n) {
+    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);
+    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));
+    three = switch(i < 1.5, 0.30, 0.55);
+    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));
+    return switch(i < n - 0.5, c, 9.0);
+}
+level_of(lum, n) {
+    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))
+        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));
+}
 
 Param areas(4.0);
 Param width(640.0);
 Param height(480.0);
 aspect = width / max(height, 1.0);
-n = clamp(floor(areas + 0.5), 2.0, 4.0);
-total = vec(0.0, 0.0, 0.0, 0.0);
+n = clamp(floor(areas + 0.5), 2.0, 8.0);
+low = vec(0.0, 0.0, 0.0, 0.0);
+high = vec(0.0, 0.0, 0.0, 0.0);
 norm_sum = 0.0;
 for (i = -9; i <= 9; i += 1) {
     wt = exp(-0.5 * (i / 3.6) * (i / 3.6));
     off = i * 0.02 / 3.6;
     uv = vec(clamp(norm.x + off / aspect, 0.0016, 0.9984), clamp(norm.y, 0.0028, 0.9972));
     lv = level_of(sample(in1, uv).x, n);
-    tap = vec(lv == 0.0, lv == 1.0, lv == 2.0, lv == 3.0);
-    total += tap * wt;
+    low += vec(lv == 0.0, lv == 1.0, lv == 2.0, lv == 3.0) * wt;
+    high += vec(lv == 4.0, lv == 5.0, lv == 6.0, lv == 7.0) * wt;
     norm_sum += wt;
 }
-out1 = total / norm_sum;
+out1 = low / norm_sum;
+out2 = high / norm_sum;

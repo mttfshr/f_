@@ -9,14 +9,21 @@ wrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }
 hash01(ix, iy, k) {
     return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;
 }
-// tone level 0..n-1 (the area a pixel belongs to)
-cut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }
-cut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }
-cut3(n) { return switch(n < 3.5, 9.0, 0.66); }
-level_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }
+// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused
+cut(i, n) {
+    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);
+    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));
+    three = switch(i < 1.5, 0.30, 0.55);
+    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));
+    return switch(i < n - 0.5, c, 9.0);
+}
+level_of(lum, n) {
+    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))
+        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));
+}
 
 // one kernel's weighted wave at this pixel
-wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {
+wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch) {
     inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);
     ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;
     ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;
@@ -38,7 +45,7 @@ wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {
     mx = cos(q);
     my = sin(q);
     s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);
-    ph = twopi / (p * 9.0) * (mx * ex + my * ey) + nearest(in1, uv).y;
+    ph = twopi / (p * (9.0 * stretch)) * (mx * ex + my * ey) + nearest(in1, uv).y;
     re1 = wt * cos(ph);
     im1 = wt * s * sin(ph);
 
@@ -53,6 +60,7 @@ wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y) {
 }
 
 Param pitch(0.0095);
+Param stroke_len(1.0);
 Param areas(4.0);
 Param width(640.0);
 Param height(480.0);
@@ -62,7 +70,8 @@ aspect = width / max(height, 1.0);
 p = max(max(pitch, 1.0 / 180.0), aspect / 320.0);
 cols = ceil(aspect / p - 0.0001);
 rows = ceil(1.0 / p - 0.0001);
-n = clamp(floor(areas + 0.5), 2.0, 4.0);
+stretch = max(stroke_len, 1.0);
+n = clamp(floor(areas + 0.5), 2.0, 8.0);
 x = norm.x * aspect;
 y = norm.y;
 col = floor(x / p);
@@ -77,23 +86,23 @@ a2x = cos(axis + halfpi + 62.0 * DEGTORAD);
 a2y = sin(axis + halfpi + 62.0 * DEGTORAD);
 r0 = 0.0; i0 = 0.0; r1 = 0.0; i1 = 0.0; r2 = 0.0; i2 = 0.0;
 
-c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
 
 out1 = vec(atan2(i0, r0 + 0.0000001) / twopi, atan2(i1, r1 + 0.0000001) / twopi, atan2(i2, r2 + 0.0000001) / twopi, 1.0);

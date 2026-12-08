@@ -11,11 +11,18 @@ hash01(ix, iy, k) {
     return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;
 }
 finite(x) { return switch(abs(x) < 1e30, x, 0.0); }
-// tone level 0..n-1 (the area a pixel belongs to)
-cut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }
-cut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }
-cut3(n) { return switch(n < 3.5, 9.0, 0.66); }
-level_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }
+// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused
+cut(i, n) {
+    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);
+    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));
+    three = switch(i < 1.5, 0.30, 0.55);
+    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));
+    return switch(i < n - 0.5, c, 9.0);
+}
+level_of(lum, n) {
+    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))
+        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));
+}
 
 vnoise(x, y, k) {
     ix = floor(x);
@@ -60,7 +67,7 @@ Param bypass_gate(0.0);
 
 aspect = width / max(height, 1.0);
 p = max(max(pitch, 1.0 / 180.0), aspect / 320.0);
-n = clamp(floor(areas + 0.5), 2.0, 4.0);
+n = clamp(floor(areas + 0.5), 2.0, 8.0);
 x = norm.x * aspect;
 y = norm.y;
 lum = lum_at(norm.x, norm.y);
@@ -79,13 +86,15 @@ away = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.
 stagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);
 wide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);
 
-count = max(floor(pow(3.0, 1.0 - stroke_len) * switch(stroke_len > 0.5, 1.0, 1.4) + 0.5), 1.0);
-broken = stroke(wide * seg(count, 0.8 + 0.18 * stroke_len, along, stagger), away, aa);
-single = switch(stroke_len >= 0.99, stroke(wide, away, aa), broken);
-dots = stroke(0.42 * seg(6.0, 0.55, along, stagger), away, aa);
-dashes = stroke((0.2 + 0.5 * dark) * seg(3.0, 0.8, along, stagger), away, aa);
-lines = stroke(wide * seg(1.0, 0.96, along, stagger), away, aa);
-mixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, lines)));
+// below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken
+pieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);
+whole = stroke_len >= 2.99;
+solid = stroke(wide, away, aa);
+single = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));
+long_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));
+dots = stroke(0.42 * seg(6.0 * pieces, 0.55, along, stagger), away, aa);
+dashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);
+mixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));
 ink = mix(single, mixed, marks);
 
 caa = 1.0 / (p * 1.5 * height);
@@ -98,7 +107,8 @@ dv = 1.0 / height;
 gx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;
 gy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;
 slope = sqrt(gx * gx + gy * gy);
-gap = min(abs(lum - cut1(n)), min(abs(lum - cut2(n)), abs(lum - cut3(n))));
+gap = min(min(min(abs(lum - cut(1.0, n)), abs(lum - cut(2.0, n))), min(abs(lum - cut(3.0, n)), abs(lum - cut(4.0, n)))),
+          min(min(abs(lum - cut(5.0, n)), abs(lum - cut(6.0, n))), abs(lum - cut(7.0, n))));
 edge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);
 ink = max(ink, edge * outline);
 

@@ -4,7 +4,7 @@
 #
 # CHAIN:  pre_h -> pre_v -> mask_h -> mask_v -> field -> align -> hold -> phase -> draw
 #   pre    blurred luminance, 640 x 360 (cuts the tone levels; also the tone)
-#   mask   the four level masks, blurred, 320 x 180 (their gradient bends the lines around an area)
+#   mask   the eight level masks (two textures), blurred, 320 x 180 (their gradient bends the lines around an area)
 #   field  line axis and level per texel, 640 x 360
 #   align  (primary) a FIXED 320 x 180 float32 state texture, one texel per line kernel; one sweep per frame,
 #          fed back through hold.
@@ -12,6 +12,7 @@
 #   draw   render size: dots, dashes, lines, cross set, outline -> print and ink mask
 #
 # Inlet 0 is the picture. Unconnected, the output is black.
+# Inlet 1 is an optional vecfield that steers the lines; unconnected, it does nothing (src_vec gate).
 # BYPASS: param, on draw only: the picture passes through; the chain keeps running underneath.
 #
 # Panel (parameters-and-ui "Widget roles and panel layout"): Pitch and Length are primary (dials); Angle is a
@@ -54,9 +55,9 @@ patcher = {
     "pix_chain": [
         _stage("pre_h", 1, (640, 360)),
         _stage("pre_v", 1, (640, 360)),
-        _stage("mask_h", 1, (320, 180)),
-        _stage("mask_v", 1, (320, 180)),
-        _stage("field", 2, (640, 360)),
+        _stage("mask_h", 1, (320, 180), n_outlets=2),
+        _stage("mask_v", 2, (320, 180), n_outlets=2),
+        _stage("field", 4, (640, 360)),
         _stage("align", 2, (320, 180), primary=True),
         _stage("hold", 1, (320, 180)),
         _stage("phase", 3, (256, 256)),
@@ -66,10 +67,12 @@ patcher = {
     "pix_wires": [
         ["pre_h",  0, "pre_v",  0],
         ["pre_v",  0, "mask_h", 0],
-        ["pre_v",  0, "field",  1],
+        ["pre_v",  0, "field",  2],
         ["pre_v",  0, "phase",  2],
         ["pre_v",  0, "draw",   2],
         ["mask_h", 0, "mask_v", 0],
+        ["mask_h", 1, "mask_v", 1],
+        ["mask_v", 1, "field",  1],
         ["mask_v", 0, "field",  0],
         ["field",  0, "align",  0],
         ["field",  0, "phase",  1],
@@ -82,6 +85,11 @@ patcher = {
 
     "inlet_fanout": {"texture": [["pre_h", 0], ["draw", 3]], "state": ["draw"], "state_param": "src_picture"},
 
+    "mod_inlets": [
+        {"type": "vec", "label": "vecfield: lines run along it", "vs_instate": True, "state_param": "src_vec",
+         "fanout": [["field", 3]], "state_nodes": ["field"]},
+    ],
+
     "outlets": [
         {"comment": "print", "color": [0.55, 0.55, 0.55, 1.0],
          "hint": "Dark ink on warm paper. float32, 0 to 1."},
@@ -93,19 +101,21 @@ patcher = {
     "params": [
         _p("pitch", "Pitch", 0.006, 0.05, 0.0095, ["align", "phase", "draw"],
            "Line spacing in frame heights. The lines take a few seconds to settle after a change.", numbox=False),
-        _p("stroke_len", "Length", 0.0, 1.0, 1.0, ["draw"],
-           "1 = unbroken lines, lower = shorter strokes, 0 = short flicks. Heard fully with Marks at 0.",
+        _p("stroke_len", "Length", 0.0, 3.0, 1.0, ["align", "phase", "draw"],
+           "Length of all marks: 0 = short flicks, 1 = medium, 3 = long, unbroken lines.",
            numbox=False),
         _p("line_angle", "Angle", -180.0, 180.0, 0.0, ["field"],
            "Turns the line directions of all areas, in degrees.", numbox=False),
         _p("marks", "Marks", 0.0, 1.0, 1.0, ["draw"],
            "Mix of marks by tone: dots in the lights, dashes in the middle, lines in the darks. 0 = one kind."),
-        _p("areas", "Areas", 2.0, 4.0, 4.0, ["mask_h", "field", "phase", "draw"],
-           "Number of tone levels the picture is cut into (2 to 4). Each has its own line direction."),
+        _p("areas", "Areas", 2.0, 8.0, 4.0, ["mask_h", "field", "phase", "draw"],
+           "Number of tone levels the picture is cut into (2 to 8). Each has its own line direction."),
         _p("soften", "Soften", 0.002, 0.03, 0.005, ["pre_h", "pre_v"],
            "Blur before the areas are cut, in frame heights. Higher = larger, simpler areas."),
         _p("bend", "Bend", 0.0, 2.0, 0.8, ["field"],
            "How much the lines bend to follow the shape of their area."),
+        _p("field_amt", "Field", 0.0, 1.0, 1.0, ["field"],
+           "How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected."),
         _p("outline", "Outline", 0.0, 1.0, 0.9, ["draw"],
            "Thin line around each area. 0 removes it."),
         _p("swell", "Swell", 0.5, 3.0, 1.6, ["draw"],
@@ -115,6 +125,7 @@ patcher = {
         _p("cross_hatch", "Cross", 0.0, 1.0, 1.0, ["draw"],
            "Second set of lines across the darkest tones."),
         {"name": "src_picture", "type": "internal"},
+        {"name": "src_vec", "type": "internal"},
         {"name": "width", "type": "internal"},
         {"name": "height", "type": "internal"},
         {"name": "bypass", "type": "bypass"},

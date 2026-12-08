@@ -1,10 +1,10 @@
 """engrave_mirror.py -- NumPy mirror of the f_engrave shaders, revision 2 (area-defined engraving), float32.
 
-The picture is the only input. It is cut into up to four tone levels (the areas); each area has its own line direction
+The picture (and optionally a vecfield) comes in. The picture is cut into up to eight tone levels (the areas); each area has its own line direction
 and its own line system (kernels only agree with kernels of their own level), so lines stop at area edges.
 
   pre_h, pre_v   blurred luminance, 640 x 360 (cuts the levels; also the tone)
-  mask_h, mask_v the four level masks, blurred, 320 x 180 (their gradient bends the lines around an area)
+  mask_h, mask_v the eight level masks (two textures), blurred, 320 x 180 (their gradient bends the lines around an area)
   field          per texel (640 x 360): line axis, level
   align          one texel per kernel in a fixed 320 x 180 state; R, G, B = phase across / along / cross;
                  A = level * 8 + axis + 4. One sweep per frame, fed back.
@@ -20,13 +20,16 @@ PI, TWOPI = F32(np.pi), F32(2 * np.pi)
 PRE_DIM, MASK_DIM, FIELD_DIM, STATE_DIM = (360, 640), (180, 320), (360, 640), (180, 320)
 PITCHES = (1.0, 9.0, 1.5)  # across, along, cross, in line pitches
 OFFSETS = (0.0, 90.0, 62.0)
-ANGLES = (62.0, 18.0, 128.0, 0.0)  # line direction per level, darkest first; the lightest used level is horizontal
-CUTS = {2: (0.45, 9.0, 9.0), 3: (0.30, 0.55, 9.0), 4: (0.22, 0.45, 0.66)}
+# line direction per level, darkest first; the lightest used level is horizontal
+ANGLES = (62.0, 18.0, 128.0, 0.0)  # up to 4 areas
+ANGLES8 = (62.0, 150.0, 18.0, 105.0, 45.0, 128.0, 80.0, 0.0)  # 5 to 8
+CUTS = {2: (0.45,), 3: (0.30, 0.55), 4: (0.22, 0.45, 0.66)}
+CUTS.update({n: tuple(0.16 + 0.6 * i / (n - 2) for i in range(n - 1)) for n in range(5, 9)})
 MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, bypass=0.0)
 
 
 def finite(a):
@@ -65,8 +68,7 @@ def _rgba(*planes):
 
 
 def levels_of(lum, areas):
-    c1, c2, c3 = CUTS[areas]
-    return (lum > F32(c1)).astype(F32) + (lum > F32(c2)).astype(F32) + (lum > F32(c3)).astype(F32)
+    return sum((lum > F32(c)).astype(F32) for c in CUTS[areas])
 
 
 def pre_blur(tex, aspect, sigma, axis, luma):
@@ -93,12 +95,12 @@ def mask_blur(tex, aspect, areas, axis, first):
         s = _clamped(tex, u + step / F32(aspect), v) if axis == 0 else _clamped(tex, u, v + step)
         if first:
             lv = levels_of(s[..., 0], areas)
-            s = _rgba(*[(lv == k).astype(F32) for k in range(4)])
+            s = _rgba(*[(lv == k).astype(F32) for k in range(8)])
         total, norm = total + w * s, norm + w
     return (total / norm).astype(F32)
 
 
-def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend):
+def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_amt=1.0):
     u, v, _, _ = g.grid(*FIELD_DIM)
     lv = levels_of(_clamped(lum_tex, u, v)[..., 0], areas)
     k = lv.astype(int)
@@ -109,21 +111,29 @@ def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend):
 
     gx = (own(u + d / F32(aspect), v) - own(u - d / F32(aspect), v)) / (2 * d)
     gy = (own(u, v + d) - own(u, v - d)) / (2 * d)
-    a = np.radians(np.array(ANGLES, F32))[np.clip(k + 4 - areas, 0, 3)] + F32(np.radians(angle)) + PI / 2
+    table = ANGLES if areas <= 4 else ANGLES8
+    a = np.radians(np.array(table, F32))[np.clip(k + len(table) - areas, 0, len(table) - 1)] + F32(np.radians(angle)) + PI / 2
     scale = F32(bend * MASK_SIGMA * 2.5)
     nx, ny = np.cos(a) + scale * gx, np.sin(a) + scale * gy
     theta = np.arctan2(ny, nx + F32(1e-7)) - PI / 2
-    axis = F32(0.5) * np.arctan2(np.sin(2 * theta), np.cos(2 * theta) + F32(1e-7))
+    c2, s2 = np.cos(2 * theta), np.sin(2 * theta)
+    if vec is not None:  # lines run along the vectors, as strongly as the vector is long
+        s = finite(_clamped(vec, u, v))
+        vx, vy = (s[..., 0] - F32(0.5)) * 2, (s[..., 1] - F32(0.5)) * 2
+        wt = F32(field_amt) * np.clip(np.sqrt(vx * vx + vy * vy) * 4, 0, 1)
+        phi = np.arctan2(vy, vx + F32(1e-7)) + F32(np.radians(angle))
+        c2, s2 = c2 + (np.cos(2 * phi) - c2) * wt, s2 + (np.sin(2 * phi) - s2) * wt
+    axis = F32(0.5) * np.arctan2(s2, c2 + F32(1e-7))
     return _rgba(axis, lv, F32(0.0), F32(1.0))
 
 
-def prepare(picture, pitch, angle, bend, areas, smooth, **_):
+def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, vec=None, **_):
     """Everything before the feedback loop: (blurred luminance, field)."""
     h, w = picture.shape[:2]
     aspect = w / h
     lum = pre_blur(pre_blur(picture, aspect, smooth, 0, True), aspect, smooth, 1, False)
     mask = mask_blur(mask_blur(lum, aspect, areas, 0, True), aspect, areas, 1, False)
-    return lum, field_stage(lum, mask, aspect, areas, angle, bend)
+    return lum, field_stage(lum, mask, aspect, areas, angle, bend, vec, field_amt)
 
 
 def pitch_used(aspect, pitch):
@@ -154,7 +164,12 @@ def _normal(axis, offset):
     return np.cos(a), np.sin(a)
 
 
-def align(state, field, width, height, pitch):
+def pitches(length):
+    """Across, along, cross periods in line pitches; length above 1 stretches the along period."""
+    return (PITCHES[0], PITCHES[1] * max(length, 1.0), PITCHES[2])
+
+
+def align(state, field, width, height, pitch, length=1.0):
     aspect = width / height
     p = pitch_used(aspect, pitch)
     rows, cols = grid_dim(width, height, pitch)
@@ -179,7 +194,7 @@ def align(state, field, width, height, pitch):
     full = np.zeros(STATE_DIM + (4,), F32)
     out = full[:rows, :cols]
     out[..., 3] = level * F32(8.0) + axis + F32(4.0)
-    for c, (mult, offset) in enumerate(zip(PITCHES, OFFSETS)):
+    for c, (mult, offset) in enumerate(zip(pitches(length), OFFSETS)):
         k = TWOPI / F32(p * mult)
         nx, ny = _normal(axis, offset)
         phi = flip * own[..., c]
@@ -193,11 +208,11 @@ def align(state, field, width, height, pitch):
     return full
 
 
-def settle(field, width, height, pitch, sweeps, state=None):
+def settle(field, width, height, pitch, sweeps, state=None, length=1.0):
     if state is None:
         state = np.zeros(STATE_DIM + (4,), F32)
     for _ in range(sweeps):
-        state = align(state, field, width, height, pitch)
+        state = align(state, field, width, height, pitch, length)
     return state
 
 
@@ -227,7 +242,7 @@ def draw(state, field, lum_tex, picture, live=1.0, **params):
             lv, ax = _decode(st[..., 3])
             wt = inside * np.exp(0 - (ex * ex + ey * ey) / F32(p * p))
             wt = wt * np.where(lv == level, F32(1.0), F32(0.02))
-            for c, (mult, offset) in enumerate(zip(PITCHES, OFFSETS)):
+            for c, (mult, offset) in enumerate(zip(pitches(q["length"]), OFFSETS)):
                 nx, ny = _normal(axis, offset)
                 mx, my = _normal(ax, offset)
                 s = np.where(nx * mx + ny * my < 0, F32(-1.0), F32(1.0))
@@ -253,15 +268,14 @@ def draw(state, field, lum_tex, picture, live=1.0, **params):
         return np.sqrt(np.clip(1 - (d / F32(duty * 0.5)) ** 2, 0, 1))
 
     length = q["length"]
-    if length >= 0.99:
-        single = stroke(width)
-    else:
-        n = max(int(np.floor(3.0 ** (1 - length) * (1.0 if length > 0.5 else 1.4) + 0.5)), 1)
-        single = stroke(width * seg(n, 0.8 + 0.18 * length))
+    # below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken
+    pieces = int(np.floor(1.0 / max(length, 0.2) + 0.5)) if length < 1 else 1
+    whole = length >= 2.99
+    single = stroke(width) if whole else stroke(width * seg(pieces, 0.8 + 0.16 * min(length, 1.0)))
+    long_line = stroke(width) if whole else stroke(width * seg(pieces, 0.96))
     mixed = np.where(t < 0.10, F32(0.0),
-                     np.where(t < 0.28, stroke(F32(0.42) * seg(6, 0.55)),
-                              np.where(t < 0.48, stroke((F32(0.2) + F32(0.5) * t) * seg(3, 0.8)),
-                                       stroke(width * seg(1, 0.96)))))
+                     np.where(t < 0.28, stroke(F32(0.42) * seg(6 * pieces, 0.55)),
+                              np.where(t < 0.48, stroke((F32(0.2) + F32(0.5) * t) * seg(3 * pieces, 0.8)), long_line)))
     ink = single + (mixed - single) * F32(q["mix"])
     caa = F32(1.0 / (p * PITCHES[2] * h))
     crossed = np.clip((np.maximum(t - F32(0.74), 0) * F32(0.8) - np.abs(cross)) / caa + F32(0.5), 0, 1) * (t > 0.755)
@@ -271,8 +285,7 @@ def draw(state, field, lum_tex, picture, live=1.0, **params):
     gx = (_clamped(lum_tex, u + du, v)[..., 0] - _clamped(lum_tex, u - du, v)[..., 0]) * F32(0.5)
     gy = (_clamped(lum_tex, u, v + dv)[..., 0] - _clamped(lum_tex, u, v - dv)[..., 0]) * F32(0.5)
     slope = np.sqrt(gx * gx + gy * gy)
-    c1, c2, c3 = CUTS[int(q["areas"])]
-    gap = np.minimum(np.abs(lum - F32(c1)), np.minimum(np.abs(lum - F32(c2)), np.abs(lum - F32(c3))))
+    gap = np.min([np.abs(lum - F32(c)) for c in CUTS[int(q["areas"])]], axis=0)
     line = np.clip(F32(1.5) - gap / np.maximum(slope, F32(1e-6)), 0, 1) * np.clip(slope * F32(h) / F32(8.0) - 0.5, 0, 1)
     ink = np.maximum(ink, line * F32(q["outline"]))
     ink = (np.clip(ink, 0, 1) * F32(live)).astype(F32)
@@ -281,9 +294,9 @@ def draw(state, field, lum_tex, picture, live=1.0, **params):
     return _rgba(printed[..., 0], printed[..., 1], printed[..., 2], F32(1.0)), ink
 
 
-def render(picture, sweeps=60, **params):
+def render(picture, sweeps=60, vec=None, **params):
     q = dict(DEFAULTS, **params)
     h, w = picture.shape[:2]
-    lum, field = prepare(picture, **q)
-    state = settle(field, w, h, q["pitch"], sweeps)
+    lum, field = prepare(picture, vec=vec, **q)
+    state = settle(field, w, h, q["pitch"], sweeps, length=q["length"])
     return draw(state, field, lum, picture, **params) + (state, field, lum)

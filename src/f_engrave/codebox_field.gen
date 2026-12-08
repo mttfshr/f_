@@ -1,40 +1,67 @@
 // f_engrave -- line axis and level per texel. Mirror: tests/modules/engrave/engrave_mirror.py
-// in1: blurred level masks.  in2: blurred luminance.
-// tone level 0..n-1 (the area a pixel belongs to)
-cut1(n) { return switch(n < 2.5, 0.45, switch(n < 3.5, 0.30, 0.22)); }
-cut2(n) { return switch(n < 2.5, 9.0, switch(n < 3.5, 0.55, 0.45)); }
-cut3(n) { return switch(n < 3.5, 9.0, 0.66); }
-level_of(lum, n) { return (lum > cut1(n)) + (lum > cut2(n)) + (lum > cut3(n)); }
-
-// the mask of this pixel's own level
-own_mask(u, v, k0, k1, k2, k3) {
-    uv = vec(clamp(u, 0.0016, 0.9984), clamp(v, 0.0028, 0.9972));
-    return sample(in1, uv).x * k0 + sample(in1, uv).y * k1 + sample(in1, uv).z * k2 + sample(in1, uv).w * k3;
+// in1: blurred masks, levels 0-3.  in2: levels 4-7.  in3: blurred luminance.  in4: vecfield.
+// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused
+cut(i, n) {
+    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);
+    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));
+    three = switch(i < 1.5, 0.30, 0.55);
+    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));
+    return switch(i < n - 0.5, c, 9.0);
 }
+level_of(lum, n) {
+    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))
+        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));
+}
+
+// one channel of a mask texture, picked by a one-hot selector
+pick(r, gr, b, a, k0, k1, k2, k3) { return r * k0 + gr * k1 + b * k2 + a * k3; }
+// the mask of this pixel's own level
+own_mask(u, v, lv) {
+    uv = vec(clamp(u, 0.0016, 0.9984), clamp(v, 0.0028, 0.9972));
+    low = pick(sample(in1, uv).x, sample(in1, uv).y, sample(in1, uv).z, sample(in1, uv).w,
+               lv == 0.0, lv == 1.0, lv == 2.0, lv == 3.0);
+    high = pick(sample(in2, uv).x, sample(in2, uv).y, sample(in2, uv).z, sample(in2, uv).w,
+                lv == 4.0, lv == 5.0, lv == 6.0, lv == 7.0);
+    return low + high;
+}
+finite(x) { return switch(abs(x) < 1e30, x, 0.0); }
 
 Param areas(4.0);
 Param line_angle(0.0);
 Param bend(0.8);
+Param field_amt(1.0);
+Param src_vec(0.0);
 Param width(640.0);
 Param height(480.0);
 aspect = width / max(height, 1.0);
-n = clamp(floor(areas + 0.5), 2.0, 4.0);
-lv = level_of(sample(in2, norm).x, n);
-k0 = lv == 0.0;
-k1 = lv == 1.0;
-k2 = lv == 2.0;
-k3 = lv == 3.0;
+n = clamp(floor(areas + 0.5), 2.0, 8.0);
+lv = level_of(sample(in3, norm).x, n);
 d = 1.0 / 180.0;
-gx = (own_mask(norm.x + d / aspect, norm.y, k0, k1, k2, k3) - own_mask(norm.x - d / aspect, norm.y, k0, k1, k2, k3)) / (2.0 * d);
-gy = (own_mask(norm.x, norm.y + d, k0, k1, k2, k3) - own_mask(norm.x, norm.y - d, k0, k1, k2, k3)) / (2.0 * d);
+gx = (own_mask(norm.x + d / aspect, norm.y, lv) - own_mask(norm.x - d / aspect, norm.y, lv)) / (2.0 * d);
+gy = (own_mask(norm.x, norm.y + d, lv) - own_mask(norm.x, norm.y - d, lv)) / (2.0 * d);
 
 // line direction per level, darkest first; the lightest used level is horizontal
-idx = clamp(lv + 4.0 - n, 0.0, 3.0);
-base = switch(idx < 0.5, 62.0, switch(idx < 1.5, 18.0, switch(idx < 2.5, 128.0, 0.0)));
+idx4 = clamp(lv + 4.0 - n, 0.0, 3.0);
+base4 = switch(idx4 < 0.5, 62.0, switch(idx4 < 1.5, 18.0, switch(idx4 < 2.5, 128.0, 0.0)));
+idx8 = clamp(lv + 8.0 - n, 0.0, 7.0);
+dark_half = switch(idx8 < 0.5, 62.0, switch(idx8 < 1.5, 150.0, switch(idx8 < 2.5, 18.0, 105.0)));
+light_half = switch(idx8 < 4.5, 45.0, switch(idx8 < 5.5, 128.0, switch(idx8 < 6.5, 80.0, 0.0)));
+base = switch(n < 4.5, base4, switch(idx8 < 3.5, dark_half, light_half));
 a = (base + line_angle) * DEGTORAD + halfpi;
 amount = bend * 0.02 * 2.5;
 nx = cos(a) + amount * gx;
 ny = sin(a) + amount * gy;
 theta = atan2(ny, nx + 0.0000001) - halfpi;
-axis = 0.5 * atan2(sin(2.0 * theta), cos(2.0 * theta) + 0.0000001);
+c2 = cos(2.0 * theta);
+s2 = sin(2.0 * theta);
+
+// vecfield: lines run along the vectors, as strongly as the vector is long (nothing when unconnected)
+uv = vec(clamp(norm.x, 0.0016, 0.9984), clamp(norm.y, 0.0028, 0.9972));
+vx = (finite(sample(in4, uv).x) - 0.5) * 2.0;
+vy = (finite(sample(in4, uv).y) - 0.5) * 2.0;
+wt = field_amt * step(0.5, src_vec) * clamp(sqrt(vx * vx + vy * vy) * 4.0, 0.0, 1.0);
+phi = atan2(vy, vx + 0.0000001) + line_angle * DEGTORAD;
+c2 = c2 + (cos(2.0 * phi) - c2) * wt;
+s2 = s2 + (sin(2.0 * phi) - s2) * wt;
+axis = 0.5 * atan2(s2, c2 + 0.0000001);
 out1 = vec(axis, lv, 0.0, 1.0);

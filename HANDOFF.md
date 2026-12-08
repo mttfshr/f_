@@ -5,7 +5,7 @@
 ### In progress (one line each: where it stopped, next step)
 
 - **Notebook mirrors:** every image module has one (T023 to T030); all `seen`. Audio and control cells would need a new cell type (undecided).
-- **`f_engrave`** (`.specify/f_engrave/tasks.md`, Record): rebuilt as area-defined engraving (spec Revision 2), mirror 9/9, built offline, **not yet loaded in Max**; next Matt's look, then T044 (bench, with his go), reference doc, helpfile, menu.
+- **`f_engrave`** (`.specify/f_engrave/tasks.md`, Record): rebuilt as area-defined engraving (spec Revision 2), now with a vecfield inlet, up to 8 areas, Length to 3; mirror 12/12, built offline, **not yet loaded in Max**; next Matt's look, then T044 (bench, with his go), reference doc, helpfile, menu.
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.
 - **Preflight:** T021 waits for Matt's go.
 - **UI roles spike:** J2 sheets (T011) are Matt's.
