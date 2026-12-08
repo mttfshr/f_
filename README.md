@@ -220,9 +220,9 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_crossover | unbuilt | | | f_crossover | stub 2026-11-25: no demo uses this patcher |
 | demo_dynamics | unbuilt | | | f_dynamics | stub 2026-11-25: no demo uses this patcher |
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
-| demo_cgl | unbuilt | | | f_cgl | stub 2026-11-27: no demo uses this patcher |
+| demo_cgl | untriaged | | | f_cgl | patcher committed by Matt 2026-11-28 (`ba67aa4`); no look recorded |
 | demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
-| demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_singularities, f_vf_stamp, f_vf_fluid | built offline 2026-11-30 (Claude), not opened in Max: Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
+| demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_singularities, f_vf_stamp, f_vf_fluid | Matt, live: "Demo is fine" (`.specify/f_particles/tasks.md`, Part 2b): Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

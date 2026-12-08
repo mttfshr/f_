@@ -8,8 +8,8 @@ Gate: `P-web-shim` in `.specify/gates.md`. Decisions (Matt, 2026-11-29): Pyodide
 - [x] T002 Site copy at site build time: `scripts/sync-f-notebook.mjs` (`npm run f:sync`, run by `dev:server` and `build`). Copies the export, Pyodide core from npm `pyodide@314.0.8` into `docs/public/f-pyodide/` (self-hosted, about 15 MB, gitignored), and the numpy wheel from the jsdelivr Pyodide mirror.
 - [x] T003 `/f/` index (filter by kind and text, status badge), note renderer (dynamic routes `docs/f/{ideas,reference}/[slug].md`, links between notes rewritten, others dropped to text), nav entry (AppMenu Sections, config nav).
 - [x] T004 `<FCell id="cgl"/>`: Run click starts a module Worker (`docs/public/f-notebook/worker.js`), Pyodide and NumPy load, `cgl_frame` plus `look_encode` loop, canvas, sliders c1, eps, rate, Pause, Reseed. Labeled as the NumPy mirror, not the Max patch. Seen: load 1.4 s, 125 fps at 256 x 256, slider change did not error.
-- [ ] T005 Matt's look and go to commit (both repos).
-- [ ] T006 `vitepress build` check (not run: `npm run build` also runs `vault-to-db`, which this phase does not touch); hosting for `/f-pyodide/` wasm MIME types.
+- [x] T005 Matt's look and go to commit (both repos). Closed by later work: cells seen by Matt (2026-11-30, 2026-12-07); both repos committed and level with origin (site `206332e`, checked 2026-12-07).
+- [ ] T006 `vitepress build` check (passed 2026-12-07, T020); still open: for `/f-pyodide/` wasm MIME types.
 - [ ] T007 Not done: inferred-only items. The mirror drifts slightly from native NumPy (cause not checked), so the page claims no bit-exact agreement. Notes written for Max (relative links to src/, package/) lose those links on the site.
 
 ## Styling conventions (Matt, in chat, 2026-11-29; applied in `docs/.vitepress/theme/styles/components/f-notebook.css` in mattfisher.io, uncommitted)
@@ -25,7 +25,6 @@ Register: technical docs (compact, scannable, tables and code first). Body type:
 - [x] T014a Pilot run 2026-11-30 (omp, about 2 minutes per Matt; Claude read REPORT.md, sheets, adapters, notes): 3 of 3 passed `check_cell` (cmap 9.3, vf_vortex 3.6, hue_processor 8.4 ms native at 256), no relays; applied to `build/notebook/cells/` (status proposed) and each ran in the built-in browser (Claude): hue_processor 75 fps, cmap 66 fps, vf_vortex 134 fps. Brief fixes after the pilot: no bypass control in any class, `info` only when real. Open: hue_processor worker reported checker WARNs (band sliders, 0.0 diff) that the final check did not show and that were not reproduced. Matt's live look owed.
 - [x] T015 Wave 1 (omp, about 18 minutes; Claude read REPORT.md): 41 of 42 passed `check_cell`; `wave_field` FAILED (not constant, 97 ms at 192) and is parked by Matt, not applied. The 41 were applied (adapters in `build/notebook/cells/`) and each ran in the built-in browser with no errors (Claude, 2026-11-30; slowest: fluid 4 fps, vf_ch 4, crossover 7, vf_repulse 7, chladni 8, all native WARN slow except chladni, whose browser rate is lower than its native timing implies). Matt looked at the contact sheets (build/notebook_out/wave1_sheets/) and set the 41 to `seen` 'for now' (2026-11-30); not a per-cell look. `wc` uses wc_parity_mirror.py, the mirror f_wc.md names (not checked against the patch). cgl, ks, hue_processor, cmap and vf_vortex were also set `seen` by Matt (2026-11-30).
 - [ ] T016 `wave_field` cell: parked by Matt (2026-11-30).
-- Open: the index links `/f/cells/cgl.html`, but cgl is `proposed`, so a production build (which publishes only `seen`) would drop the page and leave a dead link. Matt marks cgl `seen`, or the index link is generated from `cells.json`.
 
 ## Modules without a demo (2026-12-07)
 

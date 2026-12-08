@@ -137,9 +137,9 @@ Every one of those is the route 1 chain (agents splatted to marks, blurred, diff
 
 ## Gates and tripwires touched
 
-- **`G-cores-next`**: this is a possible item 6 for the `f_singularities` follow-up list (objects driving a field). Matt names the next step.
+- **`f_singularities` follow-ups** (gate closed 2026-12-07): this is a possible item 6 for the `f_singularities` follow-up list (objects driving a field). Matt names the next step.
 - **`P-cores-sibling-reader`** (parked): the "common mark currency" and "shared spread step" points above are evidence for whichever way that is reopened; reopening is Matt's call.
-- **`P-cores-particles`**: the boids paragraph depends on `f_particles` accepting a velocity splat and a force input; nothing changes in that module unless Matt asks.
+- **`f_particles`**: the boids paragraph depends on `f_particles` accepting a velocity splat and a force input; nothing changes in that module unless Matt asks.
 - No gate row edited in this change.
 
 ## Asks of Matt

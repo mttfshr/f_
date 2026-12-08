@@ -1,6 +1,6 @@
 # f_singularities: what comes next (five steps, captured 2026-11-29)
 
-_Status: ⚪ planned, nothing started. Captured by Claude (offline) on 2026-11-29 from a conversation with Matt, right after `f_singularities` was committed (`ba67aa4`, built `6bcc797`). Matt chose to capture all five for the next session; he has **not** picked an order. Claude's lean: 1, then 2, then 3; hold 4 and 5._
+_Status: 🧰 followed up (reconciled 2026-12-07): items 1 to 3 done, item 4 parked (`P-cores-sibling-reader`), item 5 built as `f_particles`. Captured by Claude (offline) on 2026-11-29 from a conversation with Matt, right after `f_singularities` was committed (`ba67aa4`, built `6bcc797`). Matt chose to capture all five for the next session; he has **not** picked an order. Claude's lean: 1, then 2, then 3; hold 4 and 5._
 
 **Read first, in a fresh session:** `CLAUDE.md`, `HANDOFF.md`, `.specify/plan.md`, `.specify/gates.md`, then this note. For the module itself: `docs/f-reference/f_singularities.md`; for why it exists: `ideas/field_object_bridge.md` and `ideas/f_defects_spike.md` (the spike keeps its historical name). Do not re-derive the evidence below.
 
@@ -69,7 +69,7 @@ What is left after the commit:
 
 - **Read first:** `docs/max-reference/temporal_synthesis_architecture.md` and `intraframe_multipass_architecture.md` (ping-pong and multi-pass), `docs/f-reference/f_caustic.md` (forward scatter into a float32 capture: the only scatter precedent here), `f_vf_advect.md`, `f_chladni.md`.
 - **Risks:** a position-in-texture ping-pong plus scatter is the same shape of risk as `ideas/f_rd_stepper_spike.md` (stop rule: a cost budget in ms); respawn and boundary rules; a random start makes the bench non-deterministic, so seed it; particle count against cost.
-- **Parked:** `P-cores-particles`; reopens when item 3 shows the events idea earns its place, or when Matt says so.
+- **Since built** as `f_particles` (`.specify/f_particles/`).
 - **Spec written 2026-11-29 (Claude, offline; Matt: "Item 5, write the spec"):** `ideas/f_particles_spike.md` (question, overlap check, what to find, tiers, stop rules, decisions D1 to D7). Nothing run; gate reopened.
 
 ## Not planned (held in the open)
