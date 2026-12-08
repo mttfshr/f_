@@ -1,0 +1,36 @@
+{
+  "id": "vf_prism",
+  "title": "f_vf_prism: split bright areas into color along a field (NumPy mirror)",
+  "module": "f_vf_prism",
+  "class": "P",
+  "adapter": "vf_prism.py",
+  "size": 128,
+  "params": {
+    "reach": {"label": "reach", "default": 0.2, "min": 0, "max": 0.3, "step": 0.005},
+    "spread": {"label": "spread", "default": 0.35, "min": 0, "max": 0.5, "step": 0.005},
+    "threshold": {"label": "threshold", "default": 0.7, "min": 0, "max": 1, "step": 0.01},
+    "feather": {"label": "feather", "default": 0.1, "min": 0, "max": 0.5, "step": 0.005},
+    "gain": {"label": "gain", "default": 1, "min": 0, "max": 2, "step": 0.01},
+    "view": {"label": "view", "type": "choice", "options": ["composite", "prism layer", "vecfield"], "default": "composite"}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": ["bars", "rings", "noise", "moving", "gradient"],
+    "default": "moving",
+    "second": {"kind": "vecfield", "sources": ["swirl", "shear", "uniform", "curlnoise", "moving"], "default": "swirl"}
+  },
+  "blurb": "Echoes the bright parts of a picture along a vecfield, with red and blue turned off to either side.",
+  "controls": [
+    "`reach` sets how far the echo lands.",
+    "`spread` turns red and blue away from the field.",
+    "`threshold` sets how bright a channel must be to cast an echo.",
+    "`feather` softens the colors into each other.",
+    "`gain` sets the echo strength on the composite.",
+    "`view` picks the outlet.",
+    "The first source picker chooses the picture.",
+    "The second picker chooses the vecfield."
+  ],
+  "status": "proposed",
+  "reference": "f_vf_prism"
+}
