@@ -2,6 +2,7 @@
 
 Run:  tests/run.sh -q tests/modules/engrave/test_engrave.py
 """
+import re
 import sys
 from pathlib import Path
 
@@ -119,6 +120,16 @@ def test_still_input_settles_and_drawing_repeats():
     ok("same input, same output", np.array_equal(ink, m.draw(state, field, lum, pic, pitch=P)[1]))
     nxt = m.draw(m.align(state, field, N, N, P), field, lum, pic, pitch=P)[1]
     check("change after one more sweep", float(np.abs(nxt - ink).mean()), 0.02)
+
+
+def test_shaders_assign_to_no_built_in_name():
+    """Assigning to a constant or operator stops a shader compiling; its Params then read as invalid messages."""
+    reserved = r"(pi|twopi|halfpi|e|phi|sqrt2|DEGTORAD|RADTODEG|norm|snorm|dim|cell|in|out|mix|step|length|cross|noise|active)"
+    for path in sorted((Path(__file__).parents[3] / "src" / "f_engrave").glob("codebox_*.gen")):
+        code = re.sub(r"//.*", "", path.read_text())
+        found = re.findall(r"(?:^|[;{,])\s*" + reserved + r"\s*(?:\+=|=(?!=))", code, re.M)
+        found += re.findall(r"Param\s+" + reserved + r"\s*\(", code)
+        ok(f"{path.name}: {found}", not found)
 
 
 def test_state_grid_follows_pitch_and_aspect():
