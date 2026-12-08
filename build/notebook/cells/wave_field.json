@@ -1,0 +1,36 @@
+{
+  "id": "wave_field",
+  "title": "f_wave_field: strike a sheet of waves (NumPy mirror)",
+  "module": "f_wave_field",
+  "class": "S",
+  "adapter": "wave_field.py",
+  "size": 128,
+  "params": {
+    "speed": {"label": "speed", "default": 0.25, "min": 0.02, "max": 1, "step": 0.01},
+    "damping": {"label": "damping", "default": 0.3, "min": 0.001, "max": 4, "step": 0.001},
+    "dispersion": {"label": "dispersion", "default": 1, "min": 0.5, "max": 2, "step": 0.01},
+    "edge": {"label": "edge", "default": 0, "min": 0, "max": 1, "step": 0.01},
+    "gain": {"label": "gain", "default": 4, "min": 0.1, "max": 12, "step": 0.1},
+    "strikes": {"label": "strikes", "type": "choice", "options": ["repeating", "button only"], "default": "repeating"},
+    "where": {"label": "where", "type": "choice", "options": ["center point", "picture outlines"], "default": "center point"},
+    "view": {"label": "view", "type": "choice", "options": ["height", "vecfield"], "default": "height"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["rings", "bars", "noise", "moving", "gradient"], "default": "rings"},
+  "buttons": [{"id": "strike", "label": "Strike"}],
+  "blurb": "A periodic sheet of waves that rings when struck, either at the center or on the outlines of a picture.",
+  "controls": [
+    "`speed` sets how fast waves travel.",
+    "`damping` sets how fast they die away.",
+    "`dispersion` goes from water-like (0.5) through plain waves (1) to a plate (2).",
+    "`edge` absorbs waves at the border; 0 wraps them around.",
+    "`gain` sets the display contrast.",
+    "`strikes` repeats the strike or waits for the button.",
+    "`where` picks the strike shape. With a picture it also pushes the sheet.",
+    "`view` picks the outlet.",
+    "Strike hits the sheet once.",
+    "The source picker chooses the picture."
+  ],
+  "status": "proposed",
+  "reference": "f_wave_field"
+}
