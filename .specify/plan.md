@@ -4,7 +4,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 
 ## Active
 
-1. **Notebook mirrors** (`.specify/web_notebook/tasks.md`): still without a mirror: `f_grain`, `f_vf_vorticity`, `f_vf_prism`, `f_stipple`, `f_weave`, then `f_masonry`; `f_vf_seeds` is partial. Chains and browser routes are undecided (`ideas/notebook_chains.md`, `P-web-shim`).
+1. **Notebook mirrors** (`.specify/web_notebook/tasks.md`): still without a mirror: `f_vf_vorticity`, `f_vf_prism`, `f_stipple`, `f_weave`, then `f_masonry`; `f_vf_seeds` is partial. Chains and browser routes are undecided (`ideas/notebook_chains.md`, `P-web-shim`).
 2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
 3. **UI roles spike** (`.specify/ui_primary_params/`, `G-ui-density`): T011 (J2 sheets) and the J1 vs J2 half of T014 are open.
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
