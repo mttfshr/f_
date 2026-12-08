@@ -42,7 +42,7 @@ def kernels(name, shift, sweeps, phi0=None):
     return cx, cy, kx, ky, phi
 
 
-def gabor(sweeps, reach=R, phi0=None):
+def gabor(sweeps, reach=R, phi0=None, raw=False):
     def fn(name, shift):
         cx, cy, kx, ky, phi = kernels(name, shift, sweeps, phi0)
         g = cx.shape[0]
@@ -58,7 +58,8 @@ def gabor(sweeps, reach=R, phi0=None):
                 s = np.where(kx[i, k] * ox + ky[i, k] * oy < 0, -1.0, 1.0)
                 w = np.exp(-(ex * ex + ey * ey) / (CELL * P) ** 2)
                 total += w * np.exp(1j * s * (kx[i, k] * ex + ky[i, k] * ey + phi[i, k]))
-        return cover(total.real / np.maximum(np.abs(total), 1e-9))
+        c = total.real / np.maximum(np.abs(total), 1e-9)
+        return c if raw else cover(c)
 
     return fn
 
