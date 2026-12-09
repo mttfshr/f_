@@ -57,7 +57,7 @@ def code(stage):
 BASE = dict(width=float(W), height=float(H), soften=0.005, areas=4.0, line_angle=0.0, angle_spread=1.0, bend=0.8,
             spacing=1.0, field_amt=1.0, src_vec=0.0, pitch=PITCH, stroke_len=1.0, order=1.0, lattice=0.0,
             cross_hatch=1.0, drift=0.0, hairline=0.08, swell=1.6, marks=1.0, outline=0.9, tone_lo=0.0, tone_hi=1.0,
-            tone_falloff=0.0, src_picture=0.0, bypass_gate=0.0)
+            tone_falloff=0.0, src_picture=1.0, bypass_gate=0.0)  # src_picture 1 = a picture is connected (0 blanks the ink)
 
 
 def gpu(stage, inputs, dim, all_outputs=False, **deltas):
@@ -78,13 +78,14 @@ _CACHE = {}
 
 
 def picture():
-    """640 x 360 float32 RGBA: blobs, a ramp and a little noise, so every tone from black to white is present."""
+    """640 x 360 float32 RGBA: blobs, a ramp, a hard-edged block and a little noise, so every tone from black to white is present."""
     if "picture" not in _CACHE:
         v, u = np.mgrid[0:H, 0:W].astype(F32)
         x, y = u / W * ASPECT, v / H
         lum = 0.5 + 0.28 * np.sin(5.0 * x + 1.0) * np.cos(4.0 * y) + 0.25 * np.exp(-((x - 0.8) ** 2 + (y - 0.5) ** 2) / 0.05)
         lum = lum - 0.55 * np.exp(-((x - 1.4) ** 2 + (y - 0.35) ** 2) / 0.03) + 0.1 * (x / ASPECT - 0.5)
         lum = lum + 0.03 * np.random.default_rng(3).standard_normal((H, W))
+        lum[110:250, 400:520] = 0.12          # a hard-edged dark block: the outline needs a real step in tone to draw anywhere
         lum = np.clip(lum, 0.0, 1.0).astype(F32)
         _CACHE["picture"] = np.stack([lum, np.clip(lum * 0.9 + 0.05, 0, 1), np.clip(lum * 0.7 + 0.1, 0, 1),
                                       np.ones_like(lum)], -1).astype(F32)
@@ -160,16 +161,33 @@ def test_blur_stages_match_the_mirror():
     check("pre_v vs mirror (max abs)", np.abs(got_v[..., 0] - lum[..., 0]).max(), 2e-3)
 
 
+def _away_from_cuts(lum, areas, eps=2e-3, reach=40):
+    """320 x 180 boolean: no texel within `reach` source texels (the blur's footprint is about +-0.05 frame heights = 18) has its
+    luminance within `eps` of a level cut. A threshold on a flat region that sits on a cut flips on the hardware's 8-bit bilinear
+    weights (about 1e-4), and flips many of the 19 taps together, so those texels are judged by their means, not texel by texel."""
+    near = np.min([np.abs(lum[..., 0] - np.float32(c)) for c in m.CUTS[areas]], axis=0) < eps
+    out = near.copy()
+    for ax in (0, 1):
+        acc = out.copy()
+        for k in range(1, reach + 1):
+            acc |= np.roll(out, k, ax) | np.roll(out, -k, ax)
+        out = acc
+    return ~out[::2, ::2]
+
+
 def test_mask_stages_match_the_mirror():
-    """mask_h cuts the luminance into eight level masks and blurs them across; mask_v blurs them down. The cuts are
-    thresholds, so the horizontal pass is judged by the share of texels that differ, the vertical pass (no threshold) by max abs."""
+    """mask_h cuts the luminance into eight level masks and blurs them across; mask_v blurs them down. mask_h is a threshold of
+    a sample, so it is judged away from the cuts (see _away_from_cuts) by max abs, and everywhere by the plane means;
+    mask_v (no threshold) by max abs everywhere."""
     for areas in (3, 4, 6):
         _, lum, masks_h, masks, _ = chain(areas)
         o1, o2 = gpu("mask_h", [lum], (320, 180), all_outputs=True, areas=float(areas))[:2]
         got = np.concatenate([o1, o2], -1)
-        bad = (np.abs(got - masks_h) > 2e-3).any(-1).mean()
-        note(f"mask_h areas={areas}: share of texels off by more than 2e-3", f"{bad:.4%}")
-        check(f"mask_h areas={areas}: share of texels that differ", bad, 5e-3)
+        d = np.abs(got - masks_h)
+        far = _away_from_cuts(lum, areas)
+        note(f"mask_h areas={areas}: texels judged / max diff there / max diff anywhere", f"{far.mean():.1%} / {d[far].max():.2e} / {d.max():.2e}")
+        check(f"mask_h areas={areas}: max abs away from the cuts", d[far].max() if far.any() else 0.0, 2e-3)
+        check(f"mask_h areas={areas}: plane means vs mirror (max abs)", np.abs(got.reshape(-1, 8).mean(0) - masks_h.reshape(-1, 8).mean(0)).max(), 5e-3)
         mh1, mh2 = split8(masks_h)
         v1, v2 = gpu("mask_v", [mh1, mh2], (320, 180), all_outputs=True)[:2]
         check(f"mask_v areas={areas} vs mirror (max abs)", np.abs(np.concatenate([v1, v2], -1) - masks).max(), 2e-3)
