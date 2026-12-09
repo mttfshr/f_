@@ -61,7 +61,7 @@ patcher = {
         _stage("align", 2, (320, 180), primary=True),
         _stage("hold", 1, (320, 180)),
         _stage("phase", 3, (256, 256)),
-        _stage("draw", 4, (256, 256), n_outlets=2),
+        _stage("draw", 4, (256, 256), n_outlets=4),
     ],
 
     "pix_wires": [
@@ -95,8 +95,12 @@ patcher = {
          "hint": "Dark ink on warm paper. float32, 0 to 1."},
         {"comment": "ink mask", "color": [0.55, 0.55, 0.55, 1.0],
          "hint": "The ink alone: 1 where there is ink. For coloring or compositing the engraving yourself."},
+        {"comment": "across", "color": [0.55, 0.55, 0.55, 1.0],
+         "hint": "Position across the lines as a sawtooth, 0 to 1 per line, 0.5 on a line's center. Periodic, so it is not a continuous coordinate."},
+        {"comment": "along", "color": [0.55, 0.55, 0.55, 1.0],
+         "hint": "Position along the lines as a sawtooth, 0 to 1 per mark period. Periodic."},
     ],
-    "outlet_source": {0: ["draw", 0], 1: ["draw", 1]},
+    "outlet_source": {0: ["draw", 0], 1: ["draw", 1], 2: ["draw", 2], 3: ["draw", 3]},
 
     "params": [
         _p("pitch", "Pitch", 0.006, 0.05, 0.0095, ["align", "phase", "draw"],
@@ -118,6 +122,10 @@ patcher = {
            "How much the lines bend to follow the shape of their area."),
         _p("field_amt", "Field", 0.0, 1.0, 1.0, ["field"],
            "How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected."),
+        _p("order", "Order", 0.0, 1.0, 1.0, ["align"],
+           "How strongly neighboring lines agree. 1 = clean stripes, lower = broken, grainy strokes, 0 = Gabor-style noise that still follows the areas."),
+        _p("drift", "Drift", 0.0, 1.0, 0.0, ["draw"],
+           "Slides the lines across by this many line spacings, wrapping at 1. Drive it with a ramp to make the lines flow."),
         _p("outline", "Outline", 0.0, 1.0, 0.9, ["draw"],
            "Thin line around each area. 0 removes it."),
         _p("swell", "Swell", 0.5, 3.0, 1.6, ["draw"],

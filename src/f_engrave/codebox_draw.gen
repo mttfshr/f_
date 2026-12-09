@@ -1,6 +1,6 @@
 // f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py
 // in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.
-// out1: the print.  out2: the ink mask.
+// out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.
 // float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)
 perm(x) {
     v = (34.0 * x + 1.0) * x;
@@ -60,6 +60,7 @@ Param swell(1.6);
 Param hairline(0.08);
 Param cross_hatch(1.0);
 Param outline(0.9);
+Param drift(0.0);
 Param width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)
 Param height(480.0);
 Param src_picture(0.0);
@@ -78,6 +79,9 @@ a0y = sin(axis + halfpi);
 across = nearest(in1, norm).x;
 along = nearest(in1, norm).y;
 crossing = nearest(in1, norm).z;
+// slide the lines across by drift line periods (wraps)
+across = across + drift;
+across = across - floor(across + 0.5);
 period = nearest(in2, norm).z;
 aa = 1.0 / (p * height * period);
 tone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);
@@ -123,3 +127,8 @@ dry = nearest(in4, norm);
 dry_r = nearest(in4, norm).x;
 out1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));
 out2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));
+// line position as a sawtooth: 0.5 on a line's center, wrapping each period
+saw_across = (across + 0.5) * live;
+saw_along = (along + 0.5) * live;
+out3 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_across, saw_across, saw_across, 1.0));
+out4 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_along, saw_along, saw_along, 1.0));

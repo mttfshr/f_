@@ -98,15 +98,15 @@
                         15.0,
                         150.0,
                         270.0,
-                        247.5
+                        280.5
                     ],
-                    "text": "External Control Messages\n\npitch [0.006 – 0.05]\nstroke_len [0.0 – 3.0]\nline_angle [-180.0 – 180.0]\nmarks [0.0 – 1.0]\nareas [2 – 8]\nsoften [0.002 – 0.03]\nspacing [0.0 – 1.0]\nbend [0.0 – 2.0]\noutline [0.0 – 1.0]\nswell [0.5 – 3.0]\nhairline [0.0 – 0.3]\ncross_hatch [0.0 – 1.0]\nfield_amt [0.0 – 1.0]",
+                    "text": "External Control Messages\n\npitch [0.006 – 0.05]\nstroke_len [0.0 – 3.0]\nline_angle [-180.0 – 180.0]\nmarks [0.0 – 1.0]\nareas [2 – 8]\nsoften [0.002 – 0.03]\nspacing [0.0 – 1.0]\nbend [0.0 – 2.0]\norder [0.0 – 1.0]\ndrift [0.0 – 1.0]\noutline [0.0 – 1.0]\nswell [0.5 – 3.0]\nhairline [0.0 – 0.3]\ncross_hatch [0.0 – 1.0]\nfield_amt [0.0 – 1.0]",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
                         }
                     },
-                    "linecount": 15
+                    "linecount": 17
                 }
             },
             {
@@ -125,17 +125,17 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        411.5,
+                        444.5,
                         270.0,
-                        150.0
+                        165
                     ],
-                    "text": "Inlets and outlets\n\nIn 0: the picture. Cut into tone areas; each gets its own line direction, and lines stop at its edge.\nIn 1 (optional): a vecfield. Lines run along it, by Field. For contours: blurred picture -> f_vf_fieldmap, Angle 90.\nOut 0: the print. Out 1: the ink mask, to color or composite.",
+                    "text": "Inlets and outlets\n\nIn 0: the picture. Cut into tone areas; each gets its own line direction, and lines stop at its edge.\nIn 1 (optional): a vecfield. Lines run along it, by Field. For contours: blurred picture -> f_vf_fieldmap, Angle 90.\nOut 0: the print. Out 1: the ink mask, to color or composite. Out 2, 3: line position across and along, as a repeating 0 to 1.",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
                         }
                     },
-                    "linecount": 9
+                    "linecount": 10
                 }
             },
             {
@@ -154,7 +154,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        573.5,
+                        621.5,
                         270.0,
                         150.0
                     ],

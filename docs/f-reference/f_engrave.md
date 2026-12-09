@@ -24,7 +24,7 @@ With nothing on inlet 0 the output is black.
 
 ## Signal Flow
 
-Inlet 0: the picture, plus the control messages. Inlet 1: optional vecfield. Outlet 0: the print. Outlet 1: the ink mask.
+Inlet 0: the picture, plus the control messages. Inlet 1: optional vecfield. Outlet 0: the print. Outlet 1: the ink mask. Outlets 2, 3: the line position across and along the lines.
 
 ```
 picture -> pre_h -> pre_v -> mask_h -> mask_v -> field -> align <-> hold
@@ -63,6 +63,8 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 | `marks` | float | 0–1 | 1 | Mix of marks by tone (dots, dashes, lines). 0 = one kind of line, set by Length, Swell and Hairline |
 | `areas` | float | 2–8 | 4 | Number of tone levels. 2 to 4 use fixed cuts; 5 to 8 spread them evenly from 0.16 to 0.76 |
 | `soften` | float | 0.002–0.03 | 0.005 | Blur before the areas are cut, in frame heights. Higher = larger, simpler areas |
+| `order` | float | 0–1 | 1 | How strongly neighboring kernels agree. 1 = clean stripes; lower pulls each kernel toward its own random phase, giving broken, grainy strokes; 0 = Gabor-style noise that still follows the areas, the vecfield and Angle |
+| `drift` | float | 0–1 | 0 | Slides the lines across by this many line spacings, wrapping at 1. No clock inside: drive it from a ramp (an LFO sawtooth) to make the lines flow |
 | `spacing` | float | 0–1 | 1 | How much the line spacing follows tone: 0.6 to 1.8 times the pitch at 1, even at 0 |
 | `bend` | float | 0–2 | 0.8 | How much the lines bend to follow the shape of their area |
 | `outline` | float | 0–1 | 0.9 | Thin line at each area's edge. 0 removes it |
@@ -71,6 +73,8 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 | `cross_hatch` | float | 0–1 | 1 | Second set of lines across the darkest tones |
 | `field_amt` | float | 0–1 | 1 | How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected |
 | `bypass` | toggle | 0/1 | 0 | Outlet 0 passes the picture; outlet 1 passes its red channel. The chain keeps running underneath |
+
+Panel: Order and Drift are number boxes.
 
 Internal, never set by hand: `src_picture`, `src_vec`, `width`, `height`, `bypass_gate`.
 
@@ -88,6 +92,8 @@ Panel: **Pitch**, **Length** and **Angle** are dials; the rest are number boxes.
 
 ## Notes
 
+- **Phase outlets.** Outlets 2 and 3 give the line position as a sawtooth: 0 to 1 across each line spacing, 0.5 on a line's center, and the same along the marks (period 9 pitches times Length). They follow Drift and the Spacing, are 0 with no picture, and pass the picture's red channel when bypassed. They are **periodic**, so they are not a continuous coordinate: `f_weave`'s across and along inlets expect one (they take the integer part to number the lines), and these will not drive it correctly (read from `f_weave.md`, not tried). Use them for anything that wants a repeating position, such as a custom mark profile through a tone curve.
+- **Order.** The anchor is a random phase per kernel (a hash of its cell), pulled in with weight 3 times (1 - Order) while neighbors' weight is scaled by Order. At 0.5 the strokes break up; at 0 the look is anisotropic grain. By eye on the camera test image, offline (`tests/modules/engrave/spike/out/order_check.png`).
 - **Vecfield.** It steers direction only; the areas still come from tone. Lines run **along** the vectors, as strongly as the vector is long: the weight is the vector's length times 4, clamped to 1, times Field. A gradient field (from `f_vf_fieldmap`) points across contours, so set Angle to 90 to run along them. Blur the luminance before the fieldmap (for example `f_crossover`'s low band at about 12 to 30) or the directions are noisy, and give the fieldmap enough gain for the vectors to reach a quarter of full length. This chain was confirmed to look good live (Matt, 2026-12-09). `f_tf_tensormap` into `f_tf_axisflow` also works in principle but fades where an edge is perpendicular to its own Angle (per `f_tf_axisflow.md`; not tried here).
 - **Unconnected vecfield** is gated by `src_vec` from `vs_inState`, which lags about 180 ms at load or disconnect (the f_vecfield contract); a brief steer from the empty inlet's black texture is possible then (inferred, not seen).
 - **Pitch floor.** The state texture is a fixed 320 x 180, so the kernel pitch is `max(Pitch, 1/180, aspect/320)` frame heights. Spacing's tightest setting (0.6) needs kernels no further apart than the lines are, so very fine pitches with tight spacing may blur (inferred).

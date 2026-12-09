@@ -119,6 +119,35 @@ def test_spacing_follows_tone_and_zero_is_even():
     ok("zero is even", abs(even[0] - 1) < 0.1 and abs(even[1] - 1) < 0.1)
 
 
+def test_order_zero_is_noise_not_stripes():
+    along = np.full((N, N), np.radians(m.ANGLES[2]))
+    cv = lambda order: mt.spacing(m.render(flat(0.5), **dict(PLAIN, order=order))[1], along, P)[1]
+    ink = m.render(flat(0.5), **dict(PLAIN, order=0.0))[1].mean()
+    print(f"  spacing cv: order 1 {cv(1.0):.2f}, order 0 {cv(0.0):.2f}; ink at order 0 {ink:.2f}")
+    ok("order 0 is irregular", cv(0.0) > 0.15 and cv(0.0) > 2 * cv(1.0))
+    ok("order 0 still has ink", ink > 0.2)
+
+
+def test_drift_slides_the_lines_and_wraps():
+    pic = flat(0.5)
+    r = m.render(pic, **PLAIN)
+    ink = lambda d: m.draw(r[2], r[3], r[4], pic, **dict(PLAIN, drift=d))[1]
+    ok("a whole period is the same picture", float(np.abs(ink(1.0) - ink(0.0)).mean()) < 0.01)
+    ok("half a period moves them", float(np.abs(ink(0.5) - ink(0.0)).mean()) > 0.3)
+
+
+def test_phase_maps_are_sawtooth_positions_of_the_lines():
+    pic = flat(0.5)
+    r = m.render(pic, **PLAIN)
+    out = m.draw(r[2], r[3], r[4], pic, maps=True, **PLAIN)
+    across, along = out[2], out[3]
+    ok("in range", across.min() >= 0 and across.max() <= 1 and along.min() >= 0 and along.max() <= 1)
+    on_center = np.abs(across - 0.5) < 0.1
+    ok("ink on the line centers", float(out[1][on_center].mean()) > 0.95)
+    ok("blank between lines", float(out[1][np.abs(across - 0.5) > 0.45].mean()) < 0.05)
+    ok("unconnected is zero", m.draw(r[2], r[3], r[4], pic, live=0.0, maps=True, **PLAIN)[2].max() == 0)
+
+
 def test_hairline_and_swell_set_the_width():
     light = flat(0.8)
     thin = m.render(light, **dict(PLAIN, hairline=0.0, swell=3.0))[1].mean()

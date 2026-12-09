@@ -51,6 +51,7 @@ wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stre
 
 Param pitch(0.0095);
 Param stroke_len(1.0);
+Param order(1.0);
 Param width(640.0);
 Param height(480.0);
 
@@ -86,21 +87,30 @@ i1 = 0.3 * sin(flip * finite(nearest(in2, norm).y));
 r2 = 0.3 * cos(flip * finite(nearest(in2, norm).z));
 i2 = 0.3 * sin(flip * finite(nearest(in2, norm).z));
 
+// order below 1 pulls the kernel toward its own random phase: Gabor noise instead of stripes
+loose = 3.0 * (1.0 - order);
+r0 += loose * cos(twopi * hash01(ix, iy, 2.0));
+i0 += loose * sin(twopi * hash01(ix, iy, 2.0));
+r1 += loose * cos(twopi * hash01(ix, iy, 3.0));
+i1 += loose * sin(twopi * hash01(ix, iy, 3.0));
+r2 += loose * cos(twopi * hash01(ix, iy, 4.0));
+i2 += loose * sin(twopi * hash01(ix, iy, 4.0));
+
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
-r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
+r0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;
 
 out1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), level * 8.0 + axis + 4.0);

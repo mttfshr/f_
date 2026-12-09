@@ -8,7 +8,7 @@ and its own line system (kernels only agree with kernels of their own level), so
   field          per texel (640 x 360): line axis, level, and the across period in line pitches (the spacing)
   align          one texel per kernel in a fixed 320 x 180 state; R, G, B = phase across / along / cross;
                  A = level * 8 + axis + 4. One sweep per frame, fed back.
-  draw           (two shaders, phase and draw) marks (dots, dashes, lines, flicks, cross, outline) -> print and ink mask
+  draw           (two shaders, phase and draw) also the across and along phase maps; marks (dots, dashes, lines, flicks, cross, outline) -> print and ink mask
 
 Lengths are in frame heights; x = norm.x * aspect. Earlier flow-field revision: spike/flow_mirror.py.
 """
@@ -29,7 +29,7 @@ MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, bypass=0.0)
 
 
 def finite(a):
@@ -181,7 +181,7 @@ def pitches(length):
     return (PITCHES[0], PITCHES[1] * max(length, 1.0), PITCHES[2])
 
 
-def align(state, field, width, height, pitch, length=1.0):
+def align(state, field, width, height, pitch, length=1.0, order=1.0):
     aspect = width / height
     p = pitch_used(aspect, pitch)
     rows, cols = grid_dim(width, height, pitch)
@@ -201,7 +201,7 @@ def align(state, field, width, height, pitch, length=1.0):
                 st = _state_at(state, jx, jy)
                 lv, ax = _decode(st[..., 3])
                 wt = inside * np.exp(0 - ((cx - ox) ** 2 + (cy - oy) ** 2) / F32(0.49 * p * p))
-                wt = wt * np.where(lv == level, F32(1.0), F32(0.02))
+                wt = wt * np.where(lv == level, F32(1.0), F32(0.02)) * F32(order)
                 mj = _clamped(field, ox / F32(aspect), oy, g.nearest)[..., 2]
                 near.append((wt, cx - ox, cy - oy, ax, st, mj))
     full = np.zeros(STATE_DIM + (4,), F32)
@@ -211,7 +211,10 @@ def align(state, field, width, height, pitch, length=1.0):
         k = TWOPI / F32(p * mult)
         nx, ny = _normal(axis, offset)
         phi = flip * own[..., c]
-        re, im = np.cos(phi) * F32(0.3), np.sin(phi) * F32(0.3)
+        # order below 1 pulls the kernel toward its own random phase: Gabor noise instead of stripes
+        anchor = TWOPI * hash01(ix, iy, F32(2 + c))
+        re = np.cos(phi) * F32(0.3) + F32(3.0 * (1 - order)) * np.cos(anchor)
+        im = np.sin(phi) * F32(0.3) + F32(3.0 * (1 - order)) * np.sin(anchor)
         for wt, ex, ey, ax, st, mj in near:
             mx, my = _normal(ax, offset)
             s = np.where(nx * mx + ny * my < 0, F32(-1.0), F32(1.0))
@@ -222,20 +225,21 @@ def align(state, field, width, height, pitch, length=1.0):
     return full
 
 
-def settle(field, width, height, pitch, sweeps, state=None, length=1.0):
+def settle(field, width, height, pitch, sweeps, state=None, length=1.0, order=1.0):
     if state is None:
         state = np.zeros(STATE_DIM + (4,), F32)
     for _ in range(sweeps):
-        state = align(state, field, width, height, pitch, length)
+        state = align(state, field, width, height, pitch, length, order)
     return state
 
 
-def draw(state, field, lum_tex, picture, live=1.0, **params):
-    """Returns (print (H, W, 4), ink mask (H, W))."""
+def draw(state, field, lum_tex, picture, live=1.0, maps=False, **params):
+    """Returns (print (H, W, 4), ink mask (H, W)); with maps, also the across and along phase maps (0 to 1)."""
     q = dict(DEFAULTS, **params)
     h, w = picture.shape[:2]
     if q["bypass"] >= 0.5:
-        return picture.copy(), picture[..., 0].copy()
+        red = picture[..., 0].copy()
+        return (picture.copy(), red, red, red) if maps else (picture.copy(), red)
     aspect = w / h
     p = pitch_used(aspect, q["pitch"])
     rows, cols = grid_dim(w, h, q["pitch"])
@@ -265,6 +269,8 @@ def draw(state, field, lum_tex, picture, live=1.0, **params):
                 re[c], im[c] = re[c] + wt * np.cos(ph), im[c] + wt * s * np.sin(ph)
     across, along, cross = [np.arctan2(im[c], re[c] + F32(1e-7)) / TWOPI for c in range(3)]
     mult_px = _clamped(field, u, v, g.nearest)[..., 2]
+    across = across + F32(q["drift"])  # slide the lines across by drift line periods (wraps)
+    across = across - np.floor(across + F32(0.5))
     aa = F32(1.0 / (p * h)) / mult_px
     nx, ny = _normal(axis, 0.0)
     tone = _clamped(lum_tex, u - across * F32(p) * mult_px * nx / F32(aspect), v - across * F32(p) * mult_px * ny)[..., 0]
@@ -307,12 +313,15 @@ def draw(state, field, lum_tex, picture, live=1.0, **params):
     ink = (np.clip(ink, 0, 1) * F32(live)).astype(F32)
     sheet = PAPER + F32(0.05) * (vnoise(x * F32(h / 9.0), y * F32(h / 9.0), 5) - F32(0.5))[..., None]
     printed = (sheet + (INK - sheet) * ink[..., None]) * F32(live)
-    return _rgba(printed[..., 0], printed[..., 1], printed[..., 2], F32(1.0)), ink
+    out = _rgba(printed[..., 0], printed[..., 1], printed[..., 2], F32(1.0)), ink
+    if maps:  # line position as a sawtooth: 0.5 on a line's center, wrapping each period
+        return out + ((across + F32(0.5)) * F32(live), (along + F32(0.5)) * F32(live))
+    return out
 
 
 def render(picture, sweeps=60, vec=None, **params):
     q = dict(DEFAULTS, **params)
     h, w = picture.shape[:2]
     lum, field = prepare(picture, vec=vec, **q)
-    state = settle(field, w, h, q["pitch"], sweeps, length=q["length"])
+    state = settle(field, w, h, q["pitch"], sweeps, length=q["length"], order=q["order"])
     return draw(state, field, lum, picture, **params) + (state, field, lum)
