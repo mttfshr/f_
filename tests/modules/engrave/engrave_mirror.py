@@ -5,7 +5,7 @@ and its own line system (kernels only agree with kernels of their own level), so
 
   pre_h, pre_v   blurred luminance, 640 x 360 (cuts the levels; also the tone)
   mask_h, mask_v the eight level masks (two textures), blurred, 320 x 180 (their gradient bends the lines around an area)
-  field          per texel (640 x 360): line axis, level
+  field          per texel (640 x 360): line axis, level, and the across period in line pitches (the spacing)
   align          one texel per kernel in a fixed 320 x 180 state; R, G, B = phase across / along / cross;
                  A = level * 8 + axis + 4. One sweep per frame, fed back.
   draw           (two shaders, phase and draw) marks (dots, dashes, lines, flicks, cross, outline) -> print and ink mask
@@ -29,7 +29,7 @@ MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, bypass=0.0)
 
 
 def finite(a):
@@ -100,7 +100,19 @@ def mask_blur(tex, aspect, areas, axis, first):
     return (total / norm).astype(F32)
 
 
-def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_amt=1.0):
+def spacing_mult(lum_tex, u, v, aspect, spacing):
+    """Across period in line pitches: darker is tighter, from 0.6 to 1.8, scaled by spacing (0 = even).
+    The tone is a 3 x 3 blur of the luminance (taps 0.0236 frame heights apart, sigma about 0.017)."""
+    d = F32(0.0236)
+    tone = 0.0
+    for wy, dy in ((1, -1), (2, 0), (1, 1)):
+        for wx, dx in ((1, -1), (2, 0), (1, 1)):
+            tone = tone + F32(wx * wy / 16.0) * _clamped(lum_tex, u + dx * d / F32(aspect), v + dy * d)[..., 0]
+    loose = F32(0.6) + F32(1.2) * np.clip((tone - F32(0.1)) / F32(0.8), 0, 1)
+    return (F32(1.0) + F32(spacing) * (loose - F32(1.0))).astype(F32)
+
+
+def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_amt=1.0, spacing=1.0):
     u, v, _, _ = g.grid(*FIELD_DIM)
     lv = levels_of(_clamped(lum_tex, u, v)[..., 0], areas)
     k = lv.astype(int)
@@ -124,16 +136,16 @@ def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_a
         phi = np.arctan2(vy, vx + F32(1e-7)) + F32(np.radians(angle))
         c2, s2 = c2 + (np.cos(2 * phi) - c2) * wt, s2 + (np.sin(2 * phi) - s2) * wt
     axis = F32(0.5) * np.arctan2(s2, c2 + F32(1e-7))
-    return _rgba(axis, lv, F32(0.0), F32(1.0))
+    return _rgba(axis, lv, spacing_mult(lum_tex, u, v, aspect, spacing), F32(1.0))
 
 
-def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, vec=None, **_):
+def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, spacing=1.0, vec=None, **_):
     """Everything before the feedback loop: (blurred luminance, field)."""
     h, w = picture.shape[:2]
     aspect = w / h
     lum = pre_blur(pre_blur(picture, aspect, smooth, 0, True), aspect, smooth, 1, False)
     mask = mask_blur(mask_blur(lum, aspect, areas, 0, True), aspect, areas, 1, False)
-    return lum, field_stage(lum, mask, aspect, areas, angle, bend, vec, field_amt)
+    return lum, field_stage(lum, mask, aspect, areas, angle, bend, vec, field_amt, spacing)
 
 
 def pitch_used(aspect, pitch):
@@ -190,7 +202,8 @@ def align(state, field, width, height, pitch, length=1.0):
                 lv, ax = _decode(st[..., 3])
                 wt = inside * np.exp(0 - ((cx - ox) ** 2 + (cy - oy) ** 2) / F32(0.49 * p * p))
                 wt = wt * np.where(lv == level, F32(1.0), F32(0.02))
-                near.append((wt, cx - ox, cy - oy, ax, st))
+                mj = _clamped(field, ox / F32(aspect), oy, g.nearest)[..., 2]
+                near.append((wt, cx - ox, cy - oy, ax, st, mj))
     full = np.zeros(STATE_DIM + (4,), F32)
     out = full[:rows, :cols]
     out[..., 3] = level * F32(8.0) + axis + F32(4.0)
@@ -199,10 +212,11 @@ def align(state, field, width, height, pitch, length=1.0):
         nx, ny = _normal(axis, offset)
         phi = flip * own[..., c]
         re, im = np.cos(phi) * F32(0.3), np.sin(phi) * F32(0.3)
-        for wt, ex, ey, ax, st in near:
+        for wt, ex, ey, ax, st, mj in near:
             mx, my = _normal(ax, offset)
             s = np.where(nx * mx + ny * my < 0, F32(-1.0), F32(1.0))
-            there = st[..., c] + k * (mx * ex + my * ey)
+            kk = k / mj if c == 0 else k
+            there = st[..., c] + kk * (mx * ex + my * ey)
             re, im = re + wt * np.cos(there), im + wt * s * np.sin(there)
         out[..., c] = np.arctan2(im, re + F32(1e-7))
     return full
@@ -246,12 +260,14 @@ def draw(state, field, lum_tex, picture, live=1.0, **params):
                 nx, ny = _normal(axis, offset)
                 mx, my = _normal(ax, offset)
                 s = np.where(nx * mx + ny * my < 0, F32(-1.0), F32(1.0))
-                ph = TWOPI / F32(p * mult) * (mx * ex + my * ey) + st[..., c]
+                mm = _clamped(field, cx / F32(aspect), cy, g.nearest)[..., 2] if c == 0 else 1.0
+                ph = TWOPI / (F32(p * mult) * mm) * (mx * ex + my * ey) + st[..., c]
                 re[c], im[c] = re[c] + wt * np.cos(ph), im[c] + wt * s * np.sin(ph)
     across, along, cross = [np.arctan2(im[c], re[c] + F32(1e-7)) / TWOPI for c in range(3)]
-    aa = F32(1.0 / (p * h))
+    mult_px = _clamped(field, u, v, g.nearest)[..., 2]
+    aa = F32(1.0 / (p * h)) / mult_px
     nx, ny = _normal(axis, 0.0)
-    tone = _clamped(lum_tex, u - across * F32(p) * nx / F32(aspect), v - across * F32(p) * ny)[..., 0]
+    tone = _clamped(lum_tex, u - across * F32(p) * mult_px * nx / F32(aspect), v - across * F32(p) * mult_px * ny)[..., 0]
     grain = vnoise(x * F32(h / 5.0), y * F32(h / 5.0), 3) - F32(0.5)
     t = np.clip((F32(1.0) - tone - F32(0.12)) * F32(1.15) + F32(0.12) * grain, 0, 1)
     dist = np.abs(across + F32(0.08) * (vnoise(x * F32(h / 7.0), y * F32(h / 7.0), 4) - F32(0.5)))

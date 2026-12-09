@@ -16,7 +16,7 @@ import metrics as mt  # noqa: E402
 
 N, P = 384, 0.03
 F32 = np.float32
-PLAIN = dict(pitch=P, mix=0.0, cross=0.0, outline=0.0, bend=0.0, length=3.0)
+PLAIN = dict(pitch=P, mix=0.0, cross=0.0, outline=0.0, bend=0.0, length=3.0, spacing=0.0)
 
 
 def ok(label, cond):
@@ -105,6 +105,18 @@ def test_vecfield_steers_the_lines_where_it_has_strength():
     none = m.render(flat(0.5), **PLAIN)[1]
     ok("zero vectors change nothing", np.array_equal(none, m.render(flat(0.5), vec=flat(0.5), **PLAIN)[1]))
     ok("amount 0 changes nothing", np.array_equal(none, m.render(flat(0.5), vec=vec, field_amt=0.0, **PLAIN)[1]))
+
+
+def test_spacing_follows_tone_and_zero_is_even():
+    along = np.full((N, N), np.radians(m.ANGLES[2]))
+    def pitch_of(lum, spacing, level):
+        ink = m.render(flat(lum), **dict(PLAIN, spacing=spacing))[1]
+        return mt.spacing(ink, np.full((N, N), np.radians(m.ANGLES[level])), P)[0]
+    dark, light = pitch_of(0.3, 1.0, 1), pitch_of(0.6, 1.0, 2)
+    even = pitch_of(0.3, 0.0, 1), pitch_of(0.6, 0.0, 2)
+    print(f"  line spacing in pitches: dark {dark:.2f}, light {light:.2f}; even {even[0]:.2f}, {even[1]:.2f}")
+    ok("darker is tighter", dark < 0.8 * light)
+    ok("zero is even", abs(even[0] - 1) < 0.1 and abs(even[1] - 1) < 0.1)
 
 
 def test_hairline_and_swell_set_the_width():

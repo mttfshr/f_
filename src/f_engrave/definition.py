@@ -112,6 +112,8 @@ patcher = {
            "Number of tone levels the picture is cut into (2 to 8). Each has its own line direction."),
         _p("soften", "Soften", 0.002, 0.03, 0.005, ["pre_h", "pre_v"],
            "Blur before the areas are cut, in frame heights. Higher = larger, simpler areas."),
+        _p("spacing", "Spacing", 0.0, 1.0, 1.0, ["field"],
+           "Line spacing follows tone: tighter in the darks, wider in the lights. 0 = even spacing."),
         _p("bend", "Bend", 0.0, 2.0, 0.8, ["field"],
            "How much the lines bend to follow the shape of their area."),
         _p("field_amt", "Field", 0.0, 1.0, 1.0, ["field"],

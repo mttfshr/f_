@@ -25,10 +25,12 @@ own_mask(u, v, lv) {
     return low + high;
 }
 finite(x) { return switch(abs(x) < 1e30, x, 0.0); }
+tone_at(u, v) { return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x; }
 
 Param areas(4.0);
 Param line_angle(0.0);
 Param bend(0.8);
+Param spacing(1.0);
 Param field_amt(1.0);
 Param src_vec(0.0);
 Param width(640.0);
@@ -64,4 +66,13 @@ vdir = atan2(vy, vx + 0.0000001) + line_angle * DEGTORAD;
 c2 = c2 + (cos(2.0 * vdir) - c2) * wt;
 s2 = s2 + (sin(2.0 * vdir) - s2) * wt;
 axis = 0.5 * atan2(s2, c2 + 0.0000001);
-out1 = vec(axis, lv, 0.0, 1.0);
+
+// spacing: the across period in line pitches, tighter in the darks (a 3 x 3 blur of the luminance, sigma about 0.017)
+tone = 0.0625 * (tone_at(norm.x - 0.0236 / aspect, norm.y - 0.0236) + tone_at(norm.x + 0.0236 / aspect, norm.y - 0.0236)
+                 + tone_at(norm.x - 0.0236 / aspect, norm.y + 0.0236) + tone_at(norm.x + 0.0236 / aspect, norm.y + 0.0236))
+     + 0.125 * (tone_at(norm.x, norm.y - 0.0236) + tone_at(norm.x, norm.y + 0.0236)
+                + tone_at(norm.x - 0.0236 / aspect, norm.y) + tone_at(norm.x + 0.0236 / aspect, norm.y))
+     + 0.25 * tone_at(norm.x, norm.y);
+loose = 0.6 + 1.2 * clamp((tone - 0.1) / 0.8, 0.0, 1.0);
+period = 1.0 + spacing * (loose - 1.0);
+out1 = vec(axis, lv, period, 1.0);

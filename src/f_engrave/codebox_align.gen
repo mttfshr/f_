@@ -12,11 +12,12 @@ hash01(ix, iy, k) {
 finite(x) { return switch(abs(x) < 1e30, x, 0.0); }
 
 // one neighbor's wave read at this kernel's center
-wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch) {
+wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect) {
     inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);
     ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;
     ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;
     uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);
+    mj = nearest(in1, vec(clamp((x - ex) / aspect, 0.0008, 0.9992), clamp(y - ey, 0.0014, 0.9986))).z;
     code = nearest(in2, uv).w;
     lv = floor(code / 8.0);
     ax = code - lv * 8.0 - 4.0;
@@ -26,7 +27,7 @@ wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stre
     mx = cos(q);
     my = sin(q);
     s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);
-    ph = twopi / (p * 1.0) * (mx * ex + my * ey) + nearest(in2, uv).x;
+    ph = twopi / (p * mj) * (mx * ex + my * ey) + nearest(in2, uv).x;
     re0 = wt * cos(ph);
     im0 = wt * s * sin(ph);
 
@@ -85,21 +86,21 @@ i1 = 0.3 * sin(flip * finite(nearest(in2, norm).y));
 r2 = 0.3 * cos(flip * finite(nearest(in2, norm).z));
 i2 = 0.3 * sin(flip * finite(nearest(in2, norm).z));
 
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
 
 out1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), level * 8.0 + axis + 4.0);

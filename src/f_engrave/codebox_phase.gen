@@ -23,11 +23,12 @@ level_of(lum, n) {
 }
 
 // one kernel's weighted wave at this pixel
-wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch) {
+wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect) {
     inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);
     ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;
     ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;
     uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);
+    mj = nearest(in2, vec(clamp((x - ex) / aspect, 0.0008, 0.9992), clamp(y - ey, 0.0014, 0.9986))).z;
     code = nearest(in1, uv).w;
     lv = floor(code / 8.0);
     ax = code - lv * 8.0 - 4.0;
@@ -37,7 +38,7 @@ wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretc
     mx = cos(q);
     my = sin(q);
     s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);
-    ph = twopi / (p * 1.0) * (mx * ex + my * ey) + nearest(in1, uv).x;
+    ph = twopi / (p * mj) * (mx * ex + my * ey) + nearest(in1, uv).x;
     re0 = wt * cos(ph);
     im0 = wt * s * sin(ph);
 
@@ -86,23 +87,23 @@ a2x = cos(axis + halfpi + 62.0 * DEGTORAD);
 a2y = sin(axis + halfpi + 62.0 * DEGTORAD);
 r0 = 0.0; i0 = 0.0; r1 = 0.0; i1 = 0.0; r2 = 0.0; i2 = 0.0;
 
-c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
-c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch);
+c0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);
 r0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;
 
 out1 = vec(atan2(i0, r0 + 0.0000001) / twopi, atan2(i1, r1 + 0.0000001) / twopi, atan2(i2, r2 + 0.0000001) / twopi, 1.0);
