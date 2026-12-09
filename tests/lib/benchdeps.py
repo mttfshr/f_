@@ -60,6 +60,7 @@ DATA = {
     "bench_perf": _MACHINERY,
     "bench_fluid": _MACHINERY + _FLUID_CODEBOXES,
     "bench_fluid_probes": _MACHINERY + _FLUID_CODEBOXES,
+    "bench_engrave": _MACHINERY + ["src/f_engrave/codebox_*.gen", "tests/modules/engrave/engrave_mirror.py"],
     "bench_ks": _MACHINERY + ["src/f_ks/codebox_*.gen"],
     "bench_singularities": _MACHINERY + ["src/f_singularities/codebox_*.gen", "tests/modules/singularities/singularities_mirror.py"],
     "bench_singularities_cost": _MACHINERY + ["src/f_singularities/codebox_*.gen"],
