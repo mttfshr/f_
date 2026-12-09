@@ -62,6 +62,8 @@ Param cross_hatch(1.0);
 Param lattice(0.0);
 Param outline(0.9);
 Param drift(0.0);
+Param area_from(0.0);
+Param area_to(7.0);
 Param width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)
 Param height(480.0);
 Param src_picture(0.0);
@@ -127,7 +129,9 @@ edge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height 
 ink = max(ink, edge * outline);
 
 live = step(0.5, src_picture);
-ink = clamp(ink, 0.0, 1.0) * live;
+// draw only the areas from area_from to area_to (0 = darkest)
+inside = step(area_from - 0.5, level) * step(level, area_to + 0.5);
+ink = clamp(ink, 0.0, 1.0) * live * inside;
 speck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);
 pr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;
 pg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;

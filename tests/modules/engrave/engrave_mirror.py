@@ -29,7 +29,7 @@ MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, area_from=0, area_to=7, bypass=0.0)
 
 
 def finite(a):
@@ -317,7 +317,9 @@ def draw(state, field, lum_tex, picture, live=1.0, maps=False, **params):
     gap = np.min([np.abs(lum - F32(c)) for c in CUTS[int(q["areas"])]], axis=0)
     line = np.clip(F32(1.5) - gap / np.maximum(slope, F32(1e-6)), 0, 1) * np.clip(slope * F32(h) / F32(8.0) - 0.5, 0, 1)
     ink = np.maximum(ink, line * F32(q["outline"]))
-    ink = (np.clip(ink, 0, 1) * F32(live)).astype(F32)
+    # draw only the areas from area_from to area_to (0 = darkest); stack instances to give areas their own looks
+    inside = ((level >= q["area_from"]) & (level <= q["area_to"])).astype(F32)
+    ink = (np.clip(ink, 0, 1) * F32(live) * inside).astype(F32)
     sheet = PAPER + F32(0.05) * (vnoise(x * F32(h / 9.0), y * F32(h / 9.0), 5) - F32(0.5))[..., None]
     printed = (sheet + (INK - sheet) * ink[..., None]) * F32(live)
     out = _rgba(printed[..., 0], printed[..., 1], printed[..., 2], F32(1.0)), ink

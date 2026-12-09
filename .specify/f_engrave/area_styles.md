@@ -2,6 +2,8 @@
 
 _Scoped 2026-12-09 (offline, Claude; Matt: "Yes, scope it"). Nothing here is built or tested. Depends on Matt's live look at Lattice (built 2026-12-09, b85394f), whose defects at field singularities decide whether dot areas are worth having._
 
+**Superseded 2026-12-09 (Matt: "Yes, build it" to the alternative):** per-area looks are done by stacking modules with an area range (From and To), built as `area_from` and `area_to`; the preset menu and per-kernel along period below are not planned. Option 2 (pass the area map to other modules, or take areas from any mask) is a later possibility.
+
 ## What it is
 
 Today every area uses the same marks: lines whose dot, dash and line type changes with tone (Marks), one Length, one global Lattice. This lets each area have its own vocabulary: dots in the lights and lines in the darks, flicks in the lights, dots in the darks, alternating areas. The classic engraving look: a dotted sky, a lined figure.

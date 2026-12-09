@@ -70,16 +70,22 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 | `outline` | float | 0–1 | 0.9 | Thin line at each area's edge. 0 removes it |
 | `swell` | float | 0.5–3 | 1.6 | How line width grows with darkness. Higher = thinner until the deep darks |
 | `hairline` | float | 0–0.3 | 0.08 | Thinnest line width, as a fraction of the local spacing |
+| `area_from` | int | 0–7 | 0 | First area drawn, counting from the darkest (0). With `area_to`, picks which areas this module draws |
+| `area_to` | int | 0–7 | 7 | Last area drawn. Areas that do not exist (above Areas) are ignored, so 7 means up to the lightest |
 | `lattice` | float | 0–1 | 0 | Lines to dots. 0 = lines. Higher brings the along period down from 9 pitches (times Length) to 1 at the value 1, so the across and along phases make a dot lattice: one dot per cell, area a share of the cell set by tone. Cross is faded out as it rises |
 | `cross_hatch` | float | 0–1 | 1 | Second set of lines across the darkest tones |
 | `field_amt` | float | 0–1 | 1 | How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected |
 | `bypass` | toggle | 0/1 | 0 | Outlet 0 passes the picture; outlet 1 passes its red channel. The chain keeps running underneath |
 
-Panel: Order, Drift and Lattice are number boxes.
+Panel: Order, Drift, Lattice, From and To are number boxes.
 
 Internal, never set by hand: `src_picture`, `src_vec`, `width`, `height`, `bypass_gate`.
 
 Panel: **Pitch**, **Length** and **Angle** are dials; the rest are number boxes. The control names `length`, `cross` and `angle` are avoided as Param names on purpose (shader operator names); the panel labels read Length, Cross and Angle.
+
+### Giving areas their own looks
+
+Stack modules on the same picture with the same **Areas** and **Soften**, and give each a different **From** and **To**. Each module cuts the picture identically, so the areas agree, and each draws only its own range: for example one module for areas 0 to 1 with lines, and one for areas 2 to 4 with Lattice 1 and a different Angle. The ink masks (outlet 1) combine downstream, and each can be colored separately. The ranges add up exactly to one module drawing everything (tested offline). Each module runs the whole chain, so cost grows with the number of modules; it has not been measured. The outline at a boundary is split between the two modules by which side each pixel falls on.
 
 ### Looks, by control
 
