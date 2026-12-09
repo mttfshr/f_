@@ -79,11 +79,18 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 | `field_amt` | float | 0–1 | 1 | How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected |
 | `bypass` | toggle | 0/1 | 0 | Outlet 0 passes the picture; outlet 1 passes its red channel. The chain keeps running underneath |
 
-Panel: Order, Drift, Lattice, Tone Lo, Tone Hi and Falloff are number boxes.
-
 Internal, never set by hand: `src_picture`, `src_vec`, `width`, `height`, `bypass_gate`.
 
-Panel: **Pitch**, **Length** and **Angle** are dials; the rest are number boxes. The control names `length`, `cross` and `angle` are avoided as Param names on purpose (shader operator names); the panel labels read Length, Cross and Angle.
+Panel (190 x 238, regrouped 2026-12-09): four captioned rows, each a group, so a control is found by what it does.
+
+| Row | Controls | Widget |
+|---|---|---|
+| LINE | Pitch, Length, Angle, Spacing, Bend | dials (the character of the engraving, reached for live; Angle is circular) |
+| AREAS | Areas, Soften, Spread, Field, Outline | number boxes (set once or amounts: how the picture is cut into areas, and how it steers them) |
+| MARKS | Marks, Swell, Hairline, Cross, Lattice | number boxes (what the lines are made of) |
+| SETTLING and TONE RANGE | Order, Drift; Tone Lo, Tone Hi, Falloff | number boxes (how the lines settle and move; which tones this module draws) |
+
+The first row is dials only and the number boxes sit below it (parameters-and-ui rules 1 and 3). The control names `length`, `cross` and `angle` are avoided as Param names on purpose (shader operator names); the panel labels read Length, Cross and Angle. Spacing and Bend were number boxes and became dials when they moved to the first row. Bend and Spacing are the two that shape how the whole engraving reads, which is the test for a primary.
 
 ### Giving tone bands their own looks
 

@@ -32,6 +32,56 @@ def _stage(node, n_inlets, size, n_outlets=1, primary=False):
             "n_outlets": n_outlets, "pix_attrs": "@adapt 0 @dim %d %d @type float32" % size, "primary": primary}
 
 
+# Panel layout (Matt, 2026-12-09: "group them or arrange them to make the module more legible"). Rows are
+# groups, each with a caption: line character (dials, first row), areas, marks, then settling and the tone range.
+# The builder's grid follows list order (5 columns), so the list is sorted by ROWS; overrides then tighten the
+# numbox rows (the builder's pitch is for dials) and make room for the captions.
+ROWS = [
+    ("LINE",  ["pitch", "stroke_len", "line_angle", "spacing", "bend"]),
+    ("AREAS", ["areas", "soften", "angle_spread", "field_amt", "outline"]),
+    ("MARKS", ["marks", "swell", "hairline", "cross_hatch", "lattice"]),
+    (None,    ["order", "drift", "tone_lo", "tone_hi", "tone_falloff"]),
+]
+_ORDER = [n for _, names in ROWS for n in names]
+
+
+def _grouped(params):
+    ui = {p["name"]: p for p in params if p["name"] in _ORDER}
+    assert sorted(ui) == sorted(_ORDER), "ROWS must name every panel param exactly once"
+    return [ui[n] for n in _ORDER] + [p for p in params if p["name"] not in ui]
+
+
+_CAPTION_H = 11
+_CAPTION_COLOR = [0.55, 0.55, 0.55, 1.0]
+_ROW_CAPTION_Y = [21.0, 97.0, 144.0, 191.0]       # row 0 is dials (taller); the others are numboxes
+_ROW_LABEL_Y = [34.0, 108.0, 155.0, 202.0]
+_ROW_CTL_Y = [52.0, 126.0, 173.0, 220.0]
+
+
+def _layout_overrides():
+    ov = {}
+    for r, (_, names) in enumerate(ROWS):
+        for c, n in enumerate(names):
+            x = 4.0 + c * 37.0
+            ov[n + ".label"] = {"presentation_rect": [x - 11.5, _ROW_LABEL_Y[r], 50.0, 18.0]}
+            ov[n + ".ctl"] = {"presentation_rect": [x, _ROW_CTL_Y[r]] + ([27.0, 43.0] if r == 0 else [34.0, 15.0])}
+    return ov
+
+
+def _caption(i, text, x, y, w):
+    return {"box": {"id": "obj-cap-%d" % i, "maxclass": "comment", "numinlets": 1, "numoutlets": 0,
+                    "fontname": "Ableton Sans Light", "fontsize": 8.5, "text": text, "textcolor": _CAPTION_COLOR,
+                    "patching_rect": [20.0 + i * 70.0, 700.0, w, 14.0], "presentation": 1,
+                    "presentation_rect": [x, y, w, float(_CAPTION_H + 2)], "varname": "cap_%d" % i}}
+
+
+_CAPTIONS = [_caption(0, "LINE", 4.0, _ROW_CAPTION_Y[0], 60.0),
+             _caption(1, "AREAS", 4.0, _ROW_CAPTION_Y[1], 60.0),
+             _caption(2, "MARKS", 4.0, _ROW_CAPTION_Y[2], 60.0),
+             _caption(3, "SETTLING", 4.0, _ROW_CAPTION_Y[3], 70.0),
+             _caption(4, "TONE RANGE", 78.0, _ROW_CAPTION_Y[3], 80.0)]
+
+
 patcher = {
     "name":        "f_engrave",
     "prefix":      "engrave",
@@ -50,7 +100,7 @@ patcher = {
     },
 
     "presentation_width":  190,
-    "presentation_height": 247,
+    "presentation_height": 238,
 
     "pix_chain": [
         _stage("pre_h", 1, (640, 360)),
@@ -102,7 +152,7 @@ patcher = {
     ],
     "outlet_source": {0: ["draw", 0], 1: ["draw", 1], 2: ["draw", 2], 3: ["draw", 3]},
 
-    "params": [
+    "params": _grouped([
         _p("pitch", "Pitch", 0.006, 0.05, 0.0095, ["align", "phase", "draw"],
            "Line spacing in frame heights. The lines take a few seconds to settle after a change.", numbox=False),
         _p("stroke_len", "Length", 0.0, 3.0, 1.0, ["align", "phase", "draw"],
@@ -119,9 +169,11 @@ patcher = {
         _p("soften", "Soften", 0.002, 0.03, 0.005, ["pre_h", "pre_v"],
            "Blur before the areas are cut, in frame heights. Higher = larger, simpler areas."),
         _p("spacing", "Spacing", 0.0, 1.0, 1.0, ["field"],
-           "Line spacing follows tone: tighter in the darks, wider in the lights. 0 = even spacing."),
+           "Line spacing follows tone: tighter in the darks, wider in the lights. 0 = even spacing.",
+           numbox=False),
         _p("bend", "Bend", 0.0, 2.0, 0.8, ["field"],
-           "How much the lines bend to follow the shape of their area."),
+           "How much the lines bend to follow the shape of their area.",
+           numbox=False),
         _p("field_amt", "Field", 0.0, 1.0, 1.0, ["field"],
            "How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected."),
         _p("order", "Order", 0.0, 1.0, 1.0, ["align"],
@@ -149,5 +201,7 @@ patcher = {
         {"name": "width", "type": "internal"},
         {"name": "height", "type": "internal"},
         {"name": "bypass", "type": "bypass"},
-    ],
+    ]),
+    "raw_boxes": _CAPTIONS,
+    "overrides": _layout_overrides(),
 }
