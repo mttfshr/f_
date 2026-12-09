@@ -29,6 +29,7 @@ tone_at(u, v) { return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014
 
 Param areas(4.0);
 Param line_angle(0.0);
+Param angle_spread(1.0);
 Param bend(0.8);
 Param spacing(1.0);
 Param field_amt(1.0);
@@ -49,7 +50,8 @@ idx8 = clamp(lv + 8.0 - n, 0.0, 7.0);
 dark_half = switch(idx8 < 0.5, 62.0, switch(idx8 < 1.5, 150.0, switch(idx8 < 2.5, 18.0, 105.0)));
 light_half = switch(idx8 < 4.5, 45.0, switch(idx8 < 5.5, 128.0, switch(idx8 < 6.5, 80.0, 0.0)));
 base = switch(n < 4.5, base4, switch(idx8 < 3.5, dark_half, light_half));
-a = (base + line_angle) * DEGTORAD + halfpi;
+// angle_spread 1 = each area its own direction; 0 = every area the same (horizontal, then turned by line_angle)
+a = (base * angle_spread + line_angle) * DEGTORAD + halfpi;
 amount = bend * 0.02 * 2.5;
 nx = cos(a) + amount * gx;
 ny = sin(a) + amount * gy;

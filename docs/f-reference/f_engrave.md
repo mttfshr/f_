@@ -60,6 +60,7 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 | `pitch` | float | 0.006–0.05 | 0.0095 | Line spacing in frame heights (before Spacing). The lines take a few seconds to settle after a change |
 | `stroke_len` | float | 0–3 | 1 | Length of all marks. 0 = short flicks, 1 = medium, 3 = long unbroken lines. Below 1 each period is cut into more pieces; above 1 the period is stretched (the along period is 9 pitches times Length) |
 | `line_angle` | float | -180–180 | 0 | Turns the line directions of all areas, and the vecfield's lines, in degrees |
+| `angle_spread` | float | 0–1 | 1 | How different the areas' line directions are. 1 = each area its own direction; 0 = every area the same (horizontal, then turned by Angle). Scales each area's angle toward horizontal, so in between the areas still differ but less |
 | `marks` | float | 0–1 | 1 | Mix of marks by tone (dots, dashes, lines). 0 = one kind of line, set by Length, Swell and Hairline |
 | `areas` | float | 2–8 | 4 | Number of tone levels. 2 to 4 use fixed cuts; 5 to 8 spread them evenly from 0.16 to 0.76 |
 | `soften` | float | 0.002–0.03 | 0.005 | Blur before the areas are cut, in frame heights. Higher = larger, simpler areas |
@@ -90,6 +91,7 @@ Stack modules on the same picture and give each a different tone range, set the 
 
 ### Looks, by control
 
+- **Calm lights, no herringbone:** Spread 0 (every area runs the same way; Bend still curves the lines around each area).
 - **Short flicks:** Marks 0, Length 0.
 - **Swell and hairline:** Marks 0, Length 3, then Swell and Hairline.
 - **Mixed marks (the default):** Marks 1. Length now scales every mark.

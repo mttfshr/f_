@@ -194,6 +194,17 @@ def test_tone_ranges_split_the_ink_exactly():
     ok("default draws everything", np.array_equal(ink(0.0, 1.0), r[1]))
 
 
+def test_angle_spread_zero_gives_every_area_the_same_direction():
+    pic = split(0.3, 0.55)  # two areas that normally run at 18 and 128 degrees
+    ink = m.render(pic, **dict(PLAIN, angle_spread=0.0))[1]
+    for name, cols in (("left", slice(N // 8, N // 8 + N // 4)), ("right", slice(N // 2 + N // 8, N // 2 + N // 8 + N // 4))):
+        crop = ink[N // 4: N // 4 + N // 4, cols]  # square, as the metric expects
+        err = mt.angle_error(crop, np.zeros(crop.shape), P)[0]
+        print(f"  {name}: {err:.1f} deg from horizontal")
+        check(name + " is horizontal", err, 10.0)
+    ok("default is unchanged", np.array_equal(m.render(pic, **PLAIN)[1], m.render(pic, **dict(PLAIN, angle_spread=1.0))[1]))
+
+
 def test_hairline_and_swell_set_the_width():
     light = flat(0.8)
     thin = m.render(light, **dict(PLAIN, hairline=0.0, swell=3.0))[1].mean()

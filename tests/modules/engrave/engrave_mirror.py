@@ -29,7 +29,7 @@ MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, tone_lo=0.0, tone_hi=1.0, tone_falloff=0.0, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, tone_lo=0.0, tone_hi=1.0, tone_falloff=0.0, angle_spread=1.0, bypass=0.0)
 
 
 def finite(a):
@@ -112,7 +112,7 @@ def spacing_mult(lum_tex, u, v, aspect, spacing):
     return (F32(1.0) + F32(spacing) * (loose - F32(1.0))).astype(F32)
 
 
-def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_amt=1.0, spacing=1.0):
+def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_amt=1.0, spacing=1.0, spread=1.0):
     u, v, _, _ = g.grid(*FIELD_DIM)
     lv = levels_of(_clamped(lum_tex, u, v)[..., 0], areas)
     k = lv.astype(int)
@@ -124,7 +124,8 @@ def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_a
     gx = (own(u + d / F32(aspect), v) - own(u - d / F32(aspect), v)) / (2 * d)
     gy = (own(u, v + d) - own(u, v - d)) / (2 * d)
     table = ANGLES if areas <= 4 else ANGLES8
-    a = np.radians(np.array(table, F32))[np.clip(k + len(table) - areas, 0, len(table) - 1)] + F32(np.radians(angle)) + PI / 2
+    # spread 1 = each area its own direction; 0 = every area the same (horizontal, then turned by angle)
+    a = np.radians(np.array(table, F32))[np.clip(k + len(table) - areas, 0, len(table) - 1)] * F32(spread) + F32(np.radians(angle)) + PI / 2
     scale = F32(bend * MASK_SIGMA * 2.5)
     nx, ny = np.cos(a) + scale * gx, np.sin(a) + scale * gy
     theta = np.arctan2(ny, nx + F32(1e-7)) - PI / 2
@@ -139,13 +140,13 @@ def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_a
     return _rgba(axis, lv, spacing_mult(lum_tex, u, v, aspect, spacing), F32(1.0))
 
 
-def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, spacing=1.0, vec=None, **_):
+def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, spacing=1.0, angle_spread=1.0, vec=None, **_):
     """Everything before the feedback loop: (blurred luminance, field)."""
     h, w = picture.shape[:2]
     aspect = w / h
     lum = pre_blur(pre_blur(picture, aspect, smooth, 0, True), aspect, smooth, 1, False)
     mask = mask_blur(mask_blur(lum, aspect, areas, 0, True), aspect, areas, 1, False)
-    return lum, field_stage(lum, mask, aspect, areas, angle, bend, vec, field_amt, spacing)
+    return lum, field_stage(lum, mask, aspect, areas, angle, bend, vec, field_amt, spacing, angle_spread)
 
 
 def pitch_used(aspect, pitch):

@@ -110,6 +110,8 @@ patcher = {
            numbox=False),
         _p("line_angle", "Angle", -180.0, 180.0, 0.0, ["field"],
            "Turns the line directions of all areas, in degrees.", numbox=False),
+        _p("angle_spread", "Spread", 0.0, 1.0, 1.0, ["field"],
+           "How different the areas' line directions are. 1 = each area its own direction, 0 = every area the same (then turned by Angle)."),
         _p("marks", "Marks", 0.0, 1.0, 1.0, ["draw"],
            "Mix of marks by tone: dots in the lights, dashes in the middle, lines in the darks. 0 = one kind."),
         _p("areas", "Areas", 2.0, 8.0, 4.0, ["mask_h", "field", "phase", "draw"],
