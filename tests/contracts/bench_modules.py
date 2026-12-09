@@ -65,6 +65,7 @@ KNOWN = {
 #   ("in", k)            equals the texture fed to inlet k, exactly
 #   ("vec", k, tol)      the vecfield passthrough of inlet k: (R, G, 0.5, 1.0); a char outlet
 #                        cannot hold 0.5 exactly, hence the tolerance there
+#   ("red", k)           the red channel of inlet k on r, g and b, alpha 1 (f_engrave's mask and phase outlets)
 #   ("const", rgba, tol) a constant (a module with no texture input, bypassed to neutral values)
 # Expectations other than ("in", 1) for f_stipple, f_grain, f_chladni and the out3 of
 # f_vf_prism / f_vf_advect were derived from the codeboxes (2026-10-06); both have since passed live
@@ -110,6 +111,7 @@ BYPASS_EXPECT = {
     "f_singularities": {k: ("const", (0.0, 0.0, 0.0, 1.0), 1e-6) for k in (1, 2)},   # spec D7: bypass = the neutral (black, A = 1) on the two texture outlets (outlets 2 to 5 are floats and bangs since 2026-11-29: zeros, no bangs, from singularities_count.js; not capturable here); bypass_gate in the shade stage
     "f_vf_advect": {2: IN1, 3: ("vec", 2, 1e-5)},      # out3: the vecfield input (neutral 0.5 if unconnected)
     "f_masonry": {2: IN1},                              # out2 is the brick mask
+    "f_engrave": {2: ("red", 1), 3: ("red", 1), 4: ("red", 1)},   # out1 is the picture (implicit); the mask and the two phase maps pass its red channel
     "f_stipple": {1: IN1, 2: IN1, 3: IN1},              # dual: the source when connected, black when not
     "f_grain": {1: IN1, 2: IN1, 3: IN1},                # dual: the source when connected, black when not
     "f_vf_lbm": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},   # producer: bypass_gate = neutral vecfield (the solver keeps running)
@@ -167,6 +169,11 @@ def bypass_expected(spec, inputs):
         a[..., 2] = np.float32(0.5)
         a[..., 3] = np.float32(1.0)
         return a, spec[2]
+    if kind == "red":
+        # the red channel of inlet N on all three color channels, alpha 1 (f_engrave's out2 to out4 under bypass)
+        a = np.repeat(inputs[spec[1]][..., :1], 4, axis=-1).copy()
+        a[..., 3] = np.float32(1.0)
+        return a, 0.0
     if kind == "const":
         return np.array(spec[1], np.float32), spec[2]
     raise ValueError(f"unknown bypass expectation {spec!r}")
@@ -255,6 +262,7 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               # 2026-11-01: f_weave took render_dim (T057); live run 09:53 failed its bypass frame, (640, 640, 4)
               # against the 64 x 64 input, the same shape as f_stipple.
               "f_weave": RENDER_DIM_SIZE,
+              "f_engrave": RENDER_DIM_SIZE,     # 2026-12-09: follows render_dim, so its bypass frames are render sized
               "f_vf_stamp": RENDER_DIM_SIZE,
               # 2026-11-08: f_separate follows render_dim (size_stages) and passes the source through on all four outlets.
               "f_separate": RENDER_DIM_SIZE,
