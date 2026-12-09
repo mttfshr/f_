@@ -29,6 +29,23 @@ def flat(level, h=N, w=N):
     return t
 
 
+def components(on):
+    """Number of 4-connected shapes (no scipy in the test environment)."""
+    seen, count = np.zeros_like(on), 0
+    for y, x in zip(*np.nonzero(on)):
+        if seen[y, x]:
+            continue
+        count, stack = count + 1, [(y, x)]
+        seen[y, x] = True
+        while stack:
+            cy, cx = stack.pop()
+            for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
+                if 0 <= ny < on.shape[0] and 0 <= nx < on.shape[1] and on[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    stack.append((ny, nx))
+    return count
+
+
 def split(a, b):
     t = flat(a)
     t[:, N // 2:, :3] = b
@@ -146,6 +163,18 @@ def test_phase_maps_are_sawtooth_positions_of_the_lines():
     ok("ink on the line centers", float(out[1][on_center].mean()) > 0.95)
     ok("blank between lines", float(out[1][np.abs(across - 0.5) > 0.45].mean()) < 0.05)
     ok("unconnected is zero", m.draw(r[2], r[3], r[4], pic, live=0.0, maps=True, **PLAIN)[2].max() == 0)
+
+
+def test_lattice_makes_one_dot_per_cell_and_zero_changes_nothing():
+    pic = flat(0.45)
+    base = m.render(pic, **PLAIN)
+    dots = m.render(pic, **dict(PLAIN, lattice=1.0))[1]
+    count = components(dots > 0.5)
+    cells = (1 / P) ** 2
+    print(f"  lattice: {count} dots for about {cells:.0f} cells, ink {dots.mean():.2f}")
+    ok("one dot per cell", 0.75 * cells < count < 1.15 * cells)
+    ok("dot area follows tone", 0.3 < dots.mean() < 0.65)
+    ok("lattice 0 is the lines", np.array_equal(base[1], m.draw(base[2], base[3], base[4], pic, **dict(PLAIN, lattice=0.0))[1]))
 
 
 def test_hairline_and_swell_set_the_width():

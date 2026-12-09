@@ -98,15 +98,15 @@
                         15.0,
                         150.0,
                         270.0,
-                        280.5
+                        297.0
                     ],
-                    "text": "External Control Messages\n\npitch [0.006 – 0.05]\nstroke_len [0.0 – 3.0]\nline_angle [-180.0 – 180.0]\nmarks [0.0 – 1.0]\nareas [2 – 8]\nsoften [0.002 – 0.03]\nspacing [0.0 – 1.0]\nbend [0.0 – 2.0]\norder [0.0 – 1.0]\ndrift [0.0 – 1.0]\noutline [0.0 – 1.0]\nswell [0.5 – 3.0]\nhairline [0.0 – 0.3]\ncross_hatch [0.0 – 1.0]\nfield_amt [0.0 – 1.0]",
+                    "text": "External Control Messages\n\npitch [0.006 – 0.05]\nstroke_len [0.0 – 3.0]\nline_angle [-180.0 – 180.0]\nmarks [0.0 – 1.0]\nareas [2 – 8]\nsoften [0.002 – 0.03]\nspacing [0.0 – 1.0]\nbend [0.0 – 2.0]\norder [0.0 – 1.0]\ndrift [0.0 – 1.0]\noutline [0.0 – 1.0]\nswell [0.5 – 3.0]\nhairline [0.0 – 0.3]\nlattice [0.0 – 1.0]\ncross_hatch [0.0 – 1.0]\nfield_amt [0.0 – 1.0]",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
                         }
                     },
-                    "linecount": 17
+                    "linecount": 18
                 }
             },
             {
@@ -125,7 +125,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        440.5,
+                        457.0,
                         270.0,
                         150.0
                     ],
@@ -154,7 +154,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        598.5,
+                        615.0,
                         270.0,
                         130.0
                     ],
@@ -267,7 +267,7 @@
                         338.0,
                         200.0,
                         191.0,
-                        186.0
+                        248.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_engrave"
@@ -296,7 +296,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        406.0,
+                        468.0,
                         236.0,
                         249.0
                     ],

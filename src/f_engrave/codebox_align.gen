@@ -51,6 +51,7 @@ wave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stre
 
 Param pitch(0.0095);
 Param stroke_len(1.0);
+Param lattice(0.0);
 Param order(1.0);
 Param width(640.0);
 Param height(480.0);
@@ -60,7 +61,8 @@ aspect = width / max(height, 1.0);
 p = max(max(pitch, 1.0 / 180.0), aspect / 320.0);
 cols = ceil(aspect / p - 0.0001);
 rows = ceil(1.0 / p - 0.0001);
-stretch = max(stroke_len, 1.0);
+// the along period is 9 pitches times Length, brought down to one pitch by Lattice (dots)
+stretch = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice) / 9.0;
 
 ix = floor(norm.x * 320.0);
 iy = floor(norm.y * 180.0);

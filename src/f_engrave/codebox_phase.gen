@@ -62,6 +62,7 @@ wave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretc
 
 Param pitch(0.0095);
 Param stroke_len(1.0);
+Param lattice(0.0);
 Param areas(4.0);
 Param width(640.0);
 Param height(480.0);
@@ -71,7 +72,7 @@ aspect = width / max(height, 1.0);
 p = max(max(pitch, 1.0 / 180.0), aspect / 320.0);
 cols = ceil(aspect / p - 0.0001);
 rows = ceil(1.0 / p - 0.0001);
-stretch = max(stroke_len, 1.0);
+stretch = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice) / 9.0;
 n = clamp(floor(areas + 0.5), 2.0, 8.0);
 x = norm.x * aspect;
 y = norm.y;

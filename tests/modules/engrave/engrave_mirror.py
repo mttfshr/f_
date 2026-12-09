@@ -29,7 +29,7 @@ MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, bypass=0.0)
 
 
 def finite(a):
@@ -176,12 +176,13 @@ def _normal(axis, offset):
     return np.cos(a), np.sin(a)
 
 
-def pitches(length):
-    """Across, along, cross periods in line pitches; length above 1 stretches the along period."""
-    return (PITCHES[0], PITCHES[1] * max(length, 1.0), PITCHES[2])
+def pitches(length, lattice=0.0):
+    """Across, along, cross periods in line pitches; length above 1 stretches the along period, and lattice brings
+    it down (geometrically) to one pitch, so the across and along phases make a dot lattice."""
+    return (PITCHES[0], float((PITCHES[1] * max(length, 1.0)) ** (1.0 - lattice)), PITCHES[2])
 
 
-def align(state, field, width, height, pitch, length=1.0, order=1.0):
+def align(state, field, width, height, pitch, length=1.0, order=1.0, lattice=0.0):
     aspect = width / height
     p = pitch_used(aspect, pitch)
     rows, cols = grid_dim(width, height, pitch)
@@ -207,7 +208,7 @@ def align(state, field, width, height, pitch, length=1.0, order=1.0):
     full = np.zeros(STATE_DIM + (4,), F32)
     out = full[:rows, :cols]
     out[..., 3] = level * F32(8.0) + axis + F32(4.0)
-    for c, (mult, offset) in enumerate(zip(pitches(length), OFFSETS)):
+    for c, (mult, offset) in enumerate(zip(pitches(length, lattice), OFFSETS)):
         k = TWOPI / F32(p * mult)
         nx, ny = _normal(axis, offset)
         phi = flip * own[..., c]
@@ -225,11 +226,11 @@ def align(state, field, width, height, pitch, length=1.0, order=1.0):
     return full
 
 
-def settle(field, width, height, pitch, sweeps, state=None, length=1.0, order=1.0):
+def settle(field, width, height, pitch, sweeps, state=None, length=1.0, order=1.0, lattice=0.0):
     if state is None:
         state = np.zeros(STATE_DIM + (4,), F32)
     for _ in range(sweeps):
-        state = align(state, field, width, height, pitch, length, order)
+        state = align(state, field, width, height, pitch, length, order, lattice)
     return state
 
 
@@ -260,7 +261,7 @@ def draw(state, field, lum_tex, picture, live=1.0, maps=False, **params):
             lv, ax = _decode(st[..., 3])
             wt = inside * np.exp(0 - (ex * ex + ey * ey) / F32(p * p))
             wt = wt * np.where(lv == level, F32(1.0), F32(0.02))
-            for c, (mult, offset) in enumerate(zip(pitches(q["length"]), OFFSETS)):
+            for c, (mult, offset) in enumerate(zip(pitches(q["length"], q["lattice"]), OFFSETS)):
                 nx, ny = _normal(axis, offset)
                 mx, my = _normal(ax, offset)
                 s = np.where(nx * mx + ny * my < 0, F32(-1.0), F32(1.0))
@@ -301,7 +302,13 @@ def draw(state, field, lum_tex, picture, live=1.0, maps=False, **params):
     ink = single + (mixed - single) * F32(q["mix"])
     caa = F32(1.0 / (p * PITCHES[2] * h))
     crossed = np.clip((np.maximum(t - F32(0.74), 0) * F32(0.8) - np.abs(cross)) / caa + F32(0.5), 0, 1) * (t > 0.755)
-    ink = np.maximum(ink, crossed * F32(q["cross"]))
+    ink = np.maximum(ink, crossed * F32(q["cross"]) * F32(1 - q["lattice"]))
+    # lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)
+    cell = mult_px * F32(pitches(q["length"], q["lattice"])[1])
+    radius = np.sqrt(t * cell / F32(np.pi)) * F32(1.05)
+    reach = np.hypot(across * mult_px, along * F32(pitches(q["length"], q["lattice"])[1]))
+    dots = np.clip((radius - reach) * F32(p * h) + F32(0.5), 0, 1) * (t > F32(0.06))
+    ink = ink + (dots - ink) * F32(q["lattice"])
     # outline: within about a pixel of a level cut, where the luminance actually changes
     du, dv = F32(1.0 / w), F32(1.0 / h)
     gx = (_clamped(lum_tex, u + du, v)[..., 0] - _clamped(lum_tex, u - du, v)[..., 0]) * F32(0.5)
@@ -323,5 +330,5 @@ def render(picture, sweeps=60, vec=None, **params):
     q = dict(DEFAULTS, **params)
     h, w = picture.shape[:2]
     lum, field = prepare(picture, vec=vec, **q)
-    state = settle(field, w, h, q["pitch"], sweeps, length=q["length"], order=q["order"])
+    state = settle(field, w, h, q["pitch"], sweeps, length=q["length"], order=q["order"], lattice=q["lattice"])
     return draw(state, field, lum, picture, **params) + (state, field, lum)

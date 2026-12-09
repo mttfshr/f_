@@ -50,7 +50,7 @@ patcher = {
     },
 
     "presentation_width":  190,
-    "presentation_height": 185,
+    "presentation_height": 247,
 
     "pix_chain": [
         _stage("pre_h", 1, (640, 360)),
@@ -132,6 +132,8 @@ patcher = {
            "How line width grows with darkness. Higher = thinner until the deep darks."),
         _p("hairline", "Hairline", 0.0, 0.3, 0.08, ["draw"],
            "Thinnest line width, as a fraction of the pitch."),
+        _p("lattice", "Lattice", 0.0, 1.0, 0.0, ["align", "phase", "draw"],
+           "Lines to dots: 0 = lines, 1 = a dot lattice that follows the areas and the vecfield, dot size from tone. Lattice defects appear where a field has a singularity."),
         _p("cross_hatch", "Cross", 0.0, 1.0, 1.0, ["draw"],
            "Second set of lines across the darkest tones."),
         {"name": "src_picture", "type": "internal"},

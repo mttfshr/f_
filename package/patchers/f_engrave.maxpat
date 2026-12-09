@@ -153,8 +153,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 15,
+					"numoutlets": 16,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -174,15 +175,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1087.0,
+						1159.0,
 						22.0
 					],
-					"text": "route pitch stroke_len line_angle marks areas soften spacing bend field_amt order drift outline swell hairline cross_hatch"
+					"text": "route pitch stroke_len line_angle marks areas soften spacing bend field_amt order drift outline swell hairline lattice cross_hatch"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-67",
+					"id": "obj-70",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -301,7 +302,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-68",
+					"id": "obj-71",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -420,7 +421,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-69",
+					"id": "obj-72",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -568,7 +569,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-70",
+					"id": "obj-73",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -746,7 +747,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-71",
+					"id": "obj-74",
 					"maxclass": "newobj",
 					"numinlets": 4,
 					"numoutlets": 2,
@@ -1018,7 +1019,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- one alignment sweep per frame. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: field (axis, level).  in2: previous state (R, G, B = phase across, along, cross; A = level * 8 + axis + 4).\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n\n// one neighbor's wave read at this kernel's center\nwave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    mj = nearest(in1, vec(clamp((x - ex) / aspect, 0.0008, 0.9992), clamp(y - ey, 0.0014, 0.9986))).z;\n    code = nearest(in2, uv).w;\n    lv = floor(code / 8.0);\n    ax = code - lv * 8.0 - 4.0;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (0.49 * p * p)) * switch(lv == level, 1.0, 0.02);\n\n    q = ax + halfpi + 0.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * mj) * (mx * ex + my * ey) + nearest(in2, uv).x;\n    re0 = wt * cos(ph);\n    im0 = wt * s * sin(ph);\n\n    q = ax + halfpi + 90.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * (9.0 * stretch)) * (mx * ex + my * ey) + nearest(in2, uv).y;\n    re1 = wt * cos(ph);\n    im1 = wt * s * sin(ph);\n\n    q = ax + halfpi + 62.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.5) * (mx * ex + my * ey) + nearest(in2, uv).z;\n    re2 = wt * cos(ph);\n    im2 = wt * s * sin(ph);\n    return re0, im0, re1, im1, re2, im2;\n}\n\nParam pitch(0.0095);\nParam stroke_len(1.0);\nParam order(1.0);\nParam width(640.0);\nParam height(480.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\nstretch = max(stroke_len, 1.0);\n\nix = floor(norm.x * 320.0);\niy = floor(norm.y * 180.0);\ncx = (ix + 0.35 + 0.3 * hash01(ix, iy, 0.0)) * p;\ncy = (iy + 0.35 + 0.3 * hash01(ix, iy, 1.0)) * p;\ntu = vec(clamp(cx / aspect, 0.0008, 0.9992), clamp(cy, 0.0014, 0.9986));\naxis = nearest(in1, tu).x;\nlevel = nearest(in1, tu).y;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\na1x = cos(axis + pi);\na1y = sin(axis + pi);\na2x = cos(axis + halfpi + 62.0 * DEGTORAD);\na2y = sin(axis + halfpi + 62.0 * DEGTORAD);\n\n// own phase; the axis is modulo pi, so a normal that now points the other way conjugates the stored phase\nold = finite(nearest(in2, norm).w);\nold_axis = old - floor(old / 8.0) * 8.0 - 4.0;\nflip = switch(cos(axis - old_axis) < 0.0, -1.0, 1.0);\nr0 = 0.3 * cos(flip * finite(nearest(in2, norm).x));\ni0 = 0.3 * sin(flip * finite(nearest(in2, norm).x));\nr1 = 0.3 * cos(flip * finite(nearest(in2, norm).y));\ni1 = 0.3 * sin(flip * finite(nearest(in2, norm).y));\nr2 = 0.3 * cos(flip * finite(nearest(in2, norm).z));\ni2 = 0.3 * sin(flip * finite(nearest(in2, norm).z));\n\n// order below 1 pulls the kernel toward its own random phase: Gabor noise instead of stripes\nloose = 3.0 * (1.0 - order);\nr0 += loose * cos(twopi * hash01(ix, iy, 2.0));\ni0 += loose * sin(twopi * hash01(ix, iy, 2.0));\nr1 += loose * cos(twopi * hash01(ix, iy, 3.0));\ni1 += loose * sin(twopi * hash01(ix, iy, 3.0));\nr2 += loose * cos(twopi * hash01(ix, iy, 4.0));\ni2 += loose * sin(twopi * hash01(ix, iy, 4.0));\n\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\n\nout1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), level * 8.0 + axis + 4.0);\n",
+									"code": "// f_engrave -- one alignment sweep per frame. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: field (axis, level).  in2: previous state (R, G, B = phase across, along, cross; A = level * 8 + axis + 4).\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n\n// one neighbor's wave read at this kernel's center\nwave_near(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    mj = nearest(in1, vec(clamp((x - ex) / aspect, 0.0008, 0.9992), clamp(y - ey, 0.0014, 0.9986))).z;\n    code = nearest(in2, uv).w;\n    lv = floor(code / 8.0);\n    ax = code - lv * 8.0 - 4.0;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (0.49 * p * p)) * switch(lv == level, 1.0, 0.02);\n\n    q = ax + halfpi + 0.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * mj) * (mx * ex + my * ey) + nearest(in2, uv).x;\n    re0 = wt * cos(ph);\n    im0 = wt * s * sin(ph);\n\n    q = ax + halfpi + 90.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * (9.0 * stretch)) * (mx * ex + my * ey) + nearest(in2, uv).y;\n    re1 = wt * cos(ph);\n    im1 = wt * s * sin(ph);\n\n    q = ax + halfpi + 62.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.5) * (mx * ex + my * ey) + nearest(in2, uv).z;\n    re2 = wt * cos(ph);\n    im2 = wt * s * sin(ph);\n    return re0, im0, re1, im1, re2, im2;\n}\n\nParam pitch(0.0095);\nParam stroke_len(1.0);\nParam lattice(0.0);\nParam order(1.0);\nParam width(640.0);\nParam height(480.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\n// the along period is 9 pitches times Length, brought down to one pitch by Lattice (dots)\nstretch = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice) / 9.0;\n\nix = floor(norm.x * 320.0);\niy = floor(norm.y * 180.0);\ncx = (ix + 0.35 + 0.3 * hash01(ix, iy, 0.0)) * p;\ncy = (iy + 0.35 + 0.3 * hash01(ix, iy, 1.0)) * p;\ntu = vec(clamp(cx / aspect, 0.0008, 0.9992), clamp(cy, 0.0014, 0.9986));\naxis = nearest(in1, tu).x;\nlevel = nearest(in1, tu).y;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\na1x = cos(axis + pi);\na1y = sin(axis + pi);\na2x = cos(axis + halfpi + 62.0 * DEGTORAD);\na2y = sin(axis + halfpi + 62.0 * DEGTORAD);\n\n// own phase; the axis is modulo pi, so a normal that now points the other way conjugates the stored phase\nold = finite(nearest(in2, norm).w);\nold_axis = old - floor(old / 8.0) * 8.0 - 4.0;\nflip = switch(cos(axis - old_axis) < 0.0, -1.0, 1.0);\nr0 = 0.3 * cos(flip * finite(nearest(in2, norm).x));\ni0 = 0.3 * sin(flip * finite(nearest(in2, norm).x));\nr1 = 0.3 * cos(flip * finite(nearest(in2, norm).y));\ni1 = 0.3 * sin(flip * finite(nearest(in2, norm).y));\nr2 = 0.3 * cos(flip * finite(nearest(in2, norm).z));\ni2 = 0.3 * sin(flip * finite(nearest(in2, norm).z));\n\n// order below 1 pulls the kernel toward its own random phase: Gabor noise instead of stripes\nloose = 3.0 * (1.0 - order);\nr0 += loose * cos(twopi * hash01(ix, iy, 2.0));\ni0 += loose * sin(twopi * hash01(ix, iy, 2.0));\nr1 += loose * cos(twopi * hash01(ix, iy, 3.0));\ni1 += loose * sin(twopi * hash01(ix, iy, 3.0));\nr2 += loose * cos(twopi * hash01(ix, iy, 4.0));\ni2 += loose * sin(twopi * hash01(ix, iy, 4.0));\n\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (-1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (0.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (-1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (0.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\nc0, d0, c1, d1, c2, d2 = wave_near(ix + (1.0), iy + (1.0), cx, cy, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += order * c0; i0 += order * d0; r1 += order * c1; i1 += order * d1; r2 += order * c2; i2 += order * d2;\n\nout1 = vec(atan2(i0, r0 + 0.0000001), atan2(i1, r1 + 0.0000001), atan2(i2, r2 + 0.0000001), level * 8.0 + axis + 4.0);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1104,7 +1105,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-72",
+					"id": "obj-75",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1223,7 +1224,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-73",
+					"id": "obj-76",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -1304,7 +1305,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- sum the 3x3 kernels at each output pixel. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: kernel state.  in2: field.  in3: blurred luminance.  out1: position across, along, cross (cycles).\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\n// one kernel's weighted wave at this pixel\nwave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    mj = nearest(in2, vec(clamp((x - ex) / aspect, 0.0008, 0.9992), clamp(y - ey, 0.0014, 0.9986))).z;\n    code = nearest(in1, uv).w;\n    lv = floor(code / 8.0);\n    ax = code - lv * 8.0 - 4.0;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (1.0 * p * p)) * switch(lv == level, 1.0, 0.02);\n\n    q = ax + halfpi + 0.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * mj) * (mx * ex + my * ey) + nearest(in1, uv).x;\n    re0 = wt * cos(ph);\n    im0 = wt * s * sin(ph);\n\n    q = ax + halfpi + 90.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * (9.0 * stretch)) * (mx * ex + my * ey) + nearest(in1, uv).y;\n    re1 = wt * cos(ph);\n    im1 = wt * s * sin(ph);\n\n    q = ax + halfpi + 62.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.5) * (mx * ex + my * ey) + nearest(in1, uv).z;\n    re2 = wt * cos(ph);\n    im2 = wt * s * sin(ph);\n    return re0, im0, re1, im1, re2, im2;\n}\n\nParam pitch(0.0095);\nParam stroke_len(1.0);\nParam areas(4.0);\nParam width(640.0);\nParam height(480.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\nstretch = max(stroke_len, 1.0);\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\ncol = floor(x / p);\nrow = floor(y / p);\nlevel = level_of(sample(in3, vec(clamp(norm.x, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986))).x, n);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\na1x = cos(axis + pi);\na1y = sin(axis + pi);\na2x = cos(axis + halfpi + 62.0 * DEGTORAD);\na2y = sin(axis + halfpi + 62.0 * DEGTORAD);\nr0 = 0.0; i0 = 0.0; r1 = 0.0; i1 = 0.0; r2 = 0.0; i2 = 0.0;\n\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\n\nout1 = vec(atan2(i0, r0 + 0.0000001) / twopi, atan2(i1, r1 + 0.0000001) / twopi, atan2(i2, r2 + 0.0000001) / twopi, 1.0);\n",
+									"code": "// f_engrave -- sum the 3x3 kernels at each output pixel. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: kernel state.  in2: field.  in3: blurred luminance.  out1: position across, along, cross (cycles).\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\n// one kernel's weighted wave at this pixel\nwave_at(jx, jy, x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect) {\n    inside = step(0.0, jx) * step(0.0, jy) * step(jx, cols - 1.0) * step(jy, rows - 1.0);\n    ex = x - (jx + 0.35 + 0.3 * hash01(jx, jy, 0.0)) * p;\n    ey = y - (jy + 0.35 + 0.3 * hash01(jx, jy, 1.0)) * p;\n    uv = vec((jx + 0.5) / 320.0, (jy + 0.5) / 180.0);\n    mj = nearest(in2, vec(clamp((x - ex) / aspect, 0.0008, 0.9992), clamp(y - ey, 0.0014, 0.9986))).z;\n    code = nearest(in1, uv).w;\n    lv = floor(code / 8.0);\n    ax = code - lv * 8.0 - 4.0;\n    wt = inside * exp(0.0 - (ex * ex + ey * ey) / (1.0 * p * p)) * switch(lv == level, 1.0, 0.02);\n\n    q = ax + halfpi + 0.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a0x * mx + a0y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * mj) * (mx * ex + my * ey) + nearest(in1, uv).x;\n    re0 = wt * cos(ph);\n    im0 = wt * s * sin(ph);\n\n    q = ax + halfpi + 90.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a1x * mx + a1y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * (9.0 * stretch)) * (mx * ex + my * ey) + nearest(in1, uv).y;\n    re1 = wt * cos(ph);\n    im1 = wt * s * sin(ph);\n\n    q = ax + halfpi + 62.0 * DEGTORAD;\n    mx = cos(q);\n    my = sin(q);\n    s = switch(a2x * mx + a2y * my < 0.0, -1.0, 1.0);\n    ph = twopi / (p * 1.5) * (mx * ex + my * ey) + nearest(in1, uv).z;\n    re2 = wt * cos(ph);\n    im2 = wt * s * sin(ph);\n    return re0, im0, re1, im1, re2, im2;\n}\n\nParam pitch(0.0095);\nParam stroke_len(1.0);\nParam lattice(0.0);\nParam areas(4.0);\nParam width(640.0);\nParam height(480.0);\n\n// The state texture is a fixed 320 x 180 texels, one per kernel; the grid uses its top-left cols x rows.\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\ncols = ceil(aspect / p - 0.0001);\nrows = ceil(1.0 / p - 0.0001);\nstretch = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice) / 9.0;\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\ncol = floor(x / p);\nrow = floor(y / p);\nlevel = level_of(sample(in3, vec(clamp(norm.x, 0.0008, 0.9992), clamp(norm.y, 0.0014, 0.9986))).x, n);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\na1x = cos(axis + pi);\na1y = sin(axis + pi);\na2x = cos(axis + halfpi + 62.0 * DEGTORAD);\na2y = sin(axis + halfpi + 62.0 * DEGTORAD);\nr0 = 0.0; i0 = 0.0; r1 = 0.0; i1 = 0.0; r2 = 0.0; i2 = 0.0;\n\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (-1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (0.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (-1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (0.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\nc0, d0, c1, d1, c2, d2 = wave_at(col + (1.0), row + (1.0), x, y, cols, rows, p, level, a0x, a0y, a1x, a1y, a2x, a2y, stretch, aspect);\nr0 += c0; i0 += d0; r1 += c1; i1 += d1; r2 += c2; i2 += d2;\n\nout1 = vec(atan2(i0, r0 + 0.0000001) / twopi, atan2(i1, r1 + 0.0000001) / twopi, atan2(i2, r2 + 0.0000001) / twopi, 1.0);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1402,7 +1403,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-74",
+					"id": "obj-77",
 					"maxclass": "newobj",
 					"numinlets": 4,
 					"numoutlets": 5,
@@ -1504,7 +1505,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.\n// out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\nvnoise(x, y, k) {\n    ix = floor(x);\n    iy = floor(y);\n    fx = x - ix;\n    fy = y - iy;\n    fx = fx * fx * (3.0 - 2.0 * fx);\n    fy = fy * fy * (3.0 - 2.0 * fy);\n    a = hash01(ix, iy, k);\n    b = hash01(ix + 1.0, iy, k);\n    c = hash01(ix, iy + 1.0, k);\n    d = hash01(ix + 1.0, iy + 1.0, k);\n    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;\n}\nlum_at(u, v) {\n    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;\n}\n// coverage of a line of width wd (pitches) at distance away from its center\nstroke(wd, away, aa) {\n    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);\n}\n// n segments per along-period, tapered ends\nseg(count, duty, along, stagger) {\n    s = count * along + stagger;\n    q = abs(s - floor(s + 0.5)) / (duty * 0.5);\n    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));\n}\n\n\nParam pitch(0.0095);\nParam areas(4.0);\nParam stroke_len(1.0);\nParam marks(1.0);\nParam swell(1.6);\nParam hairline(0.08);\nParam cross_hatch(1.0);\nParam outline(0.9);\nParam drift(0.0);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_picture(0.0);\nParam bypass_gate(0.0);\n\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\nlum = lum_at(norm.x, norm.y);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\n\nacross = nearest(in1, norm).x;\nalong = nearest(in1, norm).y;\ncrossing = nearest(in1, norm).z;\n// slide the lines across by drift line periods (wraps)\nacross = across + drift;\nacross = across - floor(across + 0.5);\nperiod = nearest(in2, norm).z;\naa = 1.0 / (p * height * period);\ntone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);\ngrain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;\ndark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);\naway = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));\nstagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);\nwide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);\n\n// below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken\npieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);\nwhole = stroke_len >= 2.99;\nsolid = stroke(wide, away, aa);\nsingle = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));\nlong_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));\ndots = stroke(0.42 * seg(6.0 * pieces, 0.55, along, stagger), away, aa);\ndashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);\nmixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));\nink = mix(single, mixed, marks);\n\ncaa = 1.0 / (p * 1.5 * height);\ncrossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);\nink = max(ink, crossed * cross_hatch);\n\n// outline: within about a pixel of a level cut, where the luminance actually changes\ndu = 1.0 / width;\ndv = 1.0 / height;\ngx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;\ngy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;\nslope = sqrt(gx * gx + gy * gy);\ngap = min(min(min(abs(lum - cut(1.0, n)), abs(lum - cut(2.0, n))), min(abs(lum - cut(3.0, n)), abs(lum - cut(4.0, n)))),\n          min(min(abs(lum - cut(5.0, n)), abs(lum - cut(6.0, n))), abs(lum - cut(7.0, n))));\nedge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);\nink = max(ink, edge * outline);\n\nlive = step(0.5, src_picture);\nink = clamp(ink, 0.0, 1.0) * live;\nspeck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);\npr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;\npg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;\npb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;\ndry = nearest(in4, norm);\ndry_r = nearest(in4, norm).x;\nout1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));\nout2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));\n// line position as a sawtooth: 0.5 on a line's center, wrapping each period\nsaw_across = (across + 0.5) * live;\nsaw_along = (along + 0.5) * live;\nout3 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_across, saw_across, saw_across, 1.0));\nout4 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_along, saw_along, saw_along, 1.0));\n",
+									"code": "// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.\n// out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\nvnoise(x, y, k) {\n    ix = floor(x);\n    iy = floor(y);\n    fx = x - ix;\n    fy = y - iy;\n    fx = fx * fx * (3.0 - 2.0 * fx);\n    fy = fy * fy * (3.0 - 2.0 * fy);\n    a = hash01(ix, iy, k);\n    b = hash01(ix + 1.0, iy, k);\n    c = hash01(ix, iy + 1.0, k);\n    d = hash01(ix + 1.0, iy + 1.0, k);\n    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;\n}\nlum_at(u, v) {\n    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;\n}\n// coverage of a line of width wd (pitches) at distance away from its center\nstroke(wd, away, aa) {\n    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);\n}\n// n segments per along-period, tapered ends\nseg(count, duty, along, stagger) {\n    s = count * along + stagger;\n    q = abs(s - floor(s + 0.5)) / (duty * 0.5);\n    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));\n}\n\n\nParam pitch(0.0095);\nParam areas(4.0);\nParam stroke_len(1.0);\nParam marks(1.0);\nParam swell(1.6);\nParam hairline(0.08);\nParam cross_hatch(1.0);\nParam lattice(0.0);\nParam outline(0.9);\nParam drift(0.0);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_picture(0.0);\nParam bypass_gate(0.0);\n\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\nlum = lum_at(norm.x, norm.y);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\n\nacross = nearest(in1, norm).x;\nalong = nearest(in1, norm).y;\ncrossing = nearest(in1, norm).z;\n// slide the lines across by drift line periods (wraps)\nacross = across + drift;\nacross = across - floor(across + 0.5);\nperiod = nearest(in2, norm).z;\naa = 1.0 / (p * height * period);\ntone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);\ngrain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;\ndark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);\naway = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));\nstagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);\nwide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);\n\n// below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken\npieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);\nwhole = stroke_len >= 2.99;\nsolid = stroke(wide, away, aa);\nsingle = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));\nlong_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));\ndots = stroke(0.42 * seg(6.0 * pieces, 0.55, along, stagger), away, aa);\ndashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);\nmixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));\nink = mix(single, mixed, marks);\n\ncaa = 1.0 / (p * 1.5 * height);\ncrossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);\nink = max(ink, crossed * cross_hatch * (1.0 - lattice));\n\n// lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)\nalong_len = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice);\ncell_area = period * along_len;\nradius = sqrt(dark * cell_area / pi) * 1.05;\nreach = sqrt(across * period * across * period + along * along_len * along * along_len);\nlat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (dark > 0.06);\nink = ink + (lat_dots - ink) * lattice;\n\n// outline: within about a pixel of a level cut, where the luminance actually changes\ndu = 1.0 / width;\ndv = 1.0 / height;\ngx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;\ngy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;\nslope = sqrt(gx * gx + gy * gy);\ngap = min(min(min(abs(lum - cut(1.0, n)), abs(lum - cut(2.0, n))), min(abs(lum - cut(3.0, n)), abs(lum - cut(4.0, n)))),\n          min(min(abs(lum - cut(5.0, n)), abs(lum - cut(6.0, n))), abs(lum - cut(7.0, n))));\nedge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);\nink = max(ink, edge * outline);\n\nlive = step(0.5, src_picture);\nink = clamp(ink, 0.0, 1.0) * live;\nspeck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);\npr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;\npg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;\npb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;\ndry = nearest(in4, norm);\ndry_r = nearest(in4, norm).x;\nout1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));\nout2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));\n// line position as a sawtooth: 0.5 on a line's center, wrapping each period\nsaw_across = (across + 0.5) * live;\nsaw_along = (along + 0.5) * live;\nout3 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_across, saw_across, saw_across, 1.0));\nout4 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_along, saw_along, saw_along, 1.0));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1709,7 +1710,7 @@
 						""
 					],
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						100.0,
 						56.0,
 						22.0
@@ -1741,17 +1742,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						260.0,
 						190.0,
-						185.0
+						247.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						185.0
+						247.0
 					],
 					"proportion": 0.5
 				}
@@ -1765,7 +1766,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						200.0,
 						80.0,
 						21.0
@@ -1797,7 +1798,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						232.0,
 						5.0,
 						5.0
@@ -1829,7 +1830,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1435.5,
+						1507.5,
 						232.0,
 						5.0,
 						5.0
@@ -1861,7 +1862,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						244.0,
 						5.0,
 						5.0
@@ -1886,7 +1887,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						20.0,
 						60.0,
 						22.0
@@ -1904,7 +1905,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						50.0,
 						180.0,
 						22.0
@@ -1925,7 +1926,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						110.0,
 						80.0,
 						22.0
@@ -1944,7 +1945,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						140.0,
 						60.0,
 						22.0
@@ -1962,7 +1963,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						170.0,
 						80.0,
 						22.0
@@ -1980,7 +1981,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1275.5,
 						200.0,
 						100.0,
 						22.0
@@ -3555,14 +3556,14 @@
 					"id": "obj-62",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Second set of lines across the darkest tones.",
+					"hint": "Lines to dots: 0 = lines, 1 = a dot lattice that follows the areas and the vecfield, dot size from tone. Lattice defects appear where a field has a singularity.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::cross_hatch",
+					"param_connect": "#0_engrave_align::lattice",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1046.0,
@@ -3580,27 +3581,27 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "cross_hatch",
+							"parameter_longname": "lattice",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "cross_hatch",
+							"parameter_shortname": "lattice",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "cross_hatch"
+					"varname": "lattice"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-63",
 					"maxclass": "attrui",
-					"attr": "cross_hatch",
+					"attr": "lattice",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3609,6 +3610,44 @@
 					"patching_rect": [
 						1034.0,
 						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-708",
+					"maxclass": "attrui",
+					"attr": "lattice",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1034.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-709",
+					"maxclass": "attrui",
+					"attr": "lattice",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1034.0,
+						368.0,
 						68.0,
 						22.0
 					],
@@ -3636,6 +3675,97 @@
 						50.0,
 						18.0
 					],
+					"text": "Lattice",
+					"textjustification": 1,
+					"varname": "lbl_lattice"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-65",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Second set of lines across the darkest tones.",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_draw::cross_hatch",
+					"parameter_enable": 1,
+					"patching_rect": [
+						1118.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						224.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "cross_hatch",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "cross_hatch",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "cross_hatch"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-66",
+					"maxclass": "attrui",
+					"attr": "cross_hatch",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1106.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-67",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1115.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						-7.5,
+						206.0,
+						50.0,
+						18.0
+					],
 					"text": "Cross",
 					"textjustification": 1,
 					"varname": "lbl_cross_hatch"
@@ -3643,7 +3773,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-65",
+					"id": "obj-68",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3654,7 +3784,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						130.0,
 						18.0,
 						12.0
@@ -3671,7 +3801,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-66",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3679,7 +3809,7 @@
 						""
 					],
 					"patching_rect": [
-						1423.5,
+						1495.5,
 						160.0,
 						131.0,
 						22.0
@@ -3846,7 +3976,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-70",
 						0
 					]
 				}
@@ -3858,7 +3988,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						3
 					]
 				}
@@ -3882,7 +4012,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -3902,7 +4032,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-77",
 						0
 					],
 					"destination": [
@@ -3914,7 +4044,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-77",
 						1
 					],
 					"destination": [
@@ -3926,7 +4056,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-77",
 						2
 					],
 					"destination": [
@@ -3938,7 +4068,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-77",
 						3
 					],
 					"destination": [
@@ -3966,7 +4096,7 @@
 						0
 					],
 					"destination": [
-						"obj-71",
+						"obj-74",
 						3
 					]
 				}
@@ -3990,43 +4120,7 @@
 						0
 					],
 					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-65",
-						0
-					],
-					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-66",
-						0
-					],
-					"destination": [
 						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-67",
-						0
-					],
-					"destination": [
-						"obj-68",
 						0
 					]
 				}
@@ -4046,72 +4140,12 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-68",
-						0
-					],
-					"destination": [
-						"obj-71",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-68",
-						0
-					],
-					"destination": [
-						"obj-73",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-68",
-						0
-					],
-					"destination": [
-						"obj-74",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-69",
 						0
 					],
 					"destination": [
-						"obj-70",
+						"obj-77",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-69",
-						1
-					],
-					"destination": [
-						"obj-70",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-70",
-						1
-					],
-					"destination": [
-						"obj-71",
-						1
 					]
 				}
 			},
@@ -4134,20 +4168,8 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-72",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-71",
-						0
-					],
-					"destination": [
-						"obj-73",
-						1
 					]
 				}
 			},
@@ -4159,31 +4181,31 @@
 					],
 					"destination": [
 						"obj-74",
-						1
+						2
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-5",
+						"obj-71",
 						0
 					],
 					"destination": [
-						"obj-72",
-						0
+						"obj-76",
+						2
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-72",
+						"obj-71",
 						0
 					],
 					"destination": [
-						"obj-5",
-						1
+						"obj-77",
+						2
 					]
 				}
 			},
@@ -4196,6 +4218,30 @@
 					"destination": [
 						"obj-73",
 						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-72",
+						1
+					],
+					"destination": [
+						"obj-73",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						1
+					],
+					"destination": [
+						"obj-74",
+						1
 					]
 				}
 			},
@@ -4207,6 +4253,90 @@
 					],
 					"destination": [
 						"obj-74",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-76",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-77",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-5",
+						0
+					],
+					"destination": [
+						"obj-75",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-5",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-76",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-77",
 						0
 					]
 				}
@@ -4374,7 +4504,7 @@
 						0
 					],
 					"destination": [
-						"obj-71",
+						"obj-74",
 						0
 					]
 				}
@@ -4410,7 +4540,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -4446,7 +4576,7 @@
 						0
 					],
 					"destination": [
-						"obj-69",
+						"obj-72",
 						0
 					]
 				}
@@ -4482,7 +4612,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-70",
 						0
 					]
 				}
@@ -4518,7 +4648,7 @@
 						0
 					],
 					"destination": [
-						"obj-71",
+						"obj-74",
 						0
 					]
 				}
@@ -4554,7 +4684,7 @@
 						0
 					],
 					"destination": [
-						"obj-71",
+						"obj-74",
 						0
 					]
 				}
@@ -4590,7 +4720,7 @@
 						0
 					],
 					"destination": [
-						"obj-71",
+						"obj-74",
 						0
 					]
 				}
@@ -4662,7 +4792,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -4698,7 +4828,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -4734,7 +4864,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -4770,7 +4900,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -4806,7 +4936,43 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						15
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-77",
 						0
 					]
 				}
@@ -4830,7 +4996,7 @@
 						0
 					],
 					"destination": [
-						"obj-73",
+						"obj-76",
 						0
 					]
 				}
@@ -4854,7 +5020,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -4878,7 +5044,7 @@
 						0
 					],
 					"destination": [
-						"obj-73",
+						"obj-76",
 						0
 					]
 				}
@@ -4902,7 +5068,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -4926,55 +5092,55 @@
 						0
 					],
 					"destination": [
-						"obj-71",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-705",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-705",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-706",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-706",
-						0
-					],
-					"destination": [
 						"obj-74",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-705",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-705",
+						0
+					],
+					"destination": [
+						"obj-76",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-706",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-706",
+						0
+					],
+					"destination": [
+						"obj-77",
 						0
 					]
 				}
@@ -4998,7 +5164,55 @@
 						0
 					],
 					"destination": [
-						"obj-68",
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-708",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-708",
+						0
+					],
+					"destination": [
+						"obj-76",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-709",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-709",
+						0
+					],
+					"destination": [
+						"obj-77",
 						0
 					]
 				}
@@ -5022,7 +5236,7 @@
 						0
 					],
 					"destination": [
-						"obj-73",
+						"obj-76",
 						0
 					]
 				}
@@ -5034,7 +5248,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -5094,7 +5308,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-70",
 						0
 					]
 				}
@@ -5106,7 +5320,7 @@
 						0
 					],
 					"destination": [
-						"obj-69",
+						"obj-72",
 						0
 					]
 				}
@@ -5118,7 +5332,7 @@
 						0
 					],
 					"destination": [
-						"obj-71",
+						"obj-74",
 						0
 					]
 				}
@@ -5142,7 +5356,7 @@
 						0
 					],
 					"destination": [
-						"obj-73",
+						"obj-76",
 						0
 					]
 				}
@@ -5154,43 +5368,43 @@
 						0
 					],
 					"destination": [
+						"obj-77",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-70",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-72",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
 						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-71",
 						0
 					]
 				}
@@ -5214,7 +5428,7 @@
 						0
 					],
 					"destination": [
-						"obj-73",
+						"obj-76",
 						0
 					]
 				}
@@ -5226,7 +5440,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-77",
 						0
 					]
 				}
@@ -5304,6 +5518,11 @@
 				0
 			],
 			"obj-62": [
+				"lattice",
+				"lattice",
+				0
+			],
+			"obj-65": [
 				"cross_hatch",
 				"cross_hatch",
 				0

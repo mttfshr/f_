@@ -59,6 +59,7 @@ Param marks(1.0);
 Param swell(1.6);
 Param hairline(0.08);
 Param cross_hatch(1.0);
+Param lattice(0.0);
 Param outline(0.9);
 Param drift(0.0);
 Param width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)
@@ -104,7 +105,15 @@ ink = mix(single, mixed, marks);
 
 caa = 1.0 / (p * 1.5 * height);
 crossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);
-ink = max(ink, crossed * cross_hatch);
+ink = max(ink, crossed * cross_hatch * (1.0 - lattice));
+
+// lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)
+along_len = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice);
+cell_area = period * along_len;
+radius = sqrt(dark * cell_area / pi) * 1.05;
+reach = sqrt(across * period * across * period + along * along_len * along * along_len);
+lat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (dark > 0.06);
+ink = ink + (lat_dots - ink) * lattice;
 
 // outline: within about a pixel of a level cut, where the luminance actually changes
 du = 1.0 / width;

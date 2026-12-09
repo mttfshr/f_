@@ -70,11 +70,12 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 | `outline` | float | 0–1 | 0.9 | Thin line at each area's edge. 0 removes it |
 | `swell` | float | 0.5–3 | 1.6 | How line width grows with darkness. Higher = thinner until the deep darks |
 | `hairline` | float | 0–0.3 | 0.08 | Thinnest line width, as a fraction of the local spacing |
+| `lattice` | float | 0–1 | 0 | Lines to dots. 0 = lines. Higher brings the along period down from 9 pitches (times Length) to 1 at the value 1, so the across and along phases make a dot lattice: one dot per cell, area a share of the cell set by tone. Cross is faded out as it rises |
 | `cross_hatch` | float | 0–1 | 1 | Second set of lines across the darkest tones |
 | `field_amt` | float | 0–1 | 1 | How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected |
 | `bypass` | toggle | 0/1 | 0 | Outlet 0 passes the picture; outlet 1 passes its red channel. The chain keeps running underneath |
 
-Panel: Order and Drift are number boxes.
+Panel: Order, Drift and Lattice are number boxes.
 
 Internal, never set by hand: `src_picture`, `src_vec`, `width`, `height`, `bypass_gate`.
 
@@ -92,6 +93,7 @@ Panel: **Pitch**, **Length** and **Angle** are dials; the rest are number boxes.
 
 ## Notes
 
+- **Lattice.** The dot lattice follows the areas and the vecfield, so the rows bend with a contour field. It has defects where a field has a singularity (a spiral at the center of rings; a few radial seams), and dark dots touch and merge. From the offline mock, nearest-neighbor spacing cv 0.06 (straight) and 0.07 (rings, away from the center): `tests/modules/engrave/spike/dots_check.py`. At values between 0 and 1 the cells are elongated, so the dots become short dashes.
 - **Phase outlets.** Outlets 2 and 3 give the line position as a sawtooth: 0 to 1 across each line spacing, 0.5 on a line's center, and the same along the marks (period 9 pitches times Length). They follow Drift and the Spacing, are 0 with no picture, and pass the picture's red channel when bypassed. They are **periodic**, so they are not a continuous coordinate: `f_weave`'s across and along inlets expect one (they take the integer part to number the lines), and these will not drive it correctly (read from `f_weave.md`, not tried). Use them for anything that wants a repeating position, such as a custom mark profile through a tone curve.
 - **Order.** The anchor is a random phase per kernel (a hash of its cell), pulled in with weight 3 times (1 - Order) while neighbors' weight is scaled by Order. At 0.5 the strokes break up; at 0 the look is anisotropic grain. By eye on the camera test image, offline (`tests/modules/engrave/spike/out/order_check.png`).
 - **Vecfield.** It steers direction only; the areas still come from tone. Lines run **along** the vectors, as strongly as the vector is long: the weight is the vector's length times 4, clamped to 1, times Field. A gradient field (from `f_vf_fieldmap`) points across contours, so set Angle to 90 to run along them. Blur the luminance before the fieldmap (for example `f_crossover`'s low band at about 12 to 30) or the directions are noisy, and give the fieldmap enough gain for the vectors to reach a quarter of full length. This chain was confirmed to look good live (Matt, 2026-12-09). `f_tf_tensormap` into `f_tf_axisflow` also works in principle but fades where an edge is perpendicular to its own Angle (per `f_tf_axisflow.md`; not tried here).
