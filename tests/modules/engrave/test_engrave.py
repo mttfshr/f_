@@ -177,17 +177,21 @@ def test_lattice_makes_one_dot_per_cell_and_zero_changes_nothing():
     ok("lattice 0 is the lines", np.array_equal(base[1], m.draw(base[2], base[3], base[4], pic, **dict(PLAIN, lattice=0.0))[1]))
 
 
-def test_area_ranges_split_the_ink_exactly():
+def test_tone_ranges_split_the_ink_exactly():
     ramp = flat(0.0)
     ramp[..., :3] = np.linspace(0.05, 0.9, N, dtype=F32)[None, :, None]
-    r = m.render(ramp, **dict(PLAIN, marks=1.0, outline=0.9))
-    whole = r[1]
-    ink = lambda lo, hi: m.draw(r[2], r[3], r[4], ramp, **dict(PLAIN, marks=1.0, outline=0.9, area_from=lo, area_to=hi))[1]
-    dark, light = ink(0, 1), ink(2, 3)
-    ok("two ranges add up to the whole", np.allclose(dark + light, whole, atol=1e-6))
+    base = dict(PLAIN, marks=1.0, outline=0.9)
+    r = m.render(ramp, **base)
+    ink = lambda lo, hi, f=0.0: m.draw(r[2], r[3], r[4], ramp, **dict(base, tone_lo=lo, tone_hi=hi, tone_falloff=f))[1]
+    for f in (0.0, 0.2):
+        dark, light = ink(0.0, 0.5, f), ink(0.5, 1.0, f)
+        ok(f"falloff {f}: two ranges add up to the whole", np.allclose(dark + light, r[1], atol=1e-5))
+    dark, light = ink(0.0, 0.5), ink(0.5, 1.0)
     ok("each draws something", dark.max() > 0.5 and light.max() > 0.5)
     ok("dark range stays on the dark side", float(dark[:, N * 3 // 4:].max()) == 0.0)
-    ok("an empty range draws nothing", ink(3, 1).max() == 0.0)
+    ok("light range stays on the light side", float(light[:, :N // 4].max()) == 0.0)
+    ok("swapped handles are sorted", np.array_equal(ink(0.7, 0.2), ink(0.2, 0.7)))
+    ok("default draws everything", np.array_equal(ink(0.0, 1.0), r[1]))
 
 
 def test_hairline_and_swell_set_the_width():

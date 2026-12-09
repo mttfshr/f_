@@ -37,6 +37,16 @@ vnoise(x, y, k) {
     d = hash01(ix + 1.0, iy + 1.0, k);
     return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;
 }
+// 1 inside the tone window, open at 0 and 1; a hard step at falloff 0 (smoothstep with equal edges is undefined)
+tone_window(x, lo_in, hi_in, falloff) {
+    lo = min(lo_in, hi_in);
+    hi = max(lo_in, hi_in);
+    soft = falloff >= 0.001;
+    safe = max(falloff, 0.001);
+    above = switch(soft, smoothstep(lo - safe, lo + safe, x), step(lo, x));
+    below = switch(soft, 1.0 - smoothstep(hi - safe, hi + safe, x), 1.0 - step(hi, x));
+    return switch(lo > 0.0, above, 1.0) * switch(hi < 1.0, below, 1.0);
+}
 lum_at(u, v) {
     return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;
 }
@@ -62,8 +72,9 @@ Param cross_hatch(1.0);
 Param lattice(0.0);
 Param outline(0.9);
 Param drift(0.0);
-Param area_from(0.0);
-Param area_to(7.0);
+Param tone_lo(0.0);
+Param tone_hi(1.0);
+Param tone_falloff(0.0);
 Param width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)
 Param height(480.0);
 Param src_picture(0.0);
@@ -129,8 +140,8 @@ edge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height 
 ink = max(ink, edge * outline);
 
 live = step(0.5, src_picture);
-// draw only the areas from area_from to area_to (0 = darkest)
-inside = step(area_from - 0.5, level) * step(level, area_to + 0.5);
+// draw only the tones from tone_lo to tone_hi, as f_tone_curve sets its bands (handles sorted, falloff = half-width)
+inside = tone_window(lum, tone_lo, tone_hi, tone_falloff);
 ink = clamp(ink, 0.0, 1.0) * live * inside;
 speck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);
 pr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;

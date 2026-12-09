@@ -29,7 +29,7 @@ MASK_SIGMA = 0.02
 PAPER = np.array([0.94, 0.91, 0.83], F32)
 INK = np.array([0.10, 0.08, 0.09], F32)
 DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
-                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, area_from=0, area_to=7, bypass=0.0)
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, spacing=1.0, order=1.0, drift=0.0, lattice=0.0, tone_lo=0.0, tone_hi=1.0, tone_falloff=0.0, bypass=0.0)
 
 
 def finite(a):
@@ -317,8 +317,9 @@ def draw(state, field, lum_tex, picture, live=1.0, maps=False, **params):
     gap = np.min([np.abs(lum - F32(c)) for c in CUTS[int(q["areas"])]], axis=0)
     line = np.clip(F32(1.5) - gap / np.maximum(slope, F32(1e-6)), 0, 1) * np.clip(slope * F32(h) / F32(8.0) - 0.5, 0, 1)
     ink = np.maximum(ink, line * F32(q["outline"]))
-    # draw only the areas from area_from to area_to (0 = darkest); stack instances to give areas their own looks
-    inside = ((level >= q["area_from"]) & (level <= q["area_to"])).astype(F32)
+    # draw only the tones from tone_lo to tone_hi, as f_tone_curve sets its bands (handles sorted, falloff = half-width
+    # of the smoothstep); open at 0 and 1. Stack instances to give tone ranges their own looks.
+    inside = tone_window(lum, q["tone_lo"], q["tone_hi"], q["tone_falloff"])
     ink = (np.clip(ink, 0, 1) * F32(live) * inside).astype(F32)
     sheet = PAPER + F32(0.05) * (vnoise(x * F32(h / 9.0), y * F32(h / 9.0), 5) - F32(0.5))[..., None]
     printed = (sheet + (INK - sheet) * ink[..., None]) * F32(live)
@@ -326,6 +327,20 @@ def draw(state, field, lum_tex, picture, live=1.0, maps=False, **params):
     if maps:  # line position as a sawtooth: 0.5 on a line's center, wrapping each period
         return out + ((across + F32(0.5)) * F32(live), (along + F32(0.5)) * F32(live))
     return out
+
+
+def tone_window(lum, lo, hi, falloff):
+    lo, hi = F32(min(lo, hi)), F32(max(lo, hi))
+    if falloff < 0.001:
+        above = (lum >= lo).astype(F32)
+        below = (lum < hi).astype(F32)
+    else:
+        def smooth(a, b, x):
+            t = np.clip((x - a) / (b - a), 0, 1)
+            return t * t * (3 - 2 * t)
+        above = smooth(lo - F32(falloff), lo + F32(falloff), lum)
+        below = F32(1.0) - smooth(hi - F32(falloff), hi + F32(falloff), lum)
+    return (above if lo > 0 else F32(1.0)) * (below if hi < 1 else F32(1.0))
 
 
 def render(picture, sweeps=60, vec=None, **params):

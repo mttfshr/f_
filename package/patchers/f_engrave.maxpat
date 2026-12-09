@@ -153,8 +153,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 18,
+					"numoutlets": 19,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -177,15 +178,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1303.0,
+						1375.0,
 						22.0
 					],
-					"text": "route pitch stroke_len line_angle marks areas soften spacing bend field_amt order drift outline swell hairline area_from area_to lattice cross_hatch"
+					"text": "route pitch stroke_len line_angle marks areas soften spacing bend field_amt order drift outline swell hairline tone_lo tone_hi tone_falloff lattice cross_hatch"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-76",
+					"id": "obj-79",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -304,7 +305,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-77",
+					"id": "obj-80",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -423,7 +424,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-78",
+					"id": "obj-81",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -571,7 +572,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-79",
+					"id": "obj-82",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -749,7 +750,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-80",
+					"id": "obj-83",
 					"maxclass": "newobj",
 					"numinlets": 4,
 					"numoutlets": 2,
@@ -1107,7 +1108,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-81",
+					"id": "obj-84",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1226,7 +1227,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-82",
+					"id": "obj-85",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -1405,7 +1406,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-83",
+					"id": "obj-86",
 					"maxclass": "newobj",
 					"numinlets": 4,
 					"numoutlets": 5,
@@ -1507,7 +1508,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.\n// out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\nvnoise(x, y, k) {\n    ix = floor(x);\n    iy = floor(y);\n    fx = x - ix;\n    fy = y - iy;\n    fx = fx * fx * (3.0 - 2.0 * fx);\n    fy = fy * fy * (3.0 - 2.0 * fy);\n    a = hash01(ix, iy, k);\n    b = hash01(ix + 1.0, iy, k);\n    c = hash01(ix, iy + 1.0, k);\n    d = hash01(ix + 1.0, iy + 1.0, k);\n    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;\n}\nlum_at(u, v) {\n    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;\n}\n// coverage of a line of width wd (pitches) at distance away from its center\nstroke(wd, away, aa) {\n    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);\n}\n// n segments per along-period, tapered ends\nseg(count, duty, along, stagger) {\n    s = count * along + stagger;\n    q = abs(s - floor(s + 0.5)) / (duty * 0.5);\n    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));\n}\n\n\nParam pitch(0.0095);\nParam areas(4.0);\nParam stroke_len(1.0);\nParam marks(1.0);\nParam swell(1.6);\nParam hairline(0.08);\nParam cross_hatch(1.0);\nParam lattice(0.0);\nParam outline(0.9);\nParam drift(0.0);\nParam area_from(0.0);\nParam area_to(7.0);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_picture(0.0);\nParam bypass_gate(0.0);\n\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\nlum = lum_at(norm.x, norm.y);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\n\nacross = nearest(in1, norm).x;\nalong = nearest(in1, norm).y;\ncrossing = nearest(in1, norm).z;\n// slide the lines across by drift line periods (wraps)\nacross = across + drift;\nacross = across - floor(across + 0.5);\nperiod = nearest(in2, norm).z;\naa = 1.0 / (p * height * period);\ntone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);\ngrain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;\ndark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);\naway = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));\nstagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);\nwide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);\n\n// below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken\npieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);\nwhole = stroke_len >= 2.99;\nsolid = stroke(wide, away, aa);\nsingle = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));\nlong_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));\ndots = stroke(0.42 * seg(6.0 * pieces, 0.55, along, stagger), away, aa);\ndashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);\nmixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));\nink = mix(single, mixed, marks);\n\ncaa = 1.0 / (p * 1.5 * height);\ncrossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);\nink = max(ink, crossed * cross_hatch * (1.0 - lattice));\n\n// lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)\nalong_len = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice);\ncell_area = period * along_len;\nradius = sqrt(dark * cell_area / pi) * 1.05;\nreach = sqrt(across * period * across * period + along * along_len * along * along_len);\nlat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (dark > 0.06);\nink = ink + (lat_dots - ink) * lattice;\n\n// outline: within about a pixel of a level cut, where the luminance actually changes\ndu = 1.0 / width;\ndv = 1.0 / height;\ngx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;\ngy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;\nslope = sqrt(gx * gx + gy * gy);\ngap = min(min(min(abs(lum - cut(1.0, n)), abs(lum - cut(2.0, n))), min(abs(lum - cut(3.0, n)), abs(lum - cut(4.0, n)))),\n          min(min(abs(lum - cut(5.0, n)), abs(lum - cut(6.0, n))), abs(lum - cut(7.0, n))));\nedge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);\nink = max(ink, edge * outline);\n\nlive = step(0.5, src_picture);\n// draw only the areas from area_from to area_to (0 = darkest)\ninside = step(area_from - 0.5, level) * step(level, area_to + 0.5);\nink = clamp(ink, 0.0, 1.0) * live * inside;\nspeck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);\npr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;\npg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;\npb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;\ndry = nearest(in4, norm);\ndry_r = nearest(in4, norm).x;\nout1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));\nout2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));\n// line position as a sawtooth: 0.5 on a line's center, wrapping each period\nsaw_across = (across + 0.5) * live;\nsaw_along = (along + 0.5) * live;\nout3 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_across, saw_across, saw_across, 1.0));\nout4 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_along, saw_along, saw_along, 1.0));\n",
+									"code": "// f_engrave -- draw the marks. Mirror: tests/modules/engrave/engrave_mirror.py\n// in1: line positions (across, along, cross).  in2: field.  in3: blurred luminance.  in4: the picture.\n// out1: the print.  out2: the ink mask.  out3, out4: line position across and along, as sawtooth 0 to 1.\n// float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)\nperm(x) {\n    v = (34.0 * x + 1.0) * x;\n    return v - floor((v + 0.5) / 289.0) * 289.0;\n}\nwrap289(x) { return x - floor((x + 0.5) / 289.0) * 289.0; }\nhash01(ix, iy, k) {\n    return (perm(perm(perm(wrap289(ix)) + wrap289(iy)) + k) + 0.5) / 289.0;\n}\nfinite(x) { return switch(abs(x) < 1e30, x, 0.0); }\n// tone level 0..n-1 (the area a pixel belongs to); cut i of n, i = 1..7, 9 when unused\ncut(i, n) {\n    wide_c = 0.16 + 0.6 * (i - 1.0) / max(n - 2.0, 1.0);\n    four = switch(i < 1.5, 0.22, switch(i < 2.5, 0.45, 0.66));\n    three = switch(i < 1.5, 0.30, 0.55);\n    c = switch(n > 4.5, wide_c, switch(n > 3.5, four, switch(n > 2.5, three, 0.45)));\n    return switch(i < n - 0.5, c, 9.0);\n}\nlevel_of(lum, n) {\n    return (lum > cut(1.0, n)) + (lum > cut(2.0, n)) + (lum > cut(3.0, n)) + (lum > cut(4.0, n))\n        + (lum > cut(5.0, n)) + (lum > cut(6.0, n)) + (lum > cut(7.0, n));\n}\n\nvnoise(x, y, k) {\n    ix = floor(x);\n    iy = floor(y);\n    fx = x - ix;\n    fy = y - iy;\n    fx = fx * fx * (3.0 - 2.0 * fx);\n    fy = fy * fy * (3.0 - 2.0 * fy);\n    a = hash01(ix, iy, k);\n    b = hash01(ix + 1.0, iy, k);\n    c = hash01(ix, iy + 1.0, k);\n    d = hash01(ix + 1.0, iy + 1.0, k);\n    return (a + (b - a) * fx) * (1.0 - fy) + (c + (d - c) * fx) * fy;\n}\n// 1 inside the tone window, open at 0 and 1; a hard step at falloff 0 (smoothstep with equal edges is undefined)\ntone_window(x, lo_in, hi_in, falloff) {\n    lo = min(lo_in, hi_in);\n    hi = max(lo_in, hi_in);\n    soft = falloff >= 0.001;\n    safe = max(falloff, 0.001);\n    above = switch(soft, smoothstep(lo - safe, lo + safe, x), step(lo, x));\n    below = switch(soft, 1.0 - smoothstep(hi - safe, hi + safe, x), 1.0 - step(hi, x));\n    return switch(lo > 0.0, above, 1.0) * switch(hi < 1.0, below, 1.0);\n}\nlum_at(u, v) {\n    return sample(in3, vec(clamp(u, 0.0008, 0.9992), clamp(v, 0.0014, 0.9986))).x;\n}\n// coverage of a line of width wd (pitches) at distance away from its center\nstroke(wd, away, aa) {\n    return clamp((wd * 0.5 - away) / aa + 0.5, 0.0, 1.0) * (wd > 0.02);\n}\n// n segments per along-period, tapered ends\nseg(count, duty, along, stagger) {\n    s = count * along + stagger;\n    q = abs(s - floor(s + 0.5)) / (duty * 0.5);\n    return sqrt(clamp(1.0 - q * q, 0.0, 1.0));\n}\n\n\nParam pitch(0.0095);\nParam areas(4.0);\nParam stroke_len(1.0);\nParam marks(1.0);\nParam swell(1.6);\nParam hairline(0.08);\nParam cross_hatch(1.0);\nParam lattice(0.0);\nParam outline(0.9);\nParam drift(0.0);\nParam tone_lo(0.0);\nParam tone_hi(1.0);\nParam tone_falloff(0.0);\nParam width(640.0);    // render size; `dim` reads 1 live (render_dim drives these)\nParam height(480.0);\nParam src_picture(0.0);\nParam bypass_gate(0.0);\n\naspect = width / max(height, 1.0);\np = max(max(pitch, 1.0 / 180.0), aspect / 320.0);\nn = clamp(floor(areas + 0.5), 2.0, 8.0);\nx = norm.x * aspect;\ny = norm.y;\nlum = lum_at(norm.x, norm.y);\naxis = nearest(in2, norm).x;\na0x = cos(axis + halfpi);\na0y = sin(axis + halfpi);\n\nacross = nearest(in1, norm).x;\nalong = nearest(in1, norm).y;\ncrossing = nearest(in1, norm).z;\n// slide the lines across by drift line periods (wraps)\nacross = across + drift;\nacross = across - floor(across + 0.5);\nperiod = nearest(in2, norm).z;\naa = 1.0 / (p * height * period);\ntone = lum_at(norm.x - across * p * period * a0x / aspect, norm.y - across * p * period * a0y);\ngrain = vnoise(x * height / 5.0, y * height / 5.0, 3.0) - 0.5;\ndark = clamp((1.0 - tone - 0.12) * 1.15 + 0.12 * grain, 0.0, 1.0);\naway = abs(across + 0.08 * (vnoise(x * height / 7.0, y * height / 7.0, 4.0) - 0.5));\nstagger = 1.1 * (vnoise(x / (1.4 * p), y / (1.4 * p), 2.0) - 0.5);\nwide = switch(dark > 0.07, hairline + (0.9 - hairline) * pow(max(dark, 0.000001), swell), 0.0);\n\n// below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken\npieces = switch(stroke_len < 1.0, floor(1.0 / max(stroke_len, 0.2) + 0.5), 1.0);\nwhole = stroke_len >= 2.99;\nsolid = stroke(wide, away, aa);\nsingle = switch(whole, solid, stroke(wide * seg(pieces, 0.8 + 0.16 * min(stroke_len, 1.0), along, stagger), away, aa));\nlong_line = switch(whole, solid, stroke(wide * seg(pieces, 0.96, along, stagger), away, aa));\ndots = stroke(0.42 * seg(6.0 * pieces, 0.55, along, stagger), away, aa);\ndashes = stroke((0.2 + 0.5 * dark) * seg(3.0 * pieces, 0.8, along, stagger), away, aa);\nmixed = switch(dark < 0.10, 0.0, switch(dark < 0.28, dots, switch(dark < 0.48, dashes, long_line)));\nink = mix(single, mixed, marks);\n\ncaa = 1.0 / (p * 1.5 * height);\ncrossed = clamp((max(dark - 0.74, 0.0) * 0.8 - abs(crossing)) / caa + 0.5, 0.0, 1.0) * (dark > 0.755);\nink = max(ink, crossed * cross_hatch * (1.0 - lattice));\n\n// lattice: a dot at each cell center, its area a share of the cell (the across period times the along period)\nalong_len = pow(9.0 * max(stroke_len, 1.0), 1.0 - lattice);\ncell_area = period * along_len;\nradius = sqrt(dark * cell_area / pi) * 1.05;\nreach = sqrt(across * period * across * period + along * along_len * along * along_len);\nlat_dots = clamp((radius - reach) * p * height + 0.5, 0.0, 1.0) * (dark > 0.06);\nink = ink + (lat_dots - ink) * lattice;\n\n// outline: within about a pixel of a level cut, where the luminance actually changes\ndu = 1.0 / width;\ndv = 1.0 / height;\ngx = (lum_at(norm.x + du, norm.y) - lum_at(norm.x - du, norm.y)) * 0.5;\ngy = (lum_at(norm.x, norm.y + dv) - lum_at(norm.x, norm.y - dv)) * 0.5;\nslope = sqrt(gx * gx + gy * gy);\ngap = min(min(min(abs(lum - cut(1.0, n)), abs(lum - cut(2.0, n))), min(abs(lum - cut(3.0, n)), abs(lum - cut(4.0, n)))),\n          min(min(abs(lum - cut(5.0, n)), abs(lum - cut(6.0, n))), abs(lum - cut(7.0, n))));\nedge = clamp(1.5 - gap / max(slope, 0.000001), 0.0, 1.0) * clamp(slope * height / 8.0 - 0.5, 0.0, 1.0);\nink = max(ink, edge * outline);\n\nlive = step(0.5, src_picture);\n// draw only the tones from tone_lo to tone_hi, as f_tone_curve sets its bands (handles sorted, falloff = half-width)\ninside = tone_window(lum, tone_lo, tone_hi, tone_falloff);\nink = clamp(ink, 0.0, 1.0) * live * inside;\nspeck = 0.05 * (vnoise(x * height / 9.0, y * height / 9.0, 5.0) - 0.5);\npr = (0.94 + speck + (0.10 - 0.94 - speck) * ink) * live;\npg = (0.91 + speck + (0.08 - 0.91 - speck) * ink) * live;\npb = (0.83 + speck + (0.09 - 0.83 - speck) * ink) * live;\ndry = nearest(in4, norm);\ndry_r = nearest(in4, norm).x;\nout1 = switch(bypass_gate >= 0.5, dry, vec(pr, pg, pb, 1.0));\nout2 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(ink, ink, ink, 1.0));\n// line position as a sawtooth: 0.5 on a line's center, wrapping each period\nsaw_across = (across + 0.5) * live;\nsaw_along = (along + 0.5) * live;\nout3 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_across, saw_across, saw_across, 1.0));\nout4 = switch(bypass_gate >= 0.5, vec(dry_r, dry_r, dry_r, 1.0), vec(saw_along, saw_along, saw_along, 1.0));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1712,7 +1713,7 @@
 						""
 					],
 					"patching_rect": [
-						1639.5,
+						1711.5,
 						100.0,
 						56.0,
 						22.0
@@ -1744,7 +1745,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1419.5,
+						1491.5,
 						260.0,
 						190.0,
 						247.0
@@ -1768,7 +1769,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1639.5,
+						1711.5,
 						200.0,
 						80.0,
 						21.0
@@ -1800,7 +1801,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1639.5,
+						1711.5,
 						232.0,
 						5.0,
 						5.0
@@ -1832,7 +1833,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1651.5,
+						1723.5,
 						232.0,
 						5.0,
 						5.0
@@ -1864,7 +1865,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1639.5,
+						1711.5,
 						244.0,
 						5.0,
 						5.0
@@ -1889,7 +1890,7 @@
 						""
 					],
 					"patching_rect": [
-						1419.5,
+						1491.5,
 						20.0,
 						60.0,
 						22.0
@@ -1907,7 +1908,7 @@
 						""
 					],
 					"patching_rect": [
-						1419.5,
+						1491.5,
 						50.0,
 						180.0,
 						22.0
@@ -1928,7 +1929,7 @@
 						""
 					],
 					"patching_rect": [
-						1419.5,
+						1491.5,
 						110.0,
 						80.0,
 						22.0
@@ -1947,7 +1948,7 @@
 						""
 					],
 					"patching_rect": [
-						1419.5,
+						1491.5,
 						140.0,
 						60.0,
 						22.0
@@ -1965,7 +1966,7 @@
 						""
 					],
 					"patching_rect": [
-						1419.5,
+						1491.5,
 						170.0,
 						80.0,
 						22.0
@@ -1983,7 +1984,7 @@
 						""
 					],
 					"patching_rect": [
-						1419.5,
+						1491.5,
 						200.0,
 						100.0,
 						22.0
@@ -3558,14 +3559,14 @@
 					"id": "obj-62",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "First area drawn, counting from the darkest (0). Stack modules with different From and To so each draws its own areas.",
+					"hint": "Lowest tone drawn, as in f_tone_curve's breakpoints (swapped handles are sorted). Stack modules with different ranges so each tone band has its own look.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::area_from",
+					"param_connect": "#0_engrave_draw::tone_lo",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1046.0,
@@ -3587,23 +3588,23 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "area_from",
-							"parameter_mmax": 7.0,
+							"parameter_longname": "tone_lo",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "area_from",
+							"parameter_shortname": "tone_lo",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "area_from"
+					"varname": "tone_lo"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-63",
 					"maxclass": "attrui",
-					"attr": "area_from",
+					"attr": "tone_lo",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3639,9 +3640,9 @@
 						50.0,
 						18.0
 					],
-					"text": "From",
+					"text": "Tone Lo",
 					"textjustification": 1,
-					"varname": "lbl_area_from"
+					"varname": "lbl_tone_lo"
 				}
 			},
 			{
@@ -3649,14 +3650,14 @@
 					"id": "obj-65",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Last area drawn (0 = darkest). Areas above the Areas setting do not exist, so 7 means up to the lightest.",
+					"hint": "Highest tone drawn. 0 to 1 draws everything.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::area_to",
+					"param_connect": "#0_engrave_draw::tone_hi",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1118.0,
@@ -3674,27 +3675,27 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								7.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "area_to",
-							"parameter_mmax": 7.0,
+							"parameter_longname": "tone_hi",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "area_to",
+							"parameter_shortname": "tone_hi",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "area_to"
+					"varname": "tone_hi"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-66",
 					"maxclass": "attrui",
-					"attr": "area_to",
+					"attr": "tone_hi",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3730,9 +3731,9 @@
 						50.0,
 						18.0
 					],
-					"text": "To",
+					"text": "Tone Hi",
 					"textjustification": 1,
-					"varname": "lbl_area_to"
+					"varname": "lbl_tone_hi"
 				}
 			},
 			{
@@ -3740,14 +3741,14 @@
 					"id": "obj-68",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Lines to dots: 0 = lines, 1 = a dot lattice that follows the areas and the vecfield, dot size from tone. Lattice defects appear where a field has a singularity.",
+					"hint": "Softness of the range's edges, as Edge Falloff in f_tone_curve. 0 = a hard step.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::lattice",
+					"param_connect": "#0_engrave_draw::tone_falloff",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1190.0,
@@ -3769,23 +3770,23 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "lattice",
+							"parameter_longname": "tone_falloff",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "lattice",
+							"parameter_shortname": "tone_falloff",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "lattice"
+					"varname": "tone_falloff"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-69",
 					"maxclass": "attrui",
-					"attr": "lattice",
+					"attr": "tone_falloff",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3794,44 +3795,6 @@
 					"patching_rect": [
 						1178.0,
 						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-708",
-					"maxclass": "attrui",
-					"attr": "lattice",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1178.0,
-						344.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-709",
-					"maxclass": "attrui",
-					"attr": "lattice",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1178.0,
-						368.0,
 						68.0,
 						22.0
 					],
@@ -3859,9 +3822,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Lattice",
+					"text": "Falloff",
 					"textjustification": 1,
-					"varname": "lbl_lattice"
+					"varname": "lbl_tone_falloff"
 				}
 			},
 			{
@@ -3869,14 +3832,14 @@
 					"id": "obj-71",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Second set of lines across the darkest tones.",
+					"hint": "Lines to dots: 0 = lines, 1 = a dot lattice that follows the areas and the vecfield, dot size from tone. Lattice defects appear where a field has a singularity.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::cross_hatch",
+					"param_connect": "#0_engrave_align::lattice",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1262.0,
@@ -3894,27 +3857,27 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "cross_hatch",
+							"parameter_longname": "lattice",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "cross_hatch",
+							"parameter_shortname": "lattice",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "cross_hatch"
+					"varname": "lattice"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-72",
 					"maxclass": "attrui",
-					"attr": "cross_hatch",
+					"attr": "lattice",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3923,6 +3886,44 @@
 					"patching_rect": [
 						1250.0,
 						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-708",
+					"maxclass": "attrui",
+					"attr": "lattice",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1250.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-709",
+					"maxclass": "attrui",
+					"attr": "lattice",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1250.0,
+						368.0,
 						68.0,
 						22.0
 					],
@@ -3950,6 +3951,97 @@
 						50.0,
 						18.0
 					],
+					"text": "Lattice",
+					"textjustification": 1,
+					"varname": "lbl_lattice"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-74",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Second set of lines across the darkest tones.",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_engrave_draw::cross_hatch",
+					"parameter_enable": 1,
+					"patching_rect": [
+						1334.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						224.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "cross_hatch",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "cross_hatch",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "cross_hatch"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-75",
+					"maxclass": "attrui",
+					"attr": "cross_hatch",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1322.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-76",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1331.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						206.0,
+						50.0,
+						18.0
+					],
 					"text": "Cross",
 					"textjustification": 1,
 					"varname": "lbl_cross_hatch"
@@ -3957,7 +4049,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-74",
+					"id": "obj-77",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3968,7 +4060,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1639.5,
+						1711.5,
 						130.0,
 						18.0,
 						12.0
@@ -3985,7 +4077,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-75",
+					"id": "obj-78",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3993,7 +4085,7 @@
 						""
 					],
 					"patching_rect": [
-						1639.5,
+						1711.5,
 						160.0,
 						131.0,
 						22.0
@@ -4160,7 +4252,7 @@
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-79",
 						0
 					]
 				}
@@ -4172,7 +4264,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						3
 					]
 				}
@@ -4196,7 +4288,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -4216,7 +4308,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-86",
 						0
 					],
 					"destination": [
@@ -4228,7 +4320,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-86",
 						1
 					],
 					"destination": [
@@ -4240,7 +4332,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-86",
 						2
 					],
 					"destination": [
@@ -4252,7 +4344,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-86",
 						3
 					],
 					"destination": [
@@ -4280,7 +4372,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-83",
 						3
 					]
 				}
@@ -4304,43 +4396,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-75",
-						0
-					],
-					"destination": [
 						"obj-83",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-76",
-						0
-					],
-					"destination": [
-						"obj-77",
 						0
 					]
 				}
@@ -4360,72 +4416,12 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-77",
-						0
-					],
-					"destination": [
-						"obj-80",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-77",
-						0
-					],
-					"destination": [
-						"obj-82",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-77",
-						0
-					],
-					"destination": [
-						"obj-83",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-78",
 						0
 					],
 					"destination": [
-						"obj-79",
+						"obj-86",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-78",
-						1
-					],
-					"destination": [
-						"obj-79",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-79",
-						1
-					],
-					"destination": [
-						"obj-80",
-						1
 					]
 				}
 			},
@@ -4448,20 +4444,8 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-81",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-80",
-						0
-					],
-					"destination": [
-						"obj-82",
-						1
 					]
 				}
 			},
@@ -4473,31 +4457,31 @@
 					],
 					"destination": [
 						"obj-83",
-						1
+						2
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-5",
+						"obj-80",
 						0
 					],
 					"destination": [
-						"obj-81",
-						0
+						"obj-85",
+						2
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-81",
+						"obj-80",
 						0
 					],
 					"destination": [
-						"obj-5",
-						1
+						"obj-86",
+						2
 					]
 				}
 			},
@@ -4510,6 +4494,30 @@
 					"destination": [
 						"obj-82",
 						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-81",
+						1
+					],
+					"destination": [
+						"obj-82",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						1
+					],
+					"destination": [
+						"obj-83",
+						1
 					]
 				}
 			},
@@ -4521,6 +4529,90 @@
 					],
 					"destination": [
 						"obj-83",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-83",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-83",
+						0
+					],
+					"destination": [
+						"obj-85",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-83",
+						0
+					],
+					"destination": [
+						"obj-86",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-5",
+						0
+					],
+					"destination": [
+						"obj-84",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-84",
+						0
+					],
+					"destination": [
+						"obj-5",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-84",
+						0
+					],
+					"destination": [
+						"obj-85",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-85",
+						0
+					],
+					"destination": [
+						"obj-86",
 						0
 					]
 				}
@@ -4688,7 +4780,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-83",
 						0
 					]
 				}
@@ -4724,7 +4816,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -4760,7 +4852,7 @@
 						0
 					],
 					"destination": [
-						"obj-78",
+						"obj-81",
 						0
 					]
 				}
@@ -4796,7 +4888,7 @@
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-79",
 						0
 					]
 				}
@@ -4832,7 +4924,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-83",
 						0
 					]
 				}
@@ -4868,7 +4960,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-83",
 						0
 					]
 				}
@@ -4904,7 +4996,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-83",
 						0
 					]
 				}
@@ -4976,7 +5068,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5012,7 +5104,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5048,7 +5140,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5084,7 +5176,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5120,7 +5212,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5156,7 +5248,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5192,7 +5284,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-86",
 						0
 					]
 				}
@@ -5228,7 +5320,43 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						18
+					],
+					"destination": [
+						"obj-74",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-75",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-86",
 						0
 					]
 				}
@@ -5252,7 +5380,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -5276,7 +5404,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5300,7 +5428,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -5324,7 +5452,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5348,55 +5476,55 @@
 						0
 					],
 					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-705",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-705",
-						0
-					],
-					"destination": [
-						"obj-82",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-706",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-706",
-						0
-					],
-					"destination": [
 						"obj-83",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-705",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-705",
+						0
+					],
+					"destination": [
+						"obj-85",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-706",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-706",
+						0
+					],
+					"destination": [
+						"obj-86",
 						0
 					]
 				}
@@ -5420,7 +5548,7 @@
 						0
 					],
 					"destination": [
-						"obj-77",
+						"obj-80",
 						0
 					]
 				}
@@ -5428,7 +5556,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-68",
+						"obj-71",
 						0
 					],
 					"destination": [
@@ -5444,7 +5572,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -5452,7 +5580,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-68",
+						"obj-71",
 						0
 					],
 					"destination": [
@@ -5468,7 +5596,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5492,7 +5620,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -5504,7 +5632,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5564,7 +5692,7 @@
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-79",
 						0
 					]
 				}
@@ -5576,7 +5704,7 @@
 						0
 					],
 					"destination": [
-						"obj-78",
+						"obj-81",
 						0
 					]
 				}
@@ -5588,7 +5716,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-83",
 						0
 					]
 				}
@@ -5612,7 +5740,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -5624,43 +5752,43 @@
 						0
 					],
 					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-79",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-81",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
 						"obj-83",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-78",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-80",
 						0
 					]
 				}
@@ -5684,7 +5812,7 @@
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-85",
 						0
 					]
 				}
@@ -5696,7 +5824,7 @@
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-86",
 						0
 					]
 				}
@@ -5774,21 +5902,26 @@
 				0
 			],
 			"obj-62": [
-				"area_from",
-				"area_from",
+				"tone_lo",
+				"tone_lo",
 				0
 			],
 			"obj-65": [
-				"area_to",
-				"area_to",
+				"tone_hi",
+				"tone_hi",
 				0
 			],
 			"obj-68": [
+				"tone_falloff",
+				"tone_falloff",
+				0
+			],
+			"obj-71": [
 				"lattice",
 				"lattice",
 				0
 			],
-			"obj-71": [
+			"obj-74": [
 				"cross_hatch",
 				"cross_hatch",
 				0
