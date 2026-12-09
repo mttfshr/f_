@@ -1,7 +1,7 @@
 # f_engrave
 
 **Type:** Processor: a picture in, an engraving out (print and ink mask). Optional vecfield inlet. Keeps one small state texture (the line phases), fed back one sweep per frame.
-**Status:** Built 2026-12-07 and revised the same day to the area-defined design below. Live look passed (Matt, 2026-12-09: "it looks really good", with the vecfield, Spacing, Length and Areas). The shaders have **not** been checked against the Python model on the GPU (bench T044 not run); the model, `tests/modules/engrave/test_engrave.py`, is 14/14 offline.
+**Status:** Built 2026-12-07 and revised the same day to the area-defined design below. Live look passed (Matt, 2026-12-09: "it looks really good", with the vecfield, Spacing, Length and Areas). Later live looks (Matt, 2026-12-09) covered Lattice, stacked tone ranges, Angle Spread and the regrouped panel ("panel is good"). The shaders match the Python model on the GPU: codebox bench `bench_engrave.py` 12/12 (`tests/logs/20261209-101150-bench.log`, T044), and the module contract bench passes (`tests/logs/20261209-100147-bench.log`). The model, `tests/modules/engrave/test_engrave.py`, is 20/20 offline.
 
 _Reference written 2026-12-09 from `src/f_engrave/` (definition and shaders), `.specify/f_engrave/{spec,tasks}.md` (Revision 2 and the Record) and `tests/modules/engrave/engrave_mirror.py`._
 
@@ -119,7 +119,8 @@ Stack modules on the same picture and give each a different tone range, set the 
 - **Lines settle over frames.** After a change of picture, Pitch or Areas the lines re-align over a few seconds. A still picture is exactly repeatable.
 - **The picture is cut at fixed tone cuts**, not adapted to its histogram. A dark or low-contrast picture lands in few areas; adjust the picture upstream.
 - **The paper and ink colors are fixed** (warm off-white and near-black). Color the ink mask (outlet 1) downstream to change them.
-- **Not verified:** the shaders against the Python model on the GPU; cost (NF-001); behavior at render sizes far from 16:9; the statement budget of the split stages (they compile, per the live look).
+- **Cost (NF-001, measured 2026-12-09, per pass, chain of 8, upper bounds where the bench cannot resolve):** `phase` 0.22 ms at 640x360 and 1.17 ms at 1080p; `draw` 0.27 ms and 0.75 ms; `align` 0.26 ms; `field` 0.23 ms; the chain is roughly 2 to 3 ms per frame at 1080p (inferred by adding the stages). Stacked modules each run it again (inferred, not measured).
+- **Not verified:** behavior at render sizes far from 16:9; the statement budget of the split stages (they compile, per the live look).
 
 ### Decisions on record (Matt)
 
