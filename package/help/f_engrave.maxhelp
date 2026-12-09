@@ -125,9 +125,9 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        506.5,
+                        502.5,
                         270.0,
-                        160.0
+                        150.0
                     ],
                     "text": "Inlets and outlets\n\nIn 0: the picture. Cut into tone areas; each gets its own line direction, and lines stop at its edge.\nIn 1 (optional): a vecfield. Lines run along it, by Field. For contours: blurred picture -> f_vf_fieldmap, Angle 90.\nOut 0: the print. Out 1: the ink mask, to color or composite. Out 2, 3: line position across and along, as a repeating 0 to 1.\nStack modules with different Tone Lo and Tone Hi to give tone bands their own looks.",
                     "saved_attribute_attributes": {
@@ -154,9 +154,9 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        672.5,
+                        656.5,
                         270.0,
-                        105.0
+                        100.0
                     ],
                     "text": "References\n\nOriginal design; the line field's double cover follows Knoppel et al. (2015), \"Stripe Patterns on Surfaces\" (their global solve is not used). Oriented phasor kernels on a jittered grid: Lagae et al. (2009), sparse Gabor noise (recalled, not read).\n\nSee docs/f-reference/f_engrave.md",
                     "saved_attribute_attributes": {
