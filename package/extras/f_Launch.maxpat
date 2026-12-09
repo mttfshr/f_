@@ -5022,7 +5022,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Engraving of a picture: lines, dashes and dots that define its tone areas",
+									"text": "Engraving of a picture: lines, dashes and dots that define its tone areas",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

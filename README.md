@@ -84,7 +84,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_separate` | Splits an image into up to three spot-color plates of additive HSL inks, plus their composite |
 | `f_tone_curve` | Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor |
 | `f_vf_erode` | Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment |
-| `f_engrave` | ⚠ Unverified. Engraving of a picture: lines, dashes and dots that define its tone areas |
+| `f_engrave` | Engraving of a picture: lines, dashes and dots that define its tone areas |
 
 ### ∇ Fields
 
