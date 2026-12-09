@@ -31,5 +31,5 @@
     "The source picker chooses the picture. The lines settle over about 40 frames, then the view stops redrawing.",
     "Not mirrored: the vecfield inlet, the tone range, Order and Drift, Outline and the mark controls (their module defaults are used)."
   ],
-  "status": "proposed"
+  "status": "seen"
 }
