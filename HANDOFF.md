@@ -1,11 +1,11 @@
-## START HERE (2026-12-07, planning docs brought current)
+## START HERE (2026-12-09, f_engrave closed out)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (one line each: where it stopped, next step)
 
 - **Notebook mirrors:** every image module has one (T023 to T030); all `seen`. Audio and control cells would need a new cell type (undecided).
-- **`f_engrave`** (`.specify/f_engrave/tasks.md`, Record): rebuilt as area-defined engraving (spec Revision 2), now with a vecfield inlet, up to 8 areas, Length to 3, tone-following Spacing; mirror 14/14, built offline, loads and looks good live (Matt, 2026-12-09); Order, Drift, phase outlets and Lattice built after that and not yet seen live; per-area styles scoped and held (`G-engrave-styles`, waits on his Lattice look); next T044 (bench, with his go), reference doc, helpfile, menu.
+- **`f_engrave`:** closed out 2026-12-09, no open work except its menu entry (`G-menu`). Built, seen live by Matt (lattice, stacked tone ranges, Angle Spread, regrouped panel), pushed (ef379e2). Mirror 20/20, contract bench 2/2, codebox bench 12/12 on the GPU (`tests/logs/20261209-101150-bench.log`), cost recorded in its tasks.md. Not done: the fresh-context text review (preflight 2a) and Matt's helpfile look (2b).
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.
 - **Preflight:** T021 waits for Matt's go.
 - **UI roles spike:** J2 sheets (T011) are Matt's.
@@ -21,6 +21,13 @@ Closed work is recorded in each module's `tasks.md`; decisions and candidates ar
 **Process:** discuss design before code; one phase per turn. **Benches (Matt, 2026-11-10):** run one after a NEW codebox step, then plan benches once per major feature evolution (ask once, fold the commit into that ask); no bench for dial, panel, docs or helpfile changes; offline tier-1, contract and drift tests are free to run as you go. The plain Bash tool runs on the Mac. numpy scripts: `uv run --no-project --with numpy python3 script.py` (system `python3` and `build/py.sh` have no numpy); the benches go through `tests/bench.sh -q <file>`; if it says the bench is not reachable, `uv run --no-project --with numpy python3 tests/lib/benchclient.py health` reopens a wedged one. **The contract bench is scoped by default (2026-11-25, Matt):** `tests/bench.sh -q tests/contracts/bench_modules.py` runs only the modules with uncommitted changes (nothing if none); `BENCH_MODULES=f_a,f_b` names modules, `--all-modules` runs every one; a no-file or `--all` run still covers all. (`BENCH_MODULES` used to be cleared by `bench.sh`; it is honored now.) `sed -i` needs an extension on this Mac, so edit with Python. `test_gates.py` is run with Matt's go before the last commit of a session. Do not mention or follow up on demo `.maxpat` files Matt edits (Matt, 2026-11-01); keep them out of commits. `scratch/` is gitignored (local). Helpfiles: the `f-helpfile` skill, model on `package/help/f_vf_stamp.maxhelp`. Hand-authored `.maxpat` JSON is fine only for bpatcher-composition scratch patches (`skills/vsynth-bpatcher`).
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
+
+## 2026-12-09: f_engrave closed out
+
+- **Done:** tone range (Tone Lo, Tone Hi, Falloff; fixed the undefined `level` that made From/To draw only the darkest area), Angle Spread, panel regrouped into four captioned rows (190 x 238), `G-engrave-styles` closed, contract bench entry, codebox bench `bench_engrave.py` 12/12 (T044), pushed to origin/main.
+- **Preflight:** `build/preflight.py f_engrave` 8 ok, 1 RED (menu registration), exempted under `G-menu` in `tests/build/preflight_exemptions.json`.
+- **Not verified:** `tests/build/test_gates.py` not run (needs Matt's go); `G-print-prelim` still cites f_engrave T003, T004, T006, written for the old flow-field design (unticked, probably moot after the rebuild; Matt's call). Stacked-module cost unmeasured.
+- **Next:** menu entry when `G-menu` lands; 2a review and 2b helpfile look if wanted.
 
 ## 2026-12-07 (later): planning docs reconciled
 
