@@ -84,7 +84,6 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_separate` | Splits an image into up to three spot-color plates of additive HSL inks, plus their composite |
 | `f_tone_curve` | Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor |
 | `f_vf_erode` | Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment |
-| `f_engrave` | Engraving of a picture: lines, dashes and dots that define its tone areas |
 
 ### ∇ Fields
 
@@ -105,6 +104,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_particles` | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
 | `f_vf_advect` | Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable |
 | `f_vf_chroma` | ⚠ Paused. Vecfield-driven chromatic aberration -- rainbow streak along the field; composite / isolated outlets |
+| `f_engrave` | Engraving of a picture: lines, dashes and dots that define its tone areas |
 | `f_vf_glow` | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets |
 | `f_vf_prism` | Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets |
 | `f_vf_resonate` | Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets |

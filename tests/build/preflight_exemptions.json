@@ -13,12 +13,6 @@
     "gate": "G-bypass-native"
    }
   },
-  "f_engrave": {
-   "registration": {
-    "reason": "Not in any f_modules menu category yet: menu.py is held by Matt's menu redesign, and the print-styles modules are placed together when it lands.",
-    "gate": "G-menu"
-   }
-  },
   "f_hue_processor": {
    "bypass": {
     "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",

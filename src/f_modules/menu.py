@@ -102,6 +102,7 @@ CATEGORIES = [
         ("Advect", "vf_advect", V),
         ("Caustic", "caustic", V),
         ("Chroma", "vf_chroma", V),
+        ("Engrave", "engrave", V),         # placed on Matt's word 2026-12-09: it takes a vecfield on inlet 1 and steers its lines by it
         ("Glow", "vf_glow", V),
         ("Particles", "particles", V),   # placed by Claude 2026-11-29 (spec D9 held by G-menu): takes a field and composites with a source, like Caustic; Matt moves it
         ("Prism", "vf_prism", V),

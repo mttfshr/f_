@@ -4977,75 +4977,6 @@
 									"parameter_enable": 0,
 									"fontsize": 12.0,
 									"patching_rect": [
-										20.0,
-										560.0,
-										150.0,
-										22.0
-									],
-									"text": "f_engrave",
-									"presentation": 1,
-									"presentation_rect": [
-										84.0,
-										679.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-46",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										588.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_engrave.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-47",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										560.0,
-										150.0,
-										20.0
-									],
-									"text": "Engraving of a picture: lines, dashes and dots that define its tone areas",
-									"presentation": 1,
-									"presentation_rect": [
-										304.0,
-										681.0,
-										720.0,
-										20.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-48",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
 										620.0,
 										20.0,
 										150.0,
@@ -5063,7 +4994,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-49",
+									"id": "obj-46",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -5081,7 +5012,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-50",
+									"id": "obj-47",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -5430,31 +5361,7 @@
 										0
 									],
 									"destination": [
-										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-48",
-										0
-									],
-									"destination": [
-										"obj-49",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-49",
-										0
-									],
-									"destination": [
-										"obj-50",
+										"obj-47",
 										0
 									]
 								}
@@ -6951,7 +6858,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_glow",
+									"text": "f_engrave",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -6976,7 +6883,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_glow.maxhelp"
+									"text": "loadunique f_engrave.maxhelp"
 								}
 							},
 							{
@@ -6991,7 +6898,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets",
+									"text": "Engraving of a picture: lines, dashes and dots that define its tone areas",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7004,60 +6911,6 @@
 							{
 								"box": {
 									"id": "obj-23",
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_vf_glow_thumb.png",
-									"patching_rect": [
-										800.0,
-										260.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										318.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-24",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										260.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										318.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-25",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7074,7 +6927,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_prism",
+									"text": "f_vf_glow",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -7086,7 +6939,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-26",
+									"id": "obj-24",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7099,12 +6952,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_prism.maxhelp"
+									"text": "loadunique f_vf_glow.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-27",
+									"id": "obj-25",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -7114,13 +6967,67 @@
 										150.0,
 										20.0
 									],
-									"text": "Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets",
+									"text": "Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										409.0,
 										720.0,
 										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-26",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_vf_glow_thumb.png",
+									"patching_rect": [
+										800.0,
+										320.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										386.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-27",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"patching_rect": [
+										880.0,
+										320.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										386.0,
+										64.0,
+										64.0
 									]
 								}
 							},
@@ -7143,7 +7050,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_resonate",
+									"text": "f_vf_prism",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -7168,7 +7075,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_resonate.maxhelp"
+									"text": "loadunique f_vf_prism.maxhelp"
 								}
 							},
 							{
@@ -7183,7 +7090,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets",
+									"text": "Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7196,60 +7103,6 @@
 							{
 								"box": {
 									"id": "obj-31",
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_vf_resonate_thumb.png",
-									"patching_rect": [
-										800.0,
-										380.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										454.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-32",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										380.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										454.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-33",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7266,7 +7119,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_streak",
+									"text": "f_vf_resonate",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -7278,7 +7131,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-34",
+									"id": "obj-32",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7291,12 +7144,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_streak.maxhelp"
+									"text": "loadunique f_vf_resonate.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-35",
+									"id": "obj-33",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -7306,7 +7159,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets",
+									"text": "Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7318,7 +7171,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-36",
+									"id": "obj-34",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7326,7 +7179,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_vf_streak_thumb.png",
+									"pic": "f_vf_resonate_thumb.png",
 									"patching_rect": [
 										800.0,
 										440.0,
@@ -7344,7 +7197,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-37",
+									"id": "obj-35",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -7372,7 +7225,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-38",
+									"id": "obj-36",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7389,7 +7242,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_vf_warp",
+									"text": "f_vf_streak",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -7401,7 +7254,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-39",
+									"id": "obj-37",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7414,12 +7267,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_vf_warp.maxhelp"
+									"text": "loadunique f_vf_streak.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-40",
+									"id": "obj-38",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -7429,7 +7282,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion",
+									"text": "Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7441,7 +7294,130 @@
 							},
 							{
 								"box": {
+									"id": "obj-39",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_vf_streak_thumb.png",
+									"patching_rect": [
+										800.0,
+										500.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										590.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-40",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"patching_rect": [
+										880.0,
+										500.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										590.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
 									"id": "obj-41",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										560.0,
+										150.0,
+										22.0
+									],
+									"text": "f_vf_warp",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										679.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-42",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										588.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_vf_warp.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-43",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										560.0,
+										150.0,
+										20.0
+									],
+									"text": "Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										681.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-44",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7470,7 +7446,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-42",
+									"id": "obj-45",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7488,7 +7464,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-43",
+									"id": "obj-46",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7665,35 +7641,35 @@
 							{
 								"patchline": {
 									"source": [
+										"obj-23",
+										0
+									],
+									"destination": [
+										"obj-24",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-24",
 										0
 									],
 									"destination": [
-										"obj-21",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-25",
-										0
-									],
-									"destination": [
-										"obj-26",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-26",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-27",
+										0
+									],
+									"destination": [
+										"obj-24",
 										0
 									]
 								}
@@ -7725,35 +7701,47 @@
 							{
 								"patchline": {
 									"source": [
+										"obj-31",
+										0
+									],
+									"destination": [
+										"obj-32",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-32",
 										0
 									],
 									"destination": [
-										"obj-29",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-33",
-										0
-									],
-									"destination": [
-										"obj-34",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-34",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-35",
+										0
+									],
+									"destination": [
+										"obj-32",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-36",
+										0
+									],
+									"destination": [
+										"obj-37",
 										0
 									]
 								}
@@ -7765,31 +7753,19 @@
 										0
 									],
 									"destination": [
-										"obj-34",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-38",
-										0
-									],
-									"destination": [
-										"obj-39",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-39",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-40",
+										0
+									],
+									"destination": [
+										"obj-37",
 										0
 									]
 								}
@@ -7813,7 +7789,31 @@
 										0
 									],
 									"destination": [
-										"obj-43",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-44",
+										0
+									],
+									"destination": [
+										"obj-45",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-45",
+										0
+									],
+									"destination": [
+										"obj-46",
 										0
 									]
 								}

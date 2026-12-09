@@ -1027,6 +1027,7 @@
                                 "Advect \u2207",
                                 "Caustic \u2207",
                                 "Chroma \u2207",
+                                "Engrave \u2207",
                                 "Glow \u2207",
                                 "Particles \u2207",
                                 "Prism \u2207",
@@ -1039,7 +1040,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_5_disp",
-                            "parameter_mmax": 8,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1073,6 +1074,7 @@
                                 "vf_advect",
                                 "caustic",
                                 "vf_chroma",
+                                "engrave",
                                 "vf_glow",
                                 "particles",
                                 "vf_prism",
@@ -1085,7 +1087,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_5_file",
-                            "parameter_mmax": 8,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

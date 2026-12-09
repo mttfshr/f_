@@ -13,7 +13,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 ## Next (Claude's lean; Matt decides)
 
 1. **Packaging** (`G-packaging`): the biggest strategic gap; no tag, icon or install test.
-2. **Print-styles:** `f_engrave` closed out 2026-12-09 (menu entry waits on `G-menu`; its T003, T004 and T006 still cited by `G-print-prelim`, likely moot); `f_paper` needs a spec.
+2. **Print-styles:** `f_engrave` closed out 2026-12-09 (menu: ∇ Effects; its T003, T004 and T006 still cited by `G-print-prelim`, likely moot); `f_paper` needs a spec.
 3. **`f_vf_erode` Live-style panel** (`G-m4l`): `.specify/stable/f_vf_erode/tasks.md` T100 to T107, needs Matt's go and the T100 choices.
 4. **`f_masonry` tagged textures** (`G-masonry`; later).
 5. **UI design conversation** toward a design skill (`ideas/ui_design_concepts.md`).
