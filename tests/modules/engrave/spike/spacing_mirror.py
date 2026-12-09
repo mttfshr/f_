@@ -1,0 +1,326 @@
+"""spacing_mirror.py (MOCK, 2026-12-09): engrave_mirror.py plus line spacing that follows tone. Spike only.
+
+SPACING is "none", "area" or "cont"; the across period of a kernel is `mult` line pitches, kept in the field's B channel.
+
+engrave_mirror.py -- NumPy mirror of the f_engrave shaders, revision 2 (area-defined engraving), float32.
+
+The picture (and optionally a vecfield) comes in. The picture is cut into up to eight tone levels (the areas); each area has its own line direction
+and its own line system (kernels only agree with kernels of their own level), so lines stop at area edges.
+
+  pre_h, pre_v   blurred luminance, 640 x 360 (cuts the levels; also the tone)
+  mask_h, mask_v the eight level masks (two textures), blurred, 320 x 180 (their gradient bends the lines around an area)
+  field          per texel (640 x 360): line axis, level
+  align          one texel per kernel in a fixed 320 x 180 state; R, G, B = phase across / along / cross;
+                 A = level * 8 + axis + 4. One sweep per frame, fed back.
+  draw           (two shaders, phase and draw) marks (dots, dashes, lines, flicks, cross, outline) -> print and ink mask
+
+Lengths are in frame heights; x = norm.x * aspect. Earlier flow-field revision: spike/flow_mirror.py.
+"""
+import numpy as np
+import gpu_sim as g
+
+F32 = np.float32
+PI, TWOPI = F32(np.pi), F32(2 * np.pi)
+PRE_DIM, MASK_DIM, FIELD_DIM, STATE_DIM = (360, 640), (180, 320), (360, 640), (180, 320)
+PITCHES = (1.0, 9.0, 1.5)  # across, along, cross, in line pitches
+OFFSETS = (0.0, 90.0, 62.0)
+# line direction per level, darkest first; the lightest used level is horizontal
+ANGLES = (62.0, 18.0, 128.0, 0.0)  # up to 4 areas
+ANGLES8 = (62.0, 150.0, 18.0, 105.0, 45.0, 128.0, 80.0, 0.0)  # 5 to 8
+CUTS = {2: (0.45,), 3: (0.30, 0.55), 4: (0.22, 0.45, 0.66)}
+CUTS.update({n: tuple(0.16 + 0.6 * i / (n - 2) for i in range(n - 1)) for n in range(5, 9)})
+MASK_SIGMA = 0.02
+PAPER = np.array([0.94, 0.91, 0.83], F32)
+INK = np.array([0.10, 0.08, 0.09], F32)
+SPACING, TIGHT, LOOSE = "none", 0.6, 1.8
+DEFAULTS = dict(pitch=0.0095, angle=0.0, bend=0.8, areas=4, smooth=0.005, length=1.0, mix=1.0, swell=1.6,
+                hairline=0.08, cross=1.0, outline=0.9, field_amt=1.0, bypass=0.0)
+
+
+def finite(a):
+    return np.where(np.isfinite(a), a, F32(0.0)).astype(F32)
+
+
+def _perm(x):
+    v = (F32(34.0) * x + F32(1.0)) * x
+    return v - np.floor((v + F32(0.5)) / F32(289.0)) * F32(289.0)
+
+
+def _wrap289(x):
+    return x - np.floor((x + F32(0.5)) / F32(289.0)) * F32(289.0)
+
+
+def hash01(ix, iy, k):
+    return (_perm(_perm(_perm(_wrap289(ix)) + _wrap289(iy)) + F32(k)) + F32(0.5)) / F32(289.0)
+
+
+def vnoise(x, y, k):
+    ix, iy = np.floor(x), np.floor(y)
+    fx, fy = x - ix, y - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = hash01(ix, iy, k), hash01(ix + 1, iy, k)
+    c, d = hash01(ix, iy + 1, k), hash01(ix + 1, iy + 1, k)
+    return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy
+
+
+def _clamped(tex, u, v, fn=g.sample):
+    h, w = tex.shape[:2]
+    return fn(tex, np.clip(u, 0.5 / w, 1 - 0.5 / w), np.clip(v, 0.5 / h, 1 - 0.5 / h))
+
+
+def _rgba(*planes):
+    return np.stack(np.broadcast_arrays(*planes), -1).astype(F32)
+
+
+def levels_of(lum, areas):
+    return sum((lum > F32(c)).astype(F32) for c in CUTS[areas])
+
+
+def pre_blur(tex, aspect, sigma, axis, luma):
+    """17-tap Gaussian on one axis, taps every sigma / 3."""
+    u, v, _, _ = g.grid(*PRE_DIM)
+    total, norm = 0.0, 0.0
+    for i in range(-8, 9):
+        w = F32(np.exp(-0.5 * (i / 3.0) ** 2))
+        step = F32(i * sigma / 3.0)
+        s = _clamped(tex, u + step / F32(aspect), v) if axis == 0 else _clamped(tex, u, v + step)
+        s = finite(s)
+        val = s[..., 0] * F32(0.299) + s[..., 1] * F32(0.587) + s[..., 2] * F32(0.114) if luma else s[..., 0]
+        total, norm = total + w * val, norm + w
+    lum = total / norm
+    return _rgba(lum, lum, lum, F32(1.0))
+
+
+def mask_blur(tex, aspect, areas, axis, first):
+    u, v, _, _ = g.grid(*MASK_DIM)
+    total, norm = 0.0, 0.0
+    for i in range(-9, 10):
+        w = F32(np.exp(-0.5 * (i / 3.6) ** 2))
+        step = F32(i * MASK_SIGMA / 3.6)
+        s = _clamped(tex, u + step / F32(aspect), v) if axis == 0 else _clamped(tex, u, v + step)
+        if first:
+            lv = levels_of(s[..., 0], areas)
+            s = _rgba(*[(lv == k).astype(F32) for k in range(8)])
+        total, norm = total + w * s, norm + w
+    return (total / norm).astype(F32)
+
+
+def mult_of(lum, areas):
+    """Across period in line pitches: darker is tighter."""
+    from scipy.ndimage import gaussian_filter
+    if SPACING == "none":
+        return np.ones_like(lum)
+    if SPACING == "area":  # tone of the level's middle
+        cuts = (0.0,) + tuple(CUTS[areas]) + (1.0,)
+        mid = np.array([(cuts[i] + cuts[i + 1]) / 2 for i in range(areas)], F32)
+        tone = mid[levels_of(lum, areas).astype(int)]
+    else:  # smooth, so the spacing changes slowly
+        tone = gaussian_filter(lum, 6)
+    t = np.clip((tone - 0.1) / 0.8, 0, 1)
+    return (TIGHT + (LOOSE - TIGHT) * t).astype(F32)
+
+
+def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_amt=1.0):
+    u, v, _, _ = g.grid(*FIELD_DIM)
+    lv = levels_of(_clamped(lum_tex, u, v)[..., 0], areas)
+    k = lv.astype(int)
+    d = F32(1.0 / MASK_DIM[0])
+
+    def own(uu, vv):
+        return np.take_along_axis(_clamped(mask_tex, uu, vv), k[..., None], -1)[..., 0]
+
+    gx = (own(u + d / F32(aspect), v) - own(u - d / F32(aspect), v)) / (2 * d)
+    gy = (own(u, v + d) - own(u, v - d)) / (2 * d)
+    table = ANGLES if areas <= 4 else ANGLES8
+    a = np.radians(np.array(table, F32))[np.clip(k + len(table) - areas, 0, len(table) - 1)] + F32(np.radians(angle)) + PI / 2
+    scale = F32(bend * MASK_SIGMA * 2.5)
+    nx, ny = np.cos(a) + scale * gx, np.sin(a) + scale * gy
+    theta = np.arctan2(ny, nx + F32(1e-7)) - PI / 2
+    c2, s2 = np.cos(2 * theta), np.sin(2 * theta)
+    if vec is not None:  # lines run along the vectors, as strongly as the vector is long
+        s = finite(_clamped(vec, u, v))
+        vx, vy = (s[..., 0] - F32(0.5)) * 2, (s[..., 1] - F32(0.5)) * 2
+        wt = F32(field_amt) * np.clip(np.sqrt(vx * vx + vy * vy) * 4, 0, 1)
+        phi = np.arctan2(vy, vx + F32(1e-7)) + F32(np.radians(angle))
+        c2, s2 = c2 + (np.cos(2 * phi) - c2) * wt, s2 + (np.sin(2 * phi) - s2) * wt
+    axis = F32(0.5) * np.arctan2(s2, c2 + F32(1e-7))
+    return _rgba(axis, lv, mult_of(_clamped(lum_tex, u, v)[..., 0], areas), F32(1.0))
+
+
+def prepare(picture, pitch, angle, bend, areas, smooth, field_amt=1.0, vec=None, **_):
+    """Everything before the feedback loop: (blurred luminance, field)."""
+    h, w = picture.shape[:2]
+    aspect = w / h
+    lum = pre_blur(pre_blur(picture, aspect, smooth, 0, True), aspect, smooth, 1, False)
+    mask = mask_blur(mask_blur(lum, aspect, areas, 0, True), aspect, areas, 1, False)
+    return lum, field_stage(lum, mask, aspect, areas, angle, bend, vec, field_amt)
+
+
+def pitch_used(aspect, pitch):
+    return max(pitch, 1.0 / STATE_DIM[0], aspect / STATE_DIM[1])
+
+
+def grid_dim(width, height, pitch):
+    p = pitch_used(width / height, pitch)
+    return int(np.ceil(1.0 / p - 1e-4)), int(np.ceil(width / height / p - 1e-4))
+
+
+def centers(ix, iy, p):
+    return ((ix + F32(0.35) + F32(0.3) * hash01(ix, iy, 0)) * F32(p),
+            (iy + F32(0.35) + F32(0.3) * hash01(ix, iy, 1)) * F32(p))
+
+
+def _state_at(state, ix, iy):
+    return g.nearest(state, (ix + F32(0.5)) / F32(STATE_DIM[1]), (iy + F32(0.5)) / F32(STATE_DIM[0]))
+
+
+def _decode(a):
+    level = np.floor(a / F32(8.0))
+    return level, a - level * F32(8.0) - F32(4.0)
+
+
+def _normal(axis, offset):
+    a = axis + PI / 2 + F32(np.radians(offset))
+    return np.cos(a), np.sin(a)
+
+
+def pitches(length):
+    """Across, along, cross periods in line pitches; length above 1 stretches the along period."""
+    return (PITCHES[0], PITCHES[1] * max(length, 1.0), PITCHES[2])
+
+
+def align(state, field, width, height, pitch, length=1.0):
+    aspect = width / height
+    p = pitch_used(aspect, pitch)
+    rows, cols = grid_dim(width, height, pitch)
+    _, _, ix, iy = g.grid(rows, cols)
+    cx, cy = centers(ix, iy, p)
+    here = _clamped(field, cx / F32(aspect), cy, g.nearest)
+    axis, level = here[..., 0], here[..., 1]
+    own = _state_at(state, ix, iy)
+    flip = np.where(np.cos(axis - _decode(own[..., 3])[1]) < 0, F32(-1.0), F32(1.0))
+    near = []
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx or dy:
+                jx, jy = ix + F32(dx), iy + F32(dy)
+                inside = ((jx >= 0) & (jx < cols) & (jy >= 0) & (jy < rows)).astype(F32)
+                ox, oy = centers(jx, jy, p)
+                st = _state_at(state, jx, jy)
+                lv, ax = _decode(st[..., 3])
+                wt = inside * np.exp(0 - ((cx - ox) ** 2 + (cy - oy) ** 2) / F32(0.49 * p * p))
+                wt = wt * np.where(lv == level, F32(1.0), F32(0.02))
+                mj = _clamped(field, ox / F32(aspect), oy, g.nearest)[..., 2]
+                near.append((wt, cx - ox, cy - oy, ax, st, mj))
+    full = np.zeros(STATE_DIM + (4,), F32)
+    out = full[:rows, :cols]
+    out[..., 3] = level * F32(8.0) + axis + F32(4.0)
+    for c, (mult, offset) in enumerate(zip(pitches(length), OFFSETS)):
+        k = TWOPI / F32(p * mult)
+        nx, ny = _normal(axis, offset)
+        phi = flip * own[..., c]
+        re, im = np.cos(phi) * F32(0.3), np.sin(phi) * F32(0.3)
+        for wt, ex, ey, ax, st, mj in near:
+            mx, my = _normal(ax, offset)
+            s = np.where(nx * mx + ny * my < 0, F32(-1.0), F32(1.0))
+            kk = k / mj if c == 0 else k
+            there = st[..., c] + kk * (mx * ex + my * ey)
+            re, im = re + wt * np.cos(there), im + wt * s * np.sin(there)
+        out[..., c] = np.arctan2(im, re + F32(1e-7))
+    return full
+
+
+def settle(field, width, height, pitch, sweeps, state=None, length=1.0):
+    if state is None:
+        state = np.zeros(STATE_DIM + (4,), F32)
+    for _ in range(sweeps):
+        state = align(state, field, width, height, pitch, length)
+    return state
+
+
+def draw(state, field, lum_tex, picture, live=1.0, **params):
+    """Returns (print (H, W, 4), ink mask (H, W))."""
+    q = dict(DEFAULTS, **params)
+    h, w = picture.shape[:2]
+    if q["bypass"] >= 0.5:
+        return picture.copy(), picture[..., 0].copy()
+    aspect = w / h
+    p = pitch_used(aspect, q["pitch"])
+    rows, cols = grid_dim(w, h, q["pitch"])
+    u, v, _, _ = g.grid(h, w)
+    x, y = u * F32(aspect), v
+    lum = _clamped(lum_tex, u, v)[..., 0]
+    level = levels_of(lum, int(q["areas"]))
+    axis = _clamped(field, u, v, g.nearest)[..., 0]
+    col, row = np.floor(x / F32(p)), np.floor(y / F32(p))
+    re, im = [0.0] * 3, [0.0] * 3
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            jx, jy = col + F32(dx), row + F32(dy)
+            inside = ((jx >= 0) & (jx < cols) & (jy >= 0) & (jy < rows)).astype(F32)
+            cx, cy = centers(jx, jy, p)
+            ex, ey = x - cx, y - cy
+            st = _state_at(state, jx, jy)
+            lv, ax = _decode(st[..., 3])
+            wt = inside * np.exp(0 - (ex * ex + ey * ey) / F32(p * p))
+            wt = wt * np.where(lv == level, F32(1.0), F32(0.02))
+            for c, (mult, offset) in enumerate(zip(pitches(q["length"]), OFFSETS)):
+                nx, ny = _normal(axis, offset)
+                mx, my = _normal(ax, offset)
+                s = np.where(nx * mx + ny * my < 0, F32(-1.0), F32(1.0))
+                mm = _clamped(field, cx / F32(aspect), cy, g.nearest)[..., 2] if c == 0 else 1.0
+                ph = TWOPI / (F32(p * mult) * mm) * (mx * ex + my * ey) + st[..., c]
+                re[c], im[c] = re[c] + wt * np.cos(ph), im[c] + wt * s * np.sin(ph)
+    across, along, cross = [np.arctan2(im[c], re[c] + F32(1e-7)) / TWOPI for c in range(3)]
+    mult_px = _clamped(field, u, v, g.nearest)[..., 2]
+    aa = F32(1.0 / (p * h)) / mult_px
+    nx, ny = _normal(axis, 0.0)
+    tone = _clamped(lum_tex, u - across * F32(p) * mult_px * nx / F32(aspect), v - across * F32(p) * mult_px * ny)[..., 0]
+    grain = vnoise(x * F32(h / 5.0), y * F32(h / 5.0), 3) - F32(0.5)
+    t = np.clip((F32(1.0) - tone - F32(0.12)) * F32(1.15) + F32(0.12) * grain, 0, 1)
+    dist = np.abs(across + F32(0.08) * (vnoise(x * F32(h / 7.0), y * F32(h / 7.0), 4) - F32(0.5)))
+    stagger = F32(1.1) * (vnoise(x / F32(1.4 * p), y / F32(1.4 * p), 2) - F32(0.5))
+    hair, swell = F32(q["hairline"]), F32(q["swell"])
+    width = np.where(t > 0.07, hair + (F32(0.9) - hair) * np.power(np.maximum(t, F32(1e-6)), swell), F32(0.0))
+
+    def stroke(wd):
+        return np.clip((wd * F32(0.5) - dist) / aa + F32(0.5), 0, 1) * (wd > 0.02)
+
+    def seg(n, duty):
+        s = F32(n) * along + stagger
+        d = np.abs(s - np.floor(s + F32(0.5)))
+        return np.sqrt(np.clip(1 - (d / F32(duty * 0.5)) ** 2, 0, 1))
+
+    length = q["length"]
+    # below 1: a whole number of pieces per period; above 1 the period itself is longer; 3 is unbroken
+    pieces = int(np.floor(1.0 / max(length, 0.2) + 0.5)) if length < 1 else 1
+    whole = length >= 2.99
+    single = stroke(width) if whole else stroke(width * seg(pieces, 0.8 + 0.16 * min(length, 1.0)))
+    long_line = stroke(width) if whole else stroke(width * seg(pieces, 0.96))
+    mixed = np.where(t < 0.10, F32(0.0),
+                     np.where(t < 0.28, stroke(F32(0.42) * seg(6 * pieces, 0.55)),
+                              np.where(t < 0.48, stroke((F32(0.2) + F32(0.5) * t) * seg(3 * pieces, 0.8)), long_line)))
+    ink = single + (mixed - single) * F32(q["mix"])
+    caa = F32(1.0 / (p * PITCHES[2] * h))
+    crossed = np.clip((np.maximum(t - F32(0.74), 0) * F32(0.8) - np.abs(cross)) / caa + F32(0.5), 0, 1) * (t > 0.755)
+    ink = np.maximum(ink, crossed * F32(q["cross"]))
+    # outline: within about a pixel of a level cut, where the luminance actually changes
+    du, dv = F32(1.0 / w), F32(1.0 / h)
+    gx = (_clamped(lum_tex, u + du, v)[..., 0] - _clamped(lum_tex, u - du, v)[..., 0]) * F32(0.5)
+    gy = (_clamped(lum_tex, u, v + dv)[..., 0] - _clamped(lum_tex, u, v - dv)[..., 0]) * F32(0.5)
+    slope = np.sqrt(gx * gx + gy * gy)
+    gap = np.min([np.abs(lum - F32(c)) for c in CUTS[int(q["areas"])]], axis=0)
+    line = np.clip(F32(1.5) - gap / np.maximum(slope, F32(1e-6)), 0, 1) * np.clip(slope * F32(h) / F32(8.0) - 0.5, 0, 1)
+    ink = np.maximum(ink, line * F32(q["outline"]))
+    ink = (np.clip(ink, 0, 1) * F32(live)).astype(F32)
+    sheet = PAPER + F32(0.05) * (vnoise(x * F32(h / 9.0), y * F32(h / 9.0), 5) - F32(0.5))[..., None]
+    printed = (sheet + (INK - sheet) * ink[..., None]) * F32(live)
+    return _rgba(printed[..., 0], printed[..., 1], printed[..., 2], F32(1.0)), ink
+
+
+def render(picture, sweeps=60, vec=None, **params):
+    q = dict(DEFAULTS, **params)
+    h, w = picture.shape[:2]
+    lum, field = prepare(picture, vec=vec, **q)
+    state = settle(field, w, h, q["pitch"], sweeps, length=q["length"])
+    return draw(state, field, lum, picture, **params) + (state, field, lum)
