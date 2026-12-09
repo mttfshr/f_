@@ -26,7 +26,7 @@ Closed work is recorded in each module's `tasks.md`; decisions and candidates ar
 
 - **Done:** tone range (Tone Lo, Tone Hi, Falloff; fixed the undefined `level` that made From/To draw only the darkest area), Angle Spread, panel regrouped into four captioned rows (190 x 238), `G-engrave-styles` closed, contract bench entry, codebox bench `bench_engrave.py` 12/12 (T044), pushed to origin/main.
 - **Preflight:** `build/preflight.py f_engrave` 8 ok, 1 RED (menu registration), exempted under `G-menu` in `tests/build/preflight_exemptions.json`.
-- **Not verified:** `tests/build/test_gates.py` not run (needs Matt's go); `G-print-prelim` still cites f_engrave T003, T004, T006, written for the old flow-field design (unticked, probably moot after the rebuild; Matt's call). Stacked-module cost unmeasured.
+- **Not verified:** `tests/build/test_gates.py` not run (needs Matt's go); `G-print-prelim` still cites f_engrave T003, T004, T006, written for the old flow-field design (unticked, probably moot after the rebuild; Matt's call). Stacked-module cost not measured, by Matt's choice.
 - **Next:** menu entry when `G-menu` lands; 2a review and 2b helpfile look if wanted.
 
 ## 2026-12-07 (later): planning docs reconciled

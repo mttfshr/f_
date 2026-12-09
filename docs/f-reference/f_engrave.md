@@ -119,7 +119,7 @@ Stack modules on the same picture and give each a different tone range, set the 
 - **Lines settle over frames.** After a change of picture, Pitch or Areas the lines re-align over a few seconds. A still picture is exactly repeatable.
 - **The picture is cut at fixed tone cuts**, not adapted to its histogram. A dark or low-contrast picture lands in few areas; adjust the picture upstream.
 - **The paper and ink colors are fixed** (warm off-white and near-black). Color the ink mask (outlet 1) downstream to change them.
-- **Cost (NF-001, measured 2026-12-09, per pass, chain of 8, upper bounds where the bench cannot resolve):** `phase` 0.22 ms at 640x360 and 1.17 ms at 1080p; `draw` 0.27 ms and 0.75 ms; `align` 0.26 ms; `field` 0.23 ms; the chain is roughly 2 to 3 ms per frame at 1080p (inferred by adding the stages). Stacked modules each run it again (inferred, not measured).
+- **Cost (NF-001, measured 2026-12-09, per pass, chain of 8, upper bounds where the bench cannot resolve):** `phase` 0.22 ms at 640x360 and 1.17 ms at 1080p; `draw` 0.27 ms and 0.75 ms; `align` 0.26 ms; `field` 0.23 ms; the chain is roughly 2 to 3 ms per frame at 1080p (inferred by adding the stages). Stacked modules each run it again (inferred; Matt chose not to measure it, 2026-12-09).
 - **Not verified:** behavior at render sizes far from 16:9; the statement budget of the split stages (they compile, per the live look).
 
 ### Decisions on record (Matt)
