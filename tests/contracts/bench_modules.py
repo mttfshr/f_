@@ -94,6 +94,7 @@ BYPASS_EXPECT = {
     "f_particles": {2: IN1},   # 2026-11-29: both outlets are the source under bypass (composite and density layer; the state keeps running); out1 is the implicit IN1
     "f_vf_split": {2: IN1},
     "f_convolve": {1: IN1},    # bypass_gate on the out stage: the source (rgb and alpha); the transform stages keep running
+    "f_phasemag": {1: IN1},    # bypass_gate on the out stage: A (rgb and alpha); the transform stages keep running
     "f_timemap": {1: IN1},     # bypass_gate on the out stage: the source; the frame store keeps running underneath
     "f_vf_flow": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},       # bypass_gate: neutral vecfield
     "f_vf_fieldmap": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},   # bypass_gate: neutral vecfield
@@ -249,6 +250,7 @@ TEXTURE_OUTLETS = {"f_singularities": 2}
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_timemap": RENDER_DIM_SIZE,
               "f_convolve": RENDER_DIM_SIZE,   # 2026-12-09: the out stage follows render_dim, so its bypass frame is (640, 640, 4)
+              "f_phasemag": RENDER_DIM_SIZE,   # 2026-12-10: the out stage follows render_dim, so its bypass frame is (640, 640, 4)
               "f_particles": RENDER_DIM_SIZE,   # 2026-11-29: the composite follows render_dim, so its bypass frame is (640, 640, 4)
               "f_grain": RENDER_DIM_SIZE, "f_tf_aniso_blur": RENDER_DIM_SIZE,
               "f_tf_glyph": RENDER_DIM_SIZE, "f_vf_vorticity": RENDER_DIM_SIZE,

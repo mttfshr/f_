@@ -3577,6 +3577,62 @@
 							{
 								"box": {
 									"id": "obj-37",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										500.0,
+										150.0,
+										20.0
+									],
+									"text": "f_phasemag",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										613.0,
+										210.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-38",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										500.0,
+										150.0,
+										20.0
+									],
+									"text": "Magnitude of A with the phase of B: B's layout with A's grain (gray, soft 256 grid; global or Hann)",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										613.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-39",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -3605,7 +3661,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-38",
+									"id": "obj-40",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -3623,7 +3679,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-39",
+									"id": "obj-41",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -3884,11 +3940,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-37",
+										"obj-39",
 										0
 									],
 									"destination": [
-										"obj-38",
+										"obj-40",
 										0
 									]
 								}
@@ -3896,11 +3952,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-38",
+										"obj-40",
 										0
 									],
 									"destination": [
-										"obj-39",
+										"obj-41",
 										0
 									]
 								}

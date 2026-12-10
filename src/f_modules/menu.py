@@ -78,6 +78,7 @@ CATEGORIES = [
         ("SIRDS", "sirds", N),
         ("Stereo", "stereo", N),
         ("Convolve", "convolve", N),       # placed by Claude 2026-12-09 (T031, provisional, spec G12): a texture processor beside Timemap; G-menu is Matt's to move
+        ("Phase Mag", "phasemag", N),      # placed by Claude 2026-12-10 (T033, provisional, spec G11): beside Convolve; G-menu is Matt's to move
         ("Timemap", "timemap", N),        # placed by Claude 2026-12-06 (provisional, G-menu is Matt's to move): a processor that resamples the picture, across time
     ]),
     ("Color / Tone", [

@@ -561,6 +561,7 @@
                                 "SIRDS",
                                 "Stereo",
                                 "Convolve",
+                                "Phase Mag",
                                 "Timemap"
                             ],
                             "parameter_initial": [
@@ -568,7 +569,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_disp",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -606,6 +607,7 @@
                                 "sirds",
                                 "stereo",
                                 "convolve",
+                                "phasemag",
                                 "timemap"
                             ],
                             "parameter_initial": [
@@ -613,7 +615,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_file",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

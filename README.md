@@ -71,6 +71,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_stereo` | Stereographic projection display layer |
 | `f_timemap` | Per-pixel frame delay: slit scan and time displacement up to 120 frames back |
 | `f_convolve` | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) |
+| `f_phasemag` | Magnitude of A with the phase of B: B's layout with A's grain (gray, soft 256 grid; global or Hann) |
 
 ### Color / Tone
 
@@ -231,6 +232,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_timemap | unbuilt | | | f_timemap | stub 2026-12-06: no demo uses this patcher |
 | demo_convolve | untriaged | | | f_convolve | package/examples/f_demo_convolve.maxpat written offline 2026-12-09 (Claude), never opened in Max; two sources_movie loaders need the test images dropped |
+| demo_phasemag | unbuilt | | | f_phasemag | stub 2026-12-10: no demo uses this patcher |
 | demo_texrouter | unbuilt | | | f_texrouter | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_tf_glyph | unbuilt | | | f_tf_glyph | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_util_profile | unbuilt | | | f_util_profile | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
