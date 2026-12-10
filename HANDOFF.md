@@ -4,6 +4,7 @@
 
 ### In progress (one line each: where it stopped, next step)
 
+- **`f_blend` (2026-12-10):** spec, plan and tasks written offline (`.specify/f_blend/`, gate `G-blend`); nothing run. Next: Matt answers asks A1 to A4 in `tasks.md`, then a go for the Phase 0 NumPy mirror against the W3C formulas.
 - **Notebook mirrors:** every image module has one (T023 to T030); all `seen`. Audio and control cells would need a new cell type (undecided).
 - **`f_engrave`:** closed out 2026-12-09, no open work; menu entry placed under ∇ Effects by Matt 2026-12-09, helpfile look passed (Matt, 2026-12-09). Built, seen live by Matt (lattice, stacked tone ranges, Angle Spread, regrouped panel), pushed (ef379e2). Mirror 20/20, contract bench 2/2, codebox bench 12/12 on the GPU (`tests/logs/20261209-101150-bench.log`), cost recorded in its tasks.md. Not done: the fresh-context text review (preflight 2a) and Matt's helpfile look (2b).
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.

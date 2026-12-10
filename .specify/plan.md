@@ -10,6 +10,8 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
 5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` Phase 0 done, Phase 1 specified 2026-12-10 (global and Hann variants, mixer-shaped, per Matt; asks A1 to A5 in its tasks.md owed to Matt, nothing built); `f_midside` shelved; the rest drafts.
 
+6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Phase 0 mirror waits on Matt's answers and a go.
+
 ## Next (Claude's lean; Matt decides)
 
 1. **Packaging** (`G-packaging`): the biggest strategic gap; no tag, icon or install test.
@@ -23,6 +25,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 Carried from the earlier plan unless a date says otherwise; not re-verified.
 
 - **Decisions:** `f_vf_fluid` contract-bench frame size (640 against 512: change the expectation or the module); which `f_separate` mode to default to; the `ANTHROPIC_API_KEY` export in `~/.zshrc`.
+- **`f_blend` (2026-12-10):** the asks in `.specify/f_blend/tasks.md` (A1 repeat existing modes, A2 Clamp / Unbounded, A3 and A4 Hard Mix and Darker/Lighter Color definitions) and a go for Phase 0.
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
 - **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_modules` dropdowns; the `f_caustic` helpfile and demo cost.
