@@ -797,3 +797,5 @@ placeholders.
   `f_timemap`. Also Spring and Corner Pin (no module found), the
   CHOP vocabulary against `dspless_control_modules`, and 3D / point data (POP) recorded as out of scope for
   now (Matt).
+
+- **[blend_modes.md](blend_modes.md)** ⚪ — Captured 2026-12-10. Photoshop / Affinity blend modes against `vs_blendmode_mixer` (12 modes, 8-bit) and the jit.fx `co.*` composites (overlay, soft/hard light, dodge, burn exist): the gap is the linear family, Divide, Darker/Lighter Color, Hue/Saturation/Color/Luminosity and Dissolve, in float32. Also frequency-band blending (the S1b vocoder as a lowpass mask). Idea only; formulas from memory, unchecked.
