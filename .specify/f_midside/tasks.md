@@ -39,12 +39,12 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_midside stub row)
 - [ ] T003 [GATE G4] S encoding menu and its default.
 - [ ] T004 [GATE G8, G9] Per-inlet bypass; empty-inlet behavior.
 - [ ] T005 [GATE G7, G11] Channels; menu category.
-- [ ] T010 Read `f_crossover` and `f_dynamics` definitions and the contract bench's bypass rule; record how two outlets and an optional second inlet are built, and what the bypass check asserts. Offline.
-- [ ] T011 Write `midside_mirror.py`: encode, decode, both encodings, decode clamp, float32.
-- [ ] T012 Write `test_midside.py`. Expected values from the spec's closed forms, not from the mirror: round trip (US1-1), A=B (US1-2), A=1 B=0 (US1-3), S scaled by 0, 1, 2 (US2), still pair (US3-1), empty-inlet cases (G9). Record the tolerance in the header.
-- [ ] T013 Run `tests/run.sh -q tests/modules/midside`. This also settles the corrected decode in `ideas/cross_synthesis.md`: write the result there.
+- [x] T010 Read `f_crossover` and `f_dynamics` definitions and the contract bench's bypass rule; record how two outlets and an optional second inlet are built, and what the bypass check asserts. Offline.
+- [x] T011 Write `midside_mirror.py`: encode, decode, both encodings, decode clamp, float32.
+- [x] T012 Write `test_midside.py`. Expected values from the spec's closed forms, not from the mirror: round trip (US1-1), A=B (US1-2), A=1 B=0 (US1-3), S scaled by 0, 1, 2 (US2), still pair (US3-1), empty-inlet cases (G9). Record the tolerance in the header.
+- [x] T013 Run `tests/run.sh -q tests/modules/midside`. This also settles the corrected decode in `ideas/cross_synthesis.md`: write the result there.
 
-**Checkpoint 0:** mirror tests pass; gates T001 to T005 answered or recorded as open.
+**Checkpoint 0:** mirror tests pass; gates T001 to T005 answered or recorded as open. **Reached 2026-12-09 for the mirror; T001 to T005 stay open (Matt has not answered; the Decisions table is still Claude's proposals).**
 
 ## Phase 1: Build
 
@@ -71,3 +71,5 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_midside stub row)
 ## Record
 
 - 2026-11-25 (Claude, offline): spec, plan and tasks written; nothing run.
+- 2026-12-09 (Claude, offline; Matt: "midside" go): T010 to T013 done. `tests/modules/midside/midside_mirror.py` and `test_midside.py`, `tests/run.sh -q tests/modules/midside/test_midside.py` 11/11 (log `tests/logs/20261209-202006-offline.log`, not committed). Recorded float32 tolerance `ROUNDTRIP_TOL = 1e-6`; worst observed round-trip error 5.96e-8 (one ulp near 1). Mutations (note's factor-2 decode, sign flip, dropped 0.5) fail by 0.5, 1.0, 0.5. The corrected decode is settled and written into `ideas/cross_synthesis.md`. Real-pair S1 (NASA portrait and gravel, `overview.md` addendum) also round-trips within 0.5/255 at 8 bits. Not tested: anything on the GPU; G8 bypass is a routing rule only.
+- **T010 findings (read, not run):** (1) Two-outlet modules built from one `codebox` stage: `f_crossover` is one split stage with 4 outlets (`n_outlets: 4`), the `bypass_target` is the stage list, `bypass_mode: "param"`, output size by `render_dim` (`size_stages`); an optional second texture inlet is a `mod_inlets` entry with `vs_inState` (as `f_dynamics`' sidechain: a flag Param, here `src_b`, set by `prepend param`), which is how G9's empty-inlet test would be done. (2) Contract bench (`tests/contracts/bench_modules.py`): a processor's first outlet is checked as the first inlet implicitly (its `("in", 1)` is 1-based: the bench counts inlets from 1), every other outlet needs a `BYPASS_EXPECT` row, and the bench feeds the other inlets neutral gray (128/255), not empty, so G9's empty case is not exercised by it. Under G8, out1 = inlet 1 would need `"f_midside": {1: ("in", 2)}`-style row in the bench's 1-based numbering (outlet numbering in that table follows the file's own convention, check at T032). (3) Mode switching: the one-module-two-modes design (G2) changes what the inlets mean, so under bypass in Decode mode, G8 passes M and S as the sources; the table row is the same. Not tried: `mod_inlets` for an optional inlet that is also a primary operand (here inlet 1 is a second operand, not a modulator); T031 must check that `f_dynamics`' pattern fits it.

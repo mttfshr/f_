@@ -182,6 +182,7 @@ decode: A' = M + (S'-0.5)     B' = M - (S'-0.5)
 ```
 
 _Corrected 2026-11-25 (Claude, by hand, one case: A = 1, B = 0 gives M = 0.5, S' = 1.0; the earlier decode with a factor 2 returned 1.5). Not yet checked in NumPy; see `.specify/f_midside/spec.md` User Story 1._
+_Checked 2026-12-09 (Claude, offline): `tests/modules/midside/test_midside.py` 11/11 and the S1 script; `A' = M + (S' - 0.5)` round-trips both encodings to 6e-8 in float32, and the factor-2 decode fails (error 0.5)._
 
 - With existing parts: `M` = `vs_blendmode_mixer` `avg` gen (exists). `S'` is the `0.5*a + 0.5*(1-b)` pattern found
   in `vs_filter_hp4x` *(inferred reading)*. Decode with `vs_op2` add and sub needs the S' re-centered, which is not a
