@@ -41,7 +41,7 @@ patcher = {
     "bypass_mode":   "param",
     "bypass_target": ["out"],
 
-    "presentation_width":  150,
+    "presentation_width":  191,
     "presentation_height": 150,
 
     "outlets": [{"comment": "texture out",

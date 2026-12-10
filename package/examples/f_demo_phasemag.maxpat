@@ -194,7 +194,7 @@
           "patching_rect": [
             600.0,
             150.0,
-            150.0,
+            191.0,
             150.0
           ],
           "viewvisibility": 1,

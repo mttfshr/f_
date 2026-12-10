@@ -31,7 +31,7 @@ var SIZES = {
     "sirds":          [190, 130],
     "stereo":         [160,  90],
     "convolve":       [150, 120],
-    "phasemag":       [150, 150],
+    "phasemag":       [191, 150],
     "timemap":        [150, 120],
     "blend":          [190, 100],
     "channel_grader": [150, 165],
