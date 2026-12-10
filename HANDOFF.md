@@ -9,7 +9,8 @@
 - **Notebook chains** (`ideas/notebook_chains.md`): nothing decided; Matt picks a route, if any.
 - **Preflight:** T021 waits for Matt's go.
 - **UI roles spike:** J2 sheets (T011) are Matt's.
-- **Cross-synthesis:** waiting on Matt's answers and an image pair.
+- **Cross-synthesis:** S1 run 2026-12-09 on synthetic material (`overview.md` "S1 results", script `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`). Next: Matt's look at `scratch/cross_synthesis_s1/`, a real image pair for phasemag (Q1), and which module starts Phase 1 (`f_midside` or `f_vocoder`); nothing built.
+- **`f_paper` spec:** paused by Matt 2026-12-09 before any file was written. One answer given: core role = plate compositor plus surface (up to three plate inlets summed additively, then surface effects). Unanswered: which effects (tooth, relief, show-through, plate wipe) and the height source. Resume with the clarify questions; context in `ideas/f_print_styles.md` Stage 5 and the `f_separate` spec (additive light, black background).
 - **Audio modules:** built, nothing heard; Max checks are Matt's.
 
 Closed work is recorded in each module's `tasks.md`; decisions and candidates are in `plan.md` and `gates.md`.
