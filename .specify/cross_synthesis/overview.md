@@ -77,3 +77,8 @@ Inputs, downloaded by hand into `scratch/cross_synthesis_s1/inputs/` (gitignored
 - **Mid/side on the real pair:** float exact; 8-bit round trip within 0.50/255; a 0.9% "outside 0..1" count at S x1 is float noise on saturated pixels (portrait whites), not a decode error (inferred); S x3 pushes 52% outside.
 
 Effect on the order: phasemag is now justified to spec further (single global or Hann variant, not tiles); the vocoder needs a look at more bands before Phase 1. `f_midside` is unaffected.
+
+### Decisions and S1b (2026-12-10)
+
+- **Matt, on seeing the labeled S1 pictures:** `f_phasemag` offers **global and Hann** (not tiles). The module is mixer-shaped: two texture inlets (A magnitude, B phase), one outlet. Whether it also has an A-to-B hybrid amount control is not yet decided.
+- **S1b, more vocoder options (Claude, offline; script `tests/modules/cross_synthesis/spike/s1b_vocoder_variants.py`, montage `scratch/cross_synthesis_s1/vocoder_variants_real.png`, gitignored).** Real pair, portrait A / gravel B. Six bands (sigma 1 to 32) instead of three changed the look very little (envelope correlation with A 0.70 to 0.88 per band, against 0.87 for three bands). Taking the lowpass residual from A instead of B raised correlation of the output with A from -0.05 to +0.25 (gain) and +0.40 (normalized), and with B it falls from 0.83 to 0.54 to 0.70; by eye the portrait is still not recognizable in any variant. Inferred, not tested: the vocoder transfers A's local contrast (edge energy), and a face is mostly smooth tone, so band count is not the lever; a tonal transfer (A's luma modulating B's detail) would be a different operation, close to a masked blend. Vocoder stays parked unless Matt picks a direction.
