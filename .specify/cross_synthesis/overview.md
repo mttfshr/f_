@@ -67,3 +67,13 @@ Script: `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`; montages in
 - **Mid/side:** float round trip exact (1e-16). 8-bit M and S' round trip is within 1/255 (max error exactly 1.00/255). Scaling S by 0 gives A' = B' = M. Scaling S by 3 pushes 82% of pixels outside 0..1 (this pair), so an S gain needs a clamp or headroom note in the spec. The note's original decode is confirmed wrong (max error 0.46); the corrected decode in the spec is right.
 
 Gate effect: touches `G-cross-synth` (S1 half done on synthetic material; the Q1 pair and the look are still Matt's). Vocoder and `f_midside` are justified to proceed to Phase 1 if Matt agrees; phasemag, convolve and freqshift wait on a real pair.
+
+### S1 addendum: real pair (2026-12-09, Matt's OK for "nasa and gravel"; Claude, offline)
+
+Inputs, downloaded by hand into `scratch/cross_synthesis_s1/inputs/` (gitignored), both from Wikimedia Commons, both marked Public domain there: "Commander Eileen Collins - GPN-2000-001177.jpg" (NASA portrait, 2615x3269, 1.2 MB) and "Bluemetal coarse granite gravel texture.jpg" (2560x1920, 1.1 MB). Gray, square-cropped, 256². Montages: `vocoder_real.png`, `phasemag_real_*.png`.
+
+- **Phase/magnitude swap works on real material** (the synthetic result above was the worst case). Magnitude of gravel with the phase of the portrait: the portrait is clearly recognizable (face, helmet ring, shuttle) with gravel-like grain. Correlation with the phase source is 0.62 (global), 0.32 (Hann), 0.09 (32x32 tiles); with the magnitude source about 0. The phase source carries the structure, as expected. By eye the Hann version has the best look (smooth fall-off, no tile grid); global is the sharpest; the 32x32 tiles version is washed out with a visible tile grid (inferred: per-tile DC removal; needs another design if tiles are wanted).
+- **Vocoder on the real pair is weaker than on the synthetic pair.** Envelope correlation with A rises from about 0 to 0.87 (gain) and 0.87 to 0.92 (normalized), against 0.9 to 0.99 before. By eye the portrait's layout shows only as a fade of stone detail with soft blur patches; the gravel's coarse structure (the residual and the sigma-9 band, both kept from B) dominates. Normalized form has a usable range (-0.09 to 1.05). Inferred: more bands or a larger top sigma would let A's layout through; not tried.
+- **Mid/side on the real pair:** float exact; 8-bit round trip within 0.50/255; a 0.9% "outside 0..1" count at S x1 is float noise on saturated pixels (portrait whites), not a decode error (inferred); S x3 pushes 52% outside.
+
+Effect on the order: phasemag is now justified to spec further (single global or Hann variant, not tiles); the vocoder needs a look at more bands before Phase 1. `f_midside` is unaffected.

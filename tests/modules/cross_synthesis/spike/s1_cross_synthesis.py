@@ -165,6 +165,19 @@ def midside_report(A, B):
         print(f"  S scaled x{k:g}: outputs outside 0..1 on {over * 100:.1f}% of pixels{same}")
 
 
+def load_gray(path, top=0.5):
+    """Square crop (horizontal center; `top` = fraction of leftover height above the crop) -> N x N gray 0..1."""
+    if not os.path.exists(path):
+        return None
+    im = Image.open(path).convert("L")
+    w, h = im.size
+    s = min(w, h)
+    x0 = (w - s) // 2
+    y0 = int((h - s) * top)
+    im = im.crop((x0, y0, x0 + s, y0 + s)).resize((N, N), Image.LANCZOS)
+    return np.asarray(im, dtype=np.float64) / 255.0
+
+
 def save(name, imgs):
     def pn(i):  # percentile stretch for outputs outside 0..1 (edge weights can spike)
         if 0 <= i.min() and i.max() <= 1:
@@ -185,6 +198,19 @@ def main():
         p = phasemag_report(name, A, B)
         save(f"phasemag_{i}.png", [A, B, p["global"], p["hann"], p["tiles32"]])
     midside_report(A, list(pairs.values())[0])
+
+    # Real pair (Matt's OK 2026-12-09): public-domain NASA portrait and gravel photo,
+    # downloaded by hand into scratch/cross_synthesis_s1/inputs/ (see overview.md S1 results).
+    nasa = load_gray(os.path.join(OUT, "inputs", "nasa", "collins.jpg"), top=0.04)
+    gravel = load_gray(os.path.join(OUT, "inputs", "gravel", "gravel.jpg"))
+    if nasa is not None and gravel is not None:
+        v = vocoder_report("REAL: A portrait / B gravel", nasa, gravel)
+        save("vocoder_real.png", [nasa, gravel, v["gain"], v["normalized"]])
+        p1 = phasemag_report("REAL: magnitude gravel, phase portrait", gravel, nasa)
+        save("phasemag_real_gravelmag_portraitphase.png", [gravel, nasa, p1["global"], p1["hann"], p1["tiles32"]])
+        p2 = phasemag_report("REAL: magnitude portrait, phase gravel", nasa, gravel)
+        save("phasemag_real_portraitmag_gravelphase.png", [nasa, gravel, p2["global"], p2["hann"], p2["tiles32"]])
+        midside_report(nasa, gravel)
     print(f"\nmontages in {os.path.relpath(OUT)} (cols: A, B, then outputs)")
 
 
