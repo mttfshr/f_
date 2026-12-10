@@ -8,7 +8,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
 3. **UI roles spike** (`.specify/ui_primary_params/`, `G-ui-density`): T011 (J2 sheets) and the J1 vs J2 half of T014 are open.
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
-5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` Phase 0 done, Phase 1 specified 2026-12-10, asks answered, T031 mirror done (global and Hann, mixer-shaped; next T030 and T032, nothing built); `f_midside` shelved; the rest drafts.
+5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` Phase 0 done, Phase 1 specified 2026-12-10, asks answered, T031 mirror done (global and Hann, mixer-shaped; codeboxes T030 and T032 written, uncompiled; next T033); `f_midside` shelved; the rest drafts.
 
 6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Matt accepted the proposals and Phase 0 (NumPy mirror, 11/11) is done; Phase 1 build waits on his go.
 

@@ -1,0 +1,43 @@
+// codebox_out.gen -- f_phasemag stage: magnify the 256 x 256 result to the render size, apply gain and the output range,
+// mix_pct against the dry A, clamp 0..1, and the bypass gate. Runs at RENDER resolution.
+// Mirror: phasemag_mirror.module (the tail) with the f_convolve magnify (spec G8, G10).
+//
+// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = A at render size (via vs_inState), in3 = the result grid
+// (R = the signed real image).
+//   - magnify: manual bilinear at texel centers with edge CLAMP over all 256 texels, as f_convolve's
+//   - wet = gain * x + 0.5 for out_range 0 (Mid-gray; the swap stage removed the mean), gain * x for 1 (Keep mean)
+//   - result = dry + (wet - dry) * mix_pct / 100, clamped 0..1; the wet image is gray (R = G = B), the dry is A's own
+//     color (on a gray A this is the mirror's gray-dry mix; at mix_pct 0 the module returns A)
+//   - bypass_gate 1 outputs A on the outlet (rgb and alpha); alpha is 1 otherwise
+//   - Param names: bypass_gate (never `bypass`), mix_pct (never `mix`)
+Param out_range(0);
+Param gain(1);
+Param mix_pct(100);
+Param bypass_gate(0);
+
+N = 256;
+fx = clamp(norm.x * N - 0.5, 0, N - 1);
+fy = clamp(norm.y * N - 0.5, 0, N - 1);
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+x1 = min(x0 + 1, N - 1);
+y1 = min(y0 + 1, N - 1);
+pa = vec((x0 + 0.5) / N, (y0 + 0.5) / N);
+pb = vec((x1 + 0.5) / N, (y0 + 0.5) / N);
+pc = vec((x0 + 0.5) / N, (y1 + 0.5) / N);
+pd = vec((x1 + 0.5) / N, (y1 + 0.5) / N);
+xr = mix(mix(nearest(in3, pa).x, nearest(in3, pb).x, tx), mix(nearest(in3, pc).x, nearest(in3, pd).x, tx), ty);
+base = switch(out_range < 0.5, 0.5, 0);
+wet = xr * gain + base;
+
+mx = mix_pct / 100;
+rr = clamp(nearest(in2, norm).x + (wet - nearest(in2, norm).x) * mx, 0, 1);
+rg = clamp(nearest(in2, norm).y + (wet - nearest(in2, norm).y) * mx, 0, 1);
+rb = clamp(nearest(in2, norm).z + (wet - nearest(in2, norm).z) * mx, 0, 1);
+
+out1 = vec(mix(rr, nearest(in2, norm).x, bypass_gate),
+           mix(rg, nearest(in2, norm).y, bypass_gate),
+           mix(rb, nearest(in2, norm).z, bypass_gate),
+           mix(1, nearest(in2, norm).w, bypass_gate));

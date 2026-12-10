@@ -1,0 +1,35 @@
+// codebox_min.gen -- f_phasemag stage: minify both donors onto the 256 x 256 grid as LUMA, apply the Hann window, and
+// pack them for one forward DFT pair. Mirror: phasemag_mirror.luma, box minify, windowed (spec G5, G6, G14).
+//
+// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = A, the magnitude donor, at render size (via vs_inState),
+// in3 = B, the phase donor, at its own size (via vs_inState; black when unconnected).
+// Output: vec(A, 0, B, 0): field u (R,G) = A luma + 0i, field v (B,A) = B luma + 0i.
+//   - luma is Rec.709 (0.2126 R + 0.7152 G + 0.0722 B), as the mirror (f_convolve's IR uses 0.299 / 0.587 / 0.114)
+//   - each donor is a box average of 8 x 8 nearest() taps per grid texel (exact at even integer factors of the grid;
+//     a [1 6 1]/8 blur per axis at factor 1, see f_convolve's codebox_min_src.gen; both donors alike, spec G14)
+//   - window 1: both donors times sin^2(pi (i + 0.5) / 256) per axis, on the grid (spec G6)
+//   - src_b 0 (inlet 1 unconnected, set by vs_inState): B = A (identity, FR-007), whatever the inlet holds
+//   - the integer texel index is floor(norm * N), never `cell`
+Param window(0);
+Param src_b(0);
+
+N = 256;
+ix = floor(norm.x * N);
+iy = floor(norm.y * N);
+
+la = 0;
+lb = 0;
+for (q = 0; q < 64; q += 1) {
+	uv = vec((ix + (mod(q, 8) + 0.5) / 8) / N, (iy + (floor(q / 8) + 0.5) / 8) / N);
+	la += 0.2126 * nearest(in2, uv).x + 0.7152 * nearest(in2, uv).y + 0.0722 * nearest(in2, uv).z;
+	lb += 0.2126 * nearest(in3, uv).x + 0.7152 * nearest(in3, uv).y + 0.0722 * nearest(in3, uv).z;
+}
+usb = switch(src_b >= 0.5, 1, 0);
+lb = mix(la, lb, usb);
+
+sx = sin(twopi * 0.5 * (ix + 0.5) / N);
+sy = sin(twopi * 0.5 * (iy + 0.5) / N);
+w = switch(window >= 0.5, sx * sx * sy * sy, 1);
+
+k = w / 64;
+out1 = vec(la * k, 0, lb * k, 0);

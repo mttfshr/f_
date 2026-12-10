@@ -1,0 +1,35 @@
+// codebox_swap.gen -- f_phasemag stage: the per-bin magnitude and phase mix, no atan2.
+// Mirror: phasemag_mirror.swap_bins plus the module() DC zeroing (spec G3, G4, G8, G12, G13).
+//
+// Input: in1 = the spectrum after fx, fy: R,G = Re,Im of A_hat; B,A = Re,Im of B_hat.
+// Output: vec(Re, Im of out_hat, 0, 0), into field u for the inverse pair.
+//   h = hybrid_pct / 100;  mag_mix = h, phase_mix = 1 - h  (0 = pure swap: |A| with B's phase; 100 = reverse swap)
+//   M = mix(|A_hat|, |B_hat|, mag_mix);  P = mix(A_hat / (|A_hat| + eps), B_hat / (|B_hat| + eps), phase_mix)
+//   P = P / (|P| + eps_p)  (a cancelled phasor, a zero vector, stays zero);  out_hat = M * P
+//   out_range 0 (Mid-gray): bin (0, 0) is zeroed, so the output has no mean; 1 (Keep mean): the DC bin is kept
+//   eps = eps_p = 1e-6 as the mirror (an eps of 0.1 spoils the identity); constants, not Params
+//   the integer bin index is floor(norm * N), never `cell`
+Param hybrid_pct(0);
+Param out_range(0);
+
+N = 256;
+kx = floor(norm.x * N);
+ky = floor(norm.y * N);
+
+ma = sqrt(nearest(in1, norm).x * nearest(in1, norm).x + nearest(in1, norm).y * nearest(in1, norm).y);
+mb = sqrt(nearest(in1, norm).z * nearest(in1, norm).z + nearest(in1, norm).w * nearest(in1, norm).w);
+h = hybrid_pct / 100;
+pm = 1 - h;
+mm = ma + (mb - ma) * h;
+
+uar = nearest(in1, norm).x / (ma + 0.000001);
+uai = nearest(in1, norm).y / (ma + 0.000001);
+ubr = nearest(in1, norm).z / (mb + 0.000001);
+ubi = nearest(in1, norm).w / (mb + 0.000001);
+pr = uar + (ubr - uar) * pm;
+pq = uai + (ubi - uai) * pm;
+pn = sqrt(pr * pr + pq * pq) + 0.000001;
+
+dc = switch(kx + ky < 0.5, 1, 0) * switch(out_range < 0.5, 1, 0);
+keep = 1 - dc;
+out1 = vec(mm * pr / pn * keep, mm * pq / pn * keep, 0, 0);
