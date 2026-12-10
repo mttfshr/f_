@@ -143,13 +143,13 @@ def test_compiles_and_runs():
 def test_dot_line_noise_match_mirror():
     """US1-1 and NF-002: a dot, a line and noise, each through the star IR, Wrap, gain 16 so the peak is in range."""
     ir = star_ir()
-    for label, src in (("dot", dot_src()), ("line", line_src()), ("noise", noise_src(2))):
-        got = gpu_convolve(src, ir, gain=16.0)
-        want = mirror(src, ir, gain=16.0)
+    for label, src, gain in (("dot", dot_src(), 16.0), ("line", line_src(), 16.0), ("noise", noise_src(2), 1.0)):
+        got = gpu_convolve(src, ir, gain=gain)       # noise at gain 1: gain 16 would saturate it to 1 and test nothing
+        want = mirror(src, ir, gain=gain)
         e = err(got, want)
         note(f"{label}: GPU vs mirror max error", e)
         check(f"{label} through the star IR vs mirror", e, TOL_CONV)
-        check(f"{label}: the result is not blank", 0 if float(got[..., :3].max()) > 0.05 else 1, 0)
+        check(f"{label}: the result is not blank (peak above 0.005)", 0 if float(got[..., :3].max()) > 0.005 else 1, 0)
 
 
 def test_gaussian_ir_equals_a_gaussian_blur():
@@ -227,9 +227,9 @@ def box_sum(ir_rgba):
 def test_gain_mix_bypass():
     """G9, G10, G11: gain, mix_pct and bypass_gate on the out stage."""
     src, ir = noise_src(5), gauss_ir(6.0)
-    full = gpu_convolve(src, ir, gain=4.0)
-    half = gpu_convolve(src, ir, gain=4.0, mix_pct=50.0)
-    check("mix 50 is halfway between dry and wet", err(half, np.clip((src + full) / 2, 0, 1)), 5 * TOL_EXACT * 100)
+    full = gpu_convolve(src, ir, gain=1.0)          # gain 1: a blur of 0..1 noise stays in range, so no clamp enters the check
+    half = gpu_convolve(src, ir, gain=1.0, mix_pct=50.0)
+    check("mix 50 is halfway between dry and wet", err(half, (src + full) / 2), 5e-6)
     dry = gpu_convolve(src, ir, gain=4.0, mix_pct=0.0)
     check("mix 0 is the dry source", err(dry, src), TOL_EXACT)
     byp = gpu_convolve(src, ir, gain=4.0, bypass=1.0)

@@ -6,7 +6,7 @@
 //     even g); no shift pass (finding T011 (2), tasks.md).
 //   - Normalization (ir_normalize 1): divide the IR spectrum by its DC bin, which is the IR's sum. A sum at or below
 //     1e-6 (zero or negative) means a delta instead (spec G5 guard).
-//   - src_ir 0 (IR inlet unconnected, set by vs_inState): the IR is a delta (identity), whatever the inlet holds.
+//   - src_ir 0 (IR inlet unconnected, set by vs_inState): the IR is a delta (identity: H = 1), whatever the inlet holds.
 //   - The integer bin index is floor(norm * N), never `cell`.
 Param ir_normalize(1);
 Param src_ir(0);
@@ -21,8 +21,9 @@ normon = switch(ir_normalize >= 0.5, 1, 0);
 bad = normon * switch(dc > 0.000001, 0, 1);
 usir = switch(src_ir >= 0.5, 1, 0) * (1 - bad);
 scale = switch(normon * (1 - bad) > 0.5, 1 / max(dc, 0.000001), 1);
-wr = sg * mix(1, nearest(in2, norm).x * scale, usir);
-wi = sg * mix(0, nearest(in2, norm).y * scale, usir);
+// a delta at the middle texel has spectrum (-1)^(kx + ky), and the centering multiplies by the same ramp: the product is 1
+wr = mix(1, sg * nearest(in2, norm).x * scale, usir);
+wi = mix(0, sg * nearest(in2, norm).y * scale, usir);
 
 out1 = vec(nearest(in1, norm).x * wr - nearest(in1, norm).y * wi,
            nearest(in1, norm).x * wi + nearest(in1, norm).y * wr,
