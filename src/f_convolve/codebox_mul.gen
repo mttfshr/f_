@@ -1,0 +1,30 @@
+// codebox_mul.gen -- f_convolve stage: multiply the source spectrum by the IR spectrum, bin by bin (complex).
+// Mirror: convolve_mirror.conv_core (`fft2_stages(u) * Hs`, Hs = centered_spectrum of the prepared IR).
+//
+// Inputs: in1 = source spectrum (R,G = field u, B,A = field v), in2 = IR spectrum (R,G; the IR is a real image).
+//   - Centering: the IR's middle texel sits at (g/2, g/2), so its spectrum is multiplied by (-1)^(kx + ky) (exact for
+//     even g); no shift pass (finding T011 (2), tasks.md).
+//   - Normalization (ir_normalize 1): divide the IR spectrum by its DC bin, which is the IR's sum. A sum at or below
+//     1e-6 (zero or negative) means a delta instead (spec G5 guard).
+//   - src_ir 0 (IR inlet unconnected, set by vs_inState): the IR is a delta (identity), whatever the inlet holds.
+//   - The integer bin index is floor(norm * N), never `cell`.
+Param ir_normalize(1);
+Param src_ir(0);
+
+N = 256;
+kx = floor(norm.x * N);
+ky = floor(norm.y * N);
+sg = 1 - 2 * mod(kx + ky, 2);
+
+dc = nearest(in2, vec(0.5 / N, 0.5 / N)).x;
+normon = switch(ir_normalize >= 0.5, 1, 0);
+bad = normon * switch(dc > 0.000001, 0, 1);
+usir = switch(src_ir >= 0.5, 1, 0) * (1 - bad);
+scale = switch(normon * (1 - bad) > 0.5, 1 / max(dc, 0.000001), 1);
+wr = sg * mix(1, nearest(in2, norm).x * scale, usir);
+wi = sg * mix(0, nearest(in2, norm).y * scale, usir);
+
+out1 = vec(nearest(in1, norm).x * wr - nearest(in1, norm).y * wi,
+           nearest(in1, norm).x * wi + nearest(in1, norm).y * wr,
+           nearest(in1, norm).z * wr - nearest(in1, norm).w * wi,
+           nearest(in1, norm).z * wi + nearest(in1, norm).w * wr);

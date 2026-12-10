@@ -70,6 +70,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_sirds` | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern |
 | `f_stereo` | Stereographic projection display layer |
 | `f_timemap` | Per-pixel frame delay: slit scan and time displacement up to 120 frames back |
+| `f_convolve` | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) |
 
 ### Color / Tone
 
@@ -229,6 +230,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_timemap | unbuilt | | | f_timemap | stub 2026-12-06: no demo uses this patcher |
+| demo_convolve | unbuilt | | | f_convolve | stub 2026-12-09: no demo uses this patcher |
 | demo_texrouter | unbuilt | | | f_texrouter | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_tf_glyph | unbuilt | | | f_tf_glyph | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_util_profile | unbuilt | | | f_util_profile | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

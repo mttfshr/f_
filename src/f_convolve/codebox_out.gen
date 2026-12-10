@@ -1,0 +1,44 @@
+// codebox_out.gen -- f_convolve stage: magnify the 256 x 256 result to the render size, apply gain, mix_pct against the
+// dry source, clamp 0..1, and the bypass gate. Runs at RENDER resolution. Mirror: convolve_mirror.magnify and the tail of
+// convolve() (spec G9, G10).
+//
+// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = the source at render size (via vs_inState), in3 = the
+// result grid (R,G,B = the three convolved channels).
+//   - magnify: manual bilinear at texel centers with edge CLAMP over the content area only (all 256 in Wrap; the middle
+//     128 in Pad, so the zero border and the wrapped copies never show), as the mirror does
+//   - result = dry + (wet - dry) * mix_pct / 100, with wet = result * gain, clamped to 0..1; alpha 1
+//   - bypass_gate 1 outputs the source on the outlet (rgb and alpha)
+//   - Param names: bypass_gate (never `bypass`), mix_pct (never `mix`)
+Param edge_mode(0);
+Param gain(1);
+Param mix_pct(100);
+Param bypass_gate(0);
+
+N = 256;
+c = switch(edge_mode >= 0.5, N * 0.5, N);
+o = (N - c) * 0.5;
+fx = clamp(norm.x * c - 0.5, 0, c - 1);
+fy = clamp(norm.y * c - 0.5, 0, c - 1);
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+x1 = min(x0 + 1, c - 1);
+y1 = min(y0 + 1, c - 1);
+pa = vec((o + x0 + 0.5) / N, (o + y0 + 0.5) / N);
+pb = vec((o + x1 + 0.5) / N, (o + y0 + 0.5) / N);
+pc = vec((o + x0 + 0.5) / N, (o + y1 + 0.5) / N);
+pd = vec((o + x1 + 0.5) / N, (o + y1 + 0.5) / N);
+wr = mix(mix(nearest(in3, pa).x, nearest(in3, pb).x, tx), mix(nearest(in3, pc).x, nearest(in3, pd).x, tx), ty) * gain;
+wg = mix(mix(nearest(in3, pa).y, nearest(in3, pb).y, tx), mix(nearest(in3, pc).y, nearest(in3, pd).y, tx), ty) * gain;
+wb = mix(mix(nearest(in3, pa).z, nearest(in3, pb).z, tx), mix(nearest(in3, pc).z, nearest(in3, pd).z, tx), ty) * gain;
+
+mx = mix_pct / 100;
+rr = clamp(nearest(in2, norm).x + (wr - nearest(in2, norm).x) * mx, 0, 1);
+rg = clamp(nearest(in2, norm).y + (wg - nearest(in2, norm).y) * mx, 0, 1);
+rb = clamp(nearest(in2, norm).z + (wb - nearest(in2, norm).z) * mx, 0, 1);
+
+out1 = vec(mix(rr, nearest(in2, norm).x, bypass_gate),
+           mix(rg, nearest(in2, norm).y, bypass_gate),
+           mix(rb, nearest(in2, norm).z, bypass_gate),
+           mix(1, nearest(in2, norm).w, bypass_gate));

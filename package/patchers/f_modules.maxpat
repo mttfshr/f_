@@ -560,6 +560,7 @@
                                 "Poincare",
                                 "SIRDS",
                                 "Stereo",
+                                "Convolve",
                                 "Timemap"
                             ],
                             "parameter_initial": [
@@ -567,7 +568,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_disp",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -604,6 +605,7 @@
                                 "poincare",
                                 "sirds",
                                 "stereo",
+                                "convolve",
                                 "timemap"
                             ],
                             "parameter_initial": [
@@ -611,7 +613,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_2_file",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

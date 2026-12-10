@@ -1,0 +1,22 @@
+// codebox_min_ir.gen -- f_convolve stage: minify the impulse response onto the 256 x 256 grid as LUMA
+// (0.299 R + 0.587 G + 0.114 B, the library's usual weights; one monochrome IR shared by all channels, spec G6).
+// Same box average and Wrap / Pad placement as codebox_min_src.gen (the IR gets the same half-size footprint in Pad,
+// so its size relative to the picture does not change). Mirror: convolve_mirror.box_minify (gray in) + conv_core.
+//
+// Inputs: in1 = `r draw` bang (unused), in2 = the IR texture at its own size (via vs_inState; black when unconnected).
+// Output: vec(luma, 0, 0, 0); the forward DFT of this is the IR spectrum.
+Param edge_mode(0);
+
+N = 256;
+c = switch(edge_mode >= 0.5, N * 0.5, N);
+o = (N - c) * 0.5;
+cx = floor(norm.x * N) - o;
+cy = floor(norm.y * N) - o;
+inside = switch(cx >= 0, 1, 0) * switch(cx < c, 1, 0) * switch(cy >= 0, 1, 0) * switch(cy < c, 1, 0);
+
+acc = 0;
+for (q = 0; q < 64; q += 1) {
+	uv = vec((cx + (mod(q, 8) + 0.5) / 8) / c, (cy + (floor(q / 8) + 0.5) / 8) / c);
+	acc += nearest(in2, uv).x * 0.299 + nearest(in2, uv).y * 0.587 + nearest(in2, uv).z * 0.114;
+}
+out1 = vec(acc * inside / 64, 0, 0, 0);

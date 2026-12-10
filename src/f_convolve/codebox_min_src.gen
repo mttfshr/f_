@@ -1,0 +1,27 @@
+// codebox_min_src.gen -- f_convolve stage: minify the source picture onto the 256 x 256 grid (a box average of
+// 8 x 8 nearest() taps per grid texel; exact for a source whose size is 256 x 1, 2, 4 or 8). Mirror: convolve_mirror.box_minify,
+// and for Pad the placement of conv_core (the picture, minified to half the grid, sits in the middle of a zero grid).
+//
+// Inputs: in1 = `r draw` bang (unused), in2 = the source texture at render size (via vs_inState).
+// Output: vec(R, G, B, 0) of the minified picture (R + iG ride one complex field, B another; spec G6).
+// edge_mode 0 = Wrap (picture fills the grid), 1 = Pad (picture in the middle half, zero around it).
+Param edge_mode(0);
+
+N = 256;
+c = switch(edge_mode >= 0.5, N * 0.5, N);
+o = (N - c) * 0.5;
+cx = floor(norm.x * N) - o;
+cy = floor(norm.y * N) - o;
+inside = switch(cx >= 0, 1, 0) * switch(cx < c, 1, 0) * switch(cy >= 0, 1, 0) * switch(cy < c, 1, 0);
+
+ar = 0;
+ag = 0;
+ab = 0;
+for (q = 0; q < 64; q += 1) {
+	uv = vec((cx + (mod(q, 8) + 0.5) / 8) / c, (cy + (floor(q / 8) + 0.5) / 8) / c);
+	ar += nearest(in2, uv).x;
+	ag += nearest(in2, uv).y;
+	ab += nearest(in2, uv).z;
+}
+k = inside / 64;
+out1 = vec(ar * k, ag * k, ab * k, 0);

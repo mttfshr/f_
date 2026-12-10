@@ -3521,6 +3521,62 @@
 							{
 								"box": {
 									"id": "obj-35",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										440.0,
+										150.0,
+										20.0
+									],
+									"text": "f_convolve",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										545.0,
+										210.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-36",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										440.0,
+										150.0,
+										20.0
+									],
+									"text": "Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid)",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										545.0,
+										720.0,
+										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-37",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -3549,7 +3605,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-36",
+									"id": "obj-38",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -3567,7 +3623,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-37",
+									"id": "obj-39",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -3828,11 +3884,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-35",
+										"obj-37",
 										0
 									],
 									"destination": [
-										"obj-36",
+										"obj-38",
 										0
 									]
 								}
@@ -3840,11 +3896,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-36",
+										"obj-38",
 										0
 									],
 									"destination": [
-										"obj-37",
+										"obj-39",
 										0
 									]
 								}
