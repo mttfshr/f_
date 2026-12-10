@@ -10,7 +10,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
 5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` Phase 0 done, Phase 1 specified 2026-12-10, asks answered, T031 mirror done (global and Hann, mixer-shaped; patcher built offline, Phase 1 built (T030 to T041): bench 9/9, contract 2/2, cost within budget but unresolved; panel not yet looked at; next Matt's live looks T050 and T051); `f_midside` shelved; the rest drafts.
 
-6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Matt accepted the proposals and Phase 0 (NumPy mirror, 11/11) is done; Phase 1 built offline 2026-12-10 (patcher, menu, README, bench written, unrun); the bench run (T033) waits on his go.
+6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Matt accepted the proposals and Phase 0 (NumPy mirror, 11/11) is done; Phase 1 built offline 2026-12-10 (patcher, menu, README, bench written, unrun); bench 4/4 and contract bench 2/2 on 2026-12-10; cost, helpfile and his looks remain.
 
 ## Next (Claude's lean; Matt decides)
 
@@ -25,7 +25,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 Carried from the earlier plan unless a date says otherwise; not re-verified.
 
 - **Decisions:** `f_vf_fluid` contract-bench frame size (640 against 512: change the expectation or the module); which `f_separate` mode to default to; the `ANTHROPIC_API_KEY` export in `~/.zshrc`.
-- **`f_blend` (2026-12-10):** a go for the bench (T033, Max in the foreground), a look at the patcher panel, and a Photoshop / Affinity comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/f_blend/tasks.md` T050).
+- **`f_blend` (2026-12-10):** a look at the patcher panel, a go for the cost run (T034), and a Photoshop / Affinity comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/f_blend/tasks.md` T050).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
 - **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_modules` dropdowns; the `f_caustic` helpfile and demo cost.

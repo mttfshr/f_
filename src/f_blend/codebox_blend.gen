@@ -12,26 +12,18 @@
 //  18 Hard Mix 19 Difference 20 Exclusion 21 Subtract 22 Divide 23 Hue 24 Saturation 25 Color 26 Luminosity
 // Every divisor is floored at eps so no unselected rung can make inf or NaN (a switch may be evaluated as a mix).
 // Param names: bypass_gate (never `bypass`), mix_pct (never `mix`), range_mode (not `range`), dissolve_seed.
-Param mode(0);
-Param mix_pct(100);
-Param range_mode(0);
-Param dissolve_seed(0);
-Param src_blend(0);
-Param bypass_gate(0);
-
-eps = 0.000001;
-
+// Functions come first (before Param and every statement); Params and eps are not visible inside them, so eps is the literal 0.000001.
 // one channel of the separable modes (0, 2-5, 7-10, 12-22); other indices return b, the caller picks by mode
 sepf(a, b, md, rg) {
   r = b;
   r = switch(abs(md - 2) < 0.5, min(a, b), r);
   r = switch(abs(md - 3) < 0.5, a * b, r);
-  burn = 1 - min(1, (1 - a) / max(b, eps));
+  burn = 1 - min(1, (1 - a) / max(b, 0.000001));
   r = switch(abs(md - 4) < 0.5, switch(a == 1, 1, switch(b == 0, 0, burn)), r);
   r = switch(abs(md - 5) < 0.5, a + b - 1, r);
   r = switch(abs(md - 7) < 0.5, max(a, b), r);
   r = switch(abs(md - 8) < 0.5, 1 - (1 - a) * (1 - b), r);
-  dodge = min(1, a / max(1 - b, eps));
+  dodge = min(1, a / max(1 - b, 0.000001));
   r = switch(abs(md - 9) < 0.5, switch(a == 0, 0, switch(b == 1, 1, dodge)), r);
   r = switch(abs(md - 10) < 0.5, a + b, r);
   hard = switch(b <= 0.5, 2 * a * b, 1 - 2 * (1 - a) * (1 - b));
@@ -40,7 +32,7 @@ sepf(a, b, md, rg) {
   soft = switch(b <= 0.5, a - (1 - 2 * b) * a * (1 - a), a + (2 * b - 1) * (dd - a));
   r = switch(abs(md - 13) < 0.5, soft, r);
   r = switch(abs(md - 14) < 0.5, hard, r);
-  vivid = switch(b <= 0.5, 1 - (1 - a) / max(2 * b, eps), a / max(2 * (1 - b), eps));
+  vivid = switch(b <= 0.5, 1 - (1 - a) / max(2 * b, 0.000001), a / max(2 * (1 - b), 0.000001));
   r = switch(abs(md - 15) < 0.5, vivid, r);
   r = switch(abs(md - 16) < 0.5, a + 2 * b - 1, r);
   pin = switch(b <= 0.5, min(a, 2 * b), max(a, 2 * b - 1));
@@ -49,8 +41,8 @@ sepf(a, b, md, rg) {
   r = switch(abs(md - 19) < 0.5, abs(a - b), r);
   r = switch(abs(md - 20) < 0.5, a + b - 2 * a * b, r);
   r = switch(abs(md - 21) < 0.5, a - b, r);
-  dv = a / max(b, eps);
-  r = switch(abs(md - 22) < 0.5, switch(rg < 0.5, switch(b <= eps, 1, dv), dv), r);
+  dv = a / max(b, 0.000001);
+  r = switch(abs(md - 22) < 0.5, switch(rg < 0.5, switch(b <= 0.000001, 1, dv), dv), r);
   return r;
 }
 
@@ -60,14 +52,22 @@ lumf(r, g, b) {
 
 // SetSat on one channel of a color whose min / max channel values are cn / cx: min -> 0, max -> s, mid scaled
 setsat1(c, cn, cx, s) {
-  return switch(cx > cn, (c - cn) * s / max(cx - cn, eps), 0);
+  return switch(cx > cn, (c - cn) * s / max(cx - cn, 0.000001), 0);
 }
 
 // ClipColor on one channel, given the (already lum-shifted) color's luma L, min n and max x
 clip1(c, L, n, x) {
-  c1 = switch(n < 0, L + (c - L) * L / max(L - n, eps), c);
-  return switch(x > 1, L + (c1 - L) * (1 - L) / max(x - L, eps), c1);
+  c1 = switch(n < 0, L + (c - L) * L / max(L - n, 0.000001), c);
+  return switch(x > 1, L + (c1 - L) * (1 - L) / max(x - L, 0.000001), c1);
 }
+
+Param mode(0);
+Param mix_pct(100);
+Param range_mode(0);
+Param dissolve_seed(0);
+Param src_blend(0);
+Param bypass_gate(0);
+
 
 ar = sample(in1, norm).x;
 ag = sample(in1, norm).y;
