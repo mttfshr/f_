@@ -1,0 +1,407 @@
+{
+	"patcher": {
+		"fileversion": 1,
+		"appversion": {
+			"major": 9,
+			"minor": 1,
+			"revision": 4,
+			"architecture": "x64",
+			"modernui": 1
+		},
+		"classnamespace": "box",
+		"rect": [
+			100.0,
+			99.0,
+			871.0,
+			780.0
+		],
+		"gridonopen": 2,
+		"toolbarvisible": 0,
+		"helpsidebarclosed": 1,
+		"boxes": [
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Medium",
+					"id": "h-1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15.0,
+						15.0,
+						270.0,
+						50.0
+					],
+					"text": "Blend",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"fontsize": 36.0,
+					"varname": "autohelp_top_digest[4]"
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "h-2",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15.0,
+						75.0,
+						270.0,
+						56.0
+					],
+					"text": "Photoshop-style blend modes of two textures, float32: lay one picture on another.",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"fontsize": 14.0,
+					"varname": "autohelp_top_digest[3]",
+					"linecount": 2
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "d-8",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15.0,
+						150.0,
+						270.0,
+						98.0
+					],
+					"text": "External Control Messages\n\nmode [0 – 26]\nmix [0.0 – 100.0]\nrange_mode [0 / 1]\ndissolve_seed [0.0 – 100.0]",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"linecount": 6
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "i-1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15.0,
+						262.0,
+						270.0,
+						262.0
+					],
+					"text": "Inlets and outlets\n\nIn 0: the base picture, what is already in the chain.\nIn 1: the blend layer, laid on the base. Nothing connected: the base comes out unchanged.\nOut 0: the blended picture (float32).\n\nMode is Photoshop's list. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer. Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and differences below 0 for later float32 modules. Pin Light, Hard Mix and Darker / Lighter Color are not yet checked against Photoshop.",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"linecount": 16
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "r-1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						15.0,
+						540.0,
+						270.0,
+						190.0
+					],
+					"text": "References\n\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (the 16 standard modes; used directly)\nhttps://www.w3.org/TR/compositing-1/\n\nWikipedia, Blend modes (linear, vivid, divide)\n\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: Photoshop behavior from memory, no outside source.",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"fontsize": 12.0,
+					"linecount": 11
+				}
+			},
+			{
+				"box": {
+					"id": "obj-1",
+					"maxclass": "panel",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						0.0,
+						-2.0,
+						303.0,
+						765.0
+					]
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-3",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "vs_sources_main.maxpat",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338.0,
+						23.75,
+						296.4,
+						125.5
+					],
+					"viewvisibility": 1
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-10",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "vs_sources_main.maxpat",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338.0,
+						172.0,
+						296.4,
+						125.5
+					],
+					"viewvisibility": 1
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "d-9",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						352.0,
+						150.0,
+						200.0,
+						22.0
+					],
+					"text": "base (inlet 0)",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"bubble": 1,
+					"bubbleside": 1
+				}
+			},
+			{
+				"box": {
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"fontface": 0,
+					"fontname": "Ableton Sans Light",
+					"id": "d-11",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						352.0,
+						298.0,
+						200.0,
+						22.0
+					],
+					"text": "blend layer (inlet 1)",
+					"saved_attribute_attributes": {
+						"textcolor": {
+							"expression": "themecolor.live_control_fg"
+						}
+					},
+					"bubble": 1,
+					"bubbleside": 1
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-4",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "f_blend.maxpat",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338.0,
+						328.0,
+						190.0,
+						100.0
+					],
+					"viewvisibility": 1,
+					"varname": "f_blend"
+				}
+			},
+			{
+				"box": {
+					"bgmode": 1,
+					"border": 1,
+					"clickthrough": 0,
+					"enablehscroll": 0,
+					"enablevscroll": 0,
+					"id": "d-5",
+					"lockeddragscroll": 0,
+					"lockedsize": 0,
+					"maxclass": "bpatcher",
+					"name": "vs_preview.maxpat",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"offset": [
+						0.0,
+						0.0
+					],
+					"outlettype": [
+						"jit_gl_texture"
+					],
+					"patching_rect": [
+						338.0,
+						448.0,
+						236.0,
+						249.0
+					],
+					"viewvisibility": 1
+				}
+			}
+		],
+		"lines": [
+			{
+				"patchline": {
+					"destination": [
+						"d-4",
+						0
+					],
+					"source": [
+						"d-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"d-4",
+						1
+					],
+					"source": [
+						"d-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"destination": [
+						"d-5",
+						0
+					],
+					"source": [
+						"d-4",
+						0
+					]
+				}
+			}
+		],
+		"autosave": 0
+	}
+}
