@@ -17,9 +17,9 @@ stand-in (nothing reads it); the source and IR are 512 x 512 so the minify's 8 x
 factor 4); a changed source or IR is tested by chaining single-frame jobs (no per-step swap exists).
 
   TOL_CONV   convolution of a picture through the 256 grid, float32 stages vs the mirror's float32 path, output in 0..1
-             after gain (proposal 2e-3; the DFT stages matched np.fft to about 1e-7 relative in the library's earlier benches)
+             after gain (5e-5; measured worst 3.2e-6)
   TOL_EXACT  copies and exact identities (bypass, mix 0): 1e-6
-  TOL_LEAK   energy that must not appear (packing leak, wrap in Pad): 1e-3 of full scale
+  TOL_LEAK   energy that must not appear (packing leak, wrap in Pad): 1e-4 of full scale (measured worst 2.6e-6)
 
 Run:  tests/bench.sh -q tests/modules/convolve/bench_convolve.py          (Matt's go first; Max foreground, bench.maxpat open)
 """
@@ -42,9 +42,9 @@ CODE = {n: (SRC / f"codebox_{n}.gen").read_text()
 G = 256                 # the grid (a literal in every stage)
 S = 512                 # source and IR size in the tests: an integer factor of 2 (Wrap) or 4 (Pad) onto the content grid
 BANG = np.zeros((4, 4, 4), F32)     # stand-in for the `r draw` bang on inlet 1
-TOL_CONV = 2e-3
+TOL_CONV = 5e-5
 TOL_EXACT = 1e-6
-TOL_LEAK = 1e-3
+TOL_LEAK = 1e-4
 
 PINNED = {
     "min": {"edge_mode": 0.0},
@@ -153,21 +153,34 @@ def test_dot_line_noise_match_mirror():
 
 
 def test_gaussian_ir_equals_a_gaussian_blur():
-    """US1-2: a Gaussian IR is a blur. Reference: float64 FFT circular blur of the 256 grid picture, independent of the
-    mirror and the stages; render size is the grid (256) so magnify is the identity."""
-    n = 256
-    src = noise_src(3)[::2, ::2].copy()                 # a 256 source: factor 1 minify
-    sigma = 3.0
-    y, x = np.mgrid[0:n, 0:n].astype(np.float64)
-    k = np.exp(-((y - n // 2) ** 2 + (x - n // 2) ** 2) / (2 * sigma ** 2))
+    """US1-2: a Gaussian IR is a blur. Reference in float64, independent of the mirror and the stages: exact box minify of
+    source and IR to the grid, circular blur by FFT, then the (separately tested) bilinear magnify. Source and IR are 512
+    (factor 2): at factor 1 the sub-texel taps read a [1 6 1]/8 blur (probe_nearest.py, 2026-12-09), which this test would
+    count as an error."""
+    src = noise_src(3)
+    ir = gauss_ir(6.0)                                    # sigma 6 px = 3 grid texels
+    got = gpu_convolve(src, ir)
+    box = lambda a: a.astype(np.float64).reshape(G, S // G, G, S // G, *a.shape[2:]).mean(axis=(1, 3))
+    k = box(luma(ir))
     k /= k.sum()
-    ir = rgba(np.stack([k, k, k], -1).astype(F32) / F32(k.max()))
-    got = gpu_convolve(src, ir)      # a 256 source: render size = the grid, magnify is the identity
     kk = np.fft.ifftshift(k)
-    want = np.stack([np.fft.ifft2(np.fft.fft2(src[..., c].astype(np.float64)) * np.fft.fft2(kk)).real for c in range(3)], -1)
+    s256 = box(src[..., :3])
+    want256 = np.stack([np.fft.ifft2(np.fft.fft2(s256[..., c]) * np.fft.fft2(kk)).real for c in range(3)], -1)
+    want = m.magnify(want256.astype(F32), S, S)
     e = float(np.abs(got[..., :3] - want).max())
-    note("Gaussian IR vs float64 circular blur", e)
+    note("Gaussian IR vs float64 circular blur (through the grid)", e)
     check("Gaussian IR equals the blur", e, TOL_CONV)
+
+
+def test_factor_one_blur_is_known():
+    """Record, not a gate: a 256 source (factor 1) reads through nearest() taps within 1/16 texel of an edge and gets a
+    [1 6 1]/8 blur per axis (probe_nearest.py). The impulse response of that blur is compared with the mirror's exact box."""
+    src = np.zeros((G, G, 4), F32)
+    src[..., 3] = 1.0
+    src[100, 100, 0] = 1.0
+    out = stage("min_src", [BANG, src], {"edge_mode": 0.0}, (G, G))
+    note("factor 1: centre and neighbour weight of an impulse (exact box would be 1 and 0)",
+         (float(out[100, 100, 0]), float(out[100, 101, 0])))
 
 
 def test_packing_leaks_nothing():

@@ -1,6 +1,6 @@
 // codebox_min_ir.gen -- f_convolve stage: minify the impulse response onto the 256 x 256 grid as LUMA
 // (0.299 R + 0.587 G + 0.114 B, the library's usual weights; one monochrome IR shared by all channels, spec G6).
-// Same box average and Wrap / Pad placement as codebox_min_src.gen (the IR gets the same half-size footprint in Pad,
+// Same 8 x 8 tap box average (exact at even integer factors of the grid; a [1 6 1]/8 blur at factor 1, see codebox_min_src.gen), and Wrap / Pad placement as codebox_min_src.gen (the IR gets the same half-size footprint in Pad,
 // so its size relative to the picture does not change). Mirror: convolve_mirror.box_minify (gray in) + conv_core.
 //
 // Inputs: in1 = `r draw` bang (unused), in2 = the IR texture at its own size (via vs_inState; black when unconnected).
