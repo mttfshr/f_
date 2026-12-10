@@ -3633,7 +3633,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Magnitude of A with the phase of B: B's layout with A's grain (gray, soft 256 grid; global or Hann)",
+									"text": "⚠ Unverified. Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid); not seen in Max",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

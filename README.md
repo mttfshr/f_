@@ -71,7 +71,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_stereo` | Stereographic projection display layer |
 | `f_timemap` | Per-pixel frame delay: slit scan and time displacement up to 120 frames back |
 | `f_convolve` | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) |
-| `f_phasemag` | Magnitude of A with the phase of B: B's layout with A's grain (gray, soft 256 grid; global or Hann) |
+| `f_phasemag` | ⚠ Unverified. Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid); not seen in Max |
 
 ### Color / Tone
 
