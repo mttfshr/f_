@@ -82,6 +82,7 @@ CATEGORIES = [
         ("Timemap", "timemap", N),        # placed by Claude 2026-12-06 (provisional, G-menu is Matt's to move): a processor that resamples the picture, across time
     ]),
     ("Color / Tone", [
+        ("Blend", "blend", N),             # placed by Claude 2026-12-10 (spec G14, a two-texture mixer beside Crossover); G-menu is Matt's to move
         ("Channel Grader", "channel_grader", N),
         ("Crossover", "crossover", N),     # placed by Claude 2026-11-25 (T033, G18: a texture processor beside Dynamics); G-menu is Matt's to move
         ("Dynamics", "dynamics", N),       # placed by Claude 2026-11-25 (T033, G9: a temporal texture processor, like Smooth); G-menu is Matt's to move

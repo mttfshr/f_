@@ -89,6 +89,7 @@ DATA = {
     "bench_halftone_module": _MODULE_BENCH + ["package/patchers/f_halftone.maxpat", "src/f_halftone/codebox_*.gen"],
     "bench_vf_stamp": _MACHINERY + ["src/f_vf_stamp/codebox_*.gen"],
     "bench_vf_stamp_module": _MODULE_BENCH + ["package/patchers/f_vf_stamp.maxpat", "src/f_vf_stamp/codebox_*.gen"],
+    "bench_blend": _MACHINERY + ["src/f_blend/codebox_*.gen", "tests/modules/blend/blend_mirror.py"],
     "bench_convolve": _MACHINERY + ["src/f_convolve/codebox_*.gen", "src/f_convolve/gen_dft.py", "tests/modules/convolve/convolve_mirror.py"],
     "bench_phasemag": _MACHINERY + ["src/f_phasemag/codebox_*.gen", "src/f_phasemag/gen_dft.py", "tests/modules/phasemag/phasemag_mirror.py", "tests/modules/convolve/convolve_mirror.py"],
     "bench_convolve_module_cost": _MACHINERY + _MODULE_BENCH + ["package/patchers/f_convolve.maxpat"],

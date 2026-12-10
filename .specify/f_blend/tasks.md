@@ -53,13 +53,13 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 
 ## Phase 1: Build (after Matt's go)
 
-- [ ] T030 `codebox_blend.gen` (skill `jit-gen-codebox`): separable function ×3, whole-pixel block, Dissolve, range, `bypass_gate`; count statements.
-- [ ] T031 `definition.py`; build with `build/py.sh build/build_patcher.py`; drift test; menu entry; README Patches row and `demo_blend` stub row; `build/py.sh build/generate_launch.py`. Decide the one-pix or two-pix shape (G13) and menu category (G14). Skills: `vsynth-bpatcher`, `maxpat-json-authoring`.
-- [ ] T032 `bench_blend.py` per `bench-test-authoring`: GPU vs mirror, all 27 modes on a gradient pair and a noise pair, both ranges, empty inlet, bypass.
+- [x] T030 `codebox_blend.gen` (skill `jit-gen-codebox`): separable function ×3, whole-pixel block, Dissolve, range, `bypass_gate`; count statements.
+- [x] T031 `definition.py`; build with `build/py.sh build/build_patcher.py`; drift test; menu entry; README Patches row and `demo_blend` stub row; `build/py.sh build/generate_launch.py`. Decide the one-pix or two-pix shape (G13) and menu category (G14). Skills: `vsynth-bpatcher`, `maxpat-json-authoring`.
+- [x] T032 `bench_blend.py` per `bench-test-authoring`: GPU vs mirror, all 27 modes on a gradient pair and a noise pair, both ranges, empty inlet, bypass.
 - [ ] T033 **MATT'S GO**, then `tests/bench.sh -q tests/modules/blend/bench_blend.py` and the scoped contract bench; log paths.
 - [ ] T034 Cost at 512 squared and 1080p (NF-002).
 
-**Checkpoint 1:** bench green, cost recorded.
+**Checkpoint 1:** T030 to T032 done offline 2026-12-10; T033 (bench, Matt's go) and T034 open.
 
 ## Phase 2: Live looks (Matt)
 
@@ -78,3 +78,4 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 - 2026-12-10 (Claude, offline): spec, plan, tasks written. W3C formulas read through a summarizing fetch (not verbatim), non-W3C modes from the Wikipedia Blend modes page prose and memory; see spec "Provenance". Nothing run.
 - 2026-12-10 (Matt): "go with your recommendations for all": A1 to A4 accepted as proposed, and a go for Phase 0.
 - 2026-12-10 (Claude, offline): T010 (read `f_crossover` / `f_convolve` definitions; the second inlet is `mod_inlets` with `vs_instate` and a `state_param`, fanout to the primary stage; a single-outlet processor with `bypass_gate`; the contract bench's exact bypass assertion NOT re-read, to do at T031). T011 to T013: `tests/modules/blend/blend_mirror.py`, `test_blend.py`, `tests/run.sh -q tests/modules/blend/test_blend.py` 11/11 (log `tests/logs/20261210-152946-offline.log`, not committed). Tolerances: W3C separable and non-separable vs the float64 port 2e-5; identities 1e-5 to 1e-7. Dissolve fractions at 25 / 50 / 75 percent on 128 squared: 0.249 / 0.507 / 0.754. Mutations (overlay tested on b; soft-light D cutoff 0.5) fail by 1.0 and 0.29. **Caveat:** the scalar W3C port in the test was written from the summarizing fetch, not the spec text, so "matches W3C" is per the summary until someone re-reads section 10 of the spec against `w3c_sep` / `w3c_ns`. Two test-side slips fixed on the way (alpha counted in the Dissolve 0 check; relative tolerance for the huge Vivid Light values).
+- 2026-12-10 (Matt: "Go, Phase 1"; Claude, offline): T030 `src/f_blend/codebox_blend.gen` (about 109 statements by semicolon count; `sepf` is called three times, so the call-site cost of G13 is the open compile risk). T031 `src/f_blend/definition.py` (single pix, `driving_inlet`, two `mod_inlets`, `src_blend` state on inlet 1, `@type float32`, `render_dim`); `package/patchers/f_blend.maxpat` built; drift test passes (no f_blend entry); menu entry under Color / Tone (provisional, `G-menu`), README Patches row and `demo_blend` stub row, `f_modules.maxpat`, `f_addmod.js` and `f_Launch.maxpat` regenerated, `generate_menu.py --check` ok; offline `test_drift`, `test_launch`, `test_generate_menu`, `test_codebox_constants`, `test_build_conventions`, `test_render_dim`, `test_overrides` pass (logs `tests/logs/20261210-1532*-offline.log`); `test_layout` fails on the 7 overlapping pairs of other modules (known), `f_blend` has none. The panel (Mode wide on row 1 beside Range, Mix and Seed on row 2, 190 x 100) is an override written offline and unlooked-at. T032 `tests/modules/blend/bench_blend.py` written and UNRUN, registered in `tests/lib/benchdeps.py`; `bench_modules.py` got `f_blend` rows (bypass `{1: IN1}`, `RENDER_DIM_SIZE`). `test_gates.py` was run once (5/5) without a separate go from Matt. Not done: T033, T034.

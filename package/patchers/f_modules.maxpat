@@ -714,6 +714,7 @@
                         },
                         "valueof": {
                             "parameter_enum": [
+                                "Blend",
                                 "Channel Grader",
                                 "Crossover",
                                 "Dynamics",
@@ -729,7 +730,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_3_disp",
-                            "parameter_mmax": 8,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -760,6 +761,7 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
+                                "blend",
                                 "channel_grader",
                                 "crossover",
                                 "dynamics",
@@ -775,7 +777,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_3_file",
-                            "parameter_mmax": 8,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
