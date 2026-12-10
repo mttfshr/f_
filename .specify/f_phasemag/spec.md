@@ -1,7 +1,7 @@
 # Spec: f_phasemag (phase and magnitude swap between two textures)
 
 _Created: 2026-11-25_
-_Status: Draft, not built. **Resolved with Matt: nothing yet**; every gate below is Claude's proposal. Nothing was tried in Max or run. Shares the DFT pair with `f_convolve` and `f_freqshift` (overview S3, Q6). Build is gated on the shared offline experiment (overview S1)._
+_Status: Draft, not built. **Resolved with Matt: nothing yet**; every gate below is Claude's proposal. Nothing was tried in Max or run. Shares the DFT pair with `f_convolve` and `f_freqshift` (overview S3, Q6). Build is gated on the shared offline experiment (overview S1), which has now run (2026-12-09): see "S1 evidence" below. Spec revised 2026-12-09 (Claude, offline); still no decision by Matt._
 _Origin: `ideas/cross_synthesis.md` section 4a, extracted 2026-11-25 (offline, Claude). Overview and shared decisions: `.specify/cross_synthesis/overview.md`._
 
 In audio, the magnitude of A with the phase of B is spectral cross-synthesis: A's spectral content, B's timing structure. On images the known result (Oppenheim and Lim, 1981, external, per the idea note, not re-read) is that a swap reads as the **phase donor**, because phase carries edges and positions. So `|A| * phase(B)` looks like B's layout with A's grain. Magnitude with random phase gives a texture of the same frequency content with no layout; unit magnitude with B's phase is an edge-only drawing of B.
@@ -13,6 +13,13 @@ In audio, the magnitude of A with the phase of B is spectral cross-synthesis: A'
 ### Resolved with Matt
 
 None yet.
+
+### S1 evidence (2026-12-09, Claude, offline NumPy; `overview.md` "S1 results" and addendum; script `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`)
+
+- **The swap reads as the phase donor on real material.** Magnitude of a gravel photo with the phase of a NASA portrait (public domain, Matt's OK, 256² gray): the portrait is clearly recognizable with gravel-like grain. Correlation with the phase donor 0.62 (global), 0.32 (Hann), 0.09 (32x32 tiles); with the magnitude donor about 0. This is User Story 1 scenario 1, shown in NumPy on one real pair; not yet as a test file.
+- **On noise and stripes as the phase donor it did not transfer** (0.01 to 0.14): noise has no structured phase, so this is the idea note's "Bad" case, not a failure of the idea.
+- **Global versus Hann by eye:** global is sharper; Hann is smoother, darker toward the edges and has less seam ringing. Tiles (32x32, 50% overlap, per-tile mean removal) came out washed out with a visible grid; G7's "whole frame only" is supported.
+- **Not covered by S1:** the mixes (`mag_mix`, `phase_mix`), the `eps` values, opposite phases, the DC and Nyquist bins, and any color. S1 removed each image's mean before the transform, so the brightness of its outputs is arbitrary; see G12.
 
 ### Proposed by Claude, not decided
 
@@ -26,6 +33,7 @@ None yet.
 - **G8 Output range.** The result is signed and can leave 0 to 1. `range` menu: Clamp, Mid-gray (`0.5 + k * x`), Abs. Default to be set from the experiment; the helpfile says which.
 - **G9 Grid and cost.** 256² grid, minify in, magnify out (overview S4). Passes: A and B forward (2, both fields in one pair), swap (1), inverse (2): 5 passes, roughly 2.5 to 3.3 ms at the documented 0.5 to 0.65 ms per pass (inferred; unmeasured).
 - **G10 Bypass.** Inlet 0 on the outlet.
+- **G12 DC bin (added 2026-12-09 from S1).** S1 removed the mean, so it does not say what overall brightness the output should have. Proposal: leave the mean in. The DC bin of a non-negative image is real and positive, so `|A_hat| * unit(B_hat)` at DC is A's mean brightness with B's (positive) sign, and the output's brightness follows the magnitude donor with no special case. Inferred; the first mirror test checks it, and the Hann window changes the mean (a gate for the same test).
 - **G11 Menu category** (`G-menu` open) and helpfile (`f-helpfile` skill).
 
 ---
@@ -87,7 +95,7 @@ A performer wires a texture with grain as A and a portrait or structured scene a
 
 ## Success Criteria
 
-1. The mirror shows the swap reading as the phase donor on two test images (User Story 1, scenario 1).
+1. The mirror shows the swap reading as the phase donor on two test images (User Story 1, scenario 1). S1 showed it on one real pair (2026-12-09); the test file needs two, with the numbers recorded.
 2. The endpoint cases (0, 0) and (1, 1) return A and B.
 3. No NaN or inf at opposite phases, at DC, or at Nyquist.
 4. Matt, live, on his own pair: the output reads as B's layout with A's grain, or he records that it does not (the experiment's question), with the date.
