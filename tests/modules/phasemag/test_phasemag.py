@@ -225,5 +225,29 @@ def test_mutations_are_detected():
         raise AssertionError("phase_mix has no effect on the output (test would not see an ignored dial)")
 
 
+def test_module_controls():
+    # T031: the module's controls on the mirror. Mid-gray removes the mean (output mean 0.5 at gain 1 before
+    # the clamp, on the signed result), hybrid 0 is the pure swap, hybrid 100 the reverse swap, mix 0 is A.
+    from phasemag_mirror import module
+    A, B = PAIRS["grain_over_shapes"]
+    A, B = A[:128, :128], B[:128, :128]
+    x = module(A, B, window=False, out_range="midgray", raw=True)
+    if not abs(float(x.mean())) < 1e-5:
+        raise AssertionError(f"mid-gray result keeps a mean of {float(x.mean()):.2e}")
+    k = module(A, B, window=False, out_range="keepmean", raw=True)
+    if not abs(float(k.mean()) - float(A.mean())) < 1e-4:
+        raise AssertionError("keep-mean result does not carry A's mean")
+    swap, _ = phasemag(A, B, window=False, raw=True)
+    if not float(np.abs(k - swap).max()) < IDENT_TOL:
+        raise AssertionError("hybrid 0 differs from the pure swap")
+    rev, _ = phasemag(A, B, mag_mix=1.0, phase_mix=0.0, window=False, raw=True)
+    k100 = module(A, B, window=False, out_range="keepmean", hybrid_pct=100, raw=True)
+    if not float(np.abs(k100 - rev).max()) < IDENT_TOL:
+        raise AssertionError("hybrid 100 differs from the reverse swap")
+    d = module(A, B, mix_pct=0.0)
+    if not float(np.abs(d - np.clip(A, 0, 1)).max()) < IDENT_TOL:
+        raise AssertionError("mix_pct 0 is not the dry A")
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

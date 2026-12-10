@@ -92,3 +92,32 @@ def phasemag(A, B=None, mag_mix=0.0, phase_mix=1.0, window=True, eps=EPS, eps_p=
     if raw:
         return real, float(np.abs(spatial.imag).max())
     return apply_range(real, range_mode, k)
+
+
+# ---------------------------------------------------------------- module controls (tasks.md T031)
+OUT_RANGES = ("midgray", "keepmean")
+
+
+def module(A, B=None, window=False, out_range="midgray", gain=1.0, hybrid_pct=0.0, mix_pct=100.0,
+           eps=EPS, eps_p=EPS_P, raw=False):
+    """The module's whole chain on gray 256 x 256 grid images (spec G5 to G8, G13; tasks T031).
+    window: Hann on both donors. hybrid_pct h: mag_mix = h/100, phase_mix = 1 - h/100 (0 = pure swap,
+    100 = reverse swap). out_range "midgray": bin (0, 0) zeroed, out = 0.5 + gain * x; "keepmean":
+    out = gain * x. mix_pct crossfades against the dry A on the grid; result clamped 0..1.
+    raw=True returns the signed real part before gain and range."""
+    A = np.asarray(A, F32)
+    B = A if B is None else np.asarray(B, F32)
+    Aw, Bw = (windowed(A), windowed(B)) if window else (A, B)
+    h = float(hybrid_pct) / 100.0
+    out_hat = swap_bins(np.fft.fft2(Aw).astype(np.complex64), np.fft.fft2(Bw).astype(np.complex64),
+                        h, 1.0 - h, eps, eps_p)
+    if out_range == "midgray":
+        out_hat[0, 0] = 0
+    elif out_range != "keepmean":
+        raise ValueError(f"out_range must be one of {OUT_RANGES}, got {out_range!r}")
+    x = np.fft.ifft2(out_hat).real.astype(F32)
+    if raw:
+        return x
+    wet = (F32(gain) * x + (F32(0.5) if out_range == "midgray" else F32(0.0))).astype(F32)
+    m = F32(mix_pct) / F32(100.0)
+    return np.clip(A + (wet - A) * m, 0.0, 1.0).astype(F32)

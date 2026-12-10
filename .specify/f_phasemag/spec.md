@@ -15,7 +15,7 @@ In audio, the magnitude of A with the phase of B is spectral cross-synthesis. On
 - **2026-12-10, on seeing the labeled S1 pictures** (`overview.md` "Decisions and S1b"):
   - **D1** The module offers **both a global and a Hann-window variant**. The 32x32 tile variant is **dropped** (closes G7). Global is the sharper and is the default lean (Matt's lean, not yet a set default).
   - **D2** It is **mixer-shaped**: two texture inlets (inlet 0 = A, the magnitude donor; inlet 1 = B, the phase donor), one outlet, `mix_pct` and `bypass_gate` as usual.
-- **Not decided:** the hybrid amount control (ask A1 in tasks.md); every default value; color.
+- **2026-12-10, "go with your recommendations for all":** A1 one `hybrid_pct` dial, default 0 (G13); A2 `window` Off and `out_range` Mid-gray as defaults (his to change after the live look); A3 copy the DFT template; A4 gray only in v1; A5 one mirror run (done, T031). Still open: color after the gray look.
 
 ### S1 evidence: what it covers and what it does not (2026-12-09, Claude, offline NumPy)
 
@@ -40,7 +40,7 @@ Script `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`; numbers from
 - **G6 Window: Param `window`, menu Off / Hann, default Off** (global is the sharper, per D1's lean; Matt sets the default). Applied **in the minify stage**, on the 256 grid, to both donors: `w(i) = sin^2(pi (i + 0.5) / 256)` per axis (the mirror's form), multiplied into the minified luma before the transform. The inverse does not undo it; the result keeps the window's fall-off (mirror: seam energy drops from 1.3e-1 to 1.3e-5 with the window).
 - **G8 Output range and DC (replaces the old Clamp / Mid-gray / Abs menu).** The result is signed. The module cannot percentile-stretch like the S1 montages (that needs a reduction pass chain; not proposed). Two parts:
   - Param `out_range`, menu **Mid-gray / Keep mean**. **Keep mean:** the DC bin is kept, so the mean follows A (G12), `out = gain * x`. **Mid-gray:** the swap stage zeroes bin (0, 0), `out = 0.5 + gain * x`. Mid-gray reproduces what the S1 montages showed (mean removed) and makes a Hann fall-off go to gray instead of black. Proposed default **Mid-gray**; Matt decides after the look.
-  - Param `gain`, default **set from the mirror on the real pair at T031**, not chosen here (the proposal is the gain at which the real pair's swap stays mostly inside 0 to 1; unmeasured). Result clamped 0 to 1 at the outlet. Abs is dropped from v1 (unseen in S1; add if Matt asks).
+  - Param `gain`, default **1** (T031, 2026-12-10: on the real pair 97.5% of pixels stay inside 0 to 1 at gain 1 in Mid-gray, window Off, 77.8% at gain 2; Hann is lower contrast, 99% and 91%; offline, one pair). Result clamped 0 to 1 at the outlet. Abs is dropped from v1 (unseen in S1; add if Matt asks).
 - **G9 Grid and passes.** 256², minify in, magnify out (overview S4, as `f_convolve`). Pix: `min` (both donors, window, luma packing), `fx`, `fy`, `swap`, `iy`, `ix`, `out`: seven, against f_convolve's ten (no IR pair). Cost: inferred, unmeasured; f_convolve's cost bench could not read below the 16.7 ms cap (`tasks.md` of f_convolve, T034), so the same limit applies unless the chain is amplified. The library target is 2 ms typical, 5 ms heavy (plan.md, Constitution Constraint 7); a number above 2 ms needs a `gates.md` row.
 - **G10 Bypass.** `bypass_gate` on `out`: inlet 0 on the outlet; the transform stages keep running (as f_convolve).
 - **G11 Menu category** under `G-menu` (open), proposal Space & Optics beside f_convolve; helpfile via the `f-helpfile` skill.
