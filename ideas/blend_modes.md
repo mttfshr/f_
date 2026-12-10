@@ -40,7 +40,13 @@ Matt's observation on the S1b vocoder pictures (2026-12-10): the vocoder reads a
 
 Open: whether this is one module (`f_blend` with a Bands section) or two (`f_blend` plus a band-split module that outputs the bands as textures). The two-module route reuses `f_crossover`, which already splits bands.
 
-## Open questions (Matt's)
+## Decisions (Matt, 2026-12-10)
+
+1. **One `f_blend` module with the missing modes, in float32** (option 1). Whether it also repeats the modes `vs_blendmode_mixer` already has is open (a user would expect the full Photoshop list in one menu).
+2. **Band-split-then-blend goes with the cross-synthesis specs** (`.specify/cross_synthesis/overview.md`), not here.
+3. Still not specced or built.
+
+## Open questions (Matt's, answered above)
 
 1. Option 1, 2, or leave it to the existing mixers?
 2. Is float32 headroom the main reason to build this, or the missing modes?
