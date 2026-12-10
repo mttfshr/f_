@@ -234,7 +234,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_timemap | unbuilt | | | f_timemap | stub 2026-12-06: no demo uses this patcher |
 | demo_convolve | untriaged | | | f_convolve | package/examples/f_demo_convolve.maxpat written offline 2026-12-09 (Claude), never opened in Max; two sources_movie loaders need the test images dropped |
-| demo_phasemag | unbuilt | | | f_phasemag | stub 2026-12-10: no demo uses this patcher |
+| demo_phasemag | untriaged | | | f_phasemag | package/examples/f_demo_phasemag.maxpat written offline 2026-12-10 (Claude) from f_demo_convolve's layout, never opened in Max; two sources_movie loaders need a grainy A and a structured B dropped |
 | demo_texrouter | unbuilt | | | f_texrouter | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_tf_glyph | unbuilt | | | f_tf_glyph | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_util_profile | unbuilt | | | f_util_profile | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
