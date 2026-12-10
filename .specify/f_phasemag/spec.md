@@ -1,7 +1,7 @@
 # Spec: f_phasemag (phase and magnitude swap between two textures)
 
 _Created: 2026-11-25. Revised 2026-12-10 (Claude, offline; Matt's decisions of that date recorded below). Nothing in this spec was built for the module, run in Max, or run today; the mirror and its tests (11/11, 2026-12-09) exist._
-_Status: **Phase 1 specified, not built.** Decisions by Matt are in "Resolved with Matt"; everything else is Claude's proposal and says so. Shares the DFT stages with `f_convolve` (built, parked as not stable, gate `P-convolve`) and `f_freqshift` (overview S3, Q6)._
+_Status: **Phase 1 specified 2026-12-10 and built the same day (T030 to T041: bench 9/9, contract 2/2; not looked at in Max).** Decisions by Matt are in "Resolved with Matt"; everything else is Claude's proposal and says so. Shares the DFT stages with `f_convolve` (built, parked as not stable, gate `P-convolve`) and `f_freqshift` (overview S3, Q6)._
 _Origin: `ideas/cross_synthesis.md` section 4a. Overview and shared decisions: `.specify/cross_synthesis/overview.md` (S1 results, S1 addendum, "Decisions and S1b")._
 
 In audio, the magnitude of A with the phase of B is spectral cross-synthesis. On images the known result (Oppenheim and Lim, 1981, external, per the idea note, not re-read) is that a swap reads as the **phase donor**, because phase carries edges and positions. So `|A| * phase(B)` reads as B's layout with A's grain. S1 showed this on one real pair (below).
