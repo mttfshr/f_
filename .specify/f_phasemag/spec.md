@@ -1,10 +1,10 @@
 # Spec: f_phasemag (phase and magnitude swap between two textures)
 
-_Created: 2026-11-25_
-_Status: Draft, not built. **Resolved with Matt: nothing yet**; every gate below is Claude's proposal. Nothing was tried in Max or run. Shares the DFT pair with `f_convolve` and `f_freqshift` (overview S3, Q6). Build is gated on the shared offline experiment (overview S1), which has now run (2026-12-09): see "S1 evidence" below. Spec revised 2026-12-09 (Claude, offline); still no decision by Matt._
-_Origin: `ideas/cross_synthesis.md` section 4a, extracted 2026-11-25 (offline, Claude). Overview and shared decisions: `.specify/cross_synthesis/overview.md`._
+_Created: 2026-11-25. Revised 2026-12-10 (Claude, offline; Matt's decisions of that date recorded below). Nothing in this spec was built for the module, run in Max, or run today; the mirror and its tests (11/11, 2026-12-09) exist._
+_Status: **Phase 1 specified, not built.** Decisions by Matt are in "Resolved with Matt"; everything else is Claude's proposal and says so. Shares the DFT stages with `f_convolve` (built, parked as not stable, gate `P-convolve`) and `f_freqshift` (overview S3, Q6)._
+_Origin: `ideas/cross_synthesis.md` section 4a. Overview and shared decisions: `.specify/cross_synthesis/overview.md` (S1 results, S1 addendum, "Decisions and S1b")._
 
-In audio, the magnitude of A with the phase of B is spectral cross-synthesis: A's spectral content, B's timing structure. On images the known result (Oppenheim and Lim, 1981, external, per the idea note, not re-read) is that a swap reads as the **phase donor**, because phase carries edges and positions. So `|A| * phase(B)` looks like B's layout with A's grain. Magnitude with random phase gives a texture of the same frequency content with no layout; unit magnitude with B's phase is an edge-only drawing of B.
+In audio, the magnitude of A with the phase of B is spectral cross-synthesis. On images the known result (Oppenheim and Lim, 1981, external, per the idea note, not re-read) is that a swap reads as the **phase donor**, because phase carries edges and positions. So `|A| * phase(B)` reads as B's layout with A's grain. S1 showed this on one real pair (below).
 
 ---
 
@@ -12,29 +12,41 @@ In audio, the magnitude of A with the phase of B is spectral cross-synthesis: A'
 
 ### Resolved with Matt
 
-None yet.
+- **2026-12-10, on seeing the labeled S1 pictures** (`overview.md` "Decisions and S1b"):
+  - **D1** The module offers **both a global and a Hann-window variant**. The 32x32 tile variant is **dropped** (closes G7). Global is the sharper and is the default lean (Matt's lean, not yet a set default).
+  - **D2** It is **mixer-shaped**: two texture inlets (inlet 0 = A, the magnitude donor; inlet 1 = B, the phase donor), one outlet, `mix_pct` and `bypass_gate` as usual.
+- **Not decided:** the hybrid amount control (ask A1 in tasks.md); every default value; color.
 
-### S1 evidence (2026-12-09, Claude, offline NumPy; `overview.md` "S1 results" and addendum; script `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`)
+### S1 evidence: what it covers and what it does not (2026-12-09, Claude, offline NumPy)
 
-- **The swap reads as the phase donor on real material.** Magnitude of a gravel photo with the phase of a NASA portrait (public domain, Matt's OK, 256² gray): the portrait is clearly recognizable with gravel-like grain. Correlation with the phase donor 0.62 (global), 0.32 (Hann), 0.09 (32x32 tiles); with the magnitude donor about 0. This is User Story 1 scenario 1, shown in NumPy on one real pair; not yet as a test file.
-- **On noise and stripes as the phase donor it did not transfer** (0.01 to 0.14): noise has no structured phase, so this is the idea note's "Bad" case, not a failure of the idea.
-- **Global versus Hann by eye:** global is sharper; Hann is smoother, darker toward the edges and has less seam ringing. Tiles (32x32, 50% overlap, per-tile mean removal) came out washed out with a visible grid; G7's "whole frame only" is supported.
-- **Not covered by S1:** the mixes (`mag_mix`, `phase_mix`), the `eps` values, opposite phases, the DC and Nyquist bins, and any color. S1 removed each image's mean before the transform, so the brightness of its outputs is arbitrary; see G12.
+Script `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`; numbers from `overview.md`, not re-run today.
 
-### Proposed by Claude, not decided
+- **Covers:** magnitude of a gravel photo with the phase of a NASA portrait (both public domain, gray, square crop, 256²): the portrait is recognizable with gravel-like grain. Correlation with the **phase source** 0.62 (global), 0.32 (Hann), 0.09 (32x32 tiles); with the magnitude source about 0. By eye global is the sharpest, Hann smoother and darker toward the edges with less seam ringing.
+- **Does not cover:**
+  1. **The Hann number is not comparable with the global one.** The correlation is taken against the unwindowed phase source, and the window itself lowers it (mirror finding 2, 2026-12-09: a window lifts or lowers correlation by its own shape). 0.32 does not say Hann is "half as good"; the eye comparison is the evidence, and it is Matt's now (D1).
+  2. **Window shape.** S1 used `np.hanning` (zero at both ends); the mirror and this spec use `sin^2(pi (i + 0.5) / n)` (never exactly zero, periodic-style). Not compared.
+  3. **Brightness.** S1 removed each image's mean before the transform and percentile-stretched its montages, so it says nothing about the output level. Both are what the module cannot do for free (see Output range and DC).
+  4. The mixes, `eps` values, opposite phases, DC and Nyquist: covered by the mirror tests (2026-12-09), not by S1.
+  5. **Color, A and B swapped (reverse swap), other pairs.** One pair, gray only. Noise or stripes as the phase donor did not transfer (0.01 to 0.14): the idea note's "Bad" case.
+  6. The GPU: nothing has run on it.
+
+### Proposed by Claude, not decided (Phase 1 design; each reversible)
 
 - **G1 Name.** `f_phasemag` (gate N1).
-- **G2 Inlets.** in0: A, the **magnitude donor** (+ control). in1: B, the **phase donor** (optional). Which is which is a naming choice; this puts the picture that keeps its layout on inlet 1.
-- **G3 The per-bin operation, no `atan2`.** `out_hat = M * P` with `M` the magnitude and `P` the unit phasor. Defaults: `M = |A_hat|` and `P = B_hat / (|B_hat| + eps)`, which needs no `atan2` and so avoids its NaN and branch-cut hazard (`numerics-and-limits.md`, "NaN and `atan2`", per the idea note). Two morph dials, `mag_mix` and `phase_mix` (0 = A, 1 = B): `M = mix(|A_hat|, |B_hat|, mag_mix)`, `P = normalize(mix(unit(A_hat), unit(B_hat), phase_mix))`. Defaults 0 and 1.
-- **G4 Phasor cancellation.** Mixing two unit phasors can cancel at opposite phases (zero vector); the renormalization needs its own `eps`. Where it cancels, the bin falls to zero (inferred acceptable).
-- **G5 Luma only in v1.** Per-bin swap is nonlinear, so the R+iG packing of `f_convolve` is not available without a conjugate-symmetry separation (overview S5b). v1 puts A in the real part of one complex field and B in the real part of the other, one forward pair for both, and returns one real image. Color is a gate: `color` menu, proposed Luma (gray out) and later Chroma-from-B (the swapped luma re-colored with B's chroma). Matt decides after seeing gray results.
-- **G6 Window.** `window` toggle: a Hann window on both inputs before the transform, to tame the seam the periodic transform sees at the frame edge (default on, since the seam is a known artifact; confirm in NumPy).
-- **G7 Tile size (short-time version).** The note's NumPy run also tries the swap per 32x32 tile, because the verdict (which donor dominates) may flip for small patches (the 1991 caveat, external, not read). v1 is whole-frame only; a tiled version would be a different module (the 256² grid cannot tile cheaply), listed as out of scope unless the experiment says whole-frame is not enough.
-- **G8 Output range.** The result is signed and can leave 0 to 1. `range` menu: Clamp, Mid-gray (`0.5 + k * x`), Abs. Default to be set from the experiment; the helpfile says which.
-- **G9 Grid and cost.** 256² grid, minify in, magnify out (overview S4). Passes: A and B forward (2, both fields in one pair), swap (1), inverse (2): 5 passes, roughly 2.5 to 3.3 ms at the documented 0.5 to 0.65 ms per pass (inferred; unmeasured).
-- **G10 Bypass.** Inlet 0 on the outlet.
-- **G12 DC bin (added 2026-12-09 from S1).** S1 removed the mean, so it does not say what overall brightness the output should have. Proposal: leave the mean in. The DC bin of a non-negative image is real and positive, so `|A_hat| * unit(B_hat)` at DC is A's mean brightness with B's (positive) sign, and the output's brightness follows the magnitude donor with no special case. Inferred; the first mirror test checks it, and the Hann window changes the mean (a gate for the same test).
-- **G11 Menu category** (`G-menu` open) and helpfile (`f-helpfile` skill).
+- **G2 Inlets.** In0 A (magnitude donor, plus control); in1 B (phase donor, optional). Unconnected B = A (identity, FR-007), signaled by `vs_inState` as in f_convolve's `src_ir`. Which donor is which is Matt's D2.
+- **G3 The per-bin operation, no `atan2`.** `out_hat = M * P`, `M = mix(|A_hat|, |B_hat|, mag_mix)`, `P = normalize(mix(A_hat/(|A_hat|+eps), B_hat/(|B_hat|+eps), phase_mix))`; pure swap is `mag_mix` 0, `phase_mix` 1. Both `eps` 1e-6 in the mirror (identity error 7e-7 to 1.8e-6; `eps` 0.1 is caught by the tests).
+- **G4 Opposite-phase cancellation.** Where the mixed phasors cancel, the bin falls to zero (mirror: opposite phases at `phase_mix` 0.5 give exactly `(A + roll(A)) / 2`, no NaN).
+- **G5 Channels: luma only in v1, packing `u = A`, `v = B`.** Both images are real, so one forward pair transforms both: field u (R, G) = A luma + 0i, field v (B, A channels) = B luma + 0i. **f_convolve's R+iG / B color packing does not carry over** (overview S5b: the per-bin operation is nonlinear, and R+iG needs a conjugate-symmetry separation). It is not needed for luma. The swap stage reads both fields at the same bin and writes the result field u' to R, G (Re, Im), B and A zero. Luma is Rec.709 as in the mirror. **Color is a later gate** (Matt decides after seeing gray): per-channel swap needs 3 fields per donor (two forward runs and two inverse runs, about double the DFT cost, inferred) or Chroma-from-B (the new luma re-colored with B's chroma at render size, no extra DFT). Neither is in Phase 1. Output is gray: R = G = B, alpha 1.
+- **G6 Window: Param `window`, menu Off / Hann, default Off** (global is the sharper, per D1's lean; Matt sets the default). Applied **in the minify stage**, on the 256 grid, to both donors: `w(i) = sin^2(pi (i + 0.5) / 256)` per axis (the mirror's form), multiplied into the minified luma before the transform. The inverse does not undo it; the result keeps the window's fall-off (mirror: seam energy drops from 1.3e-1 to 1.3e-5 with the window).
+- **G8 Output range and DC (replaces the old Clamp / Mid-gray / Abs menu).** The result is signed. The module cannot percentile-stretch like the S1 montages (that needs a reduction pass chain; not proposed). Two parts:
+  - Param `out_range`, menu **Mid-gray / Keep mean**. **Keep mean:** the DC bin is kept, so the mean follows A (G12), `out = gain * x`. **Mid-gray:** the swap stage zeroes bin (0, 0), `out = 0.5 + gain * x`. Mid-gray reproduces what the S1 montages showed (mean removed) and makes a Hann fall-off go to gray instead of black. Proposed default **Mid-gray**; Matt decides after the look.
+  - Param `gain`, default **set from the mirror on the real pair at T031**, not chosen here (the proposal is the gain at which the real pair's swap stays mostly inside 0 to 1; unmeasured). Result clamped 0 to 1 at the outlet. Abs is dropped from v1 (unseen in S1; add if Matt asks).
+- **G9 Grid and passes.** 256², minify in, magnify out (overview S4, as `f_convolve`). Pix: `min` (both donors, window, luma packing), `fx`, `fy`, `swap`, `iy`, `ix`, `out`: seven, against f_convolve's ten (no IR pair). Cost: inferred, unmeasured; f_convolve's cost bench could not read below the 16.7 ms cap (`tasks.md` of f_convolve, T034), so the same limit applies unless the chain is amplified. The library target is 2 ms typical, 5 ms heavy (plan.md, Constitution Constraint 7); a number above 2 ms needs a `gates.md` row.
+- **G10 Bypass.** `bypass_gate` on `out`: inlet 0 on the outlet; the transform stages keep running (as f_convolve).
+- **G11 Menu category** under `G-menu` (open), proposal Space & Optics beside f_convolve; helpfile via the `f-helpfile` skill.
+- **G12 DC bin.** Keep-mean mode: the DC bin of a non-negative image is real and positive, so `|A_hat| * unit(B_hat)` at DC is A's mean with a positive sign, and the output level follows A with no special case (mirror: mean kept to 5e-7 on positive images). Nyquist bins fall out of the same arithmetic with the `eps` guard (mirror: finite on flat, all-zero and impulse pairs).
+- **G13 Hybrid amount (open, ask A1).** The mixes `mag_mix` and `phase_mix` already exist in the mirror. The question is the panel: nothing (pure swap), or one dial `hybrid_pct`. Claude's reading of Matt's words: magnitude moves A toward B while phase moves B toward A, as one amount: `mag_mix = h`, `phase_mix = 1 - h`. At 0 it is the pure swap (|A| with B's phase); at 100 the reverse swap (|B| with A's phase); at 50 the mean magnitude with the half-way phase. Claude's lean: include it, default 0, so the pure swap is the default and nothing changes if it is never touched. Two separate dials are the alternative and are left out of the panel (more controls for a corner nobody asked for).
+- **G14 Minify at 256-wide inputs.** The inherited `nearest()` finding: a 256-wide source gets a [1 6 1]/8 blur per axis; render sizes of 512 and up are exact. Both donors are minified the same way, so the swap itself is unaffected (inferred); documented in the helpfile.
 
 ---
 
@@ -42,84 +54,61 @@ None yet.
 
 ### User Story 1 - Phase wins: B's layout with A's grain (Priority: P1)
 
-A performer wires a texture with grain as A and a portrait or structured scene as B and sees B's layout carrying A's statistics.
+**Independent Test**: swapping the phases of two structured images gives an output correlating more with the phase donor than the magnitude donor, window off.
 
-**Independent Test**: in NumPy, swapping the phases of two test images gives an output whose edges align with the phase donor's (the correlation with the phase donor is higher than with the magnitude donor).
-
-**Verify**: test: `tests/modules/phasemag/test_phasemag.py` (NumPy mirror, `np.fft.fft2`): correlation of the swapped result with each donor, on two natural test images, windowed and not; bench: `tests/modules/phasemag/bench_phasemag.py` GPU against the mirror; manual: Matt, live, on his own pair.
+**Verify**: test `tests/modules/phasemag/test_phasemag.py` (exists, 11/11 on 2026-12-09: gaps 0.28 and 0.33 on synthetic pairs, window off); bench `bench_phasemag.py` GPU against the mirror (T040); manual: Matt, live, on his own pair.
 
 **Acceptance Scenarios**:
-1. **Given** two different structured images, **When** `mag_mix` 0 and `phase_mix` 1, **Then** the output correlates more with B (the phase donor) than with A.
-2. **Given** A = B, **When** run at any mixes, **Then** the output equals the input (windowed: within the window's effect).
-3. **Given** `phase_mix` 0, **When** run, **Then** the output equals A (magnitude and phase from A).
+1. **Given** two structured images, **When** pure swap, **Then** the output correlates more with B than A (window off; windowed outputs are not compared by correlation, S1 gap 3).
+2. **Given** A = B, **Then** the output equals the input (Keep mean, Off). 3. **Given** `phase_mix` 0, **Then** the output equals A.
 
-### User Story 2 - Morph between the two (Priority: P2)
+### User Story 2 - Both variants and the hybrid (Priority: P1)
 
-**Independent Test**: `mag_mix` and `phase_mix` at (0, 0) give A, at (1, 1) give B, and the intermediate values are continuous with no NaN at opposite phases.
+**Independent Test**: `window` Off and Hann each match the mirror; Hann has about four orders less seam energy on a gradient; `hybrid_pct` 0 equals the pure swap, 100 the reverse swap; no NaN at opposite phases.
 
-**Verify**: test: mirror at (0,0), (1,1), (0.5,0.5), (0,0.5) and an opposite-phase construction (B = A with a half-frame shift); bench: GPU against the mirror.
+**Verify**: mirror tests (exist); bench T040 on the GPU.
 
-**Acceptance Scenarios**:
-1. **Given** (0, 0), **When** run, **Then** the output is A within the tolerance; **Given** (1, 1), **Then** B.
-2. **Given** opposite phases at phase_mix 0.5, **When** run, **Then** no NaN or inf (G4).
+### User Story 3 - Range, bypass, empty inlet, no frame delay (Priority: P2)
 
-### User Story 3 - The seam is tamed (Priority: P2)
-
-**Independent Test**: a smooth gradient with different left and right edge values shows a cross-shaped ringing without the window and much less with it.
-
-**Verify**: test: mirror on a gradient, energy along the axes in both cases; bench: GPU, the same.
-
-### User Story 4 - Range, bypass, empty inlet, no frame delay (Priority: P3)
-
-**Verify**: the three `range` modes on a signed result; contract bench; inlet 1 empty: B = A (identity); a changed frame appears in the same frame.
+**Verify**: Keep mean against Mid-gray on a signed result; contract bench; inlet 1 empty: B = A (identity); a changed frame appears in the same frame.
 
 ---
 
 ## Requirements
 
-### Functional Requirements
-
-- **FR-001**: The module MUST combine A's magnitude and B's phase per DFT bin as in G3, with no `atan2`.
-- **FR-002**: `mag_mix` and `phase_mix` MUST be dials 0 to 1 with the endpoint behaviors of User Story 2; the unit-phasor and magnitude `eps` values MUST be recorded when tuned.
-- **FR-003**: The window (G6) MUST be a toggle applied before the transform; the inverse MUST not need to undo it (the result keeps the window's fade, proposed, unverified).
-- **FR-004**: The module MUST return one real image (luma, G5) at render size and MUST offer the `range` menu (G8).
-- **FR-005**: The DFT stages MUST be float32 with `nearest()` at texel centers, no `char` hop, from the generator shared with `f_convolve` and `f_freqshift` (overview S3).
-- **FR-006**: The module MUST be a forward chain with no frame delay.
-- **FR-007**: Unconnected inlet 1: B = A (G2 and User Story 4).
-- **FR-008**: `bypass` per G10; built from `src/f_phasemag/definition.py` by `build/build_patcher.py`.
-
-### Non-Functional Requirements
-
-- **NF-001**: Cost measured on the bench; no target before the first run (G9's figure is inferred).
-- **NF-002**: Codebox matches the mirror (tiers 1 and 2); contract bench passes.
+- **FR-001** Per-bin `M * P` as G3, no `atan2`.
+- **FR-002** Params `window` (Off / Hann), `out_range` (Mid-gray / Keep mean), `gain`, `mix_pct`, `bypass_gate`; `hybrid_pct` only if Matt says yes (A1). The mirror's `mag_mix` and `phase_mix` stay in the mirror.
+- **FR-003** The window is applied once, before the transform, on the 256 grid (G6); the inverse does not undo it.
+- **FR-004** One real gray image at render size (G5).
+- **FR-005** DFT stages float32, `nearest()` at texel centers, from the `f_convolve` copy of `gen_dft.py` (ADR-1: copy first, factor under its own gate).
+- **FR-006** Forward chain, no frame delay.
+- **FR-007** Unconnected inlet 1: B = A.
+- **FR-008** Built from `src/f_phasemag/definition.py` by `build/build_patcher.py`; ports indexed from 0.
+- **NF-001** Cost measured on the cost bench; the f_convolve limitation noted in G9.
+- **NF-002** Codebox matches the mirror (tiers 1 and 2); contract bench passes.
 
 ## Success Criteria
 
-1. The mirror shows the swap reading as the phase donor on two test images (User Story 1, scenario 1). S1 showed it on one real pair (2026-12-09); the test file needs two, with the numbers recorded.
-2. The endpoint cases (0, 0) and (1, 1) return A and B.
-3. No NaN or inf at opposite phases, at DC, or at Nyquist.
-4. Matt, live, on his own pair: the output reads as B's layout with A's grain, or he records that it does not (the experiment's question), with the date.
-5. Cost reported from the bench with the log path.
+1. The mirror shows the swap reading as the phase donor (done on two synthetic pairs, 2026-12-09; S1 on the real pair, offline, 2026-12-09).
+2. Endpoint cases (0, 0) and (1, 1) return A and B; no NaN or inf at opposite phases, DC or Nyquist (mirror, 2026-12-09).
+3. GPU against the mirror within the tolerances set at T040.
+4. Matt, live, on his own pair: B's layout with A's grain in both variants, or a recorded "does not", dated.
+5. Cost from the bench with the log path.
 
 ## Edge Cases
 
-- Similar images: no visible swap (the note's "Bad").
-- Same structure across frames: only grain changes.
-- A hard-edged solid shape as B: ringing everywhere.
-- `eps` too low: speckle where `|B_hat|` is tiny; too high: washed out (the note's risk).
-- DC and Nyquist bins: handled by the `eps`; their behavior is checked in NumPy before the codebox.
-- Minify aliasing of fine inputs into 256²; the result is soft (overview S4).
-- NaN input: spreads over the whole frame through the transform (inferred).
+- Similar images: no visible swap. Noise or stripes as B: no transfer (S1).
+- A hard-edged solid shape as B: ringing. Hann reduces the frame-edge seam only.
+- `eps` too low: speckle; too high: washed out (mirror at 1e-6).
+- Hann with Keep mean: darker (the window mean is 0.5 per axis, inferred about 0.25 of the level) and black at the edges; Mid-gray avoids it.
+- Minify aliasing of fine inputs (overview S4). NaN input spreads over the frame (inferred).
 
 ## Out of Scope
 
-- Color swap (G5), a tiled short-time version (G7), a spectrum texture type or separate transform modules (overview Q6).
-- Random-phase and whitening presets as separate modes (they are `phase_mix` and `mag_mix` corners: unit magnitude is a gate for a later `mag` option).
-- Anything that edits bins in place (`f_freqshift`).
+- 32x32 tiles (dropped by Matt, D1), color (G5), a spectrum texture type, `f_freqshift`, the percentile stretch.
+- `f_blend` and band-split blending: separate tasks (overview "Decisions and S1b", `ideas/blend_modes.md`).
 
 ## Provenance and verification state
 
-- Design: Claude, offline, 2026-11-25, from `ideas/cross_synthesis.md` section 4a. Matt has not seen these gates.
-- The Oppenheim and Lim result and the small-patch caveat are the idea note's external citations (search excerpts only there, not read here).
-- The DFT cost basis is the idea note's read of the docs; the five-pass count is Claude's, inferred.
-- That the swap reads as the phase donor on Matt's material is the open question, answered by the shared Phase 0, not by this spec.
+- Design: Claude, offline; D1 and D2 are Matt's (2026-12-10). The Oppenheim and Lim result is the idea note's external citation, not read here.
+- Observed: S1 and mirror results were run offline by Claude on 2026-12-09 and are cited from `overview.md` and this module's `tasks.md` Record; **nothing was re-run for this spec.** The five-pass cost and the pixel counts are inferred.

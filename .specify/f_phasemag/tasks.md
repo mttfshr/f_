@@ -1,27 +1,39 @@
 # Tasks: f_phasemag
 
-**Spec**: spec.md · **Plan**: plan.md · Created 2026-11-25 (Claude, offline). No module code yet.
-**Build order**: sequential by phase; stop at each checkpoint. All work on main, commits per logical group. **Phase 1 waits for `f_convolve` Phase 1** (shared DFT template) and for Checkpoint 0's pictures.
+**Spec**: spec.md · **Plan**: plan.md · Created 2026-11-25 (Claude, offline); Phase 1 specified 2026-12-10. No module code yet.
+**Build order**: sequential by phase; stop at each checkpoint. All work on main, commits per logical group. Phase 1 uses the DFT template `f_convolve` already built (T030 there); Checkpoint 0's pictures are S1's, seen by Matt 2026-12-10.
 
 Record format: date, who observed (offline Claude / live Matt), source (log path, commit).
 
-**Gate convention:** a ticked `[GATE]` was decided by Matt on the date shown. Every gate here is open. **Bench runs need Matt's go, one named test, `-q`.** Without asking, only the mirror's own tests: `tests/run.sh -q tests/modules/phasemag`.
+**Gate convention:** a ticked `[GATE]` was decided by Matt on the date shown. D1 and D2 (2026-12-10) are decided; the rest are open. **Bench runs need Matt's go, one named test, `-q`.** Without asking, only the mirror's own tests: `tests/run.sh -q tests/modules/phasemag`.
 
-## Decisions (Claude's recommendations, NOT YET CONFIRMED by Matt)
+## Decisions
+
+**Matt, 2026-12-10** (seen the labeled S1 pictures): D1 both global and Hann variants, tiles dropped (G7 closed), global the sharper and the default lean; D2 mixer-shaped: in0 = A magnitude donor, in1 = B phase donor, one outlet, `mix_pct`, `bypass_gate`.
+
+**Claude's proposals, not confirmed by Matt** (spec "Proposed by Claude"):
 
 | Gate | Recommendation | Reverse it if |
 |---|---|---|
 | G1 | name `f_phasemag` | Matt prefers another |
-| G2 | inlet 0 = A magnitude donor, inlet 1 = B phase donor (empty = A) | Matt wants them swapped |
-| G3 | `M * P` with no `atan2`; `mag_mix` 0, `phase_mix` 1 defaults | the experiment says otherwise |
-| G4 | second `eps` on phasor renormalization; cancelled bins fall to zero | n/a |
-| G5 | luma only in v1; color a later gate | Matt wants color now (needs conjugate separation) |
-| G6 | Hann `window` toggle, default on | the experiment shows no benefit |
-| G7 | whole-frame only | the experiment shows a tile version is needed |
-| G8 | `range` menu Clamp / Mid-gray / Abs; default from the experiment | n/a |
-| G9 | 256² grid, about 5 passes (inferred) | n/a |
+| G2 | B unconnected = A | n/a |
+| G3, G4 | `M * P`, no `atan2`, both `eps` 1e-6, cancelled bins to zero (mirror-tested) | n/a |
+| G5 | luma only; packing u = A, v = B (not f_convolve's R+iG / B); color later | Matt wants color now |
+| G6 | `window` menu Off / Hann in the minify stage, sin^2((i+0.5)pi/n); default Off | Matt prefers Hann as default |
+| G8 | `out_range` menu Mid-gray / Keep mean (default Mid-gray) plus `gain` (default from the mirror, T031); clamp at the outlet; Abs dropped | Matt wants another |
+| G9 | 256 grid, 7 pix, cost inferred; f_convolve's bench could not read below 16.7 ms | n/a |
 | G10 | bypass = inlet 0 | n/a |
-| G11 | menu category at T031 (`G-menu` open) | n/a |
+| G11 | menu Space & Optics beside f_convolve (`G-menu`) | n/a |
+| G13 | `hybrid_pct` dial (ask A1) | Matt says pure swap |
+| ADR-1 | copy the DFT template from f_convolve; factor later under its own gate | Matt prefers factoring first (ask A3) |
+
+## Asks to Matt (2026-12-10, Claude)
+
+- **A1 Hybrid amount.** Panel control or none? Options: pure swap only (no dial); one `hybrid_pct` dial (0 = pure swap, 100 = reverse swap, magnitude A to B while phase B to A); or two dials. **Lean: the one dial, default 0** (spec G13).
+- **A2 Defaults.** Confirm or change: `window` Off, `out_range` Mid-gray (spec G6, G8). You decide after a look at both in Max; no change before Phase 1 is needed.
+- **A3 Shared DFT template.** Copy `gen_dft.py` from `f_convolve` a second time (lean), or factor it first under f_convolve T035 (touches `f_vf_fluid`, needs your go and its bench).
+- **A4 Color.** Gray only in v1 (spec G5); say if you want Chroma-from-B or per-channel scoped now rather than after the gray look.
+- **A5 Go for the one offline mirror run at T031** (real pair, to set the `gain` default; `uv run --no-project --with numpy --with pillow`, no Max).
 
 ## Expected source layout
 
@@ -35,9 +47,9 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_phasemag stub row)
 ## Phase 0: gates, experiment, mirror (BLOCKING)
 
 - [ ] T001 [GATE N1, G1] Name. Folder is already `.specify/f_phasemag/`.
-- [ ] T002 [GATE G2, G5] Inlet roles; luma-only v1.
+- [ ] T002 [GATE G5] Luma-only v1 (ask A4). Inlet roles settled by Matt 2026-12-10 (D2).
 - [ ] T003 [GATE Q1] Matt supplies one real image pair (shared with `f_vocoder` T003).
-- [ ] T004 [GATE G6, G7, G8] Window, tiling, range default: decided from T011's figures, with Matt.
+- [ ] T004 [GATE G6, G8] Window and range defaults (ask A2). Tiling closed: dropped by Matt 2026-12-10 (D1).
 - [x] T010 (done 2026-12-09 inside the shared S1 script `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`, not a separate `phasemag_experiment.py`; Matt's go for S1; results in `overview.md`) **MATT'S GO**, then write and run `phasemag_experiment.py` (shared overview S1, part ii): `fft2` swap on the pair, with and without a Hann window, then per 32x32 tile; correlation with each donor; figures. Offline, NumPy via `uv run --no-project --with numpy python3`. Record what is seen.
 - [x] T011 Write `phasemag_mirror.py` (window, `fft2`, `mag_mix` and `phase_mix` morph, both `eps`, `ifft2`, `range`, float32).
 - [x] T012 Write `test_phasemag.py`, expected values from the spec's closed forms: swap reads as the phase donor by correlation (US1-1), A = B (US1-2), `phase_mix` 0 gives A (US1-3), endpoints (0,0) and (1,1) (US2-1), opposite-phase construction with no NaN (US2-2), gradient seam energy with and without the window (US3), the three `range` modes. Tolerances in the header.
@@ -45,18 +57,25 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_phasemag stub row)
 
 **Checkpoint 0 (stop/go for the module):** T010's pictures. If the swap does not read as B's layout with A's grain on Matt's pair, stop and record; the gate row stays Waiting or the idea is parked with that tripwire.
 
-## Phase 1: Build (after `f_convolve` T033)
+## Phase 1: Build (after the asks; the DFT template already exists in `src/f_convolve/`)
 
-- [ ] T030 Write `codebox_swap.gen` (per-bin `M * P`, both mixes, both eps), the input stage (minify, luma, Hann window, field packing) and the output stage (real part, `range`, magnify, `bypass_gate`); use the shared DFT stages from `f_convolve` (copy or shared per its ADR-1). Skill: `jit-gen-codebox`.
-- [ ] T031 `definition.py`, patcher build, drift test, menu entry, README row, `demo_phasemag` stub, launcher regenerate. Skills: `vsynth-bpatcher`, `maxpat-json-authoring`.
-- [ ] T032 `bench_phasemag.py` per `bench-test-authoring`: GPU vs mirror on two natural-looking inputs and the endpoint cases; no NaN or inf at DC, Nyquist and opposite phases; changed frame in the same frame.
-- [ ] T033 **MATT'S GO**, run the bench and the scoped contract bench; log paths.
-- [ ] T034 **MATT'S GO**, `bench_phasemag_module_cost.py` at 512 squared and 1080p (NF-001); target set after, with Matt.
+Spec revised 2026-12-10; Phase 1 below is the specified work, **none of it started**. Nothing is run without Matt's go.
+
+- [ ] T020 [GATE A1, A3] Matt answers A1 and A3 (A2 and A4 may wait); record the answers with the date.
+- [ ] T030 Copy `src/f_convolve/gen_dft.py` into `src/f_phasemag/` (marked "to be shared", ADR-1) and generate `codebox_dft_{fx,fy,iy,ix}.gen`. Check whether `ix` keeping only the real part of u suffices (it does for luma); no R+iG variant. Skill: `jit-gen-codebox`.
+- [ ] T031 [needs A5] Extend `phasemag_mirror.py` for the module's controls: `window` Off / Hann on the 256 grid, `out_range` Mid-gray (zero bin 0,0, `0.5 + gain * x`) / Keep mean, `gain`, `hybrid` (if A1), `mix_pct`, clamp; add tests (Mid-gray removes the mean, hybrid 0 equals the swap, hybrid 100 the reverse swap). Run the real pair through the mirror (global and Hann, both ranges) and **set the `gain` default** from the fraction inside 0 to 1; record the figures. Mirror tests need Matt's go.
+- [ ] T032 Write `codebox_min.gen` (both donors at 256 with 8 x 8 `nearest()` taps as f_convolve's, Rec.709 luma, Hann `window`, packing `vec(A, 0, B, 0)`), `codebox_swap.gen` (per-bin `M * P`, writes `vec(Re, Im, 0, 0)`; the `out_range` zeroing of bin (0, 0); `src_b` from `vs_inState`: B unconnected = A) and `codebox_out.gen` (bilinear magnify as f_convolve's, `gain`, `mix_pct`, clamp, `bypass_gate`). Skill: `jit-gen-codebox`.
+- [ ] T033 `definition.py` (pix `min fx fy swap iy ix out`, `@adapt 0 @type float32`, only `out` at render size), patcher build, drift test, `bench_modules.py` entry (BYPASS_EXPECT, INPUT_SIZE), `benchdeps.py`, menu entry (provisional), README Patches row and `demo_phasemag` stub, launcher and menu regenerate. Skills: `vsynth-bpatcher`, `maxpat-json-authoring`.
+- [ ] T034 Write `bench_phasemag.py` per `bench-test-authoring`: GPU against the mirror on two natural-looking inputs, window Off and Hann, both ranges; endpoints; no NaN or inf at DC, Nyquist and opposite phases; B unconnected = A; changed frame in the same frame. Tolerances are proposals until T040.
+- [ ] T040 **MATT'S GO**: run `bench_phasemag.py` and the scoped contract bench; log paths.
+- [ ] T041 **MATT'S GO**: `bench_phasemag_module_cost.py` at 512 squared and 1080p. Expect the f_convolve limit (period at the 16.7 ms cap); amplify the chain only with Matt's go. A figure above 2 ms needs a `gates.md` row.
+
+**Checkpoint 1:** bench green, cost on record or recorded as unresolved.
 
 ## Phase 2: Live looks (Matt)
 
 - [ ] T050 Matt, live, on his own pair: B's layout with A's grain, or a recorded "does not".
-- [ ] T051 Matt: the two mix dials, window on and off, the three range modes, animated A.
+- [ ] T051 Matt: `hybrid_pct` (if built), `window` Off and Hann, both `out_range` modes, animated A; sets the defaults (A2).
 
 ## Phase 3: Docs and preflight
 
@@ -69,3 +88,4 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_phasemag stub row)
 - 2026-12-09 (Claude, offline; Matt: "start mirror"): T010 to T013 done. `tests/modules/phasemag/phasemag_mirror.py` and `test_phasemag.py`; `tests/run.sh -q tests/modules/phasemag/test_phasemag.py` 11/11 (log `tests/logs/20261209-203057-offline.log`, not committed). Recorded: `IDENT_TOL` 5e-5 (observed identity and closed-form errors 7e-7 to 1.8e-6, float32 FFT, `eps` = `eps_p` = 1e-6); agreement with a float64 `np.angle` reference 1e-6; imaginary residual of the inverse 3e-8 (Hermitian symmetry holds at every mix); opposite phases at `phase_mix` 0.5 give exactly `(A + roll(A)) / 2` with no NaN (G4 behaves as proposed: odd-parity bins fall to zero); mean kept to 5e-7 (G12 holds on these positive images); finite on flat, all-zero and impulse pairs. **Hann window (G6):** high-frequency energy of a planar-gradient seam drops from 1.3e-1 to 1.3e-5 (four orders). **Phase donor leads on two synthetic pairs:** correlation gap 0.28 and 0.33 (window off), 0.58 and 0.53 (window on); `ORDER_MARGIN` 0.2 is about 70% of the smallest, and is empirical (a guess of 0.3 failed the first run and was lowered after seeing the data). Mutations caught: swapped donors, `eps` 0.1 (identity error 9e-2), an ignored `phase_mix`.
 - **Findings and open choices from T011/T012 (all Claude's, for Matt):** (1) the swap reads as the phase donor, but weaker on synthetic pairs (gap 0.3) than on the real portrait and gravel pair in S1 (0.62 against about 0); the synthetic "grain" donor has almost no structured phase, so it cannot carry a layout. (2) With the window on, correlation against an unwindowed donor is lifted by the window's own shape (a swapped-donor gap of +0.31 appeared), so correlation figures are only comparable with the window off. (3) Conventions the spec left open, set in the mirror and open for Matt: Hann as `sin^2(pi (i + 0.5) / n)`; Rec.709 luma; the `midgray` range left unclamped; mean kept (G12). (4) The mirror runs at 128 squared for the closed-form tests; the module's grid is 256 squared (S1 ran at 256). (5) No real-image test file: the test environment has numpy only (no image reader); the real pair lives in the S1 script and its montages.
 - **Checkpoint 0 status:** mirror and tests pass; gates T001 to T004 and the live look at S1's pictures (T003/T004) are still Matt's. Phase 1 also waits on `f_convolve` Phase 1 for the shared DFT template (plan).
+- 2026-12-10 (Claude, offline; Matt's decisions D1 and D2 from the S1 pictures): spec revised and Phase 1 written (T020 to T041). Decided: both variants, tiles dropped, mixer-shaped. Proposed: packing u = A, v = B instead of f_convolve's R+iG / B; `window` and `out_range` menus; `gain` default to be measured (T031); hybrid dial pending (A1). Not run: nothing today; the cited numbers are the 2026-12-09 S1 and mirror results. Found while reading: S1 used `np.hanning`, the mirror `sin^2((i+0.5)pi/n)` (not compared), and S1's 0.32 Hann correlation is taken against the unwindowed donor, so it is not comparable with 0.62 (spec "what S1 does not cover").
