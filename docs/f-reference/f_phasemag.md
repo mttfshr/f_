@@ -53,3 +53,10 @@ The DFT stages are the library's direct sum, copied from `f_convolve` (itself co
 - Cost: `bench_phasemag_module_cost.py` 2026-12-10, record only (see above).
 - Demo: `package/examples/f_demo_phasemag.maxpat`, written offline, never opened in Max.
 - **Not done:** Matt's live looks (T050, T051: both variants, the defaults, the hybrid dial), the panel layout (150 x 150 is a guess), the helpfile, preflight, the menu placement (provisional, `G-menu`).
+
+## References
+
+- Oppenheim and Lim (1981). "The importance of phase in signals." Proc. IEEE 69(5). The finding that a swapped image reads as its phase donor; cited from `ideas/cross_synthesis.md`, **not re-read here**.
+- Hann window: standard (`sin^2`), nothing taken from an outside implementation.
+- The per-bin magnitude and phase mix without `atan2`, the Hybrid dial and the Mid-gray range were designed in development (spec G3, G8, G13); no outside source.
+- The DFT stages: the library's own direct sum, copied from `src/f_vf_fluid/gen_dft.py` through `f_convolve`.
