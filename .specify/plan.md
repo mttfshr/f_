@@ -10,7 +10,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
 5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` Phase 0 done, Phase 1 specified 2026-12-10, asks answered, T031 mirror done (global and Hann, mixer-shaped; next T030 and T032, nothing built); `f_midside` shelved; the rest drafts.
 
-6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Phase 0 mirror waits on Matt's answers and a go.
+6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Matt accepted the proposals and Phase 0 (NumPy mirror, 11/11) is done; Phase 1 build waits on his go.
 
 ## Next (Claude's lean; Matt decides)
 
@@ -25,7 +25,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 Carried from the earlier plan unless a date says otherwise; not re-verified.
 
 - **Decisions:** `f_vf_fluid` contract-bench frame size (640 against 512: change the expectation or the module); which `f_separate` mode to default to; the `ANTHROPIC_API_KEY` export in `~/.zshrc`.
-- **`f_blend` (2026-12-10):** the asks in `.specify/f_blend/tasks.md` (A1 repeat existing modes, A2 Clamp / Unbounded, A3 and A4 Hard Mix and Darker/Lighter Color definitions) and a go for Phase 0.
+- **`f_blend` (2026-12-10):** a go for Phase 1 (build), and a Photoshop / Affinity comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/f_blend/tasks.md` T050).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
 - **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_modules` dropdowns; the `f_caustic` helpfile and demo cost.

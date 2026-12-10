@@ -23,7 +23,9 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 - **R1 (2026-12-10)** One module `f_blend`, float32, adding the missing modes. (`ideas/blend_modes.md`, Decisions 1.)
 - **R2 (2026-12-10)** Band-split-then-blend is NOT here; it goes with the cross-synthesis specs (`.specify/cross_synthesis/overview.md`).
 
-### Open: asked of Matt (see tasks.md "Asks to Matt")
+- **R3 (2026-12-10)** A1 to A4 accepted as proposed ("go with your recommendations for all"): the menu repeats existing modes; Clamp default with Unbounded; Hard Mix per channel `a + b >= 1`; Darker / Lighter Color by Lum; go for Phase 0. The unverified modes still await Matt's comparison (T050).
+
+### Answered (kept for the record; see tasks.md)
 
 - **A1** Does the menu also repeat the modes that already exist (multiply, screen, overlay, soft/hard light, dodge, burn, darken, lighten, difference, exclusion, subtract)? Claude's lean: yes, the whole Photoshop list in one menu. **The spec below is written for yes**; the repeated modes are marked "(existing)" in the table and removing them is a table edit, not a redesign.
 - **A2** Output range: Clamp (default) or Unbounded. See G6.

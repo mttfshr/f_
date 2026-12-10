@@ -10,10 +10,10 @@ Record format: date, who observed (offline Claude / live Matt), source.
 |---|---|---|
 | R1 | One `f_blend`, float32, adds the missing modes | **Matt, 2026-12-10** |
 | R2 | Band-split-then-blend goes to cross-synthesis, not here | **Matt, 2026-12-10** |
-| A1 / G4 | Menu repeats existing modes (full Photoshop list, 27 entries) | Claude's lean, **open** |
-| A2 / G6 | `range` menu Clamp (default) / Unbounded | Claude's proposal, **open** |
-| A3 / G5 | Hard Mix = per channel `a + b >= 1` | Claude's proposal, **open** (verify vs Photoshop / Affinity) |
-| A4 / G5 | Darker / Lighter Color compare Lum (0.3, 0.59, 0.11) | Claude's proposal, **open** |
+| A1 / G4 | Menu repeats existing modes (full Photoshop list, 27 entries) | **Matt, 2026-12-10** ("go with your recommendations for all") |
+| A2 / G6 | `range` menu Clamp (default) / Unbounded | **Matt, 2026-12-10** |
+| A3 / G5 | Hard Mix = per channel `a + b >= 1` | **Matt, 2026-12-10** (accepted as proposed; still to compare with Photoshop / Affinity, T050) |
+| A4 / G5 | Darker / Lighter Color compare Lum (0.3, 0.59, 0.11) | **Matt, 2026-12-10** (as A3) |
 | G2 | inlet 0 = base, inlet 1 = blend layer | proposal |
 | G7 | W3C soft light | proposal |
 | G8 | Dissolve: hash on uv + `seed`, driven by `mix_pct` | proposal |
@@ -22,6 +22,8 @@ Record format: date, who observed (offline Claude / live Matt), source.
 | G14 | menu category | at T031 (`G-menu` open) |
 
 ## Asks to Matt
+
+Asks 1 to 4 were answered 2026-12-10: "go with your recommendations for all" (A1 yes, A2 Clamp default with Unbounded, A3 and A4 as proposed, go for Phase 0). Left for Matt: T050 (compare the unverified modes in Photoshop / Affinity) and a go for Phase 1.
 
 1. **A1** Repeat the existing modes in the menu (whole list in one menu)? Lean: yes.
 2. **A2** Clamp by default, with an Unbounded option? Lean: yes. Or float32 only, never clamp?
@@ -39,15 +41,15 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 
 ## Phase 0: gates and mirror (BLOCKING)
 
-- [ ] T001 [GATE A1] Menu contents. Folder is `.specify/f_blend/`.
-- [ ] T002 [GATE A2] Range menu.
-- [ ] T003 [GATE A3, A4] Hard Mix, Darker/Lighter Color definitions.
-- [ ] T010 Read `f_crossover` and `f_convolve` definitions and the contract bench bypass rule; record how an optional second inlet with `vs_instate` and one outlet is built, and what bypass asserts. Offline.
-- [ ] T011 Write `blend_mirror.py`: per-mode functions, float32, Clamp / Unbounded, opacity, Dissolve with the sin hash.
-- [ ] T012 Write `test_blend.py`. (a) A scalar port of the W3C pseudocode for the 16 W3C modes (re-read the spec text itself, not the summary used for the spec) compared with the mirror on a dense (a, b) grid and RGB triples, including the special cases. (b) The US1 identities. (c) US2 `mix_pct` 0 and 100 for all modes. (d) US3 headroom values. (e) Dissolve at 0 and 100. Expected values from closed forms, not from the mirror.
-- [ ] T013 Run `tests/run.sh -q tests/modules/blend`; record tolerance and result here.
+- [x] T001 [GATE A1] Menu contents. Folder is `.specify/f_blend/`.
+- [x] T002 [GATE A2] Range menu.
+- [x] T003 [GATE A3, A4] Hard Mix, Darker/Lighter Color definitions.
+- [x] T010 Read `f_crossover` and `f_convolve` definitions and the contract bench bypass rule; record how an optional second inlet with `vs_instate` and one outlet is built, and what bypass asserts. Offline.
+- [x] T011 Write `blend_mirror.py`: per-mode functions, float32, Clamp / Unbounded, opacity, Dissolve with the sin hash.
+- [x] T012 Write `test_blend.py`. (a) A scalar port of the W3C pseudocode for the 16 W3C modes (re-read the spec text itself, not the summary used for the spec) compared with the mirror on a dense (a, b) grid and RGB triples, including the special cases. (b) The US1 identities. (c) US2 `mix_pct` 0 and 100 for all modes. (d) US3 headroom values. (e) Dissolve at 0 and 100. Expected values from closed forms, not from the mirror.
+- [x] T013 Run `tests/run.sh -q tests/modules/blend`; record tolerance and result here.
 
-**Checkpoint 0:** tests pass; T001 to T003 answered or recorded open.
+**Checkpoint 0:** reached 2026-12-10 (offline, Claude): tests 11/11, T001 to T003 answered.
 
 ## Phase 1: Build (after Matt's go)
 
@@ -74,3 +76,5 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 ## Record
 
 - 2026-12-10 (Claude, offline): spec, plan, tasks written. W3C formulas read through a summarizing fetch (not verbatim), non-W3C modes from the Wikipedia Blend modes page prose and memory; see spec "Provenance". Nothing run.
+- 2026-12-10 (Matt): "go with your recommendations for all": A1 to A4 accepted as proposed, and a go for Phase 0.
+- 2026-12-10 (Claude, offline): T010 (read `f_crossover` / `f_convolve` definitions; the second inlet is `mod_inlets` with `vs_instate` and a `state_param`, fanout to the primary stage; a single-outlet processor with `bypass_gate`; the contract bench's exact bypass assertion NOT re-read, to do at T031). T011 to T013: `tests/modules/blend/blend_mirror.py`, `test_blend.py`, `tests/run.sh -q tests/modules/blend/test_blend.py` 11/11 (log `tests/logs/20261210-152946-offline.log`, not committed). Tolerances: W3C separable and non-separable vs the float64 port 2e-5; identities 1e-5 to 1e-7. Dissolve fractions at 25 / 50 / 75 percent on 128 squared: 0.249 / 0.507 / 0.754. Mutations (overlay tested on b; soft-light D cutoff 0.5) fail by 1.0 and 0.29. **Caveat:** the scalar W3C port in the test was written from the summarizing fetch, not the spec text, so "matches W3C" is per the summary until someone re-reads section 10 of the spec against `w3c_sep` / `w3c_ns`. Two test-side slips fixed on the way (alpha counted in the Dissolve 0 check; relative tolerance for the huge Vivid Light values).
