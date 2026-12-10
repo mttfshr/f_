@@ -230,7 +230,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_timemap | unbuilt | | | f_timemap | stub 2026-12-06: no demo uses this patcher |
-| demo_convolve | unbuilt | | | f_convolve | stub 2026-12-09: no demo uses this patcher |
+| demo_convolve | untriaged | | | f_convolve | package/examples/f_demo_convolve.maxpat written offline 2026-12-09 (Claude), never opened in Max; two sources_movie loaders need the test images dropped |
 | demo_texrouter | unbuilt | | | f_texrouter | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_tf_glyph | unbuilt | | | f_tf_glyph | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_util_profile | unbuilt | | | f_util_profile | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
