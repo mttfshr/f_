@@ -1,6 +1,6 @@
 # Territory map (draft, 2026-12-11)
 
-A first draft of what the library is for, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): f_ is his open-ended exploration of video synthesis and image generation concepts. It is not a product with a core to defend, so breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. It feeds the class learning path (`.specify/plan.md` "Goals"), which is deliberately not written yet.
+A first draft of a chart of the idea space f_ explores, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): this is not a statement of intent. f_ is his open-ended exploration of video synthesis and image generation concepts, so the map charts territory (what has been visited, what is nearby, what is unvisited) and does not say what the library is for. Breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. It feeds the class learning path (`.specify/plan.md` "Goals"), which is deliberately not written yet.
 
 ## How this was made (sourcing)
 
@@ -8,7 +8,7 @@ A first draft of what the library is for, written as questions for Matt, not con
 - **Read via digests:** the rest of `ideas/` (S01 to S08), the per-module docs in `docs/f-reference/` (S09 to S12), and `docs/max-reference`, `docs/vsynth-reference`, `docs/INDEX.md` (S13). Thirteen Sonnet subagents wrote these; they are in `scratch/ideas_digest/` (gitignored). **No digest claim was checked against its source file. Everything attributed to "digests" below is agent-read, not verified.**
 - Nothing here was seen in Max. Almost every Max/Vsynth doc is itself an offline read. Anything marked **(inferred)** is Claude's own synthesis.
 
-## 1. Descriptions that came later (not rules)
+## 1. Descriptions that came later (landmarks, not rules)
 
 Matt, 2026-12-11: lines like "the field is the shape, the consumer is the character" are assessments made after the fact, in conversation and in Claude-written docs such as `library-characteristics.md` (offline, 2026-11-30). They describe patterns noticed in what got built. They are not design rules, and nothing here should be used to accept or reject a module. Read the bullets below as observations.
 
@@ -16,7 +16,7 @@ Matt, 2026-12-11: lines like "the field is the shape, the consumer is the charac
 - **Producer/consumer (an observation):** shape the field at the producer layer, keep the consumer fixed. Consumers differ by accumulation operator: "the field is the shape, the consumer is the character" (`library-characteristics.md`).
 - **Solvers, not filters (an observation):** pattern generators (`f_ks`, `f_cgl`, `f_wc`, `f_nematic`, `f_chladni`) are systems that run, not looks applied to a frame. Warps bend space and do not generate color.
 - **Structure as a signal:** the vecfield and tensor types let one module's output steer another's (type contracts: vecfield RG=XY, 0.5=zero; tensor Jxx/Jxy/Jyy plus packed form; scalar).
-- **Digest finding:** no document states the library's purpose in one sentence, and all docs are developer-facing (S13 and every digest). Matt's answer (above) is now the working statement: open-ended exploration. These observations are where the exploration has landed so far, not a charter.
+- **Digest finding:** no document states a purpose in one sentence, and all docs are developer-facing (S13 and every digest). That fits: nothing here needs a purpose sentence. These observations are where the exploration has landed so far, not a charter.
 
 ## 2. The gap it fills (from `vsynth_gaps.md`, stale in parts)
 
@@ -69,8 +69,7 @@ Modules likely to render something alone or with one patch cord, per digests: `f
 
 ## Asks for Matt
 
-1. **Purpose sentence.** Is "open-ended exploration of video synthesis and image generation concepts" the line to use in the map and for the class, or do you want it phrased differently?
-2. **Axes placements.** Axes 9 to 12 are added; do you want the module placements done now or only when the class path needs them?
-3. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Nothing in the repo picks them.
-4. **Audio.** Include it in the class, or leave it out until it has been heard in Max?
-5. **Stale docs.** Should the fixes in section 7 be queued, or left until the class path needs them?
+1. **Axes placements.** Axes 9 to 12 are added; do you want the module placements done now or only when the class path needs them?
+2. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Nothing in the repo picks them.
+3. **Audio.** Include it in the class, or leave it out until it has been heard in Max?
+4. **Stale docs.** Should the fixes in section 7 be queued, or left until the class path needs them?
