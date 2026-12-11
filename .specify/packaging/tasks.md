@@ -7,6 +7,7 @@ _IDs in this file are local to it. Elsewhere (handoffs, commits, chat) write the
 
 **Status 2026-12-11 (Claude, offline; nothing run in Max, nothing installed):** the library is now 78 patchers (the T021 figures below, 40 modules, are from 2026-10-02). The license files are committed (`fb91dd4`, `46c2b79`) but T012 still waits on Matt's wording review. `package/icon.png` does not exist (T013). No release tag exists. T008 to T011 and T020 are untouched. A `build/release.sh --working-tree` zip builds (`dist/f_-0.1.0-wip.zip`, 291 files, 4.8M): one top-level `f_/`, `package-info.json`, `readme.md`, `license.md` and `extras/f_Launch.maxpat` present, no `.DS_Store`, `.bak` or scratch files, no `icon.png`; every patcher in `patchers/` has a README row. It includes the uncommitted `f_demo_convolve.maxpat` edit, so it is a test build only. **New finding (T023):** a stray preset at the package root. T010 note: Vsynth 1.7.0 installed here declares `max_version_min` 8.5.0, so our 9.0.0 floor is stricter than Vsynth's; whether patches run on 8.5 to 9.0 is untested.
 
+
 **Status 2026-10-01:** the structural fixes are done and committed. What remains is verification in Max, answers from Kevin Kripper, two missing assets (license, icon), and the first tag and release. **The release is blocked on T013, and on confirming the provisional license (T012).** Whether the old install layout was the actual cause of Kevin's trouble is still unconfirmed (T011).
 
 ---
