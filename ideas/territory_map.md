@@ -69,9 +69,14 @@ Modules likely to render something alone or with one patch cord, per digests: `f
 
 `P-pattern-gen`, `P-taxonomy`, `P-mod-textures`, `G-weave-scope`, `G-packaging` (class install), `G-ui-density`, `G-menu`. No gate is cleared or changed by this note. `G-weave-scope`'s clear condition may already be met (digest claim, not checked).
 
+## Matt's answers so far (2026-12-11)
+
+- Menu: rewritten to the eleven families, "much better this way".
+- Axes 9 to 12 table: "feels good".
+- Audio is not in the class.
+- Stale-doc fixes: queued in `.specify/docs_refresh/tasks.md`, no go to start.
+- First chain for the class: still undecided, Matt is thinking about it.
+
 ## Asks for Matt
 
-1. **Axes placements.** Check the axes 9 to 12 table in `axes_of_investigation.md`; which rows are wrong, and which of the legibility guesses do you disagree with?
-2. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Nothing in the repo picks them.
-3. **Audio.** Include it in the class, or leave it out until it has been heard in Max?
-4. **Stale docs.** Should the fixes in section 7 be queued, or left until the class path needs them?
+1. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Open; no rush.

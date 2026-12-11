@@ -13,7 +13,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 ## Goals, next 6 months (Matt, 2026-12-11)
 
 - **Class (starts within about a month):** Matt will teach an informal class / study group on Max, Vsynth and `f_`, and wants a few modules he can present and others can install and use. Needs a working install, a chosen showcase set, and UI polish for that set.
-- **Conceptual map:** the project's territory and intent are still being established; Matt wants to flesh out what the library is for (starting from `ideas/`, `module-inventory.md`, `pattern_formation_orientation.md`, `phenomena_survey.md`, `axes_of_investigation.md`; Claude has read none of these closely yet).
+- **Conceptual map:** the project's territory and intent are still being established; Matt wants to flesh out what the library is for (starting from `ideas/`, `module-inventory.md`, `pattern_formation_orientation.md`, `phenomena_survey.md`, `axes_of_investigation.md`; Claude read them via digests 2026-12-11, see `ideas/territory_map.md`). Matt 2026-12-11: f_ is open-ended exploration and the map charts an idea space, not a statement of intent; audio is not in the class.
 - Package Manager submission is about 6 months out (about 2027-06) and is not a goal for the class.
 
 ## Next (Claude's lean from those goals; Matt decides, not a ranking he has confirmed)
@@ -26,6 +26,9 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 6. **Preflight** (T021 onward), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design conversation toward a design skill.
 
 ## Owed to Matt
+
+- **Class first chain (2026-12-11):** which one or two modules a beginner meets first; Matt is still thinking (not decided).
+- **Doc refresh:** queued by Matt 2026-12-11, `.specify/docs_refresh/tasks.md` (D01 to D14, all unverified digest claims); no go given to start.
 
 Carried from the earlier plan unless a date says otherwise; not re-verified.
 
