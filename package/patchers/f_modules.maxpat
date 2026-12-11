@@ -235,22 +235,21 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Chladni \u2207",
-                                "Grain",
-                                "LFO",
-                                "Masonry",
-                                "Ngon",
+                                "Complex Ginzburg-Landau \u2207",
+                                "Kuramoto-Sivashinsky",
+                                "Nematic \u24c9",
+                                "Particles \u2207",
                                 "Quasi \u2207",
-                                "Seeds \u2207",
-                                "Stipple",
+                                "Wave Field \u2207",
                                 "Wavetable",
-                                "Weave"
+                                "Wilson-Cowan"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -282,22 +281,21 @@
                         "valueof": {
                             "parameter_enum": [
                                 "chladni",
-                                "grain",
-                                "lfo",
-                                "masonry",
-                                "ngon",
+                                "cgl",
+                                "ks",
+                                "nematic",
+                                "particles",
                                 "quasi",
-                                "vf_seeds",
-                                "stipple",
+                                "wave_field",
                                 "wavetable",
-                                "weave"
+                                "wc"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 8,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -346,11 +344,11 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "PDE",
+                    "text": "\u2207 Fields",
                     "textcolor": [
-                        0.45098039215686275,
-                        0.47058823529411764,
-                        0.5764705882352941,
+                        0.35,
+                        0.75,
+                        0.95,
                         1.0
                     ]
                 }
@@ -397,20 +395,22 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Cahn-Hilliard \u2207",
-                                "Complex Ginzburg-Landau \u2207",
+                                "Fieldmap \u2207",
+                                "Flow \u2207",
                                 "Fluid \u2207",
-                                "Kuramoto-Sivashinsky",
                                 "Lattice Boltzmann \u2207",
-                                "Nematic \u24c9",
-                                "Wave Field \u2207",
-                                "Wilson-Cowan"
+                                "Lucas Kanade \u2207",
+                                "Repulse \u2207",
+                                "Vortex \u2207",
+                                "Vortex Multi \u2207",
+                                "Vorticity \u2207"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_1_disp",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -442,20 +442,22 @@
                         "valueof": {
                             "parameter_enum": [
                                 "vf_ch",
-                                "cgl",
+                                "vf_fieldmap",
+                                "vf_flow",
                                 "vf_fluid",
-                                "ks",
                                 "vf_lbm",
-                                "nematic",
-                                "wave_field",
-                                "wc"
+                                "vf_lk",
+                                "vf_repulse",
+                                "vf_vortex",
+                                "vf_vortex_multi",
+                                "vf_vorticity"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_1_file",
-                            "parameter_mmax": 7,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -504,11 +506,11 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "Space & Optics",
+                    "text": "\u2207 Effects",
                     "textcolor": [
-                        0.45098039215686275,
-                        0.47058823529411764,
-                        0.5764705882352941,
+                        0.35,
+                        0.75,
+                        0.95,
                         1.0
                     ]
                 }
@@ -554,15 +556,15 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Droste",
-                                "Lens",
-                                "Mobius",
-                                "Poincare",
-                                "SIRDS",
-                                "Stereo",
-                                "Convolve",
-                                "Phase Mag",
-                                "Timemap"
+                                "Advect \u2207",
+                                "Caustic \u2207",
+                                "Chroma \u2207",
+                                "Glow \u2207",
+                                "Potential \u2207",
+                                "Prism \u2207",
+                                "Resonate \u2207",
+                                "Streak \u2207",
+                                "Warp \u2207"
                             ],
                             "parameter_initial": [
                                 0.0
@@ -600,15 +602,15 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "droste",
-                                "lens",
-                                "mobius",
-                                "poincare",
-                                "sirds",
-                                "stereo",
-                                "convolve",
-                                "phasemag",
-                                "timemap"
+                                "vf_advect",
+                                "caustic",
+                                "vf_chroma",
+                                "vf_glow",
+                                "vf_potential",
+                                "vf_prism",
+                                "vf_resonate",
+                                "vf_streak",
+                                "vf_warp"
                             ],
                             "parameter_initial": [
                                 0.0
@@ -664,11 +666,11 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "Color / Tone",
+                    "text": "Tensor",
                     "textcolor": [
-                        0.45098039215686275,
-                        0.47058823529411764,
-                        0.5764705882352941,
+                        0.85,
+                        0.55,
+                        0.2,
                         1.0
                     ]
                 }
@@ -714,23 +716,20 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Blend",
-                                "Channel Grader",
-                                "Crossover",
-                                "Dynamics",
-                                "Erode",
-                                "Halftone",
-                                "Hue Processor",
-                                "Luma Processor",
-                                "Separate",
-                                "Tone Curve"
+                                "Tensormap \u24c9",
+                                "Smooth \u24c9",
+                                "Sharpen \u24c9",
+                                "Axis Flow \u2207 \u24c9",
+                                "Aniso Blur \u24c9",
+                                "Glyph \u24c9",
+                                "Hatch \u24c9"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_3_disp",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 6,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -761,23 +760,20 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "blend",
-                                "channel_grader",
-                                "crossover",
-                                "dynamics",
-                                "vf_erode",
-                                "halftone",
-                                "hue_processor",
-                                "luma_processor",
-                                "separate",
-                                "tone_curve"
+                                "tf_tensormap",
+                                "tf_smooth",
+                                "tf_sharpen",
+                                "tf_axisflow",
+                                "tf_aniso_blur",
+                                "tf_glyph",
+                                "tf_hatch"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_3_file",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 6,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -826,11 +822,11 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "\u2207 Fields",
+                    "text": "Discrete Items",
                     "textcolor": [
-                        0.35,
-                        0.75,
-                        0.95,
+                        0.45098039215686275,
+                        0.47058823529411764,
+                        0.5764705882352941,
                         1.0
                     ]
                 }
@@ -876,19 +872,18 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Flow \u2207",
-                                "Lucas Kanade \u2207",
-                                "Repulse \u2207",
-                                "Vortex \u2207",
-                                "Vortex Multi \u2207",
-                                "Vorticity \u2207"
+                                "Grain",
+                                "Masonry",
+                                "Seeds \u2207",
+                                "Stipple",
+                                "Weave"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_4_disp",
-                            "parameter_mmax": 5,
+                            "parameter_mmax": 4,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -919,19 +914,18 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "vf_flow",
-                                "vf_lk",
-                                "vf_repulse",
-                                "vf_vortex",
-                                "vf_vortex_multi",
-                                "vf_vorticity"
+                                "grain",
+                                "masonry",
+                                "vf_seeds",
+                                "stipple",
+                                "weave"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_4_file",
-                            "parameter_mmax": 5,
+                            "parameter_mmax": 4,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -980,11 +974,11 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "\u2207 Effects",
+                    "text": "Space & Optics",
                     "textcolor": [
-                        0.35,
-                        0.75,
-                        0.95,
+                        0.45098039215686275,
+                        0.47058823529411764,
+                        0.5764705882352941,
                         1.0
                     ]
                 }
@@ -1030,16 +1024,16 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Advect \u2207",
-                                "Caustic \u2207",
-                                "Chroma \u2207",
-                                "Engrave \u2207",
-                                "Glow \u2207",
-                                "Particles \u2207",
-                                "Prism \u2207",
-                                "Resonate \u2207",
-                                "Streak \u2207",
-                                "Warp \u2207"
+                                "Convolve",
+                                "Droste",
+                                "Lens",
+                                "Mobius",
+                                "Ngon",
+                                "Phase Mag",
+                                "Poincare",
+                                "SIRDS",
+                                "Stereo",
+                                "Timemap"
                             ],
                             "parameter_initial": [
                                 0.0
@@ -1077,16 +1071,16 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "vf_advect",
-                                "caustic",
-                                "vf_chroma",
-                                "engrave",
-                                "vf_glow",
-                                "particles",
-                                "vf_prism",
-                                "vf_resonate",
-                                "vf_streak",
-                                "vf_warp"
+                                "convolve",
+                                "droste",
+                                "lens",
+                                "mobius",
+                                "ngon",
+                                "phasemag",
+                                "poincare",
+                                "sirds",
+                                "stereo",
+                                "timemap"
                             ],
                             "parameter_initial": [
                                 0.0
@@ -1142,11 +1136,11 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "Tensor Fields",
+                    "text": "Color / Tone",
                     "textcolor": [
-                        0.85,
-                        0.55,
-                        0.2,
+                        0.45098039215686275,
+                        0.47058823529411764,
+                        0.5764705882352941,
                         1.0
                     ]
                 }
@@ -1192,16 +1186,20 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Tensormap \u24c9",
-                                "Smooth \u24c9",
-                                "Sharpen \u24c9"
+                                "Blend",
+                                "Channel Grader",
+                                "Crossover",
+                                "Dynamics",
+                                "Hue Processor",
+                                "Luma Processor",
+                                "Tone Curve"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_disp",
-                            "parameter_mmax": 2,
+                            "parameter_mmax": 6,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1232,16 +1230,20 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "tf_tensormap",
-                                "tf_smooth",
-                                "tf_sharpen"
+                                "blend",
+                                "channel_grader",
+                                "crossover",
+                                "dynamics",
+                                "hue_processor",
+                                "luma_processor",
+                                "tone_curve"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_file",
-                            "parameter_mmax": 2,
+                            "parameter_mmax": 6,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1290,11 +1292,11 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "Tensor Effects",
+                    "text": "Print",
                     "textcolor": [
-                        0.85,
-                        0.55,
-                        0.2,
+                        0.45098039215686275,
+                        0.47058823529411764,
+                        0.5764705882352941,
                         1.0
                     ]
                 }
@@ -1340,16 +1342,17 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Aniso Blur \u24c9",
-                                "Glyph \u24c9",
-                                "Hatch \u24c9"
+                                "Engrave \u2207",
+                                "Erode",
+                                "Halftone",
+                                "Separate"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_disp",
-                            "parameter_mmax": 2,
+                            "parameter_mmax": 3,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1380,16 +1383,17 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "tf_aniso_blur",
-                                "tf_glyph",
-                                "tf_hatch"
+                                "engrave",
+                                "vf_erode",
+                                "halftone",
+                                "separate"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_file",
-                            "parameter_mmax": 2,
+                            "parameter_mmax": 3,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1488,9 +1492,6 @@
                         },
                         "valueof": {
                             "parameter_enum": [
-                                "Axis Flow \u2207 \u24c9",
-                                "Fieldmap \u2207",
-                                "Potential \u2207",
                                 "Singularities \u2207",
                                 "Split \u2207",
                                 "Stamp \u2207"
@@ -1500,7 +1501,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_8_disp",
-                            "parameter_mmax": 5,
+                            "parameter_mmax": 2,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1531,9 +1532,6 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
-                                "tf_axisflow",
-                                "vf_fieldmap",
-                                "vf_potential",
                                 "singularities",
                                 "vf_split",
                                 "vf_stamp"
@@ -1543,7 +1541,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_8_file",
-                            "parameter_mmax": 5,
+                            "parameter_mmax": 2,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1592,7 +1590,7 @@
                         89.66666933894157,
                         21.0
                     ],
-                    "text": "Routing / Mod",
+                    "text": "Utility",
                     "textcolor": [
                         0.45098039215686275,
                         0.47058823529411764,
@@ -1642,17 +1640,18 @@
                         },
                         "valueof": {
                             "parameter_enum": [
+                                "LFO",
                                 "Matrix 2",
                                 "Profile",
-                                "Vary",
-                                "Tex Router"
+                                "Tex Router",
+                                "Vary"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_9_disp",
-                            "parameter_mmax": 3,
+                            "parameter_mmax": 4,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1683,17 +1682,18 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
+                                "lfo",
                                 "util_matrix_2",
                                 "util_profile",
-                                "util_vary",
-                                "texrouter"
+                                "texrouter",
+                                "util_vary"
                             ],
                             "parameter_initial": [
                                 0.0
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_9_file",
-                            "parameter_mmax": 3,
+                            "parameter_mmax": 4,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

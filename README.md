@@ -34,65 +34,26 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
+| `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
-| `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
-| `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
-| `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
-| `f_ngon` | Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented |
-| `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
-| `f_stipple` | 2D hash field stipple texture |
-| `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
-| `f_wavetable` | Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |
-| `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
-
-### PDE
-
-| Patch | Description |
-|---|---|
-| `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
 | `f_nematic` | Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets |
-| `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
-| `f_vf_fluid` | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow |
-| `f_vf_lbm` | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out |
+| `f_particles` | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
+| `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
 | `f_wave_field` | Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out |
+| `f_wavetable` | Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |
 | `f_wc` | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it |
-
-### Space & Optics
-
-| Patch | Description |
-|---|---|
-| `f_droste` | Log-polar spiral transform -- Droste / Escher-style recursive zoom |
-| `f_lens` | Filmic lens -- aberration, distortion, transmission, ghost images, halation, spatial modulation |
-| `f_mobius` | Mobius transformation UV-space processor |
-| `f_poincare` | Poincare disk tiling: folds a texture into a hyperbolic {p,q} tiling, Whole or Sliver, with a camera |
-| `f_sirds` | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern |
-| `f_stereo` | Stereographic projection display layer |
-| `f_timemap` | Per-pixel frame delay: slit scan and time displacement up to 120 frames back |
-| `f_convolve` | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) |
-| `f_phasemag` | ⚠ Unverified. Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid); not seen in Max |
-
-### Color / Tone
-
-| Patch | Description |
-|---|---|
-| `f_blend` | ⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max |
-| `f_channel_grader` | Per-channel color grading |
-| `f_crossover` | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm |
-| `f_dynamics` | Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
-| `f_hue_processor` | Hue-selective processing |
-| `f_luma_processor` | Luminance-selective processing |
-| `f_halftone` | Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color |
-| `f_separate` | Splits an image into up to three spot-color plates of additive HSL inks, plus their composite |
-| `f_tone_curve` | Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor |
-| `f_vf_erode` | Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment |
 
 ### ∇ Fields
 
 | Patch | Description |
 |---|---|
+| `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
+| `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
 | `f_vf_flow` | Texture-driven direction field -- the red channel sets the flow angle; feeds any vecfield consumer |
+| `f_vf_fluid` | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow |
+| `f_vf_lbm` | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out |
 | `f_vf_lk` | Lucas-Kanade optical flow from source motion -- confidence-gated, with aperture-problem fill; two outlets |
 | `f_vf_repulse` | Texture-driven repulsion vecfield -- 16-sample ring accumulation, luma threshold, four accumulation modes |
 | `f_vf_vortex` | Single fixed-point vortex field -- convergence, curl, position, 4 mod inlets |
@@ -104,47 +65,86 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_caustic` | Optical caustic -- GPU forward scatter forming folded sheets; composited / isolated outlets |
-| `f_particles` | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
 | `f_vf_advect` | Temporal fluid advection via f_vecfield -- accumulates flow across frames; decay >1.0 is excitable |
 | `f_vf_chroma` | ⚠ Paused. Vecfield-driven chromatic aberration -- rainbow streak along the field; composite / isolated outlets |
-| `f_engrave` | Engraving of a picture: lines, dashes and dots that define its tone areas |
 | `f_vf_glow` | Bloom along a vecfield's local direction -- halos, trails, feathered edges; composite / glow-layer outlets |
+| `f_vf_potential` | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets |
 | `f_vf_prism` | Vecfield-driven prism separation -- brightness-gated RGB displacement; composite, isolated, vecfield outlets |
 | `f_vf_resonate` | Resonant filter along a vecfield: edges shed fading ripples; composite / signed-layer outlets |
 | `f_vf_streak` | Directional blur via f_vecfield -- accumulates along streamlines; composite / isolated streak outlets |
 | `f_vf_warp` | Bends a source texture by a vecfield, one offset read per pixel -- the plainest field distortion |
 
-### Tensor Fields
+### Tensor
 
 | Patch | Description |
 |---|---|
-| `f_tf_sharpen` | ⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed |
-| `f_tf_smooth` | ⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames |
 | `f_tf_tensormap` | Structure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1) |
-
-### Tensor Effects
-
-| Patch | Description |
-|---|---|
+| `f_tf_smooth` | ⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames |
+| `f_tf_sharpen` | ⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed |
+| `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |
 | `f_tf_aniso_blur` | ⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction |
 | `f_tf_glyph` | ⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool) |
 | `f_tf_hatch` | Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks |
+
+### Discrete Items
+
+| Patch | Description |
+|---|---|
+| `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
+| `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
+| `f_stipple` | 2D hash field stipple texture |
+| `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
+| `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
+
+### Space & Optics
+
+| Patch | Description |
+|---|---|
+| `f_convolve` | Convolve a texture with an IR texture: each bright feature becomes a copy of it (soft, 256 grid) |
+| `f_droste` | Log-polar spiral transform -- Droste / Escher-style recursive zoom |
+| `f_lens` | Filmic lens -- aberration, distortion, transmission, ghost images, halation, spatial modulation |
+| `f_mobius` | Mobius transformation UV-space processor |
+| `f_ngon` | Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented |
+| `f_phasemag` | ⚠ Unverified. Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid); not seen in Max |
+| `f_poincare` | Poincare disk tiling: folds a texture into a hyperbolic {p,q} tiling, Whole or Sliver, with a camera |
+| `f_sirds` | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern |
+| `f_stereo` | Stereographic projection display layer |
+| `f_timemap` | Per-pixel frame delay: slit scan and time displacement up to 120 frames back |
+
+### Color / Tone
+
+| Patch | Description |
+|---|---|
+| `f_blend` | ⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max |
+| `f_channel_grader` | Per-channel color grading |
+| `f_crossover` | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm |
+| `f_dynamics` | Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
+| `f_hue_processor` | Hue-selective processing |
+| `f_luma_processor` | Luminance-selective processing |
+| `f_tone_curve` | Lifts or lowers shadows, mids and highlights separately, with movable crossovers; not a curve editor |
+
+### Print
+
+| Patch | Description |
+|---|---|
+| `f_engrave` | Engraving of a picture: lines, dashes and dots that define its tone areas |
+| `f_halftone` | Tone to dots, lines or dithers at a fixed angle per plate; plates also out one by one, gray or color |
+| `f_separate` | Splits an image into up to three spot-color plates of additive HSL inks, plus their composite |
+| `f_vf_erode` | Ink that pools like a wash: a terrain and a vecfield steer water that lifts and drops a picture's pigment |
 
 ### Adapters
 
 | Patch | Description |
 |---|---|
 | `f_singularities` | Marks swirl centers of a vecfield with dots and counts them as control signals; count seen live once only |
-| `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |
-| `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
-| `f_vf_potential` | Scalar potential-field integrator -- accumulates vecfield magnitude over time; feeds f_weave's scalar inlets |
 | `f_vf_split` | Splits an f_vecfield's X/Y channels to two separate grayscale outlets, unipolar or bipolar |
 | `f_vf_stamp` | Gated stamp: a texture and a held press give ink and an impulse vecfield (radial, swirl or masked inlet) |
 
-### Routing / Mod
+### Utility
 
 | Patch | Description |
 |---|---|
+| `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
 | `f_search` | Module search -- type a name, click a match (or press Return) to add it as a bpatcher; not yet seen in Max |
 | `f_texrouter` | 4x4 texture routing matrix with preset system |
@@ -156,9 +156,9 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_a_ripple` | ⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max |
 | `f_a_decorrelate` | ⚠ De-correlating modulation processor (audio in → out, pfft~); rebuilt 2026-11-16, not yet heard |
 | `f_a_purr` | ⚠ Cat-purr generator with a breath phase out (audio, gen~); built 2026-11-16, not yet heard |
+| `f_a_ripple` | ⚠ De-correlating ripple stimulus generator (audio, gen~); rebuilt 2026-11-16, not yet heard in Max |
 | `f_chladni_audio` | ⚠ Unverified. Eight-band audio analyzer sending m0amp-m7amp; `f_chladni` now takes note/amp instead |
 
 ## Notes

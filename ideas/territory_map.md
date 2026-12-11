@@ -26,11 +26,11 @@ Vsynth covers compositing, color, keying and mixing; f_ stays out of those. The 
 
 1. Source: authored / derived / emergent. 2. World-to-percept chain (matter → light → camera → medium → display → eye and brain). 3. State and time: stateless / feedback / self-sustaining. 4. Coupling: pointwise / local / global. 5. Dial type: attribute vs regime. 6. Fidelity: faithful / phenomenological / stylized. 7. Driver: nothing / texture / motion / audio / control. 8. Overlay vs system (a taste axis).
 
-Matt said yes on 2026-12-11 to adding four more, now in `axes_of_investigation.md`: 9 field or object (a representation axis that crosses the chain; `field_object_bridge.md`), 10 scale, 11 rhythm and event structure, 12 legibility to a performer. Axes 10 to 12 are named only, with no placements yet.
+Matt said yes on 2026-12-11 to adding four more, now in `axes_of_investigation.md`: 9 field or object (a representation axis that crosses the chain; `field_object_bridge.md`), 10 scale, 11 rhythm and event structure, 12 legibility to a performer. Placements for axes 9 to 12 for one or two modules per family are in `axes_of_investigation.md` (Claude offline; axis 12 is inferred and needs Matt's look).
 
 ## 4. Module families (from `module-inventory.md`, 78 patchers)
 
-Matt, 2026-12-11: with utility and audio split, these eleven families are now what the `f_modules` menu should look like. The current `src/f_modules/menu.py` has eleven categories (Patterns, PDE, Space & Optics, Color / Tone, ∇ Fields, ∇ Effects, Tensor Fields, Tensor Effects, Adapters, Routing / Mod, Audio), so the menu has not been changed; the mapping is open under `G-menu`.
+Matt, 2026-12-11: with utility and audio split, these eleven families are what the `f_modules` menu should look like. `src/f_modules/menu.py` was rewritten to them the same day (menu labels: Patterns, ∇ Fields, ∇ Effects, Tensor, Discrete Items, Space & Optics, Color / Tone, Print, Adapters, Utility, Audio), so the table below is the menu. The table's own wording differs slightly ("UV warps" is the Space & Optics menu category, which also holds `f_convolve` and `f_phasemag`; the PDE category is gone). Offline only: the menu and launcher were regenerated and `generate_menu.py --check` passes, but the menu was not opened in Max.
 
 | Family | Examples | Role in the thesis |
 |---|---|---|
@@ -56,7 +56,6 @@ Matt, 2026-12-11: this is only a sensibility about looks he has seen a lot of an
 2. **Beginner access.** Vecfield and tensor modules need a producer upstream and render nothing alone. No doc names a first chain or an entry path, so a class needs a chosen route through a wide library. Audio modules are built; per the docs nothing has been heard in Max.
 3. **Mod-texture convention** (`P-mod-textures`, `named_mod_textures.md`) is unresolved and cited everywhere.
 4. **Open scope forks:** `f_weave` identity (`G-weave-scope`), mode-vs-sibling choices (Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets).
-5. **Placements for axes 9 to 12** are not made yet.
 
 ## 7. Reliability of the sources (per digests, not verified)
 
@@ -72,7 +71,7 @@ Modules likely to render something alone or with one patch cord, per digests: `f
 
 ## Asks for Matt
 
-1. **Axes placements.** Axes 9 to 12 are added; do you want the module placements done now or only when the class path needs them?
+1. **Axes placements.** Check the axes 9 to 12 table in `axes_of_investigation.md`; which rows are wrong, and which of the legibility guesses do you disagree with?
 2. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Nothing in the repo picks them.
 3. **Audio.** Include it in the class, or leave it out until it has been heard in Max?
 4. **Stale docs.** Should the fixes in section 7 be queued, or left until the class path needs them?

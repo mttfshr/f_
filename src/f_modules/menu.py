@@ -45,56 +45,26 @@ T = ("tensor",)
 VT = ("vec", "tensor")
 
 CATEGORIES = [
+    # Regrouped 2026-12-11 into the eleven module families of ideas/territory_map.md section 4 (Matt: utility split from audio,
+    # "this is now what the f_modules menu should look like"; G-menu).  The earlier placement history is in .specify/gates.md G-menu and git.
+    # PDE is gone: its solvers sit in Patterns (emergent) or ∇ Fields (fluid, lbm, ch).  Tensor Fields and Tensor Effects are one Tensor family.
     ("Patterns", [
         ("Chladni", "chladni", V),
-        ("Grain", "grain", N),
-        ("LFO", "lfo", N),
-        ("Masonry", "masonry", N),
-        ("Ngon", "ngon", N),
-        ("Quasi", "quasi", V),
-        ("Seeds", "vf_seeds", V),
-        ("Stipple", "stipple", N),
-        ("Wavetable", "wavetable", N),  # placed by Claude 2026-11-25 (T033, G20: Patterns beside LFO, a generator); G-menu is Matt's to move
-        ("Weave", "weave", N),          # no vecfield input since 2026-11-01 (inlet retired, signal_type removed)
-    ]),
-    # PDE: generators and fields whose state is the solution of a PDE.  Created 2026-11-27 on Matt's go
-    # (ideas/visualpde_survey.md): holds f_ks and f_wc (from Patterns), f_cgl (placed in Patterns the same day),
-    # f_vf_ch and f_wave_field (from ∇ Fields).  f_nematic moved in from Patterns the same day (Matt), and f_vf_fluid and f_vf_lbm (fluid solvers; Matt 2026-11-27).
-    ("PDE", [
-        ("Cahn-Hilliard", "vf_ch", V),
         ("Complex Ginzburg-Landau", "cgl", V),
-        ("Fluid", "vf_fluid", V),
         ("Kuramoto-Sivashinsky", "ks", N),
-        ("Lattice Boltzmann", "vf_lbm", V),
         ("Nematic", "nematic", T),
+        ("Particles", "particles", V),
+        ("Quasi", "quasi", V),
         ("Wave Field", "wave_field", V),
+        ("Wavetable", "wavetable", N),
         ("Wilson-Cowan", "wc", N),
     ]),
-    ("Space & Optics", [
-        ("Droste", "droste", N),
-        ("Lens", "lens", N),
-        ("Mobius", "mobius", N),
-        ("Poincare", "poincare", N),
-        ("SIRDS", "sirds", N),
-        ("Stereo", "stereo", N),
-        ("Convolve", "convolve", N),       # placed by Claude 2026-12-09 (T031, provisional, spec G12): a texture processor beside Timemap; G-menu is Matt's to move
-        ("Phase Mag", "phasemag", N),      # placed by Claude 2026-12-10 (T033, provisional, spec G11): beside Convolve; G-menu is Matt's to move
-        ("Timemap", "timemap", N),        # placed by Claude 2026-12-06 (provisional, G-menu is Matt's to move): a processor that resamples the picture, across time
-    ]),
-    ("Color / Tone", [
-        ("Blend", "blend", N),             # placed by Claude 2026-12-10 (spec G14, a two-texture mixer beside Crossover); G-menu is Matt's to move
-        ("Channel Grader", "channel_grader", N),
-        ("Crossover", "crossover", N),     # placed by Claude 2026-11-25 (T033, G18: a texture processor beside Dynamics); G-menu is Matt's to move
-        ("Dynamics", "dynamics", N),       # placed by Claude 2026-11-25 (T033, G9: a temporal texture processor, like Smooth); G-menu is Matt's to move
-        ("Erode", "vf_erode", N),          # placed by Claude 2026-11-10 next to Separate (print-styles); G-menu is Matt's to move
-        ("Halftone", "halftone", N),       # placed by Claude 2026-11-14 (T040) next to Separate and Erode (print-styles); G-menu is Matt's to move
-        ("Hue Processor", "hue_processor", N),
-        ("Luma Processor", "luma_processor", N),
-        ("Separate", "separate", N),       # placed by Claude 2026-11-08 (T040, T011 preliminary); G-menu is Matt's to move
-        ("Tone Curve", "tone_curve", N),
-    ]),
     ("\u2207 Fields", [
+        ("Cahn-Hilliard", "vf_ch", V),
+        ("Fieldmap", "vf_fieldmap", V),
         ("Flow", "vf_flow", V),
+        ("Fluid", "vf_fluid", V),
+        ("Lattice Boltzmann", "vf_lbm", V),
         ("Lucas Kanade", "vf_lk", V),
         ("Repulse", "vf_repulse", V),
         ("Vortex", "vf_vortex", V),
@@ -105,40 +75,70 @@ CATEGORIES = [
         ("Advect", "vf_advect", V),
         ("Caustic", "caustic", V),
         ("Chroma", "vf_chroma", V),
-        ("Engrave", "engrave", V),         # placed on Matt's word 2026-12-09: it takes a vecfield on inlet 1 and steers its lines by it
         ("Glow", "vf_glow", V),
-        ("Particles", "particles", V),   # placed by Claude 2026-11-29 (spec D9 held by G-menu): takes a field and composites with a source, like Caustic; Matt moves it
+        ("Potential", "vf_potential", V),
         ("Prism", "vf_prism", V),
-        ("Resonate", "vf_resonate", V),    # placed by Claude 2026-11-25 (T033); G-menu is Matt's to move
+        ("Resonate", "vf_resonate", V),
         ("Streak", "vf_streak", V),
         ("Warp", "vf_warp", V),
     ]),
-    ("Tensor Fields", [
+    ("Tensor", [
         ("Tensormap", "tf_tensormap", T),
         ("Smooth", "tf_smooth", T),
         ("Sharpen", "tf_sharpen", T),
-    ]),
-    ("Tensor Effects", [
+        ("Axis Flow", "tf_axisflow", VT),
         ("Aniso Blur", "tf_aniso_blur", T),
         ("Glyph", "tf_glyph", T),
         ("Hatch", "tf_hatch", T),
     ]),
-    ("Adapters", [
-        ("Axis Flow", "tf_axisflow", VT),
-        ("Fieldmap", "vf_fieldmap", V),
-        ("Potential", "vf_potential", V),
-        ("Singularities", "singularities", V),  # placed by Claude 2026-11-29 as "Cores" (T040, D9), renamed 2026-12-05: reads a vecfield, outputs marks, like Stamp; G-menu is Matt's to move
-        ("Split", "vf_split", V),
-        ("Stamp", "vf_stamp", V),          # placed by Claude 2026-11-06 on Matt's "complete phase 3"; G8 / G-menu are his to move
+    ("Discrete Items", [
+        ("Grain", "grain", N),
+        ("Masonry", "masonry", N),
+        ("Seeds", "vf_seeds", V),
+        ("Stipple", "stipple", N),
+        ("Weave", "weave", N),
     ]),
-    ("Routing / Mod", [
+    ("Space & Optics", [
+        ("Convolve", "convolve", N),
+        ("Droste", "droste", N),
+        ("Lens", "lens", N),
+        ("Mobius", "mobius", N),
+        ("Ngon", "ngon", N),
+        ("Phase Mag", "phasemag", N),
+        ("Poincare", "poincare", N),
+        ("SIRDS", "sirds", N),
+        ("Stereo", "stereo", N),
+        ("Timemap", "timemap", N),
+    ]),
+    ("Color / Tone", [
+        ("Blend", "blend", N),
+        ("Channel Grader", "channel_grader", N),
+        ("Crossover", "crossover", N),
+        ("Dynamics", "dynamics", N),
+        ("Hue Processor", "hue_processor", N),
+        ("Luma Processor", "luma_processor", N),
+        ("Tone Curve", "tone_curve", N),
+    ]),
+    ("Print", [
+        ("Engrave", "engrave", V),
+        ("Erode", "vf_erode", N),
+        ("Halftone", "halftone", N),
+        ("Separate", "separate", N),
+    ]),
+    ("Adapters", [
+        ("Singularities", "singularities", V),
+        ("Split", "vf_split", V),
+        ("Stamp", "vf_stamp", V),
+    ]),
+    ("Utility", [
+        ("LFO", "lfo", N),
         ("Matrix 2", "util_matrix_2", N),
         ("Profile", "util_profile", N),
-        ("Vary", "util_vary", N),
         ("Tex Router", "texrouter", N),
+        ("Vary", "util_vary", N),
     ]),
     ("Audio", [
-        ("Decorrelate", "a_decorrelate", N),   # placed by Claude 2026-11-16 (audio archetype Phase D, G-audio decision of Matt's); G-menu is Matt's to move
+        ("Decorrelate", "a_decorrelate", N),
         ("Purr", "a_purr", N),
         ("Ripple", "a_ripple", N),
     ]),

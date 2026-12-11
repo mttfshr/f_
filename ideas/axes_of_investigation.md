@@ -104,18 +104,18 @@ group together. Argument and bridge directions are in `field_object_bridge.md`.
 
 ### 10. Scale (added 2026-12-11, Matt: yes)
 
-A single mark, a texture, or a whole composition. Placements not yet made.
+A single mark, a texture, or a whole composition. Placements are in the second table below.
 
 ### 11. Rhythm and event structure (added 2026-12-11, Matt: yes)
 
 Steady flow versus bursts and discrete events. `f_singularities` and the field-to-events bridge
-are the nearest existing cases. Placements not yet made.
+are the nearest existing cases. Placements are in the second table below.
 
 ### 12. Legibility to a performer (added 2026-12-11, Matt: yes)
 
-How clearly a dial's effect can be read and played. Placements not yet made.
+How clearly a dial's effect can be read and played. Placements are in the second table below.
 
-Axes 10 to 12 are named only; none of the placements below covers them yet (Claude, offline).
+The first placement table below covers axes 1 to 4 only; axes 9 to 12 are placed in a second table after it (Claude, offline, 2026-12-11).
 
 ## Rough placement (judgment from inventory descriptions; arguable)
 
@@ -129,6 +129,28 @@ Axes 10 to 12 are named only; none of the placements below covers them yet (Clau
 | `f_halftone`, `f_vf_erode` | derived | medium | stateless; erode temporal | local |
 | `f_mosh` (idea) | derived | compress and transmit | held frame | block-local |
 | `f_cgl` (idea) | emergent | matter and dynamics | self-sustaining | spectral |
+
+### Placement on axes 9 to 12 (Claude, offline, 2026-12-11; judgment from docs, nothing seen in Max)
+
+One or two examples per module family (`territory_map.md` section 4). Axis 12 is the least supported: it is inferred from dial descriptions, and only Matt playing a module can say how legible it is, so treat that column as a prompt for his look.
+
+| Module (family) | 9 Field or object | 10 Scale | 11 Rhythm | 12 Legibility (inferred) |
+|---|---|---|---|---|
+| `f_ks`, `f_wc` (Patterns) | field | texture | steady; `f_wc` can be pulsed per its doc | regime dials with delayed effect |
+| `f_cgl`, `f_nematic` (Patterns) | field, with defects (spiral cores, half-integer defects) as objects inside | texture | steady, with defects appearing and annihilating | regime dials with delayed effect |
+| `f_particles` (Patterns) | objects | marks | steady, flow-driven | likely direct (inferred) |
+| `f_vf_vortex`, `f_vf_flow` (∇ Fields) | field | texture to composition | steady, follows its driver | direct |
+| `f_vf_fluid`, `f_vf_lbm` (∇ Fields) | field | composition | follows its force input; can burst | indirect: forcing in, flow out |
+| `f_vf_warp`, `f_caustic` (∇ Effects) | field | texture to composition | steady | direct for warp, indirect for caustic |
+| `f_tf_tensormap`, `f_tf_axisflow` (Tensor) | field (tensor) | texture | steady | indirect: structure scale and coherence |
+| `f_tf_glyph`, `f_tf_hatch` (Tensor) | objects drawn from a field | marks | steady | direct |
+| `f_stipple`, `f_vf_seeds`, `f_grain` (Discrete Items) | objects | marks | steady | direct |
+| `f_droste`, `f_mobius` (Space & Optics) | field (a warp) | whole composition | steady | direct |
+| `f_tone_curve`, `f_crossover` (Color / Tone) | field | whole frame | steady | direct |
+| `f_halftone`, `f_engrave` (Print) | field turned into objects (dots, lines) | marks | steady | direct (inferred) |
+| `f_singularities` (Adapters) | field to objects (bridge direction A) | marks | events: the nearest existing case | n/a: reads a field, writes marks |
+| `f_lfo` (Utility) | neither (control) | n/a | its shapes, steps and rate are the rhythm | direct |
+| `f_a_ripple`, `f_a_purr` (Audio) | neither | n/a | follows the audio | not assessed |
 
 A placement that is arguable is a sign the axis has more than one reading, not that the
 module is misplaced. `f_vf_fluid` is derived or emergent depending on whether the force
