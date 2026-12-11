@@ -697,6 +697,7 @@ placeholders.
   processes an image; overlap with Kuwahara and `f_tf_aniso_blur` unchecked. 2026-11-28.
 - **[f_rd_stepper_spike.md](f_rd_stepper_spike.md)** 🔵 — Spike plan: can a real-space explicit PDE stepper run
   in a pix chain at 256²? Gates the Gray-Scott, excitable and Turing notes; stop rule 4 ms. Not run. 2026-11-28.
+- **[territory_map.md](territory_map.md)** 🔵 — Draft map of what the library is for (thesis, gap, axes, families, taste filter), written as questions for Matt; 2026-12-11, built from digests, unverified. Precedes the class learning path.
 - **[axes_of_investigation.md](axes_of_investigation.md)** 🔵 — A lens, explicitly not a rule, for finding new
   things to explore: eight phenomenological axes (source of structure, world-to-percept chain stage, state,
   coupling, dial type, fidelity, driver, overlay vs system) with rough module placement and open prompts.
