@@ -1,4 +1,4 @@
-// codebox_blend.gen -- f_blend: 27 Photoshop / Affinity blend modes of two textures, float32, one pass.
+// codebox_blend.gen -- f_blend: 27 other image-editor blend modes of two textures, float32, one pass.
 // Spec .specify/stable/f_blend/spec.md (G4 table); mirror tests/modules/blend/blend_mirror.py.
 //
 // Inputs: in1 = base a (inlet 0), in2 = blend layer b (inlet 1, via vs_inState; src_blend 0 = nothing connected).

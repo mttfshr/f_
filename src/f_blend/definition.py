@@ -1,11 +1,11 @@
 """
 f_blend -- definition.py
 
-The blend modes Photoshop / Affinity have and vs_blendmode_mixer lacks (18; the mixer's own add, sub, absdiff, mult, avg, exclude,
+The blend modes other image-editor have and vs_blendmode_mixer lacks (18; the mixer's own add, sub, absdiff, mult, avg, exclude,
 screen, alpha, max, min, negate, mod are NOT repeated, Matt 2026-12-10), float32, one pass: inlet 0 the base, inlet 1 the blend layer,
 the mixer's In 1 / In 2 level dials (-1 to 1), `mode` menu, `mix_pct` as the layer's opacity, `range` Clamp or Unbounded. Spec, plan, tasks: .specify/stable/f_blend/.
 Mirror: tests/modules/blend/blend_mirror.py (Phase 0). Formulas: W3C Compositing and Blending Level 1 for Color Burn / Dodge, Overlay, Soft / Hard
-Light and the four HSL modes; the others are spec table G4 (Pin Light, Hard Mix, Darker / Lighter Color unverified against Adobe).
+Light and the four HSL modes; the others are spec table G4 (Pin Light, Hard Mix, Darker / Lighter Color unverified against another editor).
 
 One pix (`@adapt 0 @type float32`, sized by `render_dim`), driving_inlet: in1 the base, in2 the blend layer, each with its own
 vs_inState (src_blend = 1 when inlet 1 is connected; nothing connected gives the base). Bypass is the codebox Param
@@ -61,14 +61,14 @@ patcher = {
          "hint": "Opacity of the blend layer in percent: 0 is the base, 100 the full mode result. In Dissolve it is the "
                  "share of pixels taken from the blend layer"},
         {"name": "mode", "type": "menu", "options": MODES, "default": 6, "label": "Mode",
-         "hint": "The blend mode, in Photoshop's order; the modes vs_blendmode_mixer already has (add, subtract, difference, "
+         "hint": "The blend mode, in the usual order; the modes vs_blendmode_mixer already has (add, subtract, difference, "
                  "multiply, screen, exclusion, min, max, average) are not repeated. Color Burn / Dodge, Overlay, Soft Light, "
                  "Hard Light and the four Hue / Saturation / Color / Luminosity modes follow the W3C Compositing and Blending "
                  "formulas (Soft Light is the W3C form). Linear Burn / Light, Vivid Light, Pin Light, Hard Mix and Divide are per "
                  "channel; Darker / Lighter Color pick a whole pixel by luma. Dissolve takes the blend layer's pixel at random "
                  "places, as many as Mix says"},
         {"name": "range_mode", "type": "menu", "options": ["Clamp", "Unbounded"], "default": 0, "label": "Range",
-         "hint": "Clamp: the result is held to 0..1 (Photoshop's behavior). Unbounded: no clamp, so Linear Light above "
+         "hint": "Clamp: the result is held to 0..1 (the usual behavior). Unbounded: no clamp, so Linear Light above "
                  "1 and Linear Burn below 0 survive for later modules (Divide by black becomes very large). The Hue, "
                  "Saturation, Color and Luminosity modes stay in range either way"},
         {"name": "dissolve_seed", "type": "float", "min": 0.0, "max": 100.0, "default": 0.0, "label": "Seed",

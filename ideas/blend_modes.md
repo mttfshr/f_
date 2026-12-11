@@ -1,6 +1,6 @@
-# Blend modes (Photoshop / Affinity Photo vocabulary), and frequency-band blending
+# Blend modes (common image-editor vocabulary), and frequency-band blending
 
-_Captured 2026-12-10 (Matt asked, while looking at the S1 cross-synthesis pictures, to reference common Photoshop and Affinity Photo blend modes). Status: idea, not specced. Claude, offline; the formulas below are from memory of the standard definitions and must be checked against the W3C Compositing and Blending spec (or Adobe's) before anything is built. Not verified in Max._
+_Captured 2026-12-10 (Matt asked, while looking at the S1 cross-synthesis pictures, to reference common other image editors Photo blend modes). Status: idea, not specced. Claude, offline; the formulas below are from memory of the standard definitions and must be checked against the W3C Compositing and Blending spec (or Adobe's) before anything is built. Not verified in Max._
 
 ## What overlaps (read first, per CLAUDE.md)
 
@@ -8,7 +8,7 @@ _Captured 2026-12-10 (Matt asked, while looking at the S1 cross-synthesis pictur
 - **jit.fx `co.*` composites** (`docs/max-reference/jit_fx.md`, an offline read, not verified in Max): `additive average brightlight burn darken difference dodge exclude freeze glow hardlight heat inverse lighten multiply negate normal overlay reflect screen softlight stamp subtractive`. So overlay, soft light, hard light, dodge and burn already exist as slabs, two inputs, `amount` per plane.
 - **f_ has no blend module.** `f_vf_mix` blends two vecfields only. Several f_ modules end in `mix_pct`, which is a dry/wet blend, not a blend mode.
 
-So the Photoshop vocabulary is mostly covered by existing parts at 8 bits. What is missing is below.
+So the image-editor vocabulary is mostly covered by existing parts at 8 bits. What is missing is below.
 
 ## Not covered by either (candidates)
 
@@ -24,7 +24,7 @@ Also worth deciding: float32 throughout (`@type float32`, as the cross-synthesis
 
 ## Shape options
 
-1. **One `f_blend` module**: two texture inlets, a mode menu, `mix_pct`, bypass. Archetype like `f_crossover`. Modes as a branchless `switch` ladder in one codebox (cost is the same whichever mode is picked; none of these are heavy). Covers the whole Photoshop list in one place, float32, with the missing groups above.
+1. **One `f_blend` module**: two texture inlets, a mode menu, `mix_pct`, bypass. Archetype like `f_crossover`. Modes as a branchless `switch` ladder in one codebox (cost is the same whichever mode is picked; none of these are heavy). Covers the whole image editors list in one place, float32, with the missing groups above.
 2. **Only the missing groups**, as a companion to `vs_blendmode_mixer` and `co.*`. Smaller, but a user then has to know which module has which mode.
 3. **Part of `f_phasemag`**: no. Blend modes are per-pixel and `f_phasemag` is spectral; folding them in would double the module for unrelated controls. Keep them separate.
 
@@ -42,7 +42,7 @@ Open: whether this is one module (`f_blend` with a Bands section) or two (`f_ble
 
 ## Decisions (Matt, 2026-12-10)
 
-1. **One `f_blend` module with the missing modes, in float32** (option 1). Whether it also repeats the modes `vs_blendmode_mixer` already has is open (a user would expect the full Photoshop list in one menu).
+1. **One `f_blend` module with the missing modes, in float32** (option 1). Whether it also repeats the modes `vs_blendmode_mixer` already has is open (a user would expect the full image editors list in one menu).
 2. **Band-split-then-blend goes with the cross-synthesis specs** (`.specify/cross_synthesis/overview.md`), not here.
 3. Still not specced or built.
 

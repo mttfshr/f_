@@ -1,6 +1,6 @@
 # Tasks: f_blend
 
-**Spec**: spec.md · **Plan**: plan.md · Created 2026-12-10 (Claude, offline). Status: moved to `.specify/stable/f_blend/` 2026-12-10 on Matt's go; built and benched (18 modes, 5/5, contract 2/2); **still owed: Matt's look in Max (Part 2b) and the Photoshop / Affinity comparison (T050)**.
+**Spec**: spec.md · **Plan**: plan.md · Created 2026-12-10 (Claude, offline). Status: moved to `.specify/stable/f_blend/` 2026-12-10 on Matt's go; built and benched (18 modes, 5/5, contract 2/2); **still owed: Matt's look in Max (Part 2b) and the other image-editor comparison (T050)**.
 Record format: date, who observed (offline Claude / live Matt), source.
 **Bench and contract-bench runs need Matt's go, one named test, `-q`.** Without asking, only the mirror's own tests: `tests/run.sh -q tests/modules/blend`.
 
@@ -12,7 +12,7 @@ Record format: date, who observed (offline Claude / live Matt), source.
 | R2 | Band-split-then-blend goes to cross-synthesis, not here | **Matt, 2026-12-10** |
 | A1 / G4 | ~~Menu repeats existing modes (27 entries)~~ **Reversed 2026-12-10 (R4): the mixer's modes are removed, 18 modes; the mixer's In 1 / In 2 level dials (-1 to 1) added** | **Matt, 2026-12-10** ("remove all blendmodes that are already present in the blendmode mixer; use the same -1/1 two-dial mixing layout") |
 | A2 / G6 | `range` menu Clamp (default) / Unbounded | **Matt, 2026-12-10** |
-| A3 / G5 | Hard Mix = per channel `a + b >= 1` | **Matt, 2026-12-10** (accepted as proposed; still to compare with Photoshop / Affinity, T050) |
+| A3 / G5 | Hard Mix = per channel `a + b >= 1` | **Matt, 2026-12-10** (accepted as proposed; still to compare with other image-editor, T050) |
 | A4 / G5 | Darker / Lighter Color compare Lum (0.3, 0.59, 0.11) | **Matt, 2026-12-10** (as A3) |
 | G2 | inlet 0 = base, inlet 1 = blend layer | proposal |
 | G7 | W3C soft light | proposal |
@@ -23,11 +23,11 @@ Record format: date, who observed (offline Claude / live Matt), source.
 
 ## Asks to Matt
 
-Asks 1 to 4 were answered 2026-12-10: "go with your recommendations for all" (A1 yes, A2 Clamp default with Unbounded, A3 and A4 as proposed, go for Phase 0). Left for Matt: T050 (compare the unverified modes in Photoshop / Affinity) and a go for Phase 1.
+Asks 1 to 4 were answered 2026-12-10: "go with your recommendations for all" (A1 yes, A2 Clamp default with Unbounded, A3 and A4 as proposed, go for Phase 0). Left for Matt: T050 (compare the unverified modes in other image-editor) and a go for Phase 1.
 
 1. **A1** Repeat the existing modes in the menu (whole list in one menu)? Lean: yes.
 2. **A2** Clamp by default, with an Unbounded option? Lean: yes. Or float32 only, never clamp?
-3. **A3 / A4** Hard Mix and Darker/Lighter Color: accept the proposed definitions, or compare on a test pair in Photoshop / Affinity (T050)?
+3. **A3 / A4** Hard Mix and Darker/Lighter Color: accept the proposed definitions, or compare on a test pair in other image-editor (T050)?
 4. A go for Phase 1 (build), after the above.
 
 ## Expected source layout
@@ -63,7 +63,7 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 
 ## Phase 2: Live looks (Matt)
 
-- [ ] T050 Matt compares the unverified modes (Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color, Divide on black) against Photoshop or Affinity on one pair; record what he saw. Any change is a table row plus a mirror line.
+- [ ] T050 Matt compares the unverified modes (Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color, Divide on black) against another image editor on one pair; record what he saw. Any change is a table row plus a mirror line.
 - [ ] T051 Matt opens the patcher: panel, bypass, empty inlet, Unbounded headroom.
 
 ## Phase 3: Docs and preflight
@@ -87,5 +87,5 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 - 2026-12-10 (Matt: "Run cost", then opened `bench_module.maxpat`; Claude): T034. `tests/bench.sh -q tests/modules/blend/bench_blend_module_cost.py` (log `tests/logs/20261210-173316-bench.log`; first attempt hung with the module bench not open, the retry ran): the shipped patcher inside vs_render, median frame period 16.4 to 17.0 ms in all 15 cases (Overlay, Luminosity, Vivid Light, Dissolve, Overlay with bypass_gate 1, at 512 squared, 1080p and 4K), i.e. at the bench's 60 fps pace (cap 16.7 ms) and equal to the bypass case. **That is a ceiling, not a cost: the module fits in a frame, and its real cost is hidden under the pace.** The library target (2 ms for a typical module, plan.md) is therefore neither confirmed nor refuted; a resolved number needs an amplified-work measurement (bench-test-authoring convention 9), not done. Same outcome as `f_convolve` T034. No mode differs from another, as expected for a ladder that evaluates every rung.
 - 2026-12-10 (Matt: "Run preflight 2a review"): reviewed offline by Claude (fresh context, one Sonnet subagent, report pasted in the session, not saved to a file), 2026-12-10: R1 concern, R2 concern, R3 fail, R4 fail, R5 concern; advisory, Matt decides. Fails: R3 the README row carries no caveat (no unverified / not-seen-in-Max mark) while the doc says not looked at in Max, and the spec header ("Draft, not built") and this file's header ("No module code yet") are stale; R4 the helpfile references block has no pointer to `docs/f-reference/f_blend.md`, still says "16 standard modes" (9 W3C modes remain), and the Wikipedia line has no URL and omits Linear Burn / Linear Light. Concerns: R1 the digest gives no use case (the doc has one); R2 no chain pattern in the helpfile (high-pass on Linear Light), and the two bare labels "base" / "blend layer" plus "In 1" / "In 2" meaning both inlets and level dials; R5 the empty-inlet rule (helpfile and spec G10: the base unchanged; doc and spec R4: the base times In 1), plus spec text still at 27 modes (US1, US2, Success Criterion 1, G3 `range` name). Not covered: Max behavior, patcher, panel, citations' correctness. **No fixes made yet; the report predates any fixes.**
 - 2026-12-10 (Matt: "Fix all"; Claude, offline): every finding of the 2a review fixed in text. R3: README row marked `⚠ Unverified ... not seen in Max` (110 chars; launcher regenerated, 12 marked), spec and tasks headers brought to the built state; R4: helpfile references now point to `docs/f-reference/f_blend.md`, say 9 W3C modes, give the Wikipedia URL and name Linear Burn / Linear Light; R1: helpfile digest now says what it is for (high-pass on Linear Light, Divide for shading, Luminosity / Color); R2: a chain pattern added, the inlet labels reworded, and the inlet vs level-dial "In 1 / In 2" confusion explained in the helpfile; R5: empty inlet 1 = base times In 1 in the helpfile and spec G10, spec G3 names (`range_mode`, `lvl_a`, `lvl_b`, `dissolve_seed`), G4 heading, US1 / US2 / US3 / SC1 text updated to the 18-mode tests; the doc gained a Resolve / no-matte section. Preflight Part 1 9 ok, 0 RED; `test_launch`, `test_gates`, `test_blend` pass. **The review predates these fixes and was not re-run** (a second run needs a stated cost and Matt's go). Part 2b (Matt's look at the helpfile and panel) and T050 remain.
-- 2026-12-10 (Matt: "Move f_blend to stable"; Claude): folder moved with `git mv .specify/f_blend .specify/stable/f_blend`, path references updated (plan, gates, HANDOFF, doc, tests, codebox and definition comments); patcher rebuilt. Moved on Matt's go **with Part 2b (his look in Max) and T050 (Photoshop / Affinity comparison) still owed**; T072's 2a review was run and its findings fixed, not re-run. The unticked T071 / T050 / T051 stay the open items.
+- 2026-12-10 (Matt: "Move f_blend to stable"; Claude): folder moved with `git mv .specify/f_blend .specify/stable/f_blend`, path references updated (plan, gates, HANDOFF, doc, tests, codebox and definition comments); patcher rebuilt. Moved on Matt's go **with Part 2b (his look in Max) and T050 (other image-editor comparison) still owed**; T072's 2a review was run and its findings fixed, not re-run. The unticked T071 / T050 / T051 stay the open items.
 - 2026-12-10 (Matt: "Open f_blend in Max and look at the panel"; **live look by Claude, not Matt**): opened `package/help/f_blend.maxhelp` in Max 9.2 and read a screenshot. Panel: three dials (In 1 1.00, In 2 1.00, Mix 100.0), Mode menu (Overlay), Range (Clamp), Seed (0.00) and the bypass toggle all show, nothing clipped in the 190x124 embed. Helpfile: found and fixed layout faults from the 2a text fixes (the digest overflowing under the source, the inlets block wider than its column and over the patcher, References running off the window): digest shortened, `linecount` set to match, window and panel heightened. Reloaded, the left column reads cleanly; the last References line was cut at the bottom and the window was lengthened after, not reloaded. No sources loaded, so nothing was rendered: the preview is black, so this is **a layout look only: no image, mode or bypass behavior was seen**. Matt's own Part 2b look and T050 remain open; the console was not read.

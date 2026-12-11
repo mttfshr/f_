@@ -1,10 +1,10 @@
 # f_blend
 
-The blend modes Photoshop and Affinity have and Vsynth's `vs_blendmode_mixer` does not, in float32. Inlet 0 is the **base** (the backdrop, what is already in the chain), inlet 1 is the **blend layer** (what is laid on it). Pick one of 18 modes, set the two input levels (**In 1**, **In 2**, -1 to 1, the same dials as the mixer), set the layer's opacity with **Mix**, and choose whether the result is held to 0 to 1 (**Clamp**) or left alone (**Unbounded**). Use it for a high-pass layer on Linear Light or Overlay, a flat-field Divide, Luminosity or Color to move tone and hue apart, Hard Mix for a posterized mask, Dissolve for a stippled cross-fade.
+The blend modes other image editors have and Vsynth's `vs_blendmode_mixer` does not, in float32. Inlet 0 is the **base** (the backdrop, what is already in the chain), inlet 1 is the **blend layer** (what is laid on it). Pick one of 18 modes, set the two input levels (**In 1**, **In 2**, -1 to 1, the same dials as the mixer), set the layer's opacity with **Mix**, and choose whether the result is held to 0 to 1 (**Clamp**) or left alone (**Unbounded**). Use it for a high-pass layer on Linear Light or Overlay, a flat-field Divide, Luminosity or Color to move tone and hue apart, Hard Mix for a posterized mask, Dissolve for a stippled cross-fade.
 
 **What is not here, on purpose (Matt, 2026-12-10):** every mode `vs_blendmode_mixer` already offers: add (Linear Dodge), subtract, absdiff (Difference), mult (Multiply), screen, exclude (Exclusion), max (Lighten), min (Darken), avg, alpha, negate, mod. Use the mixer for those. Overlay, Soft / Hard Light, Color Dodge and Color Burn are in `f_blend` although jit.fx `co.*` has them, because the mixer does not.
 
-Written 2026-12-10 (Claude, offline) from `src/f_blend/{definition.py,codebox_blend.gen}`, `.specify/stable/f_blend/` and the bench logs under "Status". **Not looked at in Max** (Matt's panel look and his Photoshop / Affinity comparison are open). Ports are counted from 0.
+Written 2026-12-10 (Claude, offline) from `src/f_blend/{definition.py,codebox_blend.gen}`, `.specify/stable/f_blend/` and the bench logs under "Status". **Not looked at in Max** (Matt's panel look and his other image-editor comparison are open). Ports are counted from 0.
 
 ## Inputs and outputs
 
@@ -24,7 +24,7 @@ R, G and B are blended each on their own except where a mode says whole pixel; a
 | In 2 | -1 to 1, default 1 | the same for the blend layer (message `in2`) |
 | Mix | 0 to 100, default 100 | opacity of the blend layer in percent: 0 is the base, 100 the full mode result. In **Dissolve** it is the share of pixels taken from the blend layer |
 | Mode | 18 entries, default Overlay | see the table below |
-| Range | Clamp, Unbounded | Clamp holds the result to 0..1 (Photoshop's behavior). Unbounded does not clamp: Linear Light above 1 and Linear Burn below 0 survive, Divide by black becomes very large (a divisor is floored at 1e-6) |
+| Range | Clamp, Unbounded | Clamp holds the result to 0..1 (the usual behavior). Unbounded does not clamp: Linear Light above 1 and Linear Burn below 0 survive, Divide by black becomes very large (a divisor is floored at 1e-6) |
 | Seed | 0 to 100 | Dissolve only: re-rolls the pattern |
 | Bypass | | the unscaled base on the outlet |
 
@@ -36,19 +36,19 @@ Control messages: `in1`, `in2`, `mix`, `mode` (0 to 17, the menu order), `range_
 
 | # | Mode | Result | Source |
 |---|---|---|---|
-| 0 | Dissolve | b at the pixels where a fixed hash is below Mix, else a; no other mixing | Photoshop behavior; no published formula |
+| 0 | Dissolve | b at the pixels where a fixed hash is below Mix, else a; no other mixing | common editor behavior; no published formula |
 | 1 | Color Burn | a = 1: 1; b = 0: 0; else 1 - min(1, (1 - a) / b) | W3C |
 | 2 | Linear Burn | a + b - 1 | Wikipedia prose |
-| 3 | Darker Color | the whole pixel with the lower luma; tie: a | Photoshop behavior, **unverified** |
+| 3 | Darker Color | the whole pixel with the lower luma; tie: a | common editor behavior, **unverified** |
 | 4 | Color Dodge | a = 0: 0; b = 1: 1; else min(1, a / (1 - b)) | W3C |
 | 5 | Lighter Color | the whole pixel with the higher luma; tie: a | as 3, **unverified** |
 | 6 | Overlay | a <= 0.5: 2ab; else 1 - 2(1 - a)(1 - b) | W3C |
-| 7 | Soft Light | W3C form (a smooth variant; Photoshop's own differs slightly) | W3C |
+| 7 | Soft Light | W3C form (a smooth variant; an editor's own differs slightly) | W3C |
 | 8 | Hard Light | b <= 0.5: 2ab; else 1 - 2(1 - a)(1 - b) | W3C |
 | 9 | Vivid Light | b <= 0.5: burn by 2b, 1 - (1 - a) / 2b; else dodge, a / (2(1 - b)) | derived from Wikipedia prose |
 | 10 | Linear Light | a + 2b - 1 | Wikipedia prose |
-| 11 | Pin Light | b <= 0.5: min(a, 2b); else max(a, 2b - 1) | memory of Photoshop, **unverified** |
-| 12 | Hard Mix | 1 where a + b >= 1, else 0 (per channel) | memory of Photoshop (older definition), **unverified** |
+| 11 | Pin Light | b <= 0.5: min(a, 2b); else max(a, 2b - 1) | memory of common editors, **unverified** |
+| 12 | Hard Mix | 1 where a + b >= 1, else 0 (per channel) | memory of common editors (older definition), **unverified** |
 | 13 | Divide | a / b; b = 0 reads as white in Clamp | Wikipedia prose |
 | 14 to 17 | Hue, Saturation, Color, Luminosity | SetLum / SetSat on a luma split (weights 0.3, 0.59, 0.11), ClipColor keeps the result in gamut | W3C |
 
@@ -62,9 +62,9 @@ Dissolve: `hash = fract(sin(x * 127.1 + y * 311.7 + seed * 17) * 43758.5453)` on
 
 ## Notes and limits
 
-- **Unverified against Adobe:** Pin Light, Hard Mix, Darker Color and Lighter Color are from memory of Photoshop's definitions (Hard Mix has an older sum-threshold and a newer vivid-light-threshold form; Darker / Lighter Color may compare channel sums). Check on a test pair before relying on them (`.specify/stable/f_blend/tasks.md` T050). The W3C formulas were read from a summarizing fetch, not verbatim.
+- **Unverified against another editor:** Pin Light, Hard Mix, Darker Color and Lighter Color are from memory of common editors' definitions (Hard Mix has an older sum-threshold and a newer vivid-light-threshold form; Darker / Lighter Color may compare channel sums). Check on a test pair before relying on them (`.specify/stable/f_blend/tasks.md` T050). The W3C formulas were read from a summarizing fetch, not verbatim.
 - A downstream `@type char` module clips the float32 headroom (and the mixer is `@type char`); Unbounded only helps if the next stages are float32.
-- Soft Light is the W3C variant, not Photoshop's.
+- Soft Light is the W3C variant, not the usual.
 - Premultiplied or alpha-aware compositing, masks and per-band blending are not here (band-split-then-blend goes with the cross-synthesis specs).
 
 ## Compared with other tools
@@ -76,11 +76,11 @@ DaVinci Resolve's Edit-page Composite dropdown (read off Matt's screenshots, 202
 - Mirror: `tests/modules/blend/` `test_blend.py` 12/12 (offline, Claude, 2026-12-10, after the revision; the scalar W3C port in it was written from the summary).
 - Bench (live, Claude): the 27-mode version passed 4/4 on 2026-12-10 (`tests/logs/20261210-154242-bench.log`, worst error 9.2e-7). The revised 18-mode codebox with level dials: `bench_blend.py` 5/5 (live, Claude, 2026-12-10, `tests/logs/20261210-172732-bench.log`, worst error 1.3e-5), contract bench 2/2.
 - Cost (live, Claude, 2026-12-10, `bench_blend_module_cost.py`, `tests/logs/20261210-173316-bench.log`): the shipped patcher holds the bench's 60 fps pace at 512 squared, 1080p and 4K (median 16.4 to 17.0 ms in every case, bypass included), so the cost is under one frame but not resolved; no mode costs more than another. The 2 ms library target is not confirmed.
-- Not done: Matt's panel look; Matt's Photoshop / Affinity comparison.
+- Not done: Matt's panel look; Matt's other image-editor comparison.
 
 ## References
 
 - W3C, "Compositing and Blending Level 1" (Candidate Recommendation Draft, 21 March 2024), sections 10.1 and 10.2: the separable formulas, Lum, ClipColor, SetLum, Sat, SetSat and the four non-separable modes. Algorithm used directly. https://www.w3.org/TR/compositing-1/
 - Wikipedia, "Blend modes": prose for Linear Burn, Linear Light, Vivid Light and Divide. https://en.wikipedia.org/wiki/Blend_modes
-- Pin Light, Hard Mix, Darker / Lighter Color and Dissolve: Photoshop's behavior as remembered by the author; no source read.
+- Pin Light, Hard Mix, Darker / Lighter Color and Dissolve: the usual behavior as remembered by the author; no source read.
 - The sin hash is the library's own idiom (`jit-gen-codebox` skill).

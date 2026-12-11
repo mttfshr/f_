@@ -69,7 +69,7 @@
 						270,
 						56
 					],
-					"text": "Photoshop-style blend modes the Vsynth mixer lacks, in float32.",
+					"text": "Image-editor-style blend modes the Vsynth mixer lacks, in float32.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -129,7 +129,7 @@
 						270,
 						400
 					],
-					"text": "Inlets and outlets\n\nInlet 0: the base picture, what is already in the chain.\nInlet 1: the blend layer, laid on the base. Nothing connected: the base comes out, times the In 1 dial.\nOutlet 0: the blended picture (float32).\n\nDials (not the inlets): In 1 and In 2 are level dials, -1 to 1, on the base and the blend layer, as on the Vsynth blend mode mixer. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer.\n\nUse it for: sharpening, a high-pass of a picture laid back on that picture with Linear Light; shading correction with Divide; tone and hue apart with Luminosity or Color.\n\nChain: base into inlet 0, the layer into inlet 1. The 18 modes are the ones the mixer lacks (use the mixer for add, subtract, multiply, screen, min, max, difference). Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules.\n\nNot yet seen in Max. Not yet checked against Photoshop: Pin Light, Hard Mix, Darker / Lighter Color, Vivid Light, Dissolve; Soft Light is the W3C form.",
+					"text": "Inlets and outlets\n\nInlet 0: the base picture, what is already in the chain.\nInlet 1: the blend layer, laid on the base. Nothing connected: the base comes out, times the In 1 dial.\nOutlet 0: the blended picture (float32).\n\nDials (not the inlets): In 1 and In 2 are level dials, -1 to 1, on the base and the blend layer, as on the Vsynth blend mode mixer. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer.\n\nUse it for: sharpening, a high-pass of a picture laid back on that picture with Linear Light; shading correction with Divide; tone and hue apart with Luminosity or Color.\n\nChain: base into inlet 0, the layer into inlet 1. The 18 modes are the ones the mixer lacks (use the mixer for add, subtract, multiply, screen, min, max, difference). Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules.\n\nNot yet seen in Max. Not yet checked against another image editor: Pin Light, Hard Mix, Darker / Lighter Color, Vivid Light, Dissolve; Soft Light is the W3C form.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -158,7 +158,7 @@
 						270,
 						250
 					],
-					"text": "References\n\nFull notes: docs/f-reference/f_blend.md\n\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (Color Burn / Dodge, Overlay, Soft / Hard Light, Hue, Saturation, Color, Luminosity; used directly)\nhttps://www.w3.org/TR/compositing-1/\n\nWikipedia, Blend modes (Linear Burn, Linear Light, Vivid Light, Divide)\nhttps://en.wikipedia.org/wiki/Blend_modes\n\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: Photoshop behavior from memory, no outside source.",
+					"text": "References\n\nFull notes: docs/f-reference/f_blend.md\n\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (Color Burn / Dodge, Overlay, Soft / Hard Light, Hue, Saturation, Color, Luminosity; used directly)\nhttps://www.w3.org/TR/compositing-1/\n\nWikipedia, Blend modes (Linear Burn, Linear Light, Vivid Light, Divide)\nhttps://en.wikipedia.org/wiki/Blend_modes\n\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: common editor behavior from memory, no outside source.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
