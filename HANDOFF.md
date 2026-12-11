@@ -17,7 +17,7 @@
 
 Closed work is recorded in each module's `tasks.md`; decisions and candidates are in `plan.md` and `gates.md`.
 
-**Known failures, not mine (per earlier records, not rerun):** `tests/build/test_layout.py` (`f_vf_erode` overlap pair); `test_build_multistage` ("enc follows the render size", `f_vf_fluid`); `test_benchdeps` (two unregistered benches); contract bench 0/2 on `f_a_decorrelate` and `f_a_purr`; `f_util_vary_row` unrouted tokens (Matt: leave). An old `git stash` (WIP on `e2ca2a4`) stays; Matt said keep it.
+**Known failures, not mine (per earlier records, not rerun):** `tests/build/test_layout.py` (`f_vf_erode` overlap pair); `test_build_multistage` ("enc follows the render size", `f_vf_fluid`); `test_benchdeps` (two unregistered benches); contract bench 0/2 on `f_a_decorrelate` and `f_a_purr`; `f_util_vary_row` unrouted tokens (Matt: leave). `tests/build/test_drift.py` fails on `f_search` (patcher from checkpoint `573e564` has no `src/f_search/definition.py`; seen by Claude offline 2026-12-10, `tests/logs/20261209-205003-offline.log`; not f_convolve's). An old `git stash` (WIP on `e2ca2a4`) stays; Matt said keep it.
 
 **Findings to keep (jit.gl.pix):** a Param named `shape` never received its value; `vec(vec3, scalar)` does not build a vec4 (take components); per-component `switch` / `zap` calls tipped the GL3 capture budget where plain arithmetic did not; a live Int parameter spans 256 values; the contract bench leaves controls at 37% of range before its bypass click; a Max launched before a package file existed cannot find it. Matt, 2026-11-14: `f_vf_erode` has a significant learning curve (a candidate for its helpfile or a recipe).
 
