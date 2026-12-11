@@ -69,7 +69,7 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 ## Phase 3: Docs and preflight
 
 - [x] T070 `docs/f-reference/f_blend.md`, `module-inventory.md` rows (I/O, bypass table); state which formulas are W3C and which unverified; add the `docs/INDEX.md` line.
-- [ ] T071 Helpfile via `f-helpfile` skill; Matt looks.
+- [ ] T071 Helpfile via `f-helpfile` skill; written 2026-12-10, layout looked at by Claude only; Matt's look open (same as T051).
 - [x] T072 Preflight Part 1 (`module-preflight`); `tests/build/test_gates.py` with Matt's go.
 - [x] T073 Preflight Part 2 (Matt); then his go to move to `.specify/stable/f_blend/`.
 
