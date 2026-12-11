@@ -29,7 +29,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 
 ### Answered (kept for the record; see tasks.md)
 
-- **A1 (reversed by R4)** Does the menu also repeat the modes that already exist (multiply, screen, overlay, soft/hard light, dodge, burn, darken, lighten, difference, exclusion, subtract)? Claude's lean: yes, the whole image editors list in one menu. **Superseded: R4 answered no and removed them.** The G4 table below is the original 27-row version; read it with R4 applied (18 modes, the mirror's `MODES` is the list).
+- **A1 (reversed by R4)** Does the menu also repeat the modes that already exist (multiply, screen, overlay, soft/hard light, dodge, burn, darken, lighten, difference, exclusion, subtract)? Claude's lean: yes, the whole image editors list in one menu. **Superseded: R4 answered no and removed them.** The G4 table below has been rewritten to the 18 modes as built.
 - **A2** Output range: Clamp (default) or Unbounded. See G6.
 - **A3** Hard Mix definition. See G5.
 - **A4** Darker / Lighter Color weights. See G5.
@@ -40,37 +40,28 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 - **G2 Roles and convention.** Inlet 0 = base (backdrop, W3C `Cb`, the signal already in the chain). Inlet 1 = blend layer (W3C `Cs`, the usual "top"). Formulas below use `a` = base, `b` = blend layer, per color channel unless marked whole-pixel. Outlet 0 = result.
 - **G3 Controls** (Param names; none called `mix`, which breaks a gen Param):
   `mode` (menu, G4), `mix_pct` (0 to 100, default 100; the layer's opacity: result = `mix(a, B(a,b), mix_pct/100)`), `range_mode` (menu Clamp / Unbounded, A2; panel label Range), `lvl_a` / `lvl_b` (-1 to 1, default 1, messages `in1` / `in2`, R4), `dissolve_seed` (Dissolve only; panel label Seed), `bypass` (+ `bypass_gate` internal), `width` / `height` internal, as `f_crossover`.
-- **G4 Mode menu** (the ORIGINAL 27-entry table; R4 removed 9 of them, leaving 18, see R4 and the mirror's `MODES`; separators are panel grouping only):
+- **G4 Mode menu** (18 entries, menu order and mode numbers as built, 2026-12-10 after R4; the 27-row table this replaced is in git history, commit before the 'fix second 2a review' one; separators are panel grouping only):
 
 | # | Mode | B(a, b), per channel | Source |
 |---|---|---|---|
-| 0 | Normal (existing) | b | W3C |
-| 1 | Dissolve | whole pixel: b where `hash(uv, seed) < m`, else a, with m = `mix_pct`/100; the usual mix is NOT applied | common editor behavior (wiki prose), no formula published |
-| 2 | Darken (existing) | min(a, b) | W3C |
-| 3 | Multiply (existing) | a·b | W3C |
-| 4 | Color Burn (existing) | a = 1 → 1; b = 0 → 0; else 1 − min(1, (1−a)/b) | W3C |
-| 5 | Linear Burn | a + b − 1 | wiki prose (a and b summed, minus 1) |
-| 6 | Darker Color | whole pixel: the one with lower Lum (A4); tie → a | common editor behavior; not on wiki, not W3C |
-| 7 | Lighten (existing) | max(a, b) | W3C |
-| 8 | Screen (existing) | 1 − (1−a)(1−b) | W3C |
-| 9 | Color Dodge (existing) | a = 0 → 0; b = 1 → 1; else min(1, a/(1−b)) | W3C |
-| 10 | Linear Dodge (Add) (existing as `add`) | a + b | wiki prose |
-| 11 | Lighter Color | whole pixel: the one with higher Lum; tie → a | as 6 |
-| 12 | Overlay (existing) | HardLight(b, a): a ≤ 0.5 → 2ab, else 1 − 2(1−a)(1−b) | W3C (overlay = hard-light with args swapped), wiki agrees |
-| 13 | Soft Light (existing) | b ≤ 0.5: a − (1−2b)·a·(1−a); else a + (2b−1)(D(a) − a); D(a) = ((16a−12)a+4)a for a ≤ 0.25, else sqrt(a) | W3C (differs slightly from an editor's own, G7) |
-| 14 | Hard Light (existing) | b ≤ 0.5 → 2ab; else 1 − 2(1−a)(1−b) (= Multiply(a, 2b) / Screen(a, 2b−1)) | W3C |
-| 15 | Vivid Light | b ≤ 0.5: 1 − (1−a)/(2b) (burn with 2b); b > 0.5: a/(2(1−b)) (dodge with 2b−1 on the inverted divisor); divisors floored at `eps` (G5) | wiki prose only (dodge/burn split on b); the formula is derived |
-| 16 | Linear Light | a + 2b − 1 | wiki prose |
-| 17 | Pin Light | b ≤ 0.5: min(a, 2b); else max(a, 2b − 1) | not on wiki or W3C; from memory (image editors definition), **unverified** |
-| 18 | Hard Mix | G5 / A3 | **unverified** |
-| 19 | Difference (existing) | abs(a − b) | W3C |
-| 20 | Exclusion (existing) | a + b − 2ab | W3C |
-| 21 | Subtract (existing) | a − b | wiki's two statements conflict (G5); image editors: base minus blend |
-| 22 | Divide | a / max(b, eps); b = 0 reads as white in Clamp (G5) | wiki prose (a divided by b; black yields white) |
-| 23 | Hue | whole pixel: SetLum(SetSat(b, Sat(a)), Lum(a)) | W3C |
-| 24 | Saturation | SetLum(SetSat(a, Sat(b)), Lum(a)) | W3C |
-| 25 | Color | SetLum(b, Lum(a)) | W3C |
-| 26 | Luminosity | SetLum(a, Lum(b)) | W3C |
+| 0 | Dissolve | whole pixel: b where `hash(uv, seed) < m`, else a, with m = `mix_pct`/100; the usual mix is NOT applied | common editor behavior (wiki prose), no formula published |
+| 1 | Color Burn | a = 1 → 1; b = 0 → 0; else 1 − min(1, (1−a)/b) | W3C |
+| 2 | Linear Burn | a + b − 1 | wiki prose (a and b summed, minus 1) |
+| 3 | Darker Color | whole pixel: the one with lower Lum (A4); tie → a | common editor behavior; not on wiki, not W3C |
+| 4 | Color Dodge | a = 0 → 0; b = 1 → 1; else min(1, a/(1−b)) | W3C |
+| 5 | Lighter Color | whole pixel: the one with higher Lum; tie → a | as 3 |
+| 6 | Overlay | HardLight(b, a): a ≤ 0.5 → 2ab, else 1 − 2(1−a)(1−b) | W3C (overlay = hard-light with args swapped), wiki agrees |
+| 7 | Soft Light | b ≤ 0.5: a − (1−2b)·a·(1−a); else a + (2b−1)(D(a) − a); D(a) = ((16a−12)a+4)a for a ≤ 0.25, else sqrt(a) | W3C (differs slightly from an editor's own, G7) |
+| 8 | Hard Light | b ≤ 0.5 → 2ab; else 1 − 2(1−a)(1−b) (= Multiply(a, 2b) / Screen(a, 2b−1)) | W3C |
+| 9 | Vivid Light | b ≤ 0.5: 1 − (1−a)/(2b) (burn with 2b); b > 0.5: a/(2(1−b)) (dodge with 2b−1 on the inverted divisor); divisors floored at `eps` (G5) | wiki prose only (dodge/burn split on b); the formula is derived |
+| 10 | Linear Light | a + 2b − 1 | wiki prose |
+| 11 | Pin Light | b ≤ 0.5: min(a, 2b); else max(a, 2b − 1) | not on wiki or W3C; from memory (image editors definition), **unverified** |
+| 12 | Hard Mix | G5 / A3 | **unverified** |
+| 13 | Divide | a / max(b, eps); b = 0 reads as white in Clamp (G5) | wiki prose (a divided by b; black yields white) |
+| 14 | Hue | whole pixel: SetLum(SetSat(b, Sat(a)), Lum(a)) | W3C |
+| 15 | Saturation | SetLum(SetSat(a, Sat(b)), Lum(a)) | W3C |
+| 16 | Color | SetLum(b, Lum(a)) | W3C |
+| 17 | Luminosity | SetLum(a, Lum(b)) | W3C |
 
   Not in the menu (R4): everything `vs_blendmode_mixer` has: add, sub, absdiff, mult, avg, exclude, screen, alpha, max, min, negate, mod.
 - **G5 Edge rules (all proposals).**
@@ -136,7 +127,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 
 ## Success Criteria
 
-1. The 9 W3C modes in the menu equal the spec pseudocode port in the mirror test; the other 9 pass their hand values and identities; the unverified ones (Pin Light, Hard Mix, Darker/Lighter Color, Vivid Light, Divide edge) are labeled unverified in the doc until Matt compares with another image editor.
+1. The 9 W3C modes in the menu equal the spec pseudocode port in the mirror test; the other 9 pass their hand values and identities; the unverified ones (Pin Light, Hard Mix, Darker/Lighter Color from memory; Vivid Light from Wikipedia prose only; Dissolve with no published formula) are labeled unverified in the doc until Matt compares with another image editor.
 2. GPU matches mirror for all modes (bench log path recorded).
 3. Clamp vs Unbounded behave per US3.
 4. Cost reported with log path.

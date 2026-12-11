@@ -13,7 +13,7 @@
 			100.0,
 			40.0,
 			871.0,
-			990.0
+			1010.0
 		],
 		"gridonopen": 2,
 		"toolbarvisible": 0,
@@ -129,7 +129,7 @@
 						270,
 						440
 					],
-					"text": "Inlets and outlets\n\nInlet 0: the base picture, what is already in the chain.\nInlet 1: the blend layer, laid on the base. Nothing connected: the base comes out, times the In 1 dial.\nOutlet 0: the blended picture (float32).\n\nDials (not the inlets): In 1 and In 2 are level dials, -1 to 1, on the base and the blend layer, as on the Vsynth blend mode mixer. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer.\n\nUse it for: sharpening, a high-pass of a picture laid back on that picture with Linear Light; shading correction with Divide; tone and hue apart with Luminosity or Color.\n\nChain: the picture into inlet 0 and, for sharpening, a high-pass of that same picture (the picture minus a blurred copy, made upstream) into inlet 1 with mode Linear Light. The 18 modes are the ones the mixer lacks (use the mixer for add, subtract, multiply, screen, min, max, difference). Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules.\n\nNot yet seen in Max. Not yet checked against another image editor: Pin Light, Hard Mix, Darker / Lighter Color (from memory, no source), Vivid Light (Wikipedia prose only) and Dissolve (no published formula). Soft Light is the W3C form.",
+					"text": "Inlets and outlets\n\nInlet 0: the base picture, what is already in the chain.\nInlet 1: the blend layer, laid on the base. Nothing connected: the base comes out, times the In 1 dial.\nOutlet 0: the blended picture (float32).\n\nDials (not the inlets): In 1 and In 2 are level dials, -1 to 1, on the base and the blend layer, as on the Vsynth blend mode mixer. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer.\n\nUse it for: sharpening, a high-pass of a picture laid back on that picture with Linear Light; shading correction with Divide; tone and hue apart with Luminosity or Color.\n\nChain: the picture into inlet 0 and, for sharpening, a high-pass of that same picture (the picture minus a blurred copy, made upstream) into inlet 1 with mode Linear Light. For Divide, the flat-field picture goes into inlet 1; for Luminosity or Color, the picture whose tone or hue you want. The mixer has add, subtract, multiply, screen, min, max, difference. Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules.\n\nSeen in Max for layout only (no image run). Not yet checked against another image editor: Pin Light, Hard Mix, Darker / Lighter Color (from memory, no source), Vivid Light (Wikipedia prose only) and Dissolve (no published formula). Soft Light is the W3C form.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -154,18 +154,18 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						788,
+						815,
 						270,
 						190
 					],
-					"text": "References\n\nFull notes: docs/f-reference/f_blend.md\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (Color Burn / Dodge, Overlay, Soft / Hard Light, Hue, Saturation, Color, Luminosity; used directly)\nhttps://www.w3.org/TR/compositing-1/\nWikipedia, Blend modes (Linear Burn, Linear Light, Vivid Light, Divide)\nhttps://en.wikipedia.org/wiki/Blend_modes\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: from memory, no outside source.",
+					"text": "References\n\nFull notes: docs/f-reference/f_blend.md\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (used directly)\nhttps://www.w3.org/TR/compositing-1/\nWikipedia, Blend modes (Linear Burn, Linear Light, Vivid Light, Divide)\nhttps://en.wikipedia.org/wiki/Blend_modes\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: from memory, no outside source.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
 					"fontsize": 12.0,
-					"linecount": 15
+					"linecount": 12
 				}
 			},
 			{
@@ -178,7 +178,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						995.0
+						1015.0
 					]
 				}
 			},

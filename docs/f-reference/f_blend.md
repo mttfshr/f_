@@ -4,7 +4,7 @@ The blend modes other image editors have and Vsynth's `vs_blendmode_mixer` does 
 
 **What is not here, on purpose (Matt, 2026-12-10):** every mode `vs_blendmode_mixer` already offers: add (Linear Dodge), subtract, absdiff (Difference), mult (Multiply), screen, exclude (Exclusion), max (Lighten), min (Darken), avg, alpha, negate, mod. Use the mixer for those. Overlay, Soft / Hard Light, Color Dodge and Color Burn are in `f_blend` although jit.fx `co.*` has them, because the mixer does not.
 
-Written 2026-12-10 (Claude, offline) from `src/f_blend/{definition.py,codebox_blend.gen}`, `.specify/stable/f_blend/` and the bench logs under "Status". **Not looked at in Max** (Matt's panel look and his other image-editor comparison are open). Ports are counted from 0.
+Written 2026-12-10 (Claude, offline) from `src/f_blend/{definition.py,codebox_blend.gen}`, `.specify/stable/f_blend/` and the bench logs under "Status". **Looked at in Max for layout only, by Claude (no image run, 2026-12-10); behavior not seen** (Matt's panel look and his other image-editor comparison are open). Ports are counted from 0.
 
 ## Inputs and outputs
 
