@@ -3,6 +3,13 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit b170fa1).
 
 
+## 2026-12-10: f_phasemag built, documented, pushed
+
+- **Done:** Phase 1 specified (Matt: global and Hann variants, tiles dropped, mixer shape; asks A1 to A5 answered as recommended), mirror `module()` and `gain` default 1 (T031), DFT template copy and the min, swap and out codeboxes (T030, T032), definition and patcher (T033), `bench_phasemag.py` (T034), bench 9/9 and contract 2/2 (T040), cost record (T041), demo patch, reference doc and inventory rows, helpfile with chain notes, `presentation_width` 191, preflight text review, README caveat.
+- **Findings:** swap reads as the phase donor on the GPU (correlation 0.78 with B, 0.05 with A); exact cancellation of opposite phases is not reproduced (`probe_cancel.py`); f_convolve's cost bench limit (at the cap) applies again.
+- **Not verified:** nothing opened in Max; `tests/build/test_gates.py` and the offline test files (launch, render_dim, layout, benchdeps) not run this session; panel height 150 is a guess.
+- **Open, Matt's:** the live looks T050, T051, defaults (Window, Range), helpfile look (2b), removing the README caveat afterward. Tripwires are in `G-cross-synth` and `G-menu`.
+
 ## 2026-11-27: pattern-generator, phenomena, media-artifact and axes notes, docs only (commits ebf7870, 395a1c0, 1d9a589, and this session's)
 
 - **Discussed with Matt:** what could sit near `f_ks` as a demo-source generator; then optics, media artifacts and a lens of eight axes, always as prompts, never rules. Matt's taste (saved to memory): avoid effects that look like ready-made Instagram filters.
