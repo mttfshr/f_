@@ -1,6 +1,6 @@
 # Territory map (draft, 2026-12-11)
 
-A first draft of what the library is for, written as questions for Matt, not conclusions. Status: 🔵 framing note. It feeds the class learning path (`.specify/plan.md` "Goals"), which is deliberately not written yet.
+A first draft of what the library is for, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): f_ is his open-ended exploration of video synthesis and image generation concepts. It is not a product with a core to defend, so breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. It feeds the class learning path (`.specify/plan.md` "Goals"), which is deliberately not written yet.
 
 ## How this was made (sourcing)
 
@@ -13,7 +13,7 @@ A first draft of what the library is for, written as questions for Matt, not con
 - **Producer/consumer:** shape the field at the producer layer, keep the consumer fixed. Consumers differ by accumulation operator: "the field is the shape, the consumer is the character" (`library-characteristics.md`).
 - **Solvers, not filters:** pattern generators (`f_ks`, `f_cgl`, `f_wc`, `f_nematic`, `f_chladni`) are systems that run, not looks applied to a frame. Warps bend space and do not generate color.
 - **Structure as a signal:** the vecfield and tensor types let one module's output steer another's (type contracts: vecfield RG=XY, 0.5=zero; tensor Jxx/Jxy/Jyy plus packed form; scalar).
-- **Digest finding:** no document says in one sentence what the library is *for* or who it is *for*. All docs are developer-facing (S13 and every digest). **(Q1 below.)**
+- **Digest finding:** no document states the library's purpose in one sentence, and all docs are developer-facing (S13 and every digest). Matt's answer (above) is now the working statement: open-ended exploration. The thesis in this section is what the exploration has converged on so far, not a charter.
 
 ## 2. The gap it fills (from `vsynth_gaps.md`, stale in parts)
 
@@ -40,20 +40,17 @@ The note names missing axes (scale; rhythm/event structure; legibility to a perf
 | Adapters/readers | `f_singularities`, `vf_split`, `vf_stamp` | Fields to events |
 | Utility/audio | `f_lfo`, `f_util_*`, `f_texrouter`, `f_a_*` | Support; audio cannot join the texture chain |
 
-## 5. The taste filter (`media_artifacts_map.md`, Matt 2026-11-27)
+## 5. Sensibility, not a gate (`media_artifacts_map.md`, Matt 2026-11-27)
 
-Stated: avoid ready-made "Instagram filter" looks (tape hiss, scanlines, VHS bars). **Inferred by Claude, not stated by Matt:** the working criterion is "acts as a system (content- or state-dependent), not an overlay". Related statements gathered from digests: general tools over one-offs; curated regime menus over equation entry; print is "a vocabulary, not the goal"; "emulate the consequence, not the mechanism"; continuous distance fields, never grid-quantized; color and flash controls belong downstream of generators.
+Matt, 2026-12-11: this is only a sensibility about looks he has seen a lot of and finds a little cliche (tape hiss, scanlines, VHS bars). It is not a filter that admits or rejects modules, and this map should not use it as one. My earlier "system, not overlay" criterion was Claude's inference and is withdrawn as a rule; axis 8 stays as a descriptive axis only. Related statements gathered from digests: general tools over one-offs; curated regime menus over equation entry; print is "a vocabulary, not the goal"; "emulate the consequence, not the mechanism"; continuous distance fields, never grid-quantized; color and flash controls belong downstream of generators.
 
-## 6. Tensions the sources leave open
+## 6. Open questions the sources leave
 
-1. **Taste filter vs medium modules.** `f_halftone`, `f_engrave`, `f_separate` are justified as vocabulary for screens, and `f_vf_erode` is a solver, but `f_lens`, `f_grain` and `f_stipple` read closer to stock looks (**inferred**).
-2. **Engineering axes vs phenomenon axes.** Producer/consumer and type contracts are how modules connect. The eight axes are how phenomena differ. Placements are arguable and Claude-synthesized.
-3. **Breadth vs core.** The "interesting contribution" is fields plus consumers; the inventory is much wider (color, audio, print, utilities, readers).
-4. **Emergent-solver identity vs the audio branch.** Audio modules are built; per the docs nothing has been heard in Max.
-5. **Beginner access.** Vecfield and tensor modules need a producer upstream and render nothing alone. No doc names a first chain or an entry path.
-6. **Mod-texture convention** (`P-mod-textures`, `named_mod_textures.md`) is unresolved and cited everywhere.
-7. **Open scope forks:** `f_weave` identity (`G-weave-scope`), mode-vs-sibling choices (Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets).
-8. **Field vs object** as a ninth axis.
+1. **Engineering axes vs phenomenon axes.** Producer/consumer and type contracts are how modules connect. The eight axes are how phenomena differ. Placements are arguable and Claude-synthesized.
+2. **Beginner access.** Vecfield and tensor modules need a producer upstream and render nothing alone. No doc names a first chain or an entry path, so a class needs a chosen route through a wide library. Audio modules are built; per the docs nothing has been heard in Max.
+3. **Mod-texture convention** (`P-mod-textures`, `named_mod_textures.md`) is unresolved and cited everywhere.
+4. **Open scope forks:** `f_weave` identity (`G-weave-scope`), mode-vs-sibling choices (Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets).
+5. **Field vs object** as a ninth axis.
 
 ## 7. Reliability of the sources (per digests, not verified)
 
@@ -69,11 +66,8 @@ Modules likely to render something alone or with one patch cord, per digests: `f
 
 ## Asks for Matt
 
-1. **One sentence.** Finish this: "f_ is for ___ , for people who ___." Q1 above has no answer in any doc.
-2. **Core vs breadth.** Is the core "fields and their consumers plus emergent solvers", with color, print, audio and utilities as support? Or is the library meant to read as one whole?
-3. **Print and medium modules.** Do `f_halftone`, `f_engrave`, `f_separate`, and the shipped looks (`f_lens`, `f_grain`, `f_stipple`) pass the taste filter, or are they exceptions to name?
-4. **Taste criterion.** Is "system, not overlay" the right wording of your filter? Correct it if not.
-5. **Axes.** Add field vs object as a ninth axis? Add scale, rhythm and legibility to a performer?
-6. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Nothing in the repo picks them.
-7. **Audio.** In scope for the class and for the map, or set aside until heard in Max?
-8. **Stale docs.** Should the fixes in section 7 be queued, or left until the class path needs them?
+1. **Purpose sentence.** Is "open-ended exploration of video synthesis and image generation concepts" the line to use in the map and for the class, or do you want it phrased differently?
+2. **Axes.** Add field vs object as a ninth axis? Add scale, rhythm and legibility to a performer?
+3. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Nothing in the repo picks them.
+4. **Audio.** Include it in the class, or leave it out until it has been heard in Max?
+5. **Stale docs.** Should the fixes in section 7 be queued, or left until the class path needs them?
