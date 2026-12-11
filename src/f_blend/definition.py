@@ -1,10 +1,11 @@
 """
 f_blend -- definition.py
 
-Photoshop / Affinity blend modes of two textures, float32, one pass: inlet 0 the base, inlet 1 the blend layer, a 27-entry
-`mode` menu, `mix_pct` as the layer's opacity, `range` Clamp or Unbounded. Spec, plan, tasks: .specify/f_blend/.
-Mirror: tests/modules/blend/blend_mirror.py (Phase 0, 11/11). Formulas: W3C Compositing and Blending Level 1 for the 16 W3C
-modes; the others are spec table G4 (Pin Light, Hard Mix, Darker / Lighter Color unverified against Adobe).
+The blend modes Photoshop / Affinity have and vs_blendmode_mixer lacks (18; the mixer's own add, sub, absdiff, mult, avg, exclude,
+screen, alpha, max, min, negate, mod are NOT repeated, Matt 2026-12-10), float32, one pass: inlet 0 the base, inlet 1 the blend layer,
+the mixer's In 1 / In 2 level dials (-1 to 1), `mode` menu, `mix_pct` as the layer's opacity, `range` Clamp or Unbounded. Spec, plan, tasks: .specify/f_blend/.
+Mirror: tests/modules/blend/blend_mirror.py (Phase 0). Formulas: W3C Compositing and Blending Level 1 for Color Burn / Dodge, Overlay, Soft / Hard
+Light and the four HSL modes; the others are spec table G4 (Pin Light, Hard Mix, Darker / Lighter Color unverified against Adobe).
 
 One pix (`@adapt 0 @type float32`, sized by `render_dim`), driving_inlet: in1 the base, in2 the blend layer, each with its own
 vs_inState (src_blend = 1 when inlet 1 is connected; nothing connected gives the base). Bypass is the codebox Param
@@ -15,10 +16,10 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 
 MODES = [
-    "Normal", "Dissolve", "Darken", "Multiply", "Color Burn", "Linear Burn", "Darker Color",
-    "Lighten", "Screen", "Color Dodge", "Linear Dodge (Add)", "Lighter Color",
+    "Dissolve", "Color Burn", "Linear Burn", "Darker Color",
+    "Color Dodge", "Lighter Color",
     "Overlay", "Soft Light", "Hard Light", "Vivid Light", "Linear Light", "Pin Light", "Hard Mix",
-    "Difference", "Exclusion", "Subtract", "Divide",
+    "Divide",
     "Hue", "Saturation", "Color", "Luminosity",
 ]
 
@@ -32,7 +33,7 @@ patcher = {
     "bypass_mode":   "param",
 
     "presentation_width":  190,
-    "presentation_height": 100,
+    "presentation_height": 124,
 
     "codebox":   (_HERE / "codebox_blend.gen").open(newline="").read(),
     "pix_attrs": "@adapt 0 @dim 256 256 @type float32",
@@ -50,19 +51,25 @@ patcher = {
     ],
 
     "params": [
-        {"name": "mode", "type": "menu", "options": MODES, "default": 0, "label": "Mode",
-         "hint": "The blend mode, in Photoshop's order. Normal, Darken to Color Dodge and Overlay to Exclusion follow the W3C "
-                 "Compositing and Blending formulas (Soft Light is the W3C form). Linear Burn / Dodge / Light, Vivid Light, "
-                 "Pin Light, Hard Mix, Subtract and Divide are per channel; Darker / Lighter Color pick a whole pixel by luma; "
-                 "Hue, Saturation, Color and Luminosity work on a luma / chroma split. Dissolve takes the blend layer's pixel "
-                 "at random places, as many as Mix says"},
+        {"name": "lvl_a", "route_name": "in1", "type": "float", "min": -1.0, "max": 1.0, "default": 1.0, "label": "In 1",
+         "hint": "Level of the base (inlet 0), -1 to 1, multiplied in before the mode (as vs_blendmode_mixer's In 1). 1 = as is, "
+                 "0 = black, negative inverts the sign (it only shows with Range Unbounded or in a mode that brings it back above 0)"},
+        {"name": "lvl_b", "route_name": "in2", "type": "float", "min": -1.0, "max": 1.0, "default": 1.0, "label": "In 2",
+         "hint": "Level of the blend layer (inlet 1), -1 to 1, multiplied in before the mode (as vs_blendmode_mixer's In 2)"},
         {"name": "mix_pct", "route_name": "mix", "type": "float", "min": 0.0, "max": 100.0, "default": 100.0,
-         "label": "Mix", "widget": "numbox",
+         "label": "Mix",
          "hint": "Opacity of the blend layer in percent: 0 is the base, 100 the full mode result. In Dissolve it is the "
                  "share of pixels taken from the blend layer"},
+        {"name": "mode", "type": "menu", "options": MODES, "default": 6, "label": "Mode",
+         "hint": "The blend mode, in Photoshop's order; the modes vs_blendmode_mixer already has (add, subtract, difference, "
+                 "multiply, screen, exclusion, min, max, average) are not repeated. Color Burn / Dodge, Overlay, Soft Light, "
+                 "Hard Light and the four Hue / Saturation / Color / Luminosity modes follow the W3C Compositing and Blending "
+                 "formulas (Soft Light is the W3C form). Linear Burn / Light, Vivid Light, Pin Light, Hard Mix and Divide are per "
+                 "channel; Darker / Lighter Color pick a whole pixel by luma. Dissolve takes the blend layer's pixel at random "
+                 "places, as many as Mix says"},
         {"name": "range_mode", "type": "menu", "options": ["Clamp", "Unbounded"], "default": 0, "label": "Range",
-         "hint": "Clamp: the result is held to 0..1 (Photoshop's behavior). Unbounded: no clamp, so Linear Dodge sums above "
-                 "1 and Subtract below 0 survive for later modules (Divide by black becomes very large). The Hue, "
+         "hint": "Clamp: the result is held to 0..1 (Photoshop's behavior). Unbounded: no clamp, so Linear Light above "
+                 "1 and Linear Burn below 0 survive for later modules (Divide by black becomes very large). The Hue, "
                  "Saturation, Color and Luminosity modes stay in range either way"},
         {"name": "dissolve_seed", "type": "float", "min": 0.0, "max": 100.0, "default": 0.0, "label": "Seed",
          "widget": "numbox",
@@ -77,14 +84,19 @@ patcher = {
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    # Mode needs a wide menu ("Linear Dodge (Add)"); Range beside it; Mix and Seed on a second row (Claude, offline, unlooked-at)
-    "mode.ctl": {"presentation_rect": [4.0, 38.0, 110.0, 15.0]},
-    "mode.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
+    # The mixer's layout (vs_blendmode_mixer: In 1, In 2, Master dials over a mode menu), plus Range and Seed on the right
+    # (Claude, offline, unlooked-at)
+    "lvl_a.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
+    "lvl_a.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
+    "lvl_b.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
+    "lvl_b.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
+    "mix_pct.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
+    "mix_pct.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
+    "mode.ctl": {"presentation_rect": [4.0, 102.0, 110.0, 15.0]},
+    "mode.label": {"presentation_rect": [-7.5, 84.0, 50.0, 18.0]},
     "range_mode.ctl": {"presentation_rect": [122.0, 38.0, 62.0, 15.0]},
     "range_mode.label": {"presentation_rect": [116.5, 20.0, 50.0, 18.0]},
-    "mix_pct.ctl": {"presentation_rect": [4.0, 74.0, 34.0, 15.0]},
-    "mix_pct.label": {"presentation_rect": [-7.5, 56.0, 50.0, 18.0]},
-    "dissolve_seed.ctl": {"presentation_rect": [78.0, 74.0, 34.0, 15.0]},
-    "dissolve_seed.label": {"presentation_rect": [66.5, 56.0, 50.0, 18.0]},
+    "dissolve_seed.ctl": {"presentation_rect": [122.0, 76.0, 34.0, 15.0]},
+    "dissolve_seed.label": {"presentation_rect": [116.5, 58.0, 50.0, 18.0]},
 }
 # END overrides

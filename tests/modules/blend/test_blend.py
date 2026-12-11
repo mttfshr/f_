@@ -140,9 +140,12 @@ def maxerr(x, y):
     return float(np.abs(np.asarray(x, np.float64) - np.asarray(y, np.float64)).max())
 
 
+SEP_W3C = ["Color Burn", "Color Dodge", "Overlay", "Soft Light", "Hard Light"]
+
+
 def test_w3c_separable_grid():
     A, B = grid_pair()
-    for mode in [m for m in W3C_MODES if m not in WHOLE_PIXEL and m not in ("Hue", "Saturation", "Color", "Luminosity")]:
+    for mode in SEP_W3C:
         got = blend(mode, A, B, 100, "Unbounded")[..., 0].ravel()
         want = [w3c_sep(mode, float(x), float(y)) for x, y in zip(A[..., 0].ravel(), B[..., 0].ravel())]
         check(f"W3C {mode} on a 9x9 grid (incl. 0, 0.5, 1)", maxerr(got, want), W3C_TOL)
@@ -150,8 +153,7 @@ def test_w3c_separable_grid():
 
 def test_w3c_separable_random_rgb():
     A, B = pair(1)
-    for mode in ["Normal", "Darken", "Multiply", "Color Burn", "Lighten", "Screen", "Color Dodge", "Overlay",
-                 "Soft Light", "Hard Light", "Difference", "Exclusion"]:
+    for mode in SEP_W3C:
         got = blend(mode, A, B, 100, "Unbounded")[..., :3]
         want = np.array([[[w3c_sep(mode, float(A[y, x, c]), float(B[y, x, c])) for c in range(3)]
                           for x in range(W)] for y in range(H)])
@@ -171,15 +173,13 @@ def test_w3c_nonseparable():
 
 
 def test_hand_values_non_w3c():
-    cases = [  # mode, a, b, expected unbounded (spec G4 table), clamped
+    cases = [  # mode, a, b, expected unbounded (spec G4 table)
         ("Linear Burn", 0.3, 0.5, -0.2), ("Linear Burn", 0.8, 0.6, 0.4),
-        ("Linear Dodge", 0.8, 0.7, 1.5),
-        ("Linear Light", 0.4, 0.6, 0.6), ("Linear Light", 0.4, 0.5, 0.4),
+        ("Linear Light", 0.4, 0.6, 0.6), ("Linear Light", 0.4, 0.5, 0.4), ("Linear Light", 0.9, 0.9, 1.7),
         ("Vivid Light", 0.5, 0.25, 0.0), ("Vivid Light", 0.5, 0.75, 1.0), ("Vivid Light", 0.25, 0.75, 0.5),
         ("Pin Light", 0.8, 0.3, 0.6), ("Pin Light", 0.2, 0.9, 0.8), ("Pin Light", 0.5, 0.1, 0.2),
         ("Pin Light", 0.37, 0.5, 0.37),
         ("Hard Mix", 0.6, 0.4, 1.0), ("Hard Mix", 0.3, 0.4, 0.0),
-        ("Subtract", 0.2, 0.7, -0.5), ("Subtract", 0.7, 0.2, 0.5),
         ("Divide", 0.2, 0.4, 0.5),
     ]
     for mode, a, b, want in cases:
@@ -215,29 +215,47 @@ def test_darker_lighter_color_whole_pixel():
 
 def test_identities():
     A, B = pair(3)
-    one, zero = rgba(np.ones((H, W, 3), F32)), rgba(np.zeros((H, W, 3), F32))
+    zero = rgba(np.zeros((H, W, 3), F32))
     half = rgba(np.full((H, W, 3), 0.5, F32))
     r = lambda m, x, y, rng="Unbounded": blend(m, x, y, 100, rng)[..., :3]
-    check("Normal = b", maxerr(r("Normal", A, B), B[..., :3]), 0)
-    check("Multiply by 1 = a", maxerr(r("Multiply", A, one), A[..., :3]), 1e-7)
-    check("Screen with 0 = a", maxerr(r("Screen", A, zero), A[..., :3]), 1e-7)
     check("Overlay(a,b) = HardLight(b,a)", maxerr(r("Overlay", A, B), r("Hard Light", B, A)), 1e-6)
-    check("Difference(a,a) = 0", maxerr(r("Difference", A, A), 0.0), 0)
     check("Color with b = a = a", maxerr(r("Color", A, A), A[..., :3]), 1e-5)
     check("Luminosity(a,a) = a", maxerr(r("Luminosity", A, A), A[..., :3]), 1e-5)
     check("Hue(a,a) = a", maxerr(r("Hue", A, A), A[..., :3]), 1e-5)
     check("Saturation(a,a) = a", maxerr(r("Saturation", A, A), A[..., :3]), 1e-5)
     check("Linear Light(a, 0.5) = a", maxerr(r("Linear Light", A, half), A[..., :3]), 1e-6)
     check("Pin Light(a, 0.5) = a", maxerr(r("Pin Light", A, half), A[..., :3]), 1e-6)
-    check("Subtract(a, 0) = a", maxerr(r("Subtract", A, zero), A[..., :3]), 0)
-    check("Linear Dodge(a, 0) = a", maxerr(r("Linear Dodge", A, zero), A[..., :3]), 0)
-    # Divide(Multiply(a, b), b) = a for b > eps
+    check("Hard Light(a, 0.5) = a", maxerr(r("Hard Light", A, half), A[..., :3]), 1e-6)
+    check("Linear Burn(a, 1) = a", maxerr(r("Linear Burn", A, rgba(np.ones((H, W, 3), F32))), A[..., :3]), 1e-6)
+    # Divide undoes a multiply: Divide(a*b, b) = a for b > eps
     b = np.clip(B, 0.05, 1)
-    check("Divide(Multiply(a,b), b) = a",
-          maxerr(r("Divide", rgba(r("Multiply", A, b)), b), A[..., :3]), 1e-6)
-    # Linear Burn / Linear Dodge duality: burn(a,b) = 1 - dodge(1-a, 1-b)
-    check("Linear Burn = 1 - Linear Dodge of inverses",
-          maxerr(r("Linear Burn", A, B), 1 - r("Linear Dodge", rgba(1 - A[..., :3]), rgba(1 - B[..., :3]))), 1e-6)
+    ab = rgba(A[..., :3] * b[..., :3])
+    check("Divide(a*b, b) = a", maxerr(r("Divide", ab, b), A[..., :3]), 1e-6)
+    # Linear Burn is Linear Light's burn half: Linear Burn(a, b) = Linear Light(a, b / 2)
+    check("Linear Burn(a,b) = Linear Light(a, b/2)",
+          maxerr(r("Linear Burn", A, B), r("Linear Light", A, rgba(B[..., :3] / 2))), 1e-6)
+    # overlay, soft, hard against a black blend layer (known corners)
+    check("Color Burn(a, 1) = a", maxerr(r("Color Burn", A, rgba(np.ones((H, W, 3), F32))), A[..., :3]), 1e-6)
+    check("Color Dodge(a, 0) = a", maxerr(r("Color Dodge", A, zero), A[..., :3]), 1e-6)
+
+
+def test_levels():
+    """The mixer's In 1 / In 2 dials (-1..1) scale each input before the mode."""
+    A, B = pair(8)
+    for mode in ("Overlay", "Linear Light", "Hue", "Divide", "Dissolve"):
+        for la, lb in ((1, 1), (0.5, 1), (1, -1), (-0.4, 0.7), (0, 0)):
+            got = blend(mode, A, B, 100, "Unbounded", lvl_a=la, lvl_b=lb)
+            want = blend(mode, rgba(A[..., :3] * F32(la)), rgba(B[..., :3] * F32(lb)), 100, "Unbounded")
+            check(f"{mode} levels ({la}, {lb}) = scaled inputs", maxerr(got, want), 0)
+    # Linear Light with b scaled by -1: a - 2b - 1 (Unbounded) hand value
+    A1, B1 = rgba(np.full((2, 2, 3), 0.6, F32)), rgba(np.full((2, 2, 3), 0.2, F32))
+    got = float(blend("Linear Light", A1, B1, 100, "Unbounded", lvl_b=-1)[0, 0, 0])
+    check("Linear Light, In 2 = -1: 0.6 - 0.4 - 1 = -0.8", abs(got + 0.8), 2e-6)
+    # empty inlet 1: the (level-scaled) base
+    e = blend("Overlay", A, None, lvl_a=0.5)
+    check("empty inlet 1 = base * In 1", maxerr(e[..., :3], A[..., :3] * F32(0.5)), 0)
+    e = blend("Overlay", A, None, rng="Clamp", lvl_a=-1)
+    check("empty inlet 1, In 1 = -1, Clamp = 0", maxerr(e[..., :3], 0.0), 0)
 
 
 def test_opacity_and_empty_inlet():
@@ -252,17 +270,18 @@ def test_opacity_and_empty_inlet():
             f = blend(mode, A, B, 100, "Unbounded")[..., :3]
             want = mode_b(mode, A[..., :3], B[..., :3], "Unbounded")
             check(f"{mode}: mix_pct 100 = B (relative)", maxerr(f, want) / max(1.0, float(np.abs(want).max())), 1e-6)
-    # half opacity of Normal is the plain average
-    check("Normal at 50 = average", maxerr(blend("Normal", A, B, 50)[..., :3], (A[..., :3] + B[..., :3]) / 2), 1e-6)
+    # half opacity of Overlay is the plain average of base and the mode result
+    ov = mode_b("Overlay", A[..., :3], B[..., :3], "Unbounded")
+    check("Overlay at 50 = halfway", maxerr(blend("Overlay", A, B, 50)[..., :3], (A[..., :3] + ov) / 2), 1e-6)
 
 
 def test_range_headroom():
-    A, B = rgba(np.full((2, 2, 3), 0.8, F32)), rgba(np.full((2, 2, 3), 0.7, F32))
-    check("Linear Dodge Unbounded 1.5", abs(float(blend("Linear Dodge", A, B, 100, "Unbounded")[0, 0, 0]) - 1.5), 1e-6)
-    check("Linear Dodge Clamp 1.0", abs(float(blend("Linear Dodge", A, B, 100, "Clamp")[0, 0, 0]) - 1.0), 0)
-    A2, B2 = rgba(np.full((2, 2, 3), 0.2, F32)), rgba(np.full((2, 2, 3), 0.7, F32))
-    check("Subtract Unbounded -0.5", abs(float(blend("Subtract", A2, B2, 100, "Unbounded")[0, 0, 0]) + 0.5), 1e-6)
-    check("Subtract Clamp 0", abs(float(blend("Subtract", A2, B2, 100, "Clamp")[0, 0, 0])), 0)
+    A, B = rgba(np.full((2, 2, 3), 0.9, F32)), rgba(np.full((2, 2, 3), 0.9, F32))
+    check("Linear Light Unbounded 1.7", abs(float(blend("Linear Light", A, B, 100, "Unbounded")[0, 0, 0]) - 1.7), 1e-6)
+    check("Linear Light Clamp 1.0", abs(float(blend("Linear Light", A, B, 100, "Clamp")[0, 0, 0]) - 1.0), 0)
+    A2, B2 = rgba(np.full((2, 2, 3), 0.2, F32)), rgba(np.full((2, 2, 3), 0.3, F32))
+    check("Linear Burn Unbounded -0.5", abs(float(blend("Linear Burn", A2, B2, 100, "Unbounded")[0, 0, 0]) + 0.5), 1e-6)
+    check("Linear Burn Clamp 0", abs(float(blend("Linear Burn", A2, B2, 100, "Clamp")[0, 0, 0])), 0)
     # non-separable stay in gamut even Unbounded (ClipColor)
     A3, B3 = pair(5)
     for mode in ("Hue", "Saturation", "Color", "Luminosity"):

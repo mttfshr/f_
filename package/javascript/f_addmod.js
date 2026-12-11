@@ -33,7 +33,7 @@ var SIZES = {
     "convolve":       [150, 120],
     "phasemag":       [191, 150],
     "timemap":        [150, 120],
-    "blend":          [190, 100],
+    "blend":          [190, 124],
     "channel_grader": [150, 165],
     "crossover":      [190, 150],
     "dynamics":       [190, 162],

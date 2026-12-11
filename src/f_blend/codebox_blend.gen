@@ -3,46 +3,38 @@
 //
 // Inputs: in1 = base a (inlet 0), in2 = blend layer b (inlet 1, via vs_inState; src_blend 0 = nothing connected).
 // result = a + (B(a, b) - a) * mix_pct / 100 per channel; Dissolve instead takes b where hash < mix_pct / 100.
-// range_mode 0 = Clamp to 0..1 (default), 1 = Unbounded (float32 headroom). Alpha 1. Empty inlet 1 gives a.
-// bypass_gate 1 outputs the base on the outlet (rgb and alpha).
+// range_mode 0 = Clamp to 0..1 (default), 1 = Unbounded (float32 headroom). Alpha 1. Empty inlet 1 gives the base times lvl_a (clamped like any result).
+// bypass_gate 1 outputs the unscaled base on the outlet (rgb and alpha).
 //
-// Mode index (menu order, same as the mirror's MODES):
-//  0 Normal 1 Dissolve 2 Darken 3 Multiply 4 Color Burn 5 Linear Burn 6 Darker Color 7 Lighten 8 Screen 9 Color Dodge
-//  10 Linear Dodge 11 Lighter Color 12 Overlay 13 Soft Light 14 Hard Light 15 Vivid Light 16 Linear Light 17 Pin Light
-//  18 Hard Mix 19 Difference 20 Exclusion 21 Subtract 22 Divide 23 Hue 24 Saturation 25 Color 26 Luminosity
+// Mode index (menu order, same as the mirror's MODES; modes vs_blendmode_mixer already has are not here):
+//  0 Dissolve 1 Color Burn 2 Linear Burn 3 Darker Color 4 Color Dodge 5 Lighter Color 6 Overlay 7 Soft Light 8 Hard Light
+//  9 Vivid Light 10 Linear Light 11 Pin Light 12 Hard Mix 13 Divide 14 Hue 15 Saturation 16 Color 17 Luminosity
+// lvl_a / lvl_b (-1 to 1, the mixer's In 1 / In 2 dials) scale the base and the blend layer before the mode.
 // Every divisor is floored at eps so no unselected rung can make inf or NaN (a switch may be evaluated as a mix).
 // Param names: bypass_gate (never `bypass`), mix_pct (never `mix`), range_mode (not `range`), dissolve_seed.
 // Functions come first (before Param and every statement); Params and eps are not visible inside them, so eps is the literal 0.000001.
 // one channel of the separable modes (0, 2-5, 7-10, 12-22); other indices return b, the caller picks by mode
 sepf(a, b, md, rg) {
   r = b;
-  r = switch(abs(md - 2) < 0.5, min(a, b), r);
-  r = switch(abs(md - 3) < 0.5, a * b, r);
   burn = 1 - min(1, (1 - a) / max(b, 0.000001));
-  r = switch(abs(md - 4) < 0.5, switch(a == 1, 1, switch(b == 0, 0, burn)), r);
-  r = switch(abs(md - 5) < 0.5, a + b - 1, r);
-  r = switch(abs(md - 7) < 0.5, max(a, b), r);
-  r = switch(abs(md - 8) < 0.5, 1 - (1 - a) * (1 - b), r);
+  r = switch(abs(md - 1) < 0.5, switch(a == 1, 1, switch(b == 0, 0, burn)), r);
+  r = switch(abs(md - 2) < 0.5, a + b - 1, r);
   dodge = min(1, a / max(1 - b, 0.000001));
-  r = switch(abs(md - 9) < 0.5, switch(a == 0, 0, switch(b == 1, 1, dodge)), r);
-  r = switch(abs(md - 10) < 0.5, a + b, r);
+  r = switch(abs(md - 4) < 0.5, switch(a == 0, 0, switch(b == 1, 1, dodge)), r);
   hard = switch(b <= 0.5, 2 * a * b, 1 - 2 * (1 - a) * (1 - b));
-  r = switch(abs(md - 12) < 0.5, switch(a <= 0.5, 2 * a * b, 1 - 2 * (1 - a) * (1 - b)), r);
+  r = switch(abs(md - 6) < 0.5, switch(a <= 0.5, 2 * a * b, 1 - 2 * (1 - a) * (1 - b)), r);
   dd = switch(a <= 0.25, ((16 * a - 12) * a + 4) * a, sqrt(max(a, 0)));
   soft = switch(b <= 0.5, a - (1 - 2 * b) * a * (1 - a), a + (2 * b - 1) * (dd - a));
-  r = switch(abs(md - 13) < 0.5, soft, r);
-  r = switch(abs(md - 14) < 0.5, hard, r);
+  r = switch(abs(md - 7) < 0.5, soft, r);
+  r = switch(abs(md - 8) < 0.5, hard, r);
   vivid = switch(b <= 0.5, 1 - (1 - a) / max(2 * b, 0.000001), a / max(2 * (1 - b), 0.000001));
-  r = switch(abs(md - 15) < 0.5, vivid, r);
-  r = switch(abs(md - 16) < 0.5, a + 2 * b - 1, r);
+  r = switch(abs(md - 9) < 0.5, vivid, r);
+  r = switch(abs(md - 10) < 0.5, a + 2 * b - 1, r);
   pin = switch(b <= 0.5, min(a, 2 * b), max(a, 2 * b - 1));
-  r = switch(abs(md - 17) < 0.5, pin, r);
-  r = switch(abs(md - 18) < 0.5, switch(a + b >= 1, 1, 0), r);
-  r = switch(abs(md - 19) < 0.5, abs(a - b), r);
-  r = switch(abs(md - 20) < 0.5, a + b - 2 * a * b, r);
-  r = switch(abs(md - 21) < 0.5, a - b, r);
+  r = switch(abs(md - 11) < 0.5, pin, r);
+  r = switch(abs(md - 12) < 0.5, switch(a + b >= 1, 1, 0), r);
   dv = a / max(b, 0.000001);
-  r = switch(abs(md - 22) < 0.5, switch(rg < 0.5, switch(b <= 0.000001, 1, dv), dv), r);
+  r = switch(abs(md - 13) < 0.5, switch(rg < 0.5, switch(b <= 0.000001, 1, dv), dv), r);
   return r;
 }
 
@@ -61,7 +53,9 @@ clip1(c, L, n, x) {
   return switch(x > 1, L + (c1 - L) * (1 - L) / max(x - L, 0.000001), c1);
 }
 
-Param mode(0);
+Param mode(6);
+Param lvl_a(1);
+Param lvl_b(1);
 Param mix_pct(100);
 Param range_mode(0);
 Param dissolve_seed(0);
@@ -69,13 +63,16 @@ Param src_blend(0);
 Param bypass_gate(0);
 
 
-ar = sample(in1, norm).x;
-ag = sample(in1, norm).y;
-ab = sample(in1, norm).z;
+ar0 = sample(in1, norm).x;
+ag0 = sample(in1, norm).y;
+ab0 = sample(in1, norm).z;
 aw = sample(in1, norm).w;
-br = sample(in2, norm).x;
-bg = sample(in2, norm).y;
-bb = sample(in2, norm).z;
+ar = ar0 * lvl_a;
+ag = ag0 * lvl_a;
+ab = ab0 * lvl_a;
+br = sample(in2, norm).x * lvl_b;
+bg = sample(in2, norm).y * lvl_b;
+bb = sample(in2, norm).z * lvl_b;
 
 // separable modes, per channel
 sr = sepf(ar, br, mode, range_mode);
@@ -85,17 +82,17 @@ sb = sepf(ab, bb, mode, range_mode);
 // Darker / Lighter Color: the whole pixel with the lower / higher luma, tie -> a
 la = lumf(ar, ag, ab);
 lb = lumf(br, bg, bb);
-isdl = (abs(mode - 6) < 0.5) + (abs(mode - 11) < 0.5);
-pickb = switch(abs(mode - 6) < 0.5, lb < la, lb > la);
+isdl = (abs(mode - 3) < 0.5) + (abs(mode - 5) < 0.5);
+pickb = switch(abs(mode - 3) < 0.5, lb < la, lb > la);
 dr = switch(pickb, br, ar);
 dg = switch(pickb, bg, ag);
 db = switch(pickb, bb, ab);
 
-// non-separable modes 23 Hue, 24 Saturation, 25 Color, 26 Luminosity (W3C 10.2): C = the color that keeps its hue
-isns = mode > 22.5;
-is_hue = abs(mode - 23) < 0.5;
-is_sat = abs(mode - 24) < 0.5;
-colr = abs(mode - 25) < 0.5;
+// non-separable modes 14 Hue, 15 Saturation, 16 Color, 17 Luminosity (W3C 10.2): C = the color that keeps its hue
+isns = mode > 13.5;
+is_hue = abs(mode - 14) < 0.5;
+is_sat = abs(mode - 15) < 0.5;
+colr = abs(mode - 16) < 0.5;
 useb = is_hue + colr;
 cr = switch(useb, br, ar);
 cg = switch(useb, bg, ag);
@@ -109,7 +106,7 @@ dosat = is_hue + is_sat;
 pr = switch(dosat, setsat1(cr, cn, cx, ts), cr);
 pg = switch(dosat, setsat1(cg, cn, cx, ts), cg);
 pb = switch(dosat, setsat1(cb, cn, cx, ts), cb);
-tl = switch(abs(mode - 26) < 0.5, lb, la);
+tl = switch(abs(mode - 17) < 0.5, lb, la);
 dl = tl - lumf(pr, pg, pb);
 qr = pr + dl;
 qg = pg + dl;
@@ -130,7 +127,7 @@ Bb = switch(isns, nb, switch(isdl, db, sb));
 m = mix_pct / 100;
 hh = sin(norm.x * 127.1 + norm.y * 311.7 + dissolve_seed * 17.0) * 43758.5453;
 hh = hh - floor(hh);
-isdis = abs(mode - 1) < 0.5;
+isdis = mode < 0.5;
 pickd = hh < m;
 rr = switch(isdis, switch(pickd, br, ar), ar + (Br - ar) * m);
 rg = switch(isdis, switch(pickd, bg, ag), ag + (Bg - ag) * m);
@@ -141,8 +138,8 @@ cl = range_mode < 0.5;
 rr = switch(cl, clamp(rr, 0, 1), rr);
 rg = switch(cl, clamp(rg, 0, 1), rg);
 rb = switch(cl, clamp(rb, 0, 1), rb);
-rr = switch(src_blend > 0.5, rr, ar);
-rg = switch(src_blend > 0.5, rg, ag);
-rb = switch(src_blend > 0.5, rb, ab);
+rr = switch(src_blend > 0.5, rr, switch(cl, clamp(ar, 0, 1), ar));
+rg = switch(src_blend > 0.5, rg, switch(cl, clamp(ag, 0, 1), ag));
+rb = switch(src_blend > 0.5, rb, switch(cl, clamp(ab, 0, 1), ab));
 
-out1 = vec(mix(rr, ar, bypass_gate), mix(rg, ag, bypass_gate), mix(rb, ab, bypass_gate), mix(1, aw, bypass_gate));
+out1 = vec(mix(rr, ar0, bypass_gate), mix(rg, ag0, bypass_gate), mix(rb, ab0, bypass_gate), mix(1, aw, bypass_gate));

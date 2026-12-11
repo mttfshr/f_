@@ -4118,7 +4118,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Photoshop / Affinity blend modes of two textures (27, float32): opacity, Clamp or Unbounded range, Dissolve",
+									"text": "Blend modes the Vsynth mixer lacks (overlay, soft / hard / vivid / linear light, burn, dodge, HSL), float32",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

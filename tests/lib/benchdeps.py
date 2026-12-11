@@ -92,6 +92,7 @@ DATA = {
     "bench_blend": _MACHINERY + ["src/f_blend/codebox_*.gen", "tests/modules/blend/blend_mirror.py"],
     "bench_convolve": _MACHINERY + ["src/f_convolve/codebox_*.gen", "src/f_convolve/gen_dft.py", "tests/modules/convolve/convolve_mirror.py"],
     "bench_phasemag": _MACHINERY + ["src/f_phasemag/codebox_*.gen", "src/f_phasemag/gen_dft.py", "tests/modules/phasemag/phasemag_mirror.py", "tests/modules/convolve/convolve_mirror.py"],
+    "bench_blend_module_cost": _MACHINERY + _MODULE_BENCH + ["package/patchers/f_blend.maxpat"],
     "bench_convolve_module_cost": _MACHINERY + _MODULE_BENCH + ["package/patchers/f_convolve.maxpat"],
     "bench_phasemag_module_cost": _MACHINERY + _MODULE_BENCH + ["package/patchers/f_phasemag.maxpat"],
     "bench_crossover": _MACHINERY + ["src/f_crossover/codebox_*.gen", "src/f_crossover/stages.py"],

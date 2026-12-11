@@ -4,8 +4,10 @@ bench, diffed against the Phase 0 mirror (blend_mirror.py). WRITTEN 2026-12-10 (
 one named test, -q) is the first run, so every tolerance below is a proposal to be calibrated from that run's measured
 errors and recorded in tasks.md.
 
-One pix, inlets in1 = base, in2 = blend layer (driving_inlet: no bang inlet). All 27 modes x {Clamp, Unbounded} on a
-gradient pair and a noise pair, plus opacity, empty inlet (src_blend 0), bypass, and Dissolve's statistical checks. The first
+One pix, inlets in1 = base, in2 = blend layer (driving_inlet: no bang inlet). All 18 modes x {Clamp, Unbounded} on a
+gradient pair and a noise pair, plus the In 1 / In 2 level dials, opacity, empty inlet (src_blend 0), bypass, and Dissolve's statistical checks. REVISED 2026-12-10
+(Matt: modes vs_blendmode_mixer has were removed, level dials added): the earlier 4/4 run (log 20261210-154242-bench.log) was of the
+27-mode codebox and does not cover this one; this version is UNRUN. The first
 thing the run settles is whether the 27-mode body compiles within the statement budget (jit-gen-codebox references,
 numerics-and-limits; spec G13); a "stack overflow (too many captures)" there means the two-pix fallback.
 
@@ -38,7 +40,7 @@ TOL_MODE = 3e-4
 TOL_REL = 1e-4
 TOL_EXACT = 1e-6
 
-PINNED = {"mode": 0.0, "mix_pct": 100.0, "range_mode": 0.0, "dissolve_seed": 0.0, "src_blend": 1.0, "bypass_gate": 0.0}
+PINNED = {"mode": 6.0, "lvl_a": 1.0, "lvl_b": 1.0, "mix_pct": 100.0, "range_mode": 0.0, "dissolve_seed": 0.0, "src_blend": 1.0, "bypass_gate": 0.0}
 
 
 def rgba(rgb):
@@ -86,6 +88,17 @@ def test_modes_vs_mirror():
                 check(f"{mode} {rng} ({pname})", err(g, ref, rng), TOL_MODE if rng == "Clamp" else TOL_REL)
 
 
+def test_levels():
+    a, b = noise_pair(13)
+    for mode in ("Overlay", "Linear Light", "Hue", "Divide"):
+        k = m.MODES.index(mode)
+        for la, lb in ((0.5, 1.0), (1.0, -1.0), (-0.4, 0.7), (0.0, 0.0)):
+            for rng_i, rng in enumerate(("Clamp", "Unbounded")):
+                g = gpu(a, b, mode=k, range_mode=rng_i, lvl_a=la, lvl_b=lb)
+                ref = m.blend(mode, a, b, 100.0, rng, lvl_a=la, lvl_b=lb)
+                check(f"{mode} {rng} levels ({la}, {lb})", err(g, ref, rng), TOL_MODE if rng == "Clamp" else TOL_REL)
+
+
 def test_opacity_empty_bypass():
     a, b = noise_pair(11)
     for k, mode in enumerate(m.MODES):
@@ -93,27 +106,30 @@ def test_opacity_empty_bypass():
         check(f"{mode}: mix_pct 0 = base", err(z, a, "Clamp"), TOL_EXACT * 10)
         e = gpu(a, b, mode=k, src_blend=0.0)
         check(f"{mode}: empty inlet 1 = base", err(e, a, "Clamp"), TOL_EXACT * 10)
-    g = gpu(a, b, mode=3, bypass_gate=1.0)
-    check("bypass = base, alpha too", float(np.abs(g - a).max()), TOL_EXACT * 10)
-    h = gpu(a, b, mode=3, mix_pct=40.0)
-    check("Multiply at 40", err(h, m.blend("Multiply", a, b, 40.0), "Clamp"), TOL_MODE)
+    e = gpu(a, b, mode=6, src_blend=0.0, lvl_a=-1.0)
+    check("empty inlet 1, In 1 = -1, Clamp = 0", float(np.abs(e[..., :3]).max()), TOL_EXACT * 10)
+    g = gpu(a, b, mode=6, bypass_gate=1.0, lvl_a=0.3)
+    check("bypass = unscaled base, alpha too", float(np.abs(g - a).max()), TOL_EXACT * 10)
+    h = gpu(a, b, mode=6, mix_pct=40.0)
+    check("Overlay at 40", err(h, m.blend("Overlay", a, b, 40.0), "Clamp"), TOL_MODE)
 
 
 def test_headroom():
-    a = rgba(np.full((N, N, 3), 0.8, F32))
-    b = rgba(np.full((N, N, 3), 0.7, F32))
-    ld = m.MODES.index("Linear Dodge")
-    check("Linear Dodge Unbounded 1.5", abs(float(gpu(a, b, mode=ld, range_mode=1)[5, 5, 0]) - 1.5), TOL_MODE)
-    check("Linear Dodge Clamp 1.0", abs(float(gpu(a, b, mode=ld, range_mode=0)[5, 5, 0]) - 1.0), TOL_EXACT)
-    sub = m.MODES.index("Subtract")
+    a = rgba(np.full((N, N, 3), 0.9, F32))
+    b = rgba(np.full((N, N, 3), 0.9, F32))
+    ll = m.MODES.index("Linear Light")
+    check("Linear Light Unbounded 1.7", abs(float(gpu(a, b, mode=ll, range_mode=1)[5, 5, 0]) - 1.7), TOL_MODE)
+    check("Linear Light Clamp 1.0", abs(float(gpu(a, b, mode=ll, range_mode=0)[5, 5, 0]) - 1.0), TOL_EXACT)
+    lb = m.MODES.index("Linear Burn")
     a2 = rgba(np.full((N, N, 3), 0.2, F32))
-    check("Subtract Unbounded -0.5", abs(float(gpu(a2, b, mode=sub, range_mode=1)[5, 5, 0]) + 0.5), TOL_MODE)
+    b2 = rgba(np.full((N, N, 3), 0.3, F32))
+    check("Linear Burn Unbounded -0.5", abs(float(gpu(a2, b2, mode=lb, range_mode=1)[5, 5, 0]) + 0.5), TOL_MODE)
 
 
 def test_dissolve():
     a = rgba(np.zeros((N, N, 3), F32))
     b = rgba(np.ones((N, N, 3), F32))
-    k = m.MODES.index("Dissolve")
+    k = m.MODES.index("Dissolve")  # 0
     check("Dissolve 0 is all base", float(gpu(a, b, mode=k, mix_pct=0.0)[..., :3].max()), TOL_EXACT)
     check("Dissolve 100 is all blend layer", abs(float(gpu(a, b, mode=k, mix_pct=100.0)[..., :3].min()) - 1.0), TOL_EXACT)
     for pct in (25.0, 50.0, 75.0):

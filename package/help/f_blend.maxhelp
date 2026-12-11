@@ -69,7 +69,7 @@
 						270.0,
 						56.0
 					],
-					"text": "Photoshop-style blend modes of two textures, float32: lay one picture on another.",
+					"text": "Photoshop-style blend modes the Vsynth mixer lacks: lay one picture on another, in float32.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -95,18 +95,18 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						15.0,
-						150.0,
-						270.0,
-						98.0
+						15,
+						150,
+						270,
+						130
 					],
-					"text": "External Control Messages\n\nmode [0 – 26]\nmix [0.0 – 100.0]\nrange_mode [0 / 1]\ndissolve_seed [0.0 – 100.0]",
+					"text": "External Control Messages\n\nin1 [-1.0 – 1.0]\nin2 [-1.0 – 1.0]\nmix [0.0 – 100.0]\nmode [0 – 17]\nrange_mode [0 / 1]\ndissolve_seed [0.0 – 100.0]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"linecount": 6
+					"linecount": 8
 				}
 			},
 			{
@@ -124,18 +124,18 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						15.0,
-						262.0,
-						270.0,
-						262.0
+						15,
+						294,
+						270,
+						240
 					],
-					"text": "Inlets and outlets\n\nIn 0: the base picture, what is already in the chain.\nIn 1: the blend layer, laid on the base. Nothing connected: the base comes out unchanged.\nOut 0: the blended picture (float32).\n\nMode is Photoshop's list. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer. Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and differences below 0 for later float32 modules. Pin Light, Hard Mix and Darker / Lighter Color are not yet checked against Photoshop.",
+					"text": "Inlets and outlets\n\nIn 0: the base picture, what is already in the chain.\nIn 1: the blend layer, laid on the base. Nothing connected: the base comes out unchanged.\nOut 0: the blended picture (float32).\n\nThe 18 modes here are the ones the Vsynth blend mode mixer lacks (use the mixer for add, subtract, multiply, screen, min, max, difference). In 1 and In 2 are its level dials. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer. Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules. Pin Light, Hard Mix and Darker / Lighter Color are not yet checked against Photoshop.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"linecount": 16
+					"linecount": 15
 				}
 			},
 			{
@@ -153,10 +153,10 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						15.0,
-						540.0,
-						270.0,
-						190.0
+						15,
+						548,
+						270,
+						170
 					],
 					"text": "References\n\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (the 16 standard modes; used directly)\nhttps://www.w3.org/TR/compositing-1/\n\nWikipedia, Blend modes (linear, vivid, divide)\n\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: Photoshop behavior from memory, no outside source.",
 					"saved_attribute_attributes": {
@@ -324,10 +324,10 @@
 						"jit_gl_texture"
 					],
 					"patching_rect": [
-						338.0,
-						328.0,
-						190.0,
-						100.0
+						338,
+						328,
+						190,
+						124
 					],
 					"viewvisibility": 1,
 					"varname": "f_blend"
@@ -355,10 +355,10 @@
 						"jit_gl_texture"
 					],
 					"patching_rect": [
-						338.0,
-						448.0,
-						236.0,
-						249.0
+						338,
+						472,
+						236,
+						249
 					],
 					"viewvisibility": 1
 				}
