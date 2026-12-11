@@ -30,6 +30,8 @@ Matt said yes on 2026-12-11 to adding four more, now in `axes_of_investigation.m
 
 ## 4. Module families (from `module-inventory.md`, 78 patchers)
 
+Matt, 2026-12-11: with utility and audio split, these eleven families are now what the `f_modules` menu should look like. The current `src/f_modules/menu.py` has eleven categories (Patterns, PDE, Space & Optics, Color / Tone, ∇ Fields, ∇ Effects, Tensor Fields, Tensor Effects, Adapters, Routing / Mod, Audio), so the menu has not been changed; the mapping is open under `G-menu`.
+
 | Family | Examples | Role in the thesis |
 |---|---|---|
 | Pattern solvers | `f_ks`, `f_cgl`, `f_wc`, `f_chladni`, `f_quasi`, `f_nematic`, `f_particles`, `f_wavetable` | Sources that run on their own |
@@ -41,7 +43,8 @@ Matt said yes on 2026-12-11 to adding four more, now in `axes_of_investigation.m
 | Color/tone | `f_tone_curve`, `crossover`, `dynamics`, `blend`, processors | Vsynth-adjacent |
 | Print stages | `f_separate`, `halftone`, `engrave`, `vf_erode` | Medium vocabulary |
 | Adapters/readers | `f_singularities`, `vf_split`, `vf_stamp` | Fields to events |
-| Utility/audio | `f_lfo`, `f_util_*`, `f_texrouter`, `f_a_*` | Support; audio cannot join the texture chain |
+| Utility | `f_lfo`, `f_util_*`, `f_texrouter` | Support: routing and modulation |
+| Audio | `f_a_ripple`, `f_a_decorrelate`, `f_a_purr`, `f_chladni_audio` | Tacked on, by Matt's own account; cannot join the texture chain |
 
 ## 5. Sensibility, not a gate (`media_artifacts_map.md`, Matt 2026-11-27)
 
