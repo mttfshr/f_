@@ -8,12 +8,15 @@ A first draft of what the library is for, written as questions for Matt, not con
 - **Read via digests:** the rest of `ideas/` (S01 to S08), the per-module docs in `docs/f-reference/` (S09 to S12), and `docs/max-reference`, `docs/vsynth-reference`, `docs/INDEX.md` (S13). Thirteen Sonnet subagents wrote these; they are in `scratch/ideas_digest/` (gitignored). **No digest claim was checked against its source file. Everything attributed to "digests" below is agent-read, not verified.**
 - Nothing here was seen in Max. Almost every Max/Vsynth doc is itself an offline read. Anything marked **(inferred)** is Claude's own synthesis.
 
-## 1. The thesis, as the docs state it
+## 1. Descriptions that came later (not rules)
 
-- **Producer/consumer:** shape the field at the producer layer, keep the consumer fixed. Consumers differ by accumulation operator: "the field is the shape, the consumer is the character" (`library-characteristics.md`).
-- **Solvers, not filters:** pattern generators (`f_ks`, `f_cgl`, `f_wc`, `f_nematic`, `f_chladni`) are systems that run, not looks applied to a frame. Warps bend space and do not generate color.
+Matt, 2026-12-11: lines like "the field is the shape, the consumer is the character" are assessments made after the fact, in conversation and in Claude-written docs such as `library-characteristics.md` (offline, 2026-11-30). They describe patterns noticed in what got built. They are not design rules, and nothing here should be used to accept or reject a module. Read the bullets below as observations.
+
+
+- **Producer/consumer (an observation):** shape the field at the producer layer, keep the consumer fixed. Consumers differ by accumulation operator: "the field is the shape, the consumer is the character" (`library-characteristics.md`).
+- **Solvers, not filters (an observation):** pattern generators (`f_ks`, `f_cgl`, `f_wc`, `f_nematic`, `f_chladni`) are systems that run, not looks applied to a frame. Warps bend space and do not generate color.
 - **Structure as a signal:** the vecfield and tensor types let one module's output steer another's (type contracts: vecfield RG=XY, 0.5=zero; tensor Jxx/Jxy/Jyy plus packed form; scalar).
-- **Digest finding:** no document states the library's purpose in one sentence, and all docs are developer-facing (S13 and every digest). Matt's answer (above) is now the working statement: open-ended exploration. The thesis in this section is what the exploration has converged on so far, not a charter.
+- **Digest finding:** no document states the library's purpose in one sentence, and all docs are developer-facing (S13 and every digest). Matt's answer (above) is now the working statement: open-ended exploration. These observations are where the exploration has landed so far, not a charter.
 
 ## 2. The gap it fills (from `vsynth_gaps.md`, stale in parts)
 
@@ -46,7 +49,7 @@ Matt, 2026-12-11: this is only a sensibility about looks he has seen a lot of an
 
 ## 6. Open questions the sources leave
 
-1. **Engineering axes vs phenomenon axes.** Producer/consumer and type contracts are how modules connect. The eight axes are how phenomena differ. Placements are arguable and Claude-synthesized.
+1. **Engineering axes vs phenomenon axes.** Producer/consumer and type contracts are how modules connect. The twelve axes are how phenomena differ. Placements are arguable and Claude-synthesized.
 2. **Beginner access.** Vecfield and tensor modules need a producer upstream and render nothing alone. No doc names a first chain or an entry path, so a class needs a chosen route through a wide library. Audio modules are built; per the docs nothing has been heard in Max.
 3. **Mod-texture convention** (`P-mod-textures`, `named_mod_textures.md`) is unresolved and cited everywhere.
 4. **Open scope forks:** `f_weave` identity (`G-weave-scope`), mode-vs-sibling choices (Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets).
