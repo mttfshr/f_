@@ -10,7 +10,7 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
 5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` Phase 0 done, Phase 1 specified 2026-12-10, asks answered, T031 mirror done (global and Hann, mixer-shaped; patcher built offline, Phase 1 built (T030 to T041): bench 9/9, contract 2/2, cost within budget but unresolved; panel not yet looked at; next Matt's live looks T050 and T051); `f_midside` shelved; the rest drafts.
 
-6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Matt accepted the proposals and Phase 0 (NumPy mirror, 11/11) is done; Phase 1 built offline 2026-12-10 (patcher, menu, README, bench written, unrun); revised 2026-12-10 to 18 modes with In 1 / In 2 level dials (Matt), rebuilt offline, bench owed again; doc, helpfile (unopened) and preflight Part 1 done; cost and his looks remain.
+6. **`f_blend`** (`.specify/f_blend/`, `G-blend`): spec, plan and tasks written 2026-12-10 (offline, nothing run); Matt accepted the proposals and Phase 0 (NumPy mirror, 11/11) is done; Phase 1 built offline 2026-12-10 (patcher, menu, README, bench written, unrun); revised 2026-12-10 to 18 modes with In 1 / In 2 level dials (Matt), rebuilt and benched (5/5, contract 2/2); doc, helpfile (unopened) and preflight Part 1 done; cost and his looks remain.
 
 ## Next (Claude's lean; Matt decides)
 
