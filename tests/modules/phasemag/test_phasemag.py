@@ -1,6 +1,6 @@
 """
 test_phasemag.py -- tier-1 NumPy mirror tests for the future f_phasemag module
-(.specify/f_phasemag/spec.md; tasks.md T012). The module has no codebox yet; the
+(.specify/stable/f_phasemag/spec.md; tasks.md T012). The module has no codebox yet; the
 mirror (phasemag_mirror.py) is the arithmetic the Phase 1 author translates.
 
 Ground truth is independent of the mirror. Where the mirror avoids atan2 (G3),

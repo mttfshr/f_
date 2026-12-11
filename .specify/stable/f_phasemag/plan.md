@@ -1,7 +1,7 @@
 # Implementation Plan: f_phasemag
 
 **Date**: 2026-11-25
-**Spec**: .specify/f_phasemag/spec.md
+**Spec**: .specify/stable/f_phasemag/spec.md
 
 Written offline by Claude 2026-11-25; **revised 2026-12-10** after Matt's decisions (both global and Hann variants, tiles dropped, mixer-shaped; spec "Resolved with Matt"). Everything else is Claude's proposal. Nothing was run in Max. The DFT stage template exists in `src/f_convolve/` (built, parked as not stable, `P-convolve`); S1 (overview) ran on a real pair 2026-12-09.
 

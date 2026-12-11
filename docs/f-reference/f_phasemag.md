@@ -2,7 +2,7 @@
 
 Takes the **magnitude** of one picture and the **phase** of another, per bin of a 256 x 256 Fourier transform, and returns the result as one gray picture. Phase carries where edges and shapes are, magnitude carries how much of each spatial frequency there is, so with a structured picture on inlet 1 the output reads as **that picture's layout carrying inlet 0's grain**. With nothing on inlet 1 it is a gray copy of A through the transform.
 
-Written 2026-12-10 (Claude, offline) from `src/f_phasemag/{definition.py, codebox_min.gen, codebox_swap.gen, codebox_out.gen, gen_dft.py}`, `.specify/f_phasemag/{spec,tasks}.md` and the bench logs under "Status". **Not looked at in Max** (neither the panel nor the demo).
+Written 2026-12-10 (Claude, offline) from `src/f_phasemag/{definition.py, codebox_min.gen, codebox_swap.gen, codebox_out.gen, gen_dft.py}`, `.specify/stable/f_phasemag/{spec,tasks}.md` and the bench logs under "Status". **Not looked at in Max** (neither the panel nor the demo).
 
 ## Inputs and outputs
 

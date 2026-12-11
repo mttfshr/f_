@@ -9,7 +9,7 @@ One idea note, five modules. Each has its own `spec.md` in its own folder, in th
 | `f_midside` | `.specify/f_midside/spec.md` | encode two textures to mid and side, decode back | spatial, per pixel | nothing new | 1 (cheapest, usable now) |
 | `f_vocoder` | `.specify/f_vocoder/spec.md` | one texture's per-band local energy gains the other's bands | spatial, band split | `f_crossover`-style bands | 2 (best value by the note) |
 | `f_convolve` | `.specify/f_convolve/spec.md` | convolve a texture with an impulse-response texture | frequency, 256² DFT | the DFT pair | 3 |
-| `f_phasemag` | `.specify/f_phasemag/spec.md` | magnitude of one image with the phase of the other | frequency, 256² DFT | the DFT pair | 4 |
+| `f_phasemag` | `.specify/stable/f_phasemag/spec.md` | magnitude of one image with the phase of the other | frequency, 256² DFT | the DFT pair | 4 |
 | `f_freqshift` | `.specify/f_freqshift/spec.md` | single-sideband shift of every spatial frequency by a constant vector | frequency, 256² DFT | the DFT pair | 5 (speculative, spike first) |
 
 The note ranks by value to Matt as vocoder, then convolve and phasemag together, then midside, then freqshift; by effort as midside, vocoder, convolve and phasemag, freqshift. Both orders are the note's, not a decision.

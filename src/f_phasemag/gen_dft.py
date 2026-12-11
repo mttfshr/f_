@@ -1,7 +1,7 @@
 """
 gen_dft.py -- writes the four separable-DFT stage codeboxes for f_phasemag from
 one template. COPIED from src/f_convolve/gen_dft.py 2026-12-10 (which was copied from src/f_vf_fluid/gen_dft.py
-2026-12-09) and marked "to be shared" (.specify/f_convolve/plan.md ADR-1, task T035; .specify/f_phasemag/tasks.md
+2026-12-09) and marked "to be shared" (.specify/f_convolve/plan.md ADR-1, task T035; .specify/stable/f_phasemag/tasks.md
 T030, ask A3): fix a transform bug in all three until the template is factored out.
 Difference from f_convolve's copy: the last stage `ix` keeps only the REAL part of the first field (R = Re u),
 because f_phasemag returns one real gray image (spec G5; there is no R+iG packing). The imaginary part of a

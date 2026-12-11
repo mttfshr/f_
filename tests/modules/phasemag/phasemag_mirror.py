@@ -1,6 +1,6 @@
 """
 phasemag_mirror.py -- NumPy mirror of the future f_phasemag module
-(.specify/f_phasemag/spec.md; tasks.md T011). No codebox exists yet; every
+(.specify/stable/f_phasemag/spec.md; tasks.md T011). No codebox exists yet; every
 function is the arithmetic of one future stage. Images are float32 (H, W)
 gray (luma, spec G5); luma() is the RGBA-to-gray step.
 

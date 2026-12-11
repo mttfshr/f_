@@ -4,7 +4,7 @@ f_phasemag -- definition.py
 Phase and magnitude swap between two textures: the magnitude of A (inlet 0) with the phase of B (inlet 1), per bin of the
 repo's 256 x 256 GPU DFT. On a structured B the output reads as B's layout with A's grain (S1, overview.md; the swap reads
 as the phase donor). Luma only in v1; the result is one gray image (spec G5).
-Spec, plan, tasks: .specify/f_phasemag/. Mirror: tests/modules/phasemag/phasemag_mirror.py (module(); 12/12, 2026-12-10).
+Spec, plan, tasks: .specify/stable/f_phasemag/. Mirror: tests/modules/phasemag/phasemag_mirror.py (module(); 12/12, 2026-12-10).
 
 Chain (a pure forward chain, no feedback, no frame delay; FR-006), every stage but `out` at a fixed 256 x 256 float32:
 
