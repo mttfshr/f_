@@ -1,6 +1,6 @@
 # Spec: f_blend (Photoshop / Affinity blend modes for two textures, float32)
 
-_Created: 2026-12-10 (Claude, offline). Status: Draft, not built. Nothing run in Max, no test run._
+_Created: 2026-12-10 (Claude, offline). Status: built and benched 2026-12-10 (18 modes, bench 5/5, contract 2/2, cost under one frame, unresolved); **not looked at in Max**; Photoshop / Affinity comparison open; not stable._
 _Origin: `ideas/blend_modes.md`. Matt's decisions of 2026-12-10 are in "Resolved with Matt"; everything else is Claude's proposal._
 
 A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu, `mix_pct` as the layer's opacity, and a bypass. It exists because Vsynth's `vs_blendmode_mixer` is 8-bit (`@type char`, per `ideas/cross_synthesis.md`) and has 12 modes, and jit.fx's `co.*` composites cover only some of the Photoshop list (`docs/max-reference/jit_fx.md`, an offline read). One float32 module gives the Photoshop vocabulary, with values outside 0 to 1 surviving when asked.
@@ -39,8 +39,8 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 - **G1 Name** `f_blend`.
 - **G2 Roles and convention.** Inlet 0 = base (backdrop, W3C `Cb`, the signal already in the chain). Inlet 1 = blend layer (W3C `Cs`, Photoshop's "top"). Formulas below use `a` = base, `b` = blend layer, per color channel unless marked whole-pixel. Outlet 0 = result.
 - **G3 Controls** (Param names; none called `mix`, which breaks a gen Param):
-  `mode` (menu, G4), `mix_pct` (0 to 100, default 100; the layer's opacity: result = `mix(a, B(a,b), mix_pct/100)`), `range` (menu Clamp / Unbounded, A2), `seed` (int, Dissolve only), `bypass` (+ `bypass_gate` internal), `width` / `height` internal, as `f_crossover`.
-- **G4 Mode menu** (Photoshop order, 27 entries; separators are panel grouping only):
+  `mode` (menu, G4), `mix_pct` (0 to 100, default 100; the layer's opacity: result = `mix(a, B(a,b), mix_pct/100)`), `range_mode` (menu Clamp / Unbounded, A2; panel label Range), `lvl_a` / `lvl_b` (-1 to 1, default 1, messages `in1` / `in2`, R4), `dissolve_seed` (Dissolve only; panel label Seed), `bypass` (+ `bypass_gate` internal), `width` / `height` internal, as `f_crossover`.
+- **G4 Mode menu** (the ORIGINAL 27-entry table; R4 removed 9 of them, leaving 18, see R4 and the mirror's `MODES`; separators are panel grouping only):
 
 | # | Mode | B(a, b), per channel | Source |
 |---|---|---|---|
@@ -72,7 +72,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 | 25 | Color | SetLum(b, Lum(a)) | W3C |
 | 26 | Luminosity | SetLum(a, Lum(b)) | W3C |
 
-  Not in the menu: `vs_blendmode_mixer`'s avg (= Normal at `mix_pct` 50), alpha, mod, negate; max / min are Lighten / Darken; absdiff is Difference.
+  Not in the menu (R4): everything `vs_blendmode_mixer` has: add, sub, absdiff, mult, avg, exclude, screen, alpha, max, min, negate, mod.
 - **G5 Edge rules (all proposals).**
   - `eps = 1e-6` floors every divisor (Color Dodge/Burn use W3C's explicit cases instead; Vivid Light, Divide use the floor).
   - Divide, Clamp: b ≤ eps gives 1 (white), Photoshop's "black yields white", inferred; 0/0 also 1. Unbounded: a / max(b, eps), which can reach 1e6; that is what Unbounded means.
@@ -84,7 +84,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 - **G7 Soft Light variant.** W3C's, as the spec text. Photoshop's own differs in the b > 0.5, a ≤ 0.25 branch and has a discontinuity at b = 0.5 (wiki prose). The panel hint says "W3C soft light".
 - **G8 Dissolve.** `hash(x, y) = fract(sin(x·127.1 + y·311.7 + seed·17.0)·43758.5453)` on the pixel's normalized coordinates (jit-gen-codebox skill's sin hash); stable per pixel across frames, no anti-aliasing (as Photoshop). `seed` re-rolls the pattern. Result depends on render size (inferred; a sin hash on normalized coordinates is resolution-dependent, so the pattern differs between sizes).
 - **G9 Alpha.** RGB only; both inputs' alpha ignored; output alpha 1. (A later `use_alpha` option, not now.)
-- **G10 Empty inlet 1.** With nothing connected the module outputs the base unchanged (as mix_pct 0). `vs_inState` on inlet 1 gates this (skill: every optional texture inlet gets its own).
+- **G10 Empty inlet 1.** With nothing connected the module outputs the base times In 1 (the level dial still applies; R4; clamped in Clamp range). `vs_inState` on inlet 1 gates this (skill: every optional texture inlet gets its own).
 - **G11 Bypass.** `bypass_gate` Param; outlet 0 = inlet 0 (base). Convention as `f_crossover`.
 - **G12 Size.** Output follows `render_dim`; the other texture is sampled bilinearly if its size differs (inferred).
 - **G13 Codebox shape.** The compiler's statement budget is about 250 per body and 450 per program, and call sites of big functions count (`jit-gen-codebox` references/numerics-and-limits.md; bench 2026-10-06, 2026-11-14). Plan: one function for the separable family called three times (R, G, B) with the mode selected by `switch` rungs, one block for whole-pixel modes (Lum, SetSat, SetLum), selection by `switch` on `mode`. Fallback if the first compile or a bench fails with "stack overflow (too many captures)": two pix in a chain (separable, then whole-pixel + mix + bypass). Decided at T030/T031, not now.
@@ -99,16 +99,16 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 **Why**: the module is a vocabulary; a wrong formula is silent.
 **Independent Test**: for each mode, the NumPy mirror equals a scalar re-implementation written straight from the W3C pseudocode (W3C modes), and the closed-form identities hold (Photoshop-only modes).
 **Verify**: test: `tests/modules/blend/test_blend.py` (offline); bench: `bench_blend.py` runs the shipped codebox on the GPU against the mirror for every mode on a gradient pair and a noise pair (Matt's go).
-**Acceptance**: 1. Each of the 16 W3C modes matches the spec pseudocode on a dense grid of (a, b) pairs, plus the special cases (a = 0, 1; b = 0, 0.5, 1). 2. Identity cases: Normal = b; Multiply with b = 1 = a; Screen with b = 0 = a; Overlay(a, b) = HardLight with swapped args; Difference(a, a) = 0; Color with b = a = a; Luminosity(a, a) = a; Divide(Multiply(a, b), b) = a for b > eps; Linear Light(a, 0.5) = a; Pin Light(a, 0.5) = a (b = 0.5 gives min(a, 1) = a); Subtract(a, 0) = a.
+**Acceptance**: 1. Each of the 9 W3C modes still in the menu (Color Burn, Color Dodge, Overlay, Soft Light, Hard Light, Hue, Saturation, Color, Luminosity) matches the spec pseudocode on a dense grid of (a, b) pairs, plus the special cases (a = 0, 1; b = 0, 0.5, 1). 2. Identity cases (as built in `test_blend.py` after R4): Overlay(a, b) = HardLight(b, a); Color(a, a) = a; Hue / Saturation(a, a) = a; Luminosity(a, a) = a; Divide(a*b, b) = a for b > eps; Linear Light(a, 0.5) = a; Pin Light(a, 0.5) = a (b = 0.5 gives min(a, 1) = a); Linear Burn(a, 1) = a; Color Burn(a, 1) = a; Color Dodge(a, 0) = a.
 
 ### US2 - Opacity, bypass, empty inlet (P1)
 
 **Verify**: test: mirror at `mix_pct` 0 returns a for every mode (Dissolve: all pixels a), at 100 returns B; bench: contract bench for bypass; empty inlet 1 gives a.
-**Acceptance**: 1. `mix_pct` 0 is the base for all 27 modes. 2. Bypass puts inlet 0 on the outlet. 3. No error with inlet 1 empty.
+**Acceptance**: 1. `mix_pct` 0 is the base for all 18 modes. 2. Bypass puts inlet 0 on the outlet. 3. No error with inlet 1 empty.
 
 ### US3 - Float32 headroom (P2)
 
-**Verify**: test: in Unbounded, Linear Dodge(0.8, 0.7) = 1.5 and Subtract(0.2, 0.7) = −0.5 reach the outlet (bench readback); in Clamp they read 1.0 and 0.0.
+**Verify**: test: in Unbounded, Linear Light(0.9, 0.9) = 1.7 and Linear Burn(0.2, 0.3) = −0.5 reach the outlet (bench readback); in Clamp they read 1.0 and 0.0.
 **Acceptance**: both values exact within float32.
 
 ### US4 - It looks like Photoshop / Affinity (P2, Matt, live)
@@ -123,7 +123,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 
 - **FR-001** Each mode in G4 computes per channel (or whole pixel where marked) as tabled; W3C modes exactly as the spec.
 - **FR-002** `mix_pct` is the opacity (G3), except Dissolve (G8).
-- **FR-003** `range` menu (G6).
+- **FR-003** `range_mode` menu (G6).
 - **FR-004** Empty inlet 1 and bypass per G10 and G11.
 - **FR-005** Stateless, one forward pass, no frame delay.
 - **FR-006** Built from `src/f_blend/definition.py` by `build/build_patcher.py`; panel per the `vsynth-bpatcher` skill's widget roles.
@@ -136,7 +136,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 
 ## Success Criteria
 
-1. All 16 W3C modes equal the spec pseudocode port in the mirror test; the other 11 pass their identities; the unverified ones (Pin Light, Hard Mix, Darker/Lighter Color, Vivid Light, Divide edge) are labeled unverified in the doc until Matt compares with Photoshop or Affinity.
+1. The 9 W3C modes in the menu equal the spec pseudocode port in the mirror test; the other 9 pass their hand values and identities; the unverified ones (Pin Light, Hard Mix, Darker/Lighter Color, Vivid Light, Divide edge) are labeled unverified in the doc until Matt compares with Photoshop or Affinity.
 2. GPU matches mirror for all modes (bench log path recorded).
 3. Clamp vs Unbounded behave per US3.
 4. Cost reported with log path.

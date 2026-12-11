@@ -77,7 +77,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_blend` | Blend modes the Vsynth mixer lacks (overlay, soft / hard / vivid / linear light, burn, dodge, HSL), float32 |
+| `f_blend` | ⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max |
 | `f_channel_grader` | Per-channel color grading |
 | `f_crossover` | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm |
 | `f_dynamics` | Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |

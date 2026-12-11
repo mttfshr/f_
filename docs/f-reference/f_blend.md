@@ -67,6 +67,10 @@ Dissolve: `hash = fract(sin(x * 127.1 + y * 311.7 + seed * 17) * 43758.5453)` on
 - Soft Light is the W3C variant, not Photoshop's.
 - Premultiplied or alpha-aware compositing, masks and per-band blending are not here (band-split-then-blend goes with the cross-synthesis specs).
 
+## Compared with other tools
+
+DaVinci Resolve's Edit-page Composite dropdown (read off Matt's screenshots, 2026-12-10) has 27 blend modes: all of `f_blend`'s 18 except Dissolve, the nine the Vsynth mixer has, and Normal. Below a separator it lists five matte entries (Foreground, Alpha, Inverted Alpha, Lum, Inverted Lum); `f_blend` has none, by Matt's decision (2026-12-10): a matte / mask blend module may come later (`ideas/blend_modes.md`).
+
 ## Status
 
 - Mirror: `tests/modules/blend/` `test_blend.py` 12/12 (offline, Claude, 2026-12-10, after the revision; the scalar W3C port in it was written from the summary).

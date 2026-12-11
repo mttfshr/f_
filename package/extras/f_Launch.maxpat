@@ -4118,7 +4118,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Blend modes the Vsynth mixer lacks (overlay, soft / hard / vivid / linear light, burn, dodge, HSL), float32",
+									"text": "⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

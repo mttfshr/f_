@@ -64,12 +64,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						15.0,
-						75.0,
-						270.0,
-						56.0
+						15,
+						75,
+						270,
+						72
 					],
-					"text": "Photoshop-style blend modes the Vsynth mixer lacks: lay one picture on another, in float32.",
+					"text": "Photoshop-style blend modes the Vsynth mixer lacks, in float32: sharpen with a high-pass on Linear Light, correct shading with Divide, move tone and hue apart with Luminosity or Color.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -96,7 +96,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						150,
+						160,
 						270,
 						130
 					],
@@ -125,17 +125,17 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						294,
+						304,
 						270,
-						240
+						300
 					],
-					"text": "Inlets and outlets\n\nIn 0: the base picture, what is already in the chain.\nIn 1: the blend layer, laid on the base. Nothing connected: the base comes out unchanged.\nOut 0: the blended picture (float32).\n\nThe 18 modes here are the ones the Vsynth blend mode mixer lacks (use the mixer for add, subtract, multiply, screen, min, max, difference). In 1 and In 2 are its level dials. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer. Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules. Pin Light, Hard Mix and Darker / Lighter Color are not yet checked against Photoshop.",
+					"text": "Inlets and outlets\n\nInlet 0: the base picture, what is already in the chain.\nInlet 1: the blend layer, laid on the base. Nothing connected: the base comes out, times the In 1 dial.\nOutlet 0: the blended picture (float32).\n\nDials (not the inlets): In 1 and In 2 are level dials, -1 to 1, on the base and the blend layer, as on the Vsynth blend mode mixer. Mix is the layer's opacity; in Dissolve it is the share of pixels taken from the layer.\n\nChain: a high-pass of a picture, laid back on that picture with Linear Light, sharpens it. The 18 modes are the ones the mixer lacks (use the mixer for add, subtract, multiply, screen, min, max, difference). Range Clamp holds 0 to 1; Unbounded keeps sums above 1 and values below 0 for later float32 modules.\n\nNot yet seen in Max. Not yet checked against Photoshop: Pin Light, Hard Mix, Darker / Lighter Color, Vivid Light, Dissolve; Soft Light is the W3C form.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"linecount": 15
+					"linecount": 22
 				}
 			},
 			{
@@ -154,18 +154,18 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15,
-						548,
+						618,
 						270,
-						170
+						150
 					],
-					"text": "References\n\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (the 16 standard modes; used directly)\nhttps://www.w3.org/TR/compositing-1/\n\nWikipedia, Blend modes (linear, vivid, divide)\n\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: Photoshop behavior from memory, no outside source.",
+					"text": "References\n\nFull notes: docs/f-reference/f_blend.md\n\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (Color Burn / Dodge, Overlay, Soft / Hard Light, Hue, Saturation, Color, Luminosity; used directly)\nhttps://www.w3.org/TR/compositing-1/\n\nWikipedia, Blend modes (Linear Burn, Linear Light, Vivid Light, Divide)\nhttps://en.wikipedia.org/wiki/Blend_modes\n\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: Photoshop behavior from memory, no outside source.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
 					"fontsize": 12.0,
-					"linecount": 11
+					"linecount": 14
 				}
 			},
 			{
@@ -262,7 +262,7 @@
 						200.0,
 						22.0
 					],
-					"text": "base (inlet 0)",
+					"text": "base: goes to inlet 0",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -292,7 +292,7 @@
 						200.0,
 						22.0
 					],
-					"text": "blend layer (inlet 1)",
+					"text": "blend layer: goes to inlet 1",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
