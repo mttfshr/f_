@@ -1571,3 +1571,15 @@ f_vf_immiscible (2026-10-28, closed out): DONE. Phase 3 committed (`a814765`: re
 - **Not verified:** the five new mirrors have not been benched against the GPU.
 - **Next:** mirrors for grain, vf_vorticity, vf_prism, stipple, weave; then masonry and the rest of vf_seeds.
 - **Push:** `f_` and `mattfisher.io` are committed; check `git status -sb` for whether they are pushed.
+
+## 2026-12-09: f_engrave closed out
+
+- **Done:** tone range (Tone Lo, Tone Hi, Falloff; fixed the undefined `level` that made From/To draw only the darkest area), Angle Spread, panel regrouped into four captioned rows (190 x 238), `G-engrave-styles` closed, contract bench entry, codebox bench `bench_engrave.py` 12/12 (T044), pushed to origin/main.
+- **Preflight:** `build/preflight.py f_engrave` 8 ok, 1 RED (menu registration), exempted under `G-menu` in `tests/build/preflight_exemptions.json`.
+- **Not verified:** `tests/build/test_gates.py` not run (needs Matt's go); `G-print-prelim` still cites f_engrave T003, T004, T006, written for the old flow-field design (unticked, probably moot after the rebuild; Matt's call). Stacked-module cost not measured, by Matt's choice.
+- **Next:** menu entry when `G-menu` lands; 2a review and 2b helpfile look if wanted.
+
+## 2026-12-07 (later): planning docs reconciled
+
+- **Done:** `plan.md` rewritten, START HERE shortened, gates `G-cores-next` and `P-cores-particles` removed (answered), stale rows and demo notes fixed.
+- **Not verified:** items carried over under "Owed to Matt" and "Known failures"; per-module tasks files were counted, not audited.
