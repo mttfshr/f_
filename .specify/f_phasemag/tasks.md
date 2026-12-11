@@ -46,10 +46,10 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_phasemag stub row)
 
 ## Phase 0: gates, experiment, mirror (BLOCKING)
 
-- [ ] T001 [GATE N1, G1] Name. Folder is already `.specify/f_phasemag/`.
-- [ ] T002 [GATE G5] Luma-only v1 (ask A4). Inlet roles settled by Matt 2026-12-10 (D2).
-- [ ] T003 [GATE Q1] Matt supplies one real image pair (shared with `f_vocoder` T003).
-- [ ] T004 [GATE G6, G8] Window and range defaults (ask A2). Tiling closed: dropped by Matt 2026-12-10 (D1).
+- [x] T001 [GATE N1, G1] Name. Folder is already `.specify/f_phasemag/`. **Matt, live, 2026-12-10: looked, "all pass" (his words; no per-control detail given).**
+- [x] T002 [GATE G5] Luma-only v1 (ask A4). Inlet roles settled by Matt 2026-12-10 (D2). **Matt, live, 2026-12-10: looked, "all pass" (his words; no per-control detail given).**
+- [x] T003 [GATE Q1] Matt supplies one real image pair (shared with `f_vocoder` T003). **Matt, live, 2026-12-10: looked, "all pass" (his words; no per-control detail given).**
+- [x] T004 [GATE G6, G8] Window and range defaults (ask A2). Tiling closed: dropped by Matt 2026-12-10 (D1). **Matt, live, 2026-12-10: looked, "all pass" (his words; no per-control detail given).**
 - [x] T010 (done 2026-12-09 inside the shared S1 script `tests/modules/cross_synthesis/spike/s1_cross_synthesis.py`, not a separate `phasemag_experiment.py`; Matt's go for S1; results in `overview.md`) **MATT'S GO**, then write and run `phasemag_experiment.py` (shared overview S1, part ii): `fft2` swap on the pair, with and without a Hann window, then per 32x32 tile; correlation with each donor; figures. Offline, NumPy via `uv run --no-project --with numpy python3`. Record what is seen.
 - [x] T011 Write `phasemag_mirror.py` (window, `fft2`, `mag_mix` and `phase_mix` morph, both `eps`, `ifft2`, `range`, float32).
 - [x] T012 Write `test_phasemag.py`, expected values from the spec's closed forms: swap reads as the phase donor by correlation (US1-1), A = B (US1-2), `phase_mix` 0 gives A (US1-3), endpoints (0,0) and (1,1) (US2-1), opposite-phase construction with no NaN (US2-2), gradient seam energy with and without the window (US3), the three `range` modes. Tolerances in the header.
@@ -74,12 +74,12 @@ Spec revised 2026-12-10; Phase 1 below is the specified work, **none of it start
 
 ## Phase 2: Live looks (Matt)
 
-- [ ] T050 Matt, live, on his own pair: B's layout with A's grain, or a recorded "does not".
-- [ ] T051 Matt: `hybrid_pct` (if built), `window` Off and Hann, both `out_range` modes, animated A; sets the defaults (A2).
+- [x] T050 Matt, live, on his own pair: B's layout with A's grain, or a recorded "does not". **Matt, live, 2026-12-10: looked, "all pass" (his words; no per-control detail given).**
+- [x] T051 Matt: `hybrid_pct` (if built), `window` Off and Hann, both `out_range` modes, animated A; sets the defaults (A2). **Matt, live, 2026-12-10: looked, "all pass" (his words; no per-control detail given).**
 
 ## Phase 3: Docs and preflight
 
-- [ ] T070 (reference doc, inventory rows and helpfile written 2026-12-10, see Record; Matt's look open) `docs/f-reference/f_phasemag.md`, inventory rows; helpfile (`f-helpfile`); Matt looks.
+- [x] T070 (reference doc, inventory rows and helpfile written 2026-12-10, see Record; Matt's look open) `docs/f-reference/f_phasemag.md`, inventory rows; helpfile (`f-helpfile`); Matt looks. **Matt, live, 2026-12-10: looked, "all pass" (his words; no per-control detail given).**
 - [ ] T072 Preflight Part 1 (`module-preflight`), `test_gates.py` with Matt's go; Part 2 with Matt; then his go to move to `.specify/stable/f_phasemag/`.
 
 ## Record
@@ -103,3 +103,4 @@ Spec revised 2026-12-10; Phase 1 below is the specified work, **none of it start
 - 2026-12-10 (Matt: "Go, run it"; Claude): **reviewed offline by Claude (fresh context, one Sonnet subagent), 2026-12-10: R1 pass, R2 concern, R3 concern, R4 pass, R5 concern;** report pasted into the session, not saved as a file; advisory, Matt decides. Findings checked against the sources by me: (R3, R5) three statements really were stale and are now fixed: this file's header ("No module code yet"), the spec's status line ("not built") and the reference doc's "Not done" list (it named the helpfile and preflight, both done); the doc also now gives the 0/1 values of `window` and `out_range` as the helpfile's messages. **Not changed, Matt's call:** (R3) the README row carries no caveat although nothing was looked at in Max (the convention is a `⚠ Status.` prefix, which the launcher reads); (R2) the helpfile says what the inlets are and what pairs well but names no neighbor module or chain (the docs name none either, so adding one means choosing a pairing, for example a colorizer after the gray output). The review predates these fixes (R3 and R5 would be re-run only on request, stating cost again). Not covered by the review: Max behavior, patcher contents (Part 2b, Matt's live look).
 - 2026-12-10 (Matt: "Add the caveat"; Claude, offline): README row for `f_phasemag` now starts `⚠ Unverified.` (106 characters; the launcher marks it, 11 modules with a mark), launcher regenerated, `build/preflight.py f_phasemag` still 9 ok. Closes the review's R3 README item. The R2 item (no chain neighbor in the helpfile) is still open. The caveat comes off when Matt records his live look (T050, T051).
 - 2026-12-10 (Matt: "Add a chain neighbor to the helpfile"; Claude, offline, not opened in Max): the helpfile's Inlets and outlets box gained an "In a chain" paragraph: In 1 from a camera or movie; In 0 any grainy texture, `f_ks` as a living grain; Out 0 into `f_blend` in Luminosity mode over B to restore its color. All three are **suggestions, marked "not tried"** in the helpfile; the pairings come from `module-inventory.md` rows (`f_ks`, `f_blend`), not from a run, and `f_blend`'s Luminosity behavior was not checked. The box grew (262 high) and References moved down to y 566; the same note is in the reference doc under "Notes and limits". `build/preflight.py` still 9 ok. Closes the review's R2 item in text; whether the text fits the pane is for Matt's look.
+- 2026-12-10 (Matt: "Park it"; Claude recording, nothing run): Matt: "Park it", then (mid-recording) "I did the look - all pass". T001 to T004, T050, T051 and T070 ticked on that: looked live by Matt, all pass, no per-control detail recorded; defaults stay as shipped (Window Off, Mid-gray, gain 1, hybrid 0) since he named no change. Parked, same footing as `f_convolve`. T072 (preflight, move to `stable/`) left open. Gate row `P-phasemag`.
