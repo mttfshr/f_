@@ -1,6 +1,6 @@
 # f_ — Focus
 
-_Packaging re-timed 2026-12-11 (Matt: no submission for about 6 months). Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates and git; nothing run in Max)._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md`. The previous version, with its finished items, is `git show 2158d60:.specify/plan.md`.
+_Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptual mapping; no submission for about 6 months). Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates and git; nothing run in Max)._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md`. The previous version, with its finished items, is `git show 2158d60:.specify/plan.md`.
 
 ## Active
 
@@ -10,13 +10,20 @@ _Packaging re-timed 2026-12-11 (Matt: no submission for about 6 months). Rewritt
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
 5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
-## Next (Claude's lean; Matt decides)
+## Goals, next 6 months (Matt, 2026-12-11)
 
-1. **Print-styles:** `f_engrave` closed out 2026-12-09 (menu: ∇ Effects; its T003, T004 and T006 still cited by `G-print-prelim`, likely moot); `f_paper` needs a spec (started and paused 2026-12-09; core role chosen, see `HANDOFF.md`).
-2. **`f_vf_erode` Live-style panel** (`G-m4l`): `.specify/stable/f_vf_erode/tasks.md` T100 to T107, needs Matt's go and the T100 choices.
-3. **`f_masonry` tagged textures** (`G-masonry`; later).
-4. **UI design conversation** toward a design skill (`ideas/ui_design_concepts.md`).
-5. **Packaging** (`G-packaging`), later: submission is about 6 months out (about 2027-06) and the install method will be polished with other people. Icon and license wording are done; what is left is in the gate row. Claude can skim `ideas/`, `docs/`, `.specify/`, `src/` for third-party text (T012) whenever Matt says go.
+- **Class (starts within about a month):** Matt will teach an informal class / study group on Max, Vsynth and `f_`, and wants a few modules he can present and others can install and use. Needs a working install, a chosen showcase set, and UI polish for that set.
+- **Conceptual map:** the project's territory and intent are still being established; Matt wants to flesh out what the library is for (starting from `ideas/`, `module-inventory.md`, `pattern_formation_orientation.md`, `phenomena_survey.md`, `axes_of_investigation.md`; Claude has read none of these closely yet).
+- Package Manager submission is about 6 months out (about 2027-06) and is not a goal for the class.
+
+## Next (Claude's lean from those goals; Matt decides, not a ranking he has confirmed)
+
+1. **Showcase set** (Matt's choice, not yet made): the modules he will teach first. Install-test and polish only that set. Modules with a live look recorded in the docs: `f_halftone`, `f_engrave`, `f_singularities` (and its two demos), `f_cgl`, `f_nematic`; not judged for fit.
+2. **Class install** (`G-packaging`, `packaging/T008`, `T009`, `T010`): a release zip has never been installed anywhere; do it on a second machine or a clean Packages folder, and find out the students' Max and Vsynth versions.
+3. **UI polish for the showcase set:** look at any unlooked-at panels among them, helpfile and demo consistency (`G-ui-density`, `.specify/ui_primary_params/` T011).
+4. **Conceptual map:** an outline of axes and open questions from the existing idea notes, for Matt to answer; form (doc or conversation) not yet chosen.
+5. **Demo wiring cleanup** for demos in the showcase set (`packaging/T024`, the 2026-12-11 audit).
+6. **Preflight** (T021 onward), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design conversation toward a design skill.
 
 ## Owed to Matt
 
