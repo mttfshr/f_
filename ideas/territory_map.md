@@ -19,11 +19,11 @@ A first draft of what the library is for, written as questions for Matt, not con
 
 Vsynth covers compositing, color, keying and mixing; f_ stays out of those. The gaps f_ targets: texture analysis to control, temporal synthesis (high priority; solvers fill it), non-rectilinear geometry, coordinate transforms, and "structured displacement field generators (the f_vf_ family) are the interesting f_ contribution." The note is dated 2026-06-09 and calls some built modules "planned". **Open:** `f_blend`, `f_crossover`, `f_dynamics` exist even though the note says compositing and color are not worth pursuing.
 
-## 3. The eight axes (from `axes_of_investigation.md`; a lens, not a rule)
+## 3. The axes (eight original, four added 2026-12-11) (from `axes_of_investigation.md`; a lens, not a rule)
 
 1. Source: authored / derived / emergent. 2. World-to-percept chain (matter → light → camera → medium → display → eye and brain). 3. State and time: stateless / feedback / self-sustaining. 4. Coupling: pointwise / local / global. 5. Dial type: attribute vs regime. 6. Fidelity: faithful / phenomenological / stylized. 7. Driver: nothing / texture / motion / audio / control. 8. Overlay vs system (a taste axis).
 
-The note names missing axes (scale; rhythm/event structure; legibility to a performer). Per a digest, `field_object_bridge.md` proposes field vs object as a representation axis, and leaves adding it to Matt.
+Matt said yes on 2026-12-11 to adding four more, now in `axes_of_investigation.md`: 9 field or object (a representation axis that crosses the chain; `field_object_bridge.md`), 10 scale, 11 rhythm and event structure, 12 legibility to a performer. Axes 10 to 12 are named only, with no placements yet.
 
 ## 4. Module families (from `module-inventory.md`, 78 patchers)
 
@@ -50,7 +50,7 @@ Matt, 2026-12-11: this is only a sensibility about looks he has seen a lot of an
 2. **Beginner access.** Vecfield and tensor modules need a producer upstream and render nothing alone. No doc names a first chain or an entry path, so a class needs a chosen route through a wide library. Audio modules are built; per the docs nothing has been heard in Max.
 3. **Mod-texture convention** (`P-mod-textures`, `named_mod_textures.md`) is unresolved and cited everywhere.
 4. **Open scope forks:** `f_weave` identity (`G-weave-scope`), mode-vs-sibling choices (Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets).
-5. **Field vs object** as a ninth axis.
+5. **Placements for axes 9 to 12** are not made yet.
 
 ## 7. Reliability of the sources (per digests, not verified)
 
@@ -67,7 +67,7 @@ Modules likely to render something alone or with one patch cord, per digests: `f
 ## Asks for Matt
 
 1. **Purpose sentence.** Is "open-ended exploration of video synthesis and image generation concepts" the line to use in the map and for the class, or do you want it phrased differently?
-2. **Axes.** Add field vs object as a ninth axis? Add scale, rhythm and legibility to a performer?
+2. **Axes placements.** Axes 9 to 12 are added; do you want the module placements done now or only when the class path needs them?
 3. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Nothing in the repo picks them.
 4. **Audio.** Include it in the class, or leave it out until it has been heard in Max?
 5. **Stale docs.** Should the fixes in section 7 be queued, or left until the class path needs them?

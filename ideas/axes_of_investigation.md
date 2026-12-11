@@ -93,7 +93,29 @@ A fixed look that sits on the image, versus behavior that depends on content, hi
 own dynamics. This one is about what Matt currently wants to build, not about the world:
 as of 2026-11-27 he steers away from effects that read as ready-made filters (see
 `media_artifacts_map.md`, "Taste filter"). It is a preference, not a standard, and it can
-change. Overlays can be good; some look like overlays and are not.
+change. Matt, 2026-12-11: it is a sensibility about looks he has seen a lot, not a gate. Overlays can be good; some look like overlays and are not.
+
+### 9. Field or object (added 2026-12-11, Matt: yes)
+
+How the structure is represented: a continuous field (a PDE solver, a vecfield) versus a set of
+discrete objects (a defect gas, particles, halftone dots, stipple marks). It is a representation
+axis that crosses the chain rather than a stage in it, and it separates rows the other axes
+group together. Argument and bridge directions are in `field_object_bridge.md`.
+
+### 10. Scale (added 2026-12-11, Matt: yes)
+
+A single mark, a texture, or a whole composition. Placements not yet made.
+
+### 11. Rhythm and event structure (added 2026-12-11, Matt: yes)
+
+Steady flow versus bursts and discrete events. `f_singularities` and the field-to-events bridge
+are the nearest existing cases. Placements not yet made.
+
+### 12. Legibility to a performer (added 2026-12-11, Matt: yes)
+
+How clearly a dial's effect can be read and played. Placements not yet made.
+
+Axes 10 to 12 are named only; none of the placements below covers them yet (Claude, offline).
 
 ## Rough placement (judgment from inventory descriptions; arguable)
 
@@ -135,7 +157,7 @@ These are questions the axes raise. Each is open-ended and none implies the answ
 - **Axes that are missing.** What does this list not describe at all? Examples that come
   to mind and are not in it: scale (a single mark versus a texture versus a whole composition),
   rhythm and event structure (steady flow versus bursts), and how legible cause and effect is
-  to a performer. These may or may not be worth adding.
+  to a performer. Added as axes 10 to 12 on 2026-12-11 at Matt's go.
 
 ## Where jit.fx sits (checked 2026-11-27, offline docs, not Max)
 

@@ -241,7 +241,7 @@ the starting list; it would be written as its own section after A is settled.
    above says it separates rows the existing axes group (it split two pairs), and that it needs two
    columns: what the output reads as, and whether readable objects sit inside. If it is an axis,
    it is the first one in `axes_of_investigation.md` that is about representation rather than
-   origin, process or taste. Not yet added to that note; Matt's call.
+   origin, process or taste. Added as axis 9 on 2026-12-11 (Matt: yes).
 
 ## A smallest spike (proposed; now written up as `f_defects_spike.md`)
 
