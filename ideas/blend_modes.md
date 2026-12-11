@@ -55,3 +55,7 @@ Open: whether this is one module (`f_blend` with a Bands section) or two (`f_ble
 ## Not done
 
 No spec, no code, no check of the formulas, no check that the jit.fx composites behave as listed.
+
+## Matte / mask blend module (Matt, 2026-12-10: "neither, we might look at a matte/mask blend module later")
+
+Prompted by Resolve's composite dropdown, which after its 27 blend modes lists five matte entries (Foreground, Alpha, Inverted Alpha, Lum, Inverted Lum; read off Matt's screenshots 2026-12-10, their exact Resolve semantics not read). Decision: **not in `f_blend`** (no Matte menu, no mask inlet there). If it is looked at later: a separate module, probably a mask-driven blend (a mask inlet, or the layer's own luma or alpha as the matte, `result = base + (B - base) * Mix * matte`). Open then: alpha support (f_ ignores alpha, `f_blend` spec G9), whether it composes with `f_blend`'s modes or is its own mixer. Not specced, no tasks.

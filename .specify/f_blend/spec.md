@@ -151,6 +151,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 
 ## Out of Scope
 
+- Matte / mask blending: the layer's own luma or alpha as a matte, or a mask inlet (Matt, 2026-12-10: not here; maybe a separate module later, `ideas/blend_modes.md`).
 - Band-split-then-blend (R2); a band count or per-band mode.
 - Alpha-aware compositing, masks (a mask inlet is a later option), per-channel modes.
 - Photoshop's own Soft Light variant, Pegtop and other soft-light variants.
