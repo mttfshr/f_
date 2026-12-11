@@ -71,7 +71,8 @@ Dissolve: `hash = fract(sin(x * 127.1 + y * 311.7 + seed * 17) * 43758.5453)` on
 
 - Mirror: `tests/modules/blend/` `test_blend.py` 12/12 (offline, Claude, 2026-12-10, after the revision; the scalar W3C port in it was written from the summary).
 - Bench (live, Claude): the 27-mode version passed 4/4 on 2026-12-10 (`tests/logs/20261210-154242-bench.log`, worst error 9.2e-7). The revised 18-mode codebox with level dials: `bench_blend.py` 5/5 (live, Claude, 2026-12-10, `tests/logs/20261210-172732-bench.log`, worst error 1.3e-5), contract bench 2/2.
-- Not done: cost at 512 squared and 1080p (T034); Matt's panel look; Matt's Photoshop / Affinity comparison.
+- Cost (live, Claude, 2026-12-10, `bench_blend_module_cost.py`, `tests/logs/20261210-173316-bench.log`): the shipped patcher holds the bench's 60 fps pace at 512 squared, 1080p and 4K (median 16.4 to 17.0 ms in every case, bypass included), so the cost is under one frame but not resolved; no mode costs more than another. The 2 ms library target is not confirmed.
+- Not done: Matt's panel look; Matt's Photoshop / Affinity comparison.
 
 ## References
 
