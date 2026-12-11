@@ -1,6 +1,6 @@
 # Spec: f_blend (other image-editor blend modes for two textures, float32)
 
-_Created: 2026-12-10 (Claude, offline). Status: built and benched 2026-12-10 (18 modes, bench 5/5, contract 2/2, cost under one frame, unresolved); **not looked at in Max**; other image-editor comparison open; not stable._
+_Created: 2026-12-10 (Claude, offline). Status: built and benched 2026-12-10 (18 modes, bench 5/5, contract 2/2, cost under one frame, unresolved); **not looked at in Max**; other image-editor comparison open; moved to `.specify/stable/` on Matt's go with those two still owed._
 _Origin: `ideas/blend_modes.md`. Matt's decisions of 2026-12-10 are in "Resolved with Matt"; everything else is Claude's proposal._
 
 A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu, `mix_pct` as the layer's opacity, and a bypass. It exists because Vsynth's `vs_blendmode_mixer` is 8-bit (`@type char`, per `ideas/cross_synthesis.md`) and has 12 modes, and jit.fx's `co.*` composites cover only some of the image editors list (`docs/max-reference/jit_fx.md`, an offline read). One float32 module gives the image-editor vocabulary, with values outside 0 to 1 surviving when asked.
@@ -29,7 +29,7 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 
 ### Answered (kept for the record; see tasks.md)
 
-- **A1 (reversed by R4)** Does the menu also repeat the modes that already exist (multiply, screen, overlay, soft/hard light, dodge, burn, darken, lighten, difference, exclusion, subtract)? Claude's lean: yes, the whole image editors list in one menu. **The spec below is written for yes**; the repeated modes are marked "(existing)" in the table and removing them is a table edit, not a redesign.
+- **A1 (reversed by R4)** Does the menu also repeat the modes that already exist (multiply, screen, overlay, soft/hard light, dodge, burn, darken, lighten, difference, exclusion, subtract)? Claude's lean: yes, the whole image editors list in one menu. **Superseded: R4 answered no and removed them.** The G4 table below is the original 27-row version; read it with R4 applied (18 modes, the mirror's `MODES` is the list).
 - **A2** Output range: Clamp (default) or Unbounded. See G6.
 - **A3** Hard Mix definition. See G5.
 - **A4** Darker / Lighter Color weights. See G5.
@@ -160,6 +160,6 @@ A mixer for two textures: base (inlet 0) and blend layer (inlet 1), a mode menu,
 ## Provenance and verification state
 
 - Design: Claude, offline, 2026-12-10.
-- Formula check, done 2026-12-10 by Claude through a fetch of the W3C Compositing and Blending Level 1 CR draft (21 March 2024). **That fetch was a model-extracted summary of the formula sections, not the page text verbatim**; the 16 W3C modes and the helpers were read that way and agree with the idea note's remembered ones and with Claude's own memory of the spec. Re-check wording against the spec when writing the T012 pseudocode port. The spec has no section 11; non-separable modes are 10.2.
+- Formula check, done 2026-12-10 by Claude through a fetch of the W3C Compositing and Blending Level 1 CR draft (21 March 2024). **That fetch was a model-extracted summary of the formula sections, not the page text verbatim**; the W3C modes (9 of them remain in the menu after R4) and the helpers were read that way and agree with the idea note's remembered ones and with Claude's own memory of the spec. Re-check wording against the spec when writing the T012 pseudocode port. The spec has no section 11; non-separable modes are 10.2.
 - The Wikipedia Blend modes page (revision 1366113967, also a summary-style extraction) gives prose for Linear Burn, Linear Light, Vivid Light, Divide and Linear Dodge, and nothing for Pin Light, Hard Mix, Darker Color, Lighter Color or Dissolve's formula. Those four are from Claude's memory of common editors' definitions and are **unverified**. No editor's own documentation was read. The idea note's formulas matched where they overlap.
 - Nothing was tried in Max.

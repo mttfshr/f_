@@ -62,14 +62,14 @@ Dissolve: `hash = fract(sin(x * 127.1 + y * 311.7 + seed * 17) * 43758.5453)` on
 
 ## Notes and limits
 
-- **Unverified against another editor:** Pin Light, Hard Mix, Darker Color and Lighter Color are from memory of common editors' definitions (Hard Mix has an older sum-threshold and a newer vivid-light-threshold form; Darker / Lighter Color may compare channel sums). Check on a test pair before relying on them (`.specify/stable/f_blend/tasks.md` T050). The W3C formulas were read from a summarizing fetch, not verbatim.
+- **Unverified against another editor:** Pin Light, Hard Mix, Darker / Lighter Color (from memory, no source), Vivid Light (Wikipedia prose only) and Dissolve (no published formula). Pin Light, Hard Mix and Darker / Lighter Color are from memory of common editors' definitions (Hard Mix has an older sum-threshold and a newer vivid-light-threshold form; Darker / Lighter Color may compare channel sums). Check on a test pair before relying on them (`.specify/stable/f_blend/tasks.md` T050). The W3C formulas were read from a summarizing fetch, not verbatim.
 - A downstream `@type char` module clips the float32 headroom (and the mixer is `@type char`); Unbounded only helps if the next stages are float32.
-- Soft Light is the W3C variant, not the usual.
+- Soft Light is the W3C form; other editors' Soft Light differs slightly.
 - Premultiplied or alpha-aware compositing, masks and per-band blending are not here (band-split-then-blend goes with the cross-synthesis specs).
 
 ## Compared with other tools
 
-DaVinci Resolve's Edit-page Composite dropdown (read off Matt's screenshots, 2026-12-10) has 27 blend modes: all of `f_blend`'s 18 except Dissolve, the nine the Vsynth mixer has, and Normal. Below a separator it lists five matte entries (Foreground, Alpha, Inverted Alpha, Lum, Inverted Lum); `f_blend` has none, by Matt's decision (2026-12-10): a matte / mask blend module may come later (`ideas/blend_modes.md`).
+DaVinci Resolve's Edit-page Composite dropdown (read off Matt's screenshots, 2026-12-10) has 27 blend modes: all of `f_blend`'s 18 except Dissolve, Normal, and nine that map onto the Vsynth mixer's modes (Add and Linear Dodge are both the mixer's add; Darken, Lighten, Difference, Exclusion, Multiply, Screen and Subtract are the others; the mixer's avg, alpha, negate and mod have no Resolve entry). Below a separator it lists five matte entries (Foreground, Alpha, Inverted Alpha, Lum, Inverted Lum); `f_blend` has none, by Matt's decision (2026-12-10): a matte / mask blend module may come later (`ideas/blend_modes.md`).
 
 ## Status
 
