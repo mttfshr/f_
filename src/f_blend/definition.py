@@ -3,7 +3,7 @@ f_blend -- definition.py
 
 The blend modes Photoshop / Affinity have and vs_blendmode_mixer lacks (18; the mixer's own add, sub, absdiff, mult, avg, exclude,
 screen, alpha, max, min, negate, mod are NOT repeated, Matt 2026-12-10), float32, one pass: inlet 0 the base, inlet 1 the blend layer,
-the mixer's In 1 / In 2 level dials (-1 to 1), `mode` menu, `mix_pct` as the layer's opacity, `range` Clamp or Unbounded. Spec, plan, tasks: .specify/f_blend/.
+the mixer's In 1 / In 2 level dials (-1 to 1), `mode` menu, `mix_pct` as the layer's opacity, `range` Clamp or Unbounded. Spec, plan, tasks: .specify/stable/f_blend/.
 Mirror: tests/modules/blend/blend_mirror.py (Phase 0). Formulas: W3C Compositing and Blending Level 1 for Color Burn / Dodge, Overlay, Soft / Hard
 Light and the four HSL modes; the others are spec table G4 (Pin Light, Hard Mix, Darker / Lighter Color unverified against Adobe).
 

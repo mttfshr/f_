@@ -4,7 +4,7 @@ The blend modes Photoshop and Affinity have and Vsynth's `vs_blendmode_mixer` do
 
 **What is not here, on purpose (Matt, 2026-12-10):** every mode `vs_blendmode_mixer` already offers: add (Linear Dodge), subtract, absdiff (Difference), mult (Multiply), screen, exclude (Exclusion), max (Lighten), min (Darken), avg, alpha, negate, mod. Use the mixer for those. Overlay, Soft / Hard Light, Color Dodge and Color Burn are in `f_blend` although jit.fx `co.*` has them, because the mixer does not.
 
-Written 2026-12-10 (Claude, offline) from `src/f_blend/{definition.py,codebox_blend.gen}`, `.specify/f_blend/` and the bench logs under "Status". **Not looked at in Max** (Matt's panel look and his Photoshop / Affinity comparison are open). Ports are counted from 0.
+Written 2026-12-10 (Claude, offline) from `src/f_blend/{definition.py,codebox_blend.gen}`, `.specify/stable/f_blend/` and the bench logs under "Status". **Not looked at in Max** (Matt's panel look and his Photoshop / Affinity comparison are open). Ports are counted from 0.
 
 ## Inputs and outputs
 
@@ -62,7 +62,7 @@ Dissolve: `hash = fract(sin(x * 127.1 + y * 311.7 + seed * 17) * 43758.5453)` on
 
 ## Notes and limits
 
-- **Unverified against Adobe:** Pin Light, Hard Mix, Darker Color and Lighter Color are from memory of Photoshop's definitions (Hard Mix has an older sum-threshold and a newer vivid-light-threshold form; Darker / Lighter Color may compare channel sums). Check on a test pair before relying on them (`.specify/f_blend/tasks.md` T050). The W3C formulas were read from a summarizing fetch, not verbatim.
+- **Unverified against Adobe:** Pin Light, Hard Mix, Darker Color and Lighter Color are from memory of Photoshop's definitions (Hard Mix has an older sum-threshold and a newer vivid-light-threshold form; Darker / Lighter Color may compare channel sums). Check on a test pair before relying on them (`.specify/stable/f_blend/tasks.md` T050). The W3C formulas were read from a summarizing fetch, not verbatim.
 - A downstream `@type char` module clips the float32 headroom (and the mixer is `@type char`); Unbounded only helps if the next stages are float32.
 - Soft Light is the W3C variant, not Photoshop's.
 - Premultiplied or alpha-aware compositing, masks and per-band blending are not here (band-split-then-blend goes with the cross-synthesis specs).

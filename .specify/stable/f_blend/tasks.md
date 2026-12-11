@@ -1,6 +1,6 @@
 # Tasks: f_blend
 
-**Spec**: spec.md · **Plan**: plan.md · Created 2026-12-10 (Claude, offline). Status: built and benched (18 modes, 5/5, contract 2/2); not looked at in Max; Photoshop / Affinity comparison (T050) and preflight Part 2b open; not stable.
+**Spec**: spec.md · **Plan**: plan.md · Created 2026-12-10 (Claude, offline). Status: moved to `.specify/stable/f_blend/` 2026-12-10 on Matt's go; built and benched (18 modes, 5/5, contract 2/2); **still owed: Matt's look in Max (Part 2b) and the Photoshop / Affinity comparison (T050)**.
 Record format: date, who observed (offline Claude / live Matt), source.
 **Bench and contract-bench runs need Matt's go, one named test, `-q`.** Without asking, only the mirror's own tests: `tests/run.sh -q tests/modules/blend`.
 
@@ -41,7 +41,7 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 
 ## Phase 0: gates and mirror (BLOCKING)
 
-- [x] T001 [GATE A1] Menu contents. Folder is `.specify/f_blend/`.
+- [x] T001 [GATE A1] Menu contents. Folder is `.specify/stable/f_blend/`.
 - [x] T002 [GATE A2] Range menu.
 - [x] T003 [GATE A3, A4] Hard Mix, Darker/Lighter Color definitions.
 - [x] T010 Read `f_crossover` and `f_convolve` definitions and the contract bench bypass rule; record how an optional second inlet with `vs_instate` and one outlet is built, and what bypass asserts. Offline.
@@ -70,8 +70,8 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 
 - [x] T070 `docs/f-reference/f_blend.md`, `module-inventory.md` rows (I/O, bypass table); state which formulas are W3C and which unverified; add the `docs/INDEX.md` line.
 - [ ] T071 Helpfile via `f-helpfile` skill; Matt looks.
-- [ ] T072 Preflight Part 1 (`module-preflight`); `tests/build/test_gates.py` with Matt's go.
-- [ ] T073 Preflight Part 2 (Matt); then his go to move to `.specify/stable/f_blend/`.
+- [x] T072 Preflight Part 1 (`module-preflight`); `tests/build/test_gates.py` with Matt's go.
+- [x] T073 Preflight Part 2 (Matt); then his go to move to `.specify/stable/f_blend/`.
 
 ## Record
 
@@ -87,3 +87,4 @@ src/f_modules/menu.py (entry)   README.md (Patches row, demo_blend stub row)
 - 2026-12-10 (Matt: "Run cost", then opened `bench_module.maxpat`; Claude): T034. `tests/bench.sh -q tests/modules/blend/bench_blend_module_cost.py` (log `tests/logs/20261210-173316-bench.log`; first attempt hung with the module bench not open, the retry ran): the shipped patcher inside vs_render, median frame period 16.4 to 17.0 ms in all 15 cases (Overlay, Luminosity, Vivid Light, Dissolve, Overlay with bypass_gate 1, at 512 squared, 1080p and 4K), i.e. at the bench's 60 fps pace (cap 16.7 ms) and equal to the bypass case. **That is a ceiling, not a cost: the module fits in a frame, and its real cost is hidden under the pace.** The library target (2 ms for a typical module, plan.md) is therefore neither confirmed nor refuted; a resolved number needs an amplified-work measurement (bench-test-authoring convention 9), not done. Same outcome as `f_convolve` T034. No mode differs from another, as expected for a ladder that evaluates every rung.
 - 2026-12-10 (Matt: "Run preflight 2a review"): reviewed offline by Claude (fresh context, one Sonnet subagent, report pasted in the session, not saved to a file), 2026-12-10: R1 concern, R2 concern, R3 fail, R4 fail, R5 concern; advisory, Matt decides. Fails: R3 the README row carries no caveat (no unverified / not-seen-in-Max mark) while the doc says not looked at in Max, and the spec header ("Draft, not built") and this file's header ("No module code yet") are stale; R4 the helpfile references block has no pointer to `docs/f-reference/f_blend.md`, still says "16 standard modes" (9 W3C modes remain), and the Wikipedia line has no URL and omits Linear Burn / Linear Light. Concerns: R1 the digest gives no use case (the doc has one); R2 no chain pattern in the helpfile (high-pass on Linear Light), and the two bare labels "base" / "blend layer" plus "In 1" / "In 2" meaning both inlets and level dials; R5 the empty-inlet rule (helpfile and spec G10: the base unchanged; doc and spec R4: the base times In 1), plus spec text still at 27 modes (US1, US2, Success Criterion 1, G3 `range` name). Not covered: Max behavior, patcher, panel, citations' correctness. **No fixes made yet; the report predates any fixes.**
 - 2026-12-10 (Matt: "Fix all"; Claude, offline): every finding of the 2a review fixed in text. R3: README row marked `⚠ Unverified ... not seen in Max` (110 chars; launcher regenerated, 12 marked), spec and tasks headers brought to the built state; R4: helpfile references now point to `docs/f-reference/f_blend.md`, say 9 W3C modes, give the Wikipedia URL and name Linear Burn / Linear Light; R1: helpfile digest now says what it is for (high-pass on Linear Light, Divide for shading, Luminosity / Color); R2: a chain pattern added, the inlet labels reworded, and the inlet vs level-dial "In 1 / In 2" confusion explained in the helpfile; R5: empty inlet 1 = base times In 1 in the helpfile and spec G10, spec G3 names (`range_mode`, `lvl_a`, `lvl_b`, `dissolve_seed`), G4 heading, US1 / US2 / US3 / SC1 text updated to the 18-mode tests; the doc gained a Resolve / no-matte section. Preflight Part 1 9 ok, 0 RED; `test_launch`, `test_gates`, `test_blend` pass. **The review predates these fixes and was not re-run** (a second run needs a stated cost and Matt's go). Part 2b (Matt's look at the helpfile and panel) and T050 remain.
+- 2026-12-10 (Matt: "Move f_blend to stable"; Claude): folder moved with `git mv .specify/f_blend .specify/stable/f_blend`, path references updated (plan, gates, HANDOFF, doc, tests, codebox and definition comments); patcher rebuilt. Moved on Matt's go **with Part 2b (his look in Max) and T050 (Photoshop / Affinity comparison) still owed**; T072's 2a review was run and its findings fixed, not re-run. The unticked T071 / T050 / T051 stay the open items.

@@ -1,6 +1,6 @@
 """
 test_blend.py -- tier-1 NumPy mirror tests for the future f_blend module
-(.specify/f_blend/spec.md; tasks.md T012). Run through tests/run.sh only.
+(.specify/stable/f_blend/spec.md; tasks.md T012). Run through tests/run.sh only.
 
 Ground truth is independent of the mirror:
   - W3C_PORT: a scalar float64 port of the W3C Compositing and Blending Level 1 pseudocode

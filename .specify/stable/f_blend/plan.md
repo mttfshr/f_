@@ -1,6 +1,6 @@
 # Implementation Plan: f_blend
 
-**Date**: 2026-12-10 · **Spec**: .specify/f_blend/spec.md · Written offline by Claude; nothing run.
+**Date**: 2026-12-10 · **Spec**: .specify/stable/f_blend/spec.md · Written offline by Claude; nothing run.
 
 ## Summary
 

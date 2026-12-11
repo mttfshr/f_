@@ -1,5 +1,5 @@
 """
-blend_mirror.py -- NumPy mirror of the future f_blend module (.specify/f_blend/spec.md).
+blend_mirror.py -- NumPy mirror of the future f_blend module (.specify/stable/f_blend/spec.md).
 No codebox exists yet; this is the arithmetic the Phase 1 author translates.
 Textures are float32 (H, W, 4) RGBA; a = base (inlet 0), b = blend layer (inlet 1).
 
