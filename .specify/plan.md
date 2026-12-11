@@ -1,6 +1,6 @@
 # f_ — Focus
 
-_Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates and git; nothing run in Max)._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md`. The previous version, with its finished items, is `git show 2158d60:.specify/plan.md`.
+_Packaging re-timed 2026-12-11 (Matt: no submission for about 6 months). Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates and git; nothing run in Max)._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md`. The previous version, with its finished items, is `git show 2158d60:.specify/plan.md`.
 
 ## Active
 
@@ -12,11 +12,12 @@ _Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates an
 
 ## Next (Claude's lean; Matt decides)
 
-1. **Packaging** (`G-packaging`): the biggest strategic gap; no tag, icon or install test.
-2. **Print-styles:** `f_engrave` closed out 2026-12-09 (menu: ∇ Effects; its T003, T004 and T006 still cited by `G-print-prelim`, likely moot); `f_paper` needs a spec (started and paused 2026-12-09; core role chosen, see `HANDOFF.md`).
-3. **`f_vf_erode` Live-style panel** (`G-m4l`): `.specify/stable/f_vf_erode/tasks.md` T100 to T107, needs Matt's go and the T100 choices.
-4. **`f_masonry` tagged textures** (`G-masonry`; later).
-5. **UI design conversation** toward a design skill (`ideas/ui_design_concepts.md`).
+1. **Print-styles:** `f_engrave` closed out 2026-12-09 (menu: ∇ Effects; its T003, T004 and T006 still cited by `G-print-prelim`, likely moot); `f_paper` needs a spec (started and paused 2026-12-09; core role chosen, see `HANDOFF.md`).
+2. **`f_vf_erode` Live-style panel** (`G-m4l`): `.specify/stable/f_vf_erode/tasks.md` T100 to T107, needs Matt's go and the T100 choices.
+3. **`f_masonry` tagged textures** (`G-masonry`; later).
+4. **UI design conversation** toward a design skill (`ideas/ui_design_concepts.md`).
+
+5. **Packaging** (`G-packaging`), later: submission is about 6 months out (about 2027-06) and the install method will be polished with other people. Icon and license wording are done; what is left is in the gate row. Claude can skim `ideas/`, `docs/`, `.specify/`, `src/` for third-party text (T012) whenever Matt says go.
 
 ## Owed to Matt
 
