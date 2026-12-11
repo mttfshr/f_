@@ -127,15 +127,15 @@
             15.0,
             290.0,
             270.0,
-            200.0
+            262.0
           ],
-          "text": "Inlets and outlets\n\nIn 0: A, the magnitude donor: the grain. Also the dry picture for Mix and the bypass output.\nIn 1 (optional): B, the phase donor: the layout. Empty: B is A.\nOut 0: the swapped picture, gray. It runs on a 256 by 256 grid, so it is soft.\nWorks best with a structured picture on In 1 (a face, a scene) and a grainy texture on In 0. Noise as B gives no layout.\nHybrid 100 trades the two roles.",
+          "text": "Inlets and outlets\n\nIn 0: A, the magnitude donor: the grain. Also the dry picture for Mix and the bypass output.\nIn 1 (optional): B, the phase donor: the layout. Empty: B is A.\nOut 0: the swapped picture, gray. It runs on a 256 by 256 grid, so it is soft.\nWorks best with a structured picture on In 1 (a face, a scene) and a grainy texture on In 0. Noise as B gives no layout.\nHybrid 100 trades the two roles.\n\nIn a chain: feed In 1 from a camera or movie. In 0 can be any grainy texture; f_ks, a self-sustaining pattern, would be a living grain (not tried). Out 0 is gray: f_blend in Luminosity mode can put In 1's color back under the swapped picture (not tried).",
           "saved_attribute_attributes": {
             "textcolor": {
               "expression": "themecolor.live_control_fg"
             }
           },
-          "linecount": 11
+          "linecount": 17
         }
       },
       {
@@ -154,9 +154,9 @@
           "numoutlets": 0,
           "patching_rect": [
             15.0,
-            505.0,
+            566.0,
             270.0,
-            200.0
+            185.0
           ],
           "text": "References\n\nPhase carries where things are, magnitude how much of each frequency: Oppenheim and Lim (1981), \"The importance of phase in signals\", Proc. IEEE 69(5). Cited from the idea note, not re-read.\nHann window: standard.\nThe per-bin mix without atan2 was designed in development.\nThe transform stages are the library's direct sum, copied from f_vf_fluid.\n\nSee docs/f-reference/f_phasemag.md",
           "saved_attribute_attributes": {

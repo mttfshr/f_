@@ -39,6 +39,8 @@ The DFT stages are the library's direct sum, copied from `f_convolve` (itself co
 
 ## Notes and limits
 
+- **In a chain (suggestions, none tried):** B from a camera or movie (a `vs_sources_main`); A any grainy texture, for example `f_ks` (a self-sustaining pattern from the library's inventory, which would give a living grain); the gray output into `f_blend` in Luminosity mode over B to restore B's color (that mode is in `f_blend`'s list in `module-inventory.md`; its exact behavior was not checked here).
+
 - **Luma only.** The per-bin swap is nonlinear, so f_convolve's R + iG / B color packing does not apply. Color (Chroma-from-B or per-channel) is not built; Matt decides after the gray look.
 - **The swap reads as the phase donor on structured material.** On a real pair (gravel magnitude, NASA portrait phase, public domain, 256 x 256) the portrait is recognizable with gravel-like grain: correlation with the phase donor 0.62 global, 0.32 with Hann (not comparable: the window itself lowers a correlation against an unwindowed donor); S1, offline NumPy, 2026-12-09. **Noise or stripes as B do not transfer** (0.01 to 0.14): noise has no structured phase.
 - **Exact cancellation is not reproduced on the GPU.** With B equal to A shifted by half a frame and Hybrid 50 the odd-parity bins should vanish; the mirror leaves exactly 0, the GPU leaves up to 0.997 of |A_hat| (median 0.18), probably from float32 rounding in weak bins (inferred, `probe_cancel.py`, 2026-12-10). Real pairs rarely cancel exactly.
