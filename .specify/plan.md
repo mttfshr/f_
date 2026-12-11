@@ -16,7 +16,6 @@ _Packaging re-timed 2026-12-11 (Matt: no submission for about 6 months). Rewritt
 2. **`f_vf_erode` Live-style panel** (`G-m4l`): `.specify/stable/f_vf_erode/tasks.md` T100 to T107, needs Matt's go and the T100 choices.
 3. **`f_masonry` tagged textures** (`G-masonry`; later).
 4. **UI design conversation** toward a design skill (`ideas/ui_design_concepts.md`).
-
 5. **Packaging** (`G-packaging`), later: submission is about 6 months out (about 2027-06) and the install method will be polished with other people. Icon and license wording are done; what is left is in the gate row. Claude can skim `ideas/`, `docs/`, `.specify/`, `src/` for third-party text (T012) whenever Matt says go.
 
 ## Owed to Matt
