@@ -103,7 +103,7 @@
 			},
 			{
 				"box": {
-					"autorestore": "f_demo_aniso_blur.json",
+					"autorestore": "f_demo_axisflow.json",
 					"hidden": 1,
 					"id": "obj-10",
 					"linecount": 2,

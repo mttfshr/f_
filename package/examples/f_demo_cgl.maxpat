@@ -219,7 +219,6 @@
             },
             {
                 "box": {
-                    "autorestore": "f_demo_ks.json",
                     "hidden": 1,
                     "id": "obj-10",
                     "linecount": 2,

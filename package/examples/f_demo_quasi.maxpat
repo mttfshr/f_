@@ -72,7 +72,7 @@
             },
             {
                 "box": {
-                    "autorestore": "f_demo_aniso_blur.json",
+                    "autorestore": "f_demo_quasi.json",
                     "hidden": 1,
                     "id": "obj-10",
                     "linecount": 2,
