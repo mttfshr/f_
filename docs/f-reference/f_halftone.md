@@ -118,6 +118,14 @@ Classical halftoning; the module's code was written in development from these id
 - The sin hash `fract(sin(x) * 43758.5453)` is a common shader idiom.
 - `ideas/f_print_styles.md`; `.specify/stable/f_halftone/{spec,plan,tasks}.md`. Related: `f_separate.md`, `f_vf_erode.md`.
 
+## Influences
+
+_Influences added 2026-12-11 (Claude, offline, from the sources named; first pass of the project's credits, `package/credits.md`)._
+
+- **Code taken:** none recorded; written in development, per the References above.
+- **Technique:** amplitude-modulated screening (standard print practice), Bayer (1973), Ulichney (1993), and the common `fract(sin(x) * 43758.5453)` shader hash.
+- **Inspiration:** `ideas/f_print_styles.md` for the print vocabulary (nothing in it aims at a real press).
+
 ## Source Files
 
 `src/f_halftone/definition.py`, `src/f_halftone/codebox_halftone.gen`, `package/patchers/f_halftone.maxpat`, `package/media/f_bluenoise64.jxf`, `build/generate_bluenoise.py`, `package/help/f_halftone.maxhelp`, `tests/modules/halftone/`.

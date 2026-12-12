@@ -111,7 +111,7 @@ Domain: periodic unit square, wavevector `k = 2π · signed_index`. Velocity is 
 
 ## References
 
-The method is Fourier-domain incompressible flow on a periodic domain: a Helmholtz projection and exact viscous and drag decay applied per Fourier bin, with semi-Lagrangian (backward) self-advection in real space. It was implemented from the equations in development; the project record does not name a source implementation.
+The method is Fourier-domain incompressible flow on a periodic domain: a Helmholtz projection and exact viscous and drag decay applied per Fourier bin, with semi-Lagrangian (backward) self-advection in real space. It was implemented from the equations in development; the project record names no source implementation. The idea that diffusion and projection become single operations per Fourier bin, which made a real-time version look feasible, came from reading Felix Köhler's FFT stable-fluids and Kolmogorov-turbulence scripts (Python and Julia; `ideas/ceyron_simulation_scripts_notes.md` section 1, 2026-07-03); the module is GenExpr, and no code from those scripts was taken (inferred from the notes, not diffed). Credits: `package/credits.md`.
 
 - Taylor, G.I. & Green, A.E. (1937). "Mechanism of the Production of Small Eddies from Large Ones." Proc. R. Soc. Lond. A 158, 499–521. Used as verification, not as a source: the decay of a Taylor–Green vortex has a closed form, and the solver is tested against it (0.85% off analytic at frame 100, N = 256).
 - The force tap grid, the `viscosity` dial law, and the content gate on the force input were derived in development — not from any external source.

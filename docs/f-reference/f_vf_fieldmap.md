@@ -97,3 +97,11 @@ The fieldmap derives a vector field from the noise spatial structure. f_caustic 
 - At `rotate` 0 the field is a pure gradient: curl-free, flowing uphill across the contours. At 90 it runs along the contours and is divergence-free. `f_caustic` and `f_vf_warp` are fine with either, but `f_vf_fluid` at its default `project` 1 removes a gradient force (its mirror: pure-gradient force gives velocity ≈ 0), so use `rotate` near 90 there. NumPy estimate 2026-11-06, offline by Claude, not run in Max: under 1% of the force energy survives a divergence-free projection on smooth noise at `rotate` 0, about 12% on hard edges, and 50% at 45.
 - Compatible with `vs_displacement` as a dumb two-channel texture (treats RG as independent scalars)
 - See `docs/f-reference/f_vecfield_type.md` for full type contract and consumer conventions
+
+## Influences
+
+_Influences added 2026-12-11 (Claude, offline, from the sources named; first pass of the project's credits, `package/credits.md`)._
+
+- **Code taken:** none recorded.
+- **Technique:** a central-difference image gradient (classical; no single source) of Rec. 601 luma. The Sobel and Scharr operators were not considered in the spec or plan.
+- **Inspiration:** none recorded beyond the use case (`jit.gl.bfg` into the module).
