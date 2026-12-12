@@ -156,7 +156,7 @@
 						270,
 						165
 					],
-					"text": "References\n\nA core's charge (its defect charge, in physics) is the winding number of the field around the point. Counted here as signed crossings of the positive real axis around each 2 x 2 loop: derived in development, no outside source, no atan2.\n\nPlus = counterclockwise = the +1/2 defect of f_nematic. Checked in a NumPy spike (ideas/f_defects_spike.md); see docs/f-reference/f_singularities.md.\n\nThe count is an exact block-sum, not jit.fx.an.mean (inexact at odd sizes), read back one frame late.",
+					"text": "References\n\nA core's charge (its defect charge, in physics) is the winding number of the field around the point. Counted here as signed crossings of the positive real axis around each 2 x 2 loop: the winding-number test described by Dan Sunday, written here, no atan2.\n\nPlus = counterclockwise = the +1/2 defect of f_nematic. Checked in a NumPy spike (ideas/f_defects_spike.md); see docs/f-reference/f_singularities.md.\n\nThe count is an exact block-sum, not jit.fx.an.mean (inexact at odd sizes), read back one frame late.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

@@ -158,7 +158,7 @@
                         270.0,
                         100.0
                     ],
-                    "text": "References\n\nOriginal design; the line field's double cover follows Knoppel et al. (2015), \"Stripe Patterns on Surfaces\" (their global solve is not used). Oriented phasor kernels on a jittered grid: Lagae et al. (2009), sparse Gabor noise (recalled, not read).\n\nSee docs/f-reference/f_engrave.md",
+                    "text": "References\n\nOriginal design; the line field's double cover follows Knoppel et al. (2015), \"Stripe Patterns on Surfaces\" (their global solve is not used). Oriented phasor kernels on a jittered grid: Lagae et al. (2009), sparse Gabor noise (recalled, not read). Phase of the summed waves: Tricard et al. (2019), phasor noise.\n\nSee docs/f-reference/f_engrave.md",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"

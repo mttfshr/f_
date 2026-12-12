@@ -28,6 +28,10 @@ The arithmetic noise hash in `f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_c
 
 `f_vf_lbm` follows Felix Köhler's `lattice_boltzmann_method_python_jax.py` (https://github.com/Ceyron/machine-learning-and-simulation), used under the MIT License. His copyright and permission notice is in [licenses/lattice-boltzmann-MIT.txt](licenses/lattice-boltzmann-MIT.txt) and applies to that code.
 
+## Third-party code: permutation hash (MIT)
+
+`f_engrave`'s noise hash is the mod-289 permutation hash from webgl-noise (https://github.com/stegu/webgl-noise), by Ashima Arts and Stefan Gustavson, used under the MIT License. Their notice is in [licenses/permutation-hash-MIT.txt](licenses/permutation-hash-MIT.txt) and applies to that code.
+
 ## Vsynth
 
 `f_` requires Vsynth, a separate work by Kevin Kripper that is distributed under its own license terms. This license and the additional permission apply to `f_` only and do not change Vsynth's terms. Check Vsynth's license for your own use.

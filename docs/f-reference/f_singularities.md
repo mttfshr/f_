@@ -127,7 +127,7 @@ Internal, never set by hand: `width`, `height` (the render size, driven by Vsynt
 
 The charge of a defect is the winding number of the field around it, and the index of a zero of a vector field; the +1/2 and -1/2 defects of a line field (a nematic director) are the standard half-integer charges. These are textbook facts, not looked up for this module.
 
-- **The detector** (signed crossings of the positive real axis around each 2 x 2 loop, no `atan2`): derived in development, no outside source. Checked against a wrapped-phase-sum winding on `f_cgl` states and against `f_nematic`'s own `winding()`, in NumPy and on the GPU (`ideas/f_defects_spike.md`, `tests/modules/singularities/`).
+- **The detector** (signed crossings of the positive real axis around each 2 x 2 loop, no `atan2`): this is the winding-number test described by Dan Sunday, with the point at the origin; the code was written here. Checked against a wrapped-phase-sum winding on `f_cgl` states and against `f_nematic`'s own `winding()`, in NumPy and on the GPU (`ideas/f_defects_spike.md`, `tests/modules/singularities/`).
 - **The spread** (a two-pass separable exact Euclidean distance): a standard construction, written here from scratch; checked against a brute-force distance.
 - **Sign convention:** plus = the mirror's +1/2 defect of `f_nematic`, checked by motion (the plus marks move about 2.5 times as fast as the minus marks in the mirror, and Matt saw the plus marks travel farther live).
 - **The count's block-sum reduction:** a standard parallel reduction, written here from scratch; checked against the plain sum at odd sizes.

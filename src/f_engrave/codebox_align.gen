@@ -1,4 +1,5 @@
 // f_engrave -- one alignment sweep per frame. Mirror: tests/modules/engrave/engrave_mirror.py
+// Permutation hash from webgl-noise, Copyright (C) 2011 Ashima Arts, (C) 2011-2016 Stefan Gustavson, MIT; see package/licenses/permutation-hash-MIT.txt
 // in1: field (axis, level).  in2: previous state (R, G, B = phase across, along, cross; A = level * 8 + axis + 4).
 // float32-exact permutation hash (the +0.5 keeps floor() off the integer boundaries)
 perm(x) {

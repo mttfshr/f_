@@ -136,7 +136,8 @@ Original design, built from published ideas:
 
 - Knoppel, Crane, Pinkall, Schroder (2015). "Stripe Patterns on Surfaces." SIGGRAPH. Read 2026-12-07 (sections 3 and 4): the line field's double cover (flip the phase where the normal flips) and the measure of a stripe field's quality. The module does **not** use the paper's global solve; the spike (`tests/modules/engrave/spike/spike_report.md`) found it clean but not shader work.
 - Lagae, Lefebvre, Drettakis, Dutre (2009). "Procedural Noise using Sparse Gabor Convolution." SIGGRAPH. Recalled, not read: the idea of oriented phasor kernels on a jittered grid, summed per pixel.
+- Tricard and others (2019), "Procedural Phasor Noise". Summing Gaussian-windowed complex waves and taking the angle of the sum is that paper's step; no code was taken.
 - The aligned-kernel update (each kernel pulled toward its neighbors' waves, one sweep per frame, with an area gate) is original to this module and was developed in the spike.
-- The hash is the permutation-polynomial form common in shader noise (a float32-exact variant, checked in the mirror).
+- The hash is the mod-289 permutation hash from Ashima Arts' and Stefan Gustavson's webgl-noise (MIT, `package/licenses/permutation-hash-MIT.txt`), in a float32-exact variant checked in the mirror.
 
 See also `.specify/f_engrave/spec.md` (Revision 2) and `tests/modules/engrave/spike/spike_report.md`.

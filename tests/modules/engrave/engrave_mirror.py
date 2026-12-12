@@ -1,3 +1,4 @@
+# Permutation hash from webgl-noise, Copyright (C) 2011 Ashima Arts, (C) 2011-2016 Stefan Gustavson, MIT; see package/licenses/permutation-hash-MIT.txt
 """engrave_mirror.py -- NumPy mirror of the f_engrave shaders, revision 2 (area-defined engraving), float32.
 
 The picture (and optionally a vecfield) comes in. The picture is cut into up to eight tone levels (the areas); each area has its own line direction
