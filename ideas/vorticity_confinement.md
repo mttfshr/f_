@@ -199,7 +199,7 @@ correct rewrites of the curl math itself. Whatever the actual root cause
 is, it was not found this session.
 
 **Reverted (2026-07-06).** `f_vf_advect` restored via `git checkout` to
-its last-committed, pre-confinement state (`e27db16`) -- 2 outlets,
+its last-committed, pre-confinement state (`926a67d`) -- 2 outlets,
 `char` type, no curl/confinement code -- with only the unrelated
 `mix_amt` naming fix re-applied on top, since that bug was real,
 independent of confinement, and worth keeping. The standalone

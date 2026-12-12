@@ -44,7 +44,7 @@ out, not observed. The clone was read in part: `README.md`, `llm-context/what-ca
 
 ## Where a PDE menu section landed
 
-Done 2026-11-27 (Matt's go; commits `5a20550`, `ee386ff`): a `PDE` category after Patterns holds
+Done 2026-11-27 (Matt's go; commits `e586904`, `6ed19b0`): a `PDE` category after Patterns holds
 Cahn-Hilliard (`f_vf_ch`), Complex Ginzburg-Landau (`f_cgl`, built the same day), Fluid (`f_vf_fluid`),
 Kuramoto-Sivashinsky, Lattice Boltzmann (`f_vf_lbm`), Nematic, Wave Field and Wilson-Cowan. `f_vf_lk` and
 `f_vf_vorticity` stayed in ∇ Fields (an analyzer and an effect, not solvers). Not yet looked at in Max.

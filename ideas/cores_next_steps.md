@@ -1,6 +1,6 @@
 # f_singularities: what comes next (five steps, captured 2026-11-29)
 
-_Status: 🧰 followed up (reconciled 2026-12-07): items 1 to 3 done, item 4 parked (`P-cores-sibling-reader`), item 5 built as `f_particles`. Captured by Claude (offline) on 2026-11-29 from a conversation with Matt, right after `f_singularities` was committed (`160394f`, built `6116df8`). Matt chose to capture all five for the next session; he has **not** picked an order. Claude's lean: 1, then 2, then 3; hold 4 and 5._
+_Status: 🧰 followed up (reconciled 2026-12-07): items 1 to 3 done, item 4 parked (`P-cores-sibling-reader`), item 5 built as `f_particles`. Captured by Claude (offline) on 2026-11-29 from a conversation with Matt, right after `f_singularities` was committed (`919a59a`, built `3d7eb52`). Matt chose to capture all five for the next session; he has **not** picked an order. Claude's lean: 1, then 2, then 3; hold 4 and 5._
 
 **Read first, in a fresh session:** `CLAUDE.md`, `HANDOFF.md`, `.specify/plan.md`, `.specify/gates.md`, then this note. For the module itself: `docs/f-reference/f_singularities.md`; for why it exists: `ideas/field_object_bridge.md` and `ideas/f_defects_spike.md` (the spike keeps its historical name). Do not re-derive the evidence below.
 
@@ -22,7 +22,7 @@ What is left after the commit:
 - **Preflight Part 2a:** a fresh-context reviewer of the helpfile and `docs/f-reference/f_singularities.md` (`module-preflight` skill: `review-rubric.md` and `review-procedure.md` beside it). Needs a subagent and Matt's go; state the cost first. **Part 2b:** the console-lines half (the helpfile look is done).
 - **`tests/run.sh -q tests/build/test_gates.py`** with Matt's go (CLAUDE.md: before the last commit of a session).
 - **Optional:** the resolved cost of the count chain is done (0.25 ms per frame at 1080p, 2026-11-29); still optional: the spread rows at size 1% are upper bounds; the Kinem (analytic) source check on `f_nematic`; a look at what a derived vecfield's marks mean (sources, sinks, saddles) and which field Matt used.
-- **Housekeeping:** `README.md` Demos row `demo_cgl` still says "unbuilt" though `package/examples/f_demo_cgl.maxpat` was committed (Matt's patch, 2026-11-28, `160394f`); triage with Matt. `f_cgl` User Story 6's Texture seed half is open and unbuilt.
+- **Housekeeping:** `README.md` Demos row `demo_cgl` still says "unbuilt" though `package/examples/f_demo_cgl.maxpat` was committed (Matt's patch, 2026-11-28, `919a59a`); triage with Matt. `f_cgl` User Story 6's Texture seed half is open and unbuilt.
 
 **Progress 2026-11-29 (Claude, offline):** bridge note updated (questions 1, 2, 3, 5; section A item 3 now observed); preflight Part 1 run, 9 ok, 0 RED, 0 exempt (`build/py.sh build/preflight.py f_singularities`); `test_gates.py` 5/5 (`tests/logs/20261129-115532-offline.log`). Still owed: Part 2a review (Matt's go, cost stated), Part 2b console lines (Matt), the `demo_cgl` Demos row (Matt), the optional items.
 

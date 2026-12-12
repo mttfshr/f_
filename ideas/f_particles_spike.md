@@ -160,7 +160,7 @@ Goal: answer stop rule 3 (ms per frame at 1080p against about 4 ms) for each pat
 - Rows: (1) one step equals the float32 mirror within about 1e-6 of a texel (tolerance to be set by the mechanism, not copied); (2) 50 chained single-step jobs against 50 mirror steps, with the drift recorded; (3) wrap at the border; (4) a zero field leaves the state exactly unchanged; (5) cost per frame at N = 256, 512, 1024 (65k, 262k, 1M particles) by the amplified repeat-loop method (the update body in a `reps` loop, coordinates shifted per repeat), reported as a slope, not an upper bound.
 - Pass: parity rows within tolerance; cost recorded. Expected small (a handful of taps per texel on an N×N pass; **inferred**, which is why it goes first and why a surprise would matter).
 
-### T2.1 result (Max bench, run 2026-11-29; Claude, on Matt's go, Max foreground; `tests/logs/20261129-172625-bench.log`, commit b5bf652)
+### T2.1 result (Max bench, run 2026-11-29; Claude, on Matt's go, Max foreground; `tests/logs/20261129-172625-bench.log`, commit fbe1716)
 
 7 of 8 rows passed; the failing row is a too-strict tolerance, not a wrong pass. Read from the log:
 - **Compiles and draws** (the scratch codebox `tests/records/codebox_particles_spike.gen`).
@@ -210,7 +210,7 @@ Goal: answer stop rule 3 (ms per frame at 1080p against about 4 ms) for each pat
 - **D13 Distributions.** Lean all three (uniform and the converged states at frames 100 and 400), since the pile-up drives cost.
 - **D14 Open `bench_module.maxpat`.** This run needs the module bench instead of `bench.maxpat`; Matt opens it.
 
-### T2.2 result (module bench, run 2026-11-29; Claude, on Matt's go, `bench_module.maxpat` open, Max foreground; `tests/logs/20261129-173908-bench.log`, commit f13003c)
+### T2.2 result (module bench, run 2026-11-29; Claude, on Matt's go, `bench_module.maxpat` open, Max foreground; `tests/logs/20261129-173908-bench.log`, commit a161d0a)
 
 7 of 7 tests passed. Correctness is clean; cost is resolved for the converged (worst) cases and only bounded for the uniform ones.
 

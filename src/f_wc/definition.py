@@ -13,7 +13,7 @@ no noise, no habituation. Phase D adds deviations one at a time; so far T061 (20
 solver grid; unconnected = the internal wave through a vs_inState flag, Param pulse_conn).
 
 The steady-web build this replaces (Psychedelic constants + noise + habituation, a
-render-resolution solver, 12 dials) is the reference at git commit 2732148.
+render-resolution solver, 12 dials) is the reference at git commit 2712eee.
 
 Layout:
 

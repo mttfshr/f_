@@ -4,7 +4,7 @@
 
 _Created: 2026-11-28 (Claude offline, with Matt)_
 _Status: Built 2026-11-29 (`src/f_singularities/`); decisions D1 to D9 in `tasks.md`, numbers in its Record. The spike's scratch codebox and bench are in `tests/records/`._
-_Origin: `ideas/field_object_bridge.md` section A (emergent objects), `ideas/f_defects_spike.md` (results 2026-11-28), commit `f595bc2`._
+_Origin: `ideas/field_object_bridge.md` section A (emergent objects), `ideas/f_defects_spike.md` (results 2026-11-28), commit `4551ec1`._
 _Renamed 2026-11-29 from `f_defects` to `f_cores` (Matt, chat: \"rename it to f_cores\"); see D1. The spike's own files keep their historical `defects` names (`ideas/f_defects_spike.md`, `tests/records/*defects*`)._
 
 ---

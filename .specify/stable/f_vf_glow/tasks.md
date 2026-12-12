@@ -80,7 +80,7 @@ _T015-T022 closed 2026-11-06 (offline by Claude): shipped build checklist. `buil
 - [x] T027 Test bypass toggle in presentation: confirm clean pass-through on out0, black on out1
 - [ ] T028 Save patch state with autopattr; close and reopen — confirm all params restore correctly
 
-_2026-11-06 (offline by Claude): T027 closed under the later all-outlets rule, so out1 passes the source, not black (d087f4d; `BYPASS_EXPECT` in `tests/contracts/bench_modules.py`). T023-T026 and T028 stay open: no dated live record found. T045 covers T023; the rest are Matt's to confirm or waive._
+_2026-11-06 (offline by Claude): T027 closed under the later all-outlets rule, so out1 passes the source, not black (ebd6476; `BYPASS_EXPECT` in `tests/contracts/bench_modules.py`). T023-T026 and T028 stay open: no dated live record found. T045 covers T023; the rest are Matt's to confirm or waive._
 
 **Checkpoint**: All spec acceptance scenarios confirmed in production bpatcher context.
 
@@ -230,7 +230,7 @@ _This module moved off .specify/stable/ this session: the audit found
 actionable items, and a module with open tasks doesn't meet stable/'s
 nothing-outstanding bar (.specify/maintenance/SKILL.md)._
 
-- [x] T036 (closed 2026-11-06: profiled and decided in T036a, 9b37671): Profile the 48-tap accumulation loop's cost and A/B an
+- [x] T036 (closed 2026-11-06: profiled and decided in T036a, 1639070): Profile the 48-tap accumulation loop's cost and A/B an
   early-exit guard under param bypass. bypass_gate currently only
   mixes at the end — the loop runs full cost while bypassed (the known
   open item from plan.md's "Open: GPU cost", unmeasured for this
@@ -296,6 +296,6 @@ Phase 5 (T039-T043) is unbuilt and stays open: Matt's call whether it carries ov
 
 ## Moved to stable/ (2026-11-06)
 
-Matt's helpfile looks passed 2026-11-06 ("helpfile looks pass", for the group, live by Matt). Contract bench `tests/contracts/bench_modules.py` 2/2, 0 unexpected live contract issues, all four modules in the roster (log `tests/logs/20261106-192009-bench.log`, Max 9.2.0, git 55c672c dirty; run by Claude at Matt's go, live). The folder holds only markdown: no scripts, no `parents[N]` or `../` paths, and `definition.py` has no `Spec:` line, so nothing needed changing there. References to this folder in docs and ideas were updated to `.specify/stable/`.
+Matt's helpfile looks passed 2026-11-06 ("helpfile looks pass", for the group, live by Matt). Contract bench `tests/contracts/bench_modules.py` 2/2, 0 unexpected live contract issues, all four modules in the roster (log `tests/logs/20261106-192009-bench.log`, Max 9.2.0, git 1aee954 dirty; run by Claude at Matt's go, live). The folder holds only markdown: no scripts, no `parents[N]` or `../` paths, and `definition.py` has no `Spec:` line, so nothing needed changing there. References to this folder in docs and ideas were updated to `.specify/stable/`.
 
 Carried over under the stable bar (Matt confirmed 2026-11-06): T039-T043, the unbuilt tensor anisotropy inlet (a future feature, not a bug or a doc fault); T023-T026 and T028, no dated live record found; the dead `src_vecfield` binding (the patcher sends a param the codebox never declares; output looks unaffected, Max's log not checked). Gate `G-helpfiles` still lists the old audit finding; this module's helpfile was rewritten and looked at.

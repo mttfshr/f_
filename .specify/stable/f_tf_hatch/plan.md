@@ -15,7 +15,7 @@ then a GPU cost spike, *before* any production codebox is written.
 ## Technical Context
 
 - Module: `src/f_tf_hatch/` (v1 files stay until Phase 1 replaces them; v1 is recoverable
-  at git `8b585bc`). Three `jit.gl.pix` stages: E1 decode, E2 march, E3 style/encode.
+  at git `5c08c93`). Three `jit.gl.pix` stages: E1 decode, E2 march, E3 style/encode.
 - Tensor contract: `docs/f-reference/f_tensor_type.md`; decode idiom copied from
   `f_tf_tensormap`/`f_tf_glyph` (v1 ADR-2, `plan_v1.md`).
 - Platform rules unchanged: ADR-4 (bounded loops, floats unclamped between stages, one
@@ -128,7 +128,7 @@ live in Block 3.
 production passes (E2: N = 16 literal loop, `unsigned_nearest`, start `norm*dim`, no `ux`
 clamp so 1080p edge texels read correctly). The tier-1 mirror
 and tests were folded into `tf_hatch_mirror.py` / `test_tf_hatch.py` (v1's mirror, tests and
-bench deleted; recoverable at `8b585bc`); tier 1 is still 11/11. `bench_tf_hatch.py` is rewritten
+bench deleted; recoverable at `5c08c93`); tier 1 is still 11/11. `bench_tf_hatch.py` is rewritten
 (E1 exact, E2 statistical on coherent fields, E3 exact, per-stage 1080p cost vs the 5 ms gate).
 Param names that differ from the spec's table because GenExpr reserves them: `reach` (spec
 `length`), `line_hard` (spec `line`); `definition.py` must use these. Left for Phase 4:

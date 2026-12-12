@@ -13,4 +13,4 @@ Edits made the same day (audio archetype Phase A, `.specify/f_a_ripple/tasks.md`
    The Histories stay, the DSP is untouched (T001's loop bounds included).
 
 Master copy: edit here, rebuild with `build/py.sh build/build_patcher.py src/f_a_ripple/definition.py`.
-The original prototype is in git history (`git show 77d61b3:package/patchers/f_a_ripple.maxpat`).
+The original prototype is in git history (`git show db21471:package/patchers/f_a_ripple.maxpat`).

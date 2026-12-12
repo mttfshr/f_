@@ -103,7 +103,7 @@ centre softening; solver size as a load-time choice (512 / 1024 / 2048 —
 features are texel-scale, so N sets the look scale); `rate`; the drive inlet
 (G3 semantics); coupling dials; and, only if it earns its place in A/B, the
 old Psychedelic + noise + habituation "steady web" as a second mode (reference
-build: commit `2732148`).
+build: commit `2712eee`).
 
 ## Shipped controls (Phase D, 2026-10-25) — supersedes the Parameters table below
 
@@ -135,7 +135,7 @@ dial (the flash is the E–I loop's own bulk oscillation); De-flicker (a downstr
 `ideas/f_deflicker.md`); Strike / impulse and Contrast / Sharp (downstream modules); map dials
 (zoom / rotate / arms / spiral, T063, overlap `f_droste`; the Unwrapped Space view covers that route);
 drive inlet (T066, superseded by the pulse inlet with the Retinal Input space); steady-web mode (T068,
-reference build at `2732148`). T064 (solver size as a load-time choice) is open pending a look
+reference build at `2712eee`). T064 (solver size as a load-time choice) is open pending a look
 (`tests/records/spike_fc_solver_size.py`).
 
 ## Scope settled (2026-10-24, Claude + Matt) — history; see Revision 2

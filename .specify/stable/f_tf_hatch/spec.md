@@ -1,7 +1,7 @@
 # Spec: f_tf_hatch (v2 — streamline renderer)
 
 _Rewritten: 2026-10-28. v1 (lattice of oriented marks, branch T) is archived as
-`spec_v1.md` / `plan_v1.md` / `tasks_v1.md` and in git at `8b585bc`._
+`spec_v1.md` / `plan_v1.md` / `tasks_v1.md` and in git at `5c08c93`._
 _Status: built; `tasks.md` is the record and `docs/f-reference/f_tf_hatch.md` the shipped state.
 The Inlets and Parameters tables below were brought up to date 2026-11-06. The rest is the 2026-10-28
 design: since then the stroke-texture inlet and its pre-stage (`pre_h`, `pre_v`) and Coh Floor were

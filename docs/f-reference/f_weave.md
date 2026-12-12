@@ -115,7 +115,7 @@ out1 = mix(vec(cr*mark, cg*mark, cb*mark, 1), vec(0,0,0,1), bypass)
 
 ## Vecfield inlet retired 2026-11-01 (Matt, `G-weave-scope` Q1, option C)
 
-- Removed: the vecfield inlet (inlet 2, codebox `in3`), `field_amount`, `fix_blend` and the `src_field` flag. Orientation is `angle` only. Commit `cdafd53`; static test and drift ok.
+- Removed: the vecfield inlet (inlet 2, codebox `in3`), `field_amount`, `fix_blend` and the `src_field` flag. Orientation is `angle` only. Commit `0834559`; static test and drift ok.
 - Why: the vecfield only rotated `across_rot` / `along_rot`, which a connected scalar replaces. With inlets 0, 1 and 2 all connected the field had no effect, and disconnecting inlet 0 brought it back (Matt, in Max, same day). By the codebox, with only inlet 0 connected the field would only shift mark positions along each line, and used alone it fans lines from the origin instead of bending them along the field (read from the code, not tested). A real field warp is `f_vf_warp` downstream; `ideas/f_weave_scope_questions.md` Q2 (whether `f_vf_warp` is a drop-in) was not checked.
 - Consequence: a patch with anything on weave's old inlet 2 loses that connection. `angle` is also inert once both scalar inlets are connected, because both coordinates are then replaced; that tension is scope question 5.
 - History of the removed mechanisms: `ideas/f_weave_orientation_blend.md` (A/B, 2026-10-13), kept as a record.

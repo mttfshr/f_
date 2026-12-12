@@ -6,7 +6,7 @@ class) and, @slow, 150 frames (statistics). THIS IS THE FIRST MAX COMPILE of the
 codeboxes: a compile error or a readback mismatch here is the finding; do not tune around it
 (tasks.md agent brief, rules 2, 3, 5).
 
-(The steady-web bench this replaces is in git history: commit 15e2122 and earlier.)
+(The steady-web bench this replaces is in git history: commit 21dd47c and earlier.)
 
 Tolerance, stated in advance (tasks.md T046; the chain leg's per-channel form was set by Matt
 2026-10-24, see check_chain): quantized outputs pass if max |diff| <= 1/255
