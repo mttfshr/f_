@@ -1,3 +1,4 @@
+# Follows Felix Köhler's lattice_boltzmann_method_python_jax.py (https://github.com/Ceyron/machine-learning-and-simulation), Copyright (c) 2021 Felix Köhler, MIT; see package/licenses/lattice-boltzmann-MIT.txt
 """
 vf_lbm_mirror.py -- tier-1 NumPy mirror of the future f_vf_lbm solver (no codebox
 exists yet; .specify/stable/f_vf_lbm/spec.md FR-001..FR-005 + FR-008 fix the design).

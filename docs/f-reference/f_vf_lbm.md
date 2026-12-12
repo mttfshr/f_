@@ -109,6 +109,7 @@ The `Wind` label is the user-facing name of the `inflow` param; the routed messa
 ## References
 
 - D2Q9 BGK Lattice Boltzmann with bounce-back; Zou/He velocity inflow. Research notes: `ideas/ceyron_simulation_scripts_notes.md` section 2; architecture spike `tests/records/spike_lbm_d2q9_architecture.py`.
+- The update follows Felix Köhler's `lattice_boltzmann_method_python_jax.py` (https://github.com/Ceyron/machine-learning-and-simulation), MIT: `package/licenses/lattice-boltzmann-MIT.txt`.
 - Related: `f_vf_fluid.md` (same chained-pix pattern, `hold` idiom), `f_ks.md` (state-loop pattern), `f_vecfield_type.md` (output contract).
 
 ## Source Files

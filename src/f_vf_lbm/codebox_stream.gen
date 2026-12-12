@@ -1,4 +1,5 @@
 // codebox_stream.gen -- f_vf_lbm stage 2: the streaming gather. ONE 192x324 float32 state atlas in and out.
+// Follows Felix Köhler's lattice_boltzmann_method_python_jax.py (https://github.com/Ceyron/machine-learning-and-simulation), Copyright (c) 2021 Felix Köhler, MIT; see package/licenses/lattice-boltzmann-MIT.txt
 // Mirror: tests/modules/vf_lbm/vf_lbm_mirror.stream() (new[x] = old[x - e_i], FR-004).
 //
 // The atlas stacks the three state planes vertically (see codebox_collide.gen): plane 1 = rows 0..107 (populations

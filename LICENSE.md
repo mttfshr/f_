@@ -33,6 +33,10 @@ The GPL text is in [package/licenses/GPL-3.0.txt](package/licenses/GPL-3.0.txt).
 
 Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW) is used in some codeboxes, patchers, tests and mirrors, under the MIT License. His notice is in [package/licenses/hash-without-sine-MIT.txt](package/licenses/hash-without-sine-MIT.txt) and applies to that code.
 
+## Third-party code: lattice Boltzmann script (MIT)
+
+`f_vf_lbm`, its patchers and its NumPy mirror follow Felix Köhler's `lattice_boltzmann_method_python_jax.py` (https://github.com/Ceyron/machine-learning-and-simulation), under the MIT License. His notice is in [package/licenses/lattice-boltzmann-MIT.txt](package/licenses/lattice-boltzmann-MIT.txt) and applies to that code.
+
 ## Product license
 
 The product is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), with the additional permission below. To view a copy of the CC license, visit https://creativecommons.org/licenses/by-nc/4.0/

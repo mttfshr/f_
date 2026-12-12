@@ -1,4 +1,5 @@
 // codebox_mac.gen -- f_vf_lbm: macro quantities from the streamed state atlas. Output 192x108 float32.
+// Follows Felix Köhler's lattice_boltzmann_method_python_jax.py (https://github.com/Ceyron/machine-learning-and-simulation), Copyright (c) 2021 Felix Köhler, MIT; see package/licenses/lattice-boltzmann-MIT.txt
 // Mirror: the macro() step of vf_lbm_mirror.encode().
 //
 // Input: the 192x324 state atlas (three planes stacked vertically, see codebox_collide.gen); output: one texel per

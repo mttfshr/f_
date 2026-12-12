@@ -26,6 +26,7 @@ For each: whether code was taken, the technique followed, and any inspiration. "
 - **`f_vf_fluid`** (Fourier-domain incompressible flow).
   - Code taken: none recorded.
   - Technique: a Helmholtz projection with viscous and drag decay per Fourier bin, and semi-Lagrangian self-advection in real space, written from the equations in development. Taylor and Green (1937) is used as a test of the result, not as a source.
+  - Method: the FFT fluid solver of Jos Stam, "A Simple Fluid Solver based on the FFT" (2001): force, semi-Lagrangian self-advection, then diffusion and projection per Fourier bin.
   - Inspiration: the idea that diffusion and projection become single operations per Fourier bin, which made a real-time version look feasible, came from reading Felix Köhler's FFT stable-fluids and Kolmogorov-turbulence scripts (same repository as above). Those are Python and Julia; the module is GenExpr.
 - **`f_halftone`** (halftone screens and dithers).
   - Code taken: none; the notes say it was written in development, not taken from an implementation.
@@ -70,7 +71,7 @@ Techniques follow these works; no code taken unless stated above.
 - **`f_poincare`**: Coxeter (1957), "Crystal Symmetry and its Generalizations"; Kopczynski, Celinska-Kopczynska and Czyzowicz, "Conformal Models of the Hyperbolic Plane" (HyperRogue project). The geometry was derived and checked in development.
 - **`f_tf_tensormap`**: Bigun and Granlund (1987); Kass and Witkin (1987). **`f_tf_aniso_blur`**: Weickert (1998, 1999), coherence-enhancing diffusion, and Cycling '74's `jit.fx.cf.directional` as precedent. **`f_tf_glyph`**: Kindlmann et al. (2009), Delmarcelle and Hesselink (1993), and the G'MIC `-structuretensors` look as "the literal ancestor" of its look. **`f_tf_hatch`**: Cabral and Leedom (1993), line integral convolution. **`f_tf_sharpen`**: Frangi et al. (1998) for the eigenvalue-ratio logic. **`f_tf_smooth`**: a standard one-pole, with Cycling '74's `jit.fx.tp.filter` read as coverage of the same recurrence (no code taken).
 - **`f_vf_ch`** (Cahn-Hilliard): Cahn and Hilliard (1958), used as verification; Eyre (1998), the stabilized splitting family, "implemented from the equations, not copied". The doc says these citations were given from memory and not re-checked.
-- **`f_vf_lbm`**: D2Q9 BGK lattice Boltzmann with bounce-back and Zou/He inflow, researched in `ideas/ceyron_simulation_scripts_notes.md` section 2 (Felix Köhler's scripts); architecture from this project's own spike.
+- **`f_vf_lbm`**: D2Q9 BGK lattice Boltzmann with bounce-back and Zou/He inflow. The update follows Felix Köhler's `lattice_boltzmann_method_python_jax.py` (https://github.com/Ceyron/machine-learning-and-simulation) step for step, translated to GenExpr, and is used under the MIT License ([notice](licenses/lattice-boltzmann-MIT.txt)). Also see `ideas/ceyron_simulation_scripts_notes.md` section 2; the architecture is from this project's own spike.
 - **`f_vf_lk`**: Lucas and Kanade (1981); Shi and Tomasi (1994) for the aperture problem and structure tensor.
 - **`f_vf_vorticity`**: GPU Gems 1 chapter 38, "Fast Fluid Dynamics Simulation on the GPU", section 38.5.1 (vorticity confinement).
 - **`f_nematic`**: Landau-de Gennes theory and active nematic hydrodynamics. The doc says the physics and sign conventions are **from memory and not checked against a source**.
