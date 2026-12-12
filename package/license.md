@@ -14,6 +14,11 @@ In addition to the rights granted by CC BY-NC 4.0, the copyright holder gives yo
 
 This permission does not cover selling, licensing or otherwise charging for `f_` itself or any modified or derived version of it, or including it in a product, preset pack, plugin or service that is sold. Those uses remain non-commercial only; contact the author to ask for permission.
 
+## Exception: `f_wc` is GPLv3
+
+`f_wc` (the Wilson-Cowan generator: `patchers/f_wc.maxpat`, `help/f_wc.maxhelp`, `examples/f_demo_wc.maxpat`, `examples/f_demo_wc.json`, and its source under `src/f_wc/`) is a port of Michael Rule's `WC_Example_10_fullscreen.html` page and its `gpgpu.js` and `gpugaussian.js` helpers, from the webgpgpu repository (https://github.com/michaelerule/webgpgpu). That repository's README says its source code is licensed under the GNU General Public License version 3. Those files are used in `f_wc` in translated form, so `f_wc` is offered under the GNU GPL v3 (https://www.gnu.org/licenses/gpl-3.0.html), **not** under CC BY-NC 4.0 and not with the additional permission above. Under the GPL you may use, share and modify `f_wc`, including commercially, provided what you distribute stays under the GPL with its source. The rest of `f_` is unchanged. The full GPL text is at the link above.
+
+
 ## Vsynth
 
 `f_` requires Vsynth, a separate work by Kevin Kripper that is distributed under its own license terms. This license and the additional permission apply to `f_` only and do not change Vsynth's terms. Check Vsynth's license for your own use.

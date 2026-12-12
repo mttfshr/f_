@@ -338,4 +338,4 @@ The reason for the split: judging a patch by eye tests two things at once — wh
 
 ## License
 
-The repo has two licenses. The product (the package, its source and the specs) is CC BY-NC 4.0 with an extra permission for paid professional work: use it, remix it and get paid for what you make with it, but don't sell the software. Everything else (the build system, tests, AI-aided workflow, documentation and ideas) is MIT. See [LICENSE.md](LICENSE.md). `f_` requires Vsynth, which has its own license.
+The repo has two licenses. The product (the package, its source and the specs) is CC BY-NC 4.0 with an extra permission for paid professional work: use it, remix it and get paid for what you make with it, but don't sell the software. Everything else (the build system, tests, AI-aided workflow, documentation and ideas) is MIT. See [LICENSE.md](LICENSE.md). One module, `f_wc`, is a port of GPLv3 code and is offered under the GPLv3 instead (see `package/license.md`). `f_` requires Vsynth, which has its own license.

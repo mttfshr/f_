@@ -1,4 +1,6 @@
-"""definition.py -- f_wc: the PARITY build of WC_Example_10_fullscreen.html
+"""LICENSE NOTE: f_wc is a port of Michael Rule's webgpgpu page (GPLv3 per that repository's README, https://github.com/michaelerule/webgpgpu) and is offered under the GPLv3, not CC BY-NC; see package/license.md.
+
+definition.py -- f_wc: the PARITY build of WC_Example_10_fullscreen.html
 (spec Revision 2, tasks Phase R).
 
 A faithful port of the webgpgpu page: a FIXED 1024 x 1024 float32 Wilson-Cowan solver

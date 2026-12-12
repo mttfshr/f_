@@ -5,6 +5,8 @@
 
 _Renamed from `f_formconstants` on 2026-10-25. Reference written 2026-10-25 from `src/f_wc/` (definition + codeboxes), `.specify/stable/f_wc/{spec,tasks}.md` and the module's tests. Where the spec and the shipped module differ, this doc and `tasks.md` follow the shipped module (spec Revision 2 and its "Shipped controls" section are the current spec)._
 
+**License (2026-12-11):** `f_wc` is a port of GPLv3 code and is offered under the GNU GPL v3, not CC BY-NC (see package/license.md). Credit: Michael Rule, webgpgpu (https://github.com/michaelerule/webgpgpu). Pending Matt's decision on a longer-term route (`.specify/packaging/tasks.md` T025).
+
 ---
 
 ## What it does

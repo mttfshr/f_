@@ -29,7 +29,7 @@
                 "saved_attribute_attributes": {"textcolor": {"expression": "themecolor.live_control_fg"}}}},
             {"box": {"bgcolor": [0.2, 0.2, 0.2, 0.0], "fontface": 0, "fontname": "Ableton Sans Light", "id": "r-1",
                 "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [15.0, 490.0, 270.0, 175.0],
-                "text": "References\n\nWilson & Cowan (1972). Excitatory and inhibitory\ninteractions in localized populations of model neurons.\nBiophys. J. 12:1-24.\n\nErmentrout & Cowan (1979). A mathematical theory of\nvisual hallucination patterns. Biol. Cybern. 34:137-150.\n\nA port of Michael Rule's webgpgpu Example-10\nWilson-Cowan page (fixed 1024^2 solver, bare log map).\nFull notes: docs/f-reference/f_wc.md",
+                "text": "References\n\nWilson & Cowan (1972). Excitatory and inhibitory\ninteractions in localized populations of model neurons.\nBiophys. J. 12:1-24.\n\nErmentrout & Cowan (1979). A mathematical theory of\nvisual hallucination patterns. Biol. Cybern. 34:137-150.\n\nA port of Michael Rule's webgpgpu Example-10\nWilson-Cowan page (fixed 1024^2 solver, bare log map).\nLicense: GPLv3, as that page (see package/license.md).\nFull notes: docs/f-reference/f_wc.md",
                 "fontsize": 12.0, "linecount": 12,
                 "saved_attribute_attributes": {"textcolor": {"expression": "themecolor.live_control_fg"}}}},
             {"box": {"id": "obj-1", "maxclass": "panel", "numinlets": 1, "numoutlets": 0,
