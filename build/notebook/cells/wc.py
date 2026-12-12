@@ -1,5 +1,9 @@
 """wc cell adapter: steps tests/modules/wc/wc_parity_mirror.py unmodified (f_wc, the Wilson-Cowan form-constant web). Not the Max patch.
 
+License: GNU GPL v3 (not the CC BY-NC or MIT terms of the rest of the repo). A translation of code from Michael Rule's
+webgpgpu (https://github.com/michaelerule/webgpgpu), GPLv3 per its README; provisional, see LICENSE.md in
+https://github.com/mttfshr/f_ and https://www.gnu.org/licenses/gpl-3.0.html.
+
 The solver grid runs at the cell size (the module fixes 1024; at smaller N the look is the
 same, only the scale changes -- spike_fc_solver_size). Several mirror steps per displayed
 frame form the pattern faster. The input texture is the pulse (Rec. 709 luma, Screen space).

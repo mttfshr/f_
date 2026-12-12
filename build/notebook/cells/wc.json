@@ -19,7 +19,7 @@
   "reseed": true,
   "note": "f_wc",
   "reference": "f_wc",
-  "blurb": "A Wilson-Cowan excitatory/inhibitory solver shown through a log-polar retinal map: the silky form-constant web of tunnels, spirals and honeycombs, kept alive by a square-wave pulse.",
+  "blurb": "A Wilson-Cowan excitatory/inhibitory solver shown through a log-polar retinal map: the silky form-constant web of tunnels, spirals and honeycombs, kept alive by a square-wave pulse. **License: GNU GPL v3**, unlike the rest of this site's code: a port of code from Michael Rule's [webgpgpu](https://github.com/michaelerule/webgpgpu).",
   "controls": [
     "`depth` is the pulse depth, the excitability added to the excitatory field each half-period; 0.6 is the source, higher kills the web, 0 fades it out.",
     "`period` is the pulse's square-wave period in frames; shorter pulses drive harder, longer ones breathe slower.",

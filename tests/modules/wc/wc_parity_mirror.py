@@ -1,6 +1,10 @@
 """wc_parity_mirror.py -- tier-1 NumPy mirror of the f_wc PARITY build
 (spec Revision 2, tasks T041).
 
+License: GNU GPL v3 (not the CC BY-NC or MIT terms of the rest of the repo). A translation of code from Michael Rule's
+webgpgpu (https://github.com/michaelerule/webgpgpu), GPLv3 per its README; provisional, see LICENSE.md in
+https://github.com/mttfshr/f_ and https://www.gnu.org/licenses/gpl-3.0.html.
+
 A term-for-term port of webgpgpu/examples/wilson_cowan_examples/
 WC_Example_10_fullscreen.html and the lib/ functions it calls. Nothing is added:
 no per-frame noise, no habituation, no foveal softening, no contrast/sharp, no
