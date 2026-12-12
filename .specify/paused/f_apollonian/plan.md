@@ -349,7 +349,7 @@ output — ruling out a regression from this session's generalization work,
 but not ruling out a pre-existing bug in T111–T119 itself. Matt then
 supplied the actual reference GLSL source (`shadertoy.com/view/MlVfzy`,
 the real ebanflo-derived/mla-modified shader — see
-`ideas/f_apollonian_reference_glsl.md` for the full preserved source),
+`ideas/f_apollonian_reference_glsl.md` for notes; the source itself was removed 2026-12-11, see its header),
 enabling a real line-by-line diff instead of further guessing.
 
 **The actual bug, confirmed by the diff**: T111–T119's construction

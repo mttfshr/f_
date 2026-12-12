@@ -204,8 +204,8 @@ substantially move a file in `ideas/`, update its entry here too.
   **unverified**. Ford-circles construction (fixed generating circles + one
   live-animated final inversion) is the recommended first scratch target.
 - **[f_apollonian_reference_glsl.md](f_apollonian_reference_glsl.md)** 🔵 —
-  Raw reference GLSL (ebanflo-derived Shadertoy) backing the analysis above.
-  Not prose — keep as a code reference, not a read-through.
+  Notes on the two Shadertoy reference shaders (ebanflo-derived, mla) backing the analysis above.
+  The third-party GLSL was removed 2026-12-11 (license not stated); URLs and this project's own summary remain.
 - **[f_ngon.md](f_ngon.md)** 🟡 — Built but ⚠ unfinished/unconfirmed in the README
   (`.specify/f_ngon/`). Live N-gon generator, discovered as a
   byproduct of `f_poincare`'s kaleidoscope diagnostics (alternating-mirror

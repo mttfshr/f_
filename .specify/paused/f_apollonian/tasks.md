@@ -16,7 +16,7 @@ construction** (the classical closed gasket).
 status is REVOKED (2026-07-08) — see plan.md ADR-7 for the full
 diagnosis.** The construction built there invented a large "enclosing"
 circle with no counterpart in the actual reference shader
-(`shadertoy.com/view/MlVfzy`, full source now preserved in
+(`shadertoy.com/view/MlVfzy`, source not preserved; third-party code removed 2026-12-11, notes in
 `ideas/f_apollonian_reference_glsl.md`) — the real construction has N
 ring circles plus one small CENTRAL circle (not a giant bound), and no
 enclosing circle at all. T111–T119 passed every check that was run
