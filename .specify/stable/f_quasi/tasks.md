@@ -90,6 +90,6 @@ The patcher also holds a small clock (zoom and drift accumulators); see T021.
 - [x] T050 (2026-12-11, Matt) Continuous, 1 to 7.
 - [x] T051 (2026-12-11, offline) Mirror: `waves` with tests (scalar reference at whole and fractional counts, bounds, gradient against finite difference, continuity across whole counts, clamping). 17/17.
 - [x] T052 (2026-12-11, Matt's go) Seven waves written out with weights. Codebox bench 8/8 including 1, 3.5 and 7 waves (`tests/logs/20261211-184557-bench.log`); cost not GPU bound at 1080p, upper bounds 1.01 ms (old 5-wave), 0.95 and 1.03 ms (`tests/logs/20261211-184603-bench.log`).
-- [~] T053 Definition, `Waves` dial (rule 1: sets the character, continuous; other controls not moved), patcher rebuilt, offline checks done. Open: module contract bench.
+- [x] T053 (2026-12-11) Definition, `Waves` dial (rule 1: sets the character, continuous; other controls not moved), patcher rebuilt, offline checks done, module contract bench 2/2 (`tests/logs/20261211-185201-bench.log`).
 - [x] T054 (2026-12-11) Reference doc and helpfile updated; live look: `Waves` control and morph look right (Matt).
 
