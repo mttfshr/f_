@@ -33,7 +33,7 @@ CODE = (_paths.REPO / "src" / "f_quasi" / "codebox_quasi.gen").read_text()
 H, W = 144, 256
 BLANK = np.zeros((H, W, 4), np.float32)        # a first input as large as the render (never read)
 STAND_IN = np.zeros((4, 4, 4), np.float32)     # the bench's usual bang stand-in (4x4)
-PINNED = dict(zoom=0.0, drift=0.0, density=4.0, envelope=0.5, bands=5.0, angle=0.0, gain=1.0,
+PINNED = dict(zoom=0.0, drift=0.0, density=2.0, envelope=0.6, bands=3.0, angle=0.0, gain=1.0,
               zoom_clk=0.0, drift_clk=0.0, src_mode=0.0, bypass_gate=0.0,
               width=float(W), height=float(H))     # the render size, as render_dim drives them in the module
 CASES = {
@@ -46,7 +46,7 @@ CASES = {
 # cases (T006), the NumPy float32 mirror to 2.6e-5; each outlet sees that error through its own gain:
 TOL_SCALAR = 1e-4     # P / 2 + 0.5: half the potential error
 TOL_VEC = 5e-4        # the gradient numerators carry the same relative trig error; encoded 0.5 * gain (<= 2.5)
-TOL_LOOK = 1e-3       # the banded fold's slope is 1.1 * bands (<= 8.8) times the potential error: <= 3.3e-4
+TOL_LOOK = 1e-3       # the banded fold's slope is at most 2 * bands (<= 16) times the potential error: <= 6e-4
 
 
 def gpu(params, inputs=None):
@@ -147,8 +147,8 @@ def test_aspect_follows_width_height():
     with the mirror at the 16:9 aspect (width 256, height 144, the pinned default) and at aspect 1 (width = height =
     144); the first input is a render-sized blank or the 4x4 stand-in, which must change nothing."""
     nx, ny, _, _ = g.grid(H, W)
-    sq = q.field(nx - np.float32(0.5), ny - np.float32(0.5), dtype=np.float32, zoom=0.0, drift=0.0, density=4.0,
-                 envelope=0.5)["P"] * np.float32(0.5) + np.float32(0.5)
+    sq = q.field(nx - np.float32(0.5), ny - np.float32(0.5), dtype=np.float32, zoom=0.0, drift=0.0, density=2.0,
+                 envelope=0.6)["P"] * np.float32(0.5) + np.float32(0.5)
     wide = mirror({})[2][..., 0]
     check("the two aspects differ (the test can tell them apart)", 0 if worst(wide, sq) > 1e-2 else 1, 0)
     for label, inp in (("render-sized first input", BLANK), ("4x4 stand-in first input", STAND_IN)):

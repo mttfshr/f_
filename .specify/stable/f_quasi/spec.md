@@ -30,6 +30,8 @@ settled the four design questions below the same day._
 
 ### Settled model (read from the source shaders, 2026-10-23)
 
+_Superseded in part 2026-12-11 (`.specify/packaging/tasks.md` T025): the phase offsets are now `beta_k = frac((k + 1) / golden ratio)` turns, the banded look is a squared triangle fold of `frac((P*0.5+0.5) * bands)`, and the defaults are density 2, envelope 0.6, bands 3. The text below is the original record; FR-002, FR-008 and the parameter defaults follow this note._
+
 Coordinates `q` centred on the frame. With `N = 5` orientations, `M = 7` octaves:
 
 ```

@@ -11,8 +11,8 @@ Model (N = 5 orientations, M = 7 octaves, q = frame-height units, centred):
     s_i    = exp(e_i * ln 2)                     (GenExpr has exp, no exp2)
     w_i    = exp(-0.5 * ((e_i - 3) / envelope)^2)
     phi_k  = k * pi / N + angle
-    beta_k = frac(exp(pi * k))                   LITERALS in the codebox (see below)
-    psi_ik = beta_k * s_i + 2 pi dw + (cos phi_k * x + sin phi_k * y) * 2 pi B s_i
+    beta_k = frac((k + 1) / golden ratio)        offsets in turns at scale 1; LITERALS in the codebox
+    psi_ik = 2 pi beta_k * s_i + 2 pi dw + (cos phi_k * x + sin phi_k * y) * 2 pi B s_i
                                                  dw = frac(drift): ONE phase in TURNS shared by every octave
                                                  (T002), so the offset is exactly periodic in drift. It used to be
                                                  scaled by 2^i (the octave's slot in the loop); the zoom wrap
@@ -27,7 +27,8 @@ Conventions fixed here (open in the spec, decided at T001; see tasks.md record):
     so `density` B is cycles per frame HEIGHT at scale 1 (the spec table said width).
   - y is not flipped (texture rows run down); only the orientation set's handedness depends
     on it, and the set is symmetric under reflection up to the fixed betas.
-  - beta_k must be float64 literals: float32 exp(4 pi) = 2.9e5 has an ulp of 0.031.
+  - beta_k: golden-ratio multiples mod 1 spread evenly on the circle and are not cancelled by any shift of the
+    pattern (chosen here 2026-12-11).
 
 Nyquist hook (T005 decides the shape): `fade=dict(px=H, start=cpp0, end=0.5, mode="smooth"|"hard",
 renorm=True|False)` multiplies octave i's weight by a factor of its cycles per pixel
@@ -55,10 +56,10 @@ BUGS = ("grad_no_freq_factor", "source_aspect", "vec_norm_by_w", "mu_off", "drif
 
 
 def betas(dtype=np.float64):
-    """frac(exp(pi k)), k = 0..4, computed in float64 and rounded: the codebox literals."""
-    k = np.arange(N_WAVES, dtype=np.float64)
-    b = np.exp(np.pi * k)
-    return (b - np.floor(b)).astype(dtype)
+    """Wave offsets in radians at scale 1: 2 pi frac((k + 1) / golden ratio), computed in float64 and rounded."""
+    n = np.arange(1, N_WAVES + 1, dtype=np.float64)
+    turns = np.mod(n * (np.sqrt(5.0) - 1.0) / 2.0, 1.0)
+    return (TWOPI * turns).astype(dtype)
 
 
 def octave_terms(zoom, envelope, dtype=np.float64, wrap=True, mu=MU):
@@ -82,7 +83,7 @@ def fade_factors(s, density, fade, dtype=np.float64):
     return dtype(1) - t * t * (dtype(3) - dtype(2) * t)
 
 
-def field(x, y, *, zoom=0.0, drift=0.0, density=4.0, envelope=0.5, angle=0.0,
+def field(x, y, *, zoom=0.0, drift=0.0, density=2.0, envelope=0.6, angle=0.0,
           dtype=np.float32, fade=None, wrap_zoom=True, bug=None, legacy_drift=None):
     """Potential P, exact gradient (gx, gy) and bounded vecfield numerators (vx, vy) at the
     coordinates x, y (frame-height units). Returns a dict of arrays shaped like x."""
@@ -144,12 +145,12 @@ def field(x, y, *, zoom=0.0, drift=0.0, density=4.0, envelope=0.5, angle=0.0,
     return out
 
 
-def banded(P, bands=5.0, dtype=np.float32):
-    """FR-008: triangle fold of frac((P*0.5 + 1) * bands), raised to 1.1."""
-    s = (np.asarray(P, dtype) * dtype(0.5) + dtype(1.0)) * dtype(bands)
+def banded(P, bands=3.0, dtype=np.float32):
+    """FR-008: squared triangle fold of frac((P*0.5 + 0.5) * bands)."""
+    s = (np.asarray(P, dtype) * dtype(0.5) + dtype(0.5)) * dtype(bands)
     fr = s - np.floor(s)
     tri = np.abs(fr * dtype(2.0) - dtype(1.0))
-    return np.power(tri, dtype(1.1))
+    return tri * tri
 
 
 def encode_vec(vx, vy, gain=1.0, dtype=np.float32):
@@ -173,7 +174,7 @@ def coords(h, w, bug=None):
     return x, y
 
 
-def render(h, w, *, bands=5.0, gain=1.0, fade=None, bug=None, **params):
+def render(h, w, *, bands=3.0, gain=1.0, fade=None, bug=None, **params):
     """The three outlets at (h, w): returns (texture, vecfield, scalar), each (h, w, 4) float32."""
     x, y = coords(h, w, bug)
     f = field(x, y, dtype=np.float32, fade=fade, bug=bug, **params)

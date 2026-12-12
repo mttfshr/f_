@@ -158,7 +158,7 @@
                         270.0,
                         205.0
                     ],
-                    "text": "References\n\nShepard (1964). Circularity in judgments\nof relative pitch. J. Acoust. Soc. Am.\n36:2346-2353. The octave-weighted envelope\nis the same idea, in space.\n\nMermin & Troian (1985). Mean-field theory of\nquasicrystalline order. Phys. Rev. Lett.\n54:1524-1527. Background reading.\n\nStructure follows Michael Rule's webgpgpu\nExamples 27, 28, 31 and 33; the exact gradient\nand the bounded vecfield are this repo's own.\nFull notes: docs/f-reference/f_quasi.md",
+                    "text": "References\n\nShepard (1964). Circularity in judgments\nof relative pitch. J. Acoust. Soc. Am.\n36:2346-2353. The octave-weighted envelope\nis the same idea, in space.\n\nMermin & Troian (1985). Mean-field theory of\nquasicrystalline order. Phys. Rev. Lett.\n54:1524-1527. Background reading.\n\nFirst followed Michael Rule's webgpgpu\nExamples 27, 28, 31 and 33; wave offsets and\ndefaults were later replaced with our own.\nFull notes: docs/f-reference/f_quasi.md",
                     "fontsize": 12.0,
                     "linecount": 15,
                     "saved_attribute_attributes": {

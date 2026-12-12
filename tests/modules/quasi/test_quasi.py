@@ -12,7 +12,8 @@ closed forms:
   - rotating the orientation set by `angle` equals rotating the point by -angle;
   - the zoom-wrap residual follows the spec's weights (exp(-32) leaving, exp(-18) entering
     at envelope 0.5);
-  - the banded look is |frac(s)*2 - 1|^1.1 with s = (P/2 + 1) * bands.
+  - the banded look is |frac(s)*2 - 1|^2 with s = (P/2 + 1/2) * bands;
+  - no translation of the pattern cancels the five wave offsets.
 Mutations in quasi_mirror.BUGS must each fail at least one check by a clear margin.
 """
 import math
@@ -35,7 +36,8 @@ def ref_point(x, y, zoom=0.3, drift=0.0, density=4.0, envelope=0.5, angle=0.0,
     """Independent scalar float64 evaluation of the spec: (P, gx, gy, vx, vy)."""
     if wrap:
         zoom -= math.floor(zoom)
-    betas = [math.exp(math.pi * k) % 1.0 for k in range(5)]
+    golden = (1.0 + math.sqrt(5.0)) / 2.0
+    betas = [2.0 * math.pi * (((k + 1) / golden) % 1.0) for k in range(5)]
     tpb = 2.0 * math.pi * density
     P = gx = gy = vx = vy = wsum = wssum = 0.0
     for i in range(7):
@@ -240,12 +242,23 @@ def test_gain_zero_gives_the_neutral_field():
 def test_banded_look_closed_form():
     P = np.linspace(-1, 1, 41, dtype=np.float64)
     bands = 5.0
-    s = (P * 0.5 + 1.0) * bands
-    expect = np.abs((s - np.floor(s)) * 2 - 1) ** 1.1
+    s = (P * 0.5 + 0.5) * bands
+    expect = np.abs((s - np.floor(s)) * 2 - 1) ** 2
     check("banded look vs the closed form", _worst(q.banded(P.astype(np.float32), bands), expect), 2e-6)
     # fold edges: a whole number of bands is the bright edge (frac 0 -> |0*2-1| = 1)
-    edge = (np.array([2.0]) / bands - 1.0) * 2.0   # (P*0.5 + 1)*bands == 2
+    edge = (np.array([2.0]) / bands - 0.5) * 2.0   # (P*0.5 + 0.5)*bands == 2
     check("a whole-number s sits on a fold edge (value 1)", abs(float(q.banded(edge, bands)[0]) - 1.0), 1e-6)
+
+
+def test_offsets_are_not_a_translation():
+    """A shift of the whole pattern changes wave k's phase by a combination of cos(k pi / 5) and sin(k pi / 5). If the
+    offsets were such a combination, all five waves would still peak together somewhere, at every octave."""
+    turns = q.betas() / (2.0 * math.pi)
+    k = np.arange(5)
+    basis = np.stack([np.cos(k * math.pi / 5), np.sin(k * math.pi / 5)], 1)
+    rest = turns - basis @ np.linalg.lstsq(basis, turns, rcond=None)[0]
+    note("offset part no translation removes (turns, norm)", f"{np.linalg.norm(rest):.3f}")
+    assert np.linalg.norm(rest) > 0.25, rest
 
 
 # --- mutations -----------------------------------------------------------------------------
