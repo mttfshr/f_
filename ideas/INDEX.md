@@ -698,6 +698,7 @@ placeholders.
 - **[f_rd_stepper_spike.md](f_rd_stepper_spike.md)** 🔵 — Spike plan: can a real-space explicit PDE stepper run
   in a pix chain at 256²? Gates the Gray-Scott, excitable and Turing notes; stop rule 4 ms. Not run. 2026-11-28.
 - **[territory_map.md](territory_map.md)** 🔵 — Draft map of what the library is for (thesis, gap, axes, families, taste filter), written as questions for Matt; 2026-12-11, built from digests, unverified. Precedes the class learning path.
+- **[reference_provenance_pilot.md](reference_provenance_pilot.md)** 🔵 — Pilot (2026-12-11, Claude, offline): `f_ks`, `f_halftone`, `f_vf_fieldmap` reference docs and helpfiles read as a skeptical user: where each technique came from, what backs it, what is still unanswered, and doc/helpfile drift (four stability figures in `f_ks`, 57 of 64 helpfiles point to docs/ that does not ship). Format for Matt to react to before scaling.
 - **[axes_of_investigation.md](axes_of_investigation.md)** 🔵 — A lens, explicitly not a rule, for finding new
   things to explore: eight phenomenological axes (source of structure, world-to-percept chain stage, state,
   coupling, dial type, fidelity, driver, overlay vs system) with rough module placement and open prompts.
