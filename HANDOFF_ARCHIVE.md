@@ -1511,6 +1511,7 @@ f_vf_immiscible (2026-10-28, closed out): DONE. Phase 3 committed (`2789747`: re
 - **Written (Claude):** `ideas/notebook_chains.md` (multi-mirror chains; JS library routes; Hydra and Gibber import; a small JS runtime), `ideas/notebook_chains_spike.py`, index row, a line on gate `P-web-shim`.
 - **Observed (Claude, offline, native Python):** `f_vf_fluid` into `f_particles` runs, about 54 ms per frame at a 256² field and 16 ms at 128². The saved spike script has changed paths and was not rerun. No browser or Max check.
 - **Read, not run:** Hydra and Gibber loading mechanisms (docs and source, through a web-fetch subagent).
+- **Noted, to look at:** licensing before any web port. A Vsynth port was discussed and left out of the note; check Vsynth's license first.
 - **Verified:** `tests/build/test_gates.py` 5/5 with Matt's go (`tests/logs/20261203-081925-offline.log`), run after commit 451ea41.
 
 ## 2026-12-06: helpfile looks recorded, stale lines fixed

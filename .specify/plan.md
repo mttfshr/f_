@@ -32,6 +32,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 Carried from the earlier plan unless a date says otherwise; not re-verified.
 
+- **Packaging:** look at `package/icon.png`; open `f_demo_advect` to confirm the moved preset restores.
 - **Decisions:** `f_vf_fluid` contract-bench frame size (640 against 512: change the expectation or the module); which `f_separate` mode to default to; the `ANTHROPIC_API_KEY` export in `~/.zshrc`.
 - **`f_blend` (moved to stable 2026-12-10, on Matt's go):** a look at the patcher panel and helpfile in Max (Part 2b), and another image-editor comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/stable/f_blend/tasks.md` T050, row `G-blend`).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.

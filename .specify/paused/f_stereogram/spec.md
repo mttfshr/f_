@@ -129,6 +129,7 @@ each strip's pix will use, but as a standalone module doesn't produce a fusible
 result (single-pass confirmed insufficient). Useful as reference for the per-
 strip codebox math.
 
+**Open question — CLOSED (2026-06-30):**
 Kevin's own tutorial patch ("Capture with jit.gl.node to mix Vsynth with 3D
 content") uses `jit.gl.node vsynth @capture 1 @erase_color 0 0 0 0 @fsaa 1
 @adapt 0` with its outlet feeding directly into `vs_op2` Vsynth mixers. This

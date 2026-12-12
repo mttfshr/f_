@@ -70,11 +70,14 @@ Each demo's `pattrstorage` box names its preset in a box-level `autorestore` key
 
 Licenses of the 17 installed packages that ship a license file (dev machine only, not a survey): MIT (CidLink, ISF, Polish Your Pixels source, ease, vb.mi-objects), GPL v3 (Rhythm and Time Toolkit, av-toolbox), CC BY-NC-SA (ml.star, zsa.descriptors), BSD 3-Clause (FluidCorpusManipulation), CC BY-NC 4.0 (**Vsynth**), others custom or BSD-style. Ten installed packages have no license file.
 
+Vsynth is CC BY-NC 4.0 (attribution, non-commercial). Open questions, not legal advice: whether `f_` counts as an adaptation of Vsynth (it uses `vs_` abstractions and conventions, and until 2026-10-01 shipped a copy of one Vsynth file, `moduleSize.js`), and therefore whether NonCommercial carries over. Matt's view is that `f_` is not an adaptation of Vsynth, so any license is open to him. **Decided (Matt, 2026-10-04; files drafted, uncommitted):** protect the product, encourage broad reuse of the scaffold and process. Everything is MIT except `package/`, `src/` and `.specify/`, which get CC BY-NC 4.0 plus an additional permission for paid professional work (performances, client work, selling rendered output, paid teaching; still no selling or bundling `f_` or modified copies). The permission exists because CC's NonCommercial definition looks at the purpose of the use, so a paid gig could otherwise count as commercial. Full texts and the rule are in the root `LICENSE.md`. `docs/vsynth-reference/` was audited 2026-10-04 (a verbatim check only): original prose, four small wiring sketches, no quoted Vsynth text, so it is MIT with a header note naming Vsynth's license. `ideas/`, the rest of `docs/`, `.specify/` and `src/` were not audited for third-party text. Exceptions to the rule get handled as they turn up. Not legal advice; as far as I know Creative Commons advises against its licenses for software, though Vsynth uses one.
 
 ## Open items
 
 Tracked as tasks in `.specify/packaging/tasks.md`.
 
+- License: decided 2026-10-04 (see above), awaiting Matt's review of the wording (packaging/T012); not committed; `ideas/`, `docs/`, `.specify/` and `src/` still to be skimmed for third-party text.
 - `package/icon.png` (500x500): not made; needs a design decision.
+- Confirm how it was installed, the Max and Vsynth versions, and the first console error line when a patch fails.
 - First tag and GitHub release; read the submission form before building the release process around the registry.
 - Separate, parked: the console error `patcher: doesn't understand "getattr"` appears with or without `moduleSize.js`; Vsynth's `vs_displacement` contains the same `getattr presentation_rect` message; cause unknown (see HANDOFF).

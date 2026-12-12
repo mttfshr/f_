@@ -64,12 +64,14 @@ Matt's observation (stated in chat 2026-12-06; **not tested by Claude, and wheth
 
 ## Proposed next steps (each needs Matt's go; none run yet)
 
+1. Check permission and prior art against Vsynth's license.
 2. Spike S1 (about half a day, live in Live): two tiny devices, a hub with `jit.world` and one generator device writing a named texture, one processor device reading it; check reload, delete order, and two instances. This decides A versus B.
 3. Spike S2: a frozen device containing one real Vsynth module and one `f_` module, to see what the freeze pulls in.
 4. Then re-estimate with measured numbers.
 
 ## Asks for Matt
 
-- Is the target free and attributed, or commercial? (Changes whether Kevin's permission is required.)
+- Is the target free and attributed, or commercial? (Changes whether permission is required.)
 - Do you have Live with Max for Live on this machine, and which Live and Max versions? S1 needs it.
+- Go on S1?
 - Should this stay under `ideas/` only, or get a gate row in `.specify/gates.md`? I have not added one.
