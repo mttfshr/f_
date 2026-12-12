@@ -6,11 +6,13 @@ form; T020 writes the codebox against it and the bench diffs the GPU against it.
 The module is a stateless pure generator: every output is a function of the texel-centre
 coordinates (gpu_sim.grid) and the Params only. No texture is read.
 
-Model (N = 5 orientations, M = 7 octaves, q = frame-height units, centred):
+Model (n = `waves` orientations, continuous 1..7, default 5; M = 7 octaves; q = frame-height units, centred):
+    a_k      = clamp(n - k, 0, 1)                k = 0 .. 6: the newest wave fades in; sum a_k = n
+    every sum over k below is weighted by a_k, and N stands for n
     e_i    = zoom + i                            i = 0 .. M-1,  zoom wrapped to [0, 1)
     s_i    = exp(e_i * ln 2)                     (GenExpr has exp, no exp2)
     w_i    = exp(-0.5 * ((e_i - 3) / envelope)^2)
-    phi_k  = k * pi / N + angle
+    phi_k  = k * pi / n + angle
     beta_k = frac((k + 1) / golden ratio)        offsets in turns at scale 1; LITERALS in the codebox
     psi_ik = 2 pi beta_k * s_i + 2 pi dw + (cos phi_k * x + sin phi_k * y) * 2 pi B s_i
                                                  dw = frac(drift): ONE phase in TURNS shared by every octave
@@ -41,18 +43,19 @@ the unfaded weights (amplitude falls with the fade).
   "source_aspect"        render scales x by aspect and divides y by aspect (not isometric),
   "vec_norm_by_w"        the vecfield divides by sum w instead of sum w s (unbounded),
   "mu_off"               the envelope centre is 2 instead of 3,
+  "waves_stepped"        a wave appears at full weight as soon as `waves` passes a whole number (jumps),
   "drift_scaled"         the drift phase is scaled by 2^i again (the pre-2026-10-30 form: it jumps at the zoom wrap).
 """
 import numpy as np
 
 import gpu_sim as g  # noqa: E402
 
-N_WAVES = 5
+N_WAVES = 7          # most waves; `waves` picks how many are in
 N_OCT = 7
 MU = 3.0
 LN2 = 0.6931471805599453
 TWOPI = 2.0 * np.pi
-BUGS = ("grad_no_freq_factor", "source_aspect", "vec_norm_by_w", "mu_off", "drift_scaled")
+BUGS = ("grad_no_freq_factor", "source_aspect", "vec_norm_by_w", "mu_off", "drift_scaled", "waves_stepped")
 
 
 def betas(dtype=np.float64):
@@ -83,8 +86,17 @@ def fade_factors(s, density, fade, dtype=np.float64):
     return dtype(1) - t * t * (dtype(3) - dtype(2) * t)
 
 
+def wave_weights(waves, dtype=np.float64, stepped=False):
+    """(n, a_k): the wave count clamped to [1, 7] and each wave's weight."""
+    n = min(max(dtype(waves), dtype(1)), dtype(N_WAVES))
+    k = np.arange(N_WAVES, dtype=dtype)
+    if stepped:      # mutation
+        return n, (k < n).astype(dtype)
+    return n, np.clip(n - k, dtype(0), dtype(1))
+
+
 def field(x, y, *, zoom=0.0, drift=0.0, density=2.0, envelope=0.6, angle=0.0,
-          dtype=np.float32, fade=None, wrap_zoom=True, bug=None, legacy_drift=None):
+          dtype=np.float32, fade=None, wrap_zoom=True, bug=None, legacy_drift=None, waves=5.0):
     """Potential P, exact gradient (gx, gy) and bounded vecfield numerators (vx, vy) at the
     coordinates x, y (frame-height units). Returns a dict of arrays shaped like x."""
     x = np.asarray(x, dtype)
@@ -100,8 +112,9 @@ def field(x, y, *, zoom=0.0, drift=0.0, density=2.0, envelope=0.6, angle=0.0,
     # one drift phase for every octave; the "drift_scaled" mutation restores the old 2^i scaling (exact in float32)
     pw = dtype(2) ** np.arange(N_OCT, dtype=dtype) if bug == "drift_scaled" else np.ones(N_OCT, dtype)
     twopib = dtype(TWOPI) * dtype(density)
+    nw, a = wave_weights(waves, dtype, stepped=(bug == "waves_stepped"))
     k = np.arange(N_WAVES, dtype=dtype)
-    phi = k * dtype(np.pi / N_WAVES) + dtype(angle)
+    phi = k * (dtype(np.pi) / nw) + dtype(angle)
     ck, sk = np.cos(phi), np.sin(phi)
     acc_p = np.zeros_like(x)
     acc_x = np.zeros_like(x)   # sum w s sum_k sin(psi) cos(phi_k)
@@ -120,15 +133,15 @@ def field(x, y, *, zoom=0.0, drift=0.0, density=2.0, envelope=0.6, angle=0.0,
             else:    # the pre-T002 form (unbounded phase scaled by s_i), kept for spike_quasi_float32's drift table
                 psi = (b[kk] + dtype(legacy_drift)) * si + d * (twopib * si)
             sn = np.sin(psi)
-            sum_cos += np.cos(psi)
-            sx += sn * ck[kk]
-            sy += sn * sk[kk]
+            sum_cos += a[kk] * np.cos(psi)
+            sx += a[kk] * sn * ck[kk]
+            sy += a[kk] * sn * sk[kk]
         acc_p += wi * sum_cos
         acc_x += wi * si * sx
         acc_y += wi * si * sy
         acc_wx += wi * sx
         acc_wy += wi * sy
-    n = dtype(N_WAVES)
+    n = a.sum() if bug == "waves_stepped" else nw
     out = {"P": acc_p / (n * wnorm)}
     if bug == "grad_no_freq_factor":
         out["gx"] = -acc_wx / (n * wnorm)

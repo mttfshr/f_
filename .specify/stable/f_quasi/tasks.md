@@ -87,8 +87,8 @@ The patcher also holds a small clock (zoom and drift accumulators); see T021.
 
 ## Phase 4: wave count (spec addendum, 2026-12-11)
 
-- [ ] T050 Matt decides range, and whole numbers or continuous.
-- [ ] T051 Mirror: `waves` with tests (5 unchanged, bounds, gradient against finite difference, continuity if chosen). Offline.
+- [x] T050 (2026-12-11, Matt) Continuous, 1 to 7.
+- [x] T051 (2026-12-11, offline) Mirror: `waves` with tests (scalar reference at whole and fractional counts, bounds, gradient against finite difference, continuity across whole counts, clamping). 17/17.
 - [ ] T052 Codebox variant: compile and cost probe on the bench (Matt's go, Max in the foreground).
 - [ ] T053 Definition, panel control (`vsynth-bpatcher` widget rules), build, bench.
 - [ ] T054 Reference doc, helpfile; Matt's live look.

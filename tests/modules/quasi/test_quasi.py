@@ -32,12 +32,12 @@ YS = RNG.uniform(-0.5, 0.5, 60)
 
 
 def ref_point(x, y, zoom=0.3, drift=0.0, density=4.0, envelope=0.5, angle=0.0,
-              mu=3.0, wrap=True):
+              mu=3.0, wrap=True, waves=5.0):
     """Independent scalar float64 evaluation of the spec: (P, gx, gy, vx, vy)."""
     if wrap:
         zoom -= math.floor(zoom)
     golden = (1.0 + math.sqrt(5.0)) / 2.0
-    betas = [2.0 * math.pi * (((k + 1) / golden) % 1.0) for k in range(5)]
+    betas = [2.0 * math.pi * (((k + 1) / golden) % 1.0) for k in range(7)]
     tpb = 2.0 * math.pi * density
     P = gx = gy = vx = vy = wsum = wssum = 0.0
     for i in range(7):
@@ -46,17 +46,20 @@ def ref_point(x, y, zoom=0.3, drift=0.0, density=4.0, envelope=0.5, angle=0.0,
         s = 2.0 ** e
         wsum += w
         wssum += w * s
-        for k in range(5):
-            phi = k * math.pi / 5 + angle
+        for k in range(7):
+            a = min(max(waves - k, 0.0), 1.0)
+            phi = k * math.pi / waves + angle
             psi = (betas[k] * s + 2.0 * math.pi * (drift - math.floor(drift))
                    + (math.cos(phi) * x + math.sin(phi) * y) * tpb * s)
             c, sn = math.cos(psi), math.sin(psi)
+            c, sn = a * c, a * sn
             P += w * c
             gx -= w * sn * math.cos(phi) * tpb * s
             gy -= w * sn * math.sin(phi) * tpb * s
             vx -= w * s * sn * math.cos(phi)
             vy -= w * s * sn * math.sin(phi)
-    return P / (5 * wsum), gx / (5 * wsum), gy / (5 * wsum), vx / (5 * wssum), vy / (5 * wssum)
+    n = waves
+    return P / (n * wsum), gx / (n * wsum), gy / (n * wsum), vx / (n * wssum), vy / (n * wssum)
 
 
 def ref_arrays(xs, ys, **kw):
@@ -253,12 +256,55 @@ def test_banded_look_closed_form():
 def test_offsets_are_not_a_translation():
     """A shift of the whole pattern changes wave k's phase by a combination of cos(k pi / 5) and sin(k pi / 5). If the
     offsets were such a combination, all five waves would still peak together somewhere, at every octave."""
-    turns = q.betas() / (2.0 * math.pi)
+    turns = q.betas()[:5] / (2.0 * math.pi)
     k = np.arange(5)
     basis = np.stack([np.cos(k * math.pi / 5), np.sin(k * math.pi / 5)], 1)
     rest = turns - basis @ np.linalg.lstsq(basis, turns, rcond=None)[0]
     note("offset part no translation removes (turns, norm)", f"{np.linalg.norm(rest):.3f}")
     assert np.linalg.norm(rest) > 0.25, rest
+
+
+# --- wave count -----------------------------------------------------------------------------
+
+COUNTS = (1.0, 2.0, 2.5, 3.0, 4.1, 6.0, 6.7, 7.0)
+
+
+def test_wave_count_matches_reference_and_stays_bounded():
+    for n in COUNTS:
+        ref = ref_arrays(XS, YS, waves=n, **DEF)
+        f = q.field(XS, YS, dtype=np.float64, waves=n, **DEF)
+        for name, i in (("P", 0), ("gx", 1), ("gy", 2), ("vx", 3), ("vy", 4)):
+            check(f"waves {n}: {name} vs scalar reference", _worst(f[name], ref[i]) / max(1.0, float(np.abs(ref[i]).max())), 1e-12)
+        check(f"waves {n}: |P| <= 1", max(float(np.abs(f["P"]).max()) - 1.0, 0.0), 1e-12)
+        check(f"waves {n}: |v| <= 1", max(float(np.hypot(f["vx"], f["vy"]).max()) - 1.0, 0.0), 1e-12)
+
+
+def test_wave_count_gradient_matches_finite_difference():
+    h = 1e-6
+    kw = dict(zoom=0.3, drift=0.17, density=2.0, envelope=0.6, waves=3.5)
+    f = q.field(XS, YS, dtype=np.float64, **kw)
+    gx = (q.field(XS + h, YS, dtype=np.float64, **kw)["P"] - q.field(XS - h, YS, dtype=np.float64, **kw)["P"]) / (2 * h)
+    gy = (q.field(XS, YS + h, dtype=np.float64, **kw)["P"] - q.field(XS, YS - h, dtype=np.float64, **kw)["P"]) / (2 * h)
+    scale = float(max(np.abs(f["gx"]).max(), np.abs(f["gy"]).max()))
+    check("waves 3.5 gradient vs finite difference, relative", max(_worst(f["gx"], gx), _worst(f["gy"], gy)) / scale, 1e-6)
+
+
+def _count_jump(bug=None):
+    """Largest change of P across a 2e-6 step over each whole wave count."""
+    P = lambda n: q.field(XS, YS, dtype=np.float64, waves=n, bug=bug, **DEF)["P"]
+    return max(float(np.abs(P(m + 1e-6) - P(m - 1e-6)).max()) for m in range(2, 7))
+
+
+def test_wave_count_is_continuous_and_clamped():
+    check("no jump of P as a wave is added", _count_jump(), 1e-3)
+    assert _count_jump("waves_stepped") > 0.05, "a stepped wave must show as a jump"
+    for out, end in ((0.2, 1.0), (9.0, 7.0)):
+        a = q.field(XS, YS, dtype=np.float64, waves=out, **DEF)["P"]
+        b = q.field(XS, YS, dtype=np.float64, waves=end, **DEF)["P"]
+        check(f"waves {out} is clamped to {end}", np.abs(a - b).max(), 0.0)
+    one = dict(zoom=0.3, density=2.0, envelope=0.6, waves=1.0)
+    check("one wave is stripes (P does not depend on y)",
+          np.abs(q.field(XS, YS, dtype=np.float64, **one)["P"] - q.field(XS, YS + 0.3, dtype=np.float64, **one)["P"]).max(), 1e-12)
 
 
 # --- mutations -----------------------------------------------------------------------------
@@ -268,6 +314,8 @@ def test_mutations_are_caught():
     note("real mirror worst errors", {k: f"{v:.2e}" for k, v in real.items()})
     assert max(real.values()) < 2e-3, f"the real mirror must pass the same checks: {real}"
     for bug in q.BUGS:
+        if bug == "waves_stepped":      # identical at a whole count; caught by test_wave_count_is_continuous_and_clamped
+            continue
         e = _errs(bug)
         worst = max(e.values())
         note(f"mutation '{bug}' worst error", f"{worst:.3e}")
