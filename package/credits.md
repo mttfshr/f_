@@ -1,6 +1,6 @@
 # Credits and influences
 
-_First pass, 2026-12-11. Drafted by Claude from the project's own notes and code comments, for Matt Fisher to review. It is incomplete: it covers the library's base and seven modules so far. A module that is not listed here has not been checked yet. That means its sources are unknown, not that it has none._
+_2026-12-11. Drafted by Claude from the project's own reference docs, helpfile References blocks, spec "Origin" lines and code comments, for Matt Fisher to review. Every module in `package/patchers/` is covered below, either with a recorded source, as developed in this project, or as unknown. Nothing here was checked against the original works, and no code was compared with anyone else's; it reports what the project's own records say._
 
 ## How `f_` was made
 
@@ -39,6 +39,47 @@ For each: whether code was taken, the technique followed, and any inspiration. "
 - **`f_sirds`** (random-dot stereograms).
   - Technique and formulas: Policarpo, "Real-Time Stereograms", *GPU Gems*, chapter 41 (2004). The strip-based construction, the depth-map remap and the shift formula are used directly, checked against the chapter's shader source. This is the one module on this list where formulas follow a published shader closely. Its permission status has not been checked.
 
-## Not yet checked
+## Work taken or adapted from a specific source
 
-The other modules, the helpfiles and demos, and the audio modules. The project's idea notes also discuss many outside works (shaders, papers, other tools) that informed the thinking without being used; they are not listed here.
+These are the cases a reader would most want to know about: the module follows a particular published work or someone's code closely.
+
+- **`f_wc`** (Wilson-Cowan cortical model). The reference doc calls it "a faithful port" of Michael Rule's `WC_Example_10_fullscreen.html` and its `gpgpu.js` and `gpugaussian.js` helpers (webgpgpu, https://github.com/michaelerule/webgpgpu): "the pipeline, constants and display map" are used directly. The float32 state, the pulse inlet and the later controls are this project's additions. The model is Wilson and Cowan (1972), and the retinotopic log-polar map and the stripes, spirals and cobweb taxonomy are Ermentrout and Cowan (1979). **The webgpgpu license is not recorded anywhere in this repository and has not been checked.**
+- **`f_quasi`** (quasicrystal waves). The structure (five plane waves, seven octaves, a log-Gaussian octave envelope centered on octave 3, a triangle-folded banded look) is adapted from webgpgpu `Example_27`, `28`, `31` and `33`. The source's gradient and aspect handling were not used as they were. Also Shepard (1964) for the octave-weighted envelope idea, and Mermin and Troian (1985) as background. License of webgpgpu unchecked.
+- **`f_wave_field`** and **`f_cmap`**: the ideas were mined from webgpgpu (`Example_24`, `Vision_006`, `Vision_010`, `Vision_014` for `f_wave_field`; `Example_9` for `f_cmap`). Their notes say the code was written here, in GenExpr. License unchecked. `f_wave_field`'s DFT stages are this library's own, from `f_vf_fluid`.
+- **`f_sirds`**: Policarpo, "Real-Time Stereograms", *GPU Gems* chapter 41. The reference doc says the strip construction, depth remap and shift formula are "used directly", checked against the chapter's Cg shader. NVIDIA's terms for the GPU Gems sample code have not been checked.
+- **`f_timemap`**: the 3D-texture frame ring follows Cycling '74's `jit.fx.tp.delay` (Jitter Tools), "adapted", and the map copy follows `jit.fx.tp.warp`. Both were read from the installed Max. The read shader was written for this module. Whether this is compatible with how Jitter Tools may be reused has not been checked.
+- **`f_blend`**: the W3C Compositing and Blending Level 1 formulas, "used directly" (see below).
+- **`f_wavetable`**: stripes, FM, PM, time and sync follow Vsynth's `vs_wfg_3` (Kevin Kripper, 2020), read from the installed package. The pulse-width warp and additive normalization are original.
+- **`f_lfo`**: sine, triangle and pulse shapes were read from Vsynth's `vs_lfo` gens as a behavioral reference, not copied.
+- **`f_a_decorrelate`** and **`f_a_ripple`**: built from the published equations of Yukhnovich et al. (2025). Where their paper and their MATLAB deposit disagree, the module follows the deposit's behavior. No MATLAB code was transcribed.
+
+## Published sources, by module
+
+Techniques follow these works; no code taken unless stated above.
+
+- **`f_a_decorrelate`, `f_a_ripple`**: Yukhnovich, Harrison, Wray, Alter and Sedley (2025), "Chronic tinnitus is quietened by sound therapy using a novel cross-frequency de-correlating stimulus modulation", *Hearing Research* 464, doi:10.1016/j.heares.2025.109335. Reference implementation at checkhearing.org.
+- **`f_blend`**: W3C, "Compositing and Blending Level 1" (21 March 2024), sections 10.1 and 10.2. Wikipedia, "Blend modes". Pin Light, Hard Mix, Darker/Lighter Color and Dissolve are from the author's memory of their usual behavior.
+- **`f_cgl`**: the complex Ginzburg-Landau equation; the Benjamin-Feir threshold checked against Wikipedia (2026-11-27). The rest from a NumPy spike. Solver architecture as `f_ks`.
+- **`f_droste`**: Lenstra and de Smit (2003), "Solving Escher's Problem".
+- **`f_engrave`**: Knoppel, Crane, Pinkall and Schroder (2015), "Stripe Patterns on Surfaces" (read; its global solve is not used). Lagae, Lefebvre, Drettakis and Dutre (2009), "Procedural Noise using Sparse Gabor Convolution" (recalled, not read).
+- **`f_phasemag`**: Oppenheim and Lim (1981), "The importance of phase in signals" (cited from the project's notes, not re-read).
+- **`f_poincare`**: Coxeter (1957), "Crystal Symmetry and its Generalizations"; Kopczynski, Celinska-Kopczynska and Czyzowicz, "Conformal Models of the Hyperbolic Plane" (HyperRogue project). The geometry was derived and checked in development.
+- **`f_tf_tensormap`**: Bigun and Granlund (1987); Kass and Witkin (1987). **`f_tf_aniso_blur`**: Weickert (1998, 1999), coherence-enhancing diffusion, and Cycling '74's `jit.fx.cf.directional` as precedent. **`f_tf_glyph`**: Kindlmann et al. (2009), Delmarcelle and Hesselink (1993), and the G'MIC `-structuretensors` look as "the literal ancestor" of its look. **`f_tf_hatch`**: Cabral and Leedom (1993), line integral convolution. **`f_tf_sharpen`**: Frangi et al. (1998) for the eigenvalue-ratio logic. **`f_tf_smooth`**: a standard one-pole, with Cycling '74's `jit.fx.tp.filter` read as coverage of the same recurrence (no code taken).
+- **`f_vf_ch`** (Cahn-Hilliard): Cahn and Hilliard (1958), used as verification; Eyre (1998), the stabilized splitting family, "implemented from the equations, not copied". The doc says these citations were given from memory and not re-checked.
+- **`f_vf_lbm`**: D2Q9 BGK lattice Boltzmann with bounce-back and Zou/He inflow, researched in `ideas/ceyron_simulation_scripts_notes.md` section 2 (Felix Köhler's scripts); architecture from this project's own spike.
+- **`f_vf_lk`**: Lucas and Kanade (1981); Shi and Tomasi (1994) for the aperture problem and structure tensor.
+- **`f_vf_vorticity`**: GPU Gems 1 chapter 38, "Fast Fluid Dynamics Simulation on the GPU", section 38.5.1 (vorticity confinement).
+- **`f_nematic`**: Landau-de Gennes theory and active nematic hydrodynamics. The doc says the physics and sign conventions are **from memory and not checked against a source**.
+- **`f_stereo`, `f_mobius`, `f_singularities`**: classical complex analysis, projection geometry and winding-number facts. No specific source.
+
+## Developed in this project (no outside source or code recorded)
+
+`f_caustic` (background only: Jensen 1996, Watt 1990), `f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_luma_processor`, `f_masonry` (classical bond patterns), `f_ngon`, `f_particles` (follows `f_caustic`), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_stipple`, `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
+
+## No source recorded either way
+
+These modules' docs and helpfiles say nothing about where they came from. That means unknown, not original: `f_a_purr` (a purr acoustics model; research notes exist in `ideas/f_a_purr_realism_research.md`), `f_a_decorrelate_inner` (internal part of `f_a_decorrelate`), `f_modules`, `f_search`, `f_util_matrix_2`, `f_util_profile`, `f_util_vary_row`, and the vector-field modules `f_vf_advect`, `f_vf_chroma`, `f_vf_flow`, `f_vf_potential`, `f_vf_repulse`, `f_vf_split`, `f_vf_vortex`, `f_vf_vortex_multi` and `f_weave`. `f_vf_advect` implements semi-Lagrangian advection, which `ideas/vorticity_confinement.md` identifies as the GPU Gems 1 chapter 38 advection step; its own doc names no source.
+
+## Not covered here
+
+The helpfiles and demos as works of their own, the audio modules' sound design, and the many outside works discussed in the project's idea notes that informed thinking without being used.
