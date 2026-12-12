@@ -51,7 +51,7 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_crossover Demos st
 
 Decided (from the spec):
 
-- [x] T001 [GATE G1] DECIDED (Matt, 2026-11-24): name `f_crossover`; folder renamed from `f_spatial_eq` (commit 5a5eb90).
+- [x] T001 [GATE G1] DECIDED (Matt, 2026-11-24): name `f_crossover`; folder renamed from `f_spatial_eq` (commit f79b2ed).
 - [x] T002 [GATE G2] DECIDED (Matt, 2026-11-24): blur ladder then differences; not a Laplacian pyramid, not independent DoG pairs.
 - [x] T003 [GATE G4] DECIDED (Matt, 2026-11-24): EQ in the same module behind a `mode` menu (Split, EQ).
 - [x] T004 [GATE G5] DECIDED (Matt, 2026-11-24): crossover units are cycles per frame width, two dials.

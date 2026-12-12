@@ -1,6 +1,6 @@
 # f_engrave: per-area mark styles (scope, not built)
 
-_Scoped 2026-12-09 (offline, Claude; Matt: "Yes, scope it"). Nothing here is built or tested. Depends on Matt's live look at Lattice (built 2026-12-09, b85394f), whose defects at field singularities decide whether dot areas are worth having._
+_Scoped 2026-12-09 (offline, Claude; Matt: "Yes, scope it"). Nothing here is built or tested. Depends on Matt's live look at Lattice (built 2026-12-09, 6eaf7d4), whose defects at field singularities decide whether dot areas are worth having._
 
 **Superseded 2026-12-09 (Matt: "Yes, build it" to the alternative):** per-area looks are done by stacking modules with a tone range (Tone Lo, Tone Hi, Falloff, set as `f_tone_curve` sets its bands), built as `tone_lo`, `tone_hi` and `tone_falloff`; the preset menu and per-kernel along period below are not planned. Option 2 (pass the area map to other modules, or take areas from any mask) is a later possibility.
 

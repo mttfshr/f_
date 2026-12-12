@@ -191,7 +191,7 @@ Phase 1 (Scratch) ──→ Phase 2 (Build) ──→ Phase 3 (Integration) ─�
 
 ## Stable preflight (2026-11-06)
 
-Offline by Claude, plus omp audit `advect-streak-audit-1` (snapshot dbe5dee; all 6 planted doc errors found; reports checked against the repo before use, none applied unchecked).
+Offline by Claude, plus omp audit `advect-streak-audit-1` (snapshot 266e661; all 6 planted doc errors found; reports checked against the repo before use, none applied unchecked).
 
 - Drift ok after the comment edits (1 of 1). Menu and launcher `--check` up to date (README row 81 present, no warning marker).
 - Fixed: `definition.py` outlet-2 comment and the `spec.md` bypass note on out3 (the codebox mixes out3 to the vecfield input, or neutral 0.5 when unconnected: `codebox_advect.gen:82`); the doc's accumulation line now shows the `clamp(..., 0, 1)` at `codebox_advect.gen:53`. `trail` dial max 1000 -> 120 (Matt, 2026-11-06).
@@ -203,6 +203,6 @@ Offline by Claude, plus omp audit `advect-streak-audit-1` (snapshot dbe5dee; all
 
 ## Moved to stable/ (2026-11-06)
 
-Matt's helpfile look passed 2026-11-06 (live, by Matt). Live benches by Claude at Matt's go, Max 9.2.0, git dc40218 dirty: `bench_vf_advect.py` 2/2 and `bench_modules.py` 2/2 with 0 unexpected live contract issues, roster `f_vf_advect,f_vf_streak` (log `tests/logs/20261106-advect-streak-bench2.log`; `outs=[1, 2, 3] pix=2 bypass-leaves-active=2 (by design)`). The `bypass 1` control message works in 0 of 2 modules, as logged (informational, not an unexpected issue). The first run, `20261106-advect-streak-bench.log`, was stopped while still in `bench_fluid.py` and is not evidence.
+Matt's helpfile look passed 2026-11-06 (live, by Matt). Live benches by Claude at Matt's go, Max 9.2.0, git 71b7275 dirty: `bench_vf_advect.py` 2/2 and `bench_modules.py` 2/2 with 0 unexpected live contract issues, roster `f_vf_advect,f_vf_streak` (log `tests/logs/20261106-advect-streak-bench2.log`; `outs=[1, 2, 3] pix=2 bypass-leaves-active=2 (by design)`). The `bypass 1` control message works in 0 of 2 modules, as logged (informational, not an unexpected issue). The first run, `20261106-advect-streak-bench.log`, was stopped while still in `bench_fluid.py` and is not evidence.
 
 Carried over: `G-edge-wrap` (Matt: leave alone) and the unclamped out3 gradient taps (`codebox_advect.gen:71-74`); `definition.py:101` "Inject / 0.03" holds only at the default decay.

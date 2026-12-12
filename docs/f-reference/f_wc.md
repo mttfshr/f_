@@ -170,7 +170,7 @@ changes texture character, not liveness.
 - **Taken out, do not rebuild:** Quant menu (no visible difference), Inhibit dial (one narrow living band),
   Flash / damping dials (above), De-flicker (downstream), Strike / impulse and Contrast / Sharp (downstream
   modules), map dials (overlap `f_droste`), the drive inlet (superseded by the pulse inlet), and a
-  steady-web mode (the old Psychedelic + noise + habituation build, git `0be724b`).
+  steady-web mode (the old Psychedelic + noise + habituation build, git `2732148`).
 
 ## Known issues / open
 

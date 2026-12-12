@@ -1,6 +1,6 @@
 # f_ — Focus
 
-_Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptual mapping; no submission for about 6 months). Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates and git; nothing run in Max)._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md`. The previous version, with its finished items, is `git show 2158d60:.specify/plan.md`.
+_Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptual mapping; no submission for about 6 months). Rewritten 2026-12-07 (Claude, offline docs review against tasks files, gates and git; nothing run in Max)._ Orientation only: what is Active, what is Next, what is owed to Matt. Blocked and parked things are in `.specify/gates.md`. Per-module detail is in `.specify/<module>/tasks.md` and `docs/f-reference/`. Session state is in `HANDOFF.md`. The previous version, with its finished items, is `git show 8db64d6:.specify/plan.md`.
 
 ## Active
 

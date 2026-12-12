@@ -2,7 +2,7 @@
 bench_wc_look.py -- f_wc T047: the SHIPPED parity patcher's look over time.
 
 Rewritten 2026-10-24 for the Revision 2 parity build (fixed 1024^2 solver, RGB out, no
-dials; the steady-web version is in git 0be724b). The module is loaded in the module bench,
+dials; the steady-web version is in git 2732148). The module is loaded in the module bench,
 reset once, and its outlet snapshotted every SPACING frames for RUN frames.
 
 Pass criteria (Matt, 2026-10-24, from the T047 pre-check in tasks.md -- the reference's own

@@ -1,6 +1,6 @@
 # Batch 4 triage (2026-11-06)
 
-Offline by Claude and omp, nothing run in Max. Rows combine omp report `f_omp_runs/batch4-triage-1/REPORT.md` (snapshot `192fa00`) with Claude's spot-checks of the repo. Unmarked facts are per that report, not verified. Doc-clean claims in that report are NOT trustworthy: it found 0 of 2 planted errors.
+Offline by Claude and omp, nothing run in Max. Rows combine omp report `f_omp_runs/batch4-triage-1/REPORT.md` (snapshot `b328210`) with Claude's spot-checks of the repo. Unmarked facts are per that report, not verified. Doc-clean claims in that report are NOT trustworthy: it found 0 of 2 planted errors.
 
 | Module | Status | Reason |
 |---|---|---|
@@ -16,7 +16,7 @@ Offline by Claude and omp, nothing run in Max. Rows combine omp report `f_omp_ru
 | `f_vf_repulse` | Out | Filed T002, T003 not done |
 | `f_sirds` | Out | Filed T001-T003 not done; doc paths wrong (opened) |
 
-`status.json` lists `f_vf_warp` under `stable/`: stale. The folder is at the `.specify/` root; git shows one commit on the old path, `92eb530` (a move is inferred).
+`status.json` lists `f_vf_warp` under `stable/`: stale. The folder is at the `.specify/` root; git shows one commit on the old path, `a4259a1` (a move is inferred).
 
 Groups: A = warp, stipple, glow, prism. B = advect, streak, and vortex if migrated. Later = optical_flow, seeds.
 

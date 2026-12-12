@@ -61,7 +61,7 @@ Repo (docs and source, read this session):
   `np.fft` to ~1e-7 relative, `jit-gen-codebox` `references/numerics-and-limits.md`). Four float channels carry
   two complex fields per pass (R,G and B,A). The domain is periodic, bins are `floor(norm * N)`, and
   `nearest()` at texel centers is needed. Shared by `f_vf_fluid`, `f_ks`, `f_wave_field` (their docs) and
-  formerly `f_wc_fft` (superseded; source at commit `d628ae8`, per the banner of
+  formerly `f_wc_fft` (superseded; source at commit `ad7150b`, per the banner of
   `docs/f-reference/superseded/f_wc_fft.md`).
 - Cost, from the docs: **about 0.5 to 0.65 ms per DFT pass** at the 256² solver size (`f_vf_fluid.md`, "Cost");
   the whole 7-stage chain was 2.39 to 2.5 ms (`f_ks.md`, `f_vf_fluid.md`; `f_wave_field.md` 2.52 ms, measured

@@ -1,4 +1,4 @@
-> **SUPERSEDED 2026-10-25.** This FFT-chain module is replaced by **Wilson-Cowan** (`f_wc`, formerly `f_formconstants`: a fixed 1024² render-map solver, see `docs/f-reference/f_wc.md`). Its source, patcher, helpfile and tests are removed from the library; the last commit that still holds them is `d628ae8`. Kept here as archival decision history. Paths below describe the old module and are no longer valid.
+> **SUPERSEDED 2026-10-25.** This FFT-chain module is replaced by **Wilson-Cowan** (`f_wc`, formerly `f_formconstants`: a fixed 1024² render-map solver, see `docs/f-reference/f_wc.md`). Its source, patcher, helpfile and tests are removed from the library; the last commit that still holds them is `ad7150b`. Kept here as archival decision history. Paths below describe the old module and are no longer valid.
 
 # Tasks: f_wc
 
@@ -319,7 +319,7 @@ come from an upstream module — it must be fresh per 256² solver texel inside 
 
 ## Record
 
-- 2026-10-24 (noon, later 2): **enc REVERTED to the proven cubic build (9b4faf9).**
+- 2026-10-24 (noon, later 2): **enc REVERTED to the proven cubic build (9e20b89).**
   SSAA parked: all three live attempts misrendered (4-fold then 2-fold mirrored field);
   cause unisolated, and offline cannot compile-check GenExpr — further iterations were
   burning Matt's reloads on guesses. Correct path: SSAA only in a bench session with
@@ -394,7 +394,7 @@ come from an upstream module — it must be fresh per 256² solver texel inside 
   wraps radially, ~3.4°-wide spokes. New shipped defaults: **zoom 5, twist 3, fovea
   1.0** (~1.3 wraps, ~1.7x wider spokes). Ranges unchanged. `r_max 4` remains baked and
   is the true field-of-view lever if a still-closer look is wanted. fovea max had been
-  stretched to 5.0 earlier the same day (860cdbb). Codebox Param defaults, spec FR-007,
+  stretched to 5.0 earlier the same day (963a62c). Codebox Param defaults, spec FR-007,
   reference rows, hints all aligned. Drift + contracts green.
 - 2026-10-23 (night 14): **Map dials shipped (Matt reopened T033's no-exposure).**
   `zoom` (k_ecc 2–16, def 8), `twist` (k_ang INT 2–8, def 5 — integer-only, fractional

@@ -50,7 +50,7 @@ New findings only:
 - [ ] MAINT1 **Convention, high-priority — bypass doc contradicts shipped
   behavior.** `docs/f-reference/f_masonry.md`'s param table says bypass
   "Outputs transparent black (mix to `(0,0,0,0)`)". That was true before
-  commit `7dccc9e` (2026-10-06): bypass now drives a codebox
+  commit `b6c220d` (2026-10-06): bypass now drives a codebox
   `bypass_gate` Param and *both* outlets mix to `sample(in1, norm)` (the
   source), per plan.md's passthrough rule. The doc describes a behavior
   that was deliberately replaced three days before this audit. Rewrite

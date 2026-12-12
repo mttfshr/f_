@@ -1,6 +1,6 @@
 # Spec: f_vf_erode (formerly f_ink; renamed 2026-11-10)
 
-_Created: 2026-11-08. Rewritten 2026-11-10 (the erosion model); the 2026-11-08 and 2026-11-09 versions are in git (`git show 31c6543:.specify/stable/f_vf_erode/spec.md`)._
+_Created: 2026-11-08. Rewritten 2026-11-10 (the erosion model); the 2026-11-08 and 2026-11-09 versions are in git (`git show 0384297:.specify/stable/f_vf_erode/spec.md`)._
 _Updated 2026-11-10 (later): T060-T065, T074, T075 decided (Matt)._
 _Status: specified, not built. The module in `src/f_vf_erode/` is still the 2026-11-09 build (Extent, Bulge, Travel), which this spec replaces._
 _Origin: `ideas/f_print_styles.md` (stage 3 of the print-styles family, "ink body"). Name `f_vf_erode` is a placeholder (plain `f_`, no family prefix: Matt, 2026-11-07)._

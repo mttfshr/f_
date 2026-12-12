@@ -284,7 +284,7 @@ re-checked.
 ## Retired docs (2026-10-17)
 
 Consolidated into this hub, `f_tf_backlog.md` and `f_tf_research.md`. All eight were last present at
-commit `a08e387`; read one with `git show a08e387:ideas/<name>`.
+commit `d7e9d48`; read one with `git show d7e9d48:ideas/<name>`.
 
 | Retired | Now lives in |
 |---|---|
