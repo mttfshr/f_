@@ -33,7 +33,7 @@ CODE = (_paths.REPO / "src" / "f_quasi" / "codebox_quasi.gen").read_text()
 H, W = 144, 256
 BLANK = np.zeros((H, W, 4), np.float32)        # a first input as large as the render (never read)
 STAND_IN = np.zeros((4, 4, 4), np.float32)     # the bench's usual bang stand-in (4x4)
-PINNED = dict(zoom=0.0, drift=0.0, density=2.0, envelope=0.6, bands=3.0, angle=0.0, gain=1.0,
+PINNED = dict(zoom=0.0, drift=0.0, density=2.0, envelope=0.6, bands=3.0, angle=0.0, gain=1.0, waves=5.0,
               zoom_clk=0.0, drift_clk=0.0, src_mode=0.0, bypass_gate=0.0,
               width=float(W), height=float(H))     # the render size, as render_dim drives them in the module
 CASES = {
@@ -41,6 +41,9 @@ CASES = {
     "dense, zoomed, capped envelope": dict(zoom=0.5, density=12.0, envelope=0.7),
     "rotated, drifted, banded, gained": dict(angle=33.0, drift=0.37, bands=8.0, gain=2.5),
     "just below the zoom wrap": dict(zoom=0.999, density=8.0),
+    "one wave": dict(waves=1.0),
+    "between counts, turned": dict(waves=3.5, angle=33.0, drift=0.37),
+    "seven waves, dense": dict(waves=7.0, density=12.0, zoom=0.5),
 }
 # Tolerances, per mechanism (bench-test-authoring #7). The GPU potential matched the float64 mirror to 3.7e-5 over 12
 # cases (T006), the NumPy float32 mirror to 2.6e-5; each outlet sees that error through its own gain:
@@ -60,7 +63,8 @@ def gpu(params, inputs=None):
 def mirror(params):
     p = {**PINNED, **params}
     return q.render(H, W, zoom=p["zoom"], drift=p["drift"], density=p["density"], envelope=p["envelope"],
-                    angle=math.radians(p["angle"]), bands=p["bands"], gain=p["gain"])
+                    angle=math.radians(p["angle"]), bands=p["bands"], gain=p["gain"],
+                    waves=p["waves"])
 
 
 def worst(a, b):

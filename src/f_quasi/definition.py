@@ -1,7 +1,7 @@
 """
 f_quasi -- definition.py   (working name `f_quasi`; gate G1 settled 2026-10-26: keep it)
 
-Shepard-zoom quasicrystal generator: five cosine plane waves over seven octaves, the octave weights a Gaussian in
+Shepard-zoom quasicrystal generator: one to seven cosine plane waves (`waves`, default 5) over seven octaves, the octave weights a Gaussian in
 log2 scale, so advancing `zoom` one octave never changes the pattern's character (an endless zoom). A stateless
 generator: one pix, three outlets, no feedback.  See .specify/stable/f_quasi/{spec,tasks}.md.
 
@@ -70,7 +70,9 @@ patcher = {
         {"name": "bands",      "type": "float", "widget": "numbox", "min": 1.0,   "max": 12.0,  "default": 3.0,   "label": "Bands",
          "hint": "Contour count in the look outlet"},
         {"name": "angle",      "type": "float", "min": 0.0,   "max": 180.0, "default": 0.0,   "label": "Angle",
-         "hint": "Rotates the five wave directions together (degrees)"},
+         "hint": "Rotates the wave directions together (degrees)"},
+        {"name": "waves",      "type": "float", "min": 1.0,   "max": 7.0,   "default": 5.0,   "label": "Waves",
+         "hint": "How many plane waves: 1 stripes, 2 squares, 3 hexagons, 4 and up quasicrystal. In between it morphs"},
         {"name": "gain",       "type": "float", "widget": "numbox", "min": 0.0,   "max": 8.0,   "default": 1.0,   "label": "Gain",
          "hint": "Strength of the vecfield outlet (unbounded in use: the bounded field only fills part of the range at 1)"},
         {"name": "bypass", "type": "bypass"},
@@ -153,6 +155,8 @@ patcher["raw_lines"].append(_line(1, 0, _PIX, 0))     # r draw -> the pix
 patcher["overrides"] = {
     "angle.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
     "angle.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
+    "waves.ctl": {"presentation_rect": [115.0, 38.0, 27.0, 43.0]},
+    "waves.label": {"presentation_rect": [103.5, 20.0, 50.0, 18.0]},
     "bands.ctl": {"presentation_rect": [152.0, 100.0, 34.0, 15.0]},
     "bands.label": {"presentation_rect": [140.5, 82.0, 50.0, 18.0]},
     "density.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},

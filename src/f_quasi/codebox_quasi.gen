@@ -1,7 +1,7 @@
 // codebox_quasi.gen -- f_quasi: Shepard-zoom quasicrystal generator (working name, gate G1).
 // Mirror: tests/modules/quasi/quasi_mirror.py (field, banded, encode_vec, render). Bench: tests/modules/quasi/bench_quasi.py.
 //
-// A stateless generator: five cosine plane waves (orientations k pi / 5 plus the angle) over seven octaves, the octave
+// A stateless generator: `waves` (1..7, default 5) cosine plane waves (orientations k pi / n plus the angle) over seven octaves, the octave
 // weights a Gaussian in log2 scale centred on 3 (envelope = sigma). The first inlet only drives the render and is never
 // read; the aspect comes from the width / height Params (the render size, driven by the builder's render_dim: `dim` reads 1 in a live jit.gl.pix).
 //   first outlet:  banded look of P: squared triangle fold of frac((P / 2 + 1 / 2) * bands)
@@ -29,6 +29,7 @@ Param envelope(0.6);
 Param bands(3);
 Param angle(0);
 Param gain(1);
+Param waves(5);        // wave count, continuous 1..7
 Param zoom_clk(0);
 Param drift_clk(0);
 Param src_mode(0);
@@ -45,19 +46,31 @@ dtot = drift + drift_clk;
 dw = dtot - floor(dtot);
 dph = twopi * dw;
 ang = angle * 0.017453292519943295;
-ca = cos(ang);
-sa = sin(ang);
 twopib = twopi * density;
-dx0 = 1.000000000000 * ca - 0.000000000000 * sa;
-dy0 = 0.000000000000 * ca + 1.000000000000 * sa;
-dx1 = 0.809016994375 * ca - 0.587785252292 * sa;
-dy1 = 0.587785252292 * ca + 0.809016994375 * sa;
-dx2 = 0.309016994375 * ca - 0.951056516295 * sa;
-dy2 = 0.951056516295 * ca + 0.309016994375 * sa;
-dx3 = (0 - 0.309016994375) * ca - 0.951056516295 * sa;
-dy3 = 0.951056516295 * ca + (0 - 0.309016994375) * sa;
-dx4 = (0 - 0.809016994375) * ca - 0.587785252292 * sa;
-dy4 = 0.587785252292 * ca + (0 - 0.809016994375) * sa;
+// waves: a_k is wave k's weight, so the newest one fades in; the directions k pi / nw turn to make room
+nw = clamp(waves, 1, 7);
+stp = twopi * 0.5 / nw;
+a0 = clamp(nw - 0, 0, 1);
+a1 = clamp(nw - 1, 0, 1);
+a2 = clamp(nw - 2, 0, 1);
+a3 = clamp(nw - 3, 0, 1);
+a4 = clamp(nw - 4, 0, 1);
+a5 = clamp(nw - 5, 0, 1);
+a6 = clamp(nw - 6, 0, 1);
+dx0 = cos(stp * 0 + ang);
+dy0 = sin(stp * 0 + ang);
+dx1 = cos(stp * 1 + ang);
+dy1 = sin(stp * 1 + ang);
+dx2 = cos(stp * 2 + ang);
+dy2 = sin(stp * 2 + ang);
+dx3 = cos(stp * 3 + ang);
+dy3 = sin(stp * 3 + ang);
+dx4 = cos(stp * 4 + ang);
+dy4 = sin(stp * 4 + ang);
+dx5 = cos(stp * 5 + ang);
+dy5 = sin(stp * 5 + ang);
+dx6 = cos(stp * 6 + ang);
+dy6 = sin(stp * 6 + ang);
 pacc = 0;
 gxa = 0;
 gya = 0;
@@ -70,24 +83,33 @@ for (i = 0; i < 7; i += 1) {
     sc = exp(ex * 0.6931471805599453);
     wsum += wgt;
     wssum += wgt * sc;
-    // wave offsets, in turns at scale 1: beta_k = frac((k + 1) / golden ratio), k = 0..4. Golden-ratio multiples mod 1
-// spread evenly over the circle, and no shift of the whole pattern cancels them, so the five waves never all peak at once.
-ps0 = 0.618033988750 * (twopi * sc) + dph + (dx0 * px + dy0 * py) * (twopib * sc);
+    // wave offsets, in turns at scale 1: beta_k = frac((k + 1) / golden ratio), k = 0..6. Golden-ratio multiples mod 1
+    // spread evenly over the circle. At 5 waves no shift of the whole pattern cancels them (checked at 5 only).
+    ps0 = 0.618033988750 * (twopi * sc) + dph + (dx0 * px + dy0 * py) * (twopib * sc);
     ps1 = 0.236067977500 * (twopi * sc) + dph + (dx1 * px + dy1 * py) * (twopib * sc);
     ps2 = 0.854101966250 * (twopi * sc) + dph + (dx2 * px + dy2 * py) * (twopib * sc);
     ps3 = 0.472135955000 * (twopi * sc) + dph + (dx3 * px + dy3 * py) * (twopib * sc);
     ps4 = 0.090169943749 * (twopi * sc) + dph + (dx4 * px + dy4 * py) * (twopib * sc);
-    pacc += wgt * (cos(ps0) + cos(ps1) + cos(ps2) + cos(ps3) + cos(ps4));
-    gxa += wgt * sc * (sin(ps0) * dx0 + sin(ps1) * dx1 + sin(ps2) * dx2 + sin(ps3) * dx3 + sin(ps4) * dx4);
-    gya += wgt * sc * (sin(ps0) * dy0 + sin(ps1) * dy1 + sin(ps2) * dy2 + sin(ps3) * dy3 + sin(ps4) * dy4);
+    ps5 = 0.708203932499 * (twopi * sc) + dph + (dx5 * px + dy5 * py) * (twopib * sc);
+    ps6 = 0.326237921249 * (twopi * sc) + dph + (dx6 * px + dy6 * py) * (twopib * sc);
+    pacc += wgt * (a0 * cos(ps0) + a1 * cos(ps1) + a2 * cos(ps2) + a3 * cos(ps3) + a4 * cos(ps4) + a5 * cos(ps5) + a6 * cos(ps6));
+    sn0 = a0 * sin(ps0);
+    sn1 = a1 * sin(ps1);
+    sn2 = a2 * sin(ps2);
+    sn3 = a3 * sin(ps3);
+    sn4 = a4 * sin(ps4);
+    sn5 = a5 * sin(ps5);
+    sn6 = a6 * sin(ps6);
+    gxa += wgt * sc * (sn0 * dx0 + sn1 * dx1 + sn2 * dx2 + sn3 * dx3 + sn4 * dx4 + sn5 * dx5 + sn6 * dx6);
+    gya += wgt * sc * (sn0 * dy0 + sn1 * dy1 + sn2 * dy2 + sn3 * dy3 + sn4 * dy4 + sn5 * dy5 + sn6 * dy6);
 }
-pf = pacc / (5 * wsum);
+pf = pacc / (nw * wsum);
 sb = (pf * 0.5 + 0.5) * bands;    // bands are counted on the third outlet's 0..1 value
 fr = fract(sb);
 tri = abs(fr * 2 - 1);
 lk = tri * tri;                   // squared: thin bright contours on a dark ground
-vxn = (0 - gxa) / (5 * wssum);
-vyn = (0 - gya) / (5 * wssum);
+vxn = (0 - gxa) / (nw * wssum);
+vyn = (0 - gya) / (nw * wssum);
 // Direction-preserving limit: when the larger component exceeds the cap the whole vector is scaled so it equals the cap
 // (a per-channel clamp collapsed directions to diagonals). Output within the range is unchanged.
 gu = gain * vxn;

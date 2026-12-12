@@ -109,8 +109,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 9,
+					"numoutlets": 10,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -124,10 +125,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						655.0,
+						727.0,
 						22.0
 					],
-					"text": "route zoom zoom_rate drift drift_rate density envelope bands angle gain"
+					"text": "route zoom zoom_rate drift drift_rate density envelope bands angle waves gain"
 				}
 			},
 			{
@@ -179,7 +180,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_quasi.gen -- f_quasi: Shepard-zoom quasicrystal generator (working name, gate G1).\n// Mirror: tests/modules/quasi/quasi_mirror.py (field, banded, encode_vec, render). Bench: tests/modules/quasi/bench_quasi.py.\n//\n// A stateless generator: five cosine plane waves (orientations k pi / 5 plus the angle) over seven octaves, the octave\n// weights a Gaussian in log2 scale centred on 3 (envelope = sigma). The first inlet only drives the render and is never\n// read; the aspect comes from the width / height Params (the render size, driven by the builder's render_dim: `dim` reads 1 in a live jit.gl.pix).\n//   first outlet:  banded look of P: squared triangle fold of frac((P / 2 + 1 / 2) * bands)\n//   second outlet: the exact analytic gradient divided by the weighted total frequency, so |v| <= 1 (gate G2 proposal),\n//                  encoded v * gain * 0.5 + 0.5 with B = 0.5, A = 1 (the f_vecfield contract)\n//   third outlet:  the potential P mapped to 0..1 (P / 2 + 0.5)\n// Settled by Phase 0 (.specify/stable/f_quasi/tasks.md): units are frame HEIGHT (x is scaled by the aspect only); the five\n// beta_k = frac((k + 1) / golden ratio) turns are literals; no argument reduction (GPU error 3.7e-5 in P); drift is a phase in turns,\n// wrapped here and applied as ONE phase 2 pi drift shared by every octave (exactly periodic; 2026-10-30: it was scaled\n// by 2^i, the octave's slot in the loop, which jumped the whole pattern at every zoom wrap because the wrap re-indexes\n// the octaves); zoom wraps here; the envelope cap (0.7) is the\n// dial range, not enforced in this file; no octave skipping and no Nyquist fade (T005, T006).\n// zoom_clk and drift_clk are the patcher clock's wrapped phases (per-frame accumulators, rate 0 freezes them exactly); they\n// add to the zoom and drift dials, so a mod source can still drive the dials. src_mode is the dual-archetype flag from\n// vs_inState (generator or processor); this module does not read it.\n// bypass_gate = 1 (module bypass, never the native @bypass): first and third outlets black with alpha 1, second the\n// neutral vecfield 0.5 / 0.5 / 0.5 / 1.\n// Compile hazards avoided (skills/jit-gen-codebox): no unary minus before a product or parenthesis, no variables named\n// e, phi, pi or cell, accumulators declared before the loop, no outlet names in comments.\n\nParam zoom(0);\nParam drift(0);\nParam density(2);\nParam envelope(0.6);\nParam bands(3);\nParam angle(0);\nParam gain(1);\nParam zoom_clk(0);\nParam drift_clk(0);\nParam src_mode(0);\nParam bypass_gate(0);\nParam width(640.0);    // render size; `dim` reads 1 live, so Params (render_dim drives them)\nParam height(480.0);\n\nasp = width / height;\npx = (norm.x - 0.5) * asp;\npy = norm.y - 0.5;\nztot = zoom + zoom_clk;\nzw = ztot - floor(ztot);\ndtot = drift + drift_clk;\ndw = dtot - floor(dtot);\ndph = twopi * dw;\nang = angle * 0.017453292519943295;\nca = cos(ang);\nsa = sin(ang);\ntwopib = twopi * density;\ndx0 = 1.000000000000 * ca - 0.000000000000 * sa;\ndy0 = 0.000000000000 * ca + 1.000000000000 * sa;\ndx1 = 0.809016994375 * ca - 0.587785252292 * sa;\ndy1 = 0.587785252292 * ca + 0.809016994375 * sa;\ndx2 = 0.309016994375 * ca - 0.951056516295 * sa;\ndy2 = 0.951056516295 * ca + 0.309016994375 * sa;\ndx3 = (0 - 0.309016994375) * ca - 0.951056516295 * sa;\ndy3 = 0.951056516295 * ca + (0 - 0.309016994375) * sa;\ndx4 = (0 - 0.809016994375) * ca - 0.587785252292 * sa;\ndy4 = 0.587785252292 * ca + (0 - 0.809016994375) * sa;\npacc = 0;\ngxa = 0;\ngya = 0;\nwsum = 0;\nwssum = 0;\nfor (i = 0; i < 7; i += 1) {\n    ex = zw + i;\n    tz = (ex - 3) / envelope;\n    wgt = exp(0 - 0.5 * tz * tz);\n    sc = exp(ex * 0.6931471805599453);\n    wsum += wgt;\n    wssum += wgt * sc;\n    // wave offsets, in turns at scale 1: beta_k = frac((k + 1) / golden ratio), k = 0..4. Golden-ratio multiples mod 1\n// spread evenly over the circle, and no shift of the whole pattern cancels them, so the five waves never all peak at once.\nps0 = 0.618033988750 * (twopi * sc) + dph + (dx0 * px + dy0 * py) * (twopib * sc);\n    ps1 = 0.236067977500 * (twopi * sc) + dph + (dx1 * px + dy1 * py) * (twopib * sc);\n    ps2 = 0.854101966250 * (twopi * sc) + dph + (dx2 * px + dy2 * py) * (twopib * sc);\n    ps3 = 0.472135955000 * (twopi * sc) + dph + (dx3 * px + dy3 * py) * (twopib * sc);\n    ps4 = 0.090169943749 * (twopi * sc) + dph + (dx4 * px + dy4 * py) * (twopib * sc);\n    pacc += wgt * (cos(ps0) + cos(ps1) + cos(ps2) + cos(ps3) + cos(ps4));\n    gxa += wgt * sc * (sin(ps0) * dx0 + sin(ps1) * dx1 + sin(ps2) * dx2 + sin(ps3) * dx3 + sin(ps4) * dx4);\n    gya += wgt * sc * (sin(ps0) * dy0 + sin(ps1) * dy1 + sin(ps2) * dy2 + sin(ps3) * dy3 + sin(ps4) * dy4);\n}\npf = pacc / (5 * wsum);\nsb = (pf * 0.5 + 0.5) * bands;    // bands are counted on the third outlet's 0..1 value\nfr = fract(sb);\ntri = abs(fr * 2 - 1);\nlk = tri * tri;                   // squared: thin bright contours on a dark ground\nvxn = (0 - gxa) / (5 * wssum);\nvyn = (0 - gya) / (5 * wssum);\n// Direction-preserving limit: when the larger component exceeds the cap the whole vector is scaled so it equals the cap\n// (a per-channel clamp collapsed directions to diagonals). Output within the range is unchanged.\ngu = gain * vxn;\ngv = gain * vyn;\nkk = 1 / max(max(abs(gu), abs(gv)), 1);\nvr = 0.5 + 0.5 * gu * kk;\nvg = 0.5 + 0.5 * gv * kk;\nsp = pf * 0.5 + 0.5;\nkeep = 1 - bypass_gate;\nout1 = vec(lk * keep, lk * keep, lk * keep, 1);\nout2 = vec(0.5 + (vr - 0.5) * keep, 0.5 + (vg - 0.5) * keep, 0.5, 1);\nout3 = vec(sp * keep, sp * keep, sp * keep, 1);\n",
+									"code": "// codebox_quasi.gen -- f_quasi: Shepard-zoom quasicrystal generator (working name, gate G1).\n// Mirror: tests/modules/quasi/quasi_mirror.py (field, banded, encode_vec, render). Bench: tests/modules/quasi/bench_quasi.py.\n//\n// A stateless generator: `waves` (1..7, default 5) cosine plane waves (orientations k pi / n plus the angle) over seven octaves, the octave\n// weights a Gaussian in log2 scale centred on 3 (envelope = sigma). The first inlet only drives the render and is never\n// read; the aspect comes from the width / height Params (the render size, driven by the builder's render_dim: `dim` reads 1 in a live jit.gl.pix).\n//   first outlet:  banded look of P: squared triangle fold of frac((P / 2 + 1 / 2) * bands)\n//   second outlet: the exact analytic gradient divided by the weighted total frequency, so |v| <= 1 (gate G2 proposal),\n//                  encoded v * gain * 0.5 + 0.5 with B = 0.5, A = 1 (the f_vecfield contract)\n//   third outlet:  the potential P mapped to 0..1 (P / 2 + 0.5)\n// Settled by Phase 0 (.specify/stable/f_quasi/tasks.md): units are frame HEIGHT (x is scaled by the aspect only); the five\n// beta_k = frac((k + 1) / golden ratio) turns are literals; no argument reduction (GPU error 3.7e-5 in P); drift is a phase in turns,\n// wrapped here and applied as ONE phase 2 pi drift shared by every octave (exactly periodic; 2026-10-30: it was scaled\n// by 2^i, the octave's slot in the loop, which jumped the whole pattern at every zoom wrap because the wrap re-indexes\n// the octaves); zoom wraps here; the envelope cap (0.7) is the\n// dial range, not enforced in this file; no octave skipping and no Nyquist fade (T005, T006).\n// zoom_clk and drift_clk are the patcher clock's wrapped phases (per-frame accumulators, rate 0 freezes them exactly); they\n// add to the zoom and drift dials, so a mod source can still drive the dials. src_mode is the dual-archetype flag from\n// vs_inState (generator or processor); this module does not read it.\n// bypass_gate = 1 (module bypass, never the native @bypass): first and third outlets black with alpha 1, second the\n// neutral vecfield 0.5 / 0.5 / 0.5 / 1.\n// Compile hazards avoided (skills/jit-gen-codebox): no unary minus before a product or parenthesis, no variables named\n// e, phi, pi or cell, accumulators declared before the loop, no outlet names in comments.\n\nParam zoom(0);\nParam drift(0);\nParam density(2);\nParam envelope(0.6);\nParam bands(3);\nParam angle(0);\nParam gain(1);\nParam waves(5);        // wave count, continuous 1..7\nParam zoom_clk(0);\nParam drift_clk(0);\nParam src_mode(0);\nParam bypass_gate(0);\nParam width(640.0);    // render size; `dim` reads 1 live, so Params (render_dim drives them)\nParam height(480.0);\n\nasp = width / height;\npx = (norm.x - 0.5) * asp;\npy = norm.y - 0.5;\nztot = zoom + zoom_clk;\nzw = ztot - floor(ztot);\ndtot = drift + drift_clk;\ndw = dtot - floor(dtot);\ndph = twopi * dw;\nang = angle * 0.017453292519943295;\ntwopib = twopi * density;\n// waves: a_k is wave k's weight, so the newest one fades in; the directions k pi / nw turn to make room\nnw = clamp(waves, 1, 7);\nstp = twopi * 0.5 / nw;\na0 = clamp(nw - 0, 0, 1);\na1 = clamp(nw - 1, 0, 1);\na2 = clamp(nw - 2, 0, 1);\na3 = clamp(nw - 3, 0, 1);\na4 = clamp(nw - 4, 0, 1);\na5 = clamp(nw - 5, 0, 1);\na6 = clamp(nw - 6, 0, 1);\ndx0 = cos(stp * 0 + ang);\ndy0 = sin(stp * 0 + ang);\ndx1 = cos(stp * 1 + ang);\ndy1 = sin(stp * 1 + ang);\ndx2 = cos(stp * 2 + ang);\ndy2 = sin(stp * 2 + ang);\ndx3 = cos(stp * 3 + ang);\ndy3 = sin(stp * 3 + ang);\ndx4 = cos(stp * 4 + ang);\ndy4 = sin(stp * 4 + ang);\ndx5 = cos(stp * 5 + ang);\ndy5 = sin(stp * 5 + ang);\ndx6 = cos(stp * 6 + ang);\ndy6 = sin(stp * 6 + ang);\npacc = 0;\ngxa = 0;\ngya = 0;\nwsum = 0;\nwssum = 0;\nfor (i = 0; i < 7; i += 1) {\n    ex = zw + i;\n    tz = (ex - 3) / envelope;\n    wgt = exp(0 - 0.5 * tz * tz);\n    sc = exp(ex * 0.6931471805599453);\n    wsum += wgt;\n    wssum += wgt * sc;\n    // wave offsets, in turns at scale 1: beta_k = frac((k + 1) / golden ratio), k = 0..6. Golden-ratio multiples mod 1\n    // spread evenly over the circle. At 5 waves no shift of the whole pattern cancels them (checked at 5 only).\n    ps0 = 0.618033988750 * (twopi * sc) + dph + (dx0 * px + dy0 * py) * (twopib * sc);\n    ps1 = 0.236067977500 * (twopi * sc) + dph + (dx1 * px + dy1 * py) * (twopib * sc);\n    ps2 = 0.854101966250 * (twopi * sc) + dph + (dx2 * px + dy2 * py) * (twopib * sc);\n    ps3 = 0.472135955000 * (twopi * sc) + dph + (dx3 * px + dy3 * py) * (twopib * sc);\n    ps4 = 0.090169943749 * (twopi * sc) + dph + (dx4 * px + dy4 * py) * (twopib * sc);\n    ps5 = 0.708203932499 * (twopi * sc) + dph + (dx5 * px + dy5 * py) * (twopib * sc);\n    ps6 = 0.326237921249 * (twopi * sc) + dph + (dx6 * px + dy6 * py) * (twopib * sc);\n    pacc += wgt * (a0 * cos(ps0) + a1 * cos(ps1) + a2 * cos(ps2) + a3 * cos(ps3) + a4 * cos(ps4) + a5 * cos(ps5) + a6 * cos(ps6));\n    sn0 = a0 * sin(ps0);\n    sn1 = a1 * sin(ps1);\n    sn2 = a2 * sin(ps2);\n    sn3 = a3 * sin(ps3);\n    sn4 = a4 * sin(ps4);\n    sn5 = a5 * sin(ps5);\n    sn6 = a6 * sin(ps6);\n    gxa += wgt * sc * (sn0 * dx0 + sn1 * dx1 + sn2 * dx2 + sn3 * dx3 + sn4 * dx4 + sn5 * dx5 + sn6 * dx6);\n    gya += wgt * sc * (sn0 * dy0 + sn1 * dy1 + sn2 * dy2 + sn3 * dy3 + sn4 * dy4 + sn5 * dy5 + sn6 * dy6);\n}\npf = pacc / (nw * wsum);\nsb = (pf * 0.5 + 0.5) * bands;    // bands are counted on the third outlet's 0..1 value\nfr = fract(sb);\ntri = abs(fr * 2 - 1);\nlk = tri * tri;                   // squared: thin bright contours on a dark ground\nvxn = (0 - gxa) / (nw * wssum);\nvyn = (0 - gya) / (nw * wssum);\n// Direction-preserving limit: when the larger component exceeds the cap the whole vector is scaled so it equals the cap\n// (a per-channel clamp collapsed directions to diagonals). Output within the range is unchanged.\ngu = gain * vxn;\ngv = gain * vyn;\nkk = 1 / max(max(abs(gu), abs(gv)), 1);\nvr = 0.5 + 0.5 * gu * kk;\nvg = 0.5 + 0.5 * gv * kk;\nsp = pf * 0.5 + 0.5;\nkeep = 1 - bypass_gate;\nout1 = vec(lk * keep, lk * keep, lk * keep, 1);\nout2 = vec(0.5 + (vr - 0.5) * keep, 0.5 + (vg - 0.5) * keep, 0.5, 1);\nout3 = vec(sp * keep, sp * keep, sp * keep, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -320,7 +321,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1063.5,
 						100.0,
 						56.0,
 						22.0
@@ -352,7 +353,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						771.5,
+						843.5,
 						260.0,
 						227.0,
 						122.0
@@ -376,7 +377,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						200.0,
 						80.0,
 						21.0
@@ -408,7 +409,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						232.0,
 						5.0,
 						5.0
@@ -440,7 +441,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						244.0,
 						5.0,
 						5.0
@@ -472,7 +473,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1003.5,
+						1075.5,
 						244.0,
 						5.0,
 						5.0
@@ -497,7 +498,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						20.0,
 						60.0,
 						22.0
@@ -515,7 +516,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						50.0,
 						180.0,
 						22.0
@@ -536,7 +537,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						110.0,
 						80.0,
 						22.0
@@ -555,7 +556,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						140.0,
 						60.0,
 						22.0
@@ -573,7 +574,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						170.0,
 						80.0,
 						22.0
@@ -591,7 +592,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						200.0,
 						100.0,
 						22.0
@@ -1276,7 +1277,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Rotates the five wave directions together (degrees)",
+					"hint": "Rotates the wave directions together (degrees)",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1372,6 +1373,110 @@
 			{
 				"box": {
 					"id": "obj-44",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "How many plane waves: 1 stripes, 2 squares, 3 hexagons, 4 and up quasicrystal. In between it morphs",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_quasi_pix::waves",
+					"parameter_enable": 1,
+					"patching_rect": [
+						622.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								5.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "waves",
+							"parameter_mmax": 7.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "waves",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "waves"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "waves",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						103.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Waves",
+					"textjustification": 1,
+					"varname": "lbl_waves"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Strength of the vecfield outlet (unbounded in use: the bounded field only fills part of the range at 1)",
@@ -1384,7 +1489,7 @@
 					"param_connect": "#0_quasi_pix::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						614.0,
+						686.0,
 						250.0,
 						44.0,
 						15.0
@@ -1417,7 +1522,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-48",
 					"maxclass": "attrui",
 					"attr": "gain",
 					"numinlets": 1,
@@ -1426,7 +1531,7 @@
 						""
 					],
 					"patching_rect": [
-						602.0,
+						674.0,
 						310.0,
 						68.0,
 						22.0
@@ -1436,14 +1541,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-49",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						611.0,
+						683.0,
 						180.0,
 						50.0,
 						18.0
@@ -1462,7 +1567,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-50",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1473,7 +1578,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						130.0,
 						18.0,
 						12.0
@@ -1490,7 +1595,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1498,7 +1603,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1063.5,
 						160.0,
 						131.0,
 						22.0
@@ -1907,11 +2012,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
+						"obj-50",
 						0
 					],
 					"destination": [
-						"obj-48",
+						"obj-51",
 						0
 					]
 				}
@@ -1919,7 +2024,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
+						"obj-51",
 						0
 					],
 					"destination": [
@@ -2267,6 +2372,42 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						9
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -2583,6 +2724,11 @@
 				0
 			],
 			"obj-44": [
+				"waves",
+				"waves",
+				0
+			],
+			"obj-47": [
 				"gain",
 				"gain",
 				0

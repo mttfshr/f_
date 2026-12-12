@@ -69,7 +69,7 @@
                         270.0,
                         40.0
                     ],
-                    "text": "Endless-zoom quasicrystal generator -- a never-repeating five-fold pattern, with its slope field",
+                    "text": "Endless-zoom quasicrystal generator -- from stripes to never-repeating symmetry, with its slope field",
                     "fontsize": 14.0,
                     "varname": "autohelp_top_digest[3]",
                     "linecount": 3,
@@ -100,7 +100,7 @@
                         270.0,
                         150.0
                     ],
-                    "text": "External Control Messages\n\nzoom [0.0 \u2013 1.0]\nzoom_rate [-0.02 \u2013 0.02]\ndrift [0.0 \u2013 1.0]\ndrift_rate [-0.02 \u2013 0.02]\ndensity [1.0 \u2013 12.0]\nenvelope [0.25 \u2013 0.7]\nbands [1.0 \u2013 12.0]\nangle [0.0 \u2013 180.0]\ngain [0.0 \u2013 8.0]",
+                    "text": "External Control Messages\n\nzoom [0.0 \u2013 1.0]\nzoom_rate [-0.02 \u2013 0.02]\ndrift [0.0 \u2013 1.0]\ndrift_rate [-0.02 \u2013 0.02]\ndensity [1.0 \u2013 12.0]\nenvelope [0.25 \u2013 0.7]\nbands [1.0 \u2013 12.0]\nangle [0.0 \u2013 180.0]\nwaves [1.0 \u2013 7.0]\ngain [0.0 \u2013 8.0]",
                     "linecount": 11,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -125,7 +125,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        315.0,
+                        332.0,
                         270.0,
                         128.0
                     ],
@@ -154,7 +154,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        465.0,
+                        482.0,
                         270.0,
                         205.0
                     ],
@@ -265,7 +265,7 @@
                         260.0,
                         100.0
                     ],
-                    "text": "Three outlets: the banded pattern (previewed here), the slope field as an f_vecfield, and the potential as a 0-1 texture. The inlet is optional: a texture there only sets the aspect.",
+                    "text": "Three outlets: the banded pattern (previewed here), the slope field as an f_vecfield, and the potential as a 0-1 texture. The inlet is optional: it is not read.",
                     "fontsize": 12.0,
                     "linecount": 5,
                     "bubble": 1

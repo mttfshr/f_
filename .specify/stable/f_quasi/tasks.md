@@ -89,7 +89,7 @@ The patcher also holds a small clock (zoom and drift accumulators); see T021.
 
 - [x] T050 (2026-12-11, Matt) Continuous, 1 to 7.
 - [x] T051 (2026-12-11, offline) Mirror: `waves` with tests (scalar reference at whole and fractional counts, bounds, gradient against finite difference, continuity across whole counts, clamping). 17/17.
-- [ ] T052 Codebox variant: compile and cost probe on the bench (Matt's go, Max in the foreground).
-- [ ] T053 Definition, panel control (`vsynth-bpatcher` widget rules), build, bench.
-- [ ] T054 Reference doc, helpfile; Matt's live look.
+- [x] T052 (2026-12-11, Matt's go) Seven waves written out with weights. Codebox bench 8/8 including 1, 3.5 and 7 waves (`tests/logs/20261211-184557-bench.log`); cost not GPU bound at 1080p, upper bounds 1.01 ms (old 5-wave), 0.95 and 1.03 ms (`tests/logs/20261211-184603-bench.log`).
+- [~] T053 Definition, `Waves` dial (rule 1: sets the character, continuous; other controls not moved), patcher rebuilt, offline checks done. Open: module contract bench.
+- [~] T054 Reference doc and helpfile updated. Open: Matt's live look.
 
