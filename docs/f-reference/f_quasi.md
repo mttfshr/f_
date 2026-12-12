@@ -1,7 +1,7 @@
 # f_quasi
 
 **Type:** Generator (dual-mode: optional texture inlet, three outlets) — stateless; the clock lives in the patcher
-**Status:** Built, benched and live-checked (Matt, 2026-10-26: the built module, "ship it"). That was the earlier set of constants: the wave offsets, the defaults and the banded look were replaced on 2026-12-11 (see Chosen constants); the new ones pass the mirror (14/14) and the codebox bench (8/8, 2026-12-11), and are not yet looked at live. The open items are under Known issues.
+**Status:** Built, benched and live-checked (Matt, 2026-10-26: the built module, "ship it"). That was the earlier set of constants: the wave offsets, the defaults and the banded look were replaced on 2026-12-11 (see Chosen constants); the new ones pass the mirror (14/14) and the codebox bench (8/8, 2026-12-11), and the new defaults look good live (Matt, 2026-12-11). The open items are under Known issues.
 
 _Working name kept (gate G1, 2026-10-26). Reference written 2026-10-26 from `src/f_quasi/` (definition + codebox), `.specify/stable/f_quasi/{spec,tasks}.md` and the module's tests. Where the spec and the shipped module differ, this doc follows the module._
 
