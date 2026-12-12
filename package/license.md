@@ -18,6 +18,7 @@ This permission does not cover selling, licensing or otherwise charging for `f_`
 
 `f_wc` (the Wilson-Cowan generator: `patchers/f_wc.maxpat`, `help/f_wc.maxhelp`, `examples/f_demo_wc.maxpat`, `examples/f_demo_wc.json`, and its source under `src/f_wc/`) is a port of Michael Rule's `WC_Example_10_fullscreen.html` page and its `gpgpu.js` and `gpugaussian.js` helpers, from the webgpgpu repository (https://github.com/michaelerule/webgpgpu). That repository's README says its source code is licensed under the GNU General Public License version 3. Those files are used in `f_wc` in translated form, so `f_wc` is offered under the GNU GPL v3 (https://www.gnu.org/licenses/gpl-3.0.html), **not** under CC BY-NC 4.0 and not with the additional permission above. Under the GPL you may use, share and modify `f_wc`, including commercially, provided what you distribute stays under the GPL with its source. The rest of `f_` is unchanged. The full GPL text is in [licenses/GPL-3.0.txt](licenses/GPL-3.0.txt), copied unchanged from https://www.gnu.org/licenses/gpl-3.0.txt on 2026-12-11.
 
+This is a provisional arrangement while the author decides how to handle the port. Other modules that drew on webgpgpu are described in [credits.md](credits.md).
 
 ## Vsynth
 
