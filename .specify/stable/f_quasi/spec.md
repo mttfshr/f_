@@ -267,3 +267,28 @@ applies, so the `zoom`/`zoom_rate`/`drift` trio is the first thing to trim.
 - An input texture inlet or any use of the pattern as a mask or warp inside the module
   (the vecfield outlet feeds consumers instead).
 - A multi-light or colour look beyond grayscale banding.
+
+---
+
+## Addendum: wave count (`P-quasi-nwaves`, started 2026-12-11 on Matt's go)
+
+A control `waves` (panel label Waves) for the number of plane waves `n`, default 5. Directions `k pi / n`
+(k = 0..n-1), offsets `frac((k + 1) / golden ratio)` turns as now, `P` and `v` divided by `n` where they are
+divided by 5. At `n = 5` the output is unchanged.
+
+Prototype (offline NumPy, not the module, 2026-12-11, default settings): 1 is stripes, 2 a square grid, 3 hexagonal,
+4 eight-fold, 5 ten-fold; 6 to 8 are 12 to 16-fold and look increasingly alike. `|P| <= 1` and `|v| < 1` at every
+count. The banded look gets darker as `n` rises (mean 0.36 at 1, 0.24 at 8); no compensation proposed.
+
+**Proposed, for Matt to decide**
+
+- Range 1 to 7.
+- Whole numbers only, or continuous. Continuous: wave `k` has weight `clamp(n - k, 0, 1)`, angles `k pi / n`,
+  divided by `n`; a new wave fades in as the others turn to make room. Continuity follows from the formula;
+  not rendered.
+
+**Out of scope:** the spectrum texture on the free inlet and the dispersion-law animation (same gate row).
+
+**Risks (inferred until benched):** 7 waves x 7 octaves is 49 waves per pixel against 35; a variable count in the
+codebox may run into the GL3 compile limits, so the first task is a compile and cost probe.
+
