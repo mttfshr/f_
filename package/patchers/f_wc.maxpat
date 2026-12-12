@@ -233,7 +233,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_seed.gen -- f_wc PARITY seed stage (spec Revision 2, S6).\n// One-time uniform \"uint8\" random in all four channels, k/255 (the page's GPUNoise.randomize\n// writes uniform bytes into R, G, B, A). Hash noise, deterministic per texel per salt.\n// Mirror: wc_parity_mirror.seed_state() (the distribution; the hash is not bit-matched to numpy's rng).\n//   - salt advances once per RESET (the raw wiring), NOT per frame: the page has no per-frame noise\n//   - grid size: Param n (default 1024 = the definition's @dim) -- never the gen `dim` global\n//   - no sin(): a Hoskins-style arithmetic hash; functions are declared before Params (GenExpr rule)\n//   - uint8-like: min(floor(h * 256), 255) / 255 on every channel\nhashf(x, y) {\n\tha = fract(x * 0.1031);\n\thb = fract(y * 0.1031);\n\thc = ha;\n\thd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n\tha = ha + hd;\n\thb = hb + hd;\n\thc = hc + hd;\n\treturn fract((ha + hb) * hc);\n}\n\nParam salt(0);\nParam n(1024);\n\npx = floor(norm.x * n);\npy = floor(norm.y * n);\n\nsa = salt * 61;\nsb = salt * 17;\nh0 = hashf(px + sa, py + sb);\nh1 = hashf(px + sa + 113.7, py + sb + 57.3);\nh2 = hashf(px + sa + 271.9, py + sb + 181.3);\nh3 = hashf(px + sa + 401.1, py + sb + 333.7);\n\nout1 = vec(min(floor(h0 * 256), 255) / 255, min(floor(h1 * 256), 255) / 255,\n           min(floor(h2 * 256), 255) / 255, min(floor(h3 * 256), 255) / 255);\n",
+									"code": "// codebox_seed.gen -- f_wc PARITY seed stage (spec Revision 2, S6).\n// Arithmetic hash: \"Hash without Sine\", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt\n// One-time uniform \"uint8\" random in all four channels, k/255 (the page's GPUNoise.randomize\n// writes uniform bytes into R, G, B, A). Hash noise, deterministic per texel per salt.\n// Mirror: wc_parity_mirror.seed_state() (the distribution; the hash is not bit-matched to numpy's rng).\n//   - salt advances once per RESET (the raw wiring), NOT per frame: the page has no per-frame noise\n//   - grid size: Param n (default 1024 = the definition's @dim) -- never the gen `dim` global\n//   - no sin(): a Hoskins-style arithmetic hash; functions are declared before Params (GenExpr rule)\n//   - uint8-like: min(floor(h * 256), 255) / 255 on every channel\nhashf(x, y) {\n\tha = fract(x * 0.1031);\n\thb = fract(y * 0.1031);\n\thc = ha;\n\thd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n\tha = ha + hd;\n\thb = hb + hd;\n\thc = hc + hd;\n\treturn fract((ha + hb) * hc);\n}\n\nParam salt(0);\nParam n(1024);\n\npx = floor(norm.x * n);\npy = floor(norm.y * n);\n\nsa = salt * 61;\nsb = salt * 17;\nh0 = hashf(px + sa, py + sb);\nh1 = hashf(px + sa + 113.7, py + sb + 57.3);\nh2 = hashf(px + sa + 271.9, py + sb + 181.3);\nh3 = hashf(px + sa + 401.1, py + sb + 333.7);\n\nout1 = vec(min(floor(h0 * 256), 255) / 255, min(floor(h1 * 256), 255) / 255,\n           min(floor(h2 * 256), 255) / 255, min(floor(h3 * 256), 255) / 255);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1151,8 +1151,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1135.5,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -1183,8 +1183,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1135.5,
+						244.0,
 						5.0,
 						5.0
 					],

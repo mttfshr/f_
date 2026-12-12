@@ -1,4 +1,5 @@
 // codebox_seed.gen -- f_nematic stage 0a: the quench noise, a deterministic arithmetic hash per texel. 128x128 float32.
+// Arithmetic hash: "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt
 // Statistics checked on the GPU (bench_nematic.py, seed row): the two components need only be broadband, independent and never constant.
 //
 // Inputs: the first inlet is the `r draw` bang (unused; it only triggers the render every frame).

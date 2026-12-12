@@ -29,6 +29,10 @@ The GPL text is in [package/licenses/GPL-3.0.txt](package/licenses/GPL-3.0.txt).
 
 `f_` requires Vsynth, a separate work by Kevin Kripper that is distributed under its own license terms. Nothing in this repository changes Vsynth's terms. The notes in `docs/vsynth-reference/` describe Vsynth; they are notes about it, not part of it.
 
+## Third-party code: Hash without Sine (MIT)
+
+Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW) is used in some codeboxes, patchers, tests and mirrors, under the MIT License. His notice is in [package/licenses/hash-without-sine-MIT.txt](package/licenses/hash-without-sine-MIT.txt) and applies to that code.
+
 ## Product license
 
 The product is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), with the additional permission below. To view a copy of the CC license, visit https://creativecommons.org/licenses/by-nc/4.0/

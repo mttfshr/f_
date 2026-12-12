@@ -53,6 +53,10 @@ These are the cases a reader would most want to know about: the module follows a
 - **`f_lfo`**: sine, triangle and pulse shapes were read from Vsynth's `vs_lfo` gens as a behavioral reference, not copied.
 - **`f_a_decorrelate`** and **`f_a_ripple`**: built from the published equations of Yukhnovich et al. (2025). Where their paper and their MATLAB deposit disagree, the module follows the deposit's behavior. No MATLAB code was transcribed.
 
+## Third-party code
+
+- **`f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice text was taken from a third-party copy of the code (https://pyssv.readthedocs.io/en/latest/_modules/random.glsl.html); the Shadertoy page itself was not read.
+
 ## Published sources, by module
 
 Techniques follow these works; no code taken unless stated above.

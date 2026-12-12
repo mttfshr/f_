@@ -1,4 +1,5 @@
 // codebox_seed.gen -- f_cgl stage 0a: the reseed noise, two independent hashes per texel. 256x256 float32.
+// Arithmetic hash: "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt
 // Statistics checked on the bench (not pixel-for-pixel: a hash is not reproducible against NumPy);
 // mirror: tests/modules/cgl/cgl_mirror.seed_noise() (statistics only).
 //
