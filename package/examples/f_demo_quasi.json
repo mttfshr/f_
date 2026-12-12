@@ -18,13 +18,13 @@
       0.001
      ],
      "f_quasi::density": [
-      4.0
+      2.0
      ],
      "f_quasi::envelope": [
-      0.5
+      0.6
      ],
      "f_quasi::bands": [
-      5.0
+      3.0
      ],
      "f_quasi::angle": [
       0.0
