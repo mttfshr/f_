@@ -15,6 +15,18 @@ Protect the product, and encourage broad reuse of the scaffold and process aroun
 | **Product license**, below | `package/`, `src/`, `.specify/` |
 | **MIT License**, below | Everything else, including `build/`, `tests/`, `tools/`, `scratch/`, `ideas/`, `docs/`, `README.md` and `HANDOFF.md` |
 
+## Exception: `f_wc` is GPLv3
+
+`f_wc` (the Wilson-Cowan generator) is a port of code from Michael Rule's webgpgpu repository (https://github.com/michaelerule/webgpgpu), whose README says its source code is licensed under the GNU General Public License version 3. The port and its translations are offered under the GNU GPL v3, **not** under either license above:
+
+- `src/f_wc/`
+- `package/patchers/f_wc.maxpat`, `package/help/f_wc.maxhelp`, `package/examples/f_demo_wc.maxpat` and `f_demo_wc.json`
+- `tests/modules/wc/` (the NumPy mirrors and their tests)
+- `build/notebook/cells/wc.py` and `wc.json` (the browser version)
+- any other file here that reproduces that code
+
+The GPL text is in [package/licenses/GPL-3.0.txt](package/licenses/GPL-3.0.txt). This is a provisional arrangement while the author decides how to handle the port; [package/license.md](package/license.md) says the same for the installed package.
+
 `f_` requires Vsynth, a separate work by Kevin Kripper that is distributed under its own license terms. Nothing in this repository changes Vsynth's terms. The notes in `docs/vsynth-reference/` describe Vsynth; they are notes about it, not part of it.
 
 ## Product license
