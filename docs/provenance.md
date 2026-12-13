@@ -87,13 +87,49 @@ Sources, read 2026-12-12 by Claude offline, passages only:
 
 ## Habits
 
-1. Record the source and its license in the note the first time it is read.
+1. Record the source and its license in the note the first time it is read ("Recording sources").
 2. Specs describe behavior and math, not a source's constants or structure.
 3. Decide about GPL, unlicensed or unclear sources before building, not after.
 4. Write "no source recorded" or "no source consulted that we know of", never "original".
 5. When a module was built from a source we read, compare the two before the first commit.
 6. When a match turns up and nobody knows how, say "matches X". Do not claim independent
    arrival.
+
+## Recording sources
+
+Notes are taken while working; preflight only confirms they arrived. Start the `## Sources`
+list in the idea note and carry it into the spec. One line per source:
+
+```
+- <title or name> (<author>), <URL or path>, read <YYYY-MM-DD>. License: <as the page states it | none stated | not checked>. Took: <idea | formula | constants | structure | code | nothing>.
+```
+
+- A technique supplied from training with nothing opened: `- <technique>: from model memory, not checked.`
+- Something read and not used still gets a line, with `Took: nothing`.
+- Vsynth, Jitter Tools and other installed code count as sources.
+
+### In the reference doc
+
+`docs/f-reference/<module>.md` is the record for a module; the helpfile, `package/credits.md`
+and the level table below summarize it. Condense the source lists into:
+
+```
+## Provenance
+
+- **Used:** each source that shaped the shipped module, with its link and what came across.
+- **License and notices:** terms that apply, with the file in `package/licenses/`, or "none needed".
+- **Ours:** what was designed or derived here.
+- **How known:** recorded at the time, traced later (date), or unknown.
+```
+
+With no source on record, write "no source recorded", never "original".
+
+### In the helpfile
+
+A short credit line in the References block and the link to the doc. `docs/` is not in the
+installed package, so the link is the web address:
+`https://github.com/mttfshr/f_/blob/main/docs/f-reference/<module>.md`. Borrowed code also names
+its author and license. With nothing to credit, the link alone.
 
 ## Re-deriving
 

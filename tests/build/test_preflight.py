@@ -19,7 +19,8 @@ from harness import run     # noqa: E402
 # check name -> the check function that produces it
 FUNC = {"patcher": pf.check_patcher, "drift": pf.check_drift, "contracts": pf.check_contracts,
         "registration": pf.check_registration, "readme": pf.check_readme, "doc": pf.check_doc,
-        "helpfile": pf.check_helpfile, "content-fit": pf.check_helpfile, "bypass": pf.check_bypass}
+        "helpfile": pf.check_helpfile, "content-fit": pf.check_helpfile, "bypass": pf.check_bypass,
+        "provenance": pf.check_provenance}
 
 
 def problems(exemptions, gates, shipped, still_red):
@@ -89,6 +90,25 @@ def test_apply_exemptions_only_turns_red_into_exempt():
     exempted = [r for r in pf.apply_exemptions("f_a", res, ex) if r.check == "bypass"][0]
     assert "G-x" in exempted.detail and "kept" in exempted.detail
     assert pf.apply_exemptions("f_b", res, ex)[0].status == "RED"            # other modules unaffected
+
+
+def test_provenance_wants_section_link_notice_and_level_row():
+    root = Path(tempfile.mkdtemp())
+    for d in ("docs", "help", "package/licenses", "src/f_a"):
+        (root / d).mkdir(parents=True)
+    ctx = {"docs_dir": root / "docs", "help_dir": root / "help", "package_dir": root / "package",
+           "src_dir": root / "src", "provenance": root / "provenance.md"}
+    (root / "src/f_a/c.gen").write_text("// see package/licenses/x.txt\n")
+    red = pf.check_provenance("f_a", ctx)[0]
+    assert red.status == "RED" and "## Provenance" in red.detail and "web address" in red.detail
+    assert "missing" in red.detail and "level table" in red.detail
+    (root / "docs/f_a.md").write_text("# f_a\n\n## Provenance\n\n- **Used:** no source recorded.\n\n## Other\n")
+    (root / "help/f_a.maxhelp").write_text(pf.DOC_URL + "f_a.md")
+    (root / "package/licenses/x.txt").write_text("x")
+    (root / "provenance.md").write_text("| `f_a` | Green | r |\n")
+    assert "not listed" in pf.check_provenance("f_a", ctx)[0].detail
+    (root / "package/license.md").write_text("[x](licenses/x.txt)")
+    assert pf.check_provenance("f_a", ctx)[0].status == "ok"
 
 
 def test_a_missing_exemptions_file_means_none():

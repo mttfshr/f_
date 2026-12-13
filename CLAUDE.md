@@ -66,6 +66,10 @@ Added 2026-11-25. The docs in `docs/` hold what we have already learned, so we d
 
 The jit.fx docs were an offline read (about 24 of 109 ideas files covered); their inferred items are not verified until checked in Max.
 
+## Sources
+
+Added 2026-12-12. **When you use a source, or recall a technique from training, note it in a `## Sources` list in the file you are working in** (idea note, spec or reference doc), in the same change. This holds for any task, with or without a skill. Line format and what to record: `docs/provenance.md`, "Recording sources".
+
 ## Editing the README Patches table
 
 The table is the source for the launcher patcher `package/extras/f_Launch.maxpat`. Keep each description to 110 characters, and after editing the table run `build/py.sh build/generate_launch.py` to regenerate the launcher (`tests/run.sh tests/build/test_launch.py` fails if it is stale).

@@ -18,7 +18,7 @@ Report: one line per check,
 
 Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or an unknown module).
 
-Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass.  Each reuses the
+Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance.  Each reuses the
 library's own code and says so in `source`.  Exemptions-as-data (T013: tests/build/preflight_exemptions.json, a reason and a
 gate per module and check) turn a RED into `exempt`; the existing code also carries its own exemptions (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
 NOT_MODULES).  `--tests` (T014) adds the module's own tests plus the launch and menu tests, and prints bench files as
@@ -39,6 +39,9 @@ HELP_DIR = REPO_ROOT / "package" / "help"
 DOCS_DIR = REPO_ROOT / "docs" / "f-reference"
 README = REPO_ROOT / "README.md"
 EXEMPTIONS = REPO_ROOT / "tests" / "build" / "preflight_exemptions.json"
+PACKAGE_DIR = REPO_ROOT / "package"
+PROVENANCE = REPO_ROOT / "docs" / "provenance.md"
+DOC_URL = "https://github.com/mttfshr/f_/blob/main/docs/f-reference/"
 GATES = REPO_ROOT / ".specify" / "gates.md"
 
 for _d in ("build", "tests/lib", "tests/build", "tests/contracts"):   # appended: never shadow a build/ module
@@ -82,7 +85,8 @@ def check_patcher(module, ctx):
 
 def default_ctx():
     return {"patchers_dir": PATCHERS_DIR, "help_dir": HELP_DIR, "docs_dir": DOCS_DIR, "readme": README,
-            "exemptions": EXEMPTIONS, "checks": None, "run_tests": None}
+            "exemptions": EXEMPTIONS, "package_dir": PACKAGE_DIR, "provenance": PROVENANCE,
+            "src_dir": REPO_ROOT / "src", "checks": None, "run_tests": None}
 
 
 def names_module(line, module):
@@ -238,12 +242,42 @@ def check_bypass(module, ctx):
     return [Result("bypass", "RED", "native @bypass: convert to bypass_mode \"param\" or exempt with gate G-bypass-native", src)]
 
 
+def check_provenance(module, ctx):
+    """Confirms what was recorded arrived (docs/provenance.md, "Recording sources"); judges no content."""
+    import generate_launch as gl
+    src = 'docs/provenance.md "Recording sources"'
+    if module in gl.NOT_MODULES:
+        return [Result("provenance", "exempt", "dependency, not a module (generate_launch.NOT_MODULES)", src)]
+    read = lambda p: p.read_text(encoding="utf-8") if p.exists() else ""     # noqa: E731
+    problems = []
+    doc = read(ctx["docs_dir"] / f"{module}.md")
+    m = re.search(r"^## Provenance[ \t]*$(.*?)(?=^## |\Z)", doc, re.M | re.S)
+    body = m.group(1).strip() if m else ""
+    if not body:
+        problems.append("reference doc has no ## Provenance section")
+    helpfile = read(ctx["help_dir"] / f"{module}.maxhelp").replace("\\/", "/")
+    if f"{DOC_URL}{module}.md" not in helpfile:
+        problems.append("helpfile does not link the reference doc by web address")
+    code = "".join(read(p) for p in sorted((ctx["src_dir"] / module).glob("*.gen")))
+    index = read(ctx["package_dir"] / "license.md")
+    for name in sorted(set(re.findall(r"licenses/([\w.-]+\.txt)", body + code))):
+        if not (ctx["package_dir"] / "licenses" / name).exists():
+            problems.append(f"licenses/{name} is named but missing")
+        elif f"licenses/{name}" not in index:
+            problems.append(f"licenses/{name} is not listed in package/license.md")
+    if not re.search(rf"^\| `{re.escape(module)}` \|", read(ctx["provenance"]), re.M):
+        problems.append("no row in the level table in docs/provenance.md")
+    if problems:
+        return [Result("provenance", "RED", "; ".join(problems), src)]
+    return [Result("provenance", "ok", "section, helpfile link, notices and level row present", src)]
+
+
 # Each check is fn(module, ctx) -> [Result].  ctx carries paths so tests can point at synthetic trees.
 CHECKS = [check_patcher, check_drift, check_contracts, check_registration, check_readme, check_doc,
-          check_helpfile, check_bypass]
+          check_helpfile, check_bypass, check_provenance]
 
 
-CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass")
+CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance")
 
 
 def load_exemptions(path):
