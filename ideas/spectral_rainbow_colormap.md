@@ -3,7 +3,7 @@ theme: optics
 status: research
 checked: 2026-12-13
 summary: Closed-form scalar-to-spectrum color map that f_vf_prism lacks. Not tried; new mode or shared helper undecided.
-axes: derived, signal, field
+axes: derived, signal-color, field
 ---
 
 # Spectral rainbow color-mapping — from GPU Gems Ch. 8 (Diffraction)

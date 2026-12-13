@@ -3,7 +3,7 @@ theme: placement
 status: concept
 checked: 2026-12-13
 summary: A mod-texture inlet blending into f_grain cell_size. Designed and small; not built.
-axes: derived, signal, object
+axes: derived, signal-marks, object
 ---
 
 # f_grain — size_mod inlet (scoped design, ready to build)

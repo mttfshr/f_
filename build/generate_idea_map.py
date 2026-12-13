@@ -163,15 +163,23 @@ def ordered(values):
     na = [d for d in empty if ideas_header.NOT_APPLICABLE in d["axes"]]
     unplaced = [d for d in empty if ideas_header.NOT_APPLICABLE not in d["axes"]]
     row = sorted(groups, key=lambda k: (sum(map(values.index, k))/len(k), len(k)))
-    circles, pos, x = [], {}, 0
-    for key in row:
-        R = radius(len(groups[key]))
-        circle, p = fill(" + ".join(key), groups[key], x+R, 0)
-        circles.append(circle)
-        pos.update(p)
-        x += 2*R+40
+    circles, pos, y = [], {}, 0
+    # hyphenated values are subgroups beside an axis's main line, and get a row of their own
+    lines = [[k for k in row if not any("-" in v for v in k)], [k for k in row if any("-" in v for v in k)]]
+    widths = [sum(2*radius(len(groups[k]))+40 for k in line)-40 for line in lines if line]
+    x = max(widths)+40
+    for line in filter(None, lines):
+        tall = max(radius(len(groups[k])) for k in line)
+        left = (x-40 - sum(2*radius(len(groups[k]))+40 for k in line)+40)/2
+        for key in line:
+            R = radius(len(groups[key]))
+            circle, p = fill(" + ".join(key), groups[key], left+R, y+tall)
+            circles.append(circle)
+            pos.update(p)
+            left += 2*R+40
+        y += 2*tall+50
     below = [(label, g) for label, g in (("not applicable", na), ("unplaced", unplaced)) if g]
-    y = max(c["R"] for c in circles)+60
+    y += 10
     left = (x-40)/2 - sum(radius(len(g))+20 for _, g in below)
     for label, g in below:
         R = radius(len(g))

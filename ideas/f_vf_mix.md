@@ -3,7 +3,7 @@ theme: vector-field
 status: parked
 checked: 2026-12-13
 summary: Blend two vecfields before a consumer. Tabled until a real chain needs it.
-axes: derived, signal, field
+axes: derived, signal-mix, field
 ---
 
 # f_vf_mix — Idea

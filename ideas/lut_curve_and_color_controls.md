@@ -3,7 +3,7 @@ theme: optics
 status: research
 checked: 2026-12-13
 summary: Color-control coverage check: f_ has no LUT curve, and f_tone_curve is a three-band lift. Matt wants it pursued; no design.
-axes: derived, signal, field
+axes: derived, signal-color, field
 ---
 
 # LUT curves and color-control coverage — from GPU Gems Ch. 22 (Color Controls)

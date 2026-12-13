@@ -3,7 +3,7 @@ theme: vector-field
 status: concept
 checked: 2026-12-13
 summary: Reinterpret any two texture channels directly as vecfield XY, the inverse of f_vf_split.
-axes: derived, signal, field
+axes: derived, signal-mix, field
 ---
 
 # f_vf_channelmap (working name) — direct channel-to-vecfield reinterpretation

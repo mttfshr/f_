@@ -3,7 +3,7 @@ theme: placement
 status: concept
 checked: 2026-12-13
 summary: Breaking grid-plus-jitter seed placement: candidate methods, none chosen. One side step, multiple seeds per cell, shipped in f_vf_seeds.
-axes: derived, signal, object
+axes: derived, signal-marks, object
 ---
 
 # Idea: breaking the grid — seed distribution beyond grid+jitter

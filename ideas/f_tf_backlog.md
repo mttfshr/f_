@@ -3,7 +3,7 @@ theme: vector-field
 status: concept
 checked: 2026-12-13
 summary: Tensor family candidates that are not built, each with its entry condition.
-axes: derived, signal, field
+axes: derived, signal-filter, field
 ---
 
 # f_tf_backlog — tensor-family candidates that are not built

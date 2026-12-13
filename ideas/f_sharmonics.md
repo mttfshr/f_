@@ -3,7 +3,7 @@ theme: geometry
 status: concept
 checked: 2026-12-13
 summary: Spherical-harmonics visualizer with a picture outlet and a vecfield outlet for the circular screen.
-axes: derived, signal, field
+axes: derived, signal-generate, field
 ---
 
 # f_sharmonics

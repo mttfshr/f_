@@ -3,7 +3,7 @@ theme: vector-field
 status: parked
 checked: 2026-12-13
 summary: Analysis of one module taking a tensor or a vecfield. No decision; nothing built.
-axes: derived, signal, field
+axes: derived, signal-mix, field
 ---
 
 # Shared operators across tensor and vecfield: can one module take either?
