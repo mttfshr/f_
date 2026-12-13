@@ -19,6 +19,12 @@ reference doc, add its row here.
   row here in the same change: date, who (Claude offline, or Matt live), and what was checked.
   A fix to a doc is not a verification unless you checked the claim it fixed.
 
+## Before building from research
+
+| Doc | Doc dated | Last verified | Read when |
+|---|---|---|---|
+| [provenance.md](provenance.md) | 2026-12-12 | 2026-12-12, Claude offline: log and git start dates; `f_quasi` traced; other rows from the audit | Building from anything researched, crediting it, or asking whether a borrowing is fair |
+
 ## Capability maps (start here when asking "does this already exist?")
 
 | Doc | Doc dated | Last verified | Read when |

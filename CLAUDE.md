@@ -50,6 +50,7 @@ Added 2026-11-25. The docs in `docs/` hold what we have already learned, so we d
 
 | Task | Read first |
 |---|---|
+| Building from anything researched (a repository, shader, paper, page or installed package), crediting it, or asking whether a borrowing is fair | `docs/provenance.md` |
 | "Does f_ already do X?", new module or idea, chain or "can A feed B" | `docs/f-reference/module-inventory.md` |
 | "Does Vsynth already do X?", or how Kevin solves something | `docs/vsynth-reference/module-inventory.md`, `patterns.md`, `vocabulary.md` |
 | Writing, revising or scoping an `ideas/` note, or a spec from one | `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, then `module-inventory.md`; say in the note what overlaps, or that nothing does. Update a grade in `jit_fx_vs_ideas.md` if the check changes it. |
