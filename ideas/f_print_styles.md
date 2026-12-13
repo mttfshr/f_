@@ -3,6 +3,7 @@ theme: optics
 status: building
 checked: 2026-12-13
 summary: Print looks as composable stage modules. Separate, halftone, erode and engrave are built; misregister is a randomizer preset; paper is not built.
+axes: derived, medium
 ---
 
 # Print styles: a vocabulary of print behaviours as composable `f_` modules

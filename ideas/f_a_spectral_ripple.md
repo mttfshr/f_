@@ -3,6 +3,7 @@ theme: audio
 status: building
 checked: 2026-12-13
 summary: De-correlating spectral-ripple stimulus for tinnitus work, shipped as f_a_ripple and f_a_decorrelate; unheard since the rebuild.
+axes: authored, percept
 ---
 
 # f_a_spectral_ripple — Cross-Frequency De-Correlating Modulation

@@ -3,6 +3,7 @@ theme: geometry
 status: concept
 checked: 2026-12-13
 summary: Audio front end for the wave solver. The solver core was built as f_wave_field; the front end is not started.
+axes: derived, matter
 ---
 
 # f_cymascope — Bpatcher Spec

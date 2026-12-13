@@ -3,6 +3,7 @@ theme: optics
 status: concept
 checked: 2026-12-13
 summary: Threshold-gated sparkles (star filter or discrete glitter) as one module. Nothing built or tested.
+axes: derived, light, object
 ---
 
 # f_sparkle — parametric sparkles from a brightness threshold

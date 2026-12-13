@@ -3,6 +3,7 @@ theme: vector-field
 status: built
 checked: 2026-12-13
 summary: Blend two Fluid velocity fields by a Cahn-Hilliard phase field. Built and live-checked; two-way coupling is not built.
+axes: emergent, matter, field
 ---
 
 # f_vf_ch — blend two flows by an immiscible phase field

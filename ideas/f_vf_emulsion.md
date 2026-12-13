@@ -3,6 +3,7 @@ theme: vector-field
 status: superseded
 checked: 2026-12-13
 summary: Analysis of two materials in one flow; the build direction moved to f_vf_ch.
+axes: emergent, matter, field
 ---
 
 # f_vf_emulsion (working name) — two materials in one flow

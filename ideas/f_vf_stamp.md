@@ -3,6 +3,7 @@ theme: vector-field
 status: built
 checked: 2026-12-13
 summary: Gated stamp giving ink and an impulse vecfield from a texture. Built, benched and live-checked.
+axes: derived, medium, field
 ---
 
 # f_vf_stamp (was `f_splat`) — a gated stamp: ink texture plus impulse vecfield

@@ -3,6 +3,7 @@ theme: placement
 status: superseded
 checked: 2026-12-13
 summary: Dithering as per-cell hue choice over a grain field. Folded into f_vf_seeds as Evolution 3; never scratch-tested on its own.
+axes: derived, medium, object
 ---
 
 # f_dither_grain (name TBD) — idea

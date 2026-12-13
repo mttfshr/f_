@@ -3,6 +3,7 @@ theme: vector-field
 status: superseded
 checked: 2026-12-13
 summary: Wilson-Cowan generator, first built as f_wc_fft and replaced by f_wc.
+axes: emergent, percept, field
 ---
 
 # f_vf_wilson_cowan (idea — built 2026-10-23 as the FFT-chain `f_wc_fft`, SUPERSEDED 2026-10-25 by `f_wc`, see `ideas/f_wc.md`; archived spec `.specify/superseded/f_wc_fft/spec.md`)

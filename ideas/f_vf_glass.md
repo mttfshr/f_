@@ -3,6 +3,7 @@ theme: optics
 status: parked
 checked: 2026-12-13
 summary: Animated analytic glass height field as a vecfield producer. On hold since 2026-10-06 because Vsynth already ships morphing sources.
+axes: emergent, light, field
 ---
 
 # f_vf_glass — animated glass height field → f_vecfield

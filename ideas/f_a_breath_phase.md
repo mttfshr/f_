@@ -3,6 +3,7 @@ theme: audio
 status: concept
 checked: 2026-12-13
 summary: Read the wearer's breathing from a contact mic or piezo and drive a generator's phase with it.
+axes: derived
 ---
 
 # f_a_breath_phase — respiratory phase/character input utility

@@ -3,6 +3,7 @@ theme: optics
 status: parked
 checked: 2026-12-13
 summary: Resolution as a parameter. Shelved because vs_pixelator already does the core of it; supersampling is the remaining reason.
+axes: derived, display
 ---
 
 # f_raster — Resolution as Parameter

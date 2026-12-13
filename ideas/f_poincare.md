@@ -3,6 +3,7 @@ theme: geometry
 status: built
 checked: 2026-12-13
 summary: Poincaré disk hyperbolic tiling as a texture processor. Built; the vecfield-aware version is parked.
+axes: derived, field
 ---
 
 # f_poincare

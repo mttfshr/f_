@@ -3,6 +3,7 @@ theme: geometry
 status: concept
 checked: 2026-12-13
 summary: Conformally map a tessellation onto an arbitrary bitmap shape by an offline solve with a thin GPU sampler.
+axes: derived, field
 ---
 
 # f_conformal_fill (working name)

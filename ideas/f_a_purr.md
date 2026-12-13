@@ -3,6 +3,7 @@ theme: audio
 status: building
 checked: 2026-12-13
 summary: Parametric cat-purr synthesis in six layers. Built as a module; not yet heard in Max.
+axes: authored
 ---
 
 # f_a_purr — Parametric Purr Synthesis Engine

@@ -3,6 +3,7 @@ theme: optics
 status: concept
 checked: 2026-12-13
 summary: Lumia-style animated caustics from a moving glass height field. A look to patch from modules; not tried in Max.
+axes: emergent, light, field
 ---
 
 # f_lumia — animated refraction-glass caustics (Lumia-style)

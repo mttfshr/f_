@@ -3,6 +3,7 @@ theme: geometry
 status: research
 checked: 2026-12-13
 summary: Framing doc: the circular projection screen as a formal constraint, with stereographic, spherical-harmonic and Poincaré disk directions.
+axes: display
 ---
 
 # Circular Screen — Ideas & Research
