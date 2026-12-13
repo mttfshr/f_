@@ -1,6 +1,13 @@
+---
+theme: geometry
+status: parked
+checked: 2026-12-13
+summary: Carry a piped-through vecfield correctly through f_mobius and f_droste; specced as a draft, waiting for a concrete use case.
+---
+
 # Vecfield-aware UV warps (`f_mobius`, `f_droste`)
 
-_Status: Parked. Captured only: on 2026-10-20 Matt asked for this to go into an ideas file and for nothing to be done now._
+_History: Parked. Captured only: on 2026-10-20 Matt asked for this to go into an ideas file and for nothing to be done now._
 _Spec: `.specify/f_mobius_vecfield/spec.md` (Draft, 2026-10-10; not built, not scheduled). Plan pointer: `plan.md`, Still open 5._
 _Discussed: 2026-10-20 (options and recommendation below; no decision taken)._
 
@@ -71,3 +78,9 @@ check. Mobius first; droste needs the analytic Jacobian first.
 
 `ideas/vector_field_math_concepts.md` (#6, #10); `src/f_vf_warp/definition.py` (precedent for a vecfield inlet via
 `state_param`); `ideas/f_poincare.md`; `.specify/f_mobius_vecfield/spec.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Carry a piped-through vecfield correctly through `f_mobius` (complex division; conformal) and `f_droste` (2x2 Jacobian solve; never conformal) instead of resampling it unmodified. Both characterized, spec drafted (`.specify/f_mobius_vecfield/spec.md`); parked 2026-10-20, gated on a concrete use case.

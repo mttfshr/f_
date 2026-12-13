@@ -1,6 +1,13 @@
+---
+theme: geometry
+status: concept
+checked: 2026-12-13
+summary: Conformally map a tessellation onto an arbitrary bitmap shape by an offline solve with a thin GPU sampler.
+---
+
 # f_conformal_fill (working name)
 
-_Status: Captured, not specced — genuinely new architectural category for this project_
+_History: Captured, not specced — genuinely new architectural category for this project_
 _Last updated: 2026-07-09 — split out of `f_poincare` discussion, prompted by "Conformal Models of the Hyperbolic Plane" (roguetemple.com/z/hyper/papers/conformal.pdf, HyperRogue project)_
 
 ## Concept
@@ -38,3 +45,9 @@ This is a genuinely new module category for this project — everything else in 
 ## Update 2026-11-07
 
 `f_poincare` is built (`docs/f-reference/f_poincare.md`). Its camera, fold, rim fade and sampling are the runtime half of this module, and its camera's three parameters cover the pole-choice question; see `ideas/f_poincare_lessons.md` (inferred, not built). Still not specced.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Genuinely different architecture: numerically solve a discrete-harmonic system to conformally map a tessellation onto an *arbitrary bitmap shape* (not just disk/ half-plane). Offline precompute (~5 min/shape) + thin GPU sampler at runtime — not a `f_poincare` mode, its own build track.

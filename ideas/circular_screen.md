@@ -1,3 +1,10 @@
+---
+theme: geometry
+status: research
+checked: 2026-12-13
+summary: Framing doc: the circular projection screen as a formal constraint, with stereographic, spherical-harmonic and Poincaré disk directions.
+---
+
 # Circular Screen — Ideas & Research
 
 _Last updated: 2026-06-09_
@@ -62,3 +69,9 @@ Muse Athena EEG (OSC, UDP 5000) available. Driving f_sharmonics from EEG band po
 ## Droste singularity connection
 
 The droste singularity boundary is the same conformal compression geometry as Poincaré disk tile edges. Designing f_poincare around this explicitly — rather than discovering it empirically — is an advantage from already understanding droste's behavior. See `ideas/droste_singularity.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Framing doc: the circular projection screen as a formal constraint, not just a display target. Three directions: stereographic (`f_stereo`, built), spherical harmonics (`f_sharmonics`, planned), Poincaré disk (`f_poincare`, planned).

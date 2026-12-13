@@ -1,7 +1,14 @@
+---
+theme: geometry
+status: concept
+checked: 2026-12-13
+summary: Audio front end for the wave solver. The solver core was built as f_wave_field; the front end is not started.
+---
+
 # f_cymascope — Bpatcher Spec
 
 _Last updated: 2026-06-07_
-_Status: Concept — not yet built_
+_History: Concept — not yet built_
 
 _2026-10-23 pointer: the wave-solver core of this idea is now specced as `.specify/f_wave_field/` (`ideas/f_wave_field.md`): a spectral solver with a force inlet, a point exciter and a gradient vecfield outlet. This idea becomes that module plus an audio front end (pitch tracker and envelope to `frequency` and `amplitude`), task T041 there. The boundary-condition question below is answered there too: periodic edges plus an absorbing-edge dial; reflecting edges are out of scope for v1._
 
@@ -99,3 +106,9 @@ f_chladni is stateless (analytic per-pixel); f_cymascope requires temporal state
 ## Source File
 
 Not yet created.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Audio-to-vecfield transducer via FDTD wave propagation (ping-pong texture, `f_chladni`'s fluid-medium sibling). Reframed from "direct visualizer" to "vecfield producer feeding `f_caustic`." Flagged high-priority in `vsynth_gaps.md`.

@@ -1,6 +1,13 @@
+---
+theme: geometry
+status: built
+checked: 2026-12-13
+summary: Poincaré disk hyperbolic tiling as a texture processor. Built; the vecfield-aware version is parked.
+---
+
 # f_poincare
 
-_Status: 🟢 built; its record is `.specify/stable/f_poincare/` (2026-11-28 (Claude, offline, from where the record sits in `.specify/`; not re-verified)). Written as: Planned, not yet specced._
+_History: 🟢 built; its record is `.specify/stable/f_poincare/` (2026-11-28 (Claude, offline, from where the record sits in `.specify/`; not re-verified)). Written as: Planned, not yet specced._
 _Last updated: 2026-07-07 — see `ideas/f_apollonian.md` for a closely related idea revisited this session_
 
 ## Concept
@@ -72,3 +79,9 @@ Two concrete carryovers for when real {p,q} tiling work starts:
 ## Build sequence
 
 After f_mobius is well-understood in performance. Spec should incorporate droste singularity geometry explicitly from the start. Vecfield masking requires f_vf_scalar (not yet built) — the two could be developed together.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+BUILT 2026-11-07 (`.specify/stable/f_poincare/`, `docs/f-reference/f_poincare.md`) — Poincaré disk hyperbolic tiling as a texture processor: Whole / Sliver folds, live {p,q}, a hyperbolic camera. Shares Möbius-transform DNA with `f_mobius`/`f_stereo`. Vecfield-aware version parked (`P-uv-vecfield`); the fractal sibling `f_apollonian` stays paused. What the build taught for `f_apollonian` and `f_conformal_fill`: `f_poincare_lessons.md`.

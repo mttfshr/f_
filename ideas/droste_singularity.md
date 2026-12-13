@@ -1,3 +1,10 @@
+---
+theme: geometry
+status: research
+checked: 2026-12-13
+summary: Why f_droste shows a shadow shape at its center: the innermost log-polar tile seam, also a sampling-rate boundary.
+---
+
 # f_droste singularity region — emergent visual behavior
 
 ## Discovery (2026-06-05)
@@ -84,6 +91,12 @@ Possible uses:
 
 Stipple's frequency characteristics are naturally compatible with droste's UV transform. The aliasing near the singularity becomes expressive rather than broken. The inside/outside contrast (chaotic interference inside, clean directional lines outside) is controllable via droste's zoom and arms/twist params — the boundary can be placed deliberately. Strong performance pairing worth exploiting.
 
-## Status
+## History: status
 
 Conceptual understanding complete. Implementation ideas noted but not planned. f_poincare design should incorporate this geometry explicitly from the start.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Explains the shadow shape at droste's center: the innermost log-polar tile-boundary seam, which is simultaneously a Nyquist/sampling-rate isocontour. Directly informs `f_poincare`'s and `f_raster`'s design (supersampling shrinks the zone but can't eliminate it).

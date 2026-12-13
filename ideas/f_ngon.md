@@ -1,6 +1,13 @@
+---
+theme: geometry
+status: building
+checked: 2026-12-13
+summary: Regular N-gon by kaleidoscope fold. The module ships, but it is not confirmed and has no bench test.
+---
+
 # f_ngon
 
-_Status: 🟢 built; its record is `.specify/stable/f_ngon/` (2026-11-28 (Claude, offline, from where the record sits in `.specify/`; not re-verified)). Written as: Planned, not yet specced._
+_History: 🟢 built; its record is `.specify/stable/f_ngon/` (2026-11-28 (Claude, offline, from where the record sits in `.specify/`; not re-verified)). Written as: Planned, not yet specced._
 _Discovered: 2026-07-09, as a byproduct of f_poincare Phase 0 (kaleidoscope
 diagnostic scratch work, see .specify/stable/f_poincare/)_
 
@@ -55,3 +62,9 @@ Phase 2 (matrix tracking) continues on the original scratch file. Revisit
 after `f_poincare`'s diagnostic work concludes, since the exact
 convergence/iteration-count question above may get more evidence from
 that work anyway (same core loop, larger n_mirrors territory).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Built but ⚠ unfinished/unconfirmed in the README (`.specify/f_ngon/`). Live N-gon generator, discovered as a byproduct of `f_poincare`'s kaleidoscope diagnostics (alternating-mirror reflection settles into a regular 2·n-gon). A real sign-inversion bug was found and fixed along the way (documented, in case it recurs elsewhere). Iteration count must scale with `n_mirrors` (32 held to n=18; 10 broke).

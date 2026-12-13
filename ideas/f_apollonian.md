@@ -1,6 +1,13 @@
+---
+theme: geometry
+status: parked
+checked: 2026-12-13
+summary: Apollonian gasket by iterated circle inversion. Paused on a Möbius composition bug.
+---
+
 # f_apollonian
 
-_Status: Planned — not yet specced_
+_History: Planned — not yet specced_
 _Last updated: 2026-07-07_
 
 ## Concept
@@ -58,3 +65,9 @@ Not yet started. Proposed first step (not yet done): scratch-test the Ford-circl
 ## Update 2026-11-07
 
 `f_poincare` is built; see `ideas/f_poincare_lessons.md` for what transfers here (a float64 mirror first, the order-dependence of overlapping circles, a branchless settle loop that needs no `break`, the three-nearest-circles trick, knife-edge tolerance, the unsettled-pixel policy). Paused status unchanged (`P-moebius-tiling`).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+PAUSED (`.specify/paused/`, same algebra bug as `f_poincare`) — Apollonian gasket via iterated circle inversion; shares a Möbius-iteration core with `f_poincare` (maybe one module, maybe two — undecided). Three Shadertoy references reviewed in detail; fixed-iteration loops confirmed GPU-safe, `break`/early-exit **unverified**. Ford-circles construction (fixed generating circles + one live-animated final inversion) is the recommended first scratch target.

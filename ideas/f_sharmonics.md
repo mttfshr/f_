@@ -1,6 +1,13 @@
+---
+theme: geometry
+status: concept
+checked: 2026-12-13
+summary: Spherical-harmonics visualizer with a picture outlet and a vecfield outlet for the circular screen.
+---
+
 # f_sharmonics
 
-_Status: Planned — not yet specced_
+_History: Planned — not yet specced_
 _Last updated: 2026-06-09_
 
 ## Concept
@@ -56,3 +63,9 @@ Driving Y_l^m amplitudes from audio is physically motivated: higher frequency en
 - `f_vf_chladni` — precursor; same dual-outlet pattern, simpler geometry
 - `f_caustic` — primary consumer of the vecfield outlet
 - `circular_screen.md` — this patch is designed for the circular screen as its primary display context
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Spherical-harmonics visualizer, the topologically-honest sibling of `f_chladni`/`f_vf_chladni` for the circular screen. Dual outlet (visual + ∇Y_l^m vecfield in stereographic coords). Build `f_vf_chladni` first to prove the dual-outlet pattern.

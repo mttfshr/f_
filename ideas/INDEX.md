@@ -157,54 +157,16 @@ substantially move a file.
 
 ## Conformal / non-Euclidean geometry
 
-- **[vecfield_aware_uv_warps.md](vecfield_aware_uv_warps.md)** ⚪ — Carry a piped-through vecfield correctly through
-  `f_mobius` (complex division; conformal) and `f_droste` (2x2 Jacobian solve; never conformal) instead of resampling
-  it unmodified. Both characterized, spec drafted (`.specify/f_mobius_vecfield/spec.md`); parked 2026-10-20, gated on a
-  concrete use case.
-- **[circular_screen.md](circular_screen.md)** 🔵 — Framing doc: the circular
-  projection screen as a formal constraint, not just a display target. Three
-  directions: stereographic (`f_stereo`, built), spherical harmonics
-  (`f_sharmonics`, planned), Poincaré disk (`f_poincare`, planned).
-- **[droste_singularity.md](droste_singularity.md)** 🔵 — Explains the shadow
-  shape at droste's center: the innermost log-polar tile-boundary seam, which
-  is simultaneously a Nyquist/sampling-rate isocontour. Directly informs
-  `f_poincare`'s and `f_raster`'s design (supersampling shrinks the zone but
-  can't eliminate it).
-- **[f_poincare.md](f_poincare.md)** BUILT 2026-11-07 (`.specify/stable/f_poincare/`,
-  `docs/f-reference/f_poincare.md`) — Poincaré disk hyperbolic tiling as a texture
-  processor: Whole / Sliver folds, live {p,q}, a hyperbolic camera. Shares Möbius-transform
-  DNA with `f_mobius`/`f_stereo`. Vecfield-aware version parked (`P-uv-vecfield`); the
-  fractal sibling `f_apollonian` stays paused. What the build taught for `f_apollonian` and
-  `f_conformal_fill`: `f_poincare_lessons.md`.
-- **[f_apollonian.md](f_apollonian.md)** ⏸ PAUSED (`.specify/paused/`, same
-  algebra bug as `f_poincare`) — Apollonian gasket via iterated
-  circle inversion; shares a Möbius-iteration core with `f_poincare` (maybe
-  one module, maybe two — undecided). Three Shadertoy references reviewed in
-  detail; fixed-iteration loops confirmed GPU-safe, `break`/early-exit
-  **unverified**. Ford-circles construction (fixed generating circles + one
-  live-animated final inversion) is the recommended first scratch target.
-- **[f_apollonian_reference_glsl.md](f_apollonian_reference_glsl.md)** 🔵 —
-  Notes on the two Shadertoy reference shaders (ebanflo-derived, mla) backing the analysis above.
-  The third-party GLSL was removed 2026-12-11 (license not stated); URLs and this project's own summary remain.
-- **[f_ngon.md](f_ngon.md)** 🟡 — Built but ⚠ unfinished/unconfirmed in the README
-  (`.specify/f_ngon/`). Live N-gon generator, discovered as a
-  byproduct of `f_poincare`'s kaleidoscope diagnostics (alternating-mirror
-  reflection settles into a regular 2·n-gon). A real sign-inversion bug was
-  found and fixed along the way (documented, in case it recurs elsewhere).
-  Iteration count must scale with `n_mirrors` (32 held to n=18; 10 broke).
-- **[f_conformal_fill.md](f_conformal_fill.md)** ⚪ — Genuinely different
-  architecture: numerically solve a discrete-harmonic system to conformally
-  map a tessellation onto an *arbitrary bitmap shape* (not just disk/
-  half-plane). Offline precompute (~5 min/shape) + thin GPU sampler at
-  runtime — not a `f_poincare` mode, its own build track.
-- **[f_sharmonics.md](f_sharmonics.md)** ⚪ — Spherical-harmonics visualizer,
-  the topologically-honest sibling of `f_chladni`/`f_vf_chladni` for the
-  circular screen. Dual outlet (visual + ∇Y_l^m vecfield in stereographic
-  coords). Build `f_vf_chladni` first to prove the dual-outlet pattern.
-- **[f_cymascope.md](f_cymascope.md)** ⚪ — Audio-to-vecfield transducer via
-  FDTD wave propagation (ping-pong texture, `f_chladni`'s fluid-medium
-  sibling). Reframed from "direct visualizer" to "vecfield producer feeding
-  `f_caustic`." Flagged high-priority in `vsynth_gaps.md`.
+- **[vecfield_aware_uv_warps.md](vecfield_aware_uv_warps.md)** ⏸ — Carry a piped-through vecfield correctly through f_mobius and f_droste; specced as a draft, waiting for a concrete use case.
+- **[circular_screen.md](circular_screen.md)** 🔵 — Framing doc: the circular projection screen as a formal constraint, with stereographic, spherical-harmonic and Poincaré disk directions.
+- **[droste_singularity.md](droste_singularity.md)** 🔵 — Why f_droste shows a shadow shape at its center: the innermost log-polar tile seam, also a sampling-rate boundary.
+- **[f_poincare.md](f_poincare.md)** 🟢 — Poincaré disk hyperbolic tiling as a texture processor. Built; the vecfield-aware version is parked.
+- **[f_apollonian.md](f_apollonian.md)** ⏸ — Apollonian gasket by iterated circle inversion. Paused on a Möbius composition bug.
+- **[f_apollonian_reference_glsl.md](f_apollonian_reference_glsl.md)** 🔵 — Own-words notes on the Shadertoy references behind f_apollonian; the third-party source was removed.
+- **[f_ngon.md](f_ngon.md)** 🟡 — Regular N-gon by kaleidoscope fold. The module ships, but it is not confirmed and has no bench test.
+- **[f_conformal_fill.md](f_conformal_fill.md)** ⚪ — Conformally map a tessellation onto an arbitrary bitmap shape by an offline solve with a thin GPU sampler.
+- **[f_sharmonics.md](f_sharmonics.md)** ⚪ — Spherical-harmonics visualizer with a picture outlet and a vecfield outlet for the circular screen.
+- **[f_cymascope.md](f_cymascope.md)** ⚪ — Audio front end for the wave solver. The solver core was built as f_wave_field; the front end is not started.
 
 ## Discrete-item / textural placement family
 

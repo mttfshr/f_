@@ -1,3 +1,10 @@
+---
+theme: geometry
+status: research
+checked: 2026-12-13
+summary: Own-words notes on the Shadertoy references behind f_apollonian; the third-party source was removed.
+---
+
 # Apollonian reference shaders: notes (third-party source removed 2026-12-11)
 
 _Trimmed 2026-12-11 at Matt's call (packaging T012a): this file used to hold two third-party Shadertoy shaders in full. They carried no license in the files, and Shadertoy's default for an unlicensed shader is CC BY-NC-SA 3.0 (Claude's memory, not checked), which cannot be relicensed MIT. The source is not preserved here: fetch it from the links below if it is needed. The old text is in git history before this commit. The notes that follow are this project's own analysis of what the shaders showed._
@@ -94,3 +101,9 @@ settle path — the reverse of this project's current approach (which
 folds the pixel's position forward through the circles, never tracking
 the accumulated transform itself). Bridging this to GenExpr (no matrix
 type, no `break`) is the real design problem for item #3, not yet solved.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+🔵 — Notes on the two Shadertoy reference shaders (ebanflo-derived, mla) backing the analysis above. The third-party GLSL was removed 2026-12-11 (license not stated); URLs and this project's own summary remain.
