@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-11: territory map, axes 9 to 12, menu rewritten to eleven families
+
+- **Done (all offline, Claude; nothing run in Max, no tests or benches):** 13 Sonnet digests of `ideas/`, `docs/f-reference`, max/vsynth references (`scratch/ideas_digest/`, gitignored, agent-read, not checked against sources); `ideas/territory_map.md` written as a chart of an idea space (Matt: not a statement of intent; taste filter is a sensibility, not a gate; thesis lines are later observations, not rules); axes 9 to 12 (field/object, scale, rhythm, legibility) added to `ideas/axes_of_investigation.md` with a placement table (axis 12 inferred).
+- **Menu:** `src/f_modules/menu.py` rewritten to eleven families (Patterns, ∇ Fields, ∇ Effects, Tensor, Discrete Items, Space & Optics, Color / Tone, Print, Adapters, Utility, Audio), README groups, `f_modules.maxpat`, `f_addmod.js`, `f_Launch.maxpat` regenerated, `generate_menu.py --check` passes. Matt looked: "much better this way" (`G-menu` row updated).
+- **Decisions (Matt):** audio is not in the class; stale-doc fixes queued in `.specify/docs_refresh/tasks.md` (D01 to D14, unverified, no go to start); first chain for the class undecided.
+- **Not done:** `tests/run.sh -q tests/build/test_gates.py` and test_launch not run (need Matt's go); the 6-session learning path is not written (waits for the first-chain pick). `package/examples/f_demo_convolve.maxpat` is Matt's own uncommitted edit.
+- **Commits:** 1c5c3da, 3bae34c, b1d8595, 9875830, 1ad1a40, 2cb783a, 20ae190, ea6c532.
+
 ## 2026-12-10: f_phasemag built, documented, pushed
 
 - **Done:** Phase 1 specified (Matt: global and Hann variants, tiles dropped, mixer shape; asks A1 to A5 answered as recommended), mirror `module()` and `gain` default 1 (T031), DFT template copy and the min, swap and out codeboxes (T030, T032), definition and patcher (T033), `bench_phasemag.py` (T034), bench 9/9 and contract 2/2 (T040), cost record (T041), demo patch, reference doc and inventory rows, helpfile with chain notes, `presentation_width` 191, preflight text review, README caveat.
