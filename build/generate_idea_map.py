@@ -16,6 +16,7 @@ import json
 import math
 import os
 import re
+import tomllib
 from pathlib import Path
 
 import generate_dashboard as dash
@@ -113,23 +114,74 @@ for n in nodes:
         if o!=n and re.search(r"(?<![\w.-])"+re.escape(o)+r"(?!\w)", txt + ref) or o!=n and o[:-3] in named: edges.add(tuple(sorted((n,o))))
 deg = collections.Counter(x for e in edges for x in e)
 for d in nodes.values(): d["deg"]=deg[d["id"]]; d["r"]=round(5+1.1*math.sqrt(deg[d["id"]]),1)
+# ---- axes: a note's header wins over .specify/axis_placements.toml
+placed = tomllib.loads((ROOT / ".specify" / "axis_placements.toml").read_text())
+for n, d in nodes.items():
+    path = root / n
+    head = ideas_header.parse(path.read_text(), n) if n.endswith(".md") and path.exists() else None
+    d["axes"] = (head or {}).get("axes") or placed.get(n.rsplit(".", 1)[0], [])
+    bad = set(d["axes"]) - ideas_header.AXIS_VALUES
+    if bad:
+        raise ideas_header.HeaderError(f"{n}: unknown axis values: {sorted(bad)}")
+
+
+def radius(n):
+    return max(55, 17*math.sqrt(n)+22)
+
+
+def fill(label, g, x, y):
+    """One circle at (x, y): its members in a spiral, most linked first."""
+    pos = {}
+    for i, d in enumerate(sorted(g, key=lambda d: (-d["deg"], d["id"]))):
+        a, rr = i*2.39996, 17*math.sqrt(i)
+        pos[d["id"]] = [round(x+rr*math.cos(a), 1), round(y+rr*math.sin(a), 1)]
+    return {"theme": label, "x": round(x, 1), "y": round(y, 1), "R": round(radius(len(g)), 1), "n": len(g)}, pos
+
+
+def packed(groups):
+    """Themes: no order, so pack outward from the largest."""
+    circles, pos = [], {}
+    for label, g in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        R, t = radius(len(g)), 0
+        while True:
+            x, y = 5*t*math.cos(t*0.35)*1.55, 5*t*math.sin(t*0.35)
+            if all(math.hypot(x-c["x"], y-c["y"]) > R+c["R"]+28 for c in circles):
+                break
+            t += 0.25
+        circle, p = fill(label, g, x, y)
+        circles.append(circle)
+        pos.update(p)
+    return {"circles": circles, "pos": pos}
+
+
+def ordered(values):
+    """An axis: left to right in its order, two values between them, empty ones kept."""
+    groups = collections.defaultdict(list, {(v,): [] for v in values})
+    for d in nodes.values():
+        groups[tuple(v for v in values if v in d["axes"])].append(d)
+    unplaced = groups.pop((), [])
+    row = sorted(groups, key=lambda k: (sum(map(values.index, k))/len(k), len(k)))
+    circles, pos, x = [], {}, 0
+    for key in row:
+        R = radius(len(groups[key]))
+        circle, p = fill(" + ".join(key), groups[key], x+R, 0)
+        circles.append(circle)
+        pos.update(p)
+        x += 2*R+40
+    R = radius(len(unplaced))
+    circle, p = fill("unplaced", unplaced, (x-40)/2, max(c["R"] for c in circles)+R+60)
+    pos.update(p)
+    return {"circles": circles+[circle], "pos": pos}
+
+
 groups = collections.defaultdict(list)
-for d in nodes.values(): groups[d["theme"]].append(d)
-circles=[]
-for th, g in sorted(groups.items(), key=lambda kv:-len(kv[1])):
-    g.sort(key=lambda d:(-d["deg"],d["id"]))
-    R = 17*math.sqrt(len(g))+22
-    # spiral outward until the circle (plus label room) is free; wide aspect
-    t=0
-    while True:
-        x,y = 5*t*math.cos(t*0.35)*1.55, 5*t*math.sin(t*0.35)
-        if all(math.hypot(x-c["x"],y-c["y"]) > R+c["R"]+28 for c in circles): break
-        t+=0.25
-    circles.append({"theme":th,"x":round(x,1),"y":round(y,1),"R":round(R,1),"n":len(g)})
-    for i,d in enumerate(g):
-        a=i*2.39996; rr=17*math.sqrt(i)
-        d["x"]=round(x+rr*math.cos(a),1); d["y"]=round(y+rr*math.sin(a),1)
-data={"nodes":list(nodes.values()),"edges":sorted(edges),"themes":circles}
+for d in nodes.values():
+    groups[d["theme"]].append(d)
+layouts = {"theme": packed(groups)}
+layouts.update({axis: ordered(values) for axis, values in ideas_header.AXES.items()})
+for n, d in nodes.items():
+    d["x"], d["y"] = layouts["theme"]["pos"][n]
+data={"nodes":list(nodes.values()),"edges":sorted(edges),"layouts":layouts}
 tpl=(ROOT / "build" / "idea_map.html").read_text()
 open(out,"w").write(tpl.replace("/*DATA*/null", json.dumps(data).replace("</","<\\/")))
 print(len(nodes),"notes",len(edges),"links; unindexed:",unindexed,"; missing:",missing)

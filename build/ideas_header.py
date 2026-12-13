@@ -18,6 +18,12 @@ THEMES = {"audio": "Audio modules", "vector-field": "Vector field family", "geom
           "simulation": "Simulation", "build": "Build process", "utilities": "Analysis utilities",
           "standalone": "Standalone research", "webgpgpu": "webgpgpu", "catch-all": "Scratchpad"}
 
+# Optional `axes:` values (ideas/axes_of_investigation.md), in the order the map lays them out.
+AXES = {"source": ["authored", "derived", "emergent"],
+        "stage": ["matter", "light", "camera", "medium", "display", "percept"],
+        "form": ["field", "object"]}
+AXIS_VALUES = {v for values in AXES.values() for v in values}
+
 
 class HeaderError(ValueError):
     pass
@@ -38,7 +44,7 @@ def parse(text, name="note"):
     head = {}
     for line in m[1].splitlines():
         key, sep, value = line.partition(":")
-        if not sep or key not in ("theme", "status", "checked", "summary", "tags") or key in head:
+        if not sep or key not in ("theme", "status", "checked", "summary", "tags", "axes") or key in head:
             raise HeaderError(f"{name}: bad or repeated header line: {line!r}")
         head[key] = value.strip()
     for key in ("theme", "status", "checked", "summary"):
@@ -56,6 +62,10 @@ def parse(text, name="note"):
     unknown = set(head["tags"]) - known_tags()
     if unknown:
         raise HeaderError(f"{name}: tags not in dashboard_tags.toml: {', '.join(sorted(unknown))}")
+    head["axes"] = [a.strip() for a in head.get("axes", "").split(",") if a.strip()]
+    unknown = set(head["axes"]) - AXIS_VALUES
+    if unknown:
+        raise HeaderError(f"{name}: unknown axis values: {', '.join(sorted(unknown))}")
     return head
 
 

@@ -3,6 +3,7 @@ theme: vector-field
 status: built
 checked: 2026-12-13
 summary: Discrete marks at stable seed points, oriented by a vecfield. Built as f_vf_seeds.
+axes: object
 ---
 
 # f_vf_seeds

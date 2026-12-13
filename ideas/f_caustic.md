@@ -3,6 +3,7 @@ theme: optics
 status: built
 checked: 2026-12-13
 summary: Future directions for f_caustic, which ships as a GPU scatter. The note predates the rewrite, so some extensions listed are out of date.
+axes: derived, light, camera, field
 ---
 
 # f_caustic — Future Directions

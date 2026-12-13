@@ -3,6 +3,7 @@ theme: vector-field
 status: built
 checked: 2026-12-13
 summary: Vecfield from motion between frames. Built as Lucas-Kanade with confidence gating.
+axes: derived
 ---
 
 # f_vf_lk — Idea

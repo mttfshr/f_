@@ -1,0 +1,33 @@
+# Axis placements for modules that have no idea note with a header (build/generate_idea_map.py).
+# A note's own `axes:` header line wins over this file. Values: build/ideas_header.py, AXES.
+# Copied 2026-12-13 from the placement tables and examples in ideas/axes_of_investigation.md, which
+# calls them arguable judgments from module descriptions; none is checked in Max. A module with only
+# some axes listed is unplaced on the others.
+f_ks = ["emergent", "matter", "field"]
+f_wc = ["emergent", "percept", "field"]
+f_vf_fluid = ["derived", "emergent", "matter", "field"]
+f_halftone = ["derived", "medium", "field", "object"]
+f_vf_erode = ["derived", "medium"]
+f_mosh = ["derived", "medium"]
+f_cgl = ["emergent", "matter", "field"]
+f_separate = ["medium"]
+f_masonry = ["authored"]
+f_vf_fieldmap = ["derived"]
+f_tf_tensormap = ["derived", "field"]
+f_tf_axisflow = ["derived", "field"]
+f_tf_glyph = ["derived", "object"]
+f_tf_hatch = ["derived", "object"]
+f_nematic = ["emergent", "matter", "field"]
+f_particles = ["object"]
+f_vf_vortex = ["field"]
+f_vf_flow = ["field"]
+f_vf_lbm = ["field"]
+f_vf_warp = ["field"]
+f_stipple = ["object"]
+f_grain = ["object"]
+f_droste = ["field"]
+f_mobius = ["field"]
+f_tone_curve = ["field"]
+f_crossover = ["field"]
+f_engrave = ["field", "object"]
+f_singularities = ["field", "object"]
