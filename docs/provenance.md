@@ -40,8 +40,10 @@ four get lumped together but behave differently (mostly US law):
 - **A paper's method** can be implemented and cited. Code released with a paper has its own
   license. Patents are the exception to watch.
 - **Code with no license** is under exclusive copyright by default: it is not free to copy [6].
-- **Shadertoy:** the default is reported to be CC BY-NC-SA 3.0 unless the author says
-  otherwise [7]. A secondary source; Shadertoy's own terms page was not read.
+- **Shadertoy:** authors own their shaders and choose the license. A shader with no license
+  stated is under CC BY-NC-SA 4.0 [7]. Read the top of the code first. The share-alike term
+  matters here: an adaptation would have to carry that license, and `f_`'s CC BY-NC 4.0 with
+  its paid-work permission is not the same. Treat an unlicensed shader as orange at best.
 - **Expired examples:** the patents on simplex noise [8] and marching cubes [9].
 
 There is no bright line between common and special. These signs help (judgment, not law):
@@ -67,7 +69,7 @@ Sources, read 2026-12-12 by Claude offline, passages only:
 5. https://biotech.law.lsu.edu/cases/ip/patent/madey_v_duke_ca.htm (experimental use is
    "very narrow and strictly limited")
 6. https://choosealicense.com/no-permission/
-7. https://godotshaders.com/license/
+7. https://www.shadertoy.com/terms (text pasted by Matt, 2026-12-12)
 8. https://patents.google.com/patent/US6867776B2/en
 9. https://patents.google.com/patent/US4710876A/en
 
