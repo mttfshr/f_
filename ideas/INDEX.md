@@ -173,6 +173,7 @@ there, then the chapter-specific files for depth.
   above (cross-listed).
 - **[f_cymascope.md](f_cymascope.md)** — see Conformal geometry above
   (cross-listed).
+- **[f_lc_panel.md](f_lc_panel.md)** ⚪ — A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Not built; f_nematic takes no input.
 
 ## Build process, architecture & conventions
 

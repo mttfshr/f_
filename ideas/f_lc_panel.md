@@ -1,0 +1,69 @@
+---
+theme: simulation
+status: concept
+checked: 2026-12-13
+summary: A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Not built; f_nematic takes no input.
+axes: derived, emergent, display, field
+---
+
+# f_lc_panel: a picture driving a liquid crystal layer (working name)
+
+_History: 2026-12-13, Claude with Matt. Grouping the idea map by stage showed almost nothing at
+the display stage; Claude proposed this and Matt asked for the note. Offline: repo docs read in
+part and searched. Nothing built, simulated or tried in Max._
+
+## Gist
+
+A real panel is a layer of rodlike molecules that a voltage turns, and polarizers make the turn
+visible. Simulate the layer, use the input picture as the voltage, and the display itself becomes
+the effect: the image arrives late, keeps a ghost, breaks into domains along its edges and heals
+at its own pace. It is a system with memory, not an overlay.
+
+## How it could work (from model memory, not checked)
+
+- **State:** the 2D Q-tensor that `f_nematic` already uses: an axis and a degree of order.
+- **Drive:** a field adds a term pulling the axis toward its own, scaled by the field strength
+  squared, so the sign of the field does not matter. Two candidate readings of the picture:
+  - *Electrode:* one fixed field axis (a dial), strength from luma. Predictable.
+  - *Fringe:* the picture is a voltage map and the field is its gradient, so edges do the turning.
+    Likely the more interesting one (inferred).
+- **Memory:** the elastic term heals the layer; a relaxation-rate dial sets how long ghosts last.
+  A preferred rest axis (the rubbed alignment layer) gives it somewhere to return to.
+- **Look:** light through crossed polarizers depends on the angle between axis and polarizer, so
+  turning the polarizers is a performable dial. Color from layer thickness is a later option.
+- **Activity:** with no activity the layer settles toward rest (derived). With `f_nematic`'s
+  activity on, it keeps moving and the picture only steers it (emergent).
+
+A 2D director stands in best for an in-plane switching panel. The common twisted nematic cell tilts
+the molecules out of the plane, which this state cannot represent; a phenomenological version
+would not try.
+
+## What already overlaps
+
+- `f_nematic` (`docs/f-reference/f_nematic.md`) has the state, the solver and a crossed-polarizer
+  look. **It has one control inlet and no texture inlet**, so it cannot be driven by a picture
+  today. That is the missing piece.
+- `f_dynamics` (per-pixel attack and release) already gives slow, uneven pixel response, the cheap
+  version of LCD ghosting, without coupling between neighbors, defects or orientation.
+- `f_vf_advect` gives persistence by moving the frame, not by a material that relaxes.
+- jit.fx: a search of `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md` for liquid crystal,
+  polarizer and director terms found nothing (searched, not reread in full).
+- Gate: `P-pattern-gen` (further generators) is the tripwire this would touch.
+
+## Open questions
+
+1. A new module, or a texture inlet on `f_nematic`? The inlet is less code; a separate module is
+   free to drop the flow solver, which a passive layer does not need.
+2. Without flow, is one explicit step per frame enough? `ideas/f_nematic.md` records NumPy step
+   limits for this relaxation (level B), none with a driving field.
+3. Cost: `f_nematic` runs on a 128 x 128 grid, too coarse for a panel that should show a picture.
+   A passive layer is local and might run at render size (inferred).
+4. Does it read as more than blur plus contour lines? A NumPy spike on one still and one moving
+   clip would answer this before any Max work.
+
+## Sources
+
+- `docs/f-reference/f_nematic.md` (inlets, state, look), read 2026-12-13. Took: idea.
+- `ideas/f_nematic.md` (spike results, step limits), read in part 2026-12-13. Took: nothing.
+- Liquid crystal panel behavior (field alignment, crossed polarizers, alignment layer, in-plane
+  and twisted nematic cells): from model memory, not checked.
