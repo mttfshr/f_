@@ -234,3 +234,12 @@ zero-tensor guard, since axis and coherence are ratios).
 - `docs/f-reference/f_tf_tensormap.md`, `f_tf_smooth.md` - the upstream modules.
 - Cabral and Leedom 1993, "Imaging vector fields using line integral convolution" - the technique.
 - Coherence as direction persistence (the scattered step that turns lost direction into grain) is an original derivation (spec OQ1), not from an outside source.
+
+## Provenance
+
+- **Used:**
+  - Cabral and Leedom (1993), line integral convolution: the technique.
+  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the noise hash, code taken.
+- **License and notices:** MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
+- **Ours:** Coherence as direction persistence, and the v2 design.
+- **How known:** hash match traced 2026-12-12; the rest recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

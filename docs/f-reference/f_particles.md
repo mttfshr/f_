@@ -101,3 +101,11 @@ Internal, never set by hand: `fw`, `fh` (render size), `rphase`, `roff`, `reset_
 ## References
 
 The scatter and exposure curve follow `f_caustic` (`docs/f-reference/f_caustic.md`). Inertia is an exponential moving average of the target velocity, a standard smoothing, not a spring. The seed is a shuffled jittered grid made for this module. No outside source was consulted.
+
+## Provenance
+
+- **Used:**
+  - `f_caustic`, this library: the scatter and exposure curve, and through it the object chain of Vsynth's `vs_xyz_disp`.
+- **License and notices:** Vsynth is CC BY-NC 4.0 (see `f_caustic`).
+- **Ours:** The particle update, inertia smoothing and seed. No outside source was consulted for them.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

@@ -127,11 +127,11 @@
 						15.0,
 						574.0,
 						270.0,
-						175.0
+						265.0
 					],
-					"text": "References\n\nWavetable synthesis: a standard technique.\nWrapped linear interpolation of a table,\nand a harmonic sum for Additive mode.\n\nStripes, FM, PM, time and sync follow the\nVsynth WFG vs_wfg_3 (Kevin Kripper, 2020).\n\nThe pulse-width phase warp and the\nadditive normalization are derived in\ndevelopment -- not from an external source.",
+					"text": "References\n\nStructure follows Vsynth's vs_wfg_3 (Kevin Kripper).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_wavetable.md\n\nWavetable synthesis: a standard technique.\nWrapped linear interpolation of a table,\nand a harmonic sum for Additive mode.\n\nStripes, FM, PM, time and sync follow the\nVsynth WFG vs_wfg_3 (Kevin Kripper, 2020).\n\nThe pulse-width phase warp and the\nadditive normalization are derived in\ndevelopment -- not from an external source.",
 					"fontsize": 12.0,
-					"linecount": 13,
+					"linecount": 22,
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -149,7 +149,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						765.0
+						849.0
 					]
 				}
 			},

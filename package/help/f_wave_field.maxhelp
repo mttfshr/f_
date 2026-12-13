@@ -156,16 +156,16 @@
                         15.0,
                         540.0,
                         270.0,
-                        190.0
+                        265.0
                     ],
-                    "text": "References\n\nIdea mined from michaelerule/webgpgpu\n(Example_24, Vision_006, Vision_010, Vision_014).\n\nSpectral step: exact per-bin solution of\nu_tt + 2b u_t + w^2 u = 0, with\nw^2 = ring^2 + (speed * k^dispersion)^2.\nThe general dispersion relation and the held pin\nare derived in development -- not from an external source.\nDetails: docs/f-reference/f_wave_field.md",
+                    "text": "References\n\nIdeas from Michael Rule's webgpgpu.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_wave_field.md\n\nIdea mined from michaelerule/webgpgpu\n(Example_24, Vision_006, Vision_010, Vision_014).\n\nSpectral step: exact per-bin solution of\nu_tt + 2b u_t + w^2 u = 0, with\nw^2 = ring^2 + (speed * k^dispersion)^2.\nThe general dispersion relation and the held pin\nare derived in development -- not from an external source.\nDetails: docs/f-reference/f_wave_field.md",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
                         }
                     },
                     "fontsize": 12.0,
-                    "linecount": 11
+                    "linecount": 20
                 }
             },
             {
@@ -178,7 +178,7 @@
                         0.0,
                         -2.0,
                         303.0,
-                        765.0
+                        815.0
                     ]
                 }
             },

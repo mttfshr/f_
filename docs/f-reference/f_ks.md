@@ -114,3 +114,13 @@ _Influences added 2026-12-11 (Claude, offline, from the sources named; first pas
 ## Source Files
 
 `src/f_ks/definition.py`, `src/f_ks/codebox_{seed,pass,dft_fx,dft_fy,dft_iy,dft_ix,spec,nl,enc}.gen`, `package/patchers/f_ks.maxpat`, `.specify/f_ks/{spec,tasks}.md`.
+
+## Provenance
+
+- **Used:**
+  - The Kuramoto-Sivashinsky equation; notes in `ideas/ceyron_simulation_scripts_notes.md` section 3.
+  - Felix Köhler, `machine-learning-and-simulation` (https://github.com/Ceyron/machine-learning-and-simulation): the idea, from a notebook introduction only; its solver was not used.
+  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the noise hash, code taken.
+- **License and notices:** MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
+- **Ours:** The solver stages and their stability spikes; the DFT stages are generated from `f_vf_fluid`'s template.
+- **How known:** hash match traced 2026-12-12; the rest recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

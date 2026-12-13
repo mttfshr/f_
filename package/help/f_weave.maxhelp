@@ -120,7 +120,7 @@
 						15.0,
 						459.0,
 						270.0,
-						120.0
+						210.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -135,9 +135,9 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "References\n\nSee docs/f-reference/f_weave.md and\ndocs/f-reference/discrete_item_conventions.md.",
+					"text": "References\n\nDepth-modulation idea from Vsynth's vs_displacement (Kevin Kripper).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_weave.md\n\nSee docs/f-reference/f_weave.md and\ndocs/f-reference/discrete_item_conventions.md.",
 					"fontsize": 12.0,
-					"linecount": 4
+					"linecount": 11
 				}
 			},
 			{

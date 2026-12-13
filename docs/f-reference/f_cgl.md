@@ -109,3 +109,12 @@ Strang split step in the frame **co-rotating with the uniform state** (D14), one
 ## Source Files
 
 `src/f_cgl/definition.py`, `src/f_cgl/codebox_{seed,pass,dft_fx,dft_fy,dft_iy,dft_ix,spec,nl,enc,encv}.gen`, `src/f_cgl/gen_dft.py`, `package/patchers/f_cgl.maxpat`, `.specify/f_cgl/{spec,tasks}.md`.
+
+## Provenance
+
+- **Used:**
+  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the noise hash, code taken.
+  - Wikipedia: the complex Ginzburg-Landau equation and the Benjamin-Feir threshold (2026-11-27).
+- **License and notices:** MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
+- **Ours:** The solver, from a NumPy spike, on the architecture of `f_ks`.
+- **How known:** hash match traced 2026-12-12; the rest recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

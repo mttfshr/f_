@@ -138,3 +138,13 @@ The phase model is the Cahn–Hilliard equation for a conserved order parameter 
 - Cahn, J.W. & Hilliard, J.E. (1958). "Free Energy of a Nonuniform System. I. Interfacial Free Energy." J. Chem. Phys. 28, 258. The equation and the `tanh` interface profile it predicts (used as verification).
 - Eyre, D.J. (1998). "Unconditionally Gradient Stable Time Marching the Cahn–Hilliard Equation." MRS Symp. Proc. 529, 39. The family of stabilised splittings the Fourier step belongs to; the version here was implemented from the equations and checked for energy descent, not copied.
 - The Gibbs–Thomson dissolution of sub-critical droplets is standard Cahn–Hilliard behaviour, observed here in the T006 no-flow diagnosis.
+
+## Provenance
+
+- **Used:**
+  - Cahn and Hilliard (1958): the equation, used as verification; cited from memory.
+  - Eyre (1998): the family of stabilized splittings; cited from memory.
+  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the noise hash, code taken (its three multipliers).
+- **License and notices:** MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
+- **Ours:** Advection, blend, bias, pull, injection and the tuned constants; the step was implemented from the equations.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

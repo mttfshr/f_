@@ -116,3 +116,13 @@ The method is Fourier-domain incompressible flow on a periodic domain: a Helmhol
 - Stam, J. (2001). "A Simple Fluid Solver based on the FFT." The published method the solver follows: force, semi-Lagrangian self-advection, then diffusion and projection per Fourier bin.
 - Taylor, G.I. & Green, A.E. (1937). "Mechanism of the Production of Small Eddies from Large Ones." Proc. R. Soc. Lond. A 158, 499–521. Used as verification, not as a source: the decay of a Taylor–Green vortex has a closed form, and the solver is tested against it (0.85% off analytic at frame 100, N = 256).
 - The force tap grid, the `viscosity` dial law, and the content gate on the force input were derived in development — not from any external source.
+
+## Provenance
+
+- **Used:**
+  - Jos Stam, "A Simple Fluid Solver based on the FFT" (2001): the method followed.
+  - Felix Köhler's FFT stable-fluids scripts (https://github.com/Ceyron/machine-learning-and-simulation): the idea that made a real-time version look feasible; no code taken (inferred from notes, not diffed).
+  - Taylor and Green (1937): verification only.
+- **License and notices:** None needed for a published method.
+- **Ours:** The GenExpr solver and DFT stages, written from the equations.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

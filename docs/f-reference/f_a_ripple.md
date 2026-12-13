@@ -112,3 +112,12 @@ Each stimulus draws `f0` uniformly in `[f0_lo, f0_hi]` and two random phases `q`
 ## Source Files
 
 `package/patchers/f_a_ripple.maxpat` (hand-built; `gen~` codebox inside), `.specify/f_a_ripple/{spec,plan,tasks}.md`, `ideas/f_a_spectral_ripple.md`.
+
+## Provenance
+
+- **Used:**
+  - Yukhnovich, Harrison, Wray, Alter and Sedley (2025), Hearing Research 464, doi:10.1016/j.heares.2025.109335: the published equations; no code taken.
+  - The authors' MATLAB data deposit (reference implementation at checkhearing.org): used to resolve ambiguities and verify output, and the module follows its behavior where paper and code disagree; no MATLAB transcribed.
+- **License and notices:** The deposit's own readme says CC BY-NC-SA 4.0 and its record page says CC BY-NC 4.0; which governs is unresolved. The MATLAB was not compared with our code in the audit.
+- **Ours:** The `gen~` implementation and the Max patch.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

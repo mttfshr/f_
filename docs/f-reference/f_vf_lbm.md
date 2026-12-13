@@ -115,3 +115,12 @@ The `Wind` label is the user-facing name of the `inflow` param; the routed messa
 ## Source Files
 
 `src/f_vf_lbm/definition.py`, `src/f_vf_lbm/codebox_{hold,collide,stream,mac,mprev,enc}.gen`, `package/patchers/f_vf_lbm.maxpat`, `.specify/stable/f_vf_lbm/{spec,tasks}.md`.
+
+## Provenance
+
+- **Used:**
+  - Felix Köhler, `lattice_boltzmann_method_python_jax.py` (https://github.com/Ceyron/machine-learning-and-simulation): the update, followed step for step and translated to GenExpr.
+  - D2Q9 BGK, bounce-back and Zou/He inflow: standard methods.
+- **License and notices:** MIT; notice in `package/licenses/lattice-boltzmann-MIT.txt`.
+- **Ours:** The multi-stage architecture, from our spike.
+- **How known:** traced in the audit and recorded then; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

@@ -156,9 +156,9 @@
 						15,
 						759,
 						270,
-						198
+						273
 					],
-					"text": "References\n\nComplex Ginzburg-Landau equation:\ndA/dt = A + (1 + i c1) lap A - (1 + i c3)|A|^2 A\nc3 is derived from eps = 1 + c1 c3 (eps 0 is the\nBenjamin-Feir line).\n\nRegimes mapped in a NumPy spike, 2026-11-27 (see\ndocs/f-reference/f_cgl.md). Solver architecture as\nf_ks (docs/f-reference/f_ks.md). The equation and\nthe Benjamin-Feir threshold were checked against\nWikipedia, 2026-11-27.",
+					"text": "References\n\nHash: Dave Hoskins (MIT).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_cgl.md\n\nComplex Ginzburg-Landau equation:\ndA/dt = A + (1 + i c1) lap A - (1 + i c3)|A|^2 A\nc3 is derived from eps = 1 + c1 c3 (eps 0 is the\nBenjamin-Feir line).\n\nRegimes mapped in a NumPy spike, 2026-11-27 (see\ndocs/f-reference/f_cgl.md). Solver architecture as\nf_ks (docs/f-reference/f_ks.md). The equation and\nthe Benjamin-Feir threshold were checked against\nWikipedia, 2026-11-27.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -177,7 +177,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						987
+						1042
 					]
 				}
 			},

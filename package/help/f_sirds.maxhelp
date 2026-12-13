@@ -120,7 +120,7 @@
 						15.0,
 						238.0,
 						270.0,
-						120.0
+						195.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -135,9 +135,9 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "References\n\nSee docs/f-reference/f_sirds.md. Depth-map\nto autostereogram displacement follows the\nclassic SIRDS technique (Thimbleby et al.);\ndivergence from the GPU Gems convention is\nrecorded in the doc's Open Questions.",
+					"text": "References\n\nFormulas: Policarpo, GPU Gems ch. 41.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_sirds.md\n\nSee docs/f-reference/f_sirds.md. Depth-map\nto autostereogram displacement follows the\nclassic SIRDS technique (Thimbleby et al.);\ndivergence from the GPU Gems convention is\nrecorded in the doc's Open Questions.",
 					"fontsize": 12.0,
-					"linecount": 7
+					"linecount": 16
 				}
 			},
 			{

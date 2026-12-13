@@ -120,7 +120,7 @@
 						15.0,
 						442.0,
 						270.0,
-						120.0
+						195.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -135,9 +135,9 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "References\n\nSee docs/f-reference/f_vf_seeds.md and\ndocs/f-reference/f_vecfield_type.md.",
+					"text": "References\n\nAfter GPU Gems ch. 20, Texture Bombing.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_vf_seeds.md\n\nSee docs/f-reference/f_vf_seeds.md and\ndocs/f-reference/f_vecfield_type.md.",
 					"fontsize": 12.0,
-					"linecount": 4
+					"linecount": 9
 				}
 			},
 			{

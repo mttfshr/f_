@@ -120,7 +120,7 @@
 						15.0,
 						238.0,
 						270.0,
-						120.0
+						195.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -135,9 +135,9 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "References\n\nSee docs/f-reference/f_vf_vorticity.md.\nOnly legible through a temporal consumer (f_vf_advect).",
+					"text": "References\n\nAfter GPU Gems ch. 38.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_vf_vorticity.md\n\nSee docs/f-reference/f_vf_vorticity.md.\nOnly legible through a temporal consumer (f_vf_advect).",
 					"fontsize": 12.0,
-					"linecount": 5
+					"linecount": 10
 				}
 			},
 			{

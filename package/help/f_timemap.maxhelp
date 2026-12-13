@@ -127,11 +127,11 @@
 						15.0,
 						320.0,
 						270.0,
-						165.0
+						255.0
 					],
-					"text": "References\n\nSlit scan and time displacement -- established\ntechniques, no single source.\n\nThe stored-frame ring follows Cycling '74's\njit.fx.tp.delay, the map copy\njit.fx.tp.warp; the read shader is original.\nSee docs/f-reference/f_timemap.md.",
+					"text": "References\n\nFrame ring after Cycling '74's jit.fx.tp.delay and tp.warp.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_timemap.md\n\nSlit scan and time displacement -- established\ntechniques, no single source.\n\nThe stored-frame ring follows Cycling '74's\njit.fx.tp.delay, the map copy\njit.fx.tp.warp; the read shader is original.\nSee docs/f-reference/f_timemap.md.",
 					"fontsize": 12.0,
-					"linecount": 9,
+					"linecount": 18,
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

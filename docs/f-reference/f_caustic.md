@@ -158,3 +158,12 @@ moiré; the module's fixed setting (2 points per pixel at 1024², i.e. 4 per cap
   negative divergence at the fixed point, which produced bright bands. No longer applicable with soft mode gone,
   kept here as a pointer for anyone reading old history.
 - See `docs/f-reference/f_vecfield_type.md` for the f_vecfield type contract.
+
+## Provenance
+
+- **Used:**
+  - Vsynth's `vs_xyz_disp`, by Kevin Kripper: the scene's object chain for drawing points.
+  - Vsynth, keeping its shaders in `code/`: the layout followed for `f_caustic_sheets.jxs`.
+- **License and notices:** Vsynth is CC BY-NC 4.0. Credited here.
+- **Ours:** The scatter method, splat and capture step, developed and measured in our own spikes. Photon mapping (Jensen 1996) is background only and was not consulted.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

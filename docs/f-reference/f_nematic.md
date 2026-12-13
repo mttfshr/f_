@@ -156,3 +156,12 @@ The model is an overdamped active nematic in two dimensions: a Q-tensor relaxing
 ## Source Files
 
 `src/f_nematic/definition.py`, `src/f_nematic/gen_dft.py`, `src/f_nematic/codebox_{seed,pass,flow,rhs,upd,nl,enc}.gen`, `src/f_nematic/codebox_dft_{fx,fy,iy,ix}.gen` (generated), `package/patchers/f_nematic.maxpat`, `.specify/f_nematic/{spec,plan,tasks}.md`, `ideas/f_nematic.md`, `ideas/f_nematic_spike.py`.
+
+## Provenance
+
+- **Used:**
+  - Landau-de Gennes theory and active nematic hydrodynamics: from memory, not checked against a source.
+  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the noise hash, code taken.
+- **License and notices:** MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
+- **Ours:** The solver, implemented from the equations (NumPy spike, then GenExpr); no source implementation consulted. The reseed uses a second hash derived from Hoskins' with changed constants.
+- **How known:** hash match traced 2026-12-12; the rest recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

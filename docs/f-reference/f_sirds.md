@@ -157,3 +157,13 @@ Wikipedia, "Autostereogram." https://en.wikipedia.org/wiki/Autostereogram
 — viewing-mode (wall-eyed/cross-eyed) background and history context
 (Julesz, dynamic RDS — informed the animated-pattern fusion-stability
 finding above).
+
+## Provenance
+
+- **Used:**
+  - Policarpo, "Real-Time Stereograms", GPU Gems chapter 41 (https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-41-real-time-stereograms): strip construction, depth remap and shift formula used directly, checked against the chapter's Cg shader.
+  - J. M. Otuyama, "Stereogram Tutorial" (https://www.ime.usp.br/~otuyama/stereogram/basic/index.html): cross-check of the row construction and depth polarity.
+  - Wikipedia, "Autostereogram" (https://en.wikipedia.org/wiki/Autostereogram): background.
+- **License and notices:** NVIDIA's terms for the GPU Gems sample code have not been checked. Matt chose to keep the module as is (2026-12-11).
+- **Ours:** The GenExpr module, its pattern handling and animation.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

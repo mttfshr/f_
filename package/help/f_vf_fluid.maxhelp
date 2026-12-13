@@ -115,7 +115,7 @@
 					"fontname": "Ableton Sans Light",
 					"fontsize": 12.0,
 					"id": "r-1",
-					"linecount": 15,
+					"linecount": 26,
 					"maxclass": "comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -123,9 +123,9 @@
 						15.0,
 						361.0,
 						270.0,
-						300.0
+						375.0
 					],
-					"text": "References\n\nMethod: Fourier-domain incompressible\nflow on a periodic domain -- Helmholtz\nprojection and exact viscous/drag decay\nper Fourier bin; semi-Lagrangian\nself-advection. Implemented from the\nequations in development; no source\nimplementation is cited.\n\nVerification: Taylor-Green vortex decay\nTaylor, G.I. & Green, A.E. (1937)\n\"Mechanism of the Production of Small\nEddies from Large Ones\"\nProc. R. Soc. A 158\n\nForce tap grid, viscosity dial law and the\ncontent gate on the force input:\nderived in development -- not from any\nexternal source."
+					"text": "References\n\nAfter Jos Stam's FFT fluid solver.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_vf_fluid.md\n\nMethod: Fourier-domain incompressible\nflow on a periodic domain -- Helmholtz\nprojection and exact viscous/drag decay\nper Fourier bin; semi-Lagrangian\nself-advection. Implemented from the\nequations in development; no source\nimplementation is cited.\n\nVerification: Taylor-Green vortex decay\nTaylor, G.I. & Green, A.E. (1937)\n\"Mechanism of the Production of Small\nEddies from Large Ones\"\nProc. R. Soc. A 158\n\nForce tap grid, viscosity dial law and the\ncontent gate on the force input:\nderived in development -- not from any\nexternal source."
 				}
 			},
 			{

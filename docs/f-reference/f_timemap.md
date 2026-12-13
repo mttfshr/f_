@@ -45,3 +45,13 @@ delay = Offset + map x Depth, in frames, never beyond the oldest frame stored. T
 
 Slit-scan photography and "time displacement" video effects: established techniques, no single source.
 The 3D-texture ring follows Cycling '74's `jit.fx.tp.delay` (Jitter Tools), adapted; the map copy follows `jit.fx.tp.warp`. The read shader was written for this module.
+
+## Provenance
+
+- **Used:**
+  - Cycling '74, `jit.fx.tp.delay` (Jitter Tools): the 3D-texture frame ring, adapted.
+  - Cycling '74, `jit.fx.tp.warp`: the map copy.
+  - Slit-scan and time-displacement effects: established techniques, no single source.
+- **License and notices:** Cycling '74's terms for reusing Jitter Tools code have not been checked.
+- **Ours:** The read shader.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

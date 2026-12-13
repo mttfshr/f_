@@ -84,3 +84,13 @@ DaVinci Resolve's Edit-page Composite dropdown (read off Matt's screenshots, 202
 - Wikipedia, "Blend modes": prose for Linear Burn, Linear Light, Vivid Light and Divide. https://en.wikipedia.org/wiki/Blend_modes
 - Pin Light, Hard Mix, Darker / Lighter Color and Dissolve: the usual behavior as remembered by the author; no source read.
 - The sin hash is the library's own idiom (`jit-gen-codebox` skill).
+
+## Provenance
+
+- **Used:**
+  - W3C, "Compositing and Blending Level 1", sections 10.1 and 10.2 (https://www.w3.org/TR/compositing-1/): formulas and helper routines, rewritten in GenExpr.
+  - Wikipedia, "Blend modes" (https://en.wikipedia.org/wiki/Blend_modes): Linear Burn, Linear Light, Vivid Light and Divide.
+  - Pin Light, Hard Mix, Darker and Lighter Color, Dissolve: from memory, no source read.
+- **License and notices:** W3C Software and Document License; notice in `package/licenses/w3c-software-document.txt`.
+- **Ours:** The float32 treatment, the unbounded range and the module itself. The sine hash is a common idiom.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

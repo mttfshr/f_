@@ -115,7 +115,7 @@
                     "fontname": "Ableton Sans Light",
                     "fontsize": 12.0,
                     "id": "r-1",
-                    "linecount": 13,
+                    "linecount": 24,
                     "maxclass": "comment",
                     "numinlets": 1,
                     "numoutlets": 0,
@@ -123,9 +123,9 @@
                         15.0,
                         332,
                         270.0,
-                        210
+                        300
                     ],
-                    "text": "References\n\nForward scatter (a lattice of points displaced\nthrough the field; splat density is\nilluminance): derived in development.\nBackground only, nothing taken from them:\nphoton mapping, Jensen (1996), \"Global\nIllumination Using Photon Maps\"; backward\nbeam tracing, Watt (1990), \"Light-Water\nInteraction using Backward Beam Tracing\".\n\nSee docs/f-reference/f_caustic.md for the\nmeasurements and the full algorithm."
+                    "text": "References\n\nScene follows Vsynth's vs_xyz_disp (Kevin Kripper).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_caustic.md\n\nForward scatter (a lattice of points displaced\nthrough the field; splat density is\nilluminance): derived in development.\nBackground only, nothing taken from them:\nphoton mapping, Jensen (1996), \"Global\nIllumination Using Photon Maps\"; backward\nbeam tracing, Watt (1990), \"Light-Water\nInteraction using Backward Beam Tracing\".\n\nSee docs/f-reference/f_caustic.md for the\nmeasurements and the full algorithm."
                 }
             },
             {

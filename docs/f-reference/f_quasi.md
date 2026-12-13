@@ -152,3 +152,13 @@ Exact and bounded: `v` is the gradient divided by `2 pi B` times the weighted me
 ## Source Files
 
 `src/f_quasi/definition.py`, `src/f_quasi/codebox_quasi.gen`, `package/patchers/f_quasi.maxpat`, `package/help/f_quasi.maxhelp`, `.specify/stable/f_quasi/{spec,tasks}.md`, `tests/modules/quasi/`.
+
+## Provenance
+
+- **Used:**
+  - Michael Rule, webgpgpu `Example_27`, `28`, `31` and `33` (https://github.com/michaelerule/webgpgpu): the idea. Kept: five waves at fivefold angles, seven octaves, a Gaussian octave weight centered on 3, the per-wave phase offset multiplied by the octave scale, and the loop structure.
+  - Mermin and Troian (1985), Phys. Rev. Lett. 54: quasicrystalline order as plane waves at fivefold angles.
+  - Shepard (1964), J. Acoust. Soc. Am. 36: the octave-weighted envelope.
+- **License and notices:** webgpgpu's README gives GPLv3 for source code; how that applies here is undecided.
+- **Ours:** The five wave offsets, the default density, envelope and band count, the banding offset and exponent (all replaced 2026-12-11), the exact gradient, the normalization, the wrapped drift phase and the frame-height coordinates.
+- **How known:** the source was read before the spec was written (traced 2026-12-12); source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

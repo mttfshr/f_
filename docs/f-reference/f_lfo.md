@@ -92,3 +92,11 @@ and reopen of an unembedded patch (the `f_util_vary` finding).
 ## References
 
 Designed in development; no outside code. Sine, Triangle and Pulse start from the shapes read from Vsynth's own `vs_lfo` gens (a behavioral reference, not copied). Steps, shape, ripple, cycles, Wobble and Drunk are original, from Matt's descriptions.
+
+## Provenance
+
+- **Used:**
+  - Vsynth's `vs_lfo`, by Kevin Kripper: the message interface and behavior are deliberately reproduced, and the sine, triangle and pulse shapes were read as a reference; code not copied.
+- **License and notices:** Vsynth is CC BY-NC 4.0. Credited here.
+- **Ours:** Steps, shape, ripple, cycles, Wobble and Drunk, from Matt's descriptions.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

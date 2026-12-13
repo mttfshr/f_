@@ -124,3 +124,11 @@ Per frame, on `u` (position) and `v = du/dt`:
 ## Source Files
 
 `src/f_wave_field/definition.py`, `src/f_wave_field/codebox_{pass,dft_fx,dft_fy,dft_iy,dft_ix,spec,real,enc}.gen`, `package/patchers/f_wave_field.maxpat`, `tests/modules/wave_field/`, `.specify/f_wave_field/{spec,tasks}.md`.
+
+## Provenance
+
+- **Used:**
+  - Michael Rule, webgpgpu `Example_24`, `Vision_006`, `Vision_010`, `Vision_014` (https://github.com/michaelerule/webgpgpu): the ideas of propagating waves and rotating resonators.
+- **License and notices:** Ideas only, per our notes. webgpgpu's code license is GPLv3.
+- **Ours:** The GenExpr solver, an exact per-bin step; DFT stages from `f_vf_fluid`.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

@@ -120,7 +120,7 @@
       15.0,
       357.0,
       270.0,
-      200.0
+      290.0
      ],
      "fontface": 0,
      "fontname": "Ableton Sans Light",
@@ -135,9 +135,9 @@
        "expression": "themecolor.live_control_fg"
       }
      },
-     "text": "References\n\nLine integral convolution: Cabral &\nLeedom (1993), \"Imaging vector fields\nusing line integral convolution\".\n\nAxis and coherence decode: the f_tf_glyph\nidiom (in-repo, ADR-2).\n\nCoherence as direction persistence (the\nscatter that turns lost direction into\ngrain): derived in development, not from\nan outside source.\n\nSee docs/f-reference/f_tf_hatch.md.",
+     "text": "References\n\nLine integral convolution (Cabral and Leedom). Hash: Dave Hoskins (MIT).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_tf_hatch.md\n\nLine integral convolution: Cabral &\nLeedom (1993), \"Imaging vector fields\nusing line integral convolution\".\n\nAxis and coherence decode: the f_tf_glyph\nidiom (in-repo, ADR-2).\n\nCoherence as direction persistence (the\nscatter that turns lost direction into\ngrain): derived in development, not from\nan outside source.\n\nSee docs/f-reference/f_tf_hatch.md.",
      "fontsize": 12.0,
-     "linecount": 15
+     "linecount": 22
     }
    },
    {

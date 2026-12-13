@@ -165,7 +165,7 @@ Red 0, orange 5, yellow 21, green 38, unknown 14.
 |---|---|---|
 | `f_a_ripple` | Orange | Reproduces choices in a MATLAB deposit that states two different licenses; the MATLAB was not compared. |
 | `f_cmap` | Orange | Keeps the webgpgpu example's constants; GPLv3 source, effect undecided. Paused, but its patcher ships. |
-| `f_quasi` | Orange | Source read before the spec; keeps its wave and octave counts and loop structure; GPLv3 source, effect undecided. `credits.md` understates this. |
+| `f_quasi` | Orange | Source read before the spec; keeps its wave and octave counts and loop structure; GPLv3 source, effect undecided. |
 | `f_sirds` | Orange | Formulas follow a GPU Gems shader closely; NVIDIA's terms not checked. Matt chose to keep it (2026-12-11). |
 | `f_timemap` | Orange | Follows `jit.fx.tp.delay` and `tp.warp`; Cycling '74's reuse terms not checked. |
 | `f_a_decorrelate` | Yellow | Follows the published equations and the deposit's behavior where they differ; same deposit as `f_a_ripple`. |
@@ -188,7 +188,7 @@ Red 0, orange 5, yellow 21, green 38, unknown 14.
 | `f_wave_field` | Yellow | Idea mined from webgpgpu; code written here. |
 | `f_wavetable` | Yellow | Structure follows Vsynth's `vs_wfg_3`, credited (same license as `f_`). |
 | `f_wc` | Yellow | Port of a webgpgpu page, labeled GPLv3; also Hoskins' hash (MIT notice). |
-| `f_weave` | Yellow | Param-times-depth idea from Vsynth, credited in notes; `credits.md` still lists no source. |
+| `f_weave` | Yellow | Param-times-depth idea from Vsynth, credited in notes; Now listed in `credits.md`. |
 | `f_channel_grader` | Green | Nothing found. |
 | `f_chladni` | Green | Nothing found. |
 | `f_chladni_audio` | Green | Nothing found. |

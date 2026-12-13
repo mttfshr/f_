@@ -141,3 +141,14 @@ Original design, built from published ideas:
 - The hash is the mod-289 permutation hash from Ashima Arts' and Stefan Gustavson's webgl-noise (MIT, `package/licenses/permutation-hash-MIT.txt`), in a float32-exact variant checked in the mirror.
 
 See also `.specify/f_engrave/spec.md` (Revision 2) and `tests/modules/engrave/spike/spike_report.md`.
+
+## Provenance
+
+- **Used:**
+  - Knoppel, Crane, Pinkall and Schroder (2015), "Stripe Patterns on Surfaces": the line field's double cover and a quality measure; its global solve is not used.
+  - Lagae and others (2009), sparse Gabor convolution: recalled, not read.
+  - Tricard and others (2019), "Procedural Phasor Noise": the angle of summed Gaussian-windowed waves; no code taken.
+  - webgl-noise by Ashima Arts and Stefan Gustavson (https://github.com/stegu/webgl-noise): the mod-289 permutation hash, code taken.
+- **License and notices:** MIT for the hash; notice in `package/licenses/permutation-hash-MIT.txt`.
+- **Ours:** The aligned-kernel update and area gate, developed in our spike.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

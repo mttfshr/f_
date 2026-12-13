@@ -192,3 +192,11 @@ it into that existing module.
 
 `docs/f_vecfield_type.md` — float32 RG, 0.5 = zero vector encoding
 convention followed on both the inlet and outlet.
+
+## Provenance
+
+- **Used:**
+  - "Fast Fluid Dynamics Simulation on the GPU", GPU Gems chapter 38, section 38.5.1: vorticity confinement, in the sequence the chapter gives.
+- **License and notices:** Cited; a published method. NVIDIA's terms were not examined.
+- **Ours:** The standalone module. The audit raised a possible signed-curl error that has not been confirmed.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

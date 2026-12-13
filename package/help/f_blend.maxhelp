@@ -156,16 +156,16 @@
 						15,
 						815,
 						270,
-						190
+						250
 					],
-					"text": "References\n\nFull notes: docs/f-reference/f_blend.md\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (used directly)\nhttps://www.w3.org/TR/compositing-1/\nWikipedia, Blend modes (Linear Burn, Linear Light, Vivid Light, Divide)\nhttps://en.wikipedia.org/wiki/Blend_modes\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: from memory, no outside source.",
+					"text": "References\n\nFormulas: W3C Compositing and Blending.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_blend.md\n\nW3C Compositing and Blending Level 1, sections 10.1 and 10.2 (used directly)\nhttps://www.w3.org/TR/compositing-1/\nWikipedia, Blend modes (Linear Burn, Linear Light, Vivid Light, Divide)\nhttps://en.wikipedia.org/wiki/Blend_modes\nPin Light, Hard Mix, Darker / Lighter Color, Dissolve: from memory, no outside source.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
 					"fontsize": 12.0,
-					"linecount": 12
+					"linecount": 17
 				}
 			},
 			{
@@ -178,7 +178,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						1015.0
+						1075.0
 					]
 				}
 			},

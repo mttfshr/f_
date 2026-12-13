@@ -108,3 +108,12 @@ Claude, 2026-11-26 (offline, after the Accumulate rebuild): mirror 38/38 (`tests
 - Wavetable synthesis: a standard technique. Here: wrapped linear interpolation of a table row, and a normalized harmonic sum for Additive mode (algorithms used directly, written from the closed forms above).
 - Stripes, FM, PM, time and sync follow the Vsynth WFG `vs_wfg_3` (Kevin Kripper, 2020; read offline from the installed package).
 - The pulse-width phase warp and the additive normalization are original to this module, derived in development, not from an external source.
+
+## Provenance
+
+- **Used:**
+  - Vsynth's `vs_wfg_3`, by Kevin Kripper (2020): the structure of stripes, FM, PM, time and sync.
+  - Wavetable and additive synthesis: standard techniques.
+- **License and notices:** Vsynth is CC BY-NC 4.0, the same terms as `f_`. Credited here.
+- **Ours:** The pulse-width phase warp and additive normalization.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

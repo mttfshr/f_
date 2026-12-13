@@ -115,7 +115,7 @@
           "fontname": "Ableton Sans Light",
           "fontsize": 12.0,
           "id": "r-1",
-          "linecount": 13,
+          "linecount": 23,
           "maxclass": "comment",
           "numinlets": 1,
           "numoutlets": 0,
@@ -123,9 +123,9 @@
             15.0,
             430.0,
             270.0,
-            210.0
+            300.0
           ],
-          "text": "References\n\nThe scatter and the exposure curve follow\nf_caustic (see its help and docs).\n\nInertia is an exponential moving average of\nthe target velocity: a standard smoothing,\nnot a spring.\n\nThe seed positions (a shuffled jittered grid)\nwere made for this module.\n\nNo outside source was consulted."
+          "text": "References\n\nScene follows f_caustic, after Vsynth's vs_xyz_disp.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_particles.md\n\nThe scatter and the exposure curve follow\nf_caustic (see its help and docs).\n\nInertia is an exponential moving average of\nthe target velocity: a standard smoothing,\nnot a spring.\n\nThe seed positions (a shuffled jittered grid)\nwere made for this module.\n\nNo outside source was consulted."
         }
       },
       {

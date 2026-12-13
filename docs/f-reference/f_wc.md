@@ -212,3 +212,14 @@ changes texture character, not liveness.
 `src/f_wc/definition.py`, `src/f_wc/codebox_{seed,pass,blur_x,blur_y,nl,enc}.gen`,
 `package/patchers/f_wc.maxpat`, `package/help/f_wc.maxhelp`,
 `.specify/stable/f_wc/{spec,tasks}.md`, `tests/modules/wc/`.
+
+## Provenance
+
+- **Used:**
+  - Michael Rule, webgpgpu `WC_Example_10_fullscreen.html`, `gpgpu.js` and `gpugaussian.js` (https://github.com/michaelerule/webgpgpu): pipeline, constants and display map, ported.
+  - Wilson and Cowan (1972): the model.
+  - Ermentrout and Cowan (1979): the log-polar map and pattern taxonomy.
+  - Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW): the noise hash, code taken.
+- **License and notices:** `f_wc` is offered under GPLv3, provisionally; text in `package/licenses/GPL-3.0.txt`. The hash is MIT; notice in `package/licenses/hash-without-sine-MIT.txt`.
+- **Ours:** The float32 state, pulse inlet and later controls.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

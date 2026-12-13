@@ -142,3 +142,12 @@ code transcribed (ADR-7 licensing position, `f_a_ripple/plan.md`).
 `~/Vsynth/patterns/f_a_decorrelate_v1.maxpat` (production DSP) +
 `f_a_decorrelate_inner.maxpat` (pfft~ subpatch, loaded by name from the
 same folder). Built by `~/Vsynth/patterns/build_f_a_decorrelate_v1.py`.
+
+## Provenance
+
+- **Used:**
+  - Yukhnovich and others (2025), Hearing Research 464, doi:10.1016/j.heares.2025.109335: the published equations; no code taken.
+  - The authors' MATLAB deposit: behavior followed where it disagrees with the paper; no MATLAB transcribed.
+- **License and notices:** Same deposit as `f_a_ripple`, whose two license statements (CC BY-NC-SA 4.0 and CC BY-NC 4.0) are unresolved.
+- **Ours:** The `pfft~` processor design.
+- **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

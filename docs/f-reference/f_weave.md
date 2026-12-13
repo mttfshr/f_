@@ -140,3 +140,11 @@ Everything tried on a scratch copy (`f_weave_char`, `scratch/experiments/f_weave
 ## Source File
 
 `patchers/f_weave.maxpat`
+
+## Provenance
+
+- **Used:**
+  - Vsynth's `vs_displacement`, by Kevin Kripper: the idea of a parameter plus depth times texture, with a unipolar or bipolar mode.
+- **License and notices:** Vsynth is CC BY-NC 4.0; only the idea is used.
+- **Ours:** The mark engine and its controls. No other source is recorded.
+- **How known:** traced in the audit; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

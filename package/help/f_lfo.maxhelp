@@ -153,9 +153,9 @@
 						15.0,
 						840.0,
 						270.0,
-						56.0
+						146.0
 					],
-					"text": "References\n\nDesigned in development; no outside code. Sine, Triangle and Pulse start from vs_lfo's own shapes as a behavioral reference. Steps, shape, ripple, cycles, Wobble and Drunk are original.",
+					"text": "References\n\nInterface and shapes after Vsynth's vs_lfo (Kevin Kripper).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_lfo.md\n\nDesigned in development; no outside code. Sine, Triangle and Pulse start from vs_lfo's own shapes as a behavioral reference. Steps, shape, ripple, cycles, Wobble and Drunk are original.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -174,7 +174,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						930.0
+						996.0
 					]
 				}
 			},

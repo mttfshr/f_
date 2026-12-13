@@ -130,15 +130,15 @@
 						15.0,
 						392.0,
 						270.0,
-						380.0
+						455.0
 					],
-					"text": "References\n\nPhase model: the Cahn-Hilliard\nequation, stepped in Fourier space\nwith a stabilised semi-implicit\nsplit.\nCahn & Hilliard (1958)\n\"Free Energy of a Nonuniform System. I.\"\nJ. Chem. Phys. 28, 258\nEyre (1998) MRS Symp. Proc. 529\n\nBlend, Mix bias, pull and injection\nramp: derived in development --\nnot from any external source.\nConstants are tuned from this\nmodule's own experiments.\n\nNeeds two f_vecfield inputs (in 1\nand in 2); a texture on in 0 is\noptional. Full notes:\ndocs/f-reference/f_vf_ch.md",
+					"text": "References\n\nCahn-Hilliard. Hash: Dave Hoskins (MIT).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_vf_ch.md\n\nPhase model: the Cahn-Hilliard\nequation, stepped in Fourier space\nwith a stabilised semi-implicit\nsplit.\nCahn & Hilliard (1958)\n\"Free Energy of a Nonuniform System. I.\"\nJ. Chem. Phys. 28, 258\nEyre (1998) MRS Symp. Proc. 529\n\nBlend, Mix bias, pull and injection\nramp: derived in development --\nnot from any external source.\nConstants are tuned from this\nmodule's own experiments.\n\nNeeds two f_vecfield inputs (in 1\nand in 2); a texture on in 0 is\noptional. Full notes:\ndocs/f-reference/f_vf_ch.md",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"linecount": 22
+					"linecount": 26
 				}
 			},
 			{
@@ -151,7 +151,7 @@
 						0.0,
 						-2.0,
 						303.0,
-						845.0
+						857.0
 					]
 				}
 			},

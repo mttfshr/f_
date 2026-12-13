@@ -156,11 +156,11 @@
             15.0,
             666.0,
             270.0,
-            278.0
+            353.0
           ],
-          "text": "References\n\nModel: an overdamped active nematic in 2D\n(Q-tensor with Landau relaxation and an elastic\nterm, coupled to a Stokes flow driven by an active\nstress zeta Q). Implemented from the equations in\ndevelopment; physics and sign conventions from\nmemory, not checked against a source.\n\nBackground to look up: Landau-de Gennes theory;\nhydrodynamics of active nematics (Simha and\nRamaswamy; Marchetti and co-authors).\n\nTensor encodings:\ndocs/f-reference/f_tensor_type.md\n\nFull reference: docs/f-reference/f_nematic.md",
+          "text": "References\n\nHash: Dave Hoskins (MIT).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_nematic.md\n\nModel: an overdamped active nematic in 2D\n(Q-tensor with Landau relaxation and an elastic\nterm, coupled to a Stokes flow driven by an active\nstress zeta Q). Implemented from the equations in\ndevelopment; physics and sign conventions from\nmemory, not checked against a source.\n\nBackground to look up: Landau-de Gennes theory;\nhydrodynamics of active nematics (Simha and\nRamaswamy; Marchetti and co-authors).\n\nTensor encodings:\ndocs/f-reference/f_tensor_type.md\n\nFull reference: docs/f-reference/f_nematic.md",
           "fontsize": 12.0,
-          "linecount": 17,
+          "linecount": 30,
           "saved_attribute_attributes": {
             "textcolor": {
               "expression": "themecolor.live_control_fg"
@@ -178,7 +178,7 @@
             0.0,
             -2.0,
             303.0,
-            974.0
+            1029.0
           ]
         }
       },
