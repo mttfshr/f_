@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>f_ idea map</title><style>
+:root{color-scheme:light dark;--bg:#fcfcfb;--panel:#fff;--ink:#1a1a19;--ink2:#6b6a66;--line:#e4e3df;--built:#2a78d6;--mid:#eb6834;--research:#1baf7a}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a19;--panel:#232322;--ink:#f2f1ed;--ink2:#a5a49e;--line:#383835;--built:#3987e5;--mid:#d95926;--research:#199e70}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}h1{font-size:14px;margin:0 8px 0 0}
+button,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px}button{cursor:pointer;display:flex;gap:5px;align-items:center}button[aria-pressed=false]{opacity:.4}
+main{flex:1;display:flex;min-height:0}svg{flex:1;min-width:0;cursor:grab;touch-action:none}aside{width:280px;border-left:1px solid var(--line);padding:12px;overflow:auto;background:var(--panel)}
+aside h2{font-size:13px;margin:0 0 4px;overflow-wrap:anywhere}aside p{color:var(--ink2);margin:6px 0}aside a{display:block;color:var(--ink);cursor:pointer;text-decoration:underline;overflow-wrap:anywhere}
+text{fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px}.th{font-weight:600;font-size:13px}.lb{font-size:10px;fill:var(--ink2)}
+.node{cursor:pointer}.dim{opacity:.1}#table{display:none;flex:1;overflow:auto;padding:0 12px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:700px){main{flex-direction:column}aside{width:auto;height:35%;border-left:0;border-top:1px solid var(--line)}}
+</style></head><body><header><h1>f_ idea map</h1><span id="filters" style="display:contents"></span><input id="q" type="search" placeholder="Search notes"><button id="all">All links</button><button id="tv">Table</button><button id="rs">Reset view</button></header>
+<main><svg id="s" aria-label="Map of idea notes grouped by theme"></svg><div id="table"></div><aside id="info"></aside></main><script>
+const D=/*DATA*/null;
+const S={built:["Built","var(--built)","circle"],mid:["Mid-build","var(--mid)","diamond"],research:["Research","var(--research)","square"],process:["Process","var(--ink2)","tri"],concept:["Concept","var(--ink2)","ring"],parked:["Parked / superseded","var(--ink2)","cross"],none:["No status","var(--ink2)","dot"]};
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id),el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const by=Object.fromEntries(D.nodes.map(n=>[n.id,n])),nb={};D.nodes.forEach(n=>nb[n.id]=[]);D.edges.forEach(([a,b])=>{nb[a].push(b);nb[b].push(a)});
+const name=id=>id.replace(/\.md$/,""),on=new Set(Object.keys(S));let pin=null,hov=null,allL=false;
+function shape(k,r,p){const[,c,s]=S[k],f={fill:c,stroke:"var(--bg)","stroke-width":2};
+ if(s=="circle")return el("circle",{r,...f},p);if(s=="ring")return el("circle",{r:r-1,fill:"var(--bg)",stroke:c,"stroke-width":2},p);if(s=="dot")return el("circle",{r:r*.55,...f},p);
+ if(s=="square")return el("rect",{x:-r*.85,y:-r*.85,width:r*1.7,height:r*1.7,rx:2,...f},p);if(s=="diamond")return el("path",{d:`M0 ${-r*1.2}L${r*1.2} 0L0 ${r*1.2}L${-r*1.2} 0Z`,...f},p);
+ if(s=="tri")return el("path",{d:`M0 ${-r*1.2}L${r*1.1} ${r*.8}L${-r*1.1} ${r*.8}Z`,...f},p);
+ const g=el("g",{},p);el("circle",{r,fill:"transparent"},g);el("path",{d:`M${-r*.7} ${-r*.7}L${r*.7} ${r*.7}M${r*.7} ${-r*.7}L${-r*.7} ${r*.7}`,stroke:c,"stroke-width":2},g);return g}
+const svg=$("s"),root=el("g",{},svg);
+D.themes.forEach(t=>{el("circle",{cx:t.x,cy:t.y,r:t.R-6,fill:"none",stroke:"var(--line)"},root)});
+const eg=el("g",{fill:"none"},root),ng=el("g",{},root);
+D.themes.forEach(t=>{el("text",{x:t.x,y:t.y-t.R+1,"text-anchor":"middle",class:"th"},root).textContent=`${t.theme} (${t.n})`});
+const G={};D.nodes.forEach(n=>{const g=el("g",{class:"node",transform:`translate(${n.x},${n.y})`,tabindex:0},ng);shape(n.status,n.r,g);el("circle",{r:Math.max(n.r,9),fill:"transparent"},g);el("title",{},g).textContent=name(n.id);G[n.id]=g;
+ g.onmouseenter=()=>{hov=n.id;draw()};g.onmouseleave=()=>{hov=null;draw()};g.onclick=e=>{e.stopPropagation();pin=n.id;draw()};g.onkeydown=e=>{if(e.key=="Enter"){pin=n.id;draw()}}});
+const lg=el("g",{},root),hubs=new Set([...D.nodes].sort((a,b)=>b.deg-a.deg).slice(0,10).map(n=>n.id));
+function match(n){const q=$("q").value.toLowerCase();return on.has(n.status)&&(!q||(n.id+" "+n.gist+" "+n.theme).toLowerCase().includes(q))}
+function draw(){const f=hov||pin,near=f?new Set([f,...nb[f]]):null;
+ D.nodes.forEach(n=>G[n.id].classList.toggle("dim",!match(n)||!!(near&&!near.has(n.id))));
+ eg.textContent="";D.edges.forEach(([a,b])=>{const hit=f&&(a==f||b==f);if(!(hit||allL&&!f)||!match(by[a])||!match(by[b]))return;const p=by[a],q=by[b];el("path",{d:`M${p.x} ${p.y}L${q.x} ${q.y}`,stroke:"var(--ink2)","stroke-opacity":hit?.55:.1},eg)});
+ lg.textContent="";const placed=[];(f?[f,...nb[f].sort((a,b)=>by[b].deg-by[a].deg)]:[...hubs]).forEach(id=>{const n=by[id];if(!match(n))return;const w=name(id).length*5.6,x=n.x-w/2,y=n.y+n.r+10;
+  if(id!=f&&placed.some(p=>x<p[0]+p[2]&&p[0]<x+w&&Math.abs(y-p[1])<11))return;placed.push([x,y,w]);el("text",{x:n.x,y,"text-anchor":"middle",class:"lb"},lg).textContent=name(id)});
+ info(f);table()}
+function info(f){const a=$("info");a.textContent="";const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;a.appendChild(e);return e};
+ if(!f){add("h2",`${D.nodes.length} notes, ${D.edges.length} links`);add("p","Each mark is one note in ideas/. Circles group them by the index's themes. Size shows how many notes it links to or is named by.");add("p","Hover to see a note's connections. Click to keep it selected. Scroll to zoom, drag to pan.");return}
+ const n=by[f];add("h2",name(f));add("p",`${S[n.status][0]} · ${n.theme} · ${n.deg} links`);add("p",n.gist.length>420?n.gist.slice(0,420)+"…":n.gist);
+ if(nb[f].length)add("h2","Connected");[...nb[f]].sort().forEach(id=>add("a",name(id)).onclick=()=>{pin=id;hov=null;draw()})}
+function table(){const t=$("table");if(t.style.display!="block")return;t.innerHTML="<table><tr><th>Note<th>Theme<th>Status<th>Links</table>";D.nodes.filter(match).sort((a,b)=>a.theme.localeCompare(b.theme)||a.id.localeCompare(b.id)).forEach(n=>{const r=t.firstChild.insertRow();[name(n.id),n.theme,S[n.status][0],n.deg].forEach(v=>r.insertCell().textContent=v)})}
+for(const k in S){const c=D.nodes.filter(n=>n.status==k).length;if(!c)continue;const b=document.createElement("button");b.setAttribute("aria-pressed",true);const s=el("svg",{width:14,height:14,viewBox:"-8 -8 16 16"});s.style.flex="none";s.style.cursor="pointer";shape(k,6,s);b.append(s,`${S[k][0]} ${c}`);b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.setAttribute("aria-pressed",on.has(k));draw()};$("filters").appendChild(b)}
+let v={k:1,x:0,y:0};const apply=()=>root.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`);
+function fit(){const r=svg.getBoundingClientRect(),b=root.getBBox();v.k=Math.min(r.width/(b.width+30),r.height/(b.height+30));v.x=r.width/2-v.k*(b.x+b.width/2);v.y=r.height/2-v.k*(b.y+b.height/2);apply()}
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,k=Math.min(6,Math.max(.2,v.k*Math.exp(-e.deltaY*.0015)));v.x=mx-(mx-v.x)*k/v.k;v.y=my-(my-v.y)*k/v.k;v.k=k;apply()},{passive:false});
+let d=null,moved=false;svg.onpointerdown=e=>{d=[e.clientX-v.x,e.clientY-v.y,e.clientX,e.clientY];moved=false};onpointermove=e=>{if(!d)return;if(Math.hypot(e.clientX-d[2],e.clientY-d[3])>4){moved=true;v.x=e.clientX-d[0];v.y=e.clientY-d[1];apply()}};onpointerup=()=>d=null;
+svg.onclick=()=>{if(!moved){pin=null;draw()}};$("q").oninput=draw;$("rs").onclick=()=>{pin=null;draw();fit()};
+$("all").setAttribute("aria-pressed",false);$("all").onclick=()=>{allL=!allL;$("all").setAttribute("aria-pressed",allL);draw()};
+$("tv").onclick=()=>{const t=$("table").style.display!="block";$("table").style.display=t?"block":"none";svg.style.display=t?"none":"";$("tv").textContent=t?"Map":"Table";draw();if(!t)fit()};
+draw();fit();onresize=fit;
+</script></body></html>

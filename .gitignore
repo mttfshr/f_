@@ -37,6 +37,8 @@ archive/
 
 # generated review dashboard (build/generate_dashboard.py)
 /DASHBOARD.html
+# generated map of ideas/ (build/generate_idea_map.py)
+/IDEA_MAP.html
 
 # open-notebook export (build/export_notebook.py)
 build/notebook_out/
