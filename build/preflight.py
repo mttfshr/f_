@@ -18,7 +18,7 @@ Report: one line per check,
 
 Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or an unknown module).
 
-Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance.  Each reuses the
+Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance, carryover.  Each reuses the
 library's own code and says so in `source`.  Exemptions-as-data (T013: tests/build/preflight_exemptions.json, a reason and a
 gate per module and check) turn a RED into `exempt`; the existing code also carries its own exemptions (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
 NOT_MODULES).  `--tests` (T014) adds the module's own tests plus the launch and menu tests, and prints bench files as
@@ -86,7 +86,7 @@ def check_patcher(module, ctx):
 def default_ctx():
     return {"patchers_dir": PATCHERS_DIR, "help_dir": HELP_DIR, "docs_dir": DOCS_DIR, "readme": README,
             "exemptions": EXEMPTIONS, "package_dir": PACKAGE_DIR, "provenance": PROVENANCE,
-            "src_dir": REPO_ROOT / "src", "checks": None, "run_tests": None}
+            "src_dir": REPO_ROOT / "src", "repo_root": REPO_ROOT, "checks": None, "run_tests": None}
 
 
 def names_module(line, module):
@@ -242,6 +242,59 @@ def check_bypass(module, ctx):
     return [Result("bypass", "RED", "native @bypass: convert to bypass_mode \"param\" or exempt with gate G-bypass-native", src)]
 
 
+def md_section(text, title):
+    m = re.search(rf"^## {title}[ \t]*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return m.group(1).strip() if m else ""
+
+
+def source_items(section):
+    """One string per source line in a `## Sources` section, wrapped lines joined."""
+    items = []
+    for line in section.splitlines():
+        if not line.strip():
+            continue
+        if items and line[0] in " \t" and not re.match(r"\s*(?:[-*]|\d+\.) ", line):
+            items[-1] += " " + line.strip()
+        else:
+            items.append(re.sub(r"^\s*(?:[-*]|\d+\.) ", "", line).strip())
+    return items
+
+
+def check_carryover(module, ctx):
+    """Every source in the spec and the idea notes it names reaches the reference doc's ## Provenance."""
+    import generate_launch as gl
+    src = 'spec and idea-note ## Sources against the reference doc ## Provenance'
+    if module in gl.NOT_MODULES:
+        return [Result("carryover", "exempt", "dependency, not a module (generate_launch.NOT_MODULES)", src)]
+    root = ctx["repo_root"]
+    read = lambda p: p.read_text(encoding="utf-8") if p.exists() else ""     # noqa: E731
+    specs = [read(root / ".specify" / d / module / "spec.md") for d in ("", "stable", "paused")]
+    body = md_section(read(ctx["docs_dir"] / f"{module}.md"), "Provenance")
+    sections = [md_section(t, "Sources") for t in specs if t]
+    notes = sorted(set(re.findall(r"ideas/[\w./-]+?\.md", "\n".join(sections) + body)))
+    missing_notes = [n for n in notes if not (root / n).exists()]
+    sections += [md_section(read(root / n), "Sources") for n in notes]
+    links, unlinked = set(), []
+    for item in (i for s in sections for i in source_items(s)):
+        if re.search(r"Took:\s*nothing", item, re.I):
+            continue
+        found = [u.rstrip(".,;:/") for u in re.findall(r"https?://[^\s)\]>\"'`]+", item)]
+        links.update(found)
+        if not found and not re.search(r"ideas/[\w./-]+\.md|none consulted", item, re.I):
+            unlinked.append(item)
+    missing = sorted(u for u in links if u not in body) + [f"{n} (named, not found)" for n in missing_notes]
+    out = []
+    if missing:
+        out.append(Result("carryover", "RED", "recorded but not in ## Provenance: " + ", ".join(missing), src))
+    if unlinked:
+        out.append(Result("carryover", "owed", f"{len(unlinked)} source(s) without a link, confirm by eye: "
+                          + " | ".join(i[:80] for i in unlinked), src))
+    if not out:
+        seen = f"{len(links)} linked source(s) carried over" if any(sections) else "no ## Sources recorded upstream"
+        out.append(Result("carryover", "ok", seen, src))
+    return out
+
+
 def check_provenance(module, ctx):
     """Confirms what was recorded arrived (docs/provenance.md, "Recording sources"); judges no content."""
     import generate_launch as gl
@@ -274,10 +327,10 @@ def check_provenance(module, ctx):
 
 # Each check is fn(module, ctx) -> [Result].  ctx carries paths so tests can point at synthetic trees.
 CHECKS = [check_patcher, check_drift, check_contracts, check_registration, check_readme, check_doc,
-          check_helpfile, check_bypass, check_provenance]
+          check_helpfile, check_bypass, check_provenance, check_carryover]
 
 
-CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance")
+CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance", "carryover")
 
 
 def load_exemptions(path):

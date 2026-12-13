@@ -104,6 +104,9 @@ list in the idea note and carry it into the spec. One line per source:
 - <title or name> (<author>), <URL or path>, read <YYYY-MM-DD>. License: <as the page states it | none stated | not checked>. Took: <idea | formula | constants | structure | code | nothing>.
 ```
 
+- A spec written from an idea note names the note: `- Idea note: ideas/<file>.md`. Preflight
+  follows that line, then checks that each linked source (other than `Took: nothing`) appears in
+  the reference doc. With no spec, name the note in the doc's Provenance section.
 - A technique supplied from training with nothing opened: `- <technique>: from model memory, not checked.`
 - Something read and not used still gets a line, with `Took: nothing`.
 - Vsynth, Jitter Tools and other installed code count as sources.

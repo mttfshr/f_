@@ -20,7 +20,7 @@ from harness import run     # noqa: E402
 FUNC = {"patcher": pf.check_patcher, "drift": pf.check_drift, "contracts": pf.check_contracts,
         "registration": pf.check_registration, "readme": pf.check_readme, "doc": pf.check_doc,
         "helpfile": pf.check_helpfile, "content-fit": pf.check_helpfile, "bypass": pf.check_bypass,
-        "provenance": pf.check_provenance}
+        "provenance": pf.check_provenance, "carryover": pf.check_carryover}
 
 
 def problems(exemptions, gates, shipped, still_red):
@@ -109,6 +109,22 @@ def test_provenance_wants_section_link_notice_and_level_row():
     assert "not listed" in pf.check_provenance("f_a", ctx)[0].detail
     (root / "package/license.md").write_text("[x](licenses/x.txt)")
     assert pf.check_provenance("f_a", ctx)[0].status == "ok"
+
+
+def test_carryover_follows_the_spec_to_its_note():
+    root = Path(tempfile.mkdtemp())
+    for d in ("docs", "ideas", ".specify/f_a"):
+        (root / d).mkdir(parents=True)
+    ctx = {"repo_root": root, "docs_dir": root / "docs"}
+    assert pf.check_carryover("f_a", ctx)[0].status == "ok"                  # nothing recorded
+    (root / ".specify/f_a/spec.md").write_text("## Sources\n\n- Idea note: ideas/n.md\n- A, https://a.example/x.\n")
+    (root / "ideas/n.md").write_text("## Sources\n\n- B, https://b.example/y, read today.\n  Took: idea.\n"
+                                     "- C, https://c.example. Took: nothing.\n- hash: from model memory, not checked.\n")
+    red, owed = pf.check_carryover("f_a", ctx)
+    assert red.status == "RED" and "a.example" in red.detail and "b.example" in red.detail
+    assert "c.example" not in red.detail and owed.status == "owed" and "model memory" in owed.detail
+    (root / "docs/f_a.md").write_text("## Provenance\n\n[A](https://a.example/x) and <https://b.example/y>\n")
+    assert [r.status for r in pf.check_carryover("f_a", ctx)] == ["owed"]
 
 
 def test_a_missing_exemptions_file_means_none():
