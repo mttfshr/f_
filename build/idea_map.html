@@ -12,20 +12,20 @@ text{fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--bg);str
 </style></head><body><header><h1>f_ idea map</h1><span id="filters" style="display:contents"></span><input id="q" type="search" placeholder="Search notes"><select id="tag" aria-label="Filter by tag"><option value="">All tags</option></select><button id="all">All links</button><button id="tv">Table</button><button id="rs">Reset view</button></header>
 <main><svg id="s" aria-label="Map of idea notes grouped by theme"></svg><div id="table"></div><aside id="info"></aside></main><script>
 const D=/*DATA*/null;
-const S={built:["Built","var(--built)","circle"],mid:["Mid-build","var(--mid)","diamond"],research:["Research","var(--research)","square"],process:["Process","var(--ink2)","tri"],concept:["Concept","var(--ink2)","ring"],parked:["Parked / superseded","var(--ink2)","cross"],none:["No status","var(--ink2)","dot"]};
+const S={settled:["Settled (reference doc)","var(--built)","hex"],built:["Built","var(--built)","circle"],mid:["Mid-build","var(--mid)","diamond"],research:["Research","var(--research)","square"],process:["Process","var(--ink2)","tri"],concept:["Concept","var(--ink2)","ring"],parked:["Parked / superseded","var(--ink2)","cross"],none:["No status","var(--ink2)","dot"]};
 const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id),el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
 const by=Object.fromEntries(D.nodes.map(n=>[n.id,n])),nb={};D.nodes.forEach(n=>nb[n.id]=[]);D.edges.forEach(([a,b])=>{nb[a].push(b);nb[b].push(a)});
 const name=id=>id.replace(/\.md$/,""),on=new Set(Object.keys(S));let pin=null,hov=null,allL=false;
 function shape(k,r,p){const[,c,s]=S[k],f={fill:c,stroke:"var(--bg)","stroke-width":2};
  if(s=="circle")return el("circle",{r,...f},p);if(s=="ring")return el("circle",{r:r-1,fill:"var(--bg)",stroke:c,"stroke-width":2},p);if(s=="dot")return el("circle",{r:r*.55,...f},p);
- if(s=="square")return el("rect",{x:-r*.85,y:-r*.85,width:r*1.7,height:r*1.7,rx:2,...f},p);if(s=="diamond")return el("path",{d:`M0 ${-r*1.2}L${r*1.2} 0L0 ${r*1.2}L${-r*1.2} 0Z`,...f},p);
+ if(s=="hex")return el("path",{d:`M${-r*1.25} 0L${-r*.62} ${-r*1.08}L${r*.62} ${-r*1.08}L${r*1.25} 0L${r*.62} ${r*1.08}L${-r*.62} ${r*1.08}Z`,...f},p);if(s=="square")return el("rect",{x:-r*.85,y:-r*.85,width:r*1.7,height:r*1.7,rx:2,...f},p);if(s=="diamond")return el("path",{d:`M0 ${-r*1.2}L${r*1.2} 0L0 ${r*1.2}L${-r*1.2} 0Z`,...f},p);
  if(s=="tri")return el("path",{d:`M0 ${-r*1.2}L${r*1.1} ${r*.8}L${-r*1.1} ${r*.8}Z`,...f},p);
  const g=el("g",{},p);el("circle",{r,fill:"transparent"},g);el("path",{d:`M${-r*.7} ${-r*.7}L${r*.7} ${r*.7}M${r*.7} ${-r*.7}L${-r*.7} ${r*.7}`,stroke:c,"stroke-width":2},g);return g}
 const svg=$("s"),root=el("g",{},svg);
 D.themes.forEach(t=>{el("circle",{cx:t.x,cy:t.y,r:t.R-6,fill:"none",stroke:"var(--line)"},root)});
 const eg=el("g",{fill:"none"},root),ng=el("g",{},root);
 D.themes.forEach(t=>{el("text",{x:t.x,y:t.y-t.R+1,"text-anchor":"middle",class:"th"},root).textContent=`${t.theme} (${t.n})`});
-const G={};D.nodes.forEach(n=>{const g=el("g",{class:"node",transform:`translate(${n.x},${n.y})`,tabindex:0},ng);shape(n.status,n.r,g);el("circle",{r:Math.max(n.r,9),fill:"transparent"},g);el("title",{},g).textContent=name(n.id);G[n.id]=g;
+const G={};D.nodes.forEach(n=>{const g=el("g",{class:"node",transform:`translate(${n.x},${n.y})`,tabindex:0},ng);shape(n.status,n.r,g);if(n.ref&&n.status!="settled")el("circle",{r:n.r+4,fill:"none",stroke:"var(--built)","stroke-width":1.5},g);el("circle",{r:Math.max(n.r,9),fill:"transparent"},g);el("title",{},g).textContent=name(n.id);G[n.id]=g;
  g.onmouseenter=()=>{hov=n.id;draw()};g.onmouseleave=()=>{hov=null;draw()};g.onclick=e=>{e.stopPropagation();pin=n.id;draw()};g.onkeydown=e=>{if(e.key=="Enter"){pin=n.id;draw()}}});
 const lg=el("g",{},root),hubs=new Set([...D.nodes].sort((a,b)=>b.deg-a.deg).slice(0,10).map(n=>n.id));
 function match(n){const q=$("q").value.toLowerCase();const g=$("tag").value;return on.has(n.status)&&(!g||n.tags.includes(g))&&(!q||(n.id+" "+n.gist+" "+n.theme).toLowerCase().includes(q))}
@@ -36,8 +36,8 @@ function draw(){const f=hov||pin,near=f?new Set([f,...nb[f]]):null;
   if(id!=f&&placed.some(p=>x<p[0]+p[2]&&p[0]<x+w&&Math.abs(y-p[1])<11))return;placed.push([x,y,w]);el("text",{x:n.x,y,"text-anchor":"middle",class:"lb"},lg).textContent=name(id)});
  info(f);table()}
 function info(f){const a=$("info");a.textContent="";const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;a.appendChild(e);return e};
- if(!f){add("h2",`${D.nodes.length} notes, ${D.edges.length} links`);add("p","Each mark is one note in ideas/. Circles group them by the index's themes. Size shows how many notes it links to or is named by.");add("p","Hover to see a note's connections. Click to keep it selected. Scroll to zoom, drag to pan.");return}
- const n=by[f];add("h2",name(f));add("p",`${S[n.status][0]} · ${n.theme} · ${n.deg} links`);add("p",n.gist.length>420?n.gist.slice(0,420)+"…":n.gist);
+ if(!f){add("h2",`${D.nodes.length} concepts, ${D.edges.length} links`);add("p","Each mark is one idea note or module reference doc. A blue hexagon is settled (reference doc, spec stable); a blue ring means a reference doc exists but the spec is still open or paused. Circles group them by the index's themes. Size shows how many notes it links to or is named by.");add("p","Hover to see a note's connections. Click to keep it selected. Scroll to zoom, drag to pan.");return}
+ const n=by[f];add("h2",name(f));add("p",`${S[n.status][0]} · ${n.theme} · ${n.deg} links`);add("p",n.gist.length>420?n.gist.slice(0,420)+"…":n.gist);if(n.ref){add("p","Reference: "+n.ref);if(n.note!==false)add("p",(n.status=="settled"?"Idea note, replaced by the reference: ":"Idea note: ")+"ideas/"+f)}
  if(nb[f].length)add("h2","Connected");[...nb[f]].sort().forEach(id=>add("a",name(id)).onclick=()=>{pin=id;hov=null;draw()})}
 function table(){const t=$("table");if(t.style.display!="block")return;t.innerHTML="<table><tr><th>Note<th>Theme<th>Status<th>Links</table>";D.nodes.filter(match).sort((a,b)=>a.theme.localeCompare(b.theme)||a.id.localeCompare(b.id)).forEach(n=>{const r=t.firstChild.insertRow();[name(n.id),n.theme,S[n.status][0],n.deg].forEach(v=>r.insertCell().textContent=v)})}
 for(const k in S){const c=D.nodes.filter(n=>n.status==k).length;if(!c)continue;const b=document.createElement("button");b.setAttribute("aria-pressed",true);const s=el("svg",{width:14,height:14,viewBox:"-8 -8 16 16"});s.style.flex="none";s.style.cursor="pointer";shape(k,6,s);b.append(s,`${S[k][0]} ${c}`);b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.setAttribute("aria-pressed",on.has(k));draw()};$("filters").appendChild(b)}

@@ -2,7 +2,12 @@
 """Generate IDEA_MAP.html at the repo root: a 2D map of the notes in ideas/.
 
 A note's status, summary and tags come from its header where it has one, else
-from ideas/INDEX.md; themes come from the INDEX.md sections. A link is one note naming another's filename. The page template is
+from ideas/INDEX.md; themes come from the INDEX.md sections.
+
+A module's reference doc (docs/f-reference/f_<name>.md) joins its idea note in one
+mark. With the spec in .specify/stable/ (or no open or paused spec folder) the
+module is "settled": the reference replaces the note. Otherwise the note's status
+stays and the mark gets a ring. A link is one note naming another's filename. The page template is
 build/idea_map.html. IDEA_MAP.html is gitignored; rerun to refresh it:
     build/py.sh build/generate_idea_map.py
 """
@@ -65,11 +70,47 @@ for n, d in nodes.items():
     stem = n.rsplit(".", 1)[0]
     words = " ".join((d["gist"], stem))
     d["tags"] = sorted(dash.rule_tags(rules, name=stem, text=words) | set(head["tags"] if head else ()))
+# ---- reference docs
+SECTION = {"Color": "Optics & color", "Geometry": "Geometry", "Vecfield": "Vector & tensor fields",
+           "Discrete": "Placement & texture", "Routing": "Utilities", "Audio": "Audio"}
+listed, heading = {}, None
+for line in (ROOT / "docs/f-reference/module-inventory.md").read_text().splitlines():
+    if line.startswith("## "):
+        heading = next((v for k, v in SECTION.items() if line[3:].startswith(k)), None)
+    elif heading and (m := re.match(r"\| `(f_\w+)`", line)):
+        listed[m[1]] = heading
+spec = ROOT / ".specify"
+refs = {}
+for p in sorted((ROOT / "docs/f-reference").glob("f_*.md")):
+    stem = p.stem
+    if stem == "f_modules" or stem.endswith("_type"):
+        continue
+    refs[stem] = text = p.read_text()
+    n = stem + ".md"
+    open_spec = (spec / "paused" / stem).is_dir() or (spec / stem).is_dir()
+    settled = (spec / "stable" / stem).is_dir() or not open_spec
+    d = nodes.get(n)
+    if d is None:
+        theme = listed.get(stem) or ("Vector & tensor fields" if stem.startswith(("f_vf_", "f_tf_"))
+                                     else "Audio" if stem.startswith("f_a_")
+                                     else "Utilities")
+        d = nodes[n] = {"id": n, "theme": theme, "gist": "", "note": False, "tags": [],
+                        "status": "parked" if (spec / "paused" / stem).is_dir() else "mid"}
+    d["ref"] = f"docs/f-reference/{p.name}"
+    if settled:
+        d["status"] = "settled"
+    body = re.split(r"^## What it does\s*$", text, maxsplit=1, flags=re.M)
+    paras = [q.strip() for q in re.split(r"\n\s*\n", body[-1]) if q.strip() and not q.lstrip().startswith(("#", "|", "-", "_", "```", "**Type"))]
+    if paras and (settled or not d["gist"]):
+        d["gist"] = re.sub(r"\*\*|`", "", " ".join(paras[0].split()))
+    d["tags"] = sorted(set(d["tags"]) | dash.rule_tags(rules, name=stem, text=stem))
 edges = set()
 for n in nodes:
-    txt = open(f"{root}/{n}", errors="ignore").read()
+    txt = open(f"{root}/{n}", errors="ignore").read() if (root / n).exists() else ""
+    ref = refs.get(n[:-3], "")
+    named = set(re.findall(r"`(f_\w+)`", ref))
     for o in nodes:
-        if o!=n and re.search(r"(?<![\w.-])"+re.escape(o)+r"(?!\w)", txt): edges.add(tuple(sorted((n,o))))
+        if o!=n and re.search(r"(?<![\w.-])"+re.escape(o)+r"(?!\w)", txt + ref) or o!=n and o[:-3] in named: edges.add(tuple(sorted((n,o))))
 deg = collections.Counter(x for e in edges for x in e)
 for d in nodes.values(): d["deg"]=deg[d["id"]]; d["r"]=round(5+1.1*math.sqrt(deg[d["id"]]),1)
 groups = collections.defaultdict(list)
