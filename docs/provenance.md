@@ -18,7 +18,7 @@ Ask three questions of each borrowing:
 | Level | Meaning | What to do |
 |---|---|---|
 | **Green** | Published method or textbook math, our own code | Cite it |
-| **Yellow** | Followed one particular work closely, took no code | Credit it by name and say what we followed |
+| **Yellow** | Followed one particular work closely, or took code whose license we meet | Credit it by name and say what we followed |
 | **Orange** | Took its arbitrary choices or structure, or its terms are unclear | Settle the terms, or re-derive |
 | **Red** | Took code against its license, or without the notice it requires | Fix before shipping |
 
@@ -111,17 +111,97 @@ logs (`~/.omp/agent/sessions/`) from 2026-10-17. Verdicts: **read before the cod
 record of access**, **unknown** (the code is older than the logs). An empty search is not
 proof of independent arrival.
 
-## Where things stood on 2026-12-12
+## Levels by module, 2026-12-12
 
 A snapshot, not a live list; `package/credits.md` and `package/license.md` are the record.
+These are Claude's judgments from the source audit of 2026-12-11 and 12 and the fixes made
+since. **Green means nothing of concern was found**, not proven original: the audit searched a
+set of likely sources. **Unknown** means our own docs record no source, so there is little to
+compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
+`f_util_vary_row` were examined by a smaller model, which is weaker evidence.
+
+Red 0, orange 7, yellow 19, green 38, unknown 14.
 
 | Module | Level | Why |
 |---|---|---|
-| `f_quasi` | Orange | Source read before the spec (traced); keeps its wave and octave counts; webgpgpu's license is GPLv3 for code and how it applies is undecided. `credits.md` says only the general construction was kept, which understates this. |
-| `f_cmap` | Orange | Keeps webgpgpu's constants (audit; not traced). Paused, but its patcher ships. |
-| `f_timemap` | Orange | Follows `jit.fx.tp.delay` and `jit.fx.tp.warp`; Cycling '74's reuse terms not checked. |
-| `f_a_ripple` | Orange | Based on a data deposit that states two different licenses; its MATLAB code was not compared. |
+| `f_a_purr` | Orange | Takes Purrli's run length of 2 to 4 (credited; its page states no license). A value of our own would clear this. |
+| `f_a_ripple` | Orange | Reproduces choices in a MATLAB deposit that states two different licenses; the MATLAB was not compared. |
+| `f_blend` | Orange | Ports W3C formulas and helper routines. Their document license asks for a notice on copies of portions; we carry none, and whether it applies to a port is unsettled. |
+| `f_cmap` | Orange | Keeps the webgpgpu example's constants; GPLv3 source, effect undecided. Paused, but its patcher ships. |
+| `f_quasi` | Orange | Source read before the spec; keeps its wave and octave counts and loop structure; GPLv3 source, effect undecided. `credits.md` understates this. |
+| `f_sirds` | Orange | Formulas follow a GPU Gems shader closely; NVIDIA's terms not checked. Matt chose to keep it (2026-12-11). |
+| `f_timemap` | Orange | Follows `jit.fx.tp.delay` and `tp.warp`; Cycling '74's reuse terms not checked. |
+| `f_a_decorrelate` | Yellow | Follows the published equations and the deposit's behavior where they differ; same deposit as `f_a_ripple`. |
+| `f_caustic` | Yellow | Scene follows Vsynth's `vs_xyz_disp` object chain, credited. |
+| `f_cgl` | Yellow | Hoskins' hash, MIT notice included. |
+| `f_engrave` | Yellow | Permutation hash (MIT notice); follows phasor noise, cited. |
+| `f_ks` | Yellow | Hoskins' hash, MIT notice included. |
+| `f_lfo` | Yellow | Reproduces `vs_lfo`'s interface and behavior, credited. |
+| `f_modules` | Yellow | Menu script takes Vsynth's `addmod.js` routine, credited. The "New patch" script follows `vs_newpatch.js`, credited. |
+| `f_nematic` | Yellow | Hoskins' hash, MIT notice included. |
+| `f_particles` | Yellow | Built on `f_caustic`'s scene. |
+| `f_tf_hatch` | Yellow | Hoskins' hash (MIT notice); line integral convolution, cited. |
+| `f_vf_ch` | Yellow | Hoskins' hash, MIT notice included. |
+| `f_vf_fluid` | Yellow | Follows Stam's FFT solver, cited. |
+| `f_vf_lbm` | Yellow | Follows Köhler's script step for step (MIT notice). |
+| `f_vf_seeds` | Yellow | Follows GPU Gems chapter 20 (adapted), cited; common sine hash. |
+| `f_vf_vorticity` | Yellow | Follows GPU Gems chapter 38, credited. Possible signed-curl bug, unconfirmed. |
+| `f_wave_field` | Yellow | Idea mined from webgpgpu; code written here. |
+| `f_wavetable` | Yellow | Structure follows Vsynth's `vs_wfg_3`, credited (same license as `f_`). |
+| `f_wc` | Yellow | Port of a webgpgpu page, labeled GPLv3; also Hoskins' hash (MIT notice). |
+| `f_weave` | Yellow | Param-times-depth idea from Vsynth, credited in notes; `credits.md` still lists no source. |
+| `f_channel_grader` | Green | Nothing found. |
+| `f_chladni` | Green | Nothing found. |
+| `f_chladni_audio` | Green | Nothing found. |
+| `f_convolve` | Green | Nothing found. |
+| `f_crossover` | Green | Nothing found. |
+| `f_droste` | Green | Published method, cited. |
+| `f_dynamics` | Green | Nothing found. |
+| `f_grain` | Green | Nothing found. |
+| `f_halftone` | Green | Sine hash constants: a common idiom (Matt, 2026-12-11). |
+| `f_hue_processor` | Green | Its slider scripts carry the same common hue lines as `f_luma_processor`; `credits.md` does not mention it. |
+| `f_lens` | Green | Nothing found. |
+| `f_luma_processor` | Green | Hue lines match a widely used form, credited; age of our copy predates the logs. |
+| `f_masonry` | Green | Nothing found. |
+| `f_mobius` | Green | Nothing found. |
+| `f_ngon` | Green | Nothing found. |
+| `f_phasemag` | Green | Published method, cited. |
+| `f_poincare` | Green | Published method, cited. |
+| `f_singularities` | Green | Winding-number test, credited; no record the source was consulted. |
+| `f_stereo` | Green | Nothing found. |
+| `f_stipple` | Green | Nothing found. |
+| `f_texrouter` | Green | Nothing found. |
+| `f_tf_aniso_blur` | Green | Standard method or precedent, cited. |
+| `f_tf_axisflow` | Green | Nothing found. |
+| `f_tf_glyph` | Green | Standard method or precedent, cited. |
+| `f_tf_sharpen` | Green | Standard method or precedent, cited. |
+| `f_tf_smooth` | Green | Standard method or precedent, cited. |
+| `f_tf_tensormap` | Green | Published method, cited. |
+| `f_tone_curve` | Green | Nothing found. |
+| `f_util_vary` | Green | Idea borrowed from Ableton Live's Random, credited in notes, not in `credits.md`. |
+| `f_vf_erode` | Green | Nothing found. |
+| `f_vf_fieldmap` | Green | Standard method or precedent, cited. |
+| `f_vf_glow` | Green | Nothing found. |
+| `f_vf_lk` | Green | Published method, cited. |
+| `f_vf_prism` | Green | Nothing found. |
+| `f_vf_resonate` | Green | Nothing found. |
+| `f_vf_stamp` | Green | Nothing found. |
+| `f_vf_streak` | Green | Nothing found. |
+| `f_vf_warp` | Green | Standard method or precedent, cited. |
+| `f_a_decorrelate_inner` | Unknown | No source recorded; nothing found. |
+| `f_search` | Unknown | No source recorded; nothing found. |
+| `f_separate` | Unknown | Modeled on a prepress app whose name is not recorded, so never compared. |
+| `f_util_matrix_2` | Unknown | No source recorded; nothing found. |
+| `f_util_profile` | Unknown | No source recorded; nothing found. |
+| `f_util_vary_row` | Unknown | No source recorded; nothing found. |
+| `f_vf_advect` | Unknown | No source recorded; nothing found. |
+| `f_vf_chroma` | Unknown | No source recorded; nothing found. |
+| `f_vf_flow` | Unknown | No source recorded; nothing found. |
+| `f_vf_potential` | Unknown | No source recorded; nothing found. |
+| `f_vf_repulse` | Unknown | No source recorded; nothing found. |
+| `f_vf_split` | Unknown | No source recorded; nothing found. |
+| `f_vf_vortex` | Unknown | No source recorded; nothing found. |
+| `f_vf_vortex_multi` | Unknown | No source recorded; nothing found. |
 
-`f_wc` is labeled GPLv3 as a port. The notices and credits the audit added are in
-`package/licenses/` and `package/credits.md`. The audit reports are outside the repo, in
-`~/Github/f_omp_runs/source-audit-1/` and `source-audit-2/`.
+The audit reports are outside the repo, in `~/Github/f_omp_runs/source-audit-1/` and
+`source-audit-2/`.
