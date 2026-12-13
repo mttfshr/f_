@@ -23,7 +23,7 @@ reference doc, add its row here.
 
 | Doc | Doc dated | Last verified | Read when |
 |---|---|---|---|
-| [provenance.md](provenance.md) | 2026-12-12 | 2026-12-12, Claude offline: log and git start dates; `f_quasi` traced; other rows from the audit | Building from anything researched, crediting it, or asking whether a borrowing is fair |
+| [provenance.md](provenance.md) | 2026-12-12 | 2026-12-12, Claude offline: log and git start dates; `f_quasi` traced; other rows from the audit; legal and patent points against the cited pages (passages only) | Building from anything researched, crediting it, or asking whether a borrowing is fair |
 
 ## Capability maps (start here when asking "does this already exist?")
 
