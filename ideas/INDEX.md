@@ -81,87 +81,19 @@ substantially move a file.
 
 ## Optics, lens, color
 
-- **[f_print_styles.md](f_print_styles.md)** ⚪ — **`f_separate` (stage 1) built and moved to stable 2026-11-08** (`docs/f-reference/f_separate.md`); **`f_vf_erode` (stage 3) built as an erosion solver and moved to stable 2026-11-10** (`docs/f-reference/f_vf_erode.md`); **`f_halftone` (stage 2) built, benched and looked at 2026-11-14** (`docs/f-reference/f_halftone.md`; plate outlets for per-plate effects); the rest specified or unspecified. Emulating print processes (riso, offset, xerox,
-  intaglio, screen print): a family of small stage modules (separation, screen, ink body,
-  misregistration, paper) passing RGBA plates. Riso first; form-following intaglio lines
-  (tensor family) in Phase 2. Decisions of 2026-11-07 recorded; concept only, nothing built.
-- **[f_deflicker.md](f_deflicker.md)** ⚪ — Downstream utility that holds an input's overall
-  brightness near its usual level (whole-frame pumping flattens, structure untouched; one De-flicker dial).
-  Born in `f_wc` (then `f_formconstants`) T075 (2026-10-25), moved out as a general tool. Carries the measured GPU
-  findings: `sample()` does not interpolate here, ~256-tap codeboxes break the shader translator.
-- **[f_lens.md](f_lens.md)** 🟢 — Built and working; moved to `.specify/stable/`
-  2026-10-13 with v2 (ghost images + halation) closed. Tilt-shift left for `f_focus`
-  (paused, never built). The note's future-directions list predates that; anamorphic
-  character is split out (see below).
-- **[f_caustic.md](f_caustic.md)** 🟢 — Future-directions note for `f_caustic`
-  (last updated 2026-06-09, before most of its history): `in3` surface texture, inline
-  radial fallback, flare/diffraction as separate bpatchers, color shift. Since then
-  `color_shift` and three other params were removed (2026-10-10) and an `edge` menu
-  (Off/Wrap/Mirror/Clamp) added (2026-10-17); the module is in `.specify/stable/` and
-  `docs/f-reference/f_caustic.md` now exists (the note still says "to be written").
-- **[f_lens_tiltshift_split.md](f_lens_tiltshift_split.md)** 🔵 — **Resolved
-  retroactively 2026-10-13:** the split happened (tilt-shift moved to `f_focus` on
-  2026-09-23; tracking docs had gone stale). Diagnoses
-  *why* `f_lens` doesn't get reached for in practice: it bundles a coupled
-  radial codebox (aberration/distortion/transmission) with an uncoupled
-  `jit.fx.cf.tiltshift` object that shares no mental model. GPU Gems Ch. 23
-  suggests a content-driven focus map as tilt-shift's natural growth
-  direction, additive to (not replacing) the current gradient-band blur.
-- **[f_anamorph_unnamed.md](f_anamorph_unnamed.md)** ⚪ — Static + field-driven
-  anamorphic squeeze module, graduated out of `f_lens` v2 scope (judged
-  "already very full"). Name TBD. Field-driven half needs hemisphere-aligning
-  the vecfield to the static axis before blending (axis is a line, not a
-  direction) — mechanism worked out, not yet built.
-- **[f_lumia.md](f_lumia.md)** ⚪ — Lumia-style animated caustics: light through
-  irregular glass modeled as a height field -> `f_vf_fieldmap` -> `f_caustic`
-  (+ optional `f_vf_warp` of the source, same field), animation via evolving
-  height, rotation, throw distance. Warp vs. caustic distinction written up;
-  `f_vf_fluid` flagged as a trap (`project` removes the convergence caustic
-  needs). Untested. Decided 2026-10-06: two modules, `f_vf_glass` (producer)
-  and `f_caustic_scatter` (consumer, sheet regime); draft specs in `.specify/`.
-  Since then: `f_vf_glass` went on hold the same day, and the scatter work was folded
-  into `f_caustic` as an addendum (`edge` mode, 2026-10-17) instead of shipping as its
-  own module. `.specify/f_caustic_scatter/` still reads as standalone.
-- **[f_vf_glass.md](f_vf_glass.md)** ⏸ ON HOLD (2026-10-06) — Animated analytic glass height field ->
-  f_vecfield producer (mode-sum families: modes, fluted, hobnail, hex; evolve /
-  drift / rotate; outlets vecfield, height, focus). Chosen 2026-10-06 as a
-  separate producer so one glass feeds warp, prism, caustic and the scatter
-  module together. Draft spec: `.specify/f_vf_glass/spec.md`. Untested; open
-  questions include the time source and regime normalization.
-- **[optics_map.md](optics_map.md)** 🔵 — Map of the light-transport concept
-  across modules (medium -> dispersion -> scatter -> camera -> persistence),
-  the "share one field" compounding principle, a by-phenomenon chart of
-  have / compose / build / research / skip, constraints, a proposed
-  research order, and the result of research item 1 (NumPy check of
-  `f_caustic` vs photon-counting truth: it is the first-order term only, does
-  not focus with distance, no fold lines; physical caustics at larger
-  distance become overlapping translucent sheets, which needs scatter), and
-  the scatter feasibility spike run in Max (GPU point scatter inside Vsynth's
-  render context matches the truth, r 0.994 at 3.5 d*; one frame of lag vs
-  pix chains; cost and untested items listed). Map plus findings, not a spec;
-  built from the inventory, not per-module docs.
-- **[f_sparkle.md](f_sparkle.md)** ⚪ — Parametric sparkles (2026-11-14): pixels over
-  a luma threshold grow sparkles (cross, star, glint, burst, disc, dust); headroom over the
-  threshold sets size and, in tier mode, the kind. Two engines: Gather (star filter, tap
-  loop like `f_vf_glow`, ~256-tap cap) vs Cells (discrete glitter, texture bombing).
-  Lean: Cells first; test threshold → `f_vf_glow` composition before building Gather.
-- **[f_raster.md](f_raster.md)** ⚪ — Resolution-as-parameter: downsample/
-  upsample with independent interpolation mode, for deliberate pixelation and
-  as a pre-filter/anti-aliasing utility feeding UV-transformers (droste,
-  mobius) that alias badly on hard-edge sources.
-- **[lut_curve_and_color_controls.md](lut_curve_and_color_controls.md)** 🔵 —
-  Verified against actual codeboxes: `f_channel_grader` already covers GPU
-  Gems Ch. 22's Levels model properly. `f_tone_curve` is misleadingly named —
-  it's a 3-band smoothstep lift, not an arbitrary curve. Real gap: no
-  dependent-texture LUT (1×256 sampled per-channel) exists anywhere in `f_`.
-  Matt wants this pursued for real; revisit note added at
-  `docs/f-reference/f_tone_curve.md`.
-- **[spectral_rainbow_colormap.md](spectral_rainbow_colormap.md)** 🔵 — A
-  portable primitive from GPU Gems Ch. 8: closed-form scalar→rainbow-RGB via
-  a 7-term triangular-bump sum, no LUT. Real gap in `f_vf_prism`, which only
-  does 3-tap RGB channel-offset (chromatic aberration), never true spectral
-  synthesis. Undecided: new `f_vf_prism` mode vs. standalone `.genexpr`
-  helper.
+- **[f_print_styles.md](f_print_styles.md)** 🟡 — Print looks as composable stage modules. Separate, halftone, erode and engrave are built; misregister is a randomizer preset; paper is not built.
+- **[f_deflicker.md](f_deflicker.md)** ⚪ — Downstream utility holding an input's overall brightness near its usual level. Not built; design and GPU findings carried over from f_wc.
+- **[f_lens.md](f_lens.md)** 🟢 — Future directions for f_lens, which ships. Ghosts and halation have since been added; anamorphic character is its own note.
+- **[f_caustic.md](f_caustic.md)** 🟢 — Future directions for f_caustic, which ships as a GPU scatter. The note predates the rewrite, so some extensions listed are out of date.
+- **[f_lens_tiltshift_split.md](f_lens_tiltshift_split.md)** ⚫ — Whether to split tilt-shift out of f_lens. Answered: it was removed; blur-engine choice now belongs to f_focus.
+- **[f_anamorph_unnamed.md](f_anamorph_unnamed.md)** ⚪ — Static and field-driven anamorphic squeeze module, moved out of f_lens scope. Unnamed, not specced or built.
+- **[f_lumia.md](f_lumia.md)** ⚪ — Lumia-style animated caustics from a moving glass height field. A look to patch from modules; not tried in Max.
+- **[f_vf_glass.md](f_vf_glass.md)** ⏸ — Animated analytic glass height field as a vecfield producer. On hold since 2026-10-06 because Vsynth already ships morphing sources.
+- **[optics_map.md](optics_map.md)** 🔵 — Light-transport map across modules, with caustic and scatter findings. Its account of f_caustic predates the scatter rewrite.
+- **[f_sparkle.md](f_sparkle.md)** ⚪ — Threshold-gated sparkles (star filter or discrete glitter) as one module. Nothing built or tested.
+- **[f_raster.md](f_raster.md)** ⏸ — Resolution as a parameter. Shelved because vs_pixelator already does the core of it; supersampling is the remaining reason.
+- **[lut_curve_and_color_controls.md](lut_curve_and_color_controls.md)** 🔵 — Color-control coverage check: f_ has no LUT curve, and f_tone_curve is a three-band lift. Matt wants it pursued; no design.
+- **[spectral_rainbow_colormap.md](spectral_rainbow_colormap.md)** 🔵 — Closed-form scalar-to-spectrum color map that f_vf_prism lacks. Not tried; new mode or shared helper undecided.
 
 ## GPU Gems research sweep
 

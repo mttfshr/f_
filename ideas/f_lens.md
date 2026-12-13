@@ -1,3 +1,10 @@
+---
+theme: optics
+status: built
+checked: 2026-12-13
+summary: Future directions for f_lens, which ships. Ghosts and halation have since been added; anamorphic character is its own note.
+---
+
 # f_lens — Future Directions
 
 _Built and working. Last updated: 2026-06-09._
@@ -13,3 +20,12 @@ Directional distortion on one axis — characteristic of widescreen cinema lense
 
 ### Halation
 Soft additive glow around bright regions, warm/amber color-shifted. Distinct from digital bloom. Not currently in f_lens — would require a separate additive pass. Could be a thin companion bpatcher or a mode.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Built and working; moved to `.specify/stable/`
+2026-10-13 with v2 (ghost images + halation) closed. Tilt-shift left for `f_focus`
+(paused, never built). The note's future-directions list predates that; anamorphic
+character is split out (see below).

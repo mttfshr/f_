@@ -1,3 +1,10 @@
+---
+theme: optics
+status: superseded
+checked: 2026-12-13
+summary: Whether to split tilt-shift out of f_lens. Answered: it was removed; blur-engine choice now belongs to f_focus.
+---
+
 # Splitting tilt-shift out of f_lens — from GPU Gems Ch. 23 (Depth of Field)
 
 Sparked by reading GPU Gems Ch. 23 (Demers) against `f_lens`, which
@@ -78,7 +85,7 @@ is ever built, so expectations are set honestly from the start.
    the `f_stereogram` -> `f_sirds` rename (pick the name that matches
    where the module is actually going, not just what it does today).
 
-## Status
+## History: status
 
 **RESOLVED (retroactively) 2026-10-13** — questions 1 and 3 above are
 closed: tilt-shift (`jit.fx.cf.tiltshift`) was removed from `f_lens`'s
@@ -147,3 +154,16 @@ needs *a* scalar, not specifically a camera-space one.
 Closed for `f_lens` — see Status above. Any future work on question 2
 (blur-engine choice for `f_focus`) resumes in `.specify/paused/f_focus/`,
 not here.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Resolved
+retroactively 2026-10-13:** the split happened (tilt-shift moved to `f_focus` on
+2026-09-23; tracking docs had gone stale). Diagnoses
+*why* `f_lens` doesn't get reached for in practice: it bundles a coupled
+radial codebox (aberration/distortion/transmission) with an uncoupled
+`jit.fx.cf.tiltshift` object that shares no mental model. GPU Gems Ch. 23
+suggests a content-driven focus map as tilt-shift's natural growth
+direction, additive to (not replacing) the current gradient-band blur.

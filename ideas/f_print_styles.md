@@ -1,4 +1,13 @@
+---
+theme: optics
+status: building
+checked: 2026-12-13
+summary: Print looks as composable stage modules. Separate, halftone, erode and engrave are built; misregister is a randomizer preset; paper is not built.
+---
+
 # Print styles: a vocabulary of print behaviours as composable `f_` modules
+
+_Update 2026-12-13 (Claude, offline, from `HANDOFF.md`): `f_engrave` was built and closed out 2026-12-09, so the lines below that call it specified only, or the family unbuilt, are history._
 
 _Captured 2026-11-07 in chat with Matt; reorganised by topic 2026-11-08. Concept and decisions only: not specced, nothing built or measured. Process descriptions are general knowledge, not checked against anything in the repo. Repo facts cite the inventory (`docs/f-reference/module-inventory.md`, lines cited, **not opened**) or the `f_tf_hatch` reference doc (**read 2026-11-08, nothing run**). "Inferred" means worked out, not observed._
 
@@ -127,3 +136,12 @@ Matt thinks hatch could use more control over the character of the individual ma
 - `G-ui-density`: per-plate params make a dense panel, a test case for the UI-density conversation.
 - `G-menu`: new modules need a category and menu entries; wait on or ride the redesign.
 - `P-mod-textures`: touched only if per-plate params or `f_vf_erode` drivers use tagged textures (questions 4 and 5).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**`f_separate` (stage 1) built and moved to stable 2026-11-08** (`docs/f-reference/f_separate.md`); **`f_vf_erode` (stage 3) built as an erosion solver and moved to stable 2026-11-10** (`docs/f-reference/f_vf_erode.md`); **`f_halftone` (stage 2) built, benched and looked at 2026-11-14** (`docs/f-reference/f_halftone.md`; plate outlets for per-plate effects); the rest specified or unspecified. Emulating print processes (riso, offset, xerox,
+intaglio, screen print): a family of small stage modules (separation, screen, ink body,
+misregistration, paper) passing RGBA plates. Riso first; form-following intaglio lines
+(tensor family) in Phase 2. Decisions of 2026-11-07 recorded; concept only, nothing built.

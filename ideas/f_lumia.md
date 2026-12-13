@@ -1,6 +1,15 @@
+---
+theme: optics
+status: concept
+checked: 2026-12-13
+summary: Lumia-style animated caustics from a moving glass height field. A look to patch from modules; not tried in Max.
+---
+
 # f_lumia — animated refraction-glass caustics (Lumia-style)
 
-_Created: 2026-10-06._ **Status: ⚪ concept only.** Nothing here has been scratch-tested; every claim about how existing modules behave comes from `docs/f-reference/module-inventory.md`, not from the per-module docs or a live patch. Verify before building on any of it.
+_Update 2026-12-13 (Claude, offline, from `docs/f-reference/f_caustic.md`): `f_caustic` now has one path, the GPU scatter; the soft mode was removed 2026-10-10, so the two-mode plan under "Module question" is history. The `edge` menu that the former index entry below ties to that work only sets where out-of-frame rays go._
+
+_Created: 2026-10-06._ **History: ⚪ concept only.** Nothing here has been scratch-tested; every claim about how existing modules behave comes from `docs/f-reference/module-inventory.md`, not from the per-module docs or a live patch. Verify before building on any of it.
 
 ## The idea
 
@@ -77,3 +86,18 @@ A chain that only wraps existing modules is thin, the same objection that shelve
 ## Rejected / not this
 
 The first reading was Lumia as translucent flowing veils: `f_vf_fieldmap` -> `f_vf_fluid` -> `f_vf_advect` -> `f_vf_glow` -> `f_caustic` -> `f_vf_prism`. It is a different look (smeared sheets, not focused light), costs many stages, and the fluid step works against caustic as above. Open gaps from that reading, kept in case that look is wanted later: a pre-blur for smooth input, LIC (`f_vf_smear.md`) for silky texture, and a scalar-to-spectrum colormap.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Lumia-style animated caustics: light through
+irregular glass modeled as a height field -> `f_vf_fieldmap` -> `f_caustic`
+(+ optional `f_vf_warp` of the source, same field), animation via evolving
+height, rotation, throw distance. Warp vs. caustic distinction written up;
+`f_vf_fluid` flagged as a trap (`project` removes the convergence caustic
+needs). Untested. Decided 2026-10-06: two modules, `f_vf_glass` (producer)
+and `f_caustic_scatter` (consumer, sheet regime); draft specs in `.specify/`.
+Since then: `f_vf_glass` went on hold the same day, and the scatter work was folded
+into `f_caustic` as an addendum (`edge` mode, 2026-10-17) instead of shipping as its
+own module. `.specify/f_caustic_scatter/` still reads as standalone.

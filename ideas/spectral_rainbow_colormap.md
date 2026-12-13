@@ -1,3 +1,10 @@
+---
+theme: optics
+status: research
+checked: 2026-12-13
+summary: Closed-form scalar-to-spectrum color map that f_vf_prism lacks. Not tried; new mode or shared helper undecided.
+---
+
 # Spectral rainbow color-mapping — from GPU Gems Ch. 8 (Diffraction)
 
 Sparked by reading GPU Gems Ch. 8 ("Simulating Diffraction," Stam) against
@@ -63,7 +70,7 @@ Two different directions, worth distinguishing before doing anything:
 writing code" — worth scratch-testing the bump-function math in isolation
 first regardless of which direction it ultimately serves.
 
-## Status
+## History: status
 
 Tabled — flagged as genuinely worth pursuing (unlike the Ch 2 / Ch 5 reads,
 which were confirmed no-fits). No scratch patch yet. Revisit alongside
@@ -82,3 +89,14 @@ experiment if the rainbow-map math itself becomes interesting on its own.
   formulation before committing to Stam's exact `n=1..7` series — the
   citation practice in `gpu_gems_research.md` wants the actual source used,
   not just the one that was read first.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+A
+portable primitive from GPU Gems Ch. 8: closed-form scalar→rainbow-RGB via
+a 7-term triangular-bump sum, no LUT. Real gap in `f_vf_prism`, which only
+does 3-tap RGB channel-offset (chromatic aberration), never true spectral
+synthesis. Undecided: new `f_vf_prism` mode vs. standalone `.genexpr`
+helper.

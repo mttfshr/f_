@@ -1,7 +1,14 @@
+---
+theme: optics
+status: concept
+checked: 2026-12-13
+summary: Static and field-driven anamorphic squeeze module, moved out of f_lens scope. Unnamed, not specced or built.
+---
+
 # Idea: anamorphic vecfield displace/distort module (name TBD)
 
 _Created: 2026-07-15_
-_Status: Idea — graduated out of `f_lens` v2 scope, not yet named, not specced_
+_History: Idea — graduated out of `f_lens` v2 scope, not yet named, not specced_
 
 ---
 
@@ -129,3 +136,13 @@ not even apply — confirm when specced).
   whether this new module is meaningfully different from `f_vf_warp`
   before speccing it as a separate thing, or whether it's actually a
   mode/extension of `f_vf_warp` itself. Not checked yet.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Static + field-driven
+anamorphic squeeze module, graduated out of `f_lens` v2 scope (judged
+"already very full"). Name TBD. Field-driven half needs hemisphere-aligning
+the vecfield to the static axis before blending (axis is a line, not a
+direction) — mechanism worked out, not yet built.

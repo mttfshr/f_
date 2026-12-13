@@ -1,7 +1,14 @@
+---
+theme: optics
+status: parked
+checked: 2026-12-13
+summary: Animated analytic glass height field as a vecfield producer. On hold since 2026-10-06 because Vsynth already ships morphing sources.
+---
+
 # f_vf_glass — animated glass height field → f_vecfield
 
 _Created: 2026-10-06_
-_Status: ON HOLD (2026-10-06, Matt). Vsynth already ships smooth, morphing sources (`vs_noise_*`,
+_History: ON HOLD (2026-10-06, Matt). Vsynth already ships smooth, morphing sources (`vs_noise_*`,
 `vs_chemical_osc`, low-pass filters); revisit only if they fall short as glass. Concept — not yet built. Nothing here is tested; "measured" below means measured in the
 2026-10-06 caustic/scatter work (`ideas/optics_map.md`), "inferred" means it is reasoning._
 
@@ -153,3 +160,14 @@ Not tested: textures with hard edges or noise, other glass seeds, a fieldmap run
 
 `f_lumia.md`, `optics_map.md` (map, caustic and scatter findings), `f_vf_fieldmap` (as built),
 `f_chladni`, `f_cymascope.md`, `.specify/f_vf_glass/` (spec), `.specify/f_caustic_scatter/` (spec).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+ON HOLD (2026-10-06) — Animated analytic glass height field ->
+f_vecfield producer (mode-sum families: modes, fluted, hobnail, hex; evolve /
+drift / rotate; outlets vecfield, height, focus). Chosen 2026-10-06 as a
+separate producer so one glass feeds warp, prism, caustic and the scatter
+module together. Draft spec: `.specify/f_vf_glass/spec.md`. Untested; open
+questions include the time source and regime normalization.

@@ -1,6 +1,13 @@
+---
+theme: optics
+status: concept
+checked: 2026-12-13
+summary: Threshold-gated sparkles (star filter or discrete glitter) as one module. Nothing built or tested.
+---
+
 # f_sparkle — parametric sparkles from a brightness threshold
 
-_Created 2026-11-14. Status: ⚪ concept only, nothing built or tested. Everything
+_Created 2026-11-14. History: ⚪ concept only, nothing built or tested. Everything
 below about cost and look is inferred, not measured._
 
 ## The idea
@@ -112,3 +119,13 @@ the composition test below fails.
 2. Glitter (Cells) or star filter (Gather) as the first target?
 3. Time source for `twinkle`.
 4. Name: `f_sparkle`, or a `f_vf_` name if `follow` makes a vecfield central.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Parametric sparkles (2026-11-14): pixels over
+a luma threshold grow sparkles (cross, star, glint, burst, disc, dust); headroom over the
+threshold sets size and, in tier mode, the kind. Two engines: Gather (star filter, tap
+loop like `f_vf_glow`, ~256-tap cap) vs Cells (discrete glitter, texture bombing).
+Lean: Cells first; test threshold → `f_vf_glow` composition before building Gather.

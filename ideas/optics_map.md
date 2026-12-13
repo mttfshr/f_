@@ -1,6 +1,15 @@
+---
+theme: optics
+status: research
+checked: 2026-12-13
+summary: Light-transport map across modules, with caustic and scatter findings. Its account of f_caustic predates the scatter rewrite.
+---
+
 # Optics map — the light-transport group of f_ modules
 
-_Created: 2026-10-06._ **Status: 🔵 map / research note, not a spec. Nothing here is decided.** Built from `docs/f-reference/module-inventory.md` and the `ideas/` files, **not** from the per-module docs or live patches, so any "Have" may turn out thinner than the one-liner suggests. Check `docs/f-reference/<module>.md` before relying on one. Companion to `f_lumia.md` (the concrete effect that prompted this).
+_Update 2026-12-13 (Claude, offline, from `docs/f-reference/f_caustic.md`): `f_caustic` was since rebuilt on the scatter and its backward gather removed (2026-10-10); statements below about "the module" describe the old gather._
+
+_Created: 2026-10-06._ **History: 🔵 map / research note, not a spec. Nothing here is decided.** Built from `docs/f-reference/module-inventory.md` and the `ideas/` files, **not** from the per-module docs or live patches, so any "Have" may turn out thinner than the one-liner suggests. Check `docs/f-reference/<module>.md` before relying on one. Companion to `f_lumia.md` (the concrete effect that prompted this).
 
 ## The group as a light pipeline
 
@@ -343,3 +352,20 @@ A concept doc, or a "light transport" demo patch (one field feeding warp, causti
 ## Related
 
 `f_lumia.md`, `f_caustic.md`, `f_lens.md`, `f_lens_tiltshift_split.md`, `f_anamorph_unnamed.md`, `godray_radial_accumulation.md`, `glow_profile_and_afterimage.md`, `spectral_rainbow_colormap.md`, `f_vecfield.md`, `f_tensorfield.md`, `vector_field_math_concepts.md`, `gpu_gems_research.md`, `entrainment.md` (color-organs lineage).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Map of the light-transport concept
+across modules (medium -> dispersion -> scatter -> camera -> persistence),
+the "share one field" compounding principle, a by-phenomenon chart of
+have / compose / build / research / skip, constraints, a proposed
+research order, and the result of research item 1 (NumPy check of
+`f_caustic` vs photon-counting truth: it is the first-order term only, does
+not focus with distance, no fold lines; physical caustics at larger
+distance become overlapping translucent sheets, which needs scatter), and
+the scatter feasibility spike run in Max (GPU point scatter inside Vsynth's
+render context matches the truth, r 0.994 at 3.5 d*; one frame of lag vs
+pix chains; cost and untested items listed). Map plus findings, not a spec;
+built from the inventory, not per-module docs.

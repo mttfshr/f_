@@ -1,6 +1,13 @@
+---
+theme: optics
+status: concept
+checked: 2026-12-13
+summary: Downstream utility holding an input's overall brightness near its usual level. Not built; design and GPU findings carried over from f_wc.
+---
+
 # f_deflicker — a downstream De-flicker utility
 
-_Status: ⚪ concept only, not started. Captured 2026-10-25 (Matt: "deflicker seems like it could become a
+_History: ⚪ concept only, not started. Captured 2026-10-25 (Matt: "deflicker seems like it could become a
 generally useful downstream utility")._
 
 ## Gist
@@ -56,3 +63,12 @@ luma-only switch (luma-only avoids colour shifts on footage).
 - `f_wc` (`.specify/stable/f_wc/tasks.md` T075) — the origin and the measurements.
 - Downstream-effect philosophy (Matt, 2026-10-25): Strike / impulse and Contrast / Sharp also belong in
   separate modules, not inside generators.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Downstream utility that holds an input's overall
+brightness near its usual level (whole-frame pumping flattens, structure untouched; one De-flicker dial).
+Born in `f_wc` (then `f_formconstants`) T075 (2026-10-25), moved out as a general tool. Carries the measured GPU
+findings: `sample()` does not interpolate here, ~256-tap codeboxes break the shader translator.
