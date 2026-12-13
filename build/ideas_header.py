@@ -16,7 +16,7 @@ EMOJI = {"concept": "⚪", "research": "🔵", "building": "🟡", "built": "�
 THEMES = {"audio": "Audio modules", "vector-field": "Vector field family", "geometry": "Conformal",
           "placement": "Discrete-item", "optics": "Optics", "gpu-gems": "GPU Gems",
           "simulation": "Simulation", "build": "Build process", "utilities": "Analysis utilities",
-          "standalone": "Standalone research", "webgpgpu": "webgpgpu", "catch-all": "Scratchpad"}
+          "standalone": "Standalone research", "catch-all": "Scratchpad"}
 
 # Optional `axes:` values (ideas/axes_of_investigation.md), in the order the map lays them out.
 AXES = {"source": ["authored", "derived", "emergent"],

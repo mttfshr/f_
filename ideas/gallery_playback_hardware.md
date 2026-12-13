@@ -85,7 +85,7 @@ Windows box is already on hand (inferred).
   frame rate on its GPU (inferred, unmeasured). A Jetson or a mini PC with a real GPU
   removes most of that doubt.
 - The browser version doubles as a public, shareable version of a piece; it overlaps the
-  `## webgpgpu-inspired ideas` section of `INDEX.md` and `walkthrough_and_capture.md`.
+  webgpgpu-inspired entries in `INDEX.md` and `walkthrough_and_capture.md`.
 - Open question for a spike: can Max show or export the GLSL a `jit.gl.pix` generates
   (not verified)? If yes, porting starts from generated code rather than a rewrite.
 

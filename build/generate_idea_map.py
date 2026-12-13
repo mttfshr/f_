@@ -28,7 +28,7 @@ lines = open(f"{root}/INDEX.md").read().split("\n")
 short = {"Audio modules":"Audio","Vector field family":"Vector & tensor fields","Conformal / non-Euclidean geometry":"Geometry",
  "Discrete-item / textural placement family":"Placement & texture","Optics, lens, color":"Optics & color","GPU Gems research sweep":"GPU Gems",
  "Simulation & physics research":"Simulation","Build process, architecture & conventions":"Build & conventions","Analysis utilities":"Utilities",
- "Standalone research":"Standalone research","webgpgpu-inspired ideas":"webgpgpu-inspired & recent","Scratchpad & catch-all":"Catch-all"}
+ "Standalone research":"Standalone research","Scratchpad & catch-all":"Catch-all"}
 ST = {"🟢":"built","🟡":"mid","⚪":"concept","🔵":"research","🧰":"process","⏸":"parked","⚫":"parked"}
 entries, sec, cur = [], None, None
 for l in lines + ["## end"]:
