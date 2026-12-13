@@ -33,7 +33,8 @@ For GenExpr the uniform source should be the sin-hash seeded by a per-frame valu
 (`noise()` is a silent failure). Check before relying on it: sin-hash uniforms can
 show lattice correlations on large grids, so histogram-check the result on the real
 sample grid, and check temporal decorrelation between frames. One example
-(`WC_Example_11_acid_trip`) already builds Box-Muller from a hash. A small shared
+(`WC_Example_11_acid_trip`) already runs Box-Muller on a noise texture that the GPU RNG
+helper updates every step. A small shared
 noise helper (or a tiny `f_rng` module) would also serve `f_ca.md`; eight separate
 drafts proposed a Gaussian noise utility, all the same idea.
 
@@ -54,8 +55,8 @@ mirror is bit-identical to the unadapted run.
 
 `f_wc_fft` does the inverse log-polar map inside its own render stage. `WC_Example_5`
 shows the same map as a display pass: angle `atan(z.y, z.x)` and `log(length(z))` as
-sample coordinates, scaled by 1/2 pi with wrap, plus a drift as a plain offset in angle
-and log radius. The same resample would show any texture or generator in visual-field
+sample coordinates, scaled by 1/2 pi with wrap. `WC_Example_11_acid_trip` adds a drift
+to it, a plain time offset in angle and log radius. The same resample would show any texture or generator in visual-field
 coordinates with logarithmic centre magnification. `f_droste` is a spiral-zoom display
 transform, not an honest cortex-to-retina map with a foveal policy, so there is a real
 distinction, but the overlap and the foveal singularity (the seam family in
