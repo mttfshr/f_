@@ -42,3 +42,4 @@ archive/
 
 # open-notebook export (build/export_notebook.py)
 build/notebook_out/
+/UNBLOCK_MAP.html
