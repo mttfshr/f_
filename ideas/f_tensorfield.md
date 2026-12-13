@@ -1,3 +1,10 @@
+---
+theme: vector-field
+status: building
+checked: 2026-12-13
+summary: Tensor family hub. Seven f_tf_ modules built and benched; live-feel gates and open questions remain.
+---
+
 # f_tensorfield — tensor field family hub
 
 _Created 2026-10-10; rewritten 2026-10-17 as the active working doc. Sibling to `f_vecfield.md`
@@ -298,3 +305,11 @@ commit `ef16ce4`; read one with `git show ef16ce4:ideas/<name>`.
 Specs, plans and tasks under `.specify/f_tf_*` still cite the retired docs by path as provenance
 (for example "promoted from `ideas/f_tf_triage.md`"). Their section references (section 2.1, 4.4 and
 so on) point into the old documents; use `git show` for those.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+The tensor family hub (details under Vector field family below). Seven `f_tf_` modules built and bench-verified; the open items are tier-3 live-feel gates and Q16/Q17.
+
+Tensor field family hub (sibling to `f_vecfield.md`): status of the seven built `f_tf_` modules, decisions, live open questions (Q12-Q17) and the vecfield-consumer audit. The active working doc.

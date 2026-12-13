@@ -1,6 +1,13 @@
+---
+theme: vector-field
+status: process
+checked: 2026-12-13
+summary: Convention discussion: separate gain and mix controls, and when a module earns a vecfield third outlet.
+---
+
 # Dry/wet/gain reframe + "novel field only" outlet heuristic
 
-**Status:** Captured 2026-07-11, discussion only — no pilot module chosen
+**History:** Captured 2026-07-11, discussion only — no pilot module chosen
 yet, nothing implemented. Deliberately stopped before picking a target so
 the discovery itself didn't get lost waiting on a pilot decision.
 
@@ -639,3 +646,9 @@ taking a first-glance "this looks novel" read at face value.
 - No spec/plan/ADR started for any specific module yet — this is a
   cross-cutting convention note, deliberately captured before committing
   to a pilot.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+- **dry_wet_gain_and_novel_field_outlet.md** 🧰 — Design discussion (no module chosen yet): reframe additive-layer modules (`f_vf_glow/chroma/prism/streak`, `f_caustic`) with separate `gain` (can exceed 1.0) + `mix` (0–100% crossfade) controls, vs. the true replacement-shape modules (`f_mobius/droste/lens/warp`) which already map cleanly to `mix(src, processed, wet)`. "Add a vecfield 3rd outlet" idea scoped but unresolved. The gain/mix rollout is per-module and still open in places: `f_grain` closed the question 2026-10-09 (T003); `f_vf_warp` T052 asks the same thing and was open at the 10-11 gates digest, so that precedent may answer it.

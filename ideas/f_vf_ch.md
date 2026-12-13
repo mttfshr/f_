@@ -1,6 +1,13 @@
+---
+theme: vector-field
+status: built
+checked: 2026-12-13
+summary: Blend two Fluid velocity fields by a Cahn-Hilliard phase field. Built and live-checked; two-way coupling is not built.
+---
+
 # f_vf_ch — blend two flows by an immiscible phase field
 
-**Status:** 🟢 built 2026-10-27/28 and live-checked by Matt (2026-10-28: two `f_vf_fluid` at
+**History:** 🟢 built 2026-10-27/28 and live-checked by Matt (2026-10-28: two `f_vf_fluid` at
 different viscosity "in good shape", defaults kept). Name confirmed by Matt (it began as
 `f_vf_phase`; `f_vf_emulsion` was the other candidate). Module: `src/f_vf_ch/`,
 reference `docs/f-reference/f_vf_ch.md`, helpfile `package/help/f_vf_ch.maxhelp`,
@@ -272,3 +279,9 @@ required second inlet are his. Reading: `f_vf_emulsion.md`,
 `.specify/stable/f_vf_fluid/{spec,plan}.md`, `tests/modules/fluid/fluid_mirror.py`.
 A repo search for Cahn–Hilliard, phase field, spinodal and shallow water found
 no prior mention.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Built 2026-10-28, live-checked, name confirmed.** Immiscible two-fluid phase field (Cahn–Hilliard) that **requires two upstream velocity vecfields**, one per phase, each from its own `f_vf_fluid` with its own viscosity, and blends them by φ; stage 2 adds nudge and force outlets. Separate module, not a fork. Spec and record in `.specify/stable/f_vf_ch/`, reference `docs/f-reference/f_vf_ch.md`. Cost about 3.7 ms at 1080p for this module alone (two Fluids not measured). Two-way coupling (stage 2) is not built and needs an untested cross-module feedback cycle.

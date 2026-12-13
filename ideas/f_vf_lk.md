@@ -1,7 +1,14 @@
+---
+theme: vector-field
+status: built
+checked: 2026-12-13
+summary: Vecfield from motion between frames. Built as Lucas-Kanade with confidence gating.
+---
+
 # f_vf_lk — Idea
 
 _Last updated: 2026-07-17_
-_Status: Concept — cheap frame-diff approximation tested and ruled out (structural reason, see below); real Lucas-Kanade-style optical flow is the only remaining path if this gets built, not yet specced_
+_History: Concept — cheap frame-diff approximation tested and ruled out (structural reason, see below); real Lucas-Kanade-style optical flow is the only remaining path if this gets built, not yet specced_
 
 ## What it does
 
@@ -90,3 +97,9 @@ Real Lucas-Kanade genuinely derives motion direction rather than inheriting the 
 - Whether Stage A should use current-frame-only gradients or an average of current+previous (Horn-Schunck-style averaging reduces noise, but is a refinement on top of core LK, not required for a first version).
 - No scratch test yet — this is architecture discussion only, not yet tried in Max.
 - No `definition.py` — not clear yet whether this needs a new `pix_chain` schema capability beyond what `f_vf_advect` already established, or fits within it. Worth checking once stage boundaries are more concrete.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Derive a vecfield from motion between frames. Built as Lucas-Kanade (confidence-gated, aperture-problem fill, two outlets). The note is the pre-build idea plus the record of the cheap frame-diff approximation being **tested and ruled out** (2026-07-17, structural reason: gradient-of-a-trail points the wrong way, not a tuning problem).

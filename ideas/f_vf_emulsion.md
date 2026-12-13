@@ -1,3 +1,10 @@
+---
+theme: vector-field
+status: superseded
+checked: 2026-12-13
+summary: Analysis of two materials in one flow; the build direction moved to f_vf_ch.
+---
+
 # f_vf_emulsion (working name) — two materials in one flow
 
 > **Direction changed 2026-10-27.** The build direction is now a **separate
@@ -11,7 +18,7 @@
 > immiscible behaviour, read `f_vf_ch.md` instead. The "Why a separate
 > module, not `f_vf_fluid` v2" section below is superseded.
 
-**Status:** idea only, not specced, not scheduled. Surfaced 2026-09-29 in
+**History:** idea only, not specced, not scheduled. Surfaced 2026-09-29 in
 conversation, immediately after `f_vf_fluid` reached its Phase 4 checkpoint.
 Not naming-locked. Would be a **fork of `f_vf_fluid`**, not a v2 of it — see
 "Why a separate module".
@@ -257,3 +264,9 @@ the linear blend of the decoded fields — no conversion needed):
   have to honor if exposed.
 - `ideas/named_mod_textures.md`, `.specify/plan.md` "UI density" and
   "f_util_matrix" entries — the inlet/mod-texture convention this depends on.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Surfaced 2026-09-29: two materials (oil and smoke) in one flow, sharpened to "what happens when they collide and begin to mix" as a vecfield problem rather than image compositing. Would be a **fork of `f_vf_fluid`**, not a v2: the solver's parameters live in real space (`force`, `dt`, `gain`, cheap to vary per pixel) and in the spectral stage (structural). Idea only, not specced, not named. **Direction changed 2026-10-27: now a separate module, see `f_vf_ch.md`; this file is the analysis record.**

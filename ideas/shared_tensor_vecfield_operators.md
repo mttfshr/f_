@@ -1,10 +1,17 @@
+---
+theme: vector-field
+status: parked
+checked: 2026-12-13
+summary: Analysis of one module taking a tensor or a vecfield. No decision; nothing built.
+---
+
 # Shared operators across tensor and vecfield: can one module take either?
 
 _Captured 2026-10-18 from Matt's question: could a subset of processors work on a tensor
 or a vecfield (maybe on separate inlets), e.g. the tensor sharpen or smooth, given that
 the same operators keep coming up for vecfields?_
 
-**Status:** analysis only. Nothing built, specced or run. Read for this note: README,
+**History:** analysis only. Nothing built, specced or run. Read for this note: README,
 HANDOFF, `.specify/plan.md`, `docs/f-reference/{f_tensor_type,f_vecfield_type,f_tf_smooth,
 f_tf_sharpen,f_tf_glyph}.md`, `ideas/{f_tf_research,f_vf_mix,f_vf_temporal_smooth}.md`.
 **Not read:** any codebox, `build/build_patcher.py`, `.specify/f_mobius_vecfield/spec.md`.
@@ -266,3 +273,9 @@ With two or three, option 4 may be cheaper overall; with five or six, option 1 p
 [inference, not counted against real effort.] A sensible next step is to count the
 candidates honestly before choosing, and to read how much of the label / dots / menu
 system would really need to change.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+ Analysis (2026-10-18), no decision: can one module take a tensor or a vecfield? Yes for operators that are arithmetic about a neutral (smooth, mix; the only per-kind difference is the neutral value and the unconnected-input guard), no for sharpen and other type algebra; geometric warps share the Jacobian but not the transformation law. Packed tensor (outlet 1) is not linear, so it is never a candidate. Weighs four ways to pick the kind (menu, two inlets, wire tag, shared source with two builds). Matt's answers (kind set once; a leaning, not a ranking, toward general tools) leave one module with a `kind` menu vs shared source undecided: it turns on how many modules would share, and prefix, label and dot questions are open. Vecfield twins tabled, a vecfield arrow view wanted. Nothing built or run.

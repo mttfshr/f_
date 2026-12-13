@@ -1,3 +1,10 @@
+---
+theme: vector-field
+status: superseded
+checked: 2026-12-13
+summary: Wilson-Cowan generator, first built as f_wc_fft and replaced by f_wc.
+---
+
 # f_vf_wilson_cowan (idea — built 2026-10-23 as the FFT-chain `f_wc_fft`, SUPERSEDED 2026-10-25 by `f_wc`, see `ideas/f_wc.md`; archived spec `.specify/superseded/f_wc_fft/spec.md`)
 
 _Spec decisions that supersede this file's framing: generator archetype,
@@ -87,3 +94,9 @@ question can be answered for real.
   f_vf_.
 - No spec/plan/tasks yet — pure idea capture from a video lecture, no
   further research done.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Superseded 2026-10-25** by `f_wc` (f_wc.md). Was **built 2026-10-23** as the FFT-chain `f_wc_fft`: a noise-sustained Wilson-Cowan generator (the settled Rule/ Ermentout-Cowan model, G1), one shared DFT chain for both fields, the inverse retinotopic map in the render stage, the raw-additive drive inlet making hallucination ↔ imprint a single dial (G3). Reference doc `docs/f-reference/superseded/f_wc_fft.md` (archive); the four-form-selector original pitch was pruned by the region-map finding (there are no separable stable forms).

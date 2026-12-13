@@ -1,7 +1,14 @@
+---
+theme: vector-field
+status: built
+checked: 2026-12-13
+summary: Vecfield family hub and type contract (float32, RG is XY, 0.5 is zero). Core producers and consumers are built.
+---
+
 # f_vecfield — Vector Field Family
 
 _Last updated: 2026-06-09_
-_Status: Architecture settled. Type contract in `docs/f-reference/f_vecfield_type.md`. Core producers and consumers built._
+_History: Architecture settled. Type contract in `docs/f-reference/f_vecfield_type.md`. Core producers and consumers built._
 
 ## What's built
 
@@ -47,3 +54,9 @@ Using field properties (magnitude, curl, divergence) to modulate parameters of o
 
 ### Single-pass accumulation family
 `f_vf_glow` (directional luminance halo) and `f_vf_smear` (continuous directional blur) round out the single-pass consumer family alongside f_vf_streak. See their respective ideas files.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+The family's type contract (float32, RG=XY, 0.5=zero) and roadmap hub. The roadmap sections predate most of the build-out: since then `f_vf_flow`, `f_vf_fluid`, `f_vf_repulse`, `f_vf_lk` (sources) and `f_vf_glow`, `f_vf_advect`, `f_vf_prism`, `f_vf_potential`, `f_vf_split` (consumers) joined the originals (`f_vf_vortex(_multi)`, `f_vf_fieldmap`, `f_caustic`, `f_vf_warp`, `f_vf_streak`). The README Patches table is the current module list. `f_vf_vorticity` was paused and is now shipped (README row, no ⚠; its record moved from `.specify/paused/` to `.specify/f_vf_vorticity/` 2026-11-30, Matt); `f_vf_chroma` is still paused (gate `P-vf-chroma`, ⚠ Paused in the README).

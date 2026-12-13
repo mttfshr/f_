@@ -1,3 +1,10 @@
+---
+theme: vector-field
+status: research
+checked: 2026-12-13
+summary: Formal vector and tensor field concepts, each paired with where it might apply in f_. Research notes, not specs.
+---
+
 # Vector Field Math — Concepts Worth Exploring
 
 _Created: 2026-10-10._ Prompted by a re-read of the [Wikipedia vector field
@@ -319,3 +326,9 @@ already in `ideas/`.
 - #13 is genuinely new territory alongside #9, closer in spirit to
   `f_conformal_fill.md` than to the formula-driven warpers it's compared
   against.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+ Concepts pulled from re-reads of the Wikipedia vector-field and tensor-field articles, each paired with where it might cash out in `f_`: singularity index as an explicit control (ties to Poincaré–Hopf/hairy-ball on the circular-screen domain), central fields as their own simple generator mode, Helmholtz gradient/curl decomposition, streamline vs. pathline vs. streakline as a user-facing toggle (reframes `f_vf_smear`'s LIC candidate), the Lie bracket as a zero-build composition experiment, whether UV warpers (`f_droste`/`f_mobius`/`f_poincare`) transform a piped-through vecfield correctly or just resample it (possible latent bug, cheap to check), conservative-field path-independence as a free NumPy correctness test, deliberate finite-time blow-up as a design axis, tensor fields (glyph/ellipse visualization, unoriented line fields, anisotropic structure-aware blur, photoelastic stress-fringe optics) as the next rung up from vector fields, Tissot's indicatrix as a distortion diagnostic for the UV warpers, the Jacobian determinant as adaptive anti-aliasing (possible way around `line_edge_antialiasing.md`'s GenExpr-derivatives block), the covariant derivative as a correctness warning for `f_sharmonics`/circular-screen gradient work, and authoring UV distortion from a metric tensor instead of a closed-form transform. Research notes, not specs — cross-reference before building any of them.

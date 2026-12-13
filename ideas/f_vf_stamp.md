@@ -1,6 +1,13 @@
+---
+theme: vector-field
+status: built
+checked: 2026-12-13
+summary: Gated stamp giving ink and an impulse vecfield from a texture. Built, benched and live-checked.
+---
+
 # f_vf_stamp (was `f_splat`) — a gated stamp: ink texture plus impulse vecfield
 
-**Status:** 🟢 **built 2026-11-05** (`docs/f-reference/f_vf_stamp.md`; record in `.specify/f_vf_stamp/`). This note keeps the design history; where it differs, the reference doc wins. Raised 2026-10-27 with Matt
+**History:** 🟢 **built 2026-11-05** (`docs/f-reference/f_vf_stamp.md`; record in `.specify/f_vf_stamp/`). This note keeps the design history; where it differs, the reference doc wins. Raised 2026-10-27 with Matt
 as the missing "drop of ink" piece for the ink-in-water look and for dropping
 oil into `f_vf_ch.md`. Name decided 2026-11-05 (below).
 
@@ -219,3 +226,9 @@ profile) stays recorded as the alternative; this variant makes it a source upstr
 
 Conversation with Matt, 2026-10-27, after reading the reference docs for
 `f_vf_fluid`, `f_vf_advect`, `f_vf_lbm`, `f_grain` and `f_vecfield_type`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**2026-10-27 (was `f_splat`); renamed `f_vf_stamp` 2026-11-05.** Now a gated stamping tool (texture + vecfield in). **Built 2026-11-05** (`docs/f-reference/f_vf_stamp.md`). A triggered drop: an ink blot texture plus a matching impulse vecfield, as a stateless pulse whose persistence is left to `f_vf_advect` and `f_vf_fluid`. The impulse needs curl (swirl or dipole), or `project = 1` removes it. Idea only; stateless versus held slots is open.

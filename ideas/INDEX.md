@@ -22,9 +22,7 @@ substantially move a file.
 
 ## Active right now
 
-- **[f_tensorfield.md](f_tensorfield.md)** 🟡 — The tensor family hub (details under
-  Vector field family below). Seven `f_tf_` modules built and bench-verified; the open
-  items are tier-3 live-feel gates and Q16/Q17.
+- **[f_tensorfield.md](f_tensorfield.md)** 🟡 — Tensor family hub. Seven f_tf_ modules built and benched; live-feel gates and open questions remain.
 - **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** 🟡 — De-correlating spectral-ripple stimulus for tinnitus work, shipped as f_a_ripple and f_a_decorrelate; unheard since the rebuild.
 - **[f_a_build_process.md](f_a_build_process.md)** ⚫ — Whether build_patcher.py could build audio modules. Answered by building the audio archetypes into it.
 
@@ -38,122 +36,24 @@ substantially move a file.
 
 ## Vector field family (`f_vf_*`, `f_vecfield`)
 
-- **[vector_field_math_concepts.md](vector_field_math_concepts.md)** 🔵 —
-  Concepts pulled from re-reads of the Wikipedia vector-field and tensor-field
-  articles, each paired with where it might cash out in `f_`: singularity
-  index as an explicit control (ties to Poincaré–Hopf/hairy-ball on the
-  circular-screen domain), central fields as their own simple generator mode,
-  Helmholtz gradient/curl decomposition, streamline vs. pathline vs.
-  streakline as a user-facing toggle (reframes `f_vf_smear`'s LIC candidate),
-  the Lie bracket as a zero-build composition experiment, whether UV warpers
-  (`f_droste`/`f_mobius`/`f_poincare`) transform a piped-through vecfield
-  correctly or just resample it (possible latent bug, cheap to check),
-  conservative-field path-independence as a free NumPy correctness test,
-  deliberate finite-time blow-up as a design axis, tensor fields
-  (glyph/ellipse visualization, unoriented line fields, anisotropic
-  structure-aware blur, photoelastic stress-fringe optics) as the next rung
-  up from vector fields, Tissot's indicatrix as a distortion diagnostic for
-  the UV warpers, the Jacobian determinant as adaptive anti-aliasing
-  (possible way around `line_edge_antialiasing.md`'s GenExpr-derivatives
-  block), the covariant derivative as a correctness warning for
-  `f_sharmonics`/circular-screen gradient work, and authoring UV distortion
-  from a metric tensor instead of a closed-form transform. Research notes,
-  not specs — cross-reference before building any of them.
-- **[f_vecfield.md](f_vecfield.md)** 🟢 — The family's type contract (float32,
-  RG=XY, 0.5=zero) and roadmap hub. The roadmap
-  sections predate most of the build-out: since then `f_vf_flow`, `f_vf_fluid`,
-  `f_vf_repulse`, `f_vf_lk` (sources) and `f_vf_glow`, `f_vf_advect`,
-  `f_vf_prism`, `f_vf_potential`, `f_vf_split` (consumers) joined the originals
-  (`f_vf_vortex(_multi)`, `f_vf_fieldmap`, `f_caustic`, `f_vf_warp`, `f_vf_streak`).
-  The README Patches table is the current module list. `f_vf_vorticity` was paused and is now shipped
-  (README row, no ⚠; its record moved from `.specify/paused/` to `.specify/f_vf_vorticity/` 2026-11-30, Matt); `f_vf_chroma` is still paused (gate
-  `P-vf-chroma`, ⚠ Paused in the README).
-- **[f_tensorfield.md](f_tensorfield.md)** 🟡 — Tensor field family hub (sibling to
-  `f_vecfield.md`): status of the seven built `f_tf_` modules, decisions, live open
-  questions (Q12-Q17) and the vecfield-consumer audit. The active working doc.
-- **[f_tf_backlog.md](f_tf_backlog.md)** 🟡 — The tensor family's unbuilt candidates (mix,
-  glint, jacobian, motion, hessian, authored, metric, ...) with entry conditions, v2 ideas
-  for built modules, and what chains A-D still miss.
-- **[f_tf_research.md](f_tf_research.md)** ⚪ — Stable evidence for the tensor family: the
-  tensor-native test, prior art, the jit.fx platform audit, kuwahara, and GPU/decode facts
-  from the builds.
-- **[shared_tensor_vecfield_operators.md](shared_tensor_vecfield_operators.md)** 🔵 —
-  Analysis (2026-10-18), no decision: can one module take a tensor or a vecfield? Yes for
-  operators that are arithmetic about a neutral (smooth, mix; the only per-kind difference
-  is the neutral value and the unconnected-input guard), no for sharpen and other type
-  algebra; geometric warps share the Jacobian but not the transformation law. Packed
-  tensor (outlet 1) is not linear, so it is never a candidate. Weighs four ways to pick
-  the kind (menu, two inlets, wire tag, shared source with two builds). Matt's answers
-  (kind set once; a leaning, not a ranking, toward general tools) leave one module with a
-  `kind` menu vs shared source undecided: it turns on how many modules would share, and
-  prefix, label and dot questions are open. Vecfield twins tabled, a vecfield
-  arrow view wanted. Nothing built or run.
-- **[f_vf_seeds.md](f_vf_seeds.md)** 🟢 — Built. Discrete-item generator: marks at
-  hash-stable seed points, oriented by an incoming vecfield (wind-barb/ink
-  look). Reference implementation for the discrete-item family's inlet
-  architecture and "identity coordinate" output. Evolution 3 (color-driving
-  texture, which absorbed `f_dither_grain`) shipped; the idea note is the
-  original capture.
-- **[f_vf_mix.md](f_vf_mix.md)** ⚪ — Infrastructure: blend two vecfields
-  (additive / crossfade) before a consumer. Not built; build when a real
-  chain needs it.
-- **[f_vf_channelmap.md](f_vf_channelmap.md)** ⚪ — Reinterpret any two
-  texture channels directly as vecfield XY (no gradient math) — inverse of
-  `f_vf_split`. Supersedes and absorbs the deleted `f_vf_normal.md`.
-- **[f_vf_lk.md](f_vf_lk.md)** 🟢 — Derive a vecfield from
-  motion between frames. Built as Lucas-Kanade (confidence-gated, aperture-problem
-  fill, two outlets). The note is the pre-build idea plus the record of the cheap
-  frame-diff approximation being **tested and ruled out** (2026-07-17, structural
-  reason: gradient-of-a-trail points the wrong way, not a tuning problem).
-- **[f_vf_smear.md](f_vf_smear.md)** ⚪ — True continuous streamline blur
-  (fixes the visible discrete-sample banding in `f_vf_streak` at long
-  lengths). LIC single-pass or multipass-iterative; LIC flagged as the
-  cheaper first prototype.
-- **[f_vf_temporal_smooth.md](f_vf_temporal_smooth.md)** ⚪ — Parked:
-  frame-to-frame inertia/lag applied to any vecfield (one-pole lowpass, but
-  per-vector). Deliberately spun out of `f_vf_advect` rather than becoming its
-  3rd outlet. (Its tensor-side sibling `f_tf_smooth` is built.)
-- **[f_vf_emulsion.md](f_vf_emulsion.md)** ⚪ — Surfaced 2026-09-29: two materials
-  (oil and smoke) in one flow, sharpened to "what happens when they collide and
-  begin to mix" as a vecfield problem rather than image compositing. Would be a
-  **fork of `f_vf_fluid`**, not a v2: the solver's parameters live in real space
-  (`force`, `dt`, `gain`, cheap to vary per pixel) and in the spectral stage
-  (structural). Idea only, not specced, not named. **Direction changed
-  2026-10-27: now a separate module, see `f_vf_ch.md`; this file is the
-  analysis record.**
-- **[f_vf_ch.md](f_vf_ch.md)** 🟢 — **Built 2026-10-28, live-checked, name confirmed.** Immiscible
-  two-fluid phase field (Cahn–Hilliard) that **requires two upstream velocity
-  vecfields**, one per phase, each from its own `f_vf_fluid` with its own
-  viscosity, and blends them by φ; stage 2 adds nudge and force outlets.
-  Separate module, not a fork. Spec and record in
-  `.specify/stable/f_vf_ch/`, reference `docs/f-reference/f_vf_ch.md`. Cost about
-  3.7 ms at 1080p for this module alone (two Fluids not measured). Two-way coupling
-  (stage 2) is not built and needs an untested cross-module feedback cycle.
-- **[f_vf_stamp.md](f_vf_stamp.md)** 🟢 — **2026-10-27 (was `f_splat`); renamed `f_vf_stamp` 2026-11-05.** Now a gated stamping tool (texture + vecfield in). **Built 2026-11-05** (`docs/f-reference/f_vf_stamp.md`). A triggered drop:
-  an ink blot texture plus a matching impulse vecfield, as a stateless pulse
-  whose persistence is left to `f_vf_advect` and `f_vf_fluid`. The impulse needs
-  curl (swirl or dipole), or `project = 1` removes it. Idea only; stateless
-  versus held slots is open.
-- **[f_vf_wilson_cowan.md](f_vf_wilson_cowan.md)** ⚫ — **Superseded 2026-10-25** by `f_wc` ([f_wc.md](f_wc.md)).
-  Was **built 2026-10-23** as the FFT-chain `f_wc_fft`: a noise-sustained Wilson-Cowan generator (the settled Rule/
-  Ermentout-Cowan model, G1), one shared DFT chain for both fields, the inverse
-  retinotopic map in the render stage, the raw-additive drive inlet making
-  hallucination ↔ imprint a single dial (G3). Reference doc
-  `docs/f-reference/superseded/f_wc_fft.md` (archive); the four-form-selector original pitch was pruned by the
-  region-map finding (there are no separable stable forms).
-- **[f_weave_orientation_blend.md](f_weave_orientation_blend.md)** ⚫ — **RESOLVED
-  2026-10-13 (ship both), then SUPERSEDED 2026-11-01: the vecfield inlet, `field_amount`
-  and `fix_blend` were removed from `f_weave`** (`G-weave-scope` Q1). Kept as the record
-  of the A/B (vector-add + renormalize against a true `atan2` angular blend).
-- **[dry_wet_gain_and_novel_field_outlet.md](dry_wet_gain_and_novel_field_outlet.md)**
-  🧰 — Design discussion (no module chosen yet): reframe additive-layer
-  modules (`f_vf_glow/chroma/prism/streak`, `f_caustic`) with separate `gain`
-  (can exceed 1.0) + `mix` (0–100% crossfade) controls, vs. the true
-  replacement-shape modules (`f_mobius/droste/lens/warp`) which already map
-  cleanly to `mix(src, processed, wet)`. "Add a vecfield 3rd outlet" idea
-  scoped but unresolved. The gain/mix rollout is per-module and still open in
-  places: `f_grain` closed the question 2026-10-09 (T003); `f_vf_warp` T052 asks the
-  same thing and was open at the 10-11 gates digest, so that precedent may answer it.
+- **[vector_field_math_concepts.md](vector_field_math_concepts.md)** 🔵 — Formal vector and tensor field concepts, each paired with where it might apply in f_. Research notes, not specs.
+- **[f_vecfield.md](f_vecfield.md)** 🟢 — Vecfield family hub and type contract (float32, RG is XY, 0.5 is zero). Core producers and consumers are built.
+- **[f_tensorfield.md](f_tensorfield.md)** 🟡 — Tensor family hub. Seven f_tf_ modules built and benched; live-feel gates and open questions remain.
+- **[f_tf_backlog.md](f_tf_backlog.md)** ⚪ — Tensor family candidates that are not built, each with its entry condition.
+- **[f_tf_research.md](f_tf_research.md)** 🔵 — Evidence base for the tensor family: tensor-native test, prior art, platform audit and GPU decode facts.
+- **[shared_tensor_vecfield_operators.md](shared_tensor_vecfield_operators.md)** ⏸ — Analysis of one module taking a tensor or a vecfield. No decision; nothing built.
+- **[f_vf_seeds.md](f_vf_seeds.md)** 🟢 — Discrete marks at stable seed points, oriented by a vecfield. Built as f_vf_seeds.
+- **[f_vf_mix.md](f_vf_mix.md)** ⏸ — Blend two vecfields before a consumer. Tabled until a real chain needs it.
+- **[f_vf_channelmap.md](f_vf_channelmap.md)** ⚪ — Reinterpret any two texture channels directly as vecfield XY, the inverse of f_vf_split.
+- **[f_vf_lk.md](f_vf_lk.md)** 🟢 — Vecfield from motion between frames. Built as Lucas-Kanade with confidence gating.
+- **[f_vf_smear.md](f_vf_smear.md)** ⚪ — Continuous streamline blur to remove the sample banding of f_vf_streak; LIC is the cheaper first prototype.
+- **[f_vf_temporal_smooth.md](f_vf_temporal_smooth.md)** ⏸ — Frame-to-frame inertia for any vecfield. Parked, not started.
+- **[f_vf_emulsion.md](f_vf_emulsion.md)** ⚫ — Analysis of two materials in one flow; the build direction moved to f_vf_ch.
+- **[f_vf_ch.md](f_vf_ch.md)** 🟢 — Blend two Fluid velocity fields by a Cahn-Hilliard phase field. Built and live-checked; two-way coupling is not built.
+- **[f_vf_stamp.md](f_vf_stamp.md)** 🟢 — Gated stamp giving ink and an impulse vecfield from a texture. Built, benched and live-checked.
+- **[f_vf_wilson_cowan.md](f_vf_wilson_cowan.md)** ⚫ — Wilson-Cowan generator, first built as f_wc_fft and replaced by f_wc.
+- **[f_weave_orientation_blend.md](f_weave_orientation_blend.md)** ⚫ — How f_weave should blend orientation from a vecfield. Resolved, then the vecfield inlet was removed.
+- **[dry_wet_gain_and_novel_field_outlet.md](dry_wet_gain_and_novel_field_outlet.md)** 🧰 — Convention discussion: separate gain and mix controls, and when a module earns a vecfield third outlet.
 
 ## Conformal / non-Euclidean geometry
 

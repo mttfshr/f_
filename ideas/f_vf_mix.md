@@ -1,7 +1,14 @@
+---
+theme: vector-field
+status: parked
+checked: 2026-12-13
+summary: Blend two vecfields before a consumer. Tabled until a real chain needs it.
+---
+
 # f_vf_mix — Idea
 
 _Last updated: 2026-06-16_
-_Status: Concept — not yet built_
+_History: Concept — not yet built_
 
 ## What it does
 
@@ -48,3 +55,9 @@ Whether `mix` should be a scalar param, a texture inlet, or both. Texture-driven
 - Output must remain float32 RG to stay in the f_vecfield contract
 - Additive combination may need normalization or clamping to keep output in [0,1] range — need to decide whether to normalize or clip
 - This is infrastructure, not a visual generator — build when a specific signal chain need is felt in performance rather than speculatively
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Infrastructure: blend two vecfields (additive / crossfade) before a consumer. Not built; build when a real chain needs it.

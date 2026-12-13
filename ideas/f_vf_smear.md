@@ -1,6 +1,13 @@
+---
+theme: vector-field
+status: concept
+checked: 2026-12-13
+summary: Continuous streamline blur to remove the sample banding of f_vf_streak; LIC is the cheaper first prototype.
+---
+
 # f_vf_smear
 
-_Status: Idea — single-pass version limited; full realization requires multipass. Last updated: 2026-06-09._
+_History: Idea — single-pass version limited; full realization requires multipass. Last updated: 2026-06-09._
 
 ## Concept
 
@@ -24,3 +31,9 @@ True spatially-continuous directional blur along field streamlines — the effec
 - LIC prototype is the right first step — may be sufficient without multipass complexity
 - Multipass architecture needs a dedicated design session on Max feedback mechanisms before speccing
 - Study Vsynth's own feedback patterns before designing architecture
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+True continuous streamline blur (fixes the visible discrete-sample banding in `f_vf_streak` at long lengths). LIC single-pass or multipass-iterative; LIC flagged as the cheaper first prototype.

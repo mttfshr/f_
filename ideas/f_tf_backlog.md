@@ -1,3 +1,10 @@
+---
+theme: vector-field
+status: concept
+checked: 2026-12-13
+summary: Tensor family candidates that are not built, each with its entry condition.
+---
+
 # f_tf_backlog — tensor-family candidates that are not built
 
 _Consolidated 2026-10-17 from the triage, the build brief and the expressive-consumers research
@@ -173,3 +180,9 @@ ellipse to circle), `f_lens` (predicted always circles). Also feeds adaptive ant
 | B, tensor engraving | `tensormap <-mix-> authored`, then `smooth -> hatch` | `f_tf_mix`, `f_tf_authored` (hatch and glyph exist; glyph is the lighter stand-in) |
 | C, flow structure | `f_vf_fluid -> jacobian -> smooth -> aniso_blur` / `glint` | `f_tf_jacobian`; `glint` optional. Lowest priority, most novel output |
 | D, motion instrument | `f_vf_lk -> motion -> smooth -> hatch` | `f_tf_motion`. Camera-driven by how the scene moves, not what it looks like |
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+The tensor family's unbuilt candidates (mix, glint, jacobian, motion, hessian, authored, metric, ...) with entry conditions, v2 ideas for built modules, and what chains A-D still miss.

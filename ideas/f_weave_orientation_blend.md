@@ -1,10 +1,17 @@
+---
+theme: vector-field
+status: superseded
+checked: 2026-12-13
+summary: How f_weave should blend orientation from a vecfield. Resolved, then the vecfield inlet was removed.
+---
+
 # f_weave — orientation response to vecfield input
 
 ## SUPERSEDED 2026-11-01 (Matt): the vecfield inlet, `field_amount` and `fix_blend` were removed
 
 Commit `0834559` (`G-weave-scope` Q1, `ideas/f_weave_scope_questions.md`). The vecfield only rotated coordinates a connected scalar replaces, so it did nothing when the scalar inlets were in use; a field warp is `f_vf_warp` downstream. This file is kept as the record of the A/B and its result; nothing below describes the current module.
 
-## Status: RESOLVED 2026-10-13 (Matt), since superseded (above)
+## History: status: RESOLVED 2026-10-13 (Matt), since superseded (above)
 
 Decision, after the live scratch-patch A/B (`scratch/experiments/f_weave_orientation_ab/`):
 **not a one-time pick between Fix A and Fix B — ship both, as live dials.**
@@ -88,3 +95,11 @@ This is a separate axis from the already-open orientation A/B naming
 question elsewhere and from the sketchy/uncertainty perturbation idea
 (`ideas/sketchy_uncertainty_perturbation.md`) — not a resolution to either,
 a third independent thread.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**RESOLVED 2026-10-13 (ship both), then SUPERSEDED 2026-11-01: the vecfield inlet, `field_amount` and `fix_blend` were removed from `f_weave`** (`G-weave-scope` Q1). Kept as the record of the A/B (vector-add + renormalize against a true `atan2` angular blend).
+
+— see Vector field family above (cross-listed; resolved 2026-10-13).

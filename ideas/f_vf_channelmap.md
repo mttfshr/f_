@@ -1,6 +1,13 @@
+---
+theme: vector-field
+status: concept
+checked: 2026-12-13
+summary: Reinterpret any two texture channels directly as vecfield XY, the inverse of f_vf_split.
+---
+
 # f_vf_channelmap (working name) — direct channel-to-vecfield reinterpretation
 
-**Status:** idea only, not specced, not scheduled. Surfaced 2026-07-17
+**History:** idea only, not specced, not scheduled. Surfaced 2026-07-17
 mid-session while scratch-testing the frame-diff → `f_vf_fieldmap`
 approach for `f_vf_lk`. Not naming-locked.
 
@@ -115,3 +122,9 @@ that problem.
   scratch-test path for optical flow; `f_vf_channelmap` is a separate,
   more general utility that happened to surface from the same
   conversation.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Reinterpret any two texture channels directly as vecfield XY (no gradient math) — inverse of `f_vf_split`. Supersedes and absorbs the deleted `f_vf_normal.md`.
