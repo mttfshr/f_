@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: built
+checked: 2026-12-13
+summary: Spectral wave, resonator and plate field, built as f_wave_field and looked at live; the f_cymascope audio front end is not started.
+axes: derived, matter, field
+---
+
 # f_wave_field — wave and oscillator fields (working name `f_wave`)
 
-_Status: 🟡 specced 2026-10-23 as `.specify/f_wave_field/spec.md` (working name `f_wave_field`). Drafted from the
+_History: 🟡 specced 2026-10-23 as `.specify/f_wave_field/spec.md` (working name `f_wave_field`). Drafted from the
 webgpgpu mining run (`webgpgpu-ideas-1`). Not tried in Max._
 
 **The spec settled the open question below in favour of the spectral solver** (the `f_ks` / `f_wc_fft` chain, exact per-bin step) and generalised
@@ -91,3 +99,11 @@ webgpgpu (michaelerule/webgpgpu) at 5997061, omp run `webgpgpu-ideas-1`,
 solver) and the Laplacian helper in `SUGGESTIONS.md`. Each was checked by a
 verifier against the shader files and the f_ inventory; I spot-checked the wave
 constants. Nobody has judged whether the result looks good.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Built 2026-10-25, redesigned 2026-11-04 (specced 2026-10-23)** (`.specify/f_wave_field/`): spectral wave,
+resonator and plate field with general dispersion, force inlet, point exciter and gradient vecfield. The
+solver core `f_cymascope.md` calls for.

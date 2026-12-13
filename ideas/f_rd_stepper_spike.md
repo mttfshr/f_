@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: research
+checked: 2026-12-13
+summary: Spike plan: can a real-space explicit PDE stepper run in a pix chain at 256 squared? Gates the Gray-Scott, excitable and Turing notes. Not run.
+axes: emergent, matter, field
+---
+
 # f_rd_stepper_spike — can a real-space explicit PDE stepper run in a pix chain?
 
-_Status: 🔵 spike plan, not run. Captured 2026-11-28 (Claude offline, docs only). It gates `f_gs`,
+_History: 🔵 spike plan, not run. Captured 2026-11-28 (Claude offline, docs only). It gates `f_gs`,
 `f_excitable`, `f_turing` and (loosely) `f_perona`. Numbers below are **derived** from VisualPDE preset
 constants, not measured. No spike has been run, no Max bench taken._
 
@@ -51,3 +59,10 @@ spectral candidate (`f_swift`). Say so in `.specify/gates.md`.
 ## Gate
 
 `P-pattern-gen`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Spike plan: can a real-space explicit PDE stepper run
+in a pix chain at 256²? Gates the Gray-Scott, excitable and Turing notes; stop rule 4 ms. Not run. 2026-11-28.

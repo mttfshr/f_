@@ -1,3 +1,11 @@
+---
+theme: simulation
+status: built
+checked: 2026-12-13
+summary: Render-resolution Wilson-Cowan labyrinth, built as f_wc and live-checked; replaced f_wc_fft. GPLv3 port, long-term license route undecided.
+axes: emergent, percept, field
+---
+
 # f_wc — render-resolution Wilson-Cowan labyrinth (formerly f_formconstants; replaces f_wc_fft)
 
 _Built 2026-10-24/25 (`.specify/stable/f_wc/`). On 2026-10-25 it was renamed from `f_formconstants` to `f_wc` and REPLACED the FFT-chain `f_wc_fft` (archived at `.specify/superseded/f_wc_fft/`); the history below describes it as a sibling and is kept as written. Specced 2026-10-24. Origin: the f_wc_fft pixelation
@@ -63,3 +71,13 @@ enc                f_wc_fft's retinotopic bare-log map stage, adapted (r_soft
   contour-position quantization at 256² → the failed SSAA attempts; the failed
   offsets were quarter-SCREEN-pixels against a ~7-screen-px/texel artifact —
   structurally unable to help.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Built 2026-10-24/25** (formerly `f_formconstants`; renamed 2026-10-25;
+`.specify/stable/f_wc/`): render-resolution Wilson-Cowan labyrinth, a faithful port of the WC_Example_10 pipeline
+(fixed 1024² solver, separable-Gaussian coupling, bare log-polar map). **Replaces** the FFT-chain `f_wc_fft`;
+born from that module's pixelation post-mortem (their smoothness is structural, not AA). Soak and final
+control-set approval pending.

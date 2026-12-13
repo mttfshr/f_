@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: research
+checked: 2026-12-13
+summary: Survey from memory of phenomena f_ could emulate beyond f_ks: waves, fluids, growth, defects, criticality, morphogenesis, chaotic circuits. Nothing looked up.
+axes: n/a
+---
+
 # Phenomena survey: what else could f_ emulate or model?
 
-_Status: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) from a
+_History: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) from a
 conversation with Matt that began with `f_ks` being a favorite for demo patches. Every
 item is **from memory**: nothing here was looked up, prototyped or tried in Max, and
 overlap with f_ was checked only against `docs/f-reference/module-inventory.md` as read
@@ -156,3 +164,12 @@ installed Jitter Tools files, not a run in Max. By that read:
 - Everything above is from memory; look up the equations or phenomena before specifying.
 - No gates row was touched (grepped `.specify/gates.md` earlier in the session for `f_ks`,
   ceyron and `f_ca`; nothing for these ideas).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Survey of other phenomena f_ could emulate or
+model beyond `f_ks` (waves and interference, fluids, growth, defects and coarsening, criticality,
+morphogenesis, chaotic circuits), with the analog-video-to-dynamical-systems framing. All from
+memory, 2026-11-27.

@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: built
+checked: 2026-12-13
+summary: Active-nematic tensor source, built as f_nematic with the flow solver and looked at live; extreme-dial bench, dial-feel and some consumer looks still unticked.
+axes: emergent, matter, field
+---
+
 # f_nematic: an oriented-texture generator that outputs a tensor (working name)
 
-_Status: 🟡 level A built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_nematic/tasks.md`). Written as: ⚪ concept; NumPy spike run 2026-11-27, see "Spike result" below (levels B and C simulated, tensor emission checked in math, nothing in Max). Captured 2026-11-27 (Claude offline, docs only), from a
+_History: 🟡 level A built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_nematic/tasks.md`). Written as: ⚪ concept; NumPy spike run 2026-11-27, see "Spike result" below (levels B and C simulated, tensor emission checked in math, nothing in Max). Captured 2026-11-27 (Claude offline, docs only), from a
 conversation with Matt about a new generator near `f_ks` that makes good demo input for
 other modules. Not specced, not prototyped, not tried in Max. Physics is **[memory]**
 (not looked up); how it would fit f_ is **[inferred]** from the docs read this session:
@@ -233,3 +241,12 @@ Level A was not tested (it is analytic). The extensile/contractile naming was no
 [f_cgl.md](f_cgl.md), [f_solver_outlets.md](f_solver_outlets.md),
 [f_tf_backlog.md](f_tf_backlog.md), [f_tensorfield.md](f_tensorfield.md),
 [optics_map.md](optics_map.md), `docs/f-reference/f_tensor_type.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Level A built as `f_nematic` (2026-11-27), benched, not closed** (`.specify/f_nematic/`; ⚠ Unverified; open: Matt's live look at outlet 1 in the tensor consumers; level C not built). Oriented-texture generator that outputs a tensor: a nematic
+liquid-crystal field with ±1/2 defects, three levels (kinematic defect field, relaxational Q-tensor,
+active nematic with flow), schlieren look. The first emergent tensor source (the `f_tf_backlog`
+producers are all derived or authored). Captured 2026-11-27.

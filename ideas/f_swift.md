@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: concept
+checked: 2026-12-13
+summary: Swift-Hohenberg generator for stripes, hexagons and localized patches, maybe a mode of f_ks. Not built.
+axes: emergent, matter, field
+---
+
 # f_swift — Swift-Hohenberg generator (working name)
 
-_Status: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
+_History: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
 Equation forms are **observed** in VisualPDE's `presets.js`; the reuse of the `f_ks` and `f_cgl` machinery
 is **inferred**. Nothing tried, specced or benched. Priority 2 in the survey, the cheapest to build._
 
@@ -66,3 +74,10 @@ not a new solver class. This was not checked against `src/f_ks/` or `src/f_cgl/`
 ## Gate
 
 `P-pattern-gen`. Menu home: PDE (`G-menu`).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Swift-Hohenberg generator: stripes, hexagons, localized patches; spectral,
+likely reuses the `f_ks` and `f_cgl` stepper; maybe a mode of `f_ks`. 2026-11-28.

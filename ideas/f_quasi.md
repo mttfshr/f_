@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: built
+checked: 2026-12-13
+summary: Shepard-zoom quasicrystal generator with a gradient outlet, built as f_quasi and live-checked; the Relief and Slope-hue looks were not built.
+axes: authored, signal-generate, field
+---
+
 # f_quasi — Shepard-zoom quasicrystal generator with gradient outlet (working name)
 
-_Status: 🟢 SHIPPED 2026-10-26 as `f_quasi` (reference: `docs/f-reference/f_quasi.md`; specced 2026-10-23 as `.specify/stable/f_quasi/spec.md`). Drafted from the
+_History: 🟢 SHIPPED 2026-10-26 as `f_quasi` (reference: `docs/f-reference/f_quasi.md`; specced 2026-10-23 as `.specify/stable/f_quasi/spec.md`). Drafted from the
 webgpgpu mining run (`webgpgpu-ideas-1`). The Relief and Slope-hue looks (modes 1 and 2 below) were NOT built: Phase 2 of its tasks._
 
 **Corrections found when the spec read the source shaders (the spec is authoritative):** the zoom wrap is
@@ -92,3 +100,10 @@ webgpgpu at 5997061, omp run `webgpgpu-ideas-1`, 2026-10-23. Source drafts in
 `f_omp_runs/webgpgpu-ideas-1/ideas_draft/`: 42, 07, 08, 09. Verified by subagents
 against the example files and the f_ inventory; the NWAVE/NSCALE values and the
 log-Gaussian loop were checked by hand.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Shipped 2026-10-26** (`docs/f-reference/f_quasi.md`; specced 2026-10-23 in `.specify/stable/f_quasi/`): Shepard-zoom quasicrystal
+generator with an analytic gradient outlet and a patcher clock. The relief, slope-hue and contour-banding looks were not built.

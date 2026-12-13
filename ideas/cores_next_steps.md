@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: process
+checked: 2026-12-13
+summary: Five follow-ups to f_singularities: close-out, demo and count outlet done, particle layer built as f_particles, scalar-field sibling reader parked.
+axes: n/a
+---
+
 # f_singularities: what comes next (five steps, captured 2026-11-29)
 
-_Status: 🧰 followed up (reconciled 2026-12-07): items 1 to 3 done, item 4 parked (`P-cores-sibling-reader`), item 5 built as `f_particles`. Captured by Claude (offline) on 2026-11-29 from a conversation with Matt, right after `f_singularities` was committed (`919a59a`, built `3d7eb52`). Matt chose to capture all five for the next session; he has **not** picked an order. Claude's lean: 1, then 2, then 3; hold 4 and 5._
+_History: 🧰 followed up (reconciled 2026-12-07): items 1 to 3 done, item 4 parked (`P-cores-sibling-reader`), item 5 built as `f_particles`. Captured by Claude (offline) on 2026-11-29 from a conversation with Matt, right after `f_singularities` was committed (`919a59a`, built `3d7eb52`). Matt chose to capture all five for the next session; he has **not** picked an order. Claude's lean: 1, then 2, then 3; hold 4 and 5._
 
 **Read first, in a fresh session:** `CLAUDE.md`, `HANDOFF.md`, `.specify/plan.md`, `.specify/gates.md`, then this note. For the module itself: `docs/f-reference/f_singularities.md`; for why it exists: `ideas/field_object_bridge.md` and `ideas/f_defects_spike.md` (the spike keeps its historical name). Do not re-derive the evidence below.
 
@@ -79,3 +87,9 @@ Tracking defect identity across frames (a CPU stage, unmeasured); a raw-tensor i
 ## Related
 
 `ideas/field_object_bridge.md`, `ideas/f_defects_spike.md`, `.specify/stable/f_singularities/` (spec, plan, tasks and the Record), `docs/f-reference/f_singularities.md`, `.specify/plan.md`, `HANDOFF.md`, `.specify/gates.md` (`G-cores-next`, `P-cores-sibling-reader`, `P-cores-particles`).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+What follows `f_singularities` (built, committed `919a59a`): five steps captured 2026-11-29: close out, a demo, a count and event outlet, a sibling reader for scalar fields, a particle layer. Items 1 to 3 done and the particle layer built as `f_particles`; the sibling reader is parked (`P-cores-sibling-reader`). Gate `G-cores-next` tracks it.

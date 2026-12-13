@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: superseded
+checked: 2026-12-13
+summary: Retired stub for a multi-pass GLSL slab track; chained jit.gl.pix objects covered every candidate. Kept as the decision record; do not build on it.
+axes: n/a
+---
+
 # slab chain architecture (stub)
 
-Status: RETIRED 2026-10-12 — no remaining justification (see Conclusion
+History: RETIRED 2026-10-12 — no remaining justification (see Conclusion
 in "Why this exists"). Kept as the decision record.
 
 ## Why this exists
@@ -92,3 +100,14 @@ Do not promote this to .specify/f_name/{spec,plan,tasks}.md until:
    jit.gl.slab / jit.gl.pass ping-pong actually behaves as expected
    in Max 9 — see "reference reading rule" / empirical-verification
    principle before trusting any of this on paper.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**RETIRED 2026-10-12.** Was the stub for a second architectural track
+(true multi-pass GLSL slab chains). FFT fluids shipped without it
+(`f_vf_fluid`, chained pix objects), and the 2026-10-12 spikes proved
+its two remaining candidates (LBM, Kuramoto-Sivashinsky) also fit the
+ordinary pix pattern — no justification left. Kept as the decision
+record; do not build on it.

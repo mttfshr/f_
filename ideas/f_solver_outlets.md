@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: research
+checked: 2026-12-13
+summary: Design sketch: one solver handing downstream modules several faces of its state, and when an extra outlet earns its place. Not a rule.
+axes: n/a
+---
+
 # One solver, several outlets: a design note for demo-source generators
 
-_Status: 🔵 design sketch, not a spec. Captured 2026-11-27 (Claude offline, docs only), at
+_History: 🔵 design sketch, not a spec. Captured 2026-11-27 (Claude offline, docs only), at
 Matt's request, after he asked what a new module near `f_ks` could look like if its job is to
 be good demo input. Nothing built or tried in Max. Facts about `f_chladni`, `f_quasi` and
 `f_wave_field` come from `docs/f-reference/module-inventory.md` and the first 30 lines of
@@ -90,3 +98,11 @@ modules, not something to retrofit.
 [axes_of_investigation.md](axes_of_investigation.md), [f_quasi.md](f_quasi.md) (note the
 f_quasi doc is `docs/f-reference/f_quasi.md`), `docs/f-reference/f_vecfield_type.md`,
 `docs/f-reference/f_tensor_type.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Design sketch: one solver handing downstream modules
+several faces of its state (look, exact vecfield, tensor, hue, mask), when an extra outlet earns its
+place, and a per-candidate outlet list. Not a rule. 2026-11-27.

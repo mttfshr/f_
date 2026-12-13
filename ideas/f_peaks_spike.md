@@ -1,8 +1,16 @@
+---
+theme: simulation
+status: parked
+checked: 2026-12-13
+summary: Spike on reading local maxima and minima as objects: cheap detectors failed on f_vf_ch droplets. Parked by Matt (P-cores-sibling-reader).
+axes: derived, matter, object
+---
+
 # f_peaks_spike — can local maxima and minima of a scalar field be read out as clean objects?
 
 _Working name `f_peaks` (plain words on purpose: `f_singularities` showed that physics words read as jargon in a video menu). The name is Matt's call (gate D1 below)._
 
-_Status: 🟡 tier 1 (NumPy) run 2026-11-29, result section below: stop rule 2 triggered on `f_vf_ch` (see "Where the stop rules stand"); decisions D1 to D6 accepted 2026-11-29; written 2026-11-29 (Claude, offline, at Matt's go: "Start item 4, write the spec"). Nothing run, nothing built. This is item 4 of `ideas/cores_next_steps.md`, parked as `P-cores-sibling-reader` in `.specify/gates.md`; Matt reopened it this session. Format follows `ideas/f_defects_spike.md`._
+_History: 🟡 tier 1 (NumPy) run 2026-11-29, result section below: stop rule 2 triggered on `f_vf_ch` (see "Where the stop rules stand"); decisions D1 to D6 accepted 2026-11-29; written 2026-11-29 (Claude, offline, at Matt's go: "Start item 4, write the spec"). Nothing run, nothing built. This is item 4 of `ideas/cores_next_steps.md`, parked as `P-cores-sibling-reader` in `.specify/gates.md`; Matt reopened it this session. Format follows `ideas/f_defects_spike.md`._
 
 ## The question
 
@@ -168,3 +176,9 @@ So the count is steady only where droplets are large and round (D2, LAB for d4 �
 ## Related
 
 [cores_next_steps.md](cores_next_steps.md), [field_object_bridge.md](field_object_bridge.md), [f_defects_spike.md](f_defects_spike.md) (the format this follows), `docs/f-reference/f_singularities.md`, `docs/f-reference/f_vf_ch.md`, `docs/f-reference/f_cgl.md`, `docs/max-reference/jit_fx.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Spike (2026-11-29; tier 1 NumPy run, stop rule 2 triggered on `f_vf_ch`; **PARKED** by Matt as `P-cores-sibling-reader`, `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`): can local maxima and minima of a scalar field (`f_vf_ch` droplets, `f_cgl` amplitude) be read out as clean objects with a stable count? Sibling of `f_singularities`; asks what a bare 3×3 test needs added (ties, prominence, blur) and whether the shared `f_singularities` stages apply.

@@ -1,10 +1,18 @@
+---
+theme: simulation
+status: research
+checked: 2026-12-13
+summary: Read of Ceyron's simulation scripts and the spikes it prompted; the fluid, Lattice Boltzmann and Kuramoto-Sivashinsky threads became f_vf_fluid, f_vf_lbm and f_ks.
+axes: n/a
+---
+
 > **Source:** github.com/Ceyron/machine-learning-and-simulation,
 > `english/simulation_scripts/` (cloned locally to
 > `/Users/matt/Github/machine-learning-and-simulation`). Reference CFD/
 > spectral-method implementations (Python/JAX/Julia) from Felix Köhler's
 > YouTube series — not GPU shader code, but the reference math/algorithm
 > is directly relevant to the `f_vf_advect`/vecfield family.
-> **Status:** first-pass notes, read but not yet discussed against
+> **History:** first-pass notes, read but not yet discussed against
 > production code in detail (no scratch patches, no architecture
 > decisions made). Flagging what's worth a real session.
 
@@ -478,3 +486,23 @@ decision. The Jacobi comparison now looks unnecessary: the FFT path is both exac
 ## Addendum (2026-09-23) — Specced as `f_vf_fluid`
 
 The FFT path is now a spec: `.specify/stable/f_vf_fluid/spec.md` (new velocity-solver module that outputs an evolving vecfield; dye left to existing consumers; 256² periodic first build; `project` 0–1 covers the rung-2 look). Decisions and open experiments are recorded there; this file remains the research background.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+First-pass read of Felix Köhler's CFD/spectral-method reference scripts.
+**FFT-based Stable Fluids thread resolved and shipped (2026-10-11 update):**
+no GL-space FFT in Jitter, but a separable-DFT alternative was verified in
+NumPy then on the GPU test bench (round trip ~5e-6 abs error, ~3ms/pass at
+512², real-time at the 128–256² target) and specced/built as `f_vf_fluid`
+— no longer open. **Both remaining threads evaluated 2026-10-12 (spike
+scripts in tests/): 2D Lattice Boltzmann (D2Q9) fits the chained-pix
+pattern — no slab track; two correctness traps and two real constraints
+(periodic+obstacle unstable at omega ~ 1.97; slow shedding at perf
+resolutions) recorded; remaining question is value vs `f_vf_repulse`, not
+architecture. Kuramoto-Sivashinsky: real-space FD dead (~2000 substeps/
+frame), but the spectral `f_vf_fluid`-shape is stable one-step-per-frame
+(dt ~ 0.076) with a mandatory k=0 mean-zeroing — cleared to spec whenever
+wanted.** **Both then fully specced 2026-10-13** (`.specify/f_ks/spec.md`,
+`.specify/stable/f_vf_lbm/spec.md`); Phase 0 GPU bench not started for either.

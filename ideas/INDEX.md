@@ -160,96 +160,36 @@ there, then the chapter-specific files for depth.
 
 ## Simulation & physics research
 
-- **[ceyron_simulation_scripts_notes.md](ceyron_simulation_scripts_notes.md)**
-  🔵 — First-pass read of Felix Köhler's CFD/spectral-method reference scripts.
-  **FFT-based Stable Fluids thread resolved and shipped (2026-10-11 update):**
-  no GL-space FFT in Jitter, but a separable-DFT alternative was verified in
-  NumPy then on the GPU test bench (round trip ~5e-6 abs error, ~3ms/pass at
-  512², real-time at the 128–256² target) and specced/built as `f_vf_fluid`
-  — no longer open. **Both remaining threads evaluated 2026-10-12 (spike
-  scripts in tests/): 2D Lattice Boltzmann (D2Q9) fits the chained-pix
-  pattern — no slab track; two correctness traps and two real constraints
-  (periodic+obstacle unstable at omega ~ 1.97; slow shedding at perf
-  resolutions) recorded; remaining question is value vs `f_vf_repulse`, not
-  architecture. Kuramoto-Sivashinsky: real-space FD dead (~2000 substeps/
-  frame), but the spectral `f_vf_fluid`-shape is stable one-step-per-frame
-  (dt ~ 0.076) with a mandatory k=0 mean-zeroing — cleared to spec whenever
-  wanted.** **Both then fully specced 2026-10-13** (`.specify/f_ks/spec.md`,
-  `.specify/stable/f_vf_lbm/spec.md`); Phase 0 GPU bench not started for either.
-- **[slab_chain_architecture.md](slab_chain_architecture.md)** 🧰 —
-  **RETIRED 2026-10-12.** Was the stub for a second architectural track
-  (true multi-pass GLSL slab chains). FFT fluids shipped without it
-  (`f_vf_fluid`, chained pix objects), and the 2026-10-12 spikes proved
-  its two remaining candidates (LBM, Kuramoto-Sivashinsky) also fit the
-  ordinary pix pattern — no justification left. Kept as the decision
-  record; do not build on it.
+- **[ceyron_simulation_scripts_notes.md](ceyron_simulation_scripts_notes.md)** 🔵 — Read of Ceyron's simulation scripts and the spikes it prompted; the fluid, Lattice Boltzmann and Kuramoto-Sivashinsky threads became f_vf_fluid, f_vf_lbm and f_ks.
+- **[slab_chain_architecture.md](slab_chain_architecture.md)** ⚫ — Retired stub for a multi-pass GLSL slab track; chained jit.gl.pix objects covered every candidate. Kept as the decision record; do not build on it.
 - **[f_vf_wilson_cowan.md](f_vf_wilson_cowan.md)** — see Vector field family
   above (cross-listed).
 - **[f_cymascope.md](f_cymascope.md)** — see Conformal geometry above
   (cross-listed).
 - **[f_lc_panel.md](f_lc_panel.md)** ⚪ — A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Not built; f_nematic takes no input.
-- **[f_wave_field.md](f_wave_field.md)** 🟡 — **Built 2026-10-25, redesigned 2026-11-04 (specced 2026-10-23)** (`.specify/f_wave_field/`): spectral wave,
-  resonator and plate field with general dispersion, force inlet, point exciter and gradient vecfield. The
-  solver core `f_cymascope.md` calls for.
-- **[f_ca.md](f_ca.md)** ⚪ — Discrete cellular automata generator with a rule menu (Life,
-  Ising, forest fire, river growth network). No automaton exists in f_ today; needs a
-  per-frame random source (the river rule does not).
-- **[f_cgl.md](f_cgl.md)** 🟡 — **Built as `f_cgl` (2026-11-27), benched, not closed** (`.specify/f_cgl/`; ⚠ Unverified in the README; open: Matt's looks, preflight Part 2, the cost target `W-cgl-cost`). Complex Ginzburg–Landau generator, the parent equation of `f_ks`:
-  spiral waves and defect turbulence that never settle, phase to hue, amplitude to luma.
-  Also parks the rest of the pattern-forming shortlist (excitable media, Gray–Scott,
-  Swift–Hohenberg). Captured 2026-11-27.
-- **[phenomena_survey.md](phenomena_survey.md)** ⚪ — Survey of other phenomena f_ could emulate or
-  model beyond `f_ks` (waves and interference, fluids, growth, defects and coarsening, criticality,
-  morphogenesis, chaotic circuits), with the analog-video-to-dynamical-systems framing. All from
-  memory, 2026-11-27.
-- **[f_nematic.md](f_nematic.md)** 🟡 — **Level A built as `f_nematic` (2026-11-27), benched, not closed** (`.specify/f_nematic/`; ⚠ Unverified; open: Matt's live look at outlet 1 in the tensor consumers; level C not built). Oriented-texture generator that outputs a tensor: a nematic
-  liquid-crystal field with ±1/2 defects, three levels (kinematic defect field, relaxational Q-tensor,
-  active nematic with flow), schlieren look. The first emergent tensor source (the `f_tf_backlog`
-  producers are all derived or authored). Captured 2026-11-27.
-- **[f_nematic_sphere.md](f_nematic_sphere.md)** ⚪ — A nematic on a sphere and the hairy-ball constraint
-  (four +1/2 defects, tetrahedral to coplanar orbits), from a read of the Doostmohammadi et al. 2018
-  review. Four routes from `f_nematic` into `f_stereo` (fake) to a spherical active solver (heavy); overlap
-  checked against `f_stereo`. Concept only, `f_nematic` left alone, 2026-11-27.
-- **[f_solver_outlets.md](f_solver_outlets.md)** 🔵 — Design sketch: one solver handing downstream modules
-  several faces of its state (look, exact vecfield, tensor, hue, mask), when an extra outlet earns its
-  place, and a per-candidate outlet list. Not a rule. 2026-11-27.
-- **[visualpde_survey.md](visualpde_survey.md)** 🔵 — Read of the VisualPDE repo (generic reaction-diffusion
-  solver, 234 presets as data): what it covers, overlap with f_, and a `PDE` menu section that would move
-  `f_ks`, `f_wc`, `f_vf_ch` and `f_wave_field`, with curated candidates (Gray-Scott, excitable, Turing
-  kinetics, Swift-Hohenberg, CGL). Offline read, 2026-11-27.
-- **[f_gs.md](f_gs.md)** ⚪ — Gray-Scott generator: spots, worms, mazes, gliders; regime menu from the Pearson
-  map, a texture-driven feed/kill map. Equations observed in VisualPDE, rest inferred. 2026-11-28.
-- **[f_swift.md](f_swift.md)** ⚪ — Swift-Hohenberg generator: stripes, hexagons, localized patches; spectral,
-  likely reuses the `f_ks` and `f_cgl` stepper; maybe a mode of `f_ks`. 2026-11-28.
-- **[f_excitable.md](f_excitable.md)** ⚪ — Excitable-media generator (FitzHugh-Nagumo and Barkley forms):
-  waves, spirals, stimulus inlet; overlaps `f_cgl` and `f_wc`. 2026-11-28.
-- **[f_turing.md](f_turing.md)** ⚪ — Turing kinetics menu (Brusselator, Gierer-Meinhardt, Schnakenberg) on the
-  `f_gs` stepper; a `Dv / Du` ratio dial. 2026-11-28.
-- **[f_rd_stepper_spike.md](f_rd_stepper_spike.md)** 🔵 — Spike plan: can a real-space explicit PDE stepper run
-  in a pix chain at 256²? Gates the Gray-Scott, excitable and Turing notes; stop rule 4 ms. Not run. 2026-11-28.
-- **[field_object_bridge.md](field_object_bridge.md)** ⚪ — Field view vs object view, organized by the
-  bridge (field → objects, objects → field, both, neither). Section A is written: reading emergent objects
-  (phase and director defects, droplets, vortices) out of `f_cgl`, `f_nematic` and kin; nothing in the
-  library does that yet. B to D are stubs. Concept only, 2026-11-28.
-- **[f_defects_spike.md](f_defects_spike.md)** 🔵 — (Became `f_cores` (renamed from `f_defects` 2026-11-29), then `f_singularities` (2026-12-05); built, stable, `.specify/stable/f_singularities/`.) Spike plan: does a winding-number defect readout beat
-  thresholding `|A|` (`f_cgl` spec D11) on `f_cgl` outlet 2? NumPy first, one pix stage second; three stop
-  rules. All run 2026-11-28: detector exact on `f_cgl` and `f_nematic` (NumPy) and on a GPU pix stage; `|A|`
-  threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done (later done: `f_singularities` was looked at live 2026-11-29, per plan.md).
-- **[f_peaks_spike.md](f_peaks_spike.md)** 🟡 — Spike (2026-11-29; tier 1 NumPy run, stop rule 2 triggered on `f_vf_ch`; **PARKED** by Matt as `P-cores-sibling-reader`, `cv.jit` has a CPU blob route, `docs/max-reference/cv_jit.md`): can local maxima and minima of a scalar field (`f_vf_ch` droplets, `f_cgl` amplitude) be read out as clean objects with a stable count? Sibling of `f_singularities`; asks what a bare 3×3 test needs added (ties, prominence, blur) and whether the shared `f_singularities` stages apply.
-- **[f_particles_spike.md](f_particles_spike.md)** 🔵 — Spike (2026-11-29; NumPy tier and GPU path run, about 1.8 ms at 262k particles; **promoted to the module `f_particles`**, built, spec in `.specify/f_particles/`, gate `P-cores-particles`): can a persistent particle layer (position state in a float32 texture, pushed by a vecfield, drawn back as a density) run in a Vsynth chain? The Chladni-sand case; asks whether `f_chladni`'s outlets can give a node-seeking velocity, whether a texture advection already does the job, what the scatter costs (`f_caustic` is 21 to 23 ms), and how Jitter's own `jit.p.*` particle objects (CPU matrices, one constant force, no field lookup) compare.
+- **[f_wave_field.md](f_wave_field.md)** 🟢 — Spectral wave, resonator and plate field, built as f_wave_field and looked at live; the f_cymascope audio front end is not started.
+- **[f_ca.md](f_ca.md)** ⚪ — Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network). Not specced or built.
+- **[f_cgl.md](f_cgl.md)** 🟢 — Complex Ginzburg-Landau generator, built as f_cgl, benched and looked at live; phase to hue, amplitude to luma, with a vecfield outlet.
+- **[phenomena_survey.md](phenomena_survey.md)** 🔵 — Survey from memory of phenomena f_ could emulate beyond f_ks: waves, fluids, growth, defects, criticality, morphogenesis, chaotic circuits. Nothing looked up.
+- **[f_nematic.md](f_nematic.md)** 🟢 — Active-nematic tensor source, built as f_nematic with the flow solver and looked at live; extreme-dial bench, dial-feel and some consumer looks still unticked.
+- **[f_nematic_sphere.md](f_nematic_sphere.md)** ⚪ — A nematic on a sphere and the four-defect hairy-ball constraint, with four routes from f_nematic and f_stereo. Nothing built or simulated.
+- **[f_solver_outlets.md](f_solver_outlets.md)** 🔵 — Design sketch: one solver handing downstream modules several faces of its state, and when an extra outlet earns its place. Not a rule.
+- **[visualpde_survey.md](visualpde_survey.md)** 🔵 — Read of the VisualPDE repo: overlap with f_, the PDE menu section (since added) and candidate reaction-diffusion modules.
+- **[f_gs.md](f_gs.md)** ⚪ — Gray-Scott generator with a regime menu and texture-driven feed and kill map. Not built; waits on the stepper spike.
+- **[f_swift.md](f_swift.md)** ⚪ — Swift-Hohenberg generator for stripes, hexagons and localized patches, maybe a mode of f_ks. Not built.
+- **[f_excitable.md](f_excitable.md)** ⚪ — Excitable-media generator (FitzHugh-Nagumo, Barkley) with a stimulus inlet; overlaps f_cgl and f_wc. Not built.
+- **[f_turing.md](f_turing.md)** ⚪ — Turing kinetics menu (Brusselator, Gierer-Meinhardt, Schnakenberg), probably on the f_gs stepper. Not built.
+- **[f_rd_stepper_spike.md](f_rd_stepper_spike.md)** 🔵 — Spike plan: can a real-space explicit PDE stepper run in a pix chain at 256 squared? Gates the Gray-Scott, excitable and Turing notes. Not run.
+- **[field_object_bridge.md](field_object_bridge.md)** ⚪ — Field view versus object view, organized by the bridge between them. Reading emergent objects is now f_singularities; objects-to-field and later sections are stubs.
+- **[f_defects_spike.md](f_defects_spike.md)** ⚫ — Spike: a winding-number readout beats thresholding amplitude in busy fields. Answered; became f_singularities, which is built and stable.
+- **[f_peaks_spike.md](f_peaks_spike.md)** ⏸ — Spike on reading local maxima and minima as objects: cheap detectors failed on f_vf_ch droplets. Parked by Matt (P-cores-sibling-reader).
+- **[f_particles_spike.md](f_particles_spike.md)** ⚫ — Spike: can a persistent particle layer run in a Vsynth chain? Yes on the GPU path; promoted to the module f_particles, which is built.
 - **[f_cgl_spike.py](f_cgl_spike.py), [f_nematic_spike.py](f_nematic_spike.py)** 🧰 — The NumPy scripts behind the 2026-11-27 spike results in `f_cgl.md` and `f_nematic.md` (parked scripts, not notes; the tested mirrors are in `tests/modules/`).
-- **[cores_next_steps.md](cores_next_steps.md)** 🧰 — What follows `f_singularities` (built, committed `919a59a`): five steps captured 2026-11-29: close out, a demo, a count and event outlet, a sibling reader for scalar fields, a particle layer. Items 1 to 3 done and the particle layer built as `f_particles`; the sibling reader is parked (`P-cores-sibling-reader`). Gate `G-cores-next` tracks it.
-- **[point_readers_downstream.md](point_readers_downstream.md)** ⚪ — Concept (2026-12-05, Claude offline, nothing run): what a point-reader like `f_singularities` can emit (marks, field, scalar, event, list, tracks) and ten ways to use it downstream; the first concrete case is cores to a force field with controllable curl and convergence (`f_singularities` out1 to a blur to `f_vf_fieldmap` `rotate`, a chain of existing modules to check), with a NumPy spike plan T1.1 to T1.5; shared traits across readers; boids as the objects-first case via the same density-to-force chain. Touches `G-cores-next`.
-- **[f_wc_from_webgpgpu.md](f_wc_from_webgpgpu.md)** ⚪ — Four pieces for the (now archived) `f_wc_fft` from
-  Rule's Wilson-Cowan pages: known-answer reference, Gaussian noise drive, habituation
-  dials, retinotopic stage as a shared piece.
-- **[f_wc.md](f_wc.md)** 🟢 — **Built 2026-10-24/25** (formerly `f_formconstants`; renamed 2026-10-25;
-  `.specify/stable/f_wc/`): render-resolution Wilson-Cowan labyrinth, a faithful port of the WC_Example_10 pipeline
-  (fixed 1024² solver, separable-Gaussian coupling, bare log-polar map). **Replaces** the FFT-chain `f_wc_fft`;
-  born from that module's pixelation post-mortem (their smoothness is structural, not AA). Soak and final
-  control-set approval pending.
-- **[f_quasi.md](f_quasi.md)** 🟢 — **Shipped 2026-10-26** (`docs/f-reference/f_quasi.md`; specced 2026-10-23 in `.specify/stable/f_quasi/`): Shepard-zoom quasicrystal
-  generator with an analytic gradient outlet and a patcher clock. The relief, slope-hue and contour-banding looks were not built.
+- **[cores_next_steps.md](cores_next_steps.md)** 🧰 — Five follow-ups to f_singularities: close-out, demo and count outlet done, particle layer built as f_particles, scalar-field sibling reader parked.
+- **[point_readers_downstream.md](point_readers_downstream.md)** ⚪ — What a point reader like f_singularities can emit and ten downstream uses; first case is cores to a controllable force field. Nothing run.
+- **[f_wc_from_webgpgpu.md](f_wc_from_webgpgpu.md)** ⚫ — Four webgpgpu pieces for f_wc_fft: habituation and two tests landed before f_wc replaced that module; reference fixture and shared pieces never built.
+- **[f_wc.md](f_wc.md)** 🟢 — Render-resolution Wilson-Cowan labyrinth, built as f_wc and live-checked; replaced f_wc_fft. GPLv3 port, long-term license route undecided.
+- **[f_quasi.md](f_quasi.md)** 🟢 — Shepard-zoom quasicrystal generator with a gradient outlet, built as f_quasi and live-checked; the Relief and Slope-hue looks were not built.
 
 Many of these came from michaelerule/webgpgpu. Eight themes mined from michaelerule/webgpgpu by the omp run `webgpgpu-ideas-1` (drafts and report in `f_omp_runs/webgpgpu-ideas-1/`), each checked by a verifier against the shader files and the f_ inventory, none tried in Max. Working names are placeholders.
 

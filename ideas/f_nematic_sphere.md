@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: concept
+checked: 2026-12-13
+summary: A nematic on a sphere and the four-defect hairy-ball constraint, with four routes from f_nematic and f_stereo. Nothing built or simulated.
+axes: emergent, matter, field
+---
+
 # f_nematic_sphere: a nematic on a sphere, and the hairy-ball constraint (concept)
 
-_Status: ⚪ concept only, 2026-11-27 (Claude offline, docs only). Nothing built, simulated or tried in
+_History: ⚪ concept only, 2026-11-27 (Claude offline, docs only). Nothing built, simulated or tried in
 Max. Matt asked for this note and said f_nematic itself is to be left alone; this does not reopen
 `.specify/f_nematic/`. Names are placeholders._
 
@@ -90,3 +98,12 @@ Max work.
 [f_nematic.md](f_nematic.md), [f_solver_outlets.md](f_solver_outlets.md), [f_cgl.md](f_cgl.md),
 [f_tensorfield.md](f_tensorfield.md), [phenomena_survey.md](phenomena_survey.md),
 `docs/f-reference/f_stereo.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+A nematic on a sphere and the hairy-ball constraint
+(four +1/2 defects, tetrahedral to coplanar orbits), from a read of the Doostmohammadi et al. 2018
+review. Four routes from `f_nematic` into `f_stereo` (fake) to a spherical active solver (heavy); overlap
+checked against `f_stereo`. Concept only, `f_nematic` left alone, 2026-11-27.

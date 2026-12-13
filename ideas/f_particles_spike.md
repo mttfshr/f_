@@ -1,10 +1,18 @@
+---
+theme: simulation
+status: superseded
+checked: 2026-12-13
+summary: Spike: can a persistent particle layer run in a Vsynth chain? Yes on the GPU path; promoted to the module f_particles, which is built.
+axes: emergent, matter, object
+---
+
 # f_particles_spike — can a persistent particle layer, pushed by a vecfield and drawn back as a density, run in a Vsynth chain?
 
 _Promoted to a module spec 2026-11-29 (Matt: "Spec the module"): `.specify/f_particles/spec.md`, `plan.md`, `tasks.md`._
 
 _Working name `f_particles` (plain words; the name is Matt's call, gate D1 below)._
 
-_Status: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, **tier 1 (NumPy) run 2026-11-29: no stop rule triggered; tier 2: T2.1 and T2.2 run live, GPU path fits the 4 ms budget at 262k particles (about 1.8 ms), T2.3 not run**; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
+_History: 🔵 spike plan, decisions D1 to D7 accepted 2026-11-29, **tier 1 (NumPy) run 2026-11-29: no stop rule triggered; tier 2: T2.1 and T2.2 run live, GPU path fits the 4 ms budget at 262k particles (about 1.8 ms), T2.3 not run**; written 2026-11-29 (Claude, offline, at Matt's go: "Item 5, write the spec"). Nothing run, nothing built. This is item 5 of `ideas/cores_next_steps.md`, parked as `P-cores-particles` in `.specify/gates.md`; Matt reopened it. Format follows `ideas/f_peaks_spike.md` and `ideas/f_defects_spike.md`; the cost-budget stop rule follows `ideas/f_rd_stepper_spike.md`._
 
 ## The question
 
@@ -263,3 +271,9 @@ Rough run sizes (inferred, not timed): T2.1 about 12 bench jobs for parity plus 
 ## Related
 
 [cores_next_steps.md](cores_next_steps.md), [field_object_bridge.md](field_object_bridge.md), [f_peaks_spike.md](f_peaks_spike.md), [f_rd_stepper_spike.md](f_rd_stepper_spike.md), `docs/f-reference/f_caustic.md`, `f_vf_advect.md`, `f_chladni.md`, `docs/max-reference/temporal_synthesis_architecture.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Spike (2026-11-29; NumPy tier and GPU path run, about 1.8 ms at 262k particles; **promoted to the module `f_particles`**, built, spec in `.specify/f_particles/`, gate `P-cores-particles`): can a persistent particle layer (position state in a float32 texture, pushed by a vecfield, drawn back as a density) run in a Vsynth chain? The Chladni-sand case; asks whether `f_chladni`'s outlets can give a node-seeking velocity, whether a texture advection already does the job, what the scatter costs (`f_caustic` is 21 to 23 ms), and how Jitter's own `jit.p.*` particle objects (CPU matrices, one constant force, no field lookup) compare.

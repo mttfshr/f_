@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: concept
+checked: 2026-12-13
+summary: Gray-Scott generator with a regime menu and texture-driven feed and kill map. Not built; waits on the stepper spike.
+axes: emergent, matter, field
+---
+
 # f_gs — Gray-Scott generator (working name)
 
-_Status: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
+_History: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
 Equations and parameters are **observed** in VisualPDE's `sim/scripts/RD/presets.js` (local clone
 `/Users/matt/Github/visual-pde`). Everything about how it would run in Max is **inferred**: nothing
 tried, no NumPy spike, nothing benched. Priority 1 in the survey, behind the stepper spike
@@ -77,3 +85,10 @@ looked for in this note; `pattern_formation_orientation.md` records "Vsynth and 
 ## Gate
 
 `P-pattern-gen` (in `.specify/gates.md`). Menu home: PDE (`G-menu`).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Gray-Scott generator: spots, worms, mazes, gliders; regime menu from the Pearson
+map, a texture-driven feed/kill map. Equations observed in VisualPDE, rest inferred. 2026-11-28.

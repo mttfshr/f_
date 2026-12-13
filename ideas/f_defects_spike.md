@@ -1,8 +1,16 @@
+---
+theme: simulation
+status: superseded
+checked: 2026-12-13
+summary: Spike: a winding-number readout beats thresholding amplitude in busy fields. Answered; became f_singularities, which is built and stable.
+axes: derived, matter, object
+---
+
 # f_defects_spike — does a winding-number readout beat thresholding |A| on f_cgl?
 
 _Renamed 2026-11-29: the module built from this spike is **`f_cores`** (was `f_defects`; Matt, chat). This note and the `tests/records/*defects*` files keep their historical names; module paths below that say `f_defects` or `modules/defects` are now `f_cores` and `modules/cores`. Renamed again 2026-12-05 to `f_singularities` (Matt)._
 
-_Status: 🔵 spike plan, **all three offline and bench steps run 2026-11-28** (Claude, with Matt's go in chat; the
+_History: 🔵 spike plan, **all three offline and bench steps run 2026-11-28** (Claude, with Matt's go in chat; the
 bench was open): the `f_cgl` NumPy tier, the `f_nematic` NumPy tier, and the Max codebox tier. Results below.
 Not done: the live look (tier 3, Matt's), the 1×1 density reduction, and the reader on the shipped module's own
 outlet in Max (the bench fed it the mirror's D10 encode of NumPy states). NumPy numbers are observed on float64
@@ -261,3 +269,12 @@ already says.
 [f_nematic.md](f_nematic.md), [f_vf_seeds.md](f_vf_seeds.md),
 [f_rd_stepper_spike.md](f_rd_stepper_spike.md) (the format this follows),
 `.specify/f_cgl/spec.md` (D10, D11, D12, D15a, User Story 6).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+(Became `f_cores` (renamed from `f_defects` 2026-11-29), then `f_singularities` (2026-12-05); built, stable, `.specify/stable/f_singularities/`.) Spike plan: does a winding-number defect readout beat
+thresholding `|A|` (`f_cgl` spec D11) on `f_cgl` outlet 2? NumPy first, one pix stage second; three stop
+rules. All run 2026-11-28: detector exact on `f_cgl` and `f_nematic` (NumPy) and on a GPU pix stage; `|A|`
+threshold matches only in calm regimes (worse on nematic); cost an upper bound 0.42 ms. Live look not done (later done: `f_singularities` was looked at live 2026-11-29, per plan.md).

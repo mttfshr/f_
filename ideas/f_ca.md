@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: concept
+checked: 2026-12-13
+summary: Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network). Not specced or built.
+axes: emergent, matter, field
+---
+
 # f_ca — discrete cellular automata generator (working name)
 
-_Status: ⚪ concept only. Drafted 2026-10-23 from the webgpgpu mining run
+_History: ⚪ concept only. Drafted 2026-10-23 from the webgpgpu mining run
 (`webgpgpu-ideas-1`). Not specced, not tried in Max._
 
 ## Concept
@@ -132,3 +140,11 @@ in 2026-10-27; the draft had recorded no overlap) and the persistent-noise
 utility in `SUGGESTIONS.md`. Verified by subagents against the lesson files and
 the f_ inventory; the Ising critical-temperature expression was wrong in the
 draft and is corrected above.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Discrete cellular automata generator with a rule menu (Life,
+Ising, forest fire, river growth network). No automaton exists in f_ today; needs a
+per-frame random source (the river rule does not).

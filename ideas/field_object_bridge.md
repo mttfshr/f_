@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: concept
+checked: 2026-12-13
+summary: Field view versus object view, organized by the bridge between them. Reading emergent objects is now f_singularities; objects-to-field and later sections are stubs.
+axes: n/a
+---
+
 # Field and object: the bridge, starting with emergent objects
 
-_Status: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from a conversation with
+_History: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from a conversation with
 Matt that began with "PDEs versus waveform generators" and moved to "what if we are not talking
 about fields?". Nothing here was built, run or tried in Max. Matt chose the organizing principle
 (by the bridge) and the starting point (emergent objects); he has not decided on any module._
@@ -259,3 +267,12 @@ is one possible answer.
 [f_nematic.md](f_nematic.md), [f_nematic_sphere.md](f_nematic_sphere.md),
 [f_vf_seeds.md](f_vf_seeds.md), [vector_field_math_concepts.md](vector_field_math_concepts.md)
 (singularity index), `docs/f-reference/module-inventory.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Field view vs object view, organized by the
+bridge (field → objects, objects → field, both, neither). Section A is written: reading emergent objects
+(phase and director defects, droplets, vortices) out of `f_cgl`, `f_nematic` and kin; nothing in the
+library does that yet. B to D are stubs. Concept only, 2026-11-28.

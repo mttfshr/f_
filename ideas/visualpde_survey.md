@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: research
+checked: 2026-12-13
+summary: Read of the VisualPDE repo: overlap with f_, the PDE menu section (since added) and candidate reaction-diffusion modules.
+axes: n/a
+---
+
 # VisualPDE survey: what it holds, what overlaps f_, and a PDE menu section
 
-_Status: 🔵 research note, not a spec. Written 2026-11-27 (Claude offline, docs only) from a read of
+_History: 🔵 research note, not a spec. Written 2026-11-27 (Claude offline, docs only) from a read of
 a local clone at `/Users/matt/Github/visual-pde` (the repo behind visualpde.com/explore) plus
 `src/f_modules/menu.py`, `docs/f-reference/module-inventory.md`, `.specify/plan.md` and
 `.specify/gates.md`. Nothing built, run or tried in Max. Items tagged **[inferred]** were worked
@@ -101,3 +109,12 @@ emergent tensor source.
 - `P-pattern-gen` (generators near `f_ks`): this note adds RD, excitable and Swift-Hohenberg
   candidates to the shortlist `f_cgl.md` parked. Exact tripwire text was truncated when read; not
   reconciled beyond that.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Read of the VisualPDE repo (generic reaction-diffusion
+solver, 234 presets as data): what it covers, overlap with f_, and a `PDE` menu section that would move
+`f_ks`, `f_wc`, `f_vf_ch` and `f_wave_field`, with curated candidates (Gray-Scott, excitable, Turing
+kinetics, Swift-Hohenberg, CGL). Offline read, 2026-11-27.

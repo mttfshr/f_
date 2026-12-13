@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: superseded
+checked: 2026-12-13
+summary: Four webgpgpu pieces for f_wc_fft: habituation and two tests landed before f_wc replaced that module; reference fixture and shared pieces never built.
+axes: emergent, percept, field
+---
+
 # f_wc_fft support items from webgpgpu (noise drive, reference, habituation, retinotopic stage)
 
-_Status: 🟢 shipped 2026-10-23. Drafted 2026-10-23 from the webgpgpu mining run
+_History: 🟢 shipped 2026-10-23. Drafted 2026-10-23 from the webgpgpu mining run
 (`webgpgpu-ideas-1`). Companion to `f_vf_wilson_cowan.md` and `.specify/superseded/f_wc_fft/`.
 Habituation (item 3) shipped as the `habituation` dial (gate G5, tasks.md Phase 4); the
 noise-stream and retinotopy round-trip checks landed as tier-1 tests (T050/T051). The
@@ -84,3 +92,11 @@ reference and noise utilities in `SUGGESTIONS.md`. Verified by subagents against
 page sources and the f_wc_fft spec. The omp run did not flag the noise drive as the
 load-bearing ingredient (it filed it as a generic utility); that framing is from
 `HANDOFF.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Four pieces for the (now archived) `f_wc_fft` from
+Rule's Wilson-Cowan pages: known-answer reference, Gaussian noise drive, habituation
+dials, retinotopic stage as a shared piece.

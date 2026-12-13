@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: built
+checked: 2026-12-13
+summary: Complex Ginzburg-Landau generator, built as f_cgl, benched and looked at live; phase to hue, amplitude to luma, with a vecfield outlet.
+axes: emergent, matter, field
+---
+
 # f_cgl — complex Ginzburg–Landau generator (working name)
 
-_Status: 🟡 built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_cgl/tasks.md`). Written as: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) after Matt
+_History: 🟡 built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_cgl/tasks.md`). Written as: ⚪ concept only. Captured 2026-11-27 (Claude offline, docs only) after Matt
 named `f_ks` as a favorite for demo patches and asked what else is like it. Not specced,
 not prototyped, not tried in Max. Everything below about solver behavior is inferred
 from the equation and from the `f_ks` spike, not observed._
@@ -327,3 +335,12 @@ numbers only.
 
 [ideas/ceyron_simulation_scripts_notes.md](ceyron_simulation_scripts_notes.md) (the `f_ks`
 spike), [f_ca.md](f_ca.md), [f_wc.md](f_wc.md), `docs/f-reference/f_ks.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+**Built as `f_cgl` (2026-11-27), benched, not closed** (`.specify/f_cgl/`; ⚠ Unverified in the README; open: Matt's looks, preflight Part 2, the cost target `W-cgl-cost`). Complex Ginzburg–Landau generator, the parent equation of `f_ks`:
+spiral waves and defect turbulence that never settle, phase to hue, amplitude to luma.
+Also parks the rest of the pattern-forming shortlist (excitable media, Gray–Scott,
+Swift–Hohenberg). Captured 2026-11-27.

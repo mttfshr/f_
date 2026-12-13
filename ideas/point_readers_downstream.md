@@ -1,6 +1,14 @@
+---
+theme: simulation
+status: concept
+checked: 2026-12-13
+summary: What a point reader like f_singularities can emit and ten downstream uses; first case is cores to a controllable force field. Nothing run.
+axes: derived, signal-analyze, object
+---
+
 # Point readers and what to do with them downstream (from `f_singularities`: a general pattern, and cores-to-vortices as the first case)
 
-_Status: ⚪ concept only. Written 2026-12-05 (Claude, offline, docs only) from a conversation with Matt that began with "can the singularities from `f_singularities` drive vortices whose curl we control?" and widened to "what is the general use of a module that finds interesting points, a boids module for instance?" Nothing here was built, run or tried in Max or NumPy. Matt has decided nothing. Items worked out rather than observed are marked *(inferred)*; physics claims from memory are marked *(external)*._
+_History: ⚪ concept only. Written 2026-12-05 (Claude, offline, docs only) from a conversation with Matt that began with "can the singularities from `f_singularities` drive vortices whose curl we control?" and widened to "what is the general use of a module that finds interesting points, a boids module for instance?" Nothing here was built, run or tried in Max or NumPy. Matt has decided nothing. Items worked out rather than observed are marked *(inferred)*; physics claims from memory are marked *(external)*._
 
 **Sourcing.** Read this session: `docs/f-reference/f_singularities.md` (in full), `f_vf_vortex_multi.md`, `f_vf_fieldmap.md` (params and rotate section), `f_vf_stamp.md`, `f_particles.md` (head to Notes), `ideas/field_object_bridge.md`, `ideas/cores_next_steps.md`, `ideas/f_particles_spike.md` (head), `docs/f-reference/module-inventory.md` (grep rows only), `.specify/plan.md`, and the `G-cores-next`, `P-cores-sibling-reader` and `P-cores-particles` rows of `.specify/gates.md`. Not read: `docs/max-reference/jit_fx.md` in full (grepped for `an.*` only; `jit_fx_vs_ideas.md` head read), `docs/vsynth-reference/` (not opened: whether a Vsynth blur or channel-subtract exists is **not verified**).
 
@@ -152,3 +160,9 @@ Every one of those is the route 1 chain (agents splatted to marks, blurred, diff
 ## Related
 
 [field_object_bridge.md](field_object_bridge.md), [cores_next_steps.md](cores_next_steps.md), [f_particles_spike.md](f_particles_spike.md), [f_peaks_spike.md](f_peaks_spike.md), [f_defects_spike.md](f_defects_spike.md), `docs/f-reference/f_singularities.md`, `docs/f-reference/f_vf_fieldmap.md`, `docs/f-reference/f_vf_stamp.md`, `docs/f-reference/f_particles.md`, `docs/f-reference/f_vf_vortex_multi.md`.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Concept (2026-12-05, Claude offline, nothing run): what a point-reader like `f_singularities` can emit (marks, field, scalar, event, list, tracks) and ten ways to use it downstream; the first concrete case is cores to a force field with controllable curl and convergence (`f_singularities` out1 to a blur to `f_vf_fieldmap` `rotate`, a chain of existing modules to check), with a NumPy spike plan T1.1 to T1.5; shared traits across readers; boids as the objects-first case via the same density-to-force chain. Touches `G-cores-next`.
