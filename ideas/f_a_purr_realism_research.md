@@ -3,6 +3,7 @@ theme: audio
 status: research
 checked: 2026-12-13
 summary: Web research on making the purr more cat-like; supports f_a_purr.md. Nothing verified by ear.
+axes: n/a
 ---
 
 # f_a_purr — realism research

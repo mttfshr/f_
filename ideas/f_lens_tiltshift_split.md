@@ -3,6 +3,7 @@ theme: optics
 status: superseded
 checked: 2026-12-13
 summary: Whether to split tilt-shift out of f_lens. Answered: it was removed; blur-engine choice now belongs to f_focus.
+axes: derived, camera, field
 ---
 
 # Splitting tilt-shift out of f_lens — from GPU Gems Ch. 23 (Depth of Field)

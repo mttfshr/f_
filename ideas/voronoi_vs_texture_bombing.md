@@ -3,6 +3,7 @@ theme: placement
 status: research
 checked: 2026-12-13
 summary: Hard Voronoi clipping versus overlapping marks. Tabled as a design question; f_vf_seeds has since gained two-owner overlap.
+axes: derived, signal, object
 ---
 
 # Voronoi placement vs. texture-bombing overlap — open design question

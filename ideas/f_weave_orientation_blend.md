@@ -3,6 +3,7 @@ theme: vector-field
 status: superseded
 checked: 2026-12-13
 summary: How f_weave should blend orientation from a vecfield. Resolved, then the vecfield inlet was removed.
+axes: derived, matter, field
 ---
 
 # f_weave — orientation response to vecfield input

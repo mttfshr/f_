@@ -3,6 +3,7 @@ theme: vector-field
 status: process
 checked: 2026-12-13
 summary: Convention discussion: separate gain and mix controls, and when a module earns a vecfield third outlet.
+axes: n/a
 ---
 
 # Dry/wet/gain reframe + "novel field only" outlet heuristic

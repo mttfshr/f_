@@ -3,7 +3,7 @@ theme: optics
 status: research
 checked: 2026-12-13
 summary: Light-transport map across modules, with caustic and scatter findings. Its account of f_caustic predates the scatter rewrite.
-axes: light, camera
+axes: derived, light, camera, field
 ---
 
 # Optics map — the light-transport group of f_ modules

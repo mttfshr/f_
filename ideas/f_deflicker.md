@@ -3,7 +3,7 @@ theme: optics
 status: concept
 checked: 2026-12-13
 summary: Downstream utility holding an input's overall brightness near its usual level. Not built; design and GPU findings carried over from f_wc.
-axes: derived, camera
+axes: derived, camera, field
 ---
 
 # f_deflicker — a downstream De-flicker utility

@@ -3,6 +3,7 @@ theme: geometry
 status: research
 checked: 2026-12-13
 summary: Why f_droste shows a shadow shape at its center: the innermost log-polar tile seam, also a sampling-rate boundary.
+axes: derived, camera, field
 ---
 
 # f_droste singularity region — emergent visual behavior

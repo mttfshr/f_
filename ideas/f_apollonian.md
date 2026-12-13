@@ -3,7 +3,7 @@ theme: geometry
 status: parked
 checked: 2026-12-13
 summary: Apollonian gasket by iterated circle inversion. Paused on a Möbius composition bug.
-axes: authored, object
+axes: authored, signal, object, n/a
 ---
 
 # f_apollonian

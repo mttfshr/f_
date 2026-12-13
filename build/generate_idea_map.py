@@ -159,7 +159,9 @@ def ordered(values):
     groups = collections.defaultdict(list, {(v,): [] for v in values})
     for d in nodes.values():
         groups[tuple(v for v in values if v in d["axes"])].append(d)
-    unplaced = groups.pop((), [])
+    empty = groups.pop((), [])
+    na = [d for d in empty if ideas_header.NOT_APPLICABLE in d["axes"]]
+    unplaced = [d for d in empty if ideas_header.NOT_APPLICABLE not in d["axes"]]
     row = sorted(groups, key=lambda k: (sum(map(values.index, k))/len(k), len(k)))
     circles, pos, x = [], {}, 0
     for key in row:
@@ -168,10 +170,16 @@ def ordered(values):
         circles.append(circle)
         pos.update(p)
         x += 2*R+40
-    R = radius(len(unplaced))
-    circle, p = fill("unplaced", unplaced, (x-40)/2, max(c["R"] for c in circles)+R+60)
-    pos.update(p)
-    return {"circles": circles+[circle], "pos": pos}
+    below = [(label, g) for label, g in (("not applicable", na), ("unplaced", unplaced)) if g]
+    y = max(c["R"] for c in circles)+60
+    left = (x-40)/2 - sum(radius(len(g))+20 for _, g in below)
+    for label, g in below:
+        R = radius(len(g))
+        circle, p = fill(label, g, left+R, y+R)
+        circles.append(circle)
+        pos.update(p)
+        left += 2*R+40
+    return {"circles": circles, "pos": pos}
 
 
 groups = collections.defaultdict(list)

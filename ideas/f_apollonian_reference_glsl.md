@@ -3,6 +3,7 @@ theme: geometry
 status: research
 checked: 2026-12-13
 summary: Own-words notes on the Shadertoy references behind f_apollonian; the third-party source was removed.
+axes: n/a
 ---
 
 # Apollonian reference shaders: notes (third-party source removed 2026-12-11)

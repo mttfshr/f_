@@ -3,7 +3,7 @@ theme: optics
 status: built
 checked: 2026-12-13
 summary: Future directions for f_lens, which ships. Ghosts and halation have since been added; anamorphic character is its own note.
-axes: derived, light, camera
+axes: derived, light, camera, field
 ---
 
 # f_lens — Future Directions

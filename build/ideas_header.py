@@ -20,9 +20,12 @@ THEMES = {"audio": "Audio modules", "vector-field": "Vector field family", "geom
 
 # Optional `axes:` values (ideas/axes_of_investigation.md), in the order the map lays them out.
 AXES = {"source": ["authored", "derived", "emergent"],
-        "stage": ["matter", "light", "camera", "medium", "display", "percept"],
+        "stage": ["matter", "light", "camera", "medium", "display", "percept", "signal"],
         "form": ["field", "object"]}
-AXIS_VALUES = {v for values in AXES.values() for v in values}
+# "signal": beside the chain (makes or reworks a picture without modeling anything upstream).
+# NOT_APPLICABLE: every axis the line gives no value for does not apply, as opposed to undecided.
+NOT_APPLICABLE = "n/a"
+AXIS_VALUES = {v for values in AXES.values() for v in values} | {NOT_APPLICABLE}
 
 
 class HeaderError(ValueError):

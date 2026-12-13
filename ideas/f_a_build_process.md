@@ -3,6 +3,7 @@ theme: audio
 status: superseded
 checked: 2026-12-13
 summary: Whether build_patcher.py could build audio modules. Answered by building the audio archetypes into it.
+axes: n/a
 ---
 
 # Idea: a build process for `f_a_` (audio) modules

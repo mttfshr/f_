@@ -3,6 +3,7 @@ theme: vector-field
 status: research
 checked: 2026-12-13
 summary: Evidence base for the tensor family: tensor-native test, prior art, platform audit and GPU decode facts.
+axes: n/a
 ---
 
 # f_tf_research — evidence base for the tensor family

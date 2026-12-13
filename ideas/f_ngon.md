@@ -3,7 +3,7 @@ theme: geometry
 status: built
 checked: 2026-12-13
 summary: Regular N-gon by kaleidoscope fold. Built and stable (Matt, 2026-12-13); it has no bench test.
-axes: derived, field
+axes: derived, signal, field
 ---
 
 # f_ngon

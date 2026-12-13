@@ -3,7 +3,7 @@ theme: vector-field
 status: concept
 checked: 2026-12-13
 summary: Continuous streamline blur to remove the sample banding of f_vf_streak; LIC is the cheaper first prototype.
-axes: derived, field
+axes: derived, signal, field
 ---
 
 # f_vf_smear

@@ -3,7 +3,7 @@ theme: vector-field
 status: parked
 checked: 2026-12-13
 summary: Frame-to-frame inertia for any vecfield. Parked, not started.
-axes: derived, field
+axes: derived, signal, field
 ---
 
 # f_vf_temporal_smooth — vecfield inertia/lag module

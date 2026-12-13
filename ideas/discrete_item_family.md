@@ -3,6 +3,7 @@ theme: placement
 status: process
 checked: 2026-12-13
 summary: Design framework for f_grain, f_masonry, f_weave and f_vf_seeds: fields of discrete marks, four control layers. Per-module table is dated.
+axes: n/a
 ---
 
 # Discrete-item module family: design framework

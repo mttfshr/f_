@@ -3,7 +3,7 @@ theme: optics
 status: concept
 checked: 2026-12-13
 summary: Static and field-driven anamorphic squeeze module, moved out of f_lens scope. Unnamed, not specced or built.
-axes: derived, camera
+axes: derived, camera, field
 ---
 
 # Idea: anamorphic vecfield displace/distort module (name TBD)

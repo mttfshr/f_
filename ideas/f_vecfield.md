@@ -3,6 +3,7 @@ theme: vector-field
 status: built
 checked: 2026-12-13
 summary: Vecfield family hub and type contract (float32, RG is XY, 0.5 is zero). Core producers and consumers are built.
+axes: n/a
 ---
 
 # f_vecfield — Vector Field Family

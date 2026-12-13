@@ -3,7 +3,7 @@ theme: placement
 status: built
 checked: 2026-12-13
 summary: Parametric distance-field line texture, shipped as f_weave; live checks passed 2026-11-01. Name and a quality concern are still open.
-axes: authored, object
+axes: authored, signal, object
 ---
 
 # f_weave

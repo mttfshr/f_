@@ -3,6 +3,7 @@ theme: vector-field
 status: research
 checked: 2026-12-13
 summary: Formal vector and tensor field concepts, each paired with where it might apply in f_. Research notes, not specs.
+axes: n/a
 ---
 
 # Vector Field Math — Concepts Worth Exploring
