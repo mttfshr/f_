@@ -11,6 +11,8 @@ Writes to build/notebook_out/ (gitignored; regenerate any time):
     notes/reference/*.md
     mirror/*.py         flat, importable bundle for Pyodide: the union of every cell's closure (adapter, mirrors,
                         tests/lib files, build/notebook/runtime files); see build/notebook/ and .specify/notebook/contract.md
+    map.html            build/generate_idea_map.py's map, linked to the published notes (/f/map.html on the site); it
+                        takes placements from .specify/axis_placements.toml and whether a spec is open from .specify/
     cells.json          cell id -> the cell's JSON (build/notebook/cells/<id>.json) plus generated `bundle` (flat file list)
     listed.json         modules with no "seen" cell (name, description, patcher): listed on the site without a demo
     status.html         the DASHBOARD.html review view (build/generate_dashboard.py, regenerated here) as a body fragment
@@ -32,6 +34,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import ideas_header
 
 REPO_ROOT = Path(__file__).parent.parent
 OUT = REPO_ROOT / "build" / "notebook_out"
@@ -177,8 +181,37 @@ def strip_md(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def without_header(text):
+    """The note minus its header block, which a Markdown renderer would show as a rule and stray text."""
+    return re.sub(r"\A---\n.*?\n---\n\n?", "", text, flags=re.S) if ideas_header.parse(text) else text
+
+
+def public_note(text):
+    """The copy the site renders: the header becomes one status line under the title."""
+    header = ideas_header.parse(text)
+    if not header:
+        return text
+    line = f"{ideas_header.EMOJI[header['status']]} **{header['status']}** (checked {header['checked']}). {header['summary']}"
+    body = without_header(text)
+    title = re.search(r"^# .*$", body, re.M)
+    at = title.end() if title else 0
+    return body[:at] + f"\n\n{line}\n" + body[at:]
+
+
+def idea_map(entries):
+    """The idea map as a page of the site: its marks link to the published notes."""
+    subprocess.run([str(REPO_ROOT / "build" / "py.sh"), str(REPO_ROOT / "build" / "generate_idea_map.py")],
+                   cwd=REPO_ROOT, check=True, stdout=subprocess.DEVNULL)
+    text = (REPO_ROOT / "IDEA_MAP.html").read_text(encoding="utf-8")
+    site = {"base": "/f/", "pages": sorted(f"{e['kind']}/{e['slug']}" for e in entries)}
+    assert text.count("<script>") == 1
+    return text.replace("<script>", f"<script>window.F_SITE={json.dumps(site)};</script><script>", 1)
+
+
 def parse_note(path):
     text = path.read_text(encoding="utf-8")
+    header = ideas_header.parse(text, path.name)
+    text = without_header(text)
     lines = text.splitlines()
     title = path.stem
     for ln in lines:
@@ -210,6 +243,8 @@ def parse_note(path):
         break
     if len(summary) > 300:
         summary = summary[:297].rsplit(" ", 1)[0] + "..."
+    if header:  # the header block is the note's only statement of its state
+        emoji, status_text, summary = ideas_header.EMOJI[header["status"]], header["status"], header["summary"]
     return {"title": title, "summary": summary, "status_emoji": emoji, "status_text": status_text}
 
 
@@ -316,7 +351,8 @@ def main():
     for kind, src in SOURCES:
         (OUT / "notes" / kind).mkdir(parents=True)
         for p in sorted(src.glob("*.md")):
-            shutil.copyfile(p, OUT / "notes" / kind / p.name)
+            (OUT / "notes" / kind / p.name).write_text(public_note(p.read_text(encoding="utf-8")), encoding="utf-8")
+    (OUT / "map.html").write_text(idea_map(entries), encoding="utf-8")
     idx = file_index()
     cells = load_cells(idx)
     names = sorted({n for c in cells.values() for n in c["bundle"]})
