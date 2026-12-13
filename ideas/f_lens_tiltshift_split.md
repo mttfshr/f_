@@ -52,8 +52,8 @@ genuinely different, additive capability from the current gradient-band
 blur, not a replacement for it — complementary the way `f_vf_streak`/
 `f_vf_glow` are complementary rather than one superseding the other.
 
-Chapter is also explicit that the neighbor-aware gather technique has a
-known depth-discontinuity bleeding artifact that's only partially
+Chapter is also explicit that its method (one depth read choosing a mip
+level) has a depth-discontinuity artifact that's only partially
 solvable, not something to promise as clean — worth remembering if this
 is ever built, so expectations are set honestly from the start.
 
@@ -106,7 +106,7 @@ caveat about gather-blur bleeding artifacts.
 ## Addendum (2026-07-03) — GPU Gems 3 Ch. 28 gives the practical algorithm
 
 GPU Gems 3 Ch. 28 (Hammon, "Practical Post-Process Depth of Field") is
-the chapter Vol 1 Ch. 23's own note pointed to for when this is actually
+the later chapter to read for when this is actually
 being built — read now, ahead of that decision, since it directly
 sharpens what "content-driven focus map" (above) would actually involve.
 
@@ -121,7 +121,7 @@ concrete recipe instead of just a direction.
 **The specific, well-scoped piece worth carrying forward: the
 foreground-bleed fix.** A naive CoC-driven blur lets in-focus foreground
 objects bleed into blurry background halos incorrectly (or vice versa)
-at depth discontinuities — the artifact Vol 1 Ch. 23 already flagged as
+at depth discontinuities — the artifact Vol 1 Ch. 23 describes for its own method as
 "known, only partially solvable." Ch. 28's fix: blur the CoC map itself
 first (separately from blurring the image), then combine the blurred and
 unblurred CoC via `D = 2*max(D0, DB) - D0` (D0 = unblurred CoC, DB =

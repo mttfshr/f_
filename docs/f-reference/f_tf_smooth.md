@@ -36,8 +36,7 @@ coverage of the same two-pole recurrence math (`ideas/f_tf_research.md`
 module's contribution is semantics/integration: the one-knob performable
 release gesture, the family's float32 guarantees, the exact f_tensor inlet
 contract, and correct neutral behavior (`jit.fx.tp.filter` garbage-in-
-garbage-outs on tensor data: no vs_black gate, audio-adjacent five-knob
-interface, no @type guarantee).
+garbage-outs on tensor data: no vs_black gate, interface in filter terms (cutoff, q, filtertype), no @type guarantee).
 
 Processor archetype, single outlet — the output type equals the input type,
 which is what makes it chain-safe anywhere.

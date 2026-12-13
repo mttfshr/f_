@@ -55,6 +55,10 @@ These are the cases a reader would most want to know about: the module follows a
 - **`f_lfo`**: sine, triangle and pulse shapes were read from Vsynth's `vs_lfo` gens as a behavioral reference, not copied.
 - **`f_a_decorrelate`** and **`f_a_ripple`**: built from the published equations of Yukhnovich et al. (2025). Where their paper and their MATLAB deposit disagree, the module follows the deposit's behavior. No MATLAB code was transcribed.
 
+- **`f_modules`** (menu script, `javascript/f_addmod.js`): the routine that places a module in the patch is taken from Vsynth's `addmod.js`, by Kevin Kripper (CC BY-NC 4.0), with its variable names, spacing and call order. The size table, search and recipes were written here.
+- **`f_a_purr`** (cat purr): the clustered runs at another tempo follow the behavior of Purrli (https://purrli.com, Stéphane Pigeon), including a run length of 2 to 4 breaths. No code was taken. Research notes: `ideas/f_a_purr_realism_research.md`.
+- **`f_luma_processor`**: the hue-to-RGB lines match the widely used form published by Ian Taylor (https://www.chilliant.com). The rest was written here.
+
 ## Third-party code
 
 - **`f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice text was taken from a third-party copy of the code (https://pyssv.readthedocs.io/en/latest/_modules/random.glsl.html); the Shadertoy page itself was not read.
@@ -80,11 +84,11 @@ Techniques follow these works; no code taken unless stated above.
 
 ## Developed in this project (no outside source or code recorded)
 
-`f_caustic` (background only: Jensen 1996, Watt 1990), `f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_luma_processor`, `f_masonry` (classical bond patterns), `f_ngon`, `f_particles` (follows `f_caustic`), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_stipple`, `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
+`f_caustic` (background only: Jensen 1996, Watt 1990), `f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_particles` (follows `f_caustic`), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_stipple`, `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
 
 ## No source recorded either way
 
-These modules' docs and helpfiles say nothing about where they came from. That means unknown, not original: `f_a_purr` (a purr acoustics model; research notes exist in `ideas/f_a_purr_realism_research.md`), `f_a_decorrelate_inner` (internal part of `f_a_decorrelate`), `f_modules`, `f_search`, `f_util_matrix_2`, `f_util_profile`, `f_util_vary_row`, and the vector-field modules `f_vf_advect`, `f_vf_chroma`, `f_vf_flow`, `f_vf_potential`, `f_vf_repulse`, `f_vf_split`, `f_vf_vortex`, `f_vf_vortex_multi` and `f_weave`. `f_vf_advect` implements semi-Lagrangian advection, which `ideas/vorticity_confinement.md` identifies as the GPU Gems 1 chapter 38 advection step; its own doc names no source.
+These modules' docs and helpfiles say nothing about where they came from. That means unknown, not original: `f_a_decorrelate_inner` (internal part of `f_a_decorrelate`), `f_modules`, `f_search`, `f_util_matrix_2`, `f_util_profile`, `f_util_vary_row`, and the vector-field modules `f_vf_advect`, `f_vf_chroma`, `f_vf_flow`, `f_vf_potential`, `f_vf_repulse`, `f_vf_split`, `f_vf_vortex`, `f_vf_vortex_multi` and `f_weave`. `f_vf_advect` implements semi-Lagrangian advection, which `ideas/vorticity_confinement.md` identifies as the GPU Gems 1 chapter 38 advection step; its own doc names no source.
 
 ## Not covered here
 

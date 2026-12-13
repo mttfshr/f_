@@ -166,7 +166,7 @@ closed-form ground truth); tier 2 applies (feedback wiring on real GPU); tier 3 
 - Q: Packed outlet passthrough? -> A: No; raw tensor only. The packed encoding is
   tensormap's to emit.
 - Q: Why not adopt `jit.fx.tp.filter` in a chain rather than build this? -> A: Its knobs
-  are b0-b2 filter coefficients (audio-adjacent, five dials), it does not carry the family
+  are filter terms (cutoff, q, filtertype; the coefficients are computed internally), it does not carry the family
   @type guarantee, and its neutral-on-unconnected is silent garbage-in-garbage-out on
   tensor data (no vs_black gate). The audit records the honest finding; the family builds
   the performable version, `f_vf_temporal_smooth` precedent.

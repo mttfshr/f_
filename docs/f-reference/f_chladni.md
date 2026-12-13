@@ -18,7 +18,9 @@ raw-energy signal (magnitude outlet) as much as a direct visual.
 ## Concept
 
 Circular plate Chladni figure. Superimposes up to 8 circular membrane modes
-using large-x asymptotic Bessel function approximations. `mode` selects
+using a stylized radial term: it borrows the large-x Bessel envelope
+`sqrt(2/(pi r))` and uses Bessel zeros as phase offsets, so it is not an
+approximation of the membrane modes themselves. `mode` selects
 between two mode-selection behaviors:
 
 - **`mode=0` (linear interp)** — `note` maps linearly across the Bessel zero
@@ -105,7 +107,7 @@ rationale and the superseded-parameter list.
 
 ## References
 
-The large-x Bessel-function asymptotic approximation of circular-membrane modal interference is standard physics (Chladni plate modes); no specific source was consulted beyond the classical formulation. The radial standing-wave model with edge reflection (`reflectamt`), the angular harmonic terms `cos(n*theta + ph0)`, and mode B's Gaussian resonance weighting are this module's own construction.
+Circular-membrane modes (Chladni figures) are standard physics; no specific source was consulted beyond the classical formulation. The radial term is stylized: it borrows the large-x Bessel envelope and uses Bessel zeros as phase offsets, not the order-dependent asymptotic phase. The radial standing-wave model with edge reflection (`reflectamt`), the angular harmonic terms `cos(n*theta + ph0)`, and mode B's Gaussian resonance weighting are this module's own construction.
 
 The shipped audio patch (`f_chladni_audio`, an eight-band filterbank sending `m0amp`–`m7amp`) is original wiring and does not speak this module's `note` / `amp` contract; its verification task remains open (`.specify/f_chladni/T140`). The planned `sigmund~` / `peakamp~` companion is not built (T123).
 

@@ -1,6 +1,9 @@
 // Add f_ module to parent patcher.
 // f_addmod.js runs inside f_modules.maxpat, which is a bpatcher directly
 // in the user's patch — so we need one level up.
+//
+// The placement routine (addmod / place) is taken from Vsynth's addmod.js, by
+// Kevin Kripper, CC BY-NC 4.0; the size table, search and recipes are f_'s.
 
 // Authoritative presentation sizes [w, h] keyed by bare module name: each module's presentation
 // panel rect, plus the overrides in src/f_modules/menu.py (build/generate_menu.py writes this block).

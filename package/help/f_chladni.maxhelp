@@ -129,7 +129,7 @@
                         270.0,
                         120.0
                     ],
-                    "text": "References\n\nBessel-function large-x asymptotic approximation of\ncircular membrane modes -- standard physics, not from a\nspecific source. See docs/f-reference/f_chladni.md for\nthe full algorithm, outlet contract, and companion-patch\nnotes.",
+                    "text": "References\n\nStylized circular-membrane modes: the large-x Bessel\nenvelope, with Bessel zeros as phase offsets. Standard\nphysics, not from a specific source. See docs/f-reference/f_chladni.md for\nthe full algorithm, outlet contract, and companion-patch\nnotes.",
                     "fontsize": 12.0,
                     "linecount": 7,
                     "saved_attribute_attributes": {
