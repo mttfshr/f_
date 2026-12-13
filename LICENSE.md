@@ -6,6 +6,8 @@ Copyright (c) 2026 Matt Fisher.
 
 Protect the product, and encourage broad reuse of the scaffold and process around it: the build system, the tests, the AI-aided workflow, the documentation and the ideas.
 
+This license, including the additional permission, covers only the rights the author holds. Third-party material stays under its authors' own terms, noted below and in [credits.md](package/credits.md). Sources are recorded as well as we know them, and the record may be incomplete.
+
 ## The rule
 
 **Everything in this repository is under the MIT License, except the product, which is under the product license.** The product is `package/` (patchers, examples, helpfiles), `src/` (the module definitions and codeboxes the patchers are built from) and `.specify/` (the specs and plans that are the source of truth for the software).

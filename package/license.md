@@ -8,6 +8,8 @@ To view a copy of the CC license, visit https://creativecommons.org/licenses/by-
 
 In short: you may share and adapt `f_` for non-commercial purposes, as long as you give appropriate credit, link to the license, and indicate if you made changes. This summary is not the license; the full text at the link above is what applies.
 
+This license, including the additional permission, covers only the rights the author holds. Third-party material stays under its authors' own terms, noted below and in [credits.md](credits.md). Sources are recorded as well as we know them, and the record may be incomplete.
+
 ## Additional permission
 
 In addition to the rights granted by CC BY-NC 4.0, the copyright holder gives you permission to use `f_`, and what you make with it, in paid professional work. That includes paid performances, commissioned or client projects, selling images, video or other output you render with it, and paid teaching or workshops that use it. Such use is not treated as commercial use for the purposes of this license.
