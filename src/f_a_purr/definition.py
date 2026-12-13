@@ -52,7 +52,7 @@ patcher = {
         {"name": "breath_jit", "type": "float", "min": 0, "max": 0.3, "default": 0, "label": "Breath Jit",
          "hint": "Per-breath rate variation (standard deviation)"},
         {"name": "run_prob", "type": "float", "min": 0, "max": 1, "default": 0, "label": "Run Prob",
-         "hint": "Chance per breath of starting a run of 2-4 breaths at another tempo"},
+         "hint": "Chance per breath of starting a run of 1-5 breaths at another tempo"},
         {"name": "run_oct", "type": "float", "min": 0, "max": 1.5, "default": 0.6, "label": "Run Oct",
          "hint": "Size of a run's tempo change, in octaves"},
         {"name": "breath_noise", "type": "float", "min": 0, "max": 1, "default": 0.15, "label": "Noise",

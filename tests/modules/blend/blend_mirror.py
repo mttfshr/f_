@@ -1,3 +1,4 @@
+# Blend formulas derived from W3C Compositing and Blending Level 1, Copyright (c) 2024 World Wide Web Consortium; see package/licenses/w3c-software-document.txt
 """
 blend_mirror.py -- NumPy mirror of the future f_blend module (.specify/stable/f_blend/spec.md).
 No codebox exists yet; this is the arithmetic the Phase 1 author translates.

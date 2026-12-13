@@ -50,13 +50,13 @@ These are the cases a reader would most want to know about: the module follows a
 - **`f_cmap`**: the feedback map follows webgpgpu's `Example_9`, written here in GenExpr but keeping the source's radius (0.15), its second clock at sqrt(2) times the rate, its domain half-height (1.75) and its rate. webgpgpu's license is stated above; how it applies here has not been decided.
 - **`f_sirds`**: Policarpo, "Real-Time Stereograms", *GPU Gems* chapter 41. The reference doc says the strip construction, depth remap and shift formula are "used directly", checked against the chapter's Cg shader. NVIDIA's terms for the GPU Gems sample code have not been checked.
 - **`f_timemap`**: the 3D-texture frame ring follows Cycling '74's `jit.fx.tp.delay` (Jitter Tools), "adapted", and the map copy follows `jit.fx.tp.warp`. Both were read from the installed Max. The read shader was written for this module. Whether this is compatible with how Jitter Tools may be reused has not been checked.
-- **`f_blend`**: the W3C Compositing and Blending Level 1 formulas, "used directly" (see below).
+- **`f_blend`**: the W3C Compositing and Blending Level 1 formulas, "used directly", under the W3C Software and Document License ([notice](licenses/w3c-software-document.txt)).
 - **`f_wavetable`**: stripes, FM, PM, time and sync follow Vsynth's `vs_wfg_3` (Kevin Kripper, 2020), read from the installed package. The pulse-width warp and additive normalization are original.
 - **`f_lfo`**: sine, triangle and pulse shapes were read from Vsynth's `vs_lfo` gens as a behavioral reference, not copied.
 - **`f_a_decorrelate`** and **`f_a_ripple`**: built from the published equations of Yukhnovich et al. (2025). Where their paper and their MATLAB deposit disagree, the module follows the deposit's behavior. No MATLAB code was transcribed.
 
 - **`f_modules`** (menu script, `javascript/f_addmod.js`): the routine that places a module in the patch is taken from Vsynth's `addmod.js`, by Kevin Kripper (CC BY-NC 4.0), with its variable names, spacing and call order. The size table, search and recipes were written here.
-- **`f_a_purr`** (cat purr): the clustered runs at another tempo follow the behavior of Purrli (https://purrli.com, Stéphane Pigeon), including a run length of 2 to 4 breaths. No code was taken. Research notes: `ideas/f_a_purr_realism_research.md`.
+- **`f_a_purr`** (cat purr): the idea of clustered runs at another tempo follows Purrli (https://purrli.com, Stéphane Pigeon). No code was taken, and the run length (1 to 5 breaths) is our own. Research notes: `ideas/f_a_purr_realism_research.md`.
 - **`f_luma_processor`**: the hue-to-RGB lines match the widely used form published by Ian Taylor (https://www.chilliant.com). The rest was written here.
 
 ## Third-party code

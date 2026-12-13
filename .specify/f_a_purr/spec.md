@@ -108,7 +108,7 @@ T040).** The four `ph_` params offset the click level, tilt, resonator frequency
 rate by breath phase, weighted +1 mid-inhale, -1 mid-exhale, 0 at both flow reversals;
 all 0 = off, positive = the inhale gets more. Full scale is +-6 dB, e^(+-1) on the tilt
 coefficient, +-6 semitones and +-15% rate. `run_prob` is the per-breath chance of
-starting a run of 2-4 breaths at a different breath tempo, within +-`run_oct` octaves;
+starting a run of 1-5 breaths at a different breath tempo, within +-`run_oct` octaves;
 0 = off.
 
 **Ranges are provisional.** The table gives the original dial ranges. Jitter was

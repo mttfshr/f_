@@ -32,6 +32,10 @@ The arithmetic noise hash in `f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_c
 
 `f_engrave`'s noise hash is the mod-289 permutation hash from webgl-noise (https://github.com/stegu/webgl-noise), by Ashima Arts and Stefan Gustavson, used under the MIT License. Their notice is in [licenses/permutation-hash-MIT.txt](licenses/permutation-hash-MIT.txt) and applies to that code.
 
+## Third-party material: W3C blend formulas
+
+`f_blend`'s separable and non-separable blend modes are derived from W3C's "Compositing and Blending Level 1" (https://www.w3.org/TR/compositing-1/), Copyright (c) 2024 World Wide Web Consortium, used under the W3C Software and Document License. The notice is in [licenses/w3c-software-document.txt](licenses/w3c-software-document.txt).
+
 ## Vsynth
 
 `f_` requires Vsynth, a separate work by Kevin Kripper that is distributed under its own license terms. This license and the additional permission apply to `f_` only and do not change Vsynth's terms. Check Vsynth's license for your own use.

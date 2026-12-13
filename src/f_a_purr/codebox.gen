@@ -85,12 +85,12 @@ bwrap = bph_acc >= 1;
 bph_prev = bph_acc - bwrap;
 // per-breath period jitter: SD of the rate multiplier = c_bjit (noise() is uniform, SD 1/sqrt(3), hence 1.732)
 bjm_h = bwrap ? max(0.3, 1 + c_bjit * 1.732 * noise()) : bjm_held;
-// ---- clustered tempo excursions: with probability run_prob per breath, a run of 2-4 breaths at a different
+// ---- clustered tempo excursions: with probability run_prob per breath, a run of 1-5 breaths at a different
 // breath tempo (log-uniform within +-run_oct octaves), then back to normal; run_prob 0 = off ----
 ru1 = 0.5 + 0.5 * noise();
 ru2 = 0.5 + 0.5 * noise();
 ru3 = 0.5 + 0.5 * noise();
-r_len = 2 + (ru2 > 0.3333) + (ru2 > 0.6667);
+r_len = 1 + floor(min(ru2 * 5, 4));
 r_cont = rl_held > 1;
 r_start = (rl_held <= 1) * (ru1 < c_runp);
 rl_h = bwrap ? (r_cont ? rl_held - 1 : (r_start ? r_len : 0)) : rl_held;

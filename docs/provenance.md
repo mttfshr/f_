@@ -120,18 +120,18 @@ set of likely sources. **Unknown** means our own docs record no source, so there
 compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
 `f_util_vary_row` were examined by a smaller model, which is weaker evidence.
 
-Red 0, orange 7, yellow 19, green 38, unknown 14.
+Red 0, orange 5, yellow 21, green 38, unknown 14.
 
 | Module | Level | Why |
 |---|---|---|
-| `f_a_purr` | Orange | Takes Purrli's run length of 2 to 4 (credited; its page states no license). A value of our own would clear this. |
 | `f_a_ripple` | Orange | Reproduces choices in a MATLAB deposit that states two different licenses; the MATLAB was not compared. |
-| `f_blend` | Orange | Ports W3C formulas and helper routines. Their document license asks for a notice on copies of portions; we carry none, and whether it applies to a port is unsettled. |
 | `f_cmap` | Orange | Keeps the webgpgpu example's constants; GPLv3 source, effect undecided. Paused, but its patcher ships. |
 | `f_quasi` | Orange | Source read before the spec; keeps its wave and octave counts and loop structure; GPLv3 source, effect undecided. `credits.md` understates this. |
 | `f_sirds` | Orange | Formulas follow a GPU Gems shader closely; NVIDIA's terms not checked. Matt chose to keep it (2026-12-11). |
 | `f_timemap` | Orange | Follows `jit.fx.tp.delay` and `tp.warp`; Cycling '74's reuse terms not checked. |
 | `f_a_decorrelate` | Yellow | Follows the published equations and the deposit's behavior where they differ; same deposit as `f_a_ripple`. |
+| `f_a_purr` | Yellow | Clustered tempo runs follow Purrli, credited; no code taken, run length our own. |
+| `f_blend` | Yellow | Ports W3C formulas, with the W3C notice included. |
 | `f_caustic` | Yellow | Scene follows Vsynth's `vs_xyz_disp` object chain, credited. |
 | `f_cgl` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_engrave` | Yellow | Permutation hash (MIT notice); follows phasor noise, cited. |

@@ -41,6 +41,10 @@ Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW) is use
 
 `f_engrave`'s noise hash is the mod-289 permutation hash from webgl-noise (https://github.com/stegu/webgl-noise), by Ashima Arts and Stefan Gustavson, used under the MIT License. Their notice is in [package/licenses/permutation-hash-MIT.txt](package/licenses/permutation-hash-MIT.txt) and applies to that code.
 
+## Third-party material: W3C blend formulas
+
+`f_blend`'s separable and non-separable blend modes are derived from W3C's "Compositing and Blending Level 1" (https://www.w3.org/TR/compositing-1/), Copyright (c) 2024 World Wide Web Consortium, used under the W3C Software and Document License. The notice is in [package/licenses/w3c-software-document.txt](package/licenses/w3c-software-document.txt).
+
 ## Product license
 
 The product is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), with the additional permission below. To view a copy of the CC license, visit https://creativecommons.org/licenses/by-nc/4.0/
