@@ -1,3 +1,10 @@
+---
+theme: placement
+status: process
+checked: 2026-12-13
+summary: Design framework for f_grain, f_masonry, f_weave and f_vf_seeds: fields of discrete marks, four control layers. Per-module table is dated.
+---
+
 # Discrete-item module family: design framework
 
 *Captured 2026-06-27. Emerged from comparative analysis of f_grain, f_masonry, f_weave.*
@@ -182,3 +189,13 @@ coordinate outputs.
 - **UI density pass** — the Section 1/Section 2 layout proposal above requires
   the compound dial widget; implement structure then
 - **f_masonry identity coord output** — lower priority, masonry is already complex
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+🧰 — The framework
+doc: `f_grain`, `f_masonry`, `f_weave`, `f_vf_seeds` share one identity
+(fields of discrete marks) differing only in arrangement topology. Defines
+the four control layers (global arrangement / local arrangement / item
+character / item orientation) every family member should expose.

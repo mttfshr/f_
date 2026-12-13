@@ -1,3 +1,10 @@
+---
+theme: placement
+status: superseded
+checked: 2026-12-13
+summary: Dithering as per-cell hue choice over a grain field. Folded into f_vf_seeds as Evolution 3; never scratch-tested on its own.
+---
+
 # f_dither_grain (name TBD) — idea
 
 _Captured 2026-07-21, architecture discussion only, not specced._
@@ -174,6 +181,18 @@ running.
   inline.
 - Module naming — `f_dither_grain` is a placeholder.
 
-## Status
+## History: status
 
 Superseded 2026-07-21: folded into `f_vf_seeds` as Evolution 3 (color-driving texture, shipped). A draft spec exists at `.specify/paused/f_dither_grain/spec.md` (kept as history only); never scratch-tested on its own, not scheduled.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+⏸ SUPERSEDED 2026-07-21 — folded into
+`f_vf_seeds` as Evolution 3 (shipped); `.specify/paused/f_dither_grain/` is history only.
+(The 10-11 gates digest still listed its T001/T002 as blocking; its tasks file says
+superseded.) Ordered dithering reframed
+as an `f_grain`-family processor: per-cell hue selection via a `t` vs.
+jittered threshold `d` test, reusing grain's density/size/shape vocabulary.
+Vecfield driver deliberately decoupled from the hue-boundary test for v1.

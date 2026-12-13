@@ -1,3 +1,10 @@
+---
+theme: placement
+status: research
+checked: 2026-12-13
+summary: Hard Voronoi clipping versus overlapping marks. Tabled as a design question; f_vf_seeds has since gained two-owner overlap.
+---
+
 # Voronoi placement vs. texture-bombing overlap — open design question
 
 Sparked by reading GPU Gems Ch. 20 (Glanville, "Texture Bombing"), flagged
@@ -130,7 +137,7 @@ pattern" (precedent: separate-but-related modules like f_vf_streak /
 f_vf_glow) or "one module with a mode switch affecting only the back half
 of the codebox" is genuinely open.
 
-## Status
+## History: status
 
 Tabled, same as the f_vf_seeds soft-mod question — no scratch patch, no
 code. Revisit when a concrete performance need or scratch-patch itch
@@ -149,3 +156,13 @@ before deciding module boundaries).
   re-verified this session)
 - If pursued: shared placement core as literal shared codebox fragment,
   or just a documented convention followed independently per module?
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+🔵 —
+Open design question from GPU Gems Ch. 20: `f_grain`/`f_vf_seeds` are
+strict Voronoi (hard clip at cell boundary, mark can never show past its
+own cell) vs. texture-bombing's multi-candidate overlap+priority. Not a
+toggle — different identities, not a spectrum. Discussion only, unresolved.

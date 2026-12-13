@@ -1,8 +1,15 @@
+---
+theme: placement
+status: built
+checked: 2026-12-13
+summary: Parametric distance-field line texture, shipped as f_weave; live checks passed 2026-11-01. Name and a quality concern are still open.
+---
+
 # f_weave
 
 > **Dated banner, 2026-10-18:** the body below is the original design capture. Its `euclidean_hit`/`band_idx` architecture was replaced in the build by a continuous fract-based mark distance field (see `.specify/f_weave/tasks.md`).
 
-**Status:** Built — see `src/f_weave/` and `docs/f-reference/f_weave.md`; the orientation A/B (2026-10-13, `field_amount`/`fix_blend`) and the vecfield inlet were removed 2026-11-01. Body below is a dated design capture.
+**History:** Built — see `src/f_weave/` and `docs/f-reference/f_weave.md`; the orientation A/B (2026-10-13, `field_amount`/`fix_blend`) and the vecfield inlet were removed 2026-11-01. Body below is a dated design capture.
 
 ---
 
@@ -200,3 +207,14 @@ A distinct reframe worth holding alongside the band-structure model — may beco
 - Which collision model is most visually interesting and tractable in a single-pass shader?
 - Phase disruption may require feedback (accumulated state across crossings) — check if single-pass is sufficient.
 - Relationship to f_vecfield: different generative logic (two competing periodic flows vs single field with fixed-point geometry), possibly shared vocabulary.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+🟢 — Built (the note's own "Status: Idea" header is
+stale). Linear/banded woven texture, orientation
+field generalizes denim→canvas→fingerprint→rope by curl/continuity.
+**Hard requirement:** must be a distance field, not a smoothstep boundary
+— the reference implementation proving that fix (masonry has the same bug
+but is already built and harder to refactor).

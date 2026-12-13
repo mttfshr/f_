@@ -1,6 +1,13 @@
+---
+theme: placement
+status: concept
+checked: 2026-12-13
+summary: Breaking grid-plus-jitter seed placement: candidate methods, none chosen. One side step, multiple seeds per cell, shipped in f_vf_seeds.
+---
+
 # Idea: breaking the grid — seed distribution beyond grid+jitter
 
-Status: captured, not started. Flagged 2026-06-29 during f_vf_seeds shape-tex
+History: captured, not started. Flagged 2026-06-29 during f_vf_seeds shape-tex
 architecture session.
 
 ## The current model
@@ -215,3 +222,13 @@ size+stretch simplification stand on their own regardless of seed
 distribution method. This is a separate, deeper architectural question about
 the placement layer specifically, worth its own spec→plan→tasks cycle when
 picked up.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+⚪ — "Break the grid entirely": current grid+jitter placement (f_grain/
+f_vf_seeds) always has implicit grid-scale structure. Candidates: Poisson
+disk, density-field-driven scatter, precomputed point-set textures. None
+vetted — the fast 3×3 neighbor search is load-bearing and doesn't
+generalize for free.

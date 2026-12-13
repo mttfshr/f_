@@ -70,42 +70,14 @@ substantially move a file.
 
 ## Discrete-item / textural placement family
 
-- **[discrete_item_family.md](discrete_item_family.md)** 🧰 — The framework
-  doc: `f_grain`, `f_masonry`, `f_weave`, `f_vf_seeds` share one identity
-  (fields of discrete marks) differing only in arrangement topology. Defines
-  the four control layers (global arrangement / local arrangement / item
-  character / item orientation) every family member should expose.
-- **[f_weave.md](f_weave.md)** 🟢 — Built (the note's own "Status: Idea" header is
-  stale). Linear/banded woven texture, orientation
-  field generalizes denim→canvas→fingerprint→rope by curl/continuity.
-  **Hard requirement:** must be a distance field, not a smoothstep boundary
-  — the reference implementation proving that fix (masonry has the same bug
-  but is already built and harder to refactor).
+- **[discrete_item_family.md](discrete_item_family.md)** 🧰 — Design framework for f_grain, f_masonry, f_weave and f_vf_seeds: fields of discrete marks, four control layers. Per-module table is dated.
+- **[f_weave.md](f_weave.md)** 🟢 — Parametric distance-field line texture, shipped as f_weave; live checks passed 2026-11-01. Name and a quality concern are still open.
 - **[f_weave_orientation_blend.md](f_weave_orientation_blend.md)** — see
   Vector field family above (cross-listed; resolved 2026-10-13).
-- **[f_dither_grain.md](f_dither_grain.md)** ⏸ SUPERSEDED 2026-07-21 — folded into
-  `f_vf_seeds` as Evolution 3 (shipped); `.specify/paused/f_dither_grain/` is history only.
-  (The 10-11 gates digest still listed its T001/T002 as blocking; its tasks file says
-  superseded.) Ordered dithering reframed
-  as an `f_grain`-family processor: per-cell hue selection via a `t` vs.
-  jittered threshold `d` test, reusing grain's density/size/shape vocabulary.
-  Vecfield driver deliberately decoupled from the hue-boundary test for v1.
-- **[f_grain_size_mod.md](f_grain_size_mod.md)** ⚪ — Small, scoped, designed
-  (still not built: no `size_mod` in `src/f_grain/definition.py`, checked 2026-10-18;
-  `f_grain` itself moved to `.specify/stable/` 2026-10-13): a plain mod-texture inlet blending into `f_grain`'s
-  `cell_size` calc. Shape-tex and vecfield-steering alternatives were
-  considered and explicitly ruled out first.
-- **[seed_distribution_beyond_grid.md](seed_distribution_beyond_grid.md)**
-  ⚪ — "Break the grid entirely": current grid+jitter placement (f_grain/
-  f_vf_seeds) always has implicit grid-scale structure. Candidates: Poisson
-  disk, density-field-driven scatter, precomputed point-set textures. None
-  vetted — the fast 3×3 neighbor search is load-bearing and doesn't
-  generalize for free.
-- **[voronoi_vs_texture_bombing.md](voronoi_vs_texture_bombing.md)** 🔵 —
-  Open design question from GPU Gems Ch. 20: `f_grain`/`f_vf_seeds` are
-  strict Voronoi (hard clip at cell boundary, mark can never show past its
-  own cell) vs. texture-bombing's multi-candidate overlap+priority. Not a
-  toggle — different identities, not a spectrum. Discussion only, unresolved.
+- **[f_dither_grain.md](f_dither_grain.md)** ⚫ — Dithering as per-cell hue choice over a grain field. Folded into f_vf_seeds as Evolution 3; never scratch-tested on its own.
+- **[f_grain_size_mod.md](f_grain_size_mod.md)** ⚪ — A mod-texture inlet blending into f_grain cell_size. Designed and small; not built.
+- **[seed_distribution_beyond_grid.md](seed_distribution_beyond_grid.md)** ⚪ — Breaking grid-plus-jitter seed placement: candidate methods, none chosen. One side step, multiple seeds per cell, shipped in f_vf_seeds.
+- **[voronoi_vs_texture_bombing.md](voronoi_vs_texture_bombing.md)** 🔵 — Hard Voronoi clipping versus overlapping marks. Tabled as a design question; f_vf_seeds has since gained two-owner overlap.
 
 ## Optics, lens, color
 
