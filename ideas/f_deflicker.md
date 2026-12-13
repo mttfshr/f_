@@ -11,6 +11,10 @@ axes: derived, camera, field
 _History: ⚪ concept only, not started. Captured 2026-10-25 (Matt: "deflicker seems like it could become a
 generally useful downstream utility")._
 
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+`jit.fx.an.mean` reduces a frame to a 1x1 mean, which is step 1 of the design (`docs/max-reference/jit_fx_vs_ideas.md`).
+It was read in source as not exact when a stage has an odd size; not run.
+
 ## Gist
 
 A utility module that holds an input's overall brightness near its **usual** level, frame by frame, so

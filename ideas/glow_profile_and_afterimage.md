@@ -5,6 +5,10 @@ Three independently portable ideas, none requiring the chapter's headline
 algorithm — richer than a one-liner, so given its own file per the
 established pattern.
 
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+For idea 3 there is now a route without new code: `f_vf_glow` into `f_dynamics` (Peak hold) leaves a trail. It does not
+feed the trail back into the blur, which is what the idea proposes. Not tried.
+
 ## The chapter's core technique (does NOT transfer)
 
 Isolate "glow source" pixels into their own texture, then blur with a

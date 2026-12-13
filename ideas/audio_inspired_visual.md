@@ -1,12 +1,25 @@
+---
+theme: utilities
+status: building
+checked: 2026-12-13
+summary: Audio ideas that act on images: doorways A to D are built as f_dynamics, f_wavetable, f_crossover and f_vf_resonate; the rest is open.
+axes: derived, signal-time, field
+---
+
 # Audio-inspired ideas that act on images
 
-_Started 2026-11-24. **Status:** ⚪ concept only. Nothing here was built or tried in Max._
+_Started 2026-11-24. **History:** ⚪ concept only. Nothing here was built or tried in Max._
 
 **Provenance.** Brainstormed by Claude in chat with Matt on 2026-11-24, then grounded by
 offline reads of `docs/` and the installed Vsynth package source. Overlap checks were
 keyword searches plus the module docs named below; none were run. Items marked *(inferred)*
 are worked out, not observed. Companion: `ideas/dspless_control_modules.md` (the control
 side: triggers, conditioner, clock). Matt wants to explore this more.
+
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+Doorways A to D have since been built, all on 2026-11-25: A as `f_dynamics`, B as `f_wavetable`, C as
+`f_crossover`, D as `f_vf_resonate`. The text below predates them; read its "Rough value order" and open questions on
+A to D as settled by those modules' specs. E to K were not rechecked, apart from H (`ideas/cross_synthesis.md`).
 
 ## The frame
 

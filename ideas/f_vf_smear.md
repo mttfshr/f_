@@ -10,6 +10,11 @@ axes: derived, signal-filter, field
 
 _History: Idea — single-pass version limited; full realization requires multipass. Last updated: 2026-06-09._
 
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+The multipass question below has an answer since: a plain forward chain of `jit.gl.pix` has no frame delay
+(`docs/max-reference/intraframe_multipass_architecture.md`). `f_tf_hatch` is also a working LIC, but it follows a tensor
+axis, not a vecfield.
+
 ## Concept
 
 True spatially-continuous directional blur along field streamlines — the effect f_vf_streak approximates but doesn't fully achieve at longer lengths. At 8 steps, f_vf_streak's discrete sampling becomes visible as overlapping exposures. f_vf_smear addresses this.

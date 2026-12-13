@@ -17,6 +17,10 @@ needs Max or a measurement. Paused and shelved modules are not used as targets (
 
 ---
 
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+The slit-scan look of modes 0 and 1 is now covered by `f_timemap` (built 2026-12-06), so "no module does this" is out of
+date. This does not change the parking: `water` is shelved for lack of interest.
+
 ## Short answer
 
 Yes, but few, and mostly as scratch-patch and precompute tools rather than as parts of

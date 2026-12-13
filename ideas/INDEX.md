@@ -102,9 +102,7 @@ substantially move a file.
   from memory, 2026-11-27.
 - **[f_perona.md](f_perona.md)** ⚪ — Perona-Malik edge-preserving diffusion filter, the one PDE candidate that
   processes an image; overlap with Kuwahara and `f_tf_aniso_blur` unchecked. 2026-11-28.
-- **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty, change-gating and
-  band-pass for plain textures (`f_tf_smooth` is tensor-only). Check core Vsynth overlap
-  first.
+- **[f_adapt.md](f_adapt.md)** ⚪ — Temporal adaptation, novelty and band-pass for plain textures. f_dynamics now covers plain habituation; the other modes are unbuilt.
 - **[f_gabor.md](f_gabor.md)** ⚪ — Gabor band-pass and phase-invariant quadrature
   energy, with tile-bank and octave-pyramid display modes.
 - **[blend_modes.md](blend_modes.md)** ⚪ — Captured 2026-12-10. Photoshop / Affinity blend modes against `vs_blendmode_mixer` (12 modes, 8-bit) and the jit.fx `co.*` composites (overlay, soft/hard light, dodge, burn exist): the gap is the linear family, Divide, Darker/Lighter Color, Hue/Saturation/Color/Luminosity and Dissolve, in float32. Also frequency-band blending (the S1b vocoder as a lowpass mask). Idea only; formulas from memory, unchecked.
@@ -300,12 +298,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   `f_lfo` as a clock, trigger generators, one-shot envelope with sustain, the conditioner
   as `js` or as a state pix on 1x1 / 1xN / full-frame textures, self-triggering visual
   chains, control delay, texture descriptors. Grounded in the installed Vsynth source.
-- **[audio_inspired_visual.md](audio_inspired_visual.md)** ⚪ — Audio ideas that act on
-  images: per-pixel dynamics (asymmetric slew, gate, compressor, ducking), wavetable /
-  additive WFG from a profile texture, a spatial crossover, resonant and comb taps along a
-  field, time-axis effects, cross-synthesis, tuning macro, hard-sync bus, and the vector
-  (oscilloscope) domain where audio tools are native. Matt wants to explore this further
-  (2026-11-24).
+- **[audio_inspired_visual.md](audio_inspired_visual.md)** 🟡 — Audio ideas that act on images: doorways A to D are built as f_dynamics, f_wavetable, f_crossover and f_vf_resonate; the rest is open.
 - **[cross_synthesis.md](cross_synthesis.md)** 🟡 — Audio cross-synthesis for two textures: f_convolve and f_phasemag built and parked, f_midside at phase 0; vocoder and frequency shifter unbuilt.
 - **[f_util_audio_spectra.md](f_util_audio_spectra.md)** ⚪ — Audio spectral
   *character* extractor (energy/tilt/flatness/flux/bang), fixed 4-band split
@@ -332,10 +325,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   `kmeans`, `svd`, the contour family, and four objects with no helpfile. The rest is
   plumbing or duplicates core objects. Lean: scratch and precompute only, no dependency
   for shipped modules (Matt to decide). Nothing run in Max.
-- **[vsynth_lfo_expansion.md](vsynth_lfo_expansion.md)** 🟡 — Ways to grow `vs_lfo`
-  (depth/offset, phase, sync, jitter, slew, multi-output, display) using Live's M4L LFO
-  and Slink as references. Slink was read from its .amxd; the Live LFO part is still from memory.
-  `f_lfo` specced 2026-11-23 (`.specify/stable/f_lfo/spec.md`), plus a texture-to-scalar reader (`.specify/f_util_scalar/spec.md`). Touches gate P-mod-textures (routing options).
+- **[vsynth_lfo_expansion.md](vsynth_lfo_expansion.md)** 🟡 — Ways to grow vs_lfo. f_lfo is built and covers part of the list; the rest has not been checked off.
 
 ## Standalone research
 

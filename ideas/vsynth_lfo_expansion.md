@@ -1,6 +1,16 @@
+---
+theme: utilities
+status: building
+checked: 2026-12-13
+summary: Ways to grow vs_lfo. f_lfo is built and covers part of the list; the rest has not been checked off.
+axes: authored, signal-control, n/a
+---
+
 # Expanding the Vsynth LFO (Live LFO and Slink as references)
 
-_Started 2026-11-23. **Status:** 🟡 `f_lfo` specced 2026-11-23 (`.specify/stable/f_lfo/spec.md`, Draft, not clarified); nothing built._
+_Started 2026-11-23. **History:** 🟡 `f_lfo` specced 2026-11-23 (`.specify/stable/f_lfo/spec.md`, Draft, not clarified); nothing built._
+
+Related records: `.specify/stable/f_lfo/`, `.specify/f_util_scalar/spec.md`; touches gate `P-mod-textures` (routing).
 
 **Provenance and licensing, read this first.** The Vsynth side is from reading `vs_lfo.maxpat`
 and `vs_lfo_sin.genjit` / `vs_lfo_trig.genjit` in the installed Vsynth package (offline, Claude,
@@ -20,6 +30,10 @@ built from this note is designed from the idea, from our own `vs_lfo` and Vsynth
 and not by looking at Slink's internals again. The extracted files were deleted from the
 scratch folder. Before building anything inspired by it, Matt may want to read the
 actual license (the pack or the Hypnus Records site).
+
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+`f_lfo` is built (added 2026-11-23; `docs/f-reference/f_lfo.md`): a CPU LFO with a float and a 1x1 texture out, five
+shapes, skew, steps, window, curve and a display. It does not have every idea below; which remain was not checked item by item.
 
 ## What `vs_lfo` is today
 

@@ -11,6 +11,10 @@ axes: derived, light, object
 _Created 2026-11-14. History: ⚪ concept only, nothing built or tested. Everything
 below about cost and look is inferred, not measured._
 
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+A route to try for the single star-filter case: threshold the source into `f_convolve` with a star impulse response.
+Limits: `f_convolve` is parked (`P-convolve`), works on a 256² grid and gives every highlight the same shape.
+
 ## The idea
 
 One module, tex in → tex out: pixels brighter than a **threshold** grow sparkles.

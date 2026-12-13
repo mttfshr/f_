@@ -1,7 +1,23 @@
+---
+theme: optics
+status: concept
+checked: 2026-12-13
+summary: Temporal adaptation, novelty and band-pass for plain textures. f_dynamics now covers plain habituation; the other modes are unbuilt.
+axes: derived, percept, field
+---
+
 # f_adapt — temporal adaptation, novelty and band-pass for plain textures (working name)
 
-_Status: ⚪ concept only. Drafted 2026-10-23 from the webgpgpu mining run
+_History: ⚪ concept only. Drafted 2026-10-23 from the webgpgpu mining run
 (`webgpgpu-ideas-1`). Not specced, not tried in Max._
+
+**Addendum 2026-12-13 (Claude, offline; from module docs and `.specify/unlock_pilot.md`; nothing run).**
+`f_dynamics` (built 2026-11-25) keeps a float32 per-pixel memory with attack and release times in ms, so plain
+habituation now has a route, and "no plain-texture temporal adaptation" below is out of date. Novelty (current minus
+memory) would need a difference stage after it. Band-pass, resonator, cascade and change-gated update are still open.
+Not tried in Max.
+
+Check core Vsynth overlap first (see Risks).
 
 ## Concept
 
