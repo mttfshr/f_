@@ -1,6 +1,15 @@
+---
+theme: standalone
+status: concept
+checked: 2026-12-13
+summary: Treat a video loop's frame position as a phase signal so phase modulation applies to playback. Not specced; frame access is untested.
+axes: derived, signal-time, field
+needs: f_texture_sampler
+---
+
 # Loop-to-cycle converter (working name) — looped video as a WFG-like phase signal
 
-**Status:** idea only, not specced, not scheduled. Captured 2026-07-26
+**History:** idea only, not specced, not scheduled. Captured 2026-07-26
 from a chat conversation, not yet cross-checked against Vsynth internals
 in Max.
 

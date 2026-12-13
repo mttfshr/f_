@@ -1,6 +1,15 @@
+---
+theme: utilities
+status: concept
+checked: 2026-12-13
+summary: Brainstorm, paused 2026-09-20: showing per-parameter mod depth densely and legibly. Five concepts sketched, none chosen or built.
+axes: n/a
+needs: G-ui-density
+---
+
 # Mod-depth UI — density vs. legibility vs. clickability
 
-**Status:** Brainstorm session, 2026-09-20, paused mid-thread (Matt: "put a
+**History:** Brainstorm session, 2026-09-20, paused mid-thread (Matt: "put a
 pin in this... I'll look at how some Max4Live devices handle this type of
 UI problem"). Nothing decided, nothing built. This is an instance of the
 long-open **UI density / control surface design** question tracked in

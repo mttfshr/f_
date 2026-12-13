@@ -4,6 +4,7 @@ status: concept
 checked: 2026-12-13
 summary: Excitable-media generator (FitzHugh-Nagumo, Barkley) with a stimulus inlet; overlaps f_cgl and f_wc. Not built.
 axes: emergent, matter, field
+needs: f_rd_stepper_spike
 ---
 
 # f_excitable — excitable-media generator (working name)

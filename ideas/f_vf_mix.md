@@ -4,6 +4,7 @@ status: parked
 checked: 2026-12-13
 summary: Blend two vecfields before a consumer. Tabled until a real chain needs it.
 axes: derived, signal-mix, field
+needs: P-tensor-vecfield-ops
 ---
 
 # f_vf_mix — Idea

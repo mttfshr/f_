@@ -4,6 +4,7 @@ status: building
 checked: 2026-12-13
 summary: Tensor family hub. Seven f_tf_ modules built and benched; live-feel gates and open questions remain.
 axes: derived, signal-analyze, field
+needs: G-tensor-t3
 ---
 
 # f_tensorfield — tensor field family hub

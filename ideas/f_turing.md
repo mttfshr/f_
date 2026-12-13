@@ -4,6 +4,7 @@ status: concept
 checked: 2026-12-13
 summary: Turing kinetics menu (Brusselator, Gierer-Meinhardt, Schnakenberg), probably on the f_gs stepper. Not built.
 axes: emergent, matter, field
+needs: f_rd_stepper_spike
 ---
 
 # f_turing — Turing kinetics menu (working name)

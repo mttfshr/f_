@@ -4,6 +4,7 @@ status: concept
 checked: 2026-12-13
 summary: Gray-Scott generator with a regime menu and texture-driven feed and kill map. Not built; waits on the stepper spike.
 axes: emergent, matter, field
+needs: f_rd_stepper_spike
 ---
 
 # f_gs — Gray-Scott generator (working name)

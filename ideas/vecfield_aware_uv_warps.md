@@ -4,6 +4,7 @@ status: parked
 checked: 2026-12-13
 summary: Carry a piped-through vecfield correctly through f_mobius and f_droste; specced as a draft, waiting for a concrete use case.
 axes: derived, signal-warp, field
+needs: P-uv-vecfield
 ---
 
 # Vecfield-aware UV warps (`f_mobius`, `f_droste`)

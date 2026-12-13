@@ -279,7 +279,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   single float32 frames today).
 
 - **[vsynth_as_m4l_research.md](vsynth_as_m4l_research.md)** — Vsynth / `f_` as Max for Live devices: scope, three architectures, licensing, LOE (inferred, desk research). Gate `G-m4l`.
-- **[m4l_ui_design.md](m4l_ui_design.md)** — what a Live-style panel changes (wide strip, macro dials plus unfold, Live parameter model) and the `f_separate` strip experiment. Gates `G-m4l`, `G-ui-density`.
+- **[m4l_ui_design.md](m4l_ui_design.md)** 🔵 — What a Live-style panel would change, with scratch strip experiments on two modules; unchecked against Live, real modules untouched.
 
 ## Analysis utilities (`f_util_`)
 
@@ -306,11 +306,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   field, time-axis effects, cross-synthesis, tuning macro, hard-sync bus, and the vector
   (oscilloscope) domain where audio tools are native. Matt wants to explore this further
   (2026-11-24).
-- **[cross_synthesis.md](cross_synthesis.md)** ⚪ (specs extracted 2026-11-25: `.specify/cross_synthesis/overview.md`) — Section H of the above, fleshed out
-  (2026-11-24, offline, nothing run): spatial vocoder, mid/side for textures, convolution
-  as visual reverb, phase/magnitude swap and frequency shifter, with signal flows from
-  existing Vsynth parts, costs (inferred), the shared GPU-DFT / `jit.fft` infrastructure,
-  a ranking and a NumPy-first experiment.
+- **[cross_synthesis.md](cross_synthesis.md)** 🟡 — Audio cross-synthesis for two textures: f_convolve and f_phasemag built and parked, f_midside at phase 0; vocoder and frequency shifter unbuilt.
 - **[f_util_audio_spectra.md](f_util_audio_spectra.md)** ⚪ — Audio spectral
   *character* extractor (energy/tilt/flatness/flux/bang), fixed 4-band split
   at musically meaningful crossovers, for post-mix/complex-soundscape input.
@@ -318,21 +314,8 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[f_util_vary.md](f_util_vary.md)** 🧰 — A general randomizer as a percentage over a chosen parameter list: per-target amount and chance, groups with correlation (plates are groups), wobble, trim, seed, bake to a preset (Matt, 2026-11-10/11). `f_misregister` folds in as one preset of it. Sits on top of `f_util_scoped_presets`. Placeholder name; concept only.
 - **[f_util_row_engine.md](f_util_row_engine.md)** ⚪ — A shared row-table engine extracted from `f_util_vary` (engine owns the table, scripted row bpatchers, saved via the host's presets): Matrix 2, the tagged-texture router, macros, modulator bank, strike table and cue list are the same table with different columns. Parked 2026-11-13; inferred beyond Vary.
 - **[f_util_scoped_presets.md](f_util_scoped_presets.md)** 🧰 — A custom scoped `pattrstorage` plus a linked parameter list over any chain of modules: store everything, expose a few dials, one control driving several parameters, presets that morph (Matt, 2026-11-10; a sidecar first). Prompted by `f_misregister` (paused, not parked) and Ableton racks and macros. Concept only; experiment 1 (a scratch patch) is owed to Matt in Max.
-- **[f_util_compound_dial.md](f_util_compound_dial.md)** 🧰 — Custom `jsui`
-  widget: two concentric rings controlling two independent params in one
-  UI footprint. Blocked on a broader "UI density" design question, not
-  implementation difficulty.
-- **[mod_depth_ui_density.md](mod_depth_ui_density.md)** 🧰 — 2026-09-20
-  brainstorm, paused mid-thread: how to show a per-param mod-depth control
-  only when connected, dense enough for 12+ params with no scrolling, legible
-  and clickable *performing in the dark*. Five UI concepts sketched (two-zone
-  fused control, single-strip dual-marker, reveal-on-engage, panel-wide
-  mode-flip, XY-pad); real Max facts pinned down along the way (`live.numbox`
-  has a native bipolar `appearance` mode; its height is locked in every mode
-  except LCD, undocumented, found by hands-on testing). An instance of the
-  same open "UI density / control surface design" question this file is
-  blocked on — see `.specify/plan.md`. Next step: reviewing Max4Live devices
-  for prior art before picking a direction.
+- **[f_util_compound_dial.md](f_util_compound_dial.md)** ⚪ — Two-ring jsui dial holding two parameters in one footprint. Not specced or built; waits on the UI density question.
+- **[mod_depth_ui_density.md](mod_depth_ui_density.md)** ⚪ — Brainstorm, paused 2026-09-20: showing per-parameter mod depth densely and legibly. Five concepts sketched, none chosen or built.
 - **[ui_design_concepts.md](ui_design_concepts.md)** 🧰 — 2026-11-01, open for discussion: the
   same UI-density thread from the other end. Started from the `f_weave` panel rework (a 6 x 2 grid, numbox depth
   under each dial, tinted depth boxes) and a designer-style critique of it; lists 15 design concepts to talk
@@ -373,12 +356,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   altered-state induction (ganzfeld/ganzflicker, SSVEP/photic driving,
   Dreamachine lineage) with an EEG (Muse Athena) angle for measuring real
   vs. claimed effects. Design-brief territory, not a module spec.
-- **[f_loop_to_cycle.md](f_loop_to_cycle.md)** ⚪ — Treat a looped video's
-  frame-index/N as a WFG-style phase signal, so phase-mod/frequency-scaling
-  operations apply to loop playback the same way they apply to a waveform
-  cycle. Named target: feed a loop's phase into `f_masonry`'s brick
-  modulation. Untested — GPU texture-array phase reads vs. CPU seek-based
-  playback is the open technical fork.
+- **[f_loop_to_cycle.md](f_loop_to_cycle.md)** ⚪ — Treat a video loop's frame position as a phase signal so phase modulation applies to playback. Not specced; frame access is untested.
 - **[f_texture_sampler.md](f_texture_sampler.md)** ⚪ — Working name. An MPC-style
   sampler for video, textures and fields (captured 2026-10-18 from "is there a video
   equivalent of a sampler?"). Splits into A, live capture / freeze / loop on a texture

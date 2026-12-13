@@ -1,7 +1,16 @@
+---
+theme: utilities
+status: concept
+checked: 2026-12-13
+summary: Two-ring jsui dial holding two parameters in one footprint. Not specced or built; waits on the UI density question.
+axes: n/a
+needs: G-ui-density
+---
+
 # f_util_compound_dial
 
 _Extracted from scratchpad 2026-06-08. Last updated: 2026-06-09._
-_Status: Concept — not yet specced. Blocked on UI density discovery phase._
+_History: Concept — not yet specced. Blocked on UI density discovery phase._
 
 ## Concept
 
