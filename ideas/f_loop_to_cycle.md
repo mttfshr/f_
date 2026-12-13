@@ -2,9 +2,8 @@
 theme: standalone
 status: concept
 checked: 2026-12-13
-summary: Treat a video loop's frame position as a phase signal so phase modulation applies to playback. Not specced; frame access is untested.
+summary: Treat a video loop's frame position as a phase signal so phase modulation applies to playback. Not specced; f_timemap now reads live-recorded frames per pixel, clip loading and wrap are missing.
 axes: derived, signal-time, field
-needs: f_texture_sampler
 ---
 
 # Loop-to-cycle converter (working name) — looped video as a WFG-like phase signal
@@ -12,6 +11,11 @@ needs: f_texture_sampler
 **History:** idea only, not specced, not scheduled. Captured 2026-07-26
 from a chat conversation, not yet cross-checked against Vsynth internals
 in Max.
+
+**Addendum 2026-12-13 (Claude, offline, from `docs/f-reference/f_timemap.md`; nothing run).** `f_timemap`, built
+2026-12-06, lets each pixel read its own frame from the last 121, held in a GPU 3D-texture ring, with Freeze.
+That answers the GPU-resident frame question below for a loop recorded live. Still missing: loading a clip, wrapping
+from the last frame to the first, and float32 (the ring is 8-bit).
 
 ## Core idea
 

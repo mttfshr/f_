@@ -34,7 +34,7 @@ None of the three notes mentions `f_timemap`.
 | `f_raster` | shelved as covered by `vs_pixelator`; no supersampling route found in `jit_fx.md` (searched, not read through) |
 | `f_vf_glass` | waits on a use, not on work |
 
-## Suggested actions (none taken)
+## Suggested actions (all applied 2026-12-13 at Matt's go)
 
 1. Remove `P-stereogram` and retire `.specify/paused/f_stereogram/`, naming `f_sirds`.
 2. Add `f_timemap` to `f_loop_to_cycle`, `f_texture_sampler`, `variable_framerate` and `P-feasibility`,

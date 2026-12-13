@@ -7,6 +7,11 @@ facts below come from the Cycling '74 `jit.world` / `jit.pworld` reference pages
 forum threads; the Vsynth facts come from this repo's docs. **Nothing here has been tried
 in Max or in Vsynth.**
 
+**Addendum 2026-12-13 (Claude, offline, from `docs/f-reference/f_timemap.md`; nothing run).** `f_timemap`, built
+2026-12-06, lets each pixel read its own frame from the last 121, held in a GPU 3D-texture ring, with Freeze.
+So frames can stay on the GPU and be read at any phase without a CPU seek, for live-recorded 8-bit frames. The WFG
+route below never needed this.
+
 ## Short answer
 
 Yes for going slower, no for going faster than the display, and "frame rate" hides two

@@ -1,3 +1,6 @@
+> **Retired 2026-12-13 (Matt's go): built as `f_sirds`** (`docs/f-reference/f_sirds.md`), 13 chained pix, no
+> render-to-texture. The blocker described below does not apply. Kept as history; the gate `P-stereogram` is removed.
+
 # Spec: f_stereogram
 
 _Created: 2026-06-30_

@@ -356,7 +356,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   altered-state induction (ganzfeld/ganzflicker, SSVEP/photic driving,
   Dreamachine lineage) with an EEG (Muse Athena) angle for measuring real
   vs. claimed effects. Design-brief territory, not a module spec.
-- **[f_loop_to_cycle.md](f_loop_to_cycle.md)** ⚪ — Treat a video loop's frame position as a phase signal so phase modulation applies to playback. Not specced; frame access is untested.
+- **[f_loop_to_cycle.md](f_loop_to_cycle.md)** ⚪ — Treat a video loop's frame position as a phase signal so phase modulation applies to playback. Not specced; f_timemap now reads live-recorded frames per pixel, clip loading and wrap are missing.
 - **[f_texture_sampler.md](f_texture_sampler.md)** ⚪ — Working name. An MPC-style
   sampler for video, textures and fields (captured 2026-10-18 from "is there a video
   equivalent of a sampler?"). Splits into A, live capture / freeze / loop on a texture

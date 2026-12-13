@@ -5,6 +5,11 @@ question ("does Max have the video equivalent of an audio sampler, like a softwa
 MPC?"). The mechanisms below come from general Max/Jitter knowledge plus the repo's own
 temporal-synthesis notes. **Nothing here has been tried in Max.**
 
+**Addendum 2026-12-13 (Claude, offline, from `docs/f-reference/f_timemap.md`; nothing run).** `f_timemap`, built
+2026-12-06, lets each pixel read its own frame from the last 121, held in a GPU 3D-texture ring, with Freeze.
+So an arbitrary frame can be read, through a `.jxs` slab (one attempt from a pix codebox failed), which answers the
+read part of option A. Triggers, pads and clip capture are still unbuilt.
+
 ## Core idea
 
 Max has no single "video sampler" object, but the pieces exist: something to capture and
