@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate IDEA_MAP.html at the repo root: a 2D map of the notes in ideas/.
 
-Themes and statuses come from ideas/INDEX.md (so they are only as current as it
-is); a link is one note naming another's filename. The page template is
+A note's status, summary and tags come from its header where it has one, else
+from ideas/INDEX.md; themes come from the INDEX.md sections. A link is one note naming another's filename. The page template is
 build/idea_map.html. IDEA_MAP.html is gitignored; rerun to refresh it:
     build/py.sh build/generate_idea_map.py
 """
@@ -12,6 +12,9 @@ import math
 import os
 import re
 from pathlib import Path
+
+import generate_dashboard as dash
+import ideas_header
 
 ROOT = Path(__file__).resolve().parent.parent
 root, out = ROOT / "ideas", ROOT / "IDEA_MAP.html"
@@ -52,6 +55,16 @@ missing = [n for n in nodes if n not in files]
 for n in missing: del nodes[n]
 for d in nodes.values():
     d["theme"] = d["theme"] or "Vector & tensor fields"; d["status"] = d["status"] or "none"
+HEADED = {"building": "mid", "superseded": "parked"}
+rules = dash.load_rules()
+for n, d in nodes.items():
+    text = (root / n).read_text(errors="ignore")
+    head = ideas_header.parse(text, n) if n.endswith(".md") else None
+    if head:
+        d["status"], d["gist"] = HEADED.get(head["status"], head["status"]), head["summary"]
+    stem = n.rsplit(".", 1)[0]
+    words = " ".join((d["gist"], stem))
+    d["tags"] = sorted(dash.rule_tags(rules, name=stem, text=words) | set(head["tags"] if head else ()))
 edges = set()
 for n in nodes:
     txt = open(f"{root}/{n}", errors="ignore").read()

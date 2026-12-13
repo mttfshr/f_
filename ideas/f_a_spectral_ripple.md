@@ -1,7 +1,14 @@
+---
+theme: audio
+status: building
+checked: 2026-12-13
+summary: De-correlating spectral-ripple stimulus for tinnitus work, shipped as f_a_ripple and f_a_decorrelate; unheard since the rebuild.
+---
+
 # f_a_spectral_ripple — Cross-Frequency De-Correlating Modulation
 
 _Last updated: 2026-09-15_
-_Status: Phase 2 (scratch verification) complete. **T1–T7 all passed** — see
+_History: Phase 2 (scratch verification) complete. **T1–T7 all passed** — see
 scratch-test log. T7b (PM in `pfft~`) and T8 (cross-frequency correlation
 check) not started. Paper, data deposit, and full MATLAB stimulus code all
 read; five paper-vs-code discrepancies found and recorded. Naming
@@ -793,3 +800,9 @@ sound had previously worsened their tinnitus. Any patch built here should be
 level-limited by construction — an additive synth with ~150 partials and a
 depth-1 AM has an easy path to a much louder output than intended if `depth`
 or partial count changes and nothing normalizes.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Cross-frequency de-correlating tinnitus stimulus generator (Yukhnovich et al. 2025). T1–T7 verified; shipped as `package/patchers/f_a_ripple.maxpat` and, as the `pfft~` processor `f_a_decorrelate` (PM un-scoped for v1, ADR-4). Both were rebuilt 2026-11-16 on the audio archetypes and have reference docs (`docs/f-reference/`), but nothing has been heard in Max since the rebuild, so both are still ⚠ in the README (per `.specify/plan.md`, Owed to Matt). Open: Matt's Max checks (`f_a_ripple` T013, `f_a_decorrelate` T016 and T024), a helpfile (none yet), `f_a_ripple` T002 (checkhearing comparison).

@@ -13,8 +13,10 @@ a replacement.
 mid-build · ⚪ concept only, not started · 🔵 research/analysis note, not a
 module proposal · 🧰 process/infrastructure/convention
 
-Maintenance note: this index isn't auto-generated. When you add, retire, or
-substantially move a file in `ideas/`, update its entry here too.
+Maintenance note: a note that opens with a header block gets its entry from that
+header (`build/py.sh build/generate_ideas_index.py`; do not edit those entries
+here). Other entries are still hand-kept: update them when you add, retire or
+substantially move a file.
 
 ---
 
@@ -23,38 +25,16 @@ substantially move a file in `ideas/`, update its entry here too.
 - **[f_tensorfield.md](f_tensorfield.md)** 🟡 — The tensor family hub (details under
   Vector field family below). Seven `f_tf_` modules built and bench-verified; the open
   items are tier-3 live-feel gates and Q16/Q17.
-- **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** 🟡 — Cross-frequency
-  de-correlating tinnitus stimulus generator (Yukhnovich et al. 2025). T1–T7
-  verified; shipped as `package/patchers/f_a_ripple.maxpat` and, as the `pfft~`
-  processor `f_a_decorrelate` (PM un-scoped for v1, ADR-4). Both were rebuilt
-  2026-11-16 on the audio archetypes and have reference docs (`docs/f-reference/`), but
-  nothing has been heard in Max since the rebuild, so both are still ⚠ in the README
-  (per `.specify/plan.md`, Owed to Matt). Open: Matt's Max checks (`f_a_ripple` T013,
-  `f_a_decorrelate` T016 and T024), a helpfile (none yet), `f_a_ripple` T002 (checkhearing comparison).
-- **[f_a_build_process.md](f_a_build_process.md)** ⚪ — Can `build_patcher.py` extend
-  to `f_a_` (audio) modules, or does audio need its own builder? Analysis done
-  (UI-grid half reusable, `gen_subpatcher`/`pix_box` half is not). **The wider
-  audio-integration question was TABLED 2026-10-18 and then answered by building:** the
-  `G-audio` gate closed 2026-11-16 when the audio archetypes (A to D) were built into
-  `build_patcher.py` (per `.specify/gates.md` and `.specify/plan.md`; the note's own status line still says
-  "Scoped, not started"). The module bench treats `f_a_*` as XFAIL; two `f_a_` modules fail the contract
-  bench (per HANDOFF known failures). Read the note as the analysis that preceded the build.
+- **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** 🟡 — De-correlating spectral-ripple stimulus for tinnitus work, shipped as f_a_ripple and f_a_decorrelate; unheard since the rebuild.
+- **[f_a_build_process.md](f_a_build_process.md)** ⚫ — Whether build_patcher.py could build audio modules. Answered by building the audio archetypes into it.
 
 ## Audio modules (`f_a_` prefix)
 
-- **[f_a_purr.md](f_a_purr.md)** 🟡 — Fully parametric cat-purr synthesis
-  (glottal click → pulse train → breath cycle → resonance → behavioral
-  scheduler, 6 layers). Layers 0–2/4 + resonator verified in scratch. Q2, Q4,
-  Q6, Q7 still open. Built as `f_a_purr` 2026-11-16 on the audio archetypes (⚠ in the README: not
-  yet heard in Max, T047); it has no reference doc yet. First `f_a_` module; established the prefix.
-- **[f_a_purr_realism_research.md](f_a_purr_realism_research.md)** 🔵 — Web research (2026-11-03) on making
-  the purr more cat-like (acoustics and voice science); supports `f_a_purr.md`; nothing here is verified by ear.
-- **[f_a_breath_phase.md](f_a_breath_phase.md)** ⚪ — Input utility: read
-  wearer's breathing (contact mic/piezo, plain `adc~`, no MIDI bridge needed)
-  and drive a downstream generator's phase directly. Pure ideation, no signal
-  chain built.
-- **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** — see Active above.
-- **[f_a_build_process.md](f_a_build_process.md)** — see Active above.
+- **[f_a_purr.md](f_a_purr.md)** 🟡 — Parametric cat-purr synthesis in six layers. Built as a module; not yet heard in Max.
+- **[f_a_purr_realism_research.md](f_a_purr_realism_research.md)** 🔵 — Web research on making the purr more cat-like; supports f_a_purr.md. Nothing verified by ear.
+- **[f_a_breath_phase.md](f_a_breath_phase.md)** ⚪ — Read the wearer's breathing from a contact mic or piezo and drive a generator's phase with it.
+- **[f_a_spectral_ripple.md](f_a_spectral_ripple.md)** 🟡 — De-correlating spectral-ripple stimulus for tinnitus work, shipped as f_a_ripple and f_a_decorrelate; unheard since the rebuild.
+- **[f_a_build_process.md](f_a_build_process.md)** ⚫ — Whether build_patcher.py could build audio modules. Answered by building the audio archetypes into it.
 
 ## Vector field family (`f_vf_*`, `f_vecfield`)
 

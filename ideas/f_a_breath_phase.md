@@ -1,6 +1,13 @@
+---
+theme: audio
+status: concept
+checked: 2026-12-13
+summary: Read the wearer's breathing from a contact mic or piezo and drive a generator's phase with it.
+---
+
 # f_a_breath_phase — respiratory phase/character input utility
 
-**Status:** idea only, not specced, not scheduled. Captured from a pure
+**History:** idea only, not specced, not scheduled. Captured from a pure
 ideation session (2026-07-12) that explicitly had no clear next step.
 Renamed from `f_breath_phase` on 2026-07-27 when the `f_a_` audio-module
 prefix was established. Tier names and internal terminology are still
@@ -159,3 +166,9 @@ before it could be built.
   (`f_ganzflicker`, `f_dreamachine`, Muse Athena EEG) has been asserted —
   worth a glance later since both are biosignal-adjacent, but not
   explored this session.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Input utility: read wearer's breathing (contact mic/piezo, plain `adc~`, no MIDI bridge needed) and drive a downstream generator's phase directly. Pure ideation, no signal chain built.

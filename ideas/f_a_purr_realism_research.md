@@ -1,6 +1,13 @@
+---
+theme: audio
+status: research
+checked: 2026-12-13
+summary: Web research on making the purr more cat-like; supports f_a_purr.md. Nothing verified by ear.
+---
+
 # f_a_purr — realism research
 
-_Status: 🔵 research note supporting `ideas/f_a_purr.md`; nothing here is verified by ear (2026-11-28, Claude, offline, from the note's own header)._
+_History: 🔵 research note supporting `ideas/f_a_purr.md`; nothing here is verified by ear (2026-11-28, Claude, offline, from the note's own header)._
 
 _2026-11-03. Web research on techniques for making the synth sound more like a
 cat. Findings 1-5 come from acoustics and voice-science sources only. A later section
@@ -168,3 +175,9 @@ Pro Tools Sonic Drops (resynthesized recordings, plus one FM-synthesized instrum
 - Devaraj et al. 2021, amplitude-modulated vocal fry glottal area waveforms: https://mdpi.com/2076-3417/11/5/1990
 - Purrli (listened to and, from pasted source, architecture studied): https://purrli.com
 - Reed College student site on purring mechanics (low reliability): https://reed.edu/biology/courses/BIO342/2011_syllabus/2011_websites/Purring%20CH&JP/mechanism.html
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Web research (2026-11-03) on making the purr more cat-like (acoustics and voice science); supports `f_a_purr.md`; nothing here is verified by ear.

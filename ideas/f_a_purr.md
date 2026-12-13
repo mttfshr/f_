@@ -1,7 +1,14 @@
+---
+theme: audio
+status: building
+checked: 2026-12-13
+summary: Parametric cat-purr synthesis in six layers. Built as a module; not yet heard in Max.
+---
+
 # f_a_purr — Parametric Purr Synthesis Engine
 
 _Last updated: 2026-07-27_
-_Status: Layers 0–2, 4 + resonator built and verified in scratch. Q1, Q3
+_History: Layers 0–2, 4 + resonator built and verified in scratch. Q1, Q3
 (partial), Q5 resolved; Q2, Q4, Q6, Q7 open._
 
 ## Concept
@@ -334,3 +341,9 @@ The codebox is in the repo as `src/f_a_purr/codebox.gen` (extracted verbatim
 2026-11-03; see `src/f_a_purr/README.md`). The hand-built patch is still
 `/Users/matt/Vsynth/patterns/f_a_purr_scratch.maxpat`, outside the repo. There is
 no `definition.py` and no build path yet (`G-audio`, tasks.md T026).
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Fully parametric cat-purr synthesis (glottal click → pulse train → breath cycle → resonance → behavioral scheduler, 6 layers). Layers 0–2/4 + resonator verified in scratch. Q2, Q4, Q6, Q7 still open. Built as `f_a_purr` 2026-11-16 on the audio archetypes (⚠ in the README: not yet heard in Max, T047); it has no reference doc yet. First `f_a_` module; established the prefix.

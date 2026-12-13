@@ -5,7 +5,7 @@ Derived entirely from files that already exist (nothing is stored here):
   .specify/plan.md          Owed to Matt
   .specify/gates.md         Waiting and Parked rows
   .specify/**/tasks.md      tick counts, unticked [MATT] tasks, stage by directory; recently touched ones head the page
-  ideas/*.md                each note's own "_Status:" line (INDEX.md emoji as fallback)
+  ideas/*.md                each note's header; else its own "_Status:" line (INDEX.md emoji as fallback)
   git log                   last-touched dates
 
 DASHBOARD.html is gitignored; rerun this script to refresh it:
@@ -21,6 +21,8 @@ import sys
 import tomllib
 from datetime import date, datetime
 from pathlib import Path
+
+import ideas_header
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / ".specify"
@@ -257,8 +259,12 @@ def collect_ideas(ws):
             continue
         lines = p.read_text().splitlines()
         title = next((l.lstrip("# ").strip() for l in lines if l.startswith("# ")), p.stem)
-        status = status_text(lines)
-        emoji, src = classify(status, title)
+        head = ideas_header.parse(p.read_text(), p.name)
+        if head:
+            status, emoji, src = head["summary"], ideas_header.EMOJI[head["status"]], "header"
+        else:
+            status = status_text(lines)
+            emoji, src = classify(status, title)
         if not emoji and p.name in fallback:
             emoji, src = fallback[p.name], "INDEX"
         if not emoji:
@@ -359,6 +365,8 @@ def assign_tags(ws, ideas, gates, owed, rules):
         stem = i["file"][:-3]
         t = rule_tags(rules, name=stem, text=" ".join((i["title"], i["status"], stem)))
         t |= by_name.get(stem, set()) | file_tags(ROOT / "ideas" / i["file"])
+        head = ideas_header.parse((ROOT / "ideas" / i["file"]).read_text(), i["file"])
+        t |= set(head["tags"]) if head else set()
         if i["file"] in sections:
             t.add(sections[i["file"]])
         i["tags"] = t

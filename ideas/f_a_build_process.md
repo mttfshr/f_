@@ -1,7 +1,14 @@
+---
+theme: audio
+status: superseded
+checked: 2026-12-13
+summary: Whether build_patcher.py could build audio modules. Answered by building the audio archetypes into it.
+---
+
 # Idea: a build process for `f_a_` (audio) modules
 
 _Created: 2026-09-16_
-_Status: Scoped, not started. Follow-up project, not blocking `f_a_ripple`
+_History: Scoped, not started. Follow-up project, not blocking `f_a_ripple`
 or `f_a_purr`._
 
 ## Origin
@@ -73,3 +80,9 @@ hardcoding `jit.gl.pix`).
 - Priority — not scheduled. Comes up for real once either `f_a_purr` or
   `f_a_ripple` reaches Phase 4 and someone actually wants to package a
   scratch patch into a shipped module.
+
+## History: former INDEX.md entry
+
+Moved here 2026-12-13, as written; the header at the top is current.
+
+Can `build_patcher.py` extend to `f_a_` (audio) modules, or does audio need its own builder? Analysis done (UI-grid half reusable, `gen_subpatcher`/`pix_box` half is not). **The wider audio-integration question was TABLED 2026-10-18 and then answered by building:** the `G-audio` gate closed 2026-11-16 when the audio archetypes (A to D) were built into `build_patcher.py` (per `.specify/gates.md` and `.specify/plan.md`; the note's own status line still says "Scoped, not started"). The module bench treats `f_a_*` as XFAIL; two `f_a_` modules fail the contract bench (per HANDOFF known failures). Read the note as the analysis that preceded the build.
