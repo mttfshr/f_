@@ -29,6 +29,14 @@ NOT_APPLICABLE = "n/a"
 AXIS_VALUES = {v for values in AXES.values() for v in values} | {NOT_APPLICABLE}
 
 
+def bad_need(name):
+    """True if a `needs:` value names no gate row, idea note or module."""
+    if re.fullmatch(r"[GP]-[a-z0-9-]+", name):
+        gates = ROOT / ".specify" / "gates.md"
+        return not re.search(rf"^\| {re.escape(name)} \|", gates.read_text(), re.M)
+    return not ((ROOT / "ideas" / f"{name}.md").exists() or (ROOT / "src" / name).is_dir())
+
+
 class HeaderError(ValueError):
     pass
 
@@ -48,7 +56,7 @@ def parse(text, name="note"):
     head = {}
     for line in m[1].splitlines():
         key, sep, value = line.partition(":")
-        if not sep or key not in ("theme", "status", "checked", "summary", "tags", "axes") or key in head:
+        if not sep or key not in ("theme", "status", "checked", "summary", "tags", "axes", "needs") or key in head:
             raise HeaderError(f"{name}: bad or repeated header line: {line!r}")
         head[key] = value.strip()
     for key in ("theme", "status", "checked", "summary"):
@@ -70,6 +78,10 @@ def parse(text, name="note"):
     unknown = set(head["axes"]) - AXIS_VALUES
     if unknown:
         raise HeaderError(f"{name}: unknown axis values: {', '.join(sorted(unknown))}")
+    head["needs"] = [n.strip() for n in head.get("needs", "").split(",") if n.strip()]
+    unknown = [n for n in head["needs"] if bad_need(n)]
+    if unknown:
+        raise HeaderError(f"{name}: needs names no gate row, note or module: {', '.join(unknown)}")
     return head
 
 

@@ -37,6 +37,10 @@ def test_header_validation():
     check("unknown status accepted", _raises(GOOD.replace("built", "done")), 1)
     check("missing summary accepted", _raises(GOOD.replace("summary: One line.\n", "")), 1)
     check("unknown tag accepted", _raises(GOOD.replace("\n---\n#", "\ntags: nope\n---\n#")), 1)
+    needs = lambda v: GOOD.replace("\n---\n#", f"\nneeds: {v}\n---\n#")
+    check("known needs rejected", _raises(needs("P-feasibility, f_gs")), 0)
+    check("unknown gate accepted", _raises(needs("P-nope")), 1)
+    check("unknown name accepted", _raises(needs("f_nope")), 1)
 
 
 def test_render():
