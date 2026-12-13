@@ -7,7 +7,7 @@ T012, the one module of 33 that did), but has no spec, no
 verification, and five open design questions in ideas/f_ngon.md.
 Ids start at T001._
 
-- [ ] T001: Decide f_ngon's fate: write a spec answering the five open
+- [x] T001: Decide f_ngon's fate: write a spec answering the five open
   pre-spec questions in ideas/f_ngon.md (mask-vs-kaleidoscope output,
   iteration-count scaling with n_mirrors, radius/rotation UX, plus the
   fold convergence criterion) and either clear the README ⚠ (confirm +
@@ -15,6 +15,7 @@ Ids start at T001._
   unmeasured and untested on GPU; a NumPy mirror can verify the
   2·n_mirrors-gon output and convergence at n_mirrors=18 (closed-form
   fold math, directly mirrorable) — fold into this task or T002.
+  **Closed 2026-12-13: Matt confirmed in chat that f_ngon is built and stable.** No spec written; the open questions stay in the reference doc as possible extensions.
 - [x] T002: Tier-1 NumPy mirror test for the fold (see T001): verify
   output polygon vertex count and convergence behavior against the
   codebox math.

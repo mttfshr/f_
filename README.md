@@ -104,7 +104,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_droste` | Log-polar spiral transform -- Droste / Escher-style recursive zoom |
 | `f_lens` | Filmic lens -- aberration, distortion, transmission, ghost images, halation, spatial modulation |
 | `f_mobius` | Mobius transformation UV-space processor |
-| `f_ngon` | Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented |
+| `f_ngon` | Kaleidoscope fold of the input into a regular polygon, with live mirror count, rotation and scale |
 | `f_phasemag` | Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid) |
 | `f_poincare` | Poincare disk tiling: folds a texture into a hyperbolic {p,q} tiling, Whole or Sliver, with a camera |
 | `f_sirds` | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern |

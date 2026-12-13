@@ -163,7 +163,7 @@ substantially move a file.
 - **[f_poincare.md](f_poincare.md)** 🟢 — Poincaré disk hyperbolic tiling as a texture processor. Built; the vecfield-aware version is parked.
 - **[f_apollonian.md](f_apollonian.md)** ⏸ — Apollonian gasket by iterated circle inversion. Paused on a Möbius composition bug.
 - **[f_apollonian_reference_glsl.md](f_apollonian_reference_glsl.md)** 🔵 — Own-words notes on the Shadertoy references behind f_apollonian; the third-party source was removed.
-- **[f_ngon.md](f_ngon.md)** 🟡 — Regular N-gon by kaleidoscope fold. The module ships, but it is not confirmed and has no bench test.
+- **[f_ngon.md](f_ngon.md)** 🟢 — Regular N-gon by kaleidoscope fold. Built and stable (Matt, 2026-12-13); it has no bench test.
 - **[f_conformal_fill.md](f_conformal_fill.md)** ⚪ — Conformally map a tessellation onto an arbitrary bitmap shape by an offline solve with a thin GPU sampler.
 - **[f_sharmonics.md](f_sharmonics.md)** ⚪ — Spherical-harmonics visualizer with a picture outlet and a vecfield outlet for the circular screen.
 - **[f_cymascope.md](f_cymascope.md)** ⚪ — Audio front end for the wave solver. The solver core was built as f_wave_field; the front end is not started.

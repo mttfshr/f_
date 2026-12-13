@@ -1,8 +1,8 @@
 ---
 theme: geometry
-status: building
+status: built
 checked: 2026-12-13
-summary: Regular N-gon by kaleidoscope fold. The module ships, but it is not confirmed and has no bench test.
+summary: Regular N-gon by kaleidoscope fold. Built and stable (Matt, 2026-12-13); it has no bench test.
 ---
 
 # f_ngon

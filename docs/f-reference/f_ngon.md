@@ -1,9 +1,9 @@
 # f_ngon
 
 **Type:** Processor (texture in → texture out) — stateless
-**Status:** Shipped but not confirmed: no spec, README marks it "not yet confirmed or documented". Tier-1 mirror landed 2026-10-20 (`T002`); the module's fate (`T001`) is still open. Has a helpfile (`package/help/f_ngon.maxhelp`).
+**Status:** Built and stable (Matt, 2026-12-13). Tier-1 mirror landed 2026-10-20 (`T002`); no spec and no Max bench. Has a helpfile (`package/help/f_ngon.maxhelp`).
 
-_Reference written 2026-10-22 from `src/f_ngon/definition.py` (the inline codebox), `ideas/f_ngon.md`, `.specify/f_ngon/tasks.md` and `tests/modules/ngon/`. The module has no spec; `ideas/f_ngon.md` is its only design note and is partly out of date (see Known issues)._
+_Reference written 2026-10-22 from `src/f_ngon/definition.py` (the inline codebox), `ideas/f_ngon.md`, `.specify/stable/f_ngon/tasks.md` and `tests/modules/ngon/`. The module has no spec; `ideas/f_ngon.md` is its only design note and is partly out of date (see Known issues)._
 
 ---
 
@@ -72,7 +72,7 @@ Each iteration is branchless: both reflections are blended in with `step()` / `m
 
 ## Known issues / open
 
-- **No spec and no decision on the module's fate (T001).** Five open questions from `ideas/f_ngon.md` remain: filled-polygon mask versus kaleidoscope-of-a-texture output (possibly two outlets or a mode switch; today only the kaleidoscope exists), iteration count scaling with `n_mirrors`, radius/rotation UX, a convergence criterion, and its relationship to the existing Vsynth shape generator (replacement, companion or merged). Either confirm and document it, or demote it.
+- **Possible extensions, none blocking** (the module is confirmed; no spec was written). From `ideas/f_ngon.md`: filled-polygon mask versus kaleidoscope-of-a-texture output (possibly two outlets or a mode switch; today only the kaleidoscope exists), iteration count scaling with `n_mirrors`, radius/rotation UX, a convergence criterion, and its relationship to the existing Vsynth shape generator (replacement, companion or merged).
 - **`ideas/f_ngon.md` is partly stale.** It lists rotation and scale as open ("currently fixed at mirror-0 = x-axis", "unclear if a zoom param is needed"); both are now dials.
 - **`scale = 0` divides by zero.**
 - **Not verified on the GPU.** The 32-iteration loop has only the NumPy mirror (10 tests at landing: reflection isometry, folded angle against the closed form, full-turn identity, output range, bypass, mutants) and visual scratch confirmation; there is no Max bench for it.
@@ -89,4 +89,4 @@ Each iteration is branchless: both reflections are blended in with `step()` / `m
 
 ## Source Files
 
-`src/f_ngon/definition.py` (codebox inline), `package/patchers/f_ngon.maxpat`, `package/help/f_ngon.maxhelp`, `.specify/f_ngon/tasks.md`.
+`src/f_ngon/definition.py` (codebox inline), `package/patchers/f_ngon.maxpat`, `package/help/f_ngon.maxhelp`, `.specify/stable/f_ngon/tasks.md`.

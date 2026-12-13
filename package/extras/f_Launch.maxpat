@@ -6819,7 +6819,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Regular N-gon generator / mask, live-modulatable vertex count; not yet confirmed or documented",
+									"text": "Kaleidoscope fold of the input into a regular polygon, with live mirror count, rotation and scale",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
