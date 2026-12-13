@@ -61,7 +61,7 @@ These are the cases a reader would most want to know about: the module follows a
 
 ## Third-party code
 
-- **`f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice text was taken from a third-party copy of the code (https://pyssv.readthedocs.io/en/latest/_modules/random.glsl.html); the Shadertoy page itself was not read.
+- **`f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice matches the header on the Shadertoy page (pasted by Matt, 2026-12-12).
 
 ## Published sources, by module
 
