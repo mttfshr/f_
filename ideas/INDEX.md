@@ -487,7 +487,7 @@ there, then the chapter-specific files for depth.
   a player, RNBO to a Pi (audio only), porting shaders to a Pi/Jetson/browser; the Arduino as
   the input side. Captured 2026-11-14; nothing tried, third-party claims not verified.
 
-## webgpgpu-derived ideas (2026-10-23)
+## webgpgpu-inspired ideas (2026-10-23)
 
 Eight themes mined from michaelerule/webgpgpu by the omp run `webgpgpu-ideas-1`
 (drafts and report in `f_omp_runs/webgpgpu-ideas-1/`), each checked by a verifier
