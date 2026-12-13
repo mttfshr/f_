@@ -39,7 +39,7 @@ Carried from the earlier plan unless a date says otherwise; not re-verified.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
 - **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_modules` dropdowns; the `f_caustic` helpfile and demo cost.
 - **Open on stable modules:** `f_vf_resonate` T061 (unexplained radius ramp), `f_lfo` T053 (ms cost, left open on purpose), `f_wave_field` T041 (`f_cymascope` front end, not started).
-- **agent-skills repo** (checked 2026-12-07): 11 commits unpushed; four zip files in `packages/f-library/skills/` deleted or modified, uncommitted.
+- **agent-skills repo** (checked 2026-12-13): nothing unpushed; four zip files in `packages/f-library/skills/` deleted or modified, uncommitted.
 
 ## Conventions in force
 

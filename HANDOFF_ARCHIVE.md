@@ -3,6 +3,12 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-12: provenance and licensing pass; START HERE brought up to date
+
+- **Done (per commits, not re-verified):** license notices, `docs/provenance.md`, Sources rule in `CLAUDE.md`, preflight provenance and carryover checks, reference-doc and helpfile credit lines. Also `f_a_purr` picks its own tempo-run length, 1 to 5 breaths (`c18e9fda`; no bench or live look noted). Audit reports are outside the repo: `~/Github/f_omp_runs/source-audit-1/`, `source-audit-2/`.
+- **This update:** docs only, by Claude; no tests or benches; `test_gates.py` not run.
+- **Open:** see the credits line in START HERE.
+
 ## 2026-12-11: territory map, axes 9 to 12, menu rewritten to eleven families
 
 - **Done (all offline, Claude; nothing run in Max, no tests or benches):** 13 Sonnet digests of `ideas/`, `docs/f-reference`, max/vsynth references (`scratch/ideas_digest/`, gitignored, agent-read, not checked against sources); `ideas/territory_map.md` written as a chart of an idea space (Matt: not a statement of intent; taste filter is a sensibility, not a gate; thesis lines are later observations, not rules); axes 9 to 12 (field/object, scale, rhythm, legibility) added to `ideas/axes_of_investigation.md` with a placement table (axis 12 inferred).
