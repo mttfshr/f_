@@ -1,7 +1,7 @@
 # f_bitfield
 
 **Type:** Generator (one outlet), stateless; the clock lives in the patcher
-**Status:** Built, with a helpfile (looked at by Matt); readiness checks pass, text review not run. Benched 2026-12-13 (codebox 7/7, module contract 2/2).
+**Status:** Built, with a helpfile (looked at by Matt); readiness checks pass, text review run. Benched 2026-12-13 (codebox 7/7, module contract 2/2).
 Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning, examples menu. The
 texture inlet (spec story 3) is built, benched (8/8, module contract 2/2) and works with a ramp and `f_lfo` (Matt).
 
@@ -20,13 +20,13 @@ bytebeat. Pick a built-in formula from the menu, pick an example, or type your o
 | Formula | `formula 0-5` | XOR, AND, OR, Blocks, Two counters, Base digits. Loads the two starting numbers |
 | Examples | (panel only) | Puts a ready-made formula in the text box and runs it |
 | Text box | (panel only) | Type a formula and press return |
-| Shift / Block / Diff / Base | `num` | The menu formula's number; the label says which. No effect on a typed formula |
+| Shift / Block / Diff / Base | `num` | The menu formula's number, 0-32; the label says which. No effect on a typed formula |
 | Cells | `cells 1-512` | Square cells across the width |
 | Speed | `speed 0-600` | Time steps per second; 0 holds |
 | Mask | `mask 0-255` | Which bits are kept (menu formulas only) |
-| Mod | `modulus` | Wrap the result at this number; 0 is off |
-| Thresh | `threshold` | Light below the value, dark above; 0 is off |
-| Bit | `bit 1-8` | Show one bit; wins over Thresh |
+| Mod | `modulus 0-256` | Wrap the result at this number; 0 is off |
+| Thresh | `threshold 0-255` | Light below the value, dark above; 0 is off |
+| Bit | `bit 0-8` | Show one bit, 1 (finest) to 8; wins over Thresh; 0 is off |
 | Color | `color 0/1` | The value three times, a third of its range apart |
 | Offset | `offset 0-1024` | Time steps a white texture adds, cell by cell. Nothing patched adds none |
 
@@ -104,7 +104,7 @@ The formulas and examples are our own or plain operators.
     https://arxiv.org/abs/1112.1368 ,
     http://countercomplex.blogspot.com/2011/10/some-deep-analysis-of-one-line-music.html
   - Munching squares (HAKMEM; from model memory) and https://en.wikipedia.org/wiki/Munching_square:
-    the idea of an XOR pattern over a moving counter.
+    the ideas of an XOR pattern over a moving counter and of lighting cells below a threshold.
   - Background on patterns in modular arithmetic and in video logic, seen only as search summaries:
     https://mathworld.wolfram.com/MunchingSquares.html ,
     https://maxwelldemon.com/2011/11/20/22-1-patterns-in-modular-arithmetic ,

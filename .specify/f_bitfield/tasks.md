@@ -70,10 +70,14 @@ param bypass).
 - [x] T031 Examples menu (16 of ours, Claude's pick at Matt's request, 2026-12-13): built; Matt, live,
       2026-12-13: works well.
 - [x] T021 `package/help/f_bitfield.maxhelp` (f-helpfile skill). Written 2026-12-13; Matt, live: looks great.
-- [ ] T022 Run the module-preflight checklist; update the idea note header, gates row and HANDOFF.
+- [x] T022 Run the module-preflight checklist; update the idea note header, gates row and HANDOFF.
       2026-12-13: Part 1 (`build/preflight.py f_bitfield`) 9 ok, 0 RED, 1 exempt; with `--tests` the one
       failure is `test_generate_menu.py` 14/15, which fails the same way without this module. Provenance
-      section and level row added; records updated. Left: the fresh-context text review (Part 2a), Matt's call.
+      section and level row added; records updated. 
+      Reviewed offline by Claude (fresh context), 2026-12-13: R1 pass, R2 concern, R3 concern, R4
+      concern, R5 fail (small); advisory. Fixed after it (not re-reviewed): doc ranges and `bit 0-8`,
+      spec status, the munching-squares credit wording. Open, Matt's call: the helpfile says nothing
+      about what the outlet feeds (R2) or about munching squares (R4).
 
 ## Phase 5: typed formulas (US4, droppable)
 

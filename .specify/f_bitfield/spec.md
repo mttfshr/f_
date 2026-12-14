@@ -1,6 +1,6 @@
 # Spec: f_bitfield (a generator that draws small integer formulas)
 
-_Created: 2026-12-13 (Claude, offline). **Status: built (see `tasks.md`); helpfile and close still open.**_
+_Created: 2026-12-13 (Claude, offline). **Status: built and closed out (see `tasks.md`).**_
 _Idea note: `ideas/bytebeat_video.md`. A scratch patch (`scratch/build_bytebeat_xor.py`, gitignored)
 was seen live by Matt the same day: "it works, really fun to play with". Matt asked for this spec;
 every choice in it is Claude's proposal unless it says otherwise. Planned 2026-12-13 (`plan.md`,
