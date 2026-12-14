@@ -86,7 +86,7 @@ The base-digits upper range of 16 is Claude's choice, to be tuned live.
 5. Typed formulas (US4, D6, droppable): a script translates the text to codebox math, writes a
    `.genjit` and sends `gen <name>` to the pix, then re-sends the controls. The template must come
    from `codebox_bitfield.gen` so there are not two copies of the shading code. Open until T023: where
-   files are written and removed, and how a preset stores the text. Tried only in the scratch patch
+   files are written and removed. The typed text is stored in `pattrstorage` (Matt, 2026-12-13). Tried only in the scratch patch
    (`scratch/bf_formula.js`), with the controls re-sent after 300 ms.
 
 ## Sources

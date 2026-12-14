@@ -61,7 +61,7 @@ need Matt's go and Max open with `tests/bench/bench.maxpat`.
 ## Phase 5: typed formulas (US4, droppable)
 
 - [ ] T023 [US4] DECISION GATE with Matt: where generated `.genjit` files go and when they are
-      removed, how presets store the text, what the panel shows, what a menu choice does to the text.
+      removed, what the panel shows, what a menu choice does to the text.
 - [ ] T024 [US4] Move the translator from `scratch/bf_formula.js` to
       `package/javascript/f_bitfield_formula.js`, building its codebox from `codebox_bitfield.gen`.
 - [ ] T025 [US4] Offline test `tests/modules/bitfield/test_formula.py`: translated formulas against
@@ -70,7 +70,8 @@ need Matt's go and Max open with `tests/bench/bench.maxpat`.
       menu formula comes back after a typed one.
 - [ ] T027 [US4] Definition: text box, error line, script, control re-send after a load; rebuild;
       contract tests.
-- [ ] T028 [US4] Preset save and recall of the typed text.
+- [ ] T028 [US4] Store the typed text in `pattrstorage` through the module's `autopattr` (text box with a
+      scripting name, or a `pattr` bound to it); check that a recall also reloads the formula.
 - [ ] T029 [US4] Matt types in the built module, saves and recalls a preset (manual).
 - [ ] T030 [US4] Add typing to the helpfile and reference doc; sources for the translator.
 
