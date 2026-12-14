@@ -48,8 +48,9 @@ param bypass).
 
 ## Phase 2: live tuning (with Matt)
 
-- [ ] T015 [US1] Matt plays it in a Vsynth chain: ranges, defaults, speed feel, layout, preset recall.
-- [ ] T016 Apply the tuning to codebox and definition (capture overrides); re-run mirror and bench.
+- [x] T015 [US1] Matt plays it in a Vsynth chain: ranges, defaults, speed feel, layout, preset recall.
+- [x] T016 Apply the tuning to codebox and definition (capture overrides); re-run mirror and bench.
+      Matt, live, 2026-12-13: "tuning pass is good, ranges seem good, layout too." No change to apply.
 
 **Checkpoint**: Matt finds it worth playing (spec success criterion 1).
 
