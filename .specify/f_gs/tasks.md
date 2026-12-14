@@ -34,6 +34,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 - [ ] T016 [MATT] [US1] First look: Gliders reads as moving, four regimes differ, `scale` and `rate` ranges, `drop` feel, panel.
 
 - [x] T017 [CLAUDE] Grid follows the frame's aspect (Matt, 2026-12-14): builder `render_dim.area`, codeboxes, definition. DONE 2026-12-14 (Claude, offline): `test_render_dim` 15/15, `test_gs` 17/17, no `f_gs` finding elsewhere (`tests/logs/20261214-082813-offline.log`).
+- [x] T019 [CLAUDE] Long runs for lasting motion, and a fifth regime Chaos (Matt, 2026-12-14). DONE 2026-12-14 (Claude, offline, NumPy): `tests/records/spike_gs_longrun.py`; results in spec.md under D-notes.
 - [ ] T018 [GO] Rerun `bench_gs.py` (adds a non-square case) and the module bench; run `bench_gs_cost.py` and set `TEXELS` from it.
 
 **Checkpoint**: benches pass; Matt's look recorded.

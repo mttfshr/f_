@@ -14,8 +14,8 @@ import numpy as np
 
 from gpu_sim import F32, grid, nearest, sample, store_float32, texture
 
-REGIME_NAMES = ("gliders", "maze", "worms", "mitosis")          # menu order
-REGIMES = ((0.014, 0.054), (0.029, 0.057), (0.037, 0.06), (0.0367, 0.0649))   # feed a, kill b
+REGIME_NAMES = ("gliders", "maze", "worms", "mitosis", "chaos")          # menu order
+REGIMES = ((0.014, 0.054), (0.029, 0.057), (0.037, 0.06), (0.0367, 0.0649), (0.018, 0.051))   # feed a, kill b
 DU, DV = 1.0, 2.0
 PATCH = 10                      # patch side, texels
 N_SEED, N_DROP = 20, 4

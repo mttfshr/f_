@@ -17,7 +17,7 @@ Tags: **[spike]** observed in the stepper spike; **[inferred]** reasoning, nothi
 | ID | Question | Recommendation | Why |
 |---|---|---|---|
 | **D1** | How does it stay moving? | Default to **Gliders**, plus a `drop` button (and message) that stamps new seed patches into the running field | [spike] maze and the default pair settle to a nearly still picture; gliders kept changing to the end of the run (10,000 time units). Longer persistence is untested |
-| **D2** | Regime control | A `regime` menu: Gliders, Maze, Worms, Mitosis. No feed or kill dials in v1; the map inlet (D7) covers free exploration | [spike] all four formed. "Worms" is VisualPDE's default pair; the maze and mitosis pairs are from memory |
+| **D2** | Regime control | A `regime` menu: Gliders, Maze, Worms, Mitosis, Chaos (Chaos added 2026-12-14, Matt asked for chaotic regimes). No feed or kill dials in v1; the map inlet (D7) covers free exploration | [spike] all four formed. "Worms" is VisualPDE's default pair; the maze and mitosis pairs are from memory |
 | **D3** | Substeps per frame | **16**, fixed. `rate` (0 to 1) scales the time step from zero to the safe maximum | [spike] 16 is at most about 3.4 ms (twice a measured chain of 8). The default pair then fills in about 3 s, mitosis in about 20 s at 30 fps |
 | **D4** | Feature size | `scale`, the cell size `h`, 2 to 4, default 3; larger is finer. Safe step maximum 0.4, 0.9, 1.0 at `h` = 2, 3, 4, interpolated between | [spike] stripe wavelength about 20, 14, 10 texels. Those three pairs ran; values between are [inferred] |
 | **D5** | Seed and reset | Random square patches on load and on `reset`. A texel that is exactly (0, 0) is reseeded | [spike] the spike's seeds. An all-zero state (fresh or rebuilt GL context) would otherwise drift to the dead state [inferred] |
@@ -28,6 +28,8 @@ Tags: **[spike]** observed in the stepper spike; **[inferred]** reasoning, nothi
 | **D10** | Name and menu | `f_gs`, title "Gray-Scott", with the other PDE generators (`G-menu`) | The note's working name |
 
 Added with the plan (Matt, 2026-12-14, in chat): in D7, a map texel with R and G exactly 0 uses the menu's regime; D10's menu place is Patterns, beside `f_cgl`; `drop` stamps while held; `gain` affects outlet 0 only.
+
+Chaos is (0.018, 0.051). Gray-Scott settles or keeps moving depending on the pair. [NumPy, 2026-12-14, `tests/records/spike_gs_longrun.py`, 256 x 256, `h` 3, 500,000 time units, two seeds] mean change in u per rendered frame held steady to the end: Chaos 0.015, Gliders 0.005. Pairs (0.018, 0.047), (0.018, 0.049), (0.018, 0.053) and (0.014, 0.049) also kept moving and look similar; (0.022, 0.047) and (0.026, 0.051) kept moving but read as a gray wash. Source of the candidates: model memory of Pearson 1993, not checked.
 
 ## User Stories
 
@@ -50,7 +52,7 @@ A performer drops `f_gs` into a patch with nothing connected, and blobs appear, 
 
 The performer picks a regime, and sets feature size and speed.
 
-**Why this priority**: the four regimes are the range of the instrument.
+**Why this priority**: the five regimes are the range of the instrument.
 
 **Independent Test**: step through the menu from a reset each time.
 
@@ -108,7 +110,7 @@ Outlet 1 drives a vecfield consumer.
 1. The GPU matches the NumPy mirror after 20 substeps to within 1e-4.
 2. Every regime is still non-empty after 10,000 time units from a reset.
 3. Whole-module cost at 1080p is measured and within NF-001.
-4. Matt's live look: Gliders reads as moving, and the four regimes read as different.
+4. Matt's live look: Gliders reads as moving, and the five regimes read as different.
 
 ## Edge Cases
 
@@ -127,3 +129,4 @@ Feed and kill dials, a seed texture, color palettes, kinetics other than Gray-Sc
 - Idea note: `ideas/f_gs.md`, and the spike `ideas/f_rd_stepper_spike.md`.
 - VisualPDE, `sim/scripts/RD/presets.js` (local clone `/Users/matt/Github/visual-pde`), read 2026-12-14. License: MIT (repository LICENSE, read 2026-12-14). Took: formula (the Gray-Scott equations), constants (the default and gliders feed/kill pairs, the slider ranges), idea (a parameter map).
 - Maze (0.029, 0.057) and mitosis (0.0367, 0.0649) pairs: from model memory, not checked.
+- John E. Pearson, "Complex Patterns in a Simple System" (Science, 1993): recalled from training, not opened. Idea only: which part of the feed/kill plane to search for the Chaos regime.
