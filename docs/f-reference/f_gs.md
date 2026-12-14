@@ -1,7 +1,7 @@
 # f_gs
 
 **Type:** Generator (optional parameter-map inlet; pattern out plus a vecfield out). **Temporal: has memory.**
-**Status:** Solver and pattern outlet benched; first live look passed (Matt, 2026-12-14, "looks pass"; no notes on individual items). The map inlet with video works great, and the frame rate with 32 substeps is fine (Matt, 2026-12-14). `mix`, `scale` up to 6 have not been reported on; outlet 1 works (Matt, 2026-12-14); see `.specify/f_gs/tasks.md` for which have been benched.
+**Status:** Benched (all four f_gs benches passed, 2026-12-14). Passed live (Matt, 2026-12-14): first look, the map inlet with video, outlet 1, the frame rate with 32 substeps. `mix` and `scale` up to 6 have not been reported on; the helpfile has not been looked at.
 
 _Written 2026-12-14 (Claude, offline) from `src/f_gs/`, `.specify/f_gs/` and `tests/modules/gs/`. Inlets and outlets count from 0._
 

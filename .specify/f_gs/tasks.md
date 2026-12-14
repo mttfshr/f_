@@ -61,7 +61,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 - [x] T031 [CLAUDE] `docs/f-reference/f_gs.md` (with VisualPDE and hash credits), module inventory rows. DONE 2026-12-14 (Claude, offline): `docs/f-reference/f_gs.md`, two inventory rows, provenance row.
 - [x] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.) PARTLY DONE 2026-12-14 (Claude): menu entry (Patterns), README Patches row (`⚠ Unverified.`), `demo_gs` stub, menu and launcher regenerated, pulled forward because `test_launch` needs the row; `test_launch` 10/10. Left: the menu entry gains the vecfield mark at T025. DONE 2026-12-14 (Claude): menu entry carries the vecfield mark.
 - [x] T033 [CLAUDE] Helpfile (`f-helpfile` skill). DONE 2026-12-14 (Claude, offline): `package/help/f_gs.maxhelp`, adapted from `f_cgl`'s; not opened in Max (T034).
-- [ ] T034 [MATT] Helpfile look; preflight.
+- [ ] T034 [MATT] Helpfile look; preflight. Preflight Part 1 run 2026-12-14 (Claude, `build/preflight.py f_gs --tests`): 10 ok; 1 RED, `test_generate_menu` 14/15, a stale test ("Tensor Fields") unrelated to `f_gs`; carryover sources confirmed by eye. Open: the helpfile look (Matt), the 2a text review (not run).
 
 ## Order
 
