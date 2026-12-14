@@ -58,7 +58,8 @@ param bypass).
 
 - [x] T017 [US3] Codebox: per-pixel time offset from inlet 0 times an offset amount, whole steps; add
       the amount as a number box; mirror and bench, including "nothing connected is identical".
-      2026-12-13: mirror 6/6 offline; the bench test is written, not run.
+      2026-12-13: mirror 6/6 offline; `bench_bitfield.py` 8/8 (log `tests/logs/20261213-214207-bench.log`),
+      cost at 1080p still at most 0.74 ms; module contract bench 2/2.
 - [x] T018 [US3] Definition: inlet comment, amount control, rebuild, contract tests.
 - [ ] T019 [US3] Matt patches a ramp and an `f_lfo` in (manual).
 
