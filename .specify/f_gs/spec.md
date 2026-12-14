@@ -123,5 +123,5 @@ Feed and kill dials, a seed texture, color palettes, kinetics other than Gray-Sc
 ## Sources
 
 - Idea note: `ideas/f_gs.md`, and the spike `ideas/f_rd_stepper_spike.md`.
-- VisualPDE, `sim/scripts/RD/presets.js` (local clone `/Users/matt/Github/visual-pde`), read 2026-12-14. License: not checked. Took: formula (the Gray-Scott equations), constants (the default and gliders feed/kill pairs, the slider ranges), idea (a parameter map).
+- VisualPDE, `sim/scripts/RD/presets.js` (local clone `/Users/matt/Github/visual-pde`), read 2026-12-14. License: MIT (repository LICENSE, read 2026-12-14). Took: formula (the Gray-Scott equations), constants (the default and gliders feed/kill pairs, the slider ranges), idea (a parameter map).
 - Maze (0.029, 0.057) and mitosis (0.0367, 0.0649) pairs: from model memory, not checked.
