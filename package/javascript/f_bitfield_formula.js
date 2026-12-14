@@ -203,8 +203,14 @@ function show(src) {
     }
     current = src;
     status(src === NONE ? "menu formula" : "typed formula running");
-    outlet(2, src);
+    // as a tagged list, one atom per word: a single symbol with spaces shows quoted and may not be stored
+    outlet.apply(this, [2, "formula"].concat(atoms(src)));
 }
+
+function atoms(src) {
+    return src.split(/\s+/).map(function (w) { return /^\d+$/.test(w) ? Number(w) : w; });
+}
+function words(list) { return list.join(" ").replace(/"/g, "").replace(/^\s+|\s+$/g, ""); }
 
 // a preset recall sends both the menu and the stored text, in either order: wait, and let a stored formula win
 function later(src) {
@@ -219,14 +225,19 @@ function later(src) {
 }
 
 function text() {
-    var src = arrayfromargs(arguments).join(" ");
+    var src = words(arrayfromargs(arguments));
     if (src.length) show(src);
 }
 function menu() { later(NONE); }
 function stored() {
-    var src = arrayfromargs(arguments).join(" ");
-    if (src !== NONE && src.length) outlet(3, "set", src);
-    later(src.length ? src : NONE);
+    var list = arrayfromargs(arguments), src;
+    if (list[0] !== "formula") return;
+    src = words(list.slice(1)) || NONE;
+    if (src !== current) {
+        post("f_bitfield: stored formula " + src + "\n");
+        if (src !== NONE) outlet.apply(this, [3, "set"].concat(atoms(src)));
+    }
+    later(src);
 }
 // the builder's render size and bypass messages, kept so they can be sent again
 function param(name, v) {
