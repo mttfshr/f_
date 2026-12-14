@@ -124,6 +124,19 @@ def test_US3_map_sets_feed_and_kill_and_black_uses_the_menu():
     check("colored half v", float(np.abs(out[:, n // 2:, 1] - ev[:, n // 2:]).max()), 1e-6)
 
 
+def test_US3_mix_blends_from_the_regime_to_the_map():
+    n = 32
+    u, v = _rand_uv(n, F32)
+    st = gs.state_tex(u, v)
+    m = np.zeros((n, n, 4), F32)
+    m[..., 0], m[..., 1] = 0.5, 0.25
+    a0, b0 = gs.feed_kill(1)
+    for mix, a, b in ((0.0, a0, b0), (25.0, 0.75 * a0 + 0.25 * 0.05, 0.75 * b0 + 0.25 * 0.055), (100.0, 0.05, 0.055)):
+        out = gs.step_stage(st, regime=1, map_tex=m, mix=mix)
+        eu, ev = gs.step_uv(u, v, a, b, 3.0, F32(0.9))
+        check(f"mix {mix:g}: max error", float(max(np.abs(out[..., 0] - eu).max(), np.abs(out[..., 1] - ev).max())), 1e-6)
+
+
 def test_US3_map_non_finite_counts_as_black():
     n = 32
     u, v = _rand_uv(n, F32)

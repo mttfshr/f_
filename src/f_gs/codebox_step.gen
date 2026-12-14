@@ -4,6 +4,7 @@
 //
 // Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.
 //   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`
+//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's
 // 5-point Laplacian, periodic (nearest wraps).
 //   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix
 //   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly
@@ -15,6 +16,7 @@ Param step_rate(1);
 Param grid_w(640);
 Param grid_h(360);
 Param src_map(0);
+Param mix_pct(100);
 
 r1 = clamp(regime, 0, 1);
 r2 = clamp(regime - 1, 0, 1);
@@ -27,8 +29,9 @@ mg = sample(in2, norm).y;
 mr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);
 mg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);
 use_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));
-feed_a = switch(use_map, 0.1 * mr, feed_a);
-kill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);
+amount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);
+feed_a = mix(feed_a, 0.1 * mr, amount);
+kill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);
 hh = clamp(cell_h, 1, 4);
 dt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));
 step_dt = clamp(step_rate, 0, 1) * dt_max;

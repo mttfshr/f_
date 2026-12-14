@@ -77,8 +77,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 7,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -89,10 +90,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						439.0,
+						511.0,
 						22.0
 					],
-					"text": "route regime scale rate gain reset drop"
+					"text": "route regime scale rate gain mix reset drop"
 				}
 			},
 			{
@@ -395,7 +396,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -544,7 +545,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -693,7 +694,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -842,7 +843,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -991,7 +992,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1140,7 +1141,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1289,7 +1290,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1438,7 +1439,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1587,7 +1588,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1736,7 +1737,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1885,7 +1886,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2034,7 +2035,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2183,7 +2184,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2332,7 +2333,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2481,7 +2482,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2630,7 +2631,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\nfeed_a = switch(use_map, 0.1 * mr, feed_a);\nkill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). \n//\n// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.\n//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`\n//   - mix_pct (0..100) blends each texel from the regime's pair toward the map's\n// 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\nParam src_map(0);\nParam mix_pct(100);\n\nr1 = clamp(regime, 0, 1);\nr2 = clamp(regime - 1, 0, 1);\nr3 = clamp(regime - 2, 0, 1);\nr4 = clamp(regime - 3, 0, 1);\nfeed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);\nkill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);\nmr = sample(in2, norm).x;\nmg = sample(in2, norm).y;\nmr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);\nmg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);\nuse_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));\namount = switch(use_map, clamp(mix_pct / 100, 0, 1), 0);\nfeed_a = mix(feed_a, 0.1 * mr, amount);\nkill_b = mix(kill_b, 0.04 + 0.06 * mg, amount);\nhh = clamp(cell_h, 1, 4);\ndt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -3594,9 +3595,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						2.0,
 						82.0,
-						50.0,
+						38.0,
 						18.0
 					],
 					"text": "Gain",
@@ -3607,6 +3608,97 @@
 			{
 				"box": {
 					"id": "obj-32",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How far a connected map steers feed and kill: 0 = regime dial only, 100 = the map",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_gs_s01::mix",
+					"parameter_enable": 1,
+					"patching_rect": [
+						326.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						42.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								100.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "mix",
+							"parameter_mmax": 100.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "mix",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "mix"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-33",
+					"maxclass": "attrui",
+					"attr": "mix_pct",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-34",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						323.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						40.0,
+						82.0,
+						38.0,
+						18.0
+					],
+					"text": "Mix",
+					"textjustification": 1,
+					"varname": "lbl_mix"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-35",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3634,7 +3726,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-36",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3878,7 +3970,7 @@
 					"rounded": 14,
 					"presentation": 1,
 					"presentation_rect": [
-						103.0,
+						116.0,
 						96.0,
 						28.0,
 						28.0
@@ -3912,7 +4004,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.0,
+						116.0,
 						96.0,
 						28.0,
 						28.0
@@ -3951,7 +4043,7 @@
 					"rounded": 14,
 					"presentation": 1,
 					"presentation_rect": [
-						103.0,
+						116.0,
 						96.0,
 						28.0,
 						28.0
@@ -3975,9 +4067,9 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						92.0,
+						111.0,
 						78.0,
-						50.0,
+						38.0,
 						18.0
 					],
 					"text": "Drop",
@@ -4224,7 +4316,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						55.0,
+						82.0,
 						96.0,
 						28.0,
 						28.0
@@ -4249,9 +4341,9 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						44.0,
+						77.0,
 						78.0,
-						50.0,
+						38.0,
 						18.0
 					],
 					"text": "Reset",
@@ -5005,11 +5097,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-32",
+						"obj-35",
 						0
 					],
 					"destination": [
-						"obj-33",
+						"obj-36",
 						0
 					]
 				}
@@ -5017,7 +5109,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-33",
+						"obj-36",
 						0
 					],
 					"destination": [
@@ -6001,6 +6093,222 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						4
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-33",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -6806,7 +7114,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						5
+						6
 					],
 					"destination": [
 						"obj-gate-drop-sel",
@@ -7046,7 +7354,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						4
+						5
 					],
 					"destination": [
 						"obj-raw-3",
@@ -7302,6 +7610,11 @@
 			"obj-29": [
 				"gain",
 				"gain",
+				0
+			],
+			"obj-32": [
+				"mix",
+				"mix",
 				0
 			],
 			"parameterbanks": {

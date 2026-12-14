@@ -31,6 +31,8 @@ Added with the plan (Matt, 2026-12-14, in chat): in D7, a map texel with R and G
 
 Changed 2026-12-14 (Matt, in chat, after D2 and D4): `regime` is a dial from 0 to 4 instead of a menu, mixing feed and kill linearly between neighbors in the order above; `scale` goes down to 1, where `dtmax(h)` = 0.1 h^2 (0.4 at 2, as before). [NumPy, 2026-12-14] the midpoints of all ten regime pairs stayed alive at `h` 3; at `h` 1 and 1.5 every regime stayed alive on a 192 or 256 grid, evolving several times more slowly (Maze, Worms and Mitosis close to still).
 
+Added 2026-12-14 (Matt, in chat): a `mix` control, 0 to 100% (default 100), beside `gain`: how far a connected map steers each texel from the regime dial's (a, b) toward the map's. `gain` stays brightness only.
+
 Chaos is (0.018, 0.051). Gray-Scott settles or keeps moving depending on the pair. [NumPy, 2026-12-14, `tests/records/spike_gs_longrun.py`, 256 x 256, `h` 3, 500,000 time units, two seeds] mean change in u per rendered frame held steady to the end: Chaos 0.015, Gliders 0.005. Pairs (0.018, 0.047), (0.018, 0.049), (0.018, 0.053) and (0.014, 0.049) also kept moving and look similar; (0.022, 0.047) and (0.026, 0.051) kept moving but read as a gray wash. Source of the candidates: model memory of Pearson 1993, not checked.
 
 ## User Stories
@@ -99,7 +101,7 @@ Outlet 1 drives a vecfield consumer.
 
 - **FR-001**: The module MUST generate from load with nothing connected.
 - **FR-002**: The system MUST follow `du/dt = lap(u)/h² + u²v − (a + b)u`, `dv/dt = 2 lap(v)/h² − u²v + a(1 − v)`, with `a` feed and `b` kill.
-- **FR-003**: Controls: `regime`, `scale`, `rate`, `gain`, `reset`, `drop`, bypass. Each also as a message, except bypass (Matt, 2026-12-14, in chat: left out, as on other generated modules).
+- **FR-003**: Controls: `regime`, `scale`, `rate`, `gain`, `mix`, `reset`, `drop`, bypass. Each also as a message, except bypass (Matt, 2026-12-14, in chat: left out, as on other generated modules).
 - **FR-004**: The solver MUST run float32 on a grid with the frame's aspect ratio and a fixed texel budget, so texels are square at any aspect ratio; the outlets MUST follow the render size. (Matt, 2026-12-14, in chat: arbitrary aspect ratios needed; was a fixed 256 x 256.)
 - **FR-005**: The state MUST stay finite for every combination of control values and map texture.
 

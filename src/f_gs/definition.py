@@ -61,9 +61,11 @@ patcher = {
                   hint="Speed: 0 holds the picture, 1 is the fastest stable time step"),
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 2.4,
          "label": "Gain", "pix_target": "enc", "hint": "Brightness of the pattern"},
+        _to_steps("mix", type="float", widget="numbox", min=0.0, max=100.0, default=100.0, label="Mix", pix_attr="mix_pct",
+                  hint="How far a connected map steers feed and kill: 0 = regime dial only, 100 = the map"),
         {"name": "reset", "type": "raw_ui"},
         {"name": "drop", "type": "gate_button", "label": "Drop", "gate_param": "drop_gate",
-         "rect": [103.0, 96.0, 28.0, 28.0], "label_rect": [92.0, 78.0, 50.0, 18.0],
+         "rect": [116.0, 96.0, 28.0, 28.0], "label_rect": [111.0, 78.0, 38.0, 18.0],
          "release_draws": 2, "origin": [520.0, 320.0],
          "hint": "Stamp new patches into the running field (keeps stamping while held)"},
         {"name": "bypass", "type": "bypass"},
@@ -148,10 +150,10 @@ _PASS = "obj-51"
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[55.0, 96.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[82.0, 96.0, 28.0, 28.0], varname="reset_button",
          hint="Restart from new seed patches"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[44.0, 78.0, 50.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[77.0, 78.0, 38.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -169,7 +171,7 @@ patcher["raw_boxes"] = [
     _obj(16, "prepend param drop_salt", 1, 1, [400.0, 690.0, 140.0, 22.0]),
 ]
 patcher["raw_lines"] = [
-    _line("obj-4", 4, 3, 0),         # route: `reset` (outlets: regime, scale, rate, gain, reset, drop)
+    _line("obj-4", 5, 3, 0),         # route: `reset` (outlets: regime, scale, rate, gain, mix, reset, drop)
     _line(1, 0, 3, 0),               # button -> trigger
     _line(4, 0, 5, 0), _line(5, 0, 3, 0),     # loadbang -> delay -> trigger
     _line(3, 2, 6, 0), _line(6, 0, 11, 1),    # trigger right -> 0 -> [i] right inlet
@@ -184,6 +186,8 @@ patcher["raw_lines"] = [
 patcher["overrides"] = {
     # widget roles: the dial row comes first, so the gain numbox sits on the second row
     "gain.ctl":   {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "gain.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "gain.label": {"presentation_rect": [2.0, 82.0, 38.0, 18.0]},
+    "mix.ctl":    {"presentation_rect": [42.0, 100.0, 34.0, 15.0]},
+    "mix.label":  {"presentation_rect": [40.0, 82.0, 38.0, 18.0]},
 }
 # END overrides

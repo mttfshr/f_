@@ -91,7 +91,7 @@ def state_tex(u, v):
     return t
 
 
-def map_feed_kill(map_tex, h, w, regime):
+def map_feed_kill(map_tex, h, w, regime, mix=100.0):
     """Per-texel (a, b) from a map texture sampled at norm; exact black falls back to the regime."""
     nx, ny, _, _ = grid(h, w)
     m = sample(map_tex, nx, ny)
@@ -100,17 +100,18 @@ def map_feed_kill(map_tex, h, w, regime):
     g = np.where(np.isfinite(g), np.clip(g, 0, 1), F32(0)).astype(F32)
     black = (r == 0) & (g == 0)
     a0, b0 = feed_kill(regime)
-    a = np.where(black, F32(a0), F32(0.1) * r).astype(F32)
-    b = np.where(black, F32(b0), F32(0.04) + F32(0.06) * g).astype(F32)
+    t = np.where(black, F32(0), F32(np.clip(F32(mix) / F32(100), 0, 1))).astype(F32)
+    a = (F32(a0) * (F32(1) - t) + (F32(0.1) * r) * t).astype(F32)
+    b = (F32(b0) * (F32(1) - t) + (F32(0.04) + F32(0.06) * g) * t).astype(F32)
     return a, b
 
 
-def step_stage(state, regime=0, h=3.0, rate=1.0, map_tex=None, clamp=True):
+def step_stage(state, regime=0, h=3.0, rate=1.0, map_tex=None, clamp=True, mix=100.0):
     """codebox_step.gen on float32 textures. map_tex None = map inlet unconnected."""
     if map_tex is None:
         a, b = feed_kill(regime)
     else:
-        a, b = map_feed_kill(map_tex, *state.shape[:2], regime)
+        a, b = map_feed_kill(map_tex, *state.shape[:2], regime, mix)
     u, v = step_uv(state[..., 0], state[..., 1], a, b, h, F32(step_dt(h, rate)), clamp=clamp)
     return store_float32(state_tex(u, v))
 

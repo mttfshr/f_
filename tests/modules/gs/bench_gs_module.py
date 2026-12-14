@@ -3,7 +3,7 @@ bench_gs_module.py -- f_gs as a shipped patcher in the live module bench (tasks.
 real load reseed and feedback, not codebox-by-codebox. Modeled on tests/modules/cgl/bench_cgl_module.py.
 WRITTEN 2026-12-14 (Claude); NOT YET RUN; thresholds are starting values.
 
-The bench sets each control to 37% of its range (regime 1.48, between Maze and Worms; scale 2.11, rate 0.37, gain 3.7). It does not send
+The bench sets each control to 37% of its range (regime 1.48, between Maze and Worms; scale 2.11, rate 0.37, gain 3.7, mix 37). It does not send
 `reset`, `drop` or `rate 0`: those are checked at codebox level (bench_gs.py) and by Matt's look (T016).
 
 Needs Max with tests/bench/bench_module.maxpat open (Vsynth performance patches closed).
@@ -48,10 +48,11 @@ def test_pattern_after_load_and_changing():
 
 
 def test_map_inlet_reaches_the_solver():
-    # gray 0.5 is feed 0.05, kill 0.07: nothing survives there, so a flat frame shows the map is read
-    lum = frame(240, map_value=0.5)[..., 0]
-    note("gray map: luma std / max", f"{lum.std():.4f} / {lum.max():.4f}")
-    check("gray map leaves an empty field", float(lum.max()), 0.05)
+    # white is feed 0.1, kill 0.1; at the bench's 37% mix from regime 1.48 nothing survives there,
+    # so a flat frame shows the map is read
+    lum = frame(240, map_value=1.0)[..., 0]
+    note("white map: luma std / max", f"{lum.std():.4f} / {lum.max():.4f}")
+    check("white map leaves an empty field", float(lum.max()), 0.05)
 
 
 if __name__ == "__main__":

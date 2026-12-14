@@ -29,7 +29,7 @@ N = 256
 BANG = np.zeros((4, 4, 4), np.float32)          # stand-in for the `r draw` bang inlet
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 GRID = {"grid_w": float(N), "grid_h": float(N)}
-PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, "src_map": 0.0, **GRID},
+PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, "src_map": 0.0, "mix_pct": 100.0, **GRID},
           "pass": {"reseed": 0.0, "salt": 0.0, "drop_gate": 0.0, "drop_salt": 0.0, **GRID},
           "enc": {"gain": 2.4, "bypass_gate": 0.0, **GRID}}
 
@@ -77,6 +77,9 @@ def test_step_map():
     check("two-value map: max error", mx(out[..., :2], gs.step_stage(st, regime=1, map_tex=m)[..., :2]), 1e-6)
     menu = gs.step_stage(st, regime=1)
     check("black half equals the menu", mx(out[:, :N // 2, :2], menu[:, :N // 2, :2]), 1e-6)
+    for pct in (0.0, 37.0):
+        half = gpu("step", [st, m], regime=1.0, src_map=1.0, mix_pct=pct)
+        check(f"mix {pct:g}: max error", mx(half[..., :2], gs.step_stage(st, regime=1, map_tex=m, mix=pct)[..., :2]), 1e-6)
     off = gpu("step", [st, m], regime=1.0, src_map=0.0)
     check("src_map 0 ignores the map", mx(off[..., :2], menu[..., :2]), 1e-6)
 
