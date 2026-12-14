@@ -85,6 +85,6 @@
     "`bit` shows a single bit plane (0 shows the whole value).",
     "`color` offsets the three channels from each other."
   ],
-  "status": "checked",
+  "status": "seen",
   "note": "bytebeat_video"
 }

@@ -76,6 +76,6 @@
     "`in 2` scales the blend layer before blending.",
     "Input select: the base picture. The blend layer is always rings."
   ],
-  "status": "checked",
+  "status": "seen",
   "note": "blend_modes"
 }

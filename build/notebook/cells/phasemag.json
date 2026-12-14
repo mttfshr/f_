@@ -60,5 +60,5 @@
     "`window` tapers both pictures toward the edges to reduce cross-shaped streaks.",
     "Input select: the first picture. The second is always rings."
   ],
-  "status": "checked"
+  "status": "seen"
 }

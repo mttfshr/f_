@@ -47,7 +47,7 @@
     "Drop stamps four new patches into the running field.",
     "Reseed starts again from new patches."
   ],
-  "status": "checked",
+  "status": "seen",
   "note": "f_gs",
   "reseed": true,
   "buttons": [

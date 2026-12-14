@@ -66,7 +66,7 @@ src/f_modules/menu.py (entry)    README.md (Patches row, demo_convolve stub row)
 
 ## Phase 3: Docs and preflight
 
-- [ ] T070 `docs/f-reference/f_convolve.md`, inventory rows; helpfile (`f-helpfile`) with a real IR demo; Matt looks.
+- [ ] T070 `docs/f-reference/f_convolve.md`, inventory rows; helpfile (`f-helpfile`) with a real IR demo; Matt looks. 2026-12-14: reference doc and inventory rows written (Claude, offline); helpfile still not done.
 - [ ] T072 Preflight Part 1 (`module-preflight`), `test_gates.py` with Matt's go; Part 2 with Matt; then his go to move to `.specify/stable/f_convolve/`.
 
 ## Record

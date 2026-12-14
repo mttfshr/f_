@@ -1,0 +1,72 @@
+{
+  "id": "convolve",
+  "title": "f_convolve: convolution with a shape (NumPy mirror)",
+  "module": "f_convolve",
+  "class": "P",
+  "adapter": "convolve.py",
+  "size": 128,
+  "params": {
+    "shape": {
+      "label": "shape",
+      "type": "choice",
+      "options": [
+        "star",
+        "ring",
+        "disc",
+        "square"
+      ],
+      "default": "star"
+    },
+    "size": {
+      "label": "size",
+      "default": 0.16,
+      "min": 0.02,
+      "max": 0.4,
+      "step": 0.01
+    },
+    "gain": {
+      "label": "gain",
+      "default": 2.0,
+      "min": 0,
+      "max": 16,
+      "step": 0.5
+    },
+    "mix": {
+      "label": "mix",
+      "default": 100,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "edge": {
+      "label": "edge",
+      "type": "choice",
+      "options": [
+        "wrap",
+        "pad"
+      ],
+      "default": "wrap"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "moving",
+      "bars",
+      "noise"
+    ],
+    "default": "moving"
+  },
+  "reference": "f_convolve",
+  "blurb": "Every bright feature of the picture becomes a copy of a second shape: the picture version of reverb.",
+  "controls": [
+    "`shape` picks the impulse response, the shape that gets stamped everywhere.",
+    "`size` sets how large that shape is.",
+    "`gain` brightens the result; small bright features spread over a large shape need more.",
+    "`mix` crossfades with the dry picture.",
+    "`edge` wraps around the frame, or pads it so nothing wraps, at half the resolution.",
+    "Input select: the picture. The moving disc and bar show the effect best."
+  ],
+  "status": "seen"
+}
