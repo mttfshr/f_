@@ -53,7 +53,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 - [x] T028 [CLAUDE] 32 substeps, `rate` 0..2 with 1 the old speed (Matt, 2026-12-14). DONE 2026-12-14 (Claude, offline); not benched.
 - [x] T025 [CLAUDE] `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT` neutral entry. DONE 2026-12-14 (Claude, offline): `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT`; not run on the GPU (T026).
 - [x] T026 [GO] Bench against the mirror; flat field reads exactly (0.5, 0.5). DONE 2026-12-14 (Claude, Max bench, Matt's go): `bench_gs` 8/8, module bench 3/3 (`tests/logs/20261214-091035-bench.log`), contract bench 2/2 with both outlets (`20261214-091213`). Covers T023, T024, T028 too.
-- [ ] T027 [MATT] Outlet 1 into `f_vf_warp`: useful or not; settle `GRAD_K`.
+- [x] T027 [MATT] Outlet 1 into `f_vf_warp`: useful or not; settle `GRAD_K`. DONE 2026-12-14 (Matt, live): "the gradient outlet works"; `GRAD_K` stays 10.
 
 ## Phase 4: cost, docs, registration
 
