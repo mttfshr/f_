@@ -152,6 +152,47 @@ be a candidate under it.
 - Does a formula menu keep what makes bytebeat fun, or is live typing the point?
 - Do the known audio formulas look like anything at 256 pixels per row, beyond the Sierpinski one?
 
+## Formula families and adjacent techniques (2026-12-13, research for the spec)
+
+_Claude, from web searches and two subagent page reads. None of the families below has been drawn or
+tried unless it says so. "Ours" means the picture formulas would be written here (spec D1); the
+operations themselves are general and mostly old._
+
+| Family | What it does in a picture | Basis |
+|---|---|---|
+| Bit logic on coordinates (`x`, `y`, shifts, mask) | nested squares and triangles | tried (scratch patch) |
+| Threshold instead of gray: light where value < n | hard one-bit figures; sweeping n grows them. The classic munching squares is drawn this way | MathWorld, search summary |
+| One bit plane: show bit k only | one "octave" of the pattern; k picks coarse or fine | search summary |
+| Arithmetic then a modulus that is not a power of two (`x*y`, `x*x + y*y`, `x ^ y`, all mod n) | breaks the square grid: rings, stars, woven figures that change sharply with n | Maxwell's Demon and Hackaday, search summaries |
+| Counter times a value picked by slower bits | each block gets its own stripe frequency (viznut's pitch technique, in space) | viznut |
+| Add or subtract a constant before truncating | moves where the wrap falls; isolated hard flashes | viznut (percussive sounds) |
+| Two counters with nearly equal periods (256 and 255) | slow beating, like moiré | viznut (drones) |
+| Digits in another base instead of bits (add digits mod 3, 5) | the same self-similarity on a 3 x 3 or 5 x 5 grid | inferred; from model memory |
+| Pascal's triangle mod a prime | Sierpinski-like figures for each prime; computable per pixel digit by digit | Dave's Web Corner (search summary); the per-pixel method is from model memory |
+| Gray code, bit reversal, parity of the bit count (Thue-Morse) | reshuffle the same coordinates: smoother steps, dither-like scatter, non-repeating checkers | from model memory |
+
+The most useful addition is probably **the non-power-of-two modulus**: today's formulas all keep the
+power-of-two grid, and one number would break it. **Threshold** and **bit plane** are cheap output
+modes that would apply to every formula instead of being formulas themselves (inferred).
+
+2026-12-13, later: the scratch patch now has the modulus, threshold and bit plane (each off at 0).
+Seen live (Matt,
+2026-12-13): "great", and added to the spec (FR-011 to FR-013).
+
+Adjacent techniques, not formulas:
+
+- **Hardware video logic.** LZX's Video Logic module applies boolean operations to video-rate signals.
+  The f_ form would be bit operations between two incoming textures: a processor or an `f_blend`
+  mode, not this generator. `f_blend` has no bitwise modes (module inventory).
+- **State.** Cellular automata and "numerical carpets" build each cell from its neighbors. They need
+  feedback or multiple passes, so they are a different module.
+- **A small language.** viznut moved on to a stack language (IBNIZ) to make short programs easy to
+  type and mutate. The same idea would be the route to live editing without recompiling a codebox:
+  an interpreter in the shader, or a chain of chosen operators (inferred).
+
+Not found: anything on coprime (gcd) grids, or a systematic account of which moduli give which
+figures.
+
 ## Sources
 
 - Bytebeat: one line of music history (Kasser Synths, no author named),
@@ -169,3 +210,19 @@ be a candidate under it.
 - `jit.op` reference page (Cycling '74), installed with Max, read 2026-12-13 (matching lines only).
   Took: nothing beyond which operators exist.
 - `src/f_halftone/codebox_halftone.gen` (this repo), matching line read 2026-12-13. Took: nothing.
+- Discovering novel computer music techniques by exploring the space of short computer programs
+  (Ville-Matias Heikkilä), https://arxiv.org/abs/1112.1368 (ar5iv render), read 2026-12-13 through a
+  subagent's summary. License: not confirmed. Took: idea.
+- Some deep analysis of one-line music programs (viznut),
+  http://countercomplex.blogspot.com/2011/10/some-deep-analysis-of-one-line-music.html, read
+  2026-12-13 through a subagent's summary (page truncated). License: none stated. Took: idea.
+- Munching square (Wikipedia), https://en.wikipedia.org/wiki/Munching_square, read 2026-12-13 through
+  a subagent's summary. License: CC BY-SA 4.0. Took: idea.
+- Search-result summaries only, pages not opened, 2026-12-13, license not checked. Took: idea.
+  https://mathworld.wolfram.com/MunchingSquares.html,
+  https://maxwelldemon.com/2011/11/20/22-1-patterns-in-modular-arithmetic/,
+  https://hackaday.com/2021/04/13/alien-art-drawn-with-surprisingly-simple-math,
+  https://websites.delta.edu/bdredman/fractals/pascal/patterns.html,
+  https://analoguehaven.com/lzx-industries/video-logic
+- Gray code, bit reversal, Thue-Morse, digit-wise operations in other bases, Lucas's theorem: from
+  model memory, not checked.

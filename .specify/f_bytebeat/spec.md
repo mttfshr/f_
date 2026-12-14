@@ -26,7 +26,7 @@ the nearest relative (a stripe generator reading a drawn table).
 ### 1. Play a pattern (P1)
 
 The player drops the module in, sees a pattern with nothing patched, picks a formula, and changes its
-numbers, cell size, speed and color.
+numbers, a modulus, a threshold or bit plane, cell size, speed and color.
 
 **Verify**: manual: Matt plays it in a Vsynth chain
 
@@ -61,6 +61,13 @@ including in the scratch patch.
   `t = y * row_width + x`, where `row_width` is the number of cells across.
 - **FR-003** Up to four numbers per formula: three shifts and one 8-bit mask. Controls a formula does
   not use have no effect.
+- **FR-011** A modulus, applied to the formula's result (after time is added), from 2 to 256. Off by
+  default, which is the plain low 8 bits. With it on, levels run from 0 to modulus - 1 and are shown
+  from black to white; the color offsets are thirds of that range. A modulus that does not divide
+  the time period may jump once per period (FR-005 still holds).
+- **FR-012** A threshold: light where the value is below it, dark elsewhere. Off by default.
+- **FR-013** A bit plane: show one bit of the value, 1 (finest) to 8 (coarsest). Off by default, and
+  it takes precedence over the threshold. Both apply to every formula, and to each color channel.
 - **FR-004** A cells control (cells across the width) and a speed control. Speed 0 holds the picture.
 - **FR-005** Time: coordinate formulas add it to the value; counter formulas scroll the counter. Both
   run without a visible jump for at least 10 minutes at speed 1.
@@ -87,6 +94,7 @@ rendered black in the scratch patch and two to four worked (cause inferred; no c
 - More cells than pixels: aliasing. Proposed: cap cells at the render width.
 - A shift large enough to give 0: a flat or black field. Allowed; not clamped.
 - Mask 0: black.
+- Modulus on: bit planes above its highest bit are black, and a threshold at or above it is all light.
 - The counter must stay below 2^24, where float32 stops holding every integer.
 
 ## Open questions for Matt
@@ -105,7 +113,14 @@ image-processing mode.
 
 ## Sources
 
-- Idea note: `ideas/bytebeat_video.md`
+- Idea note: `ideas/bytebeat_video.md` (formula families, with the pages read for them; the modulus,
+  threshold and bit plane came from there. Took: idea.)
+- Munching square (Wikipedia), https://en.wikipedia.org/wiki/Munching_square, and MathWorld,
+  https://mathworld.wolfram.com/MunchingSquares.html (search summary only), 2026-12-13. License: CC
+  BY-SA 4.0; not checked. Took: idea (threshold).
+- Patterns in modular arithmetic, https://maxwelldemon.com/2011/11/20/22-1-patterns-in-modular-arithmetic/,
+  and https://hackaday.com/2021/04/13/alien-art-drawn-with-surprisingly-simple-math, search summaries
+  only, 2026-12-13. License: not checked. Took: idea (modulus).
 - Bytebeat: one line of music history (Kasser Synths, no author named),
   https://kassersynths.com/bytebeat-one-line-music-history-psg-fm/, read 2026-12-13 through a
   subagent's summary. License: not checked. Took: idea, formula (`t&t>>8`).
