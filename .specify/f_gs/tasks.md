@@ -52,12 +52,12 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 
 - [x] T028 [CLAUDE] 32 substeps, `rate` 0..2 with 1 the old speed (Matt, 2026-12-14). DONE 2026-12-14 (Claude, offline); not benched.
 - [x] T025 [CLAUDE] `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT` neutral entry. DONE 2026-12-14 (Claude, offline): `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT`; not run on the GPU (T026).
-- [ ] T026 [GO] Bench against the mirror; flat field reads exactly (0.5, 0.5).
+- [x] T026 [GO] Bench against the mirror; flat field reads exactly (0.5, 0.5). DONE 2026-12-14 (Claude, Max bench, Matt's go): `bench_gs` 8/8, module bench 3/3 (`tests/logs/20261214-091035-bench.log`), contract bench 2/2 with both outlets (`20261214-091213`). Covers T023, T024, T028 too.
 - [ ] T027 [MATT] Outlet 1 into `f_vf_warp`: useful or not; settle `GRAD_K`.
 
 ## Phase 4: cost, docs, registration
 
-- [ ] T030 [GO] `bench_gs_cost.py`: whole module at 1080p (NF-001, 5 ms). Over: see plan "Cost".
+- [ ] T030 [GO] `bench_gs_cost.py`: whole module at 1080p (NF-001, 5 ms). Over: see plan "Cost". RUN 2026-12-14 (`20261214-091035`), still open: all upper bounds; 32 substeps `<=` 10.1 ms at 640 x 360 (0.316 each), seed `<=` 2.3, encode `<=` 2.5; `encg` not measured. NF-001 (5 ms) not confirmed.
 - [x] T031 [CLAUDE] `docs/f-reference/f_gs.md` (with VisualPDE and hash credits), module inventory rows. DONE 2026-12-14 (Claude, offline): `docs/f-reference/f_gs.md`, two inventory rows, provenance row.
 - [x] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.) PARTLY DONE 2026-12-14 (Claude): menu entry (Patterns), README Patches row (`⚠ Unverified.`), `demo_gs` stub, menu and launcher regenerated, pulled forward because `test_launch` needs the row; `test_launch` 10/10. Left: the menu entry gains the vecfield mark at T025. DONE 2026-12-14 (Claude): menu entry carries the vecfield mark.
 - [x] T033 [CLAUDE] Helpfile (`f-helpfile` skill). DONE 2026-12-14 (Claude, offline): `package/help/f_gs.maxhelp`, adapted from `f_cgl`'s; not opened in Max (T034).
