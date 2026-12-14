@@ -71,6 +71,9 @@ param bypass).
       2026-12-13: works well.
 - [x] T021 `package/help/f_bitfield.maxhelp` (f-helpfile skill). Written 2026-12-13; Matt, live: looks great.
 - [ ] T022 Run the module-preflight checklist; update the idea note header, gates row and HANDOFF.
+      2026-12-13: Part 1 (`build/preflight.py f_bitfield`) 9 ok, 0 RED, 1 exempt; with `--tests` the one
+      failure is `test_generate_menu.py` 14/15, which fails the same way without this module. Provenance
+      section and level row added; records updated. Left: the fresh-context text review (Part 2a), Matt's call.
 
 ## Phase 5: typed formulas (US4, droppable)
 
@@ -94,7 +97,7 @@ param bypass).
       scripting name, or a `pattr` bound to it); check that a recall also reloads the formula. (Built with `[pattr formula_store]`; recall works, Matt 2026-12-13.)
 - [x] T029 [US4] Matt types in the built module, saves and recalls a preset (manual).
       2026-12-13: typing runs, the dials keep their values, and recall works after the tagged-list fix.
-- [ ] T030 [US4] Add typing to the helpfile and reference doc; sources for the translator.
+- [x] T030 [US4] Add typing to the helpfile and reference doc; sources for the translator (2026-12-13).
 
 ## Dependencies
 

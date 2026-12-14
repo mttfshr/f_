@@ -1,7 +1,7 @@
 # f_bitfield
 
 **Type:** Generator (one outlet), stateless; the clock lives in the patcher
-**Status:** Built, with a helpfile (looked at by Matt). Benched 2026-12-13 (codebox 7/7, module contract 2/2).
+**Status:** Built, with a helpfile (looked at by Matt); readiness checks pass, text review not run. Benched 2026-12-13 (codebox 7/7, module contract 2/2).
 Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning, examples menu. The
 texture inlet (spec story 3) is built, benched (8/8, module contract 2/2) and works with a ramp and `f_lfo` (Matt).
 
@@ -95,9 +95,27 @@ Picture words are from offline renders at 256 cells, gray (Claude, 2026-12-13).
 The idea: bytebeat, short integer formulas of a counter (Ville-Matias Heikkilä, "viznut", and others).
 The formulas and examples are our own or plain operators.
 
-## Sources
+## Provenance
 
-- The idea: bytebeat (Ville-Matias Heikkilä, "viznut", and others). `ideas/bytebeat_video.md` lists
-  what was read.
-- The formulas and examples use general operations and are our own; none is copied from a source.
-  Sierpinski from `x & y` and circles from `x * x + y * y` are common mathematics, from model memory.
+- **Used:**
+  - Bytebeat, the idea of a short integer formula of a counter with the low byte kept (Ville-Matias
+    Heikkilä, "viznut", and others). Read through summaries:
+    https://kassersynths.com/bytebeat-one-line-music-history-psg-fm ,
+    https://arxiv.org/abs/1112.1368 ,
+    http://countercomplex.blogspot.com/2011/10/some-deep-analysis-of-one-line-music.html
+  - Munching squares (HAKMEM; from model memory) and https://en.wikipedia.org/wiki/Munching_square:
+    the idea of an XOR pattern over a moving counter.
+  - Background on patterns in modular arithmetic and in video logic, seen only as search summaries:
+    https://mathworld.wolfram.com/MunchingSquares.html ,
+    https://maxwelldemon.com/2011/11/20/22-1-patterns-in-modular-arithmetic ,
+    https://hackaday.com/2021/04/13/alien-art-drawn-with-surprisingly-simple-math ,
+    https://websites.delta.edu/bdredman/fractals/pascal/patterns.html ,
+    https://analoguehaven.com/lzx-industries/video-logic
+  - Gray code, bit reversal, Thue-Morse, other bases, Lucas's theorem, and parsing typed formulas by
+    recursive descent with C precedence: standard techniques, from model memory, not checked.
+  - The Kasser Synths article quotes two formulas by others (the "Forty-Two Melody" and viznut's
+    first). They were tried in a scratch patch only; neither ships.
+- **License and notices:** none needed; no code or constants taken.
+- **Ours:** the codebox, the translator, the menu formulas and the examples, composed from general
+  operators. They were not compared against the sources formula by formula.
+- **How known:** recorded at the time (2026-12-13).

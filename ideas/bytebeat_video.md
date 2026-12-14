@@ -1,8 +1,8 @@
 ---
 theme: standalone
-status: building
+status: built
 checked: 2026-12-13
-summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield specced and planned, not built.
+summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live).
 axes: authored, signal-generate, field
 ---
 

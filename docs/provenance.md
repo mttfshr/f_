@@ -159,7 +159,7 @@ set of likely sources. **Unknown** means our own docs record no source, so there
 compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
 `f_util_vary_row` were examined by a smaller model, which is weaker evidence.
 
-Red 0, orange 5, yellow 21, green 38, unknown 14.
+Red 0, orange 5, yellow 21, green 39, unknown 14.
 
 | Module | Level | Why |
 |---|---|---|
@@ -171,6 +171,7 @@ Red 0, orange 5, yellow 21, green 38, unknown 14.
 | `f_a_decorrelate` | Yellow | Follows the published equations and the deposit's behavior where they differ; same deposit as `f_a_ripple`. |
 | `f_a_purr` | Yellow | Clustered tempo runs follow Purrli, credited; no code taken, run length our own. |
 | `f_blend` | Yellow | Ports W3C formulas, with the W3C notice included. |
+| `f_bitfield` | Green | The bytebeat idea, credited; our own codebox and formulas, no code or constants taken. |
 | `f_caustic` | Yellow | Scene follows Vsynth's `vs_xyz_disp` object chain, credited. |
 | `f_cgl` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_engrave` | Yellow | Permutation hash (MIT notice); follows phasor noise, cited. |

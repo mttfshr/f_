@@ -232,6 +232,6 @@ patcher["overrides"] = {
     "mod_n.label": _at(33, 148, 50, 18), "mod_n.ctl": _at(41, 166, 34, 15),
     "thresh_at.label": _at(70, 148, 50, 18), "thresh_at.ctl": _at(78, 166, 34, 15),
     "bit_show.label": _at(107, 148, 50, 18), "bit_show.ctl": _at(115, 166, 34, 15),
-    "offset_amt.label": _at(144, 148, 50, 18), "offset_amt.ctl": _at(152, 166, 34, 15),
+    "offset_amt.label": _at(146, 148, 42, 18), "offset_amt.ctl": _at(152, 166, 34, 15),
 }
 # END overrides

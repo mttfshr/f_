@@ -1357,9 +1357,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						144.0,
+						146.0,
 						148.0,
-						50.0,
+						42.0,
 						18.0
 					],
 					"text": "Offset",
