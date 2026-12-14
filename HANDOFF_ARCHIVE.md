@@ -3,6 +3,12 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-14: Gray-Scott plan and tasks
+
+- **Done (Claude, offline):** `.specify/f_gs/plan.md` and `tasks.md`; builder keys read, not run.
+- **Learned:** the spike codebox reads `dim`, which is 1 in a live Vsynth pix, so the module uses a literal 256. The cost sum is about 5.1 ms (upper bound by addition, inferred) against a 5 ms target.
+- **Checks:** none run (no tests, no bench, `test_gates.py` not run).
+
 ## 2026-12-14: Gray-Scott, spike to accepted spec
 
 - **Done (Claude):** stepper spike tiers 1 (NumPy) and 2 (Max bench, Matt's go); `.specify/f_gs/spec.md`, D1 to D10 accepted by Matt.

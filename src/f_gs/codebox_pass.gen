@@ -1,0 +1,58 @@
+// codebox_pass.gen -- f_gs: the seed stage in front of the substeps. Holds last frame's state, reseeds it, or
+// stamps drop patches into it. 256x256 float32. Mirror: tests/modules/gs/gs_mirror.pass_stage() (patch positions
+// come from a hash that the mirror does not reproduce).
+// Arithmetic hash: "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt
+//
+// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v).
+// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed field; else drop_gate = 1 and inside a
+// drop patch -> (0.5, 0.25); else the state.
+// Seed field: background (0, 1), 20 patches of 10x10 texels at (0.5, 0.25), 0.01 noise on u. Drop: 4 patches.
+// `salt` moves the seed patches, `drop_salt` the drop patches; the patcher counts them up.
+hash2(a, b) {
+    ha = fract(a * 0.1031);
+    hb = fract(b * 0.1031);
+    hc = ha;
+    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);
+    ha = ha + hd;
+    hb = hb + hd;
+    hc = hc + hd;
+    return fract((ha + hb) * hc);
+}
+
+Param reseed(0);
+Param salt(0);
+Param drop_gate(0);
+Param drop_salt(0);
+
+ix = floor(norm.x * 256);
+iy = floor(norm.y * 256);
+
+in_seed = 0;
+in_drop = 0;
+cx = 0;
+cy = 0;
+for (i = 0; i < 20; i += 1) {
+    cx = floor(hash2(i * 3 + 1, salt * 7 + 11) * 256);
+    cy = floor(hash2(i * 5 + 2, salt * 13 + 29) * 256);
+    in_seed = max(in_seed, (mod(ix - cx + 256, 256) < 10) * (mod(iy - cy + 256, 256) < 10));
+}
+for (i = 0; i < 4; i += 1) {
+    cx = floor(hash2(i * 3 + 101, drop_salt * 7 + 41) * 256);
+    cy = floor(hash2(i * 5 + 103, drop_salt * 13 + 59) * 256);
+    in_drop = max(in_drop, (mod(ix - cx + 256, 256) < 10) * (mod(iy - cy + 256, 256) < 10));
+}
+
+grain = 0.01 * hash2(ix + salt * 61, iy + salt * 17);
+su = switch(in_seed > 0.5, 0.5 + grain, 0);
+sv = switch(in_seed > 0.5, 0.25, 1);
+
+fu = nearest(in2, norm).x;
+fv = nearest(in2, norm).y;
+fu = switch(abs(fu) < 1e30, fu, 0);
+fv = switch(abs(fv) < 1e30, fv, 0);
+dead = (fu == 0) && (fv == 0);
+stamp = (drop_gate >= 0.5) && (in_drop > 0.5);
+ku = switch(stamp, 0.5, fu);
+kv = switch(stamp, 0.25, fv);
+heal = (reseed >= 0.5) || dead;
+out1 = vec(switch(heal, su, ku), switch(heal, sv, kv), 0, 1);

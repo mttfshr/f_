@@ -1,0 +1,28 @@
+// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.
+// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)
+// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.
+//
+// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).
+//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix
+//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b
+//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between
+//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen
+Param regime(0);
+Param cell_h(3);
+Param step_rate(1);
+
+feed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));
+kill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));
+hh = clamp(cell_h, 2, 4);
+dt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));
+step_dt = clamp(step_rate, 0, 1) * dt_max;
+
+px = 1.0 / 256;
+u = nearest(in1, norm).x;
+v = nearest(in1, norm).y;
+mid = nearest(in1, norm);
+ring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));
+spread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);
+uvv = u * u * v;
+react = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);
+out1 = clamp(mid + (spread + react) * step_dt, 0, 4);
