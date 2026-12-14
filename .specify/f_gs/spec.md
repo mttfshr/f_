@@ -117,7 +117,7 @@ Outlet 1 drives a vecfield consumer.
 
 1. The GPU matches the NumPy mirror after 20 substeps to within 1e-4.
 2. Every regime is still non-empty after 10,000 time units from a reset.
-3. Whole-module cost at 1080p is measured and within NF-001.
+3. Whole-module cost at 1080p is measured and within NF-001. (2026-12-14: the bench gives only upper bounds; Matt's live check, "the frame rate is fine", stands in for the measurement.)
 4. Matt's live look: Gliders reads as moving, and the five regimes read as different.
 
 ## Edge Cases

@@ -76,7 +76,7 @@ s32  -> encg (render size) -> outlet 1
 
 ## Cost
 
-Not resolved. The bench gives only upper bounds (2026-12-14, `tests/logs/20261214-091035-bench.log`): substeps `<=` 0.316 ms each at 640 x 360, so `<=` 10.1 ms for the 32; seed `<=` 2.3 ms; encode to 1080p `<=` 2.5 ms; the gradient stage is not measured. The 5 ms target is not confirmed.
+Not resolved. The bench gives only upper bounds (2026-12-14, `tests/logs/20261214-091035-bench.log`): substeps `<=` 0.316 ms each at 640 x 360, so `<=` 10.1 ms for the 32; seed `<=` 2.3 ms; encode to 1080p `<=` 2.5 ms; the gradient stage is not measured. The 5 ms target is not measured; Matt found the frame rate fine live (2026-12-14).
 
 ## Verification
 
