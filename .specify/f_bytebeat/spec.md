@@ -53,6 +53,18 @@ including in the scratch patch.
 - **Given** a horizontal ramp and offset amount above zero, **then** the pattern's time differs
   from left to right.
 
+## Formula candidates (ours; which ones ship is still open question 1)
+
+| Candidate | What it computes | Numbers | Seen by Matt |
+|---|---|---|---|
+| XOR, AND, OR | cell `x` with `y` shifted down, masked | shift, mask | yes (at shift 0) |
+| Blocks | stripes across, their frequency picked by which block the cell is in | block size, mask | yes |
+| Two counters | the counter XOR itself wrapped at a slightly shorter period (slow beating) | period difference, mask | yes |
+| Base digits | `x` and `y` added digit by digit without carrying, in base 3, 5 and so on | base, mask | yes |
+
+- **FR-014** Where a number is not a shift or a mask (period difference, base), its control's label
+  says what it is for the chosen formula.
+
 ## Requirements
 
 - **FR-001** Each output value is an exact integer result: the formula, then the low 8 bits, shown as

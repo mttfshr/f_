@@ -179,6 +179,10 @@ modes that would apply to every formula instead of being formulas themselves (in
 Seen live (Matt,
 2026-12-13): "great", and added to the spec (FR-011 to FR-013).
 
+2026-12-13, later: blocks, two counters and base digits are in the scratch patch and the spec. They
+match integer math in Python. Seen live (Matt, 2026-12-13):
+"those work".
+
 Adjacent techniques, not formulas:
 
 - **Hardware video logic.** LZX's Video Logic module applies boolean operations to video-rate signals.
