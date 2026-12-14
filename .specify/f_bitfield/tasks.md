@@ -31,8 +31,8 @@ XOR and base digits, against the 2 ms budget.
 - [x] T010 [US1] Clock raw boxes: `vs_newTime`, speed divided by 1048576, phase to integer
       `time_step`; speed 0 holds.
 - [x] T011 [US1] Formula menu loads `num_a` and `bit_mask` and renames the `num_a` label.
-- [ ] T012 [US1] Check that preset recall (`autopattr`) restores `num_a` and `bit_mask` and is not
-      overwritten by the menu's load; fix if it is.
+- [x] T012 [US1] Check that preset recall (`autopattr`) restores `num_a` and `bit_mask` and is not
+      overwritten by the menu's load; fix if it is. Matt, live, 2026-12-13: both come back.
 - [x] T013 [US1] Build; offline contract and drift tests; `BYPASS_EXPECT` entry (black) in
       `tests/contracts/bench_modules.py`.
 - [x] T014 Menu entry (Patterns) in `src/f_modules/menu.py`, README Patches row and Demos stub
