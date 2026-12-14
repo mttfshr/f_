@@ -1,0 +1,118 @@
+// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/f_bitfield/spec.md).
+// No integer bit operators here, so bit k of v is mod(floor(v / 2^k), 2), exact below 2^24.
+
+// Per bit: (a op b) AND m. op: 0 = XOR, 1 = AND, 2 = OR.
+bf_bits(a, b, m, op) {
+    r = 0;
+    p = 1;
+    k = 0;
+    ba = 0;
+    bb = 0;
+    for (k = 0; k < 8; k += 1) {
+        ba = mod(floor(a / p), 2);
+        bb = mod(floor(b / p), 2);
+        r += p * switch(op < 0.5, abs(ba - bb), switch(op < 1.5, ba * bb, max(ba, bb))) * mod(floor(m / p), 2);
+        p *= 2;
+    }
+    return r;
+}
+
+// integer mod that cannot return n when a / n lands a hair low
+bf_mod(a, n) {
+    return a - n * floor((a + 0.5) / n);
+}
+
+// add x and y digit by digit in another base, without carrying
+bf_digits(x, y, base) {
+    r = 0;
+    p = 1;
+    k = 0;
+    d = 0;
+    for (k = 0; k < 8; k += 1) {
+        d = bf_mod(floor((x + 0.5) / p), base) + bf_mod(floor((y + 0.5) / p), base);
+        r += p * bf_mod(d, base);
+        p *= base;
+    }
+    return r;
+}
+
+// how a value c in 0..n-1 is shown: gray, or below a threshold, or one bit plane (which wins)
+bf_shade(c, n, thresh, bit_on, bit_div) {
+    r = c / (n - 1);
+    r = switch(thresh > 0.5, c < thresh, r);
+    r = switch(bit_on > 0.5, mod(floor(c / bit_div), 2), r);
+    return r;
+}
+
+// <typed functions>
+Param formula_sel(0);     // 0 XOR, 1 AND, 2 OR, 3 blocks, 4 two counters, 5 base digits
+Param num_a(0);           // shift, block size as a shift, period difference, or base
+Param bit_mask(255);
+Param cells(256);
+Param time_step(0);       // whole steps, 0 .. 1048575, from the patcher's clock
+Param mod_n(0);
+Param thresh_at(0);
+Param bit_show(0);
+Param color_on(0);
+Param width(256);
+Param height(256);
+Param bypass_gate(0);
+Param src_mode(0);        // set by vs_inState; nothing reads it until the texture inlet (Phase 3)
+
+sel = floor(formula_sel + 0.5);
+amount = floor(num_a + 0.5);
+mask_int = floor(bit_mask + 0.5);
+steps = floor(time_step + 0.5);
+w = floor(width + 0.5);
+n_cells = clamp(floor(cells + 0.5), 1, min(w, 512));
+
+// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way
+px = floor(norm.x * w);
+py = floor(norm.y * floor(height + 0.5));
+xi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));
+yi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));
+
+// <formula>  (a typed formula replaces everything down to </formula>)
+div_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);
+period = 256 - clamp(amount, 1, 254);
+base = clamp(amount, 2, 16);
+
+// entries 0-2: x op (y >> A)
+a = xi;
+b = floor(yi / div_a);
+op = sel;
+if (sel > 2.5) {
+    // blocks: which block the cell is in
+    a = floor(xi / div_a);
+    b = floor(yi / div_a);
+    op = 0;
+}
+if (sel > 3.5) {
+    // two counters: the counter against itself wrapped at 256 - A. It scrolls one row per step; both
+    // remainders are taken apart so nothing grows past 2^24
+    ras = yi * n_cells + xi;
+    a = bf_mod(ras + bf_mod(steps, 256) * n_cells, 256);
+    b = bf_mod(ras + bf_mod(steps, period) * n_cells, period);
+}
+if (sel > 4.5) {
+    a = bf_digits(xi, yi, base);
+    b = 255;
+    op = 1;
+}
+v = bf_bits(a, b, mask_int, op);
+if (sel > 2.5 && sel < 3.5) {
+    v = mod(xi * (1 + v), 256);
+}
+
+// modulus: 0 or 1 is off, which is the plain 8 bits. Coordinate formulas add time to the value.
+n = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);
+moves_counter = sel > 3.5 && sel < 4.5;
+v = bf_mod(v + steps * (1 - moves_counter), n);
+// </formula>
+
+spread = floor(n / 3) * (color_on > 0.5);
+bit_div = floor(pow(2, floor(bit_show + 0.5) - 1) + 0.5);
+col = vec(bf_shade(v, n, thresh_at, bit_show, bit_div),
+          bf_shade(bf_mod(v + spread, n), n, thresh_at, bit_show, bit_div),
+          bf_shade(bf_mod(v + 2 * spread, n), n, thresh_at, bit_show, bit_div), 1);
+out1 = mix(col, vec(0, 0, 0, 1), bypass_gate);

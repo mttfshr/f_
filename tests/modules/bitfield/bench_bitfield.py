@@ -8,7 +8,9 @@ Run:  tests/bench.sh -q tests/modules/bitfield/bench_bitfield.py
 The codebox reads its size from the width / height Params, so every job sets them to the output size.
 Tolerance 1e-5: the values are exact integers and the only rounding is the final division.
 """
+import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -63,6 +65,27 @@ def test_render_size():
     for w, h in [(256, 256), (640, 360)]:
         out, ref = render(w, h, formula_sel=3, num_a=3, bit_mask=7, cells=64)
         check(f"{w}x{h}: GPU vs mirror", np.abs(out - ref).max(), TOL)
+
+
+def test_typed_formulas():
+    """US4: what f_bitfield_formula.js generates compiles and matches. "x ^ y" must equal the menu's XOR; the long
+    one (ten bit operators) is compared with plain integers."""
+    def typed(src):
+        return subprocess.run(["node", str(Path(__file__).with_name("formula.js")), "code", src],
+                              capture_output=True, text=True, check=True).stdout
+
+    p = {**DEFAULTS, "width": 256, "height": 256}
+    blank = [np.zeros((256, 256, 4), np.float32)]
+    out, r = bc.run_pass(typed("x ^ y"), blank, params=p)
+    check("typed x ^ y: status ok", 0 if r["status"] == "ok" else 1, 0)
+    check("typed x ^ y equals the menu XOR", np.abs(out - bitfield(**p)).max(), TOL)
+
+    src = "(x^y)&(x|y)^(x&y)|(x^3)&(y|5)^(x&y)|(x^y)"
+    out, r = bc.run_pass(typed(src), blank, params=p)
+    check("long formula: status ok", 0 if r["status"] == "ok" else 1, 0)
+    y, x = np.mgrid[0:256, 0:256]
+    want = (eval(src, {"x": x, "y": y}) % 256) / 255.0     # Python ranks & above ^ above |, as C does
+    check("long formula: GPU vs integers", np.abs(out[..., 0] - want).max(), TOL)
 
 
 def test_bypass():

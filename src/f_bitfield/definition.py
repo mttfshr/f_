@@ -15,6 +15,12 @@ Formula menu: choosing an entry loads that formula's starting `num_a` and `bit_m
 `num_a` label. `num_a` keeps one dial range for every formula (the codebox clamps it), so a preset
 recall cannot be clipped by a range that has not switched yet.
 
+Typed formulas (D6): the text box sends to f_bitfield_formula.js, which translates the formula,
+writes it into a copy of the codebox (package/javascript/f_bitfield_codebox.gen, identical to the one
+here), saves a .genjit in package/code/bitfield_generated/ and sends `gen` to the pix, then re-sends
+the controls. A menu choice loads the unchanged copy. The accepted text is kept in [pattr
+formula_store] ("-" = a menu formula), so presets store it.
+
 Sources: ideas/bytebeat_video.md. Bytebeat: Kasser Synths' article
 https://kassersynths.com/bytebeat-one-line-music-history-psg-fm/ (read through a summary; took the
 idea). Threshold: Wikipedia "Munching square" and MathWorld "Munching Squares" (took the idea).
@@ -42,7 +48,7 @@ patcher = {
     "bypass_mode": "param",
 
     "presentation_width":  190,
-    "presentation_height": 150,
+    "presentation_height": 190,
 
     "params": [
         {"name": "formula_sel", "type": "menu", "route_name": "formula",
@@ -128,7 +134,36 @@ patcher["raw_boxes"] += [
          text=text, numinlets=2, numoutlets=1, outlettype=[""])
     for k, text in enumerate(_STARTS)
 ]
+# typed formulas
+_JS = 30
+patcher["raw_boxes"] += [
+    _obj(_JS, "js f_bitfield_formula.js", 1, 4, [900.0, 420.0, 150.0, 22.0]),
+    _box(31, "textedit", [900.0, 340.0, 174.0, 20.0], numinlets=1, numoutlets=4,
+         outlettype=["", "int", "", ""], keymode=1, fontname="Ableton Sans Light", fontsize=11.0,
+         text="", presentation=1, presentation_rect=[8.0, 42.0, 174.0, 20.0],
+         hint="Type a formula of x, y, t, f and press return", annotation="Type a formula of x, y, t, f and press return"),
+    _box(32, "comment", [900.0, 460.0, 180.0, 17.0], numinlets=1, numoutlets=0, fontname="Ableton Sans Light",
+         fontsize=9.0, text="x y t f, then return", presentation=1, presentation_rect=[6.0, 63.0, 180.0, 17.0]),
+    _obj(33, "pattr formula_store", 1, 3, [900.0, 500.0, 120.0, 22.0]),
+    _obj(37, "prepend menu", 1, 1, [1060.0, 400.0, 80.0, 22.0]),
+    _obj(38, "prepend stored", 1, 1, [1040.0, 500.0, 90.0, 22.0]),
+]
+patcher["raw_boxes"][-3]["box"]["varname"] = "formula_store"
+_BYPASS_PRE = f"obj-{20 + 3 * len(_UI) + 1}"
+
 patcher["raw_lines"] = [
+    _line(31, 0, _JS, 0),                  # textedit -> js ("text ...")
+    _line(_JS, 0, _PIX, 0),                # gen, then the controls
+    _line(_JS, 1, 32, 0),                  # status line
+    _line(_JS, 2, 33, 0),                  # store the accepted text
+    _line(33, 0, 38, 0),
+    _line(38, 0, _JS, 0),                  # a preset recall comes back this way
+    _line(_JS, 3, 31, 0),                  # and shows its text in the box
+    _line("obj-rd-3", 0, _JS, 0),          # render size ("param width W", "param height H"), to re-send
+    _line("obj-rd-4", 0, _JS, 0),
+    _line(_ctl("formula_sel"), 0, 37, 0),
+    _line(37, 0, _JS, 0),                  # a menu choice goes back to the built-in formulas
+    _line(_BYPASS_PRE, 0, _JS, 0),         # bypass state, to re-send after a load
     _line(1, 0, _PIX, 0),                  # r draw -> the pix (render trigger)
     _line(2, 0, 3, 0),
     _line(3, 0, 5, 0),                     # shape
@@ -157,12 +192,12 @@ def _at(x, y, w, h):
 patcher["overrides"] = {
     "formula_sel.ctl": _at(8, 22, 174, 15),
     "formula_sel.label": {"presentation": 0},
-    "num_a.label": _at(10, 42, 50, 18), "num_a.ctl": _at(21, 60, 27, 43),
-    "cells.label": _at(70, 42, 50, 18), "cells.ctl": _at(81, 60, 27, 43),
-    "speed.label": _at(130, 42, 50, 18), "speed.ctl": _at(141, 60, 27, 43),
-    "bit_mask.label": _at(1, 108, 50, 18), "bit_mask.ctl": _at(9, 126, 34, 15),
-    "mod_n.label": _at(47, 108, 50, 18), "mod_n.ctl": _at(55, 126, 34, 15),
-    "thresh_at.label": _at(93, 108, 50, 18), "thresh_at.ctl": _at(101, 126, 34, 15),
-    "bit_show.label": _at(139, 108, 50, 18), "bit_show.ctl": _at(147, 126, 34, 15),
+    "num_a.label": _at(10, 82, 50, 18), "num_a.ctl": _at(21, 100, 27, 43),
+    "cells.label": _at(70, 82, 50, 18), "cells.ctl": _at(81, 100, 27, 43),
+    "speed.label": _at(130, 82, 50, 18), "speed.ctl": _at(141, 100, 27, 43),
+    "bit_mask.label": _at(1, 148, 50, 18), "bit_mask.ctl": _at(9, 166, 34, 15),
+    "mod_n.label": _at(47, 148, 50, 18), "mod_n.ctl": _at(55, 166, 34, 15),
+    "thresh_at.label": _at(93, 148, 50, 18), "thresh_at.ctl": _at(101, 166, 34, 15),
+    "bit_show.label": _at(139, 148, 50, 18), "bit_show.ctl": _at(147, 166, 34, 15),
 }
 # END overrides

@@ -145,7 +145,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/f_bitfield/spec.md).\n// No integer bit operators here, so bit k of v is mod(floor(v / 2^k), 2), exact below 2^24.\n\n// Per bit: (a op b) AND m. op: 0 = XOR, 1 = AND, 2 = OR.\nbf_bits(a, b, m, op) {\n    r = 0;\n    p = 1;\n    k = 0;\n    ba = 0;\n    bb = 0;\n    for (k = 0; k < 8; k += 1) {\n        ba = mod(floor(a / p), 2);\n        bb = mod(floor(b / p), 2);\n        r += p * switch(op < 0.5, abs(ba - bb), switch(op < 1.5, ba * bb, max(ba, bb))) * mod(floor(m / p), 2);\n        p *= 2;\n    }\n    return r;\n}\n\n// integer mod that cannot return n when a / n lands a hair low\nbf_mod(a, n) {\n    return a - n * floor((a + 0.5) / n);\n}\n\n// add x and y digit by digit in another base, without carrying\nbf_digits(x, y, base) {\n    r = 0;\n    p = 1;\n    k = 0;\n    d = 0;\n    for (k = 0; k < 8; k += 1) {\n        d = bf_mod(floor((x + 0.5) / p), base) + bf_mod(floor((y + 0.5) / p), base);\n        r += p * bf_mod(d, base);\n        p *= base;\n    }\n    return r;\n}\n\n// how a value c in 0..n-1 is shown: gray, or below a threshold, or one bit plane (which wins)\nbf_shade(c, n, thresh, bit_on, bit_div) {\n    r = c / (n - 1);\n    r = switch(thresh > 0.5, c < thresh, r);\n    r = switch(bit_on > 0.5, mod(floor(c / bit_div), 2), r);\n    return r;\n}\n\nParam formula_sel(0);     // 0 XOR, 1 AND, 2 OR, 3 blocks, 4 two counters, 5 base digits\nParam num_a(0);           // shift, block size as a shift, period difference, or base\nParam bit_mask(255);\nParam cells(256);\nParam time_step(0);       // whole steps, 0 .. 1048575, from the patcher's clock\nParam mod_n(0);\nParam thresh_at(0);\nParam bit_show(0);\nParam color_on(0);\nParam width(256);\nParam height(256);\nParam bypass_gate(0);\nParam src_mode(0);        // set by vs_inState; nothing reads it until the texture inlet (Phase 3)\n\nsel = floor(formula_sel + 0.5);\namount = floor(num_a + 0.5);\nmask_int = floor(bit_mask + 0.5);\nsteps = floor(time_step + 0.5);\nw = floor(width + 0.5);\nn_cells = clamp(floor(cells + 0.5), 1, min(w, 512));\n\n// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way\npx = floor(norm.x * w);\npy = floor(norm.y * floor(height + 0.5));\nxi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));\nyi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));\n\ndiv_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);\nperiod = 256 - clamp(amount, 1, 254);\nbase = clamp(amount, 2, 16);\n\n// entries 0-2: x op (y >> A)\na = xi;\nb = floor(yi / div_a);\nop = sel;\nif (sel > 2.5) {\n    // blocks: which block the cell is in\n    a = floor(xi / div_a);\n    b = floor(yi / div_a);\n    op = 0;\n}\nif (sel > 3.5) {\n    // two counters: the counter against itself wrapped at 256 - A. It scrolls one row per step; both\n    // remainders are taken apart so nothing grows past 2^24\n    ras = yi * n_cells + xi;\n    a = bf_mod(ras + bf_mod(steps, 256) * n_cells, 256);\n    b = bf_mod(ras + bf_mod(steps, period) * n_cells, period);\n}\nif (sel > 4.5) {\n    a = bf_digits(xi, yi, base);\n    b = 255;\n    op = 1;\n}\nv = bf_bits(a, b, mask_int, op);\nif (sel > 2.5 && sel < 3.5) {\n    v = mod(xi * (1 + v), 256);\n}\n\n// modulus: 0 or 1 is off, which is the plain 8 bits. Coordinate formulas add time to the value.\nn = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);\nmoves_counter = sel > 3.5 && sel < 4.5;\nv = bf_mod(v + steps * (1 - moves_counter), n);\n\nspread = floor(n / 3) * (color_on > 0.5);\nbit_div = floor(pow(2, floor(bit_show + 0.5) - 1) + 0.5);\ncol = vec(bf_shade(v, n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + spread, n), n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + 2 * spread, n), n, thresh_at, bit_show, bit_div), 1);\nout1 = mix(col, vec(0, 0, 0, 1), bypass_gate);\n",
+									"code": "// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/f_bitfield/spec.md).\n// No integer bit operators here, so bit k of v is mod(floor(v / 2^k), 2), exact below 2^24.\n\n// Per bit: (a op b) AND m. op: 0 = XOR, 1 = AND, 2 = OR.\nbf_bits(a, b, m, op) {\n    r = 0;\n    p = 1;\n    k = 0;\n    ba = 0;\n    bb = 0;\n    for (k = 0; k < 8; k += 1) {\n        ba = mod(floor(a / p), 2);\n        bb = mod(floor(b / p), 2);\n        r += p * switch(op < 0.5, abs(ba - bb), switch(op < 1.5, ba * bb, max(ba, bb))) * mod(floor(m / p), 2);\n        p *= 2;\n    }\n    return r;\n}\n\n// integer mod that cannot return n when a / n lands a hair low\nbf_mod(a, n) {\n    return a - n * floor((a + 0.5) / n);\n}\n\n// add x and y digit by digit in another base, without carrying\nbf_digits(x, y, base) {\n    r = 0;\n    p = 1;\n    k = 0;\n    d = 0;\n    for (k = 0; k < 8; k += 1) {\n        d = bf_mod(floor((x + 0.5) / p), base) + bf_mod(floor((y + 0.5) / p), base);\n        r += p * bf_mod(d, base);\n        p *= base;\n    }\n    return r;\n}\n\n// how a value c in 0..n-1 is shown: gray, or below a threshold, or one bit plane (which wins)\nbf_shade(c, n, thresh, bit_on, bit_div) {\n    r = c / (n - 1);\n    r = switch(thresh > 0.5, c < thresh, r);\n    r = switch(bit_on > 0.5, mod(floor(c / bit_div), 2), r);\n    return r;\n}\n\n// <typed functions>\nParam formula_sel(0);     // 0 XOR, 1 AND, 2 OR, 3 blocks, 4 two counters, 5 base digits\nParam num_a(0);           // shift, block size as a shift, period difference, or base\nParam bit_mask(255);\nParam cells(256);\nParam time_step(0);       // whole steps, 0 .. 1048575, from the patcher's clock\nParam mod_n(0);\nParam thresh_at(0);\nParam bit_show(0);\nParam color_on(0);\nParam width(256);\nParam height(256);\nParam bypass_gate(0);\nParam src_mode(0);        // set by vs_inState; nothing reads it until the texture inlet (Phase 3)\n\nsel = floor(formula_sel + 0.5);\namount = floor(num_a + 0.5);\nmask_int = floor(bit_mask + 0.5);\nsteps = floor(time_step + 0.5);\nw = floor(width + 0.5);\nn_cells = clamp(floor(cells + 0.5), 1, min(w, 512));\n\n// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way\npx = floor(norm.x * w);\npy = floor(norm.y * floor(height + 0.5));\nxi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));\nyi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));\n\n// <formula>  (a typed formula replaces everything down to </formula>)\ndiv_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);\nperiod = 256 - clamp(amount, 1, 254);\nbase = clamp(amount, 2, 16);\n\n// entries 0-2: x op (y >> A)\na = xi;\nb = floor(yi / div_a);\nop = sel;\nif (sel > 2.5) {\n    // blocks: which block the cell is in\n    a = floor(xi / div_a);\n    b = floor(yi / div_a);\n    op = 0;\n}\nif (sel > 3.5) {\n    // two counters: the counter against itself wrapped at 256 - A. It scrolls one row per step; both\n    // remainders are taken apart so nothing grows past 2^24\n    ras = yi * n_cells + xi;\n    a = bf_mod(ras + bf_mod(steps, 256) * n_cells, 256);\n    b = bf_mod(ras + bf_mod(steps, period) * n_cells, period);\n}\nif (sel > 4.5) {\n    a = bf_digits(xi, yi, base);\n    b = 255;\n    op = 1;\n}\nv = bf_bits(a, b, mask_int, op);\nif (sel > 2.5 && sel < 3.5) {\n    v = mod(xi * (1 + v), 256);\n}\n\n// modulus: 0 or 1 is off, which is the plain 8 bits. Coordinate formulas add time to the value.\nn = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);\nmoves_counter = sel > 3.5 && sel < 4.5;\nv = bf_mod(v + steps * (1 - moves_counter), n);\n// </formula>\n\nspread = floor(n / 3) * (color_on > 0.5);\nbit_div = floor(pow(2, floor(bit_show + 0.5) - 1) + 0.5);\ncol = vec(bf_shade(v, n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + spread, n), n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + 2 * spread, n), n, thresh_at, bit_show, bit_div), 1);\nout1 = mix(col, vec(0, 0, 0, 1), bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -265,14 +265,14 @@
 						771.5,
 						260.0,
 						190.0,
-						150.0
+						190.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						150.0
+						190.0
 					],
 					"proportion": 0.5
 				}
@@ -647,7 +647,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						21.0,
-						60.0,
+						100.0,
 						27.0,
 						43.0
 					],
@@ -713,7 +713,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						10.0,
-						42.0,
+						82.0,
 						50.0,
 						18.0
 					],
@@ -751,7 +751,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						81.0,
-						60.0,
+						100.0,
 						27.0,
 						43.0
 					],
@@ -817,7 +817,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						70.0,
-						42.0,
+						82.0,
 						50.0,
 						18.0
 					],
@@ -855,7 +855,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						141.0,
-						60.0,
+						100.0,
 						27.0,
 						43.0
 					],
@@ -902,7 +902,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						130.0,
-						42.0,
+						82.0,
 						50.0,
 						18.0
 					],
@@ -934,7 +934,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						9.0,
-						126.0,
+						166.0,
 						34.0,
 						15.0
 					],
@@ -993,7 +993,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						1.0,
-						108.0,
+						148.0,
 						50.0,
 						18.0
 					],
@@ -1025,7 +1025,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						55.0,
-						126.0,
+						166.0,
 						34.0,
 						15.0
 					],
@@ -1084,7 +1084,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						47.0,
-						108.0,
+						148.0,
 						50.0,
 						18.0
 					],
@@ -1116,7 +1116,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						101.0,
-						126.0,
+						166.0,
 						34.0,
 						15.0
 					],
@@ -1175,7 +1175,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						93.0,
-						108.0,
+						148.0,
 						50.0,
 						18.0
 					],
@@ -1207,7 +1207,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						147.0,
-						126.0,
+						166.0,
 						34.0,
 						15.0
 					],
@@ -1266,7 +1266,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						139.0,
-						108.0,
+						148.0,
 						50.0,
 						18.0
 					],
@@ -1850,6 +1850,141 @@
 						""
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-30",
+					"maxclass": "newobj",
+					"patching_rect": [
+						450.0,
+						642.0,
+						150.0,
+						22.0
+					],
+					"text": "js f_bitfield_formula.js",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-31",
+					"maxclass": "textedit",
+					"patching_rect": [
+						450.0,
+						562.0,
+						174.0,
+						20.0
+					],
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"int",
+						"",
+						""
+					],
+					"keymode": 1,
+					"fontname": "Ableton Sans Light",
+					"fontsize": 11.0,
+					"text": "",
+					"presentation": 1,
+					"presentation_rect": [
+						8.0,
+						42.0,
+						174.0,
+						20.0
+					],
+					"hint": "Type a formula of x, y, t, f and press return",
+					"annotation": "Type a formula of x, y, t, f and press return"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-32",
+					"maxclass": "comment",
+					"patching_rect": [
+						450.0,
+						682.0,
+						180.0,
+						17.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0,
+					"text": "x y t f, then return",
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						63.0,
+						180.0,
+						17.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-33",
+					"maxclass": "newobj",
+					"patching_rect": [
+						450.0,
+						722.0,
+						120.0,
+						22.0
+					],
+					"text": "pattr formula_store",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"varname": "formula_store"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-37",
+					"maxclass": "newobj",
+					"patching_rect": [
+						610.0,
+						622.0,
+						80.0,
+						22.0
+					],
+					"text": "prepend menu",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-38",
+					"maxclass": "newobj",
+					"patching_rect": [
+						590.0,
+						722.0,
+						90.0,
+						22.0
+					],
+					"text": "prepend stored",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
 			}
 		],
 		"lines": [
@@ -2413,6 +2548,150 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-31",
+						0
+					],
+					"destination": [
+						"obj-raw-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-30",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-30",
+						1
+					],
+					"destination": [
+						"obj-raw-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-30",
+						2
+					],
+					"destination": [
+						"obj-raw-33",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-33",
+						0
+					],
+					"destination": [
+						"obj-raw-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-38",
+						0
+					],
+					"destination": [
+						"obj-raw-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-30",
+						3
+					],
+					"destination": [
+						"obj-raw-31",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-raw-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-raw-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-raw-37",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-37",
+						0
+					],
+					"destination": [
+						"obj-raw-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-raw-30",
 						0
 					]
 				}

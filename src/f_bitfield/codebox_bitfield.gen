@@ -44,6 +44,7 @@ bf_shade(c, n, thresh, bit_on, bit_div) {
     return r;
 }
 
+// <typed functions>
 Param formula_sel(0);     // 0 XOR, 1 AND, 2 OR, 3 blocks, 4 two counters, 5 base digits
 Param num_a(0);           // shift, block size as a shift, period difference, or base
 Param bit_mask(255);
@@ -71,6 +72,7 @@ py = floor(norm.y * floor(height + 0.5));
 xi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));
 yi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));
 
+// <formula>  (a typed formula replaces everything down to </formula>)
 div_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);
 period = 256 - clamp(amount, 1, 254);
 base = clamp(amount, 2, 16);
@@ -106,6 +108,7 @@ if (sel > 2.5 && sel < 3.5) {
 n = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);
 moves_counter = sel > 3.5 && sel < 4.5;
 v = bf_mod(v + steps * (1 - moves_counter), n);
+// </formula>
 
 spread = floor(n / 3) * (color_on > 0.5);
 bit_div = floor(pow(2, floor(bit_show + 0.5) - 1) + 0.5);

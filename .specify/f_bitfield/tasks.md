@@ -66,18 +66,23 @@ f_a_purr, f_util_vary_row, f_wavetable, f_particles, f_search). The module contr
 
 ## Phase 5: typed formulas (US4, droppable)
 
-- [ ] T023 [US4] DECISION GATE with Matt: where generated `.genjit` files go and when they are
+- [x] T023 [US4] DECISION GATE with Matt: where generated `.genjit` files go and when they are
       removed, what the panel shows, what a menu choice does to the text.
-- [ ] T024 [US4] Move the translator from `scratch/bf_formula.js` to
+      Matt, 2026-12-13: typing comes next (before Phases 3 and 4); a box under the menu with a status
+      line; return runs the formula, a menu choice restores the built-in ones and keeps the text; files
+      in a folder in the package. Built as `package/code/bitfield_generated/`. Clearing old files is not
+      done: `js` has no way to delete (from memory), so a file is named after its code and reused.
+- [x] T024 [US4] Move the translator from `scratch/bf_formula.js` to
       `package/javascript/f_bitfield_formula.js`, building its codebox from `codebox_bitfield.gen`.
-- [ ] T025 [US4] Offline test `tests/modules/bitfield/test_formula.py`: translated formulas against
+- [x] T025 [US4] Offline test `tests/modules/bitfield/test_formula.py`: translated formulas against
       integer math, bad input rejected.
 - [ ] T026 [US4] Bench: several translated formulas, including a long one, compile and match; a
-      menu formula comes back after a typed one.
-- [ ] T027 [US4] Definition: text box, error line, script, control re-send after a load; rebuild;
+      menu formula comes back after a typed one. (Written in `bench_bitfield.py`, not run; the menu formula
+      coming back is checked live.)
+- [x] T027 [US4] Definition: text box, error line, script, control re-send after a load; rebuild;
       contract tests.
 - [ ] T028 [US4] Store the typed text in `pattrstorage` through the module's `autopattr` (text box with a
-      scripting name, or a `pattr` bound to it); check that a recall also reloads the formula.
+      scripting name, or a `pattr` bound to it); check that a recall also reloads the formula. (Built with `[pattr formula_store]`; not checked live.)
 - [ ] T029 [US4] Matt types in the built module, saves and recalls a preset (manual).
 - [ ] T030 [US4] Add typing to the helpfile and reference doc; sources for the translator.
 
