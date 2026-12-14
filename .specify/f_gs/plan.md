@@ -48,7 +48,7 @@ map inlet -> vs_inState -> in 2 of s01..s16 ; connected flag -> param src_map ->
 
 **Containment.** The step stage clamps `u`, `v` to [0, 4]; the seed stage maps a non-finite value to 0, once per frame (FR-005). A non-finite map value needs a guard in T020. Stability tests run without the clamp, so it cannot hide a blow-up.
 
-**Display.** `enc`: periodic 4-tap upsample of `u` (`nearest` at texel centers, as `f_cgl`'s `encv`), times `gain`, gray, alpha 1; bypass black. `encg`: central differences of `u` on the 256 grid, then the same upsample (12 distinct reads), times a fixed factor `GRAD_K`, clamped to [-1, 1], encoded `0.5 + 0.5 g`, B 0.5, A 1; bypass (0.5, 0.5, 0.5, 1). X right, Y down, per `docs/f-reference/f_vecfield_type.md`. `GRAD_K` is set from the mirror (Q3).
+**Display.** `enc`: periodic 4-tap upsample of `u` (`nearest` at texel centers, as `f_cgl`'s `encv`), times `gain`, gray, alpha 1; bypass black. `encg`: central differences of `u` on the 256 grid, then the same upsample (12 distinct reads), times a fixed factor `GRAD_K`, clamped to [-1, 1], encoded `0.5 + 0.5 g`, B 0.5, A 1; bypass (0.5, 0.5, 0.5, 1). X right, Y down, per `docs/f-reference/f_vecfield_type.md`. `GRAD_K` is 10 and the `gain` default 2.4, set from the mirror's long runs at `h` 3 (Q3, T009).
 
 **Render size.** `render_dim: {"size_stages": ["enc", "encg"]}`, both `@adapt 0`. `outlet_source: {1: ["encg", 0]}`.
 

@@ -7,6 +7,8 @@ Stability sweep (T008) runs at 128 x 128 (the step is local, so the limit does n
 for T = 1000 model time units with no clamp. "Alive" = max u above 0.15 at the end; "checkerboard" = the
 share of v's spectral power above 0.375 cycles per texel on both axes.
 
+Long runs (T009, 256 x 256, h 3): max u 0.35 to 0.42, which set GAIN 2.4 and GRAD_K 10.
+
 Run:  tests/run.sh -q tests/modules/gs/test_gs.py      (slow rows: BENCH_SLOW=1)
 """
 import sys

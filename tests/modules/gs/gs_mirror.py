@@ -22,8 +22,8 @@ N_SEED, N_DROP = 20, 4
 PATCH_U, PATCH_V = 0.5, 0.25
 CAP = 4.0                       # containment: u, v clamped to [0, CAP]
 GRAIN = 0.01                    # noise on u inside seed patches
-GAIN = 2.0                      # provisional until T009
-GRAD_K = 5.0                    # provisional until T009
+GAIN = 2.4                      # max u 0.35 to 0.42 after 10,000 time units at h 3 (T009)
+GRAD_K = 10.0                   # 99th pct |du/dx| 0.068 to 0.096 per texel there (T009); live check T027
 
 
 def dt_max(h):
