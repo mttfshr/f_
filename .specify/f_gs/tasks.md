@@ -60,7 +60,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 - [ ] T030 [GO] `bench_gs_cost.py`: whole module at 1080p (NF-001, 5 ms). Over: see plan "Cost".
 - [x] T031 [CLAUDE] `docs/f-reference/f_gs.md` (with VisualPDE and hash credits), module inventory rows. DONE 2026-12-14 (Claude, offline): `docs/f-reference/f_gs.md`, two inventory rows, provenance row.
 - [x] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.) PARTLY DONE 2026-12-14 (Claude): menu entry (Patterns), README Patches row (`⚠ Unverified.`), `demo_gs` stub, menu and launcher regenerated, pulled forward because `test_launch` needs the row; `test_launch` 10/10. Left: the menu entry gains the vecfield mark at T025. DONE 2026-12-14 (Claude): menu entry carries the vecfield mark.
-- [ ] T033 [CLAUDE] Helpfile (`f-helpfile` skill).
+- [x] T033 [CLAUDE] Helpfile (`f-helpfile` skill). DONE 2026-12-14 (Claude, offline): `package/help/f_gs.maxhelp`, adapted from `f_cgl`'s; not opened in Max (T034).
 - [ ] T034 [MATT] Helpfile look; preflight.
 
 ## Order
