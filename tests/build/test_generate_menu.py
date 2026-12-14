@@ -295,11 +295,11 @@ def test_validate_catches_each_kind_of_mistake():
     c = cats(); i = [lab for lab, _ in c].index("\u2207 Fields"); e0 = c[i][1][0]; c[i][1][0] = (e0[0], e0[1], ())
     _eq("a nabla category with an unflagged module", "not flagged vec" in problem_text(fresh_menu(CATEGORIES=c)), True)
 
-    c = cats(); i = [lab for lab, _ in c].index("Tensor Fields"); c[i][1][0] = ("Tensormap", "tf_tensormap", ())
+    c = cats(); i = [lab for lab, _ in c].index("Tensor"); c[i][1][0] = ("Tensormap", "tf_tensormap", ())
     _eq("a T_ category with an unflagged module",
-        "in the tensor category 'Tensor Fields' but not flagged tensor" in problem_text(fresh_menu(CATEGORIES=c)), True)
+        "in the tensor category 'Tensor' but not flagged tensor" in problem_text(fresh_menu(CATEGORIES=c)), True)
 
-    c = cats(); i = [lab for lab, _ in c].index("Tensor Fields"); c[i][1][0] = ("Tensormap", "tf_tensormap", ("vec",))
+    c = cats(); i = [lab for lab, _ in c].index("Tensor"); c[i][1][0] = ("Tensormap", "tf_tensormap", ("vec",))
     _eq("a vecfield-only module does not satisfy a T_ category",
         "not flagged tensor" in problem_text(fresh_menu(CATEGORIES=c)), True)
 
