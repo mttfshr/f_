@@ -3,6 +3,12 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-14: Gray-Scott, spike to accepted spec
+
+- **Done (Claude):** stepper spike tiers 1 (NumPy) and 2 (Max bench, Matt's go); `.specify/f_gs/spec.md`, D1 to D10 accepted by Matt.
+- **Learned:** a substep is at most 0.21 ms at 256²; default and maze regimes settle still, gliders keep moving.
+- **Checks:** parity 1.8e-7 after 20 substeps (`tests/logs/20261214-071309-bench.log`, file 2/3: the amplified check failed by 6e-8, tolerance fixed, not rerun). Nothing watched live. `test_gates.py` not run.
+
 ## 2026-12-13: bytebeat for video, note to spec
 
 - **Done (Claude offline; live looks by Matt):** idea note from the Kasser Synths article, scratch patch with six formulas and adjustable constants, draft spec.

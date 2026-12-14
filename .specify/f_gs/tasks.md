@@ -1,0 +1,60 @@
+# Tasks: f_gs
+
+**Spec**: `.specify/f_gs/spec.md` · **Plan**: `.specify/f_gs/plan.md` · Created 2026-12-14 (Claude, offline). No module code yet.
+
+One phase per turn, commit at each checkpoint. A tick needs its source on the same line (date, who observed, log or commit). Tags: **[CLAUDE]** offline; **[GO]** needs Matt's go (a test or bench run); **[MATT]** a decision or a live look. Every run is one named file with `-q`.
+
+```
+src/f_gs/{definition.py, codebox_pass.gen, codebox_step.gen, codebox_enc.gen, codebox_encg.gen}
+tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, bench_gs_cost.py}
+```
+
+## Phase 0: decisions and mirror (blocks the rest)
+
+- [ ] T001 [MATT] Plan Q1: black map texels use the menu's regime (recommended), or D7 literally.
+- [ ] T002 [MATT] Plan Q2 (`drop` held, 4 patches) and Q3 (fixed gradient factor, `gain` on outlet 0 only).
+- [ ] T003 [MATT] Plan Q4: menu place (recommended: Patterns, beside `f_cgl`).
+- [ ] T004 [CLAUDE] `gs_mirror.py`: stages in float32 and float64 (seed field, reseed and drop priority, one step with regime, `h`, `rate`, map and containment switch, both encodes). Seed positions may differ from the GPU hash; take the field as an argument for parity.
+- [ ] T005 [CLAUDE] Write `codebox_pass.gen` and `codebox_step.gen` (literal 256, no `dim`; `codebox_enc.gen` follows at T013).
+- [ ] T006 [CLAUDE] [US1] Tests of one step against independent ground truth: the uniform state (0, 1) is fixed; a uniform field follows the reaction ODE; a single Fourier mode with no reaction decays by the stencil's closed-form factor; periodic wrap across both edges. Mutation-check once.
+- [ ] T007 [CLAUDE] [US1] Tests of the seed stage: (0, 0) heals to the seed field; `drop` changes only its patches; a new salt moves them; `reset` gives background plus 20 patches.
+- [ ] T008 [CLAUDE] [US2] Stability sweep for the interpolated time step: `h` = 2.0 to 4.0 in 0.25 steps at `dtmax(h)`, the four regimes and the four map corners, **no clamp**: finite, max below 2, no checkerboard (Nyquist power), alive where the regime lives at `h` = 3. Control: 1.2 `h²/8` blows up. Record which values are observed.
+- [ ] T009 [CLAUDE] Long runs, marked slow [GO]: every regime non-empty after 10,000 time units (success criterion 2), Gliders still changing. Set `gain` default and `GRAD_K` from the observed ranges of `u` and its gradient.
+- [ ] T010 [GO] `tests/run.sh -q tests/modules/gs/test_gs.py`.
+
+**Checkpoint**: mirror passes; the time-step rule holds or is changed and the spec's D4 row updated.
+
+## Phase 1: solver and look outlet (US1, US2)
+
+- [ ] T011 [CLAUDE] `definition.py`: chain `hold`, `pass`, 16 step nodes, `enc`; `draw_triggers`, `render_dim`, param bypass; `regime`, `scale`, `rate`, `gain` with shared attruis.
+- [ ] T012 [CLAUDE] Reset raw boxes (from `f_cgl`) and the `drop` gate_button with its salt counter.
+- [ ] T013 [CLAUDE] `codebox_enc.gen`; build; check the wiring by reading the patcher (16 cords per control, `obj-51` is `pass`).
+- [ ] T014 [CLAUDE] `bench_gs.py` (step and pass against the mirror, 20 chained substeps within 1e-4, encode, off sizes) and `bench_gs_module.py` (seeds on load, changes, `reset`, `drop`, `rate` 0 holds, outlet size); register in `tests/lib/benchdeps.py`. `BYPASS_EXPECT` row.
+- [ ] T015 [GO] Run `bench_gs.py`, then the module and contract benches.
+- [ ] T016 [MATT] [US1] First look: Gliders reads as moving, four regimes differ, `scale` and `rate` ranges, `drop` feel, panel.
+
+**Checkpoint**: benches pass; Matt's look recorded.
+
+## Phase 2: map inlet (US3)
+
+- [ ] T020 [CLAUDE] `mod_inlets` entry with fanout and `state_nodes`; map branch per T001. Rebuild.
+- [ ] T021 [GO] Bench a two-value map against the mirror, unconnected equals the menu, black texel per T001.
+- [ ] T022 [MATT] A ramp gives different types left to right; pulling the cable returns to the menu without damage.
+
+## Phase 3: gradient outlet (US4)
+
+- [ ] T025 [CLAUDE] `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT` neutral entry.
+- [ ] T026 [GO] Bench against the mirror; flat field reads exactly (0.5, 0.5).
+- [ ] T027 [MATT] Outlet 1 into `f_vf_warp`: useful or not; settle `GRAD_K`.
+
+## Phase 4: cost, docs, registration
+
+- [ ] T030 [GO] `bench_gs_cost.py`: whole module at 1080p (NF-001, 5 ms). Over: see plan "Cost".
+- [ ] T031 [CLAUDE] `docs/f-reference/f_gs.md` (with VisualPDE and hash credits), module inventory rows.
+- [ ] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.)
+- [ ] T033 [CLAUDE] Helpfile (`f-helpfile` skill).
+- [ ] T034 [MATT] Helpfile look; preflight.
+
+## Order
+
+T001 to T003 are independent of T004 to T010; T001 gates T020, T002 gates T012 and T025, T003 gates T032. Phase 1 blocks 2 and 3.
