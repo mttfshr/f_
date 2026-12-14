@@ -58,7 +58,24 @@ need Matt's go and Max open with `tests/bench/bench.maxpat`.
 - [ ] T021 `package/help/f_bitfield.maxhelp` (f-helpfile skill).
 - [ ] T022 Run the module-preflight checklist; update the idea note header, gates row and HANDOFF.
 
+## Phase 5: typed formulas (US4, droppable)
+
+- [ ] T023 [US4] DECISION GATE with Matt: where generated `.genjit` files go and when they are
+      removed, how presets store the text, what the panel shows, what a menu choice does to the text.
+- [ ] T024 [US4] Move the translator from `scratch/bf_formula.js` to
+      `package/javascript/f_bitfield_formula.js`, building its codebox from `codebox_bitfield.gen`.
+- [ ] T025 [US4] Offline test `tests/modules/bitfield/test_formula.py`: translated formulas against
+      integer math, bad input rejected.
+- [ ] T026 [US4] Bench: several translated formulas, including a long one, compile and match; a
+      menu formula comes back after a typed one.
+- [ ] T027 [US4] Definition: text box, error line, script, control re-send after a load; rebuild;
+      contract tests.
+- [ ] T028 [US4] Preset save and recall of the typed text.
+- [ ] T029 [US4] Matt types in the built module, saves and recalls a preset (manual).
+- [ ] T030 [US4] Add typing to the helpfile and reference doc; sources for the translator.
+
 ## Dependencies
 
-Phase 0 blocks 1, 1 blocks 2, 2 blocks 3; Phase 4 follows 3 (or 2 if the inlet is dropped). T020 is
+Phase 0 blocks 1, 1 blocks 2, 2 blocks 3; Phase 4 follows 3 (or 2 if the inlet is dropped); Phase 5
+follows 4. T020 is
 the only task that can run beside another. MVP is Phases 0 to 2.

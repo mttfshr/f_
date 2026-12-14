@@ -27,6 +27,8 @@ the nearest relative (a stripe generator reading a drawn table).
 - **D4 (Matt, 2026-12-13)** The texture inlet (story 3) is in the first version, built as the last
   phase so it can be dropped.
 - **D5 (Matt, 2026-12-13)** The name is `f_bitfield`.
+- **D6 (Matt, 2026-12-13)** Typed formulas join the module as their own last phase, which can be
+  dropped without holding up the rest (story 4).
 
 ## User stories
 
@@ -59,6 +61,22 @@ including in the scratch patch.
 - **Given** nothing connected, **then** the output is identical to no inlet at all.
 - **Given** a horizontal ramp and offset amount above zero, **then** the pattern's time differs
   from left to right.
+
+### 4. Type a formula (P4)
+
+The player types a formula in a text box and the pattern follows it. Everything else (cells, speed,
+modulus, threshold, bit plane, color, texture offset) applies to it as to a menu formula.
+
+**Verify**: test: translator against integer math; manual: Matt types in the built module
+
+- **Given** a valid formula in `x`, `y`, `t`, `f` with C-like operators, **when** return is pressed,
+  **then** the picture shows its low 8 bits.
+- **Given** a formula with an error, **then** the module says what is wrong and keeps the old picture.
+- **Given** a saved preset with a typed formula, **when** it is recalled, **then** the formula returns.
+- **Given** a typed formula showing, **when** a menu entry is chosen, **then** the built-in one returns.
+
+- **FR-015** Loading a formula keeps the current control values.
+- **FR-016** Generated files do not pile up without limit, and work from an installed package.
 
 ## Formulas (ours; D2)
 
@@ -124,9 +142,9 @@ None open (D2 to D5). Dials against number boxes is settled by the panel layout 
 
 ## Out of scope
 
-Typing a formula freely, audio output or input, and an image-processing mode. Typing was tried in a
-scratch patch after this list was written and works (Matt, 2026-12-13: about 0.25 s hitch per load,
-at least 10 or so bit operators; idea note); whether it joins the module is not decided.
+Audio output or input, and an image-processing mode. (Typed formulas were out of scope until D6; the
+scratch patch behind it was seen by Matt: about 0.25 s hitch per load, at least 10 or so bit
+operators.)
 
 ## Sources
 

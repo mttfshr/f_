@@ -83,6 +83,11 @@ The base-digits upper range of 16 is Claude's choice, to be tuned live.
 2. Live tuning with Matt.
 3. Texture inlet (US3, droppable).
 4. Library conventions (FR-010) and close.
+5. Typed formulas (US4, D6, droppable): a script translates the text to codebox math, writes a
+   `.genjit` and sends `gen <name>` to the pix, then re-sends the controls. The template must come
+   from `codebox_bitfield.gen` so there are not two copies of the shading code. Open until T023: where
+   files are written and removed, and how a preset stores the text. Tried only in the scratch patch
+   (`scratch/bf_formula.js`), with the controls re-sent after 300 ms.
 
 ## Sources
 
