@@ -99,8 +99,9 @@ including in the scratch patch.
 - **FR-010** Panel, menu, launcher, helpfile and README row per the library's conventions.
 
 Non-functional: within Constitution Constraint 7's typical cost (2 ms at 1080p; not measured), and no
-more formula copies in the codebox than the compiler takes. Twelve expanded copies of the bit loop
-rendered black in the scratch patch and two to four worked (cause inferred; no console message seen).
+more formula copies in the codebox than the compiler takes. A version of the scratch patch with twelve
+expanded copies of the bit loop rendered black (no console message; cause not known: a later typed
+formula ran with 10 or so).
 
 ## Success criteria
 
@@ -123,8 +124,9 @@ None open (D2 to D5). Dials against number boxes is settled by the panel layout 
 
 ## Out of scope
 
-Typing a formula freely (needs a recompile from a message; untested), audio output or input, and an
-image-processing mode.
+Typing a formula freely, audio output or input, and an image-processing mode. Typing was tried in a
+scratch patch after this list was written and works (Matt, 2026-12-13: about 0.25 s hitch per load,
+at least 10 or so bit operators; idea note); whether it joins the module is not decided.
 
 ## Sources
 

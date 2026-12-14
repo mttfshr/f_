@@ -44,8 +44,9 @@ docs/f-reference/f_bitfield.md
    control is in steps per second (the patcher divides by 1048576). One jump per 2^20 steps at most
    (4.8 hours at 60 steps/s), and counter plus step stays under 2^24. The scratch default, 1 step per
    frame, is 60 steps per second here.
-4. **One formula path, one bit-loop call.** The compiler expands each call; twelve copies rendered
-   black (cause inferred). XOR, AND, OR, blocks, two counters and base digits share one `bits8`.
+4. **One formula path, one bit-loop call.** XOR, AND, OR, blocks, two counters and base digits share
+   one `bits8`. It keeps the codebox small. (The limit once inferred from a black render with twelve
+   copies is in doubt: a typed formula with 10 or so ran, Matt, 2026-12-13.)
 5. **Two numbers, not four** (spec FR-003 as revised): `num_a` and `bit_mask`. Choosing a formula loads
    its starting values and renames the `num_a` label (Shift, Block, Diff, Base; FR-014) by a message
    to the label box. Whether preset recall restores `num_a` after the menu's load is unknown (T012).

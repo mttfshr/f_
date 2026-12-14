@@ -128,6 +128,14 @@ a formula menu keeps the fun, at least with adjustable constants; live typing wa
 2026-12-13: a module spec is drafted at `.specify/f_bitfield/spec.md`
 (named `f_bitfield` and planned the same day, Matt; `plan.md` and `tasks.md` beside it).
 
+2026-12-13, typed formulas: a second scratch patch (`scratch/build_bytebeat_type.py` and
+`scratch/bf_formula.js`, gitignored) has a text box. The script translates a C-like formula of `x`,
+`y`, `t`, `f` into codebox math, writes a `.genjit` and sends `gen <name>` to the running pix. The
+translator matched integer math offline (19 formulas, random values; Claude). **Seen live by Matt:**
+it renders and changes on a new formula; each load hitches about 0.25 s; at least 10 or so `& | ^`
+operators work; no console errors. So the earlier reading, that twelve copies of the bit loop made
+the menu patch render black because of a compiler limit, is in doubt: the cause is not known.
+
 ## What already overlaps
 
 Nothing found that does bit-logic patterns. Looked at: `module-inventory.md`, a text search of
