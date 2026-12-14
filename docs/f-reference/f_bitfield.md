@@ -2,8 +2,8 @@
 
 **Type:** Generator (one outlet), stateless; the clock lives in the patcher
 **Status:** Built, not finished (no helpfile yet). Benched 2026-12-13 (codebox 7/7, module contract 2/2).
-Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning. The examples menu has
-not been tried in Max. The texture inlet (spec story 3) is not built.
+Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning. The examples menu
+works well (Matt). The texture inlet (spec story 3) is not built.
 
 _Written 2026-12-13 from `src/f_bitfield/`, `package/javascript/f_bitfield_formula.js` and
 `.specify/f_bitfield/`._
