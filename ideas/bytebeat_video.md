@@ -2,7 +2,7 @@
 theme: standalone
 status: concept
 checked: 2026-12-13
-summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; an XOR scratch patch looked good to Matt, no module.
+summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt), no module.
 axes: authored, signal-generate, field
 ---
 
@@ -119,6 +119,11 @@ cut from twelve expanded copies to four, on the inferred cause that the codebox 
 compiler's limit (no console message seen). The smaller version was then seen live
 (Matt, 2026-12-13): "really interesting so far". Which formulas, cell counts and the color toggle
 were tried was not reported. That it now renders supports the compiler-limit cause (inferred).
+
+2026-12-13, later: the scratch patch's constants are now adjustable (shifts A, B, C and a mask;
+choosing a formula loads its original values). The templates match integer math in Python. Seen
+live (Matt, 2026-12-13): "it works, really fun to play with". This answers the open question of whether
+a formula menu keeps the fun, at least with adjustable constants; live typing was not tried.
 
 ## What already overlaps
 
