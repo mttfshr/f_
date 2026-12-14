@@ -1,9 +1,10 @@
-## START HERE (2026-12-13, idea space: map, `needs:`, unlock review)
+## START HERE (2026-12-13, f_bytebeat spec drafted)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (one line each: where it stopped, next step)
 
+- **`f_bytebeat` (2026-12-13):** generator that draws small integer formulas. Note `ideas/bytebeat_video.md`, draft spec `.specify/f_bytebeat/spec.md`, scratch patch `scratch/build_bytebeat_xor.py` (gitignored; seen by Matt: fun to play). Decided (Matt): only formulas of our own ship (D1). **Next:** answer the spec's open questions (which formulas, speed unit, controls, texture inlet, name), then plan. No module code yet.
 - **Idea space (2026-12-13):** idea map live at mattfisher.io `/f-notebook/map.html` (Matt; later syncs not checked live). Note headers carry `axes:` and `needs:`; `UNBLOCK_MAP.html` is local only (`build/generate_unblock_map.py`). Unlock review done, list in `.specify/unlock_pilot.md` (screened, not read in full); its hits are written into the notes. **Next, none started:** tier 1 of the stepper spike (`ideas/f_rd_stepper_spike.md`; holds `f_gs`, `f_excitable`, `f_turing`; Matt: not now). Idea only: a preflight step asking which note or gate a new module answers. Axis placements are Claude's unreviewed drafts.
 - **Credits, licensing and provenance (Matt's request; `packaging/T025`; updated 2026-12-12 from commits `2d685c7c` to `6cb815fc`, not re-verified):** MIT notices added (Hoskins hash, Köhler, webgl-noise) and the W3C notice for `f_blend`; license files say what is and isn't covered; `docs/provenance.md` written (barometer, how to record sources, level per module: red 0, orange 5, yellow 21, green 38, unknown 14; Claude's judgments, not legal advice); provenance and source-carryover checks added to preflight; reference docs and helpfiles carry credit lines (helpfiles not noted as opened in Max). `f_wc` stays GPLv3 (Matt's interim call 2026-12-11). **Next, Matt's:** the long-term route for `f_wc`; the orange five (`f_a_ripple` two-license MATLAB deposit, not compared; `f_cmap` and `f_quasi` GPLv3 source, effect undecided; `f_sirds` NVIDIA terms and `f_timemap` Cycling '74 terms unchecked, though Matt chose to keep `f_sirds`); wording review of `package/credits.md`, including the AI-assistance statement. `f_wave_field` is now rated yellow. `T025` in tasks.md predates the 12-12 work.
 - **History rewritten 2026-12-11 (Matt, packaging T012a):** third-party Shadertoy code purged from all commits, `main` force-pushed (`2ec2fea`), about 1,649 hashes changed, cited hashes remapped in 78 files, backup tag and `refs/original` deleted, stash re-created. Any older hash in a log under `tests/logs/` or a scratch note may be stale. Other clones must re-clone.
@@ -29,9 +30,8 @@ Closed work is recorded in each module's `tasks.md`; decisions and candidates ar
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-13: idea map published, `needs:` and the unblock map, unlock review
+## 2026-12-13: bytebeat for video, note to spec
 
-- **Built (Claude, offline):** `build/generate_idea_map.py` (published through `export_notebook.py`), note headers with `axes:` and `needs:`, `build/generate_unblock_map.py`; `f-idea-note` skill updated and pushed (agent-skills `d46b2eb`).
-- **Found:** `f_timemap` answers the GPU frame-read question three notes held open (`39fe7840`); `f_stereogram` was already `f_sirds`, so `P-stereogram` is removed and its spec moved; `f_dither_grain` and `f_caustic_scatter` left `paused/` (the latter has two unticked tasks, T037 and E06).
-- **Checks:** `test_ideas_index.py` 3/3 and `test_gates.py` 5/5 during the session; no Max, no bench.
-- **Open:** see the idea-space line in START HERE.
+- **Done (Claude offline; live looks by Matt):** idea note from the Kasser Synths article, scratch patch with six formulas and adjustable constants, draft spec.
+- **Learned:** twelve expanded copies of the bit loop rendered black, two to four worked (cause inferred, no console message seen).
+- **Checks:** formulas match integer math in Python; no bench, no tests. `test_gates.py` not run.

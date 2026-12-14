@@ -3,6 +3,13 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-13: idea map published, `needs:` and the unblock map, unlock review
+
+- **Built (Claude, offline):** `build/generate_idea_map.py` (published through `export_notebook.py`), note headers with `axes:` and `needs:`, `build/generate_unblock_map.py`; `f-idea-note` skill updated and pushed (agent-skills `d46b2eb`).
+- **Found:** `f_timemap` answers the GPU frame-read question three notes held open (`39fe7840`); `f_stereogram` was already `f_sirds`, so `P-stereogram` is removed and its spec moved; `f_dither_grain` and `f_caustic_scatter` left `paused/` (the latter has two unticked tasks, T037 and E06).
+- **Checks:** `test_ideas_index.py` 3/3 and `test_gates.py` 5/5 during the session; no Max, no bench.
+- **Open:** see the idea-space line in START HERE.
+
 ## 2026-12-12: provenance and licensing pass; START HERE brought up to date
 
 - **Done (per commits, not re-verified):** license notices, `docs/provenance.md`, Sources rule in `CLAUDE.md`, preflight provenance and carryover checks, reference-doc and helpfile credit lines. Also `f_a_purr` picks its own tempo-run length, 1 to 5 breaths (`c18e9fda`; no bench or live look noted). Audit reports are outside the repo: `~/Github/f_omp_runs/source-audit-1/`, `source-audit-2/`.
