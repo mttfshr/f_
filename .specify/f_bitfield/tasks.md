@@ -12,15 +12,17 @@ need Matt's go and Max open with `tests/bench/bench.maxpat`.
 - [x] T003 Mirror `tests/modules/bitfield/test_bitfield.py`, float32, against a pure-integer reference
       for every formula at starting and random numbers, with time, modulus, threshold, bit plane,
       color; a mutation check. 2026-12-13, offline (Claude): 5/5 pass.
-- [ ] T004 `tests/modules/bitfield/bench_bitfield.py`: compiles clean (not a black frame), GPU equals
+- [x] T004 `tests/modules/bitfield/bench_bitfield.py`: compiles clean (not a black frame), GPU equals
       mirror for all six, bypass black.
-- [ ] T005 Bench large values: cells 512, `time_step` near 1048575, shift 16.
-- [ ] T006 Register the bench in `tests/lib/benchdeps.py`.
-- [ ] T007 [US2] Bench 256x256 and 640x360: same cells, same values, square cells.
-- [ ] T008 Bench cost at 1080p against the 2 ms budget; record the number here.
+- [x] T005 Bench large values: cells 512, `time_step` near 1048575, shift 16.
+- [x] T006 Register the bench in `tests/lib/benchdeps.py`.
+- [x] T007 [US2] Bench 256x256 and 640x360: same cells, same values, square cells.
+- [x] T008 Bench cost at 1080p against the 2 ms budget; record the number here.
 
-**Checkpoint**: T003 to T008 pass. The bench file and its `benchdeps.py` entry are written (T004 to
-T008); not run.
+**Checkpoint**: T003 to T008 pass. Met 2026-12-13: `bench_bitfield.py` 6/6 on the GPU (run by Claude
+with Matt's go; log `tests/logs/20261213-210451-bench.log`). Largest GPU against mirror difference
+6.0e-8. Cost at 1080p: at most 0.74 ms per pass (an upper bound; the pass is too cheap to resolve) for
+XOR and base digits, against the 2 ms budget.
 
 ## Phase 1: the module (US1, US2)
 

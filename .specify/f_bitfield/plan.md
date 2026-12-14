@@ -1,6 +1,6 @@
 # Plan: f_bitfield
 
-_Created 2026-12-13 (Claude, offline). Spec: `spec.md`. Phase 0 under way; no module patcher yet._
+_Created 2026-12-13 (Claude, offline). Spec: `spec.md`. Phase 0 done; no module patcher yet._
 
 ## Summary
 
