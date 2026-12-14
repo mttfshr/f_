@@ -36,7 +36,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 |---|---|
 | `f_bitfield` | Integer formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
-| `f_gs` | ⚠ Unverified. Gray-Scott reaction-diffusion: gliders, mazes, worms and dividing spots |
+| `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |

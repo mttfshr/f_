@@ -311,7 +311,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Gray-Scott reaction-diffusion: gliders, mazes, worms and dividing spots",
+									"text": "Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
