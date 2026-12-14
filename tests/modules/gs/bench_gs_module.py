@@ -47,6 +47,14 @@ def test_pattern_after_load_and_changing():
     check("the pattern changes (mean difference > 0.02)", float(d < 0.02), 0.0)
 
 
+def test_gradient_outlet():
+    r, plan, info = mb.run_module("f_gs", n=64, warmup=60, settle=6, other_inputs=[np.zeros((64, 64, 4), np.float32)])
+    a = (r.get("arrays") or {}).get("base", {})[2].astype(np.float64)
+    note("gradient outlet: x, y std", f"{a[..., 0].std():.4f} / {a[..., 1].std():.4f}")
+    check("B = 0.5, A = 1", float(max(np.abs(a[..., 2] - 0.5).max(), np.abs(a[..., 3] - 1).max())), 1e-6)
+    check("x and y carry a slope", float(min(a[..., 0].std(), a[..., 1].std()) < 0.01), 0.0)
+
+
 def test_map_inlet_reaches_the_solver():
     # white is feed 0.1, kill 0.1; at the bench's 37% mix from regime 1.48 nothing survives there,
     # so a flat frame shows the map is read

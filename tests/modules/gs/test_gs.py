@@ -40,9 +40,9 @@ def test_US1_background_is_fixed():
 
 
 def test_US1_one_step_by_hand():
-    """One texel of a uniform field, Gliders (a 0.014, b 0.054), h 3, rate 1 (dt 0.9), worked by hand."""
+    """One texel of a uniform field, Gliders (a 0.014, b 0.054), h 3, rate 2 (dt 0.9), worked by hand."""
     st = gs.state_tex(np.full((8, 8), 0.3, F32), np.full((8, 8), 0.5, F32))
-    out = gs.step_stage(st, regime=0, h=3.0, rate=1.0)
+    out = gs.step_stage(st, regime=0, h=3.0, rate=2.0)
     u = 0.3 + 0.9 * (0.045 - 0.068 * 0.3)        # u^2 v = 0.045
     v = 0.5 + 0.9 * (0.014 * 0.5 - 0.045)
     check("u", float(np.abs(out[..., 0] - u).max()), 1e-6)

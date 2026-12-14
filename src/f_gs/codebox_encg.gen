@@ -1,0 +1,46 @@
+// codebox_encg.gen -- f_gs: the gradient outlet, an f_vecfield of the slope of u. Central differences on the
+// grid_w x grid_h state, upsampled to the render size (periodic bilinear), times GRAD_K = 10, clamped to [-1, 1],
+// encoded 0.5 + 0.5 g (X right, Y down), B = 0.5, A = 1. Mirror: tests/modules/gs/gs_mirror.grad_encode().
+//
+// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame), in2 = the state (R = u).
+// bypass_gate = 1 outputs the zero vector (0.5, 0.5, 0.5, 1).
+Param bypass_gate(0);
+Param grid_w(640);
+Param grid_h(360);
+
+fx = norm.x * grid_w - 0.5;
+fy = norm.y * grid_h - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+xm = (wrap(x0 - 1, 0, grid_w) + 0.5) / grid_w;
+xa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;
+xb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;
+xp = (wrap(x0 + 2, 0, grid_w) + 0.5) / grid_w;
+ym = (wrap(y0 - 1, 0, grid_h) + 0.5) / grid_h;
+ya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;
+yb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;
+yp = (wrap(y0 + 2, 0, grid_h) + 0.5) / grid_h;
+
+u00 = nearest(in2, vec(xa, ya)).x;
+u10 = nearest(in2, vec(xb, ya)).x;
+u01 = nearest(in2, vec(xa, yb)).x;
+u11 = nearest(in2, vec(xb, yb)).x;
+
+gx00 = (u10 - nearest(in2, vec(xm, ya)).x) * 0.5;
+gx10 = (nearest(in2, vec(xp, ya)).x - u00) * 0.5;
+gx01 = (u11 - nearest(in2, vec(xm, yb)).x) * 0.5;
+gx11 = (nearest(in2, vec(xp, yb)).x - u01) * 0.5;
+gy00 = (u01 - nearest(in2, vec(xa, ym)).x) * 0.5;
+gy10 = (u11 - nearest(in2, vec(xb, ym)).x) * 0.5;
+gy01 = (nearest(in2, vec(xa, yp)).x - u00) * 0.5;
+gy11 = (nearest(in2, vec(xb, yp)).x - u10) * 0.5;
+
+gx = mix(mix(gx00, gx10, tx), mix(gx01, gx11, tx), ty);
+gy = mix(mix(gy00, gy10, tx), mix(gy01, gy11, tx), ty);
+live = 1 - bypass_gate;
+ex = 0.5 + 0.5 * clamp(gx * 10, -1, 1) * live;
+ey = 0.5 + 0.5 * clamp(gy * 10, -1, 1) * live;
+
+out1 = vec(ex, ey, 0.5, 1);

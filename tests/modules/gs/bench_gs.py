@@ -29,9 +29,10 @@ N = 256
 BANG = np.zeros((4, 4, 4), np.float32)          # stand-in for the `r draw` bang inlet
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 GRID = {"grid_w": float(N), "grid_h": float(N)}
-PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, "src_map": 0.0, "mix_pct": 100.0, **GRID},
+PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 2.0, "src_map": 0.0, "mix_pct": 100.0, **GRID},
           "pass": {"reseed": 0.0, "salt": 0.0, "drop_gate": 0.0, "drop_salt": 0.0, **GRID},
-          "enc": {"gain": 2.4, "bypass_gate": 0.0, **GRID}}
+          "enc": {"gain": 2.4, "bypass_gate": 0.0, **GRID},
+          "encg": {"bypass_gate": 0.0, **GRID}}
 
 
 def gpu(stage, inputs, dim=None, **deltas):
@@ -60,7 +61,7 @@ def grown(steps=300, w=N, h=N):
 
 def test_step_matches_mirror():
     st = grown()
-    for regime, h, rate in ((0, 3.0, 1.0), (1, 2.0, 1.0), (2, 4.0, 1.0), (3, 2.5, 0.5), (0, 3.5, 1.0), (4, 3.0, 1.0), (1.5, 1.0, 1.0), (3.3, 1.5, 0.8), (2.0, 6.0, 1.0)):
+    for regime, h, rate in ((0, 3.0, 2.0), (1, 2.0, 2.0), (2, 4.0, 2.0), (3, 2.5, 0.5), (0, 3.5, 1.0), (4, 3.0, 1.0), (1.5, 1.0, 1.0), (3.3, 1.5, 0.8), (2.0, 6.0, 1.0)):
         out = gpu("step", [st], regime=regime, cell_h=h, step_rate=rate)
         want = gs.step_stage(st, regime=regime, h=h, rate=rate)
         check(f"regime {regime}, h {h}, rate {rate}: max error", mx(out[..., :2], want[..., :2]), 1e-6)
@@ -173,6 +174,17 @@ def test_non_square_grid():
         # float32 `norm * grid_w` carries an error proportional to the grid width, so the bilinear weights do too:
         # 2.05e-5 at 640 wide (2026-12-14), against 5.7e-6 at 256. 1e-4 is about 1/40 of an 8-bit step.
         check(f"encode at {ow}x{oh}: max error", mx(got, gs.look_encode(st, oh, ow)), 1e-4)
+
+
+def test_gradient_encode():
+    st = grown()
+    for w, h in ((N, N), (640, 480), (171, 97)):
+        check(f"{w}x{h}: max error", mx(gpu("encg", [BANG, st], dim=(w, h)), gs.grad_encode(st, h, w)), 1e-4)
+    flat = gs.state_tex(np.full((N, N), 0.3, np.float32), np.ones((N, N), np.float32))
+    got = gpu("encg", [BANG, flat], dim=(171, 97))
+    check("flat field is exactly (0.5, 0.5, 0.5, 1)", float(np.abs(got - np.float32([0.5, 0.5, 0.5, 1])).max()), 0.0)
+    off = gpu("encg", [BANG, st], dim=(N, N), bypass_gate=1.0)
+    check("bypass is the zero vector", float(np.abs(off - np.float32([0.5, 0.5, 0.5, 1])).max()), 0.0)
 
 
 if __name__ == "__main__":

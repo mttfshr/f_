@@ -96,7 +96,7 @@ var NAMES = [
     ["Bitfield", "bitfield", "bitfield", "Patterns"],
     ["Chladni \u2207", "chladni", "chladni", "Patterns"],
     ["Complex Ginzburg-Landau \u2207", "cgl", "complex ginzburg-landau", "Patterns"],
-    ["Gray-Scott", "gs", "gray-scott", "Patterns"],
+    ["Gray-Scott \u2207", "gs", "gray-scott", "Patterns"],
     ["Kuramoto-Sivashinsky", "ks", "kuramoto-sivashinsky", "Patterns"],
     ["Nematic \u24c9", "nematic", "nematic", "Patterns"],
     ["Particles \u2207", "particles", "particles", "Patterns"],

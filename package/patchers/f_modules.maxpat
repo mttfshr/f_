@@ -237,7 +237,7 @@
                                 "Bitfield",
                                 "Chladni \u2207",
                                 "Complex Ginzburg-Landau \u2207",
-                                "Gray-Scott",
+                                "Gray-Scott \u2207",
                                 "Kuramoto-Sivashinsky",
                                 "Nematic \u24c9",
                                 "Particles \u2207",

@@ -46,7 +46,7 @@ def feed_kill(regime):
 
 
 def step_dt(h, rate):
-    return float(np.clip(rate, 0.0, 1.0)) * dt_max(h)
+    return float(np.clip(rate, 0.0, 2.0)) * 0.5 * dt_max(h)
 
 
 def lap(f):
@@ -106,7 +106,7 @@ def map_feed_kill(map_tex, h, w, regime, mix=100.0):
     return a, b
 
 
-def step_stage(state, regime=0, h=3.0, rate=1.0, map_tex=None, clamp=True, mix=100.0):
+def step_stage(state, regime=0, h=3.0, rate=2.0, map_tex=None, clamp=True, mix=100.0):
     """codebox_step.gen on float32 textures. map_tex None = map inlet unconnected."""
     if map_tex is None:
         a, b = feed_kill(regime)

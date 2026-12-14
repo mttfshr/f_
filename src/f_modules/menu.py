@@ -52,7 +52,7 @@ CATEGORIES = [
         ("Bitfield", "bitfield", N),
         ("Chladni", "chladni", V),
         ("Complex Ginzburg-Landau", "cgl", V),
-        ("Gray-Scott", "gs", N),
+        ("Gray-Scott", "gs", V),
         ("Kuramoto-Sivashinsky", "ks", N),
         ("Nematic", "nematic", T),
         ("Particles", "particles", V),

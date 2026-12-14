@@ -2,16 +2,15 @@
 f_gs -- definition.py
 
 Gray-Scott reaction-diffusion generator: two chemicals on a periodic grid of about TEXELS texels shaped
-like the frame (square texels at any aspect ratio), 16 forward Euler substeps per
-rendered frame. Gliders, maze, worms and dividing spots grow from seed patches. A generator: no texture inlet yet.
+like the frame (square texels at any aspect ratio), 32 forward Euler substeps per
+rendered frame. Gliders, maze, worms and dividing spots grow from seed patches. A generator. Inlet 1 is a parameter map; outlet 0 the pattern, outlet 1 its gradient (vecfield).
 See .specify/f_gs/{spec,plan,tasks}.md.
 
-Phase 1 (T011 to T013): the solver and the look outlet. The map inlet (T020) and the gradient outlet (T025) are
-not built.
+Built: the solver and look outlet (T011 to T013), the map inlet and `mix` (T020, T023), the gradient outlet (T025).
 
 Stage chain (the f_cgl shape):
-    hold -> pass (in 2) ; pass -> s01 -> ... -> s16 -> hold (feedback) ; s16 -> enc (render size)
-The `r draw` bang goes to pass and enc (draw_triggers); the state returns on a cold inlet, so the loop advances
+    hold -> pass (in 2) ; pass -> s01 -> ... -> s32 -> hold (feedback) ; s32 -> enc, encg (render size)
+The `r draw` bang goes to pass, enc and encg (draw_triggers); the state returns on a cold inlet, so the loop advances
 once per rendered frame.
 
 `reset` (button, message or load) reseeds with a new `salt` (the f_cgl raw block). `drop` is a held press
@@ -19,7 +18,6 @@ once per rendered frame.
 Bypass: black, alpha 1, the solver keeps running.
 
 Verification: tests/modules/gs/ (mirror, bench_gs.py, bench_gs_module.py).
-Panel layout is PROVISIONAL: T016 is Matt's first look.
 """
 
 # Grid budget: the solver grid has about this many texels and the frame's aspect ratio (640 x 360 at 16:9).
@@ -27,7 +25,7 @@ Panel layout is PROVISIONAL: T016 is Matt's first look.
 # (16 substeps <= 4.2 ms), and <= 4.8 ms at 960x540. The frame total is not resolved. The initial @dim and the grid_w / grid_h Param defaults match it.
 TEXELS = 230400
 _STATE = "@adapt 0 @dim 640 360 @type float32"
-STEPS = [f"s{i:02d}" for i in range(1, 17)]
+STEPS = [f"s{i:02d}" for i in range(1, 33)]     # 32 substeps a frame; `rate` 0..2, 1 = the speed of 16 full steps
 
 
 def _node(node_id, gen, n_inlets, attrs=_STATE, primary=False):
@@ -50,15 +48,16 @@ patcher = {
     "archetype": "source",
     "pix_type":  "float32",
 
-    "outlets": [{"comment": "pattern (u)"}],
+    "outlets": [{"comment": "pattern (u)"}, {"comment": "gradient of u (vecfield)"}],
+    "outlet_source": {1: ["encg", 0]},
 
     "params": [
         _to_steps("regime", type="float", min=0.0, max=4.0, default=0.0, label="Regime",
                   hint="0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; in between blends the neighbors"),
         _to_steps("scale", type="float", min=1.0, max=6.0, default=3.0, label="Scale", pix_attr="cell_h",
                   hint="Feature size: larger is finer; below 2 the pattern also evolves much more slowly"),
-        _to_steps("rate", type="float", min=0.0, max=1.0, default=1.0, label="Rate", pix_attr="step_rate",
-                  hint="Speed: 0 holds the picture, 1 is the fastest stable time step"),
+        _to_steps("rate", type="float", min=0.0, max=2.0, default=1.0, label="Rate", pix_attr="step_rate",
+                  hint="Speed: 0 holds the picture, 2 is the fastest"),
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 2.4,
          "label": "Gain", "pix_target": "enc", "hint": "Brightness of the pattern"},
         _to_steps("mix", type="float", widget="numbox", min=0.0, max=100.0, default=100.0, label="Mix", pix_attr="mix_pct",
@@ -92,13 +91,13 @@ patcher = {
          "fanout":      [[s, 1] for s in STEPS],
          "state_nodes": STEPS},
     ],
-    "draw_triggers": ["pass", "enc"],
+    "draw_triggers": ["pass", "enc", "encg"],
     "bypass_mode": "param",
-    "bypass_target": ["enc"],
+    "bypass_target": ["enc", "encg"],
     "render_dim": {
-        "size_stages": ["enc"],
+        "size_stages": ["enc", "encg"],
         "area": {"texels": TEXELS, "width_param": "grid_w", "height_param": "grid_h",
-                 "param_stages": ["pass", *STEPS, "enc"], "stages": ["hold", "pass", *STEPS]},
+                 "param_stages": ["pass", *STEPS, "enc", "encg"], "stages": ["hold", "pass", *STEPS]},
     },
 
     # chain order fixes the object ids the raw cords name: hold obj-50, pass obj-51
@@ -107,6 +106,7 @@ patcher = {
         _node("pass", "codebox_pass.gen", 2),
         *[_node(s, "codebox_step.gen", 2) for s in STEPS],
         _node("enc", "codebox_enc.gen", 2, attrs="@adapt 0 @type float32", primary=True),
+        _node("encg", "codebox_encg.gen", 2, attrs="@adapt 0 @type float32"),
     ],
     "pix_wires": [
         ["hold", 0, "pass", 1],                                      # previous state (cold)
@@ -114,6 +114,7 @@ patcher = {
         *[[a, 0, b, 0] for a, b in zip(STEPS, STEPS[1:])],
         [STEPS[-1], 0, "hold", 0],                                   # feedback edge
         [STEPS[-1], 0, "enc", 1],                                    # state -> encode (cold)
+        [STEPS[-1], 0, "encg", 1],                                   # state -> gradient (cold)
     ],
 }
 
