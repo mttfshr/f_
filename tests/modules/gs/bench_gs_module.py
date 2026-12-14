@@ -21,8 +21,10 @@ import modulebench as mb
 from harness import check, note, run
 
 
-def frame(warmup):
-    r, plan, info = mb.run_module("f_gs", n=64, warmup=warmup, settle=6)
+def frame(warmup, map_value=0.0):
+    """Inlet 1 is the map. The harness would feed it mid-gray; black is what an unconnected inlet reads."""
+    tex = np.full((64, 64, 4), map_value, np.float32)
+    r, plan, info = mb.run_module("f_gs", n=64, warmup=warmup, settle=6, other_inputs=[tex])
     assert r["status"] != "stalled", r["errors"][-3:]
     arrs = (r.get("arrays") or {}).get("base", {})
     assert 1 in arrs, f"no frame on outlet 1 (status {r['status']}, errors {r['errors'][-3:]})"
@@ -43,6 +45,13 @@ def test_pattern_after_load_and_changing():
     d = float(np.abs(frames[30] - frames[240])[..., 0].mean())
     note("mean |difference| between frame 30 and frame 240", d)
     check("the pattern changes (mean difference > 0.02)", float(d < 0.02), 0.0)
+
+
+def test_map_inlet_reaches_the_solver():
+    # gray 0.5 is feed 0.05, kill 0.07: nothing survives there, so a flat frame shows the map is read
+    lum = frame(240, map_value=0.5)[..., 0]
+    note("gray map: luma std / max", f"{lum.std():.4f} / {lum.max():.4f}")
+    check("gray map leaves an empty field", float(lum.max()), 0.05)
 
 
 if __name__ == "__main__":
