@@ -1,8 +1,10 @@
 // codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.
 // du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)
-// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.
+// Mirror: tests/modules/gs/gs_mirror.step_stage(). 
 //
-// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).
+// Inputs: in1 the state, R = u (activator), G = v (substrate); in2 the parameter map, read only when src_map = 1.
+//   - map: feed = 0.1 R, kill = 0.04 + 0.06 G at this texel; R and G both exactly 0 (or not finite) uses `regime`
+// 5-point Laplacian, periodic (nearest wraps).
 //   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix
 //   - regime 0..4: 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; between two, feed_a and kill_b are mixed linearly
 //   - dt = step_rate * dtmax(cell_h); dtmax is 0.1 h^2 up to h 2, then 0.4, 0.9, 1.0 at h 2, 3, 4, linear between
@@ -12,6 +14,7 @@ Param cell_h(3);
 Param step_rate(1);
 Param grid_w(640);
 Param grid_h(360);
+Param src_map(0);
 
 r1 = clamp(regime, 0, 1);
 r2 = clamp(regime - 1, 0, 1);
@@ -19,6 +22,13 @@ r3 = clamp(regime - 2, 0, 1);
 r4 = clamp(regime - 3, 0, 1);
 feed_a = mix(mix(mix(mix(0.014, 0.029, r1), 0.037, r2), 0.0367, r3), 0.018, r4);
 kill_b = mix(mix(mix(mix(0.054, 0.057, r1), 0.06, r2), 0.0649, r3), 0.051, r4);
+mr = sample(in2, norm).x;
+mg = sample(in2, norm).y;
+mr = switch(abs(mr) < 1e30, clamp(mr, 0, 1), 0);
+mg = switch(abs(mg) < 1e30, clamp(mg, 0, 1), 0);
+use_map = (src_map >= 0.5) && ((mr > 0) || (mg > 0));
+feed_a = switch(use_map, 0.1 * mr, feed_a);
+kill_b = switch(use_map, 0.04 + 0.06 * mg, kill_b);
 hh = clamp(cell_h, 1, 4);
 dt_max = switch(hh < 2, 0.1 * hh * hh, switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3)));
 step_dt = clamp(step_rate, 0, 1) * dt_max;

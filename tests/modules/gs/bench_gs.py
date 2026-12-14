@@ -29,7 +29,7 @@ N = 256
 BANG = np.zeros((4, 4, 4), np.float32)          # stand-in for the `r draw` bang inlet
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 GRID = {"grid_w": float(N), "grid_h": float(N)}
-PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, **GRID},
+PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, "src_map": 0.0, **GRID},
           "pass": {"reseed": 0.0, "salt": 0.0, "drop_gate": 0.0, "drop_salt": 0.0, **GRID},
           "enc": {"gain": 2.4, "bypass_gate": 0.0, **GRID}}
 
@@ -37,6 +37,8 @@ PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, **GRID},
 def gpu(stage, inputs, dim=None, **deltas):
     params = dict(PINNED[stage])
     params.update(deltas)
+    if stage == "step" and len(inputs) == 1:
+        inputs = [inputs[0], np.zeros_like(inputs[0])]          # no map: a black second input, as vs_black
     code = (SRC / f"codebox_{stage}.gen").read_text()
     out, r = bc.run_pass(code, inputs, dim=dim, params=params, timeout_ms=30000)
     if r["status"] != "ok" or out is None:
@@ -64,6 +66,19 @@ def test_step_matches_mirror():
         check(f"regime {regime}, h {h}, rate {rate}: max error", mx(out[..., :2], want[..., :2]), 1e-6)
         check("B = 0 and A = 1", float(max(np.abs(out[..., 2]).max(), np.abs(out[..., 3] - 1).max())), 0.0)
     check("rate 0 holds the state", mx(gpu("step", [st], step_rate=0.0)[..., :2], st[..., :2]), 0.0)
+
+
+def test_step_map():
+    st = grown()
+    m = np.zeros((N, N, 4), np.float32)
+    m[:, N // 2:, 0], m[:, N // 2:, 1] = 0.5, 0.25          # feed 0.05, kill 0.055; left half black
+    m[:8, :, 0], m[:8, :, 1] = np.nan, np.inf               # not finite: counts as black
+    out = gpu("step", [st, m], regime=1.0, src_map=1.0)
+    check("two-value map: max error", mx(out[..., :2], gs.step_stage(st, regime=1, map_tex=m)[..., :2]), 1e-6)
+    menu = gs.step_stage(st, regime=1)
+    check("black half equals the menu", mx(out[:, :N // 2, :2], menu[:, :N // 2, :2]), 1e-6)
+    off = gpu("step", [st, m], regime=1.0, src_map=0.0)
+    check("src_map 0 ignores the map", mx(off[..., :2], menu[..., :2]), 1e-6)
 
 
 def test_step_contains_out_of_range_values():

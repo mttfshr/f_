@@ -73,6 +73,8 @@ patcher = {
         {"name": "salt", "type": "internal"},
         {"name": "drop_gate", "type": "internal", "pix_target": "pass"},
         {"name": "drop_salt", "type": "internal"},
+        # Driven by the map inlet's vs_inState
+        {"name": "src_map", "type": "internal"},
         # Driven by the bypass jsui
         {"name": "bypass_gate", "type": "internal"},
         # Driven by the render size (render_dim "area")
@@ -81,6 +83,13 @@ patcher = {
     ],
 
     "inlet_comment": "control",
+    "mod_inlets": [
+        {"label":       "parameter map (R = feed, G = kill; black or unconnected = the regime dial)",
+         "vs_instate":  True,
+         "state_param": "src_map",
+         "fanout":      [[s, 1] for s in STEPS],
+         "state_nodes": STEPS},
+    ],
     "draw_triggers": ["pass", "enc"],
     "bypass_mode": "param",
     "bypass_target": ["enc"],
@@ -94,7 +103,7 @@ patcher = {
     "pix_chain": [
         _node("hold", "pass", 1),
         _node("pass", "codebox_pass.gen", 2),
-        *[_node(s, "codebox_step.gen", 1) for s in STEPS],
+        *[_node(s, "codebox_step.gen", 2) for s in STEPS],
         _node("enc", "codebox_enc.gen", 2, attrs="@adapt 0 @type float32", primary=True),
     ],
     "pix_wires": [

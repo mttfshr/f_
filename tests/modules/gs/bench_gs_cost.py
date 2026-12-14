@@ -38,7 +38,7 @@ def test_cost_by_grid():
         for _ in range(50):
             st = gs.step_stage(st)
         grid = {"grid_w": float(w), "grid_h": float(h)}
-        step, a = cost("step", [st], {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, **grid}, chain=8)
+        step, a = cost("step", [st, np.zeros_like(st)], {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, **grid}, chain=8)
         seed, b = cost("pass", [st, st], {"reseed": 0.0, "salt": 0.0, "drop_gate": 0.0, "drop_salt": 0.0, **grid})
         enc, c = cost("enc", [BANG, st], {"gain": 2.4, "bypass_gate": 0.0, **grid}, dim=(1920, 1080))
         total = 16 * step + seed + enc
@@ -50,7 +50,7 @@ def test_substep_cost_per_texel():
     GPU-bound; their cost per texel, scaled down to the module's grid, is an estimate (not a bound)."""
     for w, h in ((1920, 1080), (2560, 1440), (3840, 2160)):
         st = gs.seed_field(h, w, gs.positions(200, [w, h], 1), 1)
-        step, a = cost("step", [st], {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0,
+        step, a = cost("step", [st, np.zeros_like(st)], {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0,
                                       "grid_w": float(w), "grid_h": float(h)}, chain=8)
         note(f"{w}x{h}: substep{a} {step:.3f} ms; per Mtexel", f"{step / (w * h / 1e6):.3f}")
 

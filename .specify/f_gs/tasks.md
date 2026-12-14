@@ -42,7 +42,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 
 ## Phase 2: map inlet (US3)
 
-- [ ] T020 [CLAUDE] `mod_inlets` entry with fanout and `state_nodes`; map branch per T001. Rebuild.
+- [x] T020 [CLAUDE] `mod_inlets` entry with fanout and `state_nodes`; map branch per T001. Rebuild. DONE 2026-12-14 (Claude, offline): `test_gs` 19/19 (`tests/logs/20261214-085500-offline.log`); not compiled on the GPU. A NumPy ramp map (grayscale, `h` 3, T 20,000) formed patterns only for values 0 to about 0.48; above that the field is empty (D7 mapping).
 - [ ] T021 [GO] Bench a two-value map against the mirror, unconnected equals the menu, black texel per T001.
 - [ ] T022 [MATT] A ramp gives different types left to right; pulling the cable returns to the menu without damage.
 

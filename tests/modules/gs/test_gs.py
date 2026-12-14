@@ -124,6 +124,16 @@ def test_US3_map_sets_feed_and_kill_and_black_uses_the_menu():
     check("colored half v", float(np.abs(out[:, n // 2:, 1] - ev[:, n // 2:]).max()), 1e-6)
 
 
+def test_US3_map_non_finite_counts_as_black():
+    n = 32
+    u, v = _rand_uv(n, F32)
+    st = gs.state_tex(u, v)
+    m = np.zeros((n, n, 4), F32)
+    m[..., 0], m[..., 1] = np.nan, np.inf
+    out = gs.step_stage(st, regime=1, map_tex=m)
+    check("NaN / inf map equals the menu", float(np.abs(out - gs.step_stage(st, regime=1)).max()), 0.0)
+
+
 # ------------------------------------------------------------------ T007 seed stage
 
 def _seed(n=64, salt=0):
