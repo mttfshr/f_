@@ -2,7 +2,7 @@
 theme: standalone
 status: building
 checked: 2026-12-13
-summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module spec drafted, not built.
+summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield specced and planned, not built.
 axes: authored, signal-generate, field
 ---
 
@@ -125,7 +125,8 @@ choosing a formula loads its original values). The templates match integer math 
 live (Matt, 2026-12-13): "it works, really fun to play with". This answers the open question of whether
 a formula menu keeps the fun, at least with adjustable constants; live typing was not tried.
 
-2026-12-13: a module spec is drafted at `.specify/f_bytebeat/spec.md`.
+2026-12-13: a module spec is drafted at `.specify/f_bitfield/spec.md`
+(named `f_bitfield` and planned the same day, Matt; `plan.md` and `tasks.md` beside it).
 
 ## What already overlaps
 

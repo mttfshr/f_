@@ -1,0 +1,64 @@
+# Tasks: f_bitfield
+
+Spec: `spec.md`. Plan: `plan.md`. Sequential; one phase per turn, commit at each checkpoint. Bench runs
+need Matt's go and Max open with `tests/bench/bench.maxpat`.
+
+## Phase 0: codebox and numbers (blocking)
+
+- [ ] T001 Verification tiers: math mirror, bench correctness and bench cost all apply; record here
+      anything skipped.
+- [ ] T002 Write `src/f_bitfield/codebox_bitfield.gen` from the scratch code: six formulas, one
+      `bits8` call, `num_a`, `bit_mask`, square cells from `width`/`height`, `time_step`, modulus,
+      threshold, bit plane, color, `bypass_gate`, one outlet.
+- [ ] T003 Mirror `tests/modules/bitfield/test_bitfield.py`, float32, against a pure-integer reference
+      for every formula at starting and random numbers, with time, modulus, threshold, bit plane,
+      color; a mutation check.
+- [ ] T004 `tests/modules/bitfield/bench_bitfield.py`: compiles clean (not a black frame), GPU equals
+      mirror for all six, bypass black.
+- [ ] T005 Bench large values: cells 512, `time_step` near 1048575, shift 16.
+- [ ] T006 Register the bench in `tests/lib/benchdeps.py`.
+- [ ] T007 [US2] Bench 256x256 and 640x360: same cells, same values, square cells.
+- [ ] T008 Bench cost at 1080p against the 2 ms budget; record the number here.
+
+**Checkpoint**: T003 to T008 pass.
+
+## Phase 1: the module (US1, US2)
+
+- [ ] T009 [US1] `src/f_bitfield/definition.py`: params, menu, widgets (plan decision 6), `render_dim`,
+      `r draw`, param bypass, outlet, sources in the docstring.
+- [ ] T010 [US1] Clock raw boxes: `vs_newTime`, speed divided by 1048576, phase to integer
+      `time_step`; speed 0 holds.
+- [ ] T011 [US1] Formula menu loads `num_a` and `bit_mask` and renames the `num_a` label.
+- [ ] T012 [US1] Check that preset recall (`autopattr`) restores `num_a` and `bit_mask` and is not
+      overwritten by the menu's load; fix if it is.
+- [ ] T013 [US1] Build; offline contract and drift tests; `BYPASS_EXPECT` entry (black) in
+      `tests/contracts/bench_modules.py`.
+- [ ] T014 Menu entry (Patterns) in `src/f_modules/menu.py`, README Patches row and Demos stub
+      `demo_bitfield`, regenerate menu and launcher.
+
+**Checkpoint**: module loads with a moving pattern (manual, Matt).
+
+## Phase 2: live tuning (with Matt)
+
+- [ ] T015 [US1] Matt plays it in a Vsynth chain: ranges, defaults, speed feel, layout, preset recall.
+- [ ] T016 Apply the tuning to codebox and definition (capture overrides); re-run mirror and bench.
+
+**Checkpoint**: Matt finds it worth playing (spec success criterion 1).
+
+## Phase 3: texture inlet (US3, droppable)
+
+- [ ] T017 [US3] Codebox: per-pixel time offset from inlet 0 times an offset amount, whole steps; add
+      the amount as a number box; mirror and bench, including "nothing connected is identical".
+- [ ] T018 [US3] Definition: inlet comment, amount control, rebuild, contract tests.
+- [ ] T019 [US3] Matt patches a ramp and an `f_lfo` in (manual).
+
+## Phase 4: library conventions and close
+
+- [ ] T020 [P] `docs/f-reference/f_bitfield.md`, its line in `docs/INDEX.md`, module inventory row.
+- [ ] T021 `package/help/f_bitfield.maxhelp` (f-helpfile skill).
+- [ ] T022 Run the module-preflight checklist; update the idea note header, gates row and HANDOFF.
+
+## Dependencies
+
+Phase 0 blocks 1, 1 blocks 2, 2 blocks 3; Phase 4 follows 3 (or 2 if the inlet is dropped). T020 is
+the only task that can run beside another. MVP is Phases 0 to 2.

@@ -1,9 +1,10 @@
-# Spec: f_bytebeat (a generator that draws small integer formulas)
+# Spec: f_bitfield (a generator that draws small integer formulas)
 
 _Created: 2026-12-13 (Claude, offline). **Status: draft. Nothing is built as a module.**_
 _Idea note: `ideas/bytebeat_video.md`. A scratch patch (`scratch/build_bytebeat_xor.py`, gitignored)
 was seen live by Matt the same day: "it works, really fun to play with". Matt asked for this spec;
-every choice in it is Claude's proposal unless it says otherwise. `f_bytebeat` is a working name._
+every choice in it is Claude's proposal unless it says otherwise. Planned 2026-12-13 (`plan.md`,
+`tasks.md`); the working name was `f_bytebeat`._
 
 A pattern generator in the manner of bytebeat: every pixel evaluates a short integer formula of its
 position (or a counter) and time, and keeps the low 8 bits. The player picks a formula and changes
@@ -20,6 +21,12 @@ the nearest relative (a stripe generator reading a drawn table).
   for the idea. Neither of the two one-liners in the scratch patch ships, and their templates are not
   the starting point for ours. The plain operators on coordinates (`x ^ y`, `x & y`, `x | y`) are
   general operations, not anyone's formula (Claude's reading), and can stay.
+- **D2 (Matt, 2026-12-13)** The first version ships six entries: XOR, AND, OR, Blocks, Two counters,
+  Base digits.
+- **D3 (Matt, 2026-12-13)** Speed steps per second, not per frame.
+- **D4 (Matt, 2026-12-13)** The texture inlet (story 3) is in the first version, built as the last
+  phase so it can be dropped.
+- **D5 (Matt, 2026-12-13)** The name is `f_bitfield`.
 
 ## User stories
 
@@ -53,7 +60,7 @@ including in the scratch patch.
 - **Given** a horizontal ramp and offset amount above zero, **then** the pattern's time differs
   from left to right.
 
-## Formula candidates (ours; which ones ship is still open question 1)
+## Formulas (ours; D2)
 
 | Candidate | What it computes | Numbers | Seen by Matt |
 |---|---|---|---|
@@ -71,8 +78,9 @@ including in the scratch patch.
   0 to 1. A right shift uses the full counter, not its low 8 bits.
 - **FR-002** A formula menu. Each entry reads either **coordinates** (cell `x`, `y`) or a **counter**
   `t = y * row_width + x`, where `row_width` is the number of cells across.
-- **FR-003** Up to four numbers per formula: three shifts and one 8-bit mask. Controls a formula does
-  not use have no effect.
+- **FR-003** Two numbers per formula: one whose meaning the formula sets (a shift, a block size as a
+  power of two, a period difference, a base) and one 8-bit mask. (Revised 2026-12-13 at planning: the
+  second and third shifts were used only by the two formulas D1 dropped.)
 - **FR-011** A modulus, applied to the formula's result (after time is added), from 2 to 256. Off by
   default, which is the plain low 8 bits. With it on, levels run from 0 to modulus - 1 and are shown
   from black to white; the color offsets are thirds of that range. A modulus that does not divide
@@ -109,14 +117,9 @@ rendered black in the scratch patch and two to four worked (cause inferred; no c
 - Modulus on: bit planes above its highest bit are black, and a threshold at or above it is all light.
 - The counter must stay below 2^24, where float32 stops holding every integer.
 
-## Open questions for Matt
+## Open questions
 
-1. **Which formulas of our own?** (The source of them is decided below; the set is not.)
-2. **Speed per frame or per second?** The scratch patch steps per frame. Per second behaves the same
-   at any frame rate.
-3. **Dials or number boxes** for the shifts and mask? (Settle with the panel layout rules.)
-4. **Is the texture inlet in the first version,** or added after playing with it?
-5. **Name.**
+None open (D2 to D5). Dials against number boxes is settled by the panel layout rules (`plan.md`).
 
 ## Out of scope
 
