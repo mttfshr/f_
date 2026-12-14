@@ -1,0 +1,59 @@
+{
+  "id": "gs",
+  "title": "f_gs: Gray-Scott reaction-diffusion (NumPy mirror)",
+  "module": "f_gs",
+  "class": "S",
+  "adapter": "gs.py",
+  "size": 192,
+  "params": {
+    "regime": {
+      "label": "regime",
+      "default": 0,
+      "min": 0,
+      "max": 4,
+      "step": 0.05
+    },
+    "scale": {
+      "label": "scale",
+      "default": 3,
+      "min": 1,
+      "max": 6,
+      "step": 0.1
+    },
+    "steps": {
+      "label": "steps per frame",
+      "default": 12,
+      "min": 1,
+      "max": 24,
+      "step": 1
+    },
+    "gain": {
+      "label": "gain",
+      "default": 2.4,
+      "min": 0,
+      "max": 6,
+      "step": 0.1
+    }
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_gs",
+  "blurb": "Two chemicals reacting and diffusing: gliding spots, mazes, dividing cells and churn grow from a few seed patches.",
+  "controls": [
+    "`regime` moves through Gliders (0), Maze (1), Worms (2), Mitosis (3) and Chaos (4); in between blends the neighbors.",
+    "`scale` sets feature size: higher is finer. Below 2 the pattern also evolves more slowly.",
+    "`steps per frame` runs more solver steps per displayed frame, so the pattern evolves faster.",
+    "`gain` is display brightness only.",
+    "Drop stamps four new patches into the running field.",
+    "Reseed starts again from new patches."
+  ],
+  "status": "checked",
+  "note": "f_gs",
+  "reseed": true,
+  "buttons": [
+    {
+      "id": "drop",
+      "label": "Drop"
+    }
+  ]
+}

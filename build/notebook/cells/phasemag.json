@@ -1,0 +1,64 @@
+{
+  "id": "phasemag",
+  "title": "f_phasemag: magnitude and phase swap (NumPy mirror)",
+  "module": "f_phasemag",
+  "class": "P",
+  "adapter": "phasemag.py",
+  "size": 128,
+  "params": {
+    "hybrid": {
+      "label": "hybrid",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "mix": {
+      "label": "mix",
+      "default": 100,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "gain": {
+      "label": "gain",
+      "default": 0.6,
+      "min": 0,
+      "max": 4,
+      "step": 0.05
+    },
+    "window": {
+      "label": "window",
+      "type": "choice",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "noise",
+      "moving"
+    ],
+    "default": "bars",
+    "second": {
+      "kind": "image",
+      "default": "rings"
+    }
+  },
+  "reference": "f_phasemag",
+  "blurb": "Takes the strength of each spatial frequency from one picture and its position from another, showing how much of an image lives in the positions.",
+  "controls": [
+    "`hybrid` slides from one swap (0) to the reverse swap (100).",
+    "`mix` crossfades with the dry first picture.",
+    "`gain` sets the contrast of the result around gray.",
+    "`window` tapers both pictures toward the edges to reduce cross-shaped streaks.",
+    "Input select: the first picture. The second is always rings."
+  ],
+  "status": "checked"
+}

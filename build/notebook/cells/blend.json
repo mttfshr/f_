@@ -1,0 +1,81 @@
+{
+  "id": "blend",
+  "title": "f_blend: blend modes (NumPy mirror)",
+  "module": "f_blend",
+  "class": "P",
+  "adapter": "blend.py",
+  "size": 192,
+  "params": {
+    "mode": {
+      "label": "mode",
+      "type": "choice",
+      "options": [
+        "Dissolve",
+        "Color Burn",
+        "Linear Burn",
+        "Darker Color",
+        "Color Dodge",
+        "Lighter Color",
+        "Overlay",
+        "Soft Light",
+        "Hard Light",
+        "Vivid Light",
+        "Linear Light",
+        "Pin Light",
+        "Hard Mix",
+        "Divide",
+        "Hue",
+        "Saturation",
+        "Color",
+        "Luminosity"
+      ],
+      "default": "Linear Burn"
+    },
+    "mix": {
+      "label": "mix",
+      "default": 100,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "in1": {
+      "label": "in 1",
+      "default": 1,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    "in2": {
+      "label": "in 2",
+      "default": 1,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "gradient",
+      "moving"
+    ],
+    "default": "bars",
+    "second": {
+      "kind": "image",
+      "default": "rings"
+    }
+  },
+  "reference": "f_blend",
+  "blurb": "The blend modes the Vsynth mixer lacks, such as overlay, color dodge and the hue and luminosity family.",
+  "controls": [
+    "`mode` picks the blend formula.",
+    "`mix` crossfades from the base to the blended result.",
+    "`in 1` scales the base before blending.",
+    "`in 2` scales the blend layer before blending.",
+    "Input select: the base picture. The blend layer is always rings."
+  ],
+  "status": "checked",
+  "note": "blend_modes"
+}

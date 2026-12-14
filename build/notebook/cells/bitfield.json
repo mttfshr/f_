@@ -1,0 +1,90 @@
+{
+  "id": "bitfield",
+  "title": "f_bitfield: bit arithmetic patterns (NumPy mirror)",
+  "module": "f_bitfield",
+  "class": "G",
+  "adapter": "bitfield.py",
+  "size": 192,
+  "params": {
+    "formula": {
+      "label": "formula",
+      "type": "choice",
+      "options": [
+        "XOR",
+        "AND",
+        "OR",
+        "Blocks",
+        "Two counters",
+        "Base digits"
+      ],
+      "default": "XOR"
+    },
+    "amount": {
+      "label": "amount",
+      "default": 0,
+      "min": 0,
+      "max": 16,
+      "step": 1
+    },
+    "mask": {
+      "label": "mask",
+      "default": 255,
+      "min": 0,
+      "max": 255,
+      "step": 1
+    },
+    "cells": {
+      "label": "cells",
+      "default": 192,
+      "min": 8,
+      "max": 192,
+      "step": 1
+    },
+    "speed": {
+      "label": "speed",
+      "default": 1,
+      "min": 0,
+      "max": 4,
+      "step": 0.25
+    },
+    "wrap": {
+      "label": "wrap",
+      "default": 0,
+      "min": 0,
+      "max": 255,
+      "step": 1
+    },
+    "bit": {
+      "label": "bit",
+      "default": 0,
+      "min": 0,
+      "max": 8,
+      "step": 1
+    },
+    "color": {
+      "label": "color",
+      "type": "choice",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
+    }
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_bitfield",
+  "blurb": "One small integer formula per pixel, stepped by a frame clock: the visual cousin of bytebeat music.",
+  "controls": [
+    "`formula` picks the rule applied to each cell's x and y.",
+    "`amount` is the formula's own number: how far it divides or repeats.",
+    "`mask` keeps only some bits of the result.",
+    "`cells` sets the resolution of the pattern grid.",
+    "`speed` is how fast the clock counts.",
+    "`wrap` wraps the result at a smaller number (0 and 1 mean 256).",
+    "`bit` shows a single bit plane (0 shows the whole value).",
+    "`color` offsets the three channels from each other."
+  ],
+  "status": "checked",
+  "note": "bytebeat_video"
+}
