@@ -1,0 +1,18 @@
+// Gray-Scott, one forward Euler substep (ideas/f_rd_stepper_spike.md, tier 2). Scratch spike code, not a module.
+// in1 = state, float32: R = u (activator), G = v (substrate). 5-point Laplacian, periodic wrap.
+// Equations and default constants: VisualPDE GrayScott.
+Param feed_rate(0.037);
+Param kill_rate(0.06);
+Param cell_h(3.0);
+Param step_dt(0.9);
+
+dx = 1.0 / dim.x;
+dy = 1.0 / dim.y;
+u = nearest(in1, norm).x;
+v = nearest(in1, norm).y;
+mid = nearest(in1, norm);
+ring = nearest(in1, norm + vec(dx, 0.0)) + nearest(in1, norm - vec(dx, 0.0)) + nearest(in1, norm + vec(0.0, dy)) + nearest(in1, norm - vec(0.0, dy));
+spread = (ring - mid * 4.0) * vec(1.0, 2.0, 0.0, 0.0) / (cell_h * cell_h);
+uvv = u * u * v;
+react = vec(uvv - (feed_rate + kill_rate) * u, feed_rate * (1.0 - v) - uvv, 0.0, 0.0);
+out1 = mid + (spread + react) * step_dt;

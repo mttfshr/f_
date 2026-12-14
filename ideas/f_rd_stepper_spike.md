@@ -70,6 +70,12 @@ gives smaller features and allows a larger `dt`. "Substeps" is model time divide
 - **Stop rule:** not decided. It is a cost rule and cost per substep needs the tier 2 bench. To pass, a
   substep must cost under about 0.5 ms at 8 per frame, or 0.25 ms at 16.
 
+## Tier 2 (written 2026-12-14, Claude offline; NOT run)
+
+Codebox `tests/records/codebox_rd_stepper.gen` (one substep, state in RG, periodic) and bench
+`tests/records/bench_rd_stepper_spike.py`: GPU against NumPy parity, cost of 8 chained substeps at 256, 512
+and 1024, and an amplified per-stencil slope. No live-look patch: the codebox has no seed or feedback wiring.
+
 ## Reuse to check before writing anything
 
 `docs/max-reference/temporal_synthesis_architecture.md` and `intraframe_multipass_architecture.md` for the

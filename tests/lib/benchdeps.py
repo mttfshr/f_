@@ -68,6 +68,7 @@ DATA = {
     "bench_singularities_count_cost": _MACHINERY + ["src/f_singularities/codebox_*.gen"],
     "bench_singularities_count_cost_amp": _MACHINERY + ["src/f_singularities/codebox_*.gen"],
     "bench_particles_spike": _MACHINERY + ["tests/records/codebox_particles_spike.gen", "tests/records/particles_mirror.py"],
+    "bench_rd_stepper_spike": _MACHINERY + ["tests/records/codebox_rd_stepper.gen", "ideas/f_rd_stepper_spike.py"],
     "bench_particles_composite": _MACHINERY + ["src/f_particles/codebox_composite.gen"],
     "bench_timemap": _MODULE_BENCH + ["package/patchers/f_timemap.maxpat", "package/code/f_timemap_read.jxs", "package/javascript/f_timemap_ring.js", "src/f_timemap/codebox_*.gen"],
     "bench_timemap_cost": _MODULE_BENCH + ["package/patchers/f_timemap.maxpat", "package/code/f_timemap_read.jxs", "package/javascript/f_timemap_ring.js", "src/f_timemap/codebox_*.gen"] + ["tests/modules/timemap/bench_timemap.py"],
