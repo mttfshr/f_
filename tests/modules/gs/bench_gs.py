@@ -1,0 +1,131 @@
+"""
+bench_gs.py -- f_gs Phase 1 (tasks.md T014): the step, pass and encode codeboxes under src/f_gs/ on the GPU
+through the codebox bench, against gs_mirror.py. The 20-substep chain is host-sequenced (one job per substep).
+
+WRITTEN OFFLINE 2026-12-14 (Claude); NOT YET RUN. Tolerances are starting values: 1e-6 for one substep and 1e-4
+for 20 (the stepper spike measured 6e-8 and 1.8e-7), 1e-5 for the encode.
+
+The pass stage's patch positions come from a hash the mirror does not reproduce, so its seed and drop rows are
+checked by their values and areas.
+
+Needs Max with tests/bench/bench.maxpat open. Matt's go, one named test, -q.
+Run:  tests/bench.sh -q tests/modules/gs/bench_gs.py
+"""
+GROUP = "regression"
+ORDER = 185
+
+import paths as _paths
+import sys
+
+import numpy as np
+
+import benchclient as bc
+import gs_mirror as gs
+from gs_mirror import F32
+from harness import check, note, run
+
+SRC = _paths.REPO / "src" / "f_gs"
+N = 256
+BANG = np.zeros((4, 4, 4), np.float32)          # stand-in for the `r draw` bang inlet
+# The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
+PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0},
+          "pass": {"reseed": 0.0, "salt": 0.0, "drop_gate": 0.0, "drop_salt": 0.0},
+          "enc": {"gain": 2.4, "bypass_gate": 0.0}}
+
+
+def gpu(stage, inputs, dim=None, **deltas):
+    params = dict(PINNED[stage])
+    params.update(deltas)
+    code = (SRC / f"codebox_{stage}.gen").read_text()
+    out, r = bc.run_pass(code, inputs, dim=dim, params=params, timeout_ms=30000)
+    if r["status"] != "ok" or out is None:
+        raise AssertionError(f"{stage}: bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
+    return out
+
+
+def mx(a, b):
+    return float(np.max(np.abs(a - b)))
+
+
+def grown(steps=300):
+    """A state with real structure: the seed field run forward in the mirror."""
+    s = gs.seed_field(N, N, gs.positions(gs.N_SEED, N, 1), 1)
+    for _ in range(steps):
+        s = gs.step_stage(s)
+    return s
+
+
+def test_step_matches_mirror():
+    st = grown()
+    for regime, h, rate in ((0, 3.0, 1.0), (1, 2.0, 1.0), (2, 4.0, 1.0), (3, 2.5, 0.5), (0, 3.5, 1.0)):
+        out = gpu("step", [st], regime=regime, cell_h=h, step_rate=rate)
+        want = gs.step_stage(st, regime=regime, h=h, rate=rate)
+        check(f"regime {regime}, h {h}, rate {rate}: max error", mx(out[..., :2], want[..., :2]), 1e-6)
+        check("B = 0 and A = 1", float(max(np.abs(out[..., 2]).max(), np.abs(out[..., 3] - 1).max())), 0.0)
+    check("rate 0 holds the state", mx(gpu("step", [st], step_rate=0.0)[..., :2], st[..., :2]), 0.0)
+
+
+def test_step_contains_out_of_range_values():
+    st = grown(50)
+    st[10:20, 10:20, 0] = 9.0
+    st[30:40, 30:40, 1] = -3.0
+    out = gpu("step", [st])
+    check("u, v inside [0, 4]", float(max(-out[..., :2].min(), out[..., :2].max() - 4.0, 0.0)), 0.0)
+    check("max error", mx(out[..., :2], gs.step_stage(st)[..., :2]), 1e-5)
+
+
+def test_twenty_substeps():
+    out = want = grown()
+    for _ in range(20):
+        out = gpu("step", [out])
+        want = gs.step_stage(want)
+    check("after 20 substeps: max error", mx(out[..., :2], want[..., :2]), 1e-4)
+
+
+def _check_seed_field(name, out):
+    u, v = out[..., 0], out[..., 1]
+    inside = u > 0.25
+    check(f"{name}: background is exactly (0, 1)", float(np.abs(u[~inside]).max() + np.abs(v[~inside] - 1).max()), 0.0)
+    check(f"{name}: patch u in [0.5, 0.51]", float(max(0.5 - u[inside].min(), u[inside].max() - 0.51, 0.0)), 1e-6)
+    check(f"{name}: patch v = 0.25", float(np.abs(v[inside] - 0.25).max()), 0.0)
+    note(f"{name}: patch texels (20 squares = 2000 without overlap)", int(inside.sum()))
+    check(f"{name}: patch area in 1000..2000", float(not 1000 <= inside.sum() <= 2000), 0.0)
+
+
+def test_pass_stage():
+    dead = np.zeros((N, N, 4), np.float32)
+    a = gpu("pass", [BANG, dead], dim=(N, N))
+    _check_seed_field("heal", a)
+    st = grown(50)
+    check("state held", mx(gpu("pass", [BANG, st], dim=(N, N))[..., :2], st[..., :2]), 0.0)
+    _check_seed_field("reseed", gpu("pass", [BANG, st], dim=(N, N), reseed=1.0))
+    b = gpu("pass", [BANG, dead], dim=(N, N), salt=1.0)
+    check("a new salt moves the patches", float(mx(a[..., 0], b[..., 0]) < 0.4), 0.0)
+
+    bad = st.copy()
+    bad[5, 6, 0], bad[5, 6, 1] = np.nan, 0.0
+    out = gpu("pass", [BANG, bad], dim=(N, N))
+    check("a non-finite texel is healed", float(not np.isfinite(out[5, 6]).all() or out[5, 6, 1] == 0.0), 0.0)
+
+    masks = []
+    for salt in (1.0, 2.0):
+        out = gpu("pass", [BANG, st], dim=(N, N), drop_gate=1.0, drop_salt=salt)
+        changed = (np.abs(out[..., :2] - st[..., :2]).max(axis=-1) > 0)
+        note(f"drop salt {salt:g}: changed texels (4 squares = 400)", int(changed.sum()))
+        check("drop changes 1 to 400 texels", float(not 0 < changed.sum() <= 400), 0.0)
+        check("dropped texels are (0.5, 0.25)", mx(out[changed][:, :2], np.array([0.5, 0.25], F32)), 0.0)
+        masks.append(changed)
+    check("a new drop salt moves the patches", float((masks[0] == masks[1]).all()), 0.0)
+
+
+def test_look_encode():
+    st = grown()
+    for w, h in ((N, N), (640, 360), (71, 45)):
+        out = gpu("enc", [BANG, st], dim=(w, h))
+        check(f"{w}x{h}: max error", mx(out, gs.look_encode(st, h, w)), 1e-5)
+    off = gpu("enc", [BANG, st], dim=(N, N), bypass_gate=1.0)
+    check("bypass: black, A = 1", float(np.abs(off[..., :3]).max() + np.abs(off[..., 3] - 1).max()), 0.0)
+
+
+if __name__ == "__main__":
+    sys.exit(run(globals()))

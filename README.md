@@ -36,6 +36,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 |---|---|
 | `f_bitfield` | Integer formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
+| `f_gs` | ⚠ Unverified. Gray-Scott reaction-diffusion: gliders, mazes, worms and dividing spots |
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
 | `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
@@ -229,6 +230,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |
 | demo_cgl | untriaged | | | f_cgl | patcher committed by Matt 2026-11-28 (`919a59a`); no look recorded |
 | demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
+| demo_gs | unbuilt | | | f_gs | stub 2026-12-14: no demo uses this patcher |
 | demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_singularities, f_vf_stamp, f_vf_fluid | Matt, live: "Demo is fine" (`.specify/f_particles/tasks.md`, Part 2b): Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
 | demo_bitfield | unbuilt | | | f_bitfield | stub 2026-12-13: no demo uses this patcher |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |

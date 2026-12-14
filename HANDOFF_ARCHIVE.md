@@ -3,6 +3,12 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-14: f_gs Phase 0, the mirror
+
+- **Done (Claude, offline):** mirror, tests, `codebox_step.gen`, `codebox_pass.gen`; time-step sweep passed.
+- **Checks:** `test_gs.py` 17/17 with the long runs; no bench, `test_gates.py` not run.
+- **Open:** codeboxes uncompiled; `gain` and `GRAD_K` observed at `h` 3 only.
+
 ## 2026-12-14: Gray-Scott plan and tasks
 
 - **Done (Claude, offline):** `.specify/f_gs/plan.md` and `tasks.md`; builder keys read, not run.

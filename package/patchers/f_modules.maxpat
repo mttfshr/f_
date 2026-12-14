@@ -237,6 +237,7 @@
                                 "Bitfield",
                                 "Chladni \u2207",
                                 "Complex Ginzburg-Landau \u2207",
+                                "Gray-Scott",
                                 "Kuramoto-Sivashinsky",
                                 "Nematic \u24c9",
                                 "Particles \u2207",
@@ -250,7 +251,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -284,6 +285,7 @@
                                 "bitfield",
                                 "chladni",
                                 "cgl",
+                                "gs",
                                 "ks",
                                 "nematic",
                                 "particles",
@@ -297,7 +299,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

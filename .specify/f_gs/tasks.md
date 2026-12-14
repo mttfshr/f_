@@ -26,10 +26,10 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 
 ## Phase 1: solver and look outlet (US1, US2)
 
-- [ ] T011 [CLAUDE] `definition.py`: chain `hold`, `pass`, 16 step nodes, `enc`; `draw_triggers`, `render_dim`, param bypass; `regime`, `scale`, `rate`, `gain` with shared attruis.
-- [ ] T012 [CLAUDE] Reset raw boxes (from `f_cgl`) and the `drop` gate_button with its salt counter.
-- [ ] T013 [CLAUDE] `codebox_enc.gen`; build; check the wiring by reading the patcher (16 cords per control, `obj-51` is `pass`).
-- [ ] T014 [CLAUDE] `bench_gs.py` (step and pass against the mirror, 20 chained substeps within 1e-4, encode, off sizes) and `bench_gs_module.py` (seeds on load, changes, `reset`, `drop`, `rate` 0 holds, outlet size); register in `tests/lib/benchdeps.py`. `BYPASS_EXPECT` row.
+- [x] T011 [CLAUDE] `definition.py`: chain `hold`, `pass`, 16 step nodes, `enc`; `draw_triggers`, `render_dim`, param bypass; `regime`, `scale`, `rate`, `gain` with shared attruis. DONE 2026-12-14 (Claude, offline): `src/f_gs/definition.py`, built to `package/patchers/f_gs.maxpat`; never opened in Max.
+- [x] T012 [CLAUDE] Reset raw boxes (from `f_cgl`) and the `drop` gate_button with its salt counter. DONE 2026-12-14 (Claude, offline): wiring only; `reset` and `drop` not exercised in Max.
+- [x] T013 [CLAUDE] `codebox_enc.gen`; build; check the wiring by reading the patcher (16 cords per control, `obj-51` is `pass`). DONE 2026-12-14 (Claude, offline): 16 cords per control, `obj-51` is `pass`; `gain` numbox on the second row by override. Offline: `test_render_dim` 13/13; no `f_gs` finding in contracts or layout (`tests/logs/20261214-080518-offline.log`, whose other failures are in other modules).
+- [x] T014 [CLAUDE] `bench_gs.py` (step and pass against the mirror, 20 chained substeps within 1e-4, encode, off sizes) and `bench_gs_module.py` (seeds on load, changes, `reset`, `drop`, `rate` 0 holds, outlet size); register in `tests/lib/benchdeps.py`. `BYPASS_EXPECT` row. DONE 2026-12-14 (Claude, offline): both bench files written, **not run**; the module bench does not send `reset`, `drop` or `rate` 0 (codebox bench and T016 cover them).
 - [ ] T015 [GO] Run `bench_gs.py`, then the module and contract benches.
 - [ ] T016 [MATT] [US1] First look: Gliders reads as moving, four regimes differ, `scale` and `rate` ranges, `drop` feel, panel.
 
@@ -51,7 +51,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 
 - [ ] T030 [GO] `bench_gs_cost.py`: whole module at 1080p (NF-001, 5 ms). Over: see plan "Cost".
 - [ ] T031 [CLAUDE] `docs/f-reference/f_gs.md` (with VisualPDE and hash credits), module inventory rows.
-- [ ] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.)
+- [ ] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.) PARTLY DONE 2026-12-14 (Claude): menu entry (Patterns), README Patches row (`⚠ Unverified.`), `demo_gs` stub, menu and launcher regenerated, pulled forward because `test_launch` needs the row; `test_launch` 10/10. Left: the menu entry gains the vecfield mark at T025.
 - [ ] T033 [CLAUDE] Helpfile (`f-helpfile` skill).
 - [ ] T034 [MATT] Helpfile look; preflight.
 
