@@ -42,7 +42,9 @@ XOR and base digits, against the 2 ms budget.
 
 Built 2026-12-13 (Claude, offline; not opened in Max). Offline contract, drift, menu and dependency
 checks show only failures that the tree from before this module (`9db169b6`) also has (f_a_decorrelate,
-f_a_purr, f_util_vary_row, f_wavetable, f_particles, f_search). The module contract bench has not run.
+f_a_purr, f_util_vary_row, f_wavetable, f_particles, f_search). Module contract bench 2/2 for `f_bitfield` on 2026-12-13 (log `tests/logs/20261213-212357-bench.log`;
+it notes that the `bypass 1` message does not act on this module, which is informational for a
+param bypass).
 
 ## Phase 2: live tuning (with Matt)
 
@@ -76,9 +78,10 @@ f_a_purr, f_util_vary_row, f_wavetable, f_particles, f_search). The module contr
       `package/javascript/f_bitfield_formula.js`, building its codebox from `codebox_bitfield.gen`.
 - [x] T025 [US4] Offline test `tests/modules/bitfield/test_formula.py`: translated formulas against
       integer math, bad input rejected.
-- [ ] T026 [US4] Bench: several translated formulas, including a long one, compile and match; a
-      menu formula comes back after a typed one. (Written in `bench_bitfield.py`, not run; the menu formula
-      coming back is checked live.)
+- [x] T026 [US4] Bench: several translated formulas, including a long one, compile and match; a
+      menu formula comes back after a typed one. (`bench_bitfield.py` 7/7 on 2026-12-13, typed tests
+      included, log `tests/logs/20261213-212348-bench.log`; the menu formula coming back is a live check, not
+      separately reported.)
 - [x] T027 [US4] Definition: text box, error line, script, control re-send after a load; rebuild;
       contract tests.
 - [x] T028 [US4] Store the typed text in `pattrstorage` through the module's `autopattr` (text box with a
