@@ -55,7 +55,7 @@ patcher = {
     "params": [
         _to_steps("regime", type="float", min=0.0, max=4.0, default=0.0, label="Regime",
                   hint="0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; in between blends the neighbors"),
-        _to_steps("scale", type="float", min=1.0, max=4.0, default=3.0, label="Scale", pix_attr="cell_h",
+        _to_steps("scale", type="float", min=1.0, max=6.0, default=3.0, label="Scale", pix_attr="cell_h",
                   hint="Feature size: larger is finer; below 2 the pattern also evolves much more slowly"),
         _to_steps("rate", type="float", min=0.0, max=1.0, default=1.0, label="Rate", pix_attr="step_rate",
                   hint="Speed: 0 holds the picture, 1 is the fastest stable time step"),

@@ -28,11 +28,11 @@ GRAD_K = 10.0                   # 99th pct |du/dx| 0.068 to 0.096 per texel ther
 
 
 def dt_max(h):
-    """Safe time step: 0.1 h^2 up to h = 2, then 0.4, 0.9, 1.0 at h = 2, 3, 4, linear between (spec D4)."""
-    h = float(np.clip(h, 1.0, 4.0))
+    """Safe time step: 0.1 h^2 up to h = 2, then 0.4, 0.9, 1.0 at h = 2, 3, 4, linear between, 1.0 above 4 (spec D4)."""
+    h = float(np.clip(h, 1.0, 6.0))
     if h < 2.0:
         return 0.1 * h * h
-    return 0.4 + 0.5 * (h - 2.0) if h <= 3.0 else 0.9 + 0.1 * (h - 3.0)
+    return 0.4 + 0.5 * (h - 2.0) if h <= 3.0 else min(0.9 + 0.1 * (h - 3.0), 1.0)
 
 
 def feed_kill(regime):

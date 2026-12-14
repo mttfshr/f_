@@ -247,7 +247,7 @@ def test_US4_gradient_encode():
 
 # ------------------------------------------------------------------ T008 stability of the interpolated step
 
-H_SWEEP = np.arange(1.0, 4.01, 0.25)
+H_SWEEP = np.concatenate([np.arange(1.0, 4.01, 0.25), [4.5, 5.0, 5.5, 6.0]])
 CORNERS = [(a, b) for a in (0.0, 0.1) for b in (0.04, 0.1)]
 N_SWEEP, T_SWEEP = 128, 1000.0
 

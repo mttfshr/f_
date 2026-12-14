@@ -60,7 +60,7 @@ def grown(steps=300, w=N, h=N):
 
 def test_step_matches_mirror():
     st = grown()
-    for regime, h, rate in ((0, 3.0, 1.0), (1, 2.0, 1.0), (2, 4.0, 1.0), (3, 2.5, 0.5), (0, 3.5, 1.0), (4, 3.0, 1.0), (1.5, 1.0, 1.0), (3.3, 1.5, 0.8)):
+    for regime, h, rate in ((0, 3.0, 1.0), (1, 2.0, 1.0), (2, 4.0, 1.0), (3, 2.5, 0.5), (0, 3.5, 1.0), (4, 3.0, 1.0), (1.5, 1.0, 1.0), (3.3, 1.5, 0.8), (2.0, 6.0, 1.0)):
         out = gpu("step", [st], regime=regime, cell_h=h, step_rate=rate)
         want = gs.step_stage(st, regime=regime, h=h, rate=rate)
         check(f"regime {regime}, h {h}, rate {rate}: max error", mx(out[..., :2], want[..., :2]), 1e-6)

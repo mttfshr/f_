@@ -33,6 +33,8 @@ Changed 2026-12-14 (Matt, in chat, after D2 and D4): `regime` is a dial from 0 t
 
 Added 2026-12-14 (Matt, in chat): a `mix` control, 0 to 100% (default 100), beside `gain`: how far a connected map steers each texel from the regime dial's (a, b) toward the map's. `gain` stays brightness only.
 
+Changed 2026-12-14 (Matt, in chat): `scale` goes up to 6, with `dtmax` held at 1.0 above 4. [NumPy, 2026-12-14] all five regimes survived at 5; at 6 Mitosis mostly died (u above 0.15 on 2% of texels); at 8 features reached single pixels, so 8 is not offered.
+
 Chaos is (0.018, 0.051). Gray-Scott settles or keeps moving depending on the pair. [NumPy, 2026-12-14, `tests/records/spike_gs_longrun.py`, 256 x 256, `h` 3, 500,000 time units, two seeds] mean change in u per rendered frame held steady to the end: Chaos 0.015, Gliders 0.005. Pairs (0.018, 0.047), (0.018, 0.049), (0.018, 0.053) and (0.014, 0.049) also kept moving and look similar; (0.022, 0.047) and (0.026, 0.051) kept moving but read as a gray wash. Source of the candidates: model memory of Pearson 1993, not checked.
 
 ## User Stories

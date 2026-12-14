@@ -45,6 +45,7 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 - [x] T020 [CLAUDE] `mod_inlets` entry with fanout and `state_nodes`; map branch per T001. Rebuild. DONE 2026-12-14 (Claude, offline): `test_gs` 19/19 (`tests/logs/20261214-085500-offline.log`); not compiled on the GPU. A NumPy ramp map (grayscale, `h` 3, T 20,000) formed patterns only for values 0 to about 0.48; above that the field is empty (D7 mapping).
 - [x] T021 [GO] Bench a two-value map against the mirror, unconnected equals the menu, black texel per T001. DONE 2026-12-14 (Claude, Max bench, Matt's go): `bench_gs` 7/7 with the map case, contract bench 2/2 (`tests/logs/20261214-085833-bench.log`), module bench 2/2 (`20261214-085917`): a black map gives the pattern, a gray 0.5 map an empty field. A truly uncabled inlet is not benched (T022).
 - [x] T023 [CLAUDE] `mix` control for the map (Matt, 2026-12-14). DONE 2026-12-14 (Claude, offline): `test_gs` 20/20 (`tests/logs/20261214-090259-offline.log`); benches not rerun.
+- [x] T024 [CLAUDE] `scale` up to 6 (Matt, 2026-12-14). DONE 2026-12-14 (Claude, offline): `test_gs` 20/20; benches not rerun.
 - [ ] T022 [MATT] A ramp gives different types left to right; pulling the cable returns to the menu without damage.
 
 ## Phase 3: gradient outlet (US4)
