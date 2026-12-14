@@ -11,9 +11,9 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 
 ## Phase 0: decisions and mirror (blocks the rest)
 
-- [ ] T001 [MATT] Plan Q1: black map texels use the menu's regime (recommended), or D7 literally.
-- [ ] T002 [MATT] Plan Q2 (`drop` held, 4 patches) and Q3 (fixed gradient factor, `gain` on outlet 0 only).
-- [ ] T003 [MATT] Plan Q4: menu place (recommended: Patterns, beside `f_cgl`).
+- [x] T001 [MATT] Plan Q1: black map texels (R and G exactly 0) use the menu's regime. DONE: Matt, 2026-12-14, in chat ("Accept all four").
+- [x] T002 [MATT] Plan Q2 (`drop` stamps while held, 4 patches) and Q3 (fixed gradient factor, `gain` on outlet 0 only). DONE: Matt, 2026-12-14, in chat ("Accept all four").
+- [x] T003 [MATT] Plan Q4: menu place is Patterns, beside `f_cgl`. DONE: Matt, 2026-12-14, in chat ("Accept all four").
 - [ ] T004 [CLAUDE] `gs_mirror.py`: stages in float32 and float64 (seed field, reseed and drop priority, one step with regime, `h`, `rate`, map and containment switch, both encodes). Seed positions may differ from the GPU hash; take the field as an argument for parity.
 - [ ] T005 [CLAUDE] Write `codebox_pass.gen` and `codebox_step.gen` (literal 256, no `dim`; `codebox_enc.gen` follows at T013).
 - [ ] T006 [CLAUDE] [US1] Tests of one step against independent ground truth: the uniform state (0, 1) is fixed; a uniform field follows the reaction ODE; a single Fourier mode with no reaction decays by the stencil's closed-form factor; periodic wrap across both edges. Mutation-check once.

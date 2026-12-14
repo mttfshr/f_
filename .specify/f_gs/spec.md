@@ -27,6 +27,8 @@ Tags: **[spike]** observed in the stepper spike; **[inferred]** reasoning, nothi
 | **D9** | Bypass | `bypass_gate` param: black, and the neutral vector. The solver keeps running | The `f_ks` and `f_cgl` generator convention |
 | **D10** | Name and menu | `f_gs`, title "Gray-Scott", with the other PDE generators (`G-menu`) | The note's working name |
 
+Added with the plan (Matt, 2026-12-14, in chat): in D7, a map texel with R and G exactly 0 uses the menu's regime; D10's menu place is Patterns, beside `f_cgl`; `drop` stamps while held; `gain` affects outlet 0 only.
+
 ## User Stories
 
 ### User Story 1 - A pattern that grows and keeps moving (Priority: P1)

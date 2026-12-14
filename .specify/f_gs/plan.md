@@ -3,7 +3,7 @@
 **Date**: 2026-12-14
 **Spec**: `.specify/f_gs/spec.md` (D1 to D10 accepted by Matt) · **Tasks**: `.specify/f_gs/tasks.md` · **Idea note**: `ideas/f_gs.md` · **Spike**: `ideas/f_rd_stepper_spike.md`
 
-Written offline by Claude. Nothing was built or run. Builder facts come from reading `build/build_patcher.py` (`build_pix_chain`, `build`, `mod_inlet_lines`, `gate_button_parts`), `build/spec.md` and `src/f_cgl/definition.py`, not from building `f_gs`. Choices labeled **[plan]** are Claude's and are not confirmed.
+Written offline by Claude. Nothing was built or run. Builder facts come from reading `build/build_patcher.py` (`build_pix_chain`, `build`, `mod_inlet_lines`, `gate_button_parts`), `build/spec.md` and `src/f_cgl/definition.py`, not from building `f_gs`. Claude's choices in the four questions at the end were confirmed by Matt the same day.
 
 ## Summary
 
@@ -42,9 +42,9 @@ map inlet -> vs_inState -> in 2 of s01..s16 ; connected flag -> param src_map ->
 
 **Drop.** A `gate_button` with `gate_param: "drop_gate"` (internal, `pix_target: "pass"`). The type supplies the button, the `drop` message and a release counted in draw bangs. While held it stamps every frame at the same places. A `raw_lines` cord from `obj-gate-drop-press` steps a counter into `drop_salt`, so each press lands somewhere new.
 
-**Seed stage.** Per texel, in this order of priority: `reseed` or state exactly (0, 0) gives the seed field; else `drop_gate` and inside a drop patch gives (0.5, 0.25); else the state. Seed field: background (0, 1), 20 square patches of 10 texels at (0.5, 0.25) plus 0.01 noise on `u`, positions from an arithmetic hash of patch index and salt, wrapped. Drop uses 4 patches **[plan]**. Self-heal must give the seed field, not the background: background everywhere would stay dead.
+**Seed stage.** Per texel, in this order of priority: `reseed` or state exactly (0, 0) gives the seed field; else `drop_gate` and inside a drop patch gives (0.5, 0.25); else the state. Seed field: background (0, 1), 20 square patches of 10 texels at (0.5, 0.25) plus 0.01 noise on `u`, positions from an arithmetic hash of patch index and salt, wrapped. Drop uses 4 patches (Q2, confirmed). Self-heal must give the seed field, not the background: background everywhere would stay dead.
 
-**Map inlet.** One `mod_inlets` entry with `state_param: "src_map"`, `fanout` = `[[s, 1] for s in steps]`, `state_nodes` = the 16 steps (the `f_wc` shape). Connected: feed = `0.1 R`, kill = `0.04 + 0.06 G`, sampled at `norm`. Problem: the connected flag lags about 180 ms at load and disconnect (`vsynth-bpatcher`), and `vs_black` decodes to feed 0, kill 0.04, held for 16 substeps a frame by a solver that keeps state. The load reset is delayed 200 ms, a thin margin, and a disconnect has no reset. **[plan]** A map texel with R and G both exactly 0 uses the menu's pair (open question Q1).
+**Map inlet.** One `mod_inlets` entry with `state_param: "src_map"`, `fanout` = `[[s, 1] for s in steps]`, `state_nodes` = the 16 steps (the `f_wc` shape). Connected: feed = `0.1 R`, kill = `0.04 + 0.06 G`, sampled at `norm`. Problem: the connected flag lags about 180 ms at load and disconnect (`vsynth-bpatcher`), and `vs_black` decodes to feed 0, kill 0.04, held for 16 substeps a frame by a solver that keeps state. The load reset is delayed 200 ms, a thin margin, and a disconnect has no reset. A map texel with R and G both exactly 0 uses the menu's pair (Q1, confirmed).
 
 **Containment.** The step stage maps a non-finite value to 0 and clamps `u`, `v` to [0, 4] (FR-005). Stability tests run without the clamp, so it cannot hide a blow-up.
 
@@ -75,7 +75,9 @@ Constitution target: 5 ms at 1080p. Substeps at most about 3.4 ms (inferred, twi
 
 Tiers 1 (mirror, `tests/modules/gs/`) and 2 (bench: stages, a 20-substep chain to 1e-4, module, cost) then tier 3, Matt's look. Module goes straight from codebox to built patcher.
 
-## Open questions for Matt
+## Questions, answered
+
+Matt accepted all four recommendations (in chat, 2026-12-14, "Accept all four"). The alternatives are kept as the record.
 
 - **Q1. Black areas of the map.** Recommendation: a texel with R and G exactly 0 uses the menu's regime. It removes the load and disconnect damage, and it means a map cannot use pure black to say "feed 0". The alternative keeps D7 literally and accepts a damaged field after a cable is pulled, fixed by `reset`.
 - **Q2. `drop` while held.** Recommendation: keep stamping while held (what `gate_button` does), 4 patches per press. Alternative: one stamp per press.
