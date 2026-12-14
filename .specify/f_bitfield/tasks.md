@@ -61,7 +61,7 @@ param bypass).
       2026-12-13: mirror 6/6 offline; `bench_bitfield.py` 8/8 (log `tests/logs/20261213-214207-bench.log`),
       cost at 1080p still at most 0.74 ms; module contract bench 2/2.
 - [x] T018 [US3] Definition: inlet comment, amount control, rebuild, contract tests.
-- [ ] T019 [US3] Matt patches a ramp and an `f_lfo` in (manual).
+- [x] T019 [US3] Matt patches a ramp and an `f_lfo` in (manual). Matt, live, 2026-12-13: both work.
 
 ## Phase 4: library conventions and close
 
