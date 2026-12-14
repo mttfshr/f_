@@ -26,15 +26,15 @@ NAMES = ["XOR", "AND", "OR", "blocks", "two counters", "base digits"]
 START = [(0, 255), (0, 255), (0, 255), (5, 7), (1, 255), (3, 255)]
 
 
-def render(w=256, h=256, **params):
+def render(w=256, h=256, tex=None, **params):
     """Run the codebox with every Param pinned; returns (output, mirror's output)."""
     p = {**DEFAULTS, "width": w, "height": h, **params}
-    out, r = bc.run_pass(CODEBOX.read_text(), [np.zeros((h, w, 4), np.float32)], params=p)
+    out, r = bc.run_pass(CODEBOX.read_text(), [np.zeros((h, w, 4), np.float32) if tex is None else tex], params=p)
     for e in r["errors"]:
         print(f"      error text: {e}")
     check("status ok", 0 if r["status"] == "ok" else 1, 0)
     check("output captured", 0 if out is not None else 1, 0)
-    return out, bitfield(**p)
+    return out, bitfield(tex=tex, **p)
 
 
 def test_formulas_match_mirror():
@@ -86,6 +86,17 @@ def test_typed_formulas():
     y, x = np.mgrid[0:256, 0:256]
     want = (eval(src, {"x": x, "y": y}) % 256) / 255.0     # Python ranks & above ^ above |, as C does
     check("long formula: GPU vs integers", np.abs(out[..., 0] - want).max(), TOL)
+
+
+def test_texture_offset():
+    """US3: a ramp shifts time column by column; a black input changes nothing."""
+    ramp = np.zeros((256, 256, 4), np.float32)
+    ramp[..., 0] = np.linspace(0, 1, 256, dtype=np.float32)
+    for sel, (amount, mask) in enumerate(START):
+        out, ref = render(tex=ramp, formula_sel=sel, num_a=amount, bit_mask=mask, cells=64, time_step=9, offset_amt=200)
+        check(f"{NAMES[sel]}: GPU vs mirror", np.abs(out - ref).max(), TOL)
+    black, _ = render(tex=np.zeros((256, 256, 4), np.float32), formula_sel=0, offset_amt=1024)
+    check("black input is no offset", np.abs(black - bitfield(formula_sel=0, width=256, height=256)).max(), TOL)
 
 
 def test_bypass():

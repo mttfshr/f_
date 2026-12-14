@@ -2,8 +2,8 @@
 
 **Type:** Generator (one outlet), stateless; the clock lives in the patcher
 **Status:** Built, not finished (no helpfile yet). Benched 2026-12-13 (codebox 7/7, module contract 2/2).
-Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning. The examples menu
-works well (Matt). The texture inlet (spec story 3) is not built.
+Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning, examples menu. The
+texture inlet (spec story 3) is built; not benched or tried in Max.
 
 _Written 2026-12-13 from `src/f_bitfield/`, `package/javascript/f_bitfield_formula.js` and
 `.specify/f_bitfield/`._
@@ -28,6 +28,7 @@ bytebeat. Pick a built-in formula from the menu, pick an example, or type your o
 | Thresh | `threshold` | Light below the value, dark above; 0 is off |
 | Bit | `bit 1-8` | Show one bit; wins over Thresh |
 | Color | `color 0/1` | The value three times, a third of its range apart |
+| Offset | `offset 0-1024` | Time steps a white texture adds, cell by cell. Nothing patched adds none |
 
 Bypass is black. A preset stores the typed text (`pattr formula_store`).
 

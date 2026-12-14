@@ -56,9 +56,10 @@ param bypass).
 
 ## Phase 3: texture inlet (US3, droppable)
 
-- [ ] T017 [US3] Codebox: per-pixel time offset from inlet 0 times an offset amount, whole steps; add
+- [x] T017 [US3] Codebox: per-pixel time offset from inlet 0 times an offset amount, whole steps; add
       the amount as a number box; mirror and bench, including "nothing connected is identical".
-- [ ] T018 [US3] Definition: inlet comment, amount control, rebuild, contract tests.
+      2026-12-13: mirror 6/6 offline; the bench test is written, not run.
+- [x] T018 [US3] Definition: inlet comment, amount control, rebuild, contract tests.
 - [ ] T019 [US3] Matt patches a ramp and an `f_lfo` in (manual).
 
 ## Phase 4: library conventions and close

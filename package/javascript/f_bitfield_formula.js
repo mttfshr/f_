@@ -132,7 +132,7 @@ function hashName(text) {
 
 // ---- Max side -------------------------------------------------------------------------------
 var NONE = "-";               // stored value meaning "a menu formula is showing"
-var CONTROLS = ["formula_sel", "num_a", "cells", "bit_mask", "mod_n", "thresh_at", "bit_show", "color_on"];
+var CONTROLS = ["formula_sel", "num_a", "cells", "bit_mask", "mod_n", "thresh_at", "bit_show", "color_on", "offset_amt"];
 var current = NONE, wanted = null, sizeW = 0, sizeH = 0, bypassed = 0, resend = null, settle = null;
 
 function status(s) { outlet(1, "set", s); }

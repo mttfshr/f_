@@ -94,6 +94,27 @@ def test_large_values():
             time_step=2 ** 20 - 1, mod_n=251), 1e-6)
 
 
+def test_texture_offset():
+    """US3: black adds nothing; a tone adds that fraction of the amount, which is the same as a later clock."""
+    black = np.zeros((64, 64, 4), np.float32)
+    white = np.ones((64, 64, 4), np.float32)
+    ramp = np.zeros((64, 64, 4), np.float32)
+    ramp[..., 0] = np.linspace(0, 1, 64, dtype=np.float32)
+    for sel, (amount, mask) in enumerate(START):
+        p = dict(formula_sel=sel, num_a=amount, bit_mask=mask, width=64, height=64, cells=16, time_step=9, mod_n=7)
+        check(f"{NAMES[sel]}: black is no inlet", np.abs(bitfield(tex=black, **p) - bitfield(**p)).max(), 0)
+        later = reference(**{**p, "time_step": 9 + 40})
+        check(f"{NAMES[sel]}: white is 40 steps later", np.abs(bitfield(tex=white, offset_amt=40, **p) - later).max(), 1e-6)
+        out = bitfield(tex=ramp, offset_amt=40, **p)
+        worst = 0.0
+        for cell in range(16):                     # each column of cells reads the ramp at its center
+            tone = float(ramp[0, min((2 * cell + 1) * 64 // 32, 63), 0])
+            want = reference(**{**p, "time_step": 9 + int(np.floor(np.float32(tone) * np.float32(40) + np.float32(0.5)))})
+            cols = slice(cell * 4, cell * 4 + 4)
+            worst = max(worst, float(np.abs(out[:, cols] - want[:, cols]).max()))
+        check(f"{NAMES[sel]}: a ramp shifts each column by its own tone", worst, 1e-6)
+
+
 def test_bypass_is_black():
     out = bitfield(bypass_gate=1, width=64, height=64)
     check("bypassed color", float(out[..., :3].max()), 0)

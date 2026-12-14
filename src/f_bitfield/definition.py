@@ -5,8 +5,8 @@ A generator that draws small integer formulas, one value per cell, low 8 bits ke
 bytebeat (Ville-Matias Heikkila, "viznut", and others). The formulas here are our own or plain
 operators (spec D1): XOR, AND, OR, blocks, two counters, base digits.
 
-One outlet. Archetype `dual` (vs_inState on the inlet, `r draw` renders every frame; the texture is
-not read yet), size from Vsynth (`render_dim`, `@adapt 0`). Bypass is `bypass_gate`: black.
+One outlet. Archetype `dual` (vs_inState on the inlet, `r draw` renders every frame; a patched
+texture adds time cell by cell, `offset_amt` steps for white), size from Vsynth (`render_dim`, `@adapt 0`). Bypass is `bypass_gate`: black.
 
 Clock (D3, per second): Vsynth's [vs_newTime], wired as in f_wavetable, runs at speed / 1048576
 cycles per second; its 0..1 phase times 1048576 is the whole step count `time_step`.
@@ -67,6 +67,8 @@ patcher = {
     },
     "bypass_mode": "param",
 
+    "inlet_comment": "time offset (optional texture: its red channel adds time, cell by cell) / control",
+
     "presentation_width":  190,
     "presentation_height": 190,
 
@@ -88,6 +90,8 @@ patcher = {
          "hint": "Light below this value, dark above. 0 is off"},
         {"name": "bit_show", "type": "int", "route_name": "bit", "min": 0, "max": 8, "default": 0, "label": "Bit",
          "hint": "Show one bit, 1 (finest) to 8. Wins over Thresh. 0 is off"},
+        {"name": "offset_amt", "type": "int", "route_name": "offset", "min": 0, "max": 1024, "default": 64, "label": "Offset",
+         "hint": "Time steps a white input adds. Patch a texture into the inlet to bend the pattern"},
         {"name": "color_on", "type": "header_toggle", "route_name": "color", "min": 0.0, "max": 1.0, "default": 0.0,
          "label": "Color", "hint": "The same value three times, a third of its range apart"},
         {"name": "bypass", "type": "bypass"},
@@ -224,9 +228,10 @@ patcher["overrides"] = {
     "num_a.label": _at(10, 82, 50, 18), "num_a.ctl": _at(21, 100, 27, 43),
     "cells.label": _at(70, 82, 50, 18), "cells.ctl": _at(81, 100, 27, 43),
     "speed.label": _at(130, 82, 50, 18), "speed.ctl": _at(141, 100, 27, 43),
-    "bit_mask.label": _at(1, 148, 50, 18), "bit_mask.ctl": _at(9, 166, 34, 15),
-    "mod_n.label": _at(47, 148, 50, 18), "mod_n.ctl": _at(55, 166, 34, 15),
-    "thresh_at.label": _at(93, 148, 50, 18), "thresh_at.ctl": _at(101, 166, 34, 15),
-    "bit_show.label": _at(139, 148, 50, 18), "bit_show.ctl": _at(147, 166, 34, 15),
+    "bit_mask.label": _at(-4, 148, 50, 18), "bit_mask.ctl": _at(4, 166, 34, 15),
+    "mod_n.label": _at(33, 148, 50, 18), "mod_n.ctl": _at(41, 166, 34, 15),
+    "thresh_at.label": _at(70, 148, 50, 18), "thresh_at.ctl": _at(78, 166, 34, 15),
+    "bit_show.label": _at(107, 148, 50, 18), "bit_show.ctl": _at(115, 166, 34, 15),
+    "offset_amt.label": _at(144, 148, 50, 18), "offset_amt.ctl": _at(152, 166, 34, 15),
 }
 # END overrides

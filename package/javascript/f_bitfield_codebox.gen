@@ -57,7 +57,8 @@ Param color_on(0);
 Param width(256);
 Param height(256);
 Param bypass_gate(0);
-Param src_mode(0);        // set by vs_inState; nothing reads it until the texture inlet (Phase 3)
+Param offset_amt(64);     // time steps that a white input adds
+Param src_mode(0);        // set by vs_inState; not read: nothing patched is a black texture, so no offset
 
 sel = floor(formula_sel + 0.5);
 amount = floor(num_a + 0.5);
@@ -71,6 +72,12 @@ px = floor(norm.x * w);
 py = floor(norm.y * floor(height + 0.5));
 xi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));
 yi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));
+
+// a patched texture shifts time cell by cell: its red channel, read once at each cell's center so cells stay flat
+col_px = min(floor(((2 * xi + 1) * w + 0.5) / (2 * n_cells)), w - 1);
+row_px = min(floor(((2 * yi + 1) * w + 0.5) / (2 * n_cells)), floor(height + 0.5) - 1);
+tone = clamp(nearest(in1, vec((col_px + 0.5) / w, (row_px + 0.5) / floor(height + 0.5))).x, 0, 1);
+steps = mod(steps + floor(tone * floor(offset_amt + 0.5) + 0.5), 1048576);
 
 // <formula>  (a typed formula replaces everything down to </formula>)
 div_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);

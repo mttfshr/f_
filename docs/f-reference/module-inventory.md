@@ -192,7 +192,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 | `f_vf_lbm` | 1: obstacle mask tex (white = obstacle) + ctrl | 1: vecfield. **temporal** | Optional: unconnected or black mask = no obstacle, a uniform wind; the solver runs with no input | Exactly neutral vecfield (0.5, 0.5, 0.5, 1); solver keeps running underneath |
 | `f_vf_vorticity` | 1: vecfield + ctrl | 1: vecfield | Required (zero force on unconnected/uniform input). Only legible through a temporal consumer | Unmodified input field |
 | `f_chladni` | 0 texture inlets (params / note / MIDI) | 3: luma (nodal lines); vecfield (gradient); scalar (magnitude) | None | out1 black; out2 neutral vecfield; out3 black |
-| `f_bitfield` | 1: ctrl (a texture is not read yet) | 1: tex (char) | None: draws on its own | Black, A = 1 |
+| `f_bitfield` | 1: tex (optional; adds time cell by cell) + ctrl | 1: tex (char) | None: draws on its own | Black, A = 1 |
 | `f_quasi` | 1: tex (optional; its size sets the aspect) + ctrl | 3: tex (banded look); vecfield (gradient, bounded); scalar (potential) | Optional: unconnected = `vs_black`, draws on its own from params | Look black, A = 1; vecfield neutral; potential black, A = 1 |
 | `f_tf_tensormap` | 1: tex (scalar-dominant) + ctrl | 2: tensor-raw; tensor-packed | Required (unconnected = neutral tensor on both) | Neutral tensor on both outlets |
 | `f_tf_axisflow` | 2: tensor-packed (tensormap out1) + ctrl; optional reference vecfield | 1: vecfield | Tensor Required (unconnected / isotropic = neutral vecfield); vecfield Optional (else constant `angle`) | Neutral vecfield |

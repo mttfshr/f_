@@ -73,8 +73,8 @@ for _p in ("drift", "phase", "regularity", "skip", "speed_var"):
     KNOWN_ISSUES[("f_masonry", "unused", f"masonry_pix.{_p}_mod_amt_a")] = _MASONRY_NOTE
 
 KNOWN_ISSUES[("f_bitfield", "unused", "#0_bitfield_pix.src_mode")] = (
-    "vs_inState's flag, driven by the builder; the codebox declares it so the message is accepted and reads nothing from "
-    "it until the texture inlet (.specify/f_bitfield/tasks.md Phase 3)")
+    "vs_inState's flag, driven by the builder; the codebox declares it so the message is accepted and does not need it: "
+    "nothing patched is vs_black, which adds no offset")
 
 KNOWN_ISSUES[("f_quasi", "unused", "#0_quasi_pix.src_mode")] = (
     "documented in src/f_quasi/codebox_quasi.gen header: src_mode is the dual archetype's vs_inState flag, driven by "

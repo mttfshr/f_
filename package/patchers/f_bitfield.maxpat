@@ -21,7 +21,7 @@
 				"box": {
 					"id": "obj-1",
 					"maxclass": "inlet",
-					"comment": "texture / control",
+					"comment": "time offset (optional texture: its red channel adds time, cell by cell) / control",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -77,8 +77,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 9,
+					"numoutlets": 10,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -92,10 +93,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						655.0,
+						727.0,
 						22.0
 					],
-					"text": "route formula num cells speed mask modulus threshold bit color"
+					"text": "route formula num cells speed mask modulus threshold bit offset color"
 				}
 			},
 			{
@@ -145,7 +146,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/f_bitfield/spec.md).\n// No integer bit operators here, so bit k of v is mod(floor(v / 2^k), 2), exact below 2^24.\n\n// Per bit: (a op b) AND m. op: 0 = XOR, 1 = AND, 2 = OR.\nbf_bits(a, b, m, op) {\n    r = 0;\n    p = 1;\n    k = 0;\n    ba = 0;\n    bb = 0;\n    for (k = 0; k < 8; k += 1) {\n        ba = mod(floor(a / p), 2);\n        bb = mod(floor(b / p), 2);\n        r += p * switch(op < 0.5, abs(ba - bb), switch(op < 1.5, ba * bb, max(ba, bb))) * mod(floor(m / p), 2);\n        p *= 2;\n    }\n    return r;\n}\n\n// integer mod that cannot return n when a / n lands a hair low\nbf_mod(a, n) {\n    return a - n * floor((a + 0.5) / n);\n}\n\n// add x and y digit by digit in another base, without carrying\nbf_digits(x, y, base) {\n    r = 0;\n    p = 1;\n    k = 0;\n    d = 0;\n    for (k = 0; k < 8; k += 1) {\n        d = bf_mod(floor((x + 0.5) / p), base) + bf_mod(floor((y + 0.5) / p), base);\n        r += p * bf_mod(d, base);\n        p *= base;\n    }\n    return r;\n}\n\n// how a value c in 0..n-1 is shown: gray, or below a threshold, or one bit plane (which wins)\nbf_shade(c, n, thresh, bit_on, bit_div) {\n    r = c / (n - 1);\n    r = switch(thresh > 0.5, c < thresh, r);\n    r = switch(bit_on > 0.5, mod(floor(c / bit_div), 2), r);\n    return r;\n}\n\n// <typed functions>\nParam formula_sel(0);     // 0 XOR, 1 AND, 2 OR, 3 blocks, 4 two counters, 5 base digits\nParam num_a(0);           // shift, block size as a shift, period difference, or base\nParam bit_mask(255);\nParam cells(256);\nParam time_step(0);       // whole steps, 0 .. 1048575, from the patcher's clock\nParam mod_n(0);\nParam thresh_at(0);\nParam bit_show(0);\nParam color_on(0);\nParam width(256);\nParam height(256);\nParam bypass_gate(0);\nParam src_mode(0);        // set by vs_inState; nothing reads it until the texture inlet (Phase 3)\n\nsel = floor(formula_sel + 0.5);\namount = floor(num_a + 0.5);\nmask_int = floor(bit_mask + 0.5);\nsteps = floor(time_step + 0.5);\nw = floor(width + 0.5);\nn_cells = clamp(floor(cells + 0.5), 1, min(w, 512));\n\n// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way\npx = floor(norm.x * w);\npy = floor(norm.y * floor(height + 0.5));\nxi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));\nyi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));\n\n// <formula>  (a typed formula replaces everything down to </formula>)\ndiv_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);\nperiod = 256 - clamp(amount, 1, 254);\nbase = clamp(amount, 2, 16);\n\n// entries 0-2: x op (y >> A)\na = xi;\nb = floor(yi / div_a);\nop = sel;\nif (sel > 2.5) {\n    // blocks: which block the cell is in\n    a = floor(xi / div_a);\n    b = floor(yi / div_a);\n    op = 0;\n}\nif (sel > 3.5) {\n    // two counters: the counter against itself wrapped at 256 - A. It scrolls one row per step; both\n    // remainders are taken apart so nothing grows past 2^24\n    ras = yi * n_cells + xi;\n    a = bf_mod(ras + bf_mod(steps, 256) * n_cells, 256);\n    b = bf_mod(ras + bf_mod(steps, period) * n_cells, period);\n}\nif (sel > 4.5) {\n    a = bf_digits(xi, yi, base);\n    b = 255;\n    op = 1;\n}\nv = bf_bits(a, b, mask_int, op);\nif (sel > 2.5 && sel < 3.5) {\n    v = mod(xi * (1 + v), 256);\n}\n\n// modulus: 0 or 1 is off, which is the plain 8 bits. Coordinate formulas add time to the value.\nn = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);\nmoves_counter = sel > 3.5 && sel < 4.5;\nv = bf_mod(v + steps * (1 - moves_counter), n);\n// </formula>\n\nspread = floor(n / 3) * (color_on > 0.5);\nbit_div = floor(pow(2, floor(bit_show + 0.5) - 1) + 0.5);\ncol = vec(bf_shade(v, n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + spread, n), n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + 2 * spread, n), n, thresh_at, bit_show, bit_div), 1);\nout1 = mix(col, vec(0, 0, 0, 1), bypass_gate);\n",
+									"code": "// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/f_bitfield/spec.md).\n// No integer bit operators here, so bit k of v is mod(floor(v / 2^k), 2), exact below 2^24.\n\n// Per bit: (a op b) AND m. op: 0 = XOR, 1 = AND, 2 = OR.\nbf_bits(a, b, m, op) {\n    r = 0;\n    p = 1;\n    k = 0;\n    ba = 0;\n    bb = 0;\n    for (k = 0; k < 8; k += 1) {\n        ba = mod(floor(a / p), 2);\n        bb = mod(floor(b / p), 2);\n        r += p * switch(op < 0.5, abs(ba - bb), switch(op < 1.5, ba * bb, max(ba, bb))) * mod(floor(m / p), 2);\n        p *= 2;\n    }\n    return r;\n}\n\n// integer mod that cannot return n when a / n lands a hair low\nbf_mod(a, n) {\n    return a - n * floor((a + 0.5) / n);\n}\n\n// add x and y digit by digit in another base, without carrying\nbf_digits(x, y, base) {\n    r = 0;\n    p = 1;\n    k = 0;\n    d = 0;\n    for (k = 0; k < 8; k += 1) {\n        d = bf_mod(floor((x + 0.5) / p), base) + bf_mod(floor((y + 0.5) / p), base);\n        r += p * bf_mod(d, base);\n        p *= base;\n    }\n    return r;\n}\n\n// how a value c in 0..n-1 is shown: gray, or below a threshold, or one bit plane (which wins)\nbf_shade(c, n, thresh, bit_on, bit_div) {\n    r = c / (n - 1);\n    r = switch(thresh > 0.5, c < thresh, r);\n    r = switch(bit_on > 0.5, mod(floor(c / bit_div), 2), r);\n    return r;\n}\n\n// <typed functions>\nParam formula_sel(0);     // 0 XOR, 1 AND, 2 OR, 3 blocks, 4 two counters, 5 base digits\nParam num_a(0);           // shift, block size as a shift, period difference, or base\nParam bit_mask(255);\nParam cells(256);\nParam time_step(0);       // whole steps, 0 .. 1048575, from the patcher's clock\nParam mod_n(0);\nParam thresh_at(0);\nParam bit_show(0);\nParam color_on(0);\nParam width(256);\nParam height(256);\nParam bypass_gate(0);\nParam offset_amt(64);     // time steps that a white input adds\nParam src_mode(0);        // set by vs_inState; not read: nothing patched is a black texture, so no offset\n\nsel = floor(formula_sel + 0.5);\namount = floor(num_a + 0.5);\nmask_int = floor(bit_mask + 0.5);\nsteps = floor(time_step + 0.5);\nw = floor(width + 0.5);\nn_cells = clamp(floor(cells + 0.5), 1, min(w, 512));\n\n// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way\npx = floor(norm.x * w);\npy = floor(norm.y * floor(height + 0.5));\nxi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));\nyi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));\n\n// a patched texture shifts time cell by cell: its red channel, read once at each cell's center so cells stay flat\ncol_px = min(floor(((2 * xi + 1) * w + 0.5) / (2 * n_cells)), w - 1);\nrow_px = min(floor(((2 * yi + 1) * w + 0.5) / (2 * n_cells)), floor(height + 0.5) - 1);\ntone = clamp(nearest(in1, vec((col_px + 0.5) / w, (row_px + 0.5) / floor(height + 0.5))).x, 0, 1);\nsteps = mod(steps + floor(tone * floor(offset_amt + 0.5) + 0.5), 1048576);\n\n// <formula>  (a typed formula replaces everything down to </formula>)\ndiv_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);\nperiod = 256 - clamp(amount, 1, 254);\nbase = clamp(amount, 2, 16);\n\n// entries 0-2: x op (y >> A)\na = xi;\nb = floor(yi / div_a);\nop = sel;\nif (sel > 2.5) {\n    // blocks: which block the cell is in\n    a = floor(xi / div_a);\n    b = floor(yi / div_a);\n    op = 0;\n}\nif (sel > 3.5) {\n    // two counters: the counter against itself wrapped at 256 - A. It scrolls one row per step; both\n    // remainders are taken apart so nothing grows past 2^24\n    ras = yi * n_cells + xi;\n    a = bf_mod(ras + bf_mod(steps, 256) * n_cells, 256);\n    b = bf_mod(ras + bf_mod(steps, period) * n_cells, period);\n}\nif (sel > 4.5) {\n    a = bf_digits(xi, yi, base);\n    b = 255;\n    op = 1;\n}\nv = bf_bits(a, b, mask_int, op);\nif (sel > 2.5 && sel < 3.5) {\n    v = mod(xi * (1 + v), 256);\n}\n\n// modulus: 0 or 1 is off, which is the plain 8 bits. Coordinate formulas add time to the value.\nn = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);\nmoves_counter = sel > 3.5 && sel < 4.5;\nv = bf_mod(v + steps * (1 - moves_counter), n);\n// </formula>\n\nspread = floor(n / 3) * (color_on > 0.5);\nbit_div = floor(pow(2, floor(bit_show + 0.5) - 1) + 0.5);\ncol = vec(bf_shade(v, n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + spread, n), n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + 2 * spread, n), n, thresh_at, bit_show, bit_div), 1);\nout1 = mix(col, vec(0, 0, 0, 1), bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -230,7 +231,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1063.5,
 						100.0,
 						56.0,
 						22.0
@@ -262,7 +263,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						771.5,
+						843.5,
 						260.0,
 						190.0,
 						190.0
@@ -286,7 +287,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						200.0,
 						80.0,
 						21.0
@@ -318,7 +319,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						232.0,
 						5.0,
 						5.0
@@ -350,7 +351,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						244.0,
 						5.0,
 						5.0
@@ -375,7 +376,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						20.0,
 						60.0,
 						22.0
@@ -393,7 +394,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						50.0,
 						180.0,
 						22.0
@@ -414,7 +415,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						110.0,
 						80.0,
 						22.0
@@ -433,7 +434,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						140.0,
 						60.0,
 						22.0
@@ -451,7 +452,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						170.0,
 						80.0,
 						22.0
@@ -469,7 +470,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						843.5,
 						200.0,
 						100.0,
 						22.0
@@ -933,7 +934,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						9.0,
+						4.0,
 						166.0,
 						34.0,
 						15.0
@@ -992,7 +993,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						1.0,
+						-4.0,
 						148.0,
 						50.0,
 						18.0
@@ -1024,7 +1025,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						55.0,
+						41.0,
 						166.0,
 						34.0,
 						15.0
@@ -1083,7 +1084,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						47.0,
+						33.0,
 						148.0,
 						50.0,
 						18.0
@@ -1115,7 +1116,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						101.0,
+						78.0,
 						166.0,
 						34.0,
 						15.0
@@ -1174,7 +1175,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						93.0,
+						70.0,
 						148.0,
 						50.0,
 						18.0
@@ -1206,7 +1207,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						147.0,
+						115.0,
 						166.0,
 						34.0,
 						15.0
@@ -1265,7 +1266,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						139.0,
+						107.0,
 						148.0,
 						50.0,
 						18.0
@@ -1273,6 +1274,97 @@
 					"text": "Bit",
 					"textjustification": 1,
 					"varname": "lbl_bit_show"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Time steps a white input adds. Patch a texture into the inlet to bend the pattern",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::offset_amt",
+					"parameter_enable": 1,
+					"patching_rect": [
+						614.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						152.0,
+						166.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								64.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "offset_amt",
+							"parameter_mmax": 1024.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "offset_amt",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "offset_amt"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "offset_amt",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						144.0,
+						148.0,
+						50.0,
+						18.0
+					],
+					"text": "Offset",
+					"textjustification": 1,
+					"varname": "lbl_offset_amt"
 				}
 			},
 			{
@@ -1289,7 +1381,7 @@
 					"param_connect": "#0_bitfield_pix::color_on",
 					"parameter_enable": 1,
 					"patching_rect": [
-						626.0,
+						698.0,
 						250.0,
 						20.0,
 						20.0
@@ -1329,7 +1421,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						614.5,
+						686.5,
 						180.0,
 						43.0,
 						18.0
@@ -1356,7 +1448,7 @@
 						""
 					],
 					"patching_rect": [
-						602.0,
+						674.0,
 						310.0,
 						68.0,
 						22.0
@@ -1366,7 +1458,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-47",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1377,7 +1469,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						991.5,
+						1063.5,
 						130.0,
 						18.0,
 						12.0
@@ -1394,7 +1486,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1402,7 +1494,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1063.5,
 						160.0,
 						131.0,
 						22.0
@@ -2342,11 +2434,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-44",
+						"obj-47",
 						0
 					],
 					"destination": [
-						"obj-45",
+						"obj-48",
 						0
 					]
 				}
@@ -2354,7 +2446,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-45",
+						"obj-48",
 						0
 					],
 					"destination": [
@@ -2694,6 +2786,42 @@
 						8
 					],
 					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						9
+					],
+					"destination": [
 						"obj-19a",
 						0
 					]
@@ -2978,7 +3106,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-45",
+						"obj-48",
 						0
 					],
 					"destination": [
@@ -3351,6 +3479,11 @@
 			"obj-41": [
 				"bit_show",
 				"bit_show",
+				0
+			],
+			"obj-44": [
+				"offset_amt",
+				"offset_amt",
 				0
 			],
 			"obj-19a": [
