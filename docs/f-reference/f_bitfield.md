@@ -1,7 +1,7 @@
 # f_bitfield
 
 **Type:** Generator (one outlet), stateless; the clock lives in the patcher
-**Status:** Built, not finished (no helpfile yet). Benched 2026-12-13 (codebox 7/7, module contract 2/2).
+**Status:** Built; helpfile written, not yet looked at. Benched 2026-12-13 (codebox 7/7, module contract 2/2).
 Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning, examples menu. The
 texture inlet (spec story 3) is built, benched (8/8, module contract 2/2) and works with a ramp and `f_lfo` (Matt).
 
@@ -89,6 +89,11 @@ The panel's menu (all ours; `EXAMPLES` in `src/f_bitfield/definition.py`).
 | `( t % 255 ^ t % 257 ) + f` | diamonds from two counters |
 
 Picture words are from offline renders at 256 cells, gray (Claude, 2026-12-13).
+
+## References
+
+The idea: bytebeat, short integer formulas of a counter (Ville-Matias Heikkilä, "viznut", and others).
+The formulas and examples are our own or plain operators.
 
 ## Sources
 

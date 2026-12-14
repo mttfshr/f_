@@ -69,7 +69,7 @@ param bypass).
       (No `INDEX.md` line: module reference docs are not listed there one by one.)
 - [x] T031 Examples menu (16 of ours, Claude's pick at Matt's request, 2026-12-13): built; Matt, live,
       2026-12-13: works well.
-- [ ] T021 `package/help/f_bitfield.maxhelp` (f-helpfile skill).
+- [x] T021 `package/help/f_bitfield.maxhelp` (f-helpfile skill). Written 2026-12-13; Matt has not looked.
 - [ ] T022 Run the module-preflight checklist; update the idea note header, gates row and HANDOFF.
 
 ## Phase 5: typed formulas (US4, droppable)
