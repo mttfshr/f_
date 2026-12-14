@@ -95,7 +95,7 @@ Outlet 1 drives a vecfield consumer.
 
 - **FR-001**: The module MUST generate from load with nothing connected.
 - **FR-002**: The system MUST follow `du/dt = lap(u)/h² + u²v − (a + b)u`, `dv/dt = 2 lap(v)/h² − u²v + a(1 − v)`, with `a` feed and `b` kill.
-- **FR-003**: Controls: `regime`, `scale`, `rate`, `gain`, `reset`, `drop`, bypass. Each also as a message.
+- **FR-003**: Controls: `regime`, `scale`, `rate`, `gain`, `reset`, `drop`, bypass. Each also as a message, except bypass (Matt, 2026-12-14, in chat: left out, as on other generated modules).
 - **FR-004**: The solver MUST run at 256 x 256 float32; the outlets MUST follow the render size.
 - **FR-005**: The state MUST stay finite for every combination of control values and map texture.
 
