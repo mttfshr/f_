@@ -76,8 +76,8 @@ param bypass).
       section and level row added; records updated. 
       Reviewed offline by Claude (fresh context), 2026-12-13: R1 pass, R2 concern, R3 concern, R4
       concern, R5 fail (small); advisory. Fixed after it (not re-reviewed): doc ranges and `bit 0-8`,
-      spec status, the munching-squares credit wording. Open, Matt's call: the helpfile says nothing
-      about what the outlet feeds (R2) or about munching squares (R4).
+      spec status, the munching-squares credit wording. Then added at Matt's request: an outlet note (R2) and
+      munching squares (R4) in the helpfile; not yet looked at.
 
 ## Phase 5: typed formulas (US4, droppable)
 

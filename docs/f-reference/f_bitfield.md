@@ -94,6 +94,10 @@ Picture words are from offline renders at 256 cells, gray (Claude, 2026-12-13).
 
 The idea: bytebeat, short integer formulas of a counter (Ville-Matias Heikkilä, "viznut", and others).
 The formulas and examples are our own or plain operators.
+XOR squares over a counter are an old display hack, "munching squares".
+
+The outlet is an ordinary texture; it suits processors such as `f_halftone`, `f_droste` or
+`f_vf_warp` as a source (not tried).
 
 ## Provenance
 

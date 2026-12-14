@@ -151,11 +151,11 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        590.0,
+                        585.0,
                         270.0,
-                        150.0
+                        180.0
                     ],
-                    "text": "References\n\nThe idea: bytebeat -- short integer formulas\nof a counter (Ville-Matias Heikkila, \"viznut\",\nand others). The formulas and examples here are\nour own or plain operators.\nMore: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_bitfield.md",
+                    "text": "References\n\nThe idea: bytebeat -- short integer formulas\nof a counter (Ville-Matias Heikkila, \"viznut\",\nand others). The formulas and examples here are\nour own or plain operators.\nXOR squares over a counter are an old display\nhack, \"munching squares\".\nMore: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_bitfield.md",
                     "fontsize": 12.0,
                     "saved_attribute_attributes": {
                         "textcolor": {
@@ -214,6 +214,31 @@
                         80.0
                     ],
                     "text": "Patch a texture into the inlet (a ramp, f_lfo, an image) to shift time across the picture, and try ( x + f ) ^ y.",
+                    "fontsize": 12.0,
+                    "bubble": 1
+                }
+            },
+            {
+                "box": {
+                    "bgcolor": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "fontface": 0,
+                    "fontname": "Ableton Sans Light",
+                    "id": "d-12",
+                    "maxclass": "comment",
+                    "numinlets": 1,
+                    "numoutlets": 0,
+                    "patching_rect": [
+                        590.0,
+                        320.0,
+                        240.0,
+                        66.0
+                    ],
+                    "text": "The outlet is an ordinary texture: try it as the source for f_halftone, f_droste or f_vf_warp.",
                     "fontsize": 12.0,
                     "bubble": 1
                 }
