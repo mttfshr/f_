@@ -138,7 +138,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Integer formulas per cell (bytebeat idea), menu or typed; helpfile not looked at",
+									"text": "Integer formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

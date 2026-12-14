@@ -1,7 +1,7 @@
 # f_bitfield
 
 **Type:** Generator (one outlet), stateless; the clock lives in the patcher
-**Status:** Built; helpfile written, not yet looked at. Benched 2026-12-13 (codebox 7/7, module contract 2/2).
+**Status:** Built, with a helpfile (looked at by Matt). Benched 2026-12-13 (codebox 7/7, module contract 2/2).
 Live by Matt the same day: menu formulas, typed formulas, preset recall, tuning, examples menu. The
 texture inlet (spec story 3) is built, benched (8/8, module contract 2/2) and works with a ramp and `f_lfo` (Matt).
 
