@@ -3,6 +3,12 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-13: bytebeat for video, note to spec
+
+- **Done (Claude offline; live looks by Matt):** idea note from the Kasser Synths article, scratch patch with six formulas and adjustable constants, draft spec.
+- **Learned:** twelve expanded copies of the bit loop rendered black, two to four worked (cause inferred, no console message seen).
+- **Checks:** formulas match integer math in Python; no bench, no tests. `test_gates.py` not run.
+
 ## 2026-12-13: idea map published, `needs:` and the unblock map, unlock review
 
 - **Built (Claude, offline):** `build/generate_idea_map.py` (published through `export_notebook.py`), note headers with `axes:` and `needs:`, `build/generate_unblock_map.py`; `f-idea-note` skill updated and pushed (agent-skills `d46b2eb`).

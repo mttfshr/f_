@@ -30,8 +30,8 @@ Closed work is recorded in each module's `tasks.md`; decisions and candidates ar
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-13: bytebeat for video, note to spec
+## 2026-12-14: Gray-Scott, spike to accepted spec
 
-- **Done (Claude offline; live looks by Matt):** idea note from the Kasser Synths article, scratch patch with six formulas and adjustable constants, draft spec.
-- **Learned:** twelve expanded copies of the bit loop rendered black, two to four worked (cause inferred, no console message seen).
-- **Checks:** formulas match integer math in Python; no bench, no tests. `test_gates.py` not run.
+- **Done (Claude):** stepper spike tiers 1 (NumPy) and 2 (Max bench, Matt's go); `.specify/f_gs/spec.md`, D1 to D10 accepted by Matt.
+- **Learned:** a substep is at most 0.21 ms at 256²; default and maze regimes settle still, gliders keep moving.
+- **Checks:** parity 1.8e-7 after 20 substeps (`tests/logs/20261214-071309-bench.log`, file 2/3: the amplified check failed by 6e-8, tolerance fixed, not rerun). Nothing watched live. `test_gates.py` not run.
