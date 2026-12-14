@@ -53,10 +53,10 @@ patcher = {
     "outlets": [{"comment": "pattern (u)"}],
 
     "params": [
-        _to_steps("regime", type="menu", options=["Gliders", "Maze", "Worms", "Mitosis", "Chaos"], default=0, label="Regime",
-                  hint="Gliders keep moving; Maze and Worms settle; Mitosis spots divide and fill slowly; Chaos keeps churning"),
-        _to_steps("scale", type="float", min=2.0, max=4.0, default=3.0, label="Scale", pix_attr="cell_h",
-                  hint="Feature size: larger is finer"),
+        _to_steps("regime", type="float", min=0.0, max=4.0, default=0.0, label="Regime",
+                  hint="0 Gliders, 1 Maze, 2 Worms, 3 Mitosis, 4 Chaos; in between blends the neighbors"),
+        _to_steps("scale", type="float", min=1.0, max=4.0, default=3.0, label="Scale", pix_attr="cell_h",
+                  hint="Feature size: larger is finer; below 2 the pattern also evolves much more slowly"),
         _to_steps("rate", type="float", min=0.0, max=1.0, default=1.0, label="Rate", pix_attr="step_rate",
                   hint="Speed: 0 holds the picture, 1 is the fastest stable time step"),
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 2.4,

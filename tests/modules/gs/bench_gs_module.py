@@ -3,7 +3,7 @@ bench_gs_module.py -- f_gs as a shipped patcher in the live module bench (tasks.
 real load reseed and feedback, not codebox-by-codebox. Modeled on tests/modules/cgl/bench_cgl_module.py.
 WRITTEN 2026-12-14 (Claude); NOT YET RUN; thresholds are starting values.
 
-The bench sets each control to 37% of its range (regime Maze, scale 2.74, rate 0.37, gain 3.7). It does not send
+The bench sets each control to 37% of its range (regime 1.48, between Maze and Worms; scale 2.11, rate 0.37, gain 3.7). It does not send
 `reset`, `drop` or `rate 0`: those are checked at codebox level (bench_gs.py) and by Matt's look (T016).
 
 Needs Max with tests/bench/bench_module.maxpat open (Vsynth performance patches closed).

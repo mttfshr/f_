@@ -28,9 +28,21 @@ GRAD_K = 10.0                   # 99th pct |du/dx| 0.068 to 0.096 per texel ther
 
 
 def dt_max(h):
-    """Safe time step: 0.4, 0.9, 1.0 at h = 2, 3, 4, linear between (spec D4)."""
-    h = float(np.clip(h, 2.0, 4.0))
+    """Safe time step: 0.1 h^2 up to h = 2, then 0.4, 0.9, 1.0 at h = 2, 3, 4, linear between (spec D4)."""
+    h = float(np.clip(h, 1.0, 4.0))
+    if h < 2.0:
+        return 0.1 * h * h
     return 0.4 + 0.5 * (h - 2.0) if h <= 3.0 else 0.9 + 0.1 * (h - 3.0)
+
+
+def feed_kill(regime):
+    """(a, b) for a regime in 0..4: the codebox's chain of float32 mixes, so integers give the table exactly."""
+    a, b = F32(REGIMES[0][0]), F32(REGIMES[0][1])
+    for i, (na, nb) in enumerate(REGIMES[1:]):
+        t = F32(np.clip(F32(regime) - F32(i), 0, 1))
+        a = a * (F32(1) - t) + F32(na) * t
+        b = b * (F32(1) - t) + F32(nb) * t
+    return a, b
 
 
 def step_dt(h, rate):
@@ -87,7 +99,7 @@ def map_feed_kill(map_tex, h, w, regime):
     r = np.where(np.isfinite(r), np.clip(r, 0, 1), F32(0)).astype(F32)
     g = np.where(np.isfinite(g), np.clip(g, 0, 1), F32(0)).astype(F32)
     black = (r == 0) & (g == 0)
-    a0, b0 = REGIMES[regime]
+    a0, b0 = feed_kill(regime)
     a = np.where(black, F32(a0), F32(0.1) * r).astype(F32)
     b = np.where(black, F32(b0), F32(0.04) + F32(0.06) * g).astype(F32)
     return a, b
@@ -96,7 +108,7 @@ def map_feed_kill(map_tex, h, w, regime):
 def step_stage(state, regime=0, h=3.0, rate=1.0, map_tex=None, clamp=True):
     """codebox_step.gen on float32 textures. map_tex None = map inlet unconnected."""
     if map_tex is None:
-        a, b = REGIMES[regime]
+        a, b = feed_kill(regime)
     else:
         a, b = map_feed_kill(map_tex, *state.shape[:2], regime)
     u, v = step_uv(state[..., 0], state[..., 1], a, b, h, F32(step_dt(h, rate)), clamp=clamp)

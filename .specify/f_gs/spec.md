@@ -29,6 +29,8 @@ Tags: **[spike]** observed in the stepper spike; **[inferred]** reasoning, nothi
 
 Added with the plan (Matt, 2026-12-14, in chat): in D7, a map texel with R and G exactly 0 uses the menu's regime; D10's menu place is Patterns, beside `f_cgl`; `drop` stamps while held; `gain` affects outlet 0 only.
 
+Changed 2026-12-14 (Matt, in chat, after D2 and D4): `regime` is a dial from 0 to 4 instead of a menu, mixing feed and kill linearly between neighbors in the order above; `scale` goes down to 1, where `dtmax(h)` = 0.1 h^2 (0.4 at 2, as before). [NumPy, 2026-12-14] the midpoints of all ten regime pairs stayed alive at `h` 3; at `h` 1 and 1.5 every regime stayed alive on a 192 or 256 grid, evolving several times more slowly (Maze, Worms and Mitosis close to still).
+
 Chaos is (0.018, 0.051). Gray-Scott settles or keeps moving depending on the pair. [NumPy, 2026-12-14, `tests/records/spike_gs_longrun.py`, 256 x 256, `h` 3, 500,000 time units, two seeds] mean change in u per rendered frame held steady to the end: Chaos 0.015, Gliders 0.005. Pairs (0.018, 0.047), (0.018, 0.049), (0.018, 0.053) and (0.014, 0.049) also kept moving and look similar; (0.022, 0.047) and (0.026, 0.051) kept moving but read as a gray wash. Source of the candidates: model memory of Pearson 1993, not checked.
 
 ## User Stories

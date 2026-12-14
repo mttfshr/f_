@@ -186,6 +186,16 @@ def test_US1_grid_follows_the_frame_shape():
         check(f"{w}x{h}: texel aspect", abs((w / gw) / (h / gh) - 1.0), 0.005)
 
 
+def test_US2_regime_blends_between_neighbors():
+    for i, (a, b) in enumerate(gs.REGIMES):
+        got = gs.feed_kill(i)
+        _check_true(f"regime {i} is the table pair", got[0] == F32(a) and got[1] == F32(b))
+    for i in range(len(gs.REGIMES) - 1):
+        got, want = gs.feed_kill(i + 0.5), np.mean(gs.REGIMES[i:i + 2], axis=0)
+        check(f"regime {i + 0.5:g} is halfway", float(np.abs(np.array(got) - want).max()), 1e-7)
+    _check_true("out of range clamps", gs.feed_kill(-1) == gs.feed_kill(0) and gs.feed_kill(9) == gs.feed_kill(4))
+
+
 # ------------------------------------------------------------------ encodes (closed forms)
 
 def test_US1_look_encode():
@@ -214,14 +224,14 @@ def test_US4_gradient_encode():
 
 # ------------------------------------------------------------------ T008 stability of the interpolated step
 
-H_SWEEP = np.arange(2.0, 4.01, 0.25)
+H_SWEEP = np.arange(1.0, 4.01, 0.25)
 CORNERS = [(a, b) for a in (0.0, 0.1) for b in (0.04, 0.1)]
 N_SWEEP, T_SWEEP = 128, 1000.0
 
 
 def _run_free(a, b, h, dt, T, n=N_SWEEP):
     """No clamp. Returns (finite, u, v)."""
-    s = gs.seed_field(n, n, gs.positions(5, n, 1), 1)
+    s = gs.seed_field(n, n, gs.positions(5 * (n // N_SWEEP) ** 2, n, 1), 1)
     u, v = s[..., 0], s[..., 1]
     with np.errstate(all="ignore"):
         for i in range(int(round(T / dt))):
@@ -252,7 +262,8 @@ def test_US2_stable_and_alive_across_scale():
     for name, (a, b) in cases:
         alive, worst_max, worst_cb, finite = {}, 0.0, 0.0, True
         for h in H_SWEEP:
-            ok, u, v = _run_free(a, b, float(h), gs.dt_max(h), T_SWEEP)
+            # below h 2 the features are up to 3 times wider than at h 3, so the grid doubles to hold as many
+            ok, u, v = _run_free(a, b, float(h), gs.dt_max(h), T_SWEEP, n=2 * N_SWEEP if h < 2 else N_SWEEP)
             finite &= ok
             if ok:
                 worst_max = max(worst_max, float(np.abs(u).max()), float(np.abs(v).max()))
@@ -269,7 +280,7 @@ def test_US2_stable_and_alive_across_scale():
 
 def test_US2_control_over_the_limit_blows_up():
     a, b = gs.REGIMES[2]
-    for h in (2.0, 3.0, 4.0):
+    for h in (1.0, 2.0, 3.0, 4.0):
         ok, _, _ = _run_free(a, b, h, 1.2 * h * h / 8, T_SWEEP)
         _check_true(f"1.2 h^2/8 blows up at h {h:g}", not ok)
 
