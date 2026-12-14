@@ -175,6 +175,7 @@ Red 0, orange 5, yellow 21, green 39, unknown 14.
 | `f_caustic` | Yellow | Scene follows Vsynth's `vs_xyz_disp` object chain, credited. |
 | `f_cgl` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_engrave` | Yellow | Permutation hash (MIT notice); follows phasor noise, cited. |
+| `f_gs` | Yellow | Gray-Scott equations and two feed/kill pairs from VisualPDE (MIT), credited; Hoskins' hash, MIT notice included. |
 | `f_ks` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_lfo` | Yellow | Reproduces `vs_lfo`'s interface and behavior, credited. |
 | `f_modules` | Yellow | Menu script takes Vsynth's `addmod.js` routine, credited. The "New patch" script follows `vs_newpatch.js`, credited. |

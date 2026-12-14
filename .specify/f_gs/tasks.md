@@ -50,15 +50,16 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 
 ## Phase 3: gradient outlet (US4)
 
-- [ ] T025 [CLAUDE] `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT` neutral entry.
+- [x] T028 [CLAUDE] 32 substeps, `rate` 0..2 with 1 the old speed (Matt, 2026-12-14). DONE 2026-12-14 (Claude, offline); not benched.
+- [x] T025 [CLAUDE] `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT` neutral entry. DONE 2026-12-14 (Claude, offline): `codebox_encg.gen`, outlet 1, `BYPASS_EXPECT`; not run on the GPU (T026).
 - [ ] T026 [GO] Bench against the mirror; flat field reads exactly (0.5, 0.5).
 - [ ] T027 [MATT] Outlet 1 into `f_vf_warp`: useful or not; settle `GRAD_K`.
 
 ## Phase 4: cost, docs, registration
 
 - [ ] T030 [GO] `bench_gs_cost.py`: whole module at 1080p (NF-001, 5 ms). Over: see plan "Cost".
-- [ ] T031 [CLAUDE] `docs/f-reference/f_gs.md` (with VisualPDE and hash credits), module inventory rows.
-- [ ] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.) PARTLY DONE 2026-12-14 (Claude): menu entry (Patterns), README Patches row (`⚠ Unverified.`), `demo_gs` stub, menu and launcher regenerated, pulled forward because `test_launch` needs the row; `test_launch` 10/10. Left: the menu entry gains the vecfield mark at T025.
+- [x] T031 [CLAUDE] `docs/f-reference/f_gs.md` (with VisualPDE and hash credits), module inventory rows. DONE 2026-12-14 (Claude, offline): `docs/f-reference/f_gs.md`, two inventory rows, provenance row.
+- [x] T032 [CLAUDE] Menu entry, README Patches row, `demo_gs` `unbuilt` stub row, regenerate menu and launcher. (The new patcher gets its Demos row in the same change as T013.) PARTLY DONE 2026-12-14 (Claude): menu entry (Patterns), README Patches row (`⚠ Unverified.`), `demo_gs` stub, menu and launcher regenerated, pulled forward because `test_launch` needs the row; `test_launch` 10/10. Left: the menu entry gains the vecfield mark at T025. DONE 2026-12-14 (Claude): menu entry carries the vecfield mark.
 - [ ] T033 [CLAUDE] Helpfile (`f-helpfile` skill).
 - [ ] T034 [MATT] Helpfile look; preflight.
 
