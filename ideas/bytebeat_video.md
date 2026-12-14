@@ -1,0 +1,164 @@
+---
+theme: standalone
+status: concept
+checked: 2026-12-13
+summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; an XOR scratch patch looked good to Matt, no module.
+axes: authored, signal-generate, field
+---
+
+# Can bytebeat be translated to video synthesis?
+
+_History: 2026-12-13, Claude, at Matt's request, from the Kasser Synths article below. Read offline
+(the article through a subagent's summary). Nothing was built, run or seen in Max (a scratch patch was written later the same
+day; see below)._
+
+## Question
+
+Bytebeat makes music from one short expression of a counter `t`, keeping only the low 8 bits, played
+at 8 kHz. Do the ideas behind it translate to video synthesis?
+
+## Answer
+
+Yes, and in some ways video suits it better than audio does. The part that carries over is not the
+sound but the recipe: **no stored state, one counter, a tiny expression, wraparound as the only
+shaping.** A shader is already a function evaluated independently per sample, so any frame can be
+computed directly from its index. The result is a pattern generator, not an image processor. That
+is a judgment from the math.
+
+What bytebeat does, restated for a picture:
+
+| In audio | What makes it work | In video |
+|---|---|---|
+| Byte wraparound | a ramp for free | `fract()`: repeated gradients, contour bands |
+| `t * k` | pitch, harmonics of one base ramp | spatial or temporal frequency |
+| `t >> n` | slower clocks, one per octave | coarser blocks, slower motion |
+| AND / OR / XOR | one square wave gating another | nested grids and self-similar figures |
+| One line of code | a huge space, explored by editing | the formula is the patch |
+
+The octave ladder is the interesting part: one expression gets fine texture, large structure and slow
+change from different bits of the same number. In sound those are timbre, melody and form; in a
+picture they are grain, composition and movement (inferred, by analogy).
+
+## Three readings of `t`
+
+1. **`t` is the pixel clock (literal).** `t = frame * W * H + y * W + x`, the order a raster is
+   scanned. This is the closest to analog video synthesis, where a waveform's frequency against line
+   and frame rate decides whether it shows as vertical bars, diagonals or rolling bands. The look
+   depends on the render size. At 1920 x 1080, W * H = 2073600 = 8100 * 256, so plain `t` does not
+   move at all, and each row holds 7.5 ramps (arithmetic, not observed).
+2. **`t` splits into coordinates (recommended).** `v = f(x, y, t)` per pixel, `t` in frames. The
+   formula `t & t >> 8` drawn 256 samples per row is a Sierpinski figure in the article; it is the
+   same thing as `x & y`. Then `(x ^ y)` animated by `t` gives moving self-similar squares (the old
+   "munching squares" display hack). Independent of render size if `x` and `y` are integer cells
+   with a cell-size control.
+3. **`t` is only time.** One value per frame, used as a control signal. At 60 samples a second a
+   formula written for 8000 mostly reads as flicker or noise unless `t` is scaled down. It would be a
+   stepped, sequencer-like modulator. The least new of the three: see `f_lfo`.
+
+A fourth route needs no new code: run the formula at audio rate in `gen~` and draw the signal with
+Vsynth's audio-to-texture path (`vs_audio2video`, `vs_wfg_av`). That is reading 1 with someone
+else's scan. Not tried, and how those modules lock the signal to the frame was not checked.
+
+## What does not carry over
+
+- **Pitch and rhythm.** The musical payoff of a formula does not predict its picture. A dull tune may
+  look good and a good one may look like static. Choose formulas by eye.
+- **Bits are hard-edged.** Per-bit patterns alias when scaled, rotated or warped. They want integer
+  pixel cells and no interpolation; feeding them through `f_droste` or `f_mobius` would shimmer
+  (inferred).
+- **8 bits is a choice here, not the format.** Truncate deliberately with `mod(v, 256) / 255`;
+  float textures would otherwise just clip.
+- **Color has no audio counterpart.** Options: a different formula per channel; one formula with a
+  time or bit offset per channel; or bytes 0, 1 and 2 of one wider result as R, G, B.
+
+## Making it in gen
+
+- **Bit operators.** I believe GenExpr in `jit.gl.pix` has no integer bitwise operators (from model
+  memory; `gpu_gems_research.md` says the same, unconfirmed). Bits can be done in floats: bit `k` of
+  `v` is `mod(floor(v / 2^k), 2)`, and AND / XOR are then per-bit products and sums. An 8-bit AND is
+  an 8-term sum, so a formula with several operators costs some tens of operations per pixel. Likely
+  cheap (inferred, not measured).
+- **Precision.** float32 holds integers exactly only up to 2^24 (about 16.7 million). The literal
+  pixel clock passes that in about 8 frames at 1080p, so keep `frame`, `x` and `y` separate and wrap
+  each step. `+` and `*` can be wrapped to 256 as you go; a right shift cannot, because it needs the
+  high bits.
+- **CPU route.** `jit.op` has bitwise and / or / xor / complement (checked in its maxref), on char
+  matrices. Fine for a quick sketch at low resolution, not for a module.
+
+## Module shape, if it went ahead
+
+A generator with no required input:
+
+- a menu of a few formula families rather than a free text field, each with two or three integer
+  coefficients on number boxes (the performable part)
+- `cell` (pixel size of one step of `x` / `y`), `rate` (how fast `t` advances), `bits` (how many low
+  bits to keep), a color mode
+- an optional texture inlet that offsets `t` per pixel, so an image or an LFO can bend the pattern
+  (the main thing analog-style patching would add)
+
+A free-typed formula is the truest translation, since editing is the instrument. It would mean
+rewriting and recompiling a codebox from a patcher message; whether that is smooth enough to perform
+with is unknown.
+
+**Cheapest first test:** one scratch `jit.gl.pix` with `x ^ y` and `(x ^ y) + t` kept to 8 bits.
+Ten minutes of looking answers whether this is worth a module.
+
+2026-12-13: that scratch patch is written (`scratch/build_bytebeat_xor.py` makes
+`scratch/bytebeat_xor.maxpat`; both gitignored). The float XOR was checked in Python against integer
+XOR for all 8-bit pairs. The patch has not been opened in Max.
+
+Seen live, 2026-12-13 (Matt, screenshot): it renders, with the nested XOR squares in both windows and,
+in the animated one, hard black-to-white edges where the byte wraps. Matt: "looks great so far".
+Speed 1, cells 256; other settings not reported.
+
+Same day, after that look: a formula menu (`x ^ y`, `x & y`, `x | y` on coordinates; `t & t>>8`,
+`t * (42 & t>>10)` and viznut's first formula on a raster counter `t = y * cells + x`) and a color
+toggle (the byte read three times, a third of the range apart). The float versions match integer math
+in Python. That version rendered black in Max (Matt, 2026-12-13). The bit loop's call sites were
+cut from twelve expanded copies to four, on the inferred cause that the codebox exceeded the gen
+compiler's limit (no console message seen). The smaller version was then seen live
+(Matt, 2026-12-13): "really interesting so far". Which formulas, cell counts and the color toggle
+were tried was not reported. That it now renders supports the compiler-limit cause (inferred).
+
+## What already overlaps
+
+Nothing found that does bit-logic patterns. Looked at: `module-inventory.md`, a text search of
+`ideas/`, `docs/` and `src/` for bytebeat and bitwise terms, matching lines in `jit_fx.md` and
+`jit_fx_vs_ideas.md` (not the whole of either), and Vsynth patcher names.
+
+- `f_wavetable`: the nearest relative (stripe generator with FM and a phase accumulator), but it
+  reads a drawn table, not an expression.
+- `f_halftone`: its Bayer mode already uses per-bit XOR math in a codebox
+  (`src/f_halftone/codebox_halftone.gen`), so float bit extraction is proven in this library.
+- `jit.fx` `bitcrush`: reduces the color levels of an input. It quantizes; it does not generate.
+- `genexpr_interpreter.md`: unrelated despite the name (testing codeboxes offline).
+
+No grade in `jit_fx_vs_ideas.md` changes.
+
+Gate: `P-pattern-gen` (further generators) reopens if Matt wants another generator; this note would
+be a candidate under it.
+
+## Open questions
+
+- Which reading does Matt care about: a texture generator (2), a signal-like raster (1), or a
+  modulator (3)?
+- Does a formula menu keep what makes bytebeat fun, or is live typing the point?
+- Do the known audio formulas look like anything at 256 pixels per row, beyond the Sierpinski one?
+
+## Sources
+
+- Bytebeat: one line of music history (Kasser Synths, no author named),
+  https://kassersynths.com/bytebeat-one-line-music-history-psg-fm/, read 2026-12-13 through a
+  subagent's summary. License: not checked. Took: idea, formula (`t&t>>8`; the scratch
+  patch also uses the two below).
+- The "Forty-Two Melody" `t*(42&t>>10)` (found by several people, per the article) and viznut's
+  (Ville-Matias Heikkilä) first formula, both as quoted in the Kasser Synths article above, read
+  2026-12-13 through the same summary. License: none stated there. Took: formula (scratch patch
+  only; decide before any of it ships in a module).
+- Munching squares (a PDP-1 era display hack, recorded in HAKMEM): from model memory, not checked.
+  Took: idea.
+- tixy.land and similar small-expression visual toys (per-cell function of time and position): from
+  model memory, not checked. Took: nothing.
+- `jit.op` reference page (Cycling '74), installed with Max, read 2026-12-13 (matching lines only).
+  Took: nothing beyond which operators exist.
+- `src/f_halftone/codebox_halftone.gen` (this repo), matching line read 2026-12-13. Took: nothing.
