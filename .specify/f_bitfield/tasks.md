@@ -26,19 +26,23 @@ XOR and base digits, against the 2 ms budget.
 
 ## Phase 1: the module (US1, US2)
 
-- [ ] T009 [US1] `src/f_bitfield/definition.py`: params, menu, widgets (plan decision 6), `render_dim`,
+- [x] T009 [US1] `src/f_bitfield/definition.py`: params, menu, widgets (plan decision 6), `render_dim`,
       `r draw`, param bypass, outlet, sources in the docstring.
-- [ ] T010 [US1] Clock raw boxes: `vs_newTime`, speed divided by 1048576, phase to integer
+- [x] T010 [US1] Clock raw boxes: `vs_newTime`, speed divided by 1048576, phase to integer
       `time_step`; speed 0 holds.
-- [ ] T011 [US1] Formula menu loads `num_a` and `bit_mask` and renames the `num_a` label.
+- [x] T011 [US1] Formula menu loads `num_a` and `bit_mask` and renames the `num_a` label.
 - [ ] T012 [US1] Check that preset recall (`autopattr`) restores `num_a` and `bit_mask` and is not
       overwritten by the menu's load; fix if it is.
-- [ ] T013 [US1] Build; offline contract and drift tests; `BYPASS_EXPECT` entry (black) in
+- [x] T013 [US1] Build; offline contract and drift tests; `BYPASS_EXPECT` entry (black) in
       `tests/contracts/bench_modules.py`.
-- [ ] T014 Menu entry (Patterns) in `src/f_modules/menu.py`, README Patches row and Demos stub
+- [x] T014 Menu entry (Patterns) in `src/f_modules/menu.py`, README Patches row and Demos stub
       `demo_bitfield`, regenerate menu and launcher.
 
 **Checkpoint**: module loads with a moving pattern (manual, Matt).
+
+Built 2026-12-13 (Claude, offline; not opened in Max). Offline contract, drift, menu and dependency
+checks show only failures that the tree from before this module (`9db169b6`) also has (f_a_decorrelate,
+f_a_purr, f_util_vary_row, f_wavetable, f_particles, f_search). The module contract bench has not run.
 
 ## Phase 2: live tuning (with Matt)
 

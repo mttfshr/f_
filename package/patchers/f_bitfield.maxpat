@@ -1,0 +1,2821 @@
+{
+	"patcher": {
+		"fileversion": 1,
+		"appversion": {
+			"major": 9,
+			"minor": 1,
+			"revision": 4,
+			"architecture": "x64",
+			"modernui": 1
+		},
+		"classnamespace": "box",
+		"rect": [
+			100.0,
+			100.0,
+			800.0,
+			600.0
+		],
+		"openinpresentation": 1,
+		"boxes": [
+			{
+				"box": {
+					"id": "obj-1",
+					"maxclass": "inlet",
+					"comment": "texture / control",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						30.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-2",
+					"maxclass": "outlet",
+					"comment": "pattern",
+					"index": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						30.0,
+						452.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-3",
+					"maxclass": "newobj",
+					"numinlets": 3,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						30.0,
+						70.0,
+						215.0,
+						22.0
+					],
+					"text": "routepass jit_gl_texture jit_matrix"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-4",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 9,
+					"outlettype": [
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						56.5,
+						204.0,
+						655.0,
+						22.0
+					],
+					"text": "route formula num cells speed mask modulus threshold bit color"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-5",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_bitfield: small integer formulas per cell, low 8 bits kept (.specify/f_bitfield/spec.md).\n// No integer bit operators here, so bit k of v is mod(floor(v / 2^k), 2), exact below 2^24.\n\n// Per bit: (a op b) AND m. op: 0 = XOR, 1 = AND, 2 = OR.\nbf_bits(a, b, m, op) {\n    r = 0;\n    p = 1;\n    k = 0;\n    ba = 0;\n    bb = 0;\n    for (k = 0; k < 8; k += 1) {\n        ba = mod(floor(a / p), 2);\n        bb = mod(floor(b / p), 2);\n        r += p * switch(op < 0.5, abs(ba - bb), switch(op < 1.5, ba * bb, max(ba, bb))) * mod(floor(m / p), 2);\n        p *= 2;\n    }\n    return r;\n}\n\n// integer mod that cannot return n when a / n lands a hair low\nbf_mod(a, n) {\n    return a - n * floor((a + 0.5) / n);\n}\n\n// add x and y digit by digit in another base, without carrying\nbf_digits(x, y, base) {\n    r = 0;\n    p = 1;\n    k = 0;\n    d = 0;\n    for (k = 0; k < 8; k += 1) {\n        d = bf_mod(floor((x + 0.5) / p), base) + bf_mod(floor((y + 0.5) / p), base);\n        r += p * bf_mod(d, base);\n        p *= base;\n    }\n    return r;\n}\n\n// how a value c in 0..n-1 is shown: gray, or below a threshold, or one bit plane (which wins)\nbf_shade(c, n, thresh, bit_on, bit_div) {\n    r = c / (n - 1);\n    r = switch(thresh > 0.5, c < thresh, r);\n    r = switch(bit_on > 0.5, mod(floor(c / bit_div), 2), r);\n    return r;\n}\n\nParam formula_sel(0);     // 0 XOR, 1 AND, 2 OR, 3 blocks, 4 two counters, 5 base digits\nParam num_a(0);           // shift, block size as a shift, period difference, or base\nParam bit_mask(255);\nParam cells(256);\nParam time_step(0);       // whole steps, 0 .. 1048575, from the patcher's clock\nParam mod_n(0);\nParam thresh_at(0);\nParam bit_show(0);\nParam color_on(0);\nParam width(256);\nParam height(256);\nParam bypass_gate(0);\nParam src_mode(0);        // set by vs_inState; nothing reads it until the texture inlet (Phase 3)\n\nsel = floor(formula_sel + 0.5);\namount = floor(num_a + 0.5);\nmask_int = floor(bit_mask + 0.5);\nsteps = floor(time_step + 0.5);\nw = floor(width + 0.5);\nn_cells = clamp(floor(cells + 0.5), 1, min(w, 512));\n\n// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way\npx = floor(norm.x * w);\npy = floor(norm.y * floor(height + 0.5));\nxi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));\nyi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));\n\ndiv_a = floor(pow(2, clamp(amount, 0, 16)) + 0.5);\nperiod = 256 - clamp(amount, 1, 254);\nbase = clamp(amount, 2, 16);\n\n// entries 0-2: x op (y >> A)\na = xi;\nb = floor(yi / div_a);\nop = sel;\nif (sel > 2.5) {\n    // blocks: which block the cell is in\n    a = floor(xi / div_a);\n    b = floor(yi / div_a);\n    op = 0;\n}\nif (sel > 3.5) {\n    // two counters: the counter against itself wrapped at 256 - A. It scrolls one row per step; both\n    // remainders are taken apart so nothing grows past 2^24\n    ras = yi * n_cells + xi;\n    a = bf_mod(ras + bf_mod(steps, 256) * n_cells, 256);\n    b = bf_mod(ras + bf_mod(steps, period) * n_cells, period);\n}\nif (sel > 4.5) {\n    a = bf_digits(xi, yi, base);\n    b = 255;\n    op = 1;\n}\nv = bf_bits(a, b, mask_int, op);\nif (sel > 2.5 && sel < 3.5) {\n    v = mod(xi * (1 + v), 256);\n}\n\n// modulus: 0 or 1 is off, which is the plain 8 bits. Coordinate formulas add time to the value.\nn = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);\nmoves_counter = sel > 3.5 && sel < 4.5;\nv = bf_mod(v + steps * (1 - moves_counter), n);\n\nspread = floor(n / 3) * (color_on > 0.5);\nbit_div = floor(pow(2, floor(bit_show + 0.5) - 1) + 0.5);\ncol = vec(bf_shade(v, n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + spread, n), n, thresh_at, bit_show, bit_div),\n          bf_shade(bf_mod(v + 2 * spread, n), n, thresh_at, bit_show, bit_div), 1);\nout1 = mix(col, vec(0, 0, 0, 1), bypass_gate);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						30.0,
+						380.0,
+						200.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_bitfield_pix @adapt 0 @dim 256 256 @type char",
+					"varname": "#0_bitfield_pix"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-6",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						991.5,
+						100.0,
+						56.0,
+						22.0
+					],
+					"text": "autopattr",
+					"varname": "bitfield_autopattr"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-9",
+					"maxclass": "panel",
+					"angle": 270.0,
+					"background": 1,
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					"border": 1,
+					"bordercolor": [
+						0.0,
+						0.03529411765,
+						0.2274509804,
+						1.0
+					],
+					"mode": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						771.5,
+						260.0,
+						190.0,
+						150.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						0.0,
+						190.0,
+						150.0
+					],
+					"proportion": 0.5
+				}
+			},
+			{
+				"box": {
+					"id": "obj-10",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 12.0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						991.5,
+						200.0,
+						80.0,
+						21.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						10.5,
+						0.0,
+						92.0,
+						21.0
+					],
+					"text": "Bitfield"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19f",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.28,
+						0.28,
+						0.28,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Takes texture",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						991.5,
+						232.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						5.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19g",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.28,
+						0.28,
+						0.28,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Outputs texture",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						991.5,
+						244.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						12.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
+				}
+			},
+			{
+				"box": {
+					"id": "obj-11",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						771.5,
+						20.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-12",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						771.5,
+						50.0,
+						180.0,
+						22.0
+					],
+					"text": "getattr presentation_rect"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-13",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						771.5,
+						110.0,
+						80.0,
+						22.0
+					],
+					"text": "thispatcher"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-14",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						771.5,
+						140.0,
+						60.0,
+						22.0
+					],
+					"text": "zl slice 2"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-15",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						771.5,
+						170.0,
+						80.0,
+						22.0
+					],
+					"text": "prepend tam"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-16",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						771.5,
+						200.0,
+						100.0,
+						22.0
+					],
+					"saved_object_attributes": {
+						"filename": "moduleSize.js",
+						"parameter_enable": 0
+					},
+					"text": "js moduleSize.js"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-17",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						30.0,
+						120.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-18",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						30.0,
+						150.0,
+						145.0,
+						22.0
+					],
+					"text": "prepend param src_mode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-20",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "What each cell computes. Choosing one loads its starting numbers",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::formula_sel",
+					"parameter_enable": 1,
+					"patching_rect": [
+						30.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8.0,
+						22.0,
+						174.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"XOR",
+								"AND",
+								"OR",
+								"Blocks",
+								"Two counters",
+								"Base digits"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "formula_sel",
+							"parameter_mmax": 5.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "formula_sel",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "formula_sel"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-21",
+					"maxclass": "attrui",
+					"attr": "formula_sel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						26.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-22",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						35.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 0,
+					"presentation_rect": [
+						-7.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Formula",
+					"textjustification": 1,
+					"varname": "lbl_formula_sel"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-23",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "XOR, AND, OR: shift of y. Blocks: block size 2^n. Two counters: period difference. Base digits: the base",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::num_a",
+					"parameter_enable": 1,
+					"patching_rect": [
+						118.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						21.0,
+						60.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "num_a",
+							"parameter_mmax": 32.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "num_a",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "num_a"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-24",
+					"maxclass": "attrui",
+					"attr": "num_a",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						98.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-25",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						107.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						10.0,
+						42.0,
+						50.0,
+						18.0
+					],
+					"text": "Shift",
+					"textjustification": 1,
+					"varname": "lbl_num_a"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-26",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Square cells across the width",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::cells",
+					"parameter_enable": 1,
+					"patching_rect": [
+						190.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						81.0,
+						60.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								256.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "cells",
+							"parameter_mmax": 512.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "cells",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "cells"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
+					"maxclass": "attrui",
+					"attr": "cells",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						170.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-28",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						179.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						70.0,
+						42.0,
+						50.0,
+						18.0
+					],
+					"text": "Cells",
+					"textjustification": 1,
+					"varname": "lbl_cells"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-29",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Time steps per second. 0 holds the picture",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::speed",
+					"parameter_enable": 1,
+					"patching_rect": [
+						262.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						141.0,
+						60.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								60.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "speed",
+							"parameter_mmax": 600.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "speed",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "speed"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-31",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						251.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						130.0,
+						42.0,
+						50.0,
+						18.0
+					],
+					"text": "Speed",
+					"textjustification": 1,
+					"varname": "lbl_speed"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-32",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Which of the 8 bits are kept",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::bit_mask",
+					"parameter_enable": 1,
+					"patching_rect": [
+						326.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						9.0,
+						126.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								255.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "bit_mask",
+							"parameter_mmax": 255.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "bit_mask",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "bit_mask"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-33",
+					"maxclass": "attrui",
+					"attr": "bit_mask",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-34",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						323.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						1.0,
+						108.0,
+						50.0,
+						18.0
+					],
+					"text": "Mask",
+					"textjustification": 1,
+					"varname": "lbl_bit_mask"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-35",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Wrap the result at this number. 0 is off",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::mod_n",
+					"parameter_enable": 1,
+					"patching_rect": [
+						398.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						55.0,
+						126.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "mod_n",
+							"parameter_mmax": 256.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "mod_n",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "mod_n"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-36",
+					"maxclass": "attrui",
+					"attr": "mod_n",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						386.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-37",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						395.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						47.0,
+						108.0,
+						50.0,
+						18.0
+					],
+					"text": "Mod",
+					"textjustification": 1,
+					"varname": "lbl_mod_n"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-38",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Light below this value, dark above. 0 is off",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::thresh_at",
+					"parameter_enable": 1,
+					"patching_rect": [
+						470.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						101.0,
+						126.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "thresh_at",
+							"parameter_mmax": 255.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "thresh_at",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "thresh_at"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-39",
+					"maxclass": "attrui",
+					"attr": "thresh_at",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						458.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-40",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						467.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						93.0,
+						108.0,
+						50.0,
+						18.0
+					],
+					"text": "Thresh",
+					"textjustification": 1,
+					"varname": "lbl_thresh_at"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Show one bit, 1 (finest) to 8. Wins over Thresh. 0 is off",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_bitfield_pix::bit_show",
+					"parameter_enable": 1,
+					"patching_rect": [
+						542.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						147.0,
+						126.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "bit_show",
+							"parameter_mmax": 8.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "bit_show",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "bit_show"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-42",
+					"maxclass": "attrui",
+					"attr": "bit_show",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-43",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						139.0,
+						108.0,
+						50.0,
+						18.0
+					],
+					"text": "Bit",
+					"textjustification": 1,
+					"varname": "lbl_bit_show"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19a",
+					"maxclass": "live.toggle",
+					"fontname": "Ableton Sans Light",
+					"hint": "The same value three times, a third of its range apart",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"param_connect": "#0_bitfield_pix::color_on",
+					"parameter_enable": 1,
+					"patching_rect": [
+						626.0,
+						250.0,
+						20.0,
+						20.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						140.0,
+						1.0,
+						20.0,
+						20.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "color_on",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "color_on",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "color_on"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19b",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						614.5,
+						180.0,
+						43.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						97.0,
+						3.0,
+						43.0,
+						18.0
+					],
+					"text": "Color On",
+					"textjustification": 2
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19c",
+					"maxclass": "attrui",
+					"attr": "color_on",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
+					"maxclass": "jsui",
+					"filename": "bypass_toggle.js",
+					"hint": "Bypass",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"presentation": 1,
+					"patching_rect": [
+						991.5,
+						130.0,
+						18.0,
+						12.0
+					],
+					"presentation_rect": [
+						168.0,
+						5.0,
+						18.0,
+						12.0
+					],
+					"valuepopuplabel": 1,
+					"varname": "bypass"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						991.5,
+						160.0,
+						131.0,
+						22.0
+					],
+					"text": "prepend param bypass_gate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-0",
+					"maxclass": "newobj",
+					"patching_rect": [
+						30.0,
+						542.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						170.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						170.0,
+						572.0,
+						70.0,
+						22.0
+					],
+					"text": "s trig_res",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						80.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						80.0,
+						572.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						30.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						50.0,
+						542.0,
+						50.0,
+						22.0
+					],
+					"text": "r draw",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						50.0,
+						582.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						50.0,
+						622.0,
+						30.0,
+						22.0
+					],
+					"text": "1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						140.0,
+						622.0,
+						70.0,
+						22.0
+					],
+					"text": "/ 1048576.",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						"float"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						50.0,
+						662.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_newTime",
+					"numinlets": 3,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						50.0,
+						702.0,
+						70.0,
+						22.0
+					],
+					"text": "zl slice 1",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-7",
+					"maxclass": "newobj",
+					"patching_rect": [
+						50.0,
+						742.0,
+						150.0,
+						22.0
+					],
+					"text": "expr int($f1 * 1048576)",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-8",
+					"maxclass": "newobj",
+					"patching_rect": [
+						50.0,
+						782.0,
+						150.0,
+						22.0
+					],
+					"text": "prepend param time_step",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-9",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						542.0,
+						110.0,
+						22.0
+					],
+					"text": "sel 0 1 2 3 4 5",
+					"numinlets": 7,
+					"numoutlets": 7,
+					"outlettype": [
+						"bang",
+						"bang",
+						"bang",
+						"bang",
+						"bang",
+						"bang",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-10",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						722.0,
+						90.0,
+						22.0
+					],
+					"text": "unpack s i i",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-11",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						762.0,
+						80.0,
+						22.0
+					],
+					"text": "prepend set",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-12",
+					"maxclass": "message",
+					"patching_rect": [
+						250.0,
+						582.0,
+						80.0,
+						22.0
+					],
+					"text": "Shift 0 255",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-13",
+					"maxclass": "message",
+					"patching_rect": [
+						335.0,
+						582.0,
+						80.0,
+						22.0
+					],
+					"text": "Shift 0 255",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-14",
+					"maxclass": "message",
+					"patching_rect": [
+						420.0,
+						582.0,
+						80.0,
+						22.0
+					],
+					"text": "Shift 0 255",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-15",
+					"maxclass": "message",
+					"patching_rect": [
+						250.0,
+						612.0,
+						80.0,
+						22.0
+					],
+					"text": "Block 5 7",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-16",
+					"maxclass": "message",
+					"patching_rect": [
+						335.0,
+						612.0,
+						80.0,
+						22.0
+					],
+					"text": "Diff 1 255",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-17",
+					"maxclass": "message",
+					"patching_rect": [
+						420.0,
+						612.0,
+						80.0,
+						22.0
+					],
+					"text": "Base 3 255",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			}
+		],
+		"lines": [
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						0
+					],
+					"destination": [
+						"obj-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-3",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						1
+					],
+					"destination": [
+						"obj-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-18",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-3",
+						2
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-5",
+						0
+					],
+					"destination": [
+						"obj-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-11",
+						0
+					],
+					"destination": [
+						"obj-12",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-12",
+						0
+					],
+					"destination": [
+						"obj-13",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-13",
+						0
+					],
+					"destination": [
+						"obj-14",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-14",
+						1
+					],
+					"destination": [
+						"obj-15",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						0
+					],
+					"destination": [
+						"obj-16",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						0
+					],
+					"destination": [
+						"obj-20",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						1
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-23",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-24",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						2
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-26",
+						0
+					],
+					"destination": [
+						"obj-27",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						3
+					],
+					"destination": [
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						4
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-33",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						5
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-36",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						7
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						8
+					],
+					"destination": [
+						"obj-19a",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-19a",
+						0
+					],
+					"destination": [
+						"obj-19c",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-19c",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-5",
+						0
+					],
+					"destination": [
+						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-1",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-2",
+						0
+					],
+					"destination": [
+						"obj-raw-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-3",
+						0
+					],
+					"destination": [
+						"obj-raw-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-3",
+						0
+					],
+					"destination": [
+						"obj-raw-5",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						0
+					],
+					"destination": [
+						"obj-raw-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-4",
+						0
+					],
+					"destination": [
+						"obj-raw-5",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-5",
+						0
+					],
+					"destination": [
+						"obj-raw-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-6",
+						1
+					],
+					"destination": [
+						"obj-raw-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-7",
+						0
+					],
+					"destination": [
+						"obj-raw-8",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-8",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-raw-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-10",
+						2
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-10",
+						1
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-10",
+						0
+					],
+					"destination": [
+						"obj-raw-11",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-11",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-9",
+						0
+					],
+					"destination": [
+						"obj-raw-12",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-12",
+						0
+					],
+					"destination": [
+						"obj-raw-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-9",
+						1
+					],
+					"destination": [
+						"obj-raw-13",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-13",
+						0
+					],
+					"destination": [
+						"obj-raw-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-9",
+						2
+					],
+					"destination": [
+						"obj-raw-14",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-14",
+						0
+					],
+					"destination": [
+						"obj-raw-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-9",
+						3
+					],
+					"destination": [
+						"obj-raw-15",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-15",
+						0
+					],
+					"destination": [
+						"obj-raw-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-9",
+						4
+					],
+					"destination": [
+						"obj-raw-16",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-16",
+						0
+					],
+					"destination": [
+						"obj-raw-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-9",
+						5
+					],
+					"destination": [
+						"obj-raw-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-17",
+						0
+					],
+					"destination": [
+						"obj-raw-10",
+						0
+					]
+				}
+			}
+		],
+		"parameters": {
+			"obj-20": [
+				"formula_sel",
+				"formula_sel",
+				0
+			],
+			"obj-23": [
+				"num_a",
+				"num_a",
+				0
+			],
+			"obj-26": [
+				"cells",
+				"cells",
+				0
+			],
+			"obj-29": [
+				"speed",
+				"speed",
+				0
+			],
+			"obj-32": [
+				"bit_mask",
+				"bit_mask",
+				0
+			],
+			"obj-35": [
+				"mod_n",
+				"mod_n",
+				0
+			],
+			"obj-38": [
+				"thresh_at",
+				"thresh_at",
+				0
+			],
+			"obj-41": [
+				"bit_show",
+				"bit_show",
+				0
+			],
+			"obj-19a": [
+				"color_on",
+				"color_on",
+				0
+			],
+			"parameterbanks": {
+				"0": {
+					"index": 0,
+					"name": "",
+					"parameters": [
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-"
+					],
+					"buttons": [
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-"
+					]
+				}
+			},
+			"inherited_shortname": 1
+		},
+		"autosave": 0
+	}
+}

@@ -34,6 +34,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
+| `f_bitfield` | ⚠ Unverified. Small integer formulas per cell (bytebeat idea): XOR, blocks, counters; not seen in Max |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
@@ -229,6 +230,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_cgl | untriaged | | | f_cgl | patcher committed by Matt 2026-11-28 (`919a59a`); no look recorded |
 | demo_nematic | unbuilt | | | f_nematic | stub 2026-11-27: no demo uses this patcher |
 | demo_particles | untriaged | | no | f_particles, f_chladni, f_nematic, f_singularities, f_vf_stamp, f_vf_fluid | Matt, live: "Demo is fine" (`.specify/f_particles/tasks.md`, Part 2b): Chladni sand (Descend) and a flow tracer (Field), two f_particles instances; no presets |
+| demo_bitfield | unbuilt | | | f_bitfield | stub 2026-12-13: no demo uses this patcher |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

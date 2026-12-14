@@ -56,6 +56,7 @@ Param color_on(0);
 Param width(256);
 Param height(256);
 Param bypass_gate(0);
+Param src_mode(0);        // set by vs_inState; nothing reads it until the texture inlet (Phase 3)
 
 sel = floor(formula_sel + 0.5);
 amount = floor(num_a + 0.5);

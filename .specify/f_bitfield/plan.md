@@ -1,6 +1,6 @@
 # Plan: f_bitfield
 
-_Created 2026-12-13 (Claude, offline). Spec: `spec.md`. Phase 0 done; no module patcher yet._
+_Created 2026-12-13 (Claude, offline). Spec: `spec.md`. Phase 1 built, not yet opened in Max._
 
 ## Summary
 
@@ -62,11 +62,12 @@ docs/f-reference/f_bitfield.md
 |---|---|---|
 | XOR, AND, OR | 0 (shift, 0-16) | 255 |
 | Blocks | 5 (block size 2^n, 0-16) | 7 |
-| Two counters | 1 (period difference, 1-254) | 255 |
+| Two counters | 1 (period difference, 1-32 on the dial) | 255 |
 | Base digits | 3 (base, 2-16) | 255 |
 
 Other defaults: XOR, cells 256, speed 60, modulus, threshold and bit plane off, gray.
-The base-digits upper range of 16 is Claude's choice, to be tuned live.
+The base-digits upper range of 16 is Claude's choice, to be tuned live. Built with one `num_a` dial
+range for all formulas, 0-32 (the codebox clamps), so preset recall cannot clip it.
 
 ## Verification
 

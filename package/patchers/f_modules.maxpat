@@ -234,6 +234,7 @@
                         },
                         "valueof": {
                             "parameter_enum": [
+                                "Bitfield",
                                 "Chladni \u2207",
                                 "Complex Ginzburg-Landau \u2207",
                                 "Kuramoto-Sivashinsky",
@@ -249,7 +250,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 8,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -280,6 +281,7 @@
                     "saved_attribute_attributes": {
                         "valueof": {
                             "parameter_enum": [
+                                "bitfield",
                                 "chladni",
                                 "cgl",
                                 "ks",
@@ -295,7 +297,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 8,
+                            "parameter_mmax": 9,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

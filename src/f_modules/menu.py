@@ -49,6 +49,7 @@ CATEGORIES = [
     # "this is now what the f_modules menu should look like"; G-menu).  The earlier placement history is in .specify/gates.md G-menu and git.
     # PDE is gone: its solvers sit in Patterns (emergent) or ∇ Fields (fluid, lbm, ch).  Tensor Fields and Tensor Effects are one Tensor family.
     ("Patterns", [
+        ("Bitfield", "bitfield", N),
         ("Chladni", "chladni", V),
         ("Complex Ginzburg-Landau", "cgl", V),
         ("Kuramoto-Sivashinsky", "ks", N),
