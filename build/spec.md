@@ -207,6 +207,10 @@ patcher = {
 #   group may be omitted, not both.  tests/build/test_render_dim.py also fails any module whose codebox
 #   reads `dim` without this key (explicit exemption list for the known latent cases).
 #
+#   "render_dim" also takes "area": {"texels", "width_param", "height_param", "param_stages", "stages"} (2026-12-14,
+#   f_gs): a grid of about `texels` texels with the frame's aspect ratio. "param_stages" get both Params and "stages"
+#   (`@adapt 0`) are resized to it by `prepend dim`. grid_w = int(sqrt(texels * W / H) + 0.5), grid_h likewise.
+#
 #   Top-level "bypass_mode": "native" (default) | "param".  "param": the bypass jsui -> `prepend param
 #   <bypass_param>` -> the stage(s) in "bypass_target" (default the primary; a node or a list), instead of
 #   jsui -> attrui @attr bypass.  Native jit.gl.pix bypass skips the shader and flips secondary outlets

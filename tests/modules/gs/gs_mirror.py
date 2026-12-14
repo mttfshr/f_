@@ -19,6 +19,7 @@ REGIMES = ((0.014, 0.054), (0.029, 0.057), (0.037, 0.06), (0.0367, 0.0649))   # 
 DU, DV = 1.0, 2.0
 PATCH = 10                      # patch side, texels
 N_SEED, N_DROP = 20, 4
+TEXELS = 230400                 # grid budget, as in definition.py
 PATCH_U, PATCH_V = 0.5, 0.25
 CAP = 4.0                       # containment: u, v clamped to [0, CAP]
 GRAIN = 0.01                    # noise on u inside seed patches
@@ -109,6 +110,11 @@ def patch_mask(h, w, xy):
     for x, y in xy:
         m |= (np.mod(ix - x, w) < PATCH) & (np.mod(iy - y, h) < PATCH)
     return m
+
+
+def grid_size(w, h, texels=TEXELS):
+    """(grid_w, grid_h) for a render size: the patcher's two `expr` objects."""
+    return int(np.sqrt(texels * w / h) + 0.5), int(np.sqrt(texels * h / w) + 0.5)
 
 
 def positions(n, size, seed):

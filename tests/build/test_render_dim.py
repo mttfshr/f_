@@ -254,6 +254,28 @@ def test_param_stages_dict_is_loud():
 
 # ---- a SINGLE-pix module (definition `codebox`, no pix_chain): `pix_attrs` and render_dim on 'primary' (f_tf_glyph)
 
+def test_area_sizes_a_grid_with_the_frame_shape():
+    area = {"texels": 230400, "width_param": "width", "height_param": "height",
+            "param_stages": ["e2", "e3"], "stages": ["e1", "e2"]}
+    top, cords = top_and_cords(chain_defn(render_dim={"area": area}))
+    _eq("width expr", top["obj-rd-30"]["text"], "expr int(sqrt(230400. * $i1 / $i2) + 0.5)")
+    _eq("height expr", top["obj-rd-31"]["text"], "expr int(sqrt(230400. * $i2 / $i1) + 0.5)")
+    _eq("height computes first (to the right)",
+        top["obj-rd-31"]["patching_rect"][0] > top["obj-rd-30"]["patching_rect"][0], True)
+    _eq("W is inlet 0 of both", all((("obj-rd-2", 0), (f"obj-rd-{i}", 0)) in cords for i in (30, 31)), True)
+    _eq("dim goes to the two stages", sum(1 for s, _ in cords if s == ("obj-rd-35", 0)), 2)
+    _eq("each param goes to the two param stages",
+        [sum(1 for s, _ in cords if s == (f"obj-rd-{i}", 0)) for i in (32, 33)], [2, 2])
+
+
+def test_area_is_loud():
+    area = {"texels": 4096, "width_param": "width", "height_param": "height",
+            "param_stages": ["e2"], "stages": ["e1"]}
+    for bad, needle in (({**area, "texels": 4.5}, "texels"), ({**area, "height_param": "width"}, "differ"),
+                        ({**area, "stages": ["nope"]}, "@adapt 0"), ({"texels": 4096}, "exactly the keys")):
+        _eq(f"{needle!r} raised", raises(lambda: bp.build(chain_defn(render_dim={"area": bad})), needle), True)
+
+
 def single_defn(**extra):
     d = {"name": "f_t1", "prefix": "t1", "object_name": "#0_t1_pix", "title": "Test1", "signal_type": "texture",
          "archetype": "processor", "presentation_width": 160, "presentation_height": 90,

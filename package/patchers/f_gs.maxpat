@@ -177,7 +177,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_hold @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_hold @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_hold"
 				}
 			},
@@ -246,7 +246,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_gs: the seed stage in front of the substeps. Holds last frame's state, reseeds it, or\n// stamps drop patches into it. 256x256 float32. Mirror: tests/modules/gs/gs_mirror.pass_stage() (patch positions\n// come from a hash that the mirror does not reproduce).\n// Arithmetic hash: \"Hash without Sine\", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed field; else drop_gate = 1 and inside a\n// drop patch -> (0.5, 0.25); else the state.\n// Seed field: background (0, 1), 20 patches of 10x10 texels at (0.5, 0.25), 0.01 noise on u. Drop: 4 patches.\n// `salt` moves the seed patches, `drop_salt` the drop patches; the patcher counts them up.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam salt(0);\nParam drop_gate(0);\nParam drop_salt(0);\n\nix = floor(norm.x * 256);\niy = floor(norm.y * 256);\n\nin_seed = 0;\nin_drop = 0;\ncx = 0;\ncy = 0;\nfor (i = 0; i < 20; i += 1) {\n    cx = floor(hash2(i * 3 + 1, salt * 7 + 11) * 256);\n    cy = floor(hash2(i * 5 + 2, salt * 13 + 29) * 256);\n    in_seed = max(in_seed, (mod(ix - cx + 256, 256) < 10) * (mod(iy - cy + 256, 256) < 10));\n}\nfor (i = 0; i < 4; i += 1) {\n    cx = floor(hash2(i * 3 + 101, drop_salt * 7 + 41) * 256);\n    cy = floor(hash2(i * 5 + 103, drop_salt * 13 + 59) * 256);\n    in_drop = max(in_drop, (mod(ix - cx + 256, 256) < 10) * (mod(iy - cy + 256, 256) < 10));\n}\n\ngrain = 0.01 * hash2(ix + salt * 61, iy + salt * 17);\nsu = switch(in_seed > 0.5, 0.5 + grain, 0);\nsv = switch(in_seed > 0.5, 0.25, 1);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nstamp = (drop_gate >= 0.5) && (in_drop > 0.5);\nku = switch(stamp, 0.5, fu);\nkv = switch(stamp, 0.25, fv);\nheal = (reseed >= 0.5) || dead;\nout1 = vec(switch(heal, su, ku), switch(heal, sv, kv), 0, 1);\n",
+									"code": "// codebox_pass.gen -- f_gs: the seed stage in front of the substeps. Holds last frame's state, reseeds it, or\n// stamps drop patches into it. float32, grid_w x grid_h. Mirror: tests/modules/gs/gs_mirror.pass_stage() (patch positions\n// come from a hash that the mirror does not reproduce).\n// Arithmetic hash: \"Hash without Sine\", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed field; else drop_gate = 1 and inside a\n// drop patch -> (0.5, 0.25); else the state.\n// Seed field: background (0, 1), one 10x10 patch at (0.5, 0.25) placed at random in each cell of about 57x57 texels\n// (20 patches per 256x256 texels, the spike's density), 0.01 noise on u. One hash pair per texel, whatever the size.\n// Drop: 4 patches, anywhere.\n// `salt` moves the seed patches, `drop_salt` the drop patches; the patcher counts them up.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam salt(0);\nParam drop_gate(0);\nParam drop_salt(0);\nParam grid_w(640);\nParam grid_h(360);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\n\n// seed: cells that divide the grid exactly, so the field has no seam\nncx = max(floor(grid_w / 57.24 + 0.5), 1);\nncy = max(floor(grid_h / 57.24 + 0.5), 1);\ncw = grid_w / ncx;\nch = grid_h / ncy;\ngx = floor((ix + 0.5) / cw);\ngy = floor((iy + 0.5) / ch);\nox = floor(gx * cw) + floor(hash2(gx * 3 + gy * 71 + 1, salt * 7 + 11) * max(floor(cw) - 10, 1));\noy = floor(gy * ch) + floor(hash2(gx * 5 + gy * 89 + 2, salt * 13 + 29) * max(floor(ch) - 10, 1));\nin_seed = (ix >= ox) && (ix < ox + 10) && (iy >= oy) && (iy < oy + 10);\n\nin_drop = 0;\ncx = 0;\ncy = 0;\nfor (i = 0; i < 4; i += 1) {\n    cx = floor(hash2(i * 3 + 101, drop_salt * 7 + 41) * grid_w);\n    cy = floor(hash2(i * 5 + 103, drop_salt * 13 + 59) * grid_h);\n    in_drop = max(in_drop, (mod(ix - cx + grid_w, grid_w) < 10) * (mod(iy - cy + grid_h, grid_h) < 10));\n}\n\ngrain = 0.01 * hash2(ix + salt * 61, iy + salt * 17);\nsu = switch(in_seed > 0.5, 0.5 + grain, 0);\nsv = switch(in_seed > 0.5, 0.25, 1);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nstamp = (drop_gate >= 0.5) && (in_drop > 0.5);\nku = switch(stamp, 0.5, fu);\nkv = switch(stamp, 0.25, fv);\nheal = (reseed >= 0.5) || dead;\nout1 = vec(switch(heal, su, ku), switch(heal, sv, kv), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -326,7 +326,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_pass @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_pass @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_pass"
 				}
 			},
@@ -377,7 +377,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -445,7 +445,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s01 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s01 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s01"
 				}
 			},
@@ -496,7 +496,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -564,7 +564,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s02 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s02 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s02"
 				}
 			},
@@ -615,7 +615,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -683,7 +683,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s03 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s03 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s03"
 				}
 			},
@@ -734,7 +734,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -802,7 +802,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s04 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s04 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s04"
 				}
 			},
@@ -853,7 +853,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -921,7 +921,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s05 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s05 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s05"
 				}
 			},
@@ -972,7 +972,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1040,7 +1040,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s06 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s06 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s06"
 				}
 			},
@@ -1091,7 +1091,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1159,7 +1159,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s07 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s07 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s07"
 				}
 			},
@@ -1210,7 +1210,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1278,7 +1278,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s08 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s08 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s08"
 				}
 			},
@@ -1329,7 +1329,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1397,7 +1397,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s09 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s09 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s09"
 				}
 			},
@@ -1448,7 +1448,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1516,7 +1516,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s10 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s10 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s10"
 				}
 			},
@@ -1567,7 +1567,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1635,7 +1635,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s11 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s11 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s11"
 				}
 			},
@@ -1686,7 +1686,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1754,7 +1754,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s12 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s12 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s12"
 				}
 			},
@@ -1805,7 +1805,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1873,7 +1873,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s13 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s13 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s13"
 				}
 			},
@@ -1924,7 +1924,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1992,7 +1992,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s14 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s14 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s14"
 				}
 			},
@@ -2043,7 +2043,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2111,7 +2111,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s15 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s15 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s15"
 				}
 			},
@@ -2162,7 +2162,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott. 256x256 float32. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size is the literal 256: `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / 256;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, px)) + nearest(in1, norm - vec(0, px));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
+									"code": "// codebox_step.gen -- f_gs: one forward Euler substep of Gray-Scott, float32, grid_w x grid_h. The module chains 16.\n// du/dt = lap(u)/h^2 + u^2 v - (a + b) u ;  dv/dt = 2 lap(v)/h^2 - u^2 v + a (1 - v)   (equations: VisualPDE GrayScott)\n// Mirror: tests/modules/gs/gs_mirror.step_stage(). The map inlet is added with tasks T020.\n//\n// Input: the state, R = u (activator), G = v (substrate). 5-point Laplacian, periodic (nearest wraps).\n//   - the grid size comes in as grid_w, grid_h (the patcher sends the pix's size): `dim` reads 1 inside a live Vsynth pix\n//   - regime (menu): 0 Gliders, 1 Maze, 2 Worms, 3 Mitosis -> feed_a, kill_b\n//   - dt = step_rate * dtmax(cell_h); dtmax is 0.4, 0.9, 1.0 at cell_h 2, 3, 4, linear between\n//   - u, v are clamped to [0, 4]; a non-finite state is zapped and reseeded by codebox_pass.gen\nParam regime(0);\nParam cell_h(3);\nParam step_rate(1);\nParam grid_w(640);\nParam grid_h(360);\n\nfeed_a = switch(regime < 0.5, 0.014, switch(regime < 1.5, 0.029, switch(regime < 2.5, 0.037, 0.0367)));\nkill_b = switch(regime < 0.5, 0.054, switch(regime < 1.5, 0.057, switch(regime < 2.5, 0.06, 0.0649)));\nhh = clamp(cell_h, 2, 4);\ndt_max = switch(hh <= 3, 0.4 + 0.5 * (hh - 2), 0.9 + 0.1 * (hh - 3));\nstep_dt = clamp(step_rate, 0, 1) * dt_max;\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nmid = nearest(in1, norm);\nring = nearest(in1, norm + vec(px, 0)) + nearest(in1, norm - vec(px, 0)) + nearest(in1, norm + vec(0, py)) + nearest(in1, norm - vec(0, py));\nspread = (ring - mid * 4) * vec(1, 2, 0, 0) / (hh * hh);\nuvv = u * u * v;\nreact = vec(uvv - (feed_a + kill_b) * u, feed_a * (1 - v) - uvv, 0, 0);\nout1 = clamp(mid + (spread + react) * step_dt, 0, 4);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2230,7 +2230,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_gs_s16 @adapt 0 @dim 256 256 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_gs_s16 @adapt 0 @dim 640 360 @type float32",
 					"varname": "#0_gs_s16"
 				}
 			},
@@ -2299,7 +2299,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_enc.gen -- f_gs: the look outlet. Upsamples u from the 256x256 state to the render size (periodic,\n// four nearest taps), times gain, gray. Mirror: tests/modules/gs/gs_mirror.look_encode().\n//\n// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame), in2 = the state (R = u).\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam gain(2.4);\nParam bypass_gate(0);\n\nfx = norm.x * 256 - 0.5;\nfy = norm.y * 256 - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, 256) + 0.5) / 256;\nxb = (wrap(x0 + 1, 0, 256) + 0.5) / 256;\nya = (wrap(y0, 0, 256) + 0.5) / 256;\nyb = (wrap(y0 + 1, 0, 256) + 0.5) / 256;\ntop = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbot = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\nlum = mix(top, bot, ty) * gain * (1 - bypass_gate);\n\nout1 = vec(lum, lum, lum, 1);\n",
+									"code": "// codebox_enc.gen -- f_gs: the look outlet. Upsamples u from the grid_w x grid_h state to the render size (periodic,\n// four nearest taps), times gain, gray. Mirror: tests/modules/gs/gs_mirror.look_encode().\n//\n// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame), in2 = the state (R = u).\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam gain(2.4);\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntop = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbot = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\nlum = mix(top, bot, ty) * gain * (1 - bypass_gate);\n\nout1 = vec(lum, lum, lum, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -3126,6 +3126,152 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						530.0,
+						1442.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						530.0,
+						1472.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-30",
+					"maxclass": "newobj",
+					"patching_rect": [
+						830.0,
+						1742.0,
+						220.0,
+						22.0
+					],
+					"text": "expr int(sqrt(230400. * $i1 / $i2) + 0.5)",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-31",
+					"maxclass": "newobj",
+					"patching_rect": [
+						1060.0,
+						1742.0,
+						220.0,
+						22.0
+					],
+					"text": "expr int(sqrt(230400. * $i2 / $i1) + 0.5)",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-32",
+					"maxclass": "newobj",
+					"patching_rect": [
+						830.0,
+						1772.0,
+						140.0,
+						22.0
+					],
+					"text": "prepend param grid_w",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-33",
+					"maxclass": "newobj",
+					"patching_rect": [
+						1060.0,
+						1772.0,
+						140.0,
+						22.0
+					],
+					"text": "prepend param grid_h",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-34",
+					"maxclass": "newobj",
+					"patching_rect": [
+						830.0,
+						1802.0,
+						60.0,
+						22.0
+					],
+					"text": "pack 0 0",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-35",
+					"maxclass": "newobj",
+					"patching_rect": [
+						830.0,
+						1832.0,
+						80.0,
+						22.0
+					],
+					"text": "prepend dim",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
 				}
 			},
 			{
@@ -4890,6 +5036,786 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-30",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-31",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-31",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-31",
+						0
+					],
+					"destination": [
+						"obj-rd-33",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-31",
+						0
+					],
+					"destination": [
+						"obj-rd-34",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-30",
+						0
+					],
+					"destination": [
+						"obj-rd-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-30",
+						0
+					],
+					"destination": [
+						"obj-rd-34",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-34",
+						0
+					],
+					"destination": [
+						"obj-rd-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-67",
 						0
 					]
 				}

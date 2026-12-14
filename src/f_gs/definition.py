@@ -1,7 +1,8 @@
 """
 f_gs -- definition.py
 
-Gray-Scott reaction-diffusion generator: two chemicals on a periodic 256x256 grid, 16 forward Euler substeps per
+Gray-Scott reaction-diffusion generator: two chemicals on a periodic grid of about TEXELS texels shaped
+like the frame (square texels at any aspect ratio), 16 forward Euler substeps per
 rendered frame. Gliders, maze, worms and dividing spots grow from seed patches. A generator: no texture inlet yet.
 See .specify/f_gs/{spec,plan,tasks}.md.
 
@@ -21,7 +22,10 @@ Verification: tests/modules/gs/ (mirror, bench_gs.py, bench_gs_module.py).
 Panel layout is PROVISIONAL: T016 is Matt's first look.
 """
 
-_STATE = "@adapt 0 @dim 256 256 @type float32"
+# Grid budget: the solver grid has about this many texels and the frame's aspect ratio (640 x 360 at 16:9).
+# PROVISIONAL until bench_gs_cost.py is run. The initial @dim and the grid_w / grid_h Param defaults match it.
+TEXELS = 230400
+_STATE = "@adapt 0 @dim 640 360 @type float32"
 STEPS = [f"s{i:02d}" for i in range(1, 17)]
 
 
@@ -70,13 +74,20 @@ patcher = {
         {"name": "drop_salt", "type": "internal"},
         # Driven by the bypass jsui
         {"name": "bypass_gate", "type": "internal"},
+        # Driven by the render size (render_dim "area")
+        {"name": "grid_w", "type": "internal"},
+        {"name": "grid_h", "type": "internal"},
     ],
 
     "inlet_comment": "control",
     "draw_triggers": ["pass", "enc"],
     "bypass_mode": "param",
     "bypass_target": ["enc"],
-    "render_dim": {"size_stages": ["enc"]},
+    "render_dim": {
+        "size_stages": ["enc"],
+        "area": {"texels": TEXELS, "width_param": "grid_w", "height_param": "grid_h",
+                 "param_stages": ["pass", *STEPS, "enc"], "stages": ["hold", "pass", *STEPS]},
+    },
 
     # chain order fixes the object ids the raw cords name: hold obj-50, pass obj-51
     "pix_chain": [

@@ -33,6 +33,9 @@ tests/modules/gs/{gs_mirror.py, test_gs.py, bench_gs.py, bench_gs_module.py, ben
 - [x] T015 [GO] Run `bench_gs.py`, then the module and contract benches. DONE 2026-12-14 (Claude, Max, Matt's go): `bench_gs.py` 5/5 (`tests/logs/20261214-081441-bench.log`: substep 1.2e-7, 20 substeps 4.8e-7, encode 5.7e-6), `bench_gs_module.py` 1/1 (`20261214-081455-bench.log`: output 640 x 640, changes between frames 30 and 240), contract bench for `f_gs` 2/2 (`20261214-081505-bench.log`). Two test-side floors added at 1e-30: the GPU flushes denormals in `u`. The contract report notes `bypass 1` as a message does nothing (builder default).
 - [ ] T016 [MATT] [US1] First look: Gliders reads as moving, four regimes differ, `scale` and `rate` ranges, `drop` feel, panel.
 
+- [x] T017 [CLAUDE] Grid follows the frame's aspect (Matt, 2026-12-14): builder `render_dim.area`, codeboxes, definition. DONE 2026-12-14 (Claude, offline): `test_render_dim` 15/15, `test_gs` 17/17, no `f_gs` finding elsewhere (`tests/logs/20261214-082813-offline.log`).
+- [ ] T018 [GO] Rerun `bench_gs.py` (adds a non-square case) and the module bench; run `bench_gs_cost.py` and set `TEXELS` from it.
+
 **Checkpoint**: benches pass; Matt's look recorded.
 
 ## Phase 2: map inlet (US3)

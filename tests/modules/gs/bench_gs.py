@@ -28,9 +28,10 @@ SRC = _paths.REPO / "src" / "f_gs"
 N = 256
 BANG = np.zeros((4, 4, 4), np.float32)          # stand-in for the `r draw` bang inlet
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
-PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0},
-          "pass": {"reseed": 0.0, "salt": 0.0, "drop_gate": 0.0, "drop_salt": 0.0},
-          "enc": {"gain": 2.4, "bypass_gate": 0.0}}
+GRID = {"grid_w": float(N), "grid_h": float(N)}
+PINNED = {"step": {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0, **GRID},
+          "pass": {"reseed": 0.0, "salt": 0.0, "drop_gate": 0.0, "drop_salt": 0.0, **GRID},
+          "enc": {"gain": 2.4, "bypass_gate": 0.0, **GRID}}
 
 
 def gpu(stage, inputs, dim=None, **deltas):
@@ -47,9 +48,9 @@ def mx(a, b):
     return float(np.max(np.abs(a - b)))
 
 
-def grown(steps=300):
+def grown(steps=300, w=N, h=N):
     """A state with real structure: the seed field run forward in the mirror."""
-    s = gs.seed_field(N, N, gs.positions(gs.N_SEED, N, 1), 1)
+    s = gs.seed_field(h, w, gs.positions(gs.N_SEED, [w, h], 1), 1)
     for _ in range(steps):
         s = gs.step_stage(s)
     return s
@@ -126,6 +127,32 @@ def test_look_encode():
         check(f"{w}x{h}: max error", mx(out, gs.look_encode(st, h, w)), 1e-5)
     off = gpu("enc", [BANG, st], dim=(N, N), bypass_gate=1.0)
     check("bypass: black, A = 1", float(np.abs(off[..., :3]).max() + np.abs(off[..., 3] - 1).max()), 0.0)
+
+
+def test_non_square_grid():
+    """The 16:9 grid the module uses: step, seed, drop and encode take their size from grid_w and grid_h."""
+    w, h = gs.grid_size(1920, 1080)
+    size = {"grid_w": float(w), "grid_h": float(h)}
+    st = out = grown(100, w, h)
+    check("one substep: max error", mx(gpu("step", [st], **size)[..., :2], gs.step_stage(st)[..., :2]), 1e-6)
+    want = st
+    for _ in range(20):
+        out = gpu("step", [out], **size)
+        want = gs.step_stage(want)
+    check("20 substeps: max error", mx(out[..., :2], want[..., :2]), 1e-4)
+
+    seed = gpu("pass", [BANG, np.zeros((h, w, 4), np.float32)], dim=(w, h), **size)
+    inside = seed[..., 0] > 0.25
+    cells = round(w / 57.24) * round(h / 57.24)
+    note(f"{w}x{h}: seed texels against {cells} patches of 100", int(inside.sum()))
+    check("one whole 10x10 patch per cell", float(abs(int(inside.sum()) - 100 * cells)), 0.0)
+    check("background is exactly (0, 1)", float(np.abs(seed[~inside][:, 0]).max() + np.abs(seed[~inside][:, 1] - 1).max()), 0.0)
+    drop = gpu("pass", [BANG, st], dim=(w, h), drop_gate=1.0, drop_salt=3.0, **size)
+    changed = np.abs(drop[..., :2] - st[..., :2]).max(axis=-1) > 1e-30
+    check("drop changes 1 to 400 texels", float(not 0 < changed.sum() <= 400), 0.0)
+    for ow, oh in ((1920, 1080), (w, h)):
+        got = gpu("enc", [BANG, st], dim=(ow, oh), **size)
+        check(f"encode at {ow}x{oh}: max error", mx(got, gs.look_encode(st, oh, ow)), 1e-5)
 
 
 if __name__ == "__main__":

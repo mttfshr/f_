@@ -1564,19 +1564,30 @@ def build_render_dim(rd, chain_id_to_obj, primary_obj_id, params, pix_chain, pri
     Generates `expr max(1\\, $i1/F)` for each axis, `prepend param ow|oh` into h_stage|v_stage, and
     `pack` -> `prepend dim` so h_stage's output is ow x H and v_stage's is ow x oh (both `@adapt 0`, in pix_attrs).
     The two params are declared in "params" with type "internal", like width_param/height_param.
+
+    OPTIONAL `"area"` (2026-12-14, f_gs): a fixed-budget grid with the frame's shape, so texels stay square at any
+    aspect ratio:
+
+        "area": {"texels": 230400,
+                 "width_param": "grid_w", "height_param": "grid_h",
+                 "param_stages": ["pass", "s01", "enc"],   # get both Params
+                 "stages": ["hold", "pass", "s01"]}        # OUTPUT is resized to grid_w x grid_h (`@adapt 0`)
+
+    grid_w = int(sqrt(texels * W / H) + 0.5), grid_h likewise with H / W; `prepend dim` sends them to "stages".
     Returns (boxes, lines) in the raw_boxes/raw_lines shape; ids are `obj-rd-N`."""
     if not isinstance(rd, dict):
         raise ValueError(f"render_dim must be a dict, not {rd!r}")
-    unknown = sorted(set(rd) - {"width_param", "height_param", "param_stages", "size_stages", "downsample", "atlas_stages"})
+    unknown = sorted(set(rd) - {"width_param", "height_param", "param_stages", "size_stages", "downsample", "atlas_stages", "area"})
     if unknown:
         raise ValueError(f"render_dim: unknown key(s) {unknown} (allowed: width_param, height_param, "
-                         f"param_stages, size_stages, downsample, atlas_stages)")
+                         f"param_stages, size_stages, downsample, atlas_stages, area)")
     atlas = rd.get("atlas_stages", [])
     ds = rd.get("downsample")
+    area = rd.get("area")
     wp, hp = rd.get("width_param"), rd.get("height_param")
     param_stages, size_stages = rd.get("param_stages", []), rd.get("size_stages", [])
-    if not (wp or hp or param_stages or size_stages or ds or atlas):
-        raise ValueError("render_dim: declare param_stages (with width_param and height_param), size_stages, atlas_stages and/or downsample")
+    if not (wp or hp or param_stages or size_stages or ds or atlas or area):
+        raise ValueError("render_dim: declare param_stages (with width_param and height_param), size_stages, atlas_stages, downsample and/or area")
     if bool(wp) != bool(hp):
         raise ValueError("render_dim: width_param and height_param go together (one `unpack` feeds both)")
     if bool(wp) != bool(param_stages):
@@ -1626,6 +1637,23 @@ def build_render_dim(rd, chain_id_to_obj, primary_obj_id, params, pix_chain, pri
                                  f"{sorted(chain_id_to_obj)}, or 'primary')")
         return out
 
+    if area is not None:
+        need = {"texels", "width_param", "height_param", "param_stages", "stages"}
+        if not isinstance(area, dict) or set(area) != need:
+            raise ValueError(f"render_dim area: a dict with exactly the keys {sorted(need)}, not {area!r}")
+        if not isinstance(area["texels"], int) or isinstance(area["texels"], bool) or area["texels"] < 256:
+            raise ValueError(f"render_dim area: texels must be an integer >= 256, not {area['texels']!r}")
+        if area["width_param"] == area["height_param"]:
+            raise ValueError("render_dim area: width_param and height_param must differ")
+        for nm in (area["width_param"], area["height_param"]):
+            if nm not in declared or declared[nm].get("type") != "internal":
+                raise ValueError(f"render_dim area: {nm!r} must be declared in params with type 'internal'")
+        for ref in area["stages"]:
+            if ref not in chain_nodes or "@adapt 0" not in chain_nodes[ref].get("pix_attrs", ""):
+                raise ValueError(f"render_dim area: node {ref!r} must be a pix_chain node with '@adapt 0' in pix_attrs")
+        area_dim = nodes(area["stages"], "area['stages']")
+        area_par = nodes(area["param_stages"], "area['param_stages']")
+
     if isinstance(param_stages, dict):
         # per-Param targets (2026-10-30): width goes only to the stages that declare Param width, height likewise
         if set(param_stages) != {"width", "height"}:
@@ -1659,7 +1687,7 @@ def build_render_dim(rd, chain_id_to_obj, primary_obj_id, params, pix_chain, pri
     lines = [line(5, 0, 6, 0)]
     for o in s_objs:
         lines.append(line(0, 0, o, 0))                       # r dim -> the pix: its output follows the render size
-    if wp or ds or atlas:
+    if wp or ds or atlas or area:
         boxes += [box(1, "route dim", 1, 2, [530.0, 320.0, 60.0, 22.0]),
                   box(2, "unpack i i", 1, 2, [530.0, 350.0, 60.0, 22.0], ["int", "int"])]
         lines += [line(0, 0, 1, 0), line(1, 0, 2, 0)]
@@ -1669,6 +1697,21 @@ def build_render_dim(rd, chain_id_to_obj, primary_obj_id, params, pix_chain, pri
         lines += [line(2, 0, 3, 0), line(2, 1, 4, 0)]
         lines += [line(3, 0, o, 0) for o in pw_objs]
         lines += [line(4, 0, o, 0) for o in ph_objs]
+    if area:
+        n = area["texels"]
+        # unpack fires H first (cold inlets of both exprs), then W: grid_h's box sits to the right of grid_w's so it
+        # computes first and lands in pack's cold inlet before grid_w fires pack.
+        boxes += [box(30, f"expr int(sqrt({n}. * $i1 / $i2) + 0.5)", 2, 1, [830.0, 620.0, 220.0, 22.0]),
+                  box(31, f"expr int(sqrt({n}. * $i2 / $i1) + 0.5)", 2, 1, [1060.0, 620.0, 220.0, 22.0]),
+                  box(32, f"prepend param {area['width_param']}", 1, 1, [830.0, 650.0, 140.0, 22.0]),
+                  box(33, f"prepend param {area['height_param']}", 1, 1, [1060.0, 650.0, 140.0, 22.0]),
+                  box(34, "pack 0 0", 2, 1, [830.0, 680.0, 60.0, 22.0]),
+                  box(35, "prepend dim", 1, 1, [830.0, 710.0, 80.0, 22.0])]
+        lines += [line(2, 1, 30, 1), line(2, 1, 31, 1), line(2, 0, 30, 0), line(2, 0, 31, 0),
+                  line(31, 0, 33, 0), line(31, 0, 34, 1), line(30, 0, 32, 0), line(30, 0, 34, 0),
+                  line(34, 0, 35, 0)]
+        lines += [line(32, 0, o, 0) for o in area_par] + [line(33, 0, o, 0) for o in area_par]
+        lines += [line(35, 0, o, 0) for o in area_dim]
     if atlas:
         # atlas_stages (2026-11-10, f_vf_erode): a state atlas is the render size with two planes stacked vertically, W x 2H.
         # unpack fires H (right) first: expr 2H lands in pack's cold right inlet, then W fires pack once.

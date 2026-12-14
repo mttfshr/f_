@@ -1,12 +1,14 @@
 // codebox_pass.gen -- f_gs: the seed stage in front of the substeps. Holds last frame's state, reseeds it, or
-// stamps drop patches into it. 256x256 float32. Mirror: tests/modules/gs/gs_mirror.pass_stage() (patch positions
+// stamps drop patches into it. float32, grid_w x grid_h. Mirror: tests/modules/gs/gs_mirror.pass_stage() (patch positions
 // come from a hash that the mirror does not reproduce).
 // Arithmetic hash: "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT; see package/licenses/hash-without-sine-MIT.txt
 //
 // Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v).
 // Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed field; else drop_gate = 1 and inside a
 // drop patch -> (0.5, 0.25); else the state.
-// Seed field: background (0, 1), 20 patches of 10x10 texels at (0.5, 0.25), 0.01 noise on u. Drop: 4 patches.
+// Seed field: background (0, 1), one 10x10 patch at (0.5, 0.25) placed at random in each cell of about 57x57 texels
+// (20 patches per 256x256 texels, the spike's density), 0.01 noise on u. One hash pair per texel, whatever the size.
+// Drop: 4 patches, anywhere.
 // `salt` moves the seed patches, `drop_salt` the drop patches; the patcher counts them up.
 hash2(a, b) {
     ha = fract(a * 0.1031);
@@ -23,23 +25,30 @@ Param reseed(0);
 Param salt(0);
 Param drop_gate(0);
 Param drop_salt(0);
+Param grid_w(640);
+Param grid_h(360);
 
-ix = floor(norm.x * 256);
-iy = floor(norm.y * 256);
+ix = floor(norm.x * grid_w);
+iy = floor(norm.y * grid_h);
 
-in_seed = 0;
+// seed: cells that divide the grid exactly, so the field has no seam
+ncx = max(floor(grid_w / 57.24 + 0.5), 1);
+ncy = max(floor(grid_h / 57.24 + 0.5), 1);
+cw = grid_w / ncx;
+ch = grid_h / ncy;
+gx = floor((ix + 0.5) / cw);
+gy = floor((iy + 0.5) / ch);
+ox = floor(gx * cw) + floor(hash2(gx * 3 + gy * 71 + 1, salt * 7 + 11) * max(floor(cw) - 10, 1));
+oy = floor(gy * ch) + floor(hash2(gx * 5 + gy * 89 + 2, salt * 13 + 29) * max(floor(ch) - 10, 1));
+in_seed = (ix >= ox) && (ix < ox + 10) && (iy >= oy) && (iy < oy + 10);
+
 in_drop = 0;
 cx = 0;
 cy = 0;
-for (i = 0; i < 20; i += 1) {
-    cx = floor(hash2(i * 3 + 1, salt * 7 + 11) * 256);
-    cy = floor(hash2(i * 5 + 2, salt * 13 + 29) * 256);
-    in_seed = max(in_seed, (mod(ix - cx + 256, 256) < 10) * (mod(iy - cy + 256, 256) < 10));
-}
 for (i = 0; i < 4; i += 1) {
-    cx = floor(hash2(i * 3 + 101, drop_salt * 7 + 41) * 256);
-    cy = floor(hash2(i * 5 + 103, drop_salt * 13 + 59) * 256);
-    in_drop = max(in_drop, (mod(ix - cx + 256, 256) < 10) * (mod(iy - cy + 256, 256) < 10));
+    cx = floor(hash2(i * 3 + 101, drop_salt * 7 + 41) * grid_w);
+    cy = floor(hash2(i * 5 + 103, drop_salt * 13 + 59) * grid_h);
+    in_drop = max(in_drop, (mod(ix - cx + grid_w, grid_w) < 10) * (mod(iy - cy + grid_h, grid_h) < 10));
 }
 
 grain = 0.01 * hash2(ix + salt * 61, iy + salt * 17);

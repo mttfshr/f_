@@ -179,6 +179,13 @@ def test_US1_reset_is_background_plus_twenty_patches():
     _check_true("a patch wraps both edges", bool(corner[1, 2] and corner[31, 29] and int(corner.sum()) == 100))
 
 
+def test_US1_grid_follows_the_frame_shape():
+    for w, h, want in ((1920, 1080, (640, 360)), (1080, 1920, (360, 640)), (640, 640, (480, 480)), (3840, 1080, (905, 255))):
+        gw, gh = gs.grid_size(w, h)
+        _check_true(f"{w}x{h} -> {want}", (gw, gh) == want)
+        check(f"{w}x{h}: texel aspect", abs((w / gw) / (h / gh) - 1.0), 0.005)
+
+
 # ------------------------------------------------------------------ encodes (closed forms)
 
 def test_US1_look_encode():
