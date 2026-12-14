@@ -4,6 +4,7 @@ test_formula.py -- the typed-formula translator (package/javascript/f_bitfield_f
 Ground truth: JavaScript's own integer operators. The emitted helper functions are run as emitted.
 Also: the codebox copy the package ships is the module's codebox, byte for byte.
 """
+import ast
 import json
 import shutil
 import subprocess
@@ -28,6 +29,16 @@ def test_translator_matches_integer_math():
     r = json.loads(subprocess.run(["node", str(SCRIPT), "check"], capture_output=True, text=True, check=True).stdout)
     check(f"wrong results out of {r['total']}", r["wrong"], 0)
     check("bad inputs accepted", r["accepted_bad"], 0)
+
+
+def test_every_example_translates():
+    if not shutil.which("node"):
+        skip("node not installed")
+    src = (REPO / "src" / "f_bitfield" / "definition.py").read_text()
+    examples = ast.literal_eval(src.split("EXAMPLES = ", 1)[1].split("\n]", 1)[0] + "\n]")
+    failed = [e for e in examples
+              if subprocess.run(["node", str(SCRIPT), "code", e], capture_output=True).returncode != 0]
+    check(f"examples that do not translate, of {len(examples)} {failed}", len(failed), 0)
 
 
 def test_typed_codebox_keeps_the_display_controls():

@@ -63,7 +63,10 @@ param bypass).
 
 ## Phase 4: library conventions and close
 
-- [ ] T020 [P] `docs/f-reference/f_bitfield.md`, its line in `docs/INDEX.md`, module inventory row.
+- [x] T020 [P] `docs/f-reference/f_bitfield.md`, its line in `docs/INDEX.md`, module inventory row.
+      (No `INDEX.md` line: module reference docs are not listed there one by one.)
+- [ ] T031 Examples menu (16 of ours, Claude's pick at Matt's request, 2026-12-13): built; Matt has not
+      tried it in Max.
 - [ ] T021 `package/help/f_bitfield.maxhelp` (f-helpfile skill).
 - [ ] T022 Run the module-preflight checklist; update the idea note header, gates row and HANDOFF.
 

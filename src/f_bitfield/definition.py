@@ -31,6 +31,26 @@ from pathlib import Path
 
 _HERE = Path(__file__).parent
 
+# The examples menu (ours; docs/f-reference/f_bitfield.md says what each does). Typed-formula syntax.
+EXAMPLES = [
+    "( x ^ y ) + f",
+    "( x & y ) * 4 + f",
+    "( x + y ^ x - y ) + f",
+    "( x ^ y ) * 5 + f",
+    "( x ^ x >> 1 ) + ( y ^ y >> 1 ) + f",
+    "( x + y & x - y ) * 3 + f",
+    "( ( x + f ) ^ y ) % 17 * 15",
+    "( x * y + f * 64 ) >> 5",
+    "( x * x + y * y >> 4 ) - f * 4",
+    "( x * x + y * y ) % 251 + f",
+    "( x * y ) % 31 * 8 + f",
+    "( x % 32 ) * ( y % 32 ) + f",
+    "( x >> 3 ) * ( y >> 3 ) * 9 + f",
+    "( ( x & y + f ) == 0 ) * 255",
+    "( x * x + y * y + f * 64 >> 6 & 1 ) * 255",
+    "( t % 255 ^ t % 257 ) + f",
+]
+
 patcher = {
     "name":        "f_bitfield",
     "prefix":      "bitfield",
@@ -146,13 +166,22 @@ patcher["raw_boxes"] += [
          fontsize=9.0, text="x y t f, then return", presentation=1, presentation_rect=[6.0, 63.0, 180.0, 17.0]),
     _obj(33, "pattr formula_store", 1, 3, [900.0, 500.0, 120.0, 22.0]),
     _obj(37, "prepend menu", 1, 1, [1060.0, 400.0, 80.0, 22.0]),
+    # a plain umenu, not a parameter: a preset stores the text it loads, not the menu
+    _box(39, "umenu", [1060.0, 340.0, 86.0, 17.0], numinlets=1, numoutlets=3, outlettype=["int", "", ""],
+         items=" , ".join(["examples"] + EXAMPLES).split(" "), fontname="Ableton Sans Light", fontsize=9.0,
+         presentation=1, presentation_rect=[96.0, 21.0, 86.0, 17.0],
+         hint="Ready-made formulas: pick one to run it and see how it is written",
+         annotation="Ready-made formulas: pick one to run it and see how it is written"),
+    _obj(40, "prepend example", 1, 1, [1060.0, 370.0, 100.0, 22.0]),
     _obj(38, "prepend stored", 1, 1, [1040.0, 500.0, 90.0, 22.0]),
 ]
-patcher["raw_boxes"][-3]["box"]["varname"] = "formula_store"
+[b for b in patcher["raw_boxes"] if b["box"]["id"] == "obj-raw-33"][0]["box"]["varname"] = "formula_store"
 _BYPASS_PRE = f"obj-{20 + 3 * len(_UI) + 1}"
 
 patcher["raw_lines"] = [
     _line(31, 0, _JS, 0),                  # textedit -> js ("text ...")
+    _line(39, 1, 40, 0),                   # examples menu -> js
+    _line(40, 0, _JS, 0),
     _line(_JS, 0, _PIX, 0),                # gen, then the controls
     _line(_JS, 1, 32, 0),                  # status line
     _line(_JS, 2, 33, 0),                  # store the accepted text
@@ -190,7 +219,7 @@ def _at(x, y, w, h):
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "formula_sel.ctl": _at(8, 22, 174, 15),
+    "formula_sel.ctl": _at(8, 22, 84, 15),
     "formula_sel.label": {"presentation": 0},
     "num_a.label": _at(10, 82, 50, 18), "num_a.ctl": _at(21, 100, 27, 43),
     "cells.label": _at(70, 82, 50, 18), "cells.ctl": _at(81, 100, 27, 43),

@@ -76,6 +76,8 @@ modulus, threshold, bit plane, color, texture offset) applies to it as to a menu
 - **Given** a typed formula showing, **when** a menu entry is chosen, **then** the built-in one returns.
 
 - **FR-015** Loading a formula keeps the current control values.
+- **FR-017** A menu of example formulas of our own loads each into the text box. It is not stored in
+  presets; the text it loads is. (Added 2026-12-13, Matt.)
 - **FR-016** Generated files do not pile up without limit, and work from an installed package.
 
 ## Formulas (ours; D2)

@@ -228,6 +228,12 @@ function text() {
     var src = words(arrayfromargs(arguments));
     if (src.length) show(src);
 }
+function example() {
+    var src = words(arrayfromargs(arguments));
+    if (!src.length || src === "examples") return;
+    outlet.apply(this, [3, "set"].concat(atoms(src)));
+    show(src);
+}
 function menu() { later(NONE); }
 function stored() {
     var list = arrayfromargs(arguments), src;
