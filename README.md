@@ -34,7 +34,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
-| `f_bitfield` | ⚠ Unverified. Small integer formulas per cell (bytebeat idea): XOR, blocks, counters; not seen in Max |
+| `f_bitfield` | ⚠ Unfinished. Integer formulas per cell (bytebeat idea), from a menu or typed; no helpfile yet |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |

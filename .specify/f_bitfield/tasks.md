@@ -81,9 +81,10 @@ f_a_purr, f_util_vary_row, f_wavetable, f_particles, f_search). The module contr
       coming back is checked live.)
 - [x] T027 [US4] Definition: text box, error line, script, control re-send after a load; rebuild;
       contract tests.
-- [ ] T028 [US4] Store the typed text in `pattrstorage` through the module's `autopattr` (text box with a
-      scripting name, or a `pattr` bound to it); check that a recall also reloads the formula. (Built with `[pattr formula_store]`; not checked live.)
-- [ ] T029 [US4] Matt types in the built module, saves and recalls a preset (manual).
+- [x] T028 [US4] Store the typed text in `pattrstorage` through the module's `autopattr` (text box with a
+      scripting name, or a `pattr` bound to it); check that a recall also reloads the formula. (Built with `[pattr formula_store]`; recall works, Matt 2026-12-13.)
+- [x] T029 [US4] Matt types in the built module, saves and recalls a preset (manual).
+      2026-12-13: typing runs, the dials keep their values, and recall works after the tagged-list fix.
 - [ ] T030 [US4] Add typing to the helpfile and reference doc; sources for the translator.
 
 ## Dependencies

@@ -234,7 +234,6 @@ function stored() {
     if (list[0] !== "formula") return;
     src = words(list.slice(1)) || NONE;
     if (src !== current) {
-        post("f_bitfield: stored formula " + src + "\n");
         if (src !== NONE) outlet.apply(this, [3, "set"].concat(atoms(src)));
     }
     later(src);

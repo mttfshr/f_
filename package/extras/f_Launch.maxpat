@@ -119,7 +119,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Small integer formulas per cell (bytebeat idea): XOR, blocks, counters; not seen in Max",
+									"text": "⚠ Unfinished. Integer formulas per cell (bytebeat idea), from a menu or typed; no helpfile yet",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

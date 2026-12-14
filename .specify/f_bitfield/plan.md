@@ -1,6 +1,6 @@
 # Plan: f_bitfield
 
-_Created 2026-12-13 (Claude, offline). Spec: `spec.md`. Phase 1 loads in Max (Matt); Phase 5 (typing) built next, not yet tried there._
+_Created 2026-12-13 (Claude, offline). Spec: `spec.md`. Phase 1 loads in Max (Matt); Phase 5 (typing) built and working there (Matt)._
 
 ## Summary
 
