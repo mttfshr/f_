@@ -1636,3 +1636,9 @@ f_vf_immiscible (2026-10-28, closed out): DONE. Phase 3 committed (`11c4d6c`: re
 
 - **Done:** `plan.md` rewritten, START HERE shortened, gates `G-cores-next` and `P-cores-particles` removed (answered), stale rows and demo notes fixed.
 - **Not verified:** items carried over under "Owed to Matt" and "Known failures"; per-module tasks files were counted, not audited.
+
+## 2026-12-14: f_gs Phase 1, built offline
+
+- **Done (Claude):** patcher with solver and look outlet, `bench_gs.py`, `bench_gs_module.py`, menu, launcher, README rows.
+- **Checks:** `test_launch` 10/10; no `f_gs` finding in contracts or layout. Benches later run and passed (T015); `test_gates.py` not run.
+- **Seen, not `f_gs`'s:** `test_layout` overlaps in `f_cgl`, `f_engrave`, `f_nematic` (not in the known list); `test_generate_menu` still looks for "Tensor Fields".
