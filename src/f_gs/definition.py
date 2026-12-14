@@ -23,7 +23,8 @@ Panel layout is PROVISIONAL: T016 is Matt's first look.
 """
 
 # Grid budget: the solver grid has about this many texels and the frame's aspect ratio (640 x 360 at 16:9).
-# PROVISIONAL until bench_gs_cost.py is run. The initial @dim and the grid_w / grid_h Param defaults match it.
+# bench_gs_cost.py 2026-12-14: substep cost is only an upper bound, about the same at 341x192 and 640x360
+# (16 substeps <= 4.2 ms), and <= 4.8 ms at 960x540. The frame total is not resolved. The initial @dim and the grid_w / grid_h Param defaults match it.
 TEXELS = 230400
 _STATE = "@adapt 0 @dim 640 360 @type float32"
 STEPS = [f"s{i:02d}" for i in range(1, 17)]

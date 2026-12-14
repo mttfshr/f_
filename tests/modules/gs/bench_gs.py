@@ -152,7 +152,9 @@ def test_non_square_grid():
     check("drop changes 1 to 400 texels", float(not 0 < changed.sum() <= 400), 0.0)
     for ow, oh in ((1920, 1080), (w, h)):
         got = gpu("enc", [BANG, st], dim=(ow, oh), **size)
-        check(f"encode at {ow}x{oh}: max error", mx(got, gs.look_encode(st, oh, ow)), 1e-5)
+        # float32 `norm * grid_w` carries an error proportional to the grid width, so the bilinear weights do too:
+        # 2.05e-5 at 640 wide (2026-12-14), against 5.7e-6 at 256. 1e-4 is about 1/40 of an 8-bit step.
+        check(f"encode at {ow}x{oh}: max error", mx(got, gs.look_encode(st, oh, ow)), 1e-4)
 
 
 if __name__ == "__main__":

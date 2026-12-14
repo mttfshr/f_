@@ -45,5 +45,15 @@ def test_cost_by_grid():
         note(f"{w}x{h}: substep{a} {step:.3f}, seed{b} {seed:.3f}, encode to 1080p{c} {enc:.3f}; frame (ms)", f"{total:.2f}")
 
 
+def test_substep_cost_per_texel():
+    """The module's grids are too small to load the GPU, so their figures above are only bounds. Large grids can be
+    GPU-bound; their cost per texel, scaled down to the module's grid, is an estimate (not a bound)."""
+    for w, h in ((1920, 1080), (2560, 1440), (3840, 2160)):
+        st = gs.seed_field(h, w, gs.positions(200, [w, h], 1), 1)
+        step, a = cost("step", [st], {"regime": 0.0, "cell_h": 3.0, "step_rate": 1.0,
+                                      "grid_w": float(w), "grid_h": float(h)}, chain=8)
+        note(f"{w}x{h}: substep{a} {step:.3f} ms; per Mtexel", f"{step / (w * h / 1e6):.3f}")
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

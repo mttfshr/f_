@@ -11,7 +11,7 @@ A generator: Gray-Scott at 256 x 256 float32, 16 forward Euler substeps per fram
 
 ## Change 2026-12-14: the grid follows the frame
 
-Matt asked for arbitrary aspect ratios, and for more than 341 x 192. Where this plan says 256 x 256 or a literal 256, read: a grid of about `TEXELS` texels with the frame's aspect (`render_dim` key `area`; 640 x 360 at 16:9 with `TEXELS` = 230400, **provisional until `bench_gs_cost.py` runs**). `hold`, `pass` and the 16 steps are resized by `prepend dim`; `pass`, the steps and `enc` get `grid_w`, `grid_h`. Seeding is one patch per cell of about 57 x 57 texels, the spike's density, at one hash pair per texel. More texels means more pattern on screen, not a sharper copy of the same one. Whether a size change mid-run keeps the state is not known (inferred: the seed stage resamples it). `encg` (T025) takes the same Params.
+Matt asked for arbitrary aspect ratios, and for more than 341 x 192. Where this plan says 256 x 256 or a literal 256, read: a grid of about `TEXELS` texels with the frame's aspect (`render_dim` key `area`; 640 x 360 at 16:9 with `TEXELS` = 230400, kept after `bench_gs_cost.py` (T018): the cost bench gives only upper bounds, so 5 ms is not confirmed). `hold`, `pass` and the 16 steps are resized by `prepend dim`; `pass`, the steps and `enc` get `grid_w`, `grid_h`. Seeding is one patch per cell of about 57 x 57 texels, the spike's density, at one hash pair per texel. More texels means more pattern on screen, not a sharper copy of the same one. Whether a size change mid-run keeps the state is not known (inferred: the seed stage resamples it). `encg` (T025) takes the same Params.
 
 ## Stage chain
 

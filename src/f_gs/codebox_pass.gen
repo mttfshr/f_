@@ -38,8 +38,8 @@ cw = grid_w / ncx;
 ch = grid_h / ncy;
 gx = floor((ix + 0.5) / cw);
 gy = floor((iy + 0.5) / ch);
-ox = floor(gx * cw) + floor(hash2(gx * 3 + gy * 71 + 1, salt * 7 + 11) * max(floor(cw) - 10, 1));
-oy = floor(gy * ch) + floor(hash2(gx * 5 + gy * 89 + 2, salt * 13 + 29) * max(floor(ch) - 10, 1));
+ox = ceil(gx * cw - 0.5) + floor(hash2(gx * 3 + gy * 71 + 1, salt * 7 + 11) * max(floor(cw) - 10, 1));
+oy = ceil(gy * ch - 0.5) + floor(hash2(gx * 5 + gy * 89 + 2, salt * 13 + 29) * max(floor(ch) - 10, 1));
 in_seed = (ix >= ox) && (ix < ox + 10) && (iy >= oy) && (iy < oy + 10);
 
 in_drop = 0;
