@@ -5,14 +5,13 @@ need Matt's go and Max open with `tests/bench/bench.maxpat`.
 
 ## Phase 0: codebox and numbers (blocking)
 
-- [ ] T001 Verification tiers: math mirror, bench correctness and bench cost all apply; record here
-      anything skipped.
-- [ ] T002 Write `src/f_bitfield/codebox_bitfield.gen` from the scratch code: six formulas, one
+- [x] T001 Verification tiers: math mirror, bench correctness and bench cost all apply; nothing skipped.
+- [x] T002 Write `src/f_bitfield/codebox_bitfield.gen` from the scratch code: six formulas, one
       `bits8` call, `num_a`, `bit_mask`, square cells from `width`/`height`, `time_step`, modulus,
       threshold, bit plane, color, `bypass_gate`, one outlet.
-- [ ] T003 Mirror `tests/modules/bitfield/test_bitfield.py`, float32, against a pure-integer reference
+- [x] T003 Mirror `tests/modules/bitfield/test_bitfield.py`, float32, against a pure-integer reference
       for every formula at starting and random numbers, with time, modulus, threshold, bit plane,
-      color; a mutation check.
+      color; a mutation check. 2026-12-13, offline (Claude): 5/5 pass.
 - [ ] T004 `tests/modules/bitfield/bench_bitfield.py`: compiles clean (not a black frame), GPU equals
       mirror for all six, bypass black.
 - [ ] T005 Bench large values: cells 512, `time_step` near 1048575, shift 16.
@@ -20,7 +19,8 @@ need Matt's go and Max open with `tests/bench/bench.maxpat`.
 - [ ] T007 [US2] Bench 256x256 and 640x360: same cells, same values, square cells.
 - [ ] T008 Bench cost at 1080p against the 2 ms budget; record the number here.
 
-**Checkpoint**: T003 to T008 pass.
+**Checkpoint**: T003 to T008 pass. The bench file and its `benchdeps.py` entry are written (T004 to
+T008); not run.
 
 ## Phase 1: the module (US1, US2)
 
