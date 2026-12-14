@@ -177,7 +177,7 @@ there, then the chapter-specific files for depth.
 - **[f_swift.md](f_swift.md)** ⚪ — Swift-Hohenberg generator for stripes, hexagons and localized patches, maybe a mode of f_ks. Not built.
 - **[f_excitable.md](f_excitable.md)** ⚪ — Excitable-media generator (FitzHugh-Nagumo, Barkley) with a stimulus inlet; overlaps f_cgl and f_wc. Not built.
 - **[f_turing.md](f_turing.md)** ⚪ — Turing kinetics menu (Brusselator, Gierer-Meinhardt, Schnakenberg), probably on the f_gs stepper. Not built.
-- **[f_rd_stepper_spike.md](f_rd_stepper_spike.md)** 🔵 — Spike: a real-space explicit PDE stepper in a pix chain at 256 squared. NumPy tier passed for Gray-Scott; Max cost not measured.
+- **[f_rd_stepper_spike.md](f_rd_stepper_spike.md)** 🔵 — Spike: a real-space explicit PDE stepper in a pix chain at 256 squared. NumPy and Max cost tiers passed for Gray-Scott; no live look yet.
 - **[field_object_bridge.md](field_object_bridge.md)** ⚪ — Field view versus object view, organized by the bridge between them. Reading emergent objects is now f_singularities; objects-to-field and later sections are stubs.
 - **[f_defects_spike.md](f_defects_spike.md)** ⚫ — Spike: a winding-number readout beats thresholding amplitude in busy fields. Answered; became f_singularities, which is built and stable.
 - **[f_peaks_spike.md](f_peaks_spike.md)** ⏸ — Spike on reading local maxima and minima as objects: cheap detectors failed on f_vf_ch droplets. Parked by Matt (P-cores-sibling-reader).

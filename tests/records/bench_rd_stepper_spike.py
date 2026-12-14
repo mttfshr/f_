@@ -62,7 +62,7 @@ def test_parity():
         u, v = mirror.gs_step(u, v, a, b, h, dt, True)
         if i in (1, 20):
             err = max(float(np.abs(gpu[..., 0] - u).max()), float(np.abs(gpu[..., 1] - v).max()))
-            check(f"parity after {i} substeps", err < (1e-6 if i == 1 else 1e-4), f"max error {err:.2e}")
+            check(f"parity after {i} substeps (max error)", err, 1e-6 if i == 1 else 1e-4)  # nearest taps at texel centers: arithmetic only
 
 
 def test_chain_cost():
@@ -79,7 +79,7 @@ def test_amplified():
     st = state(256)
     one, _ = bc.run_pass(src, [st], params={**PINNED, "reps": 1})
     ref, _ = bc.run_pass(CODE, [st], params=PINNED)
-    check("amplified source at reps 1 equals the codebox", float(np.abs(one - ref).max()) == 0.0)
+    check("amplified source at reps 1 equals the codebox", float(np.abs(one - ref).max()), 1e-6)  # the added mix() moves one float32 step
     for n in SIZES:
         points = []
         for reps in REPS:

@@ -2,7 +2,7 @@
 theme: simulation
 status: research
 checked: 2026-12-14
-summary: Spike: a real-space explicit PDE stepper in a pix chain at 256 squared. NumPy tier passed for Gray-Scott; Max cost not measured.
+summary: Spike: a real-space explicit PDE stepper in a pix chain at 256 squared. NumPy and Max cost tiers passed for Gray-Scott; no live look yet.
 axes: emergent, matter, field
 ---
 
@@ -10,7 +10,7 @@ axes: emergent, matter, field
 
 _History: 🔵 spike plan, not run. Captured 2026-11-28 (Claude offline, docs only). It gates `f_gs`,
 `f_excitable`, `f_turing` and (loosely) `f_perona`. Numbers below are **derived** from VisualPDE preset
-constants, not measured. Tier 1 (NumPy) run 2026-12-14, see "Tier 1 result"; no Max bench taken._
+constants, not measured. Tiers 1 (NumPy) and 2 (Max bench) run 2026-12-14, see below._
 
 ## The question
 
@@ -70,11 +70,21 @@ gives smaller features and allows a larger `dt`. "Substeps" is model time divide
 - **Stop rule:** not decided. It is a cost rule and cost per substep needs the tier 2 bench. To pass, a
   substep must cost under about 0.5 ms at 8 per frame, or 0.25 ms at 16.
 
-## Tier 2 (written 2026-12-14, Claude offline; NOT run)
+## Tier 2 (run 2026-12-14, Claude, Max 9.2.0, Matt's go)
 
 Codebox `tests/records/codebox_rd_stepper.gen` (one substep, state in RG, periodic) and bench
 `tests/records/bench_rd_stepper_spike.py`: GPU against NumPy parity, cost of 8 chained substeps at 256, 512
 and 1024, and an amplified per-stencil slope. No live-look patch: the codebox has no seed or feedback wiring.
+
+- **Parity:** GPU against NumPy, max error 6e-8 after 1 substep and 1.8e-7 after 20
+  (`tests/logs/20261214-071309-bench.log`).
+- **Cost per substep, chain of 8, all upper bounds** (never GPU bound): 0.21 ms at 256², 0.21 to 0.27 ms
+  at 512², 0.38 ms at 1024² (that log and `20261214-071252-bench.log`).
+- **Stop rule: passed at 256².** 8 substeps are at most 1.7 ms. 16 are at most about 3.4 ms (inferred:
+  twice the chain of 8), inside 4 ms and the 5 ms heavy-solver target. A module's seed and display passes
+  are not included.
+- **Amplified slope: not measured.** Its equality check failed by 6e-8 against a zero tolerance, which
+  stopped the test; the tolerance is now 1e-6 and it was not rerun.
 
 ## Reuse to check before writing anything
 
