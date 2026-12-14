@@ -2,7 +2,7 @@
 bench_gs.py -- f_gs Phase 1 (tasks.md T014): the step, pass and encode codeboxes under src/f_gs/ on the GPU
 through the codebox bench, against gs_mirror.py. The 20-substep chain is host-sequenced (one job per substep).
 
-WRITTEN OFFLINE 2026-12-14 (Claude); NOT YET RUN. Tolerances are starting values: 1e-6 for one substep and 1e-4
+Written 2026-12-14 (Claude); first run the same day. Tolerances are starting values: 1e-6 for one substep and 1e-4
 for 20 (the stepper spike measured 6e-8 and 1.8e-7), 1e-5 for the encode.
 
 The pass stage's patch positions come from a hash the mirror does not reproduce, so its seed and drop rows are
@@ -97,7 +97,8 @@ def test_pass_stage():
     a = gpu("pass", [BANG, dead], dim=(N, N))
     _check_seed_field("heal", a)
     st = grown(50)
-    check("state held", mx(gpu("pass", [BANG, st], dim=(N, N))[..., :2], st[..., :2]), 0.0)
+    # not 0: the GPU flushes denormals (u far from a patch is about 1e-38) to 0 (observed 1.2e-38, 2026-12-14)
+    check("state held", mx(gpu("pass", [BANG, st], dim=(N, N))[..., :2], st[..., :2]), 1e-30)
     _check_seed_field("reseed", gpu("pass", [BANG, st], dim=(N, N), reseed=1.0))
     b = gpu("pass", [BANG, dead], dim=(N, N), salt=1.0)
     check("a new salt moves the patches", float(mx(a[..., 0], b[..., 0]) < 0.4), 0.0)
@@ -110,7 +111,7 @@ def test_pass_stage():
     masks = []
     for salt in (1.0, 2.0):
         out = gpu("pass", [BANG, st], dim=(N, N), drop_gate=1.0, drop_salt=salt)
-        changed = (np.abs(out[..., :2] - st[..., :2]).max(axis=-1) > 0)
+        changed = (np.abs(out[..., :2] - st[..., :2]).max(axis=-1) > 1e-30)      # above the denormal flush
         note(f"drop salt {salt:g}: changed texels (4 squares = 400)", int(changed.sum()))
         check("drop changes 1 to 400 texels", float(not 0 < changed.sum() <= 400), 0.0)
         check("dropped texels are (0.5, 0.25)", mx(out[changed][:, :2], np.array([0.5, 0.25], F32)), 0.0)
