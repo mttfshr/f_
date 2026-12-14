@@ -8,6 +8,8 @@ axes: emergent, matter, field
 
 # f_gs — Gray-Scott generator (working name)
 
+_Spec drafted 2026-12-14: `.specify/f_gs/spec.md`._
+
 _History: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
 Equations and parameters are **observed** in VisualPDE's `sim/scripts/RD/presets.js` (local clone
 `/Users/matt/Github/visual-pde`). Everything about how it would run in Max is **inferred**: nothing
