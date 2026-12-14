@@ -1,7 +1,7 @@
 # Spec: f_gs
 
 _Created: 2026-12-14_
-_Status: Draft (Claude, offline; Matt asked for it in chat, 2026-12-14). No decision below is confirmed. Nothing is built._
+_Status: Draft (Claude, offline; Matt asked for it in chat, 2026-12-14). Matt accepted D1 to D10 as recommended (in chat, 2026-12-14, "Yes, accept all"). Nothing is built._
 _Origin: `ideas/f_gs.md`. Evidence: `ideas/f_rd_stepper_spike.md` (NumPy tier and Max cost tier, 2026-12-14)._
 
 A generator: the **Gray-Scott reaction-diffusion** system, two chemicals on a 256 x 256 grid, stepped
@@ -10,7 +10,7 @@ explicitly in real space. It grows gliders, worm mazes, spots and dividing spots
 loop and not a solver (`docs/vsynth-reference/module-inventory.md`, not re-verified). A grep of
 `docs/max-reference/jit_fx.md` for reaction, chemical and gray found nothing.
 
-## Decisions (all proposed, none confirmed)
+## Decisions (all confirmed by Matt 2026-12-14)
 
 Tags: **[spike]** observed in the stepper spike; **[inferred]** reasoning, nothing observed.
 
