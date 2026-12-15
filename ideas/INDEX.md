@@ -190,6 +190,7 @@ there, then the chapter-specific files for depth.
 - **[f_quasi.md](f_quasi.md)** 🟢 — Shepard-zoom quasicrystal generator with a gradient outlet, built as f_quasi and live-checked; the Relief and Slope-hue looks were not built.
 
 Many of these came from michaelerule/webgpgpu. Eight themes mined from michaelerule/webgpgpu by the omp run `webgpgpu-ideas-1` (drafts and report in `f_omp_runs/webgpgpu-ideas-1/`), each checked by a verifier against the shader files and the f_ inventory, none tried in Max. Working names are placeholders.
+- **[gap_area_module_ideas.md](gap_area_module_ideas.md)** ⚪ — Spitballed module ideas aimed at empty cells of the axis space, each graded by whether a chain of existing modules could do it. A holding note to expand and split later.
 
 ## Build process, architecture & conventions
 
