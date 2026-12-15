@@ -3,6 +3,8 @@
 _Last updated: 2026-06-09_
 _Original: 2026-05-31. Cross-references: `ideas/f_util_analysis.md`, `ideas/f_cymascope.md`_
 
+_Update 2026-12-15 (Matt): the Color / Tone modules (`f_blend`, `f_crossover`, `f_dynamics`, `f_tone_curve`) were built on purpose to address frustrations with Vsynth's color tooling; any line below saying color and compositing are not worth pursuing is a June 2026 view._
+
 ## Four genuine gaps
 
 ### Gap 1: Texture analysis → control signals ✅ Partially filled

@@ -33,7 +33,7 @@ The twelve axes (source, world-to-percept chain stage, state, coupling, dial typ
 - Temporal synthesis: the main fill. Solvers `f_ks`, `f_cgl`, `f_nematic`, `f_gs`, `f_wc`, `f_vf_fluid`, `f_vf_lbm`.
 - Non-rectilinear geometry and coordinate transforms: Space & Optics (inferred as well covered; one parked gap, `f_apollonian`).
 - Structured displacement field generators: the `f_vf_` family, the note's "interesting contribution".
-- Not a gap the note names, yet built: `f_blend`, `f_crossover`, `f_dynamics`, `f_tone_curve` (Color / Tone), so the library did not stay out of color and compositing.
+- Color and tone: `vsynth_gaps.md` says f_ stays out of compositing and color, but that is the June 2026 view. Matt (2026-12-15): the Color / Tone modules (`f_blend`, `f_crossover`, `f_dynamics`, `f_tone_curve`) were made on purpose to address frustrations with Vsynth's color tooling, so they are not duplicates of anything in Vsynth and the family is a deliberate part of the coverage.
 
 **Clusters (observations, from the axes placements):**
 - Emergent sources sit at the matter-and-dynamics and percept stages, self-sustaining, spectral or local.
@@ -64,7 +64,7 @@ The twelve axes (source, world-to-percept chain stage, state, coupling, dial typ
 **Coverage**
 1. Is any family thinner than you want it (section 3: Adapters, Audio, Print)?
 2. Should a producer-dependent module (vecfield, tensor) get a built-in test source, or is rendering nothing alone fine?
-3. The Color / Tone family exists despite `vsynth_gaps.md`. Is that the direction (you build what you need) or an overreach to pull back?
+3. Color / Tone answers frustrations with Vsynth's color tooling. Which of those frustrations are still open (`lut_curve_and_color_controls.md` notes there is no LUT curve and that `f_tone_curve` is a three-band lift)?
 
 **Territory**
 4. Which empty cell is worth visiting next: emergent at the medium stage (Liesegang and thin-film ideas in `phenomena_survey.md`), a derived `f_ks`, or an emergent source through a camera or medium?
