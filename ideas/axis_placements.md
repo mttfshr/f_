@@ -128,6 +128,7 @@ Each line is an empty (or nearly empty) cell, with any idea note or gate that al
 **Coupling**
 - **Spectral or global: 7**, five of them solvers. Image processors that work in the frequency domain are 2 (`f_convolve`, `f_phasemag`). The cross-synthesis drafts (`f_vocoder`, `f_freqshift`; `G-cross-synth`) would add to that.
 - **Frame memory with global coupling: 0.** No temporal spectral processor.
+- **Self-sustaining with per-pixel (pointwise) coupling: 0.** All 10 self-sustaining modules couple to neighbors or the whole frame; none is a field of independent oscillators. Idea: the pendulum field (a double pendulum in each pixel, with an optional coupling dial) in `ideas/gap_area_module_ideas.md`.
 - **Light stage coupling:** 2 modules, both need a vecfield (`f_caustic`, `f_vf_prism`); a light module that works from a plain texture is 0 (`f_sparkle`, `f_lumia` are concepts).
 
 **Dial**
