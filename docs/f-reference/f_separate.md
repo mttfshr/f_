@@ -88,7 +88,7 @@ Per pixel, with `x` the source RGB and `K` the 3 x N matrix of active inks:
 ## Known issues / open
 
 - **Console lines.** `method get_filterset called on invalid object`, `method gettype called on invalid object` and `patcher doesn't understand "getattr"` print when this helpfile opens. They are not specific to this module: the first two also print from `f_poincare.maxhelp` (Matt, 2026-11-08). Cause unknown (`P-console` in `.specify/gates.md`).
-- **Menu category** (Color / Tone) was placed by Claude, provisional (`G-menu`).
+- **Menu category** is Print (it was Color / Tone, placed by Claude, before the 2026-12-11 menu rewrite; `G-menu`).
 - **Preliminary gates** in `tasks.md` (T004, T006, T007, T011) are Claude's recommendations, not yet Matt's decisions (`G-print-prelim`): the unconstrained solve then clamp is the one most likely to change if the gamut boundary looks wrong.
 
 ## Verification

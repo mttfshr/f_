@@ -162,4 +162,4 @@ The engine is the source of truth and keeps the table in a plain `pattr vary_tab
   lo/hi and mode/sign/group after a preset recall, two copies in one patch, strip and g dials
   back on a recall. Four groups are enough for now (Matt); how to use groups is not yet clear
   to Matt, so the helpfile and this doc should explain them better when revisited.
-- Menu: `Vary` under Routing / Mod (Matt: right, 2026-11-13).
+- Menu: `Vary` under Utility (it was under Routing / Mod when Matt confirmed the placement 2026-11-13; the 2026-12-11 menu rewrite renamed the category).
