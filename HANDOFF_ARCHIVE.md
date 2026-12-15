@@ -3,6 +3,13 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-14: f_gs finished and published; notebook cells
+
+- **f_gs:** benches pass, preflight 11 ok / 0 RED / 5 owed (benches), live looks by Matt (frame rate, map inlet, gradient outlet, helpfile).
+- **Notebook:** `f_convolve` reference doc; five cells checked in Pyodide, pushed (f_ `bdd1e368`, site `4ebef4d`); Matt: live site looks great.
+- **Not run:** `test_gates.py`.
+- **Seen, not fixed:** `test_layout` overlaps (`f_cgl`, `f_engrave`, `f_nematic`, `f_vf_erode`); `test_drift` (`f_search`); contracts (`f_a_decorrelate`, `f_a_purr`, `f_util_vary_row`, `f_wavetable`).
+
 ## 2026-12-14: f_gs Phase 0, the mirror
 
 - **Done (Claude, offline):** mirror, tests, `codebox_step.gen`, `codebox_pass.gen`; time-step sweep passed.
