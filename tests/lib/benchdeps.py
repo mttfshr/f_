@@ -46,7 +46,8 @@ RECORD = Path(os.environ.get("BENCH_GREEN") or ROOT / "tests" / ".state" / "benc
 _MACHINERY = ["tests/bench/bench.js", "tests/bench/bench.maxpat",
               "tests/bench/bench_default.genjit", "tests/bench/codeboxes/*.gen"]
 _MODULE_BENCH = ["tests/bench/bench_module.js", "tests/bench/bench_module.maxpat",
-                 "tests/bench/bench_module_empty.maxpat", "package/javascript/*.js"]
+                 "tests/bench/bench_module_empty.maxpat", "package/javascript/*.js",
+                 "tests/lib/harness.py"]   # caustic_runner-based cost benches reach benchclient but not harness
 _FLUID_CODEBOXES = ["src/f_vf_fluid/codebox_*.gen"]
 _CAUSTIC = ["src/f_caustic/codebox_*.gen", "package/code/f_caustic_sheets.jxs", "src/f_caustic/scatter_scene.py"]
 
@@ -121,6 +122,9 @@ DATA = {
     "bench_wc": _MACHINERY + ["src/f_wc/codebox_*.gen"],
     "bench_wc_look": _MODULE_BENCH + ["package/patchers/f_wc.maxpat", "src/f_wc/codebox_*.gen"],
     "bench_vf_lbm": _MACHINERY + ["src/f_vf_lbm/codebox_*.gen"],
+    "bench_vf_erode_cost": _MACHINERY + ["src/f_vf_erode/codebox_*.gen"],
+    "bench_boundmode_probes": _MACHINERY,
+    "bench_defects_spike": _MACHINERY,
     "bench_vf_erode": _MACHINERY + ["src/f_vf_erode/codebox_*.gen", "tests/modules/vf_erode/vf_erode_mirror.py"],
     "bench_vf_erode_module": _MODULE_BENCH + ["package/patchers/f_vf_erode.maxpat", "src/f_vf_erode/codebox_*.gen"],
     "bench_vf_lbm_module": _MODULE_BENCH + ["package/patchers/f_vf_lbm.maxpat", "src/f_vf_lbm/codebox_*.gen"],

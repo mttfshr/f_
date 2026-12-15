@@ -4,6 +4,9 @@ bench_timemap_cost.py -- f_timemap cost at 1920 x 1080 in vs_render, uncapped (f
 Frame time with 0, 4, 8 and 12 chained instances (121 frames each, about 1 GB each at this size).  The slope
 is the cost of one instance, including the per-frame copy into the store.  A record, not a gate.
 """
+GROUP = "record"
+ORDER = 195
+
 import sys
 
 import numpy as np

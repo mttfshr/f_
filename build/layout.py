@@ -144,6 +144,10 @@ def layout_edit_view(boxes, lines, roles):
     y_rp = Y_PRE + 50.0 if route_first else Y_ROW2            # routepass
     y_is = y_rp + 50.0 if route_first else Y_ROW3             # vs_inState
     y_pix0 = Y_PIX + (RF_PIX_SHIFT if route_first else 0.0)
+    # a pix_target list's further attrui rows hang under the pre row; the pix stack starts below the last one
+    extra_js = [j for (_, j), _bid in grp.get("pre_extra", [])]
+    if extra_js:
+        y_pix0 = max(y_pix0, Y_PRE + 34.0 + 24.0 * max(extra_js) + 22.0 + 12.0)
 
     # ---- signal strip -------------------------------------------------------
     for bx in one("inlet"):

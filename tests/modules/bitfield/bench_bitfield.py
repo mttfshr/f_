@@ -8,6 +8,9 @@ Run:  tests/bench.sh -q tests/modules/bitfield/bench_bitfield.py
 The codebox reads its size from the width / height Params, so every job sets them to the output size.
 Tolerance 1e-5: the values are exact integers and the only rounding is the final division.
 """
+GROUP = "regression"
+ORDER = 196
+
 import subprocess
 import sys
 from pathlib import Path

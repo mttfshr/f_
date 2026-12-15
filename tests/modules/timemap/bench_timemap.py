@@ -4,6 +4,9 @@ bench_timemap.py -- tier 2 for f_timemap on the SHIPPED patcher (module bench, s
 Frames are told apart by their gray level.  The store is filled with A, then fed B for about 30 frames and
 frozen, so delays under about 30 read B and longer ones read A.  Exact frame counts are not assumed.
 """
+GROUP = "regression"
+ORDER = 194
+
 import json
 import sys
 
