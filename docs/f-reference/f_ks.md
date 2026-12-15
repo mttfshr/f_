@@ -9,7 +9,7 @@ _Reference written 2026-10-22 from `src/f_ks/` (definition + codeboxes), `.speci
 
 ## What it does
 
-A 2D **Kuramoto-Sivashinsky** generator, solved on the GPU: a self-sustaining chaotic pattern (cells, ridges, spiral-ish defects) that keeps evolving with no input and never settles. Nothing needs to drive it. It is the library's only generator with memory and chaos: `f_chladni` is a fixed modal pattern, and the noise generators have no memory.
+A 2D **Kuramoto-Sivashinsky** generator, solved on the GPU: a self-sustaining chaotic pattern (cells, ridges, spiral-ish defects) that keeps evolving with no input and never settles. Nothing needs to drive it. It was the library's first generator with memory and chaos (`f_cgl`, `f_nematic` and `f_wc` have since joined it): `f_chladni` is a fixed modal pattern, and the noise generators have no memory.
 
 It outputs a grayscale luma texture. It does not output a vecfield.
 

@@ -27,7 +27,7 @@ straight from the instability, and a "how wild" dial. [memory]
 |---|---|---|
 | Linear stability | Perturb the flat state with a Fourier mode; which wavelengths grow? | `f_ks`: growth below the band, decay above (rate k²(k²−1) per bin, from `f_ks` spec notes). Feature size = the fastest-growing mode |
 | Bifurcation | What changes when a parameter crosses a threshold. Stationary → stripes. Oscillatory → waves | Complex vs real Ginzburg–Landau [page] |
-| Amplitude (envelope) equation | Near onset the full system reduces to an equation for a slow envelope; Ginzburg–Landau is the universal one [page for the definition] | Candidate `f_cgl` |
+| Amplitude (envelope) equation | Near onset the full system reduces to an equation for a slow envelope; Ginzburg–Landau is the universal one [page for the definition] | Built as `f_cgl` (2026-11-28) |
 | Spatiotemporal chaos | Disorder in space as well as time; typically defects (spiral cores, dislocations) that nucleate and annihilate | `f_ks` |
 | Reaction–diffusion | Local chemistry plus diffusion: Turing patterns, spots, worms, spirals | Not yet in f_ |
 | Excitable media | A rest state, a threshold, a recovery period: waves that annihilate on collision and form spirals | Not yet in f_ |
@@ -74,6 +74,8 @@ straight from the instability, and a "how wild" dial. [memory]
 (Equations per `docs/f-reference/module-inventory.md`, not rechecked against the code.)
 
 ## Candidates, by closeness to `f_ks`
+
+_Update 2026-12-15 (Claude, offline, from `module-inventory.md`): this list predates the builds. `f_cgl`, `f_nematic` and `f_gs` (Gray-Scott) are built; `f_excitable` and `f_turing` are served by the same stepper but not built. Entries below are history, not open candidates, unless a gate says otherwise._
 
 See `ideas/f_cgl.md` (complex GL, with eight follow-up threads) and its parked list
 (excitable media, Gray–Scott, Swift–Hohenberg, cyclic CA, nonlinear wave modes,

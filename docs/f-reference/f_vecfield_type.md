@@ -117,6 +117,10 @@ Any patch with a vector field inlet must:
 | `f_vf_vortex_multi` | **Complete** | Three-site additive vortex field — per-site position/conv/curl via control inlet; 4 global mod inlets |
 | `f_vf_fieldmap` | **Complete** | Scalar texture → vecfield via spatial derivative; replaces f_vortex_turbulence concept |
 | `f_vf_fluid` | **Complete** | Spectral incompressible-flow velocity solver — force vecfield in, persistent evolving velocity vecfield out; viscosity, projection and drag controls; 256² solver at any render size |
+| `f_vf_flow` | **Built** | Texture-driven direction field: the input's red channel sets direction (needs a texture) |
+| `f_vf_repulse` | **Built** | Texture → vecfield pointing away from (or toward) bright regions |
+| `f_vf_lk` | **Built** | Lucas-Kanade motion between frames → vecfield + confidence outlet |
+| `f_vf_lbm` | **Built** | Lattice Boltzmann channel flow around a mask obstacle; temporal |
 | `f_tf_axisflow` | **Built** | Bridge from the tensor family: `f_tf_tensormap` outlet 1 -> seam-free vecfield along or across image edges. See `f_tensor_type.md` |
 | `f_vf_chladni` | Planned | Modal superposition, audio-driven; vecfield outlet to be added to existing f_chladni |
 | `f_vf_cymascope` | Planned | FDTD wave propagation, audio-driven |
@@ -125,6 +129,8 @@ Any patch with a vector field inlet must:
 
 | Patch | Status | Notes |
 |---|---|---|
+| `f_vf_seeds` | **Built** | Required vecfield orients each seed's mark |
+| `f_vf_erode` | **Built** | Vecfield pushes ink across the terrain; temporal |
 | `f_caustic` | **Complete** | Streamline accumulation — requires coherent field; divergence-sensitive |
 | `f_lens` | Partial | Field inlet planned for spatial aberration modulation |
 | `vs_displacement` | Existing | Compatible encoding; treats as scalar pair, not coherent field |
