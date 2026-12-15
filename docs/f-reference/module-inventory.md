@@ -184,7 +184,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 
 | Module | Inlets | Outlets | Driving texture | Bypass output |
 |---|---|---|---|---|
-| `f_vf_vortex` | 5: ctrl/bang; 4 `mod` tex (cx, cy, convergence, curl) | 1: vecfield | None (params only) | Neutral vecfield |
+| `f_vf_vortex` | 5: ctrl/bang; 4 `mod` tex (cx, cy, convergence, curl) | 1: vecfield | None (params only) | Native `@bypass`: inlet 0 passes through (Matt, 2026-11-06, `G-bypass-native`). An unconnected mod inlet with `*_amt` > 0 offsets its param by `-amt` (seen live, Matt, 2026-11-06; not yet gated): keep `*_amt` at 0 for unused inlets |
 | `f_vf_vortex_multi` | 5: ctrl/bang; 4 global `mod` tex (+ optional per-site position inlets) | 1: vecfield | None (params only) | Neutral vecfield |
 | `f_vf_fieldmap` | 1: tex (scalar-dominant) + ctrl | 1: vecfield | Required (no `vs_inState`: unconnected = no output) | Neutral vecfield |
 | `f_vf_flow` | 1: tex + ctrl | 1: vecfield | Required (unconnected = no output; red channel perturbs `angle`) | Neutral vecfield via `bypass_gate` (not an input passthrough) |

@@ -107,6 +107,8 @@ picking up.
 
 ## Status update (2026-07-06) — SHIPPED as f_vf_vorticity, standalone
 
+_Read with the addendum below: Matt corrected the "SHIPPED / confirmed" language the same day. The module exists in `package/patchers/`; whether it was independently re-verified is not recorded here (2026-12-15, Claude, offline)._
+
 Built as `f_vf_vorticity`, a standalone processor. Full spec/plan/as-built
 reference: `.specify/f_vf_vorticity/spec.md`, `.specify/f_vf_vorticity/plan.md`,
 `docs/f-reference/f_vf_vorticity.md`. This entry summarizes the resolution

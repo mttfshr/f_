@@ -9,6 +9,7 @@ axes: derived, signal-analyze, field
 # f_vf_lk — Idea
 
 _Last updated: 2026-07-17_
+_Update 2026-12-15: built as Lucas-Kanade with confidence gating (front matter `status: built`; `docs/f-reference/module-inventory.md`). The History line below is the 2026-07 concept state._
 _History: Concept — cheap frame-diff approximation tested and ruled out (structural reason, see below); real Lucas-Kanade-style optical flow is the only remaining path if this gets built, not yet specced_
 
 ## What it does

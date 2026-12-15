@@ -120,7 +120,9 @@ exact chain, incl. band-1, real-world-carrier and parameter-sweep sections)
 plus the 2026-10-12 Max session (null rig + PM listen, tasks.md T002/T005).
 Spec/plan record: `.specify/f_a_decorrelate/`.
 
-## Packaging status (why this is not in `package/patchers/` yet)
+## Packaging status (history; it is in `package/patchers/` now)
+
+_Updated 2026-12-15 (Claude, offline): `f_a_decorrelate.maxpat` and `f_a_decorrelate_inner.maxpat` are in `package/patchers/` and the README table lists the module (⚠ not yet heard). The text below is the pre-2026-10-12 state; the header line above is current._
 
 `build_patcher.py` has no `f_a_`/`pfft~` archetype — this is the first `f_a_`
 processor (audio inlet; `pfft~` requires an external subpatch file, which

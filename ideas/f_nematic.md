@@ -8,6 +8,7 @@ axes: emergent, matter, field
 
 # f_nematic: an oriented-texture generator that outputs a tensor (working name)
 
+_Update 2026-12-15: level C (the flow solver) is built and benched and the module was looked at live (Matt, 2026-12-06; `gates.md` P-pattern-gen, `.specify/f_nematic/tasks.md` T063, T064); the History line below is as of 2026-11-28._
 _History: 🟡 level A built and benched, not closed (per `.specify/plan.md`, 2026-11-28; record `.specify/f_nematic/tasks.md`). Written as: ⚪ concept; NumPy spike run 2026-11-27, see "Spike result" below (levels B and C simulated, tensor emission checked in math, nothing in Max). Captured 2026-11-27 (Claude offline, docs only), from a
 conversation with Matt about a new generator near `f_ks` that makes good demo input for
 other modules. Not specced, not prototyped, not tried in Max. Physics is **[memory]**
