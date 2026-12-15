@@ -1,119 +1,94 @@
-# Territory map (draft, 2026-12-11; section 9 added 2026-12-15)
+# Territory map (rewritten 2026-12-15)
 
-A first draft of a chart of the idea space f_ explores, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): this is not a statement of intent. f_ is his open-ended exploration of video synthesis and image generation concepts, so the map charts territory (what has been visited, what is nearby, what is unvisited) and does not say what the library is for. Breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. Purpose (Matt, 2026-12-15): to help plan library development and coverage.
+## 1. Purpose
 
-## How this was made (sourcing)
+A chart of what f_ covers and what is nearby, to help Matt plan library development and coverage (Matt, 2026-12-15). It is not a statement of intent, a charter, or a set of rules: f_ is open-ended exploration of video synthesis and image generation (Matt, 2026-12-11), so the map shows what has been visited, what is near, and what is unvisited. It does not say what the library is for, and breadth is not a problem to resolve. Nothing in it admits or rejects a module. The audio modules are admittedly tacked on, and that is fine.
 
-- **Read directly by Claude (offline):** `CLAUDE.md`, `HANDOFF.md` (START HERE and latest entry), `.specify/plan.md`, `.specify/gates.md`, `ideas/INDEX.md`, `ideas/axes_of_investigation.md`, `ideas/vsynth_gaps.md`, `ideas/media_artifacts_map.md`, `docs/f-reference/library-characteristics.md`, `docs/f-reference/module-inventory.md`. Also counted `package/patchers/` (78 files) and `package/help/` (65 files).
-- **Read via digests:** the rest of `ideas/` (S01 to S08), the per-module docs in `docs/f-reference/` (S09 to S12), and `docs/max-reference`, `docs/vsynth-reference`, `docs/INDEX.md` (S13). Thirteen Sonnet subagents wrote these; they are in `scratch/ideas_digest/` (gitignored). **No digest claim was checked against its source file. Everything attributed to "digests" below is agent-read, not verified.**
-- Nothing here was seen in Max. Almost every Max/Vsynth doc is itself an offline read. Anything marked **(inferred)** is Claude's own synthesis.
+Status: 🔵 framing note. Every figure and placement below is offline (Claude, 2026-12-15); nothing was seen in Max. Anything marked **(inferred)** is Claude's own synthesis.
 
-## 1. Descriptions that came later (landmarks, not rules)
+## 2. What exists
 
-Matt, 2026-12-11: lines like "the field is the shape, the consumer is the character" are assessments made after the fact, in conversation and in Claude-written docs such as `library-characteristics.md` (offline, 2026-11-30). They describe patterns noticed in what got built. They are not design rules, and nothing here should be used to accept or reject a module. Read the bullets below as observations.
+Counts are menu entries in `src/f_modules/menu.py` (74 entries; `package/patchers/` has 80 files, which include inner patchers and non-menu items). The grid columns are placements inferred from `axes_of_investigation.md` and `module-inventory.md`, not measured; "mostly" means exceptions exist.
 
+| Menu family | n | Examples | Source (axis 1) | State (axis 3) | Field or object (axis 9) |
+|---|---|---|---|---|---|
+| Patterns | 11 | `f_ks`, `f_cgl`, `f_gs`, `f_nematic`, `f_wc`, `f_particles`, `f_quasi`, `f_bitfield`, `f_wavetable` | emergent, some authored | mostly self-sustaining; quasi, bitfield, wavetable stateless | field; particles objects; cgl and nematic hold defects as objects |
+| ∇ Fields | 10 | `f_vf_vortex`, `fieldmap`, `flow`, `lk`, solvers `fluid`, `lbm`, `ch` | derived; solvers emergent | stateless; solvers self-sustaining | field |
+| ∇ Effects | 9 | `f_vf_warp`, `advect`, `streak`, `glow`, `f_caustic` | derived | stateless; caustic accumulates | field |
+| Tensor | 7 | `f_tf_tensormap`, `smooth`, `axisflow`, `glyph`, `hatch`, `f_nematic` | derived; nematic emergent | stateless; smooth temporal | field; glyph and hatch draw objects |
+| Discrete Items | 5 | `f_grain`, `masonry`, `weave`, `stipple`, `f_vf_seeds` | derived | stateless | objects |
+| Space & Optics | 10 | `f_droste`, `mobius`, `poincare`, `lens`, `timemap`, `convolve`, `phasemag` | derived | stateless; timemap holds frames | field (warps) |
+| Color / Tone | 7 | `f_tone_curve`, `crossover`, `dynamics`, `blend` | derived | mostly stateless; dynamics adapts | field |
+| Print | 4 | `f_separate`, `halftone`, `engrave`, `f_vf_erode` | derived | stateless; erode temporal | field turned into objects (dots, lines) |
+| Adapters | 3 | `f_singularities`, `f_vf_split`, `f_vf_stamp` | derived | stateless | field to objects |
+| Utility | 5 | `f_lfo`, `f_util_*`, `f_texrouter` | authored (control) | n/a | neither |
+| Audio | 3 | `f_a_ripple`, `f_a_decorrelate`, `f_a_purr` | n/a | n/a | neither; cannot join the texture chain |
 
-- **Producer/consumer (an observation):** shape the field at the producer layer, keep the consumer fixed. Consumers differ by accumulation operator: "the field is the shape, the consumer is the character" (`library-characteristics.md`).
-- **Solvers, not filters (an observation):** pattern generators (`f_ks`, `f_cgl`, `f_wc`, `f_nematic`, `f_chladni`) are systems that run, not looks applied to a frame. Warps bend space and do not generate color.
-- **Structure as a signal:** the vecfield and tensor types let one module's output steer another's (type contracts: vecfield RG=XY, 0.5=zero; tensor Jxx/Jxy/Jyy plus packed form; scalar).
-- **Digest finding:** no document states a purpose in one sentence, and all docs are developer-facing (S13 and every digest). That fits: nothing here needs a purpose sentence. These observations are where the exploration has landed so far, not a charter.
+The twelve axes (source, world-to-percept chain stage, state, coupling, dial type, fidelity, driver, overlay or system, field or object, scale, rhythm, legibility to a performer) are defined and placed in `ideas/axes_of_investigation.md`; axis 12 is the least supported (inferred from dial descriptions, needs Matt's hands).
 
-## 2. The gap it fills (from `vsynth_gaps.md`, stale in parts)
+## 3. Coverage
 
-Vsynth covers compositing, color, keying and mixing; f_ stays out of those. The gaps f_ targets: texture analysis to control, temporal synthesis (high priority; solvers fill it), non-rectilinear geometry, coordinate transforms, and "structured displacement field generators (the f_vf_ family) are the interesting f_ contribution." The note is dated 2026-06-09 and calls some built modules "planned". **Open:** `f_blend`, `f_crossover`, `f_dynamics` exist even though the note says compositing and color are not worth pursuing.
+**Against Vsynth's gaps** (`vsynth_gaps.md`, dated 2026-06-09 and stale in parts; updated 2026-12-15):
+- Texture analysis to control: partly filled (`f_util_profile`, `f_singularities`, `f_vf_lk`); the analysis family named in `f_util_analysis.md` is not complete.
+- Temporal synthesis: the main fill. Solvers `f_ks`, `f_cgl`, `f_nematic`, `f_gs`, `f_wc`, `f_vf_fluid`, `f_vf_lbm`.
+- Non-rectilinear geometry and coordinate transforms: Space & Optics (inferred as well covered; one parked gap, `f_apollonian`).
+- Structured displacement field generators: the `f_vf_` family, the note's "interesting contribution".
+- Not a gap the note names, yet built: `f_blend`, `f_crossover`, `f_dynamics`, `f_tone_curve` (Color / Tone), so the library did not stay out of color and compositing.
 
-## 3. The axes (eight original, four added 2026-12-11) (from `axes_of_investigation.md`; a lens, not a rule)
+**Clusters (observations, from the axes placements):**
+- Emergent sources sit at the matter-and-dynamics and percept stages, self-sustaining, spectral or local.
+- Medium-stage modules (`f_halftone`, `f_vf_erode`, `f_engrave`) are derived and mostly stateless.
+- One compress-and-transmit entry exists, `f_mosh`, as an idea only.
 
-1. Source: authored / derived / emergent. 2. World-to-percept chain (matter → light → camera → medium → display → eye and brain). 3. State and time: stateless / feedback / self-sustaining. 4. Coupling: pointwise / local / global. 5. Dial type: attribute vs regime. 6. Fidelity: faithful / phenomenological / stylized. 7. Driver: nothing / texture / motion / audio / control. 8. Overlay vs system (a taste axis).
+**Empty cells named by the axes note** (prompts, none implies yes): an emergent source at the medium or display stage; a derived `f_ks` driven by an image; a self-sustaining `f_halftone`; chain stages stacked on an emergent source.
 
-Matt said yes on 2026-12-11 to adding four more, now in `axes_of_investigation.md`: 9 field or object (a representation axis that crosses the chain; `field_object_bridge.md`), 10 scale, 11 rhythm and event structure, 12 legibility to a performer. Placements for axes 9 to 12 for one or two modules per family are in `axes_of_investigation.md` (Claude offline; axis 12 is inferred and needs Matt's look).
+**Thin spots (inferred from counts):** Adapters (3) and Audio (3) are the smallest families; Print has 4. Producer-dependent modules (vecfield and tensor) render nothing alone and no doc names a default source for them.
 
-## 4. Module families (from `module-inventory.md`, 78 patchers)
+## 4. Idea stock
 
-Matt, 2026-12-11: with utility and audio split, these eleven families are what the `f_modules` menu should look like. `src/f_modules/menu.py` was rewritten to them the same day (menu labels: Patterns, ∇ Fields, ∇ Effects, Tensor, Discrete Items, Space & Optics, Color / Tone, Print, Adapters, Utility, Audio), so the table below is the menu. The table's own wording differs slightly ("UV warps" is the Space & Optics menu category, which also holds `f_convolve` and `f_phasemag`; the PDE category is gone). Offline only: the menu and launcher were regenerated and `generate_menu.py --check` passes, but the menu was not opened in Max.
+`ideas/` has 86 notes with a `status:` header (grep 2026-12-15): 25 concept, 17 built, 16 research, 10 superseded, 8 parked, 7 building, 3 process. The unbuilt concept, research and parked notes group as follows (themes from the headers; grouping is Claude's, inferred):
 
-| Family | Examples | Role in the thesis |
+| Cluster | Notes | Held by |
 |---|---|---|
-| Pattern solvers | `f_ks`, `f_cgl`, `f_wc`, `f_chladni`, `f_quasi`, `f_nematic`, `f_particles`, `f_wavetable` | Sources that run on their own |
-| Vecfield producers | `f_vf_vortex`, `fieldmap`, `flow`, `repulse`, `lk`, solvers `fluid`, `lbm`, `ch`, `erode` | Shape the field |
-| Vecfield consumers | `f_vf_warp`, `streak`, `glow`, `advect`, `prism`, `chroma`, `f_caustic` | Fixed characters |
-| Tensor `f_tf_*` | `tensormap`, `smooth`, `sharpen`, `axisflow`, `glyph`, `aniso_blur`, `hatch` | Orientation as a first-class signal |
-| Discrete items | `f_grain`, `masonry`, `weave`, `stipple`, `vf_seeds` | Marks placed by a field |
-| UV warps | `f_droste`, `mobius`, `poincare`, `lens`, `stereo`, `sirds`, `ngon`, `timemap` | Geometry |
-| Color/tone | `f_tone_curve`, `crossover`, `dynamics`, `blend`, processors | Vsynth-adjacent |
-| Print stages | `f_separate`, `halftone`, `engrave`, `vf_erode` | Medium vocabulary |
-| Adapters/readers | `f_singularities`, `vf_split`, `vf_stamp` | Fields to events |
-| Utility | `f_lfo`, `f_util_*`, `f_texrouter` | Support: routing and modulation |
-| Audio | `f_a_ripple`, `f_a_decorrelate`, `f_a_purr`, `f_chladni_audio` | Tacked on, by Matt's own account; cannot join the texture chain |
+| More generators on the stepper | `f_excitable`, `f_turing`, `f_swift`, `f_ca`, `f_lc_panel`, `f_nematic_sphere`, `phenomena_survey`, `visualpde_survey` | `P-pattern-gen`: reopens when Matt wants another generator |
+| Optics and light | `f_lumia`, `f_sparkle`, `f_adapt`, `f_deflicker`, `f_anamorph_unnamed`, `spectral_rainbow_colormap`, `lut_curve_and_color_controls`; parked `f_raster`, `f_vf_glass` | per note (several overlap Vsynth) |
+| Geometry | `f_conformal_fill`, `f_sharmonics`, `f_cymascope`, `circular_screen`; parked `f_apollonian`, `vecfield_aware_uv_warps` | `P-moebius-tiling`, `P-uv-vecfield` |
+| Vecfield and tensor operators | `f_vf_channelmap`, `f_vf_smear`, `f_tf_backlog`; parked `f_vf_mix`, `f_vf_temporal_smooth`, `shared_tensor_vecfield_operators` | `P-tensor-vecfield-ops`: a chain needs one |
+| Marks and placement | `f_grain_size_mod`, `seed_distribution_beyond_grid`, `voronoi_vs_texture_bombing`, `point_readers_downstream`; parked `f_peaks_spike` | `P-cores-sibling-reader` |
+| Utilities and UI | `f_util_compound_dial`, `mod_depth_ui_density`, `m4l_ui_design` | `G-ui-density`, `G-m4l` |
+| Audio | `f_a_breath_phase`, `f_a_purr_realism_research` | `G-audio` closed; nothing heard |
+| Time | `f_loop_to_cycle` | `P-feasibility` |
 
-## 5. Sensibility, not a gate (`media_artifacts_map.md`, Matt 2026-11-27)
+## 5. Open questions (for Matt; answer, skip or reword)
 
-Matt, 2026-12-11: this is only a sensibility about looks he has seen a lot of and finds a little cliche (tape hiss, scanlines, VHS bars). It is not a filter that admits or rejects modules, and this map should not use it as one. My earlier "system, not overlay" criterion was Claude's inference and is withdrawn as a rule; axis 8 stays as a descriptive axis only. Related statements gathered from digests: general tools over one-offs; curated regime menus over equation entry; print is "a vocabulary, not the goal"; "emulate the consequence, not the mechanism"; continuous distance fields, never grid-quantized; color and flash controls belong downstream of generators.
-
-## 6. Open questions the sources leave
-
-1. **Engineering axes vs phenomenon axes.** Producer/consumer and type contracts are how modules connect. The twelve axes are how phenomena differ. Placements are arguable and Claude-synthesized.
-2. **Producer dependence.** Vecfield and tensor modules need a producer upstream and render nothing alone; no doc names a default source for them. Audio modules are built; per the docs nothing has been heard in Max.
-3. **Mod-texture convention** (`P-mod-textures`, `named_mod_textures.md`) is unresolved and cited everywhere.
-4. **Open scope forks:** `f_weave` identity (`G-weave-scope`), mode-vs-sibling choices (Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets).
-
-## 7. Reliability of the sources (per digests, not verified)
-
-Stale or inconsistent: `ideas/f_vecfield.md` and `vsynth_gaps.md` (June); `pattern_formation_orientation.md` predates `f_cgl`/`f_nematic`; `f_ks.md` claims it is the only generator with memory and chaos; several status headers lag their bodies (`f_cgl`, `f_nematic`, `f_poincare`, `f_ngon`, `f_vf_lk`); `f_tensor_type.md` lacks `f_nematic`; `f_vecfield_type.md` omits `flow`, `lk`, `repulse`, `lbm`, `erode`, `seeds`; ports are numbered from 0 and from 1 in different docs; module counts differ (about 40 / 58 / 63 / 78). `f_vf_vortex` bypass is described differently in its doc and the inventory, and the unconnected-mod-inlet offset bug (Matt, 2026-11-06) is missing from the inventory.
-
-## 8. Modules that render alone or with one patch cord (all inferred, none tested)
-
-Modules likely to render something alone or with one patch cord, per digests: `f_quasi`, `f_ks`, `f_cgl`, `f_wc`, `f_vf_fieldmap`, `f_tone_curve`, `f_timemap`, `f_mobius`, `f_droste`, `f_halftone`. Modules with a live look by Matt recorded in the plan and gates: `f_halftone`, `f_engrave`, `f_singularities`, `f_cgl`, `f_nematic` (per the docs, not re-opened).
-
-## Gates this touches (scan of `.specify/gates.md` tripwires)
-
-`P-pattern-gen`, `P-taxonomy`, `P-mod-textures`, `G-weave-scope`, `G-ui-density`, `G-menu`. No gate is cleared or changed by this note. `G-weave-scope`'s clear condition may already be met (digest claim, not checked).
-
-## Matt's answers so far (2026-12-11)
-
-- Menu: rewritten to the eleven families, "much better this way".
-- Axes 9 to 12 table: "feels good".
-- Stale-doc fixes: queued in `.specify/docs_refresh/tasks.md`, no go to start.
-
-## 9. Outline: axes and open questions (2026-12-15, Claude, offline, from the notes named under Sources)
-
-Form chosen: this section, not a new file, so the map and its questions stay together. Nothing here is a decision; each question is for Matt to answer, skip or reword. Counts are from the `status:` headers in `ideas/*.md` (grep 2026-12-15; notes without a header are not counted): 26 concept, 16 research, 23 built or building, 8 parked, 10 superseded, 3 process.
-
-### A. What the map shows (observations, from the axes note's placement tables)
-
-- **Where the built things cluster.** Emergent sources sit at the matter-and-dynamics and percept stages, self-sustaining, spectral or local (`f_ks`, `f_wc`, `f_cgl`, `f_vf_fluid`). Medium-stage modules (`f_halftone`, `f_vf_erode`) are derived and mostly stateless.
-- **Empty cells the axes note names** (`axes_of_investigation.md`, "Using the axes to suggest things"): an emergent source at the medium stage or the display stage; a derived `f_ks` (driven by an input image); a self-sustaining `f_halftone`; chain stages stacked on an emergent source. The one compress-and-transmit entry, `f_mosh`, is an idea only.
-- **Axes 9 to 12** (field or object, scale, rhythm, legibility) are placed for one or two modules per family. Axis 12 is inferred from dial descriptions and is the least supported.
-
-### B. Open questions, grouped
-
-**Coverage and development**
-1. Coverage against Vsynth's gaps (`vsynth_gaps.md`, stale in parts: texture analysis to control, temporal synthesis, non-rectilinear geometry, coordinate transforms, displacement field generators): which are well covered, which thin? Temporal synthesis looks filled by the solvers (inferred).
-2. Module counts per menu family today (`src/f_modules/menu.py`, 2026-12-15): Patterns 11, ∇ Fields 10, Space & Optics 10, ∇ Effects 9, Tensor 7, Color / Tone 7, Discrete Items 5, Utility 5, Print 4, Adapters 3, Audio 3. Is any family thinner than you want it to be?
-3. Vecfield and tensor modules render nothing alone. Is that fine, or should a producer-dependent module get a built-in test source?
+**Coverage**
+1. Is any family thinner than you want it (section 3: Adapters, Audio, Print)?
+2. Should a producer-dependent module (vecfield, tensor) get a built-in test source, or is rendering nothing alone fine?
+3. The Color / Tone family exists despite `vsynth_gaps.md`. Is that the direction (you build what you need) or an overreach to pull back?
 
 **Territory**
-4. Which empty cell, if any, is worth visiting next: emergent at the medium stage (the Liesegang and thin-film ideas in `phenomena_survey.md`), a derived `f_ks`, or an emergent source pushed through a camera or medium? `P-pattern-gen` reopens when you want another generator.
-5. Of the 26 concept and 16 research notes, is there a cluster you want to look at together before choosing, or do you pick one thread at a time?
-6. Several RD-family modules share the stepper (`f_excitable`, `f_turing` are served but not built). Stay with it or move to another family?
+4. Which empty cell is worth visiting next: emergent at the medium stage (Liesegang and thin-film ideas in `phenomena_survey.md`), a derived `f_ks`, or an emergent source through a camera or medium?
+5. The stepper serves `f_gs`, and `f_excitable` and `f_turing` are not built. Stay with that cluster, or move to another?
+6. Of the clusters in section 4, do you want to look at one together before choosing, or pick one thread at a time?
 
-**The axes themselves**
-7. Do all twelve axes earn their place, or do some collapse (for example 3 state and 11 rhythm)?
-8. Axis 8 (overlay or system) is descriptive only. Keep it as a column or drop it?
-9. Axis 12 (legibility to a performer) needs your hands. Which two or three modules would you play with to fill that column?
+**Axes**
+7. Do all twelve axes earn their place, or do some collapse (for example 3 state and 11 rhythm)? Axis 8 (overlay or system) is descriptive only: keep it as a column or drop it?
+8. Axis 12 needs your hands: which two or three modules would you play to fill that column?
 
-**Forks that block or shape other work**
-10. `G-weave-scope`: is `f_weave` still the right name, and what is it?
-11. `P-mod-textures`: is the convention settled enough to teach (`f_weave_char` tags, dedicated inlets), or does it need more work first?
-12. Mode versus sibling forks listed in section 6: Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets. Any you want decided now?
+**Forks that shape other work**
+9. `G-weave-scope`: what is `f_weave`, and is the name right? (Its clear condition is not met: the row still lists a decision of Matt's.)
+10. `P-mod-textures`: is the convention settled, or does it need more work (tags, dedicated inlets)?
+11. Mode versus sibling forks: Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets. Any to decide now?
 
 **Audio**
-13. The audio modules are built and unheard. Leave them as they are, or schedule a listening session at some point?
+12. The audio modules are built and unheard. Leave them as they are, or schedule a listening session?
 
-### C. Sources
+## 6. Context (short)
 
-`ideas/axes_of_investigation.md` (placements and prompts, read directly 2026-12-15), `ideas/territory_map.md` sections 1 to 8, `.specify/gates.md` rows named above, `HANDOFF.md`, `.specify/plan.md`. Status counts: a grep of `ideas/*.md` front matter, 2026-12-15. Nothing was seen in Max.
+- The lines "the field is the shape, the consumer is the character" and "solvers, not filters" are observations made after the fact (`library-characteristics.md`), not design rules (Matt, 2026-12-11).
+- `media_artifacts_map.md` records a sensibility about looks Matt has seen a lot of and finds a little cliche (tape hiss, scanlines, VHS bars). It is not a filter on what gets built.
+- Menu: rewritten to the eleven families 2026-12-11, "much better this way" (Matt). Axes 9 to 12 placements "feel good" (Matt, 2026-12-11).
 
-## Asks for Matt
+## Sources
 
-1. **Section 9.** Answer, skip or reword any of questions 1 to 13 in your own time.
+Read directly (Claude, offline, 2026-12-15): `ideas/axes_of_investigation.md`, the `ideas/*.md` front matter (theme, status, axes, summary of 86 notes), `src/f_modules/menu.py`, `.specify/gates.md` rows named above, `HANDOFF.md`, `.specify/plan.md`. The family grid and the gap list draw on `docs/f-reference/module-inventory.md` and `ideas/vsynth_gaps.md`, both read earlier and refreshed in the 2026-12-15 doc refresh. The 2026-12-11 draft also used 13 unverified agent digests (`scratch/ideas_digest/`); this version does not rely on them. The earlier draft is in git history (`git show 77bc15de:ideas/territory_map.md`).
