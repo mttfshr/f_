@@ -42,6 +42,8 @@ The twelve axes (source, world-to-percept chain stage, state, coupling, dial typ
 
 **Empty cells named by the axes note** (prompts, none implies yes): an emergent source at the medium or display stage; a derived `f_ks` driven by an image; a self-sustaining `f_halftone`; chain stages stacked on an emergent source.
 
+**First look at the chained-stages cell (Matt, live, 2026-12-15):** `f_nematic` into `f_halftone` reads as a filter. One pairing only; light-stage modules (`f_caustic`, `f_lens`) and the temporal medium `f_vf_erode` are untried.
+
 **Thin spots (inferred from counts):** Adapters (3) and Audio (3) are the smallest families; Print has 4. Producer-dependent modules (vecfield and tensor) render nothing alone and no doc names a default source for them.
 
 ## 4. Idea stock
