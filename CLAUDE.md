@@ -26,6 +26,7 @@ Added 2026-11-01, after a workstream was reported closed while its gate row was 
 
 - **Cite the source.** A status claim (closed, done, passing, built, benched, unblocked, decided) names its source in the same message: a ticked task ID, a log path, a commit hash, or a gates row. If the source was not opened this session, say "per the docs" or "not verified".
 - **Reconcile before closing.** Before saying a workstream is closed, or ending a session, grep `.specify/gates.md`, `.specify/plan.md` and the module's `tasks.md` for it and reconcile all three. `tests/build/test_gates.py` flags a Waiting gate whose cited tasks are all ticked, or that cites a task or path that does not exist; it cannot see rows that cite no task ids, so the grep is still required.
+- **Closing a module cites its preflight report.** Say the `build/py.sh build/preflight.py f_name` result (counts of ok, RED, exempt, owed) and which `owed` lines remain.
 - **Inferred is not verified.** Anything worked out instead of observed (a size from a failing shape, a cause from reading code) is labelled as inferred until a run or a live look confirms it.
 - **Records say who observed what:** offline by Claude, or live by Matt, with the date.
 

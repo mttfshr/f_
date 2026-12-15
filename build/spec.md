@@ -814,6 +814,9 @@ write/update docs/f-reference/f_name.md   ← harvest point; confirm it
     ↓
 extract_params.py f_name → generate_helpfiles.py f_name
     ↓
+build/py.sh build/preflight.py f_name   ← Part 1; then the module-preflight
+                                            skill's Part 2a review and 2b live looks
+    ↓
 .specify/f_name/ moved to .specify/stable/f_name/
     (reorganized into that subdirectory, not renamed — see README.md's
      "Repo Structure" section. From this point its spec/plan/tasks content

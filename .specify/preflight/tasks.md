@@ -46,14 +46,19 @@ _Drafted 2026-11-21 (Claude, offline). Nothing is built or run. Ticks mean done 
 
 - [x] T020 — `skills/module-preflight/review-rubric.md` with R1 to R5 (see `spec.md` C).
   - Done offline by Claude, 2026-11-27, at Matt's direction in this session: the skills live in agent-skills, so the file is `~/Github/agent-skills/packages/f-library/skills/module-preflight/review-rubric.md` (the `skills/...` path in this task does not exist in either repo), committed there on its own. R1 to R5 as in `spec.md` C, plus ground rules (report-only, listed inputs only, quoted sources, read versus inferred), a report format and how the result is recorded. Not yet used by a reviewer; `SKILL.md` is untouched (T030). Matt's later `skills/check.sh stamp` and re-upload (T033) will need to include this new file; the agent-skills tree also has unrelated uncommitted `.zip` changes I left alone.
-- [ ] T021 — Review procedure in the skill: what the subagent is given, report-only, how the result is recorded in `tasks.md`. State the run count before the first run.
-- [ ] T022 — Preflight prints the live-look items (open in Max, no new lines beyond `P-console`) as `owed` lines for `plan.md`. It does not edit `plan.md`.
+- [x] T021 — Review procedure in the skill: what the subagent is given, report-only, how the result is recorded in `tasks.md`. State the run count before the first run.
+  - Done 2026-12-15 (reconciled by Claude, offline): `review-procedure.md` was written earlier (agent-skills `245ca2b`, run count and cost stated first, inputs, prompt, how recorded) and used for `f_blend`; one stale line in it removed (`da34433`). The box was never ticked.
+- [x] T022 — Preflight prints the live-look items (open in Max, no new lines beyond `P-console`) as `owed` lines for `plan.md`. It does not edit `plan.md`.
+  - Done 2026-12-15 (Claude, offline): `check_livelook` in `build/preflight.py` prints two `owed` lines (module and helpfile in Max) and never edits `plan.md`; `test_preflight.py` 10/10, `test_preflight_skeleton.py` 12/12; seen on `f_gs` from a shell. No dedicated test for the new check.
 
 ## Phase 3: wire in
 
-- [ ] T030 — Edit the `module-preflight` SKILL.md body: Part 1 becomes the command and a what-each-line-means table, Part 2 split, the two stale claims fixed ("no script does this yet", "spec.md names most of Part 1"). Description unchanged.
-- [ ] T031 — Add the preflight step to the "Full lifecycle" block in `build/spec.md`.
-- [ ] T032 — Add one line to `CLAUDE.md` Claims: closing a module cites its preflight report.
+- [x] T030 — Edit the `module-preflight` SKILL.md body: Part 1 becomes the command and a what-each-line-means table, Part 2 split, the two stale claims fixed ("no script does this yet", "spec.md names most of Part 1"). Description unchanged.
+  - Done earlier (agent-skills `7dec92d`: SKILL.md body uses `build/preflight.py`, Part 2 split, stale claims fixed); SKILL.md links both review files (grep 2026-12-15). Ticked now.
+- [x] T031 — Add the preflight step to the "Full lifecycle" block in `build/spec.md`.
+  - Done 2026-12-15: preflight step added to the Full lifecycle block, `build/spec.md`.
+- [x] T032 — Add one line to `CLAUDE.md` Claims: closing a module cites its preflight report.
+  - Done 2026-12-15: line added to `CLAUDE.md` Claims.
 - [ ] T033 — Matt: re-upload the skill to claude.ai, then `skills/check.sh stamp`.
 
 ## Phase 4: trial

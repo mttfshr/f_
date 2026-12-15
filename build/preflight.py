@@ -18,11 +18,11 @@ Report: one line per check,
 
 Exit status: 0 no RED, 1 at least one RED, 2 usage error (no module, several, or an unknown module).
 
-Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance, carryover.  Each reuses the
+Checks (T012): patcher, drift, contracts, registration, readme, doc, helpfile, bypass, provenance, carryover, livelook.  Each reuses the
 library's own code and says so in `source`.  Exemptions-as-data (T013: tests/build/preflight_exemptions.json, a reason and a
 gate per module and check) turn a RED into `exempt`; the existing code also carries its own exemptions (drift baseline, contracts NOT_APPLICABLE / KNOWN_ISSUES, launch
 NOT_MODULES).  `--tests` (T014) adds the module's own tests plus the launch and menu tests, and prints bench files as
-`owed`; the live-look `owed` lines are T022.
+`owed`; the live-look `owed` lines (T022, check `livelook`) are always printed and never edit plan.md.
 """
 import argparse
 import contextlib
@@ -325,12 +325,23 @@ def check_provenance(module, ctx):
     return [Result("provenance", "ok", "section, helpfile link, notices and level row present", src)]
 
 
+def check_livelook(module, ctx):
+    """Part 2b (T022): the looks only Matt can take, in Max. Always `owed`: nothing here can see whether he has.
+    The lines are for pasting into plan.md "Owed to Matt"; this tool never edits plan.md."""
+    src = "spec.md section C (2b); gates.md P-console"
+    out = [Result("livelook", "owed", f"open {module} in Max: defaults give something sensible", src)]
+    if (ctx["help_dir"] / f"{module}.maxhelp").exists():
+        out.append(Result("livelook", "owed",
+                          f"open the {module} helpfile in Max: nothing clipped, no new console lines beyond P-console", src))
+    return out
+
+
 # Each check is fn(module, ctx) -> [Result].  ctx carries paths so tests can point at synthetic trees.
 CHECKS = [check_patcher, check_drift, check_contracts, check_registration, check_readme, check_doc,
-          check_helpfile, check_bypass, check_provenance, check_carryover]
+          check_helpfile, check_bypass, check_provenance, check_carryover, check_livelook]
 
 
-CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance", "carryover")
+CHECK_NAMES = ("patcher", "drift", "contracts", "registration", "readme", "doc", "helpfile", "content-fit", "bypass", "provenance", "carryover", "livelook")
 
 
 def load_exemptions(path):
