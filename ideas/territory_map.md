@@ -1,4 +1,4 @@
-# Territory map (draft, 2026-12-11)
+# Territory map (draft, 2026-12-11; section 9 added 2026-12-15)
 
 A first draft of a chart of the idea space f_ explores, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): this is not a statement of intent. f_ is his open-ended exploration of video synthesis and image generation concepts, so the map charts territory (what has been visited, what is nearby, what is unvisited) and does not say what the library is for. Breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. It feeds the class learning path (`.specify/plan.md` "Goals"), which is deliberately not written yet.
 
@@ -77,6 +77,46 @@ Modules likely to render something alone or with one patch cord, per digests: `f
 - Stale-doc fixes: queued in `.specify/docs_refresh/tasks.md`, no go to start.
 - First chain for the class: still undecided, Matt is thinking about it.
 
+## 9. Outline: axes and open questions (2026-12-15, Claude, offline, from the notes named under Sources)
+
+Form chosen: this section, not a new file, so the map and its questions stay together. Nothing here is a decision; each question is for Matt to answer, skip or reword. Counts are from the `status:` headers in `ideas/*.md` (grep 2026-12-15; notes without a header are not counted): 26 concept, 16 research, 23 built or building, 8 parked, 10 superseded, 3 process.
+
+### A. What the map shows (observations, from the axes note's placement tables)
+
+- **Where the built things cluster.** Emergent sources sit at the matter-and-dynamics and percept stages, self-sustaining, spectral or local (`f_ks`, `f_wc`, `f_cgl`, `f_vf_fluid`). Medium-stage modules (`f_halftone`, `f_vf_erode`) are derived and mostly stateless.
+- **Empty cells the axes note names** (`axes_of_investigation.md`, "Using the axes to suggest things"): an emergent source at the medium stage or the display stage; a derived `f_ks` (driven by an input image); a self-sustaining `f_halftone`; chain stages stacked on an emergent source. The one compress-and-transmit entry, `f_mosh`, is an idea only.
+- **Axes 9 to 12** (field or object, scale, rhythm, legibility) are placed for one or two modules per family. Axis 12 is inferred from dial descriptions and is the least supported.
+
+### B. Open questions, grouped
+
+**Class and entry (needed within about a month)**
+1. First chain: which one or two modules does a beginner meet first? Candidates that render alone, per digests and not tested with a beginner: `f_quasi`, `f_ks`, `f_cgl`, `f_halftone`, `f_vf_fieldmap`.
+2. Does the first session start from a pattern source (nothing upstream) or from an image going through a consumer?
+3. Is the class path organized by family (the eleven menu families) or by axis (source, state, coupling)?
+
+**Territory**
+4. Which empty cell, if any, is worth visiting next: emergent at the medium stage (the Liesegang and thin-film ideas in `phenomena_survey.md`), a derived `f_ks`, or an emergent source pushed through a camera or medium? `P-pattern-gen` reopens when you want another generator.
+5. Of the 26 concept and 16 research notes, is there a cluster you want to look at together before choosing, or do you pick one thread at a time?
+6. Several RD-family modules share the stepper (`f_excitable`, `f_turing` are served but not built). Stay with it or move to another family?
+
+**The axes themselves**
+7. Do all twelve axes earn their place, or do some collapse (for example 3 state and 11 rhythm)?
+8. Axis 8 (overlay or system) is descriptive only. Keep it as a column or drop it?
+9. Axis 12 (legibility to a performer) needs your hands. Which two or three modules would you play with to fill that column?
+
+**Forks that block or shape other work**
+10. `G-weave-scope`: is `f_weave` still the right name, and what is it?
+11. `P-mod-textures`: is the convention settled enough to teach (`f_weave_char` tags, dedicated inlets), or is it left out of the class?
+12. Mode versus sibling forks listed in section 6: Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets. Any you want decided now?
+
+**Audio**
+13. Audio is out of the class (your call, 2026-12-11). Leave the four audio modules as they are, unheard, or schedule a listening session at some point?
+
+### C. Sources
+
+`ideas/axes_of_investigation.md` (placements and prompts, read directly 2026-12-15), `ideas/territory_map.md` sections 1 to 8, `.specify/gates.md` rows named above, `HANDOFF.md`, `.specify/plan.md`. Status counts: a grep of `ideas/*.md` front matter, 2026-12-15. Nothing was seen in Max.
+
 ## Asks for Matt
 
 1. **First chain for the class.** Which one or two modules should a beginner meet first, from section 8 or others? Open; no rush.
+2. **Section 9.** Answer, skip or reword any of questions 1 to 13 in your own time; the ones that matter for the class are 1 to 3.
