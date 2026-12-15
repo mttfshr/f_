@@ -1,6 +1,6 @@
 # Territory map (draft, 2026-12-11; section 9 added 2026-12-15)
 
-A first draft of a chart of the idea space f_ explores, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): this is not a statement of intent. f_ is his open-ended exploration of video synthesis and image generation concepts, so the map charts territory (what has been visited, what is nearby, what is unvisited) and does not say what the library is for. Breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. Purpose (Matt, 2026-12-15): to help plan library development and coverage. It is not for class planning, and class questions do not belong here.
+A first draft of a chart of the idea space f_ explores, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): this is not a statement of intent. f_ is his open-ended exploration of video synthesis and image generation concepts, so the map charts territory (what has been visited, what is nearby, what is unvisited) and does not say what the library is for. Breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. Purpose (Matt, 2026-12-15): to help plan library development and coverage.
 
 ## How this was made (sourcing)
 
