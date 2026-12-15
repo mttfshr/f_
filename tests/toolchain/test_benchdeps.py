@@ -309,7 +309,8 @@ def test_every_real_bench_file_is_registered_and_its_globs_match():
     metas = {p.stem: bd.bench_meta(p) for p in bd.bench_paths(REPO)}
     _t("every bench file declares GROUP = regression | record | perf", all(g in bd.GROUPS for g, _ in metas.values()))
     orders = [o for g, o in metas.values() if g == "regression"]
-    _t("regression files have distinct ORDER values", len(orders) == len(set(orders)))
+    # Ties are allowed (relaxed 2026-12-15, Matt): select() sorts by (ORDER, path), so a tie runs in path order.
+    _t("every regression file has an integer ORDER", all(isinstance(o, int) for o in orders))
 
 
 def test_the_machinery_is_an_input_of_every_bench_file():
