@@ -8,8 +8,8 @@ has to be read at the start along with the files named below.
 
 Neither of us can see token usage, so the session is paced by things we can both count.
 
-- **One phase, or one coherent group of tasks, per turn.** Then stop with three lines: what is done, what is committed, what is next, and wait for a go. Matt decides whether to continue or start fresh.
-- **Count tool calls.** Suggest a new session after each commit checkpoint, or around 25-30 tool calls, whichever comes first.
+- **Stop at decisions, not at a task count (2026-12-15).** Keep going through related tasks in the same area. Stop and report when you need Matt's call, reach a commit checkpoint, or the work changes area (a different module, or a different kind of work); an unrelated finding is noted, not followed. Then stop with three lines: what is done, what is committed, what is next, and wait for a go. Matt decides whether to continue or start fresh.
+- **Suggest a new session after each commit checkpoint.** No tool-call count (dropped 2026-12-15, Matt).
 - **No test or bench runs without asking.** The exception is one named test for the thing just changed. Always `-q`: `tests/run.sh -q`, `tests/bench.sh --changed -q`. No re-runs after doc-only edits.
 - **No polling loops.** Start a long run and ask Matt to say when it is done.
 - **State lives in the repo, not the chat:** `.specify/<module>/tasks.md` (the record), `HANDOFF.md` (START HERE block plus the latest entry only; older entries are in `HANDOFF_ARCHIVE.md`), and a commit at every checkpoint. A fresh session reads `CLAUDE.md`, `HANDOFF.md`, `.specify/plan.md` (one-page focus) and `.specify/gates.md`. `README.md` is not required: read its Patches table only when a task needs a module's status.
