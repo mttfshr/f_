@@ -1,6 +1,6 @@
 # Territory map (draft, 2026-12-11; section 9 added 2026-12-15)
 
-A first draft of a chart of the idea space f_ explores, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): this is not a statement of intent. f_ is his open-ended exploration of video synthesis and image generation concepts, so the map charts territory (what has been visited, what is nearby, what is unvisited) and does not say what the library is for. Breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. It feeds the class learning path (`.specify/plan.md` "Goals"), which is deliberately not written yet.
+A first draft of a chart of the idea space f_ explores, written as questions for Matt, not conclusions. Framing, per Matt (2026-12-11): this is not a statement of intent. f_ is his open-ended exploration of video synthesis and image generation concepts, so the map charts territory (what has been visited, what is nearby, what is unvisited) and does not say what the library is for. Breadth is not a problem to resolve. The audio is admittedly tacked on, and that is fine. Status: 🔵 framing note. Purpose (Matt, 2026-12-15): to help plan library development and coverage. It is not for class planning, and class questions do not belong here.
 
 ## How this was made (sourcing)
 
@@ -53,7 +53,7 @@ Matt, 2026-12-11: this is only a sensibility about looks he has seen a lot of an
 ## 6. Open questions the sources leave
 
 1. **Engineering axes vs phenomenon axes.** Producer/consumer and type contracts are how modules connect. The twelve axes are how phenomena differ. Placements are arguable and Claude-synthesized.
-2. **Entry path (reframed 2026-12-15: the class is a continuation after core Vsynth, not an introduction).** Vecfield and tensor modules need a producer upstream and render nothing alone. No doc names a first chain or an entry path, so a class needs a chosen route through a wide library. Audio modules are built; per the docs nothing has been heard in Max.
+2. **Producer dependence.** Vecfield and tensor modules need a producer upstream and render nothing alone; no doc names a default source for them. Audio modules are built; per the docs nothing has been heard in Max.
 3. **Mod-texture convention** (`P-mod-textures`, `named_mod_textures.md`) is unresolved and cited everywhere.
 4. **Open scope forks:** `f_weave` identity (`G-weave-scope`), mode-vs-sibling choices (Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets).
 
@@ -61,21 +61,19 @@ Matt, 2026-12-11: this is only a sensibility about looks he has seen a lot of an
 
 Stale or inconsistent: `ideas/f_vecfield.md` and `vsynth_gaps.md` (June); `pattern_formation_orientation.md` predates `f_cgl`/`f_nematic`; `f_ks.md` claims it is the only generator with memory and chaos; several status headers lag their bodies (`f_cgl`, `f_nematic`, `f_poincare`, `f_ngon`, `f_vf_lk`); `f_tensor_type.md` lacks `f_nematic`; `f_vecfield_type.md` omits `flow`, `lk`, `repulse`, `lbm`, `erode`, `seeds`; ports are numbered from 0 and from 1 in different docs; module counts differ (about 40 / 58 / 63 / 78). `f_vf_vortex` bypass is described differently in its doc and the inventory, and the unconnected-mod-inlet offset bug (Matt, 2026-11-06) is missing from the inventory.
 
-## 8. Entry-level candidates (all inferred, none tested with a student; the class is a continuation after core Vsynth, 2026-12-15)
+## 8. Modules that render alone or with one patch cord (all inferred, none tested)
 
 Modules likely to render something alone or with one patch cord, per digests: `f_quasi`, `f_ks`, `f_cgl`, `f_wc`, `f_vf_fieldmap`, `f_tone_curve`, `f_timemap`, `f_mobius`, `f_droste`, `f_halftone`. Modules with a live look by Matt recorded in the plan and gates: `f_halftone`, `f_engrave`, `f_singularities`, `f_cgl`, `f_nematic` (per the docs, not re-opened).
 
 ## Gates this touches (scan of `.specify/gates.md` tripwires)
 
-`P-pattern-gen`, `P-taxonomy`, `P-mod-textures`, `G-weave-scope`, `G-packaging` (class install), `G-ui-density`, `G-menu`. No gate is cleared or changed by this note. `G-weave-scope`'s clear condition may already be met (digest claim, not checked).
+`P-pattern-gen`, `P-taxonomy`, `P-mod-textures`, `G-weave-scope`, `G-ui-density`, `G-menu`. No gate is cleared or changed by this note. `G-weave-scope`'s clear condition may already be met (digest claim, not checked).
 
 ## Matt's answers so far (2026-12-11)
 
 - Menu: rewritten to the eleven families, "much better this way".
 - Axes 9 to 12 table: "feels good".
-- Audio is not in the class.
 - Stale-doc fixes: queued in `.specify/docs_refresh/tasks.md`, no go to start.
-- First chain for the class: still undecided, Matt is thinking about it.
 
 ## 9. Outline: axes and open questions (2026-12-15, Claude, offline, from the notes named under Sources)
 
@@ -89,29 +87,28 @@ Form chosen: this section, not a new file, so the map and its questions stay tog
 
 ### B. Open questions, grouped
 
-**Class and entry (needed within about a month).** Reframed by Matt 2026-12-15: the class learns the core Vsynth modules first and `f_` second, so `f_` is a continuation, not an introduction. Students arrive knowing Vsynth's texture chains, so the question is what `f_` adds and where it differs, not how a beginner gets started.
-1. First step past Vsynth: does the `f_` part open with a module that behaves like a Vsynth one (texture in, texture out: `f_tone_curve`, `f_halftone`, `f_timemap`, `f_mobius`, `f_droste`) or with one that adds a new idea (a source that runs on its own: `f_ks`, `f_cgl`, `f_quasi`)? Which one or two?
-2. Which core Vsynth modules does the `f_` part assume the students already know? (Also needed for the install test: their Max and Vsynth versions are unknown, `G-packaging`.)
-3. Organized by what Vsynth cannot do (the gaps in `vsynth_gaps.md`, which is stale in parts: texture analysis to control, temporal synthesis, non-rectilinear geometry, coordinate transforms, displacement field generators) or by the eleven menu families or by axis? The gaps framing fits a continuation best (inferred).
-4. Types are the real step up: vecfield and tensor modules render nothing alone and need a producer upstream. Where does the class introduce them, and is a float32 texture a new idea for Vsynth users or a known one?
+**Coverage and development**
+1. Coverage against Vsynth's gaps (`vsynth_gaps.md`, stale in parts: texture analysis to control, temporal synthesis, non-rectilinear geometry, coordinate transforms, displacement field generators): which are well covered, which thin? Temporal synthesis looks filled by the solvers (inferred).
+2. Module counts per menu family today (`src/f_modules/menu.py`, 2026-12-15): Patterns 11, ∇ Fields 10, Space & Optics 10, ∇ Effects 9, Tensor 7, Color / Tone 7, Discrete Items 5, Utility 5, Print 4, Adapters 3, Audio 3. Is any family thinner than you want it to be?
+3. Vecfield and tensor modules render nothing alone. Is that fine, or should a producer-dependent module get a built-in test source?
 
 **Territory**
-5. Which empty cell, if any, is worth visiting next: emergent at the medium stage (the Liesegang and thin-film ideas in `phenomena_survey.md`), a derived `f_ks`, or an emergent source pushed through a camera or medium? `P-pattern-gen` reopens when you want another generator.
-6. Of the 26 concept and 16 research notes, is there a cluster you want to look at together before choosing, or do you pick one thread at a time?
-7. Several RD-family modules share the stepper (`f_excitable`, `f_turing` are served but not built). Stay with it or move to another family?
+4. Which empty cell, if any, is worth visiting next: emergent at the medium stage (the Liesegang and thin-film ideas in `phenomena_survey.md`), a derived `f_ks`, or an emergent source pushed through a camera or medium? `P-pattern-gen` reopens when you want another generator.
+5. Of the 26 concept and 16 research notes, is there a cluster you want to look at together before choosing, or do you pick one thread at a time?
+6. Several RD-family modules share the stepper (`f_excitable`, `f_turing` are served but not built). Stay with it or move to another family?
 
 **The axes themselves**
-8. Do all twelve axes earn their place, or do some collapse (for example 3 state and 11 rhythm)?
-9. Axis 8 (overlay or system) is descriptive only. Keep it as a column or drop it?
-10. Axis 12 (legibility to a performer) needs your hands. Which two or three modules would you play with to fill that column?
+7. Do all twelve axes earn their place, or do some collapse (for example 3 state and 11 rhythm)?
+8. Axis 8 (overlay or system) is descriptive only. Keep it as a column or drop it?
+9. Axis 12 (legibility to a performer) needs your hands. Which two or three modules would you play with to fill that column?
 
 **Forks that block or shape other work**
-11. `G-weave-scope`: is `f_weave` still the right name, and what is it?
-12. `P-mod-textures`: is the convention settled enough to teach (`f_weave_char` tags, dedicated inlets), or is it left out of the class?
-13. Mode versus sibling forks listed in section 6: Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets. Any you want decided now?
+10. `G-weave-scope`: is `f_weave` still the right name, and what is it?
+11. `P-mod-textures`: is the convention settled enough to teach (`f_weave_char` tags, dedicated inlets), or does it need more work first?
+12. Mode versus sibling forks listed in section 6: Voronoi vs bombing, `f_halftone` vs `f_dither_grain`, glow afterimage, caustic sheets. Any you want decided now?
 
 **Audio**
-14. Audio is out of the class (your call, 2026-12-11). Leave the four audio modules as they are, unheard, or schedule a listening session at some point?
+13. The audio modules are built and unheard. Leave them as they are, or schedule a listening session at some point?
 
 ### C. Sources
 
@@ -119,5 +116,4 @@ Form chosen: this section, not a new file, so the map and its questions stay tog
 
 ## Asks for Matt
 
-1. **First `f_` modules after the core Vsynth part.** Which one or two open the `f_` half (see question 1 and section 8)? Open; no rush.
-2. **Section 9.** Answer, skip or reword any of questions 1 to 14 in your own time; the ones that matter for the class are 1 to 4.
+1. **Section 9.** Answer, skip or reword any of questions 1 to 13 in your own time.
