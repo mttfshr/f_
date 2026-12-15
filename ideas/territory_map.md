@@ -44,6 +44,8 @@ The twelve axes (source, world-to-percept chain stage, state, coupling, dial typ
 
 **First look at the chained-stages cell (Matt, live, 2026-12-15):** `f_nematic` into `f_halftone` reads as a filter. One pairing only; light-stage modules (`f_caustic`, `f_lens`) and the temporal medium `f_vf_erode` are untried.
 
+**Axis-space coverage:** see `ideas/axis_placements.md` (66 modules placed on axes 1 to 5, 7 and 9; empty cells listed, with the notes that already point at them). Main findings, all inferred from Claude's placements: no emergent module outside matter and percept; light, camera and display modules are all stateless; medium has no self-sustaining module; motion is a driver once; no processor has a regime dial; no emergent object system.
+
 **Thin spots (inferred from counts):** Adapters (3) and Audio (3) are the smallest families; Print has 4. Producer-dependent modules (vecfield and tensor) render nothing alone and no doc names a default source for them.
 
 ## 4. Idea stock
