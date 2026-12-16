@@ -65,7 +65,7 @@ var SIZES = {
     "blend":          [190, 124],
     "channel_grader": [150, 165],
     "crossover":      [190, 150],
-    "dynamics":       [190, 162],
+    "dynamics":       [190, 174],
     "hue_processor":  [150, 120],
     "luma_processor": [150, 120],
     "tone_curve":     [150, 120],

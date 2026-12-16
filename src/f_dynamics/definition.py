@@ -37,7 +37,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 162,
+    "presentation_height": 174,
 
     "outlets": [
         {"comment": "processed", "hint": "Slew and Peak hold: the follower, per channel, unclamped float32. Gate: the gated source. Bypass: the source."},
@@ -157,6 +157,9 @@ patcher["raw_boxes"] = [
     _obj(12, "+ 1", 2, 1, [300.0, 480.0, 30.0, 22.0], ["int"]),
     _obj(13, "sel 3", 2, 2, [260.0, 480.0, 40.0, 22.0], ["bang", ""]),
     _msg(14, "param reseed 0", [260.0, 510.0, 85.0, 22.0]),
+    # the collapsible drawing: bar at 162, graph below the closed frame (a closed bpatcher clips it)
+    _box(40, "jsui", [400.0, 700.0, 190.0, 112.0], filename="f_graph_dynamics.js", jsarguments=[174.0, 274.0], numinlets=1,
+         numoutlets=0, border=0, varname="graph", presentation=1, presentation_rect=[0.0, 162.0, 190.0, 112.0]),
     # elapsed time per draw
     _obj(20, "r draw", 0, 1, [460.0, 420.0, 50.0, 22.0]),
     _obj(21, "t b b", 1, 2, [460.0, 450.0, 40.0, 22.0], ["bang", "bang"]),

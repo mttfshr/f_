@@ -577,14 +577,14 @@
 						915.5,
 						260.0,
 						190.0,
-						162.0
+						174.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						162.0
+						174.0
 					],
 					"proportion": 0.5
 				}
@@ -2185,6 +2185,34 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-40",
+					"maxclass": "jsui",
+					"patching_rect": [
+						340.0,
+						972.0,
+						190.0,
+						112.0
+					],
+					"filename": "f_graph_dynamics.js",
+					"jsarguments": [
+						174.0,
+						274.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						162.0,
+						190.0,
+						112.0
 					]
 				}
 			},
