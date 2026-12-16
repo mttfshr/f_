@@ -391,14 +391,14 @@
 						1671.5,
 						260.0,
 						232.0,
-						180.0
+						170.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						232.0,
-						180.0
+						170.0
 					],
 					"proportion": 0.5
 				}
@@ -444,8 +444,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1891.5,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -476,8 +476,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1891.5,
+						244.0,
 						5.0,
 						5.0
 					],
@@ -861,7 +861,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						6.0,
-						38.0,
+						40.0,
 						27.0,
 						43.0
 					],
@@ -927,7 +927,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-5.5,
-						20.0,
+						22.0,
 						50.0,
 						18.0
 					],
@@ -939,13 +939,7 @@
 			{
 				"box": {
 					"id": "obj-23",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Global line orientation (0-1 maps to 0-\u03c0).",
 					"numinlets": 1,
@@ -957,22 +951,19 @@
 					"param_connect": "weave_pix::angle",
 					"parameter_enable": 1,
 					"patching_rect": [
-						118.5,
+						110.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
-						38.0,
-						27.0,
-						43.0
+						152.0,
+						129.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -988,10 +979,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "angle"
 				}
 			},
@@ -1030,8 +1017,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
-						20.0,
+						144.0,
+						98.0,
 						50.0,
 						18.0
 					],
@@ -1043,13 +1030,7 @@
 			{
 				"box": {
 					"id": "obj-26",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Line thickness \u2014 across-line mark extent (1.0 = fills the cell, edges at half level).",
 					"numinlets": 1,
@@ -1061,22 +1042,19 @@
 					"param_connect": "weave_pix::weight",
 					"parameter_enable": 1,
 					"patching_rect": [
-						190.5,
+						182.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						43.0,
-						117.0,
-						27.0,
-						43.0
+						4.0,
+						129.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.1
@@ -1092,10 +1070,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "weight"
 				}
 			},
@@ -1134,8 +1108,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						31.5,
-						99.0,
+						-4.0,
+						98.0,
 						50.0,
 						18.0
 					],
@@ -1147,13 +1121,7 @@
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Mark length along line direction (1.0 = fills the cell, edges at half level).",
 					"numinlets": 1,
@@ -1165,22 +1133,19 @@
 					"param_connect": "weave_pix::marklen",
 					"parameter_enable": 1,
 					"patching_rect": [
-						262.5,
+						254.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
-						117.0,
-						27.0,
-						43.0
+						41.0,
+						129.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.3
@@ -1196,10 +1161,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "marklen"
 				}
 			},
@@ -1238,12 +1199,12 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-5.5,
-						99.0,
+						33.0,
+						98.0,
 						50.0,
 						18.0
 					],
-					"text": "Marklen",
+					"text": "Length",
 					"textjustification": 1,
 					"varname": "lbl_marklen"
 				}
@@ -1276,8 +1237,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						38.0,
+						43.0,
+						40.0,
 						27.0,
 						43.0
 					],
@@ -1342,8 +1303,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
-						20.0,
+						31.5,
+						22.0,
 						50.0,
 						18.0
 					],
@@ -1355,13 +1316,7 @@
 			{
 				"box": {
 					"id": "obj-35",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Animation phase \u2014 scrolls marks along line direction.",
 					"numinlets": 1,
@@ -1373,22 +1328,19 @@
 					"param_connect": "weave_pix::phase",
 					"parameter_enable": 1,
 					"patching_rect": [
-						406.5,
+						398.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
-						38.0,
-						27.0,
-						43.0
+						189.0,
+						129.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -1404,10 +1356,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "phase"
 				}
 			},
@@ -1446,8 +1394,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
-						20.0,
+						181.0,
+						98.0,
 						50.0,
 						18.0
 					],
@@ -1459,13 +1407,7 @@
 			{
 				"box": {
 					"id": "obj-38",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Edge softness \u2014 0=crisp edge at weight/marklen, 1=feather from the line centre out to 2x weight/marklen, >1 feathers further out.",
 					"numinlets": 1,
@@ -1477,22 +1419,19 @@
 					"param_connect": "weave_pix::softness",
 					"parameter_enable": 1,
 					"patching_rect": [
-						478.5,
+						470.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
-						38.0,
-						27.0,
-						43.0
+						115.0,
+						129.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.0
@@ -1508,10 +1447,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "softness"
 				}
 			},
@@ -1550,8 +1485,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						142.5,
-						20.0,
+						107.0,
+						98.0,
 						50.0,
 						18.0
 					],
@@ -1663,13 +1598,7 @@
 			{
 				"box": {
 					"id": "obj-44",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Irregularity depth for the chosen variant (and the base the irreg_tex texture adds to).",
 					"numinlets": 1,
@@ -1681,22 +1610,19 @@
 					"param_connect": "weave_pix::irreg",
 					"parameter_enable": 1,
 					"patching_rect": [
-						622.5,
+						614.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						80.0,
-						117.0,
-						27.0,
-						43.0
+						78.0,
+						129.0,
+						34.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								0.5
@@ -1712,10 +1638,6 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "irreg"
 				}
 			},
@@ -1754,8 +1676,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						68.5,
-						99.0,
+						70.0,
+						98.0,
 						50.0,
 						18.0
 					],
@@ -1792,8 +1714,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						117.0,
-						117.0,
+						80.0,
+						40.0,
 						27.0,
 						43.0
 					],
@@ -1858,8 +1780,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						105.5,
-						99.0,
+						68.5,
+						22.0,
 						50.0,
 						18.0
 					],
@@ -1890,8 +1812,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						39.5,
-						159.0,
+						4.0,
+						147.0,
 						34.0,
 						15.0
 					],
@@ -1988,8 +1910,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						76.5,
-						159.0,
+						78.0,
+						147.0,
 						34.0,
 						15.0
 					],
@@ -2086,8 +2008,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						2.5,
-						159.0,
+						41.0,
+						147.0,
 						34.0,
 						15.0
 					],
@@ -2301,7 +2223,7 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
+						110.0,
 						742.0,
 						40.0,
 						22.0
@@ -2319,7 +2241,7 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						742.0,
 						60.0,
 						22.0
@@ -2337,7 +2259,7 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						772.0,
 						70.0,
 						22.0
@@ -2353,7 +2275,7 @@
 					"id": "obj-raw-1",
 					"maxclass": "newobj",
 					"patching_rect": [
-						770.0,
+						850.0,
 						542.0,
 						50.0,
 						22.0
@@ -2371,7 +2293,7 @@
 					"id": "obj-raw-2",
 					"maxclass": "newobj",
 					"patching_rect": [
-						770.0,
+						850.0,
 						642.0,
 						55.0,
 						22.0
@@ -2389,7 +2311,7 @@
 					"id": "obj-raw-3",
 					"maxclass": "newobj",
 					"patching_rect": [
-						840.0,
+						920.0,
 						592.0,
 						40.0,
 						22.0
@@ -2399,6 +2321,112 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"density",
+						"line_count",
+						0.0,
+						1.0,
+						5.5,
+						0.0,
+						"offset",
+						"row_offset",
+						0.0,
+						1.0,
+						42.5,
+						0.0,
+						"nscale",
+						"noise_freq",
+						0.0,
+						1.0,
+						79.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						1122.0,
+						232.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						83.0,
+						232.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"weight",
+						"thickness",
+						0.0,
+						1.0,
+						7.0,
+						0.0,
+						"marklen",
+						"mark_length",
+						0.0,
+						1.0,
+						44.0,
+						0.0,
+						"irreg",
+						"wobble",
+						0.0,
+						1.0,
+						81.0,
+						0.0,
+						"softness",
+						"feather",
+						0.0,
+						2.0,
+						118.0,
+						0.0,
+						"angle",
+						"half_turn",
+						0.0,
+						1.0,
+						155.0,
+						0.0,
+						"phase",
+						"scroll",
+						-1.0,
+						1.0,
+						192.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						30.0,
+						1142.0,
+						232.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						116.0,
+						232.0,
+						12.0
 					]
 				}
 			}

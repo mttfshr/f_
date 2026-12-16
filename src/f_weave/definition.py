@@ -19,7 +19,7 @@ patcher = {
     "render_dim":         {"size_stages": ["primary"]},
 
     "presentation_width":  232,
-    "presentation_height": 180,
+    "presentation_height": 170,
 
     "outlets": [
         {"comment": "texture out"},
@@ -36,15 +36,15 @@ patcher = {
 
     "params": [
         {"name": "density",    "type": "float", "min": 0.0,  "max": 1.0, "default": 0.5,  "hint": "Line spacing and mark frequency (log-mapped; up to 64 cells across, 2026-11-01)."},
-        {"name": "angle",      "type": "float", "min": 0.0,  "max": 1.0, "default": 0.0,  "hint": "Global line orientation (0-1 maps to 0-π)."},
-        {"name": "weight",     "type": "float", "min": 0.0,  "max": 1.0, "default": 0.1,  "hint": "Line thickness — across-line mark extent (1.0 = fills the cell, edges at half level)."},
-        {"name": "marklen",    "type": "float", "min": 0.0,  "max": 1.0, "default": 0.3,  "hint": "Mark length along line direction (1.0 = fills the cell, edges at half level)."},
+        {"name": "angle",      "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0, "default": 0.0,  "hint": "Global line orientation (0-1 maps to 0-π)."},
+        {"name": "weight",     "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0, "default": 0.1,  "hint": "Line thickness — across-line mark extent (1.0 = fills the cell, edges at half level)."},
+        {"name": "marklen",    "type": "float", "widget": "numbox", "label": "Length", "min": 0.0,  "max": 1.0, "default": 0.3,  "hint": "Mark length along line direction (1.0 = fills the cell, edges at half level)."},
         {"name": "offset",     "type": "float", "min": 0.0,  "max": 1.0, "default": 0.5,  "hint": "Per-line offset along the line: 0 = marks line up across lines (grid-like), 1 = each line fully offset (the old `regularity`, inverted)."},
-        {"name": "phase",      "type": "float", "min": -1.0, "max": 1.0, "default": 0.0,  "hint": "Animation phase — scrolls marks along line direction."},
-        {"name": "softness",   "type": "float", "min": 0.0,  "max": 2.0, "default": 0.0,  "label": "Soft", "hint": "Edge softness — 0=crisp edge at weight/marklen, 1=feather from the line centre out to 2x weight/marklen, >1 feathers further out."},
+        {"name": "phase",      "type": "float", "widget": "numbox", "min": -1.0, "max": 1.0, "default": 0.0,  "hint": "Animation phase — scrolls marks along line direction."},
+        {"name": "softness",   "type": "float", "widget": "numbox", "min": 0.0,  "max": 2.0, "default": 0.0,  "label": "Soft", "hint": "Edge softness — 0=crisp edge at weight/marklen, 1=feather from the line centre out to 2x weight/marklen, >1 feathers further out."},
         {"name": "variant",    "type": "menu", "options": ["Off", "Wobble", "Smooth", "Hashed", "Both"], "default": 0, "label": "Variant",
          "hint": "Irregularity. Off = none. Wobble = smooth noise nudges the line position. Smooth = continuous noise along each line modulates weight and marklen. Hashed = one random value per mark (grid-leaning). Both = wobble + smooth. Irreg sets the depth, Noise the frequency."},
-        {"name": "irreg",      "type": "float", "min": 0.0,  "max": 1.0, "default": 0.5,  "hint": "Irregularity depth for the chosen variant (and the base the irreg_tex texture adds to)."},
+        {"name": "irreg",      "type": "float", "widget": "numbox", "min": 0.0,  "max": 1.0, "default": 0.5,  "hint": "Irregularity depth for the chosen variant (and the base the irreg_tex texture adds to)."},
         {"name": "nscale",     "type": "float", "min": 0.0,  "max": 1.0, "default": 0.5,  "label": "Noise", "hint": "Noise frequency along the line / across the field, log-mapped from one change per 8 cells (0) to 4 per cell (1). Around 0.6 is roughly one change per mark."},
         {"name": "weight_m",   "type": "float", "min": 0.0,  "max": 1.0, "default": 0.0,  "widget": "numbox", "label": "weight_tex", "hint": "Depth of the texture tagged weight_tex on inlet 0 (`prepend weight_tex` upstream); 0 = ignored. weight_eff = weight + depth * texture, read raw or bipolar per Tex mode."},
         {"name": "irreg_m",    "type": "float", "min": 0.0,  "max": 1.0, "default": 0.0,  "widget": "numbox", "label": "irreg_tex", "hint": "Depth of the texture tagged irreg_tex on inlet 0 (`prepend irreg_tex` upstream); 0 = ignored. Adds to Irreg."},
@@ -244,38 +244,17 @@ patcher["raw_lines"] = [
 ]
 
 
-# ─── Presentation layout (2026-11-01, Matt: compact; mod amounts under the dial they modulate, as in f_grain) ─────────
-# Row 1: density angle offset phase softness. Row 2: marklen weight irreg noise. (`shape` removed, Matt 2026-11-01.) The Variant menu and the
-# Tex uni/bi toggle sit in the title bar (Matt, 2026-11-01), which is why the title is just "Weave". The three texture-depth numboxes sit directly under the dial they modulate (weight,
-# marklen, irreg), 34 x 15 px, centred, with no label of their own: the dial's label names them and the hint gives the tag
-# (`<dial>_tex`, prepended on inlet 0). The menu is 44 px wide, centred on its slot, so it clears the neighbouring dials
-# (their boxes end 10 px before / start 37 px after the slot). The builder's grid is only a default; overrides replace it.
+# ─── Presentation layout (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"; mockup approved by Matt) ────────────
+# Matt rides Density, Offset and Noise: those three are dials with a glyph below. The rest are a glyph above a number
+# box. The texture-depth number boxes sit directly under the box they modulate (weight, marklen, irreg) with no label
+# of their own: the label above names them and the hint gives the tag (`<name>_tex`, prepended on inlet 0). The Variant
+# menu and the Tex uni/bi toggle sit in the title bar. The glyphs are f_dial_glyphs.js strips (the drag handles).
 
 _PITCH = 37.0
-_X0 = 6.0
 _TEX_BG = [0.07, 0.13, 0.26, 1.0]   # dark blue (the header glyph colour family): marks the texture-depth numboxes
-_ROW1_Y, _ROW2_Y = 38.0, 117.0     # dial tops; a label sits 18 px above, a numbox 42 px below (f_grain's 80 under 38)
-
-
-def _col(i):
-    return _X0 + i * _PITCH
-
-
-def _centre(i):
-    return _col(i) + 13.5          # centre of a 27 px dial in column i
-
-
-def _dial(name, i, y):
-    return {f"{name}.ctl":   {"presentation_rect": [_col(i), y, 27.0, 43.0]},
-            f"{name}.label": {"presentation_rect": [_col(i) - 11.5, y - 18.0, 50.0, 18.0]}}
-
-
-def _depth(name, i, y):
-    """The depth numbox under the dial in column i; its own label is hidden."""
-    return {f"{name}.ctl":   {"presentation_rect": [_col(i) - 3.5, y + 42.0, 34.0, 15.0],
-                              "activebgcolor": _TEX_BG},
-            f"{name}.label": {"hidden": 1}}
-
+_RIDDEN = [("density", "line_count"), ("offset", "row_offset"), ("nscale", "noise_freq")]
+_BOXED = [("weight", "thickness"), ("marklen", "mark_length"), ("irreg", "wobble"),
+          ("softness", "feather"), ("angle", "half_turn"), ("phase", "scroll")]
 
 _ov = {"bypass_jsui": {"presentation_rect": [208.0, 5.0, 18.0, 12.0]},
        "title":        {"presentation_rect": [10.5, 0.0, 44.0, 21.0]},
@@ -283,11 +262,19 @@ _ov = {"bypass_jsui": {"presentation_rect": [208.0, 5.0, 18.0, 12.0]},
        "variant.label": {"hidden": 1},
        "variant.ctl":   {"presentation_rect": [58.0, 3.0, 44.0, 15.0]},
        "mmode.ctl":     {"presentation_rect": [106.0, 2.0, 54.0, 17.0]}}
-for _i, _n in enumerate(["density", "angle", "offset", "phase", "softness"]):      # row 1
-    _ov.update(_dial(_n, _i, _ROW1_Y))
-for _i, _n in enumerate(["marklen", "weight", "irreg", "nscale"]):                          # row 2
-    _ov.update(_dial(_n, _i, _ROW2_Y))
-_ov.update(_depth("marklen_m", 0, _ROW2_Y))                                                 # depth numboxes: under their dials
-_ov.update(_depth("weight_m",  1, _ROW2_Y))
-_ov.update(_depth("irreg_m",   2, _ROW2_Y))
+for _i, (_n, _) in enumerate(_RIDDEN):
+    _x = 6.0 + _i * _PITCH
+    _ov[_n + ".label"] = {"presentation_rect": [_x - 11.5, 22.0, 50.0, 18.0]}
+    _ov[_n + ".ctl"] = {"presentation_rect": [_x, 40.0, 27.0, 43.0]}
+for _i, (_n, _) in enumerate(_BOXED):
+    _x = 4.0 + _i * _PITCH
+    _ov[_n + ".label"] = {"presentation_rect": [_x - 8.0, 98.0, 50.0, 18.0]}
+    _ov[_n + ".ctl"] = {"presentation_rect": [_x, 129.0, 34.0, 15.0]}
+for _i, _n in enumerate(["weight_m", "marklen_m", "irreg_m"]):
+    _ov[_n + ".ctl"] = {"presentation_rect": [4.0 + _i * _PITCH, 147.0, 34.0, 15.0], "activebgcolor": _TEX_BG}
+    _ov[_n + ".label"] = {"hidden": 1}
 patcher["overrides"] = _ov
+patcher["glyph_strips"] = [
+    {"y": 83.0,  "glyphs": [(n, g, 6.0 + i * _PITCH - 0.5) for i, (n, g) in enumerate(_RIDDEN)]},
+    {"y": 116.0, "glyphs": [(n, g, 4.0 + i * _PITCH + 3.0) for i, (n, g) in enumerate(_BOXED)]},
+]

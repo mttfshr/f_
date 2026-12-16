@@ -79,6 +79,7 @@ function ink(a) { g.set_source_rgba(0.95, 0.65, 0.30, a === undefined ? 1 : a); 
 function grey(q) { g.set_source_rgba(q, q, q, 1); }
 function seg(x0, y0, x1, y1, w) { g.set_line_width((w || 1) * k); g.move_to(ox + x0 * k, oy + y0 * k); g.line_to(ox + x1 * k, oy + y1 * k); g.stroke(); }
 function rect(x, y, w, h) { g.rectangle(ox + x * k, oy + y * k, w * k, h * k); g.fill(); }
+function clipRect(x, y, w, h) { var a = clamp(x, 0, W), b = clamp(x + w, 0, W); if (b > a) rect(a, y, b - a, h); }
 function dot(x, y, r) { g.arc(ox + x * k, oy + y * k, r * k, 0, TAU); g.fill(); }
 function ring(x, y, r, w) { g.set_line_width(w * k); g.arc(ox + x * k, oy + y * k, r * k, 0, TAU); g.stroke(); }
 function curve(fn, w) {
@@ -180,6 +181,20 @@ var GLYPHS = {
             seg(x1, y1, x1 - 2.8 * Math.cos(a - 0.55), y1 - 2.8 * Math.sin(a - 0.55), 1.2);
             seg(x1, y1, x1 - 2.8 * Math.cos(a + 0.55), y1 - 2.8 * Math.sin(a + 0.55), 1.2);
         }
+    },
+    // f_weave
+    line_count: function (v, n) { var c = Math.round(2 + n * 9), i; for (i = 0; i < c; i++) rect((i + 0.5) * W / c - 0.5, 1, 1, 10); },
+    row_offset: function (v, n) { var i; for (i = -1; i < 4; i++) { clipRect(i * 8, 2, 5, 3); clipRect(i * 8 + n * 4, 7, 5, 3); } },
+    noise_freq: function (v, n) { curve(function (x) { return 6 + 4 * Math.sin(x * (0.15 + n * 1.3)); }); },
+    wobble: function (v, n) { curve(function (x) { return 6 + 4.5 * n * Math.sin(x * 0.45) * Math.cos(x * 0.17); }); },
+    mark_length: function (v, n) { var l = 2 + n * 12; rect(7 - l / 2, 4, l, 4); rect(21 - l / 2, 4, l, 4); },
+    feather: function (v, n) {
+        for (var x = 0; x < W; x++) { var a = clamp(0.5 + (6 - Math.abs(x + 0.5 - 14)) / (1 + n * 14), 0, 1); if (a > 0) { ink(a); rect(x, 1, 1, 10); } }
+    },
+    half_turn: function (v, n) { hatch(Math.PI / 2 + n * Math.PI, 4); },
+    scroll: function (v) {
+        var i; for (i = -1; i < 5; i++) clipRect((i + 0.5 + v * 0.5) * 7 - 1, 1, 2, 10);
+        grey(0.45); seg(14, 0, 14, H, 1);
     },
     shift: function (v, n) {
         for (var i = 0; i < 3; i++) { var y = 1 + (i * 4 + n * 4) % 12; seg(0, y, W, y); }

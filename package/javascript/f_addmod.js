@@ -51,7 +51,7 @@ var SIZES = {
     "masonry":        [342, 241],
     "vf_seeds":       [190, 205],
     "stipple":        [191, 160],
-    "weave":          [232, 180],
+    "weave":          [232, 170],
     "convolve":       [150, 120],
     "droste":         [150,  89],
     "lens":           [231, 156],

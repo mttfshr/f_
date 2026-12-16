@@ -10,8 +10,8 @@ starts open and vs_inState's connected flag closes it through [== 0], so a conne
   3b the three TAGGED modulation textures (mod_inlets "tag", 2026-11-01): no outer inlet, one `route weight_tex irreg_tex
      marklen_tex` fed by the scalar route's reject outlet, each tag -> its own vs_inState -> pix inlet 2 / 3 / 4, flag -> pix
   3c the codebox reads in1 .. in5 accordingly, and `offset` / the variant terms are what the docs say
-  3d the params: offset (not regularity), variant a menu, mmode a Tex uni / Tex bi toggle, depth numboxes under their
-     dials, no shape / regularity / field_amount / fix_blend
+  3d the params: offset (not regularity), variant a menu, mmode a Tex uni / Tex bi toggle, depth numboxes under the
+     boxes they modulate, no shape / regularity / field_amount / fix_blend
   3e the title bar: the Variant label hidden, no signal_type (both type dots the "neither" gray)
   4  the output follows the render size (render_dim, size_stages only): pix `@adapt 0 @dim ...`, `r dim` -> pix,
      loadbang -> `s trig_res`. Unconnected, the pix otherwise adapts to vs_black (1x1; inferred) and draws one pixel.
@@ -198,7 +198,7 @@ def test_params_and_controls():
         check(f"{depth} is a numbox", 0 if nb["maxclass"] == "live.numbox" else 1, 0)
         centred = abs((nb["presentation_rect"][0] + nb["presentation_rect"][2] / 2)
                       - (dl["presentation_rect"][0] + dl["presentation_rect"][2] / 2)) < 0.01
-        below = abs(nb["presentation_rect"][1] - (dl["presentation_rect"][1] + 42.0)) < 0.01
+        below = abs(nb["presentation_rect"][1] - (dl["presentation_rect"][1] + 18.0)) < 0.01
         check(f"{depth} sits directly under {dial}, centred", 0 if (centred and below) else 1, 0)
 
 
