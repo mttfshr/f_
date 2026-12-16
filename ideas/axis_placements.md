@@ -1,3 +1,11 @@
+---
+theme: simulation
+status: research
+checked: 2026-12-15
+summary: Claude's inferred placement of 66 texture modules on axes 1 to 5, 7 and 9, with the empty cells and blind spots. Read by build/axis_coverage.py. Not tried in Max.
+axes: n/a
+---
+
 # Axis placements and blind spots (2026-12-15)
 
 Where the 66 texture modules sit on the original axes, and which coordinates are empty. It answers one question from `territory_map.md`: what parts of the axis space have nothing in them. Sibling of `axes_of_investigation.md` (the axes) and `territory_map.md` (the map).
