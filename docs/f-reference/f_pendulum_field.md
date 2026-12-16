@@ -1,7 +1,7 @@
 # f_pendulum_field
 
 **Type:** Generator (optional torque-picture inlet; one picture outlet). **Temporal: has memory.**
-**Status:** Benched (codebox 9/9, module 2/2, contract 2/2, `tests/logs/20261215-200739-bench.log`, Claude via Max with Matt's go). Looked at live by Matt on 2026-12-15: the first look ("it works great so far", per `.specify/f_pendulum_field/plan.md`; the per-item checks T024, T033 and T042 are not ticked in `tasks.md`) and the look at damp, kick, push and the 226-wide panel (T083, all yes). The README row stays `⚠ Unverified.` The cost of the whole built module is not measured (see Cost).
+**Status:** Benched (codebox 9/9, module 2/2, contract 2/2, `tests/logs/20261215-200739-bench.log`, Claude via Max with Matt's go). Looked at live by Matt on 2026-12-15: the first look ("it works great so far", per `.specify/f_pendulum_field/plan.md`; the per-item checks T024, T033 and T042 are not ticked in `tasks.md`) and the look at damp, kick, push and the 226-wide panel (T083, all yes). The README row stays `⚠ Unverified.` The helpfile look passed (Matt, live, 2026-12-16, "helpfile looks good"). The cost of the whole built module is not measured (see Cost).
 
 _Written 2026-12-15 (Claude, offline) from `src/f_pendulum_field/`, `package/patchers/f_pendulum_field.maxpat`, `.specify/f_pendulum_field/` and `tests/modules/pendulum_field/`. Inlets and outlets count from 0._
 
