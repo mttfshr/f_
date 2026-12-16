@@ -9,20 +9,21 @@
 //   theta1, theta2 <deg>  start angles, -180 to 180 (any number is taken); restarts; echoes `energy` on outlet 3
 //                         (energy, theta1 and theta2 do nothing when the value repeats the current one: the echoes come back through the panel)
 //   restart               back to the start angles, speeds 0, step count 0, accumulator 0
+//   source <0..3>         which value the gray texture carries: 0 angle 1, 1 angle 2, 2 speed 1, 3 speed 2
 //   map <0|1>             angle sources: 0 is 0.5 + 0.5 sin(theta), 1 is the wrapped angle theta / 2 pi mod 1
 //   depth <0..1>, offset <0..1>, bipolar <0|1>   the f_lfo window on all four sources: offset + depth * (v - 0.5), clamped; bipolar 2v - 1
 //   refresh               resend the display state and the panel echoes;   dump   one `dump` line on outlet 2 (test and debug hook)
-// Outlets: 0 a list of the four values `angle1 angle2 speed1 speed2` (after the window); 1 list `a r g b` for the 1x1 ARGB matrix = src3 src0 src1 src2 (alpha carries speed 2); 2 display
+// Outlets: 0 a list of the four values `angle1 angle2 speed1 speed2` (after the window); 4 a float, the value the `source` message chose (the patcher makes it the gray texture); 1 list `a r g b` for the 1x1 ARGB matrix = src3 src0 src1 src2 (alpha carries speed 2); 2 display
 //   (`state th1 th2 s0 s1 s2 s3`, `active 0|1`, `range lo hi`, `clear` (a restart by message), `dump th1 th2 w1 w2 steps`); 3 panel echoes (`theta1 <deg>`, `theta2 <deg>`, `energy <e>`).
 // Speeds 2 and 3 are 0.5 + 0.5 tanh(w / 4), the encoding of f_pendulum_field's outlet 1. The equations are the field's (pf_mirror.accel and rk4).
-inlets = 1; outlets = 4;
+inlets = 1; outlets = 5;
 function anything() {
   try { V.anything(messagename, arrayfromargs(arguments)); }
   catch (e) { post("f_pendulum_lfo: error handling '" + messagename + "': " + e + "\n"); }
 }
 var V = (function () {
 var DT = 0.02, DT_MAX = 250, MAX_STEPS = 64, W_MAX = 60, W_REF = 4, RED = 1000, TWO_PI = 2 * Math.PI, DEG = 180 / Math.PI;
-var S = {enable: 1, speed: 100, theta1: 126.86989764584402, theta2: 126.86989764584402, map: 0, depth: 1, offset: 0.5, bipolar: 0};
+var S = {enable: 1, speed: 100, source: 0, theta1: 126.86989764584402, theta2: 126.86989764584402, map: 0, depth: 1, offset: 0.5, bipolar: 0};
 var y = [0, 0, 0, 0], acc = 0, steps = 0, last = null;
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -64,6 +65,7 @@ function sendRange() { if (S.bipolar) outlet(2, "range", -1, 1); else outlet(2, 
 function sendOut(emitDisplay) {
   var r = sources(), w = [windowed(r[0]), windowed(r[1]), windowed(r[2]), windowed(r[3])];
   outlet(1, [w[3], w[0], w[1], w[2]]);
+  outlet(4, w[S.source]);
   outlet(0, w);
   if (emitDisplay !== false) outlet(2, "state", y[0], y[1], w[0], w[1], w[2], w[3]);
 }
@@ -84,7 +86,7 @@ function tick() {
   sendOut();
 }
 
-var NUMERIC = {enable: 1, bypass: 1, speed: 1, theta1: 1, theta2: 1, energy: 1, map: 1, depth: 1, offset: 1, bipolar: 1};
+var NUMERIC = {enable: 1, bypass: 1, speed: 1, theta1: 1, theta2: 1, energy: 1, source: 1, map: 1, depth: 1, offset: 1, bipolar: 1};
 function anything_(name, a) {
   if (NUMERIC[name] === 1 && (a.length < 1 || isNaN(Number(a[0])))) { post("f_pendulum_lfo: '" + name + "' needs a number\n"); return; }
   switch (name) {
@@ -97,6 +99,7 @@ function anything_(name, a) {
     case "theta2": var v2 = Number(a[0]); if (Math.abs(v2 - S.theta2) < 1e-9) break; S.theta2 = v2; restartMsg(); echoEnergy(); break;
     case "energy": var e = clamp(Number(a[0]), 0, 1); if (Math.abs(e - energyOf()) < 1e-6) break; S.theta1 = S.theta2 = Math.acos(1 - 2 * e) * DEG; restartMsg(); echoAngles(); break;
     case "restart": restartMsg(); break;
+    case "source": var sv = Math.round(Number(a[0])); if (sv < 0 || sv > 3) { post("f_pendulum_lfo: source must be 0 to 3\n"); break; } S.source = sv; break;
     case "map": S.map = num(a, 0) ? 1 : 0; break;
     case "depth": S.depth = clamp(num(a, 1), 0, 1); break;
     case "offset": S.offset = clamp(num(a, 0.5), 0, 1); break;

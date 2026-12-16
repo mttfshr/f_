@@ -10723,7 +10723,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Double-pendulum control source: a list and a 1x1 texture of four values; energy, speed, display",
+									"text": "Double-pendulum control source: color and gray 1x1 textures, a list; energy, speed, display",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

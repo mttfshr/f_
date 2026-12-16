@@ -13,12 +13,12 @@ tick (r draw, gated by enable) -> dt (clamped 250 ms) -> acc += dt * speed
   -> sources: A = f(th1), B = f(th2)   f = 0.5 + 0.5 sin(th) or (th / 2 pi mod 1)   (`map`)
               C = 0.5 + 0.5 tanh(w1 / 4), D = same for w2
   -> window (offset + depth * (v - 0.5), clamped) -> bipolar (2v - 1)
-  -> outlet 0 (js): list of the four values (angle 1, angle 2, speed 1, speed 2);  outlet 1 (js): list a r g b for the matrix;  outlet 2: display
+  -> outlet 0 (js): list of the four values (angle 1, angle 2, speed 1, speed 2) -> module outlet 2; outlet 4 (js): float of `source` -> gray texture -> module outlet 1;  outlet 1 (js): list a r g b for the matrix;  outlet 2: display
 patcher: `t b l f`: float -> outlet 1 (data);  list -> setcell 0 0 val <A> <R> <G> <B> -> jit.matrix 4 float32 1 1
          -> jit.gl.texture vsynth @type float32 @filter nearest -> outlet 0 (texture)
 ```
 
-Outlets of the module: 0 texture, 1 a list of the four values (Matt, 2026-12-15: it was a float of a chosen source; the `source` message and menu are gone), texture then data as `f_lfo` and `vs_lfo`. The js object has four outlets (added 2026-12-15, T015): 0 the list, 1 list `src3 src0 src1 src2` for the matrix, 2 display, 3 panel echoes (`theta1`, `theta2`, `energy`; ADR-6).
+Outlets of the module (Matt, 2026-12-15): 0 color texture (the four values in RGBA), 1 gray texture (the `source` menu's value, as `f_lfo`'s texture), 2 a list of the four values. The js object has five outlets (added 2026-12-15, T015): 0 the list, 4 the `source` float, 1 list `src3 src0 src1 src2` for the matrix, 2 display, 3 panel echoes (`theta1`, `theta2`, `energy`; ADR-6).
 
 ## Technical context
 

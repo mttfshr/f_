@@ -5,7 +5,7 @@ var fs = require("fs"), vm = require("vm"), path = require("path"), assert = req
 var DEG = 180 / Math.PI;
 
 function load() {
-  var o = [[], [], [], []], posts = [], clock = {t: 1000000};
+  var o = [[], [], [], [], []], posts = [], clock = {t: 1000000};
   function FakeDate() { this.getTime = function () { return clock.t; }; }
   var ctx = {outlet: function () { var a = Array.prototype.slice.call(arguments); o[a[0]].push(a.slice(1)); },
              post: function () { posts.push(Array.prototype.slice.call(arguments).join("")); },
@@ -77,7 +77,12 @@ c.V._set([2 * Math.PI - 1e-9, 0, 0, 0]); c.tick(20); s = srcs(c); assert(s[0] > 
 c.msg("map", 0); c.V._set([0.9, 0.2, 1.2, -0.7]); c.tick(20); s = srcs(c);
 var outl = c.tick(0); for (var src = 0; src < 4; src++) near(outl[src], s[src], 1e-12, "outlet 0's list carries source " + src + " in the order angle 1, angle 2, speed 1, speed 2");
 var matl = c.o[1][c.o[1].length - 1][0]; assert.strictEqual(JSON.stringify([matl[1], matl[2], matl[3], matl[0]]), JSON.stringify(outl), "outlet 1's matrix list is the same four values in ARGB order (alpha first)");
-var np = c.posts.length; c.msg("source", 1); assert.strictEqual(c.posts.length, np + 1, "`source` is gone: it is an unknown message");
+// the gray texture's value (js outlet 4, a float): the windowed source the `source` message chose, angle 1 by default
+near(c.o[4][c.o[4].length - 1][0], s[0], 1e-12, "outlet 4 carries angle 1 by default");
+for (var sc = 0; sc < 4; sc++) { c.msg("source", sc); c.tick(0); near(c.o[4][c.o[4].length - 1][0], s[sc], 1e-12, "outlet 4 carries source " + sc); }
+assert.strictEqual(c.o[4].length, c.o[0].length, "one gray value per tick");
+var np = c.posts.length; c.msg("source", 7); c.msg("source", "x"); c.msg("source"); assert.strictEqual(c.posts.length, np + 3, "bad source messages are ignored with a console line each");
+c.msg("source", 3); c.tick(0); near(c.o[4][c.o[4].length - 1][0], s[3], 1e-12, "source is still 3 after bad messages"); c.msg("source", 0);
 
 // ---- T014 the window and bipolar ----
 c = load(); c.msg("speed", 0); c.V._set([0.9, 0.2, 1.2, -0.7]); c.msg("depth", 0); c.msg("offset", 0.3); c.tick(); s = srcs(c);

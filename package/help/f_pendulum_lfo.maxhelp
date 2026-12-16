@@ -69,7 +69,7 @@
 						270.0,
 						40.0
 					],
-					"text": "A control source from a double pendulum: reproducible, never settles; a list and a texture of four values",
+					"text": "A control source from a double pendulum: reproducible, never settles; textures and a list of its values",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -99,7 +99,7 @@
 						270.0,
 						190.0
 					],
-					"text": "External Control Messages\n\nspeed [0 – 200] steps per second\nenergy [0.0 – 1.0]\ntheta1, theta2 [-180 – 180] degrees\nmap [0 / 1]\ndepth, offset [0.0 – 1.0]\nbipolar [0 / 1]\nrestart\nenable [0 / 1]\nbypass [0 / 1]",
+					"text": "External Control Messages\n\nspeed [0 – 200] steps per second\nenergy [0.0 – 1.0]\ntheta1, theta2 [-180 – 180] degrees\nsource [0 – 3]\nmap [0 / 1]\ndepth, offset [0.0 – 1.0]\nbipolar [0 / 1]\nrestart\nenable [0 / 1]\nbypass [0 / 1]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -127,7 +127,7 @@
 						270.0,
 						520.0
 					],
-					"text": "What it is for\n\nA modulation source you can repeat. Wobble and Drunk on an LFO wander differently every time; a pendulum started from the same angles gives the same motion, and it does not settle into a cycle once Energy is above about 0.4. Outlet 1 sends all four values as one list, angle 1, angle 2, speed 1, speed 2; put an unpack on it and patch each number into any control.\n\nThe texture outlet carries the same four at once: red is angle 1, green angle 2, blue speed 1, alpha speed 2. Send it to a modulation inlet and read different channels in different places. Alpha holds a value, not opacity.\n\nEnergy sets where it starts (0 hangs at rest and stays; 1 is balanced on top). Higher Energy tumbles sooner. Theta 1 and Theta 2 set the two start angles by hand, and Energy follows them. Restart returns to the start.\n\nTwin recipe: add a second Pendulum LFO and give its Theta 1 a value 0.000001 degrees different. They move together for several seconds, then part ways. A difference of the two shows where chaos begins.\n\nThe same start and the same number of steps give the same values, but a stall in the draw rate, or another machine's math library, changes the count or the last digits, so a long run will not match exactly.",
+					"text": "What it is for\n\nA modulation source you can repeat. Wobble and Drunk on an LFO wander differently every time; a pendulum started from the same angles gives the same motion, and it does not settle into a cycle once Energy is above about 0.4. Outlet 2 sends all four values as one list, angle 1, angle 2, speed 1, speed 2; put an unpack on it and patch each number into any control. Outlet 1 is a gray texture of one value, the one Source picks (Angle 1, Angle 2, Speed 1 or Speed 2), for a modulation inlet.\n\nOutlet 0 carries the same four at once as a color texture: red is angle 1, green angle 2, blue speed 1, alpha speed 2. Send it to a modulation inlet and read different channels in different places. Alpha holds a value, not opacity.\n\nEnergy sets where it starts (0 hangs at rest and stays; 1 is balanced on top). Higher Energy tumbles sooner. Theta 1 and Theta 2 set the two start angles by hand, and Energy follows them. Restart returns to the start.\n\nTwin recipe: add a second Pendulum LFO and give its Theta 1 a value 0.000001 degrees different. They move together for several seconds, then part ways. A difference of the two shows where chaos begins.\n\nThe same start and the same number of steps give the same values, but a stall in the draw rate, or another machine's math library, changes the count or the last digits, so a long run will not match exactly.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -198,7 +198,7 @@
 						380.0,
 						22.0
 					],
-					"text": "list out (outlet 1): angle 1, angle 2, speed 1, speed 2; unpack it",
+					"text": "list out (outlet 2): angle 1, angle 2, speed 1, speed 2; unpack it",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -221,12 +221,13 @@
 					"maxclass": "bpatcher",
 					"name": "f_pendulum_lfo.maxpat",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"offset": [
 						0.0,
 						0.0
 					],
 					"outlettype": [
+						"jit_gl_texture",
 						"jit_gl_texture",
 						""
 					],
@@ -260,7 +261,7 @@
 						380.0,
 						40.0
 					],
-					"text": "texture out (outlet 0): 1x1 float32, R G B A = angle 1, angle 2, speed 1, speed 2; into a modulation inlet",
+					"text": "color texture (outlet 0): 1x1 float32, R G B A = angle 1, angle 2, speed 1, speed 2. Outlet 1 is a gray texture of the Source value",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -531,7 +532,7 @@
 				"patchline": {
 					"source": [
 						"d-4",
-						1
+						2
 					],
 					"destination": [
 						"d-u",

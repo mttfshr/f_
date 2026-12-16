@@ -145,6 +145,58 @@
 			},
 			{
 				"box": {
+					"id": "c_source",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						600,
+						60,
+						70,
+						20
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						84,
+						2,
+						70,
+						15
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Angle 1",
+								"Angle 2",
+								"Speed 1",
+								"Speed 2"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "source",
+							"parameter_mmax": 3.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "source",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "source",
+					"hint": "Which of the four values the gray texture (outlet 1) carries: Angle 1, Angle 2, Speed 1 or Speed 2. The color texture (outlet 0) and the list (outlet 2) always carry all four"
+				}
+			},
+			{
+				"box": {
 					"id": "c_bypass",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
@@ -1071,7 +1123,7 @@
 			},
 			{
 				"box": {
-					"id": "pt_map",
+					"id": "pt_source",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1083,6 +1135,62 @@
 					"patching_rect": [
 						780,
 						430,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_source"
+				}
+			},
+			{
+				"box": {
+					"id": "p_source",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						780,
+						460,
+						90,
+						22
+					],
+					"text": "prepend source"
+				}
+			},
+			{
+				"box": {
+					"id": "s_source",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						880,
+						460,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_map",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						20,
+						520,
 						150,
 						22
 					],
@@ -1099,8 +1207,8 @@
 						""
 					],
 					"patching_rect": [
-						780,
-						460,
+						20,
+						550,
 						90,
 						22
 					],
@@ -1117,8 +1225,8 @@
 						""
 					],
 					"patching_rect": [
-						880,
-						460,
+						120,
+						550,
 						70,
 						22
 					],
@@ -1137,7 +1245,7 @@
 						""
 					],
 					"patching_rect": [
-						20,
+						210,
 						520,
 						150,
 						22
@@ -1155,7 +1263,7 @@
 						""
 					],
 					"patching_rect": [
-						20,
+						210,
 						550,
 						90,
 						22
@@ -1173,7 +1281,7 @@
 						""
 					],
 					"patching_rect": [
-						120,
+						310,
 						550,
 						70,
 						22
@@ -1193,7 +1301,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						400,
 						520,
 						150,
 						22
@@ -1211,7 +1319,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						400,
 						550,
 						90,
 						22
@@ -1229,7 +1337,7 @@
 						""
 					],
 					"patching_rect": [
-						310,
+						500,
 						550,
 						70,
 						22
@@ -1249,7 +1357,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						590,
 						520,
 						150,
 						22
@@ -1267,7 +1375,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						590,
 						550,
 						90,
 						22
@@ -1285,7 +1393,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						690,
 						550,
 						70,
 						22
@@ -1356,8 +1464,9 @@
 					"id": "js",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 4,
+					"numoutlets": 5,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -1564,6 +1673,83 @@
 			},
 			{
 				"box": {
+					"id": "trg",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"float"
+					],
+					"patching_rect": [
+						260,
+						130,
+						50,
+						22
+					],
+					"text": "t b f"
+				}
+			},
+			{
+				"box": {
+					"id": "setg",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						260,
+						160,
+						170,
+						22
+					],
+					"text": "setcell 0 0 val 1. $1 $1 $1",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
+					"id": "mxg",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_matrix",
+						""
+					],
+					"patching_rect": [
+						260,
+						195,
+						150,
+						22
+					],
+					"text": "jit.matrix 4 float32 1 1"
+				}
+			},
+			{
+				"box": {
+					"id": "texg",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patching_rect": [
+						260,
+						230,
+						330,
+						22
+					],
+					"text": "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest"
+				}
+			},
+			{
+				"box": {
 					"id": "out0",
 					"maxclass": "outlet",
 					"numinlets": 1,
@@ -1585,6 +1771,21 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						100,
+						270,
+						30,
+						30
+					],
+					"comment": "gray texture (1x1 float32): the source menu's value in R G B, alpha 1"
+				}
+			},
+			{
+				"box": {
+					"id": "out2",
+					"maxclass": "outlet",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						180,
 						270,
 						30,
 						30
@@ -1851,6 +2052,66 @@
 					],
 					"destination": [
 						"c_theta2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_source",
+						0
+					],
+					"destination": [
+						"pt_source",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_source",
+						0
+					],
+					"destination": [
+						"p_source",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_source",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_source",
+						0
+					],
+					"destination": [
+						"s_source",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_source",
+						0
+					],
+					"destination": [
+						"c_source",
 						0
 					]
 				}
@@ -2278,6 +2539,66 @@
 			{
 				"patchline": {
 					"source": [
+						"js",
+						4
+					],
+					"destination": [
+						"trg",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"trg",
+						1
+					],
+					"destination": [
+						"setg",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"setg",
+						0
+					],
+					"destination": [
+						"mxg",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"trg",
+						0
+					],
+					"destination": [
+						"mxg",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"mxg",
+						0
+					],
+					"destination": [
+						"texg",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"tex",
 						0
 					],
@@ -2290,11 +2611,23 @@
 			{
 				"patchline": {
 					"source": [
+						"texg",
+						0
+					],
+					"destination": [
+						"out1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"tr",
 						1
 					],
 					"destination": [
-						"out1",
+						"out2",
 						0
 					]
 				}

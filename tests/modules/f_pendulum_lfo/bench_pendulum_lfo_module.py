@@ -1,7 +1,7 @@
 """
 bench_pendulum_lfo_module.py -- f_pendulum_lfo T024: the shipped patcher in the live module bench. The Node check (test_pendulum_lfo_engine.py) covers the
 engine's math; this file covers what only Max can: that the patcher loads clean, `r draw` ticks the engine, the four sources reach the 1x1 float32 texture in
-the right planes (R G B A = angle 1, angle 2, speed 1, speed 2: the ARGB cell is written alpha first), outlet 1 (a list of the same four values) agrees with the texture, the
+the right planes (R G B A = angle 1, angle 2, speed 1, speed 2: the ARGB cell is written alpha first), the gray texture on outlet 1 carries the `source` menu's value (R = G = B, alpha 1), outlet 2 (a list of the same four values) agrees with the color texture, the
 window and bipolar reach both outlets (negatives survive float32), `restart` returns to the start angles, `bypass` holds, and the panel's echo loop ends
 (a theta message echoes `energy` into its dial, which sends it back; the engine must ignore it).
 
@@ -14,8 +14,8 @@ angle sources (sin map) 1 and 0, speed sources 0.5 and 0.5. Wrapped map: 0.25 an
 
 Asserted:
   - loads with no Max errors; snapshots are 4 x 4 float32, every texel equal
-  - the texture planes for the static start, the wrapped map, depth / offset, bipolar; the list outlet equals them (the wrapper turns the list into the same ARGB cell)
-  - running at the default energy and speed: the angle moves between snapshots; the list outlet equals the texture's four planes (loose bound: one gate apart)
+  - the color texture's planes for the static start, the wrapped map, depth / offset, bipolar; the list outlet equals them (the wrapper turns the list into the same ARGB cell); the gray texture for each `source`
+  - running at the default energy and speed: the angle moves between snapshots; the list outlet equals the color texture's four planes (loose bound: one gate apart)
   - `speed 0` then `restart`: back to the default start (both angles 0.9, speeds 0.5)
   - `bypass 1` holds the output (the capture before and twice while held are identical), `bypass 0` resumes
   - the echo loop ends: from the default start, `theta1 90` leaves theta2 at its start (B stays 0.9)
@@ -56,7 +56,7 @@ def wrapper_patch():
         L.append({"patchline": {"source": [a, ao], "destination": [b, bi]}})
 
     slab = "jit.gl.slab vsynth @file cc.scalebias.jxs @dim 4 4 @type float32 @rectangle 0"
-    box("mod", "bpatcher", None, [20.0, 60.0, 214.0, 146.0], 1, 2, ["jit_gl_texture", ""], name="f_pendulum_lfo.maxpat", varname="bench_module")
+    box("mod", "bpatcher", None, [20.0, 60.0, 330.0, 146.0], 1, 3, ["jit_gl_texture", "jit_gl_texture", ""], name="f_pendulum_lfo.maxpat", varname="bench_module")
     box("rin1", "newobj", "r bench_min1", [20.0, 20.0, 85.0, 22.0], 0, 1)
     ln("rin1", 0, "mod", 0)
     box("slabA", "newobj", slab, [20.0, 300.0, 330.0, 22.0], 1, 2, ["jit_gl_texture", ""])
@@ -68,13 +68,16 @@ def wrapper_patch():
     box("tex", "newobj", "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest", [400.0, 390.0, 330.0, 22.0], 1, 2, ["jit_gl_texture", ""])
     box("slabB", "newobj", slab, [400.0, 420.0, 330.0, 22.0], 1, 2, ["jit_gl_texture", ""])
     box("sout2", "newobj", "s bench_mout2", [400.0, 450.0, 95.0, 22.0], 1, 0)
-    ln("mod", 1, "tr", 0); ln("tr", 1, "cell", 0); ln("cell", 0, "mx", 0); ln("tr", 0, "mx", 0); ln("mx", 0, "tex", 0); ln("tex", 0, "slabB", 0); ln("slabB", 0, "sout2", 0)
+    ln("mod", 2, "tr", 0); ln("tr", 1, "cell", 0); ln("cell", 0, "mx", 0); ln("tr", 0, "mx", 0); ln("mx", 0, "tex", 0); ln("tex", 0, "slabB", 0); ln("slabB", 0, "sout2", 0)
+    box("slabC", "newobj", slab, [20.0, 400.0, 330.0, 22.0], 1, 2, ["jit_gl_texture", ""])
+    box("sout3", "newobj", "s bench_mout3", [20.0, 430.0, 95.0, 22.0], 1, 0)
+    ln("mod", 1, "slabC", 0); ln("slabC", 0, "sout3", 0)
     return {"patcher": {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1},
                         "classnamespace": "box", "rect": [100.0, 100.0, 760.0, 500.0], "boxes": B, "lines": L}}
 
 
 def job(segments, warmup=30):
-    """One segments job. Returns ({tag: {outlet: array}}, errors). Outlet 1 is the module's texture, outlet 2 its float made into a texture."""
+    """One segments job. Returns ({tag: {outlet: array}}, errors). Capture 1 is the module's color texture (outlet 0), 2 its list (outlet 2) made into a texture, 3 its gray texture (outlet 1)."""
     bc.reopen(ports=bc.MODULE_PORTS, patch="bench_module.maxpat")
     j, job_dir = bc.new_job("module", warmup=warmup, settle=6, timeout_ms=60000)
     j["wrapper"] = f"mjob_{j['id']}.maxpat"
@@ -102,21 +105,26 @@ def rgba(frames, tag, k):
     return flat[0]
 
 
-def expect(frames, tag, want):
+def expect(frames, tag, want, source=0):
     """The texture reads `want` (R G B A = angle 1, angle 2, speed 1, speed 2); so does the list outlet (made into the same ARGB cell by the wrapper)."""
     got = rgba(frames, tag, 1)
     check(f"{tag}: texture {list(map(float, want))}", float(np.max(np.abs(got - np.array(want, np.float32)))), TOL)
     fl = rgba(frames, tag, 2)
     check(f"{tag}: list outlet {list(map(float, want))}", float(np.max(np.abs(fl - np.array(want, np.float32)))), TOL)
+    g = rgba(frames, tag, 3)
+    check(f"{tag}: gray texture (source {source}) = {float(want[source])} in R G B, alpha 1", float(np.max(np.abs(g - np.array([want[source]] * 3 + [1.0], np.float32)))), TOL)
 
 
-BASE = [["speed", 0], ["map", 0], ["depth", 1], ["offset", 0.5], ["bipolar", 0]]
+BASE = [["speed", 0], ["map", 0], ["depth", 1], ["offset", 0.5], ["bipolar", 0], ["source", 0]]
 
 
 def test_static_planes_and_float():
     f, errors = job([
         {"params": BASE + [["theta1", 90], ["theta2", -90]], "wait": SETTLE, "snap": "start"},
-        {"params": [["map", 1]], "wait": SETTLE, "snap": "wrapped"},
+        {"params": [["source", 1]], "wait": SETTLE, "snap": "src1"},
+        {"params": [["source", 2]], "wait": SETTLE, "snap": "src2"},
+        {"params": [["source", 3]], "wait": SETTLE, "snap": "src3"},
+        {"params": [["source", 0], ["map", 1]], "wait": SETTLE, "snap": "wrapped"},
         {"params": [["map", 0], ["depth", 0.5]], "wait": SETTLE, "snap": "depth"},
         {"params": [["depth", 1], ["bipolar", 1]], "wait": SETTLE, "snap": "bipolar"},
         {"params": [["bipolar", 0], ["depth", 0], ["offset", 0.3]], "wait": SETTLE, "snap": "const"},
@@ -125,6 +133,8 @@ def test_static_planes_and_float():
         note("errors", errors[:5])
     check("no Max errors on load", float(len(errors)), 0.0)
     expect(f, "start", [1.0, 0.0, 0.5, 0.5])          # sin(90 deg) = 1, sin(-90 deg) = -1 -> 0; speeds 0 -> 0.5; the planes are not swapped
+    for k in (1, 2, 3):
+        expect(f, f"src{k}", [1.0, 0.0, 0.5, 0.5], k)       # the gray texture follows the source menu
     expect(f, "wrapped", [0.25, 0.75, 0.5, 0.5])     # 90 / 360 and -90 / 360 wrapped
     expect(f, "depth", [0.75, 0.25, 0.5, 0.5])       # offset 0.5, depth 0.5: 0.5 + 0.5 * (v - 0.5)
     expect(f, "bipolar", [1.0, -1.0, 0.0, 0.0])      # 2 v - 1; negatives survive the float32 matrix and texture
