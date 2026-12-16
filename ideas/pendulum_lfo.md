@@ -10,6 +10,8 @@ axes: emergent, signal-control
 
 _History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried._
 
+_Spec drafted 2026-12-15 (Claude, offline): `.specify/f_pendulum_lfo/spec.md`; status stays concept until Matt answers its Open questions._
+
 ## Gist
 
 A double pendulum integrated each frame on the CPU (fixed step, a few substeps, as `f_lfo` does with `js`); the 0 to 1 value comes from a wrapped angle (sin or cos of an angle) or the angular velocity. Outlets as `f_lfo`: a 1x1 float32 texture and a float. RGBA could carry several correlated channels (both angles, both velocities) as separate modulation sources. Two instances started a hair apart track each other, then diverge (the Twin run idea as a stereo pair). Matt, 2026-12-15, after a video on double-pendulum chaos.

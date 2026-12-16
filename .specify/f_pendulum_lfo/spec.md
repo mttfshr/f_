@@ -1,0 +1,141 @@
+# Spec: f_pendulum_lfo (a control source from a double pendulum)
+
+_Created: 2026-12-15 (Claude, offline). **Status: draft. Nothing built, run or seen in Max. Every choice below is Claude's proposal unless it says Matt decided it.** Matt's go to draft: 2026-12-15 ("Draft spec here"); he has not yet answered the five design questions (D1 to D5 below are Claude's leans, taken as defaults so the draft is complete)._
+_Idea note: `ideas/pendulum_lfo.md`. Sibling: `f_pendulum_field` (stable, `.specify/stable/f_pendulum_field/`), whose equations, integrator and mirror this module reuses._
+
+A CPU control source in the shape of `f_lfo`: a `js` engine that steps a double pendulum each draw
+tick and sends its state as a float and as a 1x1 float32 texture. The value is deterministic (the
+same start angles and the same step count give the same trace) but never settles into a cycle once
+the pendulum is energetic enough to flip. Four correlated sources (two angles, two speeds) leave
+together in the texture's four channels.
+
+## Gate
+
+None blocks it. `G-menu` applies (a family is needed; provisional pick: Routing / Mod, beside
+`f_lfo` which Matt placed under Patterns, so the pick is open). `P-pattern-gen`'s tripwire is not
+the one that fires here (this is a control source, not a generator); no row is edited by this draft.
+Paused modules are not used as examples (`CLAUDE.md`).
+
+## Overlap check
+
+Read per the docs, not re-read in full: `docs/f-reference/f_lfo.md`, `docs/f-reference/module-inventory.md` ("Control signals" rows), the vsynth-bpatcher `signal-model.md`, `ideas/pendulum_lfo.md`.
+
+- **`f_lfo`** has Wobble and Drunk, random shapes seeded from the clock: they never repeat and cannot be reproduced. It outputs one value on three equal channels. A pendulum is reproducible from its start angles and gives four different sources.
+- **`f_pendulum_field`** has a state outlet (outlet 1, angles in R G, speeds in B A) that Matt has fed into a modulation inlet (T073, `f_lens`). That is a per-pixel source on a frame-sized texture, with no float outlet and no scalar. It does not replace a 1x1 control source: a scalar from it needs a readback (`jit.gl.asyncread` into `jit.3m`, one frame late, `signal-model.md` "Readback").
+- **Two instances plus a difference** (the Twin run idea, `ideas/twin_run.md`): two copies of this module started a hair apart are already a twin pair, because the engine is deterministic in step count. So the twin is a recipe, not a feature (see "Twin" below).
+- Chain test, from the note: **new (inferred)**. The adjustment here: the float outlet and the reproducible 1x1 source are new; the per-pixel idea is the field's.
+
+## Decided and proposed
+
+None decided by Matt yet. Claude's leans, to be answered (the Open questions repeat them as asks):
+
+- **D1 (proposal)** v1 has one pendulum with four channels. No built-in twin (recipe, below).
+- **D2 (proposal)** Angle sources are `0.5 + 0.5 sin(theta)` by default (theta measured from hanging straight down, so 0 maps to 0.5); a `map` message selects the wrapped angle `theta / 2 pi mod 1` instead.
+- **D3 (proposal)** No separate "energy" dial. The start angles are the energy: `theta1` and `theta2` in degrees, both speeds start at 0. How energetic a start is gets measured in the mirror (see Success criteria), not asserted.
+- **D4 (proposal)** Name `f_pendulum_lfo`; menu family Routing / Mod (provisional, `G-menu`).
+- **D5 (proposal)** A jsui display, as `f_lfo` has: a trace of the four sources against time plus a small live pendulum drawing. The pendulum drawing is the teaching part and is P2 (can be dropped); the trace is P1.
+
+## User stories
+
+### 1. Drive a parameter with a float that does not repeat (P1)
+
+The player drops the module in, connects outlet 1 (float) to a parameter or message box, and the
+value moves in a smooth, irregular way. With a small start angle it swings almost regularly; with a
+large one it tumbles. `source` picks which of the four values the float outlet carries.
+
+**Verify:** at theta1 = 170 degrees the float is not periodic over a minute; at 10 degrees it is nearly so; changing `source` changes what outlet 1 sends without restarting.
+
+### 2. Four sources as one texture (P1)
+
+Outlet 0 is a 1x1 float32 texture with the four sources in R, G, B, A (angle 1, angle 2, speed 1,
+speed 2). A texture modulation inlet on any module reads it as `f_lfo`'s does. The speeds are
+compressed to 0 to 1 by `0.5 + 0.5 tanh(omega / 4)`, the same as the field's outlet 1, so the
+two modules agree.
+
+**Verify:** the float on outlet 1 equals the chosen channel of the texture (as the `f_lfo` bench asserts for its two outlets); a texture inlet fed R and then B follows different values.
+
+### 3. Reproduce and restart (P1)
+
+`restart` returns the pendulum to its start angles and zeroes the step count. Two runs from the
+same start with the same number of steps give the same values. Changing `theta1` or `theta2`
+restarts.
+
+**Verify:** restart then 500 ticks of fixed `dt` in the engine test gives the same trace twice; a run restarted mid-way matches the first run's start.
+
+### 4. Set the rate and the window (P1)
+
+`speed` is in steps per second (the field's D3 convention). `depth`, `offset` and `bipolar` are
+`f_lfo`'s window, applied to all four channels: `offset + depth * (v - 0.5)`, clamped to 0 to 1;
+`bipolar` gives `2v - 1` on both outlets.
+
+**Verify:** speed doubles the rate of the same trace; depth 0 gives a constant at `offset`; bipolar spans -1 to 1.
+
+### 5. See what it is doing (P2, the pendulum drawing can be dropped)
+
+A jsui shows the last N seconds of the four sources as lines (P1 part), with the current position
+marked, and (P2 part) the two arms drawn as a small pendulum.
+
+**Verify:** the trace matches the float; the drawing's angles match the state (an engine test of the message contents, not pixels).
+
+### 6. Twin pair by two instances (recipe, no feature)
+
+Two modules with `theta1` differing by about 1e-6 and a common `restart` track each other, then
+diverge. A `vs_op2` difference or two modulation inlets show it. Documented in the helpfile; no
+code.
+
+**Verify:** engine test: two engines with start angles 1e-6 apart stay within 1e-3 for a first stretch and exceed 0.1 later (the times are measured, not asserted here).
+
+## Requirements
+
+### Functional Requirements
+
+- **FR-001** Inlet 0 takes control messages and `tick` (sent on every `r draw` by the patcher, as `f_lfo`).
+- **FR-002** Outlet 0: texture, 1x1 float32, RGBA = (source 0 to 3), written alpha first because Jitter matrices are ARGB (the `f_lfo` finding, `f_lfo.md`). Outlet 1: float, the selected source. Same order as `vs_lfo` and `f_lfo`: texture, then data. The float is sent first and the texture made from it, so the texture is at most one frame behind.
+- **FR-003** State is four numbers (theta1, theta2, omega1, omega2) in double precision. The motion is the field's: g = l = m = 1, RK4 of the derived equations (`.specify/stable/f_pendulum_field/plan.md` "Equations of motion"), with no coupling.
+- **FR-004** Fixed step `DT` = 0.02 (the field's T007 result), advanced by an accumulator: each tick adds `dt * speed` steps, runs the integer part, keeps the fraction. `dt` is measured from the clock and clamped to 250 ms, so a stall does not jump (the `f_lfo` rule, ADR-3). At most 64 steps per tick.
+- **FR-005** The angles are unwrapped internally and wrapped only for output, so the value does not jump at an angle boundary. Speeds are clamped to a finite bound (the field clamps at 60, not mirrored there; the same bound is used here and stated).
+- **FR-006** Messages: `tick`, `restart`, `enable`, `bypass`, `theta1`, `theta2`, `speed`, `source` (0 to 3), `map` (0 sin, 1 wrapped), `depth`, `offset`, `bipolar`, `refresh`. Names follow `f_lfo` where the meaning is the same.
+- **FR-007** `enable 0` (and `bypass 1`) hold the state and the last output; resuming has no jump (the first tick after enabling has `dt` 0).
+- **FR-008** Every setting has a `pattr f_pendulum_lfo_<name>` so a preset recall works (the `f_lfo` convention).
+- **FR-009** Ports counted from 0 in all docs and wiring (`CLAUDE.md`).
+
+### Non-Functional Requirements
+
+- **NF-001** Cost: the `js` engine and the 1x1 texture are well under 1 ms per frame (inferred from `f_lfo`, not measured; the Constraint 7 target is 2 ms for a typical module).
+- **NF-002** Determinism: the trace depends only on the start angles, `speed` history and the step count, not on the frame rate (a frame hiccup past the 250 ms clamp does change the step count; stated, not hidden). In Max, `sin` and `cos` come from the platform math library; a Node mirror agrees to the last bit only if that library agrees, so the comparison is a tolerance over a bounded number of steps (chaos grows differences by the Lyapunov factor: float32 against float64 gave about 5e-4 after 400 steps in the field's T008; doubles on both sides should do far better, inferred, to be measured).
+- **NF-003** Energy: with `DT` 0.02 and RK4 the relative energy drift over one minute at the top speed is whatever the field's T007 measured; this module reuses that number and re-checks it in float64 with a Node or NumPy run.
+
+## Success Criteria
+
+- The engine's trace matches the field's mirror (`tests/modules/pendulum_field/pf_mirror.py`, `rk4`, `accel`, `energy`) for 1 start, within a tolerance set from a float64 run.
+- Three starts are checked for "tumbles or not": the fraction of 4096 start angles that flip within a minute is measured in the mirror and recorded; the note's claim "never repeats" is stated only for the starts that flip (inferred until measured).
+- `f_lfo`'s two-outlet agreement test, ported: float equals the texture's chosen channel, including a negative value in bipolar mode.
+- Contract bench 2/2 (bypass) and a module bench that reads the texture and float after 100 ticks.
+- Live looks (Matt's): the trace and float feel useful on a real parameter; the four channels differ on a texture inlet.
+
+## Edge Cases
+
+- `speed` 0: the state holds; the output holds.
+- Start angles both 0 (hanging straight down, at rest): the pendulum stays there forever; the value is a constant 0.5 on the angles. This is correct physics, stated in the helpfile; no healing (the field heals an all-zero seed, which is a different case).
+- Start angles near 180 degrees both: an unstable equilibrium, a long wait then a tumble; a legitimate "slow start" setting.
+- Very high `speed`: capped at 64 steps per tick; the trace slows relative to wall time rather than blowing up.
+- A message with a non-number, or `source` out of range: ignored with a console line, as `f_lfo` does for unknown messages.
+- Two instances loaded together tick in the same draw, so they stay step-locked (the twin recipe depends on it); one loaded later starts later (its step count differs), which `restart` on both repairs.
+- Speeds large and negative or positive: the tanh mapping saturates at 0 and 1, so the texture's B and A flatten; the float source for a speed is the same mapping.
+
+## Open questions (asks for Matt)
+
+1. D1: four channels only in v1, twin as a recipe. Agree?
+2. D2: sin as default, wrapped angle as `map 1`. Or the other way round?
+3. D3: start angles as the only "energy" control. Do you also want a named `energy` dial (a single control that sets both angles to a given potential energy)?
+4. D4: name and family. Routing / Mod, or Patterns beside `f_lfo`?
+5. D5: display with trace plus pendulum drawing, trace only, or no display for v1?
+6. A speed unit: steps per second (like the field), or a "time scale" that reads 1.0 as real-time swing for a 1 m pendulum (3.1 times slower than the field's 50 at 1.0)?
+
+## Sources
+
+- `ideas/pendulum_lfo.md` and Matt, chat 2026-12-15: the idea, after a video on double-pendulum chaos.
+- `.specify/stable/f_pendulum_field/plan.md` (equations, RK4, `DT`, the tanh speed encoding), `tests/modules/pendulum_field/pf_mirror.py` (the mirror this reuses): our own, 2026-12-15.
+- `docs/f-reference/f_lfo.md`, `package/javascript/f_lfo.js` header: the message set, window, `dt` clamp, ARGB matrix order, pattr convention.
+- `~/.claude/skills/vsynth-bpatcher/references/signal-model.md`: a control signal is a texture, float and texture outlets, CPU `js` driven by `r draw`.
+- Model memory, not checked: the double pendulum's chaotic behavior and the unstable equilibrium at 180 degrees; the statement that a small start angle swings almost regularly. Both are to be measured in the mirror.
