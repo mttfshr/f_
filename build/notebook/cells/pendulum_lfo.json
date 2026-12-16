@@ -29,5 +29,5 @@
     "`output` switches the four values between 0 to 1 and -1 to 1.",
     "Reseed starts again from the energy setting: the same start gives the same motion."
   ],
-  "status": "checked"
+  "status": "seen"
 }
