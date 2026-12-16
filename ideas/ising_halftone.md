@@ -18,6 +18,10 @@ The image is the external field of a spin model; a temperature dial runs from no
 
 **Chain test: new (inferred).** Why a chain does not do it: No module runs a spin model against an image. `ideas/f_ca.md` lists Ising as a rule, not as an image-driven processor; `jit.fx.conway` is binary Life only.
 
+## As a mode of `f_halftone`? (Matt's question, 2026-12-15; Claude's answer, from `docs/f-reference/f_halftone.md`, not tried)
+
+Not cleanly. `f_halftone` is stateless and per pixel (one pix stage, no memory, no neighbor reads), and its marks come from a fixed screen at a set angle per plate. An Ising mode needs a spin state that persists, neighbor reads and a stochastic update, which would make the module temporal and change its contract bench and bypass behavior, for one of its modes. Two cleaner routes: (a) a separate generator-or-processor module (the image is the field, the output is the binary spin pattern) whose output can go through `f_halftone` or `f_vf_erode` like any picture; (b) later, a "Spin" screen type in `f_halftone` that reads a threshold texture from an inlet (it already reads a blue-noise threshold texture for its Blue mode), fed by the separate module. Recommendation: (a) first. The name "halftone" in this note describes the look, not a requirement to live in that module.
+
 ## What already overlaps
 
 See the chain-test line above, and the "What already overlaps" section of `gap_area_module_ideas.md` for what was checked in `jit_fx.md`, `jit_fx_vs_ideas.md` and `module-inventory.md`. Related notes: `f_ca.md`, `f_halftone.md`.
