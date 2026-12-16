@@ -30,7 +30,8 @@ def content_extent(path):
                 key=lambda b: b["presentation_rect"][2] * b["presentation_rect"][3])
     right = bottom = 0.0
     for b in boxes:
-        if b is frame or not b.get("presentation") or not b.get("presentation_rect"):
+        # f_panel_graph.js draws below the closed frame on purpose: the bpatcher clips it until its bar is clicked
+        if b is frame or b.get("filename") == "f_panel_graph.js" or not b.get("presentation") or not b.get("presentation_rect"):
             continue
         r = b["presentation_rect"]
         right, bottom = max(right, r[0] + r[2]), max(bottom, r[1] + r[3])

@@ -23,7 +23,7 @@ patcher = {
     "title":              "Stamp",
 
     "presentation_width":  190,
-    "presentation_height": 232,
+    "presentation_height": 244,
 
     "archetype": "processor",
 
@@ -151,3 +151,6 @@ patcher["raw_lines"] = [
     _line(6, 0, 7, 0), _line(7, 0, 5, 1), _line(7, 0, 8, 0),       # step -> snap -> the state, and
     _line(8, 0, _IDS["stage"], 0),                                 # `param env` -> the stage
 ]
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "stamp", "height": 96}

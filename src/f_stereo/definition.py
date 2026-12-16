@@ -18,7 +18,7 @@ patcher = {
     "route_bypass":       True,   # the oldest modules route a `bypass 0/1` message to the toggle
 
     "presentation_width":  160,
-    "presentation_height": 90,
+    "presentation_height": 102,
 
     "outlets": [
         {"comment": "texture"},
@@ -76,7 +76,7 @@ patcher["overrides"] = {
     "lat.label": {"presentation_rect": [49.0, 24.0, 36.0, 18.0], "textjustification": None},
     "lon.ctl": {"presentation_rect": [8.0, 40.0, 27.0, 43.0]},
     "lon.label": {"presentation_rect": [10.0, 24.0, 36.0, 18.0], "textjustification": None},
-    "panel": {"presentation_rect": [0.0, 0.0, 159.5, 90.0]},
+    "panel": {"presentation_rect": [0.0, 0.0, 159.5, 102.0]},
     "proj.ctl": {"presentation_rect": [120.0, 40.0, 27.0, 43.0]},
     "proj.label": {"presentation_rect": [120.0, 24.0, 36.0, 18.0], "textjustification": None},
     "spin.ctl": {"presentation_rect": [82.66666666666667, 40.0, 27.0, 43.0]},
@@ -84,3 +84,6 @@ patcher["overrides"] = {
     "title": {"linecount": 2, "presentation_rect": [10.5, 1.0, 112.0, 21.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "stereo", "height": 120}

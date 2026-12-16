@@ -28,7 +28,7 @@ patcher = {
     "route_reject_to_pix": True,    # ...and send what no route token claims to the pix
 
     "presentation_width":  150,
-    "presentation_height": 120,
+    "presentation_height": 132,
 
     # Params in the shipped route order (bypass, shadows, midtones, highlights, edge_falloff, low_mid,
     # mid_high); the raw_ui params come last, as they do in the route.
@@ -77,3 +77,6 @@ patcher["overrides"] = {
     "title": {"presentation_rect": [10.5, 2.6666667461395264, 102.5, 21.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "tone_curve", "height": 118}

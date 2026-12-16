@@ -1771,6 +1771,24 @@ def glyph_strip_boxes(defn):
     return boxes
 
 
+def panel_graph_box(defn):
+    """"panel_graph": the collapsible drawing under a panel -- one f_panel_graph.js jsui.
+
+        "panel_graph": {"kind": "dynamics", "height": 100}
+
+    kind is a key of DRAW in package/javascript/f_panel_graph.js; height is what opening adds. presentation_height
+    (and a hand-sized `panel` frame) include the 12 px bar the module shows when closed."""
+    pg = defn["panel_graph"]
+    panel = defn.get("overrides", {}).get("panel", {}).get("presentation_rect")
+    width = float(panel[2] if panel else defn["presentation_width"])
+    closed = float(panel[3] if panel else defn["presentation_height"])
+    h = 12.0 + pg["height"]
+    return {"box": {"id": "obj-graph", "maxclass": "jsui", "filename": "f_panel_graph.js",
+                    "jsarguments": [pg["kind"], closed, closed + pg["height"], width], "numinlets": 1, "numoutlets": 0,
+                    "border": 0, "varname": "graph", "patching_rect": [400.0, 760.0, width, h],
+                    "presentation": 1, "presentation_rect": [0.0, closed - 12.0, width, h]}}
+
+
 def build(defn, debug=None, side_files=None):
     """Build a patcher dict from a definition. Pure: nothing is written to disk.
 
@@ -1781,7 +1799,12 @@ def build(defn, debug=None, side_files=None):
     if side_files is None:
         side_files = {}
     if str(defn.get("archetype", "")).startswith("audio_"):
-        return build_audio(defn, debug=debug, side_files=side_files)   # audio branch: build/spec.md "Audio archetypes"
+        built = build_audio(defn, debug=debug, side_files=side_files)  # audio branch: build/spec.md "Audio archetypes"
+        if "panel_graph" in defn:
+            built["patcher"]["boxes"].append(panel_graph_box(defn))
+        return built
+    if "panel_graph" in defn:
+        defn = dict(defn, raw_boxes=list(defn.get("raw_boxes", [])) + [panel_graph_box(defn)])
     if "glyph_strips" in defn:             # appended to raw_boxes, so they are placed and checked as those are
         defn = dict(defn, raw_boxes=list(defn.get("raw_boxes", [])) + glyph_strip_boxes(defn))
     name        = defn["name"]

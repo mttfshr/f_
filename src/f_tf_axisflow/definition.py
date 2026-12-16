@@ -37,7 +37,7 @@ patcher = {
     },
 
     "presentation_width":  154,
-    "presentation_height": 90,
+    "presentation_height": 102,
 
     "codebox": (_HERE / "codebox_axisflow.gen").open(newline="").read(),
 
@@ -83,3 +83,6 @@ patcher["overrides"] = {
     "mode.ctl":       {"presentation_rect": [108.0, 38.0, 44.0, 15.0]},
     "mode.label":   {"presentation_rect": [96.0, 20.0, 50.0, 18.0]},
 }
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "axisflow", "height": 112}

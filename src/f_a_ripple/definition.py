@@ -13,7 +13,7 @@ patcher = {
     "core": "gen",
     "audio_in": False,                  # a generator: no inlet~
     "presentation_width": 330.0,        # 7 columns x 46 + margins
-    "presentation_height": 152.0,       # title strip + 2 rows of dials
+    "presentation_height": 164,       # title strip + 2 rows of dials
     "columns": 7,
     "codebox": CODEBOX,
     "params": [
@@ -48,3 +48,6 @@ patcher = {
          "hint": "Output level before the tanh safety ceiling"},
     ],
 }
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "ripple", "height": 96}

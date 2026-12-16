@@ -28,7 +28,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  150,
-    "presentation_height": 88,
+    "presentation_height": 100,
 
     "outlets": [
         {"type": "vec", "comment": "vecfield out"},
@@ -69,3 +69,6 @@ patcher["overrides"] = {
     "spread.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "flow", "height": 62}

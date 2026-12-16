@@ -30,7 +30,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 184,     # 16 controls: three rows; the real split is G-ui-density
+    "presentation_height": 196,     # 16 controls: three rows; the real split is G-ui-density
 
     # The signed layer needs float32 (G6); the output follows the render size (NF-004).
     "pix_attrs": "@adapt 0 @dim 256 256 @type float32",
@@ -102,3 +102,6 @@ patcher["overrides"] = {
     "kernel.ctl": {"presentation_rect": [74.0, 2.0, 42.0, 16.0]},
     "walk.ctl": {"presentation_rect": [118.0, 2.0, 46.0, 16.0]},
 }
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "resonate", "height": 90}

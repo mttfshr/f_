@@ -17,7 +17,7 @@ patcher = {
     "audio_in_comment": "breath phase in (0-1)",
     "audio_outputs": ["purr", "breath phase (0-1)"],
     "presentation_width": 330.0,
-    "presentation_height": 276.0,       # title strip + 4 rows of dials
+    "presentation_height": 288,       # title strip + 4 rows of dials
     "columns": 7,
     "codebox": CODEBOX,
     "params": [
@@ -73,3 +73,6 @@ patcher = {
          "hint": "Output level before the tanh safety ceiling"},
     ],
 }
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "purr", "height": 128}

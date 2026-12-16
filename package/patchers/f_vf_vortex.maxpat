@@ -403,14 +403,14 @@
 						1000.0,
 						260.0,
 						196.0,
-						186.0
+						198.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						196.0,
-						186.0
+						198.0
 					],
 					"proportion": 0.5
 				}
@@ -1679,6 +1679,36 @@
 						22.0
 					],
 					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-graph",
+					"maxclass": "jsui",
+					"filename": "f_panel_graph.js",
+					"jsarguments": [
+						"vortex",
+						198.0,
+						322.0,
+						196.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"patching_rect": [
+						30.0,
+						602.0,
+						196.0,
+						136.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						186.0,
+						196.0,
+						136.0
+					]
 				}
 			},
 			{

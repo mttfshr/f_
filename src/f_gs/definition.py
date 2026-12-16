@@ -43,7 +43,7 @@ patcher = {
     "title":              "Gray-Scott",
 
     "presentation_width":  155,
-    "presentation_height": 130,
+    "presentation_height": 142,
 
     "archetype": "source",
     "pix_type":  "float32",
@@ -192,3 +192,6 @@ patcher["overrides"] = {
     "mix.label":  {"presentation_rect": [40.0, 82.0, 38.0, 18.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "gs", "height": 48}

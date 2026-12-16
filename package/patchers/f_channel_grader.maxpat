@@ -270,7 +270,7 @@
 						1059.5,
 						260.0,
 						150.0,
-						165.0
+						177.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
@@ -322,8 +322,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1279.5,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -354,8 +354,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						1279.5,
+						244.0,
 						5.0,
 						5.0
 					],
@@ -1544,6 +1544,36 @@
 						18.0
 					],
 					"text": "Lift"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-graph",
+					"maxclass": "jsui",
+					"filename": "f_panel_graph.js",
+					"jsarguments": [
+						"grader",
+						165.0,
+						293.0,
+						150.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"patching_rect": [
+						396.5,
+						1268.0,
+						150.0,
+						140.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						153.0,
+						150.0,
+						140.0
+					]
 				}
 			}
 		],

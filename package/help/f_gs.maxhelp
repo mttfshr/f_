@@ -203,12 +203,7 @@
       "jit_gl_texture",
       "jit_gl_texture"
      ],
-     "patching_rect": [
-      338.0,
-      24.0,
-      155.0,
-      130.0
-     ],
+     "patching_rect": [ 338.0, 24.0, 155.0, 142.0 ],
      "viewvisibility": 1,
      "varname": "f_gs"
     }

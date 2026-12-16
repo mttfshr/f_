@@ -33,7 +33,7 @@ patcher = {
     "bypass_mode":   "param",
 
     "presentation_width":  190,
-    "presentation_height": 124,
+    "presentation_height": 136,
 
     "codebox":   (_HERE / "codebox_blend.gen").open(newline="").read(),
     "pix_attrs": "@adapt 0 @dim 256 256 @type float32",
@@ -100,3 +100,6 @@ patcher["overrides"] = {
     "dissolve_seed.label": {"presentation_rect": [116.5, 58.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "blend", "height": 96}

@@ -258,14 +258,14 @@
 						760.0,
 						260.0,
 						150.0,
-						88.0
+						100.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						150.0,
-						88.0
+						100.0
 					],
 					"proportion": 0.5
 				}
@@ -726,6 +726,36 @@
 						22.0
 					],
 					"text": "prepend param bypass_gate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-graph",
+					"maxclass": "jsui",
+					"filename": "f_panel_graph.js",
+					"jsarguments": [
+						"flow",
+						100.0,
+						162.0,
+						150.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"patching_rect": [
+						30.0,
+						542.0,
+						150.0,
+						74.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						88.0,
+						150.0,
+						74.0
+					]
 				}
 			}
 		],

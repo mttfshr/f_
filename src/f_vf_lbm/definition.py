@@ -47,7 +47,7 @@ patcher = {
     "title":              "Lattice Boltzmann",
 
     "presentation_width":  197,      # five controls (Omega, Wind, Tilt, Gain, Speed); 190 clipped the Speed menu by 3 px
-    "presentation_height": 110,
+    "presentation_height": 122,
 
     # processor: the obstacle mask arrives on the primary inlet
     "archetype": "processor",
@@ -184,3 +184,6 @@ patcher["overrides"] = {
     "title": {"presentation_rect": [10.5, 0.0, 110.0, 21.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "lbm", "height": 96}

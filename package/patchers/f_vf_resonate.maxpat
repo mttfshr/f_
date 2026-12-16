@@ -415,14 +415,14 @@
 						1275.5,
 						260.0,
 						190.0,
-						184.0
+						196.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						184.0
+						196.0
 					],
 					"proportion": 0.5
 				}
@@ -2369,7 +2369,7 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
+						110.0,
 						542.0,
 						40.0,
 						22.0
@@ -2387,7 +2387,7 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						542.0,
 						60.0,
 						22.0
@@ -2405,7 +2405,7 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						572.0,
 						70.0,
 						22.0
@@ -2414,6 +2414,36 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-graph",
+					"maxclass": "jsui",
+					"filename": "f_panel_graph.js",
+					"jsarguments": [
+						"resonate",
+						196.0,
+						286.0,
+						190.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"patching_rect": [
+						30.0,
+						982.0,
+						190.0,
+						102.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						184.0,
+						190.0,
+						102.0
+					]
 				}
 			}
 		],

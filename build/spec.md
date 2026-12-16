@@ -931,3 +931,9 @@ props 11 -> 9 and 4 -> 1; the rest is what capture refuses. Tests: `tests/build/
 - Internal params must not appear in UI, route, or parameters block
 - `vs_inState` outlet 1 fires only on connection state change, not every frame — correct behavior for a Param
 - Stale gen code or missing objects after a rebuild: `build/clear_max_cache.sh` clears Max 9's compiled object/package cache (Max must be closed; Max rescans packages on next launch, about a minute)
+
+## panel_graph (2026-12-16)
+
+`"panel_graph": {"kind": <DRAW key in package/javascript/f_panel_graph.js>, "height": <px added when open>}` draws a
+collapsible explanation of the controls under a panel. `presentation_height` (and a hand-sized `panel` override)
+include the 12 px bar. The script resizes the enclosing bpatcher; the drawing is clipped while closed.

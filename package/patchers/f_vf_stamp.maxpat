@@ -371,14 +371,14 @@
 						843.5,
 						260.0,
 						190.0,
-						232.0
+						244.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						232.0
+						244.0
 					],
 					"proportion": 0.5
 				}
@@ -1678,7 +1678,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						552.0,
+						564.0,
 						40.0,
 						22.0
 					],
@@ -1696,7 +1696,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						552.0,
+						564.0,
 						60.0,
 						22.0
 					],
@@ -1714,7 +1714,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						582.0,
+						594.0,
 						70.0,
 						22.0
 					],
@@ -1730,7 +1730,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						552.0,
+						564.0,
 						60.0,
 						22.0
 					],
@@ -1749,7 +1749,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						582.0,
+						594.0,
 						60.0,
 						22.0
 					],
@@ -1768,7 +1768,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						612.0,
+						624.0,
 						120.0,
 						22.0
 					],
@@ -1786,7 +1786,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						610.0,
-						612.0,
+						624.0,
 						120.0,
 						22.0
 					],
@@ -1804,7 +1804,7 @@
 					"maxclass": "panel",
 					"patching_rect": [
 						30.0,
-						552.0,
+						564.0,
 						24.0,
 						24.0
 					],
@@ -1842,7 +1842,7 @@
 					"maxclass": "ubutton",
 					"patching_rect": [
 						30.0,
-						552.0,
+						564.0,
 						24.0,
 						24.0
 					],
@@ -1877,7 +1877,7 @@
 					"maxclass": "panel",
 					"patching_rect": [
 						30.0,
-						552.0,
+						564.0,
 						24.0,
 						24.0
 					],
@@ -1915,7 +1915,7 @@
 					"maxclass": "comment",
 					"patching_rect": [
 						30.0,
-						578.0,
+						590.0,
 						50.0,
 						18.0
 					],
@@ -1941,7 +1941,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						782.0,
+						794.0,
 						90.0,
 						22.0
 					],
@@ -1962,7 +1962,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						817.0,
+						829.0,
 						40.0,
 						22.0
 					],
@@ -1981,7 +1981,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						90.0,
-						852.0,
+						864.0,
 						40.0,
 						22.0
 					],
@@ -2000,7 +2000,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						30.0,
-						887.0,
+						899.0,
 						30.0,
 						22.0
 					],
@@ -2018,7 +2018,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						90.0,
-						887.0,
+						899.0,
 						120.0,
 						22.0
 					],
@@ -2036,7 +2036,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						230.0,
-						887.0,
+						899.0,
 						36.0,
 						22.0
 					],
@@ -2054,7 +2054,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						782.0,
+						794.0,
 						30.0,
 						22.0
 					],
@@ -2072,7 +2072,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						340.0,
-						812.0,
+						824.0,
 						30.0,
 						22.0
 					],
@@ -2090,7 +2090,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						842.0,
+						854.0,
 						40.0,
 						22.0
 					],
@@ -2109,7 +2109,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						300.0,
-						872.0,
+						884.0,
 						120.0,
 						22.0
 					],
@@ -2127,7 +2127,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						752.0,
+						764.0,
 						50.0,
 						22.0
 					],
@@ -2145,7 +2145,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						230.0,
-						857.0,
+						869.0,
 						60.0,
 						22.0
 					],
@@ -2163,7 +2163,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						552.0,
+						564.0,
 						70.0,
 						22.0
 					],
@@ -2182,7 +2182,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						582.0,
+						594.0,
 						100.0,
 						22.0
 					],
@@ -2201,7 +2201,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						580.0,
-						552.0,
+						564.0,
 						280.0,
 						22.0
 					],
@@ -2219,7 +2219,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						580.0,
-						582.0,
+						594.0,
 						280.0,
 						22.0
 					],
@@ -2237,7 +2237,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						632.0,
+						644.0,
 						30.0,
 						22.0
 					],
@@ -2255,7 +2255,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						662.0,
+						674.0,
 						360.0,
 						22.0
 					],
@@ -2273,7 +2273,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						692.0,
+						704.0,
 						150.0,
 						22.0
 					],
@@ -2291,7 +2291,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						460.0,
-						722.0,
+						734.0,
 						110.0,
 						22.0
 					],
@@ -2300,6 +2300,36 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-graph",
+					"maxclass": "jsui",
+					"filename": "f_panel_graph.js",
+					"jsarguments": [
+						"stamp",
+						244.0,
+						340.0,
+						190.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"patching_rect": [
+						400.0,
+						1004.0,
+						190.0,
+						108.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						232.0,
+						190.0,
+						108.0
 					]
 				}
 			}

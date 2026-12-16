@@ -40,7 +40,7 @@ patcher = {
     "route_reject_to_pix": True,   # ...and send what no route token claims to the pix
 
     "presentation_width":  150,
-    "presentation_height": 165,
+    "presentation_height": 177,
 
     # Params, in the shipped route order: R, G, B, then Master; each Lift, Gamma, Gain
     "params": [
@@ -91,3 +91,6 @@ patcher["overrides"] = {
     "title": {"fontsize": None, "presentation_rect": [10.5, 3.5, 100.0, 21.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "grader", "height": 128}

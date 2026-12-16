@@ -8,7 +8,7 @@ patcher = {
     "pix_type":           "float32",
 
     "presentation_width":  196,
-    "presentation_height": 186,
+    "presentation_height": 198,
 
     "outlets": [
         {"type": "vec", "comment": "vecfield"},
@@ -121,3 +121,6 @@ patcher["glyph_strips"] = [
     {"y": 81.0, "glyphs": [("convergence", "sink", 3.5), ("curl", "curl", 40.5)]},
     {"y": 113.0, "glyphs": [("falloff", "falloff", 81.0)]},
 ]
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "vortex", "height": 124}

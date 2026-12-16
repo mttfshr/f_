@@ -204,12 +204,7 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [
-                        338.0,
-                        190.0,
-                        154.0,
-                        91.0
-                    ],
+                    "patching_rect": [ 338.0, 190.0, 159.5, 102.0 ],
                     "viewvisibility": 1,
                     "varname": "f_stereo"
                 }

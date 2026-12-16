@@ -327,14 +327,14 @@
 						20.0,
 						20.0,
 						330.0,
-						276.0
+						288.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						330.0,
-						276.0
+						288.0
 					],
 					"proportion": 0.5
 				}
@@ -2985,6 +2985,36 @@
 						150.0,
 						150.0,
 						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-graph",
+					"maxclass": "jsui",
+					"filename": "f_panel_graph.js",
+					"jsarguments": [
+						"purr",
+						288.0,
+						416.0,
+						330.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"patching_rect": [
+						400.0,
+						760.0,
+						330.0,
+						140.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						276.0,
+						330.0,
+						140.0
 					]
 				}
 			}

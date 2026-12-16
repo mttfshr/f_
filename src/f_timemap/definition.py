@@ -28,7 +28,7 @@ patcher = {
     "render_dim":    {"size_stages": ["out"]},
 
     "presentation_width":  150,
-    "presentation_height": 120,
+    "presentation_height": 132,
 
     "pix_chain": [
         {"id": "out", "name": "#0_timemap_out", "gen": "codebox_out.gen", "n_inlets": 2, "n_outlets": 1,
@@ -70,3 +70,6 @@ patcher = {
 # Dials and Reset on the top row, the two choices on the second
 patcher["overrides"] = {'interp.ctl': {'presentation_rect': [20.0, 102.0, 44.0, 15.0]}, 'interp.label': {'presentation_rect': [17.0, 84.0, 50.0, 18.0]}, 'freeze.ctl': {'presentation_rect': [86.0, 102.0, 44.0, 15.0]}, 'freeze.label': {'presentation_rect': [83.0, 84.0, 50.0, 18.0]}}
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "timemap", "height": 38}

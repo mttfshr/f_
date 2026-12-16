@@ -41,7 +41,7 @@ patcher = {
     "bypass_target":      _BLUR_IDS + ["split"],
 
     "presentation_width":  190,
-    "presentation_height": 150,
+    "presentation_height": 162,
 
     "outlets": [
         {"comment": "processed",
@@ -125,3 +125,6 @@ patcher["overrides"] = {
     "norm_on.label": {"presentation_rect": [133.5, 82.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Collapsible drawing under the panel (2026-12-16, build/spec.md "panel_graph")
+patcher["panel_graph"] = {"kind": "crossover", "height": 100}

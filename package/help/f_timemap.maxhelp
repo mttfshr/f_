@@ -204,12 +204,7 @@
 					"outlettype": [
 						"jit_gl_texture"
 					],
-					"patching_rect": [
-						338.0,
-						200.0,
-						150.0,
-						120.0
-					],
+					"patching_rect": [ 338.0, 200.0, 150.0, 132.0 ],
 					"viewvisibility": 1,
 					"varname": "f_timemap"
 				}

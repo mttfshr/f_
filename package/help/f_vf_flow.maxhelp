@@ -194,12 +194,7 @@
 					"outlettype": [
 						"jit_gl_texture"
 					],
-					"patching_rect": [
-						338.0,
-						170.0,
-						167.5,
-						91.0
-					],
+					"patching_rect": [ 338.0, 170.0, 167.5, 100.0 ],
 					"bgmode": 1,
 					"border": 1,
 					"clickthrough": 0,

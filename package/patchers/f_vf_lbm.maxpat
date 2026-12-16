@@ -1006,14 +1006,14 @@
 						760.0,
 						260.0,
 						197.0,
-						110.0
+						122.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						197.0,
-						110.0
+						122.0
 					],
 					"proportion": 0.5
 				}
@@ -2014,6 +2014,36 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-graph",
+					"maxclass": "jsui",
+					"filename": "f_panel_graph.js",
+					"jsarguments": [
+						"lbm",
+						122.0,
+						218.0,
+						197.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "graph",
+					"patching_rect": [
+						100.0,
+						1262.0,
+						197.0,
+						108.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						110.0,
+						197.0,
+						108.0
 					]
 				}
 			}

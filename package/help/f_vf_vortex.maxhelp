@@ -174,12 +174,7 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [
-                        338.0,
-                        24.0,
-                        196.0,
-                        186.0
-                    ],
+                    "patching_rect": [ 338.0, 24.0, 196.0, 198.0 ],
                     "viewvisibility": 1,
                     "varname": "f_vf_vortex"
                 }
@@ -205,12 +200,7 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [
-                        338.0,
-                        216.0,
-                        236.0,
-                        249.0
-                    ],
+                    "patching_rect": [ 338.0, 234.0, 236.0, 249.0 ],
                     "viewvisibility": 1
                 }
             },
