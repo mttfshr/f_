@@ -39,7 +39,7 @@ patcher = {
     },
 
     "presentation_width":  200,
-    "presentation_height": 160,   # dial row, then two numbox rows; Push is in the title bar
+    "presentation_height": 199,   # dial row, then two numbox rows; Push is in the title bar
 
     # comp is listed first (primary, obj-5); the supports follow in chain order: update obj-50, pass obj-51 (build/spec.md)
     "pix_chain": [
@@ -117,6 +117,29 @@ patcher = {
 
 
 # BEGIN overrides (build/capture.py rewrites only this block)
-# Panel layout (Matt 2026-11-29): dials and Reset on the top row, Push menu in the title bar, two rows of numboxes (4 + 3)
-patcher["overrides"] = {'ease.ctl': {'presentation_rect': [4.0, 100.0, 34.0, 15.0]}, 'ease.label': {'presentation_rect': [-7.5, 82.0, 50.0, 18.0]}, 'gain.ctl': {'presentation_rect': [41.0, 100.0, 34.0, 15.0]}, 'gain.label': {'presentation_rect': [29.5, 82.0, 50.0, 18.0]}, 'expo.ctl': {'presentation_rect': [78.0, 100.0, 34.0, 15.0]}, 'expo.label': {'presentation_rect': [66.5, 82.0, 50.0, 18.0]}, 'mix_pct.ctl': {'presentation_rect': [115.0, 100.0, 34.0, 15.0]}, 'mix_pct.label': {'presentation_rect': [103.5, 82.0, 50.0, 18.0]}, 'size.ctl': {'presentation_rect': [4.0, 136.0, 34.0, 15.0]}, 'size.label': {'presentation_rect': [-7.5, 118.0, 50.0, 18.0]}, 'hardness.ctl': {'presentation_rect': [41.0, 136.0, 34.0, 15.0]}, 'hardness.label': {'presentation_rect': [29.5, 118.0, 50.0, 18.0]}, 'thresh.ctl': {'presentation_rect': [78.0, 136.0, 34.0, 15.0]}, 'thresh.label': {'presentation_rect': [66.5, 118.0, 50.0, 18.0]}, 'push_mode.ctl': {'presentation_rect': [110.0, 3.0, 58.0, 15.0]}, 'push_mode.label': {'presentation': 0}}
+patcher["overrides"] = {
+    "ease.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "ease.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "expo.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "expo.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "hardness.ctl": {"presentation_rect": [41.0, 175.0, 34.0, 15.0]},
+    "hardness.label": {"presentation_rect": [29.5, 144.0, 50.0, 18.0]},
+    "mix_pct.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "mix_pct.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "push_mode.ctl": {"presentation_rect": [110.0, 3.0, 58.0, 15.0]},
+    "push_mode.label": {"presentation": 0},
+    "size.ctl": {"presentation_rect": [4.0, 175.0, 34.0, 15.0]},
+    "size.label": {"presentation_rect": [-7.5, 144.0, 50.0, 18.0]},
+    "thresh.ctl": {"presentation_rect": [78.0, 175.0, 34.0, 15.0]},
+    "thresh.label": {"presentation_rect": [66.5, 144.0, 50.0, 18.0]},
+}
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("speed_pct", "speed_arrow", 3.5), ("respawn_pct", "rebirth", 40.5), ("inertia", "trail", 77.5)]},
+    {"y": 113.0, "glyphs": [("ease", "ease", 7.0), ("gain", "gain_bar", 44.0), ("expo", "curve_expo", 81.0), ("mix_pct", "a_to_b", 118.0)]},
+    {"y": 162.0, "glyphs": [("size", "dot_size", 7.0), ("hardness", "soft_dot", 44.0), ("thresh", "threshold", 81.0)]},
+]

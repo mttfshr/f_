@@ -48,7 +48,7 @@ patcher = {
     "title":              "Wave Field",
 
     "presentation_width":  190,
-    "presentation_height": 232,
+    "presentation_height": 258,
 
     "archetype": "processor",
 
@@ -86,7 +86,7 @@ patcher = {
          "pix_target": "real",
          "hint": "How the LFO on inlet 1 is read. LFO uni = raw 0..1 (can only add). LFO bi = rescaled to -1..1 (mid-grey = nothing, dark pulls the other way). Modelled on f_weave's Mod mode"},
         {"name": "strike", "type": "gate_button", "label": "Strike", "gate_param": "strike_gate",
-         "rect": [78.0, 186.0, 28.0, 28.0], "label_rect": [67.0, 164.0, 50.0, 18.0],
+         "rect": [78.0, 212.0, 28.0, 28.0], "label_rect": [67.0, 190.0, 50.0, 18.0],
          "draw_from": "obj-raw-12", "load_from": "obj-raw-6",      # shared with the reset logic below
          "hint": "Hold to strike: pins the outlines of the inlet texture (or the frame centre with nothing connected) while held; release lets the waves ring out"},
         {"name": "reset", "type": "raw_ui"},
@@ -187,10 +187,10 @@ _IDS = {"route": "obj-4", "pass": "obj-51", "real": "obj-57",
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[115.0, 186.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[115.0, 212.0, 28.0, 28.0], varname="reset_button",
          hint="Clear the field"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[104.0, 164.0, 50.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[104.0, 190.0, 50.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(5, "t b b", 1, 2, [90.0, 380.0, 40.0, 22.0], ["bang", "bang"]),
     _obj(6, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -219,4 +219,22 @@ patcher["raw_lines"] = [
     _line(5, 0, 9, 0), _line(9, 0, _IDS["pass"], 0), _line(9, 0, _IDS["real"], 0),   # trigger left -> reset 1 -> pass, real
     _line(12, 0, 13, 0), _line(13, 0, 14, 0), _line(14, 0, 13, 1),    # draw -> [i] -> +1 -> [i]
     _line(13, 0, 15, 0), _line(15, 0, 16, 0), _line(16, 0, _IDS["pass"], 0), _line(16, 0, _IDS["real"], 0),   # sel 2 -> reset 0
+]
+
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "force.ctl": {"presentation_rect": [4.0, 113.0, 27.0, 43.0]},
+    "force.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [78.0, 113.0, 27.0, 43.0]},
+    "gain.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "lmode.ctl": {"presentation_rect": [111.0, 127.0, 53.5, 17.0]},
+    "strength.ctl": {"presentation_rect": [41.0, 113.0, 27.0, 43.0]},
+    "strength.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+}
+# END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("speed", "speed_arrow", 3.5), ("damping", "fade_tail", 40.5), ("dispersion", "chirp", 77.5), ("ring", "rings", 114.5), ("edge", "wall", 151.5)]},
+    {"y": 156.0, "glyphs": [("force", "deposit", 3.5), ("strength", "thickness", 40.5), ("gain", "gain_bar", 77.5)]},
 ]

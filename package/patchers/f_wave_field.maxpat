@@ -1381,14 +1381,14 @@
 						915.5,
 						260.0,
 						190.0,
-						232.0
+						258.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						232.0
+						258.0
 					],
 					"proportion": 0.5
 				}
@@ -2289,7 +2289,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						100.0,
+						113.0,
 						27.0,
 						43.0
 					],
@@ -2355,7 +2355,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						82.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -2393,7 +2393,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						100.0,
+						113.0,
 						27.0,
 						43.0
 					],
@@ -2459,7 +2459,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						82.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -2497,7 +2497,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						100.0,
+						113.0,
 						27.0,
 						43.0
 					],
@@ -2563,7 +2563,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						82.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -2596,7 +2596,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						111.0,
-						114.0,
+						127.0,
 						53.5,
 						17.0
 					],
@@ -2736,7 +2736,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						186.0,
+						212.0,
 						28.0,
 						28.0
 					],
@@ -2770,7 +2770,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						186.0,
+						212.0,
 						28.0,
 						28.0
 					],
@@ -2809,7 +2809,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						186.0,
+						212.0,
 						28.0,
 						28.0
 					],
@@ -2833,7 +2833,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						67.0,
-						164.0,
+						190.0,
 						50.0,
 						18.0
 					],
@@ -3046,7 +3046,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						186.0,
+						212.0,
 						28.0,
 						28.0
 					],
@@ -3071,7 +3071,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						104.0,
-						164.0,
+						190.0,
 						50.0,
 						18.0
 					],
@@ -3332,6 +3332,106 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"speed",
+						"speed_arrow",
+						0.0,
+						0.5,
+						3.5,
+						0.0,
+						"damping",
+						"fade_tail",
+						0.001,
+						5.0,
+						40.5,
+						0.0,
+						"dispersion",
+						"chirp",
+						0.5,
+						2.0,
+						77.5,
+						0.0,
+						"ring",
+						"rings",
+						0.0,
+						50.0,
+						114.5,
+						0.0,
+						"edge",
+						"wall",
+						0.0,
+						1.0,
+						151.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						400.0,
+						1322.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						81.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"force",
+						"deposit",
+						0.0,
+						1.5,
+						3.5,
+						0.0,
+						"strength",
+						"thickness",
+						0.0,
+						1.0,
+						40.5,
+						0.0,
+						"gain",
+						"gain_bar",
+						0.0,
+						10.0,
+						77.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						400.0,
+						1342.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						156.0,
+						190.0,
+						12.0
 					]
 				}
 			}

@@ -208,6 +208,26 @@ var GLYPHS = {
     pull_home: function (v, n) { grey(0.45); seg(14, 0, 14, H, 1); ink(0.25 + 0.75 * n); var l = 2 + n * 8; [[1, 1], [27, -1]].forEach(function (a) { var x = a[0] + a[1] * l; seg(a[0], 6, x, 6, 1.4); seg(x, 6, x - a[1] * 3, 3, 1.2); seg(x, 6, x - a[1] * 3, 9, 1.2); }); },
     two_parts: function (v, n) { rect(0, 3, n * W, 6); grey(0.35); rect(n * W, 3, (1 - n) * W, 6); },
     a_to_b: function (v, n) { grey(0.45); seg(2, 6, 26, 6, 1); seg(2, 2, 2, 10, 1); seg(26, 2, 26, 10, 1); ink(); dot(2 + n * 24, 6, 3); },
+    // f_wave_field, f_particles, f_tf_hatch, f_vf_lk
+    gain_bar: function (v, n) { var i; for (i = 0; i < 9; i++) { var h = 1.5 + i * 1.1; if (i / 9 < n + 0.01) ink(); else grey(0.28); rect(i * 3.1, 11 - h, 2.2, h); } },
+    fade_tail: function (v, n) { curve(function (x) { return 6 - 5.5 * Math.exp(-x / (30 - 27 * Math.sqrt(n))) * Math.sin(x * 0.9); }); },
+    chirp: function (v, n) { var q = n * 1.5 - 0.5; curve(function (x) { return 6 + 4.5 * Math.sin(x * 0.55 + q * 0.035 * (x - 14) * (x - 14)); }); },
+    rings: function (v, n) { var i, c = 1 + Math.round(n * 4); ink(n > 0.005 ? 1 : 0.3); for (i = 1; i <= c; i++) ring(14, 6, i * 5.5 / c, 0.8); },
+    wall: function (v, n) { grey(0.35); seg(1, 0, 1, H, 1); seg(27, 0, 27, H, 1); ink(n); rect(0, 0, 2 + n * 5, H); rect(W - 2 - n * 5, 0, 2 + n * 5, H); },
+    rebirth: function (v, n) { var i, c = Math.round(n * 9); grey(0.45); for (i = 0; i < 6; i++) dot(2 + i * 4.8, 9, 1); ink(); for (i = 0; i < c; i++) dot(1.5 + (i * 11.3) % 25, 1.5 + (i * 3.7) % 5, 1.1); },
+    trail: function (v, n) { var i, c = 1 + Math.round(n * 5); for (i = 0; i < c; i++) { ink(1 - i / c * 0.85); dot(24 - i * 4, 6, 2.4); } },
+    ease: function (v, n) { var x = 2, i; for (i = 0; i < 6; i++) { dot(x, 6, 1.3); x += 5 * (1 - n * i / 6.5); } },
+    curve_expo: function (v) { curve(function (x) { return 11 - 10 * Math.pow(x / W, v); }, 1.3); },
+    dot_size: function (v) { dot(14, 6, 0.8 + v * 1.2); },
+    soft_dot: function (v, n) { var i; for (i = 4; i >= 1; i--) { ink(i > 1 + n * 3 ? 0.2 + 0.8 * n : 1 - (i - 1) * 0.18 * (1 - n)); dot(14, 6, i * 1.4); } },
+    dash_reach: function (v, n) { var l = 1 + n * 24; seg(14 - l / 2, 4, 14 + l / 2, 4, 1.5); seg(14 - l / 2, 9, 14 + l / 2, 9, 1.5); },
+    hard_lines: function (v, n) { var y; for (y = 3; y <= 9; y += 6) { ink(0.3 * (1 - n)); rect(0, y - 3, W, 6); ink(); seg(0, y, W, y, 3 - 1.8 * n); } },
+    hatch_turn: function (v) { hatch(v * Math.PI / 2, 3.5); },
+    contrast: function (v, n) { var i; for (i = 0; i < 4; i++) { var q = clamp(0.45 + (i - 1.5) * (0.06 + n * 0.3), 0, 1); g.set_source_rgba(0.95 * q, 0.65 * q, 0.30 * q, 1); rect(i * 7, 1, 6.5, 10); } },
+    window: function (v, n) { var d = 2 + Math.abs(n * 2 - 1) * 11; dot(14, 6, 1.5); seg(14 - d, 1, 14 - d, 11, 1.4); seg(14 + d, 1, 14 + d, 11, 1.4); },
+    mask_lo: function (v, n) { var x = 2 + n * 24; grey(0.3); rect(0, 9, x, 2); ink(); seg(x, 10, 27, 2, 1.3); seg(x, 1, x, 11, 1); },
+    mask_hi: function (v, n) { var x = 2 + n * 24; ink(); seg(1, 10, x, 2, 1.3); rect(x, 1, W - x, 2); seg(x, 1, x, 11, 1); },
+    reach_span: function (v, n) { var d = Math.abs(n * 2 - 1) * 4 + 1.5, i; for (i = -2; i <= 2; i++) dot(14 + i * d * 1.3, 6, i ? 1.1 : 2); },
     shift: function (v, n) {
         for (var i = 0; i < 3; i++) { var y = 1 + (i * 4 + n * 4) % 12; seg(0, y, W, y); }
         ink(0.35); seg(0, 1, W, 1);

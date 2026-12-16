@@ -51,7 +51,7 @@ patcher = {
     },
 
     "presentation_width":  190,
-    "presentation_height": 122,
+    "presentation_height": 148,
 
     "pix_chain": [
         {
@@ -208,10 +208,10 @@ patcher = {
 patcher["overrides"] = {
     "angle_offset.ctl": {"presentation_rect": [152.0, 38.0, 27.0, 43.0]},
     "angle_offset.label": {"presentation_rect": [140.5, 20.0, 50.0, 18.0]},
-    "coh_floor.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "coh_floor.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "contrast.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "contrast.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "coh_floor.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "coh_floor.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "contrast.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "contrast.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
     "density.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
     "density.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
     "grain.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
@@ -220,7 +220,13 @@ patcher["overrides"] = {
     "line_hard.label": {"presentation_rect": [103.5, 20.0, 50.0, 18.0]},
     "reach.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "reach.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "structure_floor.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "structure_floor.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "structure_floor.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "structure_floor.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("reach", "dash_reach", 3.5), ("grain", "grain_count", 40.5), ("density", "line_count", 77.5), ("line_hard", "hard_lines", 114.5), ("angle_offset", "hatch_turn", 151.5)]},
+    {"y": 113.0, "glyphs": [("contrast", "contrast", 7.0), ("structure_floor", "threshold", 44.0), ("coh_floor", "threshold", 81.0)]},
+]

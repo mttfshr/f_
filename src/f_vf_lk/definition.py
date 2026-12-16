@@ -66,7 +66,7 @@ patcher = {
     "bypass_target": ["c", "d"],
 
     "presentation_width":  190,
-    "presentation_height": 160,
+    "presentation_height": 199,
 
     "pix_chain": [
         {
@@ -270,21 +270,28 @@ patcher = {
 patcher["overrides"] = {
     "decay.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "decay.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "gain.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "gain.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
-    "injection.ctl": {"presentation_rect": [152.0, 100.0, 34.0, 15.0]},
-    "injection.label": {"presentation_rect": [140.5, 82.0, 50.0, 18.0]},
-    "mask_hi.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "mask_hi.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
-    "mask_lo.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "mask_lo.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "mix_pct.ctl": {"presentation_rect": [78.0, 138.0, 34.0, 15.0]},
-    "mix_pct.label": {"presentation_rect": [66.5, 120.0, 50.0, 18.0]},
-    "reach.ctl": {"presentation_rect": [41.0, 138.0, 34.0, 15.0]},
-    "reach.label": {"presentation_rect": [29.5, 120.0, 50.0, 18.0]},
-    "scale.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "scale.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
-    "step.ctl": {"presentation_rect": [4.0, 138.0, 34.0, 15.0]},
-    "step.label": {"presentation_rect": [-7.5, 120.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "injection.ctl": {"presentation_rect": [152.0, 126.0, 34.0, 15.0]},
+    "injection.label": {"presentation_rect": [140.5, 95.0, 50.0, 18.0]},
+    "mask_hi.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "mask_hi.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "mask_lo.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "mask_lo.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "mix_pct.ctl": {"presentation_rect": [78.0, 177.0, 34.0, 15.0]},
+    "mix_pct.label": {"presentation_rect": [66.5, 146.0, 50.0, 18.0]},
+    "reach.ctl": {"presentation_rect": [41.0, 177.0, 34.0, 15.0]},
+    "reach.label": {"presentation_rect": [29.5, 146.0, 50.0, 18.0]},
+    "scale.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "scale.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "step.ctl": {"presentation_rect": [4.0, 177.0, 34.0, 15.0]},
+    "step.label": {"presentation_rect": [-7.5, 146.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("decay", "fade_tail", 3.5)]},
+    {"y": 113.0, "glyphs": [("scale", "window", 7.0), ("gain", "gain_bar", 44.0), ("mask_lo", "mask_lo", 81.0), ("mask_hi", "mask_hi", 118.0), ("injection", "deposit", 155.0)]},
+    {"y": 164.0, "glyphs": [("step", "speed_arrow", 7.0), ("reach", "reach_span", 44.0), ("mix_pct", "a_to_b", 81.0)]},
+]
