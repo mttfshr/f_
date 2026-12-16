@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: concept
+status: research
 checked: 2026-12-15
-summary: Agents deposit and follow their own trail, forming transport networks. Probably a recipe: f_particles in Ascend mode fed its own blurred density through feedback. Untried; worth testing before building.
+summary: Agents deposit and follow their own trail, forming networks. Tried as a recipe in Max (Matt, live, 2026-12-15): f_particles Ascend, a feedback trail and a blur in a loop works roughly. Tuning and a closer look owed.
 axes: emergent, matter, object
 ---
 
@@ -17,6 +17,14 @@ Agents deposit and follow their own trail, forming networks.
 **Gap cell (axis space):** emergent objects. See `axis_placements.md`.
 
 **Chain test: recipe (inferred).** Chain to try: `f_particles` in Ascend mode (it climbs a scalar's gradient), fed its own blurred density through a feedback loop. Untried. If it works, the idea becomes a mode or a recipe.
+
+## Result of the recipe test (Matt, live, 2026-12-15)
+
+Chain, built by Claude offline as `scratch/physarum_recipe.maxpat` (gitignored; the chain is recorded here): `f_particles` in Ascend mode, density outlet (1) into `vs_mixer_fdbk` input 1 (a decaying trail through its feedback control), a `vs_noise_3` into input 2 as a weak driving texture so the first frames have a gradient, the mixer output through `vs_convolve` (3x3 Gaussian, width 3) into `f_particles` inlet 1. Starting messages: `push_mode 2, speed_pct 0.3, inertia 0.7, respawn_pct 0.5, ease 0, size 1`; mixer `in1 1, in2 0.2, fdbck 0.95`.
+
+First version (rejected by Matt before running): `f_vf_advect` as the trail with no vecfield, and no driving texture. Matt: advect needs a vecfield and particles needs a driving texture. Both were right: a uniform crowd makes a uniform trail with no gradient.
+
+Matt's report: "yes that works roughly". That is all that was reported; what the look is, whether it sustains with the noise driver off (`in2 0`), and how it compares with Physarum networks were not recorded. Not benched. The 8-bit blur (`vs_convolve` is `@type char`) and the sharp, undiffused trail are untried variables. Grade: partial evidence for the recipe grade in `gap_area_module_ideas.md`.
 
 ## What already overlaps
 

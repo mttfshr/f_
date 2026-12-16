@@ -51,7 +51,7 @@ Each idea now has its own note (split out 2026-12-15 so they appear on the idea 
 
 ### Recipe: a chain probably does it; test before building (inferred)
 
-- **[Physarum](physarum.md)**: Agents deposit and follow their own trail, forming transport networks. Probably a recipe: f_particles in Ascend mode fed its own blurred density through feedback. Untried; worth testing before building.
+- **[Physarum](physarum.md)**: Agents deposit and follow their own trail, forming transport networks. Probably a recipe: f_particles in Ascend mode fed its own blurred density through feedback. Tried in Max by Matt 2026-12-15: it works roughly (see `physarum.md`).
 - **[Beat](beat_heterodyne.md)**: Two spatial frequencies multiplied give a visible difference pattern. Probably a recipe: two stripe generators through a multiply blend. Worth a quick test before building anything.
 
 ### Already have notes (pointers)
