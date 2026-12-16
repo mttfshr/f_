@@ -54,6 +54,22 @@
 			},
 			{
 				"box": {
+					"id": "obj-201",
+					"maxclass": "outlet",
+					"comment": "state (R, G wrapped angles over 2 pi + 1/2; B, A speeds as 1/2 + 1/2 tanh(w/4)): a modulation texture, not a vecfield",
+					"index": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						100.0,
+						1402.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-3",
 					"maxclass": "newobj",
 					"numinlets": 3,
@@ -190,7 +206,7 @@
 				"box": {
 					"id": "obj-51",
 					"maxclass": "newobj",
-					"numinlets": 3,
+					"numinlets": 4,
 					"numoutlets": 2,
 					"outlettype": [
 						"jit_gl_texture",
@@ -269,13 +285,31 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field, and applies the two once-per-frame pushes. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /\n// kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give\n// identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),\n// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected).\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\n// Kick (while kick_gate = 1): 4 cone patches of radius 12 texels at positions from kick_salt (the patcher counts it up on\n// each press); both speeds get kick_amt times the cone.\n// Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get\n// n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\nParam n_steps(0);\nParam push(0);\nParam src_torque(0);\nParam kick_gate(0);\nParam kick_amt(6);\nParam kick_salt(0);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\nsd = vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0);\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\n\n// torque\nw1 = prev.z;\nw2 = prev.w;\nif ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {\n    tx = sample(in3, norm);\n    q1 = push * (2 * tx.x - 1);\n    q2 = push * (2 * tx.y - 1);\n    tc = cos(prev.x - prev.y);\n    tdet = 2 - tc * tc;\n    tf = n_steps * 0.02;\n    w1 = w1 + tf * (q1 - tc * q2) / tdet;\n    w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;\n}\n\n// kick\nif (kick_gate >= 0.5) {\n    bump = 0;\n    for (i = 0; i < 4; i += 1) {\n        cx = floor(hash2(i * 3 + 101, kick_salt * 7 + 41) * grid_w);\n        cy = floor(hash2(i * 5 + 103, kick_salt * 13 + 59) * grid_h);\n        dx = abs(ix - cx);\n        dx = min(dx, grid_w - dx);\n        dy = abs(iy - cy);\n        dy = min(dy, grid_h - dy);\n        bump = max(bump, max(1 - sqrt(dx * dx + dy * dy) / 12, 0));\n    }\n    w1 = w1 + kick_amt * bump;\n    w2 = w2 + kick_amt * bump;\n}\n\nout1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));\n",
+									"id": "gen-obj-12",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										196.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 4"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field, and applies the two once-per-frame pushes. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /\n// kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give\n// identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),\n// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected),\n// in4 = the angles picture (read only when src_img = 1; the seed then takes theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1)\n// from it, at every reseed and heal; a picture connected later changes nothing until the next reset).\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\n// Kick (while kick_gate = 1): 4 cone patches of radius 12 texels at positions from kick_salt (the patcher counts it up on\n// each press); both speeds get kick_amt times the cone.\n// Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get\n// n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\nParam n_steps(0);\nParam push(0);\nParam src_torque(0);\nParam src_img(0);\nParam kick_gate(0);\nParam kick_amt(6);\nParam kick_salt(0);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\npic = sample(in4, norm);\nsd = switch(src_img >= 0.5, vec(PI * spread * (2 * pic.x - 1), PI * spread * (2 * pic.y - 1), 0, 0),\n            vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0));\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\n\n// torque\nw1 = prev.z;\nw2 = prev.w;\nif ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {\n    tx = sample(in3, norm);\n    q1 = push * (2 * tx.x - 1);\n    q2 = push * (2 * tx.y - 1);\n    tc = cos(prev.x - prev.y);\n    tdet = 2 - tc * tc;\n    tf = n_steps * 0.02;\n    w1 = w1 + tf * (q1 - tc * q2) / tdet;\n    w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;\n}\n\n// kick\nif (kick_gate >= 0.5) {\n    bump = 0;\n    for (i = 0; i < 4; i += 1) {\n        cx = floor(hash2(i * 3 + 101, kick_salt * 7 + 41) * grid_w);\n        cy = floor(hash2(i * 5 + 103, kick_salt * 13 + 59) * grid_h);\n        dx = abs(ix - cx);\n        dx = min(dx, grid_w - dx);\n        dy = abs(iy - cy);\n        dy = min(dy, grid_h - dy);\n        bump = max(bump, max(1 - sqrt(dx * dx + dy * dy) / 12, 0));\n    }\n    w1 = w1 + kick_amt * bump;\n    w2 = w2 + kick_amt * bump;\n}\n\nout1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 3,
+									"numinlets": 4,
 									"numoutlets": 1,
 									"outlettype": [
 										""
@@ -337,6 +371,18 @@
 									],
 									"source": [
 										"gen-obj-11",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										3
+									],
+									"source": [
+										"gen-obj-12",
 										0
 									]
 								}
@@ -2804,6 +2850,155 @@
 			},
 			{
 				"box": {
+					"id": "obj-71",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patcher": {
+						"fileversion": 1,
+						"appversion": {
+							"major": 9,
+							"minor": 1,
+							"revision": 4,
+							"architecture": "x64",
+							"modernui": 1
+						},
+						"classnamespace": "jit.gen",
+						"rect": [
+							100.0,
+							100.0,
+							700.0,
+							600.0
+						],
+						"boxes": [
+							{
+								"box": {
+									"id": "gen-obj-1",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-10",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										80.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 2"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_encs.gen -- f_pendulum_field: the state outlet (outlet 1, Phase 6 / US5). A modulation texture, NOT a vecfield:\n// R = wrapped theta1 / 2 pi + 1/2, G = wrapped theta2 / 2 pi + 1/2, B = 1/2 + 1/2 tanh(omega1 / 4), A = the same for omega2.\n// Four periodic taps of the grid state at the render size, blended bilinearly; the angles are blended by their shortest\n// difference from the first tap, so the +-pi seam does not produce a wrong mid value. Mirror: pf_mirror.state_encode().\n// Inputs: in1 = `r draw` bang (unused), in2 = the wrapped state.\n// bypass_gate = 1 outputs the neutral (0.5, 0.5, 0.5, 0.5) = angles 0, speeds 0; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\n\nTWO_PI = 6.28318530717959;\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nref = nearest(in2, vec((wrap(x0, 0, grid_w) + 0.5) / grid_w, (wrap(y0, 0, grid_h) + 0.5) / grid_h));\nr1 = 0; r2 = 0; s3 = 0; s4 = 0;\nfor (i = 0; i < 4; i += 1) {\n    dx = mod(i, 2);\n    dy = floor(i / 2);\n    px = (wrap(x0 + dx, 0, grid_w) + 0.5) / grid_w;\n    py = (wrap(y0 + dy, 0, grid_h) + 0.5) / grid_h;\n    wgt = switch(dx > 0.5, tx, 1 - tx) * switch(dy > 0.5, ty, 1 - ty);\n    s = nearest(in2, vec(px, py));\n    d1 = s.x - ref.x;\n    d2 = s.y - ref.y;\n    r1 = r1 + wgt * (d1 - TWO_PI * floor((d1 + PI) / TWO_PI));\n    r2 = r2 + wgt * (d2 - TWO_PI * floor((d2 + PI) / TWO_PI));\n    s3 = s3 + wgt * (0.5 + 0.5 * tanh(s.z / 4));\n    s4 = s4 + wgt * (0.5 + 0.5 * tanh(s.w / 4));\n}\na1 = ref.x + r1;\na2 = ref.y + r2;\na1 = a1 - TWO_PI * floor((a1 + PI) / TWO_PI);\na2 = a2 - TWO_PI * floor((a2 + PI) / TWO_PI);\nkeep = 1 - bypass_gate;\nout1 = vec(clamp(a1 / TWO_PI + 0.5, 0, 1) * keep + 0.5 * bypass_gate,\n           clamp(a2 / TWO_PI + 0.5, 0, 1) * keep + 0.5 * bypass_gate,\n           clamp(s3, 0, 1) * keep + 0.5 * bypass_gate,\n           clamp(s4, 0, 1) * keep + 0.5 * bypass_gate);\n",
+									"fontface": 0,
+									"fontname": "<Monospaced>",
+									"fontsize": 12.0,
+									"id": "gen-obj-2",
+									"maxclass": "codebox",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										22.0,
+										80.0,
+										550.0,
+										380.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										22.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 1"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										0
+									],
+									"source": [
+										"gen-obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										1
+									],
+									"source": [
+										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-3",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect": [
+						470.0,
+						1330.0,
+						200.0,
+						22.0
+					],
+					"text": "jit.gl.pix vsynth @name #0_pf_encs @adapt 0 @type float32",
+					"varname": "#0_pf_encs"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-6",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -3124,6 +3319,44 @@
 			},
 			{
 				"box": {
+					"id": "obj-103",
+					"maxclass": "inlet",
+					"comment": "angles picture (R to theta1, G to theta2 at reset and reseed; unconnected = the gradient)",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						430.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-104",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						430.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-102",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -3138,6 +3371,24 @@
 						22.0
 					],
 					"text": "prepend param src_torque"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-105",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						430.0,
+						120.0,
+						160.0,
+						22.0
+					],
+					"text": "prepend param src_img"
 				}
 			},
 			{
@@ -5232,6 +5483,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-20a",
+						0
+					],
+					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-3",
 						2
 					],
@@ -5249,6 +5512,18 @@
 					],
 					"destination": [
 						"obj-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						0
+					],
+					"destination": [
+						"obj-201",
 						0
 					]
 				}
@@ -5304,6 +5579,54 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-103",
+						0
+					],
+					"destination": [
+						"obj-104",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-104",
+						0
+					],
+					"destination": [
+						"obj-51",
+						3
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-104",
+						1
+					],
+					"destination": [
+						"obj-105",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-105",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-47",
 						0
 					],
@@ -5321,6 +5644,18 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-71",
 						0
 					]
 				}
@@ -5610,6 +5945,18 @@
 					"destination": [
 						"obj-5",
 						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-68",
+						0
+					],
+					"destination": [
+						"obj-71",
+						1
 					]
 				}
 			},
@@ -6544,6 +6891,18 @@
 						0
 					],
 					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
 						"obj-rd-1",
 						0
 					]
@@ -6888,6 +7247,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-33",
 						0
 					],
@@ -7097,6 +7468,18 @@
 					],
 					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-71",
 						0
 					]
 				}

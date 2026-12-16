@@ -22,12 +22,12 @@ import modulebench as mb
 from harness import check, note, run
 
 
-def frame(warmup, n=64):
+def frame(warmup, n=64, outlet=1):
     r, plan, info = mb.run_module("f_pendulum_field", n=n, warmup=warmup, settle=6)
     assert r["status"] != "stalled", r["errors"][-3:]
     arrs = (r.get("arrays") or {}).get("base", {})
-    assert 1 in arrs, f"no frame on outlet 0 (status {r['status']}, errors {r['errors'][-3:]})"
-    return arrs[1].astype(np.float64)
+    assert outlet in arrs, f"no frame on outlet {outlet - 1} (status {r['status']}, errors {r['errors'][-3:]})"
+    return arrs[outlet].astype(np.float64)
 
 
 def test_pattern_after_load_and_changing():
@@ -47,6 +47,19 @@ def test_non_square_render():
     a = frame(60, n=96)
     check("second run: same 640 x 640 frame", float(not (a.shape[0] == a.shape[1] == 640)), 0.0)
     check("finite", float(not np.isfinite(a).all()), 0.0)
+
+
+def test_state_outlet():
+    """Phase 6 (US5): outlet 1 carries the state texture: finite, inside [0, 1], varying across the frame and over time."""
+    f1 = {w: frame(w, outlet=2) for w in (30, 240)}
+    for w, a in f1.items():
+        note(f"outlet 1 frame {w}: shape, mean rgba, std rgba", f"{a.shape}, {a.mean(axis=(0, 1)).round(3)}, {a.std(axis=(0, 1)).round(3)}")
+        check(f"outlet 1 frame {w}: finite", float(not np.isfinite(a).all()), 0.0)
+        check(f"outlet 1 frame {w}: inside [0, 1]", float(a.min() < -1e-6 or a.max() > 1 + 1e-6), 0.0)
+        check(f"outlet 1 frame {w}: varies across the frame (angle channels std > 0.02)", float(a[..., :2].std() < 0.02), 0.0)
+    d = float(np.abs(f1[30] - f1[240]).mean())
+    note("outlet 1: mean |difference| between frame 30 and frame 240", d)
+    check("outlet 1 changes over time (mean difference > 0.005)", float(d < 0.005), 0.0)
 
 
 if __name__ == "__main__":

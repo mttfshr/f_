@@ -13,7 +13,7 @@
    100.0,
    99.0,
    871.0,
-   987
+   1087
   ],
   "gridonopen": 2,
   "toolbarvisible": 0,
@@ -69,7 +69,7 @@
       270.0,
       63.0
      ],
-     "text": "A grid of double pendulums, one per pixel: a smooth gradient that breaks into chaos, for a living texture or a modulation source",
+     "text": "A grid of double pendulums, one per pixel: a smooth gradient that breaks into chaos, as a living texture and a modulation source",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
@@ -127,15 +127,15 @@
       15.0,
       365.0,
       270.0,
-      470.0
+      560.0
      ],
-     "text": "Every pixel is a double pendulum released from rest at a slightly different pair of angles. At first neighbors move alike and the picture is a smooth gradient; within seconds the pendulums go chaotic and the picture breaks up. Reset gives the same opening every time.\n\nView: Angle (hue and brightness from the two angles), Speed, or Flip time (when each arm first swung over the top). Changing it does not reset.\n\nSpeed is steps per second; 0 holds the picture. At most 16 steps run per frame, so the dial tops out at 16 times the frame rate. Spread: how wide the opening gradient is; it takes effect at the next reset.\n\nCoupling joins each pendulum to its four neighbors with springs, so domains form. Sync pulls neighbors toward the same motion and calms the frame. Damp drains energy so the cells settle.\n\nKick (hold) hits patches of the running picture; Hit sets how hard. Inlet 1 (optional): a torque picture. Red and green push the two arms, mid-gray is no push; Push sets how hard. Damp, sync and push are not energy-conserving.\n\nOutlet 0: the picture.",
+     "text": "Every pixel is a double pendulum released from rest at a slightly different pair of angles. At first neighbors move alike and the picture is a smooth gradient; within seconds the pendulums go chaotic and the picture breaks up. Reset gives the same opening every time.\n\nView: Angle (hue and brightness from the two angles), Speed, or Flip time (when each arm first swung over the top). Changing it does not reset.\n\nSpeed is steps per second; 0 holds the picture. At most 16 steps run per frame, so the dial tops out at 16 times the frame rate. Spread: how wide the opening gradient is; it takes effect at the next reset.\n\nCoupling joins each pendulum to its four neighbors with springs, so domains form. Sync pulls neighbors toward the same motion and calms the frame. Damp drains energy so the cells settle.\n\nKick (hold) hits patches of the running picture; Hit sets how hard. Inlet 1 (optional): a torque picture. Red and green push the two arms, mid-gray is no push; Push sets how hard. Damp, sync and push are not energy-conserving.\n\nInlet 2 (optional): an angles picture. At reset, red sets the first arm's starting angle and green the second's, in place of the gradient; Spread scales it. Connecting it later changes nothing until the next reset.\n\nOutlet 0: the picture. Outlet 1: the state as a modulation texture, not a vecfield: red and green are the two angles, blue and alpha the two speeds (0.5 is still), for the modulation inlet of another module.",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
       }
      },
-     "linecount": 30
+     "linecount": 38
     }
    },
    {
@@ -154,7 +154,7 @@
      "numoutlets": 0,
      "patching_rect": [
       15.0,
-      855.0,
+      945.0,
       270.0,
       110.0
      ],
@@ -177,7 +177,7 @@
       0.0,
       -2.0,
       303.0,
-      990.0
+      1080.0
      ]
     }
    },
@@ -193,13 +193,14 @@
      "lockedsize": 0,
      "maxclass": "bpatcher",
      "name": "f_pendulum_field.maxpat",
-     "numinlets": 2,
-     "numoutlets": 1,
+     "numinlets": 3,
+     "numoutlets": 2,
      "offset": [
       0.0,
       0.0
      ],
      "outlettype": [
+      "jit_gl_texture",
       "jit_gl_texture"
      ],
      "patching_rect": [
@@ -241,6 +242,36 @@
      ],
      "viewvisibility": 1
     }
+   },
+   {
+    "box": {
+     "bgmode": 1,
+     "border": 1,
+     "clickthrough": 0,
+     "enablehscroll": 0,
+     "enablevscroll": 0,
+     "id": "d-10",
+     "lockeddragscroll": 0,
+     "lockedsize": 0,
+     "maxclass": "bpatcher",
+     "name": "vs_preview.maxpat",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "offset": [
+      0.0,
+      0.0
+     ],
+     "outlettype": [
+      "jit_gl_texture"
+     ],
+     "patching_rect": [
+      338.0,
+      400.0,
+      236.0,
+      200.0
+     ],
+     "viewvisibility": 1
+    }
    }
   ],
   "lines": [
@@ -253,6 +284,18 @@
      "source": [
       "d-4",
       0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "d-10",
+      0
+     ],
+     "source": [
+      "d-4",
+      1
      ]
     }
    }

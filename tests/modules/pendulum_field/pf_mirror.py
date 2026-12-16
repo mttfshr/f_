@@ -180,9 +180,16 @@ def seed(w, h, spread, dtype=F32):
     return tuple(a.astype(dtype).copy() for a in (t1, t2, z, z))
 
 
-def pass_stage(prev, reseed, spread, w, h):
-    """Seed on reseed, and where the state is all zero or not finite."""
-    sd = seed(w, h, spread, prev[0].dtype.type)
+def seed_from_picture(pic_rg, spread, dtype=F32):
+    """Phase 5 (US4): theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1), omega = 0. pic_rg is (h, w, >= 2) at the grid size."""
+    p = np.asarray(pic_rg, F64)
+    z = np.zeros(p.shape[:2])
+    return tuple(a.astype(dtype).copy() for a in (PI * spread * (2 * p[..., 0] - 1), PI * spread * (2 * p[..., 1] - 1), z, z))
+
+
+def pass_stage(prev, reseed, spread, w, h, picture=None):
+    """Seed on reseed, and where the state is all zero or not finite. `picture` (h, w, >= 2), if given, is the angles picture."""
+    sd = seed(w, h, spread, prev[0].dtype.type) if picture is None else seed_from_picture(picture, spread, prev[0].dtype.type)
     dead = np.ones(prev[0].shape, bool)
     for a in prev:
         dead &= (a == 0) | ~np.isfinite(a)
@@ -247,3 +254,44 @@ def look_encode(y, aux, view, gain, out_h, out_w, bypass=0):
             out += w[..., None] * col[np.ix_(yi, xi)]
     out = np.clip(out, 0, 1) * F32(1 - bypass)
     return np.concatenate([out, np.ones((out_h, out_w, 1), F32)], -1)
+
+
+# ---- Phase 6 (US5): the state outlet, plan "Stage chain" ----
+STATE_WREF = 4.0               # speed scale of the outlet's B and A: 0.5 + 0.5 tanh(omega / STATE_WREF)
+
+
+def state_encode(y, out_h, out_w, bypass=0):
+    """encs: R, G = wrapped theta1, theta2 over 2 pi plus 1/2 (blended across the seam by shortest difference from tap 0),
+    B, A = 0.5 + 0.5 tanh(omega / STATE_WREF) blended; four periodic taps at the render size, float32 like the GPU.
+    Bypass: the neutral (0.5, 0.5, 0.5, 0.5), that is theta 0, omega 0."""
+    gh, gw = y[0].shape
+    f = lambda a: a.astype(F32)
+    ox = (np.arange(out_w, dtype=F32) + F32(0.5)) / F32(out_w)
+    oy = (np.arange(out_h, dtype=F32) + F32(0.5)) / F32(out_h)
+    fx = ox * F32(gw) - F32(0.5)
+    fy = oy * F32(gh) - F32(0.5)
+    x0, y0 = np.floor(fx), np.floor(fy)
+    tx, ty = fx - x0, fy - y0
+    two_pi = F32(2 * PI)
+    taps = []
+    for dy in (0, 1):
+        for dx in (0, 1):
+            xi = (x0.astype(int) + dx) % gw
+            yi = (y0.astype(int) + dy) % gh
+            w = (tx if dx else 1 - tx)[None, :] * (ty if dy else 1 - ty)[:, None]
+            taps.append((w, [f(a)[np.ix_(yi, xi)] for a in y]))
+    ref = taps[0][1]
+    out = np.zeros((out_h, out_w, 4), F32)
+    for c in (0, 1):
+        rel = np.zeros((out_h, out_w), F32)
+        for w, s in taps:
+            d = s[c] - ref[c]
+            rel += w * (d - two_pi * np.floor((d + F32(PI)) / two_pi))
+        a = ref[c] + rel
+        a = a - two_pi * np.floor((a + F32(PI)) / two_pi)
+        out[..., c] = a / two_pi + F32(0.5)
+    for c in (2, 3):
+        for w, s in taps:
+            out[..., c] += w * (F32(0.5) + F32(0.5) * np.tanh(s[c] / F32(STATE_WREF)))
+    out = np.clip(out, 0, 1)
+    return out * F32(1 - bypass) + F32(0.5) * F32(bypass)

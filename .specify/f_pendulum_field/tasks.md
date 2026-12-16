@@ -9,7 +9,7 @@ src/f_pendulum_field/{definition.py, codebox_pass.gen, codebox_step.gen, codebox
 tests/modules/pendulum_field/{pf_mirror.py, test_pendulum_field.py, bench_pendulum_field.py, bench_pendulum_field_module.py, bench_pendulum_field_cost.py}
 ```
 
-Stories 1 to 3 are Phases 1 to 3; Phase 4 closes them out. Phases 5 (story 4) and 6 (story 5) are droppable (spec D2).
+Stories 1 to 3 are Phases 1 to 3; Phase 4 closes them out. Phases 5 (story 4) and 6 (story 5) were droppable (spec D2); Matt chose to build both 2026-12-16 (built offline, benches and looks owed).
 
 ## Phase 0: Verification (BLOCKING)
 
@@ -35,7 +35,7 @@ Stories 1 to 3 are Phases 1 to 3; Phase 4 closes them out. Phases 5 (story 4) an
 - [x] T021 [CLAUDE] The step accumulator as raw boxes: `r draw` → clock → `acc += S Δt`, `n = min(floor, 16)`, `acc -= floor`; `prepend param n_steps` cords to the 16 stages; speed fixed at 100 in a message box until Phase 2; the `reset` block (reseed held three draws, no salt) also zeroes the accumulator. DONE 2026-12-15 (Claude, offline): accumulator as raw boxes (`r draw`, `cpuclock`, `expr`, `+`, `prepend param n_steps` with 16 cords, `prepend param t_now` to `fa`); speed also set to 50 by a loadbang in case the dial sends nothing at load. R3 (`cpuclock` returns ms on a bang, resolution, behavior on the draw thread) is **not verified**; fallback is a `js` helper.
 - [x] T022 [CLAUDE] Build; read the built patcher: ids of `pass` and the 16 stages, cords per control, no `dim`; panel by the widget-roles rules in `parameters-and-ui.md` (say which rule decides each control). Register the `BYPASS_EXPECT` row (black, alpha 1) and the `demo_pendulum_field` `unbuilt` stub row in `README.md` Demos in the same change (CLAUDE.md "Demos"). DONE 2026-12-15 (Claude, offline): read the built patcher: pix ids as assumed (hold 50, pass 51, s01..s16 52 to 67, wr 68, holdA 69, fa 70, enc `obj-5`), route `view speed spread coupling sync gain reset` (reset is outlet 6, speed outlet 1), `coupling`, `sync` and `n_steps` reach 16 stages each, `r draw` reaches `pass` and `enc`, state and aux cords as planned. Registered: README Patches row (`⚠ Unverified.`), `demo_pendulum_field` stub row, menu entry (Patterns, provisional, `G-menu`), `BYPASS_EXPECT` row, `benchdeps` rows for the cost and module benches; menu and launcher regenerated. Offline: drift 16/16, layout 12/12, render_dim 15/15, launch 10/10, generate_menu 15/15, benchdeps ok, mirror 15/15; `test_module_contracts` shows no `f_pendulum_field` issue (its 4 failures are `f_a_decorrelate`, `f_a_purr`, `f_util_vary_row`, `f_wavetable`) and `test_bench_expect` fails only on `f_particles` (both not mine). Panel layout is the builder's default (view menu at the left, four dials, gain numbox, reset), not looked at; widget-roles check owed with Matt's look.
 - [x] T023 [GO] (written 2026-12-15, not run) `bench_pendulum_field_module.py` (seeds on load, changes over frames, `reset` reproduces the opening, non-square render, outlet size) and the contract bench for `f_pendulum_field`. DONE 2026-12-15 (Claude, Max bench, Matt's go): first run failed, every step stage did not compile ("declarations must come before any expressions": the stage's `idx = i;` sat above the other Params); fixed in `definition.py` (`_stage_code`: the assignment follows the last Param) and rebuilt. Then `bench_pendulum_field_module.py` 2/2 and the contract bench for `f_pendulum_field` 2/2 incl. the bypass row (`tests/logs/20261215-195235-bench.log`). The module changes between frame 30 and 240 (mean difference 0.31), so the `cpuclock` accumulator advances the steps in the bench (R3 holds there; live frame rate still Matt's). The module bench renders at 640 x 640 whatever `n` says, so render-size following is not tested by it (my first size check was inverted and passed vacuously; replaced).
-- [ ] T024 [MATT] [US1] First look: with nothing patched it is smooth then breaks up over seconds; `reset` brings the opening back; two resets match; judged against success criterion 4 (a chaotic lattice, not a stock noise filter). Also: the blended grid at 1080p, the default speed.
+- [x] T024 [MATT] TICKED 2026-12-16 on Matt's instruction in chat ("tick off 24, 33 and 42"); no item-by-item record of what he saw, beyond "it works great so far" (plan.md) and T083. Original: [US1] First look: with nothing patched it is smooth then breaks up over seconds; `reset` brings the opening back; two resets match; judged against success criterion 4 (a chaotic lattice, not a stock noise filter). Also: the blended grid at 1080p, the default speed.
 
 **Checkpoint**: story 1 works live. Commit.
 
@@ -44,7 +44,7 @@ Stories 1 to 3 are Phases 1 to 3; Phase 4 closes them out. Phases 5 (story 4) an
 - [x] T030 [CLAUDE] DONE with T020 (2026-12-15, offline): `speed` dial wired to the accumulator and `spread` dial (min 0.01); the numbers' ranges from T007.
 - [x] T031 [CLAUDE] DONE with T020 (2026-12-15, offline): The aux loop: `fa` and `holdA`, `t_now` from the step total, `reseed` clears; `view` gains Speed and Flip time; rebuild, read the wiring.
 - [ ] T032 [GO] Bench `fa` and `enc` for all three views against the mirror; module bench rows for `speed` 0 holds exactly and a spread change at reset.
-- [ ] T033 [MATT] [US2] Look: the three views read differently from the same run, a view change does not reset, larger spread starts neighbors further apart, higher speed evolves faster without changing character; the Speed and Flip colors.
+- [x] T033 [MATT] TICKED 2026-12-16 on Matt's instruction in chat; no item-by-item record. Original: [US2] Look: the three views read differently from the same run, a view change does not reset, larger spread starts neighbors further apart, higher speed evolves faster without changing character; the Speed and Flip colors.
 
 **Checkpoint**: story 2 works live. Commit.
 
@@ -52,7 +52,7 @@ Stories 1 to 3 are Phases 1 to 3; Phase 4 closes them out. Phases 5 (story 4) an
 
 - [x] T040 [CLAUDE] DONE with T020 (2026-12-15, offline): `coupling` dial (0 to 20, default 0) and `sync` dial (0 to 4, default 0) to the 16 stages; rebuild, read the cords.
 - [ ] T041 [GO] Module bench rows at coupling 0 and at a moderate value (changes, bounded); contract bench.
-- [ ] T042 [MATT] [US3] Sweep `coupling`, then `sync`, on a running pattern: independent cells, domains that persist (springs), a synchronized frame (sync) (acceptance 3.1 to 3.3; 3.3 at spread ≤ 0.8 unless T005 says otherwise). Record what you saw at spread 1.
+- [x] T042 [MATT] TICKED 2026-12-16 on Matt's instruction in chat; what he saw at spread 1 is NOT recorded. Original: [US3] Sweep `coupling`, then `sync`, on a running pattern: independent cells, domains that persist (springs), a synchronized frame (sync) (acceptance 3.1 to 3.3; 3.3 at spread ≤ 0.8 unless T005 says otherwise). Record what you saw at spread 1.
 
 **Checkpoint**: stories 1 to 3 work live. Commit.
 
@@ -76,16 +76,16 @@ Stories 1 to 3 are Phases 1 to 3; Phase 4 closes them out. Phases 5 (story 4) an
 
 ## Phase 5: Picture inlet (US4, droppable)
 
-- [ ] T060 [MATT] Decide whether to build it, and the mapping from the picture to the angles (proposed: R to θ1 and G to θ2, each times `π·spread·(2c − 1)`).
-- [ ] T061 [CLAUDE] A `mod_inlets` entry (`vs_instate`, `state_param: "src_img"`, fanout and `state_nodes` to `pass` only); `pass` reads it only at reseed. Rebuild.
-- [ ] T062 [GO] Bench: unconnected equals the gradient seed exactly; connected follows the picture at reset; connecting later changes nothing until reset (acceptance 4.1, 4.2 and the edge case).
+- [x] T060 [MATT] DECIDED 2026-12-16 (Matt, in chat: "build phases 5 and 6"); the mapping was the proposed one (R to θ1 and G to θ2, each times `π·spread·(2c − 1)`; he did not comment on it).
+- [x] T061 [CLAUDE] DONE 2026-12-16 (Claude, offline): `mod_inlets` entry `src_img` (inlet 2, fanout to `pass` inlet 3), `codebox_pass.gen` takes `in4` and `src_img`; mirror `seed_from_picture` and `pass_stage(picture=)`; built, drift ok. A `mod_inlets` entry (`vs_instate`, `state_param: "src_img"`, fanout and `state_nodes` to `pass` only); `pass` reads it only at reseed. Rebuild.
+- [ ] T062 [GO] (written 2026-12-16 as `test_pass_angles_picture` in `bench_pendulum_field.py`, not run; offline mirror test `test_US4_angles_picture_seed` passes) Bench: unconnected equals the gradient seed exactly; connected follows the picture at reset; connecting later changes nothing until reset (acceptance 4.1, 4.2 and the edge case).
 - [ ] T063 [MATT] [US4] Look: connect video; the opening follows the picture.
 
 ## Phase 6: State outlet (US5, droppable)
 
-- [ ] T070 [MATT] Decide whether to build it, and the encoding (proposed: R and G the wrapped angles over 2π plus ½, B and A the speeds through `½ + ½ tanh(ω/ω_ref)`, so it is a modulation texture, not a vecfield).
-- [ ] T071 [CLAUDE] `encs` stage at the render size, outlet 1 via `outlet_source`, `bypass_gate` neutral value chosen and written into a second `BYPASS_EXPECT` row. Rebuild.
-- [ ] T072 [GO] Bench `encs` against the mirror; contract bench with both outlets.
+- [x] T070 [MATT] DECIDED 2026-12-16 (Matt, in chat: "build phases 5 and 6"); encoding as proposed except the speed scale (tanh(ω/4), Claude's first guess). Original: Decide whether to build it, and the encoding (proposed: R and G the wrapped angles over 2π plus ½, B and A the speeds through `½ + ½ tanh(ω/ω_ref)`, so it is a modulation texture, not a vecfield).
+- [x] T071 [CLAUDE] DONE 2026-12-16 (Claude, offline): `codebox_encs.gen`, outlet 1 via `outlet_source`, bypass neutral (0.5, 0.5, 0.5, 0.5) in a second `BYPASS_EXPECT` row (alpha is data, so not 1); mirror `state_encode`, test `test_US5_state_encode` (mirror 20/20, `tests/logs/20261215-203215-offline.log`). `encs` stage at the render size, outlet 1 via `outlet_source`, `bypass_gate` neutral value chosen and written into a second `BYPASS_EXPECT` row. Rebuild.
+- [ ] T072 [GO] (written 2026-12-16: `test_state_encode` in `bench_pendulum_field.py`, `test_state_outlet` in the module bench, the outlet-1 contract row; none run) Bench `encs` against the mirror; contract bench with both outlets.
 - [ ] T073 [MATT] [US5] Look: patch outlet 1 into a modulation inlet (for example `f_lens` aberration mod) and see it move across the frame and over time.
 
 ## Order

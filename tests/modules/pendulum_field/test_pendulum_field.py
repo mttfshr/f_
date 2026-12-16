@@ -493,5 +493,76 @@ def test_kick_patches():
     check("angles untouched", float(np.abs(z[0] - y[0]).max() + np.abs(z[1] - y[1]).max()), 0.0)
 
 
+# ------------------------------------------------------------------ Phase 5 and 6 (US4, US5)
+
+def test_US4_angles_picture_seed():
+    w, h = 24, 16
+    u = (np.arange(w) + 0.5) / w
+    v = (np.arange(h) + 0.5) / h
+    pic = np.stack([np.broadcast_to(u, (h, w)), np.broadcast_to(v[:, None], (h, w))], -1)
+    s = pf.seed_from_picture(pic, 0.6)
+    g = pf.seed(w, h, 0.6, F64)
+    check("a picture equal to the gradient gives the gradient seed", float(max(np.abs(a - b).max() for a, b in zip(s, g))), 1e-6)
+    s = pf.seed_from_picture(np.stack([np.zeros((2, 2)), np.ones((2, 2))], -1), 0.5)
+    _ok("R 0 -> -pi spread, G 1 -> +pi spread, omega 0", np.allclose([s[0][0, 0], s[1][0, 0]], [-PI * 0.5, PI * 0.5]) and not s[2].any() and not s[3].any())
+    s = pf.seed_from_picture(np.full((2, 2, 2), 0.5), 1.0)
+    check("mid-gray is the hanging position", float(np.abs(s[0]).max() + np.abs(s[1]).max()), 1e-12)
+    prev = pf.seed(w, h, 1.0)
+    live = tuple(a + F32(0.3) for a in prev)
+    out = pf.pass_stage(live, 1, 1.0, w, h, picture=pic)
+    ref = pf.seed_from_picture(pic, 1.0, F32)
+    check("reseed with a picture takes the picture", float(max(np.abs(a - b).max() for a, b in zip(out, ref))), 0.0)
+    out = pf.pass_stage(live, 0, 1.0, w, h, picture=pic)
+    check("no reseed holds a live state", float(max(np.abs(a - b).max() for a, b in zip(out, live))), 0.0)
+    a = pf.pass_stage(live, 1, 1.0, w, h, picture=pic)
+    b = pf.pass_stage(live, 1, 1.0, w, h, picture=pic)
+    check("two reseeds from one picture are equal", float(max(np.abs(x - y).max() for x, y in zip(a, b))), 0.0)
+
+
+def test_US5_state_encode():
+    w, h = 20, 12
+    y = _rand_state(w * h, seed=31, dtype=F32, wmax=6.0)
+    y = tuple(a.reshape(h, w) for a in y)
+    out = pf.state_encode(y, h, w)
+    th1 = (out[..., 0].astype(F64) - 0.5) * 2 * PI
+    th2 = (out[..., 1].astype(F64) - 0.5) * 2 * PI
+    wrapped = lambda a: (a.astype(F64) + PI) % (2 * PI) - PI
+    d1 = np.abs((th1 - wrapped(y[0]) + PI) % (2 * PI) - PI).max()
+    d2 = np.abs((th2 - wrapped(y[1]) + PI) % (2 * PI) - PI).max()
+    check("at the grid size R and G decode to the angles", float(max(d1, d2)), 2e-5)
+    b = 0.5 + 0.5 * np.tanh(y[2].astype(F64) / 4)
+    a = 0.5 + 0.5 * np.tanh(y[3].astype(F64) / 4)
+    check("at the grid size B and A are 1/2 + 1/2 tanh(w/4)", float(max(np.abs(out[..., 2] - b).max(), np.abs(out[..., 3] - a).max())), 2e-6)
+    # an explicit-loop bilinear blend at a different size (float64, shortest angular difference from tap 0)
+    oh, ow = 29, 41
+    out = pf.state_encode(y, oh, ow)
+    err = 0.0
+    for oy in range(0, oh, 7):
+        for ox in range(0, ow, 5):
+            fx, fy = (ox + 0.5) / ow * w - 0.5, (oy + 0.5) / oh * h - 0.5
+            x0, y0 = int(np.floor(fx)), int(np.floor(fy))
+            tx, ty = fx - x0, fy - y0
+            taps = [((x0 + dx) % w, (y0 + dy) % h, (tx if dx else 1 - tx) * (ty if dy else 1 - ty)) for dy in (0, 1) for dx in (0, 1)]
+            rx, ry = taps[0][0], taps[0][1]
+            for c in (0, 1):
+                ref = float(y[c][ry, rx])
+                rel = sum(wg * ((float(y[c][yy, xx]) - ref + PI) % (2 * PI) - PI) for xx, yy, wg in taps)
+                ang = (ref + rel + PI) % (2 * PI) - PI
+                err = max(err, abs(((out[oy, ox, c] - 0.5) * 2 * PI - ang + PI) % (2 * PI) - PI))
+            for c in (2, 3):
+                v = sum(wg * (0.5 + 0.5 * np.tanh(float(y[c][yy, xx]) / 4)) for xx, yy, wg in taps)
+                err = max(err, abs(out[oy, ox, c] - v))
+    check("blend against an explicit four-tap loop", float(err), 3e-5)
+    seam = tuple(np.zeros((4, 4), F32) for _ in range(4))
+    seam[0][:, :2] = F32(3.1)
+    seam[0][:, 2:] = F32(-3.1)
+    o = pf.state_encode(seam, 4, 8)
+    ang = np.abs((o[..., 0].astype(F64) - 0.5) * 2 * PI)
+    check("across the +-pi seam the blend stays near pi, never near 0 (min |theta| over the seam columns)", float(max(0.0, 3.0 - ang[:, 3:5].min())), 0.0)
+    off = pf.state_encode(y, oh, ow, bypass=1)
+    check("bypass is the neutral 0.5 on every channel", float(np.abs(off - 0.5).max()), 0.0)
+    _ok("outputs inside [0, 1]", float(out.min()) >= 0 and float(out.max()) <= 1)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

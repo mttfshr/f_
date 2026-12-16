@@ -29,19 +29,20 @@ GRAY = np.full((4, 4, 4), 0.5, np.float32)       # the torque inlet at rest
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 GRID = {"grid_w": float(W), "grid_h": float(H)}
 PINNED = {"step": {"idx": 0.0, "n_steps": 1.0, "coupling": 0.0, "sync": 0.0, "damp": 0.0, **GRID},
-          "pass": {"reseed": 0.0, "spread": 1.0, "n_steps": 0.0, "push": 0.0, "src_torque": 0.0, "kick_gate": 0.0,
+          "pass": {"reseed": 0.0, "spread": 1.0, "n_steps": 0.0, "push": 0.0, "src_torque": 0.0, "src_img": 0.0, "kick_gate": 0.0,
                    "kick_amt": 6.0, "kick_salt": 0.0, **GRID},
           "wrap": {},
           "flip": {"reseed": 0.0, "t_now": 0.0},
-          "enc": {"look": 0.0, "gain": 1.0, "bypass_gate": 0.0, **GRID}}
+          "enc": {"look": 0.0, "gain": 1.0, "bypass_gate": 0.0, **GRID},
+          "encs": {"bypass_gate": 0.0, **GRID}}
 
 
 def gpu(stage, inputs, dim=None, **deltas):
     params = dict(PINNED[stage])
     params.update(deltas)
     code = (SRC / f"codebox_{stage}.gen").read_text()
-    if stage == "pass" and len(inputs) == 2:
-        inputs = [*inputs, GRAY]                      # the torque inlet, unused unless src_torque = 1
+    if stage == "pass":
+        inputs = [*inputs, *([GRAY] * (4 - len(inputs)))]    # the torque and angles-picture inlets, unused unless src_torque / src_img = 1
     out, r = bc.run_pass(code, inputs, dim=dim, params=params, timeout_ms=30000)
     if r["status"] != "ok" or out is None:
         raise AssertionError(f"{stage}: bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
@@ -191,6 +192,34 @@ def test_look_encode():
             check(f"view {view} at {ow}x{oh}: max error", mx(out, pf.look_encode(y, aux, view, 1.3, oh, ow)), 1e-4)
     off = gpu("enc", [BANG, st, ax], dim=(171, 97), bypass_gate=1.0)
     check("bypass: black, A = 1", float(np.abs(off[..., :3]).max() + np.abs(off[..., 3] - 1).max()), 0.0)
+
+
+def test_pass_angles_picture():
+    """Phase 5 (US4, tasks T062): the picture sets the opening at reseed and heal only; unconnected is the gradient."""
+    st = tex(moving())
+    r = np.random.default_rng(9)
+    pic = r.uniform(0, 1, (H, W, 4)).astype(np.float32)          # grid-sized: the bilinear sample at texel centers is exact
+    want = tex(pf.seed_from_picture(pic[..., :2], 0.7))
+    d = mx(gpu("pass", [BANG, st, GRAY, pic], dim=(W, H), reseed=1.0, spread=0.7, src_img=1.0), want)
+    check("reseed with a picture connected follows the picture", d, 1e-3)
+    check("unconnected (src_img 0): the picture is ignored, the gradient seed", mx(gpu("pass", [BANG, st, GRAY, pic], dim=(W, H), reseed=1.0, spread=0.7), tex(pf.seed(W, H, 0.7))), 1e-5)
+    check("a connected picture changes nothing in a running state", mx(gpu("pass", [BANG, st, GRAY, pic], dim=(W, H), src_img=1.0), st), 0.0)
+    dead = np.zeros((H, W, 4), np.float32)
+    check("an all-zero state heals from the picture", mx(gpu("pass", [BANG, dead, GRAY, pic], dim=(W, H), spread=0.7, src_img=1.0), want), 1e-3)
+    a = gpu("pass", [BANG, st, GRAY, pic], dim=(W, H), reseed=1.0, src_img=1.0)
+    b = gpu("pass", [BANG, st, GRAY, pic], dim=(W, H), reseed=1.0, src_img=1.0)
+    check("two reseeds from one picture are identical", mx(a, b), 0.0)
+
+
+def test_state_encode():
+    """Phase 6 (US5, tasks T072): the state outlet's stage against the mirror, at three sizes, and its bypass."""
+    y = moving(12)
+    st = tex(y)
+    for ow, oh in ((W, H), (171, 97), (320, 180)):
+        out = gpu("encs", [BANG, st], dim=(ow, oh))
+        check(f"state encode at {ow}x{oh}: max error", mx(out, pf.state_encode(y, oh, ow)), 1e-4)
+    off = gpu("encs", [BANG, st], dim=(171, 97), bypass_gate=1.0)
+    check("bypass: the neutral 0.5 on every channel", float(np.abs(off - 0.5).max()), 1e-6)
 
 
 if __name__ == "__main__":

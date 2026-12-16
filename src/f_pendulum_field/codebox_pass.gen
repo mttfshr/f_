@@ -3,7 +3,9 @@
 // kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give
 // identical openings.
 // Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),
-// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected).
+// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected),
+// in4 = the angles picture (read only when src_img = 1; the seed then takes theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1)
+// from it, at every reseed and heal; a picture connected later changes nothing until the next reset).
 // Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.
 // The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when
 // any component is not finite.
@@ -29,6 +31,7 @@ Param grid_h(360);
 Param n_steps(0);
 Param push(0);
 Param src_torque(0);
+Param src_img(0);
 Param kick_gate(0);
 Param kick_amt(6);
 Param kick_salt(0);
@@ -37,7 +40,9 @@ ix = floor(norm.x * grid_w);
 iy = floor(norm.y * grid_h);
 u = (ix + 0.5) / grid_w;
 v = (iy + 0.5) / grid_h;
-sd = vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0);
+pic = sample(in4, norm);
+sd = switch(src_img >= 0.5, vec(PI * spread * (2 * pic.x - 1), PI * spread * (2 * pic.y - 1), 0, 0),
+            vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0));
 prev = nearest(in2, norm);
 fin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);
 dead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);

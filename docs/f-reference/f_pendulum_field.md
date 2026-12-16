@@ -1,6 +1,6 @@
 # f_pendulum_field
 
-**Type:** Generator (optional torque-picture inlet; one picture outlet). **Temporal: has memory.**
+**Type:** Generator (optional torque-picture inlet and angles-picture inlet; a picture outlet and a state outlet). **Temporal: has memory.**
 **Status:** Benched (codebox 9/9, module 2/2, contract 2/2, `tests/logs/20261215-200739-bench.log`, Claude via Max with Matt's go). Looked at live by Matt on 2026-12-15: the first look ("it works great so far", per `.specify/f_pendulum_field/plan.md`; the per-item checks T024, T033 and T042 are not ticked in `tasks.md`) and the look at damp, kick, push and the 226-wide panel (T083, all yes). The README row stays `⚠ Unverified.` The helpfile look passed (Matt, live, 2026-12-16, "helpfile looks good"). Cost: live 59 to 60 fps (Matt, 2026-12-16); 5 ms not measured (see Cost).
 
 _Written 2026-12-15 (Claude, offline) from `src/f_pendulum_field/`, `package/patchers/f_pendulum_field.maxpat`, `.specify/f_pendulum_field/` and `tests/modules/pendulum_field/`. Inlets and outlets count from 0._
@@ -28,7 +28,9 @@ Overlap: no other module simulates a lattice of chaotic mechanical oscillators. 
 |---|---|
 | inlet 0 | Messages and the draw bang |
 | inlet 1 | Torque picture (optional): R and G push the two arms, mid-gray is no push; used only while `push` is above 0 |
+| inlet 2 | Angles picture (optional, added 2026-12-16, US4): at reseed R sets θ1 and G sets θ2 as `π·spread·(2c − 1)`, in place of the gradient. Read only at reseed and heal: connecting it later changes nothing until `reset` |
 | outlet 0 | The picture: the chosen view, times `gain` where it applies |
+| outlet 1 | The state as a modulation texture, not a vecfield (added 2026-12-16, US5): R, G = wrapped θ1, θ2 over 2π plus ½; B, A = ½ + ½ tanh(ω/4) for the two speeds, so 0.5 on every channel is angle 0 and no motion. At the render size, four-tap blend, angles blended by shortest difference so the ±π seam stays clean. Bypassed: 0.5 on every channel (alpha is data here, not 1) |
 
 ## Controls
 
@@ -64,6 +66,7 @@ The view colors are first guesses; Matt's look found them acceptable (T083 cover
 - **Spread 1 and winding.** At spread 1 the opening winds once around each angle circle; the mirror's sync result there was weaker (mismatch 0.149 at k 20, 0.030 at k 0, against 1.31 uncoupled) and the winding is not the only obstacle. What it looks like live at spread 1 is owed (`tasks.md` T042).
 - **`damp`, `sync` and `push` are not energy-conserving.** The energy criterion below holds at `damp` 0, `sync` 0 and `push` 0 only.
 - **Push.** The torque is applied as one lump per frame (`n_steps · DT · M⁻¹Q`), not inside each RK4 step, so it scales with the step count. Gray, nothing connected, or `push` 0 means no push. A reset still gives the gradient seed; the picture sets no angles.
+- **Angles picture.** Mid-gray is the hanging position; a picture equal to the gradient reproduces the gradient seed (mirror test). The picture is sampled bilinearly at the grid size, so a video of another size is resampled. A reset with the picture connected is as reproducible as the picture is. The connected flag lags by about 180 ms at load and disconnect (vsynth-bpatcher), which cannot damage a running field because the picture is read only at reseed.
 - **Resize.** A size change reallocates the textures; the all-zero state heals to the seed, so a resize restarts the pattern. Not tested live.
 - **Chaos limits what can be checked.** float32 and float64 differ by 1.5e-6 (p99) after 50 steps and 7e-2 after 800 in the energetic region, so GPU and mirror agree for the first K = 100 steps (tolerance 1e-4) and by statistics after that, never frame by frame (measured, T008).
 
@@ -74,17 +77,20 @@ hold -> pass -> s01 -> ... -> s16 -> wr -> hold          (state loop, once per f
 s16 + holdA -> fa -> holdA                                (flip-time loop)
 wr + fa -> enc (render size) -> outlet 0
 inlet 1 -> vs_inState -> pass (in 2) ; connected flag -> src_torque
+inlet 2 -> vs_inState -> pass (in 3) ; connected flag -> src_img
+wr -> encs (render size) -> outlet 1
 ```
 
 | Stage | Job |
 |---|---|
 | `hold` | Identity; the loop break |
-| `pass` | Holds the state, or writes the closed-form seed (reseed, exact all-zero texel, non-finite value); adds the torque lump and the kick patches. The kick placement uses a hash |
+| `pass` | Holds the state, or writes the closed-form seed (reseed, exact all-zero texel, non-finite value) or, with an angles picture connected, the picture's seed; adds the torque lump and the kick patches. The kick placement uses a hash |
 | `s01`..`s16` | Stage i runs one step only if `i < n_steps`, else passes through: coupling kick (when `coupling + sync > 0`), `damp`, then one RK4 step; ω clamped to ±60 as a guard |
 | `wr` | Wraps θ1 and θ2 to (−π, π] once per frame |
 | `fa` | First-flip time per texel, from `t_now`; `reseed` clears it |
 | `holdA` | Identity for the aux loop |
 | `enc` | Render-size stage: view color per tap, four-tap periodic blend, `gain`, `bypass_gate` |
+| `encs` | Render-size stage for outlet 1: the state encoding above, `bypass_gate` |
 
 The step count comes from an accumulator of raw boxes in the patcher: `r draw`, `cpuclock`, `acc += speed × Δt` (Δt clamped to 100 ms), `n = min(floor(acc), 16)`, the excess over 16 dropped.
 
@@ -97,6 +103,8 @@ The step count comes from an accumulator of raw boxes in the patcher: `r draw`, 
 - Tests: mirror 18/18 (`tests/logs/20261215-200203-offline.log`) with `damp`, torque and kick checked against independent forms (a linear solve, an explicit cone loop).
 
 **Measured on the GPU (Claude, Max bench, Matt's go):** all five codeboxes compile; one step against the mirror 2.4e-7 to 7.2e-7; K = 100 steps 3.2e-6; 300-step statistics equal to four digits (`tests/logs/20261215-194106-bench.log`). Damp, torque and kick match the mirror (kick max error 9.5e-7), module bench 2/2, contract bench 2/2 including the bypass row (`tests/logs/20261215-200739-bench.log`). The statistics test is weak: mean energy is about 0 by symmetry, so it mostly checks conservation.
+
+**Phases 5 and 6 (written 2026-12-16, Claude):** mirror tests `test_US4_angles_picture_seed` and `test_US5_state_encode` pass (mirror 20/20: the picture seed against the gradient seed and closed-form corners; the state encode against an explicit four-tap loop, the grid-size decode, the ±π seam, bypass). The codebox bench rows (`test_pass_angles_picture`, `test_state_encode`) and a module bench row for outlet 1 are written and **not run**; the contract bench's outlet-1 bypass row (0.5 on every channel) is written and not run. The state outlet's scale (ω/4) and the angles mapping are Claude's first guesses and have not been looked at live (tasks T063, T073).
 
 **Observed live (Matt, 2026-12-15):** the first look found it working ("it works great so far", quoted in `plan.md`; that it moves at load and breaks up is **inferred** from that, not itemized); kick sends a ripple and a repeat press lands elsewhere; damp settles the field and speed 0 still holds it; a connected picture with Push up steers the field; the 226-wide panel looks right.
 
@@ -116,7 +124,7 @@ Not resolved offline; live it ran at 59 to 60 fps (Matt). The cost bench gave on
 
 ## Source files
 
-`src/f_pendulum_field/definition.py`, `src/f_pendulum_field/codebox_{pass,step,wrap,flip,enc}.gen`, `package/patchers/f_pendulum_field.maxpat`, `.specify/f_pendulum_field/{spec,plan,tasks}.md`.
+`src/f_pendulum_field/definition.py`, `src/f_pendulum_field/codebox_{pass,step,wrap,flip,enc,encs}.gen`, `package/patchers/f_pendulum_field.maxpat`, `.specify/f_pendulum_field/{spec,plan,tasks}.md`.
 
 ## References
 
@@ -141,7 +149,7 @@ The module is original work: a double pendulum is textbook mechanics and its equ
 
 - Cost of the whole built module at 1080p, default settings (`tasks.md` T050), and the cost bench after the new controls.
 - The unticked looks T024, T033, T042 (what spread 1 looks like with `sync`).
-- Phases 5 and 6 (an angle-setting picture inlet and a state outlet) are droppable and unbuilt; the picture inlet that exists sets torque only.
+- Phases 5 and 6 are built (2026-12-16) but not benched or looked at: bench runs and Matt's looks (T062, T063, T072, T073) are owed.
 
 ## Sources
 

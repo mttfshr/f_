@@ -67,7 +67,8 @@ patcher = {
     "archetype": "source",
     "pix_type":  "float32",
 
-    "outlets": [{"comment": "pattern"}],
+    "outlets": [{"comment": "pattern"}, {"comment": "state (R, G wrapped angles over 2 pi + 1/2; B, A speeds as 1/2 + 1/2 tanh(w/4)): a modulation texture, not a vecfield"}],
+    "outlet_source": {1: ["encs", 0]},
 
     "params": [
         {"name": "view", "type": "menu", "options": ["Angle", "Speed", "Flip time"], "default": 0,
@@ -103,6 +104,7 @@ patcher = {
         {"name": "kick_salt", "type": "internal"},
         # Driven by the picture inlet's vs_inState (1 when a picture is connected)
         {"name": "src_torque", "type": "internal"},
+        {"name": "src_img", "type": "internal"},
         {"name": "n_steps", "type": "internal"},
         {"name": "t_now", "type": "internal"},
         # Driven by the bypass jsui
@@ -119,25 +121,31 @@ patcher = {
          "state_param": "src_torque",
          "fanout":      [["pass", 2]],
          "state_nodes": ["pass"]},
+    {"label":       "angles picture (R to theta1, G to theta2 at reset and reseed; unconnected = the gradient)",
+         "vs_instate":  True,
+         "state_param": "src_img",
+         "fanout":      [["pass", 3]],
+         "state_nodes": ["pass"]},
     ],
-    "draw_triggers": ["pass", "enc"],
+    "draw_triggers": ["pass", "enc", "encs"],
     "bypass_mode": "param",
-    "bypass_target": ["enc"],
+    "bypass_target": ["enc", "encs"],
     "render_dim": {
-        "size_stages": ["enc"],
+        "size_stages": ["enc", "encs"],
         "area": {"texels": TEXELS, "width_param": "grid_w", "height_param": "grid_h",
-                 "param_stages": ["pass", *STEPS, "enc"], "stages": ["hold", "pass", *STEPS, "wr", "holdA", "fa"]},
+                 "param_stages": ["pass", *STEPS, "enc", "encs"], "stages": ["hold", "pass", *STEPS, "wr", "holdA", "fa"]},
     },
 
     # chain order fixes the object ids the raw cords name: hold obj-50, pass obj-51 (read the built patcher: see _CHAIN0)
     "pix_chain": [
         _node("hold", "pass", 1),
-        _node("pass", "codebox_pass.gen", 3),
+        _node("pass", "codebox_pass.gen", 4),
         *[_node(s, None, 1, code=_stage_code(i)) for i, s in enumerate(STEPS)],
         _node("wr", "codebox_wrap.gen", 1),
         _node("holdA", "pass", 1),
         _node("fa", "codebox_flip.gen", 2),
         _node("enc", "codebox_enc.gen", 3, attrs="@adapt 0 @type float32", primary=True),
+        _node("encs", "codebox_encs.gen", 2, attrs="@adapt 0 @type float32"),
     ],
     "pix_wires": [
         ["hold", 0, "pass", 1],                                      # previous state (cold)
@@ -150,6 +158,7 @@ patcher = {
         ["fa", 0, "holdA", 0],                                       # aux feedback edge
         ["wr", 0, "enc", 1],                                         # wrapped state -> encode (cold)
         ["fa", 0, "enc", 2],                                         # aux -> encode (cold)
+        ["wr", 0, "encs", 1],                                        # wrapped state -> state outlet (cold)
     ],
 }
 

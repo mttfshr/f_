@@ -1,0 +1,42 @@
+// codebox_encs.gen -- f_pendulum_field: the state outlet (outlet 1, Phase 6 / US5). A modulation texture, NOT a vecfield:
+// R = wrapped theta1 / 2 pi + 1/2, G = wrapped theta2 / 2 pi + 1/2, B = 1/2 + 1/2 tanh(omega1 / 4), A = the same for omega2.
+// Four periodic taps of the grid state at the render size, blended bilinearly; the angles are blended by their shortest
+// difference from the first tap, so the +-pi seam does not produce a wrong mid value. Mirror: pf_mirror.state_encode().
+// Inputs: in1 = `r draw` bang (unused), in2 = the wrapped state.
+// bypass_gate = 1 outputs the neutral (0.5, 0.5, 0.5, 0.5) = angles 0, speeds 0; the solver keeps running upstream.
+Param bypass_gate(0);
+Param grid_w(640);
+Param grid_h(360);
+
+TWO_PI = 6.28318530717959;
+fx = norm.x * grid_w - 0.5;
+fy = norm.y * grid_h - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+ref = nearest(in2, vec((wrap(x0, 0, grid_w) + 0.5) / grid_w, (wrap(y0, 0, grid_h) + 0.5) / grid_h));
+r1 = 0; r2 = 0; s3 = 0; s4 = 0;
+for (i = 0; i < 4; i += 1) {
+    dx = mod(i, 2);
+    dy = floor(i / 2);
+    px = (wrap(x0 + dx, 0, grid_w) + 0.5) / grid_w;
+    py = (wrap(y0 + dy, 0, grid_h) + 0.5) / grid_h;
+    wgt = switch(dx > 0.5, tx, 1 - tx) * switch(dy > 0.5, ty, 1 - ty);
+    s = nearest(in2, vec(px, py));
+    d1 = s.x - ref.x;
+    d2 = s.y - ref.y;
+    r1 = r1 + wgt * (d1 - TWO_PI * floor((d1 + PI) / TWO_PI));
+    r2 = r2 + wgt * (d2 - TWO_PI * floor((d2 + PI) / TWO_PI));
+    s3 = s3 + wgt * (0.5 + 0.5 * tanh(s.z / 4));
+    s4 = s4 + wgt * (0.5 + 0.5 * tanh(s.w / 4));
+}
+a1 = ref.x + r1;
+a2 = ref.y + r2;
+a1 = a1 - TWO_PI * floor((a1 + PI) / TWO_PI);
+a2 = a2 - TWO_PI * floor((a2 + PI) / TWO_PI);
+keep = 1 - bypass_gate;
+out1 = vec(clamp(a1 / TWO_PI + 0.5, 0, 1) * keep + 0.5 * bypass_gate,
+           clamp(a2 / TWO_PI + 0.5, 0, 1) * keep + 0.5 * bypass_gate,
+           clamp(s3, 0, 1) * keep + 0.5 * bypass_gate,
+           clamp(s4, 0, 1) * keep + 0.5 * bypass_gate);
