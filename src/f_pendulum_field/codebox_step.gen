@@ -4,7 +4,7 @@
 //
 // Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).
 // Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,
-//         Q_i = coupling * sum sin(theta_nb - theta_i) + visc_ratio * coupling * sum (omega_nb - omega_i);
+//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);
 //       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).
 // DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the
 // stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.
@@ -29,11 +29,11 @@ accel2(t1, t2, w1, w2, q1, q2) {
 Param idx(0);
 Param n_steps(0);
 Param coupling(0);
-Param visc_ratio(0.25);
+Param sync(0);
 Param grid_w(640);
 Param grid_h(360);
 
-DT = 0.01;
+DT = 0.02;
 cur = nearest(in1, norm);
 t1 = cur.x;
 t2 = cur.y;
@@ -41,7 +41,7 @@ w1 = cur.z;
 w2 = cur.w;
 
 // kick
-if (coupling > 0) {
+if (coupling + sync > 0) {
     ix = floor(norm.x * grid_w);
     iy = floor(norm.y * grid_h);
     xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;
@@ -52,7 +52,7 @@ if (coupling > 0) {
     nr = nearest(in1, vec(xr, norm.y));
     nu = nearest(in1, vec(norm.x, yu));
     nd = nearest(in1, vec(norm.x, yd));
-    g = visc_ratio * coupling;
+    g = sync;
     kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))
         + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);
     kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))

@@ -188,7 +188,7 @@ def test_US3_lattice_energy_bounded():
     E0 = pf.lattice_energy(y, k)
     worst = 0.0
     for i in range(5000):
-        y = pf.step(y, 0.002, k, visc=0.0)
+        y = pf.step(y, 0.002, k)
         if i % 250 == 0:
             worst = max(worst, abs(pf.lattice_energy(y, k) - E0))
     note("max lattice energy error over 10 time units", f"{worst:.2e} (total scale {6 * 48})")
@@ -214,22 +214,36 @@ def _mismatch(y):
     return float(np.mean([np.abs(a - np.roll(a, 1, ax)).mean() for a in y for ax in (0, 1)]))
 
 
-def test_US3_synchronization_needs_the_velocity_term():
+def test_US3_synchronization_needs_the_sync_term():
     """Neighbor mismatch of all four state variables after 60 time units, 24 x 16 grid, float64.
-    Finding (T005, 2026-12-15): sine springs alone (visc 0) never synchronize (a Hamiltonian lattice has no
-    dissipation; mismatch grew with k at spread 0.5 and 0.3); a velocity-difference term does.
-    Criterion fixed beforehand: with visc = VISC, k = 20 at spread 0.5 ends below 0.1 of the k = 0 mismatch."""
+    Finding (T005, 2026-12-15; run at dt 0.01, sync 5): sine springs alone (sync 0) never synchronize (a Hamiltonian lattice has no
+    dissipation); the velocity-difference term `sync` does. Criterion fixed beforehand: at spread 0.5, sync 5
+    (with k 20 or with k 0) ends below 0.1 of the k = 0, sync = 0 mismatch."""
     res = {}
     for spread in (0.5, 1.0):
-        for k, visc in ((0.0, 0.0), (20.0, 0.0), (20.0, pf.VISC)):
+        for k, sync in ((0.0, 0.0), (20.0, 0.0), (20.0, 5.0), (0.0, 5.0)):
             y = pf.seed(24, 16, spread, F64)
-            y, _, _ = pf.run_frames(y, 375, 16, 0.01, k, visc=visc)
-            res[(spread, k, visc)] = _mismatch(y)
-            note(f"spread {spread}, k {k:g}, visc {visc:g}: neighbor mismatch", f"{res[(spread, k, visc)]:.4f}")
-    _ok("spread 0.5, springs only: no synchronization (mismatch not below the k = 0 value)",
-        res[(0.5, 20.0, 0.0)] >= res[(0.5, 0.0, 0.0)])
-    _ok("spread 0.5, with the velocity term: mismatch < 0.1 of k = 0", res[(0.5, 20.0, pf.VISC)] < 0.1 * res[(0.5, 0.0, 0.0)])
-    note("spread 1 with the velocity term / k = 0", f"{res[(1.0, 20.0, pf.VISC)] / res[(1.0, 0.0, 0.0)]:.3f}")
+            y, _, _ = pf.run_frames(y, 375, 16, 0.01, k, sync=sync)
+            res[(spread, k, sync)] = _mismatch(y)
+            note(f"spread {spread}, k {k:g}, sync {sync:g}: neighbor mismatch", f"{res[(spread, k, sync)]:.4f}")
+    base = res[(0.5, 0.0, 0.0)]
+    _ok("spread 0.5, springs only: no synchronization (mismatch not below the uncoupled value)", res[(0.5, 20.0, 0.0)] >= base)
+    _ok("spread 0.5, sync 5 with k 20: mismatch < 0.1 of uncoupled", res[(0.5, 20.0, 5.0)] < 0.1 * base)
+    _ok("spread 0.5, sync 5 alone: mismatch < 0.1 of uncoupled", res[(0.5, 0.0, 5.0)] < 0.1 * base)
+    note("spread 1, sync 5 with k 20 / uncoupled", f"{res[(1.0, 20.0, 5.0)] / res[(1.0, 0.0, 0.0)]:.3f}")
+
+
+def test_US3_sync_dial_range_stable():
+    """sync up to the dial maximum stays finite and bounded in float32, no clamp, with springs at 20."""
+    r = np.random.default_rng(10)
+    for sync in (2.0, pf.SYNC_MAX):  # at pf.DT
+        y = tuple(r.uniform(-PI, PI, (12, 16)).astype(F32) for _ in range(2)) + tuple(np.zeros((12, 16), F32) for _ in range(2))
+        for i in range(3000):
+            y = pf.step(y, pf.DT, 20.0, sync=sync)
+            if i % 16 == 15:
+                y = pf.wrap_stage(y)
+        fin = all(np.isfinite(a).all() for a in y)
+        _ok(f"sync {sync:g} finite and |omega| < 60", fin and max(float(np.abs(y[2]).max()), float(np.abs(y[3]).max())) < 60)
 
 
 # ------------------------------------------------------------------ T006 seed, wrap, flip
@@ -395,8 +409,8 @@ def test_NF002_chaos_curve():
     y32 = tuple(a.astype(F32) for a in base)
     marks = {1, 10, 25, 50, 100, 200, 400, 800, 1600}
     for s in range(1, 1601):
-        y64 = pf.rk4(y64, 0.01)
-        y32 = pf.rk4(y32, 0.01)
+        y64 = pf.rk4(y64, pf.DT)
+        y32 = pf.rk4(y32, pf.DT)
         if s % 16 == 0:
             y64 = pf.wrap_stage(y64); y32 = pf.wrap_stage(y32)
         if s in marks:

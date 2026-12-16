@@ -5,14 +5,14 @@ Equations (derived by hand, 2026-12-15, Claude; checked against independent form
     d = th1 - th2,   2 a1 + cos d a2 = -w2^2 sin d - 2 sin th1 + Q1
                      cos d a1 +    a2 =  w1^2 sin d -   sin th2 + Q2
 Coupling (sine springs, both arms): Q_i = k sum over 4 periodic neighbors sin(th_nb - th_i).
-Stage = kick (omega += DT M^-1 Q, only if k > 0) then one RK4 step. wrap() and flip() run once per frame.
+Stage = kick (omega += DT M^-1 Q, only if k > 0 or sync > 0) then one RK4 step. wrap() and flip() run once per frame.
 """
 import numpy as np
 
 F32, F64 = np.float32, np.float64
 PI = np.pi
-VISC = 0.25                    # velocity-difference coupling gamma = VISC * k; PENDING Matt's call (plan ask A7)
-DT = 0.01                      # set from the NF-003 measurement (T007); see tasks.md
+SYNC_MAX = 4.0                 # dial maximum for sync (gamma); explicit stability needs gamma < about 4.75 at DT 0.02 (inferred bound)
+DT = 0.02                      # set from the NF-003 measurement (T007): the largest of 0.005, 0.01, 0.02 that passes
 
 
 def accel(t1, t2, w1, w2, q1=0.0, q2=0.0):
@@ -56,13 +56,12 @@ def coupling_forces(t1, t2, k):
     return kk * q1, kk * q2
 
 
-def kick(y, dt, k, visc=None):
-    """Sine springs (Hamiltonian) plus, if visc > 0, a velocity-difference term gamma = visc * k that dissipates:
-    without it no coupling strength synchronizes the lattice (sync2 experiment, tasks T005)."""
-    visc = VISC if visc is None else visc
+def kick(y, dt, k, sync=0.0):
+    """Sine springs (Hamiltonian, strength k) plus a velocity-difference term of strength sync (gamma) that dissipates.
+    Without sync no k synchronizes the lattice (tasks T005). Ask A7: separate dials (Matt, 2026-12-15)."""
     t1, t2, w1, w2 = y
     q1, q2 = coupling_forces(t1, t2, k)
-    g = t1.dtype.type(visc * k)
+    g = t1.dtype.type(sync)
     for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
         q1 = q1 + g * (np.roll(w1, sh, ax) - w1)
         q2 = q2 + g * (np.roll(w2, sh, ax) - w2)
@@ -72,12 +71,12 @@ def kick(y, dt, k, visc=None):
     return t1, t2, w1 + dt * (q1 - cd * q2) / det, w2 + dt * (2 * q2 - cd * q1) / det
 
 
-def step(y, dt=DT, k=0.0, idx=0, n_steps=1, visc=None):
+def step(y, dt=DT, k=0.0, idx=0, n_steps=1, sync=0.0):
     """One stage s_idx: identity if idx >= n_steps."""
     if idx >= n_steps:
         return y
-    if k > 0:
-        y = kick(y, dt, k, visc)
+    if k > 0 or sync > 0:
+        y = kick(y, dt, k, sync)
     return rk4(y, dt)
 
 
@@ -151,12 +150,12 @@ def view_color(y, aux, view, gain):
     return np.clip(rgb * gain, 0, 1)
 
 
-def run_frames(y, n_frames, steps_per_frame, dt=DT, k=0.0, aux=None, t0=0, visc=None):
+def run_frames(y, n_frames, steps_per_frame, dt=DT, k=0.0, aux=None, t0=0, sync=0.0):
     """Frame loop as the module: steps, flip (on the unwrapped state), wrap. Returns y, aux, total steps."""
     total = t0
     for _ in range(n_frames):
         for i in range(steps_per_frame):
-            y = step(y, dt, k, i, steps_per_frame, visc)
+            y = step(y, dt, k, i, steps_per_frame, sync)
         total += steps_per_frame
         if aux is not None:
             aux = flip_stage(y, aux, total * dt)
