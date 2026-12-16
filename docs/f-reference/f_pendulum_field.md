@@ -104,7 +104,7 @@ The step count comes from an accumulator of raw boxes in the patcher: `r draw`, 
 
 ## Cost
 
-Not resolved. The cost bench (before `damp`, kick and torque were added; not re-run) gave only upper bounds (`tests/logs/20261215-194514-bench.log`): a step stage at 640 × 360 at most 0.21 to 0.28 ms, the same idle and busy, at coupling 0 and 20; seed, wrap and flip at most 0.2 to 0.23 ms; the encode to 1080p at most 1.8 to 2.0 ms per view. The sum of bounds for the whole chain is at most 6.0 ms (coupling 0) and 6.9 ms (coupling 20, sync 4), so the 5 ms target (NF-001) is neither confirmed nor refuted. Matt's live frame rate has not been recorded. A one-texel-per-pixel grid would cost about nine times the steps and is not used.
+Not resolved. The cost bench gave only upper bounds (first run `tests/logs/20261215-194514-bench.log`; re-run after `damp`, kick and torque 2026-12-16, `tests/logs/20261215-201742-bench.log`: sums of bounds 5.5 to 7.2 ms across grids and settings, step at most 0.73 ms at 1080p, same conclusion; it times stages, not the built module). First-run figures: a step stage at 640 × 360 at most 0.21 to 0.28 ms, the same idle and busy, at coupling 0 and 20; seed, wrap and flip at most 0.2 to 0.23 ms; the encode to 1080p at most 1.8 to 2.0 ms per view. The sum of bounds for the whole chain is at most 6.0 ms (coupling 0) and 6.9 ms (coupling 20, sync 4), so the 5 ms target (NF-001) is neither confirmed nor refuted. Matt's live frame rate has not been recorded. A one-texel-per-pixel grid would cost about nine times the steps and is not used.
 
 ## Verification
 
