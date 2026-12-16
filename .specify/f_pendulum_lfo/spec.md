@@ -1,6 +1,6 @@
 # Spec: f_pendulum_lfo (a control source from a double pendulum)
 
-_Created: 2026-12-15 (Claude, offline). **Status: draft, D1 to D5 decided by Matt 2026-12-15; nothing built, run or seen in Max. Every choice below is Claude's proposal unless it says Matt decided it.** Open: the speed unit (question 1 at the end) and the details of Phase 2._
+_Created: 2026-12-15 (Claude, offline). **Status: draft, D1 to D5 decided by Matt 2026-12-15; nothing built, run or seen in Max. Every choice below is Claude's proposal unless it says Matt decided it.** Open questions 1 to 3 taken as defaults 2026-12-15 (Matt: "take the defaults"); Phase 2 outlets are open._
 _Idea note: `ideas/pendulum_lfo.md`. Sibling: `f_pendulum_field` (stable, `.specify/stable/f_pendulum_field/`), whose equations, integrator and mirror this module reuses._
 
 A CPU control source in the shape of `f_lfo`: a `js` engine that steps a double pendulum each draw
@@ -139,12 +139,14 @@ display shows (both arms drawn, the second in a second color). Not built or spec
 - Two instances loaded together tick in the same draw, so they stay step-locked (the twin recipe depends on it); one loaded later starts later (its step count differs), which `restart` on both repairs.
 - Speeds large and negative or positive: the tanh mapping saturates at 0 and 1, so the texture's B and A flatten; the float source for a speed is the same mapping.
 
-## Open questions (asks for Matt)
+## Open questions
 
-1. Speed unit: steps per second (like the field, default 50 is one time unit per second, so a small-angle swing takes about 6 s, inferred from the equations), or a "time scale" that reads 1.0 as the real-time swing of a 1 m pendulum (about 3.1 times slower than 50 steps/s)? Lean: steps per second.
-2. D5 reading: the trace comes with the drawing, and the drawing may slip if the jsui is costly. OK?
-3. The `energy` mapping (both arms at one angle, `acos(1 - 2 energy)`): is "one angle for both arms" what you want from the dial, or should it favor the upper arm?
-4. Phase 2 outlets for the twin (story 7): added outlets, or a mode.
+Taken as Claude's defaults on Matt's "take the defaults" (2026-12-15); change freely.
+
+1. **Speed unit: steps per second** (the field's D3), default 50, range 0 to 200 (so the 64-steps-per-tick cap never binds before the 250 ms clamp does). Not a real-time scale.
+2. **D5 reading:** the trace comes with the drawing; the drawing may slip to a later task if the jsui costs more than expected.
+3. **`energy` mapping:** both arms at one angle, `acos(1 - 2 energy)`; the upper arm is not favored.
+4. **Phase 2 twin outlets:** undecided; decided with Matt after v1 is looked at (`tasks.md` Phase 5).
 
 ## Sources
 
