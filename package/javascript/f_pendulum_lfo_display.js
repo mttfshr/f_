@@ -5,7 +5,7 @@
 //   active 0|1        0 dims the drawing
 //   clear             forget the history (the engine restarted)
 //   dump ...          ignored (a test hook of the engine)
-// Top: the pendulum (two arms of equal length, a fading path behind the lower bob). Bottom: the four sources over the last HIST_N * SAMPLE_MS ms
+// Top: the pendulum (two arms of equal length about a central pivot, a fading path behind the lower bob). Bottom: the four sources over the last HIST_N * SAMPLE_MS ms
 // (angle 1 and 2 solid, speed 1 and 2 thin and dimmer); the marker is the right edge.
 inlets = 1; outlets = 0;
 autowatch = 1;
@@ -45,7 +45,7 @@ function paint() {
   g.set_source_rgba(0.05, 0.05, 0.05, 1); g.rectangle(0, 0, w, h); g.fill();
   g.set_source_rgba(0, 0.035, 0.227, 1); g.set_line_width(1); g.rectangle(0.5, 0.5, w - 1, h - 1); g.stroke();
   // ---- the pendulum (top part) ----
-  var ph = Math.round(h * 0.58), L = Math.max(4, Math.min((ph - 16) / 2, (w - 12) / 2)), px = w / 2, py = 10;
+  var ph = Math.round(h * 0.68), px = w / 2, py = ph / 2, L = Math.max(4, (Math.min(w, ph) / 2 - 5) / 2);     // the pivot is the center of the pendulum area: a tumbling pendulum swings above it too (the first version pinned it near the top and cut the arms off, Matt's look 2026-12-15)
   if (have) {
     var n = trail.length;
     g.set_line_width(1);
