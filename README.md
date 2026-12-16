@@ -149,7 +149,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 |---|---|
 | `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
-| `f_pendulum_lfo` | Double-pendulum control source: float and 1x1 texture out, four sources; energy, speed, display |
+| `f_pendulum_lfo` | Double-pendulum control source: a list and a 1x1 texture of four values; energy, speed, display |
 | `f_search` | Module search -- type a name, click a match (or press Return) to add it as a bpatcher; not yet seen in Max |
 | `f_texrouter` | 4x4 texture routing matrix with preset system |
 | `f_util_matrix_2` | Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status |

@@ -1,6 +1,6 @@
 # f_pendulum_lfo
 
-**Type:** Control source (CPU `js` engine; no texture inlet; a 1x1 texture outlet and a float outlet). **Temporal: has memory** (the pendulum's state).
+**Type:** Control source (CPU `js` engine; no texture inlet; a 1x1 texture outlet and a list outlet). **Temporal: has memory** (the pendulum's state).
 **Status:** Engine check passes (`tests/modules/f_pendulum_lfo/test_pendulum_lfo_engine.py`, `tests/logs/20261215-225130-offline.log`); module bench 5/5 (`tests/logs/20261215-225843-bench.log`, Claude via Max with Matt's go). Looked at live by Matt on 2026-12-15, first look: "it's amazing so far"; the colors and the restart were great, the arms were cut off at 110 x 118 (fixed the same day, offline; the arm size accepted by Matt). Not yet reported by Matt: the float's rate, the texture planes on a modulation inlet, the energy and theta echoes, preset recall, two copies diverging (`tasks.md` T026, T034). The helpfile has not been opened in Max.
 
 _Written 2026-12-15 (Claude, offline) from `package/javascript/f_pendulum_lfo.js`, `package/javascript/f_pendulum_lfo_display.js`, `src/f_pendulum_lfo/build_pendulum_lfo_patcher.py`, `.specify/f_pendulum_lfo/` and `tests/modules/f_pendulum_lfo/`. Inlets and outlets count from 0._
@@ -9,17 +9,17 @@ _Written 2026-12-15 (Claude, offline) from `package/javascript/f_pendulum_lfo.js
 
 ## What it does
 
-A **control source whose value comes from a double pendulum**. Each draw tick the engine steps a double pendulum (equal masses and lengths, g = l = m = 1, so time is in units of √(l/g)) and sends four numbers derived from its state: angle 1, angle 2, speed 1 and speed 2, each scaled to 0 to 1. One of them leaves the float outlet (the `Source` menu); all four leave the texture outlet in R, G, B and A. The motion is deterministic: the same start angles and the same number of steps give the same values. It is not periodic once the start has enough energy to flip an arm (measured, below), so as a modulation source it never repeats, but it can be reproduced with `restart`.
+A **control source whose value comes from a double pendulum**. Each draw tick the engine steps a double pendulum (equal masses and lengths, g = l = m = 1, so time is in units of √(l/g)) and sends four numbers derived from its state: angle 1, angle 2, speed 1 and speed 2, each scaled to 0 to 1. All four leave the list outlet together and the texture outlet in R, G, B and A. The motion is deterministic: the same start angles and the same number of steps give the same values. It is not periodic once the start has enough energy to flip an arm (measured, below), so as a modulation source it never repeats, but it can be reproduced with `restart`.
 
-Compared with `f_lfo`'s Wobble and Drunk, which are random and seeded from the clock, this one is reproducible and gives four correlated sources instead of one. Compared with `f_pendulum_field`, it is one pendulum, not a lattice, and it is a scalar source (a 1x1 texture and a float), where the field's state outlet is a frame-sized texture.
+Compared with `f_lfo`'s Wobble and Drunk, which are random and seeded from the clock, this one is reproducible and gives four correlated sources instead of one (all four on outlet 1 as a list). Compared with `f_pendulum_field`, it is one pendulum, not a lattice, and it is a scalar source (a 1x1 texture and a float), where the field's state outlet is a frame-sized texture.
 
 ## Inlets and outlets
 
 - **Inlet 0**: control messages (below). A `tick` message steps the engine; the patcher sends one on every `r draw`.
 - **Outlet 0**: texture, 1x1 float32. R = angle 1, G = angle 2, B = speed 1, A = speed 2, after the window. **Alpha carries data**, so a consumer that treats alpha as opacity will read speed 2 as opacity (inferred risk, not tried in Max). The matrix cell is written alpha first (`setcell 0 0 val <speed 2> <angle 1> <angle 2> <speed 1>`, because Jitter matrices are ARGB; the `f_lfo` finding, `f_lfo.md`).
-- **Outlet 1**: float, the source chosen by the `Source` menu, after the window. (Same order as `vs_lfo` and `f_lfo`: texture, then data.)
+- **Outlet 1**: a list of the four values, `angle1 angle2 speed1 speed2`, after the window (Matt, 2026-12-15: all four as one message; use `unpack` to reach each). (Same order as `vs_lfo` and `f_lfo`: texture, then data.)
 
-The engine sends the list for the matrix before the float, and the float's `t b f` then bangs the matrix, so the texture is the same tick's value.
+The engine sends the list for the matrix before the outlet-0 list, and the `t b l` then bangs the matrix, so the texture is the same tick's value.
 
 ## Controls
 
@@ -31,11 +31,10 @@ The engine sends the list for the matrix before the float, and the float's `t b 
 | `Theta 1`, `Theta 2` (number boxes) | -180 to 180 degrees, default 126.87 each | the start angles, measured from hanging straight down; set separately, and restart. Setting one changes the shown `Energy` |
 | `Angle map` (menu) | Sin (default), Wrapped | the angle sources: `0.5 + 0.5 sin(θ)`, or the wrapped angle `θ / 2π` mod 1 (jumps at the boundary by design) |
 | `Output` (Uni / Bi) | Uni | `2v - 1` on all four sources after the window; the trace's range follows |
-| `Source` (menu, title bar) | Angle 1 (default), Angle 2, Speed 1, Speed 2 | which source the float outlet carries |
 | `restart` (button) | | back to the start angles, speeds 0, step count 0 |
 | bypass pill | | 1 holds the module: no output, the last value stays; resuming has no jump |
 
-**Messages** (inlet 0): `tick`, `enable 0|1`, `bypass 0|1`, `speed`, `energy`, `theta1`, `theta2` (degrees), `restart`, `source 0..3`, `map 0|1`, `depth`, `offset`, `bipolar 0|1`, `refresh`, `dump` (a test hook). A message with a missing or non-numeric argument is ignored with a console line.
+**Messages** (inlet 0): `tick`, `enable 0|1`, `bypass 0|1`, `speed`, `energy`, `theta1`, `theta2` (degrees), `restart`, `map 0|1`, `depth`, `offset`, `bipolar 0|1`, `refresh`, `dump` (a test hook). A message with a missing or non-numeric argument is ignored with a console line.
 
 **The speed sources** are `0.5 + 0.5 tanh(ω / 4)`, the same encoding as `f_pendulum_field`'s outlet 1, so the two modules agree on what a speed of 0.5, 0.75 and so on means.
 
@@ -55,7 +54,7 @@ The engine sends the list for the matrix before the float, and the float's `t b 
 tick (r draw, gated by enable) -> dt (clamped 250 ms) -> acc += dt * speed -> n = floor(acc), at most 64 RK4 steps of DT = 0.02
   -> four sources (map: sin or wrapped angle; tanh speeds) -> window (offset + depth * (v - 0.5), clamped) -> bipolar
   js outlet 1: list (speed 2, angle 1, angle 2, speed 1) -> `prepend setcell 0 0 val` -> jit.matrix 4 float32 1 1
-  js outlet 0: float -> `t b f`: float -> module outlet 1; bang -> the matrix -> jit.gl.texture -> module outlet 0
+  js outlet 0: list of four -> `t b l`: list -> module outlet 1; bang -> the matrix -> jit.gl.texture -> module outlet 0
   js outlet 2: state, range, active, clear -> the display jsui;   js outlet 3: theta1, theta2, energy -> `route` -> the controls
 ```
 
@@ -72,7 +71,7 @@ The equations are `f_pendulum_field`'s, without coupling: with δ = θ1 - θ2, `
 - **Twin pair** (Node, two engines, energy 0.8, `theta1` 1e-6 degrees apart, 50 steps/s): the angles differ by more than 1e-3 at step 1316 to 1317 and by more than 0.1 at step 1565 to 1566 (13 s and 16 s at the default 100 steps/s).
 - **Tests:** engine check 22 golden checkpoints, 8 deliberate engine bugs caught (`tasks.md` T018).
 
-**Measured on the module (Claude, Max bench, Matt's go, `tests/logs/20261215-225843-bench.log`):** 5/5. Static start gives the expected planes and the float for each `Source`; the wrapped map, the window and bipolar (negatives survive float32) read as expected; the angle moves between snapshots; bypass holds and resumes; `restart` returns to the start (0.9, 0.9, 0.5, 0.5); and after `theta1 90` the second arm stays at its start (the echo loop ends in Max).
+**Measured on the module (Claude, Max bench, Matt's go, `tests/logs/20261215-225843-bench.log`):** 5/5. Static start gives the expected planes (the first run, before the Source menu was retired, also checked the float for each source; the bench now compares the list outlet with the texture, not yet run); the wrapped map, the window and bipolar (negatives survive float32) read as expected; the angle moves between snapshots; bypass holds and resumes; `restart` returns to the start (0.9, 0.9, 0.5, 0.5); and after `theta1 90` the second arm stays at its start (the echo loop ends in Max).
 
 **Observed live (Matt, 2026-12-15):** "it's amazing so far"; the colors and the restart (the trace clears) are great; the arms were cut off in the first version (the pivot sat near the top; fixed). Per-item looks are not itemized.
 

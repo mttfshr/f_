@@ -71,6 +71,10 @@ Stories 1 to 6 are Phases 0 to 4; story 7 (the twin) is Phase 5, deferred until 
 
 **Checkpoint**: Commit. Promotion to `.specify/stable/` is Matt's go.
 
+## Change 2026-12-15 (Matt: "I think out [1] should be a message with all 4 values")
+
+Done offline by Claude the same day: outlet 1 of the module is a list `angle1 angle2 speed1 speed2` (the four windowed values, the same as the texture's R G B A) instead of a float of one chosen source; the engine's outlet 0 sends that list, `t b f` became `t b l` in the patcher, and the **`source` message and the Source menu (title bar) were removed** because nothing is left for them to choose (Claude's consequence of the change, not Matt's wording; restoring a menu that selects one value for a second float outlet is easy if he wants it). Engine check updated (the list on outlet 0, the matrix list on outlet 1 in ARGB order, `source` now an unknown message): passes. Bench rewritten to compare the list outlet with the texture's four planes (the wrapper makes the list into the same ARGB cell); **compiles, not re-run (needs Matt's go)**. Spec FR-002, story 1 and the plan's outlet notes, the reference doc, the helpfile (an `unpack` and four number boxes under the bpatcher), the README row (95 characters), the inventory row and the builder updated; `test_drift.py` passes, preflight 8 ok / 0 RED / 2 exempt / 3 owed. The earlier bench result (5/5, `tests/logs/20261215-225843-bench.log`) is of the float version.
+
 ## Phase 5: Twin inside the module (story 7, deferred)
 
 - [ ] T050 [MATT] After the v1 look: decide the outlets (added or a mode) and the display (spec question 4). Write the story's Verify lines, then break this phase into tasks.

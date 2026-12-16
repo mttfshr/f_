@@ -69,7 +69,7 @@
 						270.0,
 						40.0
 					],
-					"text": "A control source that never repeats: a double pendulum's angles and speeds as a float and as a 1x1 texture",
+					"text": "A control source from a double pendulum: reproducible, never settles; a list and a texture of four values",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -99,7 +99,7 @@
 						270.0,
 						190.0
 					],
-					"text": "External Control Messages\n\nspeed [0 – 200] steps per second\nenergy [0.0 – 1.0]\ntheta1, theta2 [-180 – 180] degrees\nsource [0 – 3]\nmap [0 / 1]\ndepth, offset [0.0 – 1.0]\nbipolar [0 / 1]\nrestart\nenable [0 / 1]\nbypass [0 / 1]",
+					"text": "External Control Messages\n\nspeed [0 – 200] steps per second\nenergy [0.0 – 1.0]\ntheta1, theta2 [-180 – 180] degrees\nmap [0 / 1]\ndepth, offset [0.0 – 1.0]\nbipolar [0 / 1]\nrestart\nenable [0 / 1]\nbypass [0 / 1]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -127,7 +127,7 @@
 						270.0,
 						520.0
 					],
-					"text": "What it is for\n\nA modulation source you can repeat. Wobble and Drunk on an LFO wander differently every time; a pendulum started from the same angles gives the same motion, and it does not settle into a cycle once Energy is above about 0.4. Patch the float outlet into any control. Source picks which of four values it carries: Angle 1, Angle 2, Speed 1 or Speed 2.\n\nThe texture outlet carries all four at once: red is angle 1, green angle 2, blue speed 1, alpha speed 2. Send it to a modulation inlet and read different channels in different places. Alpha holds a value, not opacity.\n\nEnergy sets where it starts (0 hangs at rest and stays; 1 is balanced on top). Higher Energy tumbles sooner. Theta 1 and Theta 2 set the two start angles by hand, and Energy follows them. Restart returns to the start.\n\nTwin recipe: add a second Pendulum LFO and give its Theta 1 a value 0.000001 degrees different. They move together for several seconds, then part ways. A difference of the two shows where chaos begins.\n\nThe same start and the same number of steps give the same values, but a stall in the draw rate, or another machine's math library, changes the count or the last digits, so a long run will not match exactly.",
+					"text": "What it is for\n\nA modulation source you can repeat. Wobble and Drunk on an LFO wander differently every time; a pendulum started from the same angles gives the same motion, and it does not settle into a cycle once Energy is above about 0.4. Outlet 1 sends all four values as one list, angle 1, angle 2, speed 1, speed 2; put an unpack on it and patch each number into any control.\n\nThe texture outlet carries the same four at once: red is angle 1, green angle 2, blue speed 1, alpha speed 2. Send it to a modulation inlet and read different channels in different places. Alpha holds a value, not opacity.\n\nEnergy sets where it starts (0 hangs at rest and stays; 1 is balanced on top). Higher Energy tumbles sooner. Theta 1 and Theta 2 set the two start angles by hand, and Energy follows them. Restart returns to the start.\n\nTwin recipe: add a second Pendulum LFO and give its Theta 1 a value 0.000001 degrees different. They move together for several seconds, then part ways. A difference of the two shows where chaos begins.\n\nThe same start and the same number of steps give the same values, but a stall in the draw rate, or another machine's math library, changes the count or the last digits, so a long run will not match exactly.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -193,12 +193,12 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						406.0,
-						262.0,
-						355.0,
+						338.0,
+						298.0,
+						380.0,
 						22.0
 					],
-					"text": "float out (outlet 1): the Source menu's choice",
+					"text": "list out (outlet 1): angle 1, angle 2, speed 1, speed 2; unpack it",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -242,26 +242,6 @@
 			},
 			{
 				"box": {
-					"id": "d-n",
-					"maxclass": "flonum",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"bang"
-					],
-					"patching_rect": [
-						338.0,
-						262.0,
-						60.0,
-						22.0
-					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 13.0
-				}
-			},
-			{
-				"box": {
 					"bgcolor": [
 						0.0,
 						0.0,
@@ -276,7 +256,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						338.0,
-						296.0,
+						322.0,
 						380.0,
 						40.0
 					],
@@ -399,27 +379,118 @@
 					],
 					"patching_rect": [
 						338.0,
-						340.0,
+						370.0,
 						236.0,
 						249.0
 					],
 					"viewvisibility": 1
 				}
+			},
+			{
+				"box": {
+					"id": "d-u",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"float",
+						"float",
+						"float",
+						"float"
+					],
+					"patching_rect": [
+						338.0,
+						244.0,
+						120.0,
+						22.0
+					],
+					"text": "unpack 0. 0. 0. 0.",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 12.0
+				}
+			},
+			{
+				"box": {
+					"id": "d-n0",
+					"maxclass": "flonum",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"bang"
+					],
+					"patching_rect": [
+						338.0,
+						270.0,
+						60.0,
+						22.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
+					"id": "d-n1",
+					"maxclass": "flonum",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"bang"
+					],
+					"patching_rect": [
+						404.0,
+						270.0,
+						60.0,
+						22.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
+					"id": "d-n2",
+					"maxclass": "flonum",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"bang"
+					],
+					"patching_rect": [
+						470.0,
+						270.0,
+						60.0,
+						22.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
+			},
+			{
+				"box": {
+					"id": "d-n3",
+					"maxclass": "flonum",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"bang"
+					],
+					"patching_rect": [
+						536.0,
+						270.0,
+						60.0,
+						22.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 13.0
+				}
 			}
 		],
 		"lines": [
-			{
-				"patchline": {
-					"source": [
-						"d-4",
-						1
-					],
-					"destination": [
-						"d-n",
-						0
-					]
-				}
-			},
 			{
 				"patchline": {
 					"source": [
@@ -452,6 +523,66 @@
 					],
 					"destination": [
 						"d-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d-4",
+						1
+					],
+					"destination": [
+						"d-u",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d-u",
+						0
+					],
+					"destination": [
+						"d-n0",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d-u",
+						1
+					],
+					"destination": [
+						"d-n1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d-u",
+						2
+					],
+					"destination": [
+						"d-n2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"d-u",
+						3
+					],
+					"destination": [
+						"d-n3",
 						0
 					]
 				}

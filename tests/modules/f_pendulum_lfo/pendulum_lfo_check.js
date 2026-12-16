@@ -26,8 +26,8 @@ function tanhRef(x) { return (Math.exp(x) - Math.exp(-x)) / (Math.exp(x) + Math.
 // ---- T011 skeleton: one float and one list per tick, the dt clamp, steps from the accumulator ----
 var c = load();
 assert.strictEqual(c.o[0].length, 0, "nothing before a tick");
-var v0 = c.tick(); assert(typeof v0 === "number" && !isNaN(v0), "first tick gives a number");
-assert.strictEqual(c.o[0].length, 1, "one float per tick"); assert.strictEqual(c.o[1].length, 1, "one list per tick");
+var v0 = c.tick(); assert(Array.isArray(v0) && v0.length === 4 && v0.every(function (x) { return typeof x === "number" && !isNaN(x); }), "first tick gives a list of four numbers");
+assert.strictEqual(c.o[0].length, 1, "one list on outlet 0 per tick"); assert.strictEqual(c.o[1].length, 1, "one matrix list per tick");
 assert.strictEqual(c.dump().n, 0, "the first tick has dt 0: no step");
 c = load(); c.msg("speed", 50); c.tick(); c.tick(5000); assert.strictEqual(c.dump().n, 12, "a 5 s stall is clamped to 250 ms: 12 steps at 50 steps/s (12.5, fraction kept)");
 c = load(); c.msg("speed", 500); c.tick(); c.tick(5000); assert.strictEqual(c.dump().n, 50, "speed clamps to 200: 250 ms is 50 steps (under the cap of 64)");
@@ -52,7 +52,7 @@ G.cases.forEach(function (cs) {
     near(E, cp.E, Math.max(cp.tol, 1e-9), cs.name + " energy @" + target); checkedN++;
   });
   if (cs.name === "far_angles_calm") assert(Math.abs(e.dump().t1) <= 4, "the far start was reduced by a shared multiple of 2 pi (|th1| = " + Math.abs(e.dump().t1) + ")");
-  if (cs.name === "both_zero") { var dz = e.dump(); assert(dz.t1 === 0 && dz.t2 === 0 && dz.w1 === 0 && dz.w2 === 0, "both-zero start stays at rest"); near(e.tick(20), 0.5, 1e-15, "at rest the angle source is 0.5"); }
+  if (cs.name === "both_zero") { var dz = e.dump(); assert(dz.t1 === 0 && dz.t2 === 0 && dz.w1 === 0 && dz.w2 === 0, "both-zero start stays at rest"); near(e.tick(20)[0], 0.5, 1e-15, "at rest the angle source is 0.5"); }
 });
 assert(checkedN >= 15, "golden checkpoints compared: " + checkedN);
 // energy drift over 3000 steps at the default energy (the engine's own energy, no oracle)
@@ -62,7 +62,7 @@ assert(Math.abs(E1 - E0) / 6 < 1e-4, "energy drift over 3000 steps at the defaul
 // the speed clamp: a state set past +-60 comes back to the clamp after one step
 c = load(); c.msg("speed", 50); c.tick(); c.o[0].length = 0; c.V = c.V; c.V._set([0.3, 0.2, 500, -500]); c.tick(20); var dc = c.dump(); assert(Math.abs(dc.w1) <= 60 && Math.abs(dc.w2) <= 60, "speeds clamp at +-60");
 
-// ---- T013 the four sources, map, the speed encoding, source ----
+// ---- T013 the four sources, map, the speed encoding, the list on outlet 0 ----
 function srcs(e) { var l = e.o[1][e.o[1].length - 1][0]; return [l[1], l[2], l[3], l[0]]; }     // list is src3 src0 src1 src2
 c = load(); c.msg("speed", 0); c.msg("depth", 1); c.msg("offset", 0.5);
 c.V._set([0, 0, 0, 0]); c.tick(); var s = srcs(c); near(s[0], 0.5, 1e-12, "sin map at theta 0"); near(s[2], 0.5, 1e-12, "speed 0 maps to 0.5");
@@ -75,9 +75,9 @@ c.V._set([Math.PI, 3 * Math.PI, 0, 0]); c.tick(20); s = srcs(c); near(s[0], 0.5,
 c.V._set([-Math.PI / 2, 5 * Math.PI, 0, 0]); c.tick(20); s = srcs(c); near(s[0], 0.75, 1e-12, "wrapped map of angle 1 below zero"); near(s[1], 0.5, 1e-12, "wrapped map of angle 2 above 2 pi");
 c.V._set([2 * Math.PI - 1e-9, 0, 0, 0]); c.tick(20); s = srcs(c); assert(s[0] > 0.999999 && s[1] === 0, "wrapped map jumps at the boundary by design (spec D2)");
 c.msg("map", 0); c.V._set([0.9, 0.2, 1.2, -0.7]); c.tick(20); s = srcs(c);
-for (var src = 0; src < 4; src++) { c.msg("source", src); var fv = c.tick(0); near(fv, s[src], 1e-12, "float outlet carries source " + src); }
-var np = c.posts.length; c.msg("source", 7); c.msg("source", "x"); c.msg("source"); assert.strictEqual(c.posts.length, np + 3, "bad source messages are ignored with a console line each");
-c.msg("source", 3); near(c.tick(0), s[3], 1e-12, "source is still 3 after bad messages");
+var outl = c.tick(0); for (var src = 0; src < 4; src++) near(outl[src], s[src], 1e-12, "outlet 0's list carries source " + src + " in the order angle 1, angle 2, speed 1, speed 2");
+var matl = c.o[1][c.o[1].length - 1][0]; assert.strictEqual(JSON.stringify([matl[1], matl[2], matl[3], matl[0]]), JSON.stringify(outl), "outlet 1's matrix list is the same four values in ARGB order (alpha first)");
+var np = c.posts.length; c.msg("source", 1); assert.strictEqual(c.posts.length, np + 1, "`source` is gone: it is an unknown message");
 
 // ---- T014 the window and bipolar ----
 c = load(); c.msg("speed", 0); c.V._set([0.9, 0.2, 1.2, -0.7]); c.msg("depth", 0); c.msg("offset", 0.3); c.tick(); s = srcs(c);
@@ -118,7 +118,7 @@ assert.deepStrictEqual(c.last(2, "active").slice(1), [1], "active 1 sent"); c.ti
 c.msg("bypass", 1); nb = c.o[0].length; c.tick(20); assert.strictEqual(c.o[0].length, nb, "bypass 1 holds"); c.msg("bypass", 0); c.tick(5000); c.tick(20); assert.strictEqual(c.dump().n, dh.n + 2, "bypass 0 resumes");
 c = load(); c.msg("speed", 50); c.msg("energy", 0.8); c.tick(); c.tick(20); var st = c.last(2, "state"); assert.strictEqual(st.length, 7, "state has th1 th2 and four sources");
 var dm = c.dump(); near(st[1], dm.t1, 0, "state th1"); near(st[2], dm.t2, 0, "state th2"); var lst = c.o[1][c.o[1].length - 1][0]; near(st[3], lst[1], 0, "state s0"); near(st[6], lst[0], 0, "state s3 (the list's alpha)");
-assert.strictEqual(lst.length, 4, "the list has four numbers"); near(c.o[0][c.o[0].length - 1][0], st[3], 0, "the float is source 0 by default");
+assert.strictEqual(lst.length, 4, "the list has four numbers"); assert.strictEqual(c.o[0][c.o[0].length - 1][0][0], st[3], "outlet 0's list starts with source 0");
 c.msg("refresh"); assert(c.last(2, "range") && c.last(2, "active") && c.last(3, "energy") && c.last(3, "theta1"), "refresh resends range, active and the echoes");
 np = c.posts.length; c.msg("speed", "fast"); c.msg("energy"); c.msg("nonsense", 1); assert.strictEqual(c.posts.length, np + 3, "a non-number or unknown message is ignored with a console line");
 c.msg("speed", 50); assert.strictEqual(c.dump().n >= 0, true);

@@ -145,58 +145,6 @@
 			},
 			{
 				"box": {
-					"id": "c_source",
-					"maxclass": "live.menu",
-					"fontname": "Ableton Sans Light",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						600,
-						60,
-						70,
-						20
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						84,
-						2,
-						70,
-						15
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_enum": [
-								"Angle 1",
-								"Angle 2",
-								"Speed 1",
-								"Speed 2"
-							],
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "source",
-							"parameter_mmax": 3.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "source",
-							"parameter_type": 2,
-							"parameter_unitstyle": 0
-						}
-					},
-					"varname": "source",
-					"hint": "Which of the four values the float outlet carries: Angle 1, Angle 2, Speed 1 or Speed 2. The texture outlet always carries all four"
-				}
-			},
-			{
-				"box": {
 					"id": "c_bypass",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
@@ -1123,7 +1071,7 @@
 			},
 			{
 				"box": {
-					"id": "pt_source",
+					"id": "pt_map",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1135,62 +1083,6 @@
 					"patching_rect": [
 						780,
 						430,
-						150,
-						22
-					],
-					"text": "pattr f_pendulum_lfo_source"
-				}
-			},
-			{
-				"box": {
-					"id": "p_source",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						780,
-						460,
-						90,
-						22
-					],
-					"text": "prepend source"
-				}
-			},
-			{
-				"box": {
-					"id": "s_source",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						880,
-						460,
-						70,
-						22
-					],
-					"text": "prepend set"
-				}
-			},
-			{
-				"box": {
-					"id": "pt_map",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 3,
-					"outlettype": [
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						20,
-						520,
 						150,
 						22
 					],
@@ -1207,8 +1099,8 @@
 						""
 					],
 					"patching_rect": [
-						20,
-						550,
+						780,
+						460,
 						90,
 						22
 					],
@@ -1225,8 +1117,8 @@
 						""
 					],
 					"patching_rect": [
-						120,
-						550,
+						880,
+						460,
 						70,
 						22
 					],
@@ -1245,7 +1137,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						20,
 						520,
 						150,
 						22
@@ -1263,7 +1155,7 @@
 						""
 					],
 					"patching_rect": [
-						210,
+						20,
 						550,
 						90,
 						22
@@ -1281,7 +1173,7 @@
 						""
 					],
 					"patching_rect": [
-						310,
+						120,
 						550,
 						70,
 						22
@@ -1301,7 +1193,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						210,
 						520,
 						150,
 						22
@@ -1319,7 +1211,7 @@
 						""
 					],
 					"patching_rect": [
-						400,
+						210,
 						550,
 						90,
 						22
@@ -1337,7 +1229,7 @@
 						""
 					],
 					"patching_rect": [
-						500,
+						310,
 						550,
 						70,
 						22
@@ -1357,7 +1249,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						400,
 						520,
 						150,
 						22
@@ -1375,7 +1267,7 @@
 						""
 					],
 					"patching_rect": [
-						590,
+						400,
 						550,
 						90,
 						22
@@ -1393,7 +1285,7 @@
 						""
 					],
 					"patching_rect": [
-						690,
+						500,
 						550,
 						70,
 						22
@@ -1659,7 +1551,7 @@
 					"numoutlets": 2,
 					"outlettype": [
 						"bang",
-						"float"
+						""
 					],
 					"patching_rect": [
 						200,
@@ -1667,7 +1559,7 @@
 						50,
 						22
 					],
-					"text": "t b f"
+					"text": "t b l"
 				}
 			},
 			{
@@ -1697,7 +1589,7 @@
 						30,
 						30
 					],
-					"comment": "float (the source menu's choice)"
+					"comment": "list: angle 1, angle 2, speed 1, speed 2"
 				}
 			},
 			{
@@ -1959,66 +1851,6 @@
 					],
 					"destination": [
 						"c_theta2",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"c_source",
-						0
-					],
-					"destination": [
-						"pt_source",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_source",
-						0
-					],
-					"destination": [
-						"p_source",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"p_source",
-						0
-					],
-					"destination": [
-						"js",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"pt_source",
-						0
-					],
-					"destination": [
-						"s_source",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"s_source",
-						0
-					],
-					"destination": [
-						"c_source",
 						0
 					]
 				}
