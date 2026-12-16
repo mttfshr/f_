@@ -127,6 +127,8 @@ From the mockup session of 2026-12-16 (`scratch/mockups/param_visuals*.html`, lo
 
 **`f_weave` (Matt, 2026-12-16):** the ridden controls are Density, Noise and Offset.
 
+**Built ahead of the order (2026-12-16, Claude, offline, unconfirmed):** glyphs on 29 modules besides `f_engrave` and `f_weave`, keeping each control's widget type, because Matt asked for as many as possible while away. Not live-checked; `scratch/mockups/room.py` makes the room and `render.py` previews.
+
 **Open:** which controls are ridden in the other modules. That is Matt's call.
 
 ## Panel rollout order (2026-12-16)
