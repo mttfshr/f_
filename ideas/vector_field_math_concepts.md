@@ -19,6 +19,10 @@ with threads already open there.
 
 ---
 
+## Per-idea notes
+
+_Added 2026-12-15._ Nine of the thirteen concepts now have their own notes so they show on the idea map: 1 [singularity_index_control.md](singularity_index_control.md), 2 [central_field_generator.md](central_field_generator.md), 3 [helmholtz_decomposition.md](helmholtz_decomposition.md), 4 [streamline_pathline_streakline.md](streamline_pathline_streakline.md), 5 [lie_bracket_composition.md](lie_bracket_composition.md), 8 [finite_time_blowup.md](finite_time_blowup.md), 10 [tissot_indicatrix_diagnostic.md](tissot_indicatrix_diagnostic.md), 11 [jacobian_adaptive_aa.md](jacobian_adaptive_aa.md), 13 [metric_authored_warp.md](metric_authored_warp.md). Concepts 6, 7, 9 and 12 stay here: 6 and 12 are correctness warnings, 7 is done as a test, and 9 has its hub in [f_tensorfield.md](f_tensorfield.md). This note stays the list, with the cross-links in "Where this connects to open threads".
+
 ## 1. Singularity index as an explicit design control
 
 The article's **index** section: a source/sink has index +1, a saddle has

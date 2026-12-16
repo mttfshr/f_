@@ -52,6 +52,8 @@ Each is a verb. The module that does it today is named where one exists.
 9. **Measure.** Statistics of the set: nearest-neighbor distance, charge balance, clustering. A scope-style module; none built.
 10. **Close the loop.** The consumer writes into the very field the reader reads, so objects shape the field that makes them. That is bridge direction C (active matter, flocking). Powerful, and the one that can run away (section 4).
 
+_Per-idea notes, added 2026-12-15:_ uses 5, 7, 9 and 10 that are not built have notes so they show on the idea map: [reader_force_field.md](reader_force_field.md) (also this note's section 3), [reader_anchor.md](reader_anchor.md), [reader_measure.md](reader_measure.md), [reader_closed_loop.md](reader_closed_loop.md). Uses 6 (select and mask) and 8 (constrain) need no new module, and 1 to 4 exist. This note stays the survey of what a reader can emit.
+
 ## 3. The first concrete case: cores to a force field you can control
 
 **Goal.** Every core `f_singularities` finds becomes a vortex or a source whose curl and convergence are dials, and each follows its core with no tracking, because the marks are redrawn every frame.

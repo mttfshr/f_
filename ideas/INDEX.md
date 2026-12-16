@@ -54,6 +54,15 @@ substantially move a file.
 - **[f_vf_wilson_cowan.md](f_vf_wilson_cowan.md)** ⚫ — Wilson-Cowan generator, first built as f_wc_fft and replaced by f_wc.
 - **[f_weave_orientation_blend.md](f_weave_orientation_blend.md)** ⚫ — How f_weave should blend orientation from a vecfield. Resolved, then the vecfield inlet was removed.
 - **[dry_wet_gain_and_novel_field_outlet.md](dry_wet_gain_and_novel_field_outlet.md)** 🧰 — Convention discussion: separate gain and mix controls, and when a module earns a vecfield third outlet.
+- **[central_field_generator.md](central_field_generator.md)** ⚪ — A radial generator with no curl parameter: vectors point straight at or away from a center, always a gradient field. Convergence sign and falloff only. Concept 2 of the vector-field math list.
+- **[finite_time_blowup.md](finite_time_blowup.md)** ⚪ — Tune a field so trajectories genuinely diverge in finite simulated time, as a design axis rather than an edge case. Speculative, research-grade. Concept 8.
+- **[helmholtz_decomposition.md](helmholtz_decomposition.md)** ⚪ — Split any vecfield into an irrotational gradient part and a divergence-free curl part, built from a scalar potential and a stream function. Concept 3 of the vector-field math list.
+- **[jacobian_adaptive_aa.md](jacobian_adaptive_aa.md)** ⚪ — Use the local area stretch of a UV warp to drive supersampling or blur radius: stretch more, sample more. Possible way around the missing screen-space derivatives. Concept 11.
+- **[lie_bracket_composition.md](lie_bracket_composition.md)** 🔵 — Warp through field A then B versus B then A and show the difference, which renders the Lie bracket. Spiked in NumPy 2026-10-10: visibly non-commuting; not tried in Max. Concept 5.
+- **[metric_authored_warp.md](metric_authored_warp.md)** ⚪ — Author a metric tensor field (how stretchy is space here) and solve for a locally consistent UV warp, instead of starting from a closed-form transform. The one new producer idea in the list. Concept 13.
+- **[singularity_index_control.md](singularity_index_control.md)** ⚪ — Let a user pick singularity type (source, sink, saddle, vortex) per site and derive the field from the choice instead of tuning by hand. Concept 1 of the vector-field math list.
+- **[streamline_pathline_streakline.md](streamline_pathline_streakline.md)** ⚪ — A user-facing toggle between the instantaneous streamline view of a time-varying field and the accumulated pathline and streakline views. A reframing of the LIC candidate. Concept 4.
+- **[tissot_indicatrix_diagnostic.md](tissot_indicatrix_diagnostic.md)** 🔵 — Overlay small circles before a warp and read the ellipses after it as a local-distortion diagnostic for f_droste, f_mobius and f_poincare. Spiked 2026-10-10 for two modules; not run in Max. Concept 10.
 
 ## Conformal / non-Euclidean geometry
 
@@ -228,6 +237,17 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[morphogenesis_growth.md](morphogenesis_growth.md)** ⚪ — Turing patterns on growing domains, phyllotaxis, venation networks and animal coat patterns. Phyllotaxis is deterministic and nonrepeating. f_turing is the static-domain note.
 - **[quantum_wavepackets.md](quantum_wavepackets.md)** ⚪ — Wavepacket spreading and quantum-billiard scars, reusing the spectral solver machinery of the existing PDE modules. Concept, from memory.
 - **[strange_attractor_density.md](strange_attractor_density.md)** ⚪ — Clifford and de Jong attractor density plots: nonrepeating shapes built by accumulation, not a field. The survey notes that f_caustic accumulates splats; whether that generalizes is unchecked.
+- **[chroma_bleed.md](chroma_bleed.md)** ⚪ — Blur only the chroma planes so color smears wider than luma; the one encode step other looks lean on. Worth building only if another artifact needs it. Concept.
+- **[composite_ringing.md](composite_ringing.md)** ⚪ — Encode to a carrier and decode again, so ringing, dot crawl and cross-color rainbowing depend on the edges in the picture. Research-grade in the media map.
+- **[generation_loss_feedback.md](generation_loss_feedback.md)** ⚪ — Iterate a degrade step (quantize, blur chroma, re-encode) inside a feedback loop so the image evolves and builds up damage, instead of carrying a fixed filter. Concept, priority 2 of the media map.
+- **[held_block_faults.md](held_block_faults.md)** ⚪ — Hash-selected blocks hold the previous frame, so a stale patch persists after a bad decode; the held-reference half of f_mosh with a patchy refresh mask. Concept.
+- **[interlace_tearing_rolling_shutter.md](interlace_tearing_rolling_shutter.md)** ⚪ — Artifacts that depend on real motion between frames: interlace combing, display tearing, rolling-shutter skew. Needs two-frame memory or a moving source. Priority 3 of the media map.
+- **[reader_anchor.md](reader_anchor.md)** ⚪ — Attach a lens, displacement, droste center or vortex site to the objects a reader finds. Needs positions as numbers unless the effect can read a mark texture. Use 7 of the parent's ten.
+- **[reader_closed_loop.md](reader_closed_loop.md)** ⚪ — The consumer writes into the very field the reader reads, so objects shape the field that makes them: active matter and flocking. Powerful and able to run away. Use 10 of the parent's ten.
+- **[reader_force_field.md](reader_force_field.md)** ⚪ — Every core f_singularities finds becomes a vortex or source with dials for curl and convergence, following its core with no tracking. Route 0 works today with limits; the parent's first concrete case.
+- **[reader_measure.md](reader_measure.md)** ⚪ — A scope-style module measuring a reader's object set: nearest-neighbor distance, charge balance, clustering. None built. Use 9 of the parent's ten.
+- **[recapture_moire.md](recapture_moire.md)** ⚪ — Apply a display stage and then a capture stage so two grids interfere: moiré between pixel grid and sensor, found-footage look. Shared with optics_map's moire row. Priority 4 of the media map.
+- **[sync_loss_state.md](sync_loss_state.md)** ⚪ — Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map.
 
 ## Build process, architecture & conventions
 

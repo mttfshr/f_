@@ -54,6 +54,10 @@ Another cross-cutting split: **spatial** (blocks, scanlines, subpixels), **tempo
 Many artifacts touch two. Temporal ones need frame memory, the same constraint as every
 **temporal** module in the inventory.
 
+## Per-idea notes
+
+_Added 2026-12-15._ The candidates that pass the taste filter below now have their own notes, so they show on the idea map: [generation_loss_feedback.md](generation_loss_feedback.md), [held_block_faults.md](held_block_faults.md), [interlace_tearing_rolling_shutter.md](interlace_tearing_rolling_shutter.md), [sync_loss_state.md](sync_loss_state.md), [composite_ringing.md](composite_ringing.md), [recapture_moire.md](recapture_moire.md) and [chroma_bleed.md](chroma_bleed.md); `f_mosh` already has [f_mosh.md](f_mosh.md). The stock-look items stay in the stage tables only, on purpose (they fail the taste filter). This note stays the map: the framing, the stage tables, the jit.fx check, the chain presets and the taste filter.
+
 ## The chain, stage by stage
 
 Status: **Have** = shipped in f_; **Vsynth / jit.fx?** = a module of that name exists but
