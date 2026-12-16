@@ -209,8 +209,9 @@ def test_title_bar_has_no_variant_label_and_no_vecfield_marker():
     check("no signal_type label box (the vecfield input is gone)", 0 if "obj-8" not in boxes else 1, 0)
     dots = [boxes["obj-19f"], boxes["obj-19g"]]
     check("both type dots are the same 'neither' gray", 0 if dots[0]["bgcolor"] == dots[1]["bgcolor"] else 1, 0)
-    check("the dots say no vecfield or tensor",
-          0 if all("no vecfield or tensor" in d["hint"] for d in dots) else 1, 0)
+    # per-port type dots since 2026-11-22: the hint names the port's type, here plain texture in and out
+    check("the dots say texture in, texture out",
+          0 if [d.get("hint") for d in dots] == ["Takes texture", "Outputs texture"] else 1, 0)
     for varname in ("variant", "mmode"):
         c = _control(boxes, varname)
         check(f"{varname} is in the title bar (y < 21)", 0 if c["presentation_rect"][1] < 21.0 else 1, 0)

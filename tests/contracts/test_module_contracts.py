@@ -26,12 +26,15 @@ from module_contract import Module, shipped_modules, pix_params
 # Modules whose control structure isn't route -> attrui -> pix Param.
 NOT_APPLICABLE = {
     "f_a_ripple": "gen~ audio, no jit.gl.pix",
+    "f_a_decorrelate": "pfft~ audio, no jit.gl.pix",
+    "f_a_purr": "gen~ audio, no jit.gl.pix",
     "f_chladni_audio": "audio companion patch, no jit.gl.pix",
     "f_modules": "module menu, no jit.gl.pix",
     "f_texrouter": "texture routing utility; routes drive routing logic, not pix Params",
     "f_lfo": "CPU LFO (js engine, jit.matrix to jit.gl.texture); no jit.gl.pix, so the pix-based harness does not apply; its texture outlet has its own bench, tests/modules/f_lfo/bench_lfo_module.py (f_lfo tasks.md T024)",
     "f_pendulum_lfo": "CPU pendulum control source (js engine, jit.matrix to jit.gl.texture); no jit.gl.pix, so the pix-based harness does not apply; its outlets have their own bench, tests/modules/f_pendulum_lfo/bench_pendulum_lfo_module.py (f_pendulum_lfo tasks.md T024)",
     "f_util_matrix_2": "modulation-routing utility (draft); routes go to js",
+    "f_util_vary_row": "one row of f_util_vary (hand-built js control utility); routes go to the row UI and js, no jit.gl.pix",
     "f_util_profile": "CPU-side profiler; routes drive jit/js objects, not pix Params",
 }
 

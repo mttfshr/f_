@@ -309,7 +309,11 @@ def test_f_vf_fluid_builds_from_its_definition_with_the_old_scripts_invariants()
     solver = [n for n in pix if n != "#0_fluid_enc"]
     _eq("seven solver stages are @adapt 0 @dim 256 256 float32",
         all("@adapt 0 @dim 256 256 @type float32" in pix[n]["text"] for n in solver), True)
-    _eq("enc follows the render size", pix["#0_fluid_enc"]["text"].endswith("@adapt 1 @type float32"), True)
+    # render_dim since 2026-11-09: `r dim` sizes enc, so it is @adapt 0 (the @adapt 1 form never followed the render)
+    enc_text = pix["#0_fluid_enc"]["text"]
+    dims = [i for i, b in boxes.items() if b.get("text") == "r dim"]
+    _eq("enc follows the render size", "@adapt 0" in enc_text and len(dims) == 1
+        and ((dims[0], 0), (pix["#0_fluid_enc"]["id"], 0)) in cords, True)
     _eq("no native bypass attribute anywhere", any(b.get("attr") == "bypass" for b in boxes.values()), False)
     _eq("the bypass toggle drives enc's Param",
         any(b.get("text") == "prepend param bypass_gate" for b in boxes.values()), True)

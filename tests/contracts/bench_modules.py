@@ -91,7 +91,7 @@ BYPASS_EXPECT = {
     "f_vf_lk": {2: ("const", (0.0, 0.5, 0.5, 1.0), 1e-6)},   # confidence: neutral; out1 is the source frame (implicit)
     "f_vf_prism": {2: IN1, 3: ("vec", 2, 0.0042)},     # out3: the vecfield input (neutral 0.5 if unconnected)
     "f_caustic": {2: IN1},
-    "f_particles": {2: IN1},   # 2026-11-29: both outlets are the source under bypass (composite and density layer; the state keeps running); out1 is the implicit IN1
+    "f_particles": {1: IN1, 2: IN1},   # 2026-11-29: both outlets are the source under bypass (composite and density layer; the state keeps running); dual archetype, so out1 is not implicit
     "f_vf_split": {2: IN1},
     "f_bitfield": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: black, A = 1, with anything on inlet 0 (FR-009)
     "f_blend": {1: IN1},       # bypass_gate on the single pix: the base (inlet 0), rgb and alpha

@@ -15,9 +15,9 @@
 // The phase variable is `pc`, not `phi`: phi is a predefined GenExpr constant (the golden ratio) and assigning to it fails to
 // compile (the first live load, 2026-11-26). Compile hazards avoided (skills/jit-gen-codebox): no type declarations, components read inline on the call, no unary minus
 // before a parenthesis.
-Param rate(0);
-Param rate_gain(0);
-Param leak(0);
+Param rate(0.01);
+Param rate_gain(0.05);
+Param leak(0.02);
 Param phase(0);
 Param reset_gate(0);
 Param phase_mode(0);
