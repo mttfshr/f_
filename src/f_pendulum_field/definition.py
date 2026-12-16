@@ -62,7 +62,7 @@ patcher = {
     "title":              "Pendulum Field",
 
     "presentation_width":  226,
-    "presentation_height": 130,
+    "presentation_height": 156,
 
     "archetype": "source",
     "pix_type":  "float32",
@@ -198,7 +198,7 @@ _ROUTE_RESET, _ROUTE_SPEED = 8, 1        # route outlets in param order: view 0,
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[84.0, 96.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[84.0, 109.0, 28.0, 28.0], varname="reset_button",
          hint="Restart from the starting angles"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
          numinlets=1, numoutlets=0, presentation=1, presentation_rect=[79.0, 78.0, 38.0, 18.0],
@@ -255,12 +255,17 @@ patcher["raw_lines"] = [
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    # widget roles: the dial row first; the numboxes (gain, push) and the reset button on the second row
-    "damp.ctl":     {"presentation_rect": [189.0, 38.0, 27.0, 43.0]},
-    "damp.label":   {"presentation_rect": [177.5, 20.0, 50.0, 18.0]},
-    "gain.ctl":     {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "gain.label":   {"presentation_rect": [2.0, 82.0, 38.0, 18.0]},
-    "push.ctl":     {"presentation_rect": [43.0, 100.0, 34.0, 15.0]},
-    "push.label":   {"presentation_rect": [41.0, 82.0, 38.0, 18.0]},
+    "damp.ctl": {"presentation_rect": [189.0, 38.0, 27.0, 43.0]},
+    "damp.label": {"presentation_rect": [177.5, 20.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [2.0, 95.0, 38.0, 18.0]},
+    "push.ctl": {"presentation_rect": [43.0, 126.0, 34.0, 15.0]},
+    "push.label": {"presentation_rect": [41.0, 95.0, 38.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("speed", "speed_arrow", 40.5), ("spread", "spread", 77.5), ("coupling", "springs", 114.5), ("sync", "agreement", 151.5), ("damp", "fade_tail", 188.5)]},
+    {"y": 113.0, "glyphs": [("gain", "gain_bar", 7.0), ("push", "push_arrows", 46.0)]},
+]

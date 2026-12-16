@@ -7,7 +7,7 @@ patcher = {
     "pix_type":           "float32",
 
     "presentation_width":  165,
-    "presentation_height": 122,
+    "presentation_height": 148,
 
     "outlets": [
         {"type": "vec", "comment": "vecfield"},
@@ -174,13 +174,19 @@ out1 = mix(vec(field_x, field_y, 0.5, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass);
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "gain.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "gain.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
-    "mode.ctl": {"presentation_rect": [41.0, 100.0, 45.0, 15.0]},
-    "mode.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "mode.ctl": {"presentation_rect": [41.0, 126.0, 45.0, 15.0]},
+    "mode.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
     "reach.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "reach.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
     "threshold.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "threshold.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("reach", "ring_radius", 3.5), ("threshold", "threshold", 40.5)]},
+    {"y": 113.0, "glyphs": [("gain", "push_sign", 7.0)]},
+]

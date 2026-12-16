@@ -533,14 +533,14 @@
 						760.0,
 						260.0,
 						190.0,
-						160.0
+						199.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						160.0
+						199.0
 					],
 					"proportion": 0.5
 				}
@@ -1099,7 +1099,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						100.0,
+						126.0,
 						34.0,
 						15.0
 					],
@@ -1158,7 +1158,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						82.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -1189,7 +1189,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						100.0,
+						126.0,
 						34.0,
 						15.0
 					],
@@ -1248,7 +1248,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						82.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -1280,7 +1280,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						100.0,
+						126.0,
 						34.0,
 						15.0
 					],
@@ -1339,7 +1339,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						82.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -1370,7 +1370,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						100.0,
+						126.0,
 						34.0,
 						15.0
 					],
@@ -1429,7 +1429,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						82.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -1461,7 +1461,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						138.0,
+						177.0,
 						45.0,
 						15.0
 					],
@@ -1525,7 +1525,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						120.0,
+						146.0,
 						50.0,
 						18.0
 					],
@@ -1557,7 +1557,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						138.0,
+						177.0,
 						34.0,
 						15.0
 					],
@@ -1616,7 +1616,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						120.0,
+						146.0,
 						50.0,
 						18.0
 					],
@@ -1669,6 +1669,126 @@
 						22.0
 					],
 					"text": "prepend param bypass_gate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"dt",
+						"speed_arrow",
+						0.0,
+						0.05,
+						3.5,
+						0.0,
+						"decay",
+						"persist",
+						0.8,
+						1.5,
+						40.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						592.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						81.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"injection",
+						"deposit",
+						0.0,
+						0.2,
+						7.0,
+						0.0,
+						"gain",
+						"gain_bar",
+						0.0,
+						4.0,
+						44.0,
+						0.0,
+						"mix_pct",
+						"a_to_b",
+						0.0,
+						100.0,
+						81.0,
+						0.0,
+						"separate",
+						"split",
+						-2.0,
+						2.0,
+						118.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						30.0,
+						612.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						113.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-2",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"trail",
+						"trail",
+						0.0,
+						120.0,
+						81.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_2",
+					"patching_rect": [
+						30.0,
+						632.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						164.0,
+						190.0,
+						12.0
+					]
 				}
 			}
 		],

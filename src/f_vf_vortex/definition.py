@@ -8,7 +8,7 @@ patcher = {
     "pix_type":           "float32",
 
     "presentation_width":  196,
-    "presentation_height": 160,
+    "presentation_height": 186,
 
     "outlets": [
         {"type": "vec", "comment": "vecfield"},
@@ -97,21 +97,27 @@ out1 = mix(field_out, vec(0.5, 0.5, 0.5, 1.0), bypass);
 patcher["overrides"] = {
     "convergence.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "convergence.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "convergence_amt.ctl": {"presentation_rect": [4.0, 138.0, 34.0, 15.0]},
-    "convergence_amt.label": {"presentation_rect": [-7.5, 120.0, 50.0, 18.0]},
+    "convergence_amt.ctl": {"presentation_rect": [4.0, 164.0, 34.0, 15.0]},
+    "convergence_amt.label": {"presentation_rect": [-7.5, 146.0, 50.0, 18.0]},
     "curl.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "curl.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
-    "curl_amt.ctl": {"presentation_rect": [41.0, 138.0, 34.0, 15.0]},
-    "curl_amt.label": {"presentation_rect": [29.5, 120.0, 50.0, 18.0]},
-    "cx.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "cx.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
-    "cx_amt.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "cx_amt.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
-    "cy.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "cy.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
-    "cy_amt.ctl": {"presentation_rect": [152.0, 100.0, 34.0, 15.0]},
-    "cy_amt.label": {"presentation_rect": [140.5, 82.0, 50.0, 18.0]},
-    "falloff.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "falloff.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
+    "curl_amt.ctl": {"presentation_rect": [41.0, 164.0, 34.0, 15.0]},
+    "curl_amt.label": {"presentation_rect": [29.5, 146.0, 50.0, 18.0]},
+    "cx.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "cx.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "cx_amt.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "cx_amt.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "cy.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "cy.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "cy_amt.ctl": {"presentation_rect": [152.0, 126.0, 34.0, 15.0]},
+    "cy_amt.label": {"presentation_rect": [140.5, 95.0, 50.0, 18.0]},
+    "falloff.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "falloff.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("convergence", "sink", 3.5), ("curl", "curl", 40.5)]},
+    {"y": 113.0, "glyphs": [("falloff", "falloff", 81.0)]},
+]

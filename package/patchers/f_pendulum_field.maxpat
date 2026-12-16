@@ -3043,14 +3043,14 @@
 						771.5,
 						260.0,
 						226.0,
-						130.0
+						156.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						226.0,
-						130.0
+						156.0
 					],
 					"proportion": 0.5
 				}
@@ -4010,7 +4010,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						100.0,
+						126.0,
 						34.0,
 						15.0
 					],
@@ -4069,7 +4069,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						2.0,
-						82.0,
+						95.0,
 						38.0,
 						18.0
 					],
@@ -4101,7 +4101,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						100.0,
+						126.0,
 						34.0,
 						15.0
 					],
@@ -4160,7 +4160,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						82.0,
+						95.0,
 						38.0,
 						18.0
 					],
@@ -4431,7 +4431,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						84.0,
-						96.0,
+						109.0,
 						28.0,
 						28.0
 					],
@@ -4936,6 +4936,100 @@
 					"numoutlets": 1,
 					"outlettype": [
 						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"speed",
+						"speed_arrow",
+						0.0,
+						960.0,
+						40.5,
+						0.0,
+						"spread",
+						"spread",
+						0.01,
+						1.0,
+						77.5,
+						0.0,
+						"coupling",
+						"springs",
+						0.0,
+						20.0,
+						114.5,
+						0.0,
+						"sync",
+						"agreement",
+						0.0,
+						4.0,
+						151.5,
+						0.0,
+						"damp",
+						"fade_tail",
+						0.0,
+						5.0,
+						188.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						340.0,
+						1872.0,
+						226.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						81.0,
+						226.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"gain_bar",
+						0.0,
+						10.0,
+						7.0,
+						0.0,
+						"push",
+						"push_arrows",
+						0.0,
+						10.0,
+						46.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						340.0,
+						1892.0,
+						226.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						113.0,
+						226.0,
+						12.0
 					]
 				}
 			}

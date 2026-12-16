@@ -2536,7 +2536,7 @@
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
 						"decay",
-						"fade_tail",
+						"persist",
 						0.0,
 						1.5,
 						3.5,

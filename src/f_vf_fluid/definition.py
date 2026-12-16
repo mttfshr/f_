@@ -34,7 +34,7 @@ patcher = {
     "title":              "Fluid",
 
     "presentation_width":  190,
-    "presentation_height": 122,
+    "presentation_height": 148,
 
     # processor: the force vecfield arrives on the primary inlet and, when
     # bypassed, passes straight through (see bypass_gate below)
@@ -138,19 +138,25 @@ for _p in patcher["params"]:
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "drag.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "drag.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
-    "drift.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "drift.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
-    "dt.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "dt.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "drag.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "drag.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "drift.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "drift.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "dt.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "dt.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
     "force.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "force.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "gain.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "gain.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
     "project.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
     "project.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
     "viscosity.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "viscosity.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("force", "deposit", 3.5), ("viscosity", "feather", 40.5), ("project", "swirl", 77.5)]},
+    {"y": 113.0, "glyphs": [("dt", "speed_arrow", 7.0), ("drag", "fade_tail", 44.0), ("gain", "gain_bar", 81.0), ("drift", "scroll", 118.0)]},
+]

@@ -291,7 +291,7 @@ patcher["overrides"] = {
 
 # Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
 patcher["glyph_strips"] = [
-    {"y": 81.0, "glyphs": [("decay", "fade_tail", 3.5)]},
+    {"y": 81.0, "glyphs": [("decay", "persist", 3.5)]},
     {"y": 113.0, "glyphs": [("scale", "window", 7.0), ("gain", "gain_bar", 44.0), ("mask_lo", "mask_lo", 81.0), ("mask_hi", "mask_hi", 118.0), ("injection", "deposit", 155.0)]},
     {"y": 164.0, "glyphs": [("step", "speed_arrow", 7.0), ("reach", "reach_span", 44.0), ("mix_pct", "a_to_b", 81.0)]},
 ]

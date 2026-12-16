@@ -16,7 +16,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 122,
+    "presentation_height": 148,
 
     # Three outlets: composite (primary), isolated prism layer, gate-
     # weighted dispersion direction (vecfield, ADR1).  The pix is @type char, so
@@ -56,19 +56,25 @@ patcher = {
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "feather.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "feather.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
-    "gain.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "gain.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "mix_pct.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "mix_pct.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
+    "feather.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "feather.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "mix_pct.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "mix_pct.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
     "reach.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "reach.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
     "spread.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "spread.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
     "threshold.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
     "threshold.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
-    "threshold_width.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "threshold_width.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "threshold_width.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "threshold_width.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("reach", "offset_copy", 3.5), ("spread", "chroma", 40.5), ("threshold", "threshold", 77.5)]},
+    {"y": 113.0, "glyphs": [("threshold_width", "soft_edge", 7.0), ("feather", "feather", 44.0)]},
+]

@@ -131,7 +131,7 @@ patcher = {
     "archetype":          "source",         # a generator: no source inlet; bypass passes the shape texture on outlet 0
     "render_trigger":     "inlet",          # no `r draw`: the module renders when the shape tex / vecfield arrive (as shipped)
     "presentation_width":  190,
-    "presentation_height": 160,
+    "presentation_height": 199,
     "inlet_comment":      "shape tex / control",
 
     "outlets": [
@@ -216,32 +216,40 @@ patcher = {
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "bomb.ctl": {"presentation_rect": [4.0, 138.0, 34.0, 15.0]},
-    "bomb.label": {"presentation_rect": [-7.5, 120.0, 50.0, 18.0]},
-    "color_mode.ctl": {"presentation_rect": [152.0, 138.0, 34.0, 15.0]},
-    "color_mode.label": {"presentation_rect": [140.5, 120.0, 50.0, 18.0]},
+    "field_gain.range_menu": {"presentation_rect": [151.0, 126.0, 16.0, 15.0]},
+    "bomb.ctl": {"presentation_rect": [4.0, 177.0, 34.0, 15.0]},
+    "bomb.label": {"presentation_rect": [-7.5, 146.0, 50.0, 18.0]},
+    "color_mode.ctl": {"presentation_rect": [152.0, 177.0, 34.0, 15.0]},
+    "color_mode.label": {"presentation_rect": [140.5, 146.0, 50.0, 18.0]},
     "density.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "density.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "field_gain.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "field_gain.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
+    "field_gain.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "field_gain.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
     "field_gain.range_menu": {"presentation_rect": [151.0, 100.0, 16.0, 15.0]},
-    "field_priority.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "field_priority.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
+    "field_priority.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "field_priority.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
     "jitter.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "jitter.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
-    "mag_weight.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "mag_weight.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
-    "phase.ctl": {"presentation_rect": [41.0, 138.0, 34.0, 15.0]},
-    "phase.label": {"presentation_rect": [29.5, 120.0, 50.0, 18.0]},
+    "mag_weight.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "mag_weight.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "phase.ctl": {"presentation_rect": [41.0, 177.0, 34.0, 15.0]},
+    "phase.label": {"presentation_rect": [29.5, 146.0, 50.0, 18.0]},
     "size.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
     "size.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
-    "size_mod.ctl": {"presentation_rect": [78.0, 138.0, 34.0, 15.0]},
-    "size_mod.label": {"presentation_rect": [66.5, 120.0, 50.0, 18.0]},
-    "strength.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "strength.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "size_mod.ctl": {"presentation_rect": [78.0, 177.0, 34.0, 15.0]},
+    "size_mod.label": {"presentation_rect": [66.5, 146.0, 50.0, 18.0]},
+    "strength.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "strength.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
     "stretch.ctl": {"presentation_rect": [115.0, 38.0, 27.0, 43.0]},
     "stretch.label": {"presentation_rect": [103.5, 20.0, 50.0, 18.0]},
-    "stretch_mod.ctl": {"presentation_rect": [115.0, 138.0, 34.0, 15.0]},
-    "stretch_mod.label": {"presentation_rect": [103.5, 120.0, 50.0, 18.0]},
+    "stretch_mod.ctl": {"presentation_rect": [115.0, 177.0, 34.0, 15.0]},
+    "stretch_mod.label": {"presentation_rect": [103.5, 146.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("density", "line_count", 3.5), ("jitter", "scatter", 40.5), ("size", "mark_radius", 77.5), ("stretch", "stretched", 114.5)]},
+    {"y": 113.0, "glyphs": [("strength", "push_arrows", 7.0), ("mag_weight", "thickness", 44.0)]},
+    {"y": 164.0, "glyphs": [("bomb", "two_marks", 7.0), ("phase", "scroll", 44.0), ("color_mode", "a_to_b", 155.0)]},
+]

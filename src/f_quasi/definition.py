@@ -52,7 +52,7 @@ patcher = {
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> pix (every outlet its neutral)
 
     "presentation_width":  227,
-    "presentation_height": 122,
+    "presentation_height": 148,
 
     "params": [
         {"name": "zoom",       "type": "float", "widget": "numbox", "min": 0.0,   "max": 1.0,   "default": 0.0,   "label": "Zoom",
@@ -155,23 +155,29 @@ patcher["raw_lines"].append(_line(1, 0, _PIX, 0))     # r draw -> the pix
 patcher["overrides"] = {
     "angle.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
     "angle.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
-    "waves.ctl": {"presentation_rect": [115.0, 38.0, 27.0, 43.0]},
-    "waves.label": {"presentation_rect": [103.5, 20.0, 50.0, 18.0]},
-    "bands.ctl": {"presentation_rect": [152.0, 100.0, 34.0, 15.0]},
-    "bands.label": {"presentation_rect": [140.5, 82.0, 50.0, 18.0]},
+    "bands.ctl": {"presentation_rect": [152.0, 126.0, 34.0, 15.0]},
+    "bands.label": {"presentation_rect": [140.5, 95.0, 50.0, 18.0]},
     "density.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "density.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "drift.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "drift.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "drift_rate.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "drift_rate.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
+    "drift.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "drift.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "drift_rate.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "drift_rate.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
     "envelope.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "envelope.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
-    "gain.ctl": {"presentation_rect": [189.0, 100.0, 34.0, 15.0]},
-    "gain.label": {"presentation_rect": [177.5, 82.0, 50.0, 18.0]},
-    "zoom.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "zoom.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
-    "zoom_rate.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "zoom_rate.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [189.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [177.5, 95.0, 50.0, 18.0]},
+    "waves.ctl": {"presentation_rect": [115.0, 38.0, 27.0, 43.0]},
+    "waves.label": {"presentation_rect": [103.5, 20.0, 50.0, 18.0]},
+    "zoom.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "zoom.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "zoom_rate.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "zoom_rate.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("density", "line_count", 3.5), ("envelope", "octaves", 40.5), ("angle", "hatch_angle", 77.5), ("waves", "wave_dirs", 114.5)]},
+    {"y": 113.0, "glyphs": [("zoom", "grain_count", 7.0), ("zoom_rate", "signed_rate", 44.0), ("drift", "scroll", 81.0), ("drift_rate", "signed_rate", 118.0), ("bands", "line_count", 155.0), ("gain", "gain_bar", 192.0)]},
+]

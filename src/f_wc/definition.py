@@ -49,7 +49,7 @@ patcher = {
     "title":              "Wilson-Cowan",
 
     "presentation_width":  272,             # T069: row 1 = 5 dials + Reset; row 2 = Grain + Output/Input/Space.
-    "presentation_height": 160,             # Width set by the header: title, type label, Freeze toggle, bypass.
+    "presentation_height": 186,             # Width set by the header: title, type label, Freeze toggle, bypass.
 
     "archetype": "source",
     "pix_type":  "float32",
@@ -269,21 +269,27 @@ patcher["raw_lines"] = [
 patcher["overrides"] = {
     "grain_scale.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "grain_scale.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
-    "out_mode.ctl": {"presentation_rect": [152.0, 100.0, 45.0, 15.0]},
-    "out_mode.label": {"presentation_rect": [140.5, 82.0, 50.0, 18.0]},
-    "out_view.ctl": {"presentation_rect": [78.0, 138.0, 45.0, 15.0]},
-    "out_view.label": {"presentation_rect": [66.5, 120.0, 50.0, 18.0]},
+    "out_mode.ctl": {"presentation_rect": [152.0, 126.0, 45.0, 15.0]},
+    "out_mode.label": {"presentation_rect": [140.5, 95.0, 50.0, 18.0]},
+    "out_view.ctl": {"presentation_rect": [78.0, 164.0, 45.0, 15.0]},
+    "out_view.label": {"presentation_rect": [66.5, 146.0, 50.0, 18.0]},
     "pulse_depth.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "pulse_depth.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "pulse_gain.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "pulse_gain.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
-    "pulse_mix.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "pulse_mix.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "pulse_period.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "pulse_period.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
-    "pulse_space.ctl": {"presentation_rect": [4.0, 138.0, 45.0, 15.0]},
-    "pulse_space.label": {"presentation_rect": [-7.5, 120.0, 50.0, 18.0]},
-    "sim_rate.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "sim_rate.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "pulse_gain.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "pulse_gain.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "pulse_mix.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "pulse_mix.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "pulse_period.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "pulse_period.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "pulse_space.ctl": {"presentation_rect": [4.0, 164.0, 45.0, 15.0]},
+    "pulse_space.label": {"presentation_rect": [-7.5, 146.0, 50.0, 18.0]},
+    "sim_rate.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "sim_rate.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("pulse_depth", "pulse_height", 3.5), ("grain_scale", "grain_size", 40.5)]},
+    {"y": 113.0, "glyphs": [("pulse_period", "pulse_spacing", 7.0), ("sim_rate", "speed_arrow", 44.0), ("pulse_mix", "a_to_b", 81.0), ("pulse_gain", "gain_bar", 118.0)]},
+]
