@@ -149,6 +149,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 |---|---|
 | `f_lfo` | CPU LFO: a float and a 1x1 texture out; 5 shapes, skew, steps, window, curve, Hz rate; display |
 | `f_modules` | Module menu -- pick a module to add it as a bpatcher; ∇ marks vecfield categories, Tensor ones |
+| `f_pendulum_lfo` | Double-pendulum control source: float and 1x1 texture out, four sources; energy, speed, display |
 | `f_search` | Module search -- type a name, click a match (or press Return) to add it as a bpatcher; not yet seen in Max |
 | `f_texrouter` | 4x4 texture routing matrix with preset system |
 | `f_util_matrix_2` | Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status |
@@ -245,6 +246,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_tf_glyph | unbuilt | | | f_tf_glyph | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_util_profile | unbuilt | | | f_util_profile | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_f_lfo | unbuilt | | | f_lfo | stub 2026-11-23: no demo uses this patcher |
+| demo_f_pendulum_lfo | unbuilt | | | f_pendulum_lfo | stub 2026-12-15: no demo uses this patcher |
 | demo_util_vary | unbuilt | | | f_util_vary | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_vf_vortex_multi | unbuilt | | | f_vf_vortex_multi | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_hue_processor | unbuilt | | | f_hue_processor | stub 2026-11-21: only examples use this patcher, which don't count |

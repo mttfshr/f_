@@ -1648,6 +1648,7 @@
                             "parameter_enum": [
                                 "LFO",
                                 "Matrix 2",
+                                "Pendulum LFO",
                                 "Profile",
                                 "Tex Router",
                                 "Vary"
@@ -1657,7 +1658,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_9_disp",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 5,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1690,6 +1691,7 @@
                             "parameter_enum": [
                                 "lfo",
                                 "util_matrix_2",
+                                "pendulum_lfo",
                                 "util_profile",
                                 "texrouter",
                                 "util_vary"
@@ -1699,7 +1701,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_9_file",
-                            "parameter_mmax": 4,
+                            "parameter_mmax": 5,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

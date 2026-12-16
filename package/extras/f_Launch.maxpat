@@ -10667,12 +10667,81 @@
 							{
 								"box": {
 									"id": "obj-7",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										140.0,
+										150.0,
+										22.0
+									],
+									"text": "f_pendulum_lfo",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										203.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-8",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										168.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_pendulum_lfo.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-9",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										140.0,
+										150.0,
+										20.0
+									],
+									"text": "Double-pendulum control source: float and 1x1 texture out, four sources; energy, speed, display",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										205.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-10",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
-										140.0,
+										200.0,
 										150.0,
 										20.0
 									],
@@ -10686,7 +10755,7 @@
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										205.0,
+										273.0,
 										210.0,
 										20.0
 									]
@@ -10694,13 +10763,13 @@
 							},
 							{
 								"box": {
-									"id": "obj-8",
+									"id": "obj-11",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										260.0,
-										140.0,
+										200.0,
 										150.0,
 										20.0
 									],
@@ -10708,7 +10777,7 @@
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
-										205.0,
+										273.0,
 										720.0,
 										20.0
 									],
@@ -10722,13 +10791,13 @@
 							},
 							{
 								"box": {
-									"id": "obj-9",
+									"id": "obj-12",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
-										200.0,
+										260.0,
 										150.0,
 										20.0
 									],
@@ -10742,7 +10811,7 @@
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										273.0,
+										341.0,
 										210.0,
 										20.0
 									]
@@ -10750,13 +10819,13 @@
 							},
 							{
 								"box": {
-									"id": "obj-10",
+									"id": "obj-13",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										260.0,
-										200.0,
+										260.0,
 										150.0,
 										20.0
 									],
@@ -10764,7 +10833,7 @@
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
-										273.0,
+										341.0,
 										720.0,
 										20.0
 									],
@@ -10778,13 +10847,13 @@
 							},
 							{
 								"box": {
-									"id": "obj-11",
+									"id": "obj-14",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
-										260.0,
+										320.0,
 										150.0,
 										20.0
 									],
@@ -10798,85 +10867,10 @@
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										341.0,
+										409.0,
 										210.0,
 										20.0
 									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-12",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										260.0,
-										150.0,
-										20.0
-									],
-									"text": "Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status",
-									"presentation": 1,
-									"presentation_rect": [
-										304.0,
-										341.0,
-										720.0,
-										20.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-13",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
-										20.0,
-										320.0,
-										150.0,
-										22.0
-									],
-									"text": "f_util_profile",
-									"presentation": 1,
-									"presentation_rect": [
-										84.0,
-										407.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-14",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										348.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_util_profile.maxhelp"
 								}
 							},
 							{
@@ -10891,13 +10885,19 @@
 										150.0,
 										20.0
 									],
-									"text": "CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation",
+									"text": "Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										409.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
@@ -10920,7 +10920,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_util_vary",
+									"text": "f_util_profile",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -10945,7 +10945,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_util_vary.maxhelp"
+									"text": "loadunique f_util_profile.maxhelp"
 								}
 							},
 							{
@@ -10960,7 +10960,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Control utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"text": "CPU-side dual-axis luminance profiler -- outputs row/column profile textures for modulation",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -10973,6 +10973,75 @@
 							{
 								"box": {
 									"id": "obj-19",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										440.0,
+										150.0,
+										22.0
+									],
+									"text": "f_util_vary",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										543.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-20",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										468.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_util_vary.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-21",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										440.0,
+										150.0,
+										20.0
+									],
+									"text": "Control utility -- varies named control values per destination (amount, chance, groups, wobble)",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										545.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-22",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -11001,7 +11070,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-23",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -11019,7 +11088,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-24",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -11064,11 +11133,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-13",
+										"obj-7",
 										0
 									],
 									"destination": [
-										"obj-14",
+										"obj-8",
 										0
 									]
 								}
@@ -11076,7 +11145,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-14",
+										"obj-8",
 										0
 									],
 									"destination": [
@@ -11128,7 +11197,31 @@
 										0
 									],
 									"destination": [
-										"obj-21",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-22",
+										0
+									],
+									"destination": [
+										"obj-23",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-23",
+										0
+									],
+									"destination": [
+										"obj-24",
 										0
 									]
 								}

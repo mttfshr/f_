@@ -136,6 +136,7 @@ CATEGORIES = [
     ("Utility", [
         ("LFO", "lfo", N),
         ("Matrix 2", "util_matrix_2", N),
+        ("Pendulum LFO", "pendulum_lfo", N),
         ("Profile", "util_profile", N),
         ("Tex Router", "texrouter", N),
         ("Vary", "util_vary", N),
