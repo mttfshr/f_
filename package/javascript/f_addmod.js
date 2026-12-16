@@ -69,7 +69,7 @@ var SIZES = {
     "hue_processor":  [150, 120],
     "luma_processor": [150, 120],
     "tone_curve":     [150, 120],
-    "engrave":        [190, 238],
+    "engrave":        [190, 289],
     "vf_erode":       [204, 146],
     "halftone":       [290, 164],
     "separate":       [300, 118],

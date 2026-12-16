@@ -81,16 +81,16 @@ Each kernel stores a phase. Every frame it re-reads its eight neighbors' waves a
 
 Internal, never set by hand: `src_picture`, `src_vec`, `width`, `height`, `bypass_gate`.
 
-Panel (190 x 238, regrouped 2026-12-09): four captioned rows, each a group, so a control is found by what it does.
+Panel (190 x 289, re-laid out 2026-12-16): the five controls Matt rides are dials; the rest are number boxes in captioned groups. Every control has a small glyph (below a dial, above a number box) that shows what it does at its current value. The glyphs are symbols, not renders.
 
 | Row | Controls | Widget |
 |---|---|---|
-| LINE | Pitch, Length, Angle, Spacing, Bend | dials (the character of the engraving, reached for live; Angle is circular) |
-| AREAS | Areas, Soften, Spread, Field, Outline | number boxes (set once or amounts: how the picture is cut into areas, and how it steers them) |
-| MARKS | Marks, Swell, Hairline, Cross, Lattice | number boxes (what the lines are made of) |
-| SETTLING and TONE RANGE | Order, Drift; Tone Lo, Tone Hi, Falloff | number boxes (how the lines settle and move; which tones this module draws) |
+| LINE | Pitch, Length, Angle, Order, Lattice | dials |
+| AREAS | Areas, Soften, Spread, Bend, Outline | number boxes (how the picture is cut into areas and how lines sit in them) |
+| INK | Marks, Swell, Hairline, Spacing, Cross | number boxes (what the lines are made of) |
+| TONE RANGE and FLOW | Tone Lo, Tone Hi, Falloff; Field, Drift | number boxes (which tones this module draws; what moves or steers the lines) |
 
-The first row is dials only and the number boxes sit below it (parameters-and-ui rules 1 and 3). The control names `length`, `cross` and `angle` are avoided as Param names on purpose (shader operator names); the panel labels read Length, Cross and Angle. Spacing and Bend were number boxes and became dials when they moved to the first row. Bend and Spacing are the two that shape how the whole engraving reads, which is the test for a primary.
+Each row's glyphs are one `jsui` strip running `package/javascript/f_dial_glyphs.js`, which reads each control by scripting name every 50 ms and redraws only when a value changed, so messages and presets show as well as drags. Dragging a glyph up or down changes its control (Shift for fine). Drawing, legibility, updates and cost passed a live look (Matt, 2026-12-16); so did glyph dragging (T074). The control names `length`, `cross` and `angle` are avoided as Param names on purpose (shader operator names); the panel labels read Length, Cross and Angle.
 
 ### Giving tone bands their own looks
 

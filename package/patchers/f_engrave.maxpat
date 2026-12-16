@@ -46,7 +46,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						30.0,
-						852.0,
+						898.0,
 						30.0,
 						30.0
 					],
@@ -69,7 +69,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						100.0,
-						852.0,
+						898.0,
 						30.0,
 						30.0
 					],
@@ -92,7 +92,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						170.0,
-						852.0,
+						898.0,
 						30.0,
 						30.0
 					],
@@ -115,7 +115,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						240.0,
-						852.0,
+						898.0,
 						30.0,
 						30.0
 					],
@@ -182,7 +182,7 @@
 						1447.0,
 						22.0
 					],
-					"text": "route pitch stroke_len line_angle spacing bend areas soften angle_spread field_amt outline marks swell hairline cross_hatch lattice order drift tone_lo tone_hi tone_falloff"
+					"text": "route pitch stroke_len line_angle order lattice areas soften angle_spread bend outline marks swell hairline spacing cross_hatch tone_lo tone_hi tone_falloff field_amt drift"
 				}
 			},
 			{
@@ -296,7 +296,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						380.0,
+						426.0,
 						208.0,
 						22.0
 					],
@@ -415,7 +415,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						430.0,
+						476.0,
 						208.0,
 						22.0
 					],
@@ -563,7 +563,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						480.0,
+						526.0,
 						216.0,
 						22.0
 					],
@@ -741,7 +741,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						530.0,
+						576.0,
 						216.0,
 						22.0
 					],
@@ -950,7 +950,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						580.0,
+						626.0,
 						208.0,
 						22.0
 					],
@@ -1099,7 +1099,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						630.0,
+						676.0,
 						208.0,
 						22.0
 					],
@@ -1218,7 +1218,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						680.0,
+						726.0,
 						200.0,
 						22.0
 					],
@@ -1397,7 +1397,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						730.0,
+						776.0,
 						208.0,
 						22.0
 					],
@@ -1693,7 +1693,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						780.0,
+						826.0,
 						200.0,
 						22.0
 					],
@@ -1749,14 +1749,14 @@
 						1563.5,
 						260.0,
 						190.0,
-						238.0
+						289.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						238.0
+						289.0
 					],
 					"proportion": 0.5
 				}
@@ -2489,14 +2489,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Line spacing follows tone: tighter in the darks, wider in the lights. 0 = even spacing.",
+					"hint": "How strongly neighboring lines agree. 1 = clean stripes, lower = broken, grainy strokes, 0 = Gabor-style noise that still follows the areas.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_field::spacing",
+					"param_connect": "#0_engrave_align::order",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -2521,11 +2521,11 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "spacing",
+							"parameter_longname": "order",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "spacing",
+							"parameter_shortname": "order",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -2534,14 +2534,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "spacing"
+					"varname": "order"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-30",
 					"maxclass": "attrui",
-					"attr": "spacing",
+					"attr": "order",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2577,9 +2577,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Spacing",
+					"text": "Order",
 					"textjustification": 1,
-					"varname": "lbl_spacing"
+					"varname": "lbl_order"
 				}
 			},
 			{
@@ -2593,14 +2593,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "How much the lines bend to follow the shape of their area.",
+					"hint": "Lines to dots: 0 = lines, 1 = a dot lattice that follows the areas and the vecfield, dot size from tone. Lattice defects appear where a field has a singularity.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_field::bend",
+					"param_connect": "#0_engrave_align::lattice",
 					"parameter_enable": 1,
 					"patching_rect": [
 						334.5,
@@ -2621,15 +2621,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								0.8
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "bend",
-							"parameter_mmax": 2.0,
+							"parameter_longname": "lattice",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "bend",
+							"parameter_shortname": "lattice",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -2638,14 +2638,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "bend"
+					"varname": "lattice"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-33",
 					"maxclass": "attrui",
-					"attr": "bend",
+					"attr": "lattice",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2654,6 +2654,44 @@
 					"patching_rect": [
 						314.0,
 						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-704",
+					"maxclass": "attrui",
+					"attr": "lattice",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-705",
+					"maxclass": "attrui",
+					"attr": "lattice",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						368.0,
 						68.0,
 						22.0
 					],
@@ -2681,9 +2719,9 @@
 						50.0,
 						18.0
 					],
-					"text": "Bend",
+					"text": "Lattice",
 					"textjustification": 1,
-					"varname": "lbl_bend"
+					"varname": "lbl_lattice"
 				}
 			},
 			{
@@ -2709,7 +2747,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						126.0,
+						150.0,
 						34.0,
 						15.0
 					],
@@ -2753,7 +2791,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-704",
+					"id": "obj-706",
 					"maxclass": "attrui",
 					"attr": "areas",
 					"numinlets": 1,
@@ -2772,7 +2810,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-705",
+					"id": "obj-707",
 					"maxclass": "attrui",
 					"attr": "areas",
 					"numinlets": 1,
@@ -2791,7 +2829,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-706",
+					"id": "obj-708",
 					"maxclass": "attrui",
 					"attr": "areas",
 					"numinlets": 1,
@@ -2825,7 +2863,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						108.0,
+						121.0,
 						50.0,
 						18.0
 					],
@@ -2857,7 +2895,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						126.0,
+						150.0,
 						34.0,
 						15.0
 					],
@@ -2901,7 +2939,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-707",
+					"id": "obj-709",
 					"maxclass": "attrui",
 					"attr": "soften",
 					"numinlets": 1,
@@ -2935,7 +2973,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						108.0,
+						121.0,
 						50.0,
 						18.0
 					],
@@ -2967,7 +3005,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						126.0,
+						150.0,
 						34.0,
 						15.0
 					],
@@ -3026,7 +3064,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						108.0,
+						121.0,
 						50.0,
 						18.0
 					],
@@ -3040,14 +3078,14 @@
 					"id": "obj-44",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected.",
+					"hint": "How much the lines bend to follow the shape of their area.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_field::field_amt",
+					"param_connect": "#0_engrave_field::bend",
 					"parameter_enable": 1,
 					"patching_rect": [
 						614.0,
@@ -3058,34 +3096,34 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						126.0,
+						150.0,
 						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								0.8
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "field_amt",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "bend",
+							"parameter_mmax": 2.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "field_amt",
+							"parameter_shortname": "bend",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "field_amt"
+					"varname": "bend"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-45",
 					"maxclass": "attrui",
-					"attr": "field_amt",
+					"attr": "bend",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3117,13 +3155,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						108.0,
+						121.0,
 						50.0,
 						18.0
 					],
-					"text": "Field",
+					"text": "Bend",
 					"textjustification": 1,
-					"varname": "lbl_field_amt"
+					"varname": "lbl_bend"
 				}
 			},
 			{
@@ -3149,7 +3187,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
-						126.0,
+						150.0,
 						34.0,
 						15.0
 					],
@@ -3208,7 +3246,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.5,
-						108.0,
+						121.0,
 						50.0,
 						18.0
 					],
@@ -3240,7 +3278,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						173.0,
+						209.0,
 						34.0,
 						15.0
 					],
@@ -3299,7 +3337,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						155.0,
+						180.0,
 						50.0,
 						18.0
 					],
@@ -3331,7 +3369,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						173.0,
+						209.0,
 						34.0,
 						15.0
 					],
@@ -3390,7 +3428,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						155.0,
+						180.0,
 						50.0,
 						18.0
 					],
@@ -3422,7 +3460,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						173.0,
+						209.0,
 						34.0,
 						15.0
 					],
@@ -3481,7 +3519,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						155.0,
+						180.0,
 						50.0,
 						18.0
 					],
@@ -3495,14 +3533,14 @@
 					"id": "obj-59",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Second set of lines across the darkest tones.",
+					"hint": "Line spacing follows tone: tighter in the darks, wider in the lights. 0 = even spacing.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::cross_hatch",
+					"param_connect": "#0_engrave_field::spacing",
 					"parameter_enable": 1,
 					"patching_rect": [
 						974.0,
@@ -3513,7 +3551,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						173.0,
+						209.0,
 						34.0,
 						15.0
 					],
@@ -3524,23 +3562,23 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "cross_hatch",
+							"parameter_longname": "spacing",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "cross_hatch",
+							"parameter_shortname": "spacing",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "cross_hatch"
+					"varname": "spacing"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-60",
 					"maxclass": "attrui",
-					"attr": "cross_hatch",
+					"attr": "spacing",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3572,13 +3610,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						155.0,
+						180.0,
 						50.0,
 						18.0
 					],
-					"text": "Cross",
+					"text": "Spacing",
 					"textjustification": 1,
-					"varname": "lbl_cross_hatch"
+					"varname": "lbl_spacing"
 				}
 			},
 			{
@@ -3586,14 +3624,14 @@
 					"id": "obj-62",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Lines to dots: 0 = lines, 1 = a dot lattice that follows the areas and the vecfield, dot size from tone. Lattice defects appear where a field has a singularity.",
+					"hint": "Second set of lines across the darkest tones.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::lattice",
+					"param_connect": "#0_engrave_draw::cross_hatch",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1046.0,
@@ -3604,34 +3642,34 @@
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
-						173.0,
+						209.0,
 						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								0.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "lattice",
+							"parameter_longname": "cross_hatch",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "lattice",
+							"parameter_shortname": "cross_hatch",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "lattice"
+					"varname": "cross_hatch"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-63",
 					"maxclass": "attrui",
-					"attr": "lattice",
+					"attr": "cross_hatch",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3640,44 +3678,6 @@
 					"patching_rect": [
 						1034.0,
 						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-708",
-					"maxclass": "attrui",
-					"attr": "lattice",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1034.0,
-						344.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-709",
-					"maxclass": "attrui",
-					"attr": "lattice",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1034.0,
-						368.0,
 						68.0,
 						22.0
 					],
@@ -3701,13 +3701,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.5,
-						155.0,
+						180.0,
 						50.0,
 						18.0
 					],
-					"text": "Lattice",
+					"text": "Cross",
 					"textjustification": 1,
-					"varname": "lbl_lattice"
+					"varname": "lbl_cross_hatch"
 				}
 			},
 			{
@@ -3715,14 +3715,14 @@
 					"id": "obj-65",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "How strongly neighboring lines agree. 1 = clean stripes, lower = broken, grainy strokes, 0 = Gabor-style noise that still follows the areas.",
+					"hint": "Lowest tone drawn, as in f_tone_curve's breakpoints (swapped handles are sorted). Stack modules with different ranges so each tone band has its own look.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_align::order",
+					"param_connect": "#0_engrave_draw::tone_lo",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1118.0,
@@ -3733,34 +3733,34 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						220.0,
+						268.0,
 						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "order",
+							"parameter_longname": "tone_lo",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "order",
+							"parameter_shortname": "tone_lo",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "order"
+					"varname": "tone_lo"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-66",
 					"maxclass": "attrui",
-					"attr": "order",
+					"attr": "tone_lo",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3792,13 +3792,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						-7.5,
-						202.0,
+						239.0,
 						50.0,
 						18.0
 					],
-					"text": "Order",
+					"text": "Tone Lo",
 					"textjustification": 1,
-					"varname": "lbl_order"
+					"varname": "lbl_tone_lo"
 				}
 			},
 			{
@@ -3806,14 +3806,14 @@
 					"id": "obj-68",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Slides the lines across by this many line spacings, wrapping at 1. Drive it with a ramp to make the lines flow.",
+					"hint": "Highest tone drawn. 0 to 1 draws everything.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::drift",
+					"param_connect": "#0_engrave_draw::tone_hi",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1190.0,
@@ -3824,34 +3824,34 @@
 					"presentation": 1,
 					"presentation_rect": [
 						41.0,
-						220.0,
+						268.0,
 						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								0.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "drift",
+							"parameter_longname": "tone_hi",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "drift",
+							"parameter_shortname": "tone_hi",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "drift"
+					"varname": "tone_hi"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-69",
 					"maxclass": "attrui",
-					"attr": "drift",
+					"attr": "tone_hi",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3883,13 +3883,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						29.5,
-						202.0,
+						239.0,
 						50.0,
 						18.0
 					],
-					"text": "Drift",
+					"text": "Tone Hi",
 					"textjustification": 1,
-					"varname": "lbl_drift"
+					"varname": "lbl_tone_hi"
 				}
 			},
 			{
@@ -3897,14 +3897,14 @@
 					"id": "obj-71",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Lowest tone drawn, as in f_tone_curve's breakpoints (swapped handles are sorted). Stack modules with different ranges so each tone band has its own look.",
+					"hint": "Softness of the range's edges, as Edge Falloff in f_tone_curve. 0 = a hard step.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::tone_lo",
+					"param_connect": "#0_engrave_draw::tone_falloff",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1262.0,
@@ -3915,7 +3915,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						220.0,
+						268.0,
 						34.0,
 						15.0
 					],
@@ -3926,23 +3926,23 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "tone_lo",
+							"parameter_longname": "tone_falloff",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "tone_lo",
+							"parameter_shortname": "tone_falloff",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "tone_lo"
+					"varname": "tone_falloff"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-72",
 					"maxclass": "attrui",
-					"attr": "tone_lo",
+					"attr": "tone_falloff",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3974,13 +3974,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						66.5,
-						202.0,
+						239.0,
 						50.0,
 						18.0
 					],
-					"text": "Tone Lo",
+					"text": "Falloff",
 					"textjustification": 1,
-					"varname": "lbl_tone_lo"
+					"varname": "lbl_tone_falloff"
 				}
 			},
 			{
@@ -3988,14 +3988,14 @@
 					"id": "obj-74",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Highest tone drawn. 0 to 1 draws everything.",
+					"hint": "How strongly the vecfield on inlet 1 steers the lines. No effect when nothing is connected.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::tone_hi",
+					"param_connect": "#0_engrave_field::field_amt",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1334.0,
@@ -4006,7 +4006,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						115.0,
-						220.0,
+						268.0,
 						34.0,
 						15.0
 					],
@@ -4017,23 +4017,23 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "tone_hi",
+							"parameter_longname": "field_amt",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "tone_hi",
+							"parameter_shortname": "field_amt",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "tone_hi"
+					"varname": "field_amt"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-75",
 					"maxclass": "attrui",
-					"attr": "tone_hi",
+					"attr": "field_amt",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -4065,13 +4065,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						103.5,
-						202.0,
+						239.0,
 						50.0,
 						18.0
 					],
-					"text": "Tone Hi",
+					"text": "Field",
 					"textjustification": 1,
-					"varname": "lbl_tone_hi"
+					"varname": "lbl_field_amt"
 				}
 			},
 			{
@@ -4079,14 +4079,14 @@
 					"id": "obj-77",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Softness of the range's edges, as Edge Falloff in f_tone_curve. 0 = a hard step.",
+					"hint": "Slides the lines across by this many line spacings, wrapping at 1. Drive it with a ramp to make the lines flow.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_engrave_draw::tone_falloff",
+					"param_connect": "#0_engrave_draw::drift",
 					"parameter_enable": 1,
 					"patching_rect": [
 						1406.0,
@@ -4097,7 +4097,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						152.0,
-						220.0,
+						268.0,
 						34.0,
 						15.0
 					],
@@ -4108,23 +4108,23 @@
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "tone_falloff",
+							"parameter_longname": "drift",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "tone_falloff",
+							"parameter_shortname": "drift",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "tone_falloff"
+					"varname": "drift"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-78",
 					"maxclass": "attrui",
-					"attr": "tone_falloff",
+					"attr": "drift",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -4156,13 +4156,13 @@
 					"presentation": 1,
 					"presentation_rect": [
 						140.5,
-						202.0,
+						239.0,
 						50.0,
 						18.0
 					],
-					"text": "Falloff",
+					"text": "Drift",
 					"textjustification": 1,
-					"varname": "lbl_tone_falloff"
+					"varname": "lbl_drift"
 				}
 			},
 			{
@@ -4217,7 +4217,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						490.0,
-						942.0,
+						988.0,
 						40.0,
 						22.0
 					],
@@ -4235,7 +4235,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						630.0,
-						942.0,
+						988.0,
 						60.0,
 						22.0
 					],
@@ -4253,7 +4253,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						630.0,
-						972.0,
+						1018.0,
 						70.0,
 						22.0
 					],
@@ -4269,7 +4269,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						540.0,
-						942.0,
+						988.0,
 						60.0,
 						22.0
 					],
@@ -4288,7 +4288,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						540.0,
-						972.0,
+						1018.0,
 						60.0,
 						22.0
 					],
@@ -4307,7 +4307,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						490.0,
-						1002.0,
+						1048.0,
 						120.0,
 						22.0
 					],
@@ -4325,7 +4325,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						1002.0,
+						1048.0,
 						120.0,
 						22.0
 					],
@@ -4354,7 +4354,7 @@
 					],
 					"patching_rect": [
 						30.0,
-						1322.0,
+						1368.0,
 						60.0,
 						14.0
 					],
@@ -4385,14 +4385,14 @@
 					],
 					"patching_rect": [
 						100.0,
-						1322.0,
+						1368.0,
 						60.0,
 						14.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						97.0,
+						110.0,
 						60.0,
 						13.0
 					],
@@ -4407,7 +4407,7 @@
 					"numoutlets": 0,
 					"fontname": "Ableton Sans Light",
 					"fontsize": 8.5,
-					"text": "MARKS",
+					"text": "INK",
 					"textcolor": [
 						0.55,
 						0.55,
@@ -4416,14 +4416,14 @@
 					],
 					"patching_rect": [
 						170.0,
-						1322.0,
+						1368.0,
 						60.0,
 						14.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						144.0,
+						169.0,
 						60.0,
 						13.0
 					],
@@ -4438,7 +4438,7 @@
 					"numoutlets": 0,
 					"fontname": "Ableton Sans Light",
 					"fontsize": 8.5,
-					"text": "SETTLING",
+					"text": "TONE RANGE",
 					"textcolor": [
 						0.55,
 						0.55,
@@ -4447,15 +4447,15 @@
 					],
 					"patching_rect": [
 						240.0,
-						1322.0,
-						70.0,
+						1368.0,
+						80.0,
 						14.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
-						191.0,
-						70.0,
+						228.0,
+						80.0,
 						13.0
 					],
 					"varname": "cap_3"
@@ -4469,7 +4469,7 @@
 					"numoutlets": 0,
 					"fontname": "Ableton Sans Light",
 					"fontsize": 8.5,
-					"text": "TONE RANGE",
+					"text": "FLOW",
 					"textcolor": [
 						0.55,
 						0.55,
@@ -4478,18 +4478,242 @@
 					],
 					"patching_rect": [
 						310.0,
-						1322.0,
-						80.0,
+						1368.0,
+						60.0,
 						14.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						78.0,
-						191.0,
-						80.0,
+						115.0,
+						228.0,
+						60.0,
 						13.0
 					],
 					"varname": "cap_4"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"pitch",
+						"line_pitch",
+						0.006,
+						0.05,
+						3.5,
+						0.0,
+						"stroke_len",
+						"dash_length",
+						0.0,
+						3.0,
+						40.5,
+						0.0,
+						"line_angle",
+						"hatch_angle",
+						-180.0,
+						180.0,
+						77.5,
+						0.0,
+						"order",
+						"agreement",
+						0.0,
+						1.0,
+						114.5,
+						0.0,
+						"lattice",
+						"lines_to_dots",
+						0.0,
+						1.0,
+						151.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						410.0,
+						1368.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						95.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"areas",
+						"steps",
+						2.0,
+						8.0,
+						7.0,
+						0.0,
+						"soften",
+						"soft_edge",
+						0.002,
+						0.03,
+						44.0,
+						0.0,
+						"angle_spread",
+						"spread",
+						0.0,
+						1.0,
+						81.0,
+						0.0,
+						"bend",
+						"bend",
+						0.0,
+						2.0,
+						118.0,
+						0.0,
+						"outline",
+						"outline",
+						0.0,
+						1.0,
+						155.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						410.0,
+						1388.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						137.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-2",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"marks",
+						"mark_mix",
+						0.0,
+						1.0,
+						7.0,
+						0.0,
+						"swell",
+						"swell",
+						0.5,
+						3.0,
+						44.0,
+						0.0,
+						"hairline",
+						"thickness",
+						0.0,
+						0.3,
+						81.0,
+						0.0,
+						"spacing",
+						"spacing_follow",
+						0.0,
+						1.0,
+						118.0,
+						0.0,
+						"cross_hatch",
+						"cross",
+						0.0,
+						1.0,
+						155.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_2",
+					"patching_rect": [
+						410.0,
+						1408.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						196.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-3",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"tone_lo",
+						"range_lo",
+						0.0,
+						1.0,
+						7.0,
+						0.0,
+						"tone_hi",
+						"range_hi",
+						0.0,
+						1.0,
+						44.0,
+						0.0,
+						"tone_falloff",
+						"soft_range",
+						0.0,
+						1.0,
+						81.0,
+						0.0,
+						"field_amt",
+						"push_arrows",
+						0.0,
+						1.0,
+						118.0,
+						0.0,
+						"drift",
+						"shift",
+						0.0,
+						1.0,
+						155.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_3",
+					"patching_rect": [
+						410.0,
+						1428.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						255.0,
+						190.0,
+						12.0
+					]
 				}
 			}
 		],
@@ -5089,7 +5313,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-5",
 						0
 					]
 				}
@@ -5125,7 +5349,7 @@
 						0
 					],
 					"destination": [
-						"obj-86",
+						"obj-5",
 						0
 					]
 				}
@@ -5449,7 +5673,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-86",
 						0
 					]
 				}
@@ -5485,7 +5709,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-89",
 						0
 					]
 				}
@@ -5521,7 +5745,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-89",
 						0
 					]
 				}
@@ -5629,7 +5853,7 @@
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-86",
 						0
 					]
 				}
@@ -5769,7 +5993,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-35",
+						"obj-32",
 						0
 					],
 					"destination": [
@@ -5782,6 +6006,54 @@
 				"patchline": {
 					"source": [
 						"obj-704",
+						0
+					],
+					"destination": [
+						"obj-88",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-705",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-705",
+						0
+					],
+					"destination": [
+						"obj-89",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-706",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-706",
 						0
 					],
 					"destination": [
@@ -5797,7 +6069,7 @@
 						0
 					],
 					"destination": [
-						"obj-705",
+						"obj-707",
 						0
 					]
 				}
@@ -5805,7 +6077,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-705",
+						"obj-707",
 						0
 					],
 					"destination": [
@@ -5821,7 +6093,7 @@
 						0
 					],
 					"destination": [
-						"obj-706",
+						"obj-708",
 						0
 					]
 				}
@@ -5829,7 +6101,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-706",
+						"obj-708",
 						0
 					],
 					"destination": [
@@ -5845,7 +6117,7 @@
 						0
 					],
 					"destination": [
-						"obj-707",
+						"obj-709",
 						0
 					]
 				}
@@ -5853,59 +6125,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-707",
+						"obj-709",
 						0
 					],
 					"destination": [
 						"obj-83",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-708",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-708",
-						0
-					],
-					"destination": [
-						"obj-88",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-709",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-709",
-						0
-					],
-					"destination": [
-						"obj-89",
 						0
 					]
 				}
@@ -6156,13 +6380,13 @@
 				0
 			],
 			"obj-29": [
-				"spacing",
-				"spacing",
+				"order",
+				"order",
 				0
 			],
 			"obj-32": [
-				"bend",
-				"bend",
+				"lattice",
+				"lattice",
 				0
 			],
 			"obj-35": [
@@ -6181,8 +6405,8 @@
 				0
 			],
 			"obj-44": [
-				"field_amt",
-				"field_amt",
+				"bend",
+				"bend",
 				0
 			],
 			"obj-47": [
@@ -6206,38 +6430,38 @@
 				0
 			],
 			"obj-59": [
-				"cross_hatch",
-				"cross_hatch",
+				"spacing",
+				"spacing",
 				0
 			],
 			"obj-62": [
-				"lattice",
-				"lattice",
+				"cross_hatch",
+				"cross_hatch",
 				0
 			],
 			"obj-65": [
-				"order",
-				"order",
+				"tone_lo",
+				"tone_lo",
 				0
 			],
 			"obj-68": [
-				"drift",
-				"drift",
+				"tone_hi",
+				"tone_hi",
 				0
 			],
 			"obj-71": [
-				"tone_lo",
-				"tone_lo",
+				"tone_falloff",
+				"tone_falloff",
 				0
 			],
 			"obj-74": [
-				"tone_hi",
-				"tone_hi",
+				"field_amt",
+				"field_amt",
 				0
 			],
 			"obj-77": [
-				"tone_falloff",
-				"tone_falloff",
+				"drift",
+				"drift",
 				0
 			],
 			"parameterbanks": {

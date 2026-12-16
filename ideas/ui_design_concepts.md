@@ -1,6 +1,6 @@
 # UI and design concepts for f_ panels (toward a design skill)
 
-## Status: OPEN for discussion, started 2026-11-01. Nothing here is decided, except the widget-role rules in "Rules Matt has confirmed" (2026-11-22).
+## Status: OPEN for discussion, started 2026-11-01. Nothing here is decided, except the widget-role rules in "Rules Matt has confirmed" (2026-11-22) and the points marked agreed under "Panel visuals" (2026-12-16).
 
 **Aim (Matt, 2026-11-01):** talk through UI and design concepts until we can write a skill that describes the best
 set of design concepts for us, so a panel (a new module, or a rework like `f_weave`) comes out clear without
@@ -103,6 +103,30 @@ From the primary / secondary spike (`.specify/ui_primary_params/`, its spec has 
 
 **Evidence, stated plainly:** Matt looked at role-based layouts of 8 untouched modules in Max (`f_vf_advect`, `f_vf_glow`, `f_stipple`, `f_quasi`, `f_vf_seeds`, `f_vf_vortex`, `f_tf_hatch`, `f_vf_ch`; built by Claude from its own offline reading of each module's hints and docs, scratch only) and said they all look great. The independent checks the spike specified (Matt's blind marks, the NumPy sweeps) were not run, so the claim that params split into stable primaries is accepted on the look, not measured. Known gaps: the top row looks sparse when a module has one or two primaries (`f_vf_glow` has one dial); a primary `gain` becomes a number box by rule 2; the per-plate angles in `f_halftone` (circular but secondary) are the case where rules 1 and 2 disagree. `f_quasi`'s cyclic `zoom` and `drift` might count as circular; left to Matt. Tension with the 2026-11-18 Live-style finding (`ideas/m4l_ui_design.md`, number boxes where the value must be readable) is handled by "exception is fine".
 
+## Panel visuals: a layout language (2026-12-16)
+
+From the mockup session of 2026-12-16 (`scratch/mockups/param_visuals*.html`, local only; drawn from each control's hover text, nothing built or seen in Max).
+
+**Matt agreed:**
+
+- A panel visual explains what a control does, or how controls relate. It does not preview the effect; a preview window on any outlet already does that.
+- A control ridden in performance keeps its dial, with a small glyph below it if the name does not say what it does.
+- Other controls that need explaining get a glyph plus a number box. This fits "widget roles" rule 1.
+- This is becoming a layout language, and a module may be re-laid out to suit legibility where that seems right. That loosens "widget roles" rule 4 (leave modules with real layout work alone) for this purpose.
+
+**Proposed by Claude, not yet confirmed:**
+
+- Label first: if a clearer name or hover text is enough, add no glyph.
+- The glyph sits above its number box, always in that order.
+- A glyph reads at a glance even at zero or minimum.
+- Larger drawings are for relationships between controls, and they collapse.
+- Group controls by what you are doing, with headings, and let the grid follow the groups.
+- One `jsui` strip per glyph row, clear of the controls so the glyph can be a drag handle, redrawn only on a visible change and capped near 20 Hz. Built in `f_engrave` (`package/javascript/f_dial_glyphs.js`); no frame-rate drop seen by eye (Matt, 2026-12-16), not measured.
+
+**`f_engrave` (Matt, 2026-12-16):** the ridden controls, so the dials, are Pitch, Length, Angle, Order and Lattice. Mockup of the re-layout: `scratch/mockups/param_visuals_6.html` (local only; Matt confirmed the five dials, not the rest of the arrangement).
+
+**Open:** which controls are ridden in the other modules. That is Matt's call.
+
 ## Constraints any concept has to live inside
 
 - Generated modules lose hand-tweaks on regeneration; hand layout belongs in `overrides` (`build/capture.py` can write
@@ -142,3 +166,7 @@ From the primary / secondary spike (`.specify/ui_primary_params/`, its spec has 
 `G-ui-density` (`.specify/gates.md`), `ideas/mod_depth_ui_density.md`, `ideas/f_util_compound_dial.md`,
 `.specify/f_weave/tasks.md` T064 (the weave panel is the first test case), `skills/vsynth-bpatcher/SKILL.md` "UI
 Styling". The scratch panel is `scratch/experiments/f_weave_character/` (local only).
+
+## Sources
+
+- Polarizer Waveform Generator panel, Shape and Morph dial glyphs (Kevin Kripper, Vsynth), screenshot sent by Matt, seen 2026-12-16. License: not checked. Took: idea.

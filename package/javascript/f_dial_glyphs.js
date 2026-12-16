@@ -1,0 +1,203 @@
+// f_dial_glyphs.js -- a strip jsui drawing a small glyph beside each control of one panel row; a glyph is also a drag handle.
+// A Task polls each control by scripting name, so a drag, a message, a preset or a pattr recall
+// all show, with no patch cords. Redraws only when a value changed, at most every POLL_MS.
+// Drag a glyph up or down to change its control (Shift = fine). The value is sent to the control as a float message, so the
+// control does what it does for any message. Keep the strip clear of the controls, or it takes their clicks.
+//
+// jsarguments after the file name, six per glyph: <control varname> <glyph> <lo> <hi> <x> <y>
+//   x y   top left of the 28 x 12 glyph, in this box's own pixels
+// Glyphs are symbols of what a control does, not renders of the output.
+// Idea: the Shape and Morph dial glyphs on Vsynth's Polarizer waveform generator (Kevin Kripper).
+autowatch = 1;
+inlets = 1;
+outlets = 0;
+mgraphics.init();
+mgraphics.relative_coords = 0;
+mgraphics.autofill = 0;
+
+var POLL_MS = 50, W = 28, H = 12, TAU = 2 * Math.PI;
+var items = [], vals = {}, ox = 0, oy = 0, k = 1;
+var g = mgraphics;
+
+(function () {
+    for (var i = 1; i + 5 < jsarguments.length; i += 6) {
+        items.push({ name: String(jsarguments[i]), type: String(jsarguments[i + 1]), lo: +jsarguments[i + 2],
+                     hi: +jsarguments[i + 3], x: +jsarguments[i + 4], y: +jsarguments[i + 5] });
+    }
+})();
+
+function poll() {
+    var changed = false, i, it, o, v;
+    for (i = 0; i < items.length; i++) {
+        it = items[i];
+        o = this.patcher.getnamed(it.name);
+        if (!o) continue;
+        v = o.getvalueof();
+        if (v instanceof Array) v = v[0];
+        if (vals[it.name] !== v) { vals[it.name] = v; changed = true; }
+    }
+    if (changed) mgraphics.redraw();
+}
+var task = new Task(poll, this);
+task.interval = POLL_MS;
+task.repeat();
+
+function freebang() { task.cancel(); }
+function notifydeleted() { task.cancel(); }
+
+// ---- dragging: up raises, DRAG_PX covers the whole range ----
+var DRAG_PX = 150, FINE = 8, held = null, lastY = 0, pos = 0;
+function onclick(x, y, but, cmd, shift) {
+    var i, it;
+    held = null;
+    for (i = 0; i < items.length; i++) {
+        it = items[i];
+        if (x >= it.x - 3 && x <= it.x + W + 3 && vals[it.name] !== undefined) { held = it; break; }
+    }
+    if (!held) return;
+    lastY = y;
+    pos = clamp((vals[held.name] - held.lo) / (held.hi - held.lo), 0, 1);
+}
+function ondrag(x, y, but, cmd, shift) {
+    var o, v;
+    if (!held) return;
+    pos = clamp(pos + (lastY - y) / (DRAG_PX * (shift ? FINE : 1)), 0, 1);     // unrounded, so a stepped control still moves
+    lastY = y;
+    o = this.patcher.getnamed(held.name);
+    if (o) {
+        v = held.lo + pos * (held.hi - held.lo);
+        o.message("float", v);
+        poll.call(this);
+    }
+    if (!but) held = null;
+}
+onclick.local = 1;
+ondrag.local = 1;
+
+// ---- drawing primitives, all in the glyph's own 28 x 12 space ----
+function ink(a) { g.set_source_rgba(0.95, 0.65, 0.30, a === undefined ? 1 : a); }
+function grey(q) { g.set_source_rgba(q, q, q, 1); }
+function seg(x0, y0, x1, y1, w) { g.set_line_width((w || 1) * k); g.move_to(ox + x0 * k, oy + y0 * k); g.line_to(ox + x1 * k, oy + y1 * k); g.stroke(); }
+function rect(x, y, w, h) { g.rectangle(ox + x * k, oy + y * k, w * k, h * k); g.fill(); }
+function dot(x, y, r) { g.arc(ox + x * k, oy + y * k, r * k, 0, TAU); g.fill(); }
+function ring(x, y, r, w) { g.set_line_width(w * k); g.arc(ox + x * k, oy + y * k, r * k, 0, TAU); g.stroke(); }
+function curve(fn, w) {
+    g.set_line_width((w || 1.1) * k);
+    g.move_to(ox, oy + fn(0) * k);
+    for (var x = 1; x <= W; x++) g.line_to(ox + x * k, oy + fn(x) * k);
+    g.stroke();
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function hatch(ang, gap, w) {                                       // parallel lines, clipped to the glyph box
+    var dx = Math.cos(ang), dy = Math.sin(ang), i, t0, t1;
+    function cut(p, d, lo, hi) {
+        if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) t1 = t0 - 1; return; }
+        var a = (lo - p) / d, b = (hi - p) / d;
+        t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+    }
+    for (i = -15; i <= 15; i++) {
+        var px = W / 2 - dy * i * gap, py = H / 2 + dx * i * gap;
+        t0 = -40; t1 = 40;
+        cut(px, dx, 0, W); cut(py, dy, 0, H);
+        if (t1 > t0) seg(px + dx * t0, py + dy * t0, px + dx * t1, py + dy * t1, w || 1);
+    }
+}
+function edge(soft, y, h) {                                         // a step from off to on, blurred by soft 0..1
+    for (var x = 0; x < W; x++) { var a = clamp(0.5 + (x - 14) / (1 + soft * 24), 0, 1); if (a > 0) { ink(a); rect(x, y, 1, h); } }
+}
+function byName(n) { for (var i = 0; i < items.length; i++) if (items[i].name === n) return vals[n]; return undefined; }
+function toneRange(mark) {
+    var a = byName("tone_lo"), b = byName("tone_hi"), lo, hi, x, t;
+    if (a === undefined) a = 0;
+    if (b === undefined) b = 1;
+    lo = Math.min(a, b); hi = Math.max(a, b);
+    for (x = 0; x < W; x++) { t = x / (W - 1); if (t >= lo && t <= hi) ink(); else grey(t / 3); rect(x, 3, 1, 6); }
+    grey(1); seg(mark * (W - 1), 0, mark * (W - 1), H, 1);
+}
+
+// name -> draw(value, position of the value in its range 0..1)
+var GLYPHS = {
+    line_pitch: function (v, n) { hatch(0, 2.2 + n * 7); },
+    dash_length: function (v, n) {
+        var l = n > 0.995 ? 40 : 2 + v * 7, y, x;
+        for (y = 3; y <= 9; y += 6) for (x = y - 3; x < W; x += l + 3) seg(x, y, Math.min(W, x + l), y, 1.6);
+    },
+    hatch_angle: function (v) { hatch(v * Math.PI / 180, 3.5); },
+    agreement: function (v, n) {
+        for (var i = 0; i < 12; i++) {
+            var x = (i % 4) * 7 + 3.5, y = Math.floor(i / 4) * 4 + 2, a = (1 - n) * Math.sin(i * 12.9) * 3;
+            seg(x - 3 * Math.cos(a), y - 3 * Math.sin(a), x + 3 * Math.cos(a), y + 3 * Math.sin(a), 1.1);
+        }
+    },
+    lines_to_dots: function (v, n) {
+        var y, x, l = 6 * (1 - n);
+        for (y = 3; y <= 9; y += 6) for (x = 3; x < W; x += 6) {
+            if (l > 0.3) seg(x - l / 2, y, x + l / 2, y, 1.5);
+            if (n > 0.05) dot(x, y, n * 1.8);
+        }
+    },
+    steps: function (v) {
+        var m = Math.max(2, Math.round(v)), i, q;
+        for (i = 0; i < m; i++) { q = 1 - i * 0.8 / (m - 1); g.set_source_rgba(0.95 * q, 0.65 * q, 0.30 * q, 1); rect(i * W / m, 1, W / m - 0.5, 10); }
+    },
+    soft_edge: function (v, n) { edge(n, 1, 10); },
+    spread: function (v, n) {
+        for (var i = -2; i <= 2; i++) {
+            var a = i * n * 0.55 - Math.PI / 2, x = 14 + i * 2 * (1 - n);
+            seg(x, 11, x + 10 * Math.cos(a), 11 + 10 * Math.sin(a));
+        }
+    },
+    bend: function (v) {
+        [2.5, 6, 9.5].forEach(function (y) { curve(function (x) { var t = (x - 14) / 14; return clamp(y + v * 2.2 * (1 - t * t) - v * 1.1, 0.5, 11.5); }); });
+    },
+    outline: function (v, n) { ink(0.15 + 0.85 * n); ring(14, 6, 4.5, 0.6 + n * 1.4); },
+    mark_mix: function (v, n) {                                     // 0 = one kind of mark, 1 = dots, dashes and lines
+        var x = 2, i, len;
+        for (i = 0; i < 4; i++) {
+            len = 4 + n * ([0.2, 2, 5, 7][i] - 4);
+            if (len < 1) dot(x + 1, 6, 1.1); else seg(x, 6, x + len, 6, 2);
+            x += len + 3;
+        }
+    },
+    swell: function (v) {
+        var x, t;
+        for (x = 0; x < W; x++) { t = 0.4 + 4.6 * Math.pow(x / (W - 1), v); rect(x, 6 - t, 1.05, 2 * t); }
+    },
+    thickness: function (v, n) { seg(2, 6, 26, 6, 0.4 + n * 4.5); },
+    spacing_follow: function (v, n) {                               // 0 = even, 1 = tight at one end, wide at the other
+        var y = 1, i = 0;
+        while (y < 12) { seg(0, y, W, y, 1); y += 3 + n * (1.4 + i * 1.2 - 3); i++; }
+    },
+    cross: function (v, n) { ink(); hatch(0.7, 4); if (n > 0.01) { ink(n); hatch(-0.7, 4); } },
+    range_lo: function (v) { toneRange(v); },
+    range_hi: function (v) { toneRange(v); },
+    soft_range: function (v, n) { edge(n, 3, 6); },
+    push_arrows: function (v, n) {
+        var i, x, a = -n * 0.9, x1, y1;
+        for (i = 0; i < 3; i++) {
+            x = 3 + i * 9; x1 = x + 6 * Math.cos(a); y1 = 9 + 6 * Math.sin(a);
+            seg(x, 9, x1, y1, 1.2);
+            seg(x1, y1, x1 - 2.8 * Math.cos(a - 0.55), y1 - 2.8 * Math.sin(a - 0.55), 1.2);
+            seg(x1, y1, x1 - 2.8 * Math.cos(a + 0.55), y1 - 2.8 * Math.sin(a + 0.55), 1.2);
+        }
+    },
+    shift: function (v, n) {
+        for (var i = 0; i < 3; i++) { var y = 1 + (i * 4 + n * 4) % 12; seg(0, y, W, y); }
+        ink(0.35); seg(0, 1, W, 1);
+    }
+};
+
+function paint() {
+    var w = box.rect[2] - box.rect[0], sz = null, i, it, v, n;
+    try { sz = mgraphics.size; } catch (e) { sz = null; }
+    if (sz && sz.length >= 2 && sz[0] > 0) w = Math.min(w, sz[0]);
+    for (i = 0; i < items.length; i++) {
+        it = items[i];
+        v = vals[it.name];
+        if (v === undefined || !GLYPHS[it.type]) continue;
+        k = 1; ox = it.x; oy = it.y;
+        n = clamp((v - it.lo) / (it.hi - it.lo), 0, 1);
+        ink();
+        GLYPHS[it.type](v, n);
+    }
+}

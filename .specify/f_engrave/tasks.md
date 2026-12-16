@@ -55,6 +55,16 @@ Shape (inferred until built): an **align** stage on a small phase grid (one texe
 - [x] T044 `bench_engrave.py` and `bench_engrave_module.py`, including a temporal case (`bench-test-authoring` skill). Run only with Matt's go, `-q`. Record cost (NF-001).
 - [ ] T045 [US5] Fallback direction and `coh_floor`; [US6] `softness`, `min_width`; width by tone read at the line (T006).
 
+## Phase: panel glyphs and re-layout (2026-12-16)
+
+Rules: `ideas/ui_design_concepts.md`, "Panel visuals". Mockup: `scratch/mockups/param_visuals_6.html` (local only).
+
+- [x] T070 `package/javascript/f_dial_glyphs.js`: one shared `jsui` for a panel's glyphs, polling the controls by scripting name, so messages, presets and drags all show. Reusable by later modules.
+- [x] T071 `src/f_engrave/definition.py`: dials Pitch, Length, Angle, Order, Lattice (Matt's five); the rest glyph above number box, grouped AREAS / INK / TONE RANGE + FLOW; panel 190 x 289. Rebuild; regenerate the size table; resize the helpfile bpatcher; update the reference doc.
+- [x] T072 Live (Matt): glyphs draw, background shows through, legible at actual size, follow a drag, a message and a preset recall.
+- [x] T073 Live: redraw cost with a control under fast messages (not measured).
+- [x] T074 Glyphs as drag handles (Matt, 2026-12-16): one strip `jsui` per row, so none covers a control. Live: drag each way, Shift, and the dials and number boxes still take their own clicks.
+
 ## Dependencies and order
 
 T007 to T009 (fields and metrics) block all candidate tasks; T010 to T014 are parallel (separate files); T015 follows all of them; the decision gate T030 blocks Phases 1 to 3. T031 to T033 are decided from the report.
@@ -98,3 +108,6 @@ T007 to T009 (fields and metrics) block all candidate tasks; T010 to T014 are pa
 - 2026-12-09 (offline, Claude; Matt asked for it): preflight 2a review: reviewed offline by Claude (fresh context, Sonnet subagent), 2026-12-09: R1 pass, R2 pass, R3 fail, R4 pass, R5 fail; report was returned in the session, not saved to a file; advisory, Matt decides. R5 (the doc's status line and Not-verified bullet were stale against T044 12/12, 20/20 and the measured cost) and the stale tasks.md and spec headers were checked against the sources and fixed in the same change. R3's remaining part, the README caveat "⚠ Unverified." (the helpfile digest has none), is Matt's call and is unchanged. Minor reviewer notes not acted on: the helpfile does not say when to use f_engrave rather than f_halftone or f_tf_hatch, and is silent that outlets 2 and 3 are periodic. Not covered: Max behavior and the patcher; 2b (Matt's helpfile look) is still owed.
 - 2026-12-09 (live, Matt): helpfile look passes (preflight 2b); menu placement: ∇ Effects. (offline, Claude): added to `src/f_modules/menu.py` (`("Engrave", "engrave", V)`) and moved its README row from Color / Tone to ∇ Effects; `generate_menu.py` and `generate_launch.py` run; preflight f_engrave 9 ok, 0 RED, 0 exempt (the `G-menu` exemption removed); test_generate_menu 15/15 (was 11/15 for this reason), test_launch 10/10, test_preflight 8/8.
 - 2026-12-09 (Matt): skip the stacked-module cost measurement. Not measured; each stacked module runs the whole chain again (inferred from the per-stage costs above).
+- 2026-12-16 (offline, Claude; Matt: "Yes, build it"): T070, T071 done. Drift check reproduces exactly; helpfile fit passes both ways; the glyph script ran outside Max against a stub at defaults, minimums and maximums. `tests/contracts/test_module_contracts.py` lists nothing for f_engrave; it fails on f_a_decorrelate, f_a_purr, f_util_vary_row and f_wavetable, not touched here (`tests/logs/20261216-090943-offline.log`). **Never loaded in Max.**
+- 2026-12-16 (live, Matt): "it's working great -- 1-4 pass": glyphs draw over the panel, legible, follow drag, message and preset, no frame-rate drop seen under fast messages (T072, T073; by eye, not measured).
+- 2026-12-16 (live, Matt): "those all pass": glyphs drag their controls, dials and number boxes still respond, drag speed and grab height fine (T074).
