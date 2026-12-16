@@ -18,6 +18,10 @@ not decided on any of it; he plans follow-up questions._
 Companion notes: [f_cgl.md](f_cgl.md) (the first candidate, with follow-up threads) and
 `docs/f-reference/pattern_formation_orientation.md` (the field and its vocabulary).
 
+## Per-idea notes
+
+_Added 2026-12-15._ Each candidate below now links to its own note, so it shows on the idea map. This note stays the survey: the framing, the practical filter, the jit.fx and Vsynth checks, and the comparison across families. The per-idea notes hold only the survey's entry for that phenomenon plus a place to grow.
+
 ## What Matt asked for
 
 Generators that make non-repeating shapes, textures or patterns that are not a
@@ -51,15 +55,15 @@ glow, streak, routing) decide how it is shaped.
 
 - **Complex Ginzburg–Landau.** Captured in full in [f_cgl.md](f_cgl.md).
 - **Excitable media (Barkley, FitzHugh–Nagumo).** Rotating, breaking, re-forming spirals;
-  local stencil; dies out unless kicked.
+  local stencil; dies out unless kicked. See [f_excitable.md](f_excitable.md) and [excitable_motion.md](excitable_motion.md).
 - **Gray–Scott reaction–diffusion.** Spots, worms, mitosis; many regimes settle, so dials
-  need curating; the most familiar look.
+  need curating; the most familiar look. Built as `f_gs`: [f_gs.md](f_gs.md).
 - **Swift–Hohenberg.** Labyrinths, stripes, hexagons; mostly settles; the page-checked
-  relation is that it yields Ginzburg–Landau near onset.
+  relation is that it yields Ginzburg–Landau near onset. See [f_swift.md](f_swift.md).
 - **Cyclic cellular automata (rock-paper-scissors).** Spirals that never freeze; belongs
   as a rule in [f_ca.md](f_ca.md).
 - **Nonlinear wave modes (sine-Gordon solitons, Gross–Pitaevskii vortices).** Modes of
-  `f_wave_field`, not modules. The Wikipedia GL page lists Gross–Pitaevskii only as "See
+  `f_wave_field`, not modules ([f_wave_field.md](f_wave_field.md)). The Wikipedia GL page lists Gross–Pitaevskii only as "See
   also", so no relation to GL is established here.
 
 ### Waves and interference
@@ -67,28 +71,28 @@ glow, streak, routing) decide how it is shaped.
 - **Faraday waves.** A vibrating surface forms squares, hexagons and sometimes
   quasi-crystalline standing patterns, driven at audio rate. Ties `f_chladni` to the audio
   side. (Overlap: `f_chladni` is a fixed modal figure; `f_wave_field` is linear and
-  force-driven.)
+  force-driven.) See [faraday_waves.md](faraday_waves.md).
 - **Speckle.** Coherent-light interference; a non-repeating texture with its own
-  statistics, a more physical alternative to noise.
-- **Moiré and Talbot carpets.** Emergent patterns from overlapping gratings or diffraction.
+  statistics, a more physical alternative to noise. A mode of [propagate.md](propagate.md).
+- **Moiré and Talbot carpets.** Emergent patterns from overlapping gratings or diffraction. See [moire_gratings.md](moire_gratings.md).
 - **Quantum wavepackets and quantum-billiard scars.** Would reuse the spectral solver
-  machinery.
+  machinery. See [quantum_wavepackets.md](quantum_wavepackets.md).
 
 ### Fluids and thin layers
 
 - **Thin-film interference (soap-bubble iridescence).** Thickness drains and flows; color
-  follows. A flow field driving an optical effect.
+  follows. A flow field driving an optical effect. See [thin_film.md](thin_film.md).
 - **Convection and interfacial instabilities.** Rayleigh–Bénard cells, Rayleigh–Taylor,
-  Kelvin–Helmholtz; marbling and ink in water (mostly advection).
-- **Ferrofluid spikes** (Rosensweig instability).
+  Kelvin–Helmholtz; marbling and ink in water (mostly advection). See [convection_instabilities.md](convection_instabilities.md).
+- **Ferrofluid spikes** (Rosensweig instability). See [ferrofluid_spikes.md](ferrofluid_spikes.md).
 
 ### Growth and aggregation
 
 - **Dendrites and fractal growth.** Snowflakes (the Reiter model is a cellular
   automaton), diffusion-limited aggregation, viscous fingering, dielectric breakdown
-  (lightning), frost.
+  (lightning), frost. See [dendrites_fractal_growth.md](dendrites_fractal_growth.md) and [frost.md](frost.md).
 - **Cracks and craquelure, mineral dendrites.** Network shapes that `f_ca`'s river rule
-  only partly covers.
+  only partly covers. See [cracks_craquelure.md](cracks_craquelure.md).
 
 ### Order, defects and coarsening
 
@@ -97,37 +101,37 @@ glow, streak, routing) decide how it is shaped.
   orientation (cos 2θ, sin 2θ) per the inventory, which is how a nematic order parameter
   is represented, so an existing type could carry the state. **Inferred from the
   inventory description; not checked against the code or the type doc.** The most
-  f_-specific idea here.
+  f_-specific idea here. Built as `f_nematic`: [f_nematic.md](f_nematic.md).
 - **Soap-foam and grain-boundary coarsening (Potts model), spinodal decomposition.**
-  `f_vf_ch` covers part of the latter.
+  `f_vf_ch` covers part of the latter. See [foam_coarsening.md](foam_coarsening.md).
 
 ### Criticality and discrete systems
 
 - **Sandpiles and self-organized criticality.** Event-like, scale-free avalanches rather
-  than flow.
+  than flow. See [sandpile.md](sandpile.md).
 - **Coupled map lattices.** Chaotic maps (such as the logistic map) coupled across a grid;
   defect chaos and spatiotemporal intermittency. One cheap pass per frame, a different feel
-  from PDEs.
+  from PDEs. See [coupled_map_lattices.md](coupled_map_lattices.md); related: [pendulum_field.md](pendulum_field.md).
 - **Escape-time fractals animated (Julia, Newton).** `ideas/f_apollonian.md` already exists
-  nearby.
+  nearby. See [escape_time_animated.md](escape_time_animated.md).
 - **Strange-attractor density plots (Clifford, de Jong).** Nonrepeating shapes by
-  accumulation, not a field.
+  accumulation, not a field. See [strange_attractor_density.md](strange_attractor_density.md).
 
 ### Biology and morphogenesis
 
 - **Turing patterns on growing domains, phyllotaxis, venation networks, animal coat
-  patterns.** Phyllotaxis (Fibonacci spirals) is deterministic and nonrepeating.
-- **Agent systems (Physarum, boids, ant trails).** The scatter problem above.
-- **Lenia.** Probably not: creatures tend to die out or stay isolated (unverified).
+  patterns.** Phyllotaxis (Fibonacci spirals) is deterministic and nonrepeating. See [morphogenesis_growth.md](morphogenesis_growth.md) and [f_turing.md](f_turing.md).
+- **Agent systems (Physarum, boids, ant trails).** The scatter problem above. See [physarum.md](physarum.md) and [agent_systems.md](agent_systems.md).
+- **Lenia.** Probably not: creatures tend to die out or stay isolated (unverified). See [lenia.md](lenia.md).
 
 ### Nearer the analog end
 
 - **Chaotic circuits (Chua's double scroll, Lorenz, Duffing) as modulation sources.**
   Analog circuits that are chaotic: a bridge between the two ends. The ceyron notes called
-  Lorenz a stretch because it is not a field.
-- **Beats, heterodyne and aliasing** as phenomena in their own right.
+  Lorenz a stretch because it is not a field. See [chaotic_circuits.md](chaotic_circuits.md); related: [pendulum_lfo.md](pendulum_lfo.md).
+- **Beats, heterodyne and aliasing** as phenomena in their own right. See [beat_heterodyne.md](beat_heterodyne.md).
 - **Chemical banding.** Liesegang rings (diffusion plus precipitation), cyanotype and
-  solarization-style development processes.
+  solarization-style development processes. See [developer_latent_image.md](developer_latent_image.md).
 
 ## Candidates Matt may want first (my read, not a decision)
 

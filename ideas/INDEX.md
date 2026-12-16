@@ -213,6 +213,21 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[thin_film.md](thin_film.md)** ⚪ — A draining soap film: thickness is advected, drains and evaporates, and color comes from interference thickness. Partly a chain (fluid advection plus a thickness-to-color map); the drain and burst dynamics are missing.
 - **[twin_run.md](twin_run.md)** ⚪ — Run two copies of a chaotic solver (f_ks) from a tiny perturbation and show where they diverge. Two instances and a difference blend get most of it; a perturb message is missing.
 - **[axis_placements.md](axis_placements.md)** 🔵 — Claude's inferred placement of 66 texture modules on axes 1 to 5, 7 and 9, with the empty cells and blind spots. Read by build/axis_coverage.py. Not tried in Max.
+- **[agent_systems.md](agent_systems.md)** ⚪ — Agent systems beyond Physarum: boids, ant trails. They need scatter, which the survey calls awkward for the pix chain; f_particles is the nearest existing piece.
+- **[chaotic_circuits.md](chaotic_circuits.md)** ⚪ — Chua's double scroll, Lorenz and Duffing as modulation sources, a bridge between analog video synthesis and dynamical systems. Not a field; the ceyron notes called Lorenz a stretch. Sibling of the pendulum LFO.
+- **[convection_instabilities.md](convection_instabilities.md)** ⚪ — Rayleigh-Benard cells, Rayleigh-Taylor and Kelvin-Helmholtz instabilities, marbling and ink in water. Mostly advection, so the fluid modules may already cover part. Concept.
+- **[coupled_map_lattices.md](coupled_map_lattices.md)** ⚪ — Chaotic maps (such as the logistic map) coupled across a grid: defect chaos and spatiotemporal intermittency, one cheap pass per frame. The pendulum field idea is a related lattice of oscillators.
+- **[cracks_craquelure.md](cracks_craquelure.md)** ⚪ — Crack networks, craquelure and mineral dendrites: network shapes that f_ca's river rule only partly covers. Concept.
+- **[dendrites_fractal_growth.md](dendrites_fractal_growth.md)** ⚪ — Snowflakes (Reiter model), diffusion-limited aggregation, viscous fingering, lightning-style breakdown. DLA needs scatter, which the survey calls awkward; the Reiter model is a cellular automaton. Frost has its own note.
+- **[escape_time_animated.md](escape_time_animated.md)** ⚪ — Animated Julia and Newton escape-time fractals; f_apollonian is the nearby existing idea. Concept.
+- **[faraday_waves.md](faraday_waves.md)** ⚪ — Standing-wave patterns (squares, hexagons, quasi-crystals) from a surface driven at audio rate; a bridge between f_chladni and the audio side. One of Matt's three first picks in the survey.
+- **[ferrofluid_spikes.md](ferrofluid_spikes.md)** ⚪ — Rosensweig instability: a magnetic field raises a regular lattice of spikes in a ferrofluid. Concept; the survey gives it a single line.
+- **[foam_coarsening.md](foam_coarsening.md)** ⚪ — Foam and grain-boundary coarsening (a Potts model) and spinodal decomposition; f_vf_ch covers part of the latter. Concept.
+- **[lenia.md](lenia.md)** ⚪ — Continuous cellular automaton with creature-like patterns. The survey's read is probably not, because creatures tend to die out or stay isolated (unverified). Kept as a record, not a lead.
+- **[moire_gratings.md](moire_gratings.md)** ⚪ — Patterns that emerge from overlapping gratings or from diffraction (Talbot carpets). Talbot self-images are a mode of the Propagate idea; re-capture moiré is a media-artifact item.
+- **[morphogenesis_growth.md](morphogenesis_growth.md)** ⚪ — Turing patterns on growing domains, phyllotaxis, venation networks and animal coat patterns. Phyllotaxis is deterministic and nonrepeating. f_turing is the static-domain note.
+- **[quantum_wavepackets.md](quantum_wavepackets.md)** ⚪ — Wavepacket spreading and quantum-billiard scars, reusing the spectral solver machinery of the existing PDE modules. Concept, from memory.
+- **[strange_attractor_density.md](strange_attractor_density.md)** ⚪ — Clifford and de Jong attractor density plots: nonrepeating shapes built by accumulation, not a field. The survey notes that f_caustic accumulates splats; whether that generalizes is unchecked.
 
 ## Build process, architecture & conventions
 
