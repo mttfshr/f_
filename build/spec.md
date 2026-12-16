@@ -137,6 +137,11 @@ patcher = {
 # "label": None on a control param: no label box is built for it (a shared or hand-made label is
 # carried by raw_boxes instead). A param with no "label" key still gets its default label.
 #
+# Top-level "glyph_strips": [{"y": float, "glyphs": [(control, glyph, x), ...]}] -- one f_dial_glyphs.js
+# jsui per panel row (ids obj-glyphs-N, varname glyphs_N): a small glyph beside each named control that is
+# also its drag handle. The range comes from the param; an unknown control raises. Glyph names are the keys
+# of GLYPHS in package/javascript/f_dial_glyphs.js. Added 2026-12-16.
+#
 # Top-level "pix_context": "arg" (default) or "drawto" -- how the jit.gl.pix object text names its
 # context: `jit.gl.pix vsynth @name X ...` or the older `jit.gl.pix @name X @drawto vsynth ...` that
 # the oldest modules ship with (f_channel_grader, f_hue_processor, f_luma_processor, f_tone_curve).

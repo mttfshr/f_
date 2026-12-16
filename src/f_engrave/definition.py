@@ -43,17 +43,14 @@ ROWS = [
 ]
 _ORDER = [n for _, names in ROWS for n in names]
 
-# control -> (glyph in f_dial_glyphs.js, the dial range it is drawn over)
+# control -> glyph in f_dial_glyphs.js (drawn over the param's own range)
 GLYPHS = {
-    "pitch": ("line_pitch", 0.006, 0.05), "stroke_len": ("dash_length", 0.0, 3.0),
-    "line_angle": ("hatch_angle", -180.0, 180.0), "order": ("agreement", 0.0, 1.0),
-    "lattice": ("lines_to_dots", 0.0, 1.0),
-    "areas": ("steps", 2.0, 8.0), "soften": ("soft_edge", 0.002, 0.03), "angle_spread": ("spread", 0.0, 1.0),
-    "bend": ("bend", 0.0, 2.0), "outline": ("outline", 0.0, 1.0),
-    "marks": ("mark_mix", 0.0, 1.0), "swell": ("swell", 0.5, 3.0), "hairline": ("thickness", 0.0, 0.3),
-    "spacing": ("spacing_follow", 0.0, 1.0), "cross_hatch": ("cross", 0.0, 1.0),
-    "tone_lo": ("range_lo", 0.0, 1.0), "tone_hi": ("range_hi", 0.0, 1.0), "tone_falloff": ("soft_range", 0.0, 1.0),
-    "field_amt": ("push_arrows", 0.0, 1.0), "drift": ("shift", 0.0, 1.0),
+    "pitch": "line_pitch", "stroke_len": "dash_length", "line_angle": "hatch_angle", "order": "agreement",
+    "lattice": "lines_to_dots",
+    "areas": "steps", "soften": "soft_edge", "angle_spread": "spread", "bend": "bend", "outline": "outline",
+    "marks": "mark_mix", "swell": "swell", "hairline": "thickness", "spacing": "spacing_follow", "cross_hatch": "cross",
+    "tone_lo": "range_lo", "tone_hi": "range_hi", "tone_falloff": "soft_range", "field_amt": "push_arrows",
+    "drift": "shift",
 }
 
 
@@ -89,20 +86,11 @@ def _caption(i, text, x, y, w):
                     "presentation_rect": [x, y, w, float(_CAPTION_H + 2)], "varname": "cap_%d" % i}}
 
 
-def _glyph_boxes():
-    """One strip per row, clear of the controls: the glyphs are drag handles, so a strip over a control would take its clicks."""
-    boxes = []
-    for r, (_, names) in enumerate(ROWS):
-        args = []
-        for c, n in enumerate(names):
-            x = 4.0 + c * 37.0 + (-0.5 if r == 0 else 3.0)     # centered under a 27 px dial / over a 34 px box
-            glyph, lo, hi = GLYPHS[n]
-            args += [n, glyph, lo, hi, x, 0.0]
-        boxes.append({"box": {"id": "obj-glyphs-%d" % r, "maxclass": "jsui", "filename": "f_dial_glyphs.js",
-                              "jsarguments": args, "numinlets": 1, "numoutlets": 0, "border": 0,
-                              "varname": "glyphs_%d" % r, "patching_rect": [400.0, 700.0 + r * 20.0, float(_PANEL_W), 12.0],
-                              "presentation": 1, "presentation_rect": [0.0, _ROW_GLYPH_Y[r], float(_PANEL_W), 12.0]}})
-    return boxes
+def _glyph_strips():
+    """One strip per row, centered under a 27 px dial (row 0) or over a 34 px box."""
+    return [{"y": _ROW_GLYPH_Y[r],
+             "glyphs": [(n, GLYPHS[n], 4.0 + c * 37.0 + (-0.5 if r == 0 else 3.0)) for c, n in enumerate(names)]}
+            for r, (_, names) in enumerate(ROWS)]
 
 
 _CAPTIONS = [_caption(0, "LINE", 4.0, _ROW_CAPTION_Y[0], 60.0),
@@ -230,6 +218,7 @@ patcher = {
         {"name": "height", "type": "internal"},
         {"name": "bypass", "type": "bypass"},
     ]),
-    "raw_boxes": _CAPTIONS + _glyph_boxes(),
+    "raw_boxes": _CAPTIONS,
+    "glyph_strips": _glyph_strips(),
     "overrides": _layout_overrides(),
 }

@@ -1745,6 +1745,30 @@ def build_render_dim(rd, chain_id_to_obj, primary_obj_id, params, pix_chain, pri
     return boxes, lines
 
 
+def glyph_strip_boxes(defn):
+    """"glyph_strips": one f_dial_glyphs.js jsui per panel row, a small glyph beside each control that is also its
+    drag handle.  Ranges come from the params.  Returns boxes in the raw_boxes shape (ids obj-glyphs-N):
+
+        "glyph_strips": [{"y": 95.0, "glyphs": [(control, glyph, x), ...]}, ...]
+
+    y is the strip's top in the panel, x the left edge of the 28 x 12 glyph.  Keep a strip clear of the controls,
+    or it takes their clicks."""
+    params = {p["name"]: p for p in defn["params"] if "min" in p}
+    width = float(defn["presentation_width"])
+    boxes = []
+    for r, strip in enumerate(defn["glyph_strips"]):
+        args = []
+        for name, glyph, x in strip["glyphs"]:
+            if name not in params:
+                raise ValueError(f"glyph_strips: {name!r} is not a param with a range")
+            args += [name, glyph, params[name]["min"], params[name]["max"], x, 0.0]
+        boxes.append({"box": {"id": "obj-glyphs-%d" % r, "maxclass": "jsui", "filename": "f_dial_glyphs.js",
+                              "jsarguments": args, "numinlets": 1, "numoutlets": 0, "border": 0,
+                              "varname": "glyphs_%d" % r, "patching_rect": [400.0, 700.0 + r * 20.0, width, 12.0],
+                              "presentation": 1, "presentation_rect": [0.0, strip["y"], width, 12.0]}})
+    return boxes
+
+
 def build(defn, debug=None, side_files=None):
     """Build a patcher dict from a definition. Pure: nothing is written to disk.
 
@@ -1756,6 +1780,8 @@ def build(defn, debug=None, side_files=None):
         side_files = {}
     if str(defn.get("archetype", "")).startswith("audio_"):
         return build_audio(defn, debug=debug, side_files=side_files)   # audio branch: build/spec.md "Audio archetypes"
+    if "glyph_strips" in defn:             # appended to raw_boxes, so they are placed and checked as those are
+        defn = dict(defn, raw_boxes=list(defn.get("raw_boxes", [])) + glyph_strip_boxes(defn))
     name        = defn["name"]
     prefix      = defn["prefix"]
     title       = defn["title"]

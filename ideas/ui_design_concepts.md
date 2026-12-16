@@ -125,13 +125,15 @@ From the mockup session of 2026-12-16 (`scratch/mockups/param_visuals*.html`, lo
 
 **`f_engrave` (Matt, 2026-12-16):** the ridden controls, so the dials, are Pitch, Length, Angle, Order and Lattice. Mockup of the re-layout: `scratch/mockups/param_visuals_6.html` (local only; Matt confirmed the five dials, not the rest of the arrangement).
 
+**`f_weave` (Matt, 2026-12-16):** the ridden controls are Density, Noise and Offset.
+
 **Open:** which controls are ridden in the other modules. That is Matt's call.
 
 ## Panel rollout order (2026-12-16)
 
 One module at a time. For each: Matt names the controls ridden in performance, then mockup if the grouping changes, build, live check, commit. Order proposed by Claude from Matt's mockup comments first, then how many controls need decoding; Matt may reorder. Mockups: `scratch/mockups/` (local only; pages 4 and 5).
 
-**Step 0, before the second module:** move the glyph-strip code out of `src/f_engrave/definition.py` into the builder (a definition lists control, glyph and position), and check `f_engrave` still reproduces.
+**Step 0, before the second module:** move the glyph-strip code out of `src/f_engrave/definition.py` into the builder (a definition lists control, glyph and position), and check `f_engrave` still reproduces. Done 2026-12-16: the `glyph_strips` key (`build/spec.md`); `f_engrave` builds byte-identical (Claude, offline).
 
 | # | Module | Note |
 |---|---|---|
