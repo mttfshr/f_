@@ -1,6 +1,5 @@
 // codebox_wrap.gen -- f_pendulum_field: once per frame, maps theta1 and theta2 to (-pi, pi]; omega unchanged.
 // Mirror: pf_mirror.wrap_stage(). Input: in1 = the state after the last step.
 TWO_PI = 6.28318530717959;
-PI = 3.14159265358979;
 s = nearest(in1, norm);
 out1 = vec(s.x - TWO_PI * floor((s.x + PI) / TWO_PI), s.y - TWO_PI * floor((s.y + PI) / TWO_PI), s.z, s.w);

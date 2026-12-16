@@ -147,7 +147,7 @@ def view_color(y, aux, view, gain):
     else:
         v = np.clip(1 - np.log1p(aux) / np.log(61.0), 0, 1) * (aux > 0)
         rgb = palette(1.8 * (1 - v)) * (0.3 + 0.7 * v)[..., None] * (aux > 0)[..., None]
-    return np.clip(rgb * gain, 0, 1)
+    return rgb * gain
 
 
 def run_frames(y, n_frames, steps_per_frame, dt=DT, k=0.0, aux=None, t0=0, sync=0.0):
@@ -161,3 +161,25 @@ def run_frames(y, n_frames, steps_per_frame, dt=DT, k=0.0, aux=None, t0=0, sync=
             aux = flip_stage(y, aux, total * dt)
         y = wrap_stage(y)
     return y, aux, total
+
+
+def look_encode(y, aux, view, gain, out_h, out_w, bypass=0):
+    """enc: periodic four-tap bilinear blend of the per-tap view color, at the render size (float32 like the GPU)."""
+    gh, gw = y[0].shape
+    f = lambda a: a.astype(F32)
+    ox = (np.arange(out_w, dtype=F32) + F32(0.5)) / F32(out_w)
+    oy = (np.arange(out_h, dtype=F32) + F32(0.5)) / F32(out_h)
+    fx = ox * F32(gw) - F32(0.5)
+    fy = oy * F32(gh) - F32(0.5)
+    x0, y0 = np.floor(fx), np.floor(fy)
+    tx, ty = fx - x0, fy - y0
+    col = view_color(tuple(f(a) for a in y), f(aux), view, F32(gain))
+    out = np.zeros((out_h, out_w, 3), F32)
+    for dy in (0, 1):
+        for dx in (0, 1):
+            xi = (x0.astype(int) + dx) % gw
+            yi = (y0.astype(int) + dy) % gh
+            w = (tx if dx else 1 - tx)[None, :] * (ty if dy else 1 - ty)[:, None]
+            out += w[..., None] * col[np.ix_(yi, xi)]
+    out = np.clip(out, 0, 1) * F32(1 - bypass)
+    return np.concatenate([out, np.ones((out_h, out_w, 1), F32)], -1)

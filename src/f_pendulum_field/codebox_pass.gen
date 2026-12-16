@@ -10,7 +10,6 @@ Param spread(1);
 Param grid_w(640);
 Param grid_h(360);
 
-PI = 3.14159265358979;
 ix = floor(norm.x * grid_w);
 iy = floor(norm.y * grid_h);
 u = (ix + 0.5) / grid_w;
