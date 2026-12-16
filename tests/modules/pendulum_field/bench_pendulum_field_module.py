@@ -22,8 +22,15 @@ import modulebench as mb
 from harness import check, note, run
 
 
-def frame(warmup, n=64, outlet=1):
-    r, plan, info = mb.run_module("f_pendulum_field", n=n, warmup=warmup, settle=6)
+def zeros(n=64):
+    return np.zeros((n, n, 4), np.float32)
+
+
+def frame(warmup, n=64, outlet=1, picture=None):
+    """The module bench feeds a neutral gray (alpha 0.5) into every inlet it is not given, which would read as a connected
+    angles picture (found 2026-12-16), so inlets 1 and 2 get zeros, the stand-in for unconnected, unless `picture` is set."""
+    other = [zeros(n), zeros(n) if picture is None else picture]
+    r, plan, info = mb.run_module("f_pendulum_field", n=n, warmup=warmup, settle=6, other_inputs=other)
     assert r["status"] != "stalled", r["errors"][-3:]
     arrs = (r.get("arrays") or {}).get("base", {})
     assert outlet in arrs, f"no frame on outlet {outlet - 1} (status {r['status']}, errors {r['errors'][-3:]})"
@@ -60,6 +67,19 @@ def test_state_outlet():
     d = float(np.abs(f1[30] - f1[240]).mean())
     note("outlet 1: mean |difference| between frame 30 and frame 240", d)
     check("outlet 1 changes over time (mean difference > 0.005)", float(d < 0.005), 0.0)
+
+
+def test_angles_picture_inlet():
+    """Phase 6 sibling, US4: a picture on inlet 2 changes the opening; zeros (nothing connected) keep the gradient."""
+    rng = np.random.default_rng(4)
+    pic = rng.uniform(0, 1, (64, 64, 4)).astype(np.float32)
+    pic[..., 3] = 1.0
+    a = frame(8)
+    b = frame(8, picture=pic)
+    d = float(np.abs(a - b)[..., :3].mean())
+    note("mean |difference| at frame 8, nothing connected against a noise picture", d)
+    check("a connected picture changes the opening (mean difference > 0.02)", float(d < 0.02), 0.0)
+    check("nothing connected: the frame varies across the picture (std > 0.05)", float(a[..., :3].std() < 0.05), 0.0)
 
 
 if __name__ == "__main__":

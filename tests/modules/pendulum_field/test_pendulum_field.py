@@ -499,13 +499,13 @@ def test_US4_angles_picture_seed():
     w, h = 24, 16
     u = (np.arange(w) + 0.5) / w
     v = (np.arange(h) + 0.5) / h
-    pic = np.stack([np.broadcast_to(u, (h, w)), np.broadcast_to(v[:, None], (h, w))], -1)
+    pic = np.stack([np.broadcast_to(u, (h, w)), np.broadcast_to(v[:, None], (h, w)), np.zeros((h, w)), np.ones((h, w))], -1)
     s = pf.seed_from_picture(pic, 0.6)
     g = pf.seed(w, h, 0.6, F64)
     check("a picture equal to the gradient gives the gradient seed", float(max(np.abs(a - b).max() for a, b in zip(s, g))), 1e-6)
-    s = pf.seed_from_picture(np.stack([np.zeros((2, 2)), np.ones((2, 2))], -1), 0.5)
+    s = pf.seed_from_picture(np.stack([np.zeros((2, 2)), np.ones((2, 2)), np.zeros((2, 2)), np.ones((2, 2))], -1), 0.5)
     _ok("R 0 -> -pi spread, G 1 -> +pi spread, omega 0", np.allclose([s[0][0, 0], s[1][0, 0]], [-PI * 0.5, PI * 0.5]) and not s[2].any() and not s[3].any())
-    s = pf.seed_from_picture(np.full((2, 2, 2), 0.5), 1.0)
+    s = pf.seed_from_picture(np.full((2, 2, 4), 0.5), 1.0)
     check("mid-gray is the hanging position", float(np.abs(s[0]).max() + np.abs(s[1]).max()), 1e-12)
     prev = pf.seed(w, h, 1.0)
     live = tuple(a + F32(0.3) for a in prev)
@@ -514,6 +514,9 @@ def test_US4_angles_picture_seed():
     check("reseed with a picture takes the picture", float(max(np.abs(a - b).max() for a, b in zip(out, ref))), 0.0)
     out = pf.pass_stage(live, 0, 1.0, w, h, picture=pic)
     check("no reseed holds a live state", float(max(np.abs(a - b).max() for a, b in zip(out, live))), 0.0)
+    empty = np.zeros((h, w, 4))
+    out = pf.pass_stage(live, 1, 1.0, w, h, picture=empty)
+    check("an all-zero picture (nothing connected) gives the gradient seed", float(max(np.abs(a - b).max() for a, b in zip(out, pf.seed(w, h, 1.0)))), 0.0)
     a = pf.pass_stage(live, 1, 1.0, w, h, picture=pic)
     b = pf.pass_stage(live, 1, 1.0, w, h, picture=pic)
     check("two reseeds from one picture are equal", float(max(np.abs(x - y).max() for x, y in zip(a, b))), 0.0)

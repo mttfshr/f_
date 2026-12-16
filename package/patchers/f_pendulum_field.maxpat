@@ -303,7 +303,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field, and applies the two once-per-frame pushes. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /\n// kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give\n// identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),\n// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected),\n// in4 = the angles picture (read only when src_img = 1; the seed then takes theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1)\n// from it, at every reseed and heal; a picture connected later changes nothing until the next reset).\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\n// Kick (while kick_gate = 1): 4 cone patches of radius 12 texels at positions from kick_salt (the patcher counts it up on\n// each press); both speeds get kick_amt times the cone.\n// Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get\n// n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\nParam n_steps(0);\nParam push(0);\nParam src_torque(0);\nParam src_img(0);\nParam kick_gate(0);\nParam kick_amt(6);\nParam kick_salt(0);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\npic = sample(in4, norm);\nsd = switch(src_img >= 0.5, vec(PI * spread * (2 * pic.x - 1), PI * spread * (2 * pic.y - 1), 0, 0),\n            vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0));\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\n\n// torque\nw1 = prev.z;\nw2 = prev.w;\nif ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {\n    tx = sample(in3, norm);\n    q1 = push * (2 * tx.x - 1);\n    q2 = push * (2 * tx.y - 1);\n    tc = cos(prev.x - prev.y);\n    tdet = 2 - tc * tc;\n    tf = n_steps * 0.02;\n    w1 = w1 + tf * (q1 - tc * q2) / tdet;\n    w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;\n}\n\n// kick\nif (kick_gate >= 0.5) {\n    bump = 0;\n    for (i = 0; i < 4; i += 1) {\n        cx = floor(hash2(i * 3 + 101, kick_salt * 7 + 41) * grid_w);\n        cy = floor(hash2(i * 5 + 103, kick_salt * 13 + 59) * grid_h);\n        dx = abs(ix - cx);\n        dx = min(dx, grid_w - dx);\n        dy = abs(iy - cy);\n        dy = min(dy, grid_h - dy);\n        bump = max(bump, max(1 - sqrt(dx * dx + dy * dy) / 12, 0));\n    }\n    w1 = w1 + kick_amt * bump;\n    w2 = w2 + kick_amt * bump;\n}\n\nout1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));\n",
+									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field, and applies the two once-per-frame pushes. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /\n// kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give\n// identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),\n// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected),\n// in4 = the angles picture, fed straight from the inlet (no vs_inState: its connected flag reads 1 at load and its default\n// texture is mid-gray, which seeded every texel at rest, found by the module bench 2026-12-16). An unconnected inlet is all zero,\n// so a texel with alpha > 0 is a picture texel: the seed then takes theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1)\n// from it, at every reseed and heal; a texel with alpha 0 (nothing connected) takes the gradient. A picture connected later\n// changes nothing until the next reset.\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\n// Kick (while kick_gate = 1): 4 cone patches of radius 12 texels at positions from kick_salt (the patcher counts it up on\n// each press); both speeds get kick_amt times the cone.\n// Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get\n// n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\nParam n_steps(0);\nParam push(0);\nParam src_torque(0);\nParam kick_gate(0);\nParam kick_amt(6);\nParam kick_salt(0);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\npic = sample(in4, norm);\nsd = switch(pic.w > 0, vec(PI * spread * (2 * pic.x - 1), PI * spread * (2 * pic.y - 1), 0, 0),\n            vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0));\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\n\n// torque\nw1 = prev.z;\nw2 = prev.w;\nif ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {\n    tx = sample(in3, norm);\n    q1 = push * (2 * tx.x - 1);\n    q2 = push * (2 * tx.y - 1);\n    tc = cos(prev.x - prev.y);\n    tdet = 2 - tc * tc;\n    tf = n_steps * 0.02;\n    w1 = w1 + tf * (q1 - tc * q2) / tdet;\n    w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;\n}\n\n// kick\nif (kick_gate >= 0.5) {\n    bump = 0;\n    for (i = 0; i < 4; i += 1) {\n        cx = floor(hash2(i * 3 + 101, kick_salt * 7 + 41) * grid_w);\n        cy = floor(hash2(i * 5 + 103, kick_salt * 13 + 59) * grid_h);\n        dx = abs(ix - cx);\n        dx = min(dx, grid_w - dx);\n        dy = abs(iy - cy);\n        dy = min(dy, grid_h - dy);\n        bump = max(bump, max(1 - sqrt(dx * dx + dy * dy) / 12, 0));\n    }\n    w1 = w1 + kick_amt * bump;\n    w2 = w2 + kick_amt * bump;\n}\n\nout1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -3338,25 +3338,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-104",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						""
-					],
-					"patching_rect": [
-						430.0,
-						70.0,
-						80.0,
-						22.0
-					],
-					"text": "vs_inState"
-				}
-			},
-			{
-				"box": {
 					"id": "obj-102",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -3371,24 +3352,6 @@
 						22.0
 					],
 					"text": "prepend param src_torque"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-105",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						430.0,
-						120.0,
-						160.0,
-						22.0
-					],
-					"text": "prepend param src_img"
 				}
 			},
 			{
@@ -5583,44 +5546,8 @@
 						0
 					],
 					"destination": [
-						"obj-104",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-104",
-						0
-					],
-					"destination": [
 						"obj-51",
 						3
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-104",
-						1
-					],
-					"destination": [
-						"obj-105",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-105",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
 					]
 				}
 			},

@@ -104,7 +104,6 @@ patcher = {
         {"name": "kick_salt", "type": "internal"},
         # Driven by the picture inlet's vs_inState (1 when a picture is connected)
         {"name": "src_torque", "type": "internal"},
-        {"name": "src_img", "type": "internal"},
         {"name": "n_steps", "type": "internal"},
         {"name": "t_now", "type": "internal"},
         # Driven by the bypass jsui
@@ -122,10 +121,8 @@ patcher = {
          "fanout":      [["pass", 2]],
          "state_nodes": ["pass"]},
     {"label":       "angles picture (R to theta1, G to theta2 at reset and reseed; unconnected = the gradient)",
-         "vs_instate":  True,
-         "state_param": "src_img",
-         "fanout":      [["pass", 3]],
-         "state_nodes": ["pass"]},
+         "vs_instate":  False,
+         "fanout":      [["pass", 3]]},
     ],
     "draw_triggers": ["pass", "enc", "encs"],
     "bypass_mode": "param",
