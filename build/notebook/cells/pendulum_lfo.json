@@ -1,0 +1,33 @@
+{
+  "id": "pendulum_lfo",
+  "title": "f_pendulum_lfo: a double pendulum as a control source (NumPy mirror)",
+  "module": "f_pendulum_lfo",
+  "class": "S",
+  "adapter": "pendulum_lfo.py",
+  "size": 192,
+  "params": {
+    "energy": {"label": "energy (at Reseed)", "default": 0.8, "min": 0.0, "max": 1.0, "step": 0.01},
+    "speed": {"label": "speed (steps/s)", "default": 100, "min": 0, "max": 200, "step": 1},
+    "twin": {"label": "twin", "type": "choice", "options": ["Off", "On"], "default": "Off"},
+    "map": {"label": "angle map", "type": "choice", "options": ["Sin", "Wrapped"], "default": "Sin"},
+    "depth": {"label": "depth", "default": 1, "min": 0, "max": 1, "step": 0.01},
+    "offset": {"label": "offset", "default": 0.5, "min": 0, "max": 1, "step": 0.01},
+    "bipolar": {"label": "output", "type": "choice", "options": ["Uni", "Bi"], "default": "Uni"}
+  },
+  "fixed": {},
+  "inputs": null,
+  "reseed": true,
+  "note": "pendulum_lfo",
+  "reference": "f_pendulum_lfo",
+  "blurb": "A double pendulum used as a control source: four correlated values (the two angles, the two speeds) that never repeat, and that repeat exactly when you start again.",
+  "controls": [
+    "`energy` sets where the pendulum starts, from hanging still (0) to balanced on top (1); it takes effect at Reseed. From about 0.4 up it can flip over and never settles.",
+    "`speed` is how many solver steps run each second; 0 holds the pendulum.",
+    "`twin` adds a second pendulum started a millionth of a degree away: the two look the same for about thirteen seconds at the default speed and then part, which is the chaos the module's outputs carry.",
+    "`angle map` picks how the angles become 0 to 1: a smooth sine, or the angle as a fraction of a turn that jumps at the boundary.",
+    "`depth` and `offset` are the module's window: how much of the 0 to 1 range the four values use, and where its center sits.",
+    "`output` switches the four values between 0 to 1 and -1 to 1.",
+    "Reseed starts again from the energy setting: the same start gives the same motion."
+  ],
+  "status": "checked"
+}
