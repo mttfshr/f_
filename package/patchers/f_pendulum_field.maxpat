@@ -93,10 +93,8 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 11,
+					"numoutlets": 9,
 					"outlettype": [
-						"",
-						"",
 						"",
 						"",
 						"",
@@ -110,10 +108,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						799.0,
+						655.0,
 						22.0
 					],
-					"text": "route view speed spread coupling sync damp gain push kick_amt reset kick"
+					"text": "route view speed spread coupling sync damp gain push reset"
 				}
 			},
 			{
@@ -303,7 +301,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field, and applies the two once-per-frame pushes. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /\n// kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give\n// identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),\n// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected),\n// in4 = the angles picture (read only when src_img = 1, the connected flag from vs_inState; the seed then takes\n// theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1) from it, at every reseed and heal; a picture connected later\n// changes nothing until the next reset). NOTE: an unbound pix inlet reads as OPAQUE BLACK, not zero, so the flag is the only\n// way to tell connected from not (found 2026-12-16: an alpha test seeded every texel at -pi, nothing ever flipped).\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\n// Kick (while kick_gate = 1): 4 cone patches of radius 12 texels at positions from kick_salt (the patcher counts it up on\n// each press); both speeds get kick_amt times the cone.\n// Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get\n// n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\nParam n_steps(0);\nParam push(0);\nParam src_torque(0);\nParam src_img(0);\nParam kick_gate(0);\nParam kick_amt(6);\nParam kick_salt(0);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\npic = sample(in4, norm);\nsd = switch(src_img >= 0.5, vec(PI * spread * (2 * pic.x - 1), PI * spread * (2 * pic.y - 1), 0, 0),\n            vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0));\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\n\n// torque\nw1 = prev.z;\nw2 = prev.w;\nif ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {\n    tx = sample(in3, norm);\n    q1 = push * (2 * tx.x - 1);\n    q2 = push * (2 * tx.y - 1);\n    tc = cos(prev.x - prev.y);\n    tdet = 2 - tc * tc;\n    tf = n_steps * 0.02;\n    w1 = w1 + tf * (q1 - tc * q2) / tdet;\n    w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;\n}\n\n// kick\nif (kick_gate >= 0.5) {\n    bump = 0;\n    for (i = 0; i < 4; i += 1) {\n        cx = floor(hash2(i * 3 + 101, kick_salt * 7 + 41) * grid_w);\n        cy = floor(hash2(i * 5 + 103, kick_salt * 13 + 59) * grid_h);\n        dx = abs(ix - cx);\n        dx = min(dx, grid_w - dx);\n        dy = abs(iy - cy);\n        dy = min(dy, grid_h - dy);\n        bump = max(bump, max(1 - sqrt(dx * dx + dy * dy) / 12, 0));\n    }\n    w1 = w1 + kick_amt * bump;\n    w2 = w2 + kick_amt * bump;\n}\n\nout1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));\n",
+									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field, and applies the torque push once per frame. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /\n// torque_stage(). No hash anywhere: the seed is a closed-form gradient, so two resets with the same spread give\n// identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),\n// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected),\n// in4 = the angles picture (read only when src_img = 1, the connected flag from vs_inState; the seed then takes\n// theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1) from it, at every reseed and heal; a picture connected later\n// changes nothing until the next reset). NOTE: an unbound pix inlet reads as OPAQUE BLACK, not zero, so the flag is the only\n// way to tell connected from not (found 2026-12-16: an alpha test seeded every texel at -pi, nothing ever flipped).\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\n// Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get\n// n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\nParam n_steps(0);\nParam push(0);\nParam src_torque(0);\nParam src_img(0);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\npic = sample(in4, norm);\nsd = switch(src_img >= 0.5, vec(PI * spread * (2 * pic.x - 1), PI * spread * (2 * pic.y - 1), 0, 0),\n            vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0));\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\n\n// torque\nw1 = prev.z;\nw2 = prev.w;\nif ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {\n    tx = sample(in3, norm);\n    q1 = push * (2 * tx.x - 1);\n    q2 = push * (2 * tx.y - 1);\n    tc = cos(prev.x - prev.y);\n    tdet = 2 - tc * tc;\n    tf = n_steps * 0.02;\n    w1 = w1 + tf * (q1 - tc * q2) / tdet;\n    w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;\n}\n\nout1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -3010,7 +3008,7 @@
 						""
 					],
 					"patching_rect": [
-						1135.5,
+						991.5,
 						100.0,
 						56.0,
 						22.0
@@ -3042,7 +3040,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						915.5,
+						771.5,
 						260.0,
 						226.0,
 						130.0
@@ -3066,7 +3064,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1135.5,
+						991.5,
 						200.0,
 						80.0,
 						21.0
@@ -3098,7 +3096,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1135.5,
+						991.5,
 						232.0,
 						5.0,
 						5.0
@@ -3130,7 +3128,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1135.5,
+						991.5,
 						244.0,
 						5.0,
 						5.0
@@ -3155,7 +3153,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						771.5,
 						20.0,
 						60.0,
 						22.0
@@ -3173,7 +3171,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						771.5,
 						50.0,
 						180.0,
 						22.0
@@ -3194,7 +3192,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						771.5,
 						110.0,
 						80.0,
 						22.0
@@ -3213,7 +3211,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						771.5,
 						140.0,
 						60.0,
 						22.0
@@ -3231,7 +3229,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						771.5,
 						170.0,
 						80.0,
 						22.0
@@ -3249,7 +3247,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						771.5,
 						200.0,
 						100.0,
 						22.0
@@ -4174,97 +4172,6 @@
 			{
 				"box": {
 					"id": "obj-44",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "How hard the Kick button hits",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_pf_pass::kick_amt",
-					"parameter_enable": 1,
-					"patching_rect": [
-						614.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						82.0,
-						100.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								6.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "kick_amt",
-							"parameter_mmax": 20.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "kick_amt",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "kick_amt"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-45",
-					"maxclass": "attrui",
-					"attr": "kick_amt",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						602.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-46",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						611.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						80.0,
-						82.0,
-						38.0,
-						18.0
-					],
-					"text": "Hit",
-					"textjustification": 1,
-					"varname": "lbl_kick_amt"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-47",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -4275,7 +4182,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1135.5,
+						991.5,
 						130.0,
 						18.0,
 						12.0
@@ -4292,7 +4199,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-45",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4300,7 +4207,7 @@
 						""
 					],
 					"patching_rect": [
-						1135.5,
+						991.5,
 						160.0,
 						131.0,
 						22.0
@@ -4508,365 +4415,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-gate-kick-face",
-					"maxclass": "panel",
-					"patching_rect": [
-						640.0,
-						1492.0,
-						24.0,
-						24.0
-					],
-					"numinlets": 1,
-					"numoutlets": 0,
-					"background": 1,
-					"ignoreclick": 1,
-					"border": 2,
-					"bordercolor": [
-						0.55,
-						0.55,
-						0.55,
-						1.0
-					],
-					"bgcolor": [
-						0.2,
-						0.2,
-						0.2,
-						1.0
-					],
-					"rounded": 14,
-					"presentation": 1,
-					"presentation_rect": [
-						120.0,
-						96.0,
-						28.0,
-						28.0
-					],
-					"varname": "kick_face"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-button",
-					"maxclass": "ubutton",
-					"patching_rect": [
-						640.0,
-						1492.0,
-						24.0,
-						24.0
-					],
-					"numinlets": 1,
-					"numoutlets": 4,
-					"outlettype": [
-						"bang",
-						"bang",
-						"",
-						"int"
-					],
-					"hltcolor": [
-						1.0,
-						1.0,
-						1.0,
-						0.45
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						120.0,
-						96.0,
-						28.0,
-						28.0
-					],
-					"varname": "kick_button",
-					"hint": "Hit four patches of the running field with a burst of speed (keeps hitting while held)"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-outline",
-					"maxclass": "panel",
-					"patching_rect": [
-						640.0,
-						1492.0,
-						24.0,
-						24.0
-					],
-					"numinlets": 1,
-					"numoutlets": 0,
-					"background": 0,
-					"ignoreclick": 1,
-					"border": 1,
-					"bordercolor": [
-						0.75,
-						0.75,
-						0.75,
-						1.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0.0
-					],
-					"rounded": 14,
-					"presentation": 1,
-					"presentation_rect": [
-						120.0,
-						96.0,
-						28.0,
-						28.0
-					],
-					"varname": "kick_outline"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-label",
-					"maxclass": "comment",
-					"patching_rect": [
-						640.0,
-						1518.0,
-						50.0,
-						18.0
-					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"presentation": 1,
-					"presentation_rect": [
-						115.0,
-						78.0,
-						38.0,
-						18.0
-					],
-					"text": "Kick",
-					"textjustification": 1,
-					"varname": "lbl_kick"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-sel",
-					"maxclass": "newobj",
-					"patching_rect": [
-						640.0,
-						1722.0,
-						90.0,
-						22.0
-					],
-					"text": "sel bang 1 0",
-					"numinlets": 1,
-					"numoutlets": 4,
-					"outlettype": [
-						"bang",
-						"bang",
-						"bang",
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-tap",
-					"maxclass": "newobj",
-					"patching_rect": [
-						640.0,
-						1757.0,
-						40.0,
-						22.0
-					],
-					"text": "t b b",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"bang",
-						"bang"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-press",
-					"maxclass": "newobj",
-					"patching_rect": [
-						700.0,
-						1792.0,
-						40.0,
-						22.0
-					],
-					"text": "t b b",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"bang",
-						"bang"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-release",
-					"maxclass": "message",
-					"patching_rect": [
-						640.0,
-						1827.0,
-						30.0,
-						22.0
-					],
-					"text": "0",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-on",
-					"maxclass": "message",
-					"patching_rect": [
-						700.0,
-						1827.0,
-						120.0,
-						22.0
-					],
-					"text": "param kick_gate 1",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-arm",
-					"maxclass": "message",
-					"patching_rect": [
-						840.0,
-						1827.0,
-						36.0,
-						22.0
-					],
-					"text": "100",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-count",
-					"maxclass": "newobj",
-					"patching_rect": [
-						910.0,
-						1722.0,
-						30.0,
-						22.0
-					],
-					"text": "i",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						"int"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-add",
-					"maxclass": "newobj",
-					"patching_rect": [
-						950.0,
-						1752.0,
-						30.0,
-						22.0
-					],
-					"text": "+ 1",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						"int"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-match",
-					"maxclass": "newobj",
-					"patching_rect": [
-						910.0,
-						1782.0,
-						40.0,
-						22.0
-					],
-					"text": "sel 2",
-					"numinlets": 2,
-					"numoutlets": 2,
-					"outlettype": [
-						"bang",
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-off",
-					"maxclass": "message",
-					"patching_rect": [
-						910.0,
-						1812.0,
-						120.0,
-						22.0
-					],
-					"text": "param kick_gate 0",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-draw",
-					"maxclass": "newobj",
-					"patching_rect": [
-						910.0,
-						1692.0,
-						50.0,
-						22.0
-					],
-					"text": "r draw",
-					"numinlets": 0,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-gate-kick-load",
-					"maxclass": "newobj",
-					"patching_rect": [
-						840.0,
-						1797.0,
-						60.0,
-						22.0
-					],
-					"text": "loadbang",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						"bang"
-					]
-				}
-			},
-			{
-				"box": {
 					"id": "obj-raw-1",
 					"maxclass": "button",
 					"patching_rect": [
@@ -4882,7 +4430,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						154.0,
+						84.0,
 						96.0,
 						28.0,
 						28.0
@@ -4907,7 +4455,7 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						149.0,
+						79.0,
 						78.0,
 						38.0,
 						18.0
@@ -5390,45 +4938,6 @@
 						"bang"
 					]
 				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-36",
-					"maxclass": "newobj",
-					"patching_rect": [
-						640.0,
-						1552.0,
-						50.0,
-						22.0
-					],
-					"text": "counter",
-					"numinlets": 5,
-					"numoutlets": 4,
-					"outlettype": [
-						"int",
-						"",
-						"",
-						"int"
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-37",
-					"maxclass": "newobj",
-					"patching_rect": [
-						640.0,
-						1582.0,
-						140.0,
-						22.0
-					],
-					"text": "prepend param kick_salt",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					]
-				}
 			}
 		],
 		"lines": [
@@ -5627,11 +5136,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
+						"obj-44",
 						0
 					],
 					"destination": [
-						"obj-48",
+						"obj-45",
 						0
 					]
 				}
@@ -5639,7 +5148,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
+						"obj-45",
 						0
 					],
 					"destination": [
@@ -5651,7 +5160,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
+						"obj-45",
 						0
 					],
 					"destination": [
@@ -6827,42 +6336,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-4",
-						8
-					],
-					"destination": [
-						"obj-44",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-44",
-						0
-					],
-					"destination": [
-						"obj-45",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -7740,247 +7213,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						10
-					],
-					"destination": [
-						"obj-gate-kick-sel",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-button",
-						1
-					],
-					"destination": [
-						"obj-gate-kick-press",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-button",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-release",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-sel",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-tap",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-sel",
-						1
-					],
-					"destination": [
-						"obj-gate-kick-press",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-sel",
-						2
-					],
-					"destination": [
-						"obj-gate-kick-release",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-tap",
-						1
-					],
-					"destination": [
-						"obj-gate-kick-press",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-tap",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-release",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-press",
-						1
-					],
-					"destination": [
-						"obj-gate-kick-arm",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-arm",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-count",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-press",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-on",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-release",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-count",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-draw",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-count",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-count",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-add",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-add",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-count",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-count",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-match",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-match",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-off",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-load",
-						0
-					],
-					"destination": [
-						"obj-gate-kick-arm",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-on",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-off",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-4",
-						9
+						8
 					],
 					"destination": [
 						"obj-raw-3",
@@ -8635,42 +7868,6 @@
 						0
 					]
 				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-gate-kick-press",
-						0
-					],
-					"destination": [
-						"obj-raw-36",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-36",
-						0
-					],
-					"destination": [
-						"obj-raw-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-37",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
 			}
 		],
 		"parameters": {
@@ -8712,11 +7909,6 @@
 			"obj-41": [
 				"push",
 				"push",
-				0
-			],
-			"obj-44": [
-				"kick_amt",
-				"kick_amt",
 				0
 			],
 			"parameterbanks": {

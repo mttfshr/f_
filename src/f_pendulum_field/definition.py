@@ -89,19 +89,11 @@ patcher = {
         {"name": "push", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 0.0,
          "label": "Push", "pix_target": "pass",
          "hint": "How hard a connected picture twists the pendulums: gray is no push, red and green steer the two arms; 0 ignores the picture"},
-        {"name": "kick_amt", "type": "float", "widget": "numbox", "min": 0.0, "max": 20.0, "default": 6.0,
-         "label": "Hit", "pix_target": "pass", "hint": "How hard the Kick button hits"},
         {"name": "reset", "type": "raw_ui"},
-        {"name": "kick", "type": "gate_button", "label": "Kick", "gate_param": "kick_gate",
-         "rect": [120.0, 96.0, 28.0, 28.0], "label_rect": [115.0, 78.0, 38.0, 18.0],
-         "release_draws": 2, "origin": [700.0, 320.0],
-         "hint": "Hit four patches of the running field with a burst of speed (keeps hitting while held)"},
         {"name": "bypass", "type": "bypass"},
 
         # Driven by raw boxes (`prepend param ...`), never by the route
         {"name": "reseed", "type": "internal"},
-        {"name": "kick_gate", "type": "internal", "pix_target": "pass"},
-        {"name": "kick_salt", "type": "internal"},
         # Driven by the picture inlet's vs_inState (1 when a picture is connected)
         {"name": "src_torque", "type": "internal"},
         {"name": "src_img", "type": "internal"},
@@ -202,14 +194,14 @@ def _line(src, so, dst, di):
 _CHAIN0 = 50
 _ID = {n["id"]: f"obj-{_CHAIN0 + i}" for i, n in enumerate(patcher["pix_chain"])}
 _PASS, _FA = _ID["pass"], _ID["fa"]
-_ROUTE_RESET, _ROUTE_SPEED = 9, 1        # route outlets in param order: view 0, speed 1, spread 2, coupling 3, sync 4, damp 5, gain 6, push 7, kick_amt 8, reset 9, kick 10
+_ROUTE_RESET, _ROUTE_SPEED = 8, 1        # route outlets in param order: view 0, speed 1, spread 2, coupling 3, sync 4, damp 5, gain 6, push 7, reset 8
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[154.0, 96.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[84.0, 96.0, 28.0, 28.0], varname="reset_button",
          hint="Restart from the starting angles"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[149.0, 78.0, 38.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[79.0, 78.0, 38.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -238,8 +230,6 @@ patcher["raw_boxes"] = [
     _msg(33, "0", [330.0, 420.0, 30.0, 22.0]),
     _msg(34, "50", [640.0, 400.0, 30.0, 22.0]),
     _obj(35, "loadbang", 1, 1, [640.0, 370.0, 60.0, 22.0], ["bang"]),
-    _obj(36, "counter", 5, 4, [700.0, 380.0, 50.0, 22.0], ["int", "", "", "int"]),
-    _obj(37, "prepend param kick_salt", 1, 1, [700.0, 410.0, 140.0, 22.0]),
 ]
 patcher["raw_lines"] = [
     _line("obj-4", _ROUTE_RESET, 3, 0),                    # route `reset` -> trigger
@@ -261,19 +251,16 @@ patcher["raw_lines"] = [
     _line(28, 0, 30, 0), _line(30, 0, 30, 1),              # count += n
     _line(30, 0, 31, 0), _line(31, 0, 32, 0), _line(32, 0, _FA, 0),       # t_now -> fa
     *[_line(29, 0, _ID[s], 0) for s in STEPS], _line(29, 0, _PASS, 0),      # n_steps also reaches pass (the torque scales with it)
-    _line("obj-gate-kick-press", 0, 36, 0), _line(36, 0, 37, 0), _line(37, 0, _PASS, 0),    # each kick press moves the patches
 ]
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    # widget roles: the dial row first; the numboxes (gain, push, kick) and the two buttons on the second row
+    # widget roles: the dial row first; the numboxes (gain, push) and the reset button on the second row
     "damp.ctl":     {"presentation_rect": [189.0, 38.0, 27.0, 43.0]},
     "damp.label":   {"presentation_rect": [177.5, 20.0, 50.0, 18.0]},
     "gain.ctl":     {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
     "gain.label":   {"presentation_rect": [2.0, 82.0, 38.0, 18.0]},
     "push.ctl":     {"presentation_rect": [43.0, 100.0, 34.0, 15.0]},
     "push.label":   {"presentation_rect": [41.0, 82.0, 38.0, 18.0]},
-    "kick_amt.ctl":   {"presentation_rect": [82.0, 100.0, 34.0, 15.0]},
-    "kick_amt.label": {"presentation_rect": [80.0, 82.0, 38.0, 18.0]},
 }
 # END overrides

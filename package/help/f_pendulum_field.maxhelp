@@ -98,15 +98,15 @@
       15.0,
       150.0,
       270.0,
-      195.0
+      165.0
      ],
-     "text": "External Control Messages\n\nview [0 \u2013 2]\nspeed [0.0 \u2013 960.0]\nspread [0.01 \u2013 1.0]\ncoupling [0.0 \u2013 20.0]\nsync [0.0 \u2013 4.0]\ndamp [0.0 \u2013 5.0]\ngain [0.0 \u2013 10.0]\npush [0.0 \u2013 10.0]\nkick_amt [0.0 \u2013 20.0]\nreset\nkick [0 / 1]",
+     "text": "External Control Messages\n\nview [0 \u2013 2]\nspeed [0.0 \u2013 960.0]\nspread [0.01 \u2013 1.0]\ncoupling [0.0 \u2013 20.0]\nsync [0.0 \u2013 4.0]\ndamp [0.0 \u2013 5.0]\ngain [0.0 \u2013 10.0]\npush [0.0 \u2013 10.0]\nreset",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
       }
      },
-     "linecount": 13
+     "linecount": 11
     }
    },
    {
@@ -129,7 +129,7 @@
       270.0,
       560.0
      ],
-     "text": "Every pixel is a double pendulum released from rest at a slightly different pair of angles. At first neighbors move alike and the picture is a smooth gradient; within seconds the pendulums go chaotic and the picture breaks up. Reset gives the same opening every time.\n\nView: Angle (hue and brightness from the two angles), Speed, or Flip time (when each arm first swung over the top). Changing it does not reset.\n\nSpeed is steps per second; 0 holds the picture. At most 16 steps run per frame, so the dial tops out at 16 times the frame rate. Spread: how wide the opening gradient is; it takes effect at the next reset.\n\nCoupling joins each pendulum to its four neighbors with springs, so domains form. Sync pulls neighbors toward the same motion and calms the frame. Damp drains energy so the cells settle.\n\nKick (hold) hits patches of the running picture; Hit sets how hard. Inlet 1 (optional): a torque picture. Red and green push the two arms, mid-gray is no push; Push sets how hard. Damp, sync and push are not energy-conserving.\n\nInlet 2 (optional): an angles picture. At reset, red sets the first arm's starting angle and green the second's, in place of the gradient; Spread scales it. Connecting it later changes nothing until the next reset.\n\nOutlet 0: the picture. Outlet 1: the state as a modulation texture, not a vecfield: red and green are the two angles, blue and alpha the two speeds (0.5 is still), for the modulation inlet of another module.",
+     "text": "Every pixel is a double pendulum released from rest at a slightly different pair of angles. At first neighbors move alike and the picture is a smooth gradient; within seconds the pendulums go chaotic and the picture breaks up. Reset gives the same opening every time.\n\nView: Angle (hue and brightness from the two angles), Speed, or Flip time (when each arm first swung over the top). Changing it does not reset.\n\nSpeed is steps per second; 0 holds the picture. At most 16 steps run per frame, so the dial tops out at 16 times the frame rate. Spread: how wide the opening gradient is; it takes effect at the next reset.\n\nCoupling joins each pendulum to its four neighbors with springs, so domains form. Sync pulls neighbors toward the same motion and calms the frame. Damp drains energy so the cells settle.\n\nInlet 1 (optional): a torque picture. Red and green push the two arms, mid-gray is no push; Push sets how hard. Damp, sync and push are not energy-conserving.\n\nInlet 2 (optional): an angles picture. At reset, red sets the first arm's starting angle and green the second's, in place of the gradient; Spread scales it. Connecting it later changes nothing until the next reset.\n\nOutlet 0: the picture. Outlet 1: the state as a modulation texture, not a vecfield: red and green are the two angles, blue and alpha the two speeds (0.5 is still), for the modulation inlet of another module.",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"

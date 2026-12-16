@@ -1,6 +1,6 @@
 // codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the
-// seed field, and applies the two once-per-frame pushes. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /
-// kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give
+// seed field, and applies the torque push once per frame. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /
+// torque_stage(). No hash anywhere: the seed is a closed-form gradient, so two resets with the same spread give
 // identical openings.
 // Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),
 // in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected),
@@ -11,21 +11,8 @@
 // Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.
 // The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when
 // any component is not finite.
-// Kick (while kick_gate = 1): 4 cone patches of radius 12 texels at positions from kick_salt (the patcher counts it up on
-// each press); both speeds get kick_amt times the cone.
 // Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get
 // n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.
-hash2(a, b) {
-    ha = fract(a * 0.1031);
-    hb = fract(b * 0.1031);
-    hc = ha;
-    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);
-    ha = ha + hd;
-    hb = hb + hd;
-    hc = hc + hd;
-    return fract((ha + hb) * hc);
-}
-
 Param reseed(0);
 Param spread(1);
 Param grid_w(640);
@@ -34,9 +21,6 @@ Param n_steps(0);
 Param push(0);
 Param src_torque(0);
 Param src_img(0);
-Param kick_gate(0);
-Param kick_amt(6);
-Param kick_salt(0);
 
 ix = floor(norm.x * grid_w);
 iy = floor(norm.y * grid_h);
@@ -62,22 +46,6 @@ if ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {
     tf = n_steps * 0.02;
     w1 = w1 + tf * (q1 - tc * q2) / tdet;
     w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;
-}
-
-// kick
-if (kick_gate >= 0.5) {
-    bump = 0;
-    for (i = 0; i < 4; i += 1) {
-        cx = floor(hash2(i * 3 + 101, kick_salt * 7 + 41) * grid_w);
-        cy = floor(hash2(i * 5 + 103, kick_salt * 13 + 59) * grid_h);
-        dx = abs(ix - cx);
-        dx = min(dx, grid_w - dx);
-        dy = abs(iy - cy);
-        dy = min(dy, grid_h - dy);
-        bump = max(bump, max(1 - sqrt(dx * dx + dy * dy) / 12, 0));
-    }
-    w1 = w1 + kick_amt * bump;
-    w2 = w2 + kick_amt * bump;
 }
 
 out1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));

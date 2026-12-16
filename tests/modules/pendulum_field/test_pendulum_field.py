@@ -419,7 +419,7 @@ def test_NF002_chaos_curve():
                  f"{np.median(d[hot]):.1e}, {np.percentile(d[hot], 99):.1e} | {np.median(d[calm]):.1e}, {np.percentile(d[calm], 99):.1e}")
 
 
-# ------------------------------------------------------------------ controls after the first look: damp, kick, torque
+# ------------------------------------------------------------------ controls after the first look: damp, torque (kick and Hit were removed 2026-12-16)
 def test_damp_factor_and_energy_loss():
     y = _rand_state(500, seed=11, dtype=F32)
     z = pf.damp_stage(y, pf.DT, 0.5)
@@ -462,35 +462,6 @@ def test_torque_matches_a_linear_solve():
     check("mid-gray is zero torque", float(np.abs(q[0]).max() + np.abs(q[1]).max()), 0.0)
     q = pf.torque_from_texture((np.array([0.0, 1.0]), np.array([1.0, 0.25])), 2.0)
     _ok("R 0 -> -push, R 1 -> +push, G 0.25 -> -push/2", np.allclose([q[0][0], q[0][1], q[1][1]], [-2, 2, -1]))
-
-
-def test_kick_patches():
-    w, h = 96, 64
-    b = pf.kick_bump(w, h, salt=3)
-    check("bump peaks at exactly 1", float(abs(b.max() - 1.0)), 1e-6)
-    n_on = int((b > 0).sum())
-    # four cones of radius 12 texels: each covers about pi R^2 = 452 texels (the open disk, less where they overlap)
-    _ok(f"area of four cones about 4 pi R^2 ({n_on} texels)", 1500 < n_on < 4 * 460)
-    b2 = pf.kick_bump(w, h, salt=4)
-    _ok("a new salt lands elsewhere", float(np.abs(b - b2).max()) > 0.5)
-    b3 = pf.kick_bump(w, h, salt=3)
-    check("same salt, same patches", float(np.abs(b - b3).max()), 0.0)
-    # explicit loop for the cone of the first patch, periodic distance
-    cx = int(np.floor(pf.hash2(101, 3 * 7 + 41) * F32(w))); cy = int(np.floor(pf.hash2(103, 3 * 13 + 59) * F32(h)))
-    err = 0.0
-    for iy in range(h):
-        for ix in range(w):
-            dx = min(abs(ix - cx), w - abs(ix - cx)); dy = min(abs(iy - cy), h - abs(iy - cy))
-            c1 = max(1 - np.hypot(dx, dy) / pf.KICK_R, 0.0)
-            err = max(err, c1 - b[iy, ix])        # the max of four cones is never below one of them
-    _ok("each patch's cone is below the bump everywhere", err < 1e-5)
-    y = _rand_state(w * h, seed=31, dtype=F32)
-    y = tuple(a.reshape(h, w) for a in y)
-    z = pf.kick_stage(y, 6.0, 3)
-    far = b == 0
-    check("texels outside the patches are untouched", float(np.abs(z[2][far] - y[2][far]).max() + np.abs(z[3][far] - y[3][far]).max()), 0.0)
-    check("inside, both speeds get amt times the bump", float(np.abs((z[2] - y[2]) - 6.0 * b).max()), 1e-5)
-    check("angles untouched", float(np.abs(z[0] - y[0]).max() + np.abs(z[1] - y[1]).max()), 0.0)
 
 
 # ------------------------------------------------------------------ Phase 5 and 6 (US4, US5)

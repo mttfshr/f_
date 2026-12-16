@@ -44,12 +44,12 @@ Overlap: no other module simulates a lattice of chaotic mechanical oscillators. 
 | `damp` | 0 to 5 | 0 | `ω *= 1 − damp·DT` at every step. Energy drains and the cells settle toward hanging |
 | `gain` | 0 to 10 | 1 | Brightness of the view (numbox) |
 | `push` | 0 to 10 | 0 | How hard a connected torque picture pushes the arms (numbox) |
-| `kick_amt` (Hit) | 0 to 20 | 6 | How hard the Kick button hits (numbox) |
-| `kick` | held button | | While held, four cone-shaped patches (radius 12 texels, periodic) add `kick_amt` to both speeds once per frame; each press lands them somewhere new |
 | `reset` | button / message | | Reseeds; also happens on load. Zeroes the step total, so flip times restart |
 | `bypass` | toggle | 0 | Outlet black, alpha 1; the solver keeps running underneath. No `bypass 1` message |
 
-Every control except `bypass` is also a message: `view speed spread coupling sync damp gain push kick_amt reset kick` (the `route` in the built patcher).
+Every control except `bypass` is also a message: `view speed spread coupling sync damp gain push reset` (the `route` in the built patcher).
+
+**Removed 2026-12-16 (Matt: "I think we can remove kick and hit"):** the `kick` button and its `kick_amt` (Hit) numbox, which hit four patches of the running field with a burst of speed. Mentions of kick (the button) in the measured and observed lists below are history: they were benched and looked at before removal. The coupling "kick" inside the step stage is a different thing and stays.
 
 ## Views
 
@@ -84,7 +84,7 @@ wr -> encs (render size) -> outlet 1
 | Stage | Job |
 |---|---|
 | `hold` | Identity; the loop break |
-| `pass` | Holds the state, or writes the closed-form seed (reseed, exact all-zero texel, non-finite value) or, with an angles picture connected, the picture's seed; adds the torque lump and the kick patches. The kick placement uses a hash |
+| `pass` | Holds the state, or writes the closed-form seed (reseed, exact all-zero texel, non-finite value) or, with an angles picture connected, the picture's seed; adds the torque lump |
 | `s01`..`s16` | Stage i runs one step only if `i < n_steps`, else passes through: coupling kick (when `coupling + sync > 0`), `damp`, then one RK4 step; ω clamped to ±60 as a guard |
 | `wr` | Wraps θ1 and θ2 to (−π, π] once per frame |
 | `fa` | First-flip time per texel, from `t_now`; `reseed` clears it |
@@ -100,7 +100,7 @@ The step count comes from an accumulator of raw boxes in the patcher: `r draw`, 
 
 - The mirror's equations agree with the textbook closed form to 4e-15, with a finite-difference Euler-Lagrange evaluation to 1e-6 to 2e-6, and with the small-angle normal modes (squared frequencies 2 ∓ √2) to 5e-12; RK4's error ratio on halving `DT` is 17.9 (order 4); float64 energy at tiny `DT` holds to 8e-12 (`tests/logs/20261215-193056-offline.log`). Mutation checks (a sign in `r1`, a wrong neighbor, the flip reading θ1) each made tests fail, then were restored.
 - Energy drift (NF-003), 4096 starts, 57,600 steps, coupling 0, float32, |ΔE|/6 median / p99 / max: 2.1e-6 / 1.4e-5 / 2.4e-5 (`DT` 0.005), 2.2e-6 / 1.5e-5 / 2.3e-5 (0.01), 3.4e-5 / 3.7e-4 / 4.8e-4 (0.02). All pass the thresholds (median 1e-4, p99 1e-3, none above 1e-2); `DT` = 0.02, the largest. The flip-time KS distance across `DT`/2 and float32/float64 is at most 0.001 (`tests/logs/20261215-193400-offline.log`). Fraction flipped by 60 time units: 0.619.
-- Tests: mirror 18/18 (`tests/logs/20261215-200203-offline.log`) with `damp`, torque and kick checked against independent forms (a linear solve, an explicit cone loop).
+- Tests: mirror 18/18 (`tests/logs/20261215-200203-offline.log`) with `damp` and torque checked against independent forms (a linear solve, an explicit cone loop).
 
 **Measured on the GPU (Claude, Max bench, Matt's go):** all five codeboxes compile; one step against the mirror 2.4e-7 to 7.2e-7; K = 100 steps 3.2e-6; 300-step statistics equal to four digits (`tests/logs/20261215-194106-bench.log`). Damp, torque and kick match the mirror (kick max error 9.5e-7), module bench 2/2, contract bench 2/2 including the bypass row (`tests/logs/20261215-200739-bench.log`). The statistics test is weak: mean energy is about 0 by symmetry, so it mostly checks conservation.
 
@@ -132,17 +132,17 @@ The module is original work: a double pendulum is textbook mechanics and its equ
 
 - Equations of motion, energy, the sine-spring coupling, the velocity-difference term and the stability bounds: derived by Claude on 2026-12-15, not from a source; checked in the mirror against a finite-difference Euler-Lagrange evaluation and the small-angle normal modes.
 - Textbook closed form of the accelerations, the character of the flip map, a Lyapunov exponent of order 1 and RK4's local error order: model memory, used only as checks, not verified against a source.
-- Dave Hoskins, "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), MIT: the hash that places the kick patches (code taken, as in `f_gs`). The seed itself uses no hash.
+- No third-party code: since kick and Hit were removed (2026-12-16) the module uses no hash; the seed is a closed-form gradient.
 
 ## Provenance
 
-- **Used:** the Hoskins hash above; the structure of `f_gs` and `f_cgl` (hold, pass and step stages, the `reset` block, the `render_dim` area), this repository's own code, structure only.
-- **License and notices:** MIT; the notice is `package/licenses/hash-without-sine-MIT.txt`. `package/credits.md` and `package/license.md` list this module among the hash users (added 2026-12-15).
-- **Ours:** the equations as written here, the codeboxes, the accumulator, the views, the sync, damp, kick and push controls.
+- **Used:** the structure of `f_gs` and `f_cgl` (hold, pass and step stages, the `reset` block, the `render_dim` area), this repository's own code, structure only.
+- **License and notices:** none needed. The `kick` and Hit controls (2026-12-15) used Hoskins' hash (MIT) for patch placement; they were removed 2026-12-16 and the module was taken out of the hash lists in `package/credits.md` and `package/license.md`.
+- **Ours:** the equations as written here, the codeboxes, the accumulator, the views, the sync, damp and push controls.
 - **Origin:** Matt, chat 2026-12-15: the spitball rounds, the chain-test bias and the pick of this idea (`ideas/gap_area_module_ideas.md`, `ideas/pendulum_field.md`).
 - **Model memory, not checked:** the double pendulum's chaotic behavior and the flip-time map; the physical mechanism described in the idea note, from recollection.
 - **Read for conventions (2026-12-15, heads only):** `docs/f-reference/f_gs.md`, `f_particles.md`, `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`. Took: the structure of a state-holding generator, nothing else.
-- **No outside source was consulted** for the equations, constants or code, other than the hash.
+- **No outside source was consulted** for the equations, constants or code, at all.
 - **How known:** recorded at the time (`.specify/f_pendulum_field/plan.md`, Sources).
 
 ## Open items

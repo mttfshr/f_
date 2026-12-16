@@ -29,8 +29,7 @@ GRAY = np.full((4, 4, 4), 0.5, np.float32)       # the torque inlet at rest
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 GRID = {"grid_w": float(W), "grid_h": float(H)}
 PINNED = {"step": {"idx": 0.0, "n_steps": 1.0, "coupling": 0.0, "sync": 0.0, "damp": 0.0, **GRID},
-          "pass": {"reseed": 0.0, "spread": 1.0, "n_steps": 0.0, "push": 0.0, "src_torque": 0.0, "src_img": 0.0, "kick_gate": 0.0,
-                   "kick_amt": 6.0, "kick_salt": 0.0, **GRID},
+          "pass": {"reseed": 0.0, "spread": 1.0, "n_steps": 0.0, "push": 0.0, "src_torque": 0.0, "src_img": 0.0, **GRID},
           "wrap": {},
           "flip": {"reseed": 0.0, "t_now": 0.0},
           "enc": {"look": 0.0, "gain": 1.0, "bypass_gate": 0.0, **GRID},
@@ -137,7 +136,7 @@ def test_step_damp():
     check("coupling, sync and damp together: max error", mx(out, tex(pf.step(y, pf.DT, 6.0, sync=3.0, damp=2.0))), 5e-5)
 
 
-def test_pass_torque_and_kick():
+def test_pass_torque():
     y = moving()
     st = tex(y)
     r = np.random.default_rng(5)
@@ -150,14 +149,6 @@ def test_pass_torque_and_kick():
                      ("n_steps 0", dict(src_torque=1.0, push=3.0, n_steps=0.0))):
         check(f"torque off: {name} holds the state exactly", mx(gpu("pass", [BANG, st, tx], dim=(W, H), **kw), st), 0.0)
     check("mid-gray picture is no torque", mx(gpu("pass", [BANG, st, np.full((H, W, 4), 0.5, np.float32)], dim=(W, H), src_torque=1.0, push=9.0, n_steps=16.0), st), 1e-6)
-    for salt in (0.0, 3.0, 4.0):
-        out = gpu("pass", [BANG, st], dim=(W, H), kick_gate=1.0, kick_amt=6.0, kick_salt=salt)
-        want = tex(pf.kick_stage(y, 6.0, int(salt)))
-        d = mx(out, want)
-        note(f"kick salt {salt:g}: max error, texels changed", f"{d:.2e}, {int((np.abs(out - st).max(-1) > 0).sum())}")
-        check(f"kick, salt {salt:g}, matches the mirror", d, 1e-4)
-    check("kick_gate 0 holds the state exactly", mx(gpu("pass", [BANG, st], dim=(W, H), kick_gate=0.0, kick_salt=3.0), st), 0.0)
-    check("reseed beats the kick", mx(gpu("pass", [BANG, st], dim=(W, H), reseed=1.0, kick_gate=1.0), tex(pf.seed(W, H, 1.0))), 1e-5)
 
 
 def test_wrap_stage():

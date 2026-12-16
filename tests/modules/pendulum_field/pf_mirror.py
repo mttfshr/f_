@@ -96,43 +96,6 @@ def torque_from_texture(tex_rg, push):
     return p * (2 * tex_rg[0] - 1), p * (2 * tex_rg[1] - 1)
 
 
-def hash2(a, b):
-    """Hoskins hash as in codebox_pass.gen (float32)."""
-    fr = lambda x: x - np.floor(x)
-    a = F32(a); b = F32(b)
-    ha = fr(a * F32(0.1031)); hb = fr(b * F32(0.1031)); hc = ha
-    hd = ha * (hb + F32(33.33)) + hb * (hc + F32(33.33)) + hc * (ha + F32(33.33))
-    ha = ha + hd; hb = hb + hd; hc = hc + hd
-    return fr((ha + hb) * hc)
-
-
-KICK_R = 12.0      # patch radius in texels (a cone: 1 at the center, 0 at the edge)
-KICK_PATCHES = 4
-
-
-def kick_bump(w, h, salt):
-    """The 4 patch cones (periodic distance), max of them, shape (h, w)."""
-    ix = np.arange(w)[None, :].astype(F32) + 0 * np.arange(h)[:, None].astype(F32)
-    iy = np.arange(h)[:, None].astype(F32) + 0 * np.arange(w)[None, :].astype(F32)
-    b = np.zeros((h, w), F32)
-    for i in range(KICK_PATCHES):
-        cx = np.floor(hash2(i * 3 + 101, salt * 7 + 41) * F32(w))
-        cy = np.floor(hash2(i * 5 + 103, salt * 13 + 59) * F32(h))
-        dx = np.abs(ix - cx); dx = np.minimum(dx, F32(w) - dx)
-        dy = np.abs(iy - cy); dy = np.minimum(dy, F32(h) - dy)
-        d = np.sqrt(dx * dx + dy * dy)
-        b = np.maximum(b, np.maximum(F32(1) - d / F32(KICK_R), F32(0)))
-    return b
-
-
-def kick_stage(y, amt, salt):
-    """`kick` held: both speeds get amt times the cone profile of the 4 patches (once per frame, in `pass`)."""
-    t1, t2, w1, w2 = y
-    h, w = t1.shape
-    b = kick_bump(w, h, salt) * t1.dtype.type(amt)
-    return t1, t2, w1 + b, w2 + b
-
-
 def step(y, dt=DT, k=0.0, idx=0, n_steps=1, sync=0.0, damp=0.0):
     """One stage s_idx: identity if idx >= n_steps."""
     if idx >= n_steps:

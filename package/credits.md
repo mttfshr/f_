@@ -63,7 +63,7 @@ These are the cases a reader would most want to know about: the module follows a
 
 ## Third-party code
 
-- **`f_cgl`, `f_ks`, `f_nematic`, `f_pendulum_field` (kick placement only), `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice matches the header on the Shadertoy page (pasted by Matt, 2026-12-12).
+- **`f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice matches the header on the Shadertoy page (pasted by Matt, 2026-12-12).
 
 ## Published sources, by module
 
