@@ -1,0 +1,52 @@
+// codebox_enc.gen -- f_pendulum_field: the look outlet. Four periodic taps of the grid state, the view color computed
+// per tap (one loop body) and blended bilinearly. Mirror: pf_mirror.view_color() and the four-tap blend.
+// Inputs: in1 = `r draw` bang (unused), in2 = the wrapped state, in3 = the flip aux (R = first-flip time).
+// view 0 Angle: hue from theta1 (cosine palette), brightness 0.6 + 0.4 cos theta2; 1 Speed: gray from |w1| + |w2|;
+// 2 Flip time: black until flipped, then a ramp that is brighter for earlier flips (60 time units = dark end).
+// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.
+Param view(0);
+Param gain(1);
+Param bypass_gate(0);
+Param grid_w(640);
+Param grid_h(360);
+
+TWO_PI = 6.28318530717959;
+fx = norm.x * grid_w - 0.5;
+fy = norm.y * grid_h - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+acc_r = 0; acc_g = 0; acc_b = 0;
+for (i = 0; i < 4; i += 1) {
+    dx = mod(i, 2);
+    dy = floor(i / 2);
+    px = (wrap(x0 + dx, 0, grid_w) + 0.5) / grid_w;
+    py = (wrap(y0 + dy, 0, grid_h) + 0.5) / grid_h;
+    wgt = switch(dx > 0.5, tx, 1 - tx) * switch(dy > 0.5, ty, 1 - ty);
+    s = nearest(in2, vec(px, py));
+    f = nearest(in3, vec(px, py)).x;
+    // Angle
+    bri = 0.6 + 0.4 * cos(s.y);
+    ar = (0.5 + 0.5 * cos(s.x)) * bri;
+    ag = (0.5 + 0.5 * cos(s.x - TWO_PI / 3)) * bri;
+    ab = (0.5 + 0.5 * cos(s.x - 2 * TWO_PI / 3)) * bri;
+    // Speed
+    sp = gain * (abs(s.z) + abs(s.w)) / 4;
+    lum = pow(sp / (1 + sp), 0.7);
+    // Flip time
+    fv = clamp(1 - log(1 + f) / log(61), 0, 1) * (f > 0);
+    ph = 1.8 * (1 - fv);
+    fb = (0.3 + 0.7 * fv) * (f > 0);
+    fr = (0.5 + 0.5 * cos(ph)) * fb;
+    fg = (0.5 + 0.5 * cos(ph - TWO_PI / 3)) * fb;
+    fbl = (0.5 + 0.5 * cos(ph - 2 * TWO_PI / 3)) * fb;
+    cr = switch(view < 0.5, ar * gain, switch(view < 1.5, lum, fr * gain));
+    cg = switch(view < 0.5, ag * gain, switch(view < 1.5, lum, fg * gain));
+    cb = switch(view < 0.5, ab * gain, switch(view < 1.5, lum, fbl * gain));
+    acc_r = acc_r + wgt * cr;
+    acc_g = acc_g + wgt * cg;
+    acc_b = acc_b + wgt * cb;
+}
+keep = 1 - bypass_gate;
+out1 = vec(clamp(acc_r, 0, 1) * keep, clamp(acc_g, 0, 1) * keep, clamp(acc_b, 0, 1) * keep, 1);

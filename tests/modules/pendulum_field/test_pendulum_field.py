@@ -1,0 +1,409 @@
+"""test_pendulum_field.py -- tier-1 tests for f_pendulum_field (tasks T004 to T008).
+
+Spec: .specify/f_pendulum_field/spec.md; plan: .specify/f_pendulum_field/plan.md. Expected values come from
+independent forms (textbook closed form from model memory, finite-difference Euler-Lagrange from positions,
+normal modes), explicit-loop neighbor sums and float64 integrations, never from the mirror's own step.
+
+Run:  tests/run.sh -q tests/modules/pendulum_field/test_pendulum_field.py     (slow rows: BENCH_SLOW=1)
+"""
+import sys
+
+import numpy as np
+
+import paths  # noqa: F401
+from harness import check, note, run, slow  # noqa: E402
+import pf_mirror as pf
+from pf_mirror import F32, F64, PI
+
+
+def _ok(name, ok):
+    check(name, 0.0 if ok else 1.0, 0.5)
+
+
+def _rand_state(n, seed=1, dtype=F64, wmax=3.0):
+    r = np.random.default_rng(seed)
+    t = r.uniform(-PI, PI, (2, n))
+    w = r.uniform(-wmax, wmax, (2, n))
+    return tuple(a.astype(dtype) for a in (t[0], t[1], w[0], w[1]))
+
+
+# ------------------------------------------------------------------ T004 equations
+
+def test_US2_accel_matches_textbook_form():
+    """Textbook closed form (model memory): theta1'' and theta2'' with the 3 - cos 2d denominator."""
+    t1, t2, w1, w2 = _rand_state(2000)
+    d = t1 - t2
+    den = 3 - np.cos(2 * d)
+    b1 = (-3 * np.sin(t1) - np.sin(t1 - 2 * t2) - 2 * np.sin(d) * (w2 ** 2 + w1 ** 2 * np.cos(d))) / den
+    b2 = 2 * np.sin(d) * (2 * w1 ** 2 + 2 * np.cos(t1) + w2 ** 2 * np.cos(d)) / den
+    a1, a2 = pf.accel(t1, t2, w1, w2)
+    check("a1 against the textbook form", np.abs(a1 - b1).max(), 1e-11)
+    check("a2 against the textbook form", np.abs(a2 - b2).max(), 1e-11)
+
+
+def _lagrangian(t1, t2, w1, w2):
+    x1, y1 = np.sin(t1), -np.cos(t1)
+    x2, y2 = x1 + np.sin(t2), y1 - np.cos(t2)
+    vx1, vy1 = np.cos(t1) * w1, np.sin(t1) * w1
+    vx2, vy2 = vx1 + np.cos(t2) * w2, vy1 + np.sin(t2) * w2
+    return 0.5 * (vx1 ** 2 + vy1 ** 2) + 0.5 * (vx2 ** 2 + vy2 ** 2) - (y1 + y2 * 1.0) - y1 * 0.0 + 0.0 * x2 - 0.0
+
+
+def _potential_from_positions(t1, t2):
+    return (-np.cos(t1)) + (-np.cos(t1) - np.cos(t2))     # m g y1 + m g y2 with y1 = -cos t1, y2 = y1 - cos t2
+
+
+def _L(t1, t2, w1, w2):
+    x1, y1 = np.sin(t1), -np.cos(t1)
+    y2 = y1 - np.cos(t2)
+    vx1, vy1 = np.cos(t1) * w1, np.sin(t1) * w1
+    vx2, vy2 = vx1 + np.cos(t2) * w2, vy1 + np.sin(t2) * w2
+    return 0.5 * (vx1 ** 2 + vy1 ** 2) + 0.5 * (vx2 ** 2 + vy2 ** 2) - (y1 + y2)
+
+
+def test_US2_accel_matches_finite_difference_lagrange():
+    """M a = dL/dq - (dp/dq) w, with p = dL/dw and every derivative a central difference of L from positions."""
+    h = 1e-4
+    t1, t2, w1, w2 = _rand_state(200, seed=5)
+    q = [t1, t2]
+    w = [w1, w2]
+
+    def Lf(qq, ww):
+        return _L(qq[0], qq[1], ww[0], ww[1])
+
+    def d_dq(i, f, qq, ww):
+        a = [x.copy() for x in qq]; b = [x.copy() for x in qq]
+        a[i] = a[i] + h; b[i] = b[i] - h
+        return (f(a, ww) - f(b, ww)) / (2 * h)
+
+    def d_dw(i, f, qq, ww):
+        a = [x.copy() for x in ww]; b = [x.copy() for x in ww]
+        a[i] = a[i] + h; b[i] = b[i] - h
+        return (f(qq, a) - f(qq, b)) / (2 * h)
+
+    p = [lambda qq, ww, i=i: d_dw(i, Lf, qq, ww) for i in range(2)]
+    M = [[d_dw(j, p[i], q, w) for j in range(2)] for i in range(2)]
+    dpdq = [[d_dq(j, p[i], q, w) for j in range(2)] for i in range(2)]
+    rhs = [d_dq(i, Lf, q, w) - sum(dpdq[i][j] * w[j] for j in range(2)) for i in range(2)]
+    det = M[0][0] * M[1][1] - M[0][1] * M[1][0]
+    b1 = (rhs[0] * M[1][1] - M[0][1] * rhs[1]) / det
+    b2 = (M[0][0] * rhs[1] - M[1][0] * rhs[0]) / det
+    a1, a2 = pf.accel(t1, t2, w1, w2)
+    check("a1 against finite-difference Lagrange", np.abs(a1 - b1).max(), 1e-4)
+    check("a2 against finite-difference Lagrange", np.abs(a2 - b2).max(), 1e-4)
+    note("max accel", f"{max(np.abs(a1).max(), np.abs(a2).max()):.2f}")
+
+
+def test_US2_energy_matches_positions():
+    t1, t2, w1, w2 = _rand_state(500, seed=8)
+    ref = _L(t1, t2, w1, w2)
+    # E = T + V, T = L + V
+    V = -2 * np.cos(t1) - np.cos(t2)
+    T = ref + V
+    check("energy against positions", np.abs(pf.energy(t1, t2, w1, w2) - (T + V)).max(), 1e-12)
+
+
+def test_US2_normal_modes():
+    """Small angles at rest: squared frequencies 2 - sqrt 2 and 2 + sqrt 2 (det(K - lam M) = 0, hand-derived)."""
+    eps = 1e-6
+    J = np.zeros((2, 2))
+    for j in range(2):
+        t = [0.0, 0.0]; t[j] = eps
+        a1, a2 = pf.accel(np.array(t[0]), np.array(t[1]), np.array(0.0), np.array(0.0))
+        J[:, j] = [float(a1) / eps, float(a2) / eps]
+    lam = np.sort(np.linalg.eigvals(-J).real)
+    check("lambda_1 = 2 - sqrt 2", abs(lam[0] - (2 - np.sqrt(2))), 1e-6)
+    check("lambda_2 = 2 + sqrt 2", abs(lam[1] + 0 - (2 + np.sqrt(2))), 1e-6)
+
+
+def _run_ref(y0, dt, n):
+    y = tuple(a.copy() for a in y0)
+    for _ in range(n):
+        y = pf.rk4(y, dt)
+    return y
+
+
+def test_US2_rk4_order_and_energy():
+    y0 = _rand_state(200, seed=2, wmax=1.5)
+    T = 2.0
+    ref = _run_ref(y0, T / 4096, 4096)
+    errs = []
+    for n in (64, 128):
+        y = _run_ref(y0, T / n, n)
+        errs.append(max(np.abs(a - b).max() for a, b in zip(y, ref)))
+    ratio = errs[0] / errs[1]
+    note("errors at dt 2/64, 2/128", f"{errs[0]:.2e}, {errs[1]:.2e}")
+    check("order 4: halving dt divides the error by 16 (|ratio - 16|)", abs(ratio - 16), 5.0)
+    e0 = pf.energy(*y0)
+    y = _run_ref(y0, 0.001, 5000)
+    check("float64 energy conserved at dt 0.001, 5 time units (max rel to 6)", np.abs(pf.energy(*y) - e0).max() / 6, 1e-9)
+
+
+# ------------------------------------------------------------------ T005 coupling
+
+def _loop_forces(t1, t2, k):
+    H, W = t1.shape
+    q1 = np.zeros_like(t1); q2 = np.zeros_like(t2)
+    for y in range(H):
+        for x in range(W):
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                yy, xx = (y + dy) % H, (x + dx) % W
+                q1[y, x] += k * np.sin(t1[yy, xx] - t1[y, x])
+                q2[y, x] += k * np.sin(t2[yy, xx] - t2[y, x])
+    return q1, q2
+
+
+def test_US3_neighbors_periodic_non_square():
+    r = np.random.default_rng(4)
+    t1 = r.uniform(-PI, PI, (5, 7)); t2 = r.uniform(-PI, PI, (5, 7))
+    q1, q2 = pf.coupling_forces(t1, t2, 2.5)
+    l1, l2 = _loop_forces(t1, t2, 2.5)
+    check("forces against explicit modulo loops, 5 x 7", max(np.abs(q1 - l1).max(), np.abs(q2 - l2).max()), 1e-12)
+    # a 2 pi shift of one neighbor changes nothing
+    t1b = t1.copy(); t1b[2, 3] += 2 * PI
+    q1b, _ = pf.coupling_forces(t1b, t2, 2.5)
+    keep = np.ones((5, 7), bool); keep[2, 3] = False
+    check("2 pi shift of one angle changes no force on the others", np.abs(q1b - q1)[keep].max(), 1e-9)
+
+
+def test_US3_k0_independent_and_k_local():
+    r = np.random.default_rng(6)
+    y = tuple(r.uniform(-1, 1, (6, 9)) for _ in range(4))
+    y2 = tuple(a.copy() for a in y)
+    y2[0][2, 3] += 0.3
+    for k, allowed in ((0.0, {(2, 3)}), (3.0, {(2, 3), (1, 3), (3, 3), (2, 2), (2, 4)})):
+        a = pf.step(y, pf.DT, k)
+        b = pf.step(y2, pf.DT, k)
+        diff = np.zeros((6, 9), bool)
+        for u, v in zip(a, b):
+            diff |= (u != v)
+        got = {tuple(p) for p in np.argwhere(diff)}
+        _ok(f"k = {k:g}: one perturbed texel changes only {len(allowed)} texels after one step ({sorted(got)})", got == allowed)
+
+
+def test_US3_lattice_energy_bounded():
+    r = np.random.default_rng(7)
+    y = tuple(r.uniform(-1.5, 1.5, (6, 8)) for _ in range(4))
+    k = 2.0
+    E0 = pf.lattice_energy(y, k)
+    worst = 0.0
+    for i in range(5000):
+        y = pf.step(y, 0.002, k, visc=0.0)
+        if i % 250 == 0:
+            worst = max(worst, abs(pf.lattice_energy(y, k) - E0))
+    note("max lattice energy error over 10 time units", f"{worst:.2e} (total scale {6 * 48})")
+    check("lattice energy error relative to 6 per site", worst / (6 * 48), 1e-3)
+
+
+def test_US3_kick_stability_sweep():
+    """No clamp. Float32, dt 0.01, 3000 steps; finite and |omega| bounded for k up to the dial maximum."""
+    r = np.random.default_rng(9)
+    for k in (0.0, 5.0, 10.0, 20.0, 40.0):
+        y = tuple(r.uniform(-PI, PI, (12, 16)).astype(F32) for _ in range(2)) + tuple(np.zeros((12, 16), F32) for _ in range(2))
+        for i in range(3000):
+            y = pf.step(y, 0.01, k)
+            if i % 16 == 15:
+                y = pf.wrap_stage(y)
+        fin = all(np.isfinite(a).all() for a in y)
+        wmax = max(float(np.abs(y[2]).max()), float(np.abs(y[3]).max())) if fin else float("inf")
+        note(f"k = {k:g}", f"finite {fin}, max |omega| {wmax:.1f}")
+        _ok(f"k = {k:g} stays finite and |omega| < 60", fin and wmax < 60)
+
+
+def _mismatch(y):
+    return float(np.mean([np.abs(a - np.roll(a, 1, ax)).mean() for a in y for ax in (0, 1)]))
+
+
+def test_US3_synchronization_needs_the_velocity_term():
+    """Neighbor mismatch of all four state variables after 60 time units, 24 x 16 grid, float64.
+    Finding (T005, 2026-12-15): sine springs alone (visc 0) never synchronize (a Hamiltonian lattice has no
+    dissipation; mismatch grew with k at spread 0.5 and 0.3); a velocity-difference term does.
+    Criterion fixed beforehand: with visc = VISC, k = 20 at spread 0.5 ends below 0.1 of the k = 0 mismatch."""
+    res = {}
+    for spread in (0.5, 1.0):
+        for k, visc in ((0.0, 0.0), (20.0, 0.0), (20.0, pf.VISC)):
+            y = pf.seed(24, 16, spread, F64)
+            y, _, _ = pf.run_frames(y, 375, 16, 0.01, k, visc=visc)
+            res[(spread, k, visc)] = _mismatch(y)
+            note(f"spread {spread}, k {k:g}, visc {visc:g}: neighbor mismatch", f"{res[(spread, k, visc)]:.4f}")
+    _ok("spread 0.5, springs only: no synchronization (mismatch not below the k = 0 value)",
+        res[(0.5, 20.0, 0.0)] >= res[(0.5, 0.0, 0.0)])
+    _ok("spread 0.5, with the velocity term: mismatch < 0.1 of k = 0", res[(0.5, 20.0, pf.VISC)] < 0.1 * res[(0.5, 0.0, 0.0)])
+    note("spread 1 with the velocity term / k = 0", f"{res[(1.0, 20.0, pf.VISC)] / res[(1.0, 0.0, 0.0)]:.3f}")
+
+
+# ------------------------------------------------------------------ T006 seed, wrap, flip
+
+def test_US1_seed_closed_form():
+    w, h = 8, 4
+    t1, t2, w1, w2 = pf.seed(w, h, 1.0, F64)
+    check("corner theta1 (0, 0) = pi(2 * 0.5/8 - 1)", abs(t1[0, 0] - PI * (2 * 0.5 / 8 - 1)), 1e-12)
+    check("corner theta2 (3, 7) = pi(2 * 3.5/4 - 1)", abs(t2[3, 7] - PI * (2 * 3.5 / 4 - 1)), 1e-12)
+    check("theta1 varies along x only", np.abs(t1 - t1[0:1, :]).max(), 0.0)
+    check("theta2 varies along y only", np.abs(t2 - t2[:, 0:1]).max(), 0.0)
+    s05 = pf.seed(w, h, 0.5, F64)
+    check("spread scales the angles", np.abs(s05[0] - 0.5 * t1).max(), 1e-12)
+    a = pf.seed(w, h, 0.7); b = pf.seed(w, h, 0.7)
+    check("two seeds are identical", max(np.abs(p - q).max() for p, q in zip(a, b)), 0.0)
+    check("velocities start at 0", float(np.abs(w1).max() + np.abs(w2).max()), 0.0)
+
+
+def test_US1_pass_heal():
+    w, h = 6, 4
+    sd = pf.seed(w, h, 1.0)
+    prev = tuple(np.full((h, w), 0.25, F32) for _ in range(4))
+    out = pf.pass_stage(prev, 0, 1.0, w, h)
+    check("a live state is held", max(np.abs(a - b).max() for a, b in zip(out, prev)), 0.0)
+    out = pf.pass_stage(prev, 1, 1.0, w, h)
+    check("reseed gives the seed", max(np.abs(a - b).max() for a, b in zip(out, sd)), 0.0)
+    zero = tuple(np.zeros((h, w), F32) for _ in range(4))
+    out = pf.pass_stage(zero, 0, 1.0, w, h)
+    check("all-zero heals to the seed", max(np.abs(a - b).max() for a, b in zip(out, sd)), 0.0)
+    bad = tuple(a.copy() for a in prev); bad[2][1, 1] = np.nan
+    out = pf.pass_stage(bad, 0, 1.0, w, h)
+    check("a non-finite texel is reseeded, the rest held",
+          max(abs(out[i][1, 1] - sd[i][1, 1]) for i in range(4)) + float(np.abs(out[0][0, 0] - 0.25)), 0.0)
+
+
+def test_US1_wrap():
+    x = np.linspace(-40, 40, 20001).astype(F64)
+    wx = pf.wrap(x)
+    _ok("range (-pi, pi]", bool((wx > -PI - 1e-12).all() and (wx <= PI + 1e-12).all()))
+    check("idempotent", np.abs(pf.wrap(wx) - wx).max(), 1e-12)
+    check("same sin and cos", max(np.abs(np.sin(wx) - np.sin(x)).max(), np.abs(np.cos(wx) - np.cos(x)).max()), 1e-9)
+
+
+def test_US1_flip_once_at_the_right_frame():
+    """Against a float64 reference at dt/10 with a continuous unwrapped angle: the module's flip time (frame end)
+    is within one frame of the reference crossing, for texels that flipped and did not return inside a frame."""
+    w, h = 16, 12
+    dt, n = 0.01, 16
+    y = pf.seed(w, h, 1.0, F64)
+    ref = tuple(a.copy() for a in y)
+    aux = np.zeros((h, w))
+    ref_t = np.zeros((h, w))
+    total = 0
+    for frame in range(60):
+        y_prev_total = total
+        for i in range(n):
+            y = pf.step(y, dt, 0.0, i, n)
+        total += n
+        for _ in range(n * 10):
+            ref = pf.rk4(ref, dt / 10)
+            hit = (np.abs(ref[1]) > PI) & (ref_t == 0)
+            ref_t = np.where(hit, (total - n) * dt + 0.0, ref_t)   # placeholder replaced below
+        aux_prev = aux.copy()
+        aux = pf.flip_stage(y, aux, total * dt)
+        y = pf.wrap_stage(y)
+        _ok_once = (aux[aux_prev > 0] == aux_prev[aux_prev > 0]).all()
+        if not _ok_once:
+            raise AssertionError("a flip time changed after being set")
+    # recompute exact reference crossing times with their own clock
+    ref = pf.seed(w, h, 1.0, F64)
+    t_ref = np.zeros((h, w))
+    for s in range(60 * n * 10):
+        ref = pf.rk4(ref, dt / 10)
+        hit = (np.abs(ref[1]) > PI) & (t_ref == 0)
+        t_ref = np.where(hit, (s + 1) * dt / 10, t_ref)
+    both = (aux > 0) & (t_ref > 0)
+    lag = (aux - t_ref)[both]
+    note("texels flipped (module, reference)", f"{int((aux > 0).sum())}, {int((t_ref > 0).sum())} of {w * h}")
+    _ok("module flip is never before the reference", bool((lag > -0.02).all()))
+    _ok("module flip within one frame (0.16) of the reference for 95% of texels", bool((lag <= 0.16 + 0.02).mean() >= 0.95))
+    miss = int(((t_ref > 0) & (aux == 0)).sum())
+    note("reference flipped, module did not (returned inside a frame or chaos)", miss)
+    _ok("fewer than 3% of texels disagree on whether they flipped", (miss + int(((t_ref == 0) & (aux > 0)).sum())) / (w * h) < 0.03)
+    z = pf.flip_stage(y, aux, 1.0, reseed=1)
+    check("reseed clears the flip times", float(np.abs(z).max()), 0.0)
+
+
+# ------------------------------------------------------------------ T007, T008 (slow)
+
+def _sample_ics(n, seed=11, dtype=F64):
+    r = np.random.default_rng(seed)
+    t = r.uniform(-PI, PI, (2, n))
+    z = np.zeros(n)
+    return tuple(a.astype(dtype) for a in (t[0], t[1], z, z))
+
+
+def _drift_run(dt, steps, dtype, n=4096, frame=16):
+    y = _sample_ics(n, dtype=dtype)
+    e0 = pf.energy(*[a.astype(F64) for a in y])
+    dty = dtype(dt)
+    for s in range(steps):
+        y = pf.rk4(y, dty)
+        if s % frame == frame - 1:
+            y = pf.wrap_stage(y)
+    e1 = pf.energy(*[a.astype(F64) for a in y])
+    return np.abs(e1 - e0) / 6
+
+
+def _flip_times(dt, horizon, dtype, n=4096):
+    y = _sample_ics(n, dtype=dtype)
+    first = np.full(n, np.nan)
+    steps = int(round(horizon / dt))
+    dty = dtype(dt)
+    for s in range(steps):
+        y = pf.rk4(y, dty)
+        hit = (np.abs(y[1]) > PI) & np.isnan(first)
+        first[hit] = (s + 1) * dt
+        if s % 16 == 15:
+            # wrap keeps precision, but a flip is judged on the unwrapped angle; track by unwrapping theta2 only
+            pass
+    return first
+
+
+def _ks(a, b, horizon):
+    grid = np.linspace(0, horizon, 241)
+    fa = np.array([(a <= g).mean() if True else 0 for g in grid])
+    fb = np.array([(b <= g).mean() for g in grid])
+    return float(np.abs(fa - fb).max())
+
+
+@slow
+def test_NF003_energy_drift_by_dt():
+    """T007. 4096 rest states over the full map, one minute at top speed = 57,600 steps, coupling 0."""
+    for dt in (0.005, 0.01, 0.02):
+        for dtype in (F32, F64):
+            e = _drift_run(dt, 57600, dtype)
+            note(f"dt {dt}, {dtype.__name__}: median, p99, max |dE|/6",
+                 f"{np.median(e):.2e}, {np.percentile(e, 99):.2e}, {e.max():.2e}")
+    # The decision (largest dt passing median <= 1e-4, p99 <= 1e-3, max <= 1e-2, float32) is read from the notes above.
+
+
+@slow
+def test_NF003_flip_distribution_by_dt():
+    """T007. KS distance of flip times across dt and dt/2, and float32 against float64 at dt; horizon 60 time units."""
+    hz = 60.0
+    for dt in (0.005, 0.01, 0.02):
+        a = _flip_times(dt, hz, F64)
+        b = _flip_times(dt / 2, hz, F64)
+        c = _flip_times(dt, hz, F32)
+        note(f"dt {dt}: KS(dt, dt/2), KS(f32, f64), flipped fraction",
+             f"{_ks(np.nan_to_num(a, nan=1e9), np.nan_to_num(b, nan=1e9), hz):.3f}, "
+             f"{_ks(np.nan_to_num(a, nan=1e9), np.nan_to_num(c, nan=1e9), hz):.3f}, {np.isfinite(a).mean():.3f}")
+
+
+@slow
+def test_NF002_chaos_curve():
+    """T008. float32 against float64 divergence per step for the energetic and the calm region."""
+    n = 4096
+    base = _sample_ics(n, seed=13)
+    hot = np.maximum(np.abs(base[0]), np.abs(base[1])) > 2.0
+    calm = np.maximum(np.abs(base[0]), np.abs(base[1])) < 0.8
+    y64 = tuple(a.copy() for a in base)
+    y32 = tuple(a.astype(F32) for a in base)
+    marks = {1, 10, 25, 50, 100, 200, 400, 800, 1600}
+    for s in range(1, 1601):
+        y64 = pf.rk4(y64, 0.01)
+        y32 = pf.rk4(y32, 0.01)
+        if s % 16 == 0:
+            y64 = pf.wrap_stage(y64); y32 = pf.wrap_stage(y32)
+        if s in marks:
+            d = np.maximum.reduce([np.abs(a.astype(F64) - b) for a, b in zip(y32, y64)])
+            note(f"step {s}: median, p99 divergence (hot {int(hot.sum())} | calm {int(calm.sum())})",
+                 f"{np.median(d[hot]):.1e}, {np.percentile(d[hot], 99):.1e} | {np.median(d[calm]):.1e}, {np.percentile(d[calm], 99):.1e}")
+
+
+if __name__ == "__main__":
+    sys.exit(run(globals()))

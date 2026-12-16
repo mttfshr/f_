@@ -1,0 +1,164 @@
+"""pf_mirror.py -- NumPy mirror of f_pendulum_field (tier 1). Plan: .specify/f_pendulum_field/plan.md.
+
+State arrays are (H, W, 4) = (theta1, theta2, omega1, omega2); rows are y, columns are x. Units g = l = m = 1.
+Equations (derived by hand, 2026-12-15, Claude; checked against independent forms in test_pendulum_field.py):
+    d = th1 - th2,   2 a1 + cos d a2 = -w2^2 sin d - 2 sin th1 + Q1
+                     cos d a1 +    a2 =  w1^2 sin d -   sin th2 + Q2
+Coupling (sine springs, both arms): Q_i = k sum over 4 periodic neighbors sin(th_nb - th_i).
+Stage = kick (omega += DT M^-1 Q, only if k > 0) then one RK4 step. wrap() and flip() run once per frame.
+"""
+import numpy as np
+
+F32, F64 = np.float32, np.float64
+PI = np.pi
+VISC = 0.25                    # velocity-difference coupling gamma = VISC * k; PENDING Matt's call (plan ask A7)
+DT = 0.01                      # set from the NF-003 measurement (T007); see tasks.md
+
+
+def accel(t1, t2, w1, w2, q1=0.0, q2=0.0):
+    s1, c1, s2, c2 = np.sin(t1), np.cos(t1), np.sin(t2), np.cos(t2)
+    sd = s1 * c2 - c1 * s2
+    cd = c1 * c2 + s1 * s2
+    r1 = -w2 * w2 * sd - 2 * s1 + q1
+    r2 = w1 * w1 * sd - s2 + q2
+    det = 2 - cd * cd
+    return (r1 - cd * r2) / det, (2 * r2 - cd * r1) / det
+
+
+def energy(t1, t2, w1, w2):
+    return w1 * w1 + 0.5 * w2 * w2 + w1 * w2 * np.cos(t1 - t2) - 2 * np.cos(t1) - np.cos(t2)
+
+
+def rk4(y, dt):
+    """y = (t1, t2, w1, w2) as a tuple of arrays; returns the same."""
+    def f(t1, t2, w1, w2):
+        a1, a2 = accel(t1, t2, w1, w2)
+        return w1, w2, a1, a2
+    dt = y[0].dtype.type(dt)
+    h = dt / y[0].dtype.type(2)
+    k1 = f(*y)
+    k2 = f(*[a + h * b for a, b in zip(y, k1)])
+    k3 = f(*[a + h * b for a, b in zip(y, k2)])
+    k4 = f(*[a + dt * b for a, b in zip(y, k3)])
+    s = dt / y[0].dtype.type(6)
+    two = y[0].dtype.type(2)
+    return tuple(a + s * (p + two * q + two * r + t) for a, p, q, r, t in zip(y, k1, k2, k3, k4))
+
+
+def coupling_forces(t1, t2, k):
+    """Periodic four-neighbor sine springs on (H, W) arrays."""
+    q1 = np.zeros_like(t1)
+    q2 = np.zeros_like(t2)
+    for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        q1 = q1 + np.sin(np.roll(t1, sh, ax) - t1)
+        q2 = q2 + np.sin(np.roll(t2, sh, ax) - t2)
+    kk = t1.dtype.type(k)
+    return kk * q1, kk * q2
+
+
+def kick(y, dt, k, visc=None):
+    """Sine springs (Hamiltonian) plus, if visc > 0, a velocity-difference term gamma = visc * k that dissipates:
+    without it no coupling strength synchronizes the lattice (sync2 experiment, tasks T005)."""
+    visc = VISC if visc is None else visc
+    t1, t2, w1, w2 = y
+    q1, q2 = coupling_forces(t1, t2, k)
+    g = t1.dtype.type(visc * k)
+    for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        q1 = q1 + g * (np.roll(w1, sh, ax) - w1)
+        q2 = q2 + g * (np.roll(w2, sh, ax) - w2)
+    cd = np.cos(t1 - t2)
+    det = 2 - cd * cd
+    dt = t1.dtype.type(dt)
+    return t1, t2, w1 + dt * (q1 - cd * q2) / det, w2 + dt * (2 * q2 - cd * q1) / det
+
+
+def step(y, dt=DT, k=0.0, idx=0, n_steps=1, visc=None):
+    """One stage s_idx: identity if idx >= n_steps."""
+    if idx >= n_steps:
+        return y
+    if k > 0:
+        y = kick(y, dt, k, visc)
+    return rk4(y, dt)
+
+
+def lattice_energy(y, k):
+    t1, t2, w1, w2 = y
+    e = energy(t1, t2, w1, w2).sum()
+    vc = 0.0
+    for ax in (0, 1):
+        vc += -k * (np.cos(np.roll(t1, 1, ax) - t1) + np.cos(np.roll(t2, 1, ax) - t2)).sum()
+    return e + vc
+
+
+def wrap(x):
+    """(-pi, pi]; module: x - 2 pi floor((x + pi) / 2 pi)."""
+    two_pi = x.dtype.type(2 * PI)
+    return x - two_pi * np.floor((x + x.dtype.type(PI)) / two_pi)
+
+
+def wrap_stage(y):
+    return wrap(y[0]), wrap(y[1]), y[2], y[3]
+
+
+def flip_stage(y_unwrapped, aux, t_now, reseed=0):
+    """aux = first-flip time (0 = not yet). A texel flips when |theta2| > pi at the frame end."""
+    if reseed:
+        return np.zeros_like(aux)
+    flipped = (np.abs(y_unwrapped[1]) > PI) & (aux == 0)
+    return np.where(flipped, aux.dtype.type(t_now), aux)
+
+
+def seed(w, h, spread, dtype=F32):
+    u = (np.arange(w, dtype=F64) + 0.5) / w
+    v = (np.arange(h, dtype=F64) + 0.5) / h
+    t1 = np.broadcast_to(PI * spread * (2 * u - 1), (h, w))
+    t2 = np.broadcast_to((PI * spread * (2 * v - 1))[:, None], (h, w))
+    z = np.zeros((h, w))
+    return tuple(a.astype(dtype).copy() for a in (t1, t2, z, z))
+
+
+def pass_stage(prev, reseed, spread, w, h):
+    """Seed on reseed, and where the state is all zero or not finite."""
+    sd = seed(w, h, spread, prev[0].dtype.type)
+    dead = np.ones(prev[0].shape, bool)
+    for a in prev:
+        dead &= (a == 0) | ~np.isfinite(a)
+    bad = np.zeros(prev[0].shape, bool)
+    for a in prev:
+        bad |= ~np.isfinite(a)
+    heal = bool(reseed) or dead | bad
+    return tuple(np.where(heal, s, p) for s, p in zip(sd, prev))
+
+
+# ---- views (per texel color), plan "Views and the controls" ----
+def palette(theta):
+    th = theta
+    return np.stack([0.5 + 0.5 * np.cos(th - 2 * PI * j / 3) for j in range(3)], -1)
+
+
+def view_color(y, aux, view, gain):
+    t1, t2, w1, w2 = y
+    if view == 0:
+        b = 0.6 + 0.4 * np.cos(t2)
+        rgb = palette(t1) * b[..., None]
+    elif view == 1:
+        s = gain * (np.abs(w1) + np.abs(w2)) / 4
+        lum = (s / (1 + s)) ** 0.7
+        return np.stack([lum, lum, lum], -1)
+    else:
+        v = np.clip(1 - np.log1p(aux) / np.log(61.0), 0, 1) * (aux > 0)
+        rgb = palette(1.8 * (1 - v)) * (0.3 + 0.7 * v)[..., None] * (aux > 0)[..., None]
+    return np.clip(rgb * gain, 0, 1)
+
+
+def run_frames(y, n_frames, steps_per_frame, dt=DT, k=0.0, aux=None, t0=0, visc=None):
+    """Frame loop as the module: steps, flip (on the unwrapped state), wrap. Returns y, aux, total steps."""
+    total = t0
+    for _ in range(n_frames):
+        for i in range(steps_per_frame):
+            y = step(y, dt, k, i, steps_per_frame, visc)
+        total += steps_per_frame
+        if aux is not None:
+            aux = flip_stage(y, aux, total * dt)
+        y = wrap_stage(y)
+    return y, aux, total

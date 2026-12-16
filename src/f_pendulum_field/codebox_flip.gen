@@ -1,0 +1,11 @@
+// codebox_flip.gen -- f_pendulum_field: first-flip time. R = the time (in model time units) at which |theta2| first
+// exceeded pi, measured at a frame end; 0 = not yet. reseed clears it. Mirror: pf_mirror.flip_stage().
+// Inputs: in1 = the UNWRAPPED state from the last step stage, in2 = this stage's previous output (cold).
+Param reseed(0);
+Param t_now(0);
+s = nearest(in1, norm);
+prev = nearest(in2, norm);
+old = switch(abs(prev.x) < 1e30, prev.x, 0);
+flipped = (abs(s.y) > 3.14159265358979) * (old == 0);
+t = switch(flipped > 0.5, t_now, old);
+out1 = vec(switch(reseed >= 0.5, 0, t), 0, 0, 1);
