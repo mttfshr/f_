@@ -71,6 +71,8 @@ writing its helpfile, or citing its behavior.** Each carries its own dates; none
 here. For chains or comparisons, read the inventory first. Superseded docs are in
 [f-reference/superseded/](f-reference/superseded/); do not build on them.
 
+- Newest: [f-reference/f_pendulum_field.md](f-reference/f_pendulum_field.md) | doc dated 2026-12-15 | Last verified: 2026-12-15, Claude offline, against `definition.py`, the built patcher's `route` and the task and log records, nothing run in Max for this doc; the looks it cites are Matt's live (2026-12-15) | read when changing, extending or citing the double pendulum field.
+
 ## Other places that hold learned facts (outside `docs/`)
 
 | Place | Read when |

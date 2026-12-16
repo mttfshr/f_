@@ -159,7 +159,7 @@ set of likely sources. **Unknown** means our own docs record no source, so there
 compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
 `f_util_vary_row` were examined by a smaller model, which is weaker evidence.
 
-Red 0, orange 5, yellow 21, green 39, unknown 14.
+Red 0, orange 5, yellow 22, green 39, unknown 14 (`f_pendulum_field` added 2026-12-15).
 
 | Module | Level | Why |
 |---|---|---|
@@ -180,6 +180,7 @@ Red 0, orange 5, yellow 21, green 39, unknown 14.
 | `f_lfo` | Yellow | Reproduces `vs_lfo`'s interface and behavior, credited. |
 | `f_modules` | Yellow | Menu script takes Vsynth's `addmod.js` routine, credited. The "New patch" script follows `vs_newpatch.js`, credited. |
 | `f_nematic` | Yellow | Hoskins' hash, MIT notice included. |
+| `f_pendulum_field` | Yellow | Equations hand-derived by Claude and checked in a NumPy mirror, no outside source; Hoskins' hash places the kick patches (MIT notice in `package/licenses`, listed in `credits.md`). |
 | `f_particles` | Yellow | Built on `f_caustic`'s scene. |
 | `f_tf_hatch` | Yellow | Hoskins' hash (MIT notice); line integral convolution, cited. |
 | `f_vf_ch` | Yellow | Hoskins' hash, MIT notice included. |
