@@ -46,7 +46,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						30.0,
-						852.0,
+						898.0,
 						30.0,
 						30.0
 					]
@@ -62,7 +62,7 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						100.0,
-						852.0,
+						898.0,
 						30.0,
 						30.0
 					]
@@ -192,7 +192,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						380.0,
+						426.0,
 						200.0,
 						22.0
 					],
@@ -311,7 +311,7 @@
 					},
 					"patching_rect": [
 						250.0,
-						380.0,
+						426.0,
 						200.0,
 						22.0
 					],
@@ -490,7 +490,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						430.0,
+						476.0,
 						200.0,
 						22.0
 					],
@@ -609,7 +609,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						480.0,
+						526.0,
 						200.0,
 						22.0
 					],
@@ -728,7 +728,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						530.0,
+						576.0,
 						200.0,
 						22.0
 					],
@@ -847,7 +847,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						580.0,
+						626.0,
 						200.0,
 						22.0
 					],
@@ -966,7 +966,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						630.0,
+						676.0,
 						200.0,
 						22.0
 					],
@@ -1085,7 +1085,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						680.0,
+						726.0,
 						200.0,
 						22.0
 					],
@@ -1204,7 +1204,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						730.0,
+						776.0,
 						200.0,
 						22.0
 					],
@@ -1353,7 +1353,7 @@
 					},
 					"patching_rect": [
 						30.0,
-						780.0,
+						826.0,
 						200.0,
 						22.0
 					],
@@ -1502,7 +1502,7 @@
 					},
 					"patching_rect": [
 						250.0,
-						780.0,
+						826.0,
 						200.0,
 						22.0
 					],
@@ -1771,7 +1771,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Diffusive dispersion: how much the wave pattern twists. Low = calm, high = spiral-rich",
+					"hint": "Swirl (c1): how much the waves twist. Low = calm, high = spiral-rich",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1878,7 +1878,7 @@
 						50.0,
 						18.0
 					],
-					"text": "C1",
+					"text": "Swirl",
 					"textjustification": 1,
 					"varname": "lbl_c1"
 				}
@@ -1894,7 +1894,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Distance past the Benjamin-Feir line (eps = 1 + c1 c3). Just below 0 = smooth phase turbulence, lower = defects",
+					"hint": "Calm (eps): just below 0 = smooth, slowly churning waves; turn down for more defects. eps = 1 + c1 c3, the distance past the Benjamin-Feir line",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -2001,7 +2001,7 @@
 						50.0,
 						18.0
 					],
-					"text": "Eps",
+					"text": "Calm",
 					"textjustification": 1,
 					"varname": "lbl_eps"
 				}
@@ -2731,7 +2731,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						330.0,
-						942.0,
+						988.0,
 						40.0,
 						22.0
 					],
@@ -2749,7 +2749,7 @@
 					"maxclass": "button",
 					"patching_rect": [
 						90.0,
-						942.0,
+						988.0,
 						24.0,
 						24.0
 					],
@@ -2775,7 +2775,7 @@
 					"maxclass": "comment",
 					"patching_rect": [
 						90.0,
-						968.0,
+						1014.0,
 						50.0,
 						18.0
 					],
@@ -2801,7 +2801,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						90.0,
-						1002.0,
+						1048.0,
 						52.0,
 						22.0
 					],
@@ -2821,7 +2821,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						200.0,
-						952.0,
+						998.0,
 						60.0,
 						22.0
 					],
@@ -2839,7 +2839,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						200.0,
-						977.0,
+						1023.0,
 						60.0,
 						22.0
 					],
@@ -2857,7 +2857,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						150.0,
-						1042.0,
+						1088.0,
 						30.0,
 						22.0
 					],
@@ -2875,7 +2875,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						90.0,
-						1042.0,
+						1088.0,
 						80.0,
 						22.0
 					],
@@ -2893,7 +2893,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1042.0,
+						1088.0,
 						50.0,
 						22.0
 					],
@@ -2914,7 +2914,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1072.0,
+						1118.0,
 						110.0,
 						22.0
 					],
@@ -2932,7 +2932,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						260.0,
-						1042.0,
+						1088.0,
 						50.0,
 						22.0
 					],
@@ -2950,7 +2950,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						260.0,
-						1072.0,
+						1118.0,
 						30.0,
 						22.0
 					],
@@ -2968,7 +2968,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						1102.0,
+						1148.0,
 						30.0,
 						22.0
 					],
@@ -2986,7 +2986,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						260.0,
-						1102.0,
+						1148.0,
 						40.0,
 						22.0
 					],
@@ -3005,7 +3005,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						260.0,
-						1132.0,
+						1178.0,
 						85.0,
 						22.0
 					],

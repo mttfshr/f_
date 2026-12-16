@@ -51,11 +51,11 @@ patcher = {
 
     "params": [
         {"name": "c1", "type": "float", "min": 0.5, "max": 4.0, "default": 2.0,
-         "label": "C1", "pix_target": ["spec", "nl"],
-         "hint": "Diffusive dispersion: how much the wave pattern twists. Low = calm, high = spiral-rich"},
+         "label": "Swirl", "pix_target": ["spec", "nl"],
+         "hint": "Swirl (c1): how much the waves twist. Low = calm, high = spiral-rich"},
         {"name": "eps", "type": "float", "min": -1.5, "max": 0.5, "default": -1.0,
-         "label": "Eps", "pix_target": ["spec", "nl"],
-         "hint": "Distance past the Benjamin-Feir line (eps = 1 + c1 c3). Just below 0 = smooth phase turbulence, lower = defects"},
+         "label": "Calm", "pix_target": ["spec", "nl"],
+         "hint": "Calm (eps): just below 0 = smooth, slowly churning waves; turn down for more defects. eps = 1 + c1 c3, the distance past the Benjamin-Feir line"},
         {"name": "scale", "type": "float", "min": 10.0, "max": 200.0, "default": 200.0,
          "label": "Scale", "pix_attr": "L", "pix_target": ["spec", "enc"],
          "hint": "Domain size: bigger = finer grain, more spirals and defects across the frame"},
