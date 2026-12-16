@@ -255,6 +255,23 @@ var GLYPHS = {
     shift: function (v, n) {
         for (var i = 0; i < 3; i++) { var y = 1 + (i * 4 + n * 4) % 12; seg(0, y, W, y); }
         ink(0.35); seg(0, 1, W, 1);
+    },
+    // f_mobius, f_halftone, f_lens
+    fringe: function (v, n) { var d = v * 8; g.set_source_rgba(1, 0.3, 0.3, 1); seg(14 - d, 1, 14 - d, 11, 2); g.set_source_rgba(0.3, 1, 0.3, 1); seg(14, 1, 14, 11, 2); g.set_source_rgba(0.4, 0.5, 1, 1); seg(14 + d, 1, 14 + d, 11, 2); },
+    vignette: function (v, n) { var x; for (x = 0; x < W; x++) { var t = Math.abs(x - 13.5) / 13.5, q = clamp(0.6 - v * 0.55 * t * t + (v < 0 ? v * 0.3 : 0), 0.05, 1); g.set_source_rgba(0.95 * q, 0.65 * q, 0.30 * q, 1); rect(x, 1, 1.05, 10); } },
+    ghost_copy: function (v, n) { ink(); ring(9, 6, 4, 1.2); if (v > 0.005) { ink(v); ring(19, 6, 4, 1.2); } else if (v < -0.005) { g.set_source_rgba(0.4, 0.5, 1, -v); ring(19, 6, 4, 1.2); } },
+    pos_x: function (v, n) { grey(0.45); seg(2, 6, 26, 6, 1); ink(); dot(2 + n * 24, 6, 3); },
+    pos_y: function (v, n) { grey(0.45); seg(14, 0, 14, H, 1); ink(); dot(14, 10 - n * 8, 2.5); },
+    inversion: function (v, n) { var t = clamp(v, 0, 1); grey(0.45); ring(14, 6, 4, 1); ink(); dot(14 + 1.5 + t * 7, 6, 1.8); ink(1 - 0.7 * t); dot(14 - 1.5 - (1 - t) * 7, 6, 1.8); },
+    dot_square: function (v, n) {
+        var r = 4.5, c = r * (1 - n), x;
+        for (x = 6; x <= 22; x += 16) {
+            g.move_to(ox + (x - r + c) * k, oy + (6 - r) * k);
+            g.line_to(ox + (x + r - c) * k, oy + (6 - r) * k); g.line_to(ox + (x + r) * k, oy + (6 - r + c) * k);
+            g.line_to(ox + (x + r) * k, oy + (6 + r - c) * k); g.line_to(ox + (x + r - c) * k, oy + (6 + r) * k);
+            g.line_to(ox + (x - r + c) * k, oy + (6 + r) * k); g.line_to(ox + (x - r) * k, oy + (6 + r - c) * k);
+            g.line_to(ox + (x - r) * k, oy + (6 - r + c) * k); g.close_path(); g.fill();
+        }
     }
 };
 

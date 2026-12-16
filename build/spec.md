@@ -139,7 +139,7 @@ patcher = {
 #
 # Top-level "glyph_strips": [{"y": float, "glyphs": [(control, glyph, x), ...]}] -- one f_dial_glyphs.js
 # jsui per panel row (ids obj-glyphs-N, varname glyphs_N): a small glyph beside each named control that is
-# also its drag handle. The range comes from the param; an unknown control raises. Glyph names are the keys
+# also its drag handle. On a panel_toggle panel, a strip's "page": "front"/"back" hides it with that face. The range comes from the param; an unknown control raises. Glyph names are the keys
 # of GLYPHS in package/javascript/f_dial_glyphs.js. Added 2026-12-16.
 #
 # Top-level "pix_context": "arg" (default) or "drawto" -- how the jit.gl.pix object text names its

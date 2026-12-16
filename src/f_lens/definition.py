@@ -115,7 +115,7 @@ patcher = {
     "pix_type":    "char",
 
     "presentation_width":  227,
-    "presentation_height": 164,
+    "presentation_height": 190,
 
     "params": [
         {"name": "aberration",      "type": "float", "min": -1.0, "max": 1.0,  "default": 0.0, "label": "Aberr",      "hint": "Chromatic aberration -- RGB channel separation scaled by radius. Negative flips lead/lag side.",
@@ -201,23 +201,29 @@ patcher["overrides"] = {
     "aberration_mod.label": {"hidden": 1},
     "distortion_mod.ctl": {"hidden": 1},
     "distortion_mod.label": {"hidden": 1, "presentation_rect": [152.0, 20.0, 50.0, 18.0]},
-    "ghost.ctl": {"presentation_rect": [3.0, 100.0, 27.0, 43.0]},
-    "ghost.label": {"presentation_rect": [-11.0, 82.0, 50.0, 18.0]},
-    "ghost_count.ctl": {"presentation_rect": [93.0, 106.0, 34.0, 15.0]},
-    "ghost_count.label": {"presentation_rect": [85.0, 84.0, 50.0, 18.0]},
-    "ghost_spacing.ctl": {"presentation_rect": [47.0, 100.0, 27.0, 43.0]},
-    "ghost_spacing.label": {"presentation_rect": [36.0, 82.0, 50.0, 18.0]},
+    "ghost.ctl": {"presentation_rect": [3.0, 113.0, 27.0, 43.0]},
+    "ghost.label": {"presentation_rect": [-11.0, 95.0, 50.0, 18.0]},
+    "ghost_count.ctl": {"presentation_rect": [93.0, 119.0, 34.0, 15.0]},
+    "ghost_count.label": {"presentation_rect": [85.0, 97.0, 50.0, 18.0]},
+    "ghost_spacing.ctl": {"presentation_rect": [47.0, 113.0, 27.0, 43.0]},
+    "ghost_spacing.label": {"presentation_rect": [36.0, 95.0, 50.0, 18.0]},
     "halation.ctl": {"presentation_rect": [86.0, 38.0, 27.0, 43.0]},
     "halation.label": {"presentation_rect": [75.0, 20.0, 50.0, 18.0]},
     "halation_threshold.ctl": {"presentation_rect": [123.0, 38.0, 27.0, 43.0]},
     "halation_threshold.label": {"presentation_rect": [112.0, 20.0, 52.0, 18.0]},
-    "panel": {"presentation_rect": [0.0, 0.0, 231.0, 156.0]},
-    "surface_mod.ctl": {"hidden": 1},
-    "surface_mod.label": {"hidden": 1, "presentation_rect": [33.0, 82.0, 50.0, 18.0]},
-    "transmission.ctl": {"presentation_rect": [148.0, 100.0, 27.0, 43.0]},
-    "transmission.label": {"presentation_rect": [136.0, 82.0, 50.0, 18.0]},
-    "transmission.range_menu": {"presentation_rect": [191.0, 82.0, 16.0, 15.0]},
-    "transmission_mod.ctl": {"hidden": 1},
-    "transmission_mod.label": {"hidden": 1, "presentation_rect": [0.0, 82.0, 52.0, 18.0]},
+    "panel": {"presentation_rect": [0.0, 0.0, 231.0, 182.0]},
+    "surface_mod.ctl": {"hidden": 1, "presentation_rect": [41.0, 113.0, 27.0, 43.0]},
+    "surface_mod.label": {"hidden": 1, "presentation_rect": [33.0, 95.0, 50.0, 18.0]},
+    "transmission.ctl": {"presentation_rect": [148.0, 113.0, 27.0, 43.0]},
+    "transmission.label": {"presentation_rect": [136.0, 95.0, 50.0, 18.0]},
+    "transmission.range_menu": {"presentation_rect": [191.0, 95.0, 16.0, 15.0]},
+    "transmission_mod.ctl": {"hidden": 1, "presentation_rect": [4.0, 113.0, 27.0, 43.0]},
+    "transmission_mod.label": {"hidden": 1, "presentation_rect": [0.0, 95.0, 52.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "page": "front", "glyphs": [("aberration", "fringe", 3.5), ("distortion", "bend", 40.5), ("halation", "soft_dot", 85.5), ("halation_threshold", "threshold", 122.5)]},
+    {"y": 156.0, "page": "front", "glyphs": [("ghost", "ghost_copy", 2.5), ("ghost_spacing", "split", 46.5), ("transmission", "vignette", 147.5)]},
+]

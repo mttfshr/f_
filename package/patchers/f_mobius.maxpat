@@ -262,14 +262,14 @@
 						760.0,
 						260.0,
 						185.0,
-						90.0
+						103.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						185.0,
-						90.0
+						103.0
 					],
 					"proportion": 0.5
 				}
@@ -315,8 +315,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						232.0,
 						5.0,
 						5.0
 					],
@@ -347,8 +347,8 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						20.0,
-						20.0,
+						980.0,
+						244.0,
 						5.0,
 						5.0
 					],
@@ -489,7 +489,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "cx",
+					"hint": "Center of the transform, left to right",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -573,7 +573,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						8.0,
-						64.0,
+						77.0,
 						36.0,
 						18.0
 					],
@@ -592,7 +592,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "cy",
+					"hint": "Center of the transform, along y",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -676,7 +676,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						43.0,
-						64.0,
+						77.0,
 						36.0,
 						18.0
 					],
@@ -695,7 +695,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "rotate",
+					"hint": "Rotation about the center; 0 to 1 is a full turn",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -779,7 +779,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						78.0,
-						64.0,
+						77.0,
 						36.0,
 						18.0
 					],
@@ -798,7 +798,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "zoom",
+					"hint": "Scale about the center; 0.5 is unchanged",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -882,7 +882,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						113.0,
-						64.0,
+						77.0,
 						36.0,
 						18.0
 					],
@@ -901,7 +901,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "invert",
+					"hint": "Circle inversion about the center: 0 is off, 1 is fully inverted, above 1 overshoots",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -985,7 +985,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						148.0,
-						64.0,
+						77.0,
 						36.0,
 						18.0
 					],
@@ -1038,6 +1038,50 @@
 						22.0
 					],
 					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"cx",
+						"pos_x",
+						0.0,
+						1.0,
+						7.5,
+						0.0,
+						"cy",
+						"pos_y",
+						0.0,
+						1.0,
+						42.5,
+						0.0,
+						"invert",
+						"inversion",
+						0.0,
+						10.0,
+						147.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						542.0,
+						185.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						63.0,
+						185.0,
+						12.0
+					]
 				}
 			}
 		],

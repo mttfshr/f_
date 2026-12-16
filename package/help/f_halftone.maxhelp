@@ -237,12 +237,7 @@
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
-					"patching_rect": [
-						338.0,
-						175.0,
-						290.0,
-						164.0
-					],
+					"patching_rect": [ 338.0, 175.0, 290.0, 177.0 ],
 					"viewvisibility": 1,
 					"varname": "f_halftone"
 				}

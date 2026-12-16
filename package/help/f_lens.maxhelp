@@ -204,12 +204,7 @@
      "outlettype": [
       "jit_gl_texture"
      ],
-     "patching_rect": [
-      338.0,
-      190.0,
-      252.0,
-      166.0
-     ],
+     "patching_rect": [ 338.0, 190.0, 252.0, 192.0 ],
      "viewvisibility": 1,
      "varname": "f_lens"
     }
@@ -235,12 +230,7 @@
      "outlettype": [
       "jit_gl_texture"
      ],
-     "patching_rect": [
-      338.0,
-      376.0,
-      236.0,
-      249.0
-     ],
+     "patching_rect": [ 338.0, 402.0, 236.0, 249.0 ],
      "viewvisibility": 1
     }
    }

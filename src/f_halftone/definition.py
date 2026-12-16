@@ -35,7 +35,7 @@ patcher = {
     "bypass_mode":         "param",
 
     "presentation_width":  290,
-    "presentation_height": 164,
+    "presentation_height": 177,
 
     # T038 (Matt, 2026-11-14; spec US12, FR-028 to FR-030): outlet 0 the combined screen, outlets 1-3 the plates
     "outlets": [
@@ -123,8 +123,8 @@ patcher = {
 _DIAL_TOP = 38.0                    # the global dials; a label sits 18 px above
 _GLOBAL_X = {"pitch": 22.0, "softness": 60.0, "dot_shape": 98.0, "jitter": 136.0, "level": 174.0}   # dial centers
 _SEED_X, _READ_X = 214.0, 258.0     # Seed numbox and the Bayer Read button centers
-_HEAD_Y = 86.0                      # the table's column headers
-_ROW_Y = {"r": 102.0, "g": 122.0, "b": 142.0}
+_HEAD_Y = 99.0                      # the table's column headers
+_ROW_Y = {"r": 115.0, "g": 135.0, "b": 155.0}
 _ROW_LABEL_X = 22.0
 _COL_X = {"angle": 42.0, "scale": 100.0, "x": 158.0, "y": 216.0}       # left edge of each 50 px column
 _COL_W = 50.0
@@ -202,3 +202,7 @@ for _k, _c in enumerate("rgb"):
 patcher["raw_boxes"] = RAW_BOXES
 patcher["raw_lines"] = RAW_LINES
 patcher["overrides"] = _ov
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): one strip below the global dials.
+patcher["glyph_strips"] = [{"y": _DIAL_TOP + 43.0, "glyphs": [(n, g, _GLOBAL_X[n] - 14.0) for n, g in (
+    ("pitch", "line_pitch"), ("softness", "soft_edge"), ("dot_shape", "dot_square"), ("jitter", "scatter"), ("level", "threshold"))]}]
