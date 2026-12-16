@@ -30,6 +30,7 @@ boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
 W, H = 330, 146                 # the controls fill the left 214; the display is the right 116 (Phase 3)
+HINTS = {'source': 'Which of the four values the float outlet carries: Angle 1, Angle 2, Speed 1 or Speed 2. The texture outlet always carries all four', 'speed': 'Pendulum steps per second (fixed step of 0.02 time units): 0 holds the pendulum, 100 is two time units a second', 'energy': 'Where it starts: 0 hangs at rest and stays still, 1 is balanced on top. From about 0.4 up it can flip over and never settles. Changing it restarts and puts both arms at the same angle', 'depth': 'How much of the 0 to 1 range the four outputs use: 0 holds each at Offset', 'offset': 'The center of that range: 0.5 is the middle', 'theta1': 'Start angle of the upper arm in degrees from hanging straight down. Changing it restarts and updates Energy', 'theta2': 'Start angle of the lower arm in degrees from hanging straight down. Changing it restarts and updates Energy', 'map': 'Angle outputs: Sin is 0.5 + 0.5 sin(angle), smooth through a full turn; Wrapped is the angle as a fraction of a turn, which jumps from 1 back to 0 at the boundary', 'bipolar': 'Uni: the outputs run 0 to 1. Bi: they run -1 to 1, for modulation inlets that expect it'}      # the controls' tooltips (the library gives every control one)
 TH0 = 126.86989764584402        # acos(1 - 2 * 0.8) in degrees: the default energy 0.8 (tasks.md T005)
 
 
@@ -51,16 +52,16 @@ def com(i, text, rect, prect, size=9.5):
          "textcolor": LIGHT, "presentation": 1, "presentation_rect": prect})
 
 
-def dial(name, prect, lo, hi, init, rect):
+def dial(name, prect, lo, hi, init, rect, hint=""):
     add({"id": "c_" + name, "maxclass": "live.dial", "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
          "patching_rect": rect, "presentation": 1, "presentation_rect": prect,
          "saved_attribute_attributes": {"valueof": {"parameter_initial": [init], "parameter_initial_enable": 1, "parameter_linknames": 1, "parameter_longname": name,
                                                     "parameter_mmax": hi, "parameter_mmin": lo, "parameter_modmode": 3, "parameter_shortname": name,
                                                     "parameter_type": 0, "parameter_unitstyle": 1}},
-         "showname": 0, "varname": name})
+         "showname": 0, "varname": name, "hint": hint})
 
 
-def flonum(name, prect, lo, hi, init, rect):
+def flonum(name, prect, lo, hi, init, rect, hint=""):
     """live.numbox as build_patcher.numbox_box makes it (float: parameter_type 0, unitstyle 1), presentation height 15"""
     prect = [prect[0], prect[1], prect[2], 15.0]
     add({"id": "c_" + name, "maxclass": "live.numbox", "fontname": FONT, "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "parameter_enable": 1,
@@ -68,27 +69,27 @@ def flonum(name, prect, lo, hi, init, rect):
          "saved_attribute_attributes": {"valueof": {"parameter_initial": [init], "parameter_initial_enable": 1, "parameter_linknames": 1,
                                                     "parameter_longname": name, "parameter_mmax": float(hi), "parameter_mmin": float(lo), "parameter_modmode": 0,
                                                     "parameter_shortname": name, "parameter_type": 0, "parameter_unitstyle": 1}},
-         "varname": name})
+         "varname": name, "hint": hint})
 
 
-def menu(name, items, prect, rect):
+def menu(name, items, prect, rect, hint=""):
     """live.menu as build_patcher.menu_box makes it (parameter_enum, parameter_type 2, outlet 0 the index)"""
     add({"id": "c_" + name, "maxclass": "live.menu", "fontname": FONT, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "float"], "parameter_enable": 1,
          "patching_rect": rect, "presentation": 1, "presentation_rect": prect,
          "saved_attribute_attributes": {"valueof": {"parameter_enum": items, "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
                                                     "parameter_longname": name, "parameter_mmax": float(len(items) - 1), "parameter_mmin": 0.0, "parameter_modmode": 0,
                                                     "parameter_shortname": name, "parameter_type": 2, "parameter_unitstyle": 0}},
-         "varname": name})
+         "varname": name, "hint": hint})
 
 
-def text_button(name, off, on, prect, rect):
+def text_button(name, off, on, prect, rect, hint=""):
     """live.text two-state button as build_patcher.text_button_box makes it"""
     add({"id": "c_" + name, "maxclass": "live.text", "fontname": FONT, "fontsize": 9.5, "numinlets": 1, "numoutlets": 2, "outlettype": ["", ""], "parameter_enable": 1,
          "patching_rect": rect, "presentation": 1, "presentation_rect": prect, "text": off, "texton": on,
          "saved_attribute_attributes": {"valueof": {"parameter_enum": [off, on], "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
                                                     "parameter_longname": name, "parameter_mmax": 1.0, "parameter_mmin": 0.0, "parameter_modmode": 0,
                                                     "parameter_shortname": name, "parameter_type": 1, "parameter_unitstyle": 0}},
-         "varname": name})
+         "varname": name, "hint": hint})
 
 
 def bypass_pill(pw):
@@ -115,26 +116,26 @@ for dot_id, y, hint in (("obj-19f", 5.0, "Takes: no vecfield or tensor"), ("obj-
 add({"id": "title", "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600, 20, 70, 21], "text": "Pendulum", "fontname": FONT, "fontsize": 12.0,
      "presentation": 1, "presentation_rect": [10.5, 0.0, 70.0, 21.0]})
 # title bar: the source menu (which of the four sources the float outlet carries) and the bypass pill
-menu("source", ["Angle 1", "Angle 2", "Speed 1", "Speed 2"], [84, 2, 70, 15], [600, 60, 70, 20])
+menu("source", ["Angle 1", "Angle 2", "Speed 1", "Speed 2"], [84, 2, 70, 15], [600, 60, 70, 20], hint='Which of the four values the float outlet carries: Angle 1, Angle 2, Speed 1 or Speed 2. The texture outlet always carries all four')
 bypass_pill(W)
 # row 1: the primary dials, each with a label comment in a strip above it (as f_lfo)
 for k, (nm, lab, lo, hi, init) in enumerate((("speed", "Speed", 0.0, 200.0, 100.0), ("energy", "Energy", 0.0, 1.0, 0.8), ("depth", "Depth", 0.0, 1.0, 1.0),
                                               ("offset", "Offset", 0.0, 1.0, 0.5))):
     x = 8 + 50 * k
-    dial(nm, [x, 38, 46, 46], lo, hi, init, [600 + 60 * k, 120, 50, 60])
+    dial(nm, [x, 38, 46, 46], lo, hi, init, [600 + 60 * k, 120, 50, 60], hint=HINTS[nm])
     add({"id": "l_" + nm, "maxclass": "comment", "numinlets": 1, "numoutlets": 0, "patching_rect": [600 + 60 * k, 100, 40, 16], "text": lab, "fontname": FONT, "fontsize": 9.5,
          "textcolor": LIGHT, "textjustification": 1, "presentation": 1, "presentation_rect": [x, 21.0, 46, 16.0]})
 # row 2: the secondary controls (rule 3: no number boxes on the first row)
-com("l_theta1", "Theta 1", [600, 190, 40, 16], [8, 88, 44, 14]); flonum("theta1", [8, 102, 44, 16], -180.0, 180.0, TH0, [600, 210, 50, 22])
-com("l_theta2", "Theta 2", [660, 190, 40, 16], [58, 88, 44, 14]); flonum("theta2", [58, 102, 44, 16], -180.0, 180.0, TH0, [660, 210, 50, 22])
-com("l_map", "Angle map", [720, 190, 50, 16], [108, 88, 50, 14]); menu("map", ["Sin", "Wrapped"], [108, 102, 44, 16], [720, 210, 60, 20])
-com("l_bipolar", "Output", [800, 190, 40, 16], [158, 88, 40, 14]); text_button("bipolar", "Uni", "Bi", [158, 102, 40, 16], [800, 210, 40, 20])
+com("l_theta1", "Theta 1", [600, 190, 40, 16], [8, 88, 44, 14]); flonum("theta1", [8, 102, 44, 16], -180.0, 180.0, TH0, [600, 210, 50, 22], hint=HINTS["theta1"])
+com("l_theta2", "Theta 2", [660, 190, 40, 16], [58, 88, 44, 14]); flonum("theta2", [58, 102, 44, 16], -180.0, 180.0, TH0, [660, 210, 50, 22], hint=HINTS["theta2"])
+com("l_map", "Angle map", [720, 190, 50, 16], [108, 88, 50, 14]); menu("map", ["Sin", "Wrapped"], [108, 102, 44, 16], [720, 210, 60, 20], hint=HINTS["map"])
+com("l_bipolar", "Output", [800, 190, 40, 16], [158, 88, 40, 14]); text_button("bipolar", "Uni", "Bi", [158, 102, 40, 16], [800, 210, 40, 20], hint=HINTS["bipolar"])
 # the display (Phase 3): the engine sends state / range / active / clear on its outlet 2; the jsui keeps a history buffer and holds no physics
 add({"id": "disp", "maxclass": "jsui", "filename": "f_pendulum_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 110, 118],
      "presentation": 1, "presentation_rect": [212, 22, 110, 118], "hint": "the pendulum, and the four sources over the last few seconds"})
 # row 3: restart
 add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
-     "presentation": 1, "presentation_rect": [8, 124, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart from the start angles"})
+     "presentation": 1, "presentation_rect": [8, 124, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "Back to the start angles, with both speeds at 0"})
 
 # ---- persistence: one plain pattr per setting ----
 for k, nm in enumerate(("speed", "energy", "theta1", "theta2", "source", "map", "depth", "offset", "bipolar")):

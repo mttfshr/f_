@@ -191,7 +191,8 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "source"
+					"varname": "source",
+					"hint": "Which of the four values the float outlet carries: Angle 1, Angle 2, Speed 1 or Speed 2. The texture outlet always carries all four"
 				}
 			},
 			{
@@ -264,7 +265,8 @@
 						}
 					},
 					"showname": 0,
-					"varname": "speed"
+					"varname": "speed",
+					"hint": "Pendulum steps per second (fixed step of 0.02 time units): 0 holds the pendulum, 100 is two time units a second"
 				}
 			},
 			{
@@ -340,7 +342,8 @@
 						}
 					},
 					"showname": 0,
-					"varname": "energy"
+					"varname": "energy",
+					"hint": "Where it starts: 0 hangs at rest and stays still, 1 is balanced on top. From about 0.4 up it can flip over and never settles. Changing it restarts and puts both arms at the same angle"
 				}
 			},
 			{
@@ -416,7 +419,8 @@
 						}
 					},
 					"showname": 0,
-					"varname": "depth"
+					"varname": "depth",
+					"hint": "How much of the 0 to 1 range the four outputs use: 0 holds each at Offset"
 				}
 			},
 			{
@@ -492,7 +496,8 @@
 						}
 					},
 					"showname": 0,
-					"varname": "offset"
+					"varname": "offset",
+					"hint": "The center of that range: 0.5 is the middle"
 				}
 			},
 			{
@@ -597,7 +602,8 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "theta1"
+					"varname": "theta1",
+					"hint": "Start angle of the upper arm in degrees from hanging straight down. Changing it restarts and updates Energy"
 				}
 			},
 			{
@@ -671,7 +677,8 @@
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "theta2"
+					"varname": "theta2",
+					"hint": "Start angle of the lower arm in degrees from hanging straight down. Changing it restarts and updates Energy"
 				}
 			},
 			{
@@ -750,7 +757,8 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "map"
+					"varname": "map",
+					"hint": "Angle outputs: Sin is 0.5 + 0.5 sin(angle), smooth through a full turn; Wrapped is the angle as a fraction of a turn, which jumps from 1 back to 0 at the boundary"
 				}
 			},
 			{
@@ -831,7 +839,8 @@
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "bipolar"
+					"varname": "bipolar",
+					"hint": "Uni: the outputs run 0 to 1. Bi: they run -1 to 1, for modulation inlets that expect it"
 				}
 			},
 			{
@@ -885,7 +894,7 @@
 					],
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.0,
-					"hint": "restart from the start angles"
+					"hint": "Back to the start angles, with both speeds at 0"
 				}
 			},
 			{
