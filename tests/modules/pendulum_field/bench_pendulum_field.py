@@ -31,7 +31,7 @@ PINNED = {"step": {"idx": 0.0, "n_steps": 1.0, "coupling": 0.0, "sync": 0.0, **G
           "pass": {"reseed": 0.0, "spread": 1.0, **GRID},
           "wrap": {},
           "flip": {"reseed": 0.0, "t_now": 0.0},
-          "enc": {"view": 0.0, "gain": 1.0, "bypass_gate": 0.0, **GRID}}
+          "enc": {"look": 0.0, "gain": 1.0, "bypass_gate": 0.0, **GRID}}
 
 
 def gpu(stage, inputs, dim=None, **deltas):
@@ -151,7 +151,7 @@ def test_look_encode():
     ax = np.stack([aux, np.zeros_like(aux), np.zeros_like(aux), np.ones_like(aux)], -1)
     for view in (0, 1, 2):
         for ow, oh in ((W, H), (171, 97), (320, 180)):
-            out = gpu("enc", [BANG, st, ax], dim=(ow, oh), view=float(view), gain=1.3)
+            out = gpu("enc", [BANG, st, ax], dim=(ow, oh), look=float(view), gain=1.3)
             check(f"view {view} at {ow}x{oh}: max error", mx(out, pf.look_encode(y, aux, view, 1.3, oh, ow)), 1e-4)
     off = gpu("enc", [BANG, st, ax], dim=(171, 97), bypass_gate=1.0)
     check("bypass: black, A = 1", float(np.abs(off[..., :3]).max() + np.abs(off[..., 3] - 1).max()), 0.0)

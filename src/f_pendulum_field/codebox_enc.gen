@@ -1,10 +1,10 @@
 // codebox_enc.gen -- f_pendulum_field: the look outlet. Four periodic taps of the grid state, the view color computed
 // per tap (one loop body) and blended bilinearly. Mirror: pf_mirror.view_color() and the four-tap blend.
 // Inputs: in1 = `r draw` bang (unused), in2 = the wrapped state, in3 = the flip aux (R = first-flip time).
-// view 0 Angle: hue from theta1 (cosine palette), brightness 0.6 + 0.4 cos theta2; 1 Speed: gray from |w1| + |w2|;
+// look (the `view` menu) 0 Angle: hue from theta1 (cosine palette), brightness 0.6 + 0.4 cos theta2; 1 Speed: gray from |w1| + |w2|;
 // 2 Flip time: black until flipped, then a ramp that is brighter for earlier flips (60 time units = dark end).
 // bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.
-Param view(0);
+Param look(0);
 Param gain(1);
 Param bypass_gate(0);
 Param grid_w(640);
@@ -41,9 +41,9 @@ for (i = 0; i < 4; i += 1) {
     fr = (0.5 + 0.5 * cos(ph)) * fb;
     fg = (0.5 + 0.5 * cos(ph - TWO_PI / 3)) * fb;
     fbl = (0.5 + 0.5 * cos(ph - 2 * TWO_PI / 3)) * fb;
-    cr = switch(view < 0.5, ar * gain, switch(view < 1.5, lum, fr * gain));
-    cg = switch(view < 0.5, ag * gain, switch(view < 1.5, lum, fg * gain));
-    cb = switch(view < 0.5, ab * gain, switch(view < 1.5, lum, fbl * gain));
+    cr = switch(look < 0.5, ar * gain, switch(look < 1.5, lum, fr * gain));
+    cg = switch(look < 0.5, ag * gain, switch(look < 1.5, lum, fg * gain));
+    cb = switch(look < 0.5, ab * gain, switch(look < 1.5, lum, fbl * gain));
     acc_r = acc_r + wgt * cr;
     acc_g = acc_g + wgt * cg;
     acc_b = acc_b + wgt * cb;

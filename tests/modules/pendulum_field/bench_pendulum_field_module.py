@@ -1,0 +1,53 @@
+"""
+bench_pendulum_field_module.py -- f_pendulum_field as a shipped patcher in the live module bench (tasks.md T023): the real
+chain, the real load reseed, accumulator and feedback, not codebox-by-codebox. Modeled on tests/modules/gs/bench_gs_module.py.
+WRITTEN 2026-12-15 (Claude); NOT YET RUN; thresholds are starting values.
+
+The bench sets each control to 37% of its range (view 0.74 so Angle, speed 355 steps/s, spread 0.37, coupling 7.4, sync 1.5,
+gain 3.7); that is a coupled, partly synchronizing lattice, so "not flat" is a weak check and the frame values are only noted.
+It does not send `reset`: reseed and its reproducibility are checked at codebox level (bench_pendulum_field.py) and by Matt's look (T024).
+
+Needs Max with tests/bench/bench_module.maxpat open (Vsynth performance patches closed).
+Run:  tests/bench.sh -q tests/modules/pendulum_field/bench_pendulum_field_module.py
+"""
+GROUP = "regression"
+ORDER = 188
+
+import paths as _paths
+import sys
+
+import numpy as np
+
+import modulebench as mb
+from harness import check, note, run
+
+
+def frame(warmup, n=64):
+    r, plan, info = mb.run_module("f_pendulum_field", n=n, warmup=warmup, settle=6)
+    assert r["status"] != "stalled", r["errors"][-3:]
+    arrs = (r.get("arrays") or {}).get("base", {})
+    assert 1 in arrs, f"no frame on outlet 0 (status {r['status']}, errors {r['errors'][-3:]})"
+    return arrs[1].astype(np.float64)
+
+
+def test_pattern_after_load_and_changing():
+    frames = {w: frame(w) for w in (30, 240)}
+    for w, a in frames.items():
+        note(f"frame {w}: shape, mean rgb, std rgb", f"{a.shape}, {a[..., :3].mean():.4f}, {a[..., :3].std():.4f}")
+        check(f"frame {w}: finite", float(not np.isfinite(a).all()), 0.0)
+        check(f"frame {w}: opaque", float(abs(a[..., 3] - 1).max()), 1e-6)
+        check(f"frame {w}: output follows the render size", float(a.shape[0] == 64 and a.shape[1] == 64), 0.0)
+        check(f"frame {w}: something drawn (not black)", float(a[..., :3].max() < 0.05), 0.0)
+    d = float(np.abs(frames[30] - frames[240])[..., :3].mean())
+    note("mean |difference| between frame 30 and frame 240", d)
+    check("the pattern changes (mean difference > 0.005)", float(d < 0.005), 0.0)
+
+
+def test_non_square_render():
+    a = frame(60, n=96)
+    check("96 x 96 follows the render size", float(a.shape[0] == 96 and a.shape[1] == 96), 0.0)
+    check("finite", float(not np.isfinite(a).all()), 0.0)
+
+
+if __name__ == "__main__":
+    sys.exit(run(globals()))

@@ -59,7 +59,7 @@ def test_cost_by_grid():
         flip, d = cost("flip", [st, st], {"reseed": 0.0, "t_now": 1.0}, chain=8)
         encs = {}
         for view in (0, 1, 2):
-            encs[view] = cost("enc", [BANG, st, st], {"view": float(view), "gain": 1.0, "bypass_gate": 0.0, **grid}, dim=(1920, 1080))
+            encs[view] = cost("enc", [BANG, st, st], {"look": float(view), "gain": 1.0, "bypass_gate": 0.0, **grid}, dim=(1920, 1080))
         text = ", ".join(f"step {n}{a} {v:.3f}" for n, (v, a) in rows.items())
         note(f"{w}x{h}: {text}; seed{b} {seed:.3f}, wrap{c} {wrap:.3f}, flip{d} {flip:.3f}; encode views 0/1/2 to 1080p",
              "/".join(f"{encs[v][1]}{encs[v][0]:.3f}" for v in encs))

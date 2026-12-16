@@ -129,6 +129,7 @@ BYPASS_EXPECT = {
         1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # pattern: black, A = 1
         2: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),       # gradient: the zero vector
     },
+    "f_pendulum_field": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: bypass_gate on enc = black, A=1 (the solver keeps running)
     "f_cgl": {                                  # generator: bypass_gate on enc and encv (the solver keeps running)
         1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # look: black, A = 1
         2: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),       # vecfield A: the zero vector

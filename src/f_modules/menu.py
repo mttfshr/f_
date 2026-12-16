@@ -55,6 +55,7 @@ CATEGORIES = [
         ("Gray-Scott", "gs", V),
         ("Kuramoto-Sivashinsky", "ks", N),
         ("Nematic", "nematic", T),
+        ("Pendulum Field", "pendulum_field", N),
         ("Particles", "particles", V),
         ("Quasi", "quasi", V),
         ("Wave Field", "wave_field", V),
