@@ -1,6 +1,6 @@
 # Spec: f_pendulum_field (a generator with a chaotic oscillator in every pixel)
 
-_Created: 2026-12-15 (Claude, offline). **Status: draft, nothing built, run or seen in Max.**_
+_Created: 2026-12-15 (Claude, offline). **Status: draft, decisions D1 to D4 made by Matt 2026-12-15; nothing built, run or seen in Max.**_
 _Idea note: `ideas/pendulum_field.md` (split from `ideas/gap_area_module_ideas.md`). Matt chose it as the
 first module to develop from the gap list on 2026-12-15 ("pendulum field"), and said new module
 development outranks patching work. Every choice below is Claude's proposal unless it says Matt decided it._
@@ -25,15 +25,12 @@ coupling, which is the gap cell the idea note names (self-sustaining by pointwis
 `f_particles` keeps per-element state but of moving points, not a fixed lattice. The sibling idea
 `ideas/pendulum_lfo.md` (a 1x1 control source) is not part of this spec.
 
-## Open for Matt (proposals, none decided)
+## Decided
 
-- **Q1 Name.** `f_pendulum_field` (as the note) or something shorter.
-- **Q2 First-version scope.** Proposed: stories 1 to 3. Story 4 (map inlet) and story 5 (extra
-  outlet) are later phases that can be dropped, as in `f_bitfield`.
-- **Q3 Time.** Real-time speed in steps per second (as `f_bitfield` D3), not per frame. Proposed.
-- **Q4 What the pendulum parameters are.** Proposed: a fixed, equal-mass, equal-length double pendulum;
-  no mass or length controls in the first version (they change the look little compared with the
-  starting angles, inferred from model memory, not tried).
+- **D1 (Matt, 2026-12-15)** The name is `f_pendulum_field`.
+- **D2 (Matt, 2026-12-15)** First version is stories 1 to 3; story 4 (picture inlet) and story 5 (second outlet) are later phases that can be dropped.
+- **D3 (Matt, 2026-12-15)** Speed is in steps per second, not per frame.
+- **D4 (Matt, 2026-12-15)** A fixed, equal-mass, equal-length double pendulum; no mass or length controls in the first version.
 
 ## User stories
 
@@ -108,7 +105,7 @@ it move.
 - **FR-003**: `reset` MUST restore the opening reproducibly for a given spread and (if connected) input.
 - **FR-004**: A coupling control MUST exist and at 0 MUST make pixels independent.
 - **FR-005**: The view MUST change without resetting state.
-- **FR-006**: Speed MUST be in steps per second, not per frame (Q3, proposal).
+- **FR-006**: Speed MUST be in steps per second, not per frame (D3).
 - **FR-007**: Bypass MUST pass the right thing on every outlet.
 - **FR-008**: Outlets and inlets count from 0.
 
