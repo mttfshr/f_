@@ -6,11 +6,9 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 1. **Notebook mirrors** (`.specify/web_notebook/tasks.md`): every image module has one; all `seen` (T023 to T030). Chains and browser routes are undecided (`ideas/notebook_chains.md`, `P-web-shim`).
 2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
-3. **UI roles spike** (`.specify/ui_primary_params/`, `G-ui-density`): T011 (J2 sheets) and the J1 vs J2 half of T014 are open.
-4. **`f_modules` menu redesign** (Matt's; `G-menu`).
-5. **`f_pendulum_field`** (promoted to `.specify/stable/f_pendulum_field/` 2026-12-15 on Matt's go, `test_gates.py` 5/5; Matt's pick 2026-12-15): stories 1 to 3 and damp, kick, push built, benched and looked at by Matt; reference doc and helpfile written 2026-12-16. Helpfile look passed (Matt, 2026-12-16). Cost: Matt read 59-60 fps live (2026-12-16, 1920 x 1080; settings not stated). Phases 5 and 6 (angles picture inlet, state outlet) built, benched and looked at by Matt 2026-12-16.
-6. **`f_pendulum_lfo`** (promoted to `.specify/stable/f_pendulum_lfo/` 2026-12-15 on Matt's go, `test_gates.py` 5/5, `tests/logs/20261215-235729-offline.log`; Matt's pick): v1 built, benched 5/5 (`tests/logs/20261215-235254-bench.log`) and looked at by Matt. Outlets: color texture, gray texture, list. Phase 5 (twin outlets inside the module) is undecided and waits on Matt (`tasks.md` there).
-7. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
+3. **`f_pendulum_field`** (promoted to `.specify/stable/f_pendulum_field/` 2026-12-15 on Matt's go, `test_gates.py` 5/5; Matt's pick 2026-12-15): stories 1 to 3 and damp, kick, push built, benched and looked at by Matt; reference doc and helpfile written 2026-12-16. Helpfile look passed (Matt, 2026-12-16). Cost: Matt read 59-60 fps live (2026-12-16, 1920 x 1080; settings not stated). Phases 5 and 6 (angles picture inlet, state outlet) built, benched and looked at by Matt 2026-12-16.
+4. **`f_pendulum_lfo`** (promoted to `.specify/stable/f_pendulum_lfo/` 2026-12-15 on Matt's go, `test_gates.py` 5/5, `tests/logs/20261215-235729-offline.log`; Matt's pick): v1 built, benched 5/5 (`tests/logs/20261215-235254-bench.log`) and looked at by Matt. Outlets: color texture, gray texture, list. Phase 5 (twin outlets inside the module) is undecided and waits on Matt (`tasks.md` there).
+5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
 ## Goals, next 6 months (Matt, 2026-12-11)
 
@@ -22,10 +20,10 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 1. **Showcase set** (Matt's choice, not yet made): the modules he will teach first. Install-test and polish only that set. Modules with a live look recorded in the docs: `f_halftone`, `f_engrave`, `f_singularities` (and its two demos), `f_cgl`, `f_nematic`; not judged for fit.
 2. **Class install** (`G-packaging`, `packaging/T008`, `T009`, `T010`): a release zip has never been installed anywhere; do it on a second machine or a clean Packages folder, and find out the students' Max and Vsynth versions.
-3. **UI polish for the showcase set:** look at any unlooked-at panels among them, helpfile and demo consistency (`G-ui-density`, `.specify/ui_primary_params/` T011).
+3. **UI polish for the showcase set:** look at any unlooked-at panels among them, helpfile and demo consistency (rules: `ideas/ui_design_concepts.md`).
 4. **Conceptual map:** an outline of axes and open questions from the existing idea notes, for Matt to answer; form (doc or conversation) not yet chosen.
 5. **Demo wiring cleanup** for demos in the showcase set (`packaging/T024`, the 2026-12-11 audit).
-6. **Preflight** (T021 onward), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design conversation toward a design skill.
+6. **Preflight** (T021 onward), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design skill from the confirmed rules.
 
 ## Owed to Matt
 
@@ -39,7 +37,7 @@ Carried from the earlier plan unless a date says otherwise; not re-verified.
 - **`f_blend` (moved to stable 2026-12-10, on Matt's go):** a look at the patcher panel and helpfile in Max (Part 2b), and another image-editor comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/stable/f_blend/tasks.md` T050, row `G-blend`).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
-- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_modules` dropdowns; the `f_caustic` helpfile and demo cost.
+- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076); the panel glyphs and drawings not yet seen (`HANDOFF.md`); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
 - **Open on stable modules:** `f_vf_resonate` T061 (unexplained radius ramp), `f_lfo` T053 (ms cost, left open on purpose), `f_wave_field` T041 (`f_cymascope` front end, not started).
 - **agent-skills repo** (checked 2026-12-13): nothing unpushed; four zip files in `packages/f-library/skills/` deleted or modified, uncommitted.
 

@@ -21,7 +21,7 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 | G8 | IR transformed in the chain every frame in v1 | cost says route d is needed |
 | G9, G10 | real part, `gain`, `mix_pct`, clamp at outlet | n/a |
 | G11 | bypass = source | n/a |
-| G12 | menu category at T031 (`G-menu` open) | n/a |
+| G12 | menu category at T031 (`G-menu` closed 2026-12-16) | n/a |
 | ADR-1 | copy the DFT template first; factor under a gate | n/a |
 
 ## Expected source layout

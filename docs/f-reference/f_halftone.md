@@ -98,7 +98,7 @@ Per pixel, per plate:
 
 - **Bypass in Plates mode** passes the plate inputs' color unzapped to outlets 2-4, and a NaN on a connected plate inlet reaches the plate outlets in any mode (the capture budget ruled out the zap). Outlet 1 is zapped as everywhere.
 - **The Blue texture after a GL context rebuild** is untested; a Max launched before the package file existed cannot find it (relaunch Max).
-- **Menu category** is Print, beside `f_separate`, `f_vf_erode` and `f_engrave` (it was Color / Tone, placed by Claude, before the 2026-12-11 menu rewrite; `G-menu`).
+- **Menu category** is Print, beside `f_separate`, `f_vf_erode` and `f_engrave` (it was Color / Tone, placed by Claude, before the 2026-12-11 menu rewrite).
 
 ## Verification
 

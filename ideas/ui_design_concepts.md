@@ -7,8 +7,8 @@ set of design concepts for us, so a panel (a new module, or a rework like `f_wea
 re-deriving the rules each time. This file is the thinking space; the skill is the outcome. Claude's critiques below are
 proposals from screenshots, not tested, and Matt chose not to apply any of them yet.
 
-Touches gate **`G-ui-density`** (`.specify/gates.md`: "Direction for UI density / control-surface design", decider Matt).
-That gate is the same question this file works on; if a direction lands here, the gate row is where it gets recorded.
+Gate `G-ui-density` closed 2026-12-16 (Matt): the direction is "Rules Matt has confirmed" and "Panel visuals" below.
+What it left open is `.specify/gates.md` row `P-ui-controls`.
 
 ## What already exists (read, not run)
 
@@ -195,7 +195,7 @@ One module at a time. For each: Matt names the controls ridden in performance, t
 
 ## Where this is tracked
 
-`G-ui-density` (`.specify/gates.md`), `ideas/mod_depth_ui_density.md`, `ideas/f_util_compound_dial.md`,
+`P-ui-controls` (`.specify/gates.md`), `ideas/mod_depth_ui_density.md`, `ideas/f_util_compound_dial.md`,
 `.specify/f_weave/tasks.md` T064 (the weave panel is the first test case), `skills/vsynth-bpatcher/SKILL.md` "UI
 Styling". The scratch panel is `scratch/experiments/f_weave_character/` (local only).
 

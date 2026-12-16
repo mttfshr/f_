@@ -23,7 +23,7 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 | G10, G11 | bypass = carrier; scalar dials only | n/a |
 | G12 | makeup gain for Gain form decided from figures | n/a |
 | G13 | no cost target before the first measurement | n/a |
-| G14 | menu category chosen at T031 (`G-menu` open) | n/a |
+| G14 | menu category chosen at T031 (`G-menu` closed 2026-12-16; chosen at build time) | n/a |
 
 ## Expected source layout
 

@@ -19,7 +19,7 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 | G6 | luma only | n/a |
 | G7 | Real part or Magnitude; clamp at outlet | n/a |
 | G8 | about 5 passes (inferred) | n/a |
-| G9 | menu category at T031 if built (`G-menu` open) | n/a |
+| G9 | menu category at T031 if built (`G-menu` closed 2026-12-16; chosen at build time) | n/a |
 
 ## Expected source layout
 

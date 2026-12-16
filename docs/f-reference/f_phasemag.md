@@ -54,7 +54,7 @@ The DFT stages are the library's direct sum, copied from `f_convolve` (itself co
 - Bench (live, Claude, Matt's go, 2026-12-10): `bench_phasemag.py` **9/9** (log `tests/logs/20261210-153535-bench.log`); GPU against the mirror within 4.5e-6 on every swap, hybrid and range case; scoped contract bench 2/2 (`tests/logs/20261210-153353-bench.log`).
 - Cost: `bench_phasemag_module_cost.py` 2026-12-10, record only (see above).
 - Demo: `package/examples/f_demo_phasemag.maxpat`, written offline, never opened in Max.
-- **Not done:** Matt's live looks (T050, T051: both variants, the defaults, the hybrid dial), the panel height (150 is a guess; the width was set to 191 from the content), the helpfile look and preflight Part 2b (the helpfile is written and preflight Part 1 is 9 ok, 2026-12-10), the menu placement (provisional, `G-menu`).
+- **Not done:** Matt's live looks (T050, T051: both variants, the defaults, the hybrid dial), the panel height (150 is a guess; the width was set to 191 from the content), the helpfile look and preflight Part 2b (the helpfile is written and preflight Part 1 is 9 ok, 2026-12-10), (menu placement accepted when `G-menu` closed (Matt, 2026-12-16)).
 
 ## References
 

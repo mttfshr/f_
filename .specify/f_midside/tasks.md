@@ -21,7 +21,7 @@ Record format: date, who observed (offline Claude / live Matt), source (log path
 | G8 | bypass: inlet 0 on out0, inlet 1 on out1 | Matt wants inlet 0 on both |
 | G9 | empty inlet 1: B = A (encode), S' = 0.5 (decode) | n/a |
 | G10 | zero-preserving rule in doc and helpfile only | n/a |
-| G11 | menu category chosen at T031 by reading `menu.py` (`G-menu` open) | n/a |
+| G11 | menu category chosen at T031 by reading `menu.py` (`G-menu` closed 2026-12-16; chosen at build time) | n/a |
 
 ## Expected source layout
 

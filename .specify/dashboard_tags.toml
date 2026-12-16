@@ -22,7 +22,7 @@ words = ["pattern generator"]
 
 [tags.ui-panels]
 names = ["ui_primary_params", "ui_design_concepts", "m4l_ui_design", "mod_depth_ui_density", "f_util_compound_dial", "f_modules_menu"]
-gates = ["G-ui-density", "G-m4l", "G-menu"]
+gates = ["G-m4l", "P-ui-controls"]
 words = ["panel layout", "max for live", "m4l"]
 
 [tags.audio]

@@ -86,7 +86,7 @@ Per pixel, once per draw:
 
 ## Known issues / open
 
-- **Menu category** (G8): placed under Adapters by Claude on Matt's "complete phase 3", with `G-menu` still open; his to move. Moving it is one line in `menu.py` and the README table.
+- **Menu category** (G8): placed under Adapters by Claude on Matt's "complete phase 3", accepted when `G-menu` closed (Matt, 2026-12-16). Moving it is one line in `menu.py` and the README table.
 - **Swirl's on-screen direction** against `f_vf_vortex`'s `curl` has not been compared.
 - **`tests/contracts/test_module_contracts.py`** lists `stamp` as a known issue: the path to the stage is one hop past the checker's depth of 6. Left as is (Matt, 2026-11-05).
 - **`vs_inState`'s `src_stamp`** cannot be proven by the module bench (the harness cannot feed inlet 1 alone); Matt's live look passed it.

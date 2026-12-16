@@ -169,7 +169,7 @@ Proposed `.specify/gates.md` changes (the main session owns the file):
 - New row **`G-nematic-spec`**: the `f_nematic` Decisions N1 to N22, who decides: Matt; tripwire: Matt answers the table, or says go for the Phase 0 mirror (offline NumPy only). Most needing his answer: N2 (A as a mode), N8 (no substeps), N9 (128 against 256), N12 (flow vecfield).
 - New row **`G-nematic-convention`** (or a note on `G-tensor-t3`): the Q1/Q3/Q4 consumer look (T050 to T053); who decides: Matt, live; tripwire: Phase 1 built.
 - `G-tensor-t3`: add a one-line note that `f_nematic` could be the source for its live looks (N20); **no row cleared**.
-- `G-menu`: `f_nematic` category provisional (Patterns).
+- `G-menu` (closed 2026-12-16): `f_nematic` category Patterns accepted.
 
 Proposed `.specify/plan.md` lines: Next: "`f_nematic` Phase 0 mirror (offline NumPy, `.specify/f_nematic/tasks.md` T020 to T029), after Matt answers N2/N8/N9"; Owed to Matt: "answer the `f_nematic` Decisions table; later the Phase 2 consumer look".
 

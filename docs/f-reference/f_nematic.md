@@ -132,7 +132,7 @@ Render stage `enc` (three outlets): 512 x 512 Active <= 0.49 active / <= 0.40 by
 ## Known issues / open
 
 - **Cost target set (5 ms at 1080p, Matt 2026-11-27); whole-frame cost not measured, only stage upper bounds.** Measured 2026-11-27 (bench, Matt's go, `tests/logs/20261127-161148-bench.log`, `bench_nematic_cost.py`): see the Cost section above.
-- **Panel layout** is the builder's default grid (190 x 150), not looked at in Max; `G-ui-density` decides.
+- **Panel layout** is the builder's default grid (190 x 150), not looked at in Max; panel rules are in `ideas/ui_design_concepts.md`.
 - **Live looks owed (Matt):** `f_tf_smooth` on this source, whether the cores are a feature or a flaw (Q4; the glyph cores are round), the `strength` 100 pairing trap (not looked at), the schlieren look, dial feel and ranges, the `scale` 192 density (about 570 defects in the frame, NumPy), and the 128 against 256 question at 1080p (tasks T051 to T053, T072, T081, T082).
 - **Sign naming.** Which sign of activity is "extensile" in the literature was not checked; the dial is not labeled. With `align` 0 the sign does not matter (observed), so the dial is nonnegative; the full symmetry `(q, zeta, lambda)` to `(-q, -zeta, -lambda)` holds as an identity of the scheme (tested 1e-12).
 - **Not tested:** `eta`, the elastic back-stress, dealiasing, other seed shapes, non-square or non-periodic domains, runs longer than 600 time units, float32 FFT arithmetic on the GPU over long runs, how it looks at video resolution.

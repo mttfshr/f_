@@ -93,7 +93,7 @@ Strang split step in the frame **co-rotating with the uniform state** (D14), one
 
 - Open live looks: render-size following in a real Vsynth render. T034 and T042 passed 2026-12-06 (Matt, live).
 - Not v1, unbuilt: Texture seed (User Story 6), real GL (D22). A defect-marks outlet was dropped 2026-11-29 (Matt): the separate `f_singularities` module reads outlet 1 and marks the cores (`f_singularities.md`).
-- Menu category (Patterns, beside `f_ks`) is provisional (`G-menu`).
+- Menu category (Patterns, beside `f_ks`) was accepted when `G-menu` closed (Matt, 2026-12-16).
 
 ## Verification
 
