@@ -1,0 +1,33 @@
+{
+  "id": "pendulum_field",
+  "title": "f_pendulum_field: a double pendulum in every pixel (NumPy mirror)",
+  "module": "f_pendulum_field",
+  "class": "S",
+  "adapter": "pendulum_field.py",
+  "size": 128,
+  "params": {
+    "view": {"label": "view", "type": "choice", "options": ["Angle", "Speed", "Flip time"], "default": "Angle"},
+    "steps": {"label": "steps per frame", "default": 2, "min": 1, "max": 16, "step": 1},
+    "spread": {"label": "spread (at Reseed)", "default": 1, "min": 0.01, "max": 1, "step": 0.01},
+    "coupling": {"label": "coupling", "default": 0, "min": 0, "max": 20, "step": 0.1},
+    "sync": {"label": "sync", "default": 0, "min": 0, "max": 4, "step": 0.05},
+    "damp": {"label": "damp", "default": 0, "min": 0, "max": 5, "step": 0.05},
+    "gain": {"label": "gain", "default": 1, "min": 0, "max": 10, "step": 0.1}
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_pendulum_field",
+  "blurb": "A grid of double pendulums, one per pixel, released from rest at slightly different angles: a smooth gradient that breaks into chaos.",
+  "controls": [
+    "`view` shows the angles as hue and brightness, the speeds as gray, or the time each pendulum first flipped over. Changing it does not reset.",
+    "`steps per frame` runs more solver steps per displayed frame, so the pattern evolves faster.",
+    "`spread` is how wide the starting gradient is; it takes effect at Reseed.",
+    "`coupling` joins each pendulum to its four neighbors with springs, so domains form.",
+    "`sync` pulls neighbors toward the same motion and calms the frame.",
+    "`damp` drains energy so the cells settle toward hanging.",
+    "`gain` is display brightness only.",
+    "Reseed starts again from the gradient."
+  ],
+  "status": "checked",
+  "reseed": true
+}
