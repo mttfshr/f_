@@ -67,6 +67,13 @@ Stories 1 to 3 are Phases 1 to 3; Phase 4 closes them out. Phases 5 (story 4) an
 
 **Checkpoint**: module closed for stories 1 to 3. Commit. The next two phases are optional.
 
+## Phase 4b: Responsive controls (Matt's request after the first look, 2026-12-15)
+
+- [x] T080 [CLAUDE] DONE 2026-12-15 (offline): mirror `damp_stage`, `torque_stage`, `torque_from_texture`, `hash2`, `kick_bump`, `kick_stage`; tests `test_damp_factor_and_energy_loss`, `test_torque_matches_a_linear_solve`, `test_kick_patches` (mirror 18/18, `tests/logs/20261215-200203-offline.log`, independent forms: `np.linalg.solve`, explicit cone loop).
+- [x] T081 [CLAUDE] DONE 2026-12-15 (offline): `codebox_step.gen` `damp`; `codebox_pass.gen` torque, kick and `n_steps`; `definition.py`: `damp` dial, `push` and `kick_amt` numboxes, `kick` gate_button, `kick_gate`, `kick_salt` counter, picture inlet via `mod_inlets` (fanout to `pass` inlet 2), `n_steps` also to `pass`. Built; wiring read (route order `view speed spread coupling sync damp gain push kick_amt reset kick`; `pass` inlets 0 cold bang, 1 state, 2 picture); drift 16/16, layout, render_dim, launch, generate_menu green; menu and launcher regenerated (panel width 226).
+- [ ] T082 [GO] Codebox bench: `bench_pendulum_field.py` gained `test_step_damp` and `test_pass_torque_and_kick` (written, not run; the kick positions come from the same hash in float32, so a one-texel mismatch of a patch center is possible); the module and contract benches, and the cost bench's pinned params were updated.
+- [ ] T083 [MATT] Look: kick (does a ripple spread, and a repeat press land elsewhere), damp (settles, and speed 0 still holds), push with a video or an LFO picture (does the field follow), panel layout at 226 wide.
+
 ## Phase 5: Picture inlet (US4, droppable)
 
 - [ ] T060 [MATT] Decide whether to build it, and the mapping from the picture to the angles (proposed: R to θ1 and G to θ2, each times `π·spread·(2c − 1)`).

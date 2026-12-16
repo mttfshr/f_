@@ -25,10 +25,12 @@ from harness import check, note, run
 SRC = _paths.REPO / "src" / "f_pendulum_field"
 W, H = 48, 32                                    # a non-square grid
 BANG = np.zeros((4, 4, 4), np.float32)           # stand-in for the `r draw` bang inlet
+GRAY = np.full((4, 4, 4), 0.5, np.float32)       # the torque inlet at rest
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 GRID = {"grid_w": float(W), "grid_h": float(H)}
-PINNED = {"step": {"idx": 0.0, "n_steps": 1.0, "coupling": 0.0, "sync": 0.0, **GRID},
-          "pass": {"reseed": 0.0, "spread": 1.0, **GRID},
+PINNED = {"step": {"idx": 0.0, "n_steps": 1.0, "coupling": 0.0, "sync": 0.0, "damp": 0.0, **GRID},
+          "pass": {"reseed": 0.0, "spread": 1.0, "n_steps": 0.0, "push": 0.0, "src_torque": 0.0, "kick_gate": 0.0,
+                   "kick_amt": 6.0, "kick_salt": 0.0, **GRID},
           "wrap": {},
           "flip": {"reseed": 0.0, "t_now": 0.0},
           "enc": {"look": 0.0, "gain": 1.0, "bypass_gate": 0.0, **GRID}}
@@ -38,6 +40,8 @@ def gpu(stage, inputs, dim=None, **deltas):
     params = dict(PINNED[stage])
     params.update(deltas)
     code = (SRC / f"codebox_{stage}.gen").read_text()
+    if stage == "pass" and len(inputs) == 2:
+        inputs = [*inputs, GRAY]                      # the torque inlet, unused unless src_torque = 1
     out, r = bc.run_pass(code, inputs, dim=dim, params=params, timeout_ms=30000)
     if r["status"] != "ok" or out is None:
         raise AssertionError(f"{stage}: bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
@@ -120,6 +124,38 @@ def test_pass_stage():
     out = gpu("pass", [BANG, bad], dim=(W, H))
     check("a non-finite texel is reseeded", mx(out[5, 6], tex(pf.seed(W, H, 1.0))[5, 6]), 1e-5)
     check("its neighbor is held", mx(out[5, 7], st[5, 7]), 0.0)
+
+
+def test_step_damp():
+    y = moving()
+    for d in (0.5, 5.0):
+        out = gpu("step", [tex(y)], damp=d)
+        check(f"one step, damp {d:g}: max error", mx(out, tex(pf.step(y, pf.DT, damp=d))), 5e-5)
+    out = gpu("step", [tex(y)], coupling=6.0, sync=3.0, damp=2.0)
+    check("coupling, sync and damp together: max error", mx(out, tex(pf.step(y, pf.DT, 6.0, sync=3.0, damp=2.0))), 5e-5)
+
+
+def test_pass_torque_and_kick():
+    y = moving()
+    st = tex(y)
+    r = np.random.default_rng(5)
+    tx = r.uniform(0, 1, (H, W, 4)).astype(np.float32)          # same size as the grid: the bilinear sample at texel centers is exact
+    q = pf.torque_from_texture((tx[..., 0], tx[..., 1]), 3.0)
+    want = tex(pf.torque_stage(y, q[0], q[1], 5))
+    check("torque: push 3, 5 steps, picture connected", mx(gpu("pass", [BANG, st, tx], dim=(W, H), src_torque=1.0, push=3.0, n_steps=5.0), want), 1e-4)
+    for name, kw in (("no picture connected (src_torque 0)", dict(src_torque=0.0, push=3.0, n_steps=5.0)),
+                     ("push 0", dict(src_torque=1.0, push=0.0, n_steps=5.0)),
+                     ("n_steps 0", dict(src_torque=1.0, push=3.0, n_steps=0.0))):
+        check(f"torque off: {name} holds the state exactly", mx(gpu("pass", [BANG, st, tx], dim=(W, H), **kw), st), 0.0)
+    check("mid-gray picture is no torque", mx(gpu("pass", [BANG, st, np.full((H, W, 4), 0.5, np.float32)], dim=(W, H), src_torque=1.0, push=9.0, n_steps=16.0), st), 1e-6)
+    for salt in (0.0, 3.0, 4.0):
+        out = gpu("pass", [BANG, st], dim=(W, H), kick_gate=1.0, kick_amt=6.0, kick_salt=salt)
+        want = tex(pf.kick_stage(y, 6.0, int(salt)))
+        d = mx(out, want)
+        note(f"kick salt {salt:g}: max error, texels changed", f"{d:.2e}, {int((np.abs(out - st).max(-1) > 0).sum())}")
+        check(f"kick, salt {salt:g}, matches the mirror", d, 1e-4)
+    check("kick_gate 0 holds the state exactly", mx(gpu("pass", [BANG, st], dim=(W, H), kick_gate=0.0, kick_salt=3.0), st), 0.0)
+    check("reseed beats the kick", mx(gpu("pass", [BANG, st], dim=(W, H), reseed=1.0, kick_gate=1.0), tex(pf.seed(W, H, 1.0))), 1e-5)
 
 
 def test_wrap_stage():

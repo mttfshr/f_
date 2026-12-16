@@ -15,7 +15,7 @@ var SIZES = {
     "gs":             [155, 130],
     "ks":             [190,  88],
     "nematic":        [190, 150],
-    "pendulum_field": [190, 130],
+    "pendulum_field": [226, 130],
     "particles":      [200, 160],
     "quasi":          [227, 122],
     "wave_field":     [190, 232],

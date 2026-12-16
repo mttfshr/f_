@@ -77,8 +77,12 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 7,
+					"numoutlets": 11,
 					"outlettype": [
+						"",
+						"",
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -90,10 +94,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						511.0,
+						799.0,
 						22.0
 					],
-					"text": "route view speed spread coupling sync gain reset"
+					"text": "route view speed spread coupling sync damp gain push kick_amt reset kick"
 				}
 			},
 			{
@@ -186,7 +190,7 @@
 				"box": {
 					"id": "obj-51",
 					"maxclass": "newobj",
-					"numinlets": 2,
+					"numinlets": 3,
 					"numoutlets": 2,
 					"outlettype": [
 						"jit_gl_texture",
@@ -247,13 +251,31 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed(). No hash, no noise, no salt:\n// the seed is a closed-form gradient, so two resets with the same spread give identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2).\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\nsd = vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0);\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\nout1 = switch(heal > 0.5, sd, prev);\n",
+									"id": "gen-obj-11",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										138.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 3"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_pass.gen -- f_pendulum_field: the seed stage in front of the steps. Holds last frame's state, or writes the\n// seed field, and applies the two once-per-frame pushes. float32, grid_w x grid_h. Mirror: pf_mirror.pass_stage() / seed() /\n// kick_stage() / torque_stage(). No hash in the seed: it is a closed-form gradient, so two resets with the same spread give\n// identical openings.\n// Inputs: in1 = the `r draw` bang (unused), in2 = the feedback state (R, G, B, A = theta1, theta2, omega1, omega2),\n// in3 = the torque texture (read only when src_torque = 1, i.e. a picture is connected).\n// Seed (texel centers u, v in 0..1): theta1 = pi spread (2u - 1), theta2 = pi spread (2v - 1), omega = 0.\n// The state is replaced by the seed when reseed = 1, when it is exactly all zero (a context rebuild or a resize) or when\n// any component is not finite.\n// Kick (while kick_gate = 1): 4 cone patches of radius 12 texels at positions from kick_salt (the patcher counts it up on\n// each press); both speeds get kick_amt times the cone.\n// Torque (src_torque = 1 and push > 0): Q1 = push (2R - 1), Q2 = push (2G - 1), mid-gray = none; the speeds get\n// n_steps DT M^-1 Q, once per frame (the same canonical kick as the coupling), so the push scales with the step count.\nhash2(a, b) {\n    ha = fract(a * 0.1031);\n    hb = fract(b * 0.1031);\n    hc = ha;\n    hd = ha * (hb + 33.33) + hb * (hc + 33.33) + hc * (ha + 33.33);\n    ha = ha + hd;\n    hb = hb + hd;\n    hc = hc + hd;\n    return fract((ha + hb) * hc);\n}\n\nParam reseed(0);\nParam spread(1);\nParam grid_w(640);\nParam grid_h(360);\nParam n_steps(0);\nParam push(0);\nParam src_torque(0);\nParam kick_gate(0);\nParam kick_amt(6);\nParam kick_salt(0);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\nu = (ix + 0.5) / grid_w;\nv = (iy + 0.5) / grid_h;\nsd = vec(PI * spread * (2 * u - 1), PI * spread * (2 * v - 1), 0, 0);\nprev = nearest(in2, norm);\nfin = (abs(prev.x) < 1e30) * (abs(prev.y) < 1e30) * (abs(prev.z) < 1e30) * (abs(prev.w) < 1e30);\ndead = (prev.x == 0) * (prev.y == 0) * (prev.z == 0) * (prev.w == 0);\nheal = (reseed >= 0.5) + dead + (1 - fin);\n\n// torque\nw1 = prev.z;\nw2 = prev.w;\nif ((src_torque >= 0.5) && (push > 0) && (n_steps > 0)) {\n    tx = sample(in3, norm);\n    q1 = push * (2 * tx.x - 1);\n    q2 = push * (2 * tx.y - 1);\n    tc = cos(prev.x - prev.y);\n    tdet = 2 - tc * tc;\n    tf = n_steps * 0.02;\n    w1 = w1 + tf * (q1 - tc * q2) / tdet;\n    w2 = w2 + tf * (2 * q2 - tc * q1) / tdet;\n}\n\n// kick\nif (kick_gate >= 0.5) {\n    bump = 0;\n    for (i = 0; i < 4; i += 1) {\n        cx = floor(hash2(i * 3 + 101, kick_salt * 7 + 41) * grid_w);\n        cy = floor(hash2(i * 5 + 103, kick_salt * 13 + 59) * grid_h);\n        dx = abs(ix - cx);\n        dx = min(dx, grid_w - dx);\n        dy = abs(iy - cy);\n        dy = min(dy, grid_h - dy);\n        bump = max(bump, max(1 - sqrt(dx * dx + dy * dy) / 12, 0));\n    }\n    w1 = w1 + kick_amt * bump;\n    w2 = w2 + kick_amt * bump;\n}\n\nout1 = switch(heal > 0.5, sd, vec(prev.x, prev.y, w1, w2));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 2,
+									"numinlets": 3,
 									"numoutlets": 1,
 									"outlettype": [
 										""
@@ -303,6 +325,18 @@
 									],
 									"source": [
 										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										2
+									],
+									"source": [
+										"gen-obj-11",
 										0
 									]
 								}
@@ -378,7 +412,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 0;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 0;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -497,7 +531,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 1;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 1;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -616,7 +650,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 2;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 2;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -735,7 +769,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 3;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 3;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -854,7 +888,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 4;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 4;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -973,7 +1007,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 5;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 5;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1092,7 +1126,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 6;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 6;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1211,7 +1245,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 7;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 7;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1330,7 +1364,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 8;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 8;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1449,7 +1483,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 9;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 9;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1568,7 +1602,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 10;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 10;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1687,7 +1721,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 11;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 11;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1806,7 +1840,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 12;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 12;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1925,7 +1959,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 13;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 13;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2044,7 +2078,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 14;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 14;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2163,7 +2197,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 15;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
+									"code": "// codebox_step.gen -- f_pendulum_field: one stage (one step) of a double-pendulum lattice, float32, grid_w x grid_h.\n// The module chains 16; stage `idx` runs only while idx < n_steps, else it passes the state through.\n// Mirror: tests/modules/pendulum_field/pf_mirror.step(). Equations: .specify/f_pendulum_field/plan.md \"Equations of motion\".\n//\n// Inputs: in1 = the state, R = theta1, G = theta2, B = omega1, A = omega2 (g = l = m = 1; angles unwrapped inside a frame).\n// Step: (1) if coupling > 0, a kick  omega += DT M^-1 Q  with Q from the four periodic neighbors,\n//         Q_i = coupling * sum sin(theta_nb - theta_i) + sync * sum (omega_nb - omega_i);\n//       (2) one RK4 step of the isolated pendulum, the four evaluations as ONE loop body (statement budget).\n// DT is a constant: chosen by the energy-drift measurement (tasks T007). omega is clamped to +-60 (a guard; the\n// stability sweep in the mirror runs without it). No `dim` read: grid_w and grid_h come from the patcher.\n// 2 a1 + cd a2 = -w2^2 sd - 2 sin t1 + Q1 ;  cd a1 + a2 = w1^2 sd - sin t2 + Q2 ; det = 2 - cd^2.\naccel1(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (r1 - cd * r2) / (2 - cd * cd);\n}\naccel2(t1, t2, w1, w2, q1, q2) {\n    s1 = sin(t1); c1 = cos(t1); s2 = sin(t2); c2 = cos(t2);\n    sd = s1 * c2 - c1 * s2;\n    cd = c1 * c2 + s1 * s2;\n    r1 = -w2 * w2 * sd - 2 * s1 + q1;\n    r2 = w1 * w1 * sd - s2 + q2;\n    return (2 * r2 - cd * r1) / (2 - cd * cd);\n}\n\nParam n_steps(0);\nParam coupling(0);\nParam sync(0);\nParam damp(0);\nParam grid_w(640);\nParam grid_h(360);\nidx = 15;\n\nDT = 0.02;\ncur = nearest(in1, norm);\nt1 = cur.x;\nt2 = cur.y;\nw1 = cur.z;\nw2 = cur.w;\n\n// kick\nif (coupling + sync > 0) {\n    ix = floor(norm.x * grid_w);\n    iy = floor(norm.y * grid_h);\n    xl = (wrap(ix - 1, 0, grid_w) + 0.5) / grid_w;\n    xr = (wrap(ix + 1, 0, grid_w) + 0.5) / grid_w;\n    yu = (wrap(iy - 1, 0, grid_h) + 0.5) / grid_h;\n    yd = (wrap(iy + 1, 0, grid_h) + 0.5) / grid_h;\n    nl = nearest(in1, vec(xl, norm.y));\n    nr = nearest(in1, vec(xr, norm.y));\n    nu = nearest(in1, vec(norm.x, yu));\n    nd = nearest(in1, vec(norm.x, yd));\n    g = sync;\n    kq1 = coupling * (sin(nl.x - t1) + sin(nr.x - t1) + sin(nu.x - t1) + sin(nd.x - t1))\n        + g * (nl.z + nr.z + nu.z + nd.z - 4 * w1);\n    kq2 = coupling * (sin(nl.y - t2) + sin(nr.y - t2) + sin(nu.y - t2) + sin(nd.y - t2))\n        + g * (nl.w + nr.w + nu.w + nd.w - 4 * w2);\n    kc = cos(t1 - t2);\n    kdet = 2 - kc * kc;\n    w1 = w1 + DT * (kq1 - kc * kq2) / kdet;\n    w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;\n}\n\n// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)\nif (damp > 0) {\n    df = 1 - damp * DT;\n    w1 = w1 * df;\n    w2 = w2 * df;\n}\n\n// RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k\nkt1 = 0; kt2 = 0; kw1 = 0; kw2 = 0;\nat1 = 0; at2 = 0; aw1 = 0; aw2 = 0;\nfor (i = 0; i < 4; i += 1) {\n    c = switch(i == 0, 0, switch(i == 3, 1, 0.5));\n    wt = switch(i == 0, 1, switch(i == 3, 1, 2));\n    st1 = t1 + c * DT * kt1;\n    st2 = t2 + c * DT * kt2;\n    sw1 = w1 + c * DT * kw1;\n    sw2 = w2 + c * DT * kw2;\n    kt1 = sw1;\n    kt2 = sw2;\n    kw1 = accel1(st1, st2, sw1, sw2, 0, 0);\n    kw2 = accel2(st1, st2, sw1, sw2, 0, 0);\n    at1 = at1 + wt * kt1;\n    at2 = at2 + wt * kt2;\n    aw1 = aw1 + wt * kw1;\n    aw2 = aw2 + wt * kw2;\n}\nnt1 = t1 + DT / 6 * at1;\nnt2 = t2 + DT / 6 * at2;\nnw1 = clamp(w1 + DT / 6 * aw1, -60, 60);\nnw2 = clamp(w2 + DT / 6 * aw2, -60, 60);\nrun = idx < n_steps;\nout1 = switch(run, vec(nt1, nt2, nw1, nw2), cur);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2781,7 +2815,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						1135.5,
 						100.0,
 						56.0,
 						22.0
@@ -2813,16 +2847,16 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						760.0,
+						915.5,
 						260.0,
-						190.0,
+						226.0,
 						130.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
+						226.0,
 						130.0
 					],
 					"proportion": 0.5
@@ -2837,7 +2871,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						1135.5,
 						200.0,
 						80.0,
 						21.0
@@ -2850,6 +2884,38 @@
 						21.0
 					],
 					"text": "Pendulum Field"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19f",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.28,
+						0.28,
+						0.28,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Takes texture",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1135.5,
+						232.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						5.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
 				}
 			},
 			{
@@ -2869,7 +2935,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						980.0,
+						1135.5,
 						244.0,
 						5.0,
 						5.0
@@ -2894,7 +2960,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						20.0,
 						60.0,
 						22.0
@@ -2912,7 +2978,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						50.0,
 						180.0,
 						22.0
@@ -2933,7 +2999,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						110.0,
 						80.0,
 						22.0
@@ -2952,7 +3018,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						140.0,
 						60.0,
 						22.0
@@ -2970,7 +3036,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						170.0,
 						80.0,
 						22.0
@@ -2988,7 +3054,7 @@
 						""
 					],
 					"patching_rect": [
-						760.0,
+						915.5,
 						200.0,
 						100.0,
 						22.0
@@ -3016,6 +3082,62 @@
 						22.0
 					],
 					"text": "r draw"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-100",
+					"maxclass": "inlet",
+					"comment": "torque picture (R and G push the two arms, mid-gray = none; unconnected = no push)",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						260.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-101",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						260.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-102",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						260.0,
+						120.0,
+						160.0,
+						22.0
+					],
+					"text": "prepend param src_torque"
 				}
 			},
 			{
@@ -3515,6 +3637,110 @@
 			{
 				"box": {
 					"id": "obj-35",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Friction: the pendulums slow and settle toward hanging; 0 keeps all the energy",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_pf_s01::damp",
+					"parameter_enable": 1,
+					"patching_rect": [
+						406.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						189.0,
+						38.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "damp",
+							"parameter_mmax": 5.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "damp",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "damp"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-36",
+					"maxclass": "attrui",
+					"attr": "damp",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						386.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-37",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						395.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						177.5,
+						20.0,
+						50.0,
+						18.0
+					],
+					"text": "Damp",
+					"textjustification": 1,
+					"varname": "lbl_damp"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-38",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Brightness of the view",
@@ -3527,7 +3753,7 @@
 					"param_connect": "#0_pf_enc::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
-						398.0,
+						470.0,
 						250.0,
 						44.0,
 						15.0
@@ -3560,7 +3786,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-39",
 					"maxclass": "attrui",
 					"attr": "gain",
 					"numinlets": 1,
@@ -3569,7 +3795,7 @@
 						""
 					],
 					"patching_rect": [
-						386.0,
+						458.0,
 						310.0,
 						68.0,
 						22.0
@@ -3579,23 +3805,23 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-40",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						395.0,
+						467.0,
 						180.0,
 						50.0,
 						18.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						-7.5,
+						2.0,
 						82.0,
-						50.0,
+						38.0,
 						18.0
 					],
 					"text": "Gain",
@@ -3605,7 +3831,189 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-41",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How hard a connected picture twists the pendulums: gray is no push, red and green steer the two arms; 0 ignores the picture",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_pf_pass::push",
+					"parameter_enable": 1,
+					"patching_rect": [
+						542.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						43.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "push",
+							"parameter_mmax": 10.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "push",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "push"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-42",
+					"maxclass": "attrui",
+					"attr": "push",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-43",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						41.0,
+						82.0,
+						38.0,
+						18.0
+					],
+					"text": "Push",
+					"textjustification": 1,
+					"varname": "lbl_push"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How hard the Kick button hits",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_pf_pass::kick_amt",
+					"parameter_enable": 1,
+					"patching_rect": [
+						614.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						82.0,
+						100.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								6.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "kick_amt",
+							"parameter_mmax": 20.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "kick_amt",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "kick_amt"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "kick_amt",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						80.0,
+						82.0,
+						38.0,
+						18.0
+					],
+					"text": "Hit",
+					"textjustification": 1,
+					"varname": "lbl_kick_amt"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3616,13 +4024,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						980.0,
+						1135.5,
 						130.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						204.0,
 						5.0,
 						18.0,
 						12.0
@@ -3633,7 +4041,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3641,7 +4049,7 @@
 						""
 					],
 					"patching_rect": [
-						980.0,
+						1135.5,
 						160.0,
 						131.0,
 						22.0
@@ -3849,6 +4257,365 @@
 			},
 			{
 				"box": {
+					"id": "obj-gate-kick-face",
+					"maxclass": "panel",
+					"patching_rect": [
+						640.0,
+						1492.0,
+						24.0,
+						24.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"background": 1,
+					"ignoreclick": 1,
+					"border": 2,
+					"bordercolor": [
+						0.55,
+						0.55,
+						0.55,
+						1.0
+					],
+					"bgcolor": [
+						0.2,
+						0.2,
+						0.2,
+						1.0
+					],
+					"rounded": 14,
+					"presentation": 1,
+					"presentation_rect": [
+						120.0,
+						96.0,
+						28.0,
+						28.0
+					],
+					"varname": "kick_face"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-button",
+					"maxclass": "ubutton",
+					"patching_rect": [
+						640.0,
+						1492.0,
+						24.0,
+						24.0
+					],
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"bang",
+						"bang",
+						"",
+						"int"
+					],
+					"hltcolor": [
+						1.0,
+						1.0,
+						1.0,
+						0.45
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						120.0,
+						96.0,
+						28.0,
+						28.0
+					],
+					"varname": "kick_button",
+					"hint": "Hit four patches of the running field with a burst of speed (keeps hitting while held)"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-outline",
+					"maxclass": "panel",
+					"patching_rect": [
+						640.0,
+						1492.0,
+						24.0,
+						24.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"background": 0,
+					"ignoreclick": 1,
+					"border": 1,
+					"bordercolor": [
+						0.75,
+						0.75,
+						0.75,
+						1.0
+					],
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"rounded": 14,
+					"presentation": 1,
+					"presentation_rect": [
+						120.0,
+						96.0,
+						28.0,
+						28.0
+					],
+					"varname": "kick_outline"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-label",
+					"maxclass": "comment",
+					"patching_rect": [
+						640.0,
+						1518.0,
+						50.0,
+						18.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						78.0,
+						38.0,
+						18.0
+					],
+					"text": "Kick",
+					"textjustification": 1,
+					"varname": "lbl_kick"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-sel",
+					"maxclass": "newobj",
+					"patching_rect": [
+						640.0,
+						1722.0,
+						90.0,
+						22.0
+					],
+					"text": "sel bang 1 0",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"bang",
+						"bang",
+						"bang",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-tap",
+					"maxclass": "newobj",
+					"patching_rect": [
+						640.0,
+						1757.0,
+						40.0,
+						22.0
+					],
+					"text": "t b b",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-press",
+					"maxclass": "newobj",
+					"patching_rect": [
+						700.0,
+						1792.0,
+						40.0,
+						22.0
+					],
+					"text": "t b b",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-release",
+					"maxclass": "message",
+					"patching_rect": [
+						640.0,
+						1827.0,
+						30.0,
+						22.0
+					],
+					"text": "0",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-on",
+					"maxclass": "message",
+					"patching_rect": [
+						700.0,
+						1827.0,
+						120.0,
+						22.0
+					],
+					"text": "param kick_gate 1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-arm",
+					"maxclass": "message",
+					"patching_rect": [
+						840.0,
+						1827.0,
+						36.0,
+						22.0
+					],
+					"text": "100",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-count",
+					"maxclass": "newobj",
+					"patching_rect": [
+						910.0,
+						1722.0,
+						30.0,
+						22.0
+					],
+					"text": "i",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-add",
+					"maxclass": "newobj",
+					"patching_rect": [
+						950.0,
+						1752.0,
+						30.0,
+						22.0
+					],
+					"text": "+ 1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-match",
+					"maxclass": "newobj",
+					"patching_rect": [
+						910.0,
+						1782.0,
+						40.0,
+						22.0
+					],
+					"text": "sel 2",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-off",
+					"maxclass": "message",
+					"patching_rect": [
+						910.0,
+						1812.0,
+						120.0,
+						22.0
+					],
+					"text": "param kick_gate 0",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-draw",
+					"maxclass": "newobj",
+					"patching_rect": [
+						910.0,
+						1692.0,
+						50.0,
+						22.0
+					],
+					"text": "r draw",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-gate-kick-load",
+					"maxclass": "newobj",
+					"patching_rect": [
+						840.0,
+						1797.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-raw-1",
 					"maxclass": "button",
 					"patching_rect": [
@@ -3864,7 +4631,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						150.0,
+						154.0,
 						96.0,
 						28.0,
 						28.0
@@ -3889,7 +4656,7 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						145.0,
+						149.0,
 						78.0,
 						38.0,
 						18.0
@@ -4372,6 +5139,45 @@
 						"bang"
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-36",
+					"maxclass": "newobj",
+					"patching_rect": [
+						640.0,
+						1552.0,
+						50.0,
+						22.0
+					],
+					"text": "counter",
+					"numinlets": 5,
+					"numoutlets": 4,
+					"outlettype": [
+						"int",
+						"",
+						"",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-37",
+					"maxclass": "newobj",
+					"patching_rect": [
+						640.0,
+						1582.0,
+						140.0,
+						22.0
+					],
+					"text": "prepend param kick_salt",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
 			}
 		],
 		"lines": [
@@ -4450,11 +5256,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-38",
+						"obj-100",
 						0
 					],
 					"destination": [
-						"obj-39",
+						"obj-101",
 						0
 					]
 				}
@@ -4462,7 +5268,55 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-101",
+						0
+					],
+					"destination": [
+						"obj-51",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-101",
+						1
+					],
+					"destination": [
+						"obj-102",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-102",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
 						0
 					],
 					"destination": [
@@ -5366,7 +6220,295 @@
 						0
 					],
 					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						6
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
+						0
+					],
+					"destination": [
 						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						7
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						8
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-51",
 						0
 					]
 				}
@@ -6215,7 +7357,247 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						6
+						10
+					],
+					"destination": [
+						"obj-gate-kick-sel",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-button",
+						1
+					],
+					"destination": [
+						"obj-gate-kick-press",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-button",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-release",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-sel",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-tap",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-sel",
+						1
+					],
+					"destination": [
+						"obj-gate-kick-press",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-sel",
+						2
+					],
+					"destination": [
+						"obj-gate-kick-release",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-tap",
+						1
+					],
+					"destination": [
+						"obj-gate-kick-press",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-tap",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-release",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-press",
+						1
+					],
+					"destination": [
+						"obj-gate-kick-arm",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-arm",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-count",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-press",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-on",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-release",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-count",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-draw",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-count",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-count",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-add",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-add",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-count",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-count",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-match",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-match",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-off",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-load",
+						0
+					],
+					"destination": [
+						"obj-gate-kick-arm",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-on",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-off",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						9
 					],
 					"destination": [
 						"obj-raw-3",
@@ -6858,6 +8240,54 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-29",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-gate-kick-press",
+						0
+					],
+					"destination": [
+						"obj-raw-36",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-36",
+						0
+					],
+					"destination": [
+						"obj-raw-37",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-37",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
@@ -6887,8 +8317,23 @@
 				0
 			],
 			"obj-35": [
+				"damp",
+				"damp",
+				0
+			],
+			"obj-38": [
 				"gain",
 				"gain",
+				0
+			],
+			"obj-41": [
+				"push",
+				"push",
+				0
+			],
+			"obj-44": [
+				"kick_amt",
+				"kick_amt",
 				0
 			],
 			"parameterbanks": {

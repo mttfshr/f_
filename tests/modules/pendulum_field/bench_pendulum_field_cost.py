@@ -44,7 +44,7 @@ def cost(stage, inputs, params, chain=1, dim=None):
 
 
 def step_params(w, h, k, sync, n):
-    return {"idx": 0.0, "n_steps": n, "coupling": k, "sync": sync, "grid_w": float(w), "grid_h": float(h)}
+    return {"idx": 0.0, "n_steps": n, "coupling": k, "sync": sync, "damp": 0.0, "grid_w": float(w), "grid_h": float(h)}
 
 
 def test_cost_by_grid():
@@ -54,7 +54,7 @@ def test_cost_by_grid():
         rows = {}
         for name, k, sy, n in (("k0", 0.0, 0.0, 1.0), ("k20+sync4", 20.0, 4.0, 1.0), ("idle", 0.0, 0.0, 0.0), ("idle k20", 20.0, 4.0, 0.0)):
             rows[name] = cost("step", [st], step_params(w, h, k, sy, n), chain=8)
-        seed, b = cost("pass", [BANG, st], {"reseed": 0.0, "spread": 1.0, **grid}, chain=8)
+        seed, b = cost("pass", [BANG, st, np.full((4, 4, 4), 0.5, np.float32)], {"reseed": 0.0, "spread": 1.0, "n_steps": 0.0, "push": 0.0, "src_torque": 0.0, "kick_gate": 0.0, "kick_amt": 6.0, "kick_salt": 0.0, **grid}, chain=8)
         wrap, c = cost("wrap", [st], {}, chain=8)
         flip, d = cost("flip", [st, st], {"reseed": 0.0, "t_now": 1.0}, chain=8)
         encs = {}

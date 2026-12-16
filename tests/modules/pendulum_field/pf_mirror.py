@@ -71,12 +71,76 @@ def kick(y, dt, k, sync=0.0):
     return t1, t2, w1 + dt * (q1 - cd * q2) / det, w2 + dt * (2 * q2 - cd * q1) / det
 
 
-def step(y, dt=DT, k=0.0, idx=0, n_steps=1, sync=0.0):
+DAMP_MAX = 5.0                 # dial maximum for damp (rate, 1/time units): the factor 1 - damp DT stays above 0.9
+
+
+def damp_stage(y, dt, damp):
+    """Friction on the speeds, once per step before RK4: w *= 1 - damp dt (first order; exact decay exp(-damp t))."""
+    t1, t2, w1, w2 = y
+    f = t1.dtype.type(1.0 - damp * dt)
+    return t1, t2, w1 * f, w2 * f
+
+
+def torque_stage(y, q1, q2, n, dt=DT):
+    """The torque texture, once per frame in `pass`: w += n dt M^-1 Q (the exact canonical kick of `kick`)."""
+    t1, t2, w1, w2 = y
+    cd = np.cos(t1 - t2)
+    det = 2 - cd * cd
+    f = t1.dtype.type(n * dt)
+    return t1, t2, w1 + f * (q1 - cd * q2) / det, w2 + f * (2 * q2 - cd * q1) / det
+
+
+def torque_from_texture(tex_rg, push):
+    """R, G in 0..1 (mid-gray = no torque) -> Q1, Q2 = push (2c - 1)."""
+    p = tex_rg[0].dtype.type(push)
+    return p * (2 * tex_rg[0] - 1), p * (2 * tex_rg[1] - 1)
+
+
+def hash2(a, b):
+    """Hoskins hash as in codebox_pass.gen (float32)."""
+    fr = lambda x: x - np.floor(x)
+    a = F32(a); b = F32(b)
+    ha = fr(a * F32(0.1031)); hb = fr(b * F32(0.1031)); hc = ha
+    hd = ha * (hb + F32(33.33)) + hb * (hc + F32(33.33)) + hc * (ha + F32(33.33))
+    ha = ha + hd; hb = hb + hd; hc = hc + hd
+    return fr((ha + hb) * hc)
+
+
+KICK_R = 12.0      # patch radius in texels (a cone: 1 at the center, 0 at the edge)
+KICK_PATCHES = 4
+
+
+def kick_bump(w, h, salt):
+    """The 4 patch cones (periodic distance), max of them, shape (h, w)."""
+    ix = np.arange(w)[None, :].astype(F32) + 0 * np.arange(h)[:, None].astype(F32)
+    iy = np.arange(h)[:, None].astype(F32) + 0 * np.arange(w)[None, :].astype(F32)
+    b = np.zeros((h, w), F32)
+    for i in range(KICK_PATCHES):
+        cx = np.floor(hash2(i * 3 + 101, salt * 7 + 41) * F32(w))
+        cy = np.floor(hash2(i * 5 + 103, salt * 13 + 59) * F32(h))
+        dx = np.abs(ix - cx); dx = np.minimum(dx, F32(w) - dx)
+        dy = np.abs(iy - cy); dy = np.minimum(dy, F32(h) - dy)
+        d = np.sqrt(dx * dx + dy * dy)
+        b = np.maximum(b, np.maximum(F32(1) - d / F32(KICK_R), F32(0)))
+    return b
+
+
+def kick_stage(y, amt, salt):
+    """`kick` held: both speeds get amt times the cone profile of the 4 patches (once per frame, in `pass`)."""
+    t1, t2, w1, w2 = y
+    h, w = t1.shape
+    b = kick_bump(w, h, salt) * t1.dtype.type(amt)
+    return t1, t2, w1 + b, w2 + b
+
+
+def step(y, dt=DT, k=0.0, idx=0, n_steps=1, sync=0.0, damp=0.0):
     """One stage s_idx: identity if idx >= n_steps."""
     if idx >= n_steps:
         return y
     if k > 0 or sync > 0:
         y = kick(y, dt, k, sync)
+    if damp > 0:
+        y = damp_stage(y, dt, damp)
     return rk4(y, dt)
 
 
@@ -150,12 +214,12 @@ def view_color(y, aux, view, gain):
     return rgb * gain
 
 
-def run_frames(y, n_frames, steps_per_frame, dt=DT, k=0.0, aux=None, t0=0, sync=0.0):
+def run_frames(y, n_frames, steps_per_frame, dt=DT, k=0.0, aux=None, t0=0, sync=0.0, damp=0.0):
     """Frame loop as the module: steps, flip (on the unwrapped state), wrap. Returns y, aux, total steps."""
     total = t0
     for _ in range(n_frames):
         for i in range(steps_per_frame):
-            y = step(y, dt, k, i, steps_per_frame, sync)
+            y = step(y, dt, k, i, steps_per_frame, sync, damp)
         total += steps_per_frame
         if aux is not None:
             aux = flip_stage(y, aux, total * dt)

@@ -419,5 +419,79 @@ def test_NF002_chaos_curve():
                  f"{np.median(d[hot]):.1e}, {np.percentile(d[hot], 99):.1e} | {np.median(d[calm]):.1e}, {np.percentile(d[calm], 99):.1e}")
 
 
+# ------------------------------------------------------------------ controls after the first look: damp, kick, torque
+def test_damp_factor_and_energy_loss():
+    y = _rand_state(500, seed=11, dtype=F32)
+    z = pf.damp_stage(y, pf.DT, 0.5)
+    f = 1.0 - 0.5 * pf.DT
+    check("angles untouched, speeds times 1 - damp dt", float(max(np.abs(z[0] - y[0]).max(), np.abs(z[1] - y[1]).max(),
+          np.abs(z[2] - f * y[2]).max(), np.abs(z[3] - f * y[3]).max())), 1e-6)
+    z0 = pf.step(y, damp=0.0)
+    check("damp 0 is the undamped step exactly", float(max(np.abs(a - b).max() for a, b in zip(z0, pf.rk4(y, pf.DT)))), 0.0)
+    # energy never rises over 20 time units at damp 0.3, and a swinging cell comes to rest by 150 units at damp 1
+    y64 = _rand_state(300, seed=12, dtype=F64)
+    e_prev = pf.energy(*y64)
+    worst = 0.0
+    for _ in range(1000):
+        y64 = pf.step(y64, damp=0.3)
+        e = pf.energy(*y64)
+        worst = max(worst, float((e - e_prev).max()))
+        e_prev = e
+    check("energy does not rise at damp 0.3 (max step increase, below RK4 noise 1e-9)", worst, 1e-9)
+    y64 = _rand_state(300, seed=13, dtype=F64)
+    for _ in range(7500):
+        y64 = pf.step(y64, damp=1.0)
+    check("at rest after 150 units at damp 1 (max |w|)", float(max(np.abs(y64[2]).max(), np.abs(y64[3]).max())), 1e-3)
+
+
+def test_torque_matches_a_linear_solve():
+    y = _rand_state(200, seed=21, dtype=F64)
+    q1 = np.random.default_rng(22).uniform(-5, 5, 200)
+    q2 = np.random.default_rng(23).uniform(-5, 5, 200)
+    z = pf.torque_stage(y, q1, q2, n=7)
+    err = 0.0
+    for i in range(200):
+        d = y[0][i] - y[1][i]
+        m = np.array([[2.0, np.cos(d)], [np.cos(d), 1.0]])
+        dw = np.linalg.solve(m, np.array([q1[i], q2[i]])) * 7 * pf.DT
+        err = max(err, abs(z[2][i] - y[2][i] - dw[0]), abs(z[3][i] - y[3][i] - dw[1]))
+    check("w += n dt M^-1 Q vs np.linalg.solve", err, 1e-12)
+    z0 = pf.torque_stage(y, q1, q2, n=0)
+    check("n_steps 0 changes nothing", float(max(np.abs(a - b).max() for a, b in zip(z0, y))), 0.0)
+    q = pf.torque_from_texture((np.full(4, 0.5), np.full(4, 0.5)), 3.0)
+    check("mid-gray is zero torque", float(np.abs(q[0]).max() + np.abs(q[1]).max()), 0.0)
+    q = pf.torque_from_texture((np.array([0.0, 1.0]), np.array([1.0, 0.25])), 2.0)
+    _ok("R 0 -> -push, R 1 -> +push, G 0.25 -> -push/2", np.allclose([q[0][0], q[0][1], q[1][1]], [-2, 2, -1]))
+
+
+def test_kick_patches():
+    w, h = 96, 64
+    b = pf.kick_bump(w, h, salt=3)
+    check("bump peaks at exactly 1", float(abs(b.max() - 1.0)), 1e-6)
+    n_on = int((b > 0).sum())
+    # four cones of radius 12 texels: each covers about pi R^2 = 452 texels (the open disk, less where they overlap)
+    _ok(f"area of four cones about 4 pi R^2 ({n_on} texels)", 1500 < n_on < 4 * 460)
+    b2 = pf.kick_bump(w, h, salt=4)
+    _ok("a new salt lands elsewhere", float(np.abs(b - b2).max()) > 0.5)
+    b3 = pf.kick_bump(w, h, salt=3)
+    check("same salt, same patches", float(np.abs(b - b3).max()), 0.0)
+    # explicit loop for the cone of the first patch, periodic distance
+    cx = int(np.floor(pf.hash2(101, 3 * 7 + 41) * F32(w))); cy = int(np.floor(pf.hash2(103, 3 * 13 + 59) * F32(h)))
+    err = 0.0
+    for iy in range(h):
+        for ix in range(w):
+            dx = min(abs(ix - cx), w - abs(ix - cx)); dy = min(abs(iy - cy), h - abs(iy - cy))
+            c1 = max(1 - np.hypot(dx, dy) / pf.KICK_R, 0.0)
+            err = max(err, c1 - b[iy, ix])        # the max of four cones is never below one of them
+    _ok("each patch's cone is below the bump everywhere", err < 1e-5)
+    y = _rand_state(w * h, seed=31, dtype=F32)
+    y = tuple(a.reshape(h, w) for a in y)
+    z = pf.kick_stage(y, 6.0, 3)
+    far = b == 0
+    check("texels outside the patches are untouched", float(np.abs(z[2][far] - y[2][far]).max() + np.abs(z[3][far] - y[3][far]).max()), 0.0)
+    check("inside, both speeds get amt times the bump", float(np.abs((z[2] - y[2]) - 6.0 * b).max()), 1e-5)
+    check("angles untouched", float(np.abs(z[0] - y[0]).max() + np.abs(z[1] - y[1]).max()), 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

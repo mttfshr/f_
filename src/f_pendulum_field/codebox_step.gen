@@ -30,6 +30,7 @@ Param idx(0);          // the definition turns this line into `idx = <stage numb
 Param n_steps(0);
 Param coupling(0);
 Param sync(0);
+Param damp(0);
 Param grid_w(640);
 Param grid_h(360);
 
@@ -61,6 +62,13 @@ if (coupling + sync > 0) {
     kdet = 2 - kc * kc;
     w1 = w1 + DT * (kq1 - kc * kq2) / kdet;
     w2 = w2 + DT * (2 * kq2 - kc * kq1) / kdet;
+}
+
+// damp: friction on the speeds, once per step before RK4 (mirror pf_mirror.damp_stage)
+if (damp > 0) {
+    df = 1 - damp * DT;
+    w1 = w1 * df;
+    w2 = w2 * df;
 }
 
 // RK4: k holds the previous stage's derivative (d t1, d t2, d w1, d w2); stage state = y + c DT k

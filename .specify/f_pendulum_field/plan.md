@@ -127,6 +127,15 @@ wr, fa -> enc (render size) -> outlet 0
 - **Spread min 0.01, not 0** (the spec's open edge): a zero spread is a single pendulum filling the frame, which reads as broken. At 0.01 neighbors differ by about 1e-4 rad, still a few float32 ulps of an angle near 1 (inferred), so the opening is smooth and then breaks.
 - **Panel:** dials `speed`, `spread`, `coupling` on the first row, `gain` numbox on the second, `view` menu in the title bar; checked against `vsynth-bpatcher` `references/parameters-and-ui.md` "Widget roles" at the build task, saying which rule decides each control.
 
+## Controls added after the first look (2026-12-15)
+
+Matt, live, after the first look: "it works great so far", asked for a control that makes it more responsive once running, then "add all 3". Built offline by Claude, not yet run in Max:
+
+- **`damp`** (dial 0 to 5, default 0, to the 16 steps): `ω *= 1 − damp DT` once per step, before RK4. Energy drains and the cells settle toward hanging; NF-003's energy criterion holds at `damp` 0 only (as for `sync`). Mirror `damp_stage`.
+- **`kick`** (held button, like `f_gs` drop) with a **`kick_amt`** numbox (0 to 20, default 6, labeled Hit): while held, `pass` adds `kick_amt` times a cone profile (radius 12 texels, periodic, four patches placed by the f_gs hash from `kick_salt`) to both speeds, once per frame. Each press counts `kick_salt` up, so it lands somewhere new. Mirror `kick_stage`, `kick_bump`, `hash2`.
+- **Torque picture inlet** (a second inlet, `vs_inState` flag `src_torque`) with a **`push`** numbox (0 to 10, default 0): `pass` adds `n_steps DT M⁻¹ Q` once per frame, `Q1 = push (2R − 1)`, `Q2 = push (2G − 1)`; gray is no push, unconnected is no push (flag), `push` 0 ignores the picture. The torque is applied as one lump per frame, not inside the RK4 step, so it scales with the step count (a design choice, to read the picture once instead of in all 16 stages). Mirror `torque_stage`, `torque_from_texture`. This is not US4: the picture sets no angles and a reset still gives the gradient seed.
+- Panel widened to 226 for the fifth dial; second row: gain, push, hit numboxes, kick and reset buttons. Not looked at.
+
 ## Bypass
 
 `bypass_mode: "param"` (a `bypass_gate` Param on `enc`; never native `@bypass`). **Outlet 0 black, alpha 1; the solver keeps running underneath** (`f_gs` and `f_cgl` convention; releasing resumes a warm field). A `BYPASS_EXPECT` row for outlet 0 in `tests/contracts/bench_modules.py` (neutral = black, alpha 1), and the same for outlet 1 when it exists: **outlet 1 (Phase 6) is a state texture, not a vecfield**, so its bypassed value is its own neutral, chosen then and recorded in the row. The native `bypass 1` message does nothing in param-bypass modules (same note as `f_gs`'s contract report).
