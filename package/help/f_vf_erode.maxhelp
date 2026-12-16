@@ -323,7 +323,7 @@
 						"jit_gl_texture",
 						"jit_gl_texture"
 					],
-					"patching_rect": [ 650.0, 24.0, 204.0, 205.0 ],
+					"patching_rect": [ 650.0, 24.0, 190.0, 126.0 ],
 					"viewvisibility": 1,
 					"varname": "f_vf_erode"
 				}

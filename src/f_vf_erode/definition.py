@@ -35,8 +35,8 @@ patcher = {
     "title":       "Erode",
     "archetype":   "processor",
 
-    "presentation_width":  204,      # was 190 x 150: two dial rows, the Wet button in the first slot (Matt, 2026-11-10)
-    "presentation_height": 205,      # Live-style panel, 2026-11-18 (Matt chose it: ideas/m4l_ui_design.md, tasks.md Phase 4)
+    "presentation_width":  190,      # was 190 x 150: two dial rows, the Wet button in the first slot (Matt, 2026-11-10)
+    "presentation_height": 126,      # Live-style panel, 2026-11-18 (Matt chose it: ideas/m4l_ui_design.md, tasks.md Phase 4)
 
     "outlets": [
         {"comment": "ink (composite over the background)"},
@@ -75,7 +75,7 @@ patcher = {
          "pix_target": "load",
          "hint": "With Feed above 0: how fast ink above what the picture holds returns to the picture, so a picture that gets lighter is followed and the frame does not go black. Small = pooled ink lasts about 1 / Fade frames. 0 = it never fades. PROVISIONAL"},
         {"name": "wet", "type": "gate_button", "label": "Wet", "gate_param": "wet_gate",
-         "rect": [10.0, 38.0, 32.0, 32.0], "label_rect": [1.0, 20.0, 50.0, 18.0],      # far left, label above (was [3.5, 46, 28, 28] in the dial grid, 2026-11-10)
+         "rect": [6.0, 38.0, 30.0, 30.0], "label_rect": [-4.0, 20.0, 50.0, 18.0],      # the grid's first cell
          "hint": "Wet once: the picture on inlet 0 becomes the pigment on the paper and the frame is flooded. Holding does not wet again"},
         {"name": "bypass", "type": "bypass"},
 
@@ -142,35 +142,26 @@ patcher = {
 
 
 # The Darker / Lighter toggle lives in the title bar (Matt, 2026-11-10), like f_weave's mode controls: [Erode] [Darker] ... [bypass].
-# 2026-11-18 (Matt): Live-style panel, 204 x 146: all number boxes in two columns of stacked groups, a header over each group
-# (Run / Pigment over Water / Feed), the label left of its box, Wet far left. The type label was dropped (commit 9b9dd4c).
-# The rects come from scratch/experiments/m4l_strip_f_vf_erode/f_vf_erode_strip_2col.maxpat (local mock).
-# Before: title [10.5, 0, 40, 21], polar_sw.ctl [50, 3, 52, 15], nine dials in two rows on the builder's grid.
-# 2026-12-16 (Matt): a glyph above each number box (ideas/ui_design_concepts.md "Panel visuals"), so the rows are
-# 29 apart instead of 17 and the panel is 205 high.
-_GROUPS = [("Run",     58.0,  17.0,  ["flow", "push", "speed"]),
-           ("Pigment", 58.0,  122.0, ["lift", "settle"]),
-           ("Water",   134.0, 17.0,  ["flood", "dry"]),
-           ("Feed",    134.0, 122.0, ["feed", "fade"])]
+# 2026-12-16 (Matt): no group headings; the controls run on the builder's 5-column grid like other modules, each one
+# name, glyph, number box. Wet takes the first cell. (Replaces the 2026-11-18 two-column grouped panel.)
 _GLYPH = {"flow": "speed_arrow", "push": "push_arrows", "speed": "pulse_spacing", "lift": "rebirth", "settle": "deposit",
           "flood": "gain_bar", "dry": "fade_tail", "feed": "a_to_b", "fade": "persist"}
-_STRIPS = {}
+_ROWS = [(20.0, [None, "flow", "push", "speed", "lift"]), (74.0, ["settle", "flood", "dry", "feed", "fade"])]
 _ov = {
-    "title":        {"presentation_rect": [17.0, 0.0, 44.0, 21.0]},   # x 17 = just right of the two dot columns (test_generate_menu finds the module name by title_x; the mock had 14)
+    "title":        {"presentation_rect": [17.0, 0.0, 44.0, 21.0]},   # x 17 = just right of the two dot columns (test_generate_menu finds the module name by title_x)
     "polar_sw.ctl": {"presentation_rect": [62.0, 3.0, 56.0, 15.0]},
 }
-_LBL = dict(fontname="Ableton Sans Light", fontsize=9.5, textjustification=0, numinlets=1, numoutlets=0, outlettype=[], presentation=1)
-RAW_BOXES = []
-for _k, (_g, _x, _y0, _names) in enumerate(_GROUPS):
-    RAW_BOXES.append({"box": dict(id=f"obj-raw-grp{_k}", maxclass="comment", text=_g,
-                                  patching_rect=[620.0, 20.0 + 22.0 * _k, 60.0, 18.0],
-                                  presentation_rect=[_x - 1.0, _y0, 68.0, 16.0], **_LBL)})
-    for _j, _n in enumerate(_names):
-        _y = _y0 + 31.0 + 29.0 * _j
-        _STRIPS.setdefault(_y - 12.0, []).append((_n, _GLYPH[_n], _x + 34.0))
-        _ov[f"{_n}.ctl"] = {"presentation_rect": [_x + 30.0, _y, 36.0, 15.0]}
-        _ov[f"{_n}.label"] = {"presentation_rect": [_x - 2.0, _y - 1.5, 34.0, 18.0], "textjustification": 0}
-patcher["raw_boxes"] = RAW_BOXES
+_STRIPS = []
+for _y, _cells in _ROWS:
+    _glyphs = []
+    for _c, _n in enumerate(_cells):
+        if _n is None:
+            continue
+        _x = 4.0 + 37.0 * _c
+        _ov[f"{_n}.label"] = {"presentation_rect": [_x - 4.0, _y, 42.0, 18.0], "textjustification": 1}
+        _ov[f"{_n}.ctl"] = {"presentation_rect": [_x, _y + 31.0, 34.0, 15.0]}
+        _glyphs.append((_n, _GLYPH[_n], _x + 3.0))
+    # the first row's strip starts right of the Wet button, which a full-width strip would cover
+    _STRIPS.append({"y": _y + 17.0, "x": 40.0 if _cells[0] is None else 0.0, "glyphs": _glyphs})
 patcher["overrides"] = _ov
-# x = 50: clear of the Wet button, which a full-width strip would cover
-patcher["glyph_strips"] = [{"y": _y, "x": 50.0, "glyphs": _g} for _y, _g in sorted(_STRIPS.items())]
+patcher["glyph_strips"] = _STRIPS

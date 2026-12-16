@@ -70,7 +70,7 @@ var SIZES = {
     "luma_processor": [150, 120],
     "tone_curve":     [150, 132],
     "engrave":        [190, 289],
-    "vf_erode":       [204, 205],
+    "vf_erode":       [190, 126],
     "halftone":       [290, 177],
     "separate":       [300, 118],
     "singularities":  [190, 120],

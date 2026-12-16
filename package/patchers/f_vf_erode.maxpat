@@ -1176,15 +1176,15 @@
 					"patching_rect": [
 						915.5,
 						260.0,
-						204.0,
-						205.0
+						190.0,
+						126.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						204.0,
-						205.0
+						190.0,
+						126.0
 					],
 					"proportion": 0.5
 				}
@@ -1758,9 +1758,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						88.0,
-						48.0,
-						36.0,
+						41.0,
+						51.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1855,13 +1855,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.0,
-						46.5,
-						34.0,
+						37.0,
+						20.0,
+						42.0,
 						18.0
 					],
 					"text": "Flow",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_flow"
 				}
 			},
@@ -1887,9 +1887,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						88.0,
-						77.0,
-						36.0,
+						78.0,
+						51.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1946,13 +1946,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.0,
-						75.5,
-						34.0,
+						74.0,
+						20.0,
+						42.0,
 						18.0
 					],
 					"text": "Push",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_push"
 				}
 			},
@@ -1978,9 +1978,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						88.0,
-						153.0,
-						36.0,
+						152.0,
+						51.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2037,13 +2037,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.0,
-						151.5,
-						34.0,
+						148.0,
+						20.0,
+						42.0,
 						18.0
 					],
 					"text": "Lift",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_lift"
 				}
 			},
@@ -2069,9 +2069,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						88.0,
-						182.0,
-						36.0,
+						4.0,
+						105.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2128,13 +2128,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.0,
-						180.5,
-						34.0,
+						0.0,
+						74.0,
+						42.0,
 						18.0
 					],
 					"text": "Settle",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_settle"
 				}
 			},
@@ -2160,9 +2160,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						164.0,
-						77.0,
-						36.0,
+						78.0,
+						105.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2219,13 +2219,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						132.0,
-						75.5,
-						34.0,
+						74.0,
+						74.0,
+						42.0,
 						18.0
 					],
 					"text": "Dry",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_dry"
 				}
 			},
@@ -2251,9 +2251,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						88.0,
-						106.0,
-						36.0,
+						115.0,
+						51.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2348,13 +2348,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						56.0,
-						104.5,
-						34.0,
+						111.0,
+						20.0,
+						42.0,
 						18.0
 					],
 					"text": "Speed",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_speed"
 				}
 			},
@@ -2380,9 +2380,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						164.0,
-						48.0,
-						36.0,
+						41.0,
+						105.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2439,13 +2439,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						132.0,
-						46.5,
-						34.0,
+						37.0,
+						74.0,
+						42.0,
 						18.0
 					],
 					"text": "Flood",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_flood"
 				}
 			},
@@ -2471,9 +2471,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						164.0,
-						153.0,
-						36.0,
+						115.0,
+						105.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2530,13 +2530,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						132.0,
-						151.5,
-						34.0,
+						111.0,
+						74.0,
+						42.0,
 						18.0
 					],
 					"text": "Feed",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_feed"
 				}
 			},
@@ -2562,9 +2562,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						164.0,
-						182.0,
-						36.0,
+						152.0,
+						105.0,
+						34.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -2621,13 +2621,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						132.0,
-						180.5,
-						34.0,
+						148.0,
+						74.0,
+						42.0,
 						18.0
 					],
 					"text": "Fade",
-					"textjustification": 0,
+					"textjustification": 1,
 					"varname": "lbl_fade"
 				}
 			},
@@ -2650,7 +2650,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						182.0,
+						168.0,
 						5.0,
 						18.0,
 						12.0
@@ -2683,7 +2683,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						1064.0,
+						764.0,
 						40.0,
 						22.0
 					],
@@ -2701,7 +2701,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						1064.0,
+						764.0,
 						60.0,
 						22.0
 					],
@@ -2719,7 +2719,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						620.0,
-						1094.0,
+						794.0,
 						70.0,
 						22.0
 					],
@@ -2735,7 +2735,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						1064.0,
+						764.0,
 						60.0,
 						22.0
 					],
@@ -2754,7 +2754,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						530.0,
-						1094.0,
+						794.0,
 						60.0,
 						22.0
 					],
@@ -2773,7 +2773,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						480.0,
-						1124.0,
+						824.0,
 						120.0,
 						22.0
 					],
@@ -2791,7 +2791,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						610.0,
-						1124.0,
+						824.0,
 						120.0,
 						22.0
 					],
@@ -2809,7 +2809,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						830.0,
-						1244.0,
+						944.0,
 						80.0,
 						22.0
 					],
@@ -2827,7 +2827,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						830.0,
-						1274.0,
+						974.0,
 						60.0,
 						22.0
 					],
@@ -2845,7 +2845,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						830.0,
-						1304.0,
+						1004.0,
 						80.0,
 						22.0
 					],
@@ -2863,7 +2863,7 @@
 					"maxclass": "panel",
 					"patching_rect": [
 						30.0,
-						1064.0,
+						764.0,
 						24.0,
 						24.0
 					],
@@ -2887,10 +2887,10 @@
 					"rounded": 14,
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
+						6.0,
 						38.0,
-						32.0,
-						32.0
+						30.0,
+						30.0
 					],
 					"varname": "wet_face"
 				}
@@ -2901,7 +2901,7 @@
 					"maxclass": "ubutton",
 					"patching_rect": [
 						30.0,
-						1064.0,
+						764.0,
 						24.0,
 						24.0
 					],
@@ -2921,10 +2921,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
+						6.0,
 						38.0,
-						32.0,
-						32.0
+						30.0,
+						30.0
 					],
 					"varname": "wet_button",
 					"hint": "Wet once: the picture on inlet 0 becomes the pigment on the paper and the frame is flooded. Holding does not wet again"
@@ -2936,7 +2936,7 @@
 					"maxclass": "panel",
 					"patching_rect": [
 						30.0,
-						1064.0,
+						764.0,
 						24.0,
 						24.0
 					],
@@ -2960,10 +2960,10 @@
 					"rounded": 14,
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
+						6.0,
 						38.0,
-						32.0,
-						32.0
+						30.0,
+						30.0
 					],
 					"varname": "wet_outline"
 				}
@@ -2974,7 +2974,7 @@
 					"maxclass": "comment",
 					"patching_rect": [
 						30.0,
-						1090.0,
+						790.0,
 						50.0,
 						18.0
 					],
@@ -2984,7 +2984,7 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						1.0,
+						-4.0,
 						20.0,
 						50.0,
 						18.0
@@ -3000,7 +3000,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1294.0,
+						994.0,
 						90.0,
 						22.0
 					],
@@ -3021,7 +3021,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						30.0,
-						1329.0,
+						1029.0,
 						40.0,
 						22.0
 					],
@@ -3040,7 +3040,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						90.0,
-						1364.0,
+						1064.0,
 						40.0,
 						22.0
 					],
@@ -3059,7 +3059,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						30.0,
-						1399.0,
+						1099.0,
 						30.0,
 						22.0
 					],
@@ -3077,7 +3077,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						90.0,
-						1399.0,
+						1099.0,
 						120.0,
 						22.0
 					],
@@ -3095,7 +3095,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						230.0,
-						1399.0,
+						1099.0,
 						36.0,
 						22.0
 					],
@@ -3113,7 +3113,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						1294.0,
+						994.0,
 						30.0,
 						22.0
 					],
@@ -3131,7 +3131,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						340.0,
-						1324.0,
+						1024.0,
 						30.0,
 						22.0
 					],
@@ -3149,7 +3149,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						1354.0,
+						1054.0,
 						40.0,
 						22.0
 					],
@@ -3168,7 +3168,7 @@
 					"maxclass": "message",
 					"patching_rect": [
 						300.0,
-						1384.0,
+						1084.0,
 						120.0,
 						22.0
 					],
@@ -3186,7 +3186,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						300.0,
-						1264.0,
+						964.0,
 						50.0,
 						22.0
 					],
@@ -3204,7 +3204,7 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						230.0,
-						1369.0,
+						1069.0,
 						60.0,
 						22.0
 					],
@@ -3218,110 +3218,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-raw-grp0",
-					"maxclass": "comment",
-					"text": "Run",
-					"patching_rect": [
-						620.0,
-						764.0,
-						60.0,
-						18.0
-					],
-					"presentation_rect": [
-						57.0,
-						17.0,
-						68.0,
-						16.0
-					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"textjustification": 0,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"outlettype": [],
-					"presentation": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-grp1",
-					"maxclass": "comment",
-					"text": "Pigment",
-					"patching_rect": [
-						620.0,
-						786.0,
-						60.0,
-						18.0
-					],
-					"presentation_rect": [
-						57.0,
-						122.0,
-						68.0,
-						16.0
-					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"textjustification": 0,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"outlettype": [],
-					"presentation": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-grp2",
-					"maxclass": "comment",
-					"text": "Water",
-					"patching_rect": [
-						620.0,
-						808.0,
-						60.0,
-						18.0
-					],
-					"presentation_rect": [
-						133.0,
-						17.0,
-						68.0,
-						16.0
-					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"textjustification": 0,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"outlettype": [],
-					"presentation": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-grp3",
-					"maxclass": "comment",
-					"text": "Feed",
-					"patching_rect": [
-						620.0,
-						830.0,
-						60.0,
-						18.0
-					],
-					"presentation_rect": [
-						133.0,
-						122.0,
-						68.0,
-						16.0
-					],
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"textjustification": 0,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"outlettype": [],
-					"presentation": 1
-				}
-			},
-			{
-				"box": {
 					"id": "obj-glyphs-0",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
@@ -3330,13 +3226,25 @@
 						"speed_arrow",
 						0.0,
 						2.0,
-						42.0,
+						4.0,
 						0.0,
-						"flood",
-						"gain_bar",
+						"push",
+						"push_arrows",
 						0.0,
 						4.0,
-						118.0,
+						41.0,
+						0.0,
+						"speed",
+						"pulse_spacing",
+						0.0,
+						4.0,
+						78.0,
+						0.0,
+						"lift",
+						"rebirth",
+						0.0,
+						1.0,
+						115.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3345,15 +3253,15 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						400.0,
-						1444.0,
-						154.0,
+						1144.0,
+						150.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						50.0,
-						36.0,
-						154.0,
+						40.0,
+						37.0,
+						150.0,
 						12.0
 					]
 				}
@@ -3364,17 +3272,35 @@
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
 					"jsarguments": [
-						"push",
-						"push_arrows",
+						"settle",
+						"deposit",
+						0.0,
+						1.0,
+						7.0,
+						0.0,
+						"flood",
+						"gain_bar",
 						0.0,
 						4.0,
-						42.0,
+						44.0,
 						0.0,
 						"dry",
 						"fade_tail",
 						0.0,
 						20.0,
+						81.0,
+						0.0,
+						"feed",
+						"a_to_b",
+						0.0,
+						1.0,
 						118.0,
+						0.0,
+						"fade",
+						"persist",
+						0.0,
+						1.0,
+						155.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3383,123 +3309,15 @@
 					"varname": "glyphs_1",
 					"patching_rect": [
 						400.0,
-						1464.0,
-						154.0,
+						1164.0,
+						190.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						50.0,
-						65.0,
-						154.0,
-						12.0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-glyphs-2",
-					"maxclass": "jsui",
-					"filename": "f_dial_glyphs.js",
-					"jsarguments": [
-						"speed",
-						"pulse_spacing",
 						0.0,
-						4.0,
-						42.0,
-						0.0
-					],
-					"numinlets": 1,
-					"numoutlets": 0,
-					"border": 0,
-					"varname": "glyphs_2",
-					"patching_rect": [
-						400.0,
-						1484.0,
-						154.0,
-						12.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						94.0,
-						154.0,
-						12.0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-glyphs-3",
-					"maxclass": "jsui",
-					"filename": "f_dial_glyphs.js",
-					"jsarguments": [
-						"lift",
-						"rebirth",
-						0.0,
-						1.0,
-						42.0,
-						0.0,
-						"feed",
-						"a_to_b",
-						0.0,
-						1.0,
-						118.0,
-						0.0
-					],
-					"numinlets": 1,
-					"numoutlets": 0,
-					"border": 0,
-					"varname": "glyphs_3",
-					"patching_rect": [
-						400.0,
-						1504.0,
-						154.0,
-						12.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						141.0,
-						154.0,
-						12.0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-glyphs-4",
-					"maxclass": "jsui",
-					"filename": "f_dial_glyphs.js",
-					"jsarguments": [
-						"settle",
-						"deposit",
-						0.0,
-						1.0,
-						42.0,
-						0.0,
-						"fade",
-						"persist",
-						0.0,
-						1.0,
-						118.0,
-						0.0
-					],
-					"numinlets": 1,
-					"numoutlets": 0,
-					"border": 0,
-					"varname": "glyphs_4",
-					"patching_rect": [
-						400.0,
-						1524.0,
-						154.0,
-						12.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						170.0,
-						154.0,
+						91.0,
+						190.0,
 						12.0
 					]
 				}
