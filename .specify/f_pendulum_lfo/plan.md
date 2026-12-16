@@ -18,7 +18,7 @@ patcher: `t b l f`: float -> outlet 1 (data);  list -> setcell 0 0 val <A> <R> <
          -> jit.gl.texture vsynth @type float32 @filter nearest -> outlet 0 (texture)
 ```
 
-Outlets of the module: 0 texture, 1 float (as `f_lfo` and `vs_lfo`).
+Outlets of the module: 0 texture, 1 float (as `f_lfo` and `vs_lfo`). The js object has four outlets (added 2026-12-15, T015): 0 float, 1 list `src3 src0 src1 src2` for the matrix, 2 display, 3 panel echoes (`theta1`, `theta2`, `energy`; ADR-6).
 
 ## Technical context
 
