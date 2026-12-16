@@ -35,7 +35,7 @@ patcher = {
     "bypass_mode": "param",
 
     "presentation_width":  190,
-    "presentation_height": 122,
+    "presentation_height": 148,
 
     "codebox": (_HERE / "codebox_glyph.gen").open(newline="").read(),
 
@@ -127,17 +127,23 @@ patcher["overrides"] = {}
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "gate.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "gate.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
-    "glyph_scale.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "glyph_scale.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "gate.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "gate.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "glyph_scale.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "glyph_scale.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
     "grid.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "grid.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "max_aspect.ctl": {"presentation_rect": [152.0, 100.0, 34.0, 15.0]},
-    "max_aspect.label": {"presentation_rect": [140.5, 82.0, 50.0, 18.0]},
-    "softness.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "softness.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "thickness.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "thickness.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "max_aspect.ctl": {"presentation_rect": [152.0, 126.0, 34.0, 15.0]},
+    "max_aspect.label": {"presentation_rect": [140.5, 95.0, 50.0, 18.0]},
+    "softness.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "softness.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "thickness.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "thickness.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("grid", "grain_count", 3.5)]},
+    {"y": 113.0, "glyphs": [("glyph_scale", "mark_radius", 7.0), ("thickness", "thickness", 44.0), ("softness", "soft_edge", 81.0), ("gate", "threshold", 118.0), ("max_aspect", "stretched", 155.0)]},
+]

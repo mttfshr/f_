@@ -43,7 +43,7 @@ patcher = {
     "bypass_target": "c",
 
     "presentation_width":  154,
-    "presentation_height": 84,
+    "presentation_height": 97,
 
     "pix_chain": [
         {
@@ -146,3 +146,14 @@ patcher["render_dim"] = {
 patcher["overrides"] = {
     "bypass_jsui": {"presentation_rect": [129.0, 5.0, 18.0, 12.0]},
 }
+
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "bypass_jsui": {"presentation_rect": [129.0, 5.0, 18.0, 12.0]},
+}
+# END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("radius", "feather", 40.5)]},
+]

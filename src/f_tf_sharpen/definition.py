@@ -33,7 +33,7 @@ patcher = {
     "bypass_mode": "param",
 
     "presentation_width":  154,
-    "presentation_height": 84,
+    "presentation_height": 97,
 
     "codebox": (_HERE / "codebox_sharpen.gen").open(newline="").read(),
 
@@ -60,3 +60,16 @@ patcher["overrides"] = {
     "sharpen.ctl":  {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "sharpen.label": {"presentation_rect": [-8.0, 20.0, 50.0, 18.0]},
 }
+
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "bypass_jsui": {"presentation_rect": [129.0, 5.0, 18.0, 12.0]},
+    "sharpen.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
+    "sharpen.label": {"presentation_rect": [-8.0, 20.0, 50.0, 18.0]},
+}
+# END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("sharpen", "contrast", 3.5)]},
+]

@@ -11,7 +11,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  100,
-    "presentation_height": 80,
+    "presentation_height": 93,
 
     "outlets": [
         {"type": "vec", "comment": "vecfield"},
@@ -65,6 +65,11 @@ out1 = mix(threshed, neutral, bypass_gate);""",
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
     "bypass_jsui": {"presentation_rect": [129.0, 5.0, 18.0, 12.0]},
-    "panel": {"presentation_rect": [0.0, 0.0, 150.0, 88.0]},
+    "panel": {"presentation_rect": [0.0, 0.0, 150.0, 101.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("gain", "push_sign", 3.5), ("scale", "window", 40.5), ("rotate", "hatch_angle", 77.5), ("thresh", "threshold", 114.5)]},
+]

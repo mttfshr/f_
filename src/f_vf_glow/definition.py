@@ -16,7 +16,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 122,
+    "presentation_height": 148,
 
     # Two outlets: composited (primary) and isolated glow layer
     "outlets": [
@@ -46,17 +46,23 @@ patcher = {
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "color_mix.ctl": {"presentation_rect": [115.0, 100.0, 34.0, 15.0]},
-    "color_mix.label": {"presentation_rect": [103.5, 82.0, 50.0, 18.0]},
-    "direction.ctl": {"presentation_rect": [152.0, 100.0, 34.0, 15.0]},
-    "direction.label": {"presentation_rect": [140.5, 82.0, 50.0, 18.0]},
-    "falloff.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "falloff.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
-    "gain.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "gain.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
-    "mix_pct.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "mix_pct.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
+    "color_mix.ctl": {"presentation_rect": [115.0, 126.0, 34.0, 15.0]},
+    "color_mix.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "direction.ctl": {"presentation_rect": [152.0, 126.0, 34.0, 15.0]},
+    "direction.label": {"presentation_rect": [140.5, 95.0, 50.0, 18.0]},
+    "falloff.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "falloff.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "gain.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "gain.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "mix_pct.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "mix_pct.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
     "radius.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "radius.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("radius", "mark_radius", 3.5)]},
+    {"y": 113.0, "glyphs": [("falloff", "feather", 7.0), ("color_mix", "a_to_b", 118.0)]},
+]

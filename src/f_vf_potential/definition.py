@@ -23,7 +23,7 @@ patcher = {
     "bypass_mode":        "param",
 
     "presentation_width":  190,
-    "presentation_height": 122,
+    "presentation_height": 135,
 
     "archetype": "processor",
 
@@ -110,7 +110,12 @@ patcher["overrides"] = {
     "decay.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
     "dt.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "dt.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "strength.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "strength.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "strength.ctl": {"presentation_rect": [4.0, 113.0, 34.0, 15.0]},
+    "strength.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("dt", "speed_arrow", 3.5), ("decay", "persist", 40.5)]},
+]

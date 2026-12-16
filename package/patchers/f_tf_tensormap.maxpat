@@ -674,14 +674,14 @@
 						760.0,
 						260.0,
 						154.0,
-						84.0
+						97.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						154.0,
-						84.0
+						97.0
 					],
 					"proportion": 0.5
 				}
@@ -1169,7 +1169,7 @@
 					"id": "obj-rd-0",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
+						110.0,
 						692.0,
 						40.0,
 						22.0
@@ -1187,7 +1187,7 @@
 					"id": "obj-rd-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						692.0,
 						60.0,
 						22.0
@@ -1205,7 +1205,7 @@
 					"id": "obj-rd-6",
 					"maxclass": "newobj",
 					"patching_rect": [
-						170.0,
+						250.0,
 						722.0,
 						70.0,
 						22.0
@@ -1221,7 +1221,7 @@
 					"id": "obj-rd-1",
 					"maxclass": "newobj",
 					"patching_rect": [
-						80.0,
+						160.0,
 						692.0,
 						60.0,
 						22.0
@@ -1240,7 +1240,7 @@
 					"id": "obj-rd-2",
 					"maxclass": "newobj",
 					"patching_rect": [
-						80.0,
+						160.0,
 						722.0,
 						60.0,
 						22.0
@@ -1259,7 +1259,7 @@
 					"id": "obj-rd-3",
 					"maxclass": "newobj",
 					"patching_rect": [
-						30.0,
+						110.0,
 						752.0,
 						120.0,
 						22.0
@@ -1277,7 +1277,7 @@
 					"id": "obj-rd-4",
 					"maxclass": "newobj",
 					"patching_rect": [
-						160.0,
+						240.0,
 						752.0,
 						120.0,
 						22.0
@@ -1287,6 +1287,38 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"radius",
+						"feather",
+						0.0,
+						16.0,
+						40.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						1072.0,
+						154.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						81.0,
+						154.0,
+						12.0
 					]
 				}
 			}

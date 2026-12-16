@@ -52,7 +52,7 @@ patcher = {
     "bypass_mode": "param",
 
     "presentation_width":  190,
-    "presentation_height": 122,    # was 122 with the Width / Height numbox row (removed 2026-10-30)
+    "presentation_height": 148,    # was 122 with the Width / Height numbox row (removed 2026-10-30)
 
     "codebox": (_HERE / "codebox_aniso.gen").open(newline="").read(),
 
@@ -162,15 +162,21 @@ patcher["overrides"] = {}
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "floor_pct.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "floor_pct.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "floor_pct.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "floor_pct.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
     "length.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "length.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "strength.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "strength.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "strength_scale.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "strength_scale.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "strength.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "strength.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "strength_scale.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "strength_scale.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
     "width_gate.ctl": {"presentation_rect": [41.0, 38.0, 27.0, 43.0]},
     "width_gate.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("length", "dash_reach", 3.5), ("width_gate", "threshold", 40.5)]},
+    {"y": 113.0, "glyphs": [("strength_scale", "gain_bar", 7.0), ("floor_pct", "thickness", 44.0)]},
+]

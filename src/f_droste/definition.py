@@ -47,7 +47,7 @@ patcher = {
 
     # Presentation panel size
     "presentation_width":  150,
-    "presentation_height": 88,
+    "presentation_height": 101,
 
     "params": [
         {"name": "zoom",     "type": "float", "min": 1.1,  "max": 100.0, "default": 2.0, "label": "Zoom",     "hint": "Scale ratio — layer density"},
@@ -86,7 +86,7 @@ patcher["overrides"] = {
     "bypass_jsui": {"presentation_rect": [129.0, 4.0, 18.0, 12.0]},
     "n_arms.ctl": {"presentation_rect": [41.0, 36.0, 27.0, 43.0]},
     "n_arms.label": {"presentation_rect": [39.0, 21.0, 35.0, 18.0], "textjustification": None},
-    "panel": {"presentation_rect": [0.0, 0.0, 150.0, 88.5]},
+    "panel": {"presentation_rect": [0.0, 0.0, 150.0, 101.5]},
     "rotation.ctl": {"presentation_rect": [115.0, 36.0, 27.0, 43.0]},
     "rotation.label": {"presentation_rect": [116.0, 21.0, 30.0, 18.0], "textjustification": None},
     "twist.ctl": {"presentation_rect": [78.0, 36.0, 27.0, 43.0]},
@@ -95,3 +95,8 @@ patcher["overrides"] = {
     "zoom.label": {"presentation_rect": [3.0, 21.0, 35.0, 18.0], "textjustification": None},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 79.0, "glyphs": [("n_arms", "arms", 40.5), ("twist", "spiral", 77.5)]},
+]

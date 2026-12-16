@@ -24,7 +24,7 @@ patcher = {
     },
 
     "presentation_width":  133,   # was 100: room for the Step menu and Step N dial
-    "presentation_height": 80,
+    "presentation_height": 93,
 
     "outlets": [
         {"type": "vec", "comment": "vecfield"},
@@ -144,3 +144,18 @@ patcher["overrides"] = {
     "step_n.ctl":      {"presentation_rect": [94.0, 38.0, 27.0, 43.0]},
     "step_n.label":    {"presentation_rect": [82.5, 20.0, 50.0, 18.0]},
 }
+
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "bypass_jsui": {"presentation_rect": [109.0, 5.0, 18.0, 12.0]},
+    "step_mode.ctl": {"presentation_rect": [37.0, 38.0, 52.0, 15.0]},
+    "step_mode.label": {"presentation_rect": [38.0, 20.0, 50.0, 18.0]},
+    "step_n.ctl": {"presentation_rect": [94.0, 38.0, 27.0, 43.0]},
+    "step_n.label": {"presentation_rect": [82.5, 20.0, 50.0, 18.0]},
+}
+# END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("confinement", "swirl", 3.5)]},
+]

@@ -260,14 +260,14 @@
 						760.0,
 						260.0,
 						100.0,
-						80.0
+						93.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						150.0,
-						88.0
+						101.0
 					],
 					"proportion": 0.5
 				}
@@ -936,6 +936,56 @@
 						22.0
 					],
 					"text": "prepend param bypass_gate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"gain",
+						"push_sign",
+						-10.0,
+						10.0,
+						3.5,
+						0.0,
+						"scale",
+						"window",
+						-0.05,
+						0.05,
+						40.5,
+						0.0,
+						"rotate",
+						"hatch_angle",
+						-180.0,
+						180.0,
+						77.5,
+						0.0,
+						"thresh",
+						"threshold",
+						-2.0,
+						2.0,
+						114.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						30.0,
+						542.0,
+						150.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						81.0,
+						150.0,
+						12.0
+					]
 				}
 			}
 		],

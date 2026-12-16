@@ -1754,7 +1754,8 @@ def glyph_strip_boxes(defn):
     y is the strip's top in the panel, x the left edge of the 28 x 12 glyph.  Keep a strip clear of the controls,
     or it takes their clicks."""
     params = {p["name"]: p for p in defn["params"] if "min" in p}
-    width = float(defn["presentation_width"])
+    panel = defn.get("overrides", {}).get("panel", {}).get("presentation_rect")     # a hand-sized frame is narrower
+    width = float(panel[2] if panel else defn["presentation_width"])
     boxes = []
     for r, strip in enumerate(defn["glyph_strips"]):
         args = []

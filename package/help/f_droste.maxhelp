@@ -265,7 +265,7 @@
                         338.0,
                         293.75,
                         154.0,
-                        91.0
+                        101.5
                     ],
                     "viewvisibility": 1,
                     "varname": "f_droste"

@@ -56,7 +56,7 @@ patcher = {
     "draw_triggers": ["hold"],
 
     "presentation_width":  227,
-    "presentation_height": 258,
+    "presentation_height": 284,
 
     "inlet_comment": "table A (texture: x = one cycle, y = frames) / control",
     "mod_inlets": [
@@ -119,7 +119,7 @@ patcher = {
          "pix_target": "step",
          "hint": "Accumulate only: how fast each pixel's phase relaxes to the starting phase, the short way round the cycle. 0 never; 1 snaps back each frame. About 1 / Leak frames to fade. PROVISIONAL"},
         {"name": "reset", "type": "gate_button", "label": "Reset", "gate_param": "reset_gate",
-         "rect": [8.0, 224.0, 32.0, 32.0], "label_rect": [-1.0, 206.0, 50.0, 18.0],
+         "rect": [8.0, 250.0, 32.0, 32.0], "label_rect": [-1.0, 232.0, 50.0, 18.0],
          "hint": "Accumulate only: put every pixel back on the starting phase. Holding does not reset again"},
         {"name": "bypass", "type": "bypass"},
 
@@ -224,3 +224,39 @@ patcher["overrides"] = {
     "leak.ctl":       {"presentation_rect": [152.0, _ROW4, 34.0, 15.0]},
     "leak.label":     {"presentation_rect": [140.5, _ROW4 - 18.0, 50.0, 18.0]},
 }
+
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "fm.ctl": {"presentation_rect": [78.0, 113.0, 27.0, 43.0]},
+    "fm.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "harmonics.ctl": {"presentation_rect": [41.0, 113.0, 34.0, 15.0]},
+    "harmonics.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "leak.ctl": {"presentation_rect": [152.0, 250.0, 34.0, 15.0]},
+    "leak.label": {"presentation_rect": [140.5, 232.0, 50.0, 18.0]},
+    "phase.ctl": {"presentation_rect": [4.0, 188.0, 34.0, 15.0]},
+    "phase.label": {"presentation_rect": [-7.5, 170.0, 50.0, 18.0]},
+    "phase_mode.ctl": {"presentation_rect": [108.0, 2.0, 78.0, 17.0]},
+    "pm.ctl": {"presentation_rect": [115.0, 113.0, 27.0, 43.0]},
+    "pm.label": {"presentation_rect": [103.5, 95.0, 50.0, 18.0]},
+    "pwm.ctl": {"presentation_rect": [152.0, 113.0, 27.0, 43.0]},
+    "pwm.label": {"presentation_rect": [140.5, 95.0, 50.0, 18.0]},
+    "rate.ctl": {"presentation_rect": [78.0, 250.0, 34.0, 15.0]},
+    "rate.label": {"presentation_rect": [66.5, 232.0, 50.0, 18.0]},
+    "rate_gain.ctl": {"presentation_rect": [115.0, 250.0, 34.0, 15.0]},
+    "rate_gain.label": {"presentation_rect": [103.5, 232.0, 50.0, 18.0]},
+    "speed.ctl": {"presentation_rect": [41.0, 188.0, 34.0, 15.0]},
+    "speed.label": {"presentation_rect": [29.5, 170.0, 50.0, 18.0]},
+    "table_h.ctl": {"presentation_rect": [115.0, 188.0, 34.0, 15.0]},
+    "table_h.label": {"presentation_rect": [103.5, 170.0, 50.0, 18.0]},
+    "table_w.ctl": {"presentation_rect": [78.0, 188.0, 34.0, 15.0]},
+    "table_w.label": {"presentation_rect": [66.5, 170.0, 50.0, 18.0]},
+    "tbl_blend.ctl": {"presentation_rect": [4.0, 113.0, 27.0, 43.0]},
+    "tbl_blend.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+}
+# END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("freq", "line_count", 77.5), ("rotation", "hatch_angle", 114.5), ("frame_pos", "a_to_b", 151.5)]},
+    {"y": 156.0, "glyphs": [("tbl_blend", "a_to_b", 3.5), ("harmonics", "octaves", 44.0)]},
+]
