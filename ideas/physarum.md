@@ -16,7 +16,7 @@ Agents deposit and follow their own trail, forming networks.
 
 **Gap cell (axis space):** emergent objects. See `axis_placements.md`.
 
-**Chain test: recipe (inferred).** Chain to try: `f_particles` in Ascend mode (it climbs a scalar's gradient), fed its own blurred density through a feedback loop. Untried. If it works, the idea becomes a mode or a recipe.
+**Chain test: recipe (inferred).** Chain to try: `f_particles` in Ascend mode (it climbs a scalar's gradient), fed its own blurred density through a feedback loop. Tried 2026-12-15, see the result section below; it works roughly (Matt, live).
 
 ## Result of the recipe test (Matt, live, 2026-12-15)
 
