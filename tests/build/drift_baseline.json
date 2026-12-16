@@ -56,7 +56,7 @@
    "status": "out_of_scope"
   },
   "f_pendulum_lfo": {
-   "reason": "Hand-built control utility (js engine f_pendulum_lfo.js, float and 1x1 texture outlets from a jit.matrix; no jit.gl.pix codebox, so the schema cannot express it, as f_lfo: .specify/stable/f_lfo/tasks.md T003). Source: src/f_pendulum_lfo/build_pendulum_lfo_patcher.py. Entry approved by Matt 2026-12-15 (A1, .specify/f_pendulum_lfo/tasks.md T001).",
+   "reason": "Hand-built control utility (js engine f_pendulum_lfo.js, float and 1x1 texture outlets from a jit.matrix; no jit.gl.pix codebox, so the schema cannot express it, as f_lfo: .specify/stable/f_lfo/tasks.md T003). Source: src/f_pendulum_lfo/build_pendulum_lfo_patcher.py. Entry approved by Matt 2026-12-15 (A1, .specify/stable/f_pendulum_lfo/tasks.md T001).",
    "status": "out_of_scope"
   },
   "f_util_vary": {

@@ -1,6 +1,6 @@
 # Implementation Plan: f_pendulum_lfo
 
-_Date: 2026-12-15. Spec: `.specify/f_pendulum_lfo/spec.md` (D1 to D5 by Matt; open questions taken as defaults). Idea note: `ideas/pendulum_lfo.md`._
+_Date: 2026-12-15. Spec: `.specify/stable/f_pendulum_lfo/spec.md` (D1 to D5 by Matt; open questions taken as defaults). Idea note: `ideas/pendulum_lfo.md`._
 _Written offline by Claude. Nothing here was run in Max or Node. Items marked (inferred) are worked out from reading._
 
 ## Summary

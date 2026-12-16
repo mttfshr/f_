@@ -1,6 +1,6 @@
 # Tasks: f_pendulum_lfo
 
-**Spec**: `.specify/f_pendulum_lfo/spec.md` · **Plan**: `.specify/f_pendulum_lfo/plan.md` · Created 2026-12-15 (Claude, offline). No module code yet; nothing run.
+**Spec**: `.specify/stable/f_pendulum_lfo/spec.md` · **Plan**: `.specify/stable/f_pendulum_lfo/plan.md` · Created 2026-12-15 (Claude, offline). No module code yet; nothing run.
 
 One phase per turn, commit at each checkpoint. A tick needs its source on the same line (date, who observed, log or commit). Tags: **[CLAUDE]** offline; **[GO]** needs Matt's go (a test or bench run); **[MATT]** a decision or a live look. Every run is `-q`.
 

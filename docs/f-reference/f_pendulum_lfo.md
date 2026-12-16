@@ -3,7 +3,7 @@
 **Type:** Control source (CPU `js` engine; no texture inlet; two 1x1 texture outlets and a list outlet). **Temporal: has memory** (the pendulum's state).
 **Status:** Engine check passes (`tests/modules/f_pendulum_lfo/test_pendulum_lfo_engine.py`, `tests/logs/20261215-225130-offline.log`); module bench 5/5 (`tests/logs/20261215-225843-bench.log`, Claude via Max with Matt's go). Looked at live by Matt on 2026-12-15, first look: "it's amazing so far"; the colors and the restart were great, the arms were cut off at 110 x 118 (fixed the same day, offline; the arm size accepted by Matt). Not yet reported by Matt: the float's rate, the texture planes on a modulation inlet, the energy and theta echoes, preset recall, two copies diverging (`tasks.md` T026, T034). The helpfile has not been opened in Max.
 
-_Written 2026-12-15 (Claude, offline) from `package/javascript/f_pendulum_lfo.js`, `package/javascript/f_pendulum_lfo_display.js`, `src/f_pendulum_lfo/build_pendulum_lfo_patcher.py`, `.specify/f_pendulum_lfo/` and `tests/modules/f_pendulum_lfo/`. Inlets and outlets count from 0._
+_Written 2026-12-15 (Claude, offline) from `package/javascript/f_pendulum_lfo.js`, `package/javascript/f_pendulum_lfo_display.js`, `src/f_pendulum_lfo/build_pendulum_lfo_patcher.py`, `.specify/stable/f_pendulum_lfo/` and `tests/modules/f_pendulum_lfo/`. Inlets and outlets count from 0._
 
 ---
 
@@ -93,7 +93,7 @@ Not measured. A `js` engine of a few hundred floating-point operations per tick 
 
 ## Source files
 
-`package/javascript/f_pendulum_lfo.js`, `package/javascript/f_pendulum_lfo_display.js`, `src/f_pendulum_lfo/build_pendulum_lfo_patcher.py` (the source of `package/patchers/f_pendulum_lfo.maxpat`; a hand edit in Max is written back there), `.specify/f_pendulum_lfo/{spec,plan,tasks}.md`.
+`package/javascript/f_pendulum_lfo.js`, `package/javascript/f_pendulum_lfo_display.js`, `src/f_pendulum_lfo/build_pendulum_lfo_patcher.py` (the source of `package/patchers/f_pendulum_lfo.maxpat`; a hand edit in Max is written back there), `.specify/stable/f_pendulum_lfo/{spec,plan,tasks}.md`.
 
 ## References
 
@@ -107,7 +107,7 @@ The module is original work on textbook mechanics; the equations are `f_pendulum
 - **Origin:** Matt, chat 2026-12-15, after a video on double-pendulum chaos (`ideas/pendulum_lfo.md`).
 - **Model memory, not checked:** that a double pendulum is chaotic at high energy and regular at low; that its unstable equilibrium is both arms straight up.
 - **No outside source was consulted** for the equations, constants or code, at all.
-- **How known:** recorded at the time (`.specify/f_pendulum_lfo/plan.md`, Sources).
+- **How known:** recorded at the time (`.specify/stable/f_pendulum_lfo/plan.md`, Sources).
 
 ## Open items
 

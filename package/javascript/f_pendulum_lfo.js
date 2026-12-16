@@ -1,5 +1,5 @@
 // f_pendulum_lfo.js -- CPU engine of f_pendulum_lfo: a double pendulum stepped each `tick`, four sources from its state.
-// Spec: .specify/f_pendulum_lfo/spec.md; plan: .specify/f_pendulum_lfo/plan.md (ADR-1 to ADR-6). Pattern of f_lfo.js (message dispatch, dt clamp, enable).
+// Spec: .specify/stable/f_pendulum_lfo/spec.md; plan: .specify/stable/f_pendulum_lfo/plan.md (ADR-1 to ADR-6). Pattern of f_lfo.js (message dispatch, dt clamp, enable).
 //
 // Inlet 0 messages:
 //   tick                  one draw tick: dt from the clock (clamped to 250 ms), acc += dt * speed, n = floor(acc) RK4 steps (at most 64), then output

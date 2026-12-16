@@ -10,7 +10,7 @@ axes: emergent, signal-control
 
 _History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried._
 
-_Spec drafted 2026-12-15 (Claude, offline): `.specify/f_pendulum_lfo/spec.md`; status stays concept until Matt answers its Open questions._
+_Spec drafted 2026-12-15 (Claude, offline): `.specify/stable/f_pendulum_lfo/spec.md`; status stays concept until Matt answers its Open questions._
 
 ## Gist
 
