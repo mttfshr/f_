@@ -8,7 +8,8 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
 3. **UI roles spike** (`.specify/ui_primary_params/`, `G-ui-density`): T011 (J2 sheets) and the J1 vs J2 half of T014 are open.
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
-5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
+5. **`f_pendulum_field`** (`.specify/f_pendulum_field/`, Matt's pick 2026-12-15; new module development outranks patching): spec, plan and tasks written, nothing built; Phase 0 (mirror, energy-drift measurement) waits on Matt's go and the plan's asks A1 to A6.
+6. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
 ## Goals, next 6 months (Matt, 2026-12-11)
 
@@ -27,6 +28,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 ## Owed to Matt
 
+- **`f_pendulum_field` asks A1 to A6** (`.specify/f_pendulum_field/plan.md` last section; a go for Phase 0).
 - **Class first modules (2026-12-11, reframed 2026-12-15):** the class teaches core Vsynth first and `f_` second, a continuation. Which one or two `f_` modules open the second half; Matt is still thinking (not decided; `ideas/territory_map.md` section 9).
 - **Doc refresh:** queued by Matt 2026-12-11, `.specify/docs_refresh/tasks.md` (D01 to D14, all unverified digest claims); no go given to start.
 
