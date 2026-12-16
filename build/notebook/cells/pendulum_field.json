@@ -28,6 +28,6 @@
     "`gain` is display brightness only.",
     "Reseed starts again from the gradient."
   ],
-  "status": "checked",
+  "status": "seen",
   "reseed": true
 }
