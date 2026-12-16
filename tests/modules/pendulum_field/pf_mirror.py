@@ -1,4 +1,4 @@
-"""pf_mirror.py -- NumPy mirror of f_pendulum_field (tier 1). Plan: .specify/f_pendulum_field/plan.md.
+"""pf_mirror.py -- NumPy mirror of f_pendulum_field (tier 1). Plan: .specify/stable/f_pendulum_field/plan.md.
 
 State arrays are (H, W, 4) = (theta1, theta2, omega1, omega2); rows are y, columns are x. Units g = l = m = 1.
 Equations (derived by hand, 2026-12-15, Claude; checked against independent forms in test_pendulum_field.py):

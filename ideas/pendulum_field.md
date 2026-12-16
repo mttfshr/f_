@@ -9,7 +9,7 @@ needs: P-pattern-gen
 
 # Pendulum field
 
-_History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. Matt chose it for development the same day; draft spec `.specify/f_pendulum_field/spec.md`. The grade below is inferred from module descriptions, not tried._
+_History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. Matt chose it for development the same day; draft spec `.specify/stable/f_pendulum_field/spec.md`. The grade below is inferred from module descriptions, not tried._
 
 ## Gist
 

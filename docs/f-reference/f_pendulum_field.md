@@ -1,9 +1,9 @@
 # f_pendulum_field
 
 **Type:** Generator (optional torque-picture inlet and angles-picture inlet; a picture outlet and a state outlet). **Temporal: has memory.**
-**Status:** Benched (codebox 9/9, module 2/2, contract 2/2, `tests/logs/20261215-200739-bench.log`, Claude via Max with Matt's go). Looked at live by Matt on 2026-12-15: the first look ("it works great so far", per `.specify/f_pendulum_field/plan.md`; the per-item checks T024, T033 and T042 are not ticked in `tasks.md`) and the look at damp, kick, push and the 226-wide panel (T083, all yes). The README row stays `⚠ Unverified.` The helpfile look passed (Matt, live, 2026-12-16, "helpfile looks good"). Cost: live 59 to 60 fps (Matt, 2026-12-16); 5 ms not measured (see Cost).
+**Status:** Benched (codebox 9/9, module 2/2, contract 2/2, `tests/logs/20261215-200739-bench.log`, Claude via Max with Matt's go). Looked at live by Matt on 2026-12-15: the first look ("it works great so far", per `.specify/stable/f_pendulum_field/plan.md`; the per-item checks T024, T033 and T042 are not ticked in `tasks.md`) and the look at damp, kick, push and the 226-wide panel (T083, all yes). The README row stays `⚠ Unverified.` The helpfile look passed (Matt, live, 2026-12-16, "helpfile looks good"). Cost: live 59 to 60 fps (Matt, 2026-12-16); 5 ms not measured (see Cost).
 
-_Written 2026-12-15 (Claude, offline) from `src/f_pendulum_field/`, `package/patchers/f_pendulum_field.maxpat`, `.specify/f_pendulum_field/` and `tests/modules/pendulum_field/`. Inlets and outlets count from 0._
+_Written 2026-12-15 (Claude, offline) from `src/f_pendulum_field/`, `package/patchers/f_pendulum_field.maxpat`, `.specify/stable/f_pendulum_field/` and `tests/modules/pendulum_field/`. Inlets and outlets count from 0._
 
 ---
 
@@ -124,7 +124,7 @@ Not resolved offline; live it ran at 59 to 60 fps (Matt). The cost bench gave on
 
 ## Source files
 
-`src/f_pendulum_field/definition.py`, `src/f_pendulum_field/codebox_{pass,step,wrap,flip,enc,encs}.gen`, `package/patchers/f_pendulum_field.maxpat`, `.specify/f_pendulum_field/{spec,plan,tasks}.md`.
+`src/f_pendulum_field/definition.py`, `src/f_pendulum_field/codebox_{pass,step,wrap,flip,enc,encs}.gen`, `package/patchers/f_pendulum_field.maxpat`, `.specify/stable/f_pendulum_field/{spec,plan,tasks}.md`.
 
 ## References
 
@@ -143,7 +143,7 @@ The module is original work: a double pendulum is textbook mechanics and its equ
 - **Model memory, not checked:** the double pendulum's chaotic behavior and the flip-time map; the physical mechanism described in the idea note, from recollection.
 - **Read for conventions (2026-12-15, heads only):** `docs/f-reference/f_gs.md`, `f_particles.md`, `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`. Took: the structure of a state-holding generator, nothing else.
 - **No outside source was consulted** for the equations, constants or code, at all.
-- **How known:** recorded at the time (`.specify/f_pendulum_field/plan.md`, Sources).
+- **How known:** recorded at the time (`.specify/stable/f_pendulum_field/plan.md`, Sources).
 
 ## Open items
 

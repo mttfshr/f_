@@ -1,7 +1,7 @@
 # Implementation Plan: f_pendulum_field
 
 **Date**: 2026-12-15
-**Spec**: `.specify/f_pendulum_field/spec.md` (D1 to D4 by Matt) · **Tasks**: `.specify/f_pendulum_field/tasks.md` · **Idea note**: `ideas/pendulum_field.md`
+**Spec**: `.specify/stable/f_pendulum_field/spec.md` (D1 to D4 by Matt) · **Tasks**: `.specify/stable/f_pendulum_field/tasks.md` · **Idea note**: `ideas/pendulum_field.md`
 
 Written offline by Claude. Nothing was built, run or seen in Max, and no test or bench was run. Builder facts come from reading `src/f_gs/definition.py`, `.specify/f_gs/plan.md` and `tasks.md`, `docs/f-reference/f_gs.md`, `f_cgl.md`, `f_particles.md` and `vsynth-bpatcher` `references/builder.md`, not from building this module; they are **inferred** until Phase 1 builds it. Inlets and outlets count from 0. Every choice is Claude's proposal unless it says Matt decided it; the asks are in the last section.
 
@@ -217,7 +217,7 @@ A1 to A6 were accepted as recommended on 2026-12-15 (Matt: "Accept defaults, go"
 
 ## Sources
 
-- Spec and idea note: `.specify/f_pendulum_field/spec.md`, `ideas/pendulum_field.md`.
+- Spec and idea note: `.specify/stable/f_pendulum_field/spec.md`, `ideas/pendulum_field.md`.
 - Stage chain, seed and reset block, `render_dim` area, `gen_code` and the draw-bang loop: `src/f_gs/definition.py`, `src/f_cgl/`, `docs/f-reference/f_gs.md`, `f_cgl.md`, `.specify/f_gs/plan.md`, this repo. Took: structure, no code.
 - Hue by angle addition without `atan2`, and the cosine palette: `docs/f-reference/f_cgl.md` (this repo).
 - Frame-order and one-frame latency: `docs/max-reference/temporal_synthesis_architecture.md` (Pattern 1).

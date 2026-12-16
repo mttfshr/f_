@@ -1,6 +1,6 @@
 """test_pendulum_field.py -- tier-1 tests for f_pendulum_field (tasks T004 to T008).
 
-Spec: .specify/f_pendulum_field/spec.md; plan: .specify/f_pendulum_field/plan.md. Expected values come from
+Spec: .specify/stable/f_pendulum_field/spec.md; plan: .specify/stable/f_pendulum_field/plan.md. Expected values come from
 independent forms (textbook closed form from model memory, finite-difference Euler-Lagrange from positions,
 normal modes), explicit-loop neighbor sums and float64 integrations, never from the mirror's own step.
 

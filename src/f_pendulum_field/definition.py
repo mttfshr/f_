@@ -5,7 +5,7 @@ A double pendulum in every texel of a grid of about TEXELS texels shaped like th
 rest). 16 chained stages each advance every pendulum by one fixed RK4 step of DT = 0.02 (codebox_step.gen); how many of
 the 16 run in a frame comes from `speed` (steps per second) through a small accumulator in the patcher. `coupling`
 (sine springs) and `sync` (velocity difference) tie each pendulum to its four periodic neighbors. A generator.
-See .specify/f_pendulum_field/{spec,plan,tasks}.md.
+See .specify/stable/f_pendulum_field/{spec,plan,tasks}.md.
 
 Stage chain (the f_gs / f_cgl shape):
     hold -> pass -> s01 -> ... -> s16 -> wr -> hold            state loop, once per frame
