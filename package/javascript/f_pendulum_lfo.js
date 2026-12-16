@@ -14,7 +14,7 @@
 //   depth <0..1>, offset <0..1>, bipolar <0|1>   the f_lfo window on all four sources: offset + depth * (v - 0.5), clamped; bipolar 2v - 1
 //   refresh               resend the display state and the panel echoes;   dump   one `dump` line on outlet 2 (test and debug hook)
 // Outlets: 0 float (the chosen source); 1 list `a r g b` for the 1x1 ARGB matrix = src3 src0 src1 src2 (alpha carries speed 2); 2 display
-//   (`state th1 th2 s0 s1 s2 s3`, `active 0|1`, `range lo hi`, `dump th1 th2 w1 w2 steps`); 3 panel echoes (`theta1 <deg>`, `theta2 <deg>`, `energy <e>`).
+//   (`state th1 th2 s0 s1 s2 s3`, `active 0|1`, `range lo hi`, `clear` (a restart by message), `dump th1 th2 w1 w2 steps`); 3 panel echoes (`theta1 <deg>`, `theta2 <deg>`, `energy <e>`).
 // Speeds 2 and 3 are 0.5 + 0.5 tanh(w / 4), the encoding of f_pendulum_field's outlet 1. The equations are the field's (pf_mirror.accel and rk4).
 inlets = 1; outlets = 4;
 function anything() {
@@ -48,6 +48,7 @@ function rk4(s) {
 function restart() {
   y = [S.theta1 / DEG, S.theta2 / DEG, 0, 0]; acc = 0; steps = 0;
 }
+function restartMsg() { restart(); outlet(2, "clear"); }          // a restart by message tells the display to forget its history (the load-time restart is silent)
 function energyOf() { return clamp((3 - 2 * Math.cos(S.theta1 / DEG) - Math.cos(S.theta2 / DEG)) / 6, 0, 1); }
 function echoAngles() { outlet(3, "theta1", S.theta1); outlet(3, "theta2", S.theta2); }
 function echoEnergy() { outlet(3, "energy", energyOf()); }
@@ -93,10 +94,10 @@ function anything_(name, a) {
     case "bypass": S.enable = num(a, 0) ? 0 : 1; if (!S.enable) last = null; outlet(2, "active", S.enable); break;
     case "speed": S.speed = clamp(num(a, 100), 0, 200); break;
     // a message that repeats the current value is ignored (no restart, no echo): the panel feeds the echoes back into its controls, so this ends the loop
-    case "theta1": var v1 = Number(a[0]); if (Math.abs(v1 - S.theta1) < 1e-9) break; S.theta1 = v1; restart(); echoEnergy(); break;
-    case "theta2": var v2 = Number(a[0]); if (Math.abs(v2 - S.theta2) < 1e-9) break; S.theta2 = v2; restart(); echoEnergy(); break;
-    case "energy": var e = clamp(Number(a[0]), 0, 1); if (Math.abs(e - energyOf()) < 1e-6) break; S.theta1 = S.theta2 = Math.acos(1 - 2 * e) * DEG; restart(); echoAngles(); break;
-    case "restart": restart(); break;
+    case "theta1": var v1 = Number(a[0]); if (Math.abs(v1 - S.theta1) < 1e-9) break; S.theta1 = v1; restartMsg(); echoEnergy(); break;
+    case "theta2": var v2 = Number(a[0]); if (Math.abs(v2 - S.theta2) < 1e-9) break; S.theta2 = v2; restartMsg(); echoEnergy(); break;
+    case "energy": var e = clamp(Number(a[0]), 0, 1); if (Math.abs(e - energyOf()) < 1e-6) break; S.theta1 = S.theta2 = Math.acos(1 - 2 * e) * DEG; restartMsg(); echoAngles(); break;
+    case "restart": restartMsg(); break;
     case "source": var s = Math.round(num(a, -1)); if (s < 0 || s > 3) { post("f_pendulum_lfo: source must be 0 to 3\n"); break; } S.source = s; break;
     case "map": S.map = num(a, 0) ? 1 : 0; break;
     case "depth": S.depth = clamp(num(a, 1), 0, 1); break;

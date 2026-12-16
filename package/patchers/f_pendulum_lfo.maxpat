@@ -42,14 +42,14 @@
 					"patching_rect": [
 						600,
 						20,
-						214,
+						330,
 						146
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0,
 						0,
-						214,
+						330,
 						146
 					],
 					"proportion": 0.5
@@ -207,13 +207,13 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						192.0,
+						308.0,
 						5.0,
 						18.0,
 						12.0
 					],
 					"presentation_rect": [
-						192.0,
+						308.0,
 						5.0,
 						18.0,
 						12.0
@@ -832,6 +832,29 @@
 						}
 					},
 					"varname": "bipolar"
+				}
+			},
+			{
+				"box": {
+					"id": "disp",
+					"maxclass": "jsui",
+					"filename": "f_pendulum_lfo_display.js",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						900,
+						20,
+						110,
+						118
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						212,
+						22,
+						110,
+						118
+					],
+					"hint": "the pendulum, and the four sources over the last few seconds"
 				}
 			},
 			{
@@ -2443,6 +2466,18 @@
 					],
 					"destination": [
 						"rt",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"js",
+						2
+					],
+					"destination": [
+						"disp",
 						0
 					]
 				}

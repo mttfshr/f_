@@ -107,6 +107,10 @@ c.o[0].length = 0; c.tick(); c.steps(200); var runB = c.o[0].map(function (x) { 
 runA = runA.slice(1, 202); runB = runB.slice(1, 202); assert.deepStrictEqual(runB, runA, "two runs from the same start give identical outputs, bit for bit");
 c.steps(50); c.msg("theta1", 100); assert.strictEqual(c.dump().n, 0, "a theta message restarts"); c.steps(5); c.msg("energy", 0.5); assert.strictEqual(c.dump().n, 0, "an energy message restarts");
 
+// the display is told to forget its history when the engine restarts by message
+c = load(); c.msg("speed", 50); c.tick(); var ncl = c.o[2].filter(function (x) { return x[0] === "clear"; }).length;
+c.msg("restart"); c.msg("theta1", 50); c.msg("theta2", 20); c.msg("energy", 0.2); assert.strictEqual(c.o[2].filter(function (x) { return x[0] === "clear"; }).length, ncl + 4, "restart, theta1, theta2 and energy each send `clear` to the display");
+c.msg("energy", 0.2); assert.strictEqual(c.o[2].filter(function (x) { return x[0] === "clear"; }).length, ncl + 4, "a repeated value sends none");
 // ---- T016 enable, bypass, display messages ----
 c = load(); c.msg("speed", 50); c.tick(); c.steps(5); var nb = c.o[0].length; c.msg("enable", 0); c.tick(20); c.tick(20); assert.strictEqual(c.o[0].length, nb, "enable 0: no output");
 assert.deepStrictEqual(c.last(2, "active").slice(1), [0], "active 0 sent"); var dh = c.dump(); c.tick(5000); c.msg("enable", 1); c.tick(5000); assert.strictEqual(c.dump().n, dh.n, "re-enabling: the first tick has dt 0, no jump");

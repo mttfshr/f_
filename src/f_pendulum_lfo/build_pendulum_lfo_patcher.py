@@ -6,7 +6,7 @@ Signal flow:  r draw -> `tick` -> js f_pendulum_lfo.js (4 outlets)
     js 0 float  -> `t b f`: right float -> module outlet 1;  left bang -> jit.matrix -> jit.gl.texture -> module outlet 0 (texture)
     js 1 list `src3 src0 src1 src2` -> `prepend setcell 0 0 val` -> jit.matrix 4 float32 1 1 (a Jitter matrix is ARGB: plane 0 is alpha, so alpha carries speed 2)
         the js sends the list before the float, so the `t b f` bang outputs the cell it just wrote
-    js 2 display messages (Phase 3 adds the jsui; unconnected here)
+    js 2 display messages (`state`, `range`, `active`, `clear`) -> jsui f_pendulum_lfo_display.js (trace of the four sources and the pendulum drawing)
     js 3 panel echoes (`theta1 <deg>`, `theta2 <deg>`, `energy <e>`) -> `route` -> the controls (not silent: the pattr of each control keeps the value, and the
         engine ignores a message that repeats its current value, which ends the loop; the engine's header says so)
 Controls: each control -> plain `pattr f_pendulum_lfo_<name>` -> `prepend <name>` -> js; the pattr's output also goes `prepend set` back into the control, so a
@@ -29,7 +29,7 @@ OUT = Path(__file__).resolve().parents[2] / "package" / "patchers" / "f_pendulum
 boxes, lines = [], []
 FONT = "Ableton Sans Light"
 LIGHT = [0.8, 0.8, 0.8, 1.0]
-W, H = 214, 146                 # Phase 3 widens W to about 330 for the display (right of the controls)
+W, H = 330, 146                 # the controls fill the left 214; the display is the right 116 (Phase 3)
 TH0 = 126.86989764584402        # acos(1 - 2 * 0.8) in degrees: the default energy 0.8 (tasks.md T005)
 
 
@@ -129,6 +129,9 @@ com("l_theta1", "Theta 1", [600, 190, 40, 16], [8, 88, 44, 14]); flonum("theta1"
 com("l_theta2", "Theta 2", [660, 190, 40, 16], [58, 88, 44, 14]); flonum("theta2", [58, 102, 44, 16], -180.0, 180.0, TH0, [660, 210, 50, 22])
 com("l_map", "Angle map", [720, 190, 50, 16], [108, 88, 50, 14]); menu("map", ["Sin", "Wrapped"], [108, 102, 44, 16], [720, 210, 60, 20])
 com("l_bipolar", "Output", [800, 190, 40, 16], [158, 88, 40, 14]); text_button("bipolar", "Uni", "Bi", [158, 102, 40, 16], [800, 210, 40, 20])
+# the display (Phase 3): the engine sends state / range / active / clear on its outlet 2; the jsui keeps a history buffer and holds no physics
+add({"id": "disp", "maxclass": "jsui", "filename": "f_pendulum_lfo_display.js", "numinlets": 1, "numoutlets": 0, "patching_rect": [900, 20, 110, 118],
+     "presentation": 1, "presentation_rect": [212, 22, 110, 118], "hint": "the pendulum, and the four sources over the last few seconds"})
 # row 3: restart
 add({"id": "restart", "maxclass": "textbutton", "text": "restart", "mode": 0, "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", "int"], "patching_rect": [860, 270, 50, 22],
      "presentation": 1, "presentation_rect": [8, 124, 48, 16], "fontname": FONT, "fontsize": 9.0, "hint": "restart from the start angles"})
@@ -158,7 +161,7 @@ add({"id": "out0", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patch
 add({"id": "out1", "maxclass": "outlet", "numinlets": 1, "numoutlets": 0, "patching_rect": [100, 270, 30, 30], "comment": "float (the source menu's choice)"})
 ln("tex", 0, "out0", 0); ln("tr", 1, "out1", 0)
 # panel echoes: js outlet 3 -> route -> the controls
-obj("rt", "route theta1 theta2 energy", [300, 70, 170, 22], 1, 4, ["", "", "", ""]); ln("js", 3, "rt", 0)
+obj("rt", "route theta1 theta2 energy", [300, 70, 170, 22], 1, 4, ["", "", "", ""]); ln("js", 3, "rt", 0); ln("js", 2, "disp", 0)
 ln("rt", 0, "c_theta1", 0); ln("rt", 1, "c_theta2", 0); ln("rt", 2, "c_energy", 0)
 
 patcher = {"fileversion": 1, "appversion": {"major": 9, "minor": 1, "revision": 4, "architecture": "x64", "modernui": 1}, "classnamespace": "box",

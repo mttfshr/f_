@@ -9,7 +9,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 3. **UI roles spike** (`.specify/ui_primary_params/`, `G-ui-density`): T011 (J2 sheets) and the J1 vs J2 half of T014 are open.
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
 5. **`f_pendulum_field`** (promoted to `.specify/stable/f_pendulum_field/` 2026-12-15 on Matt's go, `test_gates.py` 5/5; Matt's pick 2026-12-15): stories 1 to 3 and damp, kick, push built, benched and looked at by Matt; reference doc and helpfile written 2026-12-16. Helpfile look passed (Matt, 2026-12-16). Cost: Matt read 59-60 fps live (2026-12-16, 1920 x 1080; settings not stated). Phases 5 and 6 (angles picture inlet, state outlet) built, benched and looked at by Matt 2026-12-16.
-6. **`f_pendulum_lfo`** (`.specify/f_pendulum_lfo/`, Matt's pick 2026-12-15): spec, plan and tasks written offline 2026-12-15, D1 to D5 by Matt; no module code. Phase 0 done (tumble scan, defaults energy 0.8 and speed 100, golden values). Phases 1 (engine) and 2 (patcher, offline) done. Next: T025 bench and T026 live look (Matt), then Phase 3 display.
+6. **`f_pendulum_lfo`** (`.specify/f_pendulum_lfo/`, Matt's pick 2026-12-15): spec, plan and tasks written offline 2026-12-15, D1 to D5 by Matt; no module code. Phase 0 done (tumble scan, defaults energy 0.8 and speed 100, golden values). Phases 1 (engine) and 2 (patcher, offline) done. Phase 3 display built offline. Next: Matt's looks T026 and T034, then Phase 4 registration and docs.
 7. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
 ## Goals, next 6 months (Matt, 2026-12-11)
