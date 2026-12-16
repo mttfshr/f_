@@ -35,6 +35,13 @@ _STEP_SRC = open(__file__.rsplit("/", 1)[0] + "/codebox_step.gen").read()
 assert _STEP_SRC.count("Param idx(0);") == 1
 
 
+def _stage_code(i):
+    """The step codebox for stage i: the `Param idx` line (a declaration) goes, `idx = i;` follows the last Param."""
+    head, tail = _STEP_SRC.split("Param grid_h(360);\n")
+    lines = [l for l in head.split("\n") if not l.startswith("Param idx(")]
+    return "\n".join(lines) + f"Param grid_h(360);\nidx = {i};\n" + tail
+
+
 def _node(node_id, gen, n_inlets, attrs=_STATE, primary=False, code=None):
     d = {"id": node_id, "name": f"#0_pf_{node_id}", "n_inlets": n_inlets, "n_outlets": 1,
          "pix_attrs": attrs, "primary": primary}
@@ -104,7 +111,7 @@ patcher = {
     "pix_chain": [
         _node("hold", "pass", 1),
         _node("pass", "codebox_pass.gen", 2),
-        *[_node(s, None, 1, code=_STEP_SRC.replace("Param idx(0);", f"idx = {i};")) for i, s in enumerate(STEPS)],
+        *[_node(s, None, 1, code=_stage_code(i)) for i, s in enumerate(STEPS)],
         _node("wr", "codebox_wrap.gen", 1),
         _node("holdA", "pass", 1),
         _node("fa", "codebox_flip.gen", 2),
