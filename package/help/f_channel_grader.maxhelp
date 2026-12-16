@@ -204,7 +204,7 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [ 338.0, 190.0, 154.0, 165.0 ],
+                    "patching_rect": [ 338.0, 190.0, 154.0, 177.0 ],
                     "viewvisibility": 1,
                     "varname": "f_channel_grader"
                 }
@@ -230,7 +230,7 @@
                     "outlettype": [
                         "jit_gl_texture"
                     ],
-                    "patching_rect": [ 338.0, 367.0, 236.0, 249.0 ],
+                    "patching_rect": [ 338.0, 379.0, 236.0, 249.0 ],
                     "viewvisibility": 1
                 }
             }

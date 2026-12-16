@@ -204,5 +204,5 @@ patcher["raw_lines"] = RAW_LINES
 patcher["overrides"] = _ov
 
 # Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): one strip below the global dials.
-patcher["glyph_strips"] = [{"y": _DIAL_TOP + 43.0, "glyphs": [(n, g, _GLOBAL_X[n] - 14.0) for n, g in (
+patcher["glyph_strips"] = [{"y": _DIAL_TOP + 43.0, "w": 194.0, "glyphs": [(n, g, _GLOBAL_X[n] - 14.0) for n, g in (
     ("pitch", "line_pitch"), ("softness", "soft_edge"), ("dot_shape", "dot_square"), ("jitter", "scatter"), ("level", "threshold"))]}]

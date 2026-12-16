@@ -277,7 +277,7 @@
 						2.0,
 						2.0,
 						150.0,
-						165.0
+						177.0
 					],
 					"proportion": 0.5
 				}
@@ -1553,8 +1553,8 @@
 					"filename": "f_panel_graph.js",
 					"jsarguments": [
 						"grader",
-						165.0,
-						293.0,
+						177.0,
+						305.0,
 						150.0
 					],
 					"numinlets": 1,
@@ -1570,7 +1570,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
-						153.0,
+						165.0,
 						150.0,
 						140.0
 					]

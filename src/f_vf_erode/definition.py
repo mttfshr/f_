@@ -36,7 +36,7 @@ patcher = {
     "archetype":   "processor",
 
     "presentation_width":  204,      # was 190 x 150: two dial rows, the Wet button in the first slot (Matt, 2026-11-10)
-    "presentation_height": 146,      # Live-style panel, 2026-11-18 (Matt chose it: ideas/m4l_ui_design.md, tasks.md Phase 4)
+    "presentation_height": 205,      # Live-style panel, 2026-11-18 (Matt chose it: ideas/m4l_ui_design.md, tasks.md Phase 4)
 
     "outlets": [
         {"comment": "ink (composite over the background)"},
@@ -146,10 +146,15 @@ patcher = {
 # (Run / Pigment over Water / Feed), the label left of its box, Wet far left. The type label was dropped (commit 9b9dd4c).
 # The rects come from scratch/experiments/m4l_strip_f_vf_erode/f_vf_erode_strip_2col.maxpat (local mock).
 # Before: title [10.5, 0, 40, 21], polar_sw.ctl [50, 3, 52, 15], nine dials in two rows on the builder's grid.
-_GROUPS = [("Run",     58.0,  17.0, ["flow", "push", "speed"]),
-           ("Pigment", 58.0,  89.0, ["lift", "settle"]),
-           ("Water",   134.0, 17.0, ["flood", "dry"]),
-           ("Feed",    134.0, 89.0, ["feed", "fade"])]
+# 2026-12-16 (Matt): a glyph above each number box (ideas/ui_design_concepts.md "Panel visuals"), so the rows are
+# 29 apart instead of 17 and the panel is 205 high.
+_GROUPS = [("Run",     58.0,  17.0,  ["flow", "push", "speed"]),
+           ("Pigment", 58.0,  122.0, ["lift", "settle"]),
+           ("Water",   134.0, 17.0,  ["flood", "dry"]),
+           ("Feed",    134.0, 122.0, ["feed", "fade"])]
+_GLYPH = {"flow": "speed_arrow", "push": "push_arrows", "speed": "pulse_spacing", "lift": "rebirth", "settle": "deposit",
+          "flood": "gain_bar", "dry": "fade_tail", "feed": "a_to_b", "fade": "persist"}
+_STRIPS = {}
 _ov = {
     "title":        {"presentation_rect": [17.0, 0.0, 44.0, 21.0]},   # x 17 = just right of the two dot columns (test_generate_menu finds the module name by title_x; the mock had 14)
     "polar_sw.ctl": {"presentation_rect": [62.0, 3.0, 56.0, 15.0]},
@@ -161,8 +166,11 @@ for _k, (_g, _x, _y0, _names) in enumerate(_GROUPS):
                                   patching_rect=[620.0, 20.0 + 22.0 * _k, 60.0, 18.0],
                                   presentation_rect=[_x - 1.0, _y0, 68.0, 16.0], **_LBL)})
     for _j, _n in enumerate(_names):
-        _y = _y0 + 19.0 + 17.0 * _j
+        _y = _y0 + 31.0 + 29.0 * _j
+        _STRIPS.setdefault(_y - 12.0, []).append((_n, _GLYPH[_n], _x + 34.0))
         _ov[f"{_n}.ctl"] = {"presentation_rect": [_x + 30.0, _y, 36.0, 15.0]}
         _ov[f"{_n}.label"] = {"presentation_rect": [_x - 2.0, _y - 1.5, 34.0, 18.0], "textjustification": 0}
 patcher["raw_boxes"] = RAW_BOXES
 patcher["overrides"] = _ov
+# x = 50: clear of the Wet button, which a full-width strip would cover
+patcher["glyph_strips"] = [{"y": _y, "x": 50.0, "glyphs": _g} for _y, _g in sorted(_STRIPS.items())]

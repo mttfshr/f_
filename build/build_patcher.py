@@ -1752,7 +1752,8 @@ def glyph_strip_boxes(defn):
         "glyph_strips": [{"y": 95.0, "glyphs": [(control, glyph, x), ...]}, ...]
 
     A strip on one face of a panel_toggle panel says which with "page": "front" / "back", so it hides with it.
-    y is the strip's top in the panel, x the left edge of the 28 x 12 glyph.  Keep a strip clear of the controls,
+    y is the strip's top in the panel, x the left edge of the 28 x 12 glyph (both in panel pixels). A strip's
+    optional "x" moves its left edge and "w" sets its width, to clear a control at the side.  Keep a strip clear of the controls,
     or it takes their clicks."""
     params = {p["name"]: p for p in defn["params"] if "min" in p}
     panel = defn.get("overrides", {}).get("panel", {}).get("presentation_rect")     # a hand-sized frame is narrower
@@ -1760,14 +1761,16 @@ def glyph_strip_boxes(defn):
     boxes = []
     for r, strip in enumerate(defn["glyph_strips"]):
         args = []
+        left = float(strip.get("x", 0.0))           # a strip starting right of 0 leaves what is left of it clickable
         for name, glyph, x in strip["glyphs"]:
             if name not in params:
                 raise ValueError(f"glyph_strips: {name!r} is not a param with a range")
-            args += [name, glyph, params[name]["min"], params[name]["max"], x, 0.0]
+            args += [name, glyph, params[name]["min"], params[name]["max"], x - left, 0.0]
+        span = float(strip.get("w", width - left))  # a narrower strip leaves what is right of it clickable
         boxes.append({"box": {"id": "obj-glyphs-%d" % r, "maxclass": "jsui", "filename": "f_dial_glyphs.js",
                               "jsarguments": args, "numinlets": 1, "numoutlets": 0, "border": 0,
-                              "varname": "glyphs_%d" % r, "patching_rect": [400.0, 700.0 + r * 20.0, width, 12.0],
-                              "presentation": 1, "presentation_rect": [0.0, strip["y"], width, 12.0]}})
+                              "varname": "glyphs_%d" % r, "patching_rect": [400.0, 700.0 + r * 20.0, span, 12.0],
+                              "presentation": 1, "presentation_rect": [left, strip["y"], span, 12.0]}})
     return boxes
 
 
