@@ -82,6 +82,7 @@ DATA = {
     "bench_pendulum_field": _MACHINERY + ["src/f_pendulum_field/codebox_*.gen"],
     "bench_pendulum_field_cost": _MACHINERY + ["src/f_pendulum_field/codebox_*.gen"],
     "bench_pendulum_field_module": _MODULE_BENCH + ["package/patchers/f_pendulum_field.maxpat", "src/f_pendulum_field/codebox_*.gen"],
+    "bench_pendulum_field_module_cost": _MACHINERY + _MODULE_BENCH + ["package/patchers/f_pendulum_field.maxpat"],
     "bench_gs_module": _MODULE_BENCH + ["package/patchers/f_gs.maxpat", "src/f_gs/codebox_*.gen"],
     "bench_cgl_cost": _MACHINERY + ["src/f_cgl/codebox_*.gen"],
     "bench_vf_advect": _MACHINERY + ["src/f_vf_advect/codebox_advect.gen"],
