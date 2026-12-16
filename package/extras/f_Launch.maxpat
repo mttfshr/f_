@@ -399,7 +399,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
+									"text": "A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
