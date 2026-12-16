@@ -1,6 +1,6 @@
 # Spec: f_pendulum_lfo (a control source from a double pendulum)
 
-_Created: 2026-12-15 (Claude, offline). **Status: draft. Nothing built, run or seen in Max. Every choice below is Claude's proposal unless it says Matt decided it.** Matt's go to draft: 2026-12-15 ("Draft spec here"); he has not yet answered the five design questions (D1 to D5 below are Claude's leans, taken as defaults so the draft is complete)._
+_Created: 2026-12-15 (Claude, offline). **Status: draft, D1 to D5 decided by Matt 2026-12-15; nothing built, run or seen in Max. Every choice below is Claude's proposal unless it says Matt decided it.** Open: the speed unit (question 1 at the end) and the details of Phase 2._
 _Idea note: `ideas/pendulum_lfo.md`. Sibling: `f_pendulum_field` (stable, `.specify/stable/f_pendulum_field/`), whose equations, integrator and mirror this module reuses._
 
 A CPU control source in the shape of `f_lfo`: a `js` engine that steps a double pendulum each draw
@@ -25,15 +25,13 @@ Read per the docs, not re-read in full: `docs/f-reference/f_lfo.md`, `docs/f-ref
 - **Two instances plus a difference** (the Twin run idea, `ideas/twin_run.md`): two copies of this module started a hair apart are already a twin pair, because the engine is deterministic in step count. So the twin is a recipe, not a feature (see "Twin" below).
 - Chain test, from the note: **new (inferred)**. The adjustment here: the float outlet and the reproducible 1x1 source are new; the per-pixel idea is the field's.
 
-## Decided and proposed
+## Decided
 
-None decided by Matt yet. Claude's leans, to be answered (the Open questions repeat them as asks):
-
-- **D1 (proposal)** v1 has one pendulum with four channels. No built-in twin (recipe, below).
-- **D2 (proposal)** Angle sources are `0.5 + 0.5 sin(theta)` by default (theta measured from hanging straight down, so 0 maps to 0.5); a `map` message selects the wrapped angle `theta / 2 pi mod 1` instead.
-- **D3 (proposal)** No separate "energy" dial. The start angles are the energy: `theta1` and `theta2` in degrees, both speeds start at 0. How energetic a start is gets measured in the mirror (see Success criteria), not asserted.
-- **D4 (proposal)** Name `f_pendulum_lfo`; menu family Routing / Mod (provisional, `G-menu`).
-- **D5 (proposal)** A jsui display, as `f_lfo` has: a trace of the four sources against time plus a small live pendulum drawing. The pendulum drawing is the teaching part and is P2 (can be dropped); the trace is P1.
+- **D1 (Matt, 2026-12-15)** Ship four channels first; the twin is Phase 2 (a built feature, not only a recipe; see story 7).
+- **D2 (Matt, 2026-12-15)** Angle sources are `0.5 + 0.5 sin(theta)` by default (theta from hanging straight down, so 0 maps to 0.5); `map 1` selects the wrapped angle `theta / 2 pi mod 1`.
+- **D3 (Matt, 2026-12-15)** An `energy` dial, beside `theta1` and `theta2` (story 3).
+- **D4 (Matt, 2026-12-15)** Name `f_pendulum_lfo`, placed under Routing / Mod (provisional against the menu redesign, `G-menu`).
+- **D5 (Matt, 2026-12-15)** A jsui display with a live pendulum drawing (Matt: "would be nice"). Claude's reading, to confirm: the trace of the four sources comes with it, as `f_lfo`'s display shows its curve; the drawing is the part that can slip to a later task if the jsui costs more than expected.
 
 ## User stories
 
@@ -54,11 +52,18 @@ two modules agree.
 
 **Verify:** the float on outlet 1 equals the chosen channel of the texture (as the `f_lfo` bench asserts for its two outlets); a texture inlet fed R and then B follows different values.
 
-### 3. Reproduce and restart (P1)
+### 3. Reproduce and restart; set the start by energy (P1)
 
 `restart` returns the pendulum to its start angles and zeroes the step count. Two runs from the
-same start with the same number of steps give the same values. Changing `theta1` or `theta2`
-restarts.
+same start with the same number of steps give the same values. Changing `theta1`, `theta2` or
+`energy` restarts. Both speeds start at 0.
+
+`energy` is 0 to 1: the share of the pendulum's potential-energy range (from hanging at rest, 0, to
+balanced straight up, 1). Setting it puts both arms at the same angle, `theta = acos(1 - 2 energy)`
+(derived from V = -2 cos theta1 - cos theta2, whose range is 6, the field's units; to be checked in
+the mirror). `theta1` and `theta2` still set the angles separately; whichever was set last wins, and
+the other controls then show the matching values (energy is read back as `(3 - 2 cos theta1 - cos theta2) / 6`, which is the same formula at rest). What `energy` value is the start of
+chaotic tumbling is measured (Success criteria), not assumed.
 
 **Verify:** restart then 500 ticks of fixed `dt` in the engine test gives the same trace twice; a run restarted mid-way matches the first run's start.
 
@@ -70,20 +75,31 @@ restarts.
 
 **Verify:** speed doubles the rate of the same trace; depth 0 gives a constant at `offset`; bipolar spans -1 to 1.
 
-### 5. See what it is doing (P2, the pendulum drawing can be dropped)
+### 5. See what it is doing (P1 for the trace, P2 for the drawing, D5)
 
 A jsui shows the last N seconds of the four sources as lines (P1 part), with the current position
 marked, and (P2 part) the two arms drawn as a small pendulum.
 
 **Verify:** the trace matches the float; the drawing's angles match the state (an engine test of the message contents, not pixels).
 
-### 6. Twin pair by two instances (recipe, no feature)
+### 6. Twin pair by two instances (recipe, works in v1)
 
 Two modules with `theta1` differing by about 1e-6 and a common `restart` track each other, then
-diverge. A `vs_op2` difference or two modulation inlets show it. Documented in the helpfile; no
-code.
+diverge. A `vs_op2` difference or two modulation inlets show it. This works with the v1 engine and
+goes in the helpfile; Phase 2 (story 7) builds the same thing into one module.
 
 **Verify:** engine test: two engines with start angles 1e-6 apart stay within 1e-3 for a first stretch and exceed 0.1 later (the times are measured, not asserted here).
+
+### 7. Twin inside the module (P3, Phase 2, Matt's D1)
+
+A `twin` message (a start offset in degrees, 0 is off) runs a second pendulum beside the first,
+started that far apart and stepped in the same ticks, so the pair is locked by construction (no
+load-order or restart caveat). Proposed outputs, not decided: a second 1x1 texture (the twin's four
+sources) and a float for the difference of the selected source, so the divergence is one control
+value. Open for Phase 2: whether the outlets are added or a mode swaps the texture, and what the
+display shows (both arms drawn, the second in a second color). Not built or specified further until v1 is looked at.
+
+**Verify (to be written with Phase 2):** twin 0 leaves the v1 outputs bit-identical; the twin's trace equals a separate instance started at the offset.
 
 ## Requirements
 
@@ -94,7 +110,7 @@ code.
 - **FR-003** State is four numbers (theta1, theta2, omega1, omega2) in double precision. The motion is the field's: g = l = m = 1, RK4 of the derived equations (`.specify/stable/f_pendulum_field/plan.md` "Equations of motion"), with no coupling.
 - **FR-004** Fixed step `DT` = 0.02 (the field's T007 result), advanced by an accumulator: each tick adds `dt * speed` steps, runs the integer part, keeps the fraction. `dt` is measured from the clock and clamped to 250 ms, so a stall does not jump (the `f_lfo` rule, ADR-3). At most 64 steps per tick.
 - **FR-005** The angles are unwrapped internally and wrapped only for output, so the value does not jump at an angle boundary. Speeds are clamped to a finite bound (the field clamps at 60, not mirrored there; the same bound is used here and stated).
-- **FR-006** Messages: `tick`, `restart`, `enable`, `bypass`, `theta1`, `theta2`, `speed`, `source` (0 to 3), `map` (0 sin, 1 wrapped), `depth`, `offset`, `bipolar`, `refresh`. Names follow `f_lfo` where the meaning is the same.
+- **FR-006** Messages: `tick`, `restart`, `enable`, `bypass`, `theta1`, `theta2`, `energy`, `speed`, `source` (0 to 3), `map` (0 sin, 1 wrapped), `depth`, `offset`, `bipolar`, `refresh`. Names follow `f_lfo` where the meaning is the same.
 - **FR-007** `enable 0` (and `bypass 1`) hold the state and the last output; resuming has no jump (the first tick after enabling has `dt` 0).
 - **FR-008** Every setting has a `pattr f_pendulum_lfo_<name>` so a preset recall works (the `f_lfo` convention).
 - **FR-009** Ports counted from 0 in all docs and wiring (`CLAUDE.md`).
@@ -125,12 +141,10 @@ code.
 
 ## Open questions (asks for Matt)
 
-1. D1: four channels only in v1, twin as a recipe. Agree?
-2. D2: sin as default, wrapped angle as `map 1`. Or the other way round?
-3. D3: start angles as the only "energy" control. Do you also want a named `energy` dial (a single control that sets both angles to a given potential energy)?
-4. D4: name and family. Routing / Mod, or Patterns beside `f_lfo`?
-5. D5: display with trace plus pendulum drawing, trace only, or no display for v1?
-6. A speed unit: steps per second (like the field), or a "time scale" that reads 1.0 as real-time swing for a 1 m pendulum (3.1 times slower than the field's 50 at 1.0)?
+1. Speed unit: steps per second (like the field, default 50 is one time unit per second, so a small-angle swing takes about 6 s, inferred from the equations), or a "time scale" that reads 1.0 as the real-time swing of a 1 m pendulum (about 3.1 times slower than 50 steps/s)? Lean: steps per second.
+2. D5 reading: the trace comes with the drawing, and the drawing may slip if the jsui is costly. OK?
+3. The `energy` mapping (both arms at one angle, `acos(1 - 2 energy)`): is "one angle for both arms" what you want from the dial, or should it favor the upper arm?
+4. Phase 2 outlets for the twin (story 7): added outlets, or a mode.
 
 ## Sources
 
