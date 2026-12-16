@@ -8,7 +8,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
 3. **UI roles spike** (`.specify/ui_primary_params/`, `G-ui-density`): T011 (J2 sheets) and the J1 vs J2 half of T014 are open.
 4. **`f_modules` menu redesign** (Matt's; `G-menu`).
-5. **`f_pendulum_field`** (`.specify/f_pendulum_field/`, Matt's pick 2026-12-15): stories 1 to 3 and damp, kick, push built, benched and looked at by Matt; reference doc and helpfile written 2026-12-16. Helpfile look passed (Matt, 2026-12-16). Open: whole-module cost (T050). Phases 5 and 6 are droppable and unbuilt.
+5. **`f_pendulum_field`** (`.specify/f_pendulum_field/`, Matt's pick 2026-12-15): stories 1 to 3 and damp, kick, push built, benched and looked at by Matt; reference doc and helpfile written 2026-12-16. Helpfile look passed (Matt, 2026-12-16). Cost: Matt read 59-60 fps live (2026-12-16; setup not stated). Phases 5 and 6 are droppable and unbuilt.
 6. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
 ## Goals, next 6 months (Matt, 2026-12-11)
@@ -28,7 +28,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 ## Owed to Matt
 
-- **`f_pendulum_field`:** a go and an open Max for the whole-module cost bench (T050) and for `tests/run.sh -q tests/build/test_gates.py`; whether to build or drop Phases 5 and 6. A1 to A7 are answered.
+- **`f_pendulum_field`:** (cost closed) and for `tests/run.sh -q tests/build/test_gates.py`; whether to build or drop Phases 5 and 6. A1 to A7 are answered.
 - **Class first modules (2026-12-11, reframed 2026-12-15):** the class teaches core Vsynth first and `f_` second, a continuation. Which one or two `f_` modules open the second half; Matt is still thinking (not decided; `ideas/territory_map.md` section 9).
 - **Doc refresh:** queued by Matt 2026-12-11, `.specify/docs_refresh/tasks.md` (D01 to D14, all unverified digest claims); no go given to start.
 
