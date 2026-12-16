@@ -44,7 +44,7 @@ patcher = {
     "pix_type":    "float32",
 
     "presentation_width":  190,
-    "presentation_height": 150,
+    "presentation_height": 170,
 
     "outlets": [
         {"type": "tensor", "comment": "tensor (raw Jxx, Jxy, Jyy; trace 1, strength 1)",
@@ -175,10 +175,10 @@ def _line(src, so, dst, di):
 patcher["raw_boxes"] = [
     _obj(15, "r dim", 0, 1, [330.0, 320.0, 40.0, 22.0]),
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[160.0, 100.0, 24.0, 24.0], varname="reset_button",
+         presentation=1, presentation_rect=[160.0, 113.0, 24.0, 24.0], varname="reset_button",
          hint="Re-quench the field from fresh noise"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[154.0, 82.0, 36.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[154.0, 95.0, 36.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -211,4 +211,25 @@ patcher["raw_lines"] = [
     _line(20, 0, 21, 0), _line(21, 0, 22, 0), _line(22, 0, 23, 0), _line(23, 0, 21, 1), _line(23, 0, 24, 0),
     _line(24, 0, _ENC, 0),
     _line(_dial("orbit"), 0, 22, 1),
+]
+
+
+# ---- panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals") -------------------------------
+# Every dial gets a glyph below it; the second row moves down 13 px to make room. Widget types are unchanged.
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "defects.ctl": {"presentation_rect": [4.0, 113.0, 34.0, 15.0]},
+    "defects.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
+    "look.ctl": {"presentation_rect": [78.0, 113.0, 27.0, 43.0]},
+    "look.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "orbit.ctl": {"presentation_rect": [41.0, 113.0, 34.0, 15.0]},
+    "orbit.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
+    "source.ctl": {"presentation_rect": [111.0, 127.0, 47.0, 17.0]},
+}
+# END overrides
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [(n, g, 3.5 + i * 37.0) for i, (n, g) in enumerate(
+        [("zeta", "stir"), ("align", "defects_fewer"), ("gamma", "swirl_calm"), ("scale", "grain_count"),
+         ("rate", "speed_arrow")])]},
+    {"y": 156.0, "glyphs": [("look", "hatch_angle", 77.5)]},
 ]

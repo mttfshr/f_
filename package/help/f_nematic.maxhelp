@@ -209,7 +209,7 @@
             338.0,
             24.0,
             191.0,
-            150.0
+            170.0
           ],
           "viewvisibility": 1,
           "varname": "f_nematic"

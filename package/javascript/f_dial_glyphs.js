@@ -196,6 +196,18 @@ var GLYPHS = {
         var i; for (i = -1; i < 5; i++) clipRect((i + 0.5 + v * 0.5) * 7 - 1, 1, 2, 10);
         grey(0.45); seg(14, 0, 14, H, 1);
     },
+    // f_nematic, f_vf_ch
+    stir: function (v, n) { for (var i = 0; i < 8; i++) { var x = (i % 4) * 7 + 3.5, y = Math.floor(i / 4) * 6 + 3, a = n * Math.sin(i * 12.9) * 2.2; seg(x - 3 * Math.cos(a), y - 3 * Math.sin(a), x + 3 * Math.cos(a), y + 3 * Math.sin(a), 1.2); } },
+    defects_fewer: function (v, n) { var c = Math.round(6 - n * 4), i; for (i = 0; i < c; i++) dot((i + 0.5) * W / c, i % 2 ? 8.5 : 3.5, 1.6); },
+    swirl_calm: function (v, n) { curve(function (x) { return 6 + 4.5 * (1 - 0.8 * n) * Math.sin(x * (0.25 + n * 0.9)); }); },
+    grain_count: function (v, n) { var c = 2 + Math.round(n * 4), x, y, r = Math.min(3, 9 / c); for (x = 0; x < c * 2; x++) for (y = 0; y < 2; y++) dot((x + 0.5) * W / (c * 2), 3 + y * 6, r); },
+    speed_arrow: function (v, n) { var x = 4 + n * 20; seg(2, 6, x, 6, 1.6); seg(x, 6, x - 3, 3, 1.4); seg(x, 6, x - 3, 9, 1.4); },
+    blobs: function (v, n) { var c = Math.round(6 - n * 4), i; for (i = 0; i < c; i++) dot((i + 0.5) * W / c, 6, Math.min(5.5, 11 / c)); },
+    deposit: function (v, n) { ink(0.35); ring(14, 6, 5, 0.8); ink(); if (n > 0.02) dot(14, 6, 5 * n); },
+    threshold: function (v, n) { var x; for (x = 0; x < W; x++) { if (x / (W - 1) >= v) ink(); else grey(x / (W - 1) / 3); rect(x, 3, 1, 6); } grey(1); seg(v * (W - 1), 0, v * (W - 1), H, 1); },
+    pull_home: function (v, n) { grey(0.45); seg(14, 0, 14, H, 1); ink(0.25 + 0.75 * n); var l = 2 + n * 8; [[1, 1], [27, -1]].forEach(function (a) { var x = a[0] + a[1] * l; seg(a[0], 6, x, 6, 1.4); seg(x, 6, x - a[1] * 3, 3, 1.2); seg(x, 6, x - a[1] * 3, 9, 1.2); }); },
+    two_parts: function (v, n) { rect(0, 3, n * W, 6); grey(0.35); rect(n * W, 3, (1 - n) * W, 6); },
+    a_to_b: function (v, n) { grey(0.45); seg(2, 6, 26, 6, 1); seg(2, 2, 2, 10, 1); seg(26, 2, 26, 10, 1); ink(); dot(2 + n * 24, 6, 3); },
     shift: function (v, n) {
         for (var i = 0; i < 3; i++) { var y = 1 + (i * 4 + n * 4) % 12; seg(0, y, W, y); }
         ink(0.35); seg(0, 1, W, 1);

@@ -32,7 +32,7 @@ patcher = {
     "title":              "Cahn-Hilliard",
 
     "presentation_width":  190,
-    "presentation_height": 160,
+    "presentation_height": 199,
 
     "archetype": "processor",
 
@@ -180,10 +180,10 @@ def _line(src, so, dst, di):
 
 patcher["raw_boxes"] = [
     _box(1, "button", [90.0, 320.0, 24.0, 24.0], numinlets=1, numoutlets=1, outlettype=["bang"],
-         presentation=1, presentation_rect=[151.0, 104.0, 28.0, 28.0], varname="reset_button",
+         presentation=1, presentation_rect=[151.0, 126.0, 28.0, 28.0], varname="reset_button",
          hint="Reseed the pattern: mean mix = Fill, plus a little noise"),
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
-         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[140.0, 82.0, 50.0, 18.0],
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[140.0, 108.0, 50.0, 18.0],
          text="Reset", textjustification=1, varname="lbl_reset"),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
@@ -215,17 +215,24 @@ patcher["overrides"] = {
     "coarsen.label": {"presentation_rect": [29.5, 20.0, 50.0, 18.0]},
     "dt.ctl": {"presentation_rect": [4.0, 38.0, 27.0, 43.0]},
     "dt.label": {"presentation_rect": [-7.5, 20.0, 50.0, 18.0]},
-    "fill.ctl": {"presentation_rect": [4.0, 138.0, 34.0, 15.0]},
-    "fill.label": {"presentation_rect": [-7.5, 120.0, 50.0, 18.0]},
-    "iface.ctl": {"presentation_rect": [4.0, 100.0, 34.0, 15.0]},
-    "iface.label": {"presentation_rect": [-7.5, 82.0, 50.0, 18.0]},
+    "fill.ctl": {"presentation_rect": [4.0, 177.0, 34.0, 15.0]},
+    "fill.label": {"presentation_rect": [-7.5, 146.0, 50.0, 18.0]},
+    "iface.ctl": {"presentation_rect": [4.0, 126.0, 34.0, 15.0]},
+    "iface.label": {"presentation_rect": [-7.5, 95.0, 50.0, 18.0]},
     "inject.ctl": {"presentation_rect": [78.0, 38.0, 27.0, 43.0]},
     "inject.label": {"presentation_rect": [66.5, 20.0, 50.0, 18.0]},
-    "mix_pct.ctl": {"presentation_rect": [41.0, 138.0, 34.0, 15.0]},
-    "mix_pct.label": {"presentation_rect": [29.5, 120.0, 50.0, 18.0]},
-    "pull.ctl": {"presentation_rect": [78.0, 100.0, 34.0, 15.0]},
-    "pull.label": {"presentation_rect": [66.5, 82.0, 50.0, 18.0]},
-    "thresh.ctl": {"presentation_rect": [41.0, 100.0, 34.0, 15.0]},
-    "thresh.label": {"presentation_rect": [29.5, 82.0, 50.0, 18.0]},
+    "mix_pct.ctl": {"presentation_rect": [41.0, 177.0, 34.0, 15.0]},
+    "mix_pct.label": {"presentation_rect": [29.5, 146.0, 50.0, 18.0]},
+    "pull.ctl": {"presentation_rect": [78.0, 126.0, 34.0, 15.0]},
+    "pull.label": {"presentation_rect": [66.5, 95.0, 50.0, 18.0]},
+    "thresh.ctl": {"presentation_rect": [41.0, 126.0, 34.0, 15.0]},
+    "thresh.label": {"presentation_rect": [29.5, 95.0, 50.0, 18.0]},
 }
 # END overrides
+
+# Panel glyphs (2026-12-16, ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 81.0, "glyphs": [("dt", "speed_arrow", 3.5), ("coarsen", "blobs", 40.5), ("inject", "deposit", 77.5)]},
+    {"y": 113.0, "glyphs": [("iface", "soft_edge", 7.0), ("thresh", "threshold", 44.0), ("pull", "pull_home", 81.0)]},
+    {"y": 164.0, "glyphs": [("fill", "two_parts", 7.0), ("mix_pct", "a_to_b", 44.0)]},
+]
