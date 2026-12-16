@@ -30,6 +30,7 @@ NOT_APPLICABLE = {
     "f_modules": "module menu, no jit.gl.pix",
     "f_texrouter": "texture routing utility; routes drive routing logic, not pix Params",
     "f_lfo": "CPU LFO (js engine, jit.matrix to jit.gl.texture); no jit.gl.pix, so the pix-based harness does not apply; its texture outlet has its own bench, tests/modules/f_lfo/bench_lfo_module.py (f_lfo tasks.md T024)",
+    "f_pendulum_lfo": "CPU pendulum control source (js engine, jit.matrix to jit.gl.texture); no jit.gl.pix, so the pix-based harness does not apply; its outlets have their own bench, tests/modules/f_pendulum_lfo/bench_pendulum_lfo_module.py (f_pendulum_lfo tasks.md T024)",
     "f_util_matrix_2": "modulation-routing utility (draft); routes go to js",
     "f_util_profile": "CPU-side profiler; routes drive jit/js objects, not pix Params",
 }

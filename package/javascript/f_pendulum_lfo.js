@@ -7,6 +7,7 @@
 //   speed <steps/s>       0 to 200, default 100; one step is DT = 0.02 time units (g = l = m = 1)
 //   energy <0..1>         sets both start angles to acos(1 - 2 e) and restarts; echoes theta1 and theta2 (degrees) on outlet 3
 //   theta1, theta2 <deg>  start angles, -180 to 180 (any number is taken); restarts; echoes `energy` on outlet 3
+//                         (energy, theta1 and theta2 do nothing when the value repeats the current one: the echoes come back through the panel)
 //   restart               back to the start angles, speeds 0, step count 0, accumulator 0
 //   source <0..3>         which source the float outlet carries: 0 angle 1, 1 angle 2, 2 speed 1, 3 speed 2
 //   map <0|1>             angle sources: 0 is 0.5 + 0.5 sin(theta), 1 is the wrapped angle theta / 2 pi mod 1
@@ -91,9 +92,10 @@ function anything_(name, a) {
     case "enable": S.enable = num(a, 1) ? 1 : 0; if (!S.enable) last = null; outlet(2, "active", S.enable); break;
     case "bypass": S.enable = num(a, 0) ? 0 : 1; if (!S.enable) last = null; outlet(2, "active", S.enable); break;
     case "speed": S.speed = clamp(num(a, 100), 0, 200); break;
-    case "theta1": S.theta1 = num(a, S.theta1); restart(); echoEnergy(); break;
-    case "theta2": S.theta2 = num(a, S.theta2); restart(); echoEnergy(); break;
-    case "energy": var e = clamp(num(a, 0.8), 0, 1); S.theta1 = S.theta2 = Math.acos(1 - 2 * e) * DEG; restart(); echoAngles(); break;
+    // a message that repeats the current value is ignored (no restart, no echo): the panel feeds the echoes back into its controls, so this ends the loop
+    case "theta1": var v1 = Number(a[0]); if (Math.abs(v1 - S.theta1) < 1e-9) break; S.theta1 = v1; restart(); echoEnergy(); break;
+    case "theta2": var v2 = Number(a[0]); if (Math.abs(v2 - S.theta2) < 1e-9) break; S.theta2 = v2; restart(); echoEnergy(); break;
+    case "energy": var e = clamp(Number(a[0]), 0, 1); if (Math.abs(e - energyOf()) < 1e-6) break; S.theta1 = S.theta2 = Math.acos(1 - 2 * e) * DEG; restart(); echoAngles(); break;
     case "restart": restart(); break;
     case "source": var s = Math.round(num(a, -1)); if (s < 0 || s > 3) { post("f_pendulum_lfo: source must be 0 to 3\n"); break; } S.source = s; break;
     case "map": S.map = num(a, 0) ? 1 : 0; break;

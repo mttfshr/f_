@@ -89,11 +89,18 @@ near(s[0], 1, 1e-12, "bipolar: +1"); near(s[1], -1, 1e-12, "bipolar: -1"); near(
 var rg = c.last(2, "range"); assert.deepStrictEqual([rg[1], rg[2]], [-1, 1], "range -1 1 when bipolar"); c.msg("bipolar", 0); rg = c.last(2, "range"); assert.deepStrictEqual([rg[1], rg[2]], [0, 1], "range 0 1 otherwise");
 
 // ---- T015 restart, theta, energy ----
-c = load(); var echo = c.o[3].length; c.msg("energy", 0.8);
+c = load(); c.msg("energy", 0.3); c.msg("energy", 0.8);
 var th = Math.acos(-0.6) * DEG; near(c.last(3, "theta1")[1], th, 1e-9, "energy 0.8 echoes theta1 = acos(-0.6)"); near(c.last(3, "theta2")[1], th, 1e-9, "and theta2");
 c.msg("energy", 0); near(c.last(3, "theta1")[1], 0, 1e-9, "energy 0 is 0 degrees"); c.msg("energy", 1); near(c.last(3, "theta1")[1], 180, 1e-9, "energy 1 is 180 degrees");
 c.msg("theta1", 90); c.msg("theta2", 0); near(c.last(3, "energy")[1], (3 - 0 - 1) / 6, 1e-12, "energy read back after theta messages: (3 - 2 cos th1 - cos th2) / 6");
 c.msg("energy", 0.4); c.msg("theta1", 126.8698976); near(c.last(3, "energy")[1], (3 - 2 * Math.cos(126.8698976 / DEG) - Math.cos(Math.acos(1 - 0.8))) / 6, 1e-9, "the readback uses the current theta2");
+// a repeated value is ignored, so the panel's echo loop ends: energy -> echo thetas -> the same thetas back; theta1 -> echo energy -> the same energy back
+c = load(); c.msg("speed", 50); c.tick(); c.steps(7); var ne = c.o[3].length;
+c.msg("theta1", c.last(3, "theta1") ? c.last(3, "theta1")[1] : 126.86989764584402); assert.strictEqual(c.dump().n, 7, "a theta1 that repeats the current value does not restart");
+c.msg("energy", 0.8); assert.strictEqual(c.dump().n, 7, "an energy equal to the current one does not restart"); assert.strictEqual(c.o[3].length, ne, "and sends no echo");
+c.msg("theta1", 100); c.steps(3); var ee = c.last(3, "energy")[1]; c.msg("energy", ee); assert.strictEqual(c.dump().n, 3, "the energy echoed after a theta change, sent back, does not restart or reset the angles");
+near(c.dump().t1, 100 / DEG, 0.01, "theta1 still near 100 degrees after the echo came back (three steps of motion)"); near(c.dump().t2, Math.acos(-0.6), 0.01, "theta2 untouched (three steps of motion)");
+c.msg("energy", 0.5); assert.strictEqual(c.dump().n, 0, "a different energy restarts"); near(c.dump().t2, Math.acos(0), 1e-12, "and sets both arms");
 c = load(); c.msg("speed", 50); c.tick(); c.steps(200); var runA = c.o[0].map(function (x) { return x[0]; }).slice(); assert.strictEqual(c.dump().n, 200);
 c.msg("restart"); var dr = c.dump(); assert(dr.n === 0 && dr.w1 === 0 && dr.w2 === 0, "restart zeroes the step count and the speeds"); near(dr.t1, Math.acos(-0.6), 1e-12, "and returns to the start angles");
 c.o[0].length = 0; c.tick(); c.steps(200); var runB = c.o[0].map(function (x) { return x[0]; });
@@ -114,7 +121,7 @@ c.msg("speed", 50); assert.strictEqual(c.dump().n >= 0, true);
 
 // ---- T017 twin by two engines ----
 function twinRun(maxSteps) {
-  var a = load(), b = load(); [a, b].forEach(function (e) { e.msg("speed", 50); e.msg("energy", 0.8); }); b.msg("theta1", b.last(3, "theta1")[1] + 1e-6); a.tick(); b.tick();
+  var a = load(), b = load(); [a, b].forEach(function (e) { e.msg("speed", 50); }); b.msg("theta1", Math.acos(-0.6) * DEG + 1e-6);          // the default start is energy 0.8 a.tick(); b.tick();
   var t3 = null, t01 = null, first = 0, i, da, db, df;
   for (i = 1; i <= maxSteps; i++) {
     a.tick(20); b.tick(20); da = a.dump(); db = b.dump(); df = Math.max(Math.abs(da.t1 - db.t1), Math.abs(da.t2 - db.t2));

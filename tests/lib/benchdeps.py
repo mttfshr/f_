@@ -116,6 +116,7 @@ DATA = {
     "bench_wavetable": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
     "bench_wavetable_cost": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
     "bench_lfo_module": _MODULE_BENCH + ["package/patchers/f_lfo.maxpat"],
+    "bench_pendulum_lfo_module": _MODULE_BENCH + ["package/patchers/f_pendulum_lfo.maxpat", "package/javascript/f_pendulum_lfo.js"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
     "bench_nematic_module": _MODULE_BENCH + ["package/patchers/f_nematic.maxpat", "src/f_nematic/codebox_*.gen"],
     "bench_nematic_cost": _MACHINERY + ["src/f_nematic/codebox_*.gen"],

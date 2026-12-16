@@ -59,7 +59,7 @@ The engine sends `state <th1> <th2> <A> <B> <C> <D>` each tick (post-window valu
 
 ### ADR-6: the `energy` control
 
-`energy` (0 to 1) sets both start angles to `acos(1 - 2 energy)` and restarts; `theta1` or `theta2` set the angles directly and restart. The engine tracks which was set last only to report the others: after a `theta` message it recomputes `energy = (3 - 2 cos th1 - cos th2) / 6` and sends it back to the panel (so a dial that was dragged does not disagree with the angles). A feedback loop is avoided because the readback goes through a `set` to the dial, not through the `prepend` that sends to the engine (the `f_lfo` pattern: pattr output also goes `prepend set` back into the control). The mapping is derived from V = -2 cos th1 - cos th2 and checked in Phase 0 (T004).
+`energy` (0 to 1) sets both start angles to `acos(1 - 2 energy)` and restarts; `theta1` or `theta2` set the angles directly and restart. The engine tracks which was set last only to report the others: after a `theta` message it recomputes `energy = (3 - 2 cos th1 - cos th2) / 6` and sends it back to the panel (so a dial that was dragged does not disagree with the angles). **Revised 2026-12-15 (T020):** the first version avoided a loop by echoing through a silent `set`, but then the controls' pattrs kept stale values, so a recalled preset could overwrite the angles with an old energy. Now the echoes go into the controls non-silently, and the engine ignores a `theta1`, `theta2` or `energy` message that repeats the current value (energy within 1e-6), which ends the loop. The mapping is derived from V = -2 cos th1 - cos th2 and checked in Phase 0 (T004).
 
 ### ADR-7: build route and bench
 

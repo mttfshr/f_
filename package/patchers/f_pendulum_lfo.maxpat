@@ -1,0 +1,2489 @@
+{
+	"patcher": {
+		"fileversion": 1,
+		"appversion": {
+			"major": 9,
+			"minor": 1,
+			"revision": 4,
+			"architecture": "x64",
+			"modernui": 1
+		},
+		"classnamespace": "box",
+		"rect": [
+			100.0,
+			100.0,
+			1100.0,
+			560.0
+		],
+		"openinpresentation": 1,
+		"boxes": [
+			{
+				"box": {
+					"id": "bg",
+					"maxclass": "panel",
+					"angle": 270.0,
+					"background": 1,
+					"bgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						1.0
+					],
+					"border": 1,
+					"bordercolor": [
+						0.0,
+						0.03529411765,
+						0.2274509804,
+						1.0
+					],
+					"mode": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						20,
+						214,
+						146
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0,
+						0,
+						214,
+						146
+					],
+					"proportion": 0.5
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19f",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.28,
+						0.28,
+						0.28,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Takes: no vecfield or tensor",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						255.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						5.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19g",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.28,
+						0.28,
+						0.28,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Outputs: no vecfield or tensor",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						262.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						4.0,
+						12.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
+				}
+			},
+			{
+				"box": {
+					"id": "title",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						20,
+						70,
+						21
+					],
+					"text": "Pendulum",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 12.0,
+					"presentation": 1,
+					"presentation_rect": [
+						10.5,
+						0.0,
+						70.0,
+						21.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_source",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						600,
+						60,
+						70,
+						20
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						84,
+						2,
+						70,
+						15
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Angle 1",
+								"Angle 2",
+								"Speed 1",
+								"Speed 2"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "source",
+							"parameter_mmax": 3.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "source",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "source"
+				}
+			},
+			{
+				"box": {
+					"id": "c_bypass",
+					"maxclass": "jsui",
+					"filename": "bypass_toggle.js",
+					"hint": "Bypass",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"presentation": 1,
+					"patching_rect": [
+						192.0,
+						5.0,
+						18.0,
+						12.0
+					],
+					"presentation_rect": [
+						192.0,
+						5.0,
+						18.0,
+						12.0
+					],
+					"valuepopuplabel": 1,
+					"varname": "bypass"
+				}
+			},
+			{
+				"box": {
+					"id": "c_speed",
+					"maxclass": "live.dial",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						600,
+						120,
+						50,
+						60
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8,
+						38,
+						46,
+						46
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								100.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "speed",
+							"parameter_mmax": 200.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "speed",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"varname": "speed"
+				}
+			},
+			{
+				"box": {
+					"id": "l_speed",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						100,
+						40,
+						16
+					],
+					"text": "Speed",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						8,
+						21.0,
+						46,
+						16.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_energy",
+					"maxclass": "live.dial",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						660,
+						120,
+						50,
+						60
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						58,
+						38,
+						46,
+						46
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.8
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "energy",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "energy",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"varname": "energy"
+				}
+			},
+			{
+				"box": {
+					"id": "l_energy",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						660,
+						100,
+						40,
+						16
+					],
+					"text": "Energy",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						58,
+						21.0,
+						46,
+						16.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_depth",
+					"maxclass": "live.dial",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						720,
+						120,
+						50,
+						60
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						38,
+						46,
+						46
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "depth",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "depth",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"varname": "depth"
+				}
+			},
+			{
+				"box": {
+					"id": "l_depth",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						720,
+						100,
+						40,
+						16
+					],
+					"text": "Depth",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						21.0,
+						46,
+						16.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_offset",
+					"maxclass": "live.dial",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						780,
+						120,
+						50,
+						60
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						158,
+						38,
+						46,
+						46
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.5
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "offset",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "offset",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"varname": "offset"
+				}
+			},
+			{
+				"box": {
+					"id": "l_offset",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						780,
+						100,
+						40,
+						16
+					],
+					"text": "Offset",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"textjustification": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						158,
+						21.0,
+						46,
+						16.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "l_theta1",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						600,
+						190,
+						40,
+						16
+					],
+					"text": "Theta 1",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8,
+						88,
+						44,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_theta1",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						600,
+						210,
+						50,
+						22
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8,
+						102,
+						44,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								126.86989764584402
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "theta1",
+							"parameter_mmax": 180.0,
+							"parameter_mmin": -180.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "theta1",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "theta1"
+				}
+			},
+			{
+				"box": {
+					"id": "l_theta2",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						660,
+						190,
+						40,
+						16
+					],
+					"text": "Theta 2",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						58,
+						88,
+						44,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_theta2",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						660,
+						210,
+						50,
+						22
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						58,
+						102,
+						44,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								126.86989764584402
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "theta2",
+							"parameter_mmax": 180.0,
+							"parameter_mmin": -180.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "theta2",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "theta2"
+				}
+			},
+			{
+				"box": {
+					"id": "l_map",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						720,
+						190,
+						50,
+						16
+					],
+					"text": "Angle map",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						88,
+						50,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_map",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						720,
+						210,
+						60,
+						20
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						108,
+						102,
+						44,
+						16
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Sin",
+								"Wrapped"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "map",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "map",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "map"
+				}
+			},
+			{
+				"box": {
+					"id": "l_bipolar",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						800,
+						190,
+						40,
+						16
+					],
+					"text": "Output",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"textcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						158,
+						88,
+						40,
+						14
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "c_bipolar",
+					"maxclass": "live.text",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						800,
+						210,
+						40,
+						20
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						158,
+						102,
+						40,
+						16
+					],
+					"text": "Uni",
+					"texton": "Bi",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Uni",
+								"Bi"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "bipolar",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "bipolar",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "bipolar"
+				}
+			},
+			{
+				"box": {
+					"id": "restart",
+					"maxclass": "textbutton",
+					"text": "restart",
+					"mode": 0,
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"int"
+					],
+					"patching_rect": [
+						860,
+						270,
+						50,
+						22
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						8,
+						124,
+						48,
+						16
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0,
+					"hint": "restart from the start angles"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_speed",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						20,
+						430,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_speed"
+				}
+			},
+			{
+				"box": {
+					"id": "p_speed",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						460,
+						90,
+						22
+					],
+					"text": "prepend speed"
+				}
+			},
+			{
+				"box": {
+					"id": "s_speed",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						120,
+						460,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_energy",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						210,
+						430,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_energy"
+				}
+			},
+			{
+				"box": {
+					"id": "p_energy",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						210,
+						460,
+						90,
+						22
+					],
+					"text": "prepend energy"
+				}
+			},
+			{
+				"box": {
+					"id": "s_energy",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						310,
+						460,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_theta1",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						400,
+						430,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_theta1"
+				}
+			},
+			{
+				"box": {
+					"id": "p_theta1",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						400,
+						460,
+						90,
+						22
+					],
+					"text": "prepend theta1"
+				}
+			},
+			{
+				"box": {
+					"id": "s_theta1",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						500,
+						460,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_theta2",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						590,
+						430,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_theta2"
+				}
+			},
+			{
+				"box": {
+					"id": "p_theta2",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						590,
+						460,
+						90,
+						22
+					],
+					"text": "prepend theta2"
+				}
+			},
+			{
+				"box": {
+					"id": "s_theta2",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						690,
+						460,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_source",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						780,
+						430,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_source"
+				}
+			},
+			{
+				"box": {
+					"id": "p_source",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						780,
+						460,
+						90,
+						22
+					],
+					"text": "prepend source"
+				}
+			},
+			{
+				"box": {
+					"id": "s_source",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						880,
+						460,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_map",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						20,
+						520,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_map"
+				}
+			},
+			{
+				"box": {
+					"id": "p_map",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						550,
+						90,
+						22
+					],
+					"text": "prepend map"
+				}
+			},
+			{
+				"box": {
+					"id": "s_map",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						120,
+						550,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_depth",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						210,
+						520,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_depth"
+				}
+			},
+			{
+				"box": {
+					"id": "p_depth",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						210,
+						550,
+						90,
+						22
+					],
+					"text": "prepend depth"
+				}
+			},
+			{
+				"box": {
+					"id": "s_depth",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						310,
+						550,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_offset",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						400,
+						520,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_offset"
+				}
+			},
+			{
+				"box": {
+					"id": "p_offset",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						400,
+						550,
+						90,
+						22
+					],
+					"text": "prepend offset"
+				}
+			},
+			{
+				"box": {
+					"id": "s_offset",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						500,
+						550,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "pt_bipolar",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						590,
+						520,
+						150,
+						22
+					],
+					"text": "pattr f_pendulum_lfo_bipolar"
+				}
+			},
+			{
+				"box": {
+					"id": "p_bipolar",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						590,
+						550,
+						90,
+						22
+					],
+					"text": "prepend bipolar"
+				}
+			},
+			{
+				"box": {
+					"id": "s_bipolar",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						690,
+						550,
+						70,
+						22
+					],
+					"text": "prepend set"
+				}
+			},
+			{
+				"box": {
+					"id": "p_bypass",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						420,
+						90,
+						22
+					],
+					"text": "prepend bypass"
+				}
+			},
+			{
+				"box": {
+					"id": "autop",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						140,
+						420,
+						60,
+						22
+					],
+					"text": "autopattr",
+					"varname": "f_pendulum_lfo_autopattr"
+				}
+			},
+			{
+				"box": {
+					"id": "in0",
+					"maxclass": "inlet",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						20,
+						30,
+						30
+					],
+					"comment": "control messages"
+				}
+			},
+			{
+				"box": {
+					"id": "js",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						20,
+						70,
+						150,
+						22
+					],
+					"text": "js f_pendulum_lfo.js",
+					"varname": "eng"
+				}
+			},
+			{
+				"box": {
+					"id": "draw",
+					"maxclass": "newobj",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						200,
+						20,
+						60,
+						22
+					],
+					"text": "r draw"
+				}
+			},
+			{
+				"box": {
+					"id": "tick",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						200,
+						50,
+						40,
+						22
+					],
+					"text": "tick",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
+					"id": "restm",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						400,
+						60,
+						22
+					],
+					"text": "restart",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
+					"id": "ld",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"patching_rect": [
+						270,
+						20,
+						60,
+						22
+					],
+					"text": "loadbang"
+				}
+			},
+			{
+				"box": {
+					"id": "dly",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"patching_rect": [
+						340,
+						20,
+						60,
+						22
+					],
+					"text": "delay 300"
+				}
+			},
+			{
+				"box": {
+					"id": "refm",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						410,
+						20,
+						60,
+						22
+					],
+					"text": "refresh",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.0
+				}
+			},
+			{
+				"box": {
+					"id": "cellp",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						130,
+						160,
+						22
+					],
+					"text": "prepend setcell 0 0 val"
+				}
+			},
+			{
+				"box": {
+					"id": "mx",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_matrix",
+						""
+					],
+					"patching_rect": [
+						20,
+						195,
+						150,
+						22
+					],
+					"text": "jit.matrix 4 float32 1 1"
+				}
+			},
+			{
+				"box": {
+					"id": "tex",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"jit_gl_texture",
+						""
+					],
+					"patching_rect": [
+						20,
+						230,
+						330,
+						22
+					],
+					"text": "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest"
+				}
+			},
+			{
+				"box": {
+					"id": "tr",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"float"
+					],
+					"patching_rect": [
+						200,
+						130,
+						50,
+						22
+					],
+					"text": "t b f"
+				}
+			},
+			{
+				"box": {
+					"id": "out0",
+					"maxclass": "outlet",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						20,
+						270,
+						30,
+						30
+					],
+					"comment": "texture (1x1 float32: angle 1, angle 2, speed 1, speed 2 in R G B A)"
+				}
+			},
+			{
+				"box": {
+					"id": "out1",
+					"maxclass": "outlet",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						100,
+						270,
+						30,
+						30
+					],
+					"comment": "float (the source menu's choice)"
+				}
+			},
+			{
+				"box": {
+					"id": "rt",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 4,
+					"outlettype": [
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						300,
+						70,
+						170,
+						22
+					],
+					"text": "route theta1 theta2 energy"
+				}
+			}
+		],
+		"lines": [
+			{
+				"patchline": {
+					"source": [
+						"c_speed",
+						0
+					],
+					"destination": [
+						"pt_speed",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_speed",
+						0
+					],
+					"destination": [
+						"p_speed",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_speed",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_speed",
+						0
+					],
+					"destination": [
+						"s_speed",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_speed",
+						0
+					],
+					"destination": [
+						"c_speed",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_energy",
+						0
+					],
+					"destination": [
+						"pt_energy",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_energy",
+						0
+					],
+					"destination": [
+						"p_energy",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_energy",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_energy",
+						0
+					],
+					"destination": [
+						"s_energy",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_energy",
+						0
+					],
+					"destination": [
+						"c_energy",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_theta1",
+						0
+					],
+					"destination": [
+						"pt_theta1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_theta1",
+						0
+					],
+					"destination": [
+						"p_theta1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_theta1",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_theta1",
+						0
+					],
+					"destination": [
+						"s_theta1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_theta1",
+						0
+					],
+					"destination": [
+						"c_theta1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_theta2",
+						0
+					],
+					"destination": [
+						"pt_theta2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_theta2",
+						0
+					],
+					"destination": [
+						"p_theta2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_theta2",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_theta2",
+						0
+					],
+					"destination": [
+						"s_theta2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_theta2",
+						0
+					],
+					"destination": [
+						"c_theta2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_source",
+						0
+					],
+					"destination": [
+						"pt_source",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_source",
+						0
+					],
+					"destination": [
+						"p_source",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_source",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_source",
+						0
+					],
+					"destination": [
+						"s_source",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_source",
+						0
+					],
+					"destination": [
+						"c_source",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_map",
+						0
+					],
+					"destination": [
+						"pt_map",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_map",
+						0
+					],
+					"destination": [
+						"p_map",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_map",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_map",
+						0
+					],
+					"destination": [
+						"s_map",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_map",
+						0
+					],
+					"destination": [
+						"c_map",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_depth",
+						0
+					],
+					"destination": [
+						"pt_depth",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_depth",
+						0
+					],
+					"destination": [
+						"p_depth",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_depth",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_depth",
+						0
+					],
+					"destination": [
+						"s_depth",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_depth",
+						0
+					],
+					"destination": [
+						"c_depth",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_offset",
+						0
+					],
+					"destination": [
+						"pt_offset",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_offset",
+						0
+					],
+					"destination": [
+						"p_offset",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_offset",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_offset",
+						0
+					],
+					"destination": [
+						"s_offset",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_offset",
+						0
+					],
+					"destination": [
+						"c_offset",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_bipolar",
+						0
+					],
+					"destination": [
+						"pt_bipolar",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_bipolar",
+						0
+					],
+					"destination": [
+						"p_bipolar",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_bipolar",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"pt_bipolar",
+						0
+					],
+					"destination": [
+						"s_bipolar",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"s_bipolar",
+						0
+					],
+					"destination": [
+						"c_bipolar",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"c_bypass",
+						0
+					],
+					"destination": [
+						"p_bypass",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"p_bypass",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"in0",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"draw",
+						0
+					],
+					"destination": [
+						"tick",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"tick",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"restart",
+						0
+					],
+					"destination": [
+						"restm",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"restm",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"ld",
+						0
+					],
+					"destination": [
+						"dly",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"dly",
+						0
+					],
+					"destination": [
+						"refm",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"refm",
+						0
+					],
+					"destination": [
+						"js",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"js",
+						1
+					],
+					"destination": [
+						"cellp",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"cellp",
+						0
+					],
+					"destination": [
+						"mx",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"mx",
+						0
+					],
+					"destination": [
+						"tex",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"js",
+						0
+					],
+					"destination": [
+						"tr",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"tr",
+						0
+					],
+					"destination": [
+						"mx",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"tex",
+						0
+					],
+					"destination": [
+						"out0",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"tr",
+						1
+					],
+					"destination": [
+						"out1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"js",
+						3
+					],
+					"destination": [
+						"rt",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rt",
+						0
+					],
+					"destination": [
+						"c_theta1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rt",
+						1
+					],
+					"destination": [
+						"c_theta2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"rt",
+						2
+					],
+					"destination": [
+						"c_energy",
+						0
+					]
+				}
+			}
+		],
+		"autosave": 0
+	}
+}

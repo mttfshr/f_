@@ -56,7 +56,7 @@ two modules agree.
 
 `restart` returns the pendulum to its start angles and zeroes the step count. Two runs from the
 same start with the same number of steps give the same values. Changing `theta1`, `theta2` or
-`energy` restarts. Both speeds start at 0.
+`energy` to a different value restarts (a message that repeats the current value is ignored, so the panel's echoes can come back without a loop; plan ADR-6). Both speeds start at 0.
 
 `energy` is 0 to 1: the share of the pendulum's potential-energy range (from hanging at rest, 0, to
 balanced straight up, 1). Setting it puts both arms at the same angle, `theta = acos(1 - 2 energy)`
