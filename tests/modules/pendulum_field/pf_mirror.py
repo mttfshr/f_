@@ -181,15 +181,11 @@ def seed(w, h, spread, dtype=F32):
 
 
 def seed_from_picture(pic_rg, spread, dtype=F32):
-    """Phase 5 (US4): theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1), omega = 0, where the picture's alpha is above 0;
-    a texel with alpha 0 (an unconnected inlet is all zero) takes the gradient seed. pic is (h, w, 4) at the grid size."""
+    """Phase 5 (US4): theta1 = pi spread (2R - 1), theta2 = pi spread (2G - 1), omega = 0. pic is (h, w, >= 2) at the grid size.
+    The pass codebox uses it only while the connected flag src_img is 1; this function is the seed given a picture."""
     p = np.asarray(pic_rg, F64)
-    h, w = p.shape[:2]
-    g = seed(w, h, spread, F64)
-    use = p[..., 3] > 0 if p.shape[-1] > 3 else np.ones((h, w), bool)
-    z = np.zeros((h, w))
-    return tuple(a.astype(dtype).copy() for a in (np.where(use, PI * spread * (2 * p[..., 0] - 1), g[0]),
-                                                  np.where(use, PI * spread * (2 * p[..., 1] - 1), g[1]), z, z))
+    z = np.zeros(p.shape[:2])
+    return tuple(a.astype(dtype).copy() for a in (PI * spread * (2 * p[..., 0] - 1), PI * spread * (2 * p[..., 1] - 1), z, z))
 
 
 def pass_stage(prev, reseed, spread, w, h, picture=None):

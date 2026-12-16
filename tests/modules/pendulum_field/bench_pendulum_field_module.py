@@ -19,20 +19,21 @@ import sys
 import numpy as np
 
 import modulebench as mb
+sys.path.insert(0, str(_paths.REPO / "tests" / "modules" / "caustic"))
+import caustic_runner as cr
 from harness import check, note, run
 
 
-def zeros(n=64):
-    return np.zeros((n, n, 4), np.float32)
-
-
-def frame(warmup, n=64, outlet=1, picture=None):
-    """The module bench feeds a neutral gray (alpha 0.5) into every inlet it is not given, which would read as a connected
-    angles picture (found 2026-12-16), so inlets 1 and 2 get zeros, the stand-in for unconnected, unless `picture` is set."""
-    other = [zeros(n), zeros(n) if picture is None else picture]
-    r, plan, info = mb.run_module("f_pendulum_field", n=n, warmup=warmup, settle=6, other_inputs=other)
+def frame(warmup, n=64, outlet=1, picture=None, settings=None):
+    """One run of the shipped patcher. `modulebench.run_module` feeds a neutral gray into every inlet it is not given, so
+    inlets 1 and 2 would read as connected (the angles picture then seeds every texel at rest, found 2026-12-16). This uses
+    caustic_runner.run, which leaves an inlet without an array UNCONNECTED, so the default run is the real nothing-connected
+    module; with `picture` inlet 1 (torque) gets gray and inlet 2 the picture."""
+    cr.ensure_bench()                       # caustic_runner.run does not open the module bench itself
+    inputs = [mb.test_input(n)] + ([] if picture is None else [mb.neutral(n), picture])
+    r, out = cr.run(inputs, [], "f_pendulum_field.maxpat", n_out=2, n_in=len(inputs), warmup=warmup, settle=6, settings=settings)
     assert r["status"] != "stalled", r["errors"][-3:]
-    arrs = (r.get("arrays") or {}).get("base", {})
+    arrs = out.get("base", {})
     assert outlet in arrs, f"no frame on outlet {outlet - 1} (status {r['status']}, errors {r['errors'][-3:]})"
     return arrs[outlet].astype(np.float64)
 
@@ -73,13 +74,23 @@ def test_angles_picture_inlet():
     """Phase 6 sibling, US4: a picture on inlet 2 changes the opening; zeros (nothing connected) keep the gradient."""
     rng = np.random.default_rng(4)
     pic = rng.uniform(0, 1, (64, 64, 4)).astype(np.float32)
-    pic[..., 3] = 1.0
     a = frame(8)
     b = frame(8, picture=pic)
     d = float(np.abs(a - b)[..., :3].mean())
     note("mean |difference| at frame 8, nothing connected against a noise picture", d)
     check("a connected picture changes the opening (mean difference > 0.02)", float(d < 0.02), 0.0)
     check("nothing connected: the frame varies across the picture (std > 0.05)", float(a[..., :3].std() < 0.05), 0.0)
+
+
+def test_flip_time_view_shows_flips():
+    """Reported 2026-12-16 (Matt): the Flip time view looked black. With nothing connected, view 2 at speed 960 must show
+    flipped texels (the mirror has 62% flipped by 60 time units at spread 1) and Angle must not be uniform."""
+    a = frame(240, settings=["view 2", "speed 960"])
+    lit = float((a[..., :3].max(-1) > 0.05).mean())
+    note("flip time view: fraction of pixels not black after about 3 s at speed 960", lit)
+    check("flip time view shows flipped texels (> 5% not black)", float(lit < 0.05), 0.0)
+    ang = frame(30)
+    check("angle view, nothing connected, varies across the frame (std > 0.05)", float(ang[..., :3].std() < 0.05), 0.0)
 
 
 if __name__ == "__main__":

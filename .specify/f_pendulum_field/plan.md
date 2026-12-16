@@ -88,7 +88,7 @@ For equal m and l and g = 1, with δ = θ1 − θ2, the Lagrangian L = T − V h
 hold -> pass -> s01 -> s02 -> ... -> s16 -> wr -> hold            (state loop, once per frame)
                                     s16 -> fa  (in 1 = s16, in 2 = holdA) -> holdA -> fa   (aux loop; Phase 2)
 wr, fa -> enc (render size) -> outlet 0
-[Phase 5] picture inlet -> pass (in 3), direct, no vs_inState (built 2026-12-16; alpha > 0 means connected)
+[Phase 5] picture inlet -> vs_inState -> pass (in 3) ; flag -> param src_img -> pass (built 2026-12-16)
 [Phase 6] wr -> encs (render size) -> outlet 1
 ```
 
