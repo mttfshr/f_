@@ -127,6 +127,34 @@ From the mockup session of 2026-12-16 (`scratch/mockups/param_visuals*.html`, lo
 
 **Open:** which controls are ridden in the other modules. That is Matt's call.
 
+## Panel rollout order (2026-12-16)
+
+One module at a time. For each: Matt names the controls ridden in performance, then mockup if the grouping changes, build, live check, commit. Order proposed by Claude from Matt's mockup comments first, then how many controls need decoding; Matt may reorder. Mockups: `scratch/mockups/` (local only; pages 4 and 5).
+
+**Step 0, before the second module:** move the glyph-strip code out of `src/f_engrave/definition.py` into the builder (a definition lists control, glyph and position), and check `f_engrave` still reproduces.
+
+| # | Module | Note |
+|---|---|---|
+| 1 | `f_weave` | Matt: a great case for icons near the dials |
+| 2 | `f_wave_field` | Matt: really needs a visual. Glyphs were animated in the mockup; `f_dial_glyphs.js` does not animate yet, and the cost is not measured |
+| 3 | `f_nematic` | What Active and Friction mean as you sweep; hover tips |
+| 4 | `f_cgl` | Relabel `c1` to Swirl and `eps` to Calm, plus tooltips; no glyphs |
+| 5 | `f_vf_erode` | |
+| 6 | `f_vf_ch` | |
+| 7 | `f_masonry` | Its patcher does not reproduce from `definition.py` (listed in `tests/build/drift_baseline.json`), so reconcile that first, or a rebuild loses the hand work. Has a second panel page: strips must hide with their page (not tried) |
+| 8 | `f_particles` | |
+| 9 | `f_tf_hatch` | |
+| 10 | `f_vf_lk` | Mask Lo and Mask Hi need glyphs that differ |
+| 11 | `f_vf_fluid`, `f_vf_advect` | Some advect controls have no hover text; check meanings |
+| 12 | `f_lens` | Second panel page, as `f_masonry` |
+| 13 | `f_quasi`, `f_pendulum_field`, `f_wc` | |
+
+**Later, only a few glyphs each:** `f_halftone`, `f_vf_seeds` (no hover text), `f_vf_vortex`, `f_vf_prism`, `f_vf_repulse`, `f_vf_fieldmap`, `f_vf_glow`, `f_vf_streak`, `f_vf_potential`, `f_vf_vorticity`, `f_tf_tensormap`, `f_tf_smooth`, `f_tf_sharpen`, `f_tf_aniso_blur`, `f_tf_glyph`, `f_caustic`, `f_wavetable`, `f_droste`, `f_mobius`.
+
+**Not doing:** `f_ks`, `f_grain` (labels are enough), `f_singularities`. `f_stipple` first needs a look at whether it has more params than it needs.
+
+**Larger drawings, a separate track** (mockup pages 1 and 2, collapsible): `f_dynamics`, `f_vf_vortex`, `f_stereo`, `f_vf_lbm`, `f_blend`, `f_vf_stamp` and others Matt has not ruled on. Resizing a panel from inside is untested.
+
 ## Constraints any concept has to live inside
 
 - Generated modules lose hand-tweaks on regeneration; hand layout belongs in `overrides` (`build/capture.py` can write
