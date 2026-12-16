@@ -11,12 +11,12 @@
 # This file is the seed vocabulary: rename, merge or delete tags freely; the dashboard only reads it.
 
 [tags.print-styles]
-names = ["f_halftone", "f_separate", "f_engrave", "f_vf_erode", "f_paper", "f_misregister", "f_print_styles"]
+names = ["f_halftone", "f_separate", "f_engrave", "f_vf_erode", "f_paper", "f_misregister", "f_print_styles", "ising_halftone", "sketchy_uncertainty_perturbation"]
 gates = ["G-print-prelim", "G-linear-light", "G-ink-direction"]
 words = ["print style", "print-style"]
 
 [tags.pattern-generators]
-names = ["f_ks", "f_cgl", "f_nematic", "f_gs", "f_swift", "f_excitable", "f_turing", "f_perona", "f_wc", "f_chladni", "f_wave_field", "f_cymascope", "f_wavetable", "f_quasi"]
+names = ["f_ks", "f_cgl", "f_nematic", "f_gs", "f_swift", "f_excitable", "f_turing", "f_perona", "f_wc", "f_chladni", "f_wave_field", "f_cymascope", "f_wavetable", "f_quasi", "f_bitfield", "bytebeat_video"]
 gates = ["P-pattern-gen", "W-cgl-cost", "P-wavetable-*", "P-quasi-nwaves"]
 words = ["pattern generator"]
 
@@ -26,7 +26,7 @@ gates = ["G-ui-density", "G-m4l", "G-menu"]
 words = ["panel layout", "max for live", "m4l"]
 
 [tags.audio]
-names = ["f_a_*", "f_util_audio_spectra", "audio_inspired_visual"]
+names = ["f_a_*", "f_util_audio_spectra", "audio_inspired_visual", "f_chladni_audio", "dspless_control_modules"]
 gates = ["G-audio", "P-chladni-audio", "P-pm"]
 words = ["audio module"]
 
@@ -35,11 +35,11 @@ names = ["cross_synthesis", "f_midside", "f_vocoder", "f_convolve", "f_phasemag"
 gates = ["G-cross-synth"]
 
 [tags.tensor]
-names = ["f_tf_*", "f_tensorfield", "f_tf_backlog", "f_tf_research"]
+names = ["f_tf_*", "f_tensorfield", "f_tf_backlog", "f_tf_research", "shared_tensor_vecfield_operators"]
 gates = ["G-tensor-t3", "P-tensor-vecfield-ops"]
 
 [tags.vecfield]
-names = ["f_vf_*", "f_vecfield", "vector_field_math_concepts", "vecfield_aware_uv_warps"]
+names = ["f_vf_*", "f_vecfield", "vector_field_math_concepts", "vecfield_aware_uv_warps", "vorticity_confinement"]
 gates = ["P-uv-vecfield", "P-confinement", "P-optflow"]
 
 [tags.release-packaging]
@@ -47,11 +47,11 @@ names = ["packaging"]
 gates = ["G-packaging"]
 
 [tags.build-and-tests]
-names = ["build_cleanup", "build_layout", "maintenance", "test_bench", "preflight", "helpfiles", "demos"]
+names = ["build_cleanup", "build_layout", "maintenance", "test_bench", "preflight", "helpfiles", "demos", "reference_provenance_pilot", "module_taxonomy_standardization", "build_patcher_schema_gaps", "dry_wet_gain_and_novel_field_outlet", "f_helpfile_content_audit_2026-10-13", "type_dots"]
 gates = ["G-drift", "G-bypass-native", "G-edge-wrap", "P-mirrors", "P-bypass-guard", "G-preflight-*"]
 
 [tags.max-objects-research]
-names = ["xray_package_candidates", "gpu_gems_research", "genexpr_interpreter", "vsynth_gaps"]
+names = ["xray_package_candidates", "gpu_gems_research", "genexpr_interpreter", "vsynth_gaps", "touchdesigner_gap_survey", "web_shim_candidates", "jit_vision", "genjit_abstraction_library", "incremental_gaussian_taps", "webgpgpu_small_maybes", "slab_chain_architecture", "f_wc_from_webgpgpu"]
 gates = ["P-web-shim"]
 words = ["jit.fx"]
 
@@ -63,5 +63,61 @@ names = ["field_object_bridge", "f_defects_spike", "cores_next_steps", "f_singul
 words = ["point defect", "topological defect", "defect core", "phase singularity", "singular point", "singularity index", "soliton", "droplet", "spiral core", "nodal line", "winding number"]
 
 [tags.discrete-items]
-names = ["field_object_bridge", "f_singularities", "discrete_item_family", "f_grain", "f_masonry", "f_weave", "f_stipple", "f_vf_seeds", "f_vf_stamp", "f_halftone", "f_ca", "f_caustic"]
+names = ["field_object_bridge", "f_singularities", "discrete_item_family", "f_grain", "f_masonry", "f_weave", "f_stipple", "f_vf_seeds", "f_vf_stamp", "f_halftone", "f_ca", "f_caustic", "f_sparkle", "seed_distribution_beyond_grid", "voronoi_vs_texture_bombing", "f_weave_scope_questions", "f_weave_orientation_blend", "line_edge_antialiasing", "f_dither_grain", "f_sirds"]
 words = ["discrete item", "discrete-item", "mark placement", "seed point", "particle", "agent-based", "splat"]
+
+# Added 2026-12-15 (Claude, offline; Matt's go) for the per-idea notes split out of the surveys that day. These are
+# phenomenon and idea-kind tags, assigned by name only (no words), so a new note joins by being added to a list.
+# They overlap on purpose with emergent-objects and pattern-generators above; those two were left as they were.
+
+[tags.pde-dynamics]
+names = ["f_ks", "f_gs", "f_cgl", "f_swift", "f_turing", "f_excitable", "f_wave_field", "excitable_motion", "developer_latent_image", "faraday_waves", "quantum_wavepackets", "convection_instabilities", "ferrofluid_spikes", "foam_coarsening", "morphogenesis_growth", "phenomena_survey", "f_rd_stepper_spike", "f_cgl_spike", "f_nematic_spike", "ceyron_simulation_scripts_notes", "visualpde_survey", "f_solver_outlets", "heightfield_view", "ising_halftone"]
+
+[tags.growth-aggregation]
+names = ["frost", "dendrites_fractal_growth", "cracks_craquelure", "physarum", "agent_systems", "sandpile", "lenia", "f_ca"]
+
+[tags.chaos-oscillators]
+names = ["pendulum_lfo", "pendulum_field", "coupled_map_lattices", "chaotic_circuits", "strange_attractor_density", "twin_run"]
+
+[tags.light-propagation]
+names = ["propagate", "moire_gratings", "beat_heterodyne", "thin_film", "relight", "sensor_blooming", "spectral_freeze", "recapture_moire", "optics_map", "f_caustic", "f_lens", "f_lumia", "godray_radial_accumulation", "rain_on_glass", "spectral_rainbow_colormap", "f_lens_tiltshift_split"]
+
+[tags.media-artifacts]
+names = ["media_artifacts_map", "generation_loss_feedback", "held_block_faults", "interlace_tearing_rolling_shutter", "sync_loss_state", "composite_ringing", "recapture_moire", "chroma_bleed", "e_paper", "f_mosh", "f_lc_panel", "f_raster"]
+
+[tags.field-math]
+names = ["vector_field_math_concepts", "singularity_index_control", "central_field_generator", "helmholtz_decomposition", "streamline_pathline_streakline", "lie_bracket_composition", "finite_time_blowup", "tissot_indicatrix_diagnostic", "jacobian_adaptive_aa", "metric_authored_warp"]
+
+[tags.readers-and-events]
+names = ["point_readers_downstream", "reader_force_field", "reader_anchor", "reader_measure", "reader_closed_loop", "defect_events", "f_singularities"]
+
+[tags.control-sources]
+names = ["pendulum_lfo", "chaotic_circuits", "f_lfo", "vsynth_lfo_expansion"]
+
+# Second pass, 2026-12-15 (Claude, offline; Matt's go): the older untagged notes. By name only. Some notes carry
+# two tags on purpose.
+
+[tags.geometry-warps]
+names = ["f_droste", "f_mobius", "f_poincare", "f_poincare_lessons", "f_ngon", "f_stereo", "f_apollonian", "f_apollonian_reference_glsl", "f_cmap", "f_cmap_feedback", "f_anamorph_unnamed", "circular_screen", "droste_singularity", "f_conformal_fill", "escape_time_animated", "f_sharmonics"]
+
+[tags.color-tone]
+names = ["f_channel_grader", "f_hue_processor", "f_luma_processor", "f_tone_curve", "f_blend", "lut_curve_and_color_controls", "spectral_rainbow_colormap", "f_crossover"]
+
+[tags.modulation-routing]
+names = ["f_texrouter", "f_util_matrix_2", "f_util_mod_texture", "named_mod_textures", "f_grain_size_mod", "f_util_envelope", "f_util_vary", "f_util_row_engine", "f_util_scoped_presets", "CV_TRIGGER_INVENTORY"]
+
+[tags.time-and-memory]
+names = ["f_timemap", "variable_framerate", "f_loop_to_cycle", "f_deflicker", "f_dynamics", "f_adapt", "afterimage_opponent"]
+
+[tags.perception]
+names = ["afterimage_opponent", "rivalry", "entrainment", "glow_profile_and_afterimage", "f_adapt"]
+
+[tags.analysis-readers]
+names = ["f_util_analysis", "f_util_profile", "jit_vision"]
+
+[tags.presentation]
+names = ["walkthrough_and_capture", "gallery_playback_hardware", "wind_as_interface", "web_shim_candidates"]
+
+# Hubs: notes that survey, map or place other notes. Use this to find the overview of an area.
+[tags.maps-and-surveys]
+names = ["axes_of_investigation", "axis_placements", "gap_area_module_ideas", "territory_map", "touchdesigner_gap_survey", "visualpde_survey", "phenomena_survey", "media_artifacts_map", "optics_map", "gpu_gems_research", "vsynth_gaps", "point_readers_downstream", "vector_field_math_concepts", "field_object_bridge"]
