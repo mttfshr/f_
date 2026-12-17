@@ -111,6 +111,15 @@ to FR-017, Q12 to Q16). Plan and tasks for them wait on the answers._
       _Matt, live, 2026-12-17, with a screenshot of large geometric areas: "looks great! I think these types ore
       areas are fascinating" (which build and settings were not said)._
 
-- [ ] T009 Reference doc, inventory rows, provenance row.
-- [ ] T010 Helpfile.
+- [x] T009 Reference doc, inventory rows, provenance row.
+      _Claude, offline, 2026-12-17: `docs/f-reference/f_sandpile.md`, both inventory rows, provenance Green._
+- [x] T010 Helpfile.
+      _Claude, offline, 2026-12-17: `package/help/f_sandpile.maxhelp`, with a vortex patched into inlet 3 and
+      `reset` / `start 3` messages. Not opened in Max._
 - [ ] T011 `module-preflight`; idea note, gates and handoff.
+      _Claude, offline, 2026-12-17: `build/preflight.py f_sandpile` 10 ok, 0 RED, 3 owed (sources without links;
+      Matt's look at module and helpfile). Idea note, gates, handoff updated. Panel checked by Claude from the
+      definition: the ridden controls (assumed) are dials, amounts are numboxes, Start is a menu, no numbox in the
+      first row; no dial has a glyph, and Depth, Spread and Leak are the ones whose names say least. Text review (2a)
+      and module contract bench (T017) not run._
+      _Matt, live, 2026-12-17, on the helpfile: "Looks right" (not itemized)._

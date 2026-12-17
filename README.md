@@ -38,7 +38,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_substitution` | Substitution tiles: one byte is the rule, expanding at every level and drifting |
 | `f_ca` | Grid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet |
 | `f_rulerow` | One-row automata: a rule number draws a scrolling history, rule changes stay as bands |
-| `f_sandpile` | ⚠ Unverified. Sandpile avalanches, shaped by textures (rain, lumps, mask), wind and leak |
+| `f_sandpile` | Sandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |
 | `f_pendulum_field` | A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials |

@@ -37,7 +37,7 @@ Carried from the earlier plan unless a date says otherwise; not re-verified.
 - **`f_blend` (moved to stable 2026-12-10, on Matt's go):** a look at the patcher panel and helpfile in Max (Part 2b), and another image-editor comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/stable/f_blend/tasks.md` T050, row `G-blend`).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
-- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076); the panel glyphs and drawings not yet seen (`HANDOFF.md`); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
+- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_sandpile` start mean of 2.3 (spec D6); the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076); the panel glyphs and drawings not yet seen (`HANDOFF.md`); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
 - **Open on stable modules:** `f_vf_resonate` T061 (unexplained radius ramp), `f_lfo` T053 (ms cost, left open on purpose), `f_wave_field` T041 (`f_cymascope` front end, not started).
 - **agent-skills repo** (checked 2026-12-13): nothing unpushed; four zip files in `packages/f-library/skills/` deleted or modified, uncommitted.
 
