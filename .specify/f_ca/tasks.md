@@ -61,7 +61,8 @@ _Passed: Matt, live, 2026-12-17: "Life works" (not itemized: rules, trail, reset
       _Claude, live bench, 2026-12-17 (Matt's go): 10/10, `tests/logs/20261217-091843-bench.log`, forest exact over
       100 generations. Cost upper bounds: step 0.27, half 0.27, view 1080p 0.73, about 1.27 ms (hold not included);
       Life 1.25, Ising 1.26._
-- [ ] T011 Matt plays growth and lightning.
+- [x] T011 Matt plays growth and lightning.
+      _Matt, live, 2026-12-17: "Forest works" (dial ranges not commented on)._
 
 ## Phase 4: close
 
