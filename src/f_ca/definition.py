@@ -72,8 +72,11 @@ patcher = {
          "label": "Cells",
          "pix_target": ["step", "half", "view"], "hint": "Square cells across the width, up to one per render pixel. A change restarts the grid"},
         {"name": "trail_keep", "type": "float", "widget": "numbox", "route_name": "trail", "min": 0, "max": 1, "default": 0.9,
-         "label": "Trail", "pix_target": _GRID,
+         "label": "Trail", "pix_target": "primary",
          "hint": "How much of the trail (outlet 1) is left after each generation. 1 never fades"},
+        {"name": "decay_keep", "type": "float", "widget": "numbox", "route_name": "decay", "min": 0, "max": 1,
+         "default": 0, "label": "Decay", "pix_target": "primary",
+         "hint": "Fades dead cells out on the main outlet: how much is left after each generation. 0 off, 1 never fades"},
         {"name": "density", "type": "float", "widget": "numbox", "min": 0, "max": 1, "default": 0.35, "label": "Density",
          "pix_target": "step", "hint": "Share of cells on in a random start, at the next reset"},
         {"name": "seed_sel", "type": "menu", "route_name": "seed", "options": ["Random", "Texture"], "default": 0,
@@ -163,7 +166,7 @@ patcher["raw_lines"] = [
 # [i] sends its stored value, so it starts one past the codebox default (reset_num 1): the first press must
 # already be a change.
 _ROUTE = "obj-4"
-_RESET_OUTLET = 9      # route: rule a b speed cells trail density seed edge reset
+_RESET_OUTLET = 10      # route: rule a b speed cells trail decay density seed edge reset
 _HINT = "Clear the grid and its trail and start again from the seed"
 
 patcher["raw_boxes"] += [
@@ -287,7 +290,7 @@ def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# the rule menu with reset at the top right; the two other menus; four dials; two numboxes. The dials run Speed,
+# the rule menu with reset at the top right; the two other menus; four dials; three numboxes. The dials run Speed,
 # Cells, a, b, so the hidden `b` of the Life rules leaves no hole between the others
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
@@ -298,7 +301,8 @@ patcher["overrides"] = {
     "cells.label": _at(48, 86, 46, 18), "cells.ctl": _at(57, 104, 27, 43),
     "knob_a.label": _at(94, 86, 46, 18), "knob_a.ctl": _at(103, 104, 27, 43),
     "knob_b.label": _at(140, 86, 46, 18), "knob_b.ctl": _at(149, 104, 27, 43),
-    "trail_keep.label": _at(10, 150, 50, 18), "trail_keep.ctl": _at(12, 168, 46, 15),
-    "density.label": _at(70, 150, 50, 18), "density.ctl": _at(72, 168, 46, 15),
+    "decay_keep.label": _at(10, 150, 50, 18), "decay_keep.ctl": _at(12, 168, 46, 15),
+    "trail_keep.label": _at(70, 150, 50, 18), "trail_keep.ctl": _at(72, 168, 46, 15),
+    "density.label": _at(130, 150, 50, 18), "density.ctl": _at(132, 168, 46, 15),
 }
 # END overrides

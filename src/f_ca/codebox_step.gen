@@ -1,7 +1,8 @@
 // f_ca step: the grid, float32, one texel per cell, one generation per clock change (.specify/f_ca/plan.md).
 // in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the texture (cold).
 //   R = the cell, 0 or 1. Forest fire: 0 empty, 0.5 tree, 1 burning
-//   G = the trail: 1 where a cell is on (forest: burning), then kept by `trail_keep` per generation
+//   G = the age: 1 where a cell is on (forest: burning), one more per generation since; 0 = never on.
+//       The view stage turns it into the trail and the fade
 //   B = 2 x the last clock step applied, plus 1 while the half stage owes its color (Ising)
 //   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)
 // The grid is `cells` across and enough rows to cover the render; the patcher sizes the state to it.
@@ -66,7 +67,6 @@ Param rule_sel(0);
 Param knob_a(0);      // Life: birth noise. Ising: temperature, 0 .. 5. Forest: growth
 Param knob_b(0.5);    // Ising: field, -1 .. 1. Forest: lightning
 Param cells(256);
-Param trail_keep(0.9);
 Param density(0.35);
 Param seed_sel(0);    // 0 = random, 1 = texture
 Param src_seed(0);    // set by vs_inState: 1 = a texture is patched
@@ -141,8 +141,9 @@ fire = switch(burning, 0, switch(tree, standing, grown));
 
 ruled = switch(forest, fire, switch(ising, switch(first, spun, cell_now), life));
 cell_next = switch(moved, ruled, cell_now);
-lit = switch(forest, cell_next > 0.75, cell_next);
-trail_next = switch(moved && !ising, max(lit, trail_now * trail_keep), trail_now);
+lit = switch(forest, cell_next > 0.75, cell_next > 0.5);
+older = switch(trail_now > 0, min(trail_now + 1, 1000000), 0);
+trail_next = switch(moved && !ising, switch(lit, 1, older), trail_now);
 
 // reset: a random start at `density`, or the texture's light cells
 r_seed = ca_rand(xi, yi, 0, num, 0);

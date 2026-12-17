@@ -22,7 +22,7 @@ Cells on a square grid are all updated from their neighbors once per generation.
 
 | Outlet | What |
 |---|---|
-| out0 | The cells: on is white. Forest fire: empty black, tree mid gray, burning white |
+| out0 | The cells: on is white. Forest fire: empty black, tree mid gray, burning white. With Decay, cells that went off fade out |
 | out1 | The trail: full where a cell is on (forest: burning), then fading. A gray image with a tail |
 
 Bypass is black on both; the grid keeps running underneath.
@@ -37,6 +37,7 @@ Bypass is black on both; the grid keeps running underneath.
 | Speed | `speed 0-60` | Generations per second, at most one per frame; 0 holds |
 | Cells | `cells 1-3840` | Square cells across the width, up to one per render pixel; a change restarts the grid |
 | Trail | `trail 0-1` | Share of the trail kept each generation: 1 never fades, 0 leaves none |
+| Decay | `decay 0-1` | Fade on out0: share of a dead cell left each generation; 0 none (default), 1 never fades |
 | Density | `density 0-1` | Share of cells on (forest: trees) in a random start, at the next reset |
 | Seed | `seed 0/1` | Random or Texture; takes effect at the next reset |
 | Edge | `edge 0/1` | Wrap, or Off (nothing beyond the edges) |
@@ -67,6 +68,8 @@ whatever Seed says, so light areas settle on and dark areas off. With nothing pa
 ## Limits and dead screens
 
 - At most one generation per frame.
+- Trail and Decay are computed from the generations since each cell was on, so turning either changes what is
+  already on screen.
 - The grid is `cells` across and enough rows to cover the render. Cells is capped at the render width. Cost grows
   with the grid; fine grids at 1080p are over the library's 2 ms budget (not yet measured).
 - A change of the render's aspect changes the row count and stretches the running grid to it.

@@ -55,7 +55,7 @@ def used_state(seed, n=256, rows=256, tag=3):
     rng = np.random.default_rng(seed)
     s = new_state(n, rows)
     s[..., 0] = rng.integers(0, 2, (rows, n))
-    s[..., 1] = np.maximum(s[..., 0], rng.random((rows, n)) * 0.8)
+    s[..., 1] = np.where(s[..., 0] > 0, 1, rng.integers(0, 40, (rows, n)))    # ages
     s[..., 3] = tag
     return s
 
@@ -147,12 +147,13 @@ def test_state_survives_the_loop():
 
 def test_view():
     for kw in (dict(), dict(cells=64, width=640, height=360), dict(cells=512, width=512, height=512),
-               dict(cells=4, width=4, height=600), dict(cells=1920, width=1920, height=1080), dict(bypass_gate=1)):
+               dict(cells=4, width=4, height=600), dict(cells=1920, width=1920, height=1080), dict(bypass_gate=1),
+               dict(decay_keep=0.9, trail_keep=1.0), dict(decay_keep=1.0, trail_keep=0.0)):
         p = {**VIEW, **kw}
         st = used_state(6, *size(p))
         outs = one("view", st, p, dim=(p["width"], p["height"]), all_outputs=True)
         for k, (got, want) in enumerate(zip(outs, view(st, **p))):
-            check(f"view {kw} out{k + 1}: GPU vs mirror", float(np.abs(got - want).max()), 1e-6)
+            check(f"view {kw} out{k + 1}: GPU vs mirror", float(np.abs(got - want).max()), 1e-4)    # pow()
 
 
 def test_cost():
@@ -173,7 +174,7 @@ def test_cost():
         st = used_state(8, n, rows)
         owed = st.copy()
         owed[..., 2] = 3
-        view_ms = cost(f"{name}, view", "view", st, {**VIEW, **grid}, (1920, 1080))
+        view_ms = cost(f"{name}, view", "view", st, {**VIEW, **grid, "decay_keep": 0.9}, (1920, 1080))
         half_ms = cost(f"{name}, half Ising", "half", owed, {**HALF, **grid, "knob_a": 0.45, "tick": 1}, (n, rows))
         for rule, label in ((0, "Life"), (ISING, "Ising"), (FOREST, "forest")):
             step_ms = cost(f"{name}, step {label}", "step", st,

@@ -60,7 +60,6 @@ ca_spin(xi, yi, n, rows, off, v, temp, field, r) {
 Param knob_a(0);
 Param knob_b(0.5);
 Param cells(256);
-Param trail_keep(0.9);
 Param src_seed(0);
 Param edge_off(0);
 Param tick(0);
@@ -96,6 +95,7 @@ spun = ca_spin(xi, yi, n, rows, edge_off, cell_now, temp, field, r_half);
 second = ca_mod(xi + yi, 2) > 0.5;
 
 cell_next = switch(owed && second, spun, cell_now);
-trail_next = switch(owed, max(cell_next, trail_now * trail_keep), trail_now);
+older = switch(trail_now > 0, min(trail_now + 1, 1000000), 0);
+trail_next = switch(owed, switch(cell_next > 0.5, 1, older), trail_now);
 
 out1 = vec(cell_next, trail_next, 2 * floor(b_now / 2), tag);

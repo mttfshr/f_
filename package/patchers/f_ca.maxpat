@@ -93,8 +93,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 10,
+					"numoutlets": 11,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -109,15 +110,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						727.0,
+						799.0,
 						22.0
 					],
-					"text": "route rule a b speed cells trail density seed edge reset"
+					"text": "route rule a b speed cells trail decay density seed edge reset"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -203,7 +204,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -284,7 +285,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_ca step: the grid, float32, one texel per cell, one generation per clock change (.specify/f_ca/plan.md).\n// in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the texture (cold).\n//   R = the cell, 0 or 1. Forest fire: 0 empty, 0.5 tree, 1 burning\n//   G = the trail: 1 where a cell is on (forest: burning), then kept by `trail_keep` per generation\n//   B = 2 x the last clock step applied, plus 1 while the half stage owes its color (Ising)\n//   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)\n// The grid is `cells` across and enough rows to cover the render; the patcher sizes the state to it.\n// rule_sel: 0 Life, 1 HighLife, 2 Day and Night, 3 Seeds, 4 Maze, 5 Ising, 6 Forest fire.\n// a mod m for whole numbers, exact where the GPU's division is one bit off\nca_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\n// bit k of the whole number v\nca_bit(v, k) {\n    return ca_mod(floor(v / floor(pow(2, k) + 0.5)), 2);\n}\n\n// cube mod 4091: a one-to-one shuffle of 0 .. 4090; every intermediate stays below 2^24\nca_cube(h) {\n    return ca_mod(ca_mod(h * h, 4091) * h, 4091);\n}\n\n// one chain over three whole numbers and two salts\nca_chain(p, q, t, salt, num) {\n    h = ca_cube(ca_mod(p + salt, 4091));\n    h = ca_cube(ca_mod(h + q + 1709, 4091));\n    h = ca_cube(ca_mod(h + ca_mod(t, 4091) + num, 4091));\n    h = ca_cube(ca_mod(h + floor(t / 4091) + 2939, 4091));\n    return ca_cube(ca_mod(h + p * 7 + q * 13, 4091));\n}\n\n// a number in [0, 1) per cell, generation, reset count and stream (0 seed, 1 step, 2 half)\nca_rand(x, y, t, num, stream) {\n    salt = ca_mod(stream * 1367 + 577, 4091);\n    num_mod = ca_mod(ca_mod(num, 4091) * 911, 4091);   // num * 911 alone can pass 2^24\n    h1 = ca_chain(x, y, t, salt, num_mod);\n    h2 = ca_chain(y, x, t, ca_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the state of cell (cx, cy) of an n x rows grid; beyond the edges it wraps, or reads `outside` (edge off)\nca_at(cx, cy, n, rows, off, outside) {\n    out_x = cx < 0 || cx >= n;\n    out_y = cy < 0 || cy >= rows;\n    wx = switch(cx < 0, n - 1, switch(cx >= n, 0, cx));\n    wy = switch(cy < 0, rows - 1, switch(cy >= rows, 0, cy));\n    v = nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).x;\n    return switch(off > 0.5 && (out_x || out_y), outside, v);\n}\n\n// Ising heat bath: the new cell (0 or 1) from its spin's four neighbors, the field and a random number.\n// Off-grid neighbors read 0.5, a spin of zero\nca_spin(xi, yi, n, rows, off, v, temp, field, r) {\n    s = switch(v > 0.5, 1, -1);\n    nb = 2 * (ca_at(xi - 1, yi, n, rows, off, 0.5) + ca_at(xi + 1, yi, n, rows, off, 0.5)\n              + ca_at(xi, yi - 1, n, rows, off, 0.5) + ca_at(xi, yi + 1, n, rows, off, 0.5)) - 4;\n    q = clamp(2 * s * (nb + field) / temp, -60, 60);\n    flip = r < 1 / (1 + exp(q));\n    return switch(flip, 1 - (v > 0.5), v > 0.5);\n}\n\nParam rule_sel(0);\nParam knob_a(0);      // Life: birth noise. Ising: temperature, 0 .. 5. Forest: growth\nParam knob_b(0.5);    // Ising: field, -1 .. 1. Forest: lightning\nParam cells(256);\nParam trail_keep(0.9);\nParam density(0.35);\nParam seed_sel(0);    // 0 = random, 1 = texture\nParam src_seed(0);    // set by vs_inState: 1 = a texture is patched\nParam edge_off(0);    // 0 = wrap, 1 = off beyond the edges\nParam tick(0);        // whole generations so far, 0 .. 1048575, from the patcher's clock\nParam reset_num(1);   // 1 at load, so a fresh state seeds itself\nParam width(256);\nParam height(256);\n\nw = floor(width + 0.5);\nh = floor(height + 0.5);\nn = clamp(floor(cells + 0.5), 1, w);\nrows = clamp(floor((n * h + w - 1) / w), 1, h);\nrule_int = floor(rule_sel + 0.5);\nising = rule_int == 5;\nforest = rule_int == 6;\nclock_now = floor(tick + 0.5);\nnum = floor(reset_num + 0.5);\nreset_tag = num + 2;\n\nxi = floor(norm.x * n);    // one texel per cell: the patcher sizes this texture n x rows\nyi = floor(norm.y * rows);\ncell_now = nearest(in2, norm).x;\ntrail_now = nearest(in2, norm).y;\nold_clock = floor(nearest(in2, norm).z / 2);\nold_reset = nearest(in2, norm).w;\nfresh = old_reset != reset_tag;\nmoved = clock_now != old_clock;\nalive = cell_now > 0.5;\nr_step = ca_rand(xi, yi, clock_now, num, 1);\n\n// Life family: born and survival neighbor counts as bits\nborn = switch(rule_int == 1, 72, switch(rule_int == 2, 456, switch(rule_int == 3, 4, 8)));\nkeep = switch(rule_int == 2, 472, switch(rule_int == 3, 0, switch(rule_int == 4, 62, 12)));\n// the eight neighbors, 0 beyond an off edge; Life counts all of them, fire spreads through the four that share a side\nv_nw = ca_at(xi - 1, yi - 1, n, rows, edge_off, 0);\nv_n = ca_at(xi, yi - 1, n, rows, edge_off, 0);\nv_ne = ca_at(xi + 1, yi - 1, n, rows, edge_off, 0);\nv_w = ca_at(xi - 1, yi, n, rows, edge_off, 0);\nv_e = ca_at(xi + 1, yi, n, rows, edge_off, 0);\nv_sw = ca_at(xi - 1, yi + 1, n, rows, edge_off, 0);\nv_s = ca_at(xi, yi + 1, n, rows, edge_off, 0);\nv_se = ca_at(xi + 1, yi + 1, n, rows, edge_off, 0);\ncount = (v_nw > 0.5) + (v_n > 0.5) + (v_ne > 0.5) + (v_w > 0.5) + (v_e > 0.5) + (v_sw > 0.5) + (v_s > 0.5)\n    + (v_se > 0.5);\nlife = ca_bit(switch(alive, keep, born), count);\nnoise_p = knob_a * knob_a * knob_a * 0.01;\nlife = switch(!alive && r_step < noise_p, 1, life);\n\n// Ising: this stage updates one checkerboard color, the half stage the other\ntemp = max(5 * knob_a, 0.01);\nlum_u = (xi + 0.5) / n + 0.00001;\nlum_v = (yi + 0.5) / rows + 0.00001;\ntex_r = nearest(in3, vec(lum_u, lum_v)).x;\ntex_g = nearest(in3, vec(lum_u, lum_v)).y;\ntex_b = nearest(in3, vec(lum_u, lum_v)).z;\nluma = 0.299 * tex_r + 0.587 * tex_g + 0.114 * tex_b;\nfield = 2 * knob_b - 1 + switch(src_seed > 0.5, 2 * luma - 1, 0);\nspun = ca_spin(xi, yi, n, rows, edge_off, cell_now, temp, field, r_step);\nfirst = ca_mod(xi + yi, 2) < 0.5;\n\n\n// forest fire: a burning cell empties; a tree catches from a burning neighbor or lightning; an empty cell may grow\nburning = cell_now > 0.75;\ntree = cell_now > 0.25 && !burning;\nnear_fire = v_n > 0.75 || v_w > 0.75 || v_e > 0.75 || v_s > 0.75;\ngrow_p = 0.001 + 0.099 * knob_a * knob_a;\nlight_p = knob_b * knob_b * knob_b * knob_b * 0.0005;\ngrown = switch(r_step < grow_p, 0.5, 0);\nstanding = switch(near_fire || r_step < light_p, 1, 0.5);\nfire = switch(burning, 0, switch(tree, standing, grown));\n\nruled = switch(forest, fire, switch(ising, switch(first, spun, cell_now), life));\ncell_next = switch(moved, ruled, cell_now);\nlit = switch(forest, cell_next > 0.75, cell_next);\ntrail_next = switch(moved && !ising, max(lit, trail_now * trail_keep), trail_now);\n\n// reset: a random start at `density`, or the texture's light cells\nr_seed = ca_rand(xi, yi, 0, num, 0);\nfrom_tex = seed_sel > 0.5 && src_seed > 0.5;\nseed_bit = switch(from_tex, luma > 0.5, r_seed < density);\ncell_next = switch(fresh, switch(forest, seed_bit * 0.5, seed_bit), cell_next);    // forest: the seed is trees\ntrail_next = switch(fresh, switch(forest, 0, seed_bit), trail_next);\n\nowed = ising && moved && !fresh;\n\nout1 = vec(cell_next, trail_next, 2 * clock_now + owed, reset_tag);\n",
+									"code": "// f_ca step: the grid, float32, one texel per cell, one generation per clock change (.specify/f_ca/plan.md).\n// in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the texture (cold).\n//   R = the cell, 0 or 1. Forest fire: 0 empty, 0.5 tree, 1 burning\n//   G = the age: 1 where a cell is on (forest: burning), one more per generation since; 0 = never on.\n//       The view stage turns it into the trail and the fade\n//   B = 2 x the last clock step applied, plus 1 while the half stage owes its color (Ising)\n//   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)\n// The grid is `cells` across and enough rows to cover the render; the patcher sizes the state to it.\n// rule_sel: 0 Life, 1 HighLife, 2 Day and Night, 3 Seeds, 4 Maze, 5 Ising, 6 Forest fire.\n// a mod m for whole numbers, exact where the GPU's division is one bit off\nca_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\n// bit k of the whole number v\nca_bit(v, k) {\n    return ca_mod(floor(v / floor(pow(2, k) + 0.5)), 2);\n}\n\n// cube mod 4091: a one-to-one shuffle of 0 .. 4090; every intermediate stays below 2^24\nca_cube(h) {\n    return ca_mod(ca_mod(h * h, 4091) * h, 4091);\n}\n\n// one chain over three whole numbers and two salts\nca_chain(p, q, t, salt, num) {\n    h = ca_cube(ca_mod(p + salt, 4091));\n    h = ca_cube(ca_mod(h + q + 1709, 4091));\n    h = ca_cube(ca_mod(h + ca_mod(t, 4091) + num, 4091));\n    h = ca_cube(ca_mod(h + floor(t / 4091) + 2939, 4091));\n    return ca_cube(ca_mod(h + p * 7 + q * 13, 4091));\n}\n\n// a number in [0, 1) per cell, generation, reset count and stream (0 seed, 1 step, 2 half)\nca_rand(x, y, t, num, stream) {\n    salt = ca_mod(stream * 1367 + 577, 4091);\n    num_mod = ca_mod(ca_mod(num, 4091) * 911, 4091);   // num * 911 alone can pass 2^24\n    h1 = ca_chain(x, y, t, salt, num_mod);\n    h2 = ca_chain(y, x, t, ca_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the state of cell (cx, cy) of an n x rows grid; beyond the edges it wraps, or reads `outside` (edge off)\nca_at(cx, cy, n, rows, off, outside) {\n    out_x = cx < 0 || cx >= n;\n    out_y = cy < 0 || cy >= rows;\n    wx = switch(cx < 0, n - 1, switch(cx >= n, 0, cx));\n    wy = switch(cy < 0, rows - 1, switch(cy >= rows, 0, cy));\n    v = nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).x;\n    return switch(off > 0.5 && (out_x || out_y), outside, v);\n}\n\n// Ising heat bath: the new cell (0 or 1) from its spin's four neighbors, the field and a random number.\n// Off-grid neighbors read 0.5, a spin of zero\nca_spin(xi, yi, n, rows, off, v, temp, field, r) {\n    s = switch(v > 0.5, 1, -1);\n    nb = 2 * (ca_at(xi - 1, yi, n, rows, off, 0.5) + ca_at(xi + 1, yi, n, rows, off, 0.5)\n              + ca_at(xi, yi - 1, n, rows, off, 0.5) + ca_at(xi, yi + 1, n, rows, off, 0.5)) - 4;\n    q = clamp(2 * s * (nb + field) / temp, -60, 60);\n    flip = r < 1 / (1 + exp(q));\n    return switch(flip, 1 - (v > 0.5), v > 0.5);\n}\n\nParam rule_sel(0);\nParam knob_a(0);      // Life: birth noise. Ising: temperature, 0 .. 5. Forest: growth\nParam knob_b(0.5);    // Ising: field, -1 .. 1. Forest: lightning\nParam cells(256);\nParam density(0.35);\nParam seed_sel(0);    // 0 = random, 1 = texture\nParam src_seed(0);    // set by vs_inState: 1 = a texture is patched\nParam edge_off(0);    // 0 = wrap, 1 = off beyond the edges\nParam tick(0);        // whole generations so far, 0 .. 1048575, from the patcher's clock\nParam reset_num(1);   // 1 at load, so a fresh state seeds itself\nParam width(256);\nParam height(256);\n\nw = floor(width + 0.5);\nh = floor(height + 0.5);\nn = clamp(floor(cells + 0.5), 1, w);\nrows = clamp(floor((n * h + w - 1) / w), 1, h);\nrule_int = floor(rule_sel + 0.5);\nising = rule_int == 5;\nforest = rule_int == 6;\nclock_now = floor(tick + 0.5);\nnum = floor(reset_num + 0.5);\nreset_tag = num + 2;\n\nxi = floor(norm.x * n);    // one texel per cell: the patcher sizes this texture n x rows\nyi = floor(norm.y * rows);\ncell_now = nearest(in2, norm).x;\ntrail_now = nearest(in2, norm).y;\nold_clock = floor(nearest(in2, norm).z / 2);\nold_reset = nearest(in2, norm).w;\nfresh = old_reset != reset_tag;\nmoved = clock_now != old_clock;\nalive = cell_now > 0.5;\nr_step = ca_rand(xi, yi, clock_now, num, 1);\n\n// Life family: born and survival neighbor counts as bits\nborn = switch(rule_int == 1, 72, switch(rule_int == 2, 456, switch(rule_int == 3, 4, 8)));\nkeep = switch(rule_int == 2, 472, switch(rule_int == 3, 0, switch(rule_int == 4, 62, 12)));\n// the eight neighbors, 0 beyond an off edge; Life counts all of them, fire spreads through the four that share a side\nv_nw = ca_at(xi - 1, yi - 1, n, rows, edge_off, 0);\nv_n = ca_at(xi, yi - 1, n, rows, edge_off, 0);\nv_ne = ca_at(xi + 1, yi - 1, n, rows, edge_off, 0);\nv_w = ca_at(xi - 1, yi, n, rows, edge_off, 0);\nv_e = ca_at(xi + 1, yi, n, rows, edge_off, 0);\nv_sw = ca_at(xi - 1, yi + 1, n, rows, edge_off, 0);\nv_s = ca_at(xi, yi + 1, n, rows, edge_off, 0);\nv_se = ca_at(xi + 1, yi + 1, n, rows, edge_off, 0);\ncount = (v_nw > 0.5) + (v_n > 0.5) + (v_ne > 0.5) + (v_w > 0.5) + (v_e > 0.5) + (v_sw > 0.5) + (v_s > 0.5)\n    + (v_se > 0.5);\nlife = ca_bit(switch(alive, keep, born), count);\nnoise_p = knob_a * knob_a * knob_a * 0.01;\nlife = switch(!alive && r_step < noise_p, 1, life);\n\n// Ising: this stage updates one checkerboard color, the half stage the other\ntemp = max(5 * knob_a, 0.01);\nlum_u = (xi + 0.5) / n + 0.00001;\nlum_v = (yi + 0.5) / rows + 0.00001;\ntex_r = nearest(in3, vec(lum_u, lum_v)).x;\ntex_g = nearest(in3, vec(lum_u, lum_v)).y;\ntex_b = nearest(in3, vec(lum_u, lum_v)).z;\nluma = 0.299 * tex_r + 0.587 * tex_g + 0.114 * tex_b;\nfield = 2 * knob_b - 1 + switch(src_seed > 0.5, 2 * luma - 1, 0);\nspun = ca_spin(xi, yi, n, rows, edge_off, cell_now, temp, field, r_step);\nfirst = ca_mod(xi + yi, 2) < 0.5;\n\n\n// forest fire: a burning cell empties; a tree catches from a burning neighbor or lightning; an empty cell may grow\nburning = cell_now > 0.75;\ntree = cell_now > 0.25 && !burning;\nnear_fire = v_n > 0.75 || v_w > 0.75 || v_e > 0.75 || v_s > 0.75;\ngrow_p = 0.001 + 0.099 * knob_a * knob_a;\nlight_p = knob_b * knob_b * knob_b * knob_b * 0.0005;\ngrown = switch(r_step < grow_p, 0.5, 0);\nstanding = switch(near_fire || r_step < light_p, 1, 0.5);\nfire = switch(burning, 0, switch(tree, standing, grown));\n\nruled = switch(forest, fire, switch(ising, switch(first, spun, cell_now), life));\ncell_next = switch(moved, ruled, cell_now);\nlit = switch(forest, cell_next > 0.75, cell_next > 0.5);\nolder = switch(trail_now > 0, min(trail_now + 1, 1000000), 0);\ntrail_next = switch(moved && !ising, switch(lit, 1, older), trail_now);\n\n// reset: a random start at `density`, or the texture's light cells\nr_seed = ca_rand(xi, yi, 0, num, 0);\nfrom_tex = seed_sel > 0.5 && src_seed > 0.5;\nseed_bit = switch(from_tex, luma > 0.5, r_seed < density);\ncell_next = switch(fresh, switch(forest, seed_bit * 0.5, seed_bit), cell_next);    // forest: the seed is trees\ntrail_next = switch(fresh, switch(forest, 0, seed_bit), trail_next);\n\nowed = ising && moved && !fresh;\n\nout1 = vec(cell_next, trail_next, 2 * clock_now + owed, reset_tag);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -382,7 +383,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -463,7 +464,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_ca half: Ising's second checkerboard color. Neighbors flipped together oscillate, so the step stage\n// updates one color and this stage the other, from the first one's new values. For every other rule, a copy.\n// in1 = the `r draw` bang (not read), in2 = the step stage's state (cold), in3 = the texture (cold).\n// a mod m for whole numbers, exact where the GPU's division is one bit off\nca_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\n// bit k of the whole number v\nca_bit(v, k) {\n    return ca_mod(floor(v / floor(pow(2, k) + 0.5)), 2);\n}\n\n// cube mod 4091: a one-to-one shuffle of 0 .. 4090; every intermediate stays below 2^24\nca_cube(h) {\n    return ca_mod(ca_mod(h * h, 4091) * h, 4091);\n}\n\n// one chain over three whole numbers and two salts\nca_chain(p, q, t, salt, num) {\n    h = ca_cube(ca_mod(p + salt, 4091));\n    h = ca_cube(ca_mod(h + q + 1709, 4091));\n    h = ca_cube(ca_mod(h + ca_mod(t, 4091) + num, 4091));\n    h = ca_cube(ca_mod(h + floor(t / 4091) + 2939, 4091));\n    return ca_cube(ca_mod(h + p * 7 + q * 13, 4091));\n}\n\n// a number in [0, 1) per cell, generation, reset count and stream (0 seed, 1 step, 2 half)\nca_rand(x, y, t, num, stream) {\n    salt = ca_mod(stream * 1367 + 577, 4091);\n    num_mod = ca_mod(ca_mod(num, 4091) * 911, 4091);   // num * 911 alone can pass 2^24\n    h1 = ca_chain(x, y, t, salt, num_mod);\n    h2 = ca_chain(y, x, t, ca_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the state of cell (cx, cy) of an n x rows grid; beyond the edges it wraps, or reads `outside` (edge off)\nca_at(cx, cy, n, rows, off, outside) {\n    out_x = cx < 0 || cx >= n;\n    out_y = cy < 0 || cy >= rows;\n    wx = switch(cx < 0, n - 1, switch(cx >= n, 0, cx));\n    wy = switch(cy < 0, rows - 1, switch(cy >= rows, 0, cy));\n    v = nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).x;\n    return switch(off > 0.5 && (out_x || out_y), outside, v);\n}\n\n// Ising heat bath: the new cell (0 or 1) from its spin's four neighbors, the field and a random number.\n// Off-grid neighbors read 0.5, a spin of zero\nca_spin(xi, yi, n, rows, off, v, temp, field, r) {\n    s = switch(v > 0.5, 1, -1);\n    nb = 2 * (ca_at(xi - 1, yi, n, rows, off, 0.5) + ca_at(xi + 1, yi, n, rows, off, 0.5)\n              + ca_at(xi, yi - 1, n, rows, off, 0.5) + ca_at(xi, yi + 1, n, rows, off, 0.5)) - 4;\n    q = clamp(2 * s * (nb + field) / temp, -60, 60);\n    flip = r < 1 / (1 + exp(q));\n    return switch(flip, 1 - (v > 0.5), v > 0.5);\n}\n\nParam knob_a(0);\nParam knob_b(0.5);\nParam cells(256);\nParam trail_keep(0.9);\nParam src_seed(0);\nParam edge_off(0);\nParam tick(0);\nParam reset_num(1);\nParam width(256);\nParam height(256);\n\nw = floor(width + 0.5);\nh = floor(height + 0.5);\nn = clamp(floor(cells + 0.5), 1, w);\nrows = clamp(floor((n * h + w - 1) / w), 1, h);\nclock_now = floor(tick + 0.5);\nnum = floor(reset_num + 0.5);\n\nxi = floor(norm.x * n);    // one texel per cell: the patcher sizes this texture n x rows\nyi = floor(norm.y * rows);\ncell_now = nearest(in2, norm).x;\ntrail_now = nearest(in2, norm).y;\nb_now = nearest(in2, norm).z;\ntag = nearest(in2, norm).w;\nowed = ca_mod(b_now, 2) > 0.5;\n\ntemp = max(5 * knob_a, 0.01);\nlum_u = (xi + 0.5) / n + 0.00001;\nlum_v = (yi + 0.5) / rows + 0.00001;\ntex_r = nearest(in3, vec(lum_u, lum_v)).x;\ntex_g = nearest(in3, vec(lum_u, lum_v)).y;\ntex_b = nearest(in3, vec(lum_u, lum_v)).z;\nluma = 0.299 * tex_r + 0.587 * tex_g + 0.114 * tex_b;\nfield = 2 * knob_b - 1 + switch(src_seed > 0.5, 2 * luma - 1, 0);\nr_half = ca_rand(xi, yi, clock_now, num, 2);\nspun = ca_spin(xi, yi, n, rows, edge_off, cell_now, temp, field, r_half);\nsecond = ca_mod(xi + yi, 2) > 0.5;\n\ncell_next = switch(owed && second, spun, cell_now);\ntrail_next = switch(owed, max(cell_next, trail_now * trail_keep), trail_now);\n\nout1 = vec(cell_next, trail_next, 2 * floor(b_now / 2), tag);\n",
+									"code": "// f_ca half: Ising's second checkerboard color. Neighbors flipped together oscillate, so the step stage\n// updates one color and this stage the other, from the first one's new values. For every other rule, a copy.\n// in1 = the `r draw` bang (not read), in2 = the step stage's state (cold), in3 = the texture (cold).\n// a mod m for whole numbers, exact where the GPU's division is one bit off\nca_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\n// bit k of the whole number v\nca_bit(v, k) {\n    return ca_mod(floor(v / floor(pow(2, k) + 0.5)), 2);\n}\n\n// cube mod 4091: a one-to-one shuffle of 0 .. 4090; every intermediate stays below 2^24\nca_cube(h) {\n    return ca_mod(ca_mod(h * h, 4091) * h, 4091);\n}\n\n// one chain over three whole numbers and two salts\nca_chain(p, q, t, salt, num) {\n    h = ca_cube(ca_mod(p + salt, 4091));\n    h = ca_cube(ca_mod(h + q + 1709, 4091));\n    h = ca_cube(ca_mod(h + ca_mod(t, 4091) + num, 4091));\n    h = ca_cube(ca_mod(h + floor(t / 4091) + 2939, 4091));\n    return ca_cube(ca_mod(h + p * 7 + q * 13, 4091));\n}\n\n// a number in [0, 1) per cell, generation, reset count and stream (0 seed, 1 step, 2 half)\nca_rand(x, y, t, num, stream) {\n    salt = ca_mod(stream * 1367 + 577, 4091);\n    num_mod = ca_mod(ca_mod(num, 4091) * 911, 4091);   // num * 911 alone can pass 2^24\n    h1 = ca_chain(x, y, t, salt, num_mod);\n    h2 = ca_chain(y, x, t, ca_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the state of cell (cx, cy) of an n x rows grid; beyond the edges it wraps, or reads `outside` (edge off)\nca_at(cx, cy, n, rows, off, outside) {\n    out_x = cx < 0 || cx >= n;\n    out_y = cy < 0 || cy >= rows;\n    wx = switch(cx < 0, n - 1, switch(cx >= n, 0, cx));\n    wy = switch(cy < 0, rows - 1, switch(cy >= rows, 0, cy));\n    v = nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).x;\n    return switch(off > 0.5 && (out_x || out_y), outside, v);\n}\n\n// Ising heat bath: the new cell (0 or 1) from its spin's four neighbors, the field and a random number.\n// Off-grid neighbors read 0.5, a spin of zero\nca_spin(xi, yi, n, rows, off, v, temp, field, r) {\n    s = switch(v > 0.5, 1, -1);\n    nb = 2 * (ca_at(xi - 1, yi, n, rows, off, 0.5) + ca_at(xi + 1, yi, n, rows, off, 0.5)\n              + ca_at(xi, yi - 1, n, rows, off, 0.5) + ca_at(xi, yi + 1, n, rows, off, 0.5)) - 4;\n    q = clamp(2 * s * (nb + field) / temp, -60, 60);\n    flip = r < 1 / (1 + exp(q));\n    return switch(flip, 1 - (v > 0.5), v > 0.5);\n}\n\nParam knob_a(0);\nParam knob_b(0.5);\nParam cells(256);\nParam src_seed(0);\nParam edge_off(0);\nParam tick(0);\nParam reset_num(1);\nParam width(256);\nParam height(256);\n\nw = floor(width + 0.5);\nh = floor(height + 0.5);\nn = clamp(floor(cells + 0.5), 1, w);\nrows = clamp(floor((n * h + w - 1) / w), 1, h);\nclock_now = floor(tick + 0.5);\nnum = floor(reset_num + 0.5);\n\nxi = floor(norm.x * n);    // one texel per cell: the patcher sizes this texture n x rows\nyi = floor(norm.y * rows);\ncell_now = nearest(in2, norm).x;\ntrail_now = nearest(in2, norm).y;\nb_now = nearest(in2, norm).z;\ntag = nearest(in2, norm).w;\nowed = ca_mod(b_now, 2) > 0.5;\n\ntemp = max(5 * knob_a, 0.01);\nlum_u = (xi + 0.5) / n + 0.00001;\nlum_v = (yi + 0.5) / rows + 0.00001;\ntex_r = nearest(in3, vec(lum_u, lum_v)).x;\ntex_g = nearest(in3, vec(lum_u, lum_v)).y;\ntex_b = nearest(in3, vec(lum_u, lum_v)).z;\nluma = 0.299 * tex_r + 0.587 * tex_g + 0.114 * tex_b;\nfield = 2 * knob_b - 1 + switch(src_seed > 0.5, 2 * luma - 1, 0);\nr_half = ca_rand(xi, yi, clock_now, num, 2);\nspun = ca_spin(xi, yi, n, rows, edge_off, cell_now, temp, field, r_half);\nsecond = ca_mod(xi + yi, 2) > 0.5;\n\ncell_next = switch(owed && second, spun, cell_now);\nolder = switch(trail_now > 0, min(trail_now + 1, 1000000), 0);\ntrail_next = switch(owed, switch(cell_next > 0.5, 1, older), trail_now);\n\nout1 = vec(cell_next, trail_next, 2 * floor(b_now / 2), tag);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -625,7 +626,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_ca view: square cells at the render size, the grid's first row at the top. in1 = the `r draw` bang (not\n// read), in2 = the half stage's state. out1 = cells, out2 = trail. Bypass blacks this stage only.\nParam cells(256);\nParam width(256);\nParam height(256);\nParam bypass_gate(0);\n\nw = floor(width + 0.5);\nh = floor(height + 0.5);\nn = clamp(floor(cells + 0.5), 1, w);\nrows = clamp(floor((n * h + w - 1) / w), 1, h);\n\n// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way\npx = floor(norm.x * w);\npy = floor(norm.y * h);\nxi = floor(((2 * px + 1) * n + 0.5) / (2 * w));\nyi = floor(((2 * py + 1) * n + 0.5) / (2 * w));\nshown = bypass_gate < 0.5;\n\nv = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).x;\nv = switch(shown, v, 0);    // the state itself: 0 / 1, and a tree as mid gray\ntr = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).y;\ntr = switch(shown, tr, 0);\nout1 = vec(v, v, v, 1);\nout2 = vec(tr, tr, tr, 1);\n",
+									"code": "// f_ca view: square cells at the render size, the grid's first row at the top. in1 = the `r draw` bang (not\n// read), in2 = the half stage's state. out1 = cells, out2 = trail. Bypass blacks this stage only.\nParam cells(256);\nParam trail_keep(0.9);    // out2: share of the trail left per generation since the cell was on\nParam decay_keep(0);      // out1: the same for a fading glow behind the cells; 0 = none\nParam width(256);\nParam height(256);\nParam bypass_gate(0);\n\nw = floor(width + 0.5);\nh = floor(height + 0.5);\nn = clamp(floor(cells + 0.5), 1, w);\nrows = clamp(floor((n * h + w - 1) / w), 1, h);\n\n// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way\npx = floor(norm.x * w);\npy = floor(norm.y * h);\nxi = floor(((2 * px + 1) * n + 0.5) / (2 * w));\nyi = floor(((2 * py + 1) * n + 0.5) / (2 * w));\nshown = bypass_gate < 0.5;\n\nv = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).x;\nage = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).y;\n// pow(0, 0) is undefined on the GPU, so the base never reaches 0\nglow = switch(age > 0.5, pow(max(decay_keep, 0.000000001), age - 1), 0);\nv = switch(shown, max(v, glow), 0);    // the state (0 / 1, a tree as mid gray) over the fading glow\ntr = switch(age > 0.5, pow(max(trail_keep, 0.000000001), age - 1), 0);\ntr = switch(shown, tr, 0);\nout1 = vec(v, v, v, 1);\nout2 = vec(tr, tr, tr, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -750,7 +751,7 @@
 						""
 					],
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						100.0,
 						56.0,
 						22.0
@@ -782,7 +783,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						843.5,
+						915.5,
 						260.0,
 						190.0,
 						188.0
@@ -806,7 +807,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						200.0,
 						80.0,
 						21.0
@@ -838,7 +839,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						244.0,
 						5.0,
 						5.0
@@ -863,7 +864,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						20.0,
 						60.0,
 						22.0
@@ -881,7 +882,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						50.0,
 						180.0,
 						22.0
@@ -902,7 +903,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						110.0,
 						80.0,
 						22.0
@@ -921,7 +922,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						140.0,
 						60.0,
 						22.0
@@ -939,7 +940,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						170.0,
 						80.0,
 						22.0
@@ -957,7 +958,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						915.5,
 						200.0,
 						100.0,
 						22.0
@@ -1611,7 +1612,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ca_step::trail_keep",
+					"param_connect": "#0_ca_view::trail_keep",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -1621,7 +1622,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
+						72.0,
 						168.0,
 						46.0,
 						15.0
@@ -1666,25 +1667,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-704",
-					"maxclass": "attrui",
-					"attr": "trail_keep",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						386.0,
-						344.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
 					"id": "obj-37",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
@@ -1699,7 +1681,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
+						70.0,
 						150.0,
 						50.0,
 						18.0
@@ -1714,14 +1696,14 @@
 					"id": "obj-38",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Share of cells on in a random start, at the next reset",
+					"hint": "Fades dead cells out on the main outlet: how much is left after each generation. 0 off, 1 never fades",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_ca_step::density",
+					"param_connect": "#0_ca_view::decay_keep",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,
@@ -1731,7 +1713,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						72.0,
+						12.0,
 						168.0,
 						46.0,
 						15.0
@@ -1739,27 +1721,27 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								0.35
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "density",
+							"parameter_longname": "decay_keep",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "density",
+							"parameter_shortname": "decay_keep",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "density"
+					"varname": "decay_keep"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-39",
 					"maxclass": "attrui",
-					"attr": "density",
+					"attr": "decay_keep",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1790,7 +1772,98 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
+						10.0,
+						150.0,
+						50.0,
+						18.0
+					],
+					"text": "Decay",
+					"textjustification": 1,
+					"varname": "lbl_decay_keep"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-41",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Share of cells on in a random start, at the next reset",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ca_step::density",
+					"parameter_enable": 1,
+					"patching_rect": [
+						542.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						132.0,
+						168.0,
+						46.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.35
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "density",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "density",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "density"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-42",
+					"maxclass": "attrui",
+					"attr": "density",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						530.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-43",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						130.0,
 						150.0,
 						50.0,
 						18.0
@@ -1802,7 +1875,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-44",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
 					"hint": "What a reset starts from: random cells, or the light cells of a patched texture",
@@ -1816,7 +1889,7 @@
 					"param_connect": "#0_ca_step::seed_sel",
 					"parameter_enable": 1,
 					"patching_rect": [
-						534.0,
+						606.0,
 						250.0,
 						60.0,
 						15.0
@@ -1853,7 +1926,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-45",
 					"maxclass": "attrui",
 					"attr": "seed_sel",
 					"numinlets": 1,
@@ -1862,7 +1935,7 @@
 						""
 					],
 					"patching_rect": [
-						530.0,
+						602.0,
 						310.0,
 						68.0,
 						22.0
@@ -1872,14 +1945,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-43",
+					"id": "obj-46",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						539.0,
+						611.0,
 						180.0,
 						50.0,
 						18.0
@@ -1898,7 +1971,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-47",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
 					"hint": "What lies beyond the edges: the other side of the grid, or off cells",
@@ -1912,7 +1985,7 @@
 					"param_connect": "#0_ca_step::edge_off",
 					"parameter_enable": 1,
 					"patching_rect": [
-						606.0,
+						678.0,
 						250.0,
 						60.0,
 						15.0
@@ -1949,7 +2022,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-48",
 					"maxclass": "attrui",
 					"attr": "edge_off",
 					"numinlets": 1,
@@ -1958,7 +2031,7 @@
 						""
 					],
 					"patching_rect": [
-						602.0,
+						674.0,
 						310.0,
 						68.0,
 						22.0
@@ -1968,7 +2041,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-705",
+					"id": "obj-704",
 					"maxclass": "attrui",
 					"attr": "edge_off",
 					"numinlets": 1,
@@ -1977,7 +2050,7 @@
 						""
 					],
 					"patching_rect": [
-						602.0,
+						674.0,
 						344.0,
 						68.0,
 						22.0
@@ -1987,14 +2060,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-49",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						611.0,
+						683.0,
 						180.0,
 						50.0,
 						18.0
@@ -2013,7 +2086,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-50",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2024,7 +2097,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						130.0,
 						18.0,
 						12.0
@@ -2041,7 +2114,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2049,7 +2122,7 @@
 						""
 					],
 					"patching_rect": [
-						1063.5,
+						1135.5,
 						160.0,
 						131.0,
 						22.0
@@ -2874,7 +2947,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						2
 					]
 				}
@@ -2886,7 +2959,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						2
 					]
 				}
@@ -2910,7 +2983,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -2922,7 +2995,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -2934,7 +3007,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -2946,7 +3019,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3002,11 +3075,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
+						"obj-50",
 						0
 					],
 					"destination": [
-						"obj-48",
+						"obj-51",
 						0
 					]
 				}
@@ -3014,7 +3087,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
+						"obj-51",
 						0
 					],
 					"destination": [
@@ -3026,11 +3099,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-52",
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						1
 					]
 				}
@@ -3038,11 +3111,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-53",
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						1
 					]
 				}
@@ -3050,11 +3123,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-52",
+						"obj-54",
 						0
 					],
 					"destination": [
-						"obj-50",
+						"obj-52",
 						0
 					]
 				}
@@ -3062,7 +3135,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-52",
+						"obj-54",
 						0
 					],
 					"destination": [
@@ -3162,7 +3235,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3198,7 +3271,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3234,7 +3307,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3282,7 +3355,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3318,7 +3391,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"primary",
 						0
 					]
 				}
@@ -3354,7 +3427,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"primary",
 						0
 					]
 				}
@@ -3390,7 +3463,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3426,7 +3499,43 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						9
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-53",
 						0
 					]
 				}
@@ -3450,7 +3559,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3474,7 +3583,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3498,7 +3607,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3530,7 +3639,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-35",
+						"obj-47",
 						0
 					],
 					"destination": [
@@ -3546,31 +3655,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-44",
-						0
-					],
-					"destination": [
-						"obj-705",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-705",
-						0
-					],
-					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3654,7 +3739,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3666,7 +3751,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3690,7 +3775,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3702,7 +3787,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3843,7 +3928,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						9
+						10
 					],
 					"destination": [
 						"obj-raw-22",
@@ -4412,16 +4497,21 @@
 				0
 			],
 			"obj-38": [
-				"density",
-				"density",
+				"decay_keep",
+				"decay_keep",
 				0
 			],
 			"obj-41": [
+				"density",
+				"density",
+				0
+			],
+			"obj-44": [
 				"seed_sel",
 				"seed_sel",
 				0
 			],
-			"obj-44": [
+			"obj-47": [
 				"edge_off",
 				"edge_off",
 				0

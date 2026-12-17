@@ -5,11 +5,11 @@ import gpu_sim as g
 
 F = np.float32
 P = 4091
-COMMON = dict(knob_a=0.0, knob_b=0.5, cells=256, trail_keep=0.9, src_seed=0, edge_off=0, tick=0,
+COMMON = dict(knob_a=0.0, knob_b=0.5, cells=256, src_seed=0, edge_off=0, tick=0,
               reset_num=1, width=256, height=256)
 STEP = dict(COMMON, rule_sel=0, density=0.35, seed_sel=0)
 HALF = dict(COMMON)
-VIEW = dict(cells=256, width=256, height=256, bypass_gate=0)
+VIEW = dict(cells=256, width=256, height=256, bypass_gate=0, trail_keep=0.9, decay_keep=0.0)
 # born, survive: neighbor counts
 RULES = {0: ((3,), (2, 3)), 1: ((3, 6), (2, 3)), 2: ((3, 6, 7, 8), (3, 4, 6, 7, 8)),
          3: ((2,), ()), 4: ((3,), (1, 2, 3, 4, 5))}
@@ -54,6 +54,15 @@ def _pad(a, off, outside):
     if off:
         return np.pad(a, 1, constant_values=F(outside))
     return np.pad(a, 1, mode="wrap")
+
+
+def aged(lit, age):
+    """1 where a cell is on, one more per generation since, 0 if it never was."""
+    return np.where(lit, F(1), np.where(age > 0, np.minimum(age + 1, F(1e6)), F(0))).astype(F)
+
+
+def faded(age, keep):
+    return np.where(age > 0.5, np.power(max(F(keep), F(1e-9)), age - 1, dtype=F), F(0)).astype(F)
 
 
 def neighbors4(c, off, outside=0.5):
@@ -131,8 +140,8 @@ def step(state, tex=None, **params):
 
     m, f = moved, fresh
     nxt = np.where(m, ruled, cell)
-    lit = (nxt > 0.75).astype(F) if forest else nxt
-    tr = trail if ising else np.where(m, np.maximum(lit, trail * F(p["trail_keep"])), trail)
+    lit = nxt > (0.75 if forest else 0.5)
+    tr = trail if ising else np.where(m, aged(lit, trail), trail)
     from_tex = p["seed_sel"] > 0.5 and p["src_seed"] > 0.5
     seed = (luma > 0.5 if from_tex else rand(xx, yy, 0, num, 0) < F(p["density"])).astype(F)
     nxt = np.where(f, seed * F(0.5) if forest else seed, nxt)
@@ -162,7 +171,7 @@ def half(state, tex=None, **params):
     r = rand(xx, yy, int(p["tick"]), int(p["reset_num"]), 2)
     nxt = np.where(owed & (_color(n, rows) == 1), spin(cell, field, r, temp, p["edge_off"]), cell)
     out[..., 0] = nxt
-    out[..., 1] = np.where(owed, np.maximum(nxt, trail * F(p["trail_keep"])), trail)
+    out[..., 1] = np.where(owed, aged(nxt > 0.5, trail), trail)
     return out
 
 
@@ -184,7 +193,8 @@ def view(state, **params):
     shown = np.full((h, w), p["bypass_gate"] < 0.5)
     px_ = state[np.clip(yi, 0, rows - 1), xi]
     outs = []
-    for v in (np.where(shown, px_[..., 0], 0), np.where(shown, px_[..., 1], 0)):
+    for v in (np.where(shown, np.maximum(px_[..., 0], faded(px_[..., 1], p["decay_keep"])), 0),
+              np.where(shown, faded(px_[..., 1], p["trail_keep"]), 0)):
         v = v.astype(F)
         outs.append(np.stack([v, v, v, np.ones_like(v)], axis=-1))
     return outs

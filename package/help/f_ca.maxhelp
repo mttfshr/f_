@@ -99,7 +99,7 @@
 						270.0,
 						222.0
 					],
-					"text": "External Control Messages\n\nrule [0 – 6]\na [0 – 1]\nb [0 – 1]\nspeed [0 – 60]\ncells [1 – 3840]\ntrail [0 – 1]\ndensity [0 – 1]\nseed [0 / 1]\nedge [0 / 1]\nreset",
+					"text": "External Control Messages\n\nrule [0 – 6]\na [0 – 1]\nb [0 – 1]\nspeed [0 – 60]\ncells [1 – 3840]\ntrail [0 – 1]\ndecay [0 – 1]\ndensity [0 – 1]\nseed [0 / 1]\nedge [0 / 1]\nreset",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -127,7 +127,7 @@
 						270.0,
 						196.0
 					],
-					"text": "Using it\n\nRule: five Life rules, Ising, Forest fire.\nThe first two dials change with it.\nSpeed: generations per second, 0 holds.\nCells: a change starts over.\nTrail: how long out1 remembers.\nDensity, Seed: used at the next Reset.\nEdge: wrap round, or nothing beyond.\nReset: start over.",
+					"text": "Using it\n\nRule: five Life rules, Ising, Forest fire.\nThe first two dials change with it.\nSpeed: generations per second, 0 holds.\nCells: a change starts over.\nTrail: how long out1 remembers.\nDecay: fades dead cells on out0.\nDensity, Seed: used at the next Reset.\nEdge: wrap round, or nothing beyond.\nReset: start over.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
