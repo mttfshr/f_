@@ -9,8 +9,365 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 23.0, 95.0, 1505.0, 921.0 ],
+        "rect": [ 94.0, 95.0, 1505.0, 921.0 ],
         "boxes": [
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-116",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_pendulum_lfo.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 3,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture", "" ],
+                    "patching_rect": [ 1698.0, 1338.0, 330.0, 146.0 ],
+                    "varname": "f_pendulum_lfo",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-115",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_lfo.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "float" ],
+                    "patching_rect": [ 1698.0, 1175.0, 330.0, 156.0 ],
+                    "varname": "f_lfo",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-112",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_engrave.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 4,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 1486.0, 1340.0, 190.0, 289.0 ],
+                    "varname": "f_engrave",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-106",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_particles.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 742.0, 1530.0, 200.0, 199.0 ],
+                    "varname": "f_particles",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-104",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_vf_erode.maxpat",
+                    "numinlets": 4,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 664.0, 1377.0, 196.0, 133.0 ],
+                    "varname": "f_vf_erode[1]",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-103",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_a_purr.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "signal", "signal" ],
+                    "patching_rect": [ 50.0, 1504.0, 330.0, 416.0 ],
+                    "varname": "f_a_purr",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-102",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_a_ripple.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "signal" ],
+                    "patching_rect": [ 397.0, 1537.0, 330.0, 260.0 ],
+                    "varname": "f_a_ripple",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-101",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_gs.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 762.0, 480.0, 158.0, 192.0 ],
+                    "varname": "f_gs",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-100",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_vf_lbm.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 561.0, 629.0, 197.0, 218.0 ],
+                    "varname": "f_vf_lbm[1]",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-99",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_vf_vortex.maxpat",
+                    "numinlets": 5,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 931.5, 480.0, 196.0, 322.0 ],
+                    "varname": "f_vf_vortex[1]",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-95",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_timemap.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 890.0, 1271.0, 150.0, 170.0 ],
+                    "varname": "f_timemap",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-86",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_vf_stamp.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 462.0, 1186.0, 190.0, 340.0 ],
+                    "varname": "f_vf_stamp[1]",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-83",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_blend.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 1259.0, 1167.0, 192.0, 234.83333882689476 ],
+                    "varname": "f_blend",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-51",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_channel_grader.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 1,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture" ],
+                    "patching_rect": [ 1100.0, 1156.25, 153.0, 297.0 ],
+                    "varname": "f_channel_grader[1]",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-4",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_crossover.maxpat",
+                    "numinlets": 1,
+                    "numoutlets": 4,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 249.0, 1224.75, 191.5, 262.5 ],
+                    "varname": "f_crossover",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-3",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_vf_resonate.maxpat",
+                    "numinlets": 4,
+                    "numoutlets": 2,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 36.0, 1181.0, 193.0, 286.0 ],
+                    "varname": "f_vf_resonate",
+                    "viewvisibility": 1
+                }
+            },
+            {
+                "box": {
+                    "bgmode": 1,
+                    "border": 0,
+                    "clickthrough": 0,
+                    "enablehscroll": 0,
+                    "enablevscroll": 0,
+                    "id": "obj-2",
+                    "lockeddragscroll": 0,
+                    "lockedsize": 0,
+                    "maxclass": "bpatcher",
+                    "name": "f_dynamics.maxpat",
+                    "numinlets": 2,
+                    "numoutlets": 3,
+                    "offset": [ 0.0, 0.0 ],
+                    "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
+                    "patching_rect": [ 656.6666678190231, 1057.0, 198.0, 274.0 ],
+                    "varname": "f_dynamics",
+                    "viewvisibility": 1
+                }
+            },
             {
                 "box": {
                     "bgmode": 1,
@@ -48,7 +405,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1831.0, 903.0, 190.0, 232.0 ],
+                    "patching_rect": [ 1829.0, 932.0, 190.0, 232.0 ],
                     "varname": "f_vf_stamp",
                     "viewvisibility": 1
                 }
@@ -69,7 +426,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1607.0, 704.375, 154.0, 90.0 ],
+                    "patching_rect": [ 1615.0, 873.0, 158.0, 220.625 ],
                     "varname": "f_tf_axisflow",
                     "viewvisibility": 1
                 }
@@ -90,7 +447,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1628.0, 797.0, 196.0, 130.0 ],
+                    "patching_rect": [ 1400.0, 913.0, 194.0, 153.0 ],
                     "varname": "f_tf_hatch",
                     "viewvisibility": 1
                 }
@@ -111,7 +468,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 2067.0, 820.0, 202.0, 134.0 ],
+                    "patching_rect": [ 2065.0, 849.0, 197.0, 156.0 ],
                     "varname": "f_tf_glyph",
                     "viewvisibility": 1
                 }
@@ -132,7 +489,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1801.0, 632.0, 202.0, 134.0 ],
+                    "patching_rect": [ 1801.0, 632.0, 193.0, 146.0 ],
                     "varname": "f_tf_aniso_blur",
                     "viewvisibility": 1
                 }
@@ -153,7 +510,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1825.0, 528.2666548192501, 154.0, 84.0 ],
+                    "patching_rect": [ 1831.0, 515.0, 158.0, 102.0 ],
                     "varname": "f_tf_sharpen",
                     "viewvisibility": 1
                 }
@@ -174,7 +531,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1831.0, 424.5, 154.0, 91.0 ],
+                    "patching_rect": [ 1831.0, 414.0, 154.0, 97.0 ],
                     "varname": "f_tf_smooth",
                     "viewvisibility": 1
                 }
@@ -195,7 +552,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1831.0, 321.0, 154.0, 83.0 ],
+                    "patching_rect": [ 1831.0, 306.375, 154.0, 101.5 ],
                     "varname": "f_tf_tensormap",
                     "viewvisibility": 1
                 }
@@ -216,7 +573,7 @@
                     "numoutlets": 3,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1325.0, 1016.0, 197.0, 130.0 ],
+                    "patching_rect": [ 1182.0, 1478.5, 197.0, 159.0 ],
                     "varname": "f_vf_prism",
                     "viewvisibility": 1
                 }
@@ -237,7 +594,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1100.0, 1026.0, 190.0, 120.0 ],
+                    "patching_rect": [ 987.0, 1478.0, 186.0, 160.0 ],
                     "varname": "f_vf_glow",
                     "viewvisibility": 1
                 }
@@ -258,7 +615,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 890.0, 1026.0, 190.0, 180.0 ],
+                    "patching_rect": [ 890.0, 1076.0, 190.0, 180.0 ],
                     "varname": "f_vf_chroma",
                     "viewvisibility": 1
                 }
@@ -279,7 +636,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1813.0, 66.0, 190.0, 232.0 ],
+                    "patching_rect": [ 1821.0, 24.0, 188.0, 261.0 ],
                     "varname": "f_wave_field",
                     "viewvisibility": 1
                 }
@@ -300,7 +657,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 680.5, 331.5, 133.0, 80.0 ],
+                    "patching_rect": [ 697.0, 241.0, 144.0, 99.0 ],
                     "varname": "f_vf_vorticity",
                     "viewvisibility": 1
                 }
@@ -321,7 +678,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1833.0, 770.0, 170.0, 126.0 ],
+                    "patching_rect": [ 1480.0, 1156.25, 168.0, 159.0 ],
                     "varname": "f_vf_repulse",
                     "viewvisibility": 1
                 }
@@ -384,7 +741,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1616.0, 241.0, 195.0, 128.0 ],
+                    "patching_rect": [ 1607.0, 208.0, 195.0, 154.0 ],
                     "varname": "f_vf_fluid",
                     "viewvisibility": 1
                 }
@@ -405,7 +762,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1442.0, 267.0, 155.0, 95.0 ],
+                    "patching_rect": [ 1314.0, 262.0, 155.0, 167.0 ],
                     "varname": "f_vf_flow",
                     "viewvisibility": 1
                 }
@@ -426,7 +783,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1576.0, 71.0, 202.0, 168.0 ],
+                    "patching_rect": [ 1583.0, -14.0, 195.0, 202.0 ],
                     "varname": "f_vf_ch",
                     "viewvisibility": 1
                 }
@@ -468,29 +825,8 @@
                     "numoutlets": 4,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 29.0, 977.0, 290.0, 164.0 ],
+                    "patching_rect": [ 36.0, 966.0, 295.0, 180.0 ],
                     "varname": "f_halftone",
-                    "viewvisibility": 1
-                }
-            },
-            {
-                "box": {
-                    "bgmode": 1,
-                    "border": 0,
-                    "clickthrough": 0,
-                    "enablehscroll": 0,
-                    "enablevscroll": 0,
-                    "id": "obj-38",
-                    "lockeddragscroll": 0,
-                    "lockedsize": 0,
-                    "maxclass": "bpatcher",
-                    "name": "f_vf_erode.maxpat",
-                    "numinlets": 4,
-                    "numoutlets": 2,
-                    "offset": [ 0.0, 0.0 ],
-                    "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1409.0, 804.0, 211.0, 155.0 ],
-                    "varname": "f_vf_erode",
                     "viewvisibility": 1
                 }
             },
@@ -510,7 +846,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1177.5, 854.0, 190.0, 130.0 ],
+                    "patching_rect": [ 1177.5, 875.0, 190.0, 130.0 ],
                     "varname": "f_sirds",
                     "viewvisibility": 1
                 }
@@ -531,7 +867,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 608.1666691452265, 639.0, 212.0, 90.0 ],
+                    "patching_rect": [ 256.0, 521.0, 212.0, 90.0 ],
                     "varname": "f_poincare",
                     "viewvisibility": 1
                 }
@@ -552,7 +888,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 340.0, 578.0, 154.0, 125.0 ],
+                    "patching_rect": [ 330.0416753143072, 385.0, 154.0, 125.0 ],
                     "varname": "f_ngon",
                     "viewvisibility": 1
                 }
@@ -594,7 +930,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 890.0, 854.0, 279.0, 162.0 ],
+                    "patching_rect": [ 567.0, 855.5, 277.0, 191.5 ],
                     "varname": "f_wc",
                     "viewvisibility": 1
                 }
@@ -615,7 +951,7 @@
                     "numoutlets": 3,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 663.0, 875.0, 200.0, 165.0 ],
+                    "patching_rect": [ 898.0, 839.5, 190.0, 201.0 ],
                     "varname": "f_vf_seeds",
                     "viewvisibility": 1
                 }
@@ -636,7 +972,7 @@
                     "numoutlets": 3,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 830.0723684132099, 455.0, 233.0, 125.0 ],
+                    "patching_rect": [ 850.0, 305.0, 232.0, 160.0 ],
                     "varname": "f_quasi",
                     "viewvisibility": 1
                 }
@@ -657,1336 +993,9 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 848.5723684132099, 331.5, 195.0, 96.0 ],
+                    "patching_rect": [ 522.5, 359.0, 195.0, 96.0 ],
                     "varname": "f_ks",
                     "viewvisibility": 1
-                }
-            },
-            {
-                "box": {
-                    "border": 0.5,
-                    "id": "obj-16",
-                    "maxclass": "live.line",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 321.0, 394.5, 113.45834285020828, 6.0 ]
-                }
-            },
-            {
-                "box": {
-                    "border": 0.5,
-                    "id": "obj-15",
-                    "maxclass": "live.line",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 320.0, 476.5, 113.45834285020828, 6.0 ]
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 12.0,
-                    "id": "obj-107",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 423.0, 376.0, 66.08335062861443, 21.0 ],
-                    "text": "Droste",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.24814734293238222, 0.3895554763901149, 0.57502990756344, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-109",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 491.0, 478.0, 67.333352, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_selection"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[34]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "varname": "live.numbox[13]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.24814734293238222, 0.3895554763901149, 0.57502990756344, 1.0 ],
-                    "appearance": 2,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-110",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 491.0, 455.0, 67.33335208892822, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_selection"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[35]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "valuepopup": 1,
-                    "varname": "live.numbox[14]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.3, 0.3, 0.3, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-111",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 557.0, 428.0, 46.66666805744171, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_lcd_control_fg_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[36]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 3,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "varname": "live.numbox[15]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.24814734293238222, 0.3895554763901149, 0.57502990756344, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-112",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 492.0, 428.0, 67.0, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_selection"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[37]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "valuepopup": 1,
-                    "varname": "live.numbox[16]"
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-113",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 436.0, 476.0, 57.0, 18.0 ],
-                    "text": "Rotation",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-114",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 436.0, 452.0, 57.0, 18.0 ],
-                    "text": "Twist",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-115",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 436.0, 427.0, 57.0, 18.0 ],
-                    "text": "Arms",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-116",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 435.0, 404.0, 57.083350628614426, 18.0 ],
-                    "text": "Zoom",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.3, 0.3, 0.3, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-117",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 556.0, 405.0, 48.000001430511475, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_lcd_control_fg_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[38]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 3,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "varname": "live.numbox[17]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 4,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-118",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 490.0, 387.0, 73.0, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[39]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[18]"
-                }
-            },
-            {
-                "box": {
-                    "angle": 270.0,
-                    "bgcolor": [ 0.058823529411764705, 0.058823529411764705, 0.058823529411764705, 1.0 ],
-                    "id": "obj-119",
-                    "maxclass": "panel",
-                    "mode": 0,
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 444.0, 372.0, 163.333338201046, 130.0000038743019 ],
-                    "proportion": 0.5
-                }
-            },
-            {
-                "box": {
-                    "id": "obj-98",
-                    "maxclass": "slider",
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "orientation": 1,
-                    "outlettype": [ "" ],
-                    "parameter_enable": 0,
-                    "patching_rect": [ 783.0, 253.0, 98.0, 38.0 ]
-                }
-            },
-            {
-                "box": {
-                    "drawoffcolor": 1,
-                    "floatoutput": 1,
-                    "id": "obj-96",
-                    "knobshape": 4,
-                    "maxclass": "slider",
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "orientation": 1,
-                    "outlettype": [ "" ],
-                    "parameter_enable": 0,
-                    "patching_rect": [ 717.0, 590.0, 77.33333563804626, 22.266654819250107 ],
-                    "valuepopup": 1
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 4,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-97",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 678.0, 589.0, 37.33333444595337, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[33]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[10]"
-                }
-            },
-            {
-                "box": {
-                    "drawoffcolor": 1,
-                    "floatoutput": 1,
-                    "id": "obj-93",
-                    "knobshape": 4,
-                    "maxclass": "slider",
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "orientation": 1,
-                    "outlettype": [ "" ],
-                    "parameter_enable": 0,
-                    "patching_rect": [ 717.0, 566.0, 77.33333563804626, 22.266654819250107 ],
-                    "valuepopup": 1
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 4,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-94",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 678.0, 565.0, 37.33333444595337, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[32]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[9]"
-                }
-            },
-            {
-                "box": {
-                    "drawoffcolor": 1,
-                    "floatoutput": 1,
-                    "id": "obj-91",
-                    "knobshape": 4,
-                    "maxclass": "slider",
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "orientation": 1,
-                    "outlettype": [ "" ],
-                    "parameter_enable": 0,
-                    "patching_rect": [ 717.0, 541.0, 77.33333563804626, 22.266654819250107 ],
-                    "valuepopup": 1
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 4,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-92",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 678.0, 539.0, 37.33333444595337, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[31]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[8]"
-                }
-            },
-            {
-                "box": {
-                    "drawoffcolor": 1,
-                    "floatoutput": 1,
-                    "id": "obj-89",
-                    "knobshape": 4,
-                    "maxclass": "slider",
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "orientation": 1,
-                    "outlettype": [ "" ],
-                    "parameter_enable": 0,
-                    "patching_rect": [ 717.0, 516.0, 77.33333563804626, 22.266654819250107 ],
-                    "valuepopup": 1
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 4,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-90",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 678.0, 515.0, 37.33333444595337, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[30]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[7]"
-                }
-            },
-            {
-                "box": {
-                    "drawoffcolor": 1,
-                    "floatoutput": 1,
-                    "id": "obj-87",
-                    "knobshape": 4,
-                    "maxclass": "slider",
-                    "min": -10.0,
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "orientation": 1,
-                    "outlettype": [ "" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 717.0, 491.0, 77.33333563804626, 22.266654819250107 ],
-                    "saved_attribute_attributes": {
-                        "valueof": {
-                            "parameter_longname": "slider[1]",
-                            "parameter_mmax": 10.0,
-                            "parameter_mmin": -10.0,
-                            "parameter_modmode": 3,
-                            "parameter_shortname": "slider[1]",
-                            "parameter_type": 0
-                        }
-                    },
-                    "size": 20.0,
-                    "valuepopup": 1,
-                    "varname": "slider[1]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 4,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-88",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 678.0, 490.0, 37.33333444595337, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[29]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[11]"
-                }
-            },
-            {
-                "box": {
-                    "drawoffcolor": 1,
-                    "floatoutput": 1,
-                    "id": "obj-53",
-                    "knobshape": 4,
-                    "maxclass": "slider",
-                    "min": -1.0,
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "orientation": 1,
-                    "outlettype": [ "" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 717.0, 465.0, 77.33333563804626, 22.266654819250107 ],
-                    "saved_attribute_attributes": {
-                        "valueof": {
-                            "parameter_initial": [ 0 ],
-                            "parameter_initial_enable": 1,
-                            "parameter_linknames": 1,
-                            "parameter_longname": "slider",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 4,
-                            "parameter_shortname": "slider",
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "size": 2.0,
-                    "valuepopup": 1,
-                    "varname": "slider"
-                }
-            },
-            {
-                "box": {
-                    "bubbletextmargin": 1,
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-72",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 621.0, 542.0, 57.083350628614426, 18.0 ],
-                    "saved_attribute_attributes": {
-                        "textcolor": {
-                            "expression": "themecolor.live_focus_frame"
-                        }
-                    },
-                    "text": " Mod",
-                    "textcolor": [ 0.4165770221351097, 0.41657691884094455, 0.4165769458333602, 1.0 ],
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 12.0,
-                    "id": "obj-73",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 631.0, 439.0, 45.33333468437195, 21.0 ],
-                    "text": "Droste",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-74",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 622.0, 492.0, 56.333350628614426, 18.0 ],
-                    "saved_attribute_attributes": {
-                        "textcolor": {
-                            "expression": "themecolor.live_focus_frame"
-                        }
-                    },
-                    "text": " Mod",
-                    "textcolor": [ 0.4165770221351097, 0.41657691884094455, 0.4165769458333602, 1.0 ],
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-79",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 621.0, 592.0, 57.0, 18.0 ],
-                    "text": "Rotation",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-80",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 621.0, 567.0, 57.0, 18.0 ],
-                    "text": "Twist",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-81",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 622.0, 518.0, 57.0, 18.0 ],
-                    "text": "Arms",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-82",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 622.0, 468.0, 57.083350628614426, 18.0 ],
-                    "text": "Zoom",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 4,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-84",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 678.0, 464.0, 37.33333444595337, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[28]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "textjustification": 0,
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[12]"
-                }
-            },
-            {
-                "box": {
-                    "angle": 270.0,
-                    "bgcolor": [ 0.058823529411764705, 0.058823529411764705, 0.058823529411764705, 1.0 ],
-                    "id": "obj-85",
-                    "maxclass": "panel",
-                    "mode": 0,
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 631.0, 439.0, 166.33333829045296, 184.33333882689476 ],
-                    "proportion": 0.5
-                }
-            },
-            {
-                "box": {
-                    "bubbletextmargin": 1,
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-68",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 311.0, 495.5, 59.29166753590107, 18.0 ],
-                    "saved_attribute_attributes": {
-                        "textcolor": {
-                            "expression": "themecolor.live_focus_frame"
-                        }
-                    },
-                    "text": "  Rotation M",
-                    "textcolor": [ 0.4165770221351097, 0.41657691884094455, 0.4165769458333602, 1.0 ],
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 12.0,
-                    "id": "obj-67",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 299.0, 377.0, 66.08335062861443, 21.0 ],
-                    "text": "Droste",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-66",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 311.5416571497917, 477.5, 56.333350628614426, 18.0 ],
-                    "saved_attribute_attributes": {
-                        "textcolor": {
-                            "expression": "themecolor.live_focus_frame"
-                        }
-                    },
-                    "text": "  Zoom M",
-                    "textcolor": [ 0.4165770221351097, 0.41657691884094455, 0.4165769458333602, 1.0 ],
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.24814734293238222, 0.3895554763901149, 0.57502990756344, 1.0 ],
-                    "appearance": 2,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-65",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 367.0, 459.0, 67.0, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_selection"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[22]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "valuepopup": 1,
-                    "varname": "live.numbox[6]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.24814734293238222, 0.3895554763901149, 0.57502990756344, 1.0 ],
-                    "appearance": 2,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-64",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 367.0, 441.0, 67.0, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_selection"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[21]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "valuepopup": 1,
-                    "varname": "live.numbox[5]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.3, 0.3, 0.3, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-57",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 367.5416571497917, 497.5, 66.0, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_lcd_control_fg_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[19]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 3,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "varname": "live.numbox[1]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.24814734293238222, 0.3895554763901149, 0.57502990756344, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-58",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 367.0, 423.0, 67.0, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_selection"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[20]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "valuepopup": 1,
-                    "varname": "live.numbox[4]"
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-56",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 311.0, 457.0, 57.0, 18.0 ],
-                    "text": "Rotation",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-44",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 311.0, 439.0, 57.0, 18.0 ],
-                    "text": "Twist",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-36",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 311.0, 422.0, 57.0, 18.0 ],
-                    "text": "Arms",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "fontname": "Ableton Sans Light",
-                    "fontsize": 9.5,
-                    "id": "obj-63",
-                    "maxclass": "comment",
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 311.0, 405.0, 57.083350628614426, 18.0 ],
-                    "text": "Zoom",
-                    "textjustification": 2
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.07119603710250286, 0.07119599716817815, 0.07119600738419576, 1.0 ],
-                    "activeslidercolor": [ 0.3, 0.3, 0.3, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "id": "obj-60",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 367.5416571497917, 478.5, 65.91668570041656, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": "themecolor.live_meter_bg"
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_lcd_control_fg_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_longname": "live.numbox[6]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 3,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "varname": "live.numbox[2]"
-                }
-            },
-            {
-                "box": {
-                    "activebgcolor": [ 0.13725490196078433, 0.13725490196078433, 0.13725490196078433, 1.0 ],
-                    "activeslidercolor": [ 0.5392676649412498, 0.5392675347729431, 0.5392675687880013, 1.0 ],
-                    "appearance": 3,
-                    "focusbordercolor": [ 0.08979242029170251, 0.08979238513323604, 0.08979239425923322, 1.0 ],
-                    "fontname": "Ableton Sans Light",
-                    "hint": "-1 | 1 range",
-                    "id": "obj-61",
-                    "lcdbgcolor": [ 0.06666666666666667, 0.06274509803921569, 0.06274509803921569, 1.0 ],
-                    "lcdcolor": [ 0.30196078431372547, 0.3254901960784314, 0.4627450980392157, 1.0 ],
-                    "maxclass": "live.numbox",
-                    "numinlets": 1,
-                    "numoutlets": 2,
-                    "outlettype": [ "", "float" ],
-                    "parameter_enable": 1,
-                    "patching_rect": [ 366.0, 406.0, 67.0, 15.0 ],
-                    "saved_attribute_attributes": {
-                        "activebgcolor": {
-                            "expression": ""
-                        },
-                        "activeslidercolor": {
-                            "expression": "themecolor.live_control_text_zombie"
-                        },
-                        "focusbordercolor": {
-                            "expression": "themecolor.live_contrast_frame"
-                        },
-                        "lcdbgcolor": {
-                            "expression": ""
-                        },
-                        "lcdcolor": {
-                            "expression": ""
-                        },
-                        "valueof": {
-                            "parameter_invisible": 3,
-                            "parameter_longname": "live.numbox[7]",
-                            "parameter_mmax": 1.0,
-                            "parameter_mmin": -1.0,
-                            "parameter_modmode": 0,
-                            "parameter_shortname": "live.numbox[4]",
-                            "parameter_steps": 1000,
-                            "parameter_type": 0,
-                            "parameter_unitstyle": 1
-                        }
-                    },
-                    "valuepopup": 1,
-                    "valuepopuplabel": 1,
-                    "varname": "live.numbox[3]"
                 }
             },
             {
@@ -2005,7 +1014,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 340.0, 705.0, 194.0, 125.0 ],
+                    "patching_rect": [ 340.0, 674.0, 191.0, 153.0 ],
                     "varname": "f_vf_streak",
                     "viewvisibility": 1
                 }
@@ -2026,29 +1035,8 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 131.0, 527.0, 107.0, 90.0 ],
+                    "patching_rect": [ 131.0, 527.0, 81.0, 96.0 ],
                     "varname": "f_vf_warp",
-                    "viewvisibility": 1
-                }
-            },
-            {
-                "box": {
-                    "bgmode": 1,
-                    "border": 0,
-                    "clickthrough": 0,
-                    "enablehscroll": 0,
-                    "enablevscroll": 0,
-                    "id": "obj-26",
-                    "lockeddragscroll": 0,
-                    "lockedsize": 0,
-                    "maxclass": "bpatcher",
-                    "name": "f_vf_vortex.maxpat",
-                    "numinlets": 5,
-                    "numoutlets": 1,
-                    "offset": [ 0.0, 0.0 ],
-                    "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 949.0, 656.375, 199.0, 164.0 ],
-                    "varname": "f_vf_vortex",
                     "viewvisibility": 1
                 }
             },
@@ -2068,7 +1056,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 1179.0, 720.375, 200.0, 120.0 ],
+                    "patching_rect": [ 1179.0, 741.0, 200.0, 120.0 ],
                     "varname": "f_util_profile",
                     "viewvisibility": 1
                 }
@@ -2089,7 +1077,7 @@
                     "numoutlets": 4,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "", "", "", "" ],
-                    "patching_rect": [ 1166.0, 549.375, 213.0, 130.0 ],
+                    "patching_rect": [ 1394.0, 741.0, 213.0, 130.0 ],
                     "varname": "f_texrouter",
                     "viewvisibility": 1
                 }
@@ -2110,7 +1098,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1409.0, 674.375, 150.0, 120.0 ],
+                    "patching_rect": [ 1129.5, 292.0, 153.0, 253.5 ],
                     "varname": "f_tone_curve",
                     "viewvisibility": 1
                 }
@@ -2131,7 +1119,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1409.0, 542.375, 150.0, 120.0 ],
+                    "patching_rect": [ 1409.0, 615.375, 152.0, 123.625 ],
                     "varname": "f_luma_processor",
                     "viewvisibility": 1
                 }
@@ -2152,29 +1140,8 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1429.0, 377.00000193715096, 150.0, 120.0 ],
+                    "patching_rect": [ 1378.0, 461.0, 153.0, 127.99999806284904 ],
                     "varname": "f_hue_processor",
-                    "viewvisibility": 1
-                }
-            },
-            {
-                "box": {
-                    "bgmode": 1,
-                    "border": 0,
-                    "clickthrough": 0,
-                    "enablehscroll": 0,
-                    "enablevscroll": 0,
-                    "id": "obj-18",
-                    "lockeddragscroll": 0,
-                    "lockedsize": 0,
-                    "maxclass": "bpatcher",
-                    "name": "f_channel_grader.maxpat",
-                    "numinlets": 1,
-                    "numoutlets": 1,
-                    "offset": [ 0.0, 0.0 ],
-                    "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1262.0, 335.0, 150.0, 165.0 ],
-                    "varname": "f_channel_grader",
                     "viewvisibility": 1
                 }
             },
@@ -2194,7 +1161,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 631.0, 737.0, 232.0, 124.0 ],
+                    "patching_rect": [ 504.0, 468.0, 232.0, 155.0 ],
                     "varname": "f_caustic",
                     "viewvisibility": 1
                 }
@@ -2215,7 +1182,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 352.0, 253.0, 161.0, 94.0 ],
+                    "patching_rect": [ 348.5, 140.0, 164.0, 222.0 ],
                     "varname": "f_stereo",
                     "viewvisibility": 1
                 }
@@ -2236,7 +1203,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 110.0, 249.0, 189.0, 94.0 ],
+                    "patching_rect": [ 118.0, 217.0, 191.0, 106.0 ],
                     "varname": "f_mobius",
                     "viewvisibility": 1
                 }
@@ -2257,7 +1224,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 520.0, 241.0, 154.0, 93.0 ],
+                    "patching_rect": [ 520.0, 241.0, 156.33333468437195, 106.0 ],
                     "varname": "f_droste",
                     "viewvisibility": 1
                 }
@@ -2278,7 +1245,7 @@
                     "numoutlets": 3,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 402.0, 48.0, 195.0, 161.0 ],
+                    "patching_rect": [ 379.0, -27.0, 195.0, 161.0 ],
                     "varname": "f_stipple",
                     "viewvisibility": 1
                 }
@@ -2320,7 +1287,7 @@
                     "numoutlets": 2,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 994.0, 71.0, 311.0, 248.0 ],
+                    "patching_rect": [ 909.0, 41.0, 311.0, 248.0 ],
                     "varname": "f_masonry",
                     "viewvisibility": 1
                 }
@@ -2341,7 +1308,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 118.0, 674.0, 191.0, 284.0 ],
+                    "patching_rect": [ 118.0, 674.0, 194.0, 290.0 ],
                     "varname": "f_vf_vortex_multi",
                     "viewvisibility": 1
                 }
@@ -2362,7 +1329,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 1071.0, 332.5, 180.0, 160.0 ],
+                    "patching_rect": [ 1164.0, 547.5, 189.0, 187.0 ],
                     "varname": "f_lens",
                     "viewvisibility": 1
                 }
@@ -2383,7 +1350,7 @@
                     "numoutlets": 1,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture" ],
-                    "patching_rect": [ 148.5, 370.0, 160.5, 95.0 ],
+                    "patching_rect": [ 148.5, 370.0, 153.0, 104.0 ],
                     "presentation": 1,
                     "presentation_rect": [ 148.5, 370.0, 153.0, 90.0 ],
                     "varname": "f_vf_fieldmap",
@@ -2427,7 +1394,7 @@
                     "numoutlets": 3,
                     "offset": [ 0.0, 0.0 ],
                     "outlettype": [ "jit_gl_texture", "jit_gl_texture", "jit_gl_texture" ],
-                    "patching_rect": [ 348.0, 842.0, 197.0, 169.0 ],
+                    "patching_rect": [ 348.0, 842.0, 196.0, 205.0 ],
                     "varname": "f_vf_advect",
                     "viewvisibility": 1
                 }
@@ -2447,7 +1414,7 @@
                     "numinlets": 0,
                     "numoutlets": 0,
                     "offset": [ 0.0, 0.0 ],
-                    "patching_rect": [ 17.0, 339.16668024659157, 109.0, 429.0 ],
+                    "patching_rect": [ 15.0, 339.16668024659157, 111.0, 468.0 ],
                     "viewvisibility": 1
                 }
             },
@@ -2469,37 +1436,82 @@
                     "patching_rect": [ 3.0, 7.0, 79.0, 316.0 ],
                     "viewvisibility": 1
                 }
-            },
-            {
-                "box": {
-                    "angle": 270.0,
-                    "bgcolor": [ 0.058823529411764705, 0.058823529411764705, 0.058823529411764705, 1.0 ],
-                    "id": "obj-47",
-                    "maxclass": "panel",
-                    "mode": 0,
-                    "numinlets": 1,
-                    "numoutlets": 0,
-                    "patching_rect": [ 320.0, 377.0, 113.54165714979172, 189.5 ],
-                    "proportion": 0.5
-                }
             }
         ],
-        "lines": [
-            {
-                "patchline": {
-                    "destination": [ "obj-84", 0 ],
-                    "source": [ "obj-53", 0 ]
-                }
-            },
-            {
-                "patchline": {
-                    "destination": [ "obj-53", 0 ],
-                    "source": [ "obj-84", 0 ]
-                }
-            }
-        ],
+        "lines": [],
         "parameters": {
-            "obj-109": [ "live.numbox[34]", "live.numbox[4]", 0 ],
+            "obj-100::obj-20": [ "omega[1]", "omega", 0 ],
+            "obj-100::obj-23": [ "inflow[1]", "inflow", 0 ],
+            "obj-100::obj-26": [ "tilt[2]", "tilt", 0 ],
+            "obj-100::obj-29": [ "gain[13]", "gain", 0 ],
+            "obj-100::obj-32": [ "speed[3]", "speed", 0 ],
+            "obj-101::obj-20": [ "regime", "regime", 0 ],
+            "obj-101::obj-23": [ "scale[5]", "scale", 0 ],
+            "obj-101::obj-26": [ "rate[1]", "rate", 0 ],
+            "obj-101::obj-29": [ "gain[14]", "gain", 0 ],
+            "obj-101::obj-32": [ "mix", "mix", 0 ],
+            "obj-102::obj-20": [ "band", "band", 0 ],
+            "obj-102::obj-23": [ "mod_type", "mod_type", 0 ],
+            "obj-102::obj-26": [ "depth[1]", "depth", 0 ],
+            "obj-102::obj-29": [ "tmr", "tmr", 0 ],
+            "obj-102::obj-32": [ "smr_mean", "smr_mean", 0 ],
+            "obj-102::obj-35": [ "smr_range", "smr_range", 0 ],
+            "obj-102::obj-38": [ "smr_cycle", "smr_cycle", 0 ],
+            "obj-102::obj-41": [ "pm_turns", "pm_turns", 0 ],
+            "obj-102::obj-44": [ "f0_lo", "f0_lo", 0 ],
+            "obj-102::obj-47": [ "f0_hi", "f0_hi", 0 ],
+            "obj-102::obj-50": [ "stim_dur", "stim_dur", 0 ],
+            "obj-102::obj-53": [ "ramp_pct", "ramp_pct", 0 ],
+            "obj-102::obj-56": [ "hearing_profile", "hearing_profile", 0 ],
+            "obj-102::obj-59": [ "gain[15]", "gain", 0 ],
+            "obj-102::obj-62": [ "bypass", "bypass", 0 ],
+            "obj-103::obj-20": [ "rate_hz", "rate_hz", 0 ],
+            "obj-103::obj-23": [ "rate_jit", "rate_jit", 0 ],
+            "obj-103::obj-26": [ "amp_jit", "amp_jit", 0 ],
+            "obj-103::obj-29": [ "jit_tau", "jit_tau", 0 ],
+            "obj-103::obj-32": [ "decay_ms", "decay_ms", 0 ],
+            "obj-103::obj-35": [ "decay_jit", "decay_jit", 0 ],
+            "obj-103::obj-38": [ "tilt[3]", "tilt", 0 ],
+            "obj-103::obj-41": [ "res_hz", "res_hz", 0 ],
+            "obj-103::obj-44": [ "res_q", "res_q", 0 ],
+            "obj-103::obj-47": [ "breath_hz", "breath_hz", 0 ],
+            "obj-103::obj-50": [ "breath_skew", "breath_skew", 0 ],
+            "obj-103::obj-53": [ "breath_depth", "breath_depth", 0 ],
+            "obj-103::obj-56": [ "breath_rate_mod", "breath_rate_mod", 0 ],
+            "obj-103::obj-59": [ "breath_shape", "breath_shape", 0 ],
+            "obj-103::obj-62": [ "breath_jit", "breath_jit", 0 ],
+            "obj-103::obj-65": [ "run_prob", "run_prob", 0 ],
+            "obj-103::obj-68": [ "run_oct", "run_oct", 0 ],
+            "obj-103::obj-71": [ "breath_noise", "breath_noise", 0 ],
+            "obj-103::obj-74": [ "breath_src", "breath_src", 0 ],
+            "obj-103::obj-77": [ "breath_src_ms", "breath_src_ms", 0 ],
+            "obj-103::obj-80": [ "ph_gain", "ph_gain", 0 ],
+            "obj-103::obj-83": [ "ph_tilt", "ph_tilt", 0 ],
+            "obj-103::obj-86": [ "ph_res", "ph_res", 0 ],
+            "obj-103::obj-89": [ "ph_rate", "ph_rate", 0 ],
+            "obj-103::obj-92": [ "gain[16]", "gain", 0 ],
+            "obj-103::obj-95": [ "bypass[2]", "bypass", 0 ],
+            "obj-104::obj-20": [ "polar_sw[1]", "polar_sw", 0 ],
+            "obj-104::obj-23": [ "flow[1]", "flow", 0 ],
+            "obj-104::obj-26": [ "push[1]", "push", 0 ],
+            "obj-104::obj-29": [ "lift[1]", "lift", 0 ],
+            "obj-104::obj-32": [ "settle[1]", "settle", 0 ],
+            "obj-104::obj-35": [ "dry[1]", "dry", 0 ],
+            "obj-104::obj-38": [ "speed[4]", "speed", 0 ],
+            "obj-104::obj-41": [ "flood[1]", "flood", 0 ],
+            "obj-104::obj-44": [ "feed[1]", "feed", 0 ],
+            "obj-104::obj-47": [ "fade[1]", "fade", 0 ],
+            "obj-106::obj-20": [ "speed_pct", "speed_pct", 0 ],
+            "obj-106::obj-23": [ "respawn_pct", "respawn_pct", 0 ],
+            "obj-106::obj-26": [ "inertia", "inertia", 0 ],
+            "obj-106::obj-29": [ "ease", "ease", 0 ],
+            "obj-106::obj-32": [ "gain[17]", "gain", 0 ],
+            "obj-106::obj-35": [ "expo", "expo", 0 ],
+            "obj-106::obj-38": [ "mix_pct[8]", "mix_pct", 0 ],
+            "obj-106::obj-41": [ "size[2]", "size", 0 ],
+            "obj-106::obj-44": [ "hardness", "hardness", 0 ],
+            "obj-106::obj-47": [ "thresh[2]", "thresh", 0 ],
+            "obj-106::obj-50": [ "push_mode", "push_mode", 0 ],
             "obj-10::obj-20": [ "z2", "note", 0 ],
             "obj-10::obj-23": [ "z5", "amp", 0 ],
             "obj-10::obj-26": [ "ph0", "dishradius", 0 ],
@@ -2510,11 +1522,49 @@
             "obj-10::obj-41": [ "mode[2]", "mode", 0 ],
             "obj-10::obj-44": [ "view_mode[1]", "view_mode", 0 ],
             "obj-10::obj-47": [ "gain[1]", "gain", 0 ],
-            "obj-110": [ "live.numbox[35]", "live.numbox[4]", 0 ],
-            "obj-111": [ "live.numbox[36]", "live.numbox[4]", 0 ],
-            "obj-112": [ "live.numbox[37]", "live.numbox[4]", 0 ],
-            "obj-117": [ "live.numbox[38]", "live.numbox[4]", 0 ],
-            "obj-118": [ "live.numbox[39]", "live.numbox[4]", 0 ],
+            "obj-112::obj-20": [ "pitch[1]", "pitch", 0 ],
+            "obj-112::obj-23": [ "stroke_len", "stroke_len", 0 ],
+            "obj-112::obj-26": [ "line_angle", "line_angle", 0 ],
+            "obj-112::obj-29": [ "order", "order", 0 ],
+            "obj-112::obj-32": [ "lattice", "lattice", 0 ],
+            "obj-112::obj-35": [ "areas", "areas", 0 ],
+            "obj-112::obj-38": [ "soften", "soften", 0 ],
+            "obj-112::obj-41": [ "angle_spread", "angle_spread", 0 ],
+            "obj-112::obj-44": [ "bend", "bend", 0 ],
+            "obj-112::obj-47": [ "outline", "outline", 0 ],
+            "obj-112::obj-50": [ "marks", "marks", 0 ],
+            "obj-112::obj-53": [ "swell", "swell", 0 ],
+            "obj-112::obj-56": [ "hairline", "hairline", 0 ],
+            "obj-112::obj-59": [ "spacing[1]", "spacing", 0 ],
+            "obj-112::obj-62": [ "cross_hatch", "cross_hatch", 0 ],
+            "obj-112::obj-65": [ "tone_lo", "tone_lo", 0 ],
+            "obj-112::obj-68": [ "tone_hi", "tone_hi", 0 ],
+            "obj-112::obj-71": [ "tone_falloff", "tone_falloff", 0 ],
+            "obj-112::obj-74": [ "field_amt", "field_amt", 0 ],
+            "obj-112::obj-77": [ "drift[3]", "drift", 0 ],
+            "obj-115::c_bipolar": [ "bipolar", "bipolar", 0 ],
+            "obj-115::c_curve": [ "curve", "curve", 0 ],
+            "obj-115::c_cycles": [ "cycles", "cycles", 0 ],
+            "obj-115::c_depth": [ "depth[2]", "depth", 0 ],
+            "obj-115::c_freq": [ "freq[3]", "freq", 0 ],
+            "obj-115::c_freq_range": [ "freq_range", "freq_range", 0 ],
+            "obj-115::c_offset": [ "offset[3]", "offset", 0 ],
+            "obj-115::c_phase": [ "phase[4]", "phase", 0 ],
+            "obj-115::c_pw": [ "pw", "pw", 0 ],
+            "obj-115::c_ripple": [ "ripple", "ripple", 0 ],
+            "obj-115::c_ripple_rate": [ "ripple_rate", "ripple_rate", 0 ],
+            "obj-115::c_shape": [ "shape[2]", "shape", 0 ],
+            "obj-115::c_steps": [ "steps", "steps", 0 ],
+            "obj-115::c_waveform": [ "waveform", "waveform", 0 ],
+            "obj-116::c_bipolar": [ "bipolar[1]", "bipolar", 0 ],
+            "obj-116::c_depth": [ "depth[3]", "depth", 0 ],
+            "obj-116::c_energy": [ "energy", "energy", 0 ],
+            "obj-116::c_map": [ "map", "map", 0 ],
+            "obj-116::c_offset": [ "offset[4]", "offset", 0 ],
+            "obj-116::c_source": [ "source", "source", 0 ],
+            "obj-116::c_speed": [ "speed", "speed", 0 ],
+            "obj-116::c_theta1": [ "theta1", "theta1", 0 ],
+            "obj-116::c_theta2": [ "theta2", "theta2", 0 ],
             "obj-11::obj-20": [ "freq", "freq", 0 ],
             "obj-11::obj-23": [ "coarseness", "coarseness", 0 ],
             "obj-11::obj-26": [ "anisotropy", "anisotropy", 0 ],
@@ -2546,18 +1596,6 @@
             "obj-17::obj-310": [ "range_gain", "range_gain", 0 ],
             "obj-17::obj-32": [ "edge", "edge", 0 ],
             "obj-17::obj-320": [ "range_scale", "range_scale", 0 ],
-            "obj-18::obj-20": [ "r_lift", "r_lift", 0 ],
-            "obj-18::obj-23": [ "r_gamma", "r_gamma", 0 ],
-            "obj-18::obj-26": [ "r_gain", "r_gain", 0 ],
-            "obj-18::obj-29": [ "g_lift", "live.dial", 0 ],
-            "obj-18::obj-32": [ "g_gamma", "g_gamma", 0 ],
-            "obj-18::obj-35": [ "g_gain", "g_gain", 0 ],
-            "obj-18::obj-38": [ "b_lift", "b_lift", 0 ],
-            "obj-18::obj-41": [ "b_gamma", "b_gamma", 0 ],
-            "obj-18::obj-44": [ "b_gain", "b_gain", 0 ],
-            "obj-18::obj-47": [ "m_lift", "m_lift", 0 ],
-            "obj-18::obj-50": [ "m_gamma", "m_gamma", 0 ],
-            "obj-18::obj-53": [ "m_gain", "m_gain", 0 ],
             "obj-19::obj-20": [ "hue_upper[1]", "sat_amt", 0 ],
             "obj-19::obj-23": [ "lum_shift", "lum_shift", 0 ],
             "obj-19::obj-26": [ "edge_falloff[1]", "hue_shift", 0 ],
@@ -2633,16 +1671,8 @@
             "obj-25::obj-35": [ "envelope", "envelope", 0 ],
             "obj-25::obj-38": [ "bands", "bands", 0 ],
             "obj-25::obj-41": [ "angle[2]", "angle", 0 ],
-            "obj-25::obj-44": [ "gain[2]", "gain", 0 ],
-            "obj-26::obj-20": [ "cx[2]", "cx", 0 ],
-            "obj-26::obj-23": [ "cy[1]", "cy", 0 ],
-            "obj-26::obj-26": [ "convergence", "convergence", 0 ],
-            "obj-26::obj-29": [ "curl", "curl", 0 ],
-            "obj-26::obj-32": [ "falloff[3]", "falloff", 0 ],
-            "obj-26::obj-35": [ "cx_amt[1]", "cx_amt", 0 ],
-            "obj-26::obj-38": [ "cy_amt[1]", "cy_amt", 0 ],
-            "obj-26::obj-41": [ "convergence_amt", "convergence_amt", 0 ],
-            "obj-26::obj-44": [ "curl_amt[1]", "curl_amt", 0 ],
+            "obj-25::obj-44": [ "gain[2]", "waves", 0 ],
+            "obj-25::obj-47": [ "gain[3]", "gain", 0 ],
             "obj-27::obj-20": [ "density", "density", 0 ],
             "obj-27::obj-23": [ "gain", "gain", 0 ],
             "obj-27::obj-26": [ "persistence", "persistence", 0 ],
@@ -2677,6 +1707,16 @@
             "obj-29::obj-50": [ "size_mod", "size_mod", 0 ],
             "obj-29::obj-53": [ "stretch_mod", "stretch_mod", 0 ],
             "obj-29::obj-56": [ "color_mode", "color_mode", 0 ],
+            "obj-2::obj-20": [ "mode[5]", "mode", 0 ],
+            "obj-2::obj-23": [ "attack[1]", "attack", 0 ],
+            "obj-2::obj-26": [ "release[2]", "release", 0 ],
+            "obj-2::obj-29": [ "threshold[5]", "threshold", 0 ],
+            "obj-2::obj-32": [ "ratio", "ratio", 0 ],
+            "obj-2::obj-35": [ "hold", "hold", 0 ],
+            "obj-2::obj-38": [ "hysteresis", "hysteresis", 0 ],
+            "obj-2::obj-41": [ "floor_gain", "floor_gain", 0 ],
+            "obj-2::obj-44": [ "knee", "knee", 0 ],
+            "obj-2::obj-47": [ "makeup", "makeup", 0 ],
             "obj-30::obj-20": [ "strength[3]", "strength", 0 ],
             "obj-30::obj-23": [ "mix_pct[2]", "mix_pct", 0 ],
             "obj-31::obj-20": [ "strength[2]", "strength", 0 ],
@@ -2719,16 +1759,6 @@
             "obj-35::obj-35": [ "cam_y", "cam_y", 0 ],
             "obj-35::obj-38": [ "rot", "rot", 0 ],
             "obj-37::obj-220": [ "depth_factor", "depth_factor", 0 ],
-            "obj-38::obj-20": [ "polar_sw", "polar_sw", 0 ],
-            "obj-38::obj-23": [ "flow", "flow", 0 ],
-            "obj-38::obj-26": [ "push", "push", 0 ],
-            "obj-38::obj-29": [ "lift", "lift", 0 ],
-            "obj-38::obj-32": [ "settle", "settle", 0 ],
-            "obj-38::obj-35": [ "dry", "dry", 0 ],
-            "obj-38::obj-38": [ "speed", "speed", 0 ],
-            "obj-38::obj-41": [ "flood", "flood", 0 ],
-            "obj-38::obj-44": [ "feed", "feed", 0 ],
-            "obj-38::obj-47": [ "fade", "fade", 0 ],
             "obj-39::obj-20": [ "screen", "screen", 0 ],
             "obj-39::obj-23": [ "plate_mode", "plate_mode", 0 ],
             "obj-39::obj-26": [ "pitch", "pitch", 0 ],
@@ -2752,6 +1782,22 @@
             "obj-39::obj-80": [ "phase_b_x", "phase_b_x", 0 ],
             "obj-39::obj-83": [ "phase_b_y", "phase_b_y", 0 ],
             "obj-39::obj-86": [ "plate_out", "plate_out", 0 ],
+            "obj-3::obj-20": [ "radius[3]", "radius", 0 ],
+            "obj-3::obj-23": [ "freq[2]", "freq", 0 ],
+            "obj-3::obj-26": [ "decay[2]", "decay", 0 ],
+            "obj-3::obj-29": [ "phase[3]", "phase", 0 ],
+            "obj-3::obj-32": [ "taps", "taps", 0 ],
+            "obj-3::obj-35": [ "direction[2]", "direction", 0 ],
+            "obj-3::obj-38": [ "spacing", "spacing", 0 ],
+            "obj-3::obj-41": [ "echoes", "echoes", 0 ],
+            "obj-3::obj-44": [ "echo_decay", "echo_decay", 0 ],
+            "obj-3::obj-47": [ "angle[6]", "angle", 0 ],
+            "obj-3::obj-50": [ "jitter[3]", "jitter", 0 ],
+            "obj-3::obj-53": [ "color_mix[1]", "color_mix", 0 ],
+            "obj-3::obj-56": [ "gain[12]", "gain", 0 ],
+            "obj-3::obj-59": [ "mix_pct[4]", "mix_pct", 0 ],
+            "obj-3::obj-62": [ "kernel", "kernel", 0 ],
+            "obj-3::obj-65": [ "walk", "walk", 0 ],
             "obj-40::obj-20": [ "n_inks", "n_inks", 0 ],
             "obj-40::obj-23": [ "sep_mode", "sep_mode", 0 ],
             "obj-40::obj-26": [ "ink1_h", "ink1_h", 0 ],
@@ -2781,15 +1827,15 @@
             "obj-43::obj-26": [ "viscosity", "viscosity", 0 ],
             "obj-43::obj-29": [ "project", "project", 0 ],
             "obj-43::obj-32": [ "drag", "drag", 0 ],
-            "obj-43::obj-35": [ "gain[3]", "gain", 0 ],
+            "obj-43::obj-35": [ "gain[4]", "gain", 0 ],
             "obj-43::obj-38": [ "drift[2]", "drift", 0 ],
             "obj-45::obj-20": [ "omega", "omega", 0 ],
             "obj-45::obj-23": [ "inflow", "inflow", 0 ],
             "obj-45::obj-26": [ "tilt[1]", "tilt", 0 ],
-            "obj-45::obj-29": [ "gain[4]", "gain", 0 ],
+            "obj-45::obj-29": [ "gain[5]", "gain", 0 ],
             "obj-45::obj-32": [ "speed[1]", "speed", 0 ],
             "obj-46::obj-20": [ "scale[4]", "scale", 0 ],
-            "obj-46::obj-23": [ "gain[5]", "gain", 0 ],
+            "obj-46::obj-23": [ "gain[6]", "gain", 0 ],
             "obj-46::obj-26": [ "mask_lo", "mask_lo", 0 ],
             "obj-46::obj-29": [ "mask_hi", "mask_hi", 0 ],
             "obj-46::obj-32": [ "decay[1]", "decay", 0 ],
@@ -2797,7 +1843,7 @@
             "obj-46::obj-38": [ "step", "step", 0 ],
             "obj-46::obj-41": [ "reach", "reach", 0 ],
             "obj-46::obj-44": [ "mix_pct[3]", "mix_pct", 0 ],
-            "obj-48::obj-20": [ "gain[6]", "gain", 0 ],
+            "obj-48::obj-20": [ "gain[7]", "gain", 0 ],
             "obj-48::obj-23": [ "reach[1]", "reach", 0 ],
             "obj-48::obj-26": [ "threshold[1]", "threshold", 0 ],
             "obj-48::obj-29": [ "mode[3]", "mode", 0 ],
@@ -2805,6 +1851,13 @@
             "obj-49::obj-23": [ "step_mode", "step_mode", 0 ],
             "obj-49::obj-26": [ "step_n", "step_n", 0 ],
             "obj-49::obj-300": [ "range_confinement", "range_confinement", 0 ],
+            "obj-4::obj-20": [ "gain_low", "gain_low", 0 ],
+            "obj-4::obj-23": [ "gain_mid", "gain_mid", 0 ],
+            "obj-4::obj-26": [ "gain_high", "gain_high", 0 ],
+            "obj-4::obj-29": [ "mode[6]", "mode", 0 ],
+            "obj-4::obj-32": [ "crossover_low", "crossover_low", 0 ],
+            "obj-4::obj-35": [ "crossover_high", "crossover_high", 0 ],
+            "obj-4::obj-38": [ "norm_on", "norm_on", 0 ],
             "obj-50::obj-20": [ "speed[2]", "speed", 0 ],
             "obj-50::obj-23": [ "damping", "damping", 0 ],
             "obj-50::obj-26": [ "dispersion", "dispersion", 0 ],
@@ -2812,8 +1865,20 @@
             "obj-50::obj-32": [ "edge[1]", "edge", 0 ],
             "obj-50::obj-35": [ "force[1]", "force", 0 ],
             "obj-50::obj-38": [ "strength[5]", "strength", 0 ],
-            "obj-50::obj-41": [ "gain[7]", "gain", 0 ],
+            "obj-50::obj-41": [ "gain[8]", "gain", 0 ],
             "obj-50::obj-44": [ "lmode", "lmode", 0 ],
+            "obj-51::obj-20": [ "r_lift[1]", "r_lift", 0 ],
+            "obj-51::obj-23": [ "r_gamma[1]", "r_gamma", 0 ],
+            "obj-51::obj-26": [ "r_gain[1]", "r_gain", 0 ],
+            "obj-51::obj-29": [ "g_lift[1]", "live.dial", 0 ],
+            "obj-51::obj-32": [ "g_gamma[1]", "g_gamma", 0 ],
+            "obj-51::obj-35": [ "g_gain[1]", "g_gain", 0 ],
+            "obj-51::obj-38": [ "b_lift[1]", "b_lift", 0 ],
+            "obj-51::obj-41": [ "b_gamma[1]", "b_gamma", 0 ],
+            "obj-51::obj-44": [ "b_gain[1]", "b_gain", 0 ],
+            "obj-51::obj-47": [ "m_lift[1]", "m_lift", 0 ],
+            "obj-51::obj-50": [ "m_gamma[1]", "m_gamma", 0 ],
+            "obj-51::obj-53": [ "m_gain[1]", "m_gain", 0 ],
             "obj-52::obj-20": [ "radius", "radius", 0 ],
             "obj-52::obj-23": [ "hue", "hue", 0 ],
             "obj-52::obj-26": [ "dispersion[1]", "dispersion", 0 ],
@@ -2823,7 +1888,6 @@
             "obj-52::obj-38": [ "threshold_width", "threshold_width", 0 ],
             "obj-52::obj-41": [ "strength[6]", "strength", 0 ],
             "obj-52::obj-44": [ "direction", "direction", 0 ],
-            "obj-53": [ "slider", "slider", 0 ],
             "obj-54::obj-20": [ "radius[1]", "radius", 0 ],
             "obj-54::obj-23": [ "falloff[5]", "falloff", 0 ],
             "obj-54::obj-26": [ "gain[9]", "gain", 0 ],
@@ -2837,8 +1901,6 @@
             "obj-55::obj-32": [ "feather", "feather", 0 ],
             "obj-55::obj-35": [ "gain[10]", "gain", 0 ],
             "obj-55::obj-38": [ "mix_pct[6]", "mix_pct", 0 ],
-            "obj-57": [ "live.numbox[19]", "live.numbox[4]", 0 ],
-            "obj-58": [ "live.numbox[20]", "live.numbox[4]", 0 ],
             "obj-59::obj-20": [ "strength[7]", "strength", 0 ],
             "obj-59::obj-23": [ "radius[2]", "radius", 0 ],
             "obj-5::obj-19d": [ "panel_toggle", "panel_toggle", 0 ],
@@ -2858,11 +1920,7 @@
             "obj-5::obj-47": [ "ghost_spacing", "ghost_spacing", 0 ],
             "obj-5::obj-50": [ "halation", "halation", 0 ],
             "obj-5::obj-53": [ "halation_threshold", "halation_threshold", 0 ],
-            "obj-60": [ "live.numbox[6]", "live.numbox[4]", 0 ],
-            "obj-61": [ "live.numbox[7]", "live.numbox[4]", 0 ],
             "obj-62::obj-20": [ "release", "release", 0 ],
-            "obj-64": [ "live.numbox[21]", "live.numbox[4]", 0 ],
-            "obj-65": [ "live.numbox[22]", "live.numbox[4]", 0 ],
             "obj-69::obj-20": [ "sharpen", "sharpen", 0 ],
             "obj-6::obj-20": [ "rate", "rate", 0 ],
             "obj-6::obj-23": [ "scale[2]", "scale", 0 ],
@@ -2888,7 +1946,7 @@
             "obj-75::obj-41": [ "coh_floor", "coh_floor", 0 ],
             "obj-76::obj-20": [ "mode[4]", "mode", 0 ],
             "obj-76::obj-23": [ "angle[5]", "angle", 0 ],
-            "obj-76::obj-26": [ "gain[8]", "gain", 0 ],
+            "obj-76::obj-26": [ "gain[11]", "gain", 0 ],
             "obj-76::obj-29": [ "gate[1]", "gate", 0 ],
             "obj-77::obj-20": [ "threshold[4]", "threshold", 0 ],
             "obj-77::obj-23": [ "softness[7]", "softness", 0 ],
@@ -2925,11 +1983,25 @@
             "obj-7::obj-41": [ "f_module_8_file", "live.menu", 0 ],
             "obj-7::obj-44": [ "f_module_9_disp", "live.menu", 0 ],
             "obj-7::obj-45": [ "f_module_9_file", "live.menu", 0 ],
+            "obj-7::obj-48": [ "f_module_10_disp", "live.menu", 0 ],
+            "obj-7::obj-49": [ "f_module_10_file", "live.menu", 0 ],
             "obj-7::obj-8": [ "f_module_0_disp", "live.menu", 0 ],
             "obj-7::obj-9": [ "f_module_0_file", "live.menu", 0 ],
-            "obj-84": [ "live.numbox[28]", "live.numbox[4]", 0 ],
-            "obj-87": [ "slider[1]", "slider[1]", 0 ],
-            "obj-88": [ "live.numbox[29]", "live.numbox[4]", 0 ],
+            "obj-83::obj-20": [ "lvl_a", "lvl_a", 0 ],
+            "obj-83::obj-23": [ "lvl_b", "lvl_b", 0 ],
+            "obj-83::obj-26": [ "mix_pct[7]", "mix_pct", 0 ],
+            "obj-83::obj-29": [ "mode[7]", "mode", 0 ],
+            "obj-83::obj-32": [ "range_mode", "range_mode", 0 ],
+            "obj-83::obj-35": [ "dissolve_seed", "dissolve_seed", 0 ],
+            "obj-86::obj-20": [ "threshold[6]", "threshold", 0 ],
+            "obj-86::obj-23": [ "softness[8]", "softness", 0 ],
+            "obj-86::obj-26": [ "amount[2]", "amount", 0 ],
+            "obj-86::obj-29": [ "force[3]", "force", 0 ],
+            "obj-86::obj-32": [ "rim[1]", "rim", 0 ],
+            "obj-86::obj-35": [ "attack[2]", "attack", 0 ],
+            "obj-86::obj-38": [ "release[3]", "release", 0 ],
+            "obj-86::obj-41": [ "invert[2]", "invert", 0 ],
+            "obj-86::obj-44": [ "impulse[1]", "impulse", 0 ],
             "obj-8::obj-20": [ "s1_cx", "s1_cx", 0 ],
             "obj-8::obj-23": [ "s1_cy", "s1_cy", 0 ],
             "obj-8::obj-26": [ "s1_conv", "s1_conv", 0 ],
@@ -2949,10 +2021,19 @@
             "obj-8::obj-68": [ "curl_amt", "curl_amt", 0 ],
             "obj-8::obj-901": [ "nodes", "nodes", 0 ],
             "obj-8::obj-902::obj-2": [ "vs_phase_ctrl", "vs_phase_ctrl", 0 ],
-            "obj-90": [ "live.numbox[30]", "live.numbox[4]", 0 ],
-            "obj-92": [ "live.numbox[31]", "live.numbox[4]", 0 ],
-            "obj-94": [ "live.numbox[32]", "live.numbox[4]", 0 ],
-            "obj-97": [ "live.numbox[33]", "live.numbox[4]", 0 ],
+            "obj-95::obj-20": [ "depth", "depth", 0 ],
+            "obj-95::obj-23": [ "offset[2]", "offset", 0 ],
+            "obj-95::obj-26": [ "interp", "interp", 0 ],
+            "obj-95::obj-29": [ "freeze", "freeze", 0 ],
+            "obj-99::obj-20": [ "cx[3]", "cx", 0 ],
+            "obj-99::obj-23": [ "cy[2]", "cy", 0 ],
+            "obj-99::obj-26": [ "convergence[1]", "convergence", 0 ],
+            "obj-99::obj-29": [ "curl[1]", "curl", 0 ],
+            "obj-99::obj-32": [ "falloff[6]", "falloff", 0 ],
+            "obj-99::obj-35": [ "cx_amt[2]", "cx_amt", 0 ],
+            "obj-99::obj-38": [ "cy_amt[2]", "cy_amt", 0 ],
+            "obj-99::obj-41": [ "convergence_amt[1]", "convergence_amt", 0 ],
+            "obj-99::obj-44": [ "curl_amt[2]", "curl_amt", 0 ],
             "obj-9::obj-125": [ "panel_toggle[1]", "panel_toggle", 0 ],
             "obj-9::obj-20": [ "courses", "courses", 0 ],
             "obj-9::obj-21": [ "bond", "bond", 0 ],
@@ -2980,6 +2061,238 @@
                 }
             },
             "parameter_overrides": {
+                "obj-100::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "omega[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-100::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "inflow[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-100::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "tilt[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-100::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "gain[13]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-100::obj-32": {
+                    "parameter_longname": "speed[3]"
+                },
+                "obj-101::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-101::obj-23": {
+                    "parameter_longname": "scale[5]"
+                },
+                "obj-101::obj-26": {
+                    "parameter_longname": "rate[1]"
+                },
+                "obj-101::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "gain[14]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-102::obj-26": {
+                    "parameter_longname": "depth[1]"
+                },
+                "obj-102::obj-59": {
+                    "parameter_longname": "gain[15]"
+                },
+                "obj-103::obj-38": {
+                    "parameter_longname": "tilt[3]"
+                },
+                "obj-103::obj-92": {
+                    "parameter_longname": "gain[16]"
+                },
+                "obj-103::obj-95": {
+                    "parameter_longname": "bypass[2]"
+                },
+                "obj-104::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "polar_sw[1]",
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "flow[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "push[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "lift[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "settle[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "dry[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "speed[4]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "flood[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "feed[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-104::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "fade[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "gain[17]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mix_pct[8]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "size[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "thresh[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-106::obj-50": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
                 "obj-10::obj-20": {
                     "parameter_invisible": 0,
                     "parameter_longname": "z2",
@@ -3059,6 +2372,174 @@
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
+                },
+                "obj-112::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "pitch[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-50": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-53": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-56": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-59": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "spacing[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-62": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-65": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-68": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-71": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-74": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-112::obj-77": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "drift[3]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-115::c_depth": {
+                    "parameter_longname": "depth[2]"
+                },
+                "obj-115::c_freq": {
+                    "parameter_longname": "freq[3]",
+                    "parameter_range": [ 0.0, 1.0 ]
+                },
+                "obj-115::c_offset": {
+                    "parameter_longname": "offset[3]"
+                },
+                "obj-115::c_phase": {
+                    "parameter_longname": "phase[4]"
+                },
+                "obj-115::c_shape": {
+                    "parameter_longname": "shape[2]"
+                },
+                "obj-116::c_bipolar": {
+                    "parameter_longname": "bipolar[1]"
+                },
+                "obj-116::c_depth": {
+                    "parameter_longname": "depth[3]"
+                },
+                "obj-116::c_offset": {
+                    "parameter_longname": "offset[4]"
                 },
                 "obj-11::obj-20": {
                     "parameter_invisible": 0,
@@ -3258,90 +2739,6 @@
                 "obj-17::obj-29": {
                     "parameter_invisible": 0,
                     "parameter_longname": "color_shift[1]",
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-20": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-23": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-26": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-29": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-32": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-35": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-38": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-41": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-44": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-47": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-50": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-18::obj-53": {
-                    "parameter_invisible": 0,
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -3613,77 +3010,10 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-26::obj-20": {
+                "obj-25::obj-47": {
                     "parameter_invisible": 0,
-                    "parameter_longname": "cx[2]",
+                    "parameter_longname": "gain[3]",
                     "parameter_modmode": 3,
-                    "parameter_shortname": "cx",
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-23": {
-                    "parameter_invisible": 0,
-                    "parameter_longname": "cy[1]",
-                    "parameter_modmode": 3,
-                    "parameter_shortname": "cy",
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-26": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-29": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-32": {
-                    "parameter_invisible": 0,
-                    "parameter_longname": "falloff[3]",
-                    "parameter_modmode": 3,
-                    "parameter_shortname": "falloff",
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-35": {
-                    "parameter_invisible": 0,
-                    "parameter_longname": "cx_amt[1]",
-                    "parameter_modmode": 3,
-                    "parameter_shortname": "cx_amt",
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-38": {
-                    "parameter_invisible": 0,
-                    "parameter_longname": "cy_amt[1]",
-                    "parameter_modmode": 3,
-                    "parameter_shortname": "cy_amt",
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-41": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-26::obj-44": {
-                    "parameter_invisible": 0,
-                    "parameter_longname": "curl_amt[1]",
-                    "parameter_modmode": 3,
-                    "parameter_shortname": "curl_amt",
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
@@ -3832,6 +3162,80 @@
                 },
                 "obj-29::obj-47": {
                     "parameter_longname": "phase[1]"
+                },
+                "obj-2::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mode[5]",
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
+                "obj-2::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "attack[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "release[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "threshold[5]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-2::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
                 },
                 "obj-30::obj-20": {
                     "parameter_invisible": 0,
@@ -4124,76 +3528,6 @@
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
                 },
-                "obj-38::obj-20": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 0,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-23": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-26": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-29": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-32": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-35": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-38": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-41": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-44": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
-                "obj-38::obj-47": {
-                    "parameter_invisible": 0,
-                    "parameter_modmode": 3,
-                    "parameter_steps": 0,
-                    "parameter_type": 0,
-                    "parameter_unitstyle": 1
-                },
                 "obj-39::obj-20": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 0,
@@ -4351,6 +3685,128 @@
                     "parameter_unitstyle": 1
                 },
                 "obj-39::obj-86": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "radius[3]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "freq[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "decay[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "phase[3]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "direction[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "angle[6]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-50": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "jitter[3]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-53": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "color_mix[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-56": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "gain[12]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-59": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mix_pct[4]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-62": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-3::obj-65": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 0,
                     "parameter_steps": 0,
@@ -4566,7 +4022,7 @@
                 },
                 "obj-43::obj-35": {
                     "parameter_invisible": 0,
-                    "parameter_longname": "gain[3]",
+                    "parameter_longname": "gain[4]",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -4604,7 +4060,7 @@
                 },
                 "obj-45::obj-29": {
                     "parameter_invisible": 0,
-                    "parameter_longname": "gain[4]",
+                    "parameter_longname": "gain[5]",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -4623,7 +4079,7 @@
                 },
                 "obj-46::obj-23": {
                     "parameter_invisible": 0,
-                    "parameter_longname": "gain[5]",
+                    "parameter_longname": "gain[6]",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -4683,7 +4139,7 @@
                 },
                 "obj-48::obj-20": {
                     "parameter_invisible": 0,
-                    "parameter_longname": "gain[6]",
+                    "parameter_longname": "gain[7]",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -4733,6 +4189,56 @@
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
+                },
+                "obj-4::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-4::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-4::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-4::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mode[6]",
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
+                "obj-4::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-4::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-4::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
                 },
                 "obj-50::obj-20": {
                     "parameter_invisible": 0,
@@ -4784,7 +4290,7 @@
                 },
                 "obj-50::obj-41": {
                     "parameter_invisible": 0,
-                    "parameter_longname": "gain[7]",
+                    "parameter_longname": "gain[8]",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -4793,6 +4299,102 @@
                 "obj-50::obj-44": {
                     "parameter_invisible": 0,
                     "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "r_lift[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "r_gamma[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "r_gain[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "g_lift[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "g_gamma[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "g_gain[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "b_lift[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "b_gamma[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "b_gain[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-47": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "m_lift[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-50": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "m_gamma[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-51::obj-53": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "m_gain[1]",
+                    "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
@@ -5238,7 +4840,7 @@
                 },
                 "obj-76::obj-26": {
                     "parameter_invisible": 0,
-                    "parameter_longname": "gain[8]",
+                    "parameter_longname": "gain[11]",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
@@ -5315,6 +4917,112 @@
                     "parameter_invisible": 0,
                     "parameter_longname": "cx",
                     "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-83::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-83::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-83::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mix_pct[7]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-83::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "mode[7]",
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
+                "obj-83::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 9
+                },
+                "obj-83::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-86::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "threshold[6]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-86::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "softness[8]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-86::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "amount[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-86::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "force[3]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-86::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "rim[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-86::obj-35": {
+                    "parameter_longname": "attack[2]"
+                },
+                "obj-86::obj-38": {
+                    "parameter_longname": "release[3]"
+                },
+                "obj-86::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "invert[2]",
+                    "parameter_modmode": 0,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-86::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "impulse[1]",
+                    "parameter_modmode": 0,
                     "parameter_steps": 0,
                     "parameter_type": 0,
                     "parameter_unitstyle": 1
@@ -5433,6 +5141,81 @@
                 },
                 "obj-8::obj-68": {
                     "parameter_invisible": 0,
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-95::obj-23": {
+                    "parameter_longname": "offset[2]"
+                },
+                "obj-99::obj-20": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "cx[3]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-23": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "cy[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-26": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "convergence[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-29": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "curl[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-32": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "falloff[6]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-35": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "cx_amt[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-38": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "cy_amt[2]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-41": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "convergence_amt[1]",
+                    "parameter_modmode": 3,
+                    "parameter_steps": 0,
+                    "parameter_type": 0,
+                    "parameter_unitstyle": 1
+                },
+                "obj-99::obj-44": {
+                    "parameter_invisible": 0,
+                    "parameter_longname": "curl_amt[2]",
                     "parameter_modmode": 3,
                     "parameter_steps": 0,
                     "parameter_type": 0,
