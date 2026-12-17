@@ -1,0 +1,229 @@
+"""
+test_ca.py -- f_ca's math, offline: the mirror against literal automata, the hash, Ising (tasks T001, T002).
+"""
+import sys
+
+import numpy as np
+
+from harness import check, note, run  # noqa: E402
+
+from ca_mirror import (ISING, P, RULES, generation, half, life_count, neighbors4, new_state, rand, size, spin,
+                       step, view)
+
+F = np.float32
+
+
+def grid(cells, n=64, rows=64):
+    """A running state holding `cells` [(x, y), ...], reset count applied, clock 0."""
+    s = new_state()
+    for x, y in cells:
+        s[y, x, 0] = 1
+    s[..., 3] = 3
+    return s
+
+
+def on(s):
+    return {(int(x), int(y)) for y, x in zip(*np.nonzero(s[..., 0] > 0.5))}
+
+
+def literal(cells, born, keep, n, rows, wrap):
+    cells = [[int((x, y) in cells) for x in range(n)] for y in range(rows)]
+
+    def at(x, y):
+        if wrap:
+            return cells[y % rows][x % n]
+        return cells[y][x] if 0 <= x < n and 0 <= y < rows else 0
+
+    out = set()
+    for y in range(rows):
+        for x in range(n):
+            c = sum(at(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)
+            if c in (keep if cells[y][x] else born):
+                out.add((x, y))
+    return out
+
+
+def run_steps(s, k, **kw):
+    for t in range(1, k + 1):
+        s = step(s, tick=t, **kw)
+    return s
+
+
+def test_life_rules_against_literal():
+    rng = np.random.default_rng(1)
+    for rule, (born, keep) in RULES.items():
+        wrong = 0
+        for edge_off in (0, 1):
+            for n, h in ((17, 11), (8, 8), (3, 2)):
+                s = new_state()
+                s[:h, :n, 0] = rng.random((h, n)) < 0.4
+                s[..., 3] = 3
+                kw = dict(rule_sel=rule, cells=n, width=n, height=h, edge_off=edge_off)
+                for t in range(1, 7):
+                    want = literal(on(s), born, keep, n, h, not edge_off)
+                    s = step(s, tick=t, **kw)
+                    wrong += int(on(s) != want)
+        check(f"rule {rule}: steps that differ from the literal automaton", wrong, 0)
+
+
+def test_known_patterns():
+    kw = dict(cells=64, width=64, height=64)
+    glider = [(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)]
+    check("glider moves (1, 1) in 4 steps",
+          len(on(run_steps(grid(glider), 4, **kw)) ^ {(x + 1, y + 1) for x, y in glider}), 0)
+    check("glider comes back after crossing the wrapped grid",
+          len(on(run_steps(grid(glider), 256, **kw)) ^ set(glider)), 0)
+    block = [(5, 5), (6, 5), (5, 6), (6, 6)]
+    check("block holds", len(on(run_steps(grid(block), 5, **kw)) ^ set(block)), 0)
+    blinker = [(5, 6), (6, 6), (7, 6)]
+    check("blinker turns", len(on(run_steps(grid(blinker), 1, **kw)) ^ {(6, 5), (6, 6), (6, 7)}), 0)
+    check("blinker returns", len(on(run_steps(grid(blinker), 2, **kw)) ^ set(blinker)), 0)
+
+
+def test_trail():
+    s = grid([(5, 5)])
+    s[5, 5, 1] = 1
+    kw = dict(cells=64, width=64, height=64, trail_keep=0.9)
+    want = F(1)
+    worst = 0.0
+    for t in range(1, 30):
+        s = step(s, tick=t, **kw)
+        want = want * F(0.9)
+        worst = max(worst, abs(float(s[5, 5, 1] - want)))
+        s2 = step(s, tick=t, **kw)
+        assert (s2 == s).all()
+    check("a lone cell's trail decays by 0.9 per generation, not per frame", worst, 0)
+
+
+def test_events_and_size():
+    s = step(new_state(), cells=40, width=40, height=20)
+    check("a fresh state seeds at the density", abs(s[:20, :40, 0].mean() - 0.35), 0.08)
+    check("nothing outside the grid", s[20:, :, :2].sum() + s[:, 40:, :2].sum(), 0)
+    check("trail starts as the cells", np.abs(s[..., 0] - s[..., 1]).max(), 0)
+    check("rows cover the render (16:9 at 256 cells)", abs(size(dict(cells=256, width=1920, height=1080))[1] - 144), 0)
+    check("rows round up", abs(size(dict(cells=10, width=30, height=20))[1] - 7), 0)
+    check("same aspect, same grid", abs(size(dict(cells=64, width=640, height=360))[1]
+                                        - size(dict(cells=64, width=1920, height=1080))[1]), 0)
+    a, b = step(s, cells=40, width=40, height=20, reset_num=2), step(s, cells=40, width=40, height=20, reset_num=3)
+    check("two resets differ (shortfall)", max(0.0, 0.3 - float((a[:20, :40, 0] != b[:20, :40, 0]).mean())), 0)
+    tex = np.zeros((20, 40, 4), F)
+    tex[:, 20:, :3] = 1
+    t = step(s, tex, cells=40, width=40, height=20, reset_num=2, seed_sel=1, src_seed=1)
+    check("texture seed: the light half", np.abs(t[:20, :40, 0] - tex[..., 0]).max(), 0)
+
+
+def test_birth_noise():
+    kw = dict(cells=256, width=256, height=256)
+    s = run_steps(grid([]), 1, **kw)
+    check("no noise at 0", s[..., 0].sum(), 0)
+    s = run_steps(grid([]), 1, knob_a=1.0, **kw)
+    check("about 1 in 100 born at full", abs(s[:256, :256, 0].mean() - 0.01), 0.002)
+
+
+def test_hash():
+    yy, xx = np.mgrid[0:256, 0:256]
+    frames = np.array([rand(xx, yy, t, 1, 1) for t in range(64)])
+    hist = np.histogram(frames, bins=64, range=(0, 1))[0] / frames.size * 64
+    note("largest bin error", float(np.abs(hist - 1).max()))
+    check("histogram is flat", float(np.abs(hist - 1).max()), 0.03)
+    z = frames - 0.5
+    var = float((z * z).mean())
+    for name, a, b in (("x neighbor", z[:, :, 1:], z[:, :, :-1]), ("y neighbor", z[:, 1:], z[:, :-1]),
+                       ("diagonal", z[:, 1:, 1:], z[:, :-1, :-1]), ("next generation", z[1:], z[:-1]),
+                       ("mirror x/y", z, z.transpose(0, 2, 1))):
+        c = float((a * b).mean()) / var
+        if name == "mirror x/y":
+            d = np.arange(256)
+            c = float((z * z.transpose(0, 2, 1))[:, d[:, None] != d[None, :]].mean()) / var
+        check(f"correlation, {name}", abs(c), 0.01)
+    for lag in (2, 3, 8, 64):
+        check(f"correlation, x lag {lag}", abs(float((z[:, :, lag:] * z[:, :, :-lag]).mean())) / var, 0.01)
+    for name, other in (("stream", rand(xx, yy, 0, 1, 2)), ("reset", rand(xx, yy, 0, 2, 1)),
+                        ("generation + 4091", rand(xx, yy, P, 1, 1))):
+        check(f"correlation across {name}", abs(float(((other - 0.5) * z[0]).mean())) / var, 0.02)
+    rare = sum(int((rand(xx, yy, t, 1, 1) < 1e-4).sum()) for t in range(64, 320))
+    note("events at p = 1e-4 (expected 1678)", rare)
+    check("rare events arrive at their rate", abs(rare / 1677.7 - 1), 0.1)
+
+
+def energy(c):
+    s = 2 * c - 1
+    return float(-(s * (2 * neighbors4(c, 0) - 4)).mean() / 2)
+
+
+def anneal(temp, gens=600, n=64, start=None, knob_b=0.5, tex=None, src=0, measure=200):
+    kw = dict(rule_sel=ISING, cells=n, width=n, height=n, knob_a=temp / 5, knob_b=knob_b, src_seed=src)
+    s = step(new_state(), tex, **{**kw, "density": 0.5 if start is None else start})
+    e, m = [], []
+    for t in range(1, gens + 1):
+        s = generation(s, tex, tick=t, **kw)
+        if t > gens - measure:
+            e.append(energy(s[:n, :n, 0]))
+            m.append(2 * float(s[:n, :n, 0].mean()) - 1)
+    return s, float(np.mean(e)), float(np.mean(np.abs(m)))
+
+
+def test_ising_parallel_update_misbehaves():
+    n = 32
+    board = ((np.arange(n)[None, :] + np.arange(n)[:, None]) % 2).astype(F)
+    a, b = board.copy(), board.copy()
+    for t in range(1, 41):
+        a = spin(a, F(0), rand(*np.meshgrid(np.arange(n), np.arange(n)), t, 1, 1), F(0.5), 0)
+    check("all at once: energy stays at the worst, +2", abs(energy(a) - 2), 0.05)
+    s = new_state()
+    s[:n, :n, 0] = b
+    s[..., 3] = 3
+    for t in range(1, 41):
+        s = generation(s, rule_sel=ISING, cells=n, width=n, height=n, knob_a=0.1, tick=t)
+    check("in two halves: it relaxes below -1.5", max(0.0, energy(s[:n, :n, 0]) + 1.5), 0)
+
+
+def test_ising_temperatures():
+    _, e_cold, m_cold = anneal(1.0, start=1.0)
+    _, e_crit, m_crit = anneal(2.269, gens=1500, start=1.0, measure=1000)
+    _, e_hot, m_hot = anneal(5.0)
+    note("energy cold / critical / hot", (e_cold, e_crit, e_hot))
+    note("|magnetization| cold / critical / hot", (m_cold, m_crit, m_hot))
+    check("cold energy is the exact -1.997", abs(e_cold + 1.997), 0.01)
+    check("critical energy is near the exact -sqrt 2", abs(e_crit + 2 ** 0.5), 0.05)
+    check("hot energy is near the series value -0.43", abs(e_hot + 0.43), 0.03)
+    check("order: cold high, critical between, hot low",
+          float(not (m_cold > 0.98 and m_hot < 0.1 and m_hot < m_crit < m_cold)), 0)
+    _, e_early, _ = anneal(1.0, gens=2, measure=1)
+    _, e_late, _ = anneal(1.0, gens=200, measure=1)
+    check("domains grow from a random start (shortfall)", max(0.0, 0.3 - (e_early - e_late)), 0)
+
+
+def test_ising_field_texture():
+    tex = np.zeros((64, 64, 4), F)
+    tex[:, 32:, :3] = 1
+    s, _, _ = anneal(1.5, gens=200, tex=tex, src=1, measure=1)
+    left, right = float(s[:64, 2:30, 0].mean()), float(s[:64, 34:62, 0].mean())
+    check("dark half goes down, light half up", left + (1 - right), 0.05)
+
+
+def test_ising_pending_flag():
+    kw = dict(rule_sel=ISING, cells=32, width=32, height=32, knob_a=0.5)
+    s = generation(new_state(), **kw)
+    a = step(s, tick=1, **kw)
+    check("step leaves the second color owed", np.abs(a[..., 2] - 3).max(), 0)
+    b = half(a, cells=32, width=32, height=32, knob_a=0.5, tick=1)
+    check("half clears it", np.abs(b[..., 2] - 2).max(), 0)
+    check("a held tick changes nothing", float((generation(b, tick=1, **kw) != b).sum()), 0)
+
+
+def test_view():
+    s = new_state()
+    s[1, 3, :2] = (1, 0.5)
+    cells, trail = view(s, cells=8, width=32, height=20)
+    want = np.zeros((20, 32))
+    want[4:8, 12:16] = 1
+    check("square cells, first row at the top", (cells[..., 0] != want).sum(), 0)
+    check("trail on the second output", np.abs(trail[..., 0] - want * 0.5).max(), 0)
+    check("same cells at twice the size",
+          (view(s, cells=8, width=64, height=40)[0][..., 0] != want.repeat(2, 0).repeat(2, 1)).sum(), 0)
+    check("bypass is black", view(s, cells=8, width=32, height=20, bypass_gate=1)[0][..., :3].sum(), 0)
+
+
+if __name__ == "__main__":
+    sys.exit(run(globals()))

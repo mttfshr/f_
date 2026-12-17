@@ -25,7 +25,7 @@ and copies for every other rule, so a generation stays one per frame.
 | B | 2 x last clock step + 1 while `half` still owes its color |
 | A | last reset count applied, plus 2 |
 
-The grid is `cells` across and `round(cells x height / width)` down (at most 512), in the state's
+The grid is `cells` across and `cells x height / width`, rounded up, down (at most 512), in the state's
 corner. A size change at the same aspect keeps it; an aspect change moves the wrap line.
 
 ## Rules

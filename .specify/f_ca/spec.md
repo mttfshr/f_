@@ -1,6 +1,6 @@
 # Spec: f_ca (working name; a generator of grid automata)
 
-_Created: 2026-12-17 (Claude, offline). **Status: planned (`plan.md`, `tasks.md`); nothing built.**_
+_Created: 2026-12-17 (Claude, offline). **Status: planned (`plan.md`, `tasks.md`); codeboxes built and benched, no module yet.**_
 _Idea note: `ideas/f_ca.md`. Its one-row thread is built as `f_rulerow` and is not part of this spec.
 Every choice here is Claude's proposal unless it says otherwise._
 
@@ -163,9 +163,13 @@ The sandpile, the one-row automata, typed rules, neighborhoods wider than one ce
 
 - Idea note: `ideas/f_ca.md`. Took: idea.
 - webgpgpu, at 5997061, through the idea note's summary (`games/lesson_11_game_of_life`, `lesson_13`,
-  `lesson_17b`, `lesson_17c`, `lesson_23_ising`); not opened this session. License: GPLv3 per
+  `lesson_17b`, `lesson_17c`, `lesson_23_ising`); 11, 17b and 23 opened in part, the rest not. License: GPLv3 per
   `docs/provenance.md`. Took: idea (the rule list, the trail beside the cells). No code or constants;
   to be compared with our code before the first commit.
+  Compared 2026-12-17 (Claude, offline; Life, Life-trail and Ising pages): their Ising updates every cell
+  at once with a fixed temperature and counts the cell itself; their trail is a decayed neighbor
+  average. Ours updates in two halves, has a temperature and field, and keeps a per-cell trail. Shared
+  only the standard rules. No code or constants taken.
 - Life and its family rules, checkerboard updating for Ising, the critical temperature: from model
   memory, not checked.
 - `docs/max-reference/jit_fx.md`, `jit_fx_vs_ideas.md` (this repo), read in part 2026-12-17. Took:

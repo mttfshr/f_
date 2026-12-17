@@ -1,0 +1,24 @@
+// f_ca view: square cells at the render size, the grid's first row at the top. in1 = the `r draw` bang (not
+// read), in2 = the half stage's state. out1 = cells, out2 = trail. Bypass blacks this stage only.
+Param cells(256);
+Param width(256);
+Param height(256);
+Param bypass_gate(0);
+
+w = floor(width + 0.5);
+h = floor(height + 0.5);
+n = clamp(floor(cells + 0.5), 1, min(w, 512));
+
+// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way
+px = floor(norm.x * w);
+py = floor(norm.y * h);
+xi = floor(((2 * px + 1) * n + 0.5) / (2 * w));
+yi = floor(((2 * py + 1) * n + 0.5) / (2 * w));
+shown = yi < 512 && bypass_gate < 0.5;
+
+v = nearest(in2, vec((xi + 0.5) / 512, (yi + 0.5) / 512)).x;
+v = switch(shown, v > 0.5, 0);
+tr = nearest(in2, vec((xi + 0.5) / 512, (yi + 0.5) / 512)).y;
+tr = switch(shown, tr, 0);
+out1 = vec(v, v, v, 1);
+out2 = vec(tr, tr, tr, 1);

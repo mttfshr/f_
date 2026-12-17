@@ -5,15 +5,21 @@ with `tests/bench/bench.maxpat`.
 
 ## Phase 0: numbers and codeboxes (blocking)
 
-- [ ] T001 NumPy mirror and `tests/modules/ca/test_ca.py`: the hash (histogram, neighbor and
+- [x] T001 NumPy mirror and `tests/modules/ca/test_ca.py`: the hash (histogram, neighbor and
       generation correlation), the five Life rule sets (glider, block, blinker), trail recurrence, wrap
       and off, event counts.
-- [ ] T002 Ising in the mirror: checkerboard halves; show that updating all at once misbehaves;
+- [x] T002 Ising in the mirror: checkerboard halves; show that updating all at once misbehaves;
       statistics at low, critical and high temperature.
-- [ ] T003 `src/f_ca/codebox_step.gen`, `codebox_half.gen`, `codebox_view.gen`.
-- [ ] T004 `bench_ca.py`, registered in `benchdeps.py`: compiles, matches the mirror, state survives
+- [x] T003 `src/f_ca/codebox_step.gen`, `codebox_half.gen`, `codebox_view.gen`.
+      _T001, T002 (Claude, offline, 2026-12-17): `test_ca.py` 11/11. T003: written; compiled and benched with T004.
+      Rows round up, not to nearest. Life and Ising compared with the webgpgpu pages (`spec.md` Sources)._
+- [x] T004 `bench_ca.py`, registered in `benchdeps.py`: compiles, matches the mirror, state survives
       the loop, two render sizes (one not square).
-- [ ] T005 Cost at 1080p against 2 ms; record it here.
+      _Claude, live bench, 2026-12-17: 9/9, `tests/logs/20261217-090218-bench.log`. The first run
+      (`20261217-090104`) was 8/9: at reset count 200000 the hash's `num * 911` passed 2^24; reduced first._
+- [x] T005 Cost at 1080p against 2 ms; record it here.
+      _At most 1.20 ms Life, 1.18 ms Ising (step 0.24 or 0.22, half 0.24, view 1080p 0.73; all upper bounds;
+      the hold copy not included). Same log._
 
 **Checkpoint**: T001 to T005.
 
