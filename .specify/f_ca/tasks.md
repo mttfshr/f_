@@ -1,0 +1,47 @@
+# Tasks: f_ca
+
+Spec: `spec.md`. Plan: `plan.md`. Commit at each checkpoint. Bench runs need Matt's go and Max open
+with `tests/bench/bench.maxpat`.
+
+## Phase 0: numbers and codeboxes (blocking)
+
+- [ ] T001 NumPy mirror and `tests/modules/ca/test_ca.py`: the hash (histogram, neighbor and
+      generation correlation), the five Life rule sets (glider, block, blinker), trail recurrence, wrap
+      and off, event counts.
+- [ ] T002 Ising in the mirror: checkerboard halves; show that updating all at once misbehaves;
+      statistics at low, critical and high temperature.
+- [ ] T003 `src/f_ca/codebox_step.gen`, `codebox_half.gen`, `codebox_view.gen`.
+- [ ] T004 `bench_ca.py`, registered in `benchdeps.py`: compiles, matches the mirror, state survives
+      the loop, two render sizes (one not square).
+- [ ] T005 Cost at 1080p against 2 ms; record it here.
+
+**Checkpoint**: T001 to T005.
+
+## Phase 1: module, Life (stories 1, 2)
+
+- [ ] T006 `definition.py`: chain, clock, two outlets, reset, seed, edge, density, trail, speed,
+      cells; bypass on `view`; build. Panel by the `vsynth-bpatcher` widget rules.
+- [ ] T007 Menu entry (Patterns), README Patches row, Demos stub `demo_ca`, launcher,
+      `BYPASS_EXPECT`; contract and drift tests.
+
+**Checkpoint**: Life runs in Max with its trail; Matt plays it.
+
+## Phase 2: Ising (story 3)
+
+- [ ] T008 Labels that follow the rule menu; confirm `set` on the label comments, also after a preset
+      recall and at load.
+- [ ] T009 Ising in the menu, texture field; Matt sweeps temperature and patches a half-dark image.
+
+## Phase 3: forest fire (story 4)
+
+- [ ] T010 Mirror, codebox, menu entry, bench.
+- [ ] T011 Matt plays growth and lightning.
+
+## Phase 4: close
+
+- [ ] T012 Compare our code with the webgpgpu lessons listed in `spec.md` Sources; record the result.
+- [ ] T013 Reference doc, inventory rows, provenance row.
+- [ ] T014 Helpfile.
+- [ ] T015 `module-preflight`; idea note, gates and handoff.
+
+T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it is done with T003.

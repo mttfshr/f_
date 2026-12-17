@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: building
-checked: 2026-12-13
-summary: Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network), plus rule-number (one-row) automata as a second thread, specced 2026-12-16 (draft). Nothing built.
+checked: 2026-12-17
+summary: Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network), plus one-row automata as a second thread. The one-row thread is built as f_rulerow; the grid module is planned, not built.
 axes: emergent, matter, field
 ---
 
