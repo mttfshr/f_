@@ -7,7 +7,7 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 
-from ca_mirror import (ISING, P, RULES, generation, half, life_count, neighbors4, new_state, rand, size, spin,
+from ca_mirror import (FOREST, ISING, P, RULES, generation, half, life_count, neighbors4, new_state, rand, size, spin,
                        step, view)
 
 F = np.float32
@@ -212,6 +212,62 @@ def test_ising_pending_flag():
     check("a held tick changes nothing", float((generation(b, tick=1, **kw) != b).sum()), 0)
 
 
+def literal_forest(c, wrap, r, grow, light):
+    rows, n = c.shape
+    out = np.zeros_like(c)
+    for y in range(rows):
+        for x in range(n):
+            near = False
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                u, v = x + dx, y + dy
+                if wrap:
+                    u, v = u % n, v % rows
+                if 0 <= u < n and 0 <= v < rows and c[v, u] == 1:
+                    near = True
+            if c[y, x] == 0.5:
+                out[y, x] = 1 if near or r[y, x] < light else 0.5
+            elif c[y, x] == 0:
+                out[y, x] = 0.5 if r[y, x] < grow else 0
+    return out
+
+
+def test_forest_against_literal():
+    rng = np.random.default_rng(2)
+    n, h = 19, 13
+    yy, xx = np.mgrid[0:h, 0:n]
+    wrong = 0
+    for edge_off in (0, 1):
+        s = new_state()
+        s[:h, :n, 0] = rng.integers(0, 3, (h, n)) / 2
+        s[..., 3] = 3
+        for t in range(1, 9):
+            want = literal_forest(s[:h, :n, 0], not edge_off, rand(xx, yy, t, 1, 1), 0.001 + 0.099 * 0.64,
+                                  0.0005)
+            s = step(s, rule_sel=FOREST, tick=t, cells=n, width=n, height=h, edge_off=edge_off, knob_a=0.8,
+                     knob_b=1.0)
+            wrong += int((s[:h, :n, 0] != want).any())
+    check("steps that differ from the literal forest", wrong, 0)
+
+
+def test_forest_behavior():
+    kw = dict(rule_sel=FOREST, cells=64, width=64, height=64)
+    s = step(new_state(), **kw)
+    check("the seed is trees at the density", abs(float((s[:64, :64, 0] == 0.5).mean()) - 0.35), 0.03)
+    check("no trail at the seed", float(s[..., 1].sum()), 0)
+    burned = 0
+    for t in range(1, 1501):
+        s = step(s, tick=t, knob_a=0.3, knob_b=0.0, **kw)
+        burned += int((s[..., 0] == 1).sum())
+    check("lightning 0: nothing burns", burned, 0)
+    check("lightning 0: the forest fills (empty share)", float((s[:64, :64, 0] == 0).mean()), 0.01)
+    s[10, 10, 0] = 1
+    s = step(s, tick=1501, knob_a=0.3, knob_b=0.0, **kw)
+    check("fire reaches the four side neighbors",
+          float((s[[9, 11, 10, 10], [10, 10, 9, 11], 0] != 1).sum()), 0)
+    check("the diagonal is not yet alight", float(s[11, 11, 0] == 1), 0)
+    check("the burned cell is empty, its trail fading", abs(float(s[10, 10, 0])) + float(s[10, 11, 1] != 1), 0)
+
+
 def test_view():
     s = new_state()
     s[1, 3, :2] = (1, 0.5)
@@ -223,6 +279,8 @@ def test_view():
     check("same cells at twice the size",
           (view(s, cells=8, width=64, height=40)[0][..., 0] != want.repeat(2, 0).repeat(2, 1)).sum(), 0)
     check("bypass is black", view(s, cells=8, width=32, height=20, bypass_gate=1)[0][..., :3].sum(), 0)
+    s[1, 3, 0] = 0.5
+    check("a tree is mid gray", abs(float(view(s, cells=8, width=32, height=20)[0][4, 12, 0]) - 0.5), 0)
 
 
 if __name__ == "__main__":

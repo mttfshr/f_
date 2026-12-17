@@ -54,6 +54,10 @@ _Passed: Matt, live, 2026-12-17: "Life works" (not itemized: rules, trail, reset
 ## Phase 3: forest fire (story 4)
 
 - [ ] T010 Mirror, codebox, menu entry, bench.
+      _Mirror, codeboxes and menu entry done (Claude, offline, 2026-12-17; `test_ca.py` 13/13,
+      `tests/logs/20261217-091435-offline.log`); bench owed. Fire spreads to the four side neighbors. Growth is
+      `0.001 + 0.099 a^2` (never quite 0, so a burned forest returns), lightning `b^4 x 0.0005`. The trail follows
+      the fire only._
 - [ ] T011 Matt plays growth and lightning.
 
 ## Phase 4: close

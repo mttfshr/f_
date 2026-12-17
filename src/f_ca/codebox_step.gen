@@ -1,11 +1,11 @@
 // f_ca step: the grid, 512 x 512 float32, one generation per clock change (.specify/f_ca/plan.md).
 // in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the texture (cold).
-//   R = the cell, 0 or 1
-//   G = the trail: 1 where a cell is on, then kept by `trail_keep` per generation
+//   R = the cell, 0 or 1. Forest fire: 0 empty, 0.5 tree, 1 burning
+//   G = the trail: 1 where a cell is on (forest: burning), then kept by `trail_keep` per generation
 //   B = 2 x the last clock step applied, plus 1 while the half stage owes its color (Ising)
 //   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)
 // The grid is `cells` across and enough rows to cover the render, in the state's top left corner.
-// rule_sel: 0 Life, 1 HighLife, 2 Day and Night, 3 Seeds, 4 Maze, 5 Ising.
+// rule_sel: 0 Life, 1 HighLife, 2 Day and Night, 3 Seeds, 4 Maze, 5 Ising, 6 Forest fire.
 // a mod m for whole numbers, exact where the GPU's division is one bit off
 ca_mod(a, m) {
     r = a - floor(a / m) * m;
@@ -63,8 +63,8 @@ ca_spin(xi, yi, n, rows, off, v, temp, field, r) {
 }
 
 Param rule_sel(0);
-Param knob_a(0);      // Life: birth noise. Ising: temperature, 0 .. 5
-Param knob_b(0.5);    // Ising: field, -1 .. 1
+Param knob_a(0);      // Life: birth noise. Ising: temperature, 0 .. 5. Forest: growth
+Param knob_b(0.5);    // Ising: field, -1 .. 1. Forest: lightning
 Param cells(256);
 Param trail_keep(0.9);
 Param density(0.35);
@@ -82,6 +82,7 @@ n = clamp(floor(cells + 0.5), 1, min(w, 512));
 rows = clamp(floor((n * h + w - 1) / w), 1, 512);
 rule_int = floor(rule_sel + 0.5);
 ising = rule_int == 5;
+forest = rule_int == 6;
 clock_now = floor(tick + 0.5);
 num = floor(reset_num + 0.5);
 reset_tag = num + 2;
@@ -102,10 +103,17 @@ r_step = ca_rand(xi, yi, clock_now, num, 1);
 // Life family: born and survival neighbor counts as bits
 born = switch(rule_int == 1, 72, switch(rule_int == 2, 456, switch(rule_int == 3, 4, 8)));
 keep = switch(rule_int == 2, 472, switch(rule_int == 3, 0, switch(rule_int == 4, 62, 12)));
-count = (ca_at(xi - 1, yi - 1, n, rows, edge_off, 0) > 0.5) + (ca_at(xi, yi - 1, n, rows, edge_off, 0) > 0.5)
-    + (ca_at(xi + 1, yi - 1, n, rows, edge_off, 0) > 0.5) + (ca_at(xi - 1, yi, n, rows, edge_off, 0) > 0.5)
-    + (ca_at(xi + 1, yi, n, rows, edge_off, 0) > 0.5) + (ca_at(xi - 1, yi + 1, n, rows, edge_off, 0) > 0.5)
-    + (ca_at(xi, yi + 1, n, rows, edge_off, 0) > 0.5) + (ca_at(xi + 1, yi + 1, n, rows, edge_off, 0) > 0.5);
+// the eight neighbors, 0 beyond an off edge; Life counts all of them, fire spreads through the four that share a side
+v_nw = ca_at(xi - 1, yi - 1, n, rows, edge_off, 0);
+v_n = ca_at(xi, yi - 1, n, rows, edge_off, 0);
+v_ne = ca_at(xi + 1, yi - 1, n, rows, edge_off, 0);
+v_w = ca_at(xi - 1, yi, n, rows, edge_off, 0);
+v_e = ca_at(xi + 1, yi, n, rows, edge_off, 0);
+v_sw = ca_at(xi - 1, yi + 1, n, rows, edge_off, 0);
+v_s = ca_at(xi, yi + 1, n, rows, edge_off, 0);
+v_se = ca_at(xi + 1, yi + 1, n, rows, edge_off, 0);
+count = (v_nw > 0.5) + (v_n > 0.5) + (v_ne > 0.5) + (v_w > 0.5) + (v_e > 0.5) + (v_sw > 0.5) + (v_s > 0.5)
+    + (v_se > 0.5);
 life = ca_bit(switch(alive, keep, born), count);
 noise_p = knob_a * knob_a * knob_a * 0.01;
 life = switch(!alive && r_step < noise_p, 1, life);
@@ -122,16 +130,28 @@ field = 2 * knob_b - 1 + switch(src_seed > 0.5, 2 * luma - 1, 0);
 spun = ca_spin(xi, yi, n, rows, edge_off, cell_now, temp, field, r_step);
 first = ca_mod(xi + yi, 2) < 0.5;
 
-ruled = switch(ising, switch(first, spun, cell_now), life);
+
+// forest fire: a burning cell empties; a tree catches from a burning neighbor or lightning; an empty cell may grow
+burning = cell_now > 0.75;
+tree = cell_now > 0.25 && !burning;
+near_fire = v_n > 0.75 || v_w > 0.75 || v_e > 0.75 || v_s > 0.75;
+grow_p = 0.001 + 0.099 * knob_a * knob_a;
+light_p = knob_b * knob_b * knob_b * knob_b * 0.0005;
+grown = switch(r_step < grow_p, 0.5, 0);
+standing = switch(near_fire || r_step < light_p, 1, 0.5);
+fire = switch(burning, 0, switch(tree, standing, grown));
+
+ruled = switch(forest, fire, switch(ising, switch(first, spun, cell_now), life));
 cell_next = switch(moved, ruled, cell_now);
-trail_next = switch(moved && !ising, max(cell_next, trail_now * trail_keep), trail_now);
+lit = switch(forest, cell_next > 0.75, cell_next);
+trail_next = switch(moved && !ising, max(lit, trail_now * trail_keep), trail_now);
 
 // reset: a random start at `density`, or the texture's light cells
 r_seed = ca_rand(xi, yi, 0, num, 0);
 from_tex = seed_sel > 0.5 && src_seed > 0.5;
 seed_bit = switch(from_tex, luma > 0.5, r_seed < density);
-cell_next = switch(fresh, seed_bit, cell_next);
-trail_next = switch(fresh, seed_bit, trail_next);
+cell_next = switch(fresh, switch(forest, seed_bit * 0.5, seed_bit), cell_next);    // forest: the seed is trees
+trail_next = switch(fresh, switch(forest, 0, seed_bit), trail_next);
 
 cell_next = switch(inside, cell_next, 0);
 trail_next = switch(inside, trail_next, 0);

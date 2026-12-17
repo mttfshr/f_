@@ -19,7 +19,7 @@ import benchclient as bc
 from harness import check, note, run
 from paths import REPO
 
-from ca_mirror import HALF, ISING, STEP, VIEW, half, new_state, size, step, view
+from ca_mirror import FOREST, HALF, ISING, STEP, VIEW, half, new_state, size, step, view
 
 SRC = REPO / "src" / "f_ca"
 CODE = {k: SRC / f"codebox_{k}.gen" for k in ("step", "half", "view")}
@@ -109,6 +109,30 @@ def test_ising():
                                                       .max()), 1e-6)
 
 
+def forest_state(seed):
+    s = used_state(seed)
+    s[:256, :256, 0] = np.random.default_rng(seed).integers(0, 3, (256, 256)) / 2
+    return s
+
+
+def test_forest():
+    for a, b, edge_off in ((0.0, 0.5, 0), (0.8, 1.0, 1)):
+        kw = dict(rule_sel=FOREST, knob_a=a, knob_b=b, edge_off=edge_off, tick=1)
+        check(f"forest a {a} b {b} edge_off {edge_off}: GPU vs mirror", diff_step(forest_state(9), **kw), 0)
+    check("forest seed: GPU vs mirror", diff_step(used_state(9), rule_sel=FOREST, reset_num=2), 0)
+    g = m = step(new_state(), rule_sel=FOREST)
+    wrong = 0
+    for t in range(1, 101):
+        kw = dict(rule_sel=FOREST, tick=t, knob_a=0.5, knob_b=1.0)
+        g = gpu_half(gpu_step(g, **kw), **kw)
+        m = half(step(m, **kw), **kw)
+        wrong += int((g != m).any())
+    check("forest, steps that differ of 100", wrong, 0)
+    for got, want in zip(one("view", forest_state(9), VIEW, dim=(256, 256), all_outputs=True),
+                         view(forest_state(9))):
+        check("forest view: GPU vs mirror", float(np.abs(got - want).max()), 1e-6)
+
+
 def test_state_survives_the_loop():
     out, r = bc.run_temporal(CODE["step"].read_text(), [BANG, new_state(), BANG], steps=[1, 5], feedback=(1, 2),
                              params={**STEP, "tick": 7})
@@ -135,6 +159,7 @@ def test_cost():
     owed[..., 2] = 3
     jobs = [("step Life", "step", used_state(8), {**STEP, "tick": 1}, (512, 512)),
             ("step Ising", "step", used_state(8), {**STEP, **ising, "tick": 1}, (512, 512)),
+            ("step forest", "step", forest_state(8), {**STEP, "rule_sel": FOREST, "tick": 1}, (512, 512)),
             ("half Ising", "half", owed, {**HALF, "knob_a": 0.45, "tick": 1}, (512, 512)),
             ("view", "view", used_state(8), {**VIEW, "width": 1920, "height": 1080}, (1920, 1080))]
     ms = {}

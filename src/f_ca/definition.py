@@ -22,9 +22,10 @@ Reset (the button, or the message `reset`) adds one to a count, reset_num. A cha
 cells) also adds one, so the grid restarts at the new size. A change between rule families (Life, Ising) adds one
 too; the Life-family rules keep the grid.
 
-Rule: five Life-family rules, then Ising (rule 5). The dials `a` and `b` are shared and their labels follow the
+Rule: five Life-family rules, then Ising (rule 5) and forest fire (rule 6). The dials `a` and `b` are shared and their labels follow the
 rule: Life uses `a` as birth noise and leaves `b` blank and unused; Ising uses `a` as temperature (0..1 is 0..5)
-and `b` as the field (0.5 is none). In Ising a patched texture also adds to the field per cell, whatever Seed says.
+and `b` as the field (0.5 is none); forest fire uses `a` as growth and `b` as lightning (0 is none), and its trail
+follows the fire only. In Ising a patched texture also adds to the field per cell, whatever Seed says.
 
 Sources: ideas/f_ca.md, through .specify/f_ca/spec.md, where the comparison with the webgpgpu lessons is recorded
 (idea only; no code or constants). Life and its family rules and checkerboard Ising are standard, from model
@@ -57,14 +58,14 @@ patcher = {
 
     "params": [
         {"name": "rule_sel", "type": "menu", "route_name": "rule",
-         "options": ["Life", "HighLife", "Day & Night", "Seeds", "Maze", "Ising"], "default": 0,
+         "options": ["Life", "HighLife", "Day & Night", "Seeds", "Maze", "Ising", "Forest fire"], "default": 0,
          "label": "Rule", "pix_target": "step",
-         "hint": "A Life-family rule or Ising spins. Changing between Life rules keeps the grid; to or from Ising restarts it"},
+         "hint": "A Life-family rule, Ising spins or a forest fire. Changing between Life rules keeps the grid; other changes restart it"},
         {"name": "knob_a", "type": "float", "route_name": "a", "min": 0, "max": 1, "default": 0, "label": "Noise",
          "pix_target": _GRID,
-         "hint": "Life: chance that an off cell turns on by itself. Ising: temperature; patches of all sizes near 0.45"},
+         "hint": "Life: chance that an off cell turns on by itself. Ising: temperature, critical near 0.45. Forest: growth"},
         {"name": "knob_b", "type": "float", "route_name": "b", "min": 0, "max": 1, "default": 0.5, "label": "",
-         "pix_target": _GRID, "hint": "Ising: field, pushing cells off (below 0.5) or on (above). Unused by Life rules"},
+         "pix_target": _GRID, "hint": "Ising: field, pushing cells off (below 0.5) or on. Forest: lightning, 0 is none. Unused by Life"},
         {"name": "speed", "type": "float", "min": 0, "max": 60, "default": 30, "label": "Speed", "pix_wire": False,
          "hint": "Generations per second, at most one per frame. 0 holds"},
         {"name": "cells", "type": "float", "min": 1, "max": 512, "default": 256, "label": "Cells",
@@ -187,12 +188,12 @@ patcher["raw_lines"] += [
 ]
 
 
-# a new cell count restarts the grid; so does a change of rule family (0..4 Life, 5 Ising)
+# a new cell count restarts the grid; so does a change of rule family (0..4 Life, 5 Ising, 6 forest = 0, 1, 2)
 patcher["raw_boxes"] += [
     _obj(40, "expr int($f1 + 0.5)", 1, 1, [1060.0, 320.0, 110.0, 22.0], ["int"]),
     _obj(41, "change", 1, 3, [1060.0, 350.0, 50.0, 22.0], ["", "int", "int"]),
     _obj(42, "t b", 1, 1, [1060.0, 380.0, 30.0, 22.0], ["bang"]),
-    _obj(43, "expr $i1 >= 5", 1, 1, [1200.0, 320.0, 90.0, 22.0], ["int"]),
+    _obj(43, "expr ($i1 >= 5) + ($i1 >= 6)", 1, 1, [1200.0, 320.0, 90.0, 22.0], ["int"]),
     _obj(44, "change", 1, 3, [1200.0, 350.0, 50.0, 22.0], ["", "int", "int"]),
     _obj(45, "t b", 1, 1, [1200.0, 380.0, 30.0, 22.0], ["bang"]),
 ]
@@ -219,22 +220,28 @@ def _msg(i, text, rect):
 
 
 patcher["raw_boxes"] += [
-    _obj(46, "select 1 0", 2, 3, [1340.0, 320.0, 70.0, 22.0], ["bang", "bang", ""]),
+    _obj(46, "select 0 1 2", 3, 4, [1340.0, 320.0, 80.0, 22.0], ["bang", "bang", "bang", ""]),
     _msg(47, "set Temp", [1340.0, 360.0, 60.0, 22.0]),
     _msg(48, "set Field", [1410.0, 360.0, 60.0, 22.0]),
     _msg(49, "set Noise", [1480.0, 360.0, 60.0, 22.0]),
     _msg(50, "set", [1550.0, 360.0, 30.0, 22.0]),
+    _msg(51, "set Grow", [1590.0, 360.0, 60.0, 22.0]),
+    _msg(52, "set Lightning", [1660.0, 360.0, 80.0, 22.0]),
 ]
 patcher["raw_lines"] += [
     _line(43, 0, 46, 0),
-    _line(46, 0, 47, 0),
-    _line(46, 0, 48, 0),
-    _line(46, 1, 49, 0),
-    _line(46, 1, 50, 0),
+    _line(46, 0, 49, 0),                   # 0, Life: Noise and a blank
+    _line(46, 0, 50, 0),
+    _line(46, 1, 47, 0),                   # 1, Ising: Temp and Field
+    _line(46, 1, 48, 0),
+    _line(46, 2, 51, 0),                   # 2, forest: Grow and Lightning
+    _line(46, 2, 52, 0),
     _line(47, 0, _label("knob_a"), 0),
     _line(49, 0, _label("knob_a"), 0),
+    _line(51, 0, _label("knob_a"), 0),
     _line(48, 0, _label("knob_b"), 0),
     _line(50, 0, _label("knob_b"), 0),
+    _line(52, 0, _label("knob_b"), 0),
 ]
 
 

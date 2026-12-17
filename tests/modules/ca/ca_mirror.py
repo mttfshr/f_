@@ -15,6 +15,7 @@ VIEW = dict(cells=256, width=256, height=256, bypass_gate=0)
 RULES = {0: ((3,), (2, 3)), 1: ((3, 6), (2, 3)), 2: ((3, 6, 7, 8), (3, 4, 6, 7, 8)),
          3: ((2,), ()), 4: ((3,), (1, 2, 3, 4, 5))}
 ISING = 5
+FOREST = 6
 
 
 def _cube(h):
@@ -100,7 +101,7 @@ def step(state, tex=None, **params):
     p = {**STEP, **params}
     n, rows = size(p)
     rule, tick, num = int(p["rule_sel"]), int(p["tick"]), int(p["reset_num"])
-    ising = rule == ISING
+    ising, forest = rule == ISING, rule == FOREST
     cell, trail = state[:rows, :n, 0], state[:rows, :n, 1]
     moved = np.floor(state[..., 2] / 2) != tick
     fresh = state[..., 3] != num + 2
@@ -110,6 +111,15 @@ def step(state, tex=None, **params):
 
     if ising:
         ruled = np.where(_color(n, rows) == 0, spin(cell, field, r, temp, p["edge_off"]), cell)
+    elif forest:
+        burning = cell > 0.75
+        tree = (cell > 0.25) & ~burning
+        q = _pad(cell, p["edge_off"], 0) > 0.75
+        near = q[1:-1, :-2] | q[1:-1, 2:] | q[:-2, 1:-1] | q[2:, 1:-1]
+        a, b = F(p["knob_a"]), F(p["knob_b"])
+        grown = np.where(r < F(0.001) + F(0.099) * a * a, F(0.5), F(0))
+        standing = np.where(near | (r < b * b * b * b * F(0.0005)), F(1), F(0.5))
+        ruled = np.where(burning, F(0), np.where(tree, standing, grown))
     else:
         born, keep = RULES[rule]
         count = life_count(cell, p["edge_off"])
@@ -120,11 +130,12 @@ def step(state, tex=None, **params):
 
     m, f = moved[:rows, :n], fresh[:rows, :n]
     nxt = np.where(m, ruled, cell)
-    tr = trail if ising else np.where(m, np.maximum(nxt, trail * F(p["trail_keep"])), trail)
+    lit = (nxt > 0.75).astype(F) if forest else nxt
+    tr = trail if ising else np.where(m, np.maximum(lit, trail * F(p["trail_keep"])), trail)
     from_tex = p["seed_sel"] > 0.5 and p["src_seed"] > 0.5
     seed = (luma > 0.5 if from_tex else rand(xx, yy, 0, num, 0) < F(p["density"])).astype(F)
-    nxt = np.where(f, seed, nxt)
-    tr = np.where(f, seed, tr)
+    nxt = np.where(f, seed * F(0.5) if forest else seed, nxt)
+    tr = np.where(f, F(0) if forest else seed, tr)
 
     out = new_state()
     out[:rows, :n, 0] = nxt
@@ -170,7 +181,7 @@ def view(state, **params):
     shown = (yi < S) & (p["bypass_gate"] < 0.5)
     px_ = state[np.clip(yi, 0, S - 1), xi]
     outs = []
-    for v in (np.where(shown, px_[..., 0] > 0.5, False), np.where(shown, px_[..., 1], 0)):
+    for v in (np.where(shown, px_[..., 0], 0), np.where(shown, px_[..., 1], 0)):
         v = v.astype(F)
         outs.append(np.stack([v, v, v, np.ones_like(v)], axis=-1))
     return outs

@@ -20,7 +20,7 @@ and copies for every other rule, so a generation stays one per frame.
 
 | Channel | Holds |
 |---|---|
-| R | cell state: 0 / 1; forest fire 0 empty, 1 tree, 2 burning |
+| R | cell state: 0 / 1; forest fire 0 empty, 0.5 tree, 1 burning (so the view shows the state itself) |
 | G | trail, 0..1 |
 | B | 2 x last clock step + 1 while `half` still owes its color |
 | A | last reset count applied, plus 2 |
