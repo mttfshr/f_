@@ -44,7 +44,10 @@ _Passed: Matt, live, 2026-12-17: "Life works" (not itemized: rules, trail, reset
 
 - [ ] T008 Labels that follow the rule menu; confirm `set` on the label comments, also after a preset
       recall and at load.
+      _Built offline (Claude, 2026-12-17), not confirmed in Max._
 - [ ] T009 Ising in the menu, texture field; Matt sweeps temperature and patches a half-dark image.
+      _Built offline (Claude, 2026-12-17): Ising in the rule menu, `b` is now a dial (Field), panel 250 wide;
+      offline tests pass (`tests/logs/20261217-091128-offline.log`). No codebox change, no bench. Sweep owed._
 
 ## Phase 3: forest fire (story 4)
 

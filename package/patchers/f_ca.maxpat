@@ -21,7 +21,7 @@
 				"box": {
 					"id": "obj-1",
 					"maxclass": "inlet",
-					"comment": "seed texture (Seed: Texture) / control",
+					"comment": "seed texture (Seed: Texture; Ising: field) / control",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -112,7 +112,7 @@
 						727.0,
 						22.0
 					],
-					"text": "route rule a speed cells trail density seed edge b reset"
+					"text": "route rule a b speed cells trail density seed edge reset"
 				}
 			},
 			{
@@ -784,14 +784,14 @@
 					"patching_rect": [
 						843.5,
 						260.0,
-						190.0,
+						250.0,
 						188.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						190.0,
+						250.0,
 						188.0
 					],
 					"proportion": 0.5
@@ -1029,7 +1029,7 @@
 					"id": "obj-20",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Which neighbor counts give birth to a cell and which keep it on. The grid is kept when this changes",
+					"hint": "A Life-family rule or Ising spins. Changing between Life rules keeps the grid; to or from Ising restarts it",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
@@ -1059,7 +1059,8 @@
 								"HighLife",
 								"Day & Night",
 								"Seeds",
-								"Maze"
+								"Maze",
+								"Ising"
 							],
 							"parameter_initial": [
 								0.0
@@ -1067,7 +1068,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "rule_sel",
-							"parameter_mmax": 4.0,
+							"parameter_mmax": 5.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "rule_sel",
@@ -1134,7 +1135,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Chance that an off cell turns on by itself each generation: the way back from a settled grid",
+					"hint": "Life: chance that an off cell turns on by itself. Ising: temperature; patches of all sizes near 0.45",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1257,14 +1258,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Generations per second, at most one per frame. 0 holds",
+					"hint": "Ising: field, pushing cells off (below 0.5) or on (above). Unused by Life rules",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_ca_view::speed",
+					"param_connect": "#0_ca_step::knob_b",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -1275,6 +1276,129 @@
 					"presentation": 1,
 					"presentation_rect": [
 						81.0,
+						62.0,
+						27.0,
+						43.0
+					],
+					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
+						"valueof": {
+							"parameter_initial": [
+								0.5
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "knob_b",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "knob_b",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "knob_b"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
+					"maxclass": "attrui",
+					"attr": "knob_b",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						170.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-701",
+					"maxclass": "attrui",
+					"attr": "knob_b",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						170.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-28",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						179.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						70.0,
+						44.0,
+						50.0,
+						18.0
+					],
+					"text": "",
+					"textjustification": 1,
+					"varname": "lbl_knob_b"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-29",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
+					"fontname": "Ableton Sans Light",
+					"hint": "Generations per second, at most one per frame. 0 holds",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ca_view::speed",
+					"parameter_enable": 1,
+					"patching_rect": [
+						262.5,
+						250.0,
+						27.0,
+						43.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						141.0,
 						62.0,
 						27.0,
 						43.0
@@ -1307,21 +1431,21 @@
 			},
 			{
 				"box": {
-					"id": "obj-28",
+					"id": "obj-31",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						179.0,
+						251.0,
 						180.0,
 						50.0,
 						18.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
+						130.0,
 						44.0,
 						50.0,
 						18.0
@@ -1333,7 +1457,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
+					"id": "obj-32",
 					"maxclass": "live.dial",
 					"activedialcolor": [
 						0.8,
@@ -1352,14 +1476,14 @@
 					"param_connect": "#0_ca_step::cells",
 					"parameter_enable": 1,
 					"patching_rect": [
-						262.5,
+						334.5,
 						250.0,
 						27.0,
 						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						141.0,
+						201.0,
 						62.0,
 						27.0,
 						43.0
@@ -1392,7 +1516,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-33",
 					"maxclass": "attrui",
 					"attr": "cells",
 					"numinlets": 1,
@@ -1401,27 +1525,8 @@
 						""
 					],
 					"patching_rect": [
-						242.0,
+						314.0,
 						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-701",
-					"maxclass": "attrui",
-					"attr": "cells",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						242.0,
-						344.0,
 						68.0,
 						22.0
 					],
@@ -1439,7 +1544,26 @@
 						""
 					],
 					"patching_rect": [
-						242.0,
+						314.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-703",
+					"maxclass": "attrui",
+					"attr": "cells",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
 						368.0,
 						68.0,
 						22.0
@@ -1449,21 +1573,21 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-34",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						251.0,
+						323.0,
 						180.0,
 						50.0,
 						18.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
+						190.0,
 						44.0,
 						50.0,
 						18.0
@@ -1475,7 +1599,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-35",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "How much of the trail (outlet 1) is left after each generation. 1 never fades",
@@ -1488,7 +1612,7 @@
 					"param_connect": "#0_ca_step::trail_keep",
 					"parameter_enable": 1,
 					"patching_rect": [
-						326.0,
+						398.0,
 						250.0,
 						44.0,
 						15.0
@@ -1521,7 +1645,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-36",
 					"maxclass": "attrui",
 					"attr": "trail_keep",
 					"numinlets": 1,
@@ -1530,7 +1654,7 @@
 						""
 					],
 					"patching_rect": [
-						314.0,
+						386.0,
 						310.0,
 						68.0,
 						22.0
@@ -1540,7 +1664,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-703",
+					"id": "obj-704",
 					"maxclass": "attrui",
 					"attr": "trail_keep",
 					"numinlets": 1,
@@ -1549,7 +1673,7 @@
 						""
 					],
 					"patching_rect": [
-						314.0,
+						386.0,
 						344.0,
 						68.0,
 						22.0
@@ -1559,14 +1683,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-37",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						323.0,
+						395.0,
 						180.0,
 						50.0,
 						18.0
@@ -1585,7 +1709,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-38",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Share of cells on in a random start, at the next reset",
@@ -1598,7 +1722,7 @@
 					"param_connect": "#0_ca_step::density",
 					"parameter_enable": 1,
 					"patching_rect": [
-						398.0,
+						470.0,
 						250.0,
 						44.0,
 						15.0
@@ -1631,7 +1755,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-39",
 					"maxclass": "attrui",
 					"attr": "density",
 					"numinlets": 1,
@@ -1640,7 +1764,7 @@
 						""
 					],
 					"patching_rect": [
-						386.0,
+						458.0,
 						310.0,
 						68.0,
 						22.0
@@ -1650,14 +1774,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-40",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						395.0,
+						467.0,
 						180.0,
 						50.0,
 						18.0
@@ -1676,7 +1800,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-41",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
 					"hint": "What a reset starts from: random cells, or the light cells of a patched texture",
@@ -1690,7 +1814,7 @@
 					"param_connect": "#0_ca_step::seed_sel",
 					"parameter_enable": 1,
 					"patching_rect": [
-						462.0,
+						534.0,
 						250.0,
 						60.0,
 						15.0
@@ -1727,7 +1851,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-42",
 					"maxclass": "attrui",
 					"attr": "seed_sel",
 					"numinlets": 1,
@@ -1736,7 +1860,7 @@
 						""
 					],
 					"patching_rect": [
-						458.0,
+						530.0,
 						310.0,
 						68.0,
 						22.0
@@ -1746,14 +1870,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
+					"id": "obj-43",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						467.0,
+						539.0,
 						180.0,
 						50.0,
 						18.0
@@ -1772,7 +1896,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-44",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
 					"hint": "What lies beyond the edges: the other side of the grid, or off cells",
@@ -1786,7 +1910,7 @@
 					"param_connect": "#0_ca_step::edge_off",
 					"parameter_enable": 1,
 					"patching_rect": [
-						534.0,
+						606.0,
 						250.0,
 						60.0,
 						15.0
@@ -1823,7 +1947,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-45",
 					"maxclass": "attrui",
 					"attr": "edge_off",
 					"numinlets": 1,
@@ -1832,7 +1956,7 @@
 						""
 					],
 					"patching_rect": [
-						530.0,
+						602.0,
 						310.0,
 						68.0,
 						22.0
@@ -1842,7 +1966,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-704",
+					"id": "obj-705",
 					"maxclass": "attrui",
 					"attr": "edge_off",
 					"numinlets": 1,
@@ -1851,7 +1975,7 @@
 						""
 					],
 					"patching_rect": [
-						530.0,
+						602.0,
 						344.0,
 						68.0,
 						22.0
@@ -1861,14 +1985,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-43",
+					"id": "obj-46",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						539.0,
+						611.0,
 						180.0,
 						50.0,
 						18.0
@@ -1883,45 +2007,6 @@
 					"text": "Edge",
 					"textjustification": 1,
 					"varname": "lbl_edge_off"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-45",
-					"maxclass": "attrui",
-					"attr": "knob_b",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						602.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": "",
-					"varname": "knob_b"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-705",
-					"maxclass": "attrui",
-					"attr": "knob_b",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						602.0,
-						344.0,
-						68.0,
-						22.0
-					],
-					"style": ""
 				}
 			},
 			{
@@ -1943,7 +2028,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						168.0,
+						228.0,
 						5.0,
 						18.0,
 						12.0
@@ -2441,6 +2526,98 @@
 						22.0
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-46",
+					"maxclass": "newobj",
+					"text": "select 1 0",
+					"numinlets": 2,
+					"numoutlets": 3,
+					"outlettype": [
+						"bang",
+						"bang",
+						""
+					],
+					"patching_rect": [
+						890.0,
+						714.0,
+						70.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-47",
+					"maxclass": "message",
+					"text": "set Temp",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						890.0,
+						754.0,
+						60.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-48",
+					"maxclass": "message",
+					"text": "set Field",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						960.0,
+						754.0,
+						60.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-49",
+					"maxclass": "message",
+					"text": "set Noise",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1030.0,
+						754.0,
+						60.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-50",
+					"maxclass": "message",
+					"text": "set",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1100.0,
+						754.0,
+						30.0,
+						22.0
+					]
+				}
 			}
 		],
 		"lines": [
@@ -2819,35 +2996,35 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-26",
+						0
+					],
+					"destination": [
+						"obj-27",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-4",
 						3
 					],
 					"destination": [
 						"obj-29",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-29",
-						0
-					],
-					"destination": [
-						"obj-30",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-30",
-						0
-					],
-					"destination": [
-						"obj-51",
 						0
 					]
 				}
@@ -3003,6 +3180,18 @@
 						8
 					],
 					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
 						"obj-45",
 						0
 					]
@@ -3047,7 +3236,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-29",
+						"obj-26",
 						0
 					],
 					"destination": [
@@ -3071,7 +3260,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-29",
+						"obj-32",
 						0
 					],
 					"destination": [
@@ -3087,7 +3276,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-52",
 						0
 					]
 				}
@@ -3111,7 +3300,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-5",
 						0
 					]
 				}
@@ -3119,7 +3308,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-41",
+						"obj-35",
 						0
 					],
 					"destination": [
@@ -3143,8 +3332,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-4",
-						8
+						"obj-44",
+						0
 					],
 					"destination": [
 						"obj-705",
@@ -3347,7 +3536,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-26",
+						"obj-29",
 						0
 					],
 					"destination": [
@@ -3515,7 +3704,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-29",
+						"obj-32",
 						0
 					],
 					"destination": [
@@ -3607,6 +3796,114 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-43",
+						0
+					],
+					"destination": [
+						"obj-raw-46",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-46",
+						0
+					],
+					"destination": [
+						"obj-raw-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-46",
+						0
+					],
+					"destination": [
+						"obj-raw-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-46",
+						1
+					],
+					"destination": [
+						"obj-raw-49",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-46",
+						1
+					],
+					"destination": [
+						"obj-raw-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-47",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-49",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-48",
+						0
+					],
+					"destination": [
+						"obj-28",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-50",
+						0
+					],
+					"destination": [
+						"obj-28",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
@@ -3621,31 +3918,36 @@
 				0
 			],
 			"obj-26": [
-				"speed",
-				"speed",
+				"knob_b",
+				"knob_b",
 				0
 			],
 			"obj-29": [
-				"cells",
-				"cells",
+				"speed",
+				"speed",
 				0
 			],
 			"obj-32": [
-				"trail_keep",
-				"trail_keep",
+				"cells",
+				"cells",
 				0
 			],
 			"obj-35": [
-				"density",
-				"density",
+				"trail_keep",
+				"trail_keep",
 				0
 			],
 			"obj-38": [
+				"density",
+				"density",
+				0
+			],
+			"obj-41": [
 				"seed_sel",
 				"seed_sel",
 				0
 			],
-			"obj-41": [
+			"obj-44": [
 				"edge_off",
 				"edge_off",
 				0

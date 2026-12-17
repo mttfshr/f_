@@ -22,9 +22,9 @@ Reset (the button, or the message `reset`) adds one to a count, reset_num. A cha
 cells) also adds one, so the grid restarts at the new size. A change between rule families (Life, Ising) adds one
 too; the Life-family rules keep the grid.
 
-Rule: the menu lists the five Life-family rules (phase 1). Ising is built in the codeboxes (rule 5) and joins the
-menu in phase 2, with the labels that follow the rule; until then `a` is the birth noise and `b` is a message
-with no dial that does nothing in the Life family.
+Rule: five Life-family rules, then Ising (rule 5). The dials `a` and `b` are shared and their labels follow the
+rule: Life uses `a` as birth noise and leaves `b` blank and unused; Ising uses `a` as temperature (0..1 is 0..5)
+and `b` as the field (0.5 is none). In Ising a patched texture also adds to the field per cell, whatever Seed says.
 
 Sources: ideas/f_ca.md, through .specify/f_ca/spec.md, where the comparison with the webgpgpu lessons is recorded
 (idea only; no code or constants). Life and its family rules and checkerboard Ising are standard, from model
@@ -49,20 +49,22 @@ patcher = {
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> view (the primary)
     "draw_triggers": ["step", "half", "view"],
 
-    "inlet_comment": "seed texture (Seed: Texture) / control",
+    "inlet_comment": "seed texture (Seed: Texture; Ising: field) / control",
     "inlet_fanout": {"texture": [["step", 2], ["half", 2]], "state": _GRID, "state_param": "src_seed"},
 
-    "presentation_width":  190,
+    "presentation_width":  250,
     "presentation_height": 188,
 
     "params": [
         {"name": "rule_sel", "type": "menu", "route_name": "rule",
-         "options": ["Life", "HighLife", "Day & Night", "Seeds", "Maze"], "default": 0,
+         "options": ["Life", "HighLife", "Day & Night", "Seeds", "Maze", "Ising"], "default": 0,
          "label": "Rule", "pix_target": "step",
-         "hint": "Which neighbor counts give birth to a cell and which keep it on. The grid is kept when this changes"},
+         "hint": "A Life-family rule or Ising spins. Changing between Life rules keeps the grid; to or from Ising restarts it"},
         {"name": "knob_a", "type": "float", "route_name": "a", "min": 0, "max": 1, "default": 0, "label": "Noise",
          "pix_target": _GRID,
-         "hint": "Chance that an off cell turns on by itself each generation: the way back from a settled grid"},
+         "hint": "Life: chance that an off cell turns on by itself. Ising: temperature; patches of all sizes near 0.45"},
+        {"name": "knob_b", "type": "float", "route_name": "b", "min": 0, "max": 1, "default": 0.5, "label": "",
+         "pix_target": _GRID, "hint": "Ising: field, pushing cells off (below 0.5) or on (above). Unused by Life rules"},
         {"name": "speed", "type": "float", "min": 0, "max": 60, "default": 30, "label": "Speed", "pix_wire": False,
          "hint": "Generations per second, at most one per frame. 0 holds"},
         {"name": "cells", "type": "float", "min": 1, "max": 512, "default": 256, "label": "Cells",
@@ -79,9 +81,6 @@ patcher = {
          "label": "Edge", "pix_target": _GRID,
          "hint": "What lies beyond the edges: the other side of the grid, or off cells"},
         {"name": "reset", "type": "raw_ui"},
-        # Ising's field: the message `b` only, no panel slot until phase 2
-        {"name": "knob_b", "type": "float", "route_name": "b", "min": 0, "max": 1, "default": 0.5, "ui": False,
-         "pix_target": _GRID},
         {"name": "bypass", "type": "bypass"},
 
         {"name": "tick",        "type": "internal"},
@@ -115,7 +114,7 @@ patcher = {
 
 # ---- raw boxes: the clock, reset and the rule family ------------------------------------------------------------------
 # A widget's id is obj-(20 + 3n), n = its place among the panel params; support pix are obj-50+ in chain order.
-_UI = [p["name"] for p in patcher["params"] if p["type"] in ("float", "int", "menu") and p.get("ui", True)]
+_UI = [p["name"] for p in patcher["params"] if p["type"] in ("float", "int", "menu")]
 _CHAIN = [s["id"] for s in patcher["pix_chain"] if not s["primary"]]
 _PIX = {n: f"obj-{50 + i}" for i, n in enumerate(_CHAIN)}
 
@@ -162,7 +161,7 @@ patcher["raw_lines"] = [
 # [i] sends its stored value, so it starts one past the codebox default (reset_num 1): the first press must
 # already be a change.
 _ROUTE = "obj-4"
-_RESET_OUTLET = 9      # route: rule a speed cells trail density seed edge b reset
+_RESET_OUTLET = 9      # route: rule a b speed cells trail density seed edge reset
 _HINT = "Clear the grid and its trail and start again from the seed"
 
 patcher["raw_boxes"] += [
@@ -209,17 +208,48 @@ patcher["raw_lines"] += [
 ]
 
 
+# the shared dials' labels follow the rule family (obj-raw-43, above). A widget's label is its control's id + 2
+def _label(name):
+    return f"obj-{22 + 3 * _UI.index(name)}"
+
+
+def _msg(i, text, rect):
+    return {"box": {"id": f"obj-raw-{i}", "maxclass": "message", "text": text, "numinlets": 2, "numoutlets": 1,
+                    "outlettype": [""], "patching_rect": rect}}
+
+
+patcher["raw_boxes"] += [
+    _obj(46, "select 1 0", 2, 3, [1340.0, 320.0, 70.0, 22.0], ["bang", "bang", ""]),
+    _msg(47, "set Temp", [1340.0, 360.0, 60.0, 22.0]),
+    _msg(48, "set Field", [1410.0, 360.0, 60.0, 22.0]),
+    _msg(49, "set Noise", [1480.0, 360.0, 60.0, 22.0]),
+    _msg(50, "set", [1550.0, 360.0, 30.0, 22.0]),
+]
+patcher["raw_lines"] += [
+    _line(43, 0, 46, 0),
+    _line(46, 0, 47, 0),
+    _line(46, 0, 48, 0),
+    _line(46, 1, 49, 0),
+    _line(46, 1, 50, 0),
+    _line(47, 0, _label("knob_a"), 0),
+    _line(49, 0, _label("knob_a"), 0),
+    _line(48, 0, _label("knob_b"), 0),
+    _line(50, 0, _label("knob_b"), 0),
+]
+
+
 def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# the rule menu on top; three primary dials; three secondary numboxes; the two other menus and the reset button
+# the rule menu on top; four primary dials (a and b shared by the rules); two numboxes; two menus and reset
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
     "rule_sel.label": _at(10, 24, 34, 18), "rule_sel.ctl": _at(48, 25, 118, 15),
     "knob_a.label": _at(10, 44, 50, 18), "knob_a.ctl": _at(21, 62, 27, 43),
-    "speed.label": _at(70, 44, 50, 18), "speed.ctl": _at(81, 62, 27, 43),
-    "cells.label": _at(130, 44, 50, 18), "cells.ctl": _at(141, 62, 27, 43),
+    "knob_b.label": _at(70, 44, 50, 18), "knob_b.ctl": _at(81, 62, 27, 43),
+    "speed.label": _at(130, 44, 50, 18), "speed.ctl": _at(141, 62, 27, 43),
+    "cells.label": _at(190, 44, 50, 18), "cells.ctl": _at(201, 62, 27, 43),
     "trail_keep.label": _at(10, 108, 50, 18), "trail_keep.ctl": _at(12, 126, 46, 15),
     "density.label": _at(70, 108, 50, 18), "density.ctl": _at(72, 126, 46, 15),
     "seed_sel.label": _at(10, 144, 50, 18), "seed_sel.ctl": _at(6, 164, 62, 15),
