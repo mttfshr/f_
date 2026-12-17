@@ -182,9 +182,9 @@
 						338.0,
 						505.0,
 						420.0,
-						180.0
+						240.0
 					],
-					"text": "The two shared dials\n\nLife        Noise: cells that turn on by themselves.\nIsing       Temp: cold domains, patches near 0.45,\n            hot noise. Field: below or above 0.5.\nForest    Grow: new trees. Lightning: 0 is none.\n\nInlet texture: with Seed on Texture, the start\n(light is on). In Ising it also pushes each cell.",
+					"text": "The two shared dials\n\nLife        Noise: cells that turn on by themselves.\nIsing       Temp: cold domains, patches near 0.45,\n            hot noise. Field: below or above 0.5.\nForest    Grow: new trees. Lightning: 0 is none.\n\nInlet texture: with Seed on Texture, the start\n(light is on). In Ising it also pushes each cell.\n\nTo try: a slow video into the inlet with Ising.\nOr out1 alone from Forest fire: the fire fronts.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

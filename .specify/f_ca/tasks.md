@@ -112,4 +112,6 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       fails. R2: the helpfile names no concrete pairing (a slow video into Ising, out1 alone for fire fronts). R3:
       owed checks are recorded in the docs, not in the README or helpfile. Outside the rules: spec FR-006 and the
       spec's status line are out of date. Advisory, Matt decides. Not covered: Max behavior, patcher contents._
+      _Fixed on Matt's go, 2026-12-17: spec FR-006 and status line; two pairings added to the helpfile (R2). The review
+      predates these edits._
 

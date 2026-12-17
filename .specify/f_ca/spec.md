@@ -1,6 +1,6 @@
 # Spec: f_ca (working name; a generator of grid automata)
 
-_Created: 2026-12-17 (Claude, offline). **Status: planned (`plan.md`, `tasks.md`); Life, Ising and forest fire built (T006 to T011) and work in Max (Matt, live, 2026-12-17); closed out (T012 to T015), helpfile look owed.**_
+_Created: 2026-12-17 (Claude, offline). **Status: built. Life, Ising and forest fire built (T006 to T011) and work in Max (Matt, live, 2026-12-17); closed out (T012 to T015), helpfile look owed.**_
 _Idea note: `ideas/f_ca.md`. Its one-row thread is built as `f_rulerow` and is not part of this spec.
 Every choice here is Claude's proposal unless it says otherwise._
 
@@ -98,7 +98,8 @@ its trail outlet carries distance. Scenarios to be written if it is kept (Q1).
 - **FR-004** Seed: random at a set density, or a texture thresholded per cell. Reset clears and seeds.
 - **FR-005** Edge: wrap (default) or off beyond the edges.
 - **FR-006** Outlet 0 is the cell picture. Outlet 1 is the trail: full where a cell is on, fading
-  after it goes off at a rate set by a decay control.
+  after it goes off at a rate set by the Trail control. A separate Decay control (added 2026-12-17,
+  Matt) fades cells that stay as they are on outlet 0.
 - **FR-007** Random draws differ per cell and per generation, with no visible repetition or
   structure.
 - **FR-008** The grid does not depend on the render size; a render size change keeps the state.
