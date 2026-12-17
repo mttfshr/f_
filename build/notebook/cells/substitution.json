@@ -63,6 +63,6 @@
     "`level step` gives each level its own rule.",
     "`start` picks the symbol the expansion begins with."
   ],
-  "status": "checked",
+  "status": "seen",
   "note": "substitution_tiles"
 }

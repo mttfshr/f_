@@ -207,7 +207,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Substitution tiles: one byte is the rule, expanding at every level and drifting",
+									"text": "Substitution tiles: one byte is the rule, expanding at every level and drifting",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -276,7 +276,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. One-row automata: a rule number draws a scrolling history, rule changes stay as bands",
+									"text": "One-row automata: a rule number draws a scrolling history, rule changes stay as bands",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

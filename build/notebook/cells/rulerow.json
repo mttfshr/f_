@@ -59,7 +59,7 @@
     "Spark flips the middle cell of the newest row, which restarts a row that has gone solid.",
     "Reseed starts over."
   ],
-  "status": "checked",
+  "status": "seen",
   "buttons": [
     {
       "id": "spark",
