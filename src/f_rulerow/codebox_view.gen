@@ -1,0 +1,22 @@
+// f_rulerow view: draws the history with square cells at the render size; the newest row is at the bottom
+// edge. in1 = the `r draw` bang (not read), in2 = the step stage's state. Rows past the 512 kept are dark.
+// Bypass blacks this stage only, so the history keeps running.
+Param cells(256);
+Param width(256);
+Param height(256);
+Param bypass_gate(0);
+
+w = floor(width + 0.5);
+h = floor(height + 0.5);
+n = clamp(floor(cells + 0.5), 1, min(w, 512));
+
+// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way
+px = floor(norm.x * w);
+py = floor(norm.y * h);
+from_bottom = h - 1 - py;
+xi = floor(((2 * px + 1) * n + 0.5) / (2 * w));
+row_up = floor(((2 * from_bottom + 1) * n + 0.5) / (2 * w));
+
+v = nearest(in2, vec((xi + 0.5) / 512, (511.5 - row_up) / 512)).x;
+v = switch(row_up < 512 && bypass_gate < 0.5, v > 0.5, 0);
+out1 = vec(v, v, v, 1);

@@ -1,0 +1,81 @@
+// f_rulerow step: the history of a one-row automaton, 512 x 512 float32 (.specify/f_rulerow/plan.md).
+// in1 = the `r draw` bang (not read), in2 = last frame's state (cold).
+//   R = the cell, 0 or 1; row 511 is newest; columns 0 .. cells - 1 used
+//   G = the last clock step applied
+//   B = the last spark count applied
+//   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)
+// Events are counts: the stage acts when a Param differs from what the state remembers, so one change is
+// one event however many frames see it. Neighbors wrap at `cells` or read 0 (edge_off).
+
+// a mod m for whole numbers, exact where the GPU's division is one bit off
+rr_mod(a, m) {
+    r = a - floor(a / m) * m;
+    r = switch(r >= m, r - m, r);
+    return switch(r < 0, r + m, r);
+}
+
+// bit k of the whole number v
+rr_bit(v, k) {
+    return rr_mod(floor(v / floor(pow(2, k) + 0.5)), 2);
+}
+
+// the random seed: a hash of column and reset count; every intermediate stays below 2^24
+rr_seed(x, num) {
+    h = rr_mod(x + rr_mod(num * 1367, 4093) + 1, 4093);
+    h = rr_mod(h * h + 1741, 4093);
+    h = rr_mod(h * h + rr_mod(x * 577 + 101, 4093), 4093);
+    h = rr_mod(h * h + 3217, 4093);
+    return h < 2046;
+}
+
+Param row_rule(30);
+Param cells(256);
+Param tick(0);        // whole rows so far, 0 .. 1048575, from the patcher's clock
+Param reset_num(1);   // 1 at load, so a fresh state seeds itself
+Param spark_num(0);
+Param seed_sel(0);    // 0 = one cell in the middle, 1 = random
+Param edge_off(0);    // 0 = wrap, 1 = cells beyond the edges are off
+
+rule_int = clamp(floor(row_rule + 0.5), 0, 255);
+n = clamp(floor(cells + 0.5), 1, 512);
+mid = floor(n / 2);
+clock_now = floor(tick + 0.5);
+reset_tag = floor(reset_num + 0.5) + 2;
+spark_now = floor(spark_num + 0.5);
+
+xi = floor(norm.x * 512);
+yi = floor(norm.y * 512);
+
+old_clock = nearest(in2, norm).y;
+old_spark = nearest(in2, norm).z;
+old_reset = nearest(in2, norm).w;
+cell_now = nearest(in2, norm).x;
+
+fresh = old_reset != reset_tag;
+moved = clock_now != old_clock;
+
+// one row on: every row takes the row below it, and row 511 is computed from the old row 511
+lx = xi - 1;
+rx = xi + 1;
+lx_in = switch(lx < 0, n - 1, lx);
+rx_in = switch(rx >= n, 0, rx);
+newest = 511.5 / 512;
+left = nearest(in2, vec((lx_in + 0.5) / 512, newest)).x;
+right = nearest(in2, vec((rx_in + 0.5) / 512, newest)).x;
+left = switch(edge_off > 0.5 && lx < 0, 0, left);
+right = switch(edge_off > 0.5 && rx >= n, 0, right);
+self_on = nearest(in2, vec((xi + 0.5) / 512, newest)).x;
+idx = 4 * (left > 0.5) + 2 * (self_on > 0.5) + (right > 0.5);
+born = switch(xi < n, rr_bit(rule_int, idx), 0);
+above = nearest(in2, vec((xi + 0.5) / 512, (yi + 1.5) / 512)).x;
+shifted = switch(yi > 510.5, born, above);
+
+cell_next = switch(moved, shifted, cell_now);
+// a spark flips the cell, so it also restarts a solid row, which no rule can break
+cell_next = switch(spark_now != old_spark && yi > 510.5 && xi == mid, 1 - cell_next, cell_next);
+
+seed_bit = switch(seed_sel > 0.5, rr_seed(xi, floor(reset_num + 0.5)), xi == mid);
+seed_cell = switch(yi > 510.5 && xi < n, seed_bit, 0);
+cell_next = switch(fresh, seed_cell, cell_next);
+
+out1 = vec(cell_next, clock_now, spark_now, reset_tag);

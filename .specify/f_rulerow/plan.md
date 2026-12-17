@@ -31,7 +31,7 @@ hold -> step -> view        step -> hold (feedback)
 - `tick` (whole rows from the clock): shift every row up one and compute row 511 from the old row
   511. One row per change, so no row is drawn twice and nothing depends on pulse timing.
 - `reset_num` (button, message, load, or a change of `cells`): clear, write the seed row.
-- `spark_num`: switch on the middle cell of the newest row (with texture seed, OR in the sampled row).
+- `spark_num`: flip the middle cell of the newest row (D3) (with texture seed, OR in the sampled row).
 - None of these: copy.
 
 `reset_num` starts at 1 so a fresh state seeds itself. This design is Claude's and untried; in

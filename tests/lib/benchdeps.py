@@ -59,6 +59,7 @@ DATA = {
     "bench_fft": _MACHINERY,
     "bench_temporal": _MACHINERY,
     "bench_perf": _MACHINERY,
+    "bench_rulerow": _MACHINERY + ["src/f_rulerow/codebox_*.gen", "tests/modules/rulerow/rulerow_mirror.py"],
     "bench_fluid": _MACHINERY + _FLUID_CODEBOXES,
     "bench_fluid_probes": _MACHINERY + _FLUID_CODEBOXES,
     "bench_engrave": _MACHINERY + ["src/f_engrave/codebox_*.gen", "tests/modules/engrave/engrave_mirror.py"],

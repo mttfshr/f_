@@ -80,6 +80,11 @@ KNOWN_ISSUES[("f_bitfield", "unused", "#0_bitfield_pix.src_mode")] = (
     "vs_inState's flag, driven by the builder; the codebox declares it so the message is accepted and does not need it: "
     "nothing patched is vs_black, which adds no offset")
 
+for _p in ("seed_sel", "edge_off"):
+    KNOWN_ISSUES[("f_rulerow", "undriven", f"#0_rulerow_step.{_p}")] = (
+        "seed and edge controls are Phase 2 (.specify/f_rulerow/tasks.md T007); until then the "
+        "codebox default applies. Delete with T007")
+
 KNOWN_ISSUES[("f_substitution", "unused", "#0_substitution_pix.src_mode")] = (
     "vs_inState's flag, driven by the builder (dual archetype); the codebox declares it and never reads the inlet")
 

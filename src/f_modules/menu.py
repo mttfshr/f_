@@ -59,6 +59,7 @@ CATEGORIES = [
         ("Particles", "particles", V),
         ("Quasi", "quasi", V),
         ("Substitution", "substitution", N),
+        ("Rule Row", "rulerow", N),
         ("Wave Field", "wave_field", V),
         ("Wavetable", "wavetable", N),
         ("Wilson-Cowan", "wc", N),

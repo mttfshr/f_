@@ -40,6 +40,9 @@ f_, from `module-inventory.md`:
   bottom (Q2); rows scroll in after a reset (Q3); one row per frame at most (Q4); a spark control, no
   automatic reseed (Q5); changing cells restarts (Q6); rule 30 at 256 cells (Q7); texture seed reads
   the middle row at reset and spark (Q8); story 6 stays last and droppable (Q9); white on black (Q10).
+- **D3 (Matt, 2026-12-16)** Spark **flips** the middle cell of the newest row instead of switching it on.
+  With wrap, a solid row (all off or all on) stays solid under every rule, so sweeping the rule dial leaves a
+  black, white or striped screen (seen by Matt in Max); switching a cell on cannot restart a white row.
 
 ## User stories
 
