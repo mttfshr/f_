@@ -108,4 +108,8 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       Found by eye: the README row still describes Life only._
       _Matt, 2026-12-17: Cells made a numbox (now bottom row with Decay, Trail, Density) and the README row updated;
       preflight after: 11 ok, 0 RED, 5 owed. The new panel not yet seen in Max._
+      _reviewed offline by Claude (fresh context), 2026-12-17: R1 pass, R2 concern, R3 concern, R4 pass, R5 pass; no
+      fails. R2: the helpfile names no concrete pairing (a slow video into Ising, out1 alone for fire fronts). R3:
+      owed checks are recorded in the docs, not in the README or helpfile. Outside the rules: spec FR-006 and the
+      spec's status line are out of date. Advisory, Matt decides. Not covered: Max behavior, patcher contents._
 
