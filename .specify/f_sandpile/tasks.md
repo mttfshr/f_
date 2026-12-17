@@ -83,9 +83,12 @@ to FR-017, Q12 to Q16). Plan and tasks for them wait on the answers._
       _Claude, offline, 2026-12-17: built and reproduces; offline tests pass (`tests/logs/20261217-104057-offline.log`).
       Wiring checked from the patcher file: each inlet's texture and connected flag reach their stages; bang order
       maps_a, s1 to s4, view. Panel 190 x 232: six dials, Cells and Trail numboxes. Not opened in Max._
-- [ ] T017 Module contract bench (Matt's go); Matt's look: each inlet, each dial.
+- [x] T017 Module contract bench (Matt's go); Matt's look: each inlet, each dial.
 
 **Checkpoint**: version 2 plays in Max.
+      _Claude, live contract bench, 2026-12-17: 2/2 for `f_sandpile`, `tests/logs/20261217-114324-bench.log` (outlets
+      1 and 2, bypass black on both). The log notes the `bypass 1` message does not drive it, as for other
+      param-bypass modules; neither the doc nor the helpfile lists that message._
 
 ## Phase 3: close
       _Matt, live, 2026-12-17: "they're working great -- especially with the vecfield". Contract bench not run.

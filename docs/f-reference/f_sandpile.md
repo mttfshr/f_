@@ -3,7 +3,8 @@
 **Type:** Generator with memory (two outlets): a grid of cells with one float32 texel each, four optional textures
 **Status:** Built 2026-12-17 and tuned live with Matt the same day. Codebox bench 9/9
 (`tests/logs/20261217-113208-bench.log`): at most 2.2 ms at 1080p with 256 cells, 5.3 ms at one cell per pixel
-(upper bounds, hold copy not included). Module contract bench not run. Panel name: Sandpile.
+(upper bounds, hold copy not included). Module contract bench 2/2
+(`tests/logs/20261217-114324-bench.log`). Panel name: Sandpile.
 
 _Written 2026-12-17 from `src/f_sandpile/` and `.specify/f_sandpile/`._
 
