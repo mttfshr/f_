@@ -38,6 +38,7 @@ with `tests/bench/bench.maxpat`.
       carryover, live look). Not opened in Max; panel layout not seen; module bypass row not benched._
 
 **Checkpoint**: Life runs in Max with its trail; Matt plays it.
+_Passed: Matt, live, 2026-12-17: "Life works" (not itemized: rules, trail, reset, texture seed, panel)._
 
 ## Phase 2: Ising (story 3)
 

@@ -1,6 +1,6 @@
 # Spec: f_ca (working name; a generator of grid automata)
 
-_Created: 2026-12-17 (Claude, offline). **Status: planned (`plan.md`, `tasks.md`); Life module built (T006, T007), not yet run in Max.**_
+_Created: 2026-12-17 (Claude, offline). **Status: planned (`plan.md`, `tasks.md`); Life module built (T006, T007) and works in Max (Matt, live, 2026-12-17).**_
 _Idea note: `ideas/f_ca.md`. Its one-row thread is built as `f_rulerow` and is not part of this spec.
 Every choice here is Claude's proposal unless it says otherwise._
 
