@@ -248,6 +248,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[reader_measure.md](reader_measure.md)** ⚪ — A scope-style module measuring a reader's object set: nearest-neighbor distance, charge balance, clustering. None built. Use 9 of the parent's ten.
 - **[recapture_moire.md](recapture_moire.md)** ⚪ — Apply a display stage and then a capture stage so two grids interfere: moiré between pixel grid and sensor, found-footage look. Shared with optics_map's moire row. Priority 4 of the media map.
 - **[sync_loss_state.md](sync_loss_state.md)** ⚪ — Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map.
+- **[bismuth.md](bismuth.md)** ⚪ — Bismuth hopper-crystal generator: square stepped terraces from seeds, with a height outlet colored like oxide film. Concept only; nothing built.
 
 ## Build process, architecture & conventions
 
