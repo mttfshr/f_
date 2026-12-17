@@ -1,0 +1,34 @@
+// f_sandpile maps_b: adds the mask and the wind to the maps.
+// in1 = maps_a's output (this arriving renders the stage), in2 = the mask, in3 = the wind vecfield.
+// out: R = rain weight, G = lump size k + 8 inside the mask, B A = wind x y (+y is down), -1 to 1 in steps of 1/1024
+Param wind_amt(1);      // strength of the patched vecfield; no vecfield means no wind
+Param src_mask(0);      // set by vs_inState: 1 = a mask is patched
+Param src_wind(0);      // 1 = a vecfield is patched
+Param cells(256);
+Param width(256);
+Param height(256);
+
+w = floor(width + 0.5);
+h = floor(height + 0.5);
+n = clamp(floor(cells + 0.5), 1, w);
+rows = clamp(floor((n * h + w - 1) / w), 1, h);
+u = (floor(norm.x * n) + 0.5) / n + 0.00001;
+v = (floor(norm.y * rows) + 0.5) / rows + 0.00001;
+
+weight = nearest(in1, norm).x;
+lump = nearest(in1, norm).y;
+mask_r = nearest(in2, vec(u, v)).x;
+mask_g = nearest(in2, vec(u, v)).y;
+mask_b = nearest(in2, vec(u, v)).z;
+mask_luma = 0.299 * mask_r + 0.587 * mask_g + 0.114 * mask_b;
+inside = switch(src_mask > 0.5, switch(mask_luma >= 0.5, 1, 0), 1);
+
+field_x = nearest(in3, vec(u, v)).x;
+field_y = nearest(in3, vec(u, v)).y;
+field_b = nearest(in3, vec(u, v)).z;
+real = src_wind > 0.5 && abs(field_b - 0.5) < 0.25;    // vs_black has B = 0 and would read as full -1
+wind_x = switch(real, wind_amt * (field_x - 0.5) * 2, 0);
+wind_y = switch(real, wind_amt * (field_y - 0.5) * 2, 0);
+wind_x = floor(clamp(wind_x, -1, 1) * 1024 + 0.5) / 1024;
+wind_y = floor(clamp(wind_y, -1, 1) * 1024 + 0.5) / 1024;
+out1 = vec(weight, lump + 8 * inside, wind_x, wind_y);

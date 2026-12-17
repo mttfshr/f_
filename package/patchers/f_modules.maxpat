@@ -246,6 +246,7 @@
                                 "Quasi \u2207",
                                 "Substitution",
                                 "Rule Row",
+                                "Sandpile",
                                 "Wave Field \u2207",
                                 "Wavetable",
                                 "Wilson-Cowan"
@@ -255,7 +256,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 14,
+                            "parameter_mmax": 15,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -298,6 +299,7 @@
                                 "quasi",
                                 "substitution",
                                 "rulerow",
+                                "sandpile",
                                 "wave_field",
                                 "wavetable",
                                 "wc"
@@ -307,7 +309,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 14,
+                            "parameter_mmax": 15,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

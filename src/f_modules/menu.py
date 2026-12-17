@@ -61,6 +61,7 @@ CATEGORIES = [
         ("Quasi", "quasi", V),
         ("Substitution", "substitution", N),
         ("Rule Row", "rulerow", N),
+        ("Sandpile", "sandpile", N),
         ("Wave Field", "wave_field", V),
         ("Wavetable", "wavetable", N),
         ("Wilson-Cowan", "wc", N),

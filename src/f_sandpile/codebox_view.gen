@@ -1,0 +1,38 @@
+// f_sandpile view: square cells at the render size, the grid's first row at the top. in1 = the `r draw` bang (not
+// read), in2 = the last step pass's state, in3 = the maps. out1 = grain heights, out2 = topplings. Cells outside the
+// mask are black. Bypass blacks this stage only.
+Param cells(256);
+Param trail_keep(0.9);    // out2: share of the trail left per generation since the cell toppled
+Param decay_amt(0);       // out1: quiet cells fade; each generation takes 0.1 x decay^2 of what is left
+Param width(256);
+Param height(256);
+Param bypass_gate(0);
+Param depth_amt(0.5);
+Param src_thr(0);         // 1 = a threshold image is patched
+
+w = floor(width + 0.5);
+h = floor(height + 0.5);
+n = clamp(floor(cells + 0.5), 1, w);
+rows = clamp(floor((n * h + w - 1) / w), 1, h);
+
+// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way
+px = floor(norm.x * w);
+py = floor(norm.y * h);
+xi = floor(((2 * px + 1) * n + 0.5) / (2 * w));
+yi = floor(((2 * py + 1) * n + 0.5) / (2 * w));
+shown = bypass_gate < 0.5 && nearest(in3, vec((xi + 0.5) / n, (yi + 0.5) / rows)).y > 7.5;
+
+grains = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).x;
+packed = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).y;
+since = packed - 4096 * floor(packed * 0.000244140625);
+// the grays run up to the fullest stable cell in force: 3 grains, or 4k - 1 with a threshold image
+top = 4 * switch(src_thr > 0.5, 1 + floor(2 * depth_amt + 0.5), 1) - 1;
+v = switch(shown, min(grains, top) / top, 0);
+// a cell that has never toppled counts as quiet the longest
+quiet = switch(since > 0.5, since - 1, 4095);
+v = v * pow(1 - 0.1 * decay_amt * decay_amt, quiet);
+// pow(0, 0) is undefined on the GPU
+tr = switch(since > 0.5, pow(max(trail_keep, 0.000000001), since - 1), 0);
+tr = switch(shown, tr, 0);
+out1 = vec(v, v, v, 1);
+out2 = vec(tr, tr, tr, 1);

@@ -97,6 +97,8 @@ BYPASS_EXPECT = {
     "f_ca": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),              # generator: cells and trail black, A = 1
              2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_rulerow": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},        # generator: black, A = 1
+    "f_sandpile": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: heights and topplings black, A = 1
+                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_bitfield": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: black, A = 1, with anything on inlet 0 (FR-009)
     "f_blend": {1: IN1},       # bypass_gate on the single pix: the base (inlet 0), rgb and alpha
     "f_convolve": {1: IN1},    # bypass_gate on the out stage: the source (rgb and alpha); the transform stages keep running
@@ -265,6 +267,7 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_substitution": RENDER_DIM_SIZE,
               "f_rulerow": RENDER_DIM_SIZE,
               "f_ca": RENDER_DIM_SIZE,
+              "f_sandpile": RENDER_DIM_SIZE,
               "f_bitfield": RENDER_DIM_SIZE,   # the pix follows render_dim
               "f_timemap": RENDER_DIM_SIZE,
               "f_blend": RENDER_DIM_SIZE,   # 2026-12-10: the pix follows render_dim, so its bypass frame is (640, 640, 4)
