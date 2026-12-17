@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: building
+status: built
 checked: 2026-12-17
-summary: Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network), plus one-row automata as a second thread. The one-row thread is built as f_rulerow; the grid module is planned, not built.
+summary: Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network), plus one-row automata as a second thread. The one-row thread is built as f_rulerow; the grid module is built as f_ca (no river rule).
 axes: emergent, matter, field
 ---
 
@@ -99,6 +99,9 @@ fixed internal resolution, a useful architectural precedent).
   unit was 4, and nothing about whether it looks good has been checked.
 - Compare with `f_vf_lbm` before deciding the internal grid and the steps-per-frame
   budget.
+
+**Built (2026-12-17).** The grid module is `f_ca` (`docs/f-reference/f_ca.md`): the five Life-family
+rules, Ising and forest fire, with a trail outlet; Matt saw each work. The River rule is not built.
 
 ## Fluid coupling for the River rule (parked 2026-10-27)
 

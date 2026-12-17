@@ -66,9 +66,18 @@ _Passed: Matt, live, 2026-12-17: "Life works" (not itemized: rules, trail, reset
 
 ## Phase 4: close
 
-- [ ] T012 Compare our code with the webgpgpu lessons listed in `spec.md` Sources; record the result.
-- [ ] T013 Reference doc, inventory rows, provenance row.
-- [ ] T014 Helpfile.
-- [ ] T015 `module-preflight`; idea note, gates and handoff.
+- [x] T012 Compare our code with the webgpgpu lessons listed in `spec.md` Sources; record the result.
+      _Done with T003: recorded in `spec.md` Sources and `docs/f-reference/f_ca.md` Provenance. The forest-fire page
+      (added later) was not compared._
+- [x] T013 Reference doc, inventory rows, provenance row.
+      _Claude, offline, 2026-12-17: Yellow; also a line in `package/credits.md` for Matt's review._
+- [x] T014 Helpfile.
+      _Claude, offline, 2026-12-17: `package/help/f_ca.maxhelp`, not opened in Max._
+- [x] T015 `module-preflight`; idea note, gates and handoff.
+      _`build/py.sh build/preflight.py f_ca`, 2026-12-17: 10 ok, 0 RED, 0 exempt, 3 owed (source carryover,
+      confirmed by eye by Claude; live looks at the module and the helpfile; the module was seen by Matt, per
+      T007 to T011). Not run: the fresh-context text review (2a), `--tests`, the module contract bench. Panel
+      checked by Claude from the definition, 2026-12-17: four dials (a, b, speed, cells), two numboxes (trail,
+      density), three menus, as the widget rules say; `b` has no name in the Life rules and no dial has a glyph._
 
 T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it is done with T003.

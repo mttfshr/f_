@@ -159,7 +159,7 @@ set of likely sources. **Unknown** means our own docs record no source, so there
 compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
 `f_util_vary_row` were examined by a smaller model, which is weaker evidence.
 
-Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day).
+Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day). `f_ca` added 2026-12-17 as Yellow (not in the counts).
 
 | Module | Level | Why |
 |---|---|---|
@@ -184,6 +184,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_pendulum_lfo` | Green | Own engine on `f_pendulum_field`'s hand-derived equations; no outside code or constants. |
 | `f_particles` | Yellow | Built on `f_caustic`'s scene. |
 | `f_substitution` | Green | Classical substitution figures and Gray code from memory; our own codebox. |
+| `f_ca` | Yellow | Rule list and trail idea from webgpgpu; code written here, compared (forest page not). |
 | `f_rulerow` | Green | Elementary automata and a modular hash from memory; our own codeboxes. |
 | `f_tf_hatch` | Yellow | Hoskins' hash (MIT notice); line integral convolution, cited. |
 | `f_vf_ch` | Yellow | Hoskins' hash, MIT notice included. |
