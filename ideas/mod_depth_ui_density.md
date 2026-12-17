@@ -4,7 +4,7 @@ status: concept
 checked: 2026-12-13
 summary: Brainstorm, paused 2026-09-20: showing per-parameter mod depth densely and legibly. Five concepts sketched, none chosen or built.
 axes: n/a
-needs: G-ui-density
+needs: P-ui-controls
 ---
 
 # Mod-depth UI — density vs. legibility vs. clickability

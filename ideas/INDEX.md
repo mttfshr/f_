@@ -452,7 +452,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   `f_timemap`. Also Spring and Corner Pin (no module found), the
   CHOP vocabulary against `dspless_control_modules`, and 3D / point data (POP) recorded as out of scope for
   now (Matt).
-- **[bytebeat_video.md](bytebeat_video.md)** 🟢 — Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live).
+- **[bytebeat_video.md](bytebeat_video.md)** 🟢 — Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live). Picture variables proposed 2026-12-16.
 
 ## Scratchpad & catch-all
 

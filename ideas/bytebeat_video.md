@@ -2,7 +2,7 @@
 theme: standalone
 status: built
 checked: 2026-12-13
-summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live).
+summary: Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live). Picture variables proposed 2026-12-16.
 axes: authored, signal-generate, field
 ---
 
@@ -206,6 +206,107 @@ Adjacent techniques, not formulas:
 Not found: anything on coprime (gcd) grids, or a systematic account of which moduli give which
 figures.
 
+## Picture variables (2026-12-16, proposal; not specced or built)
+
+_Claude, from a chat with Matt. Read offline: the codebox, the translator, `definition.py` and the
+module inventory. Nothing run; every picture described here is inferred._
+
+**Question.** Is there more power next to `f_bitfield`? A formula sees only `x`, `y`, `t`, `f`, and a
+patched texture can only add time. More formulas add variety; letting pictures into the formula adds
+a new kind of thing to compute with.
+
+**Proposal.** Two new names in typed formulas:
+
+- `i`: the patched texture's value in this cell, as an integer 0-255.
+- `j`: the same for a second texture.
+
+| Formula | Expected picture (inferred) |
+|---|---|
+| `i ^ x ^ y` | the image scrambled through the XOR lattice, still readable |
+| `( x + i ) & y` | the image bending the geometry |
+| `i & 0xE0 \| ( x ^ y ) & 0x1F` | image in the high bits, pattern in the low ones |
+| `i ^ j` | bit logic between two videos |
+
+With `i` and `j` the module is a processor as well as a generator.
+
+**What the code already gives.** The codebox reads the texture once per cell, at its center, for the
+time offset (`tone`, red channel), so `i` is that value times 255. The translator needs the name in
+`VARS`. `j` needs a second texture inlet and a second read, so `i` alone is the smaller first step.
+Cost is not measured.
+
+**Where to stop (Claude's recommendation, not a decision).** This tends toward live shader coding,
+which already exists as a codebox in `jit.gl.pix`. What makes the module fun is that the language is
+small: integers, cells and wraparound, so most lines typed make a picture. So add things to compute
+with, be sparing with operations (perhaps `min`, `max`, an if-else), add no floats, `sin` or user
+functions, and keep a formula to one line. Test for an addition: typed half at random, is the result
+usually worth looking at?
+
+**Set aside for now.**
+
+- Memory (`p` for the cell's previous value, `l r u d` for neighbors), which would write cellular
+  automata. Needs feedback, seeding and reset; a sibling module rather than an addition (see
+  "State" above).
+- Other readings of the result (palette index, vector direction, tile choice): partly patchable
+  downstream.
+- New coordinates (radius, angle, bit-reversed `x`): cheap, but more of the same kind.
+- The performance side (stepping through your own formulas, changing one operator at a time,
+  crossfading two) may matter more than new names. Each typed formula recompiles and hitches about
+  0.25 s; no way around that is known.
+
+**Overlap.** No bitwise mixing found: `f_blend` has none (module inventory); no match for bit or
+boolean logic in `jit_fx.md` or `jit_fx_vs_ideas.md` (text search); Vsynth patcher names show mixers,
+`vs_blendmode_mixer` and `vs_comparator`, none named for bit logic (names only, not opened). No grade
+changes. No gate in `.specify/gates.md` holds this: it extends a built module, and `P-pattern-gen`
+is about further generators.
+
+**Open.**
+
+- A patched texture would both shift time and supply `i`. Does the Offset dial at 0 suffice, or
+  should using `i` turn the offset off? The default is 64.
+- Unpatched reads as black, so `i & x` is blank until something is patched.
+- `i` from red (as now) or luma? Per-channel color would cost three evaluations.
+- Menu formulas would not see `i`; is typed and examples only enough?
+
+## Slow time and a hierarchical counter (2026-12-16, proposal; not built)
+
+_Claude, from Matt's point in chat. Offline; the three formulas were checked only for parsing._
+
+**Matt's point.** Part of bytebeat's appeal is that one line makes the sound and also the larger
+patterns, tempo and eventually the composition. The mapping to aim for is how the code adds up into a
+whole screen, and that screen over time.
+
+**Reading (Claude).** In bytebeat one number carries every timescale: low bits are tone, higher bits
+rhythm, higher still form. On screen there are two ladders, space (grain to large divisions of the
+frame) and time (flicker or drift to sections). Here `x`, `y` and `f` are separate, so the two do not
+join, and most examples end in `+ f`, which cycles the brightness of a fixed picture.
+
+**Slow time changes the rule.** Put high bits of `f` where a constant would go, and the figure
+reorganizes in sections. At speed 60, `f >> 8` steps about every 4 s and `f >> 11` about every 34 s.
+These work in typed formulas now. Not seen in Max, so which of them look good is unknown.
+
+```
+( x ^ y ) * ( ( f >> 8 ) % 7 + 1 ) + f
+( x & y + ( f >> 6 ) ) * ( ( f >> 9 ) % 5 + 3 )
+( x * y >> ( ( f >> 9 ) & 3 ) + 2 ) ^ ( x + f >> 4 )
+```
+
+**`z`, a counter that covers the screen hierarchically.** `t` runs in scan order, so its structure is
+mostly stripes. `z` would interleave the bits of `x` and `y` (x0 y0 x1 y1 ...), numbering the screen
+as quadrants within quadrants, so each higher bit of `z` is a larger region. `z + f` would then run
+one arithmetic from grain up to the whole frame and on into form (inferred).
+
+- A variable in the codebox and a name in the translator's `VARS`; a short per-bit loop, cost not
+  measured.
+- At 256 cells `z` is 16 bits, the most the bit operators see. Above 256 cells the top bits are lost
+  to them.
+- The result keeps its low 8 bits, so bare `z` repeats every 16 x 16 cells; `z >> 8` shows the large
+  divisions.
+
+**Effect on priority (Claude's recommendation, not a decision).** For what Matt describes, slow-time
+formulas and `z` may do more than picture variables, and both are cheaper. Memory is a different
+thing: it grows its history, while here any moment of a long piece is computed directly from the
+counter.
+
 ## Sources
 
 - Bytebeat: one line of music history (Kasser Synths, no author named),
@@ -239,3 +340,7 @@ figures.
   https://analoguehaven.com/lzx-industries/video-logic
 - Gray code, bit reversal, Thue-Morse, digit-wise operations in other bases, Lucas's theorem: from
   model memory, not checked.
+- Image bits mixed with pattern bits by masking, and bit logic between two pictures: standard
+  techniques, from model memory, not checked. Took: idea (2026-12-16; nothing built).
+- Interleaving the bits of two coordinates (Morton, or Z-order): standard technique, from model
+  memory, not checked. Took: idea (2026-12-16; nothing built).

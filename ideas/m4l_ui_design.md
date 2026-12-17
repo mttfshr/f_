@@ -4,7 +4,7 @@ status: research
 checked: 2026-12-13
 summary: What a Live-style panel would change, with scratch strip experiments on two modules; unchecked against Live, real modules untouched.
 axes: n/a
-needs: G-m4l, G-ui-density
+needs: G-m4l
 ---
 
 # M4L layout: what we would do differently, and what to borrow

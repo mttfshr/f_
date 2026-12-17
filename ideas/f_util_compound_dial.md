@@ -4,7 +4,7 @@ status: concept
 checked: 2026-12-13
 summary: Two-ring jsui dial holding two parameters in one footprint. Not specced or built; waits on the UI density question.
 axes: n/a
-needs: G-ui-density
+needs: P-ui-controls
 ---
 
 # f_util_compound_dial
