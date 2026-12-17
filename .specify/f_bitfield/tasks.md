@@ -103,6 +103,16 @@ param bypass).
       2026-12-13: typing runs, the dials keep their values, and recall works after the tagged-list fix.
 - [x] T030 [US4] Add typing to the helpfile and reference doc; sources for the translator (2026-12-13).
 
+## Phase 6: hierarchical counter `z` (2026-12-16, Matt)
+
+- [x] T032 `z` in typed formulas (x and y bits interleaved, 9 bits each), added by the translator only
+      when a formula uses it; codebox unchanged. Three slow-time formulas added to the examples menu;
+      helpfile and reference doc lines. 2026-12-16, offline (Claude): `test_formula.py` 4/4, patcher
+      rebuilt.
+      Matt, live, 2026-12-16: two examples were grayed out in the menu (wrapped in brackets); reworded,
+      and "menu works".
+- [ ] T033 Bench `z >> 8` on the GPU (added to `test_typed_formulas`, not run) and Matt tries `z` live.
+
 ## Dependencies
 
 Phase 0 blocks 1, 1 blocks 2, 2 blocks 3; Phase 4 follows 3 (or 2 if the inlet is dropped); Phase 5

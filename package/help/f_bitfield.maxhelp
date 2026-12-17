@@ -184,7 +184,7 @@
                         420.0,
                         260.0
                     ],
-                    "text": "Writing a formula -- the low 8 bits are the brightness\n\nx y   the cell          f   time steps\nt     y * cells + x, moving a row per step\n+ - * / %   << >>   == != < >   & ^ |   ~   ( )\n\nx ^ y               nested squares\nx * y    x*x + y*y  hyperbolas, circles\n% n                 repeat every n (tiles, bands)\n>> n                coarser\n+ f at the end      brightness cycles\n( x + f ) ^ y       the shape itself moves\n\nx % 40 * x % 40 is ((x % 40) * x) % 40: bracket it.\nA 0-or-1 result needs * 255.\nEach new formula hitches about a quarter second.",
+                    "text": "Writing a formula -- the low 8 bits are the brightness\n\nx y   the cell (z: both, interleaved)   f   time steps\nt     y * cells + x, moving a row per step\n+ - * / %   << >>   == != < >   & ^ |   ~   ( )\n\nx ^ y               nested squares\nx * y    x*x + y*y  hyperbolas, circles\n% n                 repeat every n (tiles, bands)\n>> n                coarser\n+ f at the end      brightness cycles\n( x + f ) ^ y       the shape itself moves\n\nx % 40 * x % 40 is ((x % 40) * x) % 40: bracket it.\nA 0-or-1 result needs * 255.\nEach new formula hitches about a quarter second.",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"

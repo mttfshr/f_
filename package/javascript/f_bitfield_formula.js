@@ -1,12 +1,13 @@
 // f_bitfield: turns a typed integer formula into the module's codebox and loads it into the pix.
 // The codebox is f_bitfield_codebox.gen (a copy of src/f_bitfield/codebox_bitfield.gen) with the part between
 // <formula> and </formula> replaced. A menu choice loads the unchanged copy again.
-// Variables: x, y (cell), t (counter that scrolls with time), f (time steps). Operators as in C.
+// Variables: x, y (cell), z (their bits interleaved), t (counter that scrolls with time), f (time steps).
+// Operators as in C.
 autowatch = 1;
 inlets = 1;
 outlets = 4; // 0: to pix, 1: status line, 2: stored formula (pattr), 3: text box
 
-var VARS = { x: "xi", y: "yi", t: "t_ctr", f: "steps" };
+var VARS = { x: "xi", y: "yi", z: "z_ctr", t: "t_ctr", f: "steps" };
 var LEVELS = [["|"], ["^"], ["&"], ["==", "!="], ["<", ">", "<=", ">="], ["<<", ">>"], ["+", "-"], ["*", "/", "%"]];
 var CALLS = { "*": "bt_mul", "/": "bt_div", "%": "bt_mod", "<<": "bt_shl", ">>": "bt_shr" };
 var BITS = { "^": 0, "&": 1, "|": 2 };
@@ -43,7 +44,7 @@ function translate(src) {
             return String(Number(k));
         }
         if (VARS.hasOwnProperty(k)) return VARS[k];
-        throw new Error("don't know '" + k + "' (use x y t f)");
+        throw new Error("don't know '" + k + "' (use x y z t f)");
     }
     var expr = level(0);
     if (pos < tok.length) throw new Error("don't understand '" + tok[pos] + "'");
@@ -63,6 +64,19 @@ var HELPERS = [
     "        bb = mod(floor(b / p), 2);",
     "        r += p * switch(op < 0.5, abs(ba - bb), switch(op < 1.5, ba * bb, max(ba, bb)));",
     "        p *= 2;",
+    "    }",
+    "    return r;",
+    "}",
+    // x0 y0 x1 y1 ...: numbers the cells quadrant within quadrant. 9 bits each covers 512 cells
+    "bt_morton(x, y) {",
+    "    r = 0;",
+    "    p = 1;",
+    "    q = 1;",
+    "    k = 0;",
+    "    for (k = 0; k < 9; k += 1) {",
+    "        r += q * (mod(floor(x / p), 2) + 2 * mod(floor(y / p), 2));",
+    "        p *= 2;",
+    "        q *= 4;",
     "    }",
     "    return r;",
     "}",
@@ -95,6 +109,7 @@ function typedCodebox(template, expr) {
     var body = [
         "// the counter wraps after 32256 steps, so that with 512 cells it stays below 2^24",
         "t_ctr = yi * n_cells + xi + mod(steps, 32256) * n_cells;",
+        expr.indexOf("z_ctr") < 0 ? "" : "z_ctr = bt_morton(xi, yi);",
         "v = mod(" + expr + ", 256);",
         "n = switch(mod_n > 1.5, floor(mod_n + 0.5), 256);",
         "v = bf_mod(v, n);",

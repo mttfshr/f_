@@ -38,6 +38,8 @@ def test_every_example_translates():
     examples = ast.literal_eval(src.split("EXAMPLES = ", 1)[1].split("\n]", 1)[0] + "\n]")
     failed = [e for e in examples
               if subprocess.run(["node", str(SCRIPT), "code", e], capture_output=True).returncode != 0]
+    # Max's menu takes an item wrapped in ( ) as disabled
+    check("examples wrapped in brackets", sum(e.startswith("(") and e.endswith(")") for e in examples), 0)
     check(f"examples that do not translate, of {len(examples)} {failed}", len(failed), 0)
 
 

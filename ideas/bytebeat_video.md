@@ -269,7 +269,7 @@ is about further generators.
 
 ## Slow time and a hierarchical counter (2026-12-16, proposal; not built)
 
-_Claude, from Matt's point in chat. Offline; the three formulas were checked only for parsing._
+_Claude, from Matt's point in chat. Written offline; Matt then ran the three formulas (below)._
 
 **Matt's point.** Part of bytebeat's appeal is that one line makes the sound and also the larger
 patterns, tempo and eventually the composition. The mapping to aim for is how the code adds up into a
@@ -282,7 +282,8 @@ join, and most examples end in `+ f`, which cycles the brightness of a fixed pic
 
 **Slow time changes the rule.** Put high bits of `f` where a constant would go, and the figure
 reorganizes in sections. At speed 60, `f >> 8` steps about every 4 s and `f >> 11` about every 34 s.
-These work in typed formulas now. Not seen in Max, so which of them look good is unknown.
+These work in typed formulas now. Seen live (Matt, 2026-12-16): "the formulas look great".
+Speed, cells and how long each ran were not reported.
 
 ```
 ( x ^ y ) * ( ( f >> 8 ) % 7 + 1 ) + f
@@ -290,7 +291,8 @@ These work in typed formulas now. Not seen in Max, so which of them look good is
 ( x * y >> ( ( f >> 9 ) & 3 ) + 2 ) ^ ( x + f >> 4 )
 ```
 
-**`z`, a counter that covers the screen hierarchically.** `t` runs in scan order, so its structure is
+**`z`, a counter that covers the screen hierarchically** (built 2026-12-16 for typed formulas, with the
+three formulas in the examples menu; `z` not yet seen in Max). `t` runs in scan order, so its structure is
 mostly stripes. `z` would interleave the bits of `x` and `y` (x0 y0 x1 y1 ...), numbering the screen
 as quadrants within quadrants, so each higher bit of `z` is a larger region. `z + f` would then run
 one arithmetic from grain up to the whole frame and on into form (inferred).

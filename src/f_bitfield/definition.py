@@ -49,6 +49,9 @@ EXAMPLES = [
     "( ( x & y + f ) == 0 ) * 255",
     "( x * x + y * y + f * 64 >> 6 & 1 ) * 255",
     "( t % 255 ^ t % 257 ) + f",
+    "( x ^ y ) * ( ( f >> 8 ) % 7 + 1 ) + f",
+    "( x & y + ( f >> 6 ) ) * ( ( f >> 9 ) % 5 + 3 ) + 0",
+    "( x * y >> ( ( f >> 9 ) & 3 ) + 2 ) ^ x + f >> 4",
 ]
 
 patcher = {
@@ -165,9 +168,9 @@ patcher["raw_boxes"] += [
     _box(31, "textedit", [900.0, 340.0, 174.0, 20.0], numinlets=1, numoutlets=4,
          outlettype=["", "int", "", ""], keymode=1, fontname="Ableton Sans Light", fontsize=11.0,
          text="", presentation=1, presentation_rect=[8.0, 42.0, 174.0, 20.0],
-         hint="Type a formula of x, y, t, f and press return", annotation="Type a formula of x, y, t, f and press return"),
+         hint="Type a formula of x, y, z, t, f and press return", annotation="Type a formula of x, y, z, t, f and press return"),
     _box(32, "comment", [900.0, 460.0, 180.0, 17.0], numinlets=1, numoutlets=0, fontname="Ableton Sans Light",
-         fontsize=9.0, text="x y t f, then return", presentation=1, presentation_rect=[6.0, 63.0, 180.0, 17.0]),
+         fontsize=9.0, text="x y z t f, then return", presentation=1, presentation_rect=[6.0, 63.0, 180.0, 17.0]),
     _obj(33, "pattr formula_store", 1, 3, [900.0, 500.0, 120.0, 22.0]),
     _obj(37, "prepend menu", 1, 1, [1060.0, 400.0, 80.0, 22.0]),
     # a plain umenu, not a parameter: a preset stores the text it loads, not the menu

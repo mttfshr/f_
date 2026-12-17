@@ -91,6 +91,12 @@ def test_typed_formulas():
     check("long formula: GPU vs integers", np.abs(out[..., 0] - want).max(), TOL)
 
 
+    out, r = bc.run_pass(typed("z >> 8"), blank, params=p)
+    check("z: status ok", 0 if r["status"] == "ok" else 1, 0)
+    z = sum((((x >> k) & 1) + 2 * ((y >> k) & 1)) * 4 ** k for k in range(8))
+    check("z >> 8: GPU vs integers", np.abs(out[..., 0] - (z >> 8) / 255.0).max(), TOL)
+
+
 def test_texture_offset():
     """US3: a ramp shifts time column by column; a black input changes nothing."""
     ramp = np.zeros((256, 256, 4), np.float32)

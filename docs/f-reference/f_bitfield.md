@@ -37,6 +37,7 @@ Bypass is black. A preset stores the typed text (`pattr formula_store`).
 | Name | Meaning |
 |---|---|
 | `x`, `y` | the cell's column and row, from the start of the matrix |
+| `z` | the bits of `x` and `y` interleaved (x0 y0 x1 y1 ...): cells numbered quadrant within quadrant. Bit operators see 16 bits of it, enough up to 256 cells |
 | `t` | a counter, `y * cells + x`, which advances one row per time step |
 | `f` | the number of time steps so far |
 
@@ -52,11 +53,14 @@ numbers. The result's low 8 bits are the brightness.
 - `% n`: repeats every `n`. On `x` and `y` it tiles; on a result it bands, more so with a `* k` after.
 - `>> n`: divides by 2^n, so coarser blocks or wider bands.
 - `== 0`, or `& 1` then `* 255`: two tones.
+- `f >> 8` where a number would go: the figure changes in sections (about every 4 s at speed 60).
+- `z >> 8`: large blocks by quadrant; `z + f` runs one count through them (not seen in Max).
 - `+ f` at the end: brightness cycles. `f` inside (`(x + f) ^ y`): the shape itself moves.
 - `t`: scan-line textures; `t % 255 ^ t % 257` beats two nearly equal counters.
 
 ### Things that catch you
 
+- An examples-menu entry that starts with `(` and ends with `)` shows grayed out; end it with `+ 0`.
 - `x % 40 * x % 40` is `((x % 40) * x) % 40`. Bracket each part.
 - `==` binds tighter than `&`, so write `((x & y) == 0)`.
 - A result from 0 to 1 is nearly black: multiply by 255.
@@ -87,8 +91,12 @@ The panel's menu (all ours; `EXAMPLES` in `src/f_bitfield/definition.py`).
 | `( ( x & y + f ) == 0 ) * 255` | Sierpinski triangles, moving |
 | `( x * x + y * y + f * 64 >> 6 & 1 ) * 255` | two-tone rings |
 | `( t % 255 ^ t % 257 ) + f` | diamonds from two counters |
+| `( x ^ y ) * ( ( f >> 8 ) % 7 + 1 ) + f` | squares that change in sections |
+| `( x & y + ( f >> 6 ) ) * ( ( f >> 9 ) % 5 + 3 ) + 0` | tiles that slide and re-scale |
+| `( x * y >> ( ( f >> 9 ) & 3 ) + 2 ) ^ x + f >> 4` | hyperbolas against drifting bands |
 
-Picture words are from offline renders at 256 cells, gray (Claude, 2026-12-13).
+Picture words are from offline renders at 256 cells, gray (Claude, 2026-12-13). The last three are
+described from the math, not rendered; Matt ran them live (2026-12-16): "the formulas look great".
 
 ## References
 
@@ -115,6 +123,8 @@ The outlet is an ordinary texture; it suits processors such as `f_halftone`, `f_
     https://hackaday.com/2021/04/13/alien-art-drawn-with-surprisingly-simple-math ,
     https://websites.delta.edu/bdredman/fractals/pascal/patterns.html ,
     https://analoguehaven.com/lzx-industries/video-logic
+  - Interleaving the bits of two coordinates (Morton, or Z-order), for `z`: standard technique, from
+    model memory, not checked.
   - Gray code, bit reversal, Thue-Morse, other bases, Lucas's theorem, and parsing typed formulas by
     recursive descent with C precedence: standard techniques, from model memory, not checked.
   - The Kasser Synths article quotes two formulas by others (the "Forty-Two Melody" and viznut's
