@@ -90,7 +90,7 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       Bench owed. Cost of a full grid is not measured; inferred 4 to 5 ms. Matt chose to raise the limit with that
       estimate in front of them. Also in this change: Seed, Edge and Reset moved above the dials (Matt)._
 
-- [ ] T017 Decay: dead cells fade out on out0 (Matt, 2026-12-17: "Fade on main outlet").
+- [x] T017 Decay: dead cells fade out on out0 (Matt, 2026-12-17: "Fade on main outlet").
       _Built offline (Claude, 2026-12-17): state G now holds the generations since a cell was on, and the view
       computes trail and fade from it, so both dials also change what is already on screen. Offline tests pass;
       bench owed with T016. Default 0 (no fade)._
@@ -99,4 +99,4 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       _Claude, live bench, 2026-12-17 (Matt's go): 10/10, `tests/logs/20261217-093529-bench.log`, covering T016 and T017.
       Cost upper bounds at 1080p, hold copy not included: 256 cells 1.15 to 1.17 ms; one cell per pixel 2.22 ms
       (step, half, view about 0.74 each), a little over the 2 ms typical target. Matt's look at Decay owed._
-
+      _Matt, live, 2026-12-17: "All good" (new panel, fine grid and Decay; not itemized)._
