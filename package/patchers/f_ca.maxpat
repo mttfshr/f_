@@ -3391,7 +3391,7 @@
 						0
 					],
 					"destination": [
-						"primary",
+						"obj-5",
 						0
 					]
 				}
@@ -3427,7 +3427,7 @@
 						0
 					],
 					"destination": [
-						"primary",
+						"obj-5",
 						0
 					]
 				}
@@ -3907,7 +3907,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -3919,7 +3919,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -3991,7 +3991,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -4003,7 +4003,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -4435,31 +4435,31 @@
 						0
 					],
 					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-67",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-67",
-						0
-					],
-					"destination": [
 						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-67",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-67",
+						0
+					],
+					"destination": [
+						"obj-54",
 						0
 					]
 				}

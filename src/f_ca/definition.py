@@ -72,10 +72,10 @@ patcher = {
          "label": "Cells",
          "pix_target": ["step", "half", "view"], "hint": "Square cells across the width, up to one per render pixel. A change restarts the grid"},
         {"name": "trail_keep", "type": "float", "widget": "numbox", "route_name": "trail", "min": 0, "max": 1, "default": 0.9,
-         "label": "Trail", "pix_target": "primary",
+         "label": "Trail", "pix_target": "view",
          "hint": "How much of the trail (outlet 1) is left after each generation. 1 never fades"},
         {"name": "decay_keep", "type": "float", "widget": "numbox", "route_name": "decay", "min": 0, "max": 1,
-         "default": 0, "label": "Decay", "pix_target": "primary",
+         "default": 0, "label": "Decay", "pix_target": "view",
          "hint": "Fades dead cells out on the main outlet: how much is left after each generation. 0 off, 1 never fades"},
         {"name": "density", "type": "float", "widget": "numbox", "min": 0, "max": 1, "default": 0.35, "label": "Density",
          "pix_target": "step", "hint": "Share of cells on in a random start, at the next reset"},
@@ -118,10 +118,11 @@ patcher = {
 
 
 # ---- raw boxes: the clock, reset and the rule family ------------------------------------------------------------------
-# A widget's id is obj-(20 + 3n), n = its place among the panel params; support pix are obj-50+ in chain order.
+# A widget's id is obj-(20 + 3n), n = its place among the panel params; support pix follow in chain order.
 _UI = [p["name"] for p in patcher["params"] if p["type"] in ("float", "int", "menu")]
 _CHAIN = [s["id"] for s in patcher["pix_chain"] if not s["primary"]]
-_PIX = {n: f"obj-{50 + i}" for i, n in enumerate(_CHAIN)}
+_BASE = max(50, 20 + 3 * len(_UI) + 2)      # the builder moves the support pix up from 10 widgets (chain_id_base)
+_PIX = {n: f"obj-{_BASE + i}" for i, n in enumerate(_CHAIN)}
 
 
 def _widget(name):
