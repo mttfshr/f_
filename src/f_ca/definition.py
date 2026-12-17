@@ -53,7 +53,7 @@ patcher = {
     "inlet_comment": "seed texture (Seed: Texture; Ising: field) / control",
     "inlet_fanout": {"texture": [["step", 2], ["half", 2]], "state": _GRID, "state_param": "src_seed"},
 
-    "presentation_width":  250,
+    "presentation_width":  190,
     "presentation_height": 188,
 
     "params": [
@@ -168,10 +168,10 @@ _HINT = "Clear the grid and its trail and start again from the seed"
 
 patcher["raw_boxes"] += [
     {"box": {"id": "obj-raw-20", "maxclass": "button", "patching_rect": [700.0, 320.0, 24.0, 24.0],
-             "presentation": 1, "presentation_rect": [143.0, 60.0, 24.0, 24.0], "numinlets": 1, "numoutlets": 1,
+             "presentation": 1, "presentation_rect": [156.0, 24.0, 24.0, 24.0], "numinlets": 1, "numoutlets": 1,
              "outlettype": ["bang"], "varname": "reset_button", "hint": _HINT, "annotation": _HINT}},
     {"box": {"id": "obj-raw-21", "maxclass": "comment", "patching_rect": [730.0, 320.0, 50.0, 18.0],
-             "presentation": 1, "presentation_rect": [138.0, 44.0, 34.0, 18.0], "fontname": "Ableton Sans Light",
+             "presentation": 1, "presentation_rect": [151.0, 49.0, 34.0, 18.0], "fontname": "Ableton Sans Light",
              "fontsize": 9.5, "numinlets": 1, "numoutlets": 0, "text": "Reset", "textjustification": 1,
              "varname": "lbl_reset"}},
     _obj(22, "i 2", 2, 1, [700.0, 380.0, 30.0, 22.0], ["int"]),
@@ -287,16 +287,17 @@ def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# the rule menu on top; the two other menus and reset; four primary dials (a and b shared by the rules); two numboxes
+# the rule menu with reset at the top right; the two other menus; four dials; two numboxes. The dials run Speed,
+# Cells, a, b, so the hidden `b` of the Life rules leaves no hole between the others
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "rule_sel.label": _at(10, 24, 34, 18), "rule_sel.ctl": _at(48, 25, 118, 15),
+    "rule_sel.label": _at(8, 24, 34, 18), "rule_sel.ctl": _at(44, 25, 98, 15),
     "seed_sel.label": _at(10, 44, 50, 18), "seed_sel.ctl": _at(6, 64, 62, 15),
     "edge_off.label": _at(68, 44, 50, 18), "edge_off.ctl": _at(72, 64, 46, 15),
-    "knob_a.label": _at(10, 86, 50, 18), "knob_a.ctl": _at(21, 104, 27, 43),
-    "knob_b.label": _at(70, 86, 50, 18), "knob_b.ctl": _at(81, 104, 27, 43),
-    "speed.label": _at(130, 86, 50, 18), "speed.ctl": _at(141, 104, 27, 43),
-    "cells.label": _at(190, 86, 50, 18), "cells.ctl": _at(201, 104, 27, 43),
+    "speed.label": _at(2, 86, 46, 18), "speed.ctl": _at(11, 104, 27, 43),
+    "cells.label": _at(48, 86, 46, 18), "cells.ctl": _at(57, 104, 27, 43),
+    "knob_a.label": _at(94, 86, 46, 18), "knob_a.ctl": _at(103, 104, 27, 43),
+    "knob_b.label": _at(140, 86, 46, 18), "knob_b.ctl": _at(149, 104, 27, 43),
     "trail_keep.label": _at(10, 150, 50, 18), "trail_keep.ctl": _at(12, 168, 46, 15),
     "density.label": _at(70, 150, 50, 18), "density.ctl": _at(72, 168, 46, 15),
 }

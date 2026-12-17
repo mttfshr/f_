@@ -784,14 +784,14 @@
 					"patching_rect": [
 						843.5,
 						260.0,
-						250.0,
+						190.0,
 						188.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
-						250.0,
+						190.0,
 						188.0
 					],
 					"proportion": 0.5
@@ -1047,9 +1047,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						48.0,
+						44.0,
 						25.0,
-						118.0,
+						98.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1115,7 +1115,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
+						8.0,
 						24.0,
 						34.0,
 						18.0
@@ -1153,7 +1153,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						21.0,
+						103.0,
 						104.0,
 						27.0,
 						43.0
@@ -1238,9 +1238,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
+						94.0,
 						86.0,
-						50.0,
+						46.0,
 						18.0
 					],
 					"text": "Noise",
@@ -1276,7 +1276,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						81.0,
+						149.0,
 						104.0,
 						27.0,
 						43.0
@@ -1361,9 +1361,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
+						140.0,
 						86.0,
-						50.0,
+						46.0,
 						18.0
 					],
 					"text": "",
@@ -1399,7 +1399,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						141.0,
+						11.0,
 						104.0,
 						27.0,
 						43.0
@@ -1446,9 +1446,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
+						2.0,
 						86.0,
-						50.0,
+						46.0,
 						18.0
 					],
 					"text": "Speed",
@@ -1484,7 +1484,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						201.0,
+						57.0,
 						104.0,
 						27.0,
 						43.0
@@ -1589,9 +1589,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						190.0,
+						48.0,
 						86.0,
-						50.0,
+						46.0,
 						18.0
 					],
 					"text": "Cells",
@@ -2030,7 +2030,7 @@
 						12.0
 					],
 					"presentation_rect": [
-						228.0,
+						168.0,
 						5.0,
 						18.0,
 						12.0
@@ -2322,8 +2322,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						143.0,
-						60.0,
+						156.0,
+						24.0,
 						24.0,
 						24.0
 					],
@@ -2349,8 +2349,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						138.0,
-						44.0,
+						151.0,
+						49.0,
 						34.0,
 						18.0
 					],
