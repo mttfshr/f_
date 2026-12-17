@@ -23,7 +23,7 @@ cells) also adds one, so the grid restarts at the new size. A change between rul
 too; the Life-family rules keep the grid.
 
 Rule: five Life-family rules, then Ising (rule 5) and forest fire (rule 6). The dials `a` and `b` are shared and their labels follow the
-rule: Life uses `a` as birth noise and leaves `b` blank and unused; Ising uses `a` as temperature (0..1 is 0..5)
+rule: Life uses `a` as birth noise and hides `b`; Ising uses `a` as temperature (0..1 is 0..5)
 and `b` as the field (0.5 is none); forest fire uses `a` as growth and `b` as lightning (0 is none), and its trail
 follows the fire only. In Ising a patched texture also adds to the field per cell, whatever Seed says.
 
@@ -224,7 +224,10 @@ patcher["raw_boxes"] += [
     _msg(47, "set Temp", [1340.0, 360.0, 60.0, 22.0]),
     _msg(48, "set Field", [1410.0, 360.0, 60.0, 22.0]),
     _msg(49, "set Noise", [1480.0, 360.0, 60.0, 22.0]),
-    _msg(50, "set", [1550.0, 360.0, 30.0, 22.0]),
+    # Life does not use `b`: its dial and label are hidden there
+    _msg(50, "script sendbox knob_b hidden 1, script sendbox lbl_knob_b hidden 1", [1340.0, 420.0, 380.0, 22.0]),
+    _msg(53, "script sendbox knob_b hidden 0, script sendbox lbl_knob_b hidden 0", [1340.0, 450.0, 380.0, 22.0]),
+    _obj(54, "thispatcher", 1, 2, [1340.0, 480.0, 70.0, 22.0]),
     _msg(51, "set Grow", [1590.0, 360.0, 60.0, 22.0]),
     _msg(52, "set Lightning", [1660.0, 360.0, 80.0, 22.0]),
 ]
@@ -240,7 +243,11 @@ patcher["raw_lines"] += [
     _line(49, 0, _label("knob_a"), 0),
     _line(51, 0, _label("knob_a"), 0),
     _line(48, 0, _label("knob_b"), 0),
-    _line(50, 0, _label("knob_b"), 0),
+    _line(46, 1, 53, 0),
+    _line(46, 2, 53, 0),
+    _line(50, 0, 54, 0),
+    _line(53, 0, 54, 0),
+    _line(2, 0, 43, 0),                    # at load, if the menu has said nothing: the family it holds (Life)
     _line(52, 0, _label("knob_b"), 0),
 ]
 

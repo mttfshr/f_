@@ -33,7 +33,7 @@ Bypass is black on both; the grid keeps running underneath.
 |---|---|---|
 | Rule | `rule 0-6` | Life, HighLife, Day & Night, Seeds, Maze, Ising, Forest fire |
 | Noise / Temp / Grow | `a 0-1` | First shared dial; the label follows the rule (below) |
-| (blank) / Field / Lightning | `b 0-1` | Second shared dial |
+| (hidden) / Field / Lightning | `b 0-1` | Second shared dial |
 | Speed | `speed 0-60` | Generations per second, at most one per frame; 0 holds |
 | Cells | `cells 1-512` | Square cells across the width; a change restarts the grid |
 | Trail | `trail 0-1` | Share of the trail kept each generation: 1 never fades, 0 leaves none |
@@ -44,7 +44,7 @@ Bypass is black on both; the grid keeps running underneath.
 
 | Rule | `a` | `b` |
 |---|---|---|
-| Life family | Noise: chance an off cell turns on by itself, `a^3 x 0.01` | unused, label blank |
+| Life family | Noise: chance an off cell turns on by itself, `a^3 x 0.01` | unused, dial hidden |
 | Ising | Temp: `5a`; critical at 2.269, near `a` 0.45 | Field: `2b - 1`, 0.5 is none |
 | Forest fire | Grow: `0.001 + 0.099 a^2` per empty cell per generation | Lightning: `b^4 x 0.0005` per tree |
 

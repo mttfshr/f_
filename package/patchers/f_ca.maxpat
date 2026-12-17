@@ -2607,16 +2607,53 @@
 				"box": {
 					"id": "obj-raw-50",
 					"maxclass": "message",
-					"text": "set",
+					"text": "script sendbox knob_b hidden 1, script sendbox lbl_knob_b hidden 1",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						1100.0,
-						754.0,
-						30.0,
+						890.0,
+						814.0,
+						380.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-53",
+					"maxclass": "message",
+					"text": "script sendbox knob_b hidden 0, script sendbox lbl_knob_b hidden 0",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						890.0,
+						844.0,
+						380.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-54",
+					"maxclass": "newobj",
+					"text": "thispatcher",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						890.0,
+						874.0,
+						70.0,
 						22.0
 					]
 				}
@@ -3970,11 +4007,59 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-raw-46",
+						1
+					],
+					"destination": [
+						"obj-raw-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-46",
+						2
+					],
+					"destination": [
+						"obj-raw-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-raw-50",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-raw-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-53",
+						0
+					],
+					"destination": [
+						"obj-raw-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-2",
+						0
+					],
+					"destination": [
+						"obj-raw-43",
 						0
 					]
 				}
