@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: concept
+status: building
 checked: 2026-12-13
-summary: Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network). Not specced or built.
+summary: Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network), plus rule-number (one-row) automata as a second thread, specced 2026-12-16 (draft). Nothing built.
 axes: emergent, matter, field
 ---
 
@@ -126,6 +126,47 @@ worked out, for when it is picked up:
   across modules; untested.
 - Edge handling: wrap, to avoid a seam against Fluid's periodic domain.
 
+## Rule-number automata (2026-12-16, a second thread; not specced or built)
+
+_Claude, from a chat with Matt about what else is like `f_bitfield`; Matt asked for it written up.
+Offline; nothing built or rendered._
+
+**Gist.** One row of on / off cells makes the next: each new cell depends on the three above it. There
+are eight such neighborhoods, so the whole program is one byte, a number from 0 to 255. The screen
+scrolls through the history, newest row at one edge. It is the most bitfield-like of the automata
+here: the instrument is dialing through rules. Unlike the rule menu above, the picture is time laid
+out down the frame.
+
+**What to expect (from model memory, not checked).** Many rules die out or repeat simply. Some, such
+as 90, draw nested triangles; 30 looks random; 110 has moving structures that collide.
+
+**Possible controls.** Rule number, cells, rows per second, seed (single cell, random, or one row of a
+patched texture, so live video starts the history), reset, and edge wrap. A texture could also pick
+the rule per column (inferred).
+
+**Composition.** Changing the rule on slow time leaves each section on screen as it scrolls past, so
+the frame shows the form of the piece (inferred). This is the bytebeat point in `bytebeat_video.md`.
+
+**Differences from bitfield.** It needs feedback (the usual pix loop: shift the history one row,
+compute the new one), so a moment cannot be computed directly from a counter. Rules built from XOR
+alone, such as 90, are the exception and could be drawn statelessly.
+
+**Module question.** One generator beside the rule-menu one, or a `rule number` entry in it? Claude's
+lean is separate: the state is one row plus history, not a whole grid stepped each frame.
+
+**Overlap.** `jit.fx` `conway` is Life only. No rule-number automaton found in the module inventory,
+`jit_fx.md`, `jit_fx_vs_ideas.md` or Vsynth patcher names (text searches). No grade changes. Gate:
+`P-pattern-gen`.
+
+**From the spec (2026-12-16).** `.specify/f_rulerow/spec.md` (draft). A subagent's offline script
+(256 cells, wrap) adds to the above:
+
+- Rule 90 from a single cell goes empty after 128 rows at 256 cells, less than a 16:9 screen (144).
+  Odd widths 255 and 257 stayed alive.
+- A blank screen can be permanent: every even rule keeps an empty row empty.
+- "XOR rules could be drawn statelessly" is too broad (inferred): only one fixed rule from a simple
+  seed on an unbounded row.
+
 ## Related
 
 `f_ks`, `f_vf_lbm`, `f_wc` (noise source), `f_vf_seeds` (placement, not cells),
@@ -140,6 +181,9 @@ in 2026-10-27; the draft had recorded no overlap) and the persistent-noise
 utility in `SUGGESTIONS.md`. Verified by subagents against the lesson files and
 the f_ inventory; the Ising critical-temperature expression was wrong in the
 draft and is corrected above.
+
+- Rule-number (elementary) automata, Wolfram's numbering and the behavior of rules 30, 90 and 110:
+  from model memory, not checked (2026-12-16). Took: idea.
 
 ## History: former INDEX.md entry
 

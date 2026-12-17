@@ -175,7 +175,7 @@ there, then the chapter-specific files for depth.
   (cross-listed).
 - **[f_lc_panel.md](f_lc_panel.md)** ⚪ — A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Not built; f_nematic takes no input.
 - **[f_wave_field.md](f_wave_field.md)** 🟢 — Spectral wave, resonator and plate field, built as f_wave_field and looked at live; the f_cymascope audio front end is not started.
-- **[f_ca.md](f_ca.md)** ⚪ — Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network). Not specced or built.
+- **[f_ca.md](f_ca.md)** 🟡 — Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network), plus rule-number (one-row) automata as a second thread, specced 2026-12-16 (draft). Nothing built.
 - **[f_cgl.md](f_cgl.md)** 🟢 — Complex Ginzburg-Landau generator, built as f_cgl, benched and looked at live; phase to hue, amplitude to luma, with a vecfield outlet.
 - **[phenomena_survey.md](phenomena_survey.md)** 🔵 — Survey from memory of phenomena f_ could emulate beyond f_ks: waves, fluids, growth, defects, criticality, morphogenesis, chaotic circuits. Nothing looked up.
 - **[f_nematic.md](f_nematic.md)** 🟢 — Active-nematic tensor source, built as f_nematic with the flow solver and looked at live; extreme-dial bench, dial-feel and some consumer looks still unticked.
@@ -453,6 +453,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   CHOP vocabulary against `dspless_control_modules`, and 3D / point data (POP) recorded as out of scope for
   now (Matt).
 - **[bytebeat_video.md](bytebeat_video.md)** 🟢 — Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live). Picture variables proposed 2026-12-16.
+- **[substitution_tiles.md](substitution_tiles.md)** 🟡 — Pattern generator from a tiny substitution table, each symbol expanding into a block at every scale; computable per cell without state. Specced 2026-12-16 (draft), not built.
 
 ## Scratchpad & catch-all
 

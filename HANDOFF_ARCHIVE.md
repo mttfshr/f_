@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-16: panel glyphs finished, drawings built
+
+- Glyphs: `f_mobius`, `f_lens`, `f_halftone`, `f_vf_erode` (plain 5-column grid, no group headings, Matt). `glyph_strips` takes `page`, `x`, `w`.
+- Drawings from `scratch/mockups/param_visuals*.html`; six effect previews left out. Vortex particles, timemap slit scan, gs large preview and mode dimming not built.
+- Fixed click blockers found offline: strip or bar over a control on `f_channel_grader`, `f_pendulum_field`, `f_vf_seeds`, `f_halftone`.
+- The fit check (`build/helpfile_fit.py`) now skips the clipped drawing. Full offline suite ran once after the drawings (1 of 124 files failed on that check; targeted reruns pass). Not rerun in full after the layout changes. No benches (no shader change).
+- Preflight still RED on provenance for several touched modules, and `f_vf_lbm`, `f_a_ripple`, `f_a_purr` have no helpfile.
+
 ## 2026-12-14: f_gs finished and published; notebook cells
 
 - **f_gs:** benches pass, preflight 11 ok / 0 RED / 5 owed (benches), live looks by Matt (frame rate, map inlet, gradient outlet, helpfile).
