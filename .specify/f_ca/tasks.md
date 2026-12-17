@@ -106,4 +106,6 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       definition, 2026-12-17: Rule, Seed, Edge menus; Speed, Cells, a, b dials; Decay, Trail, Density numboxes; no
       glyphs. By the widget rules Cells (set once, a change restarts) could be a numbox. Text review (2a) not run.
       Found by eye: the README row still describes Life only._
+      _Matt, 2026-12-17: Cells made a numbox (now bottom row with Decay, Trail, Density) and the README row updated;
+      preflight after: 11 ok, 0 RED, 5 owed. The new panel not yet seen in Max._
 

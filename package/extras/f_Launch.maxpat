@@ -276,7 +276,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Life-family grid automata: live cells on black, with a fading trail on a second outlet",
+									"text": "Grid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

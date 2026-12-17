@@ -1154,7 +1154,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						103.0,
+						58.0,
 						104.0,
 						27.0,
 						43.0
@@ -1239,7 +1239,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						94.0,
+						49.0,
 						86.0,
 						46.0,
 						18.0
@@ -1277,7 +1277,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						149.0,
+						104.0,
 						104.0,
 						27.0,
 						43.0
@@ -1362,7 +1362,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						140.0,
+						95.0,
 						86.0,
 						46.0,
 						18.0
@@ -1400,7 +1400,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						11.0,
+						12.0,
 						104.0,
 						27.0,
 						43.0
@@ -1447,7 +1447,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						2.0,
+						3.0,
 						86.0,
 						46.0,
 						18.0
@@ -1460,13 +1460,7 @@
 			{
 				"box": {
 					"id": "obj-32",
-					"maxclass": "live.dial",
-					"activedialcolor": [
-						0.8,
-						0.8,
-						0.8,
-						1.0
-					],
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "Square cells across the width, up to one per render pixel. A change restarts the grid",
 					"numinlets": 1,
@@ -1478,22 +1472,19 @@
 					"param_connect": "#0_ca_step::cells",
 					"parameter_enable": 1,
 					"patching_rect": [
-						334.5,
+						326.0,
 						250.0,
-						27.0,
-						43.0
+						44.0,
+						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						57.0,
-						104.0,
-						27.0,
-						43.0
+						6.0,
+						168.0,
+						40.0,
+						15.0
 					],
 					"saved_attribute_attributes": {
-						"activedialcolor": {
-							"expression": ""
-						},
 						"valueof": {
 							"parameter_initial": [
 								256.0
@@ -1504,16 +1495,11 @@
 							"parameter_mmax": 3840.0,
 							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
-							"parameter_exponent": 3.0,
 							"parameter_shortname": "cells",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"showname": 0,
-					"triangle": 1,
-					"valuepopup": 1,
-					"valuepopuplabel": 1,
 					"varname": "cells"
 				}
 			},
@@ -1590,8 +1576,8 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						48.0,
-						86.0,
+						3.0,
+						150.0,
 						46.0,
 						18.0
 					],
@@ -1622,9 +1608,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						72.0,
+						98.0,
 						168.0,
-						46.0,
+						40.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1681,9 +1667,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
+						95.0,
 						150.0,
-						50.0,
+						46.0,
 						18.0
 					],
 					"text": "Trail",
@@ -1713,9 +1699,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						12.0,
+						52.0,
 						168.0,
-						46.0,
+						40.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1772,9 +1758,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.0,
+						49.0,
 						150.0,
-						50.0,
+						46.0,
 						18.0
 					],
 					"text": "Decay",
@@ -1804,9 +1790,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						132.0,
+						144.0,
 						168.0,
-						46.0,
+						40.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -1863,9 +1849,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						130.0,
+						141.0,
 						150.0,
-						50.0,
+						46.0,
 						18.0
 					],
 					"text": "Density",

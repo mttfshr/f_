@@ -68,8 +68,7 @@ patcher = {
          "pix_target": _GRID, "hint": "Ising: field, pushing cells off (below 0.5) or on. Forest: lightning, 0 is none. Unused by Life"},
         {"name": "speed", "type": "float", "min": 0, "max": 60, "default": 30, "label": "Speed", "pix_wire": False,
          "hint": "Generations per second, at most one per frame. 0 holds"},
-        {"name": "cells", "type": "float", "min": 1, "max": 3840, "default": 256, "exponent": 3.0,
-         "label": "Cells",
+        {"name": "cells", "type": "float", "widget": "numbox", "min": 1, "max": 3840, "default": 256, "label": "Cells",
          "pix_target": ["step", "half", "view"], "hint": "Square cells across the width, up to one per render pixel. A change restarts the grid"},
         {"name": "trail_keep", "type": "float", "widget": "numbox", "route_name": "trail", "min": 0, "max": 1, "default": 0.9,
          "label": "Trail", "pix_target": "view",
@@ -291,19 +290,19 @@ def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# the rule menu with reset at the top right; the two other menus; four dials; three numboxes. The dials run Speed,
-# Cells, a, b, so the hidden `b` of the Life rules leaves no hole between the others
+# the rule menu with reset at the top right; the two other menus; three dials (speed, a, b, so the hidden `b` of the
+# Life rules leaves no hole); four numboxes
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
     "rule_sel.label": _at(8, 24, 34, 18), "rule_sel.ctl": _at(44, 25, 98, 15),
     "seed_sel.label": _at(10, 44, 50, 18), "seed_sel.ctl": _at(6, 64, 62, 15),
     "edge_off.label": _at(68, 44, 50, 18), "edge_off.ctl": _at(72, 64, 46, 15),
-    "speed.label": _at(2, 86, 46, 18), "speed.ctl": _at(11, 104, 27, 43),
-    "cells.label": _at(48, 86, 46, 18), "cells.ctl": _at(57, 104, 27, 43),
-    "knob_a.label": _at(94, 86, 46, 18), "knob_a.ctl": _at(103, 104, 27, 43),
-    "knob_b.label": _at(140, 86, 46, 18), "knob_b.ctl": _at(149, 104, 27, 43),
-    "decay_amt.label": _at(10, 150, 50, 18), "decay_amt.ctl": _at(12, 168, 46, 15),
-    "trail_keep.label": _at(70, 150, 50, 18), "trail_keep.ctl": _at(72, 168, 46, 15),
-    "density.label": _at(130, 150, 50, 18), "density.ctl": _at(132, 168, 46, 15),
+    "speed.label": _at(3, 86, 46, 18), "speed.ctl": _at(12, 104, 27, 43),
+    "knob_a.label": _at(49, 86, 46, 18), "knob_a.ctl": _at(58, 104, 27, 43),
+    "knob_b.label": _at(95, 86, 46, 18), "knob_b.ctl": _at(104, 104, 27, 43),
+    "cells.label": _at(3, 150, 46, 18), "cells.ctl": _at(6, 168, 40, 15),
+    "decay_amt.label": _at(49, 150, 46, 18), "decay_amt.ctl": _at(52, 168, 40, 15),
+    "trail_keep.label": _at(95, 150, 46, 18), "trail_keep.ctl": _at(98, 168, 40, 15),
+    "density.label": _at(141, 150, 46, 18), "density.ctl": _at(144, 168, 40, 15),
 }
 # END overrides
