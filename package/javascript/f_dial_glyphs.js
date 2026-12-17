@@ -263,6 +263,20 @@ var GLYPHS = {
     pos_x: function (v, n) { grey(0.45); seg(2, 6, 26, 6, 1); ink(); dot(2 + n * 24, 6, 3); },
     pos_y: function (v, n) { grey(0.45); seg(14, 0, 14, H, 1); ink(); dot(14, 10 - n * 8, 2.5); },
     inversion: function (v, n) { var t = clamp(v, 0, 1); grey(0.45); ring(14, 6, 4, 1); ink(); dot(14 + 1.5 + t * 7, 6, 1.8); ink(1 - 0.7 * t); dot(14 - 1.5 - (1 - t) * 7, 6, 1.8); },
+    // f_rulerow
+    rule_bits: function (v) {                                       // the rule's eight outputs, neighborhood 111 first
+        var i, r = Math.round(v);
+        for (i = 0; i < 8; i++) { if ((r >> (7 - i)) & 1) ink(); else grey(0.28); rect(i * 3.5, 3, 3, 6); }
+    },
+    // f_substitution
+    two_blocks: function (v) {                                      // the rule's two 2 x 2 blocks, A's then B's
+        var i, r = Math.round(v);
+        for (i = 0; i < 8; i++) { if ((r >> i) & 1) ink(); else grey(0.28); rect((i < 4 ? 2 : 16) + (i % 2) * 5, 1 + (Math.floor(i / 2) % 2) * 5, 4.4, 4.4); }
+    },
+    cell_count: function (v, n) {                                   // more, narrower cells as the number rises
+        var i, c = 3 + Math.round(Math.sqrt(n) * 7);
+        for (i = 0; i < c; i++) { if (i % 2) grey(0.28); else ink(); rect(i * W / c, 3, W / c - 0.4, 6); }
+    },
     dot_square: function (v, n) {
         var r = 4.5, c = r * (1 - n), x;
         for (x = 6; x <= 22; x += 16) {

@@ -3,7 +3,7 @@
 **Type:** Generator (one outlet) with memory: a 512 x 512 history, one optional seed texture
 **Status:** Built 2026-12-16. Panel played and passed as it is, live by Matt the same day (T009). Cell and random
 seed, and the texture seed, benched (9/9, at most 0.99 ms at 1080p). Texture seed and helpfile seen live by Matt.
-Module contract bench not run.
+Module contract bench passed 2026-12-17 (black on bypass).
 
 _Written 2026-12-16 from `src/f_rulerow/` and `.specify/f_rulerow/`._
 

@@ -57,4 +57,14 @@ so a fresh texture reading 0 or 1 cannot look already seeded.
 - [ ] T014 `module-preflight`; idea note, gates and handoff.
       _2026-12-16: `build/py.sh build/preflight.py f_rulerow`: 10 ok, 0 RED, 0 exempt, 3 owed (two live looks;
       unlinked sources to confirm by eye). Idea note, gates and handoff updated. Live looks done (Matt). Open: the
-      fresh-context text review (preflight 2a), not run._
+      fresh-context text review (preflight 2a), not run. Module contract bench passed 2026-12-17
+      (`BENCH_MODULES=f_rulerow`, `tests/logs/20261217-083112-bench.log`)._
+      _2026-12-17 `preflight.py f_rulerow --tests`: 11 ok, 0 RED, 0 exempt, 5 owed (two live looks, both done by
+      Matt 2026-12-16; both benches, run; 3 unlinked sources, covered by the doc on reading). First run was RED:
+      the menu size table still had the 90 px panel; regenerated._
+      _Reviewed offline by Claude (fresh context, Sonnet), 2026-12-17: R1 pass, R2 concern, R3 fail, R4 pass, R5
+      concern. R3: the spec header still says not built. R5: the helpfile Spark line promises more than the doc
+      (a restart under every rule; says nothing of the texture-seed flip). R2: the output comment is generic.
+      Also: spec D4 still says Matt to confirm. Advisory, Matt decides. Report not saved._
+      _2026-12-17, Matt's go: spec header (R3) and helpfile Spark line (R5) fixed; glyphs added under the three
+      dials (`rule_bits`, `speed_arrow`, `cell_count`), panel 144 px. Looks right (Matt, live, 2026-12-17)._

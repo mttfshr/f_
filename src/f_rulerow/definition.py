@@ -50,7 +50,7 @@ patcher = {
     "inlet_fanout": {"texture": [["step", 2]], "state": ["step"], "state_param": "src_seed"},
 
     "presentation_width":  190,
-    "presentation_height": 140,
+    "presentation_height": 144,
 
     "params": [
         {"name": "row_rule", "type": "float", "route_name": "rule", "min": 0, "max": 255, "default": 30,
@@ -153,9 +153,9 @@ for _k, (_name, _start, _x, _hint) in enumerate([
     _b = 20 + 10 * _k
     _px = 700.0 + 180.0 * _k
     patcher["raw_boxes"] += [
-        _ui(_b, "button", [_px, 320.0, 24.0, 24.0], [_x, 108.0, 24.0, 24.0], numinlets=1, numoutlets=1,
+        _ui(_b, "button", [_px, 320.0, 24.0, 24.0], [_x, 112.0, 24.0, 24.0], numinlets=1, numoutlets=1,
             outlettype=["bang"], varname=f"{_name}_button", hint=_hint, annotation=_hint),
-        _ui(_b + 1, "comment", [_px + 30.0, 320.0, 50.0, 18.0], [_x - 5.0, 92.0, 34.0, 18.0],
+        _ui(_b + 1, "comment", [_px + 30.0, 320.0, 50.0, 18.0], [_x - 5.0, 96.0, 34.0, 18.0],
             fontname="Ableton Sans Light", fontsize=9.5, numinlets=1, numoutlets=0, text=_name.capitalize(),
             textjustification=1, varname=f"lbl_{_name}"),
         _obj(_b + 2, f"i {_start}", 2, 1, [_px, 380.0, 30.0, 22.0], ["int"]),
@@ -196,7 +196,12 @@ patcher["overrides"] = {
     "row_rule.label": _at(10, 22, 50, 18), "row_rule.ctl": _at(21, 40, 27, 43),
     "speed.label": _at(70, 22, 50, 18), "speed.ctl": _at(81, 40, 27, 43),
     "cells.label": _at(130, 22, 50, 18), "cells.ctl": _at(141, 40, 27, 43),
-    "seed_sel.label": _at(10, 92, 50, 18), "seed_sel.ctl": _at(6, 112, 62, 15),
-    "edge_off.label": _at(68, 92, 50, 18), "edge_off.ctl": _at(72, 112, 46, 15),
+    "seed_sel.label": _at(10, 96, 50, 18), "seed_sel.ctl": _at(6, 116, 62, 15),
+    "edge_off.label": _at(68, 96, 50, 18), "edge_off.ctl": _at(72, 116, 46, 15),
 }
 # END overrides
+
+# Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): one under each dial
+patcher["glyph_strips"] = [
+    {"y": 83.0, "glyphs": [("row_rule", "rule_bits", 20.5), ("speed", "speed_arrow", 80.5), ("cells", "cell_count", 140.5)]},
+]

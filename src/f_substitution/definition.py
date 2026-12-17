@@ -118,7 +118,12 @@ patcher["overrides"] = {
     "sub_rule.label": _at(10, 22, 50, 18), "sub_rule.ctl": _at(21, 40, 27, 43),
     "speed.label": _at(70, 22, 50, 18), "speed.ctl": _at(81, 40, 27, 43),
     "cells.label": _at(130, 22, 50, 18), "cells.ctl": _at(141, 40, 27, 43),
-    "sub_levels.label": _at(40, 92, 50, 18), "sub_levels.ctl": _at(48, 110, 34, 15),
-    "level_step.label": _at(100, 92, 50, 18), "level_step.ctl": _at(108, 110, 34, 15),
+    "sub_levels.label": _at(40, 96, 50, 18), "sub_levels.ctl": _at(48, 114, 34, 15),
+    "level_step.label": _at(100, 96, 50, 18), "level_step.ctl": _at(108, 114, 34, 15),
 }
 # END overrides
+
+# Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): one under each dial
+patcher["glyph_strips"] = [
+    {"y": 83.0, "glyphs": [("sub_rule", "two_blocks", 20.5), ("speed", "speed_arrow", 80.5), ("cells", "cell_count", 140.5)]},
+]

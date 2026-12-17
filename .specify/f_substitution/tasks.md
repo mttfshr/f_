@@ -38,6 +38,9 @@ provenance and carryover RED (Phase 3).
 
 ## Phase 2: over time (story 2)
 
+_2026-12-17, Matt's go: glyphs under the three dials (`two_blocks`, `speed_arrow`, `cell_count`), second row
+moved down 4 px. Looks right (Matt, live, 2026-12-17)._
+
 - [ ] T010 Matt watches level step and speed for a few minutes; tune ranges, defaults, layout.
 - [ ] T011 Apply tuning; re-run mirror and bench.
 

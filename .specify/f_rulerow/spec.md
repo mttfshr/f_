@@ -1,6 +1,6 @@
 # Spec: f_rulerow (working name; a generator that draws one-row automata)
 
-_Created: 2026-12-16 (Claude, offline). **Status: draft. Not planned or built. Nothing run in Max.**_
+_Created: 2026-12-16 (Claude, offline). **Status: built 2026-12-16 and seen in Max by Matt (`tasks.md`).**_
 _Idea note: `ideas/f_ca.md`, section "Rule-number automata". The Life / Ising / forest fire / river
 rule menu in the rest of that note is not part of this spec. Every choice here is Claude's proposal
 unless it says otherwise._

@@ -125,9 +125,9 @@
 						15.0,
 						375.0,
 						270.0,
-						200.0
+						228.0
 					],
-					"text": "Using it\n\nRule: the whole program.\nSpeed: rows per second, 0 holds.\nCells: a change starts over.\nSeed: one cell, random, or a texture;\nused at the next Reset.\nEdge: wrap round the sides, or off.\nReset: start over.\nSpark: flip a cell to restart a row\nthat has gone solid.",
+					"text": "Using it\n\nRule: the whole program.\nSpeed: rows per second, 0 holds.\nCells: a change starts over.\nSeed: one cell, random, or a texture;\nused at the next Reset.\nEdge: wrap round the sides, or off.\nReset: start over.\nSpark: flip the middle cell (with\nSeed Texture, the lit cells). It can\nrestart a solid row, if the rule lets\nthe new cell live.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -151,9 +151,9 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15.0,
-						585.0,
+						612.0,
 						270.0,
-						180.0
+						160.0
 					],
 					"text": "References\n\nElementary cellular automata, with\nWolfram's rule numbering: a classical\nconstruction.\nMore: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_rulerow.md",
 					"fontsize": 12.0,
@@ -257,7 +257,7 @@
 						338.0,
 						24.0,
 						190.0,
-						140.0
+						144.0
 					],
 					"viewvisibility": 1,
 					"varname": "f_rulerow"

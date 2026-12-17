@@ -20,7 +20,7 @@ var SIZES = {
     "particles":      [200, 199],
     "quasi":          [227, 148],
     "substitution":   [190, 148],
-    "rulerow":        [190, 140],
+    "rulerow":        [190, 144],
     "sandpile":       [190, 212],
     "wave_field":     [190, 258],
     "wavetable":      [227, 284],
