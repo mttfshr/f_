@@ -5,22 +5,31 @@ with `tests/bench/bench.maxpat`.
 
 ## Phase 0: sheet, codebox, numbers (blocking)
 
-- [ ] T001 Offline sheet of all 256 rules (start A, 8 levels) as one image in `scratch/`. Matt looks:
+- [x] T001 Offline sheet of all 256 rules (start A, 8 levels) as one image in `scratch/`. Matt looks:
       is it worth building, and which default rule?
-- [ ] T002 `src/f_substitution/codebox_substitution.gen` per the plan.
-- [ ] T003 NumPy mirror and `tests/modules/substitution/test_substitution.py` against a reference that
+      Sheets made 2026-12-16 (Claude): `scratch/substitution/rules_start_a.png` (256 cells) and
+      `rules_start_a_32cells.png`, by `sheet.py` beside them. Matt, 2026-12-16: "Build it at 64" (default cells 64; levels 6 is Claude's, to go with it).
+- [x] T002 `src/f_substitution/codebox_substitution.gen` per the plan.
+- [x] T003 NumPy mirror and `tests/modules/substitution/test_substitution.py` against a reference that
       expands the table literally; rules 150 and 112 against their bit formulas; a mutation check.
-- [ ] T004 Drift checks offline: one bit per count, no flat rule after `c = 0`, no jump at the clock wrap.
-- [ ] T005 `bench_substitution.py`: compiles (not black), all 256 rules and both starts, fixed time
+- [x] T004 Drift checks offline: one bit per count, no flat rule after `c = 0`, no jump at the clock wrap.
+- [x] T005 `bench_substitution.py`: compiles (not black), all 256 rules and both starts, fixed time
       values with level step, two sizes (one not square), bypass black; register in `benchdeps.py`.
-- [ ] T006 Cost at 1080p against 2 ms; record it here.
+- [x] T006 Cost at 1080p against 2 ms; record it here.
 
 **Checkpoint**: T001 to T006.
 
+Built 2026-12-16 (Claude, offline; not opened in Max). `test_substitution.py` 5/5
+(`tests/logs/20261216-223218-offline.log`). Where a flat rule is skipped the drift changes two bits and then
+none, not one per count. Bench 6/6 on the GPU,
+2026-12-16 (Claude, with Matt's go; `tests/logs/20261216-223355-bench.log`): GPU against mirror 0 in every
+case, all 512 rule and start pairs; cost at 1080p 1.37 ms per pass (9 levels, moving clock) against 2 ms. Preflight: drift ok; doc, helpfile,
+provenance and carryover RED (Phase 3).
+
 ## Phase 1: module (stories 1, 3)
 
-- [ ] T007 `definition.py`: params, widgets, `vs_newTime` clock, `r draw`, bypass; build.
-- [ ] T008 Menu entry (Patterns), README Patches row, Demos stub `demo_substitution`, launcher,
+- [x] T007 `definition.py`: params, widgets, `vs_newTime` clock, `r draw`, bypass; build.
+- [x] T008 Menu entry (Patterns), README Patches row, Demos stub `demo_substitution`, launcher,
       `BYPASS_EXPECT`; offline contract and drift tests.
 - [ ] T009 Preset recall (manual, Matt).
 

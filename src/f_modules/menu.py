@@ -58,6 +58,7 @@ CATEGORIES = [
         ("Pendulum Field", "pendulum_field", N),
         ("Particles", "particles", V),
         ("Quasi", "quasi", V),
+        ("Substitution", "substitution", N),
         ("Wave Field", "wave_field", V),
         ("Wavetable", "wavetable", N),
         ("Wilson-Cowan", "wc", N),

@@ -80,6 +80,9 @@ KNOWN_ISSUES[("f_bitfield", "unused", "#0_bitfield_pix.src_mode")] = (
     "vs_inState's flag, driven by the builder; the codebox declares it so the message is accepted and does not need it: "
     "nothing patched is vs_black, which adds no offset")
 
+KNOWN_ISSUES[("f_substitution", "unused", "#0_substitution_pix.src_mode")] = (
+    "vs_inState's flag, driven by the builder (dual archetype); the codebox declares it and never reads the inlet")
+
 KNOWN_ISSUES[("f_quasi", "unused", "#0_quasi_pix.src_mode")] = (
     "documented in src/f_quasi/codebox_quasi.gen header: src_mode is the dual archetype's vs_inState flag, driven by "
     "the builder; this generator has no processor mode, so the codebox declares it and never reads it "

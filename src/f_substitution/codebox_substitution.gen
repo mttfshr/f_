@@ -1,0 +1,69 @@
+// f_substitution: two symbols, each expanding into a 2 x 2 block at every level; computed per cell with no
+// memory (.specify/f_substitution/spec.md). A rule is one byte: bits 0-3 are A's block (top left, top right,
+// bottom left, bottom right), bits 4-7 are B's; a set bit means B. No bit operators here, so bits are floats.
+
+// bit k of the integer v
+sb_bit(v, k) {
+    return mod(floor(v / floor(pow(2, k) + 0.5)), 2);
+}
+
+// bit k of the rule in use: the base rule XOR the Gray code of c, which changes one bit per count
+sb_rule_bit(base, c, k) {
+    gray_bit = abs(sb_bit(c, k) - sb_bit(c, k + 1));
+    return abs(sb_bit(base, k) - gray_bit);
+}
+
+// 1 when A and B get the same block
+sb_flat(base, c) {
+    differ = 0;
+    k = 0;
+    for (k = 0; k < 4; k += 1) {
+        differ += abs(sb_rule_bit(base, c, k) - sb_rule_bit(base, c, k + 4));
+    }
+    return differ < 0.5;
+}
+
+Param sub_rule(150);
+Param start_sym(0);       // 0 = A (black), 1 = B (white)
+Param sub_levels(6);
+Param level_step(0);      // each level uses rule + level * step, level 0 the finest
+Param cells(64);
+Param time_step(0);       // whole drift steps, 0 .. 1048575, from the patcher's clock
+Param width(256);
+Param height(256);
+Param bypass_gate(0);
+Param src_mode(0);        // set by vs_inState; not read: the inlet's texture is not used
+
+rule_int = clamp(floor(sub_rule + 0.5), 0, 255);
+step_int = floor(level_step + 0.5);
+n_levels = clamp(floor(sub_levels + 0.5), 1, 9);
+steps = floor(time_step + 0.5);
+w = floor(width + 0.5);
+n_cells = clamp(floor(cells + 0.5), 1, min(w, 512));
+
+// square cells, in integer arithmetic so a pixel center on a cell edge cannot round either way
+px = floor(norm.x * w);
+py = floor(norm.y * floor(height + 0.5));
+xi = floor(((2 * px + 1) * n_cells + 0.5) / (2 * w));
+yi = floor(((2 * py + 1) * n_cells + 0.5) / (2 * w));
+
+// walk the levels from the coarsest: the cell's place in each block picks the next symbol
+s = start_sym > 0.5;
+i = 0;
+lv = 0;
+p = 1;
+q = 0;
+base = 0;
+c = 0;
+for (i = 0; i < n_levels; i += 1) {
+    lv = n_levels - 1 - i;
+    p = floor(pow(2, lv) + 0.5);
+    q = mod(floor(xi / p), 2) + 2 * mod(floor(yi / p), 2);
+    base = mod(rule_int + lv * step_int, 256);
+    // level lv changes every 2^lv steps; a drifted rule that would flatten is skipped
+    c = mod(floor(steps / p), 256);
+    c = switch(c > 0.5 && sb_flat(base, c), mod(c + 1, 256), c);
+    s = sb_rule_bit(base, c, 4 * s + q);
+}
+
+out1 = mix(vec(s, s, s, 1), vec(0, 0, 0, 1), bypass_gate);

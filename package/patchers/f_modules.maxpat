@@ -243,6 +243,7 @@
                                 "Pendulum Field",
                                 "Particles \u2207",
                                 "Quasi \u2207",
+                                "Substitution",
                                 "Wave Field \u2207",
                                 "Wavetable",
                                 "Wilson-Cowan"
@@ -252,7 +253,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 11,
+                            "parameter_mmax": 12,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -292,6 +293,7 @@
                                 "pendulum_field",
                                 "particles",
                                 "quasi",
+                                "substitution",
                                 "wave_field",
                                 "wavetable",
                                 "wc"
@@ -301,7 +303,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 11,
+                            "parameter_mmax": 12,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

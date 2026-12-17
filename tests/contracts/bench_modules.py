@@ -93,6 +93,7 @@ BYPASS_EXPECT = {
     "f_caustic": {2: IN1},
     "f_particles": {1: IN1, 2: IN1},   # 2026-11-29: both outlets are the source under bypass (composite and density layer; the state keeps running); dual archetype, so out1 is not implicit
     "f_vf_split": {2: IN1},
+    "f_substitution": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: black, A = 1
     "f_bitfield": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: black, A = 1, with anything on inlet 0 (FR-009)
     "f_blend": {1: IN1},       # bypass_gate on the single pix: the base (inlet 0), rgb and alpha
     "f_convolve": {1: IN1},    # bypass_gate on the out stage: the source (rgb and alpha); the transform stages keep running
@@ -258,6 +259,7 @@ RENDER_DIM_SIZE = 640
 TEXTURE_OUTLETS = {"f_singularities": 2}
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
+              "f_substitution": RENDER_DIM_SIZE,
               "f_bitfield": RENDER_DIM_SIZE,   # the pix follows render_dim
               "f_timemap": RENDER_DIM_SIZE,
               "f_blend": RENDER_DIM_SIZE,   # 2026-12-10: the pix follows render_dim, so its bypass frame is (640, 640, 4)

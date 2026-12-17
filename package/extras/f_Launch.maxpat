@@ -151,53 +151,34 @@
 							{
 								"box": {
 									"id": "obj-5",
-									"maxclass": "textbutton",
+									"maxclass": "comment",
 									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										80.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_cgl",
+									"text": "f_substitution",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										135.0,
+										137.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
 									"id": "obj-6",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										108.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_cgl.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-7",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -207,73 +188,25 @@
 										150.0,
 										20.0
 									],
-									"text": "Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet",
+									"text": "⚠ Unverified. Substitution tiles: one byte is the rule, expanding at every level and drifting",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										137.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-8",
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_cgl_thumb.png",
-									"patching_rect": [
-										800.0,
-										80.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										114.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-9",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										80.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										114.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-10",
+									"id": "obj-7",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -290,7 +223,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_gs",
+									"text": "f_cgl",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -302,7 +235,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-11",
+									"id": "obj-8",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -315,12 +248,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_gs.maxhelp"
+									"text": "loadunique f_cgl.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-12",
+									"id": "obj-9",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -330,7 +263,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable",
+									"text": "Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -342,145 +275,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-13",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
-										20.0,
-										200.0,
-										150.0,
-										22.0
-									],
-									"text": "f_pendulum_field",
-									"presentation": 1,
-									"presentation_rect": [
-										84.0,
-										271.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-14",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										228.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_pendulum_field.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-15",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										200.0,
-										150.0,
-										20.0
-									],
-									"text": "A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
-									"presentation": 1,
-									"presentation_rect": [
-										304.0,
-										273.0,
-										720.0,
-										20.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-16",
-									"maxclass": "textbutton",
-									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
-									"patching_rect": [
-										20.0,
-										260.0,
-										150.0,
-										22.0
-									],
-									"text": "f_chladni",
-									"presentation": 1,
-									"presentation_rect": [
-										84.0,
-										339.0,
-										210.0,
-										22.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-17",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										288.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_chladni.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-18",
-									"maxclass": "comment",
-									"numinlets": 1,
-									"numoutlets": 0,
-									"patching_rect": [
-										260.0,
-										260.0,
-										150.0,
-										20.0
-									],
-									"text": "Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included",
-									"presentation": 1,
-									"presentation_rect": [
-										304.0,
-										341.0,
-										720.0,
-										20.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-19",
+									"id": "obj-10",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -488,17 +283,17 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_chladni_thumb.png",
+									"pic": "f_cgl_thumb.png",
 									"patching_rect": [
 										800.0,
-										260.0,
+										140.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										318.0,
+										182.0,
 										64.0,
 										64.0
 									]
@@ -506,7 +301,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-11",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -519,14 +314,14 @@
 									"parameter_enable": 0,
 									"patching_rect": [
 										880.0,
-										260.0,
+										140.0,
 										64.0,
 										64.0
 									],
 									"presentation": 1,
 									"presentation_rect": [
 										10.0,
-										318.0,
+										182.0,
 										64.0,
 										64.0
 									]
@@ -534,35 +329,192 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-12",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										200.0,
+										150.0,
+										22.0
+									],
+									"text": "f_gs",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										271.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-13",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										228.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_gs.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-14",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
 									"patching_rect": [
-										20.0,
-										320.0,
+										260.0,
+										200.0,
 										150.0,
 										20.0
 									],
-									"text": "f_cmap",
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
-									],
+									"text": "Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable",
 									"presentation": 1,
 									"presentation_rect": [
-										84.0,
-										409.0,
-										210.0,
+										304.0,
+										273.0,
+										720.0,
 										20.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-22",
+									"id": "obj-15",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										260.0,
+										150.0,
+										22.0
+									],
+									"text": "f_pendulum_field",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										339.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-16",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										288.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_pendulum_field.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-17",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										260.0,
+										150.0,
+										20.0
+									],
+									"text": "A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										341.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-18",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										320.0,
+										150.0,
+										22.0
+									],
+									"text": "f_chladni",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										407.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-19",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										348.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_chladni.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-20",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -572,25 +524,19 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed",
+									"text": "Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										409.0,
 										720.0,
 										20.0
-									],
-									"textcolor": [
-										0.55,
-										0.55,
-										0.55,
-										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-23",
+									"id": "obj-21",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -598,7 +544,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_cmap_thumb.png",
+									"pic": "f_chladni_thumb.png",
 									"patching_rect": [
 										800.0,
 										320.0,
@@ -616,7 +562,35 @@
 							},
 							{
 								"box": {
-									"id": "obj-24",
+									"id": "obj-22",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"patching_rect": [
+										880.0,
+										320.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										386.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-23",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -626,7 +600,7 @@
 										150.0,
 										20.0
 									],
-									"text": "f_ks",
+									"text": "f_cmap",
 									"textcolor": [
 										0.55,
 										0.55,
@@ -644,7 +618,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-25",
+									"id": "obj-24",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -654,7 +628,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU",
+									"text": "⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -672,7 +646,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-26",
+									"id": "obj-25",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -680,7 +654,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_ks_thumb.png",
+									"pic": "f_cmap_thumb.png",
 									"patching_rect": [
 										800.0,
 										380.0,
@@ -698,54 +672,35 @@
 							},
 							{
 								"box": {
-									"id": "obj-27",
-									"maxclass": "textbutton",
+									"id": "obj-26",
+									"maxclass": "comment",
 									"numinlets": 1,
-									"numoutlets": 3,
-									"outlettype": [
-										"",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"fontsize": 12.0,
+									"numoutlets": 0,
 									"patching_rect": [
 										20.0,
 										440.0,
 										150.0,
-										22.0
+										20.0
 									],
-									"text": "f_nematic",
+									"text": "f_ks",
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
+									],
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
-										543.0,
+										545.0,
 										210.0,
-										22.0
+										20.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-28",
-									"maxclass": "message",
-									"numinlets": 2,
-									"numoutlets": 1,
-									"outlettype": [
-										""
-									],
-									"patching_rect": [
-										20.0,
-										468.0,
-										230.0,
-										22.0
-									],
-									"text": "loadunique f_nematic.maxhelp"
-								}
-							},
-							{
-								"box": {
-									"id": "obj-29",
+									"id": "obj-27",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -755,19 +710,25 @@
 										150.0,
 										20.0
 									],
-									"text": "Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
+									"text": "Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
 										545.0,
 										720.0,
 										20.0
+									],
+									"textcolor": [
+										0.55,
+										0.55,
+										0.55,
+										1.0
 									]
 								}
 							},
 							{
 								"box": {
-									"id": "obj-30",
+									"id": "obj-28",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -775,7 +736,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_nematic_thumb.png",
+									"pic": "f_ks_thumb.png",
 									"patching_rect": [
 										800.0,
 										440.0,
@@ -793,35 +754,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-31",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										440.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										522.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-32",
+									"id": "obj-29",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -838,7 +771,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_particles",
+									"text": "f_nematic",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -850,7 +783,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-33",
+									"id": "obj-30",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -863,12 +796,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_particles.maxhelp"
+									"text": "loadunique f_nematic.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-34",
+									"id": "obj-31",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -878,7 +811,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
+									"text": "Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -890,7 +823,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-35",
+									"id": "obj-32",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -898,7 +831,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_particles_thumb.png",
+									"pic": "f_nematic_thumb.png",
 									"patching_rect": [
 										800.0,
 										500.0,
@@ -916,7 +849,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-36",
+									"id": "obj-33",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -944,7 +877,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-37",
+									"id": "obj-34",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -961,7 +894,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_quasi",
+									"text": "f_particles",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -973,7 +906,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-38",
+									"id": "obj-35",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -986,12 +919,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_quasi.maxhelp"
+									"text": "loadunique f_particles.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-39",
+									"id": "obj-36",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1001,7 +934,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
+									"text": "Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1013,7 +946,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-40",
+									"id": "obj-37",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -1021,7 +954,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_quasi_thumb.png",
+									"pic": "f_particles_thumb.png",
 									"patching_rect": [
 										800.0,
 										560.0,
@@ -1039,7 +972,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-41",
+									"id": "obj-38",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -1067,7 +1000,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-42",
+									"id": "obj-39",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -1084,7 +1017,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_wave_field",
+									"text": "f_quasi",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -1096,7 +1029,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-43",
+									"id": "obj-40",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -1109,12 +1042,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_wave_field.maxhelp"
+									"text": "loadunique f_quasi.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-44",
+									"id": "obj-41",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1124,7 +1057,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
+									"text": "Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1136,7 +1069,61 @@
 							},
 							{
 								"box": {
-									"id": "obj-45",
+									"id": "obj-42",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_quasi_thumb.png",
+									"patching_rect": [
+										800.0,
+										620.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										726.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-43",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"patching_rect": [
+										880.0,
+										620.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										726.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-44",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -1153,7 +1140,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_wavetable",
+									"text": "f_wave_field",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -1165,7 +1152,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-46",
+									"id": "obj-45",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -1178,12 +1165,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_wavetable.maxhelp"
+									"text": "loadunique f_wave_field.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-47",
+									"id": "obj-46",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1193,7 +1180,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
+									"text": "Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1205,61 +1192,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-48",
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_wavetable_thumb.png",
-									"patching_rect": [
-										800.0,
-										680.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										794.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-49",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										680.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										794.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-50",
+									"id": "obj-47",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -1276,7 +1209,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_wc",
+									"text": "f_wavetable",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -1288,7 +1221,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-51",
+									"id": "obj-48",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -1301,12 +1234,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_wc.maxhelp"
+									"text": "loadunique f_wavetable.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-52",
+									"id": "obj-49",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -1316,7 +1249,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"text": "Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -1328,7 +1261,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-53",
+									"id": "obj-50",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -1336,7 +1269,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_wc_thumb.png",
+									"pic": "f_wavetable_thumb.png",
 									"patching_rect": [
 										800.0,
 										740.0,
@@ -1354,7 +1287,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-54",
+									"id": "obj-51",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -1382,7 +1315,130 @@
 							},
 							{
 								"box": {
+									"id": "obj-52",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										800.0,
+										150.0,
+										22.0
+									],
+									"text": "f_wc",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										951.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-53",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										828.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_wc.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-54",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										800.0,
+										150.0,
+										20.0
+									],
+									"text": "Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										953.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
 									"id": "obj-55",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_wc_thumb.png",
+									"patching_rect": [
+										800.0,
+										800.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										930.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-56",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"patching_rect": [
+										880.0,
+										800.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										930.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-57",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -1411,7 +1467,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-56",
+									"id": "obj-58",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -1429,7 +1485,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-57",
+									"id": "obj-59",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -1474,11 +1530,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-5",
+										"obj-7",
 										0
 									],
 									"destination": [
-										"obj-6",
+										"obj-8",
 										0
 									]
 								}
@@ -1486,7 +1542,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-6",
+										"obj-8",
 										0
 									],
 									"destination": [
@@ -1498,11 +1554,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-9",
+										"obj-11",
 										0
 									],
 									"destination": [
-										"obj-6",
+										"obj-8",
 										0
 									]
 								}
@@ -1510,23 +1566,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-10",
+										"obj-12",
 										0
 									],
 									"destination": [
-										"obj-11",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-11",
-										0
-									],
-									"destination": [
-										"obj-1",
+										"obj-13",
 										0
 									]
 								}
@@ -1538,7 +1582,7 @@
 										0
 									],
 									"destination": [
-										"obj-14",
+										"obj-1",
 										0
 									]
 								}
@@ -1546,11 +1590,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-14",
+										"obj-15",
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-16",
 										0
 									]
 								}
@@ -1562,7 +1606,7 @@
 										0
 									],
 									"destination": [
-										"obj-17",
+										"obj-1",
 										0
 									]
 								}
@@ -1570,7 +1614,19 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-17",
+										"obj-18",
+										0
+									],
+									"destination": [
+										"obj-19",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-19",
 										0
 									],
 									"destination": [
@@ -1582,11 +1638,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-20",
+										"obj-22",
 										0
 									],
 									"destination": [
-										"obj-17",
+										"obj-19",
 										0
 									]
 								}
@@ -1594,11 +1650,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-27",
+										"obj-29",
 										0
 									],
 									"destination": [
-										"obj-28",
+										"obj-30",
 										0
 									]
 								}
@@ -1606,35 +1662,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-28",
+										"obj-30",
 										0
 									],
 									"destination": [
 										"obj-1",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-31",
-										0
-									],
-									"destination": [
-										"obj-28",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-32",
-										0
-									],
-									"destination": [
-										"obj-33",
 										0
 									]
 								}
@@ -1646,7 +1678,7 @@
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-30",
 										0
 									]
 								}
@@ -1654,11 +1686,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-36",
+										"obj-34",
 										0
 									],
 									"destination": [
-										"obj-33",
+										"obj-35",
 										0
 									]
 								}
@@ -1666,19 +1698,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-37",
-										0
-									],
-									"destination": [
-										"obj-38",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-38",
+										"obj-35",
 										0
 									],
 									"destination": [
@@ -1690,11 +1710,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-41",
+										"obj-38",
 										0
 									],
 									"destination": [
-										"obj-38",
+										"obj-35",
 										0
 									]
 								}
@@ -1702,11 +1722,23 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-42",
+										"obj-39",
 										0
 									],
 									"destination": [
-										"obj-43",
+										"obj-40",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-40",
+										0
+									],
+									"destination": [
+										"obj-1",
 										0
 									]
 								}
@@ -1718,7 +1750,19 @@
 										0
 									],
 									"destination": [
-										"obj-1",
+										"obj-40",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-44",
+										0
+									],
+									"destination": [
+										"obj-45",
 										0
 									]
 								}
@@ -1730,7 +1774,7 @@
 										0
 									],
 									"destination": [
-										"obj-46",
+										"obj-1",
 										0
 									]
 								}
@@ -1738,7 +1782,19 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-46",
+										"obj-47",
+										0
+									],
+									"destination": [
+										"obj-48",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-48",
 										0
 									],
 									"destination": [
@@ -1750,11 +1806,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-49",
+										"obj-51",
 										0
 									],
 									"destination": [
-										"obj-46",
+										"obj-48",
 										0
 									]
 								}
@@ -1762,11 +1818,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-50",
+										"obj-52",
 										0
 									],
 									"destination": [
-										"obj-51",
+										"obj-53",
 										0
 									]
 								}
@@ -1774,7 +1830,7 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-51",
+										"obj-53",
 										0
 									],
 									"destination": [
@@ -1786,11 +1842,11 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-54",
+										"obj-56",
 										0
 									],
 									"destination": [
-										"obj-51",
+										"obj-53",
 										0
 									]
 								}
@@ -1798,23 +1854,23 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-55",
-										0
-									],
-									"destination": [
-										"obj-56",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-56",
-										0
-									],
-									"destination": [
 										"obj-57",
+										0
+									],
+									"destination": [
+										"obj-58",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-58",
+										0
+									],
+									"destination": [
+										"obj-59",
 										0
 									]
 								}

@@ -32,8 +32,8 @@ Models: `f_bitfield` (square cells, `vs_newTime` clock, char output) and `f_quas
 |---|---|---|---|
 | `rule` (`sub_rule`) | 0-255 | 150 | primary dial |
 | `speed` | 0-30 steps/s | 0 | finest level's change rate |
-| `cells` | 1-512 | 256 | |
-| `levels` (`sub_levels`) | 1-9 | 8 | spec's "depth"; `depth` is a pix attribute |
+| `cells` | 1-512 | 64 | Matt, 2026-12-16 |
+| `levels` (`sub_levels`) | 1-9 | 6 | spec's "depth"; `depth` is a pix attribute |
 | `level_step` | 0-255 | 0 | |
 | `start` (`start_sym`) | A / B | A | title-bar choice |
 

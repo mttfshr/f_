@@ -113,6 +113,7 @@ DATA = {
     "bench_vf_resonate_cost": _MACHINERY + ["src/f_vf_resonate/codebox_*.gen"],
     "bench_bitfield": _MACHINERY + ["src/f_bitfield/codebox_*.gen", "package/javascript/f_bitfield_*",
                                     "tests/modules/bitfield/formula.js"],
+    "bench_substitution": _MACHINERY + ["src/f_substitution/codebox_*.gen"],
     "bench_wavetable": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
     "bench_wavetable_cost": _MACHINERY + ["src/f_wavetable/codebox_*.gen"],
     "bench_lfo_module": _MODULE_BENCH + ["package/patchers/f_lfo.maxpat"],
