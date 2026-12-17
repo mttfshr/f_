@@ -100,3 +100,10 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       Cost upper bounds at 1080p, hold copy not included: 256 cells 1.15 to 1.17 ms; one cell per pixel 2.22 ms
       (step, half, view about 0.74 each), a little over the 2 ms typical target. Matt's look at Decay owed._
       _Matt, live, 2026-12-17: "All good" (new panel, fine grid and Decay; not itemized)._
+      _Preflight re-run, `build/py.sh build/preflight.py f_ca --tests`, 2026-12-17: 11 ok, 0 RED, 0 exempt, 5 owed
+      (source carryover; two live looks, the module one since given by Matt; `bench_ca.py`, run 10/10 after the last
+      codebox change, log 20261217-093529; the module contract bench, not run). Panel checked by Claude from the
+      definition, 2026-12-17: Rule, Seed, Edge menus; Speed, Cells, a, b dials; Decay, Trail, Density numboxes; no
+      glyphs. By the widget rules Cells (set once, a change restarts) could be a numbox. Text review (2a) not run.
+      Found by eye: the README row still describes Life only._
+
