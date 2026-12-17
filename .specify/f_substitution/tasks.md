@@ -33,7 +33,8 @@ provenance and carryover RED (Phase 3).
       `BYPASS_EXPECT`; offline contract and drift tests.
 - [ ] T009 Preset recall (manual, Matt).
 
-**Checkpoint**: loads and plays in Max (Matt).
+**Checkpoint**: loads and plays in Max (Matt). Met 2026-12-16, live by Matt: "look passes. i love it"
+(settings and preset recall not itemized; T009 stays open).
 
 ## Phase 2: over time (story 2)
 
@@ -42,6 +43,8 @@ provenance and carryover RED (Phase 3).
 
 ## Phase 3: close
 
-- [ ] T012 `docs/f-reference/f_substitution.md`, inventory rows, provenance row.
-- [ ] T013 Helpfile (f-helpfile skill).
-- [ ] T014 `module-preflight`; idea note, gates and handoff.
+- [x] T012 `docs/f-reference/f_substitution.md`, inventory rows, provenance row.
+- [x] T013 Helpfile (f-helpfile skill).
+- [x] T014 `module-preflight`; idea note, gates and handoff.
+      2026-12-16: preflight 9 ok, 0 RED, 1 exempt, 3 owed (source carryover by eye; live look of the
+      helpfile; the module's live-look line, which Matt has passed). Helpfile not opened in Max.

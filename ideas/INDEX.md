@@ -453,7 +453,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   CHOP vocabulary against `dspless_control_modules`, and 3D / point data (POP) recorded as out of scope for
   now (Matt).
 - **[bytebeat_video.md](bytebeat_video.md)** 🟢 — Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live). Picture variables proposed 2026-12-16.
-- **[substitution_tiles.md](substitution_tiles.md)** 🟡 — Pattern generator from a tiny substitution table, each symbol expanding into a block at every scale; computable per cell without state. Specced 2026-12-16 (draft), not built.
+- **[substitution_tiles.md](substitution_tiles.md)** 🟢 — Pattern generator from a tiny substitution table, each symbol expanding into a block at every scale; computable per cell without state. Module f_substitution built 2026-12-16, look passed (Matt, live).
 
 ## Scratchpad & catch-all
 

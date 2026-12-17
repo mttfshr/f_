@@ -215,5 +215,5 @@ as text.
   bit formulas.)
 - The Sierpinski carpet (story 5): standard mathematics, from model memory, not checked. Took: idea.
 - Truchet tiles (out of scope): from model memory, not checked. Took: nothing.
-- `ideas/bytebeat_video.md` and `.specify/f_bitfield/spec.md` (repo): the one-rule-over-time point,
-  the spec's shape and the speed convention. Their outside sources are listed there.
+- The bytebeat idea note and the `f_bitfield` spec (repo): the one-rule-over-time point, the spec's shape
+  and the speed convention. Took nothing from their outside sources.

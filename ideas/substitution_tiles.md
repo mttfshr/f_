@@ -1,8 +1,8 @@
 ---
 theme: standalone
-status: building
+status: built
 checked: 2026-12-16
-summary: Pattern generator from a tiny substitution table, each symbol expanding into a block at every scale; computable per cell without state. Specced 2026-12-16 (draft), not built.
+summary: Pattern generator from a tiny substitution table, each symbol expanding into a block at every scale; computable per cell without state. Module f_substitution built 2026-12-16, look passed (Matt, live).
 axes: authored, signal-generate, field
 ---
 

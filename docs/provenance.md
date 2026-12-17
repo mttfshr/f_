@@ -183,6 +183,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_pendulum_field` | Green | Own equations, hand-derived and checked in a NumPy mirror; no outside code or constants (the Hoskins hash used by the removed kick control is gone). |
 | `f_pendulum_lfo` | Green | Own engine on `f_pendulum_field`'s hand-derived equations; no outside code or constants. |
 | `f_particles` | Yellow | Built on `f_caustic`'s scene. |
+| `f_substitution` | Green | Classical substitution figures and Gray code from memory; our own codebox. |
 | `f_tf_hatch` | Yellow | Hoskins' hash (MIT notice); line integral convolution, cited. |
 | `f_vf_ch` | Yellow | Hoskins' hash, MIT notice included. |
 | `f_vf_fluid` | Yellow | Follows Stam's FFT solver, cited. |
