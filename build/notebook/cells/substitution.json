@@ -1,0 +1,68 @@
+{
+  "id": "substitution",
+  "title": "f_substitution: substitution tiles (NumPy mirror)",
+  "module": "f_substitution",
+  "class": "G",
+  "adapter": "substitution.py",
+  "size": 192,
+  "params": {
+    "rule": {
+      "label": "rule",
+      "default": 150,
+      "min": 0,
+      "max": 255,
+      "step": 1
+    },
+    "speed": {
+      "label": "speed",
+      "default": 4,
+      "min": 0,
+      "max": 30,
+      "step": 1
+    },
+    "cells": {
+      "label": "cells",
+      "default": 64,
+      "min": 8,
+      "max": 192,
+      "step": 1
+    },
+    "levels": {
+      "label": "levels",
+      "default": 6,
+      "min": 1,
+      "max": 9,
+      "step": 1
+    },
+    "step": {
+      "label": "level step",
+      "default": 0,
+      "min": 0,
+      "max": 255,
+      "step": 1
+    },
+    "start": {
+      "label": "start",
+      "type": "choice",
+      "options": [
+        "A",
+        "B"
+      ],
+      "default": "A"
+    }
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_substitution",
+  "blurb": "Two symbols each turn into a 2 x 2 block, again and again; one byte says what the blocks are.",
+  "controls": [
+    "`rule` sets the two blocks.",
+    "`speed` flips one rule bit at a time, coarse levels least often; 0 holds.",
+    "`cells` is how many cells span the frame.",
+    "`levels` is how many times the blocks expand.",
+    "`level step` gives each level its own rule.",
+    "`start` picks the symbol the expansion begins with."
+  ],
+  "status": "checked",
+  "note": "substitution_tiles"
+}

@@ -1,0 +1,70 @@
+{
+  "id": "rulerow",
+  "title": "f_rulerow: one-row automata (NumPy mirror)",
+  "module": "f_rulerow",
+  "class": "S",
+  "adapter": "rulerow.py",
+  "size": 192,
+  "params": {
+    "rule": {
+      "label": "rule",
+      "default": 30,
+      "min": 0,
+      "max": 255,
+      "step": 1
+    },
+    "speed": {
+      "label": "rows per second",
+      "default": 60,
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "cells": {
+      "label": "cells",
+      "default": 96,
+      "min": 8,
+      "max": 192,
+      "step": 1
+    },
+    "seed": {
+      "label": "seed",
+      "type": "choice",
+      "options": [
+        "cell",
+        "random"
+      ],
+      "default": "cell"
+    },
+    "edge": {
+      "label": "edge",
+      "type": "choice",
+      "options": [
+        "wrap",
+        "off"
+      ],
+      "default": "wrap"
+    }
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_rulerow",
+  "blurb": "A row of on / off cells makes the next one by a rule from 0 to 255; the history scrolls, so a change of rule stays as a band.",
+  "controls": [
+    "`rule` is the whole program; a change applies from the next row.",
+    "`rows per second` is the scroll speed; 0 holds.",
+    "`cells` is the width of the row; changing it starts over.",
+    "`seed` is one cell or a random row, used at the next Reseed.",
+    "`edge` joins the sides into a ring, or treats what lies beyond them as off.",
+    "Spark flips the middle cell of the newest row, which restarts a row that has gone solid.",
+    "Reseed starts over."
+  ],
+  "status": "checked",
+  "buttons": [
+    {
+      "id": "spark",
+      "label": "Spark"
+    }
+  ],
+  "reseed": true
+}
