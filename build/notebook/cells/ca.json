@@ -1,0 +1,95 @@
+{
+  "id": "ca",
+  "title": "f_ca: cell grid automata (NumPy mirror)",
+  "module": "f_ca",
+  "class": "S",
+  "adapter": "ca.py",
+  "size": 192,
+  "params": {
+    "rule": {
+      "label": "rule",
+      "type": "choice",
+      "options": [
+        "Life",
+        "HighLife",
+        "Day & Night",
+        "Seeds",
+        "Maze",
+        "Ising",
+        "Forest fire"
+      ],
+      "default": "Life"
+    },
+    "a": {
+      "label": "a: noise, temperature or growth",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "b": {
+      "label": "b: field or lightning",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "speed": {
+      "label": "generations per second",
+      "default": 30,
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "cells": {
+      "label": "cells",
+      "default": 96,
+      "min": 8,
+      "max": 192,
+      "step": 1
+    },
+    "decay": {
+      "label": "decay",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "edge": {
+      "label": "edge",
+      "type": "choice",
+      "options": [
+        "wrap",
+        "off"
+      ],
+      "default": "wrap"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "cells",
+        "trail"
+      ],
+      "default": "cells"
+    }
+  },
+  "fixed": {},
+  "inputs": null,
+  "reference": "f_ca",
+  "note": "f_ca",
+  "blurb": "A grid of cells updated from their neighbors: Life and its relatives, Ising spins, or a forest fire.",
+  "controls": [
+    "`rule` picks the automaton; changing between Life rules keeps the grid, other changes restart it.",
+    "`a` is birth noise for Life, temperature for Ising (critical near 0.45) and growth for the forest.",
+    "`b` is the Ising field (0.5 is none) or forest lightning; Life ignores it.",
+    "`generations per second` is the clock; 0 holds.",
+    "`cells` is the width of the grid; changing it starts over.",
+    "`decay` fades cells that stay put; the rules still count them.",
+    "`edge` wraps the grid or treats what lies beyond it as off.",
+    "`show` picks the cells or their fading trail.",
+    "Reseed starts over."
+  ],
+  "status": "seen",
+  "reseed": true
+}

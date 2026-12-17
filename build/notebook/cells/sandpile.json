@@ -1,0 +1,108 @@
+{
+  "id": "sandpile",
+  "title": "f_sandpile: sandpile avalanches (NumPy mirror)",
+  "module": "f_sandpile",
+  "class": "S",
+  "adapter": "sandpile.py",
+  "size": 256,
+  "params": {
+    "start": {
+      "label": "start",
+      "type": "choice",
+      "options": [
+        "random",
+        "empty",
+        "level 2",
+        "level 3"
+      ],
+      "default": "level 3"
+    },
+    "spread": {
+      "label": "spread",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "rain": {
+      "label": "rain",
+      "default": 0.15,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "speed": {
+      "label": "generations per second",
+      "default": 30,
+      "min": 0,
+      "max": 240,
+      "step": 1
+    },
+    "wind": {
+      "label": "wind",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "picture": {
+      "label": "picture drives",
+      "type": "choice",
+      "options": [
+        "nothing",
+        "rain",
+        "lumps",
+        "mask"
+      ],
+      "default": "nothing"
+    },
+    "decay": {
+      "label": "decay",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "heights",
+        "topplings"
+      ],
+      "default": "heights"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "sources": [
+      "rings",
+      "noise",
+      "bars",
+      "moving",
+      "gradient"
+    ],
+    "default": "rings",
+    "kind": "image",
+    "second": {
+      "kind": "vecfield",
+      "default": "swirl"
+    }
+  },
+  "reference": "f_sandpile",
+  "note": "sandpile",
+  "blurb": "Grains fall on a grid; a cell holding four gives one to each neighbor, which can set off avalanches of every size. A vecfield pushes them and a picture shapes where they fall or pile.",
+  "controls": [
+    "`start` is what Reseed begins from; level sand branches until rain roughens it.",
+    "`spread` is where grains land: 0 the middle cell, 1 the whole grid, between a circle.",
+    "`rain` is how many grains fall per generation; 0 stops them.",
+    "`generations per second` is the clock; 0 holds.",
+    "`wind` is how strongly a swirl field pushes toppling grains.",
+    "`picture drives` gives the picture one job: more rain where it is bright, larger lumps where it is bright, or a mask that confines the pile.",
+    "`decay` fades cells that stop toppling, then starts them over. 0 is off.",
+    "`show` picks the heights or the topplings with their trail.",
+    "Reseed starts over."
+  ],
+  "status": "seen",
+  "reseed": true
+}
