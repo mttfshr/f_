@@ -84,7 +84,7 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
 
 ## Phase 5: grid up to the render size (Matt, 2026-12-17)
 
-- [ ] T016 State textures sized to the grid (one texel per cell), Cells up to 3840 (capped at the render width),
+- [x] T016 State textures sized to the grid (one texel per cell), Cells up to 3840 (capped at the render width),
       bench and cost at 1080p.
       _Built offline (Claude, 2026-12-17; `test_ca.py` 13/13 and offline tests, `tests/logs/20261217-092707-offline.log`).
       Bench owed. Cost of a full grid is not measured; inferred 4 to 5 ms. Matt chose to raise the limit with that
@@ -96,4 +96,7 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       bench owed with T016. Default 0 (no fade)._
       _Changed the same day: Matt meant cells that do not move. Decay now fades a cell by how long it has stayed as
       it is (state G = since on + 4096 x held); the dead-cell fade is gone. Bench still owed._
+      _Claude, live bench, 2026-12-17 (Matt's go): 10/10, `tests/logs/20261217-093529-bench.log`, covering T016 and T017.
+      Cost upper bounds at 1080p, hold copy not included: 256 cells 1.15 to 1.17 ms; one cell per pixel 2.22 ms
+      (step, half, view about 0.74 each), a little over the 2 ms typical target. Matt's look at Decay owed._
 

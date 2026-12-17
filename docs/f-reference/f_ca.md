@@ -2,7 +2,8 @@
 
 **Type:** Generator with memory (two outlets): a grid of cells with one float32 texel each, one optional texture
 **Status:** Built 2026-12-17. Life, Ising and forest fire each seen working by Matt, live, 2026-12-17 (controls not
-itemized). Codebox bench 10/10, at most about 1.3 ms at 1080p (`tests/logs/20261217-091843-bench.log`). Module
+itemized). Codebox bench 10/10 with the full-size grid and Decay (`tests/logs/20261217-093529-bench.log`): about
+1.2 ms at 1080p with 256 cells, 2.2 ms at one cell per pixel (upper bounds, hold copy not included). Module
 contract bench not run. Panel name: Cell Grid.
 
 _Written 2026-12-17 from `src/f_ca/` and `.specify/f_ca/`._
@@ -71,7 +72,7 @@ whatever Seed says, so light areas settle on and dark areas off. With nothing pa
 - Decay is only what you see: a faded cell is still on, and the rules count it. A cell that blinks on and off
   counts as moving and stays bright. Turning Decay or Trail changes what is already on screen.
 - The grid is `cells` across and enough rows to cover the render. Cells is capped at the render width. Cost grows
-  with the grid; fine grids at 1080p are over the library's 2 ms budget (not yet measured).
+  with the grid; one cell per pixel at 1080p is a little over the library's 2 ms target.
 - A change of the render's aspect changes the row count and stretches the running grid to it.
 - Life can die out or freeze: Reset, or raise Noise.
 - Forest fire with Lightning 0 fills with trees and stays. Grow never reaches 0, so a burned forest returns.
