@@ -72,6 +72,17 @@ def test_spark_restarts_a_solid_row():
         check("and nothing else in the row", abs(u[-1, 32, 0] - (1 - fill)), 0)
 
 
+def test_texture_seed():
+    tex = np.zeros((48, 64, 4), np.float32)
+    tex[24, :, :3] = np.linspace(0, 1, 64, dtype=np.float32)[:, None]      # a ramp on the middle row only
+    s = step(new_state(), tex, cells=64, seed_sel=2, src_seed=1)
+    check("a ramp seeds its light half", (s[-1, :, 0] != padded([int(i >= 32) for i in range(64)])).sum(), 0)
+    u = step(s, tex, cells=64, seed_sel=2, src_seed=1, spark_num=1)
+    check("spark flips the cells the row lights", (u[-1, :64, 0] != 0).sum(), 0)
+    s = step(new_state(), tex, cells=64, seed_sel=2, src_seed=0)
+    check("unpatched falls back to the single cell", (s[-1, :, 0] != padded([int(i == 32) for i in range(64)])).sum(), 0)
+
+
 def test_fresh_state_seeds():
     for alpha in (0.0, 1.0):
         s = new_state()

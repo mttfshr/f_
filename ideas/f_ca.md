@@ -158,6 +158,9 @@ lean is separate: the state is one row plus history, not a whole grid stepped ea
 `jit_fx.md`, `jit_fx_vs_ideas.md` or Vsynth patcher names (text searches). No grade changes. Gate:
 `P-pattern-gen`.
 
+**Built (2026-12-16).** As `f_rulerow`, its own module (`docs/f-reference/f_rulerow.md`). The rule
+per column from a texture was not built.
+
 **From the spec (2026-12-16).** `.specify/f_rulerow/spec.md` (draft). A subagent's offline script
 (256 cells, wrap) adds to the above:
 

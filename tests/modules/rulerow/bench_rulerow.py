@@ -25,20 +25,21 @@ VIEW_CODE = SRC / "codebox_view.gen"
 BANG = np.zeros((512, 512, 4), np.float32)      # stand-in for the `r draw` bang inlet
 
 
-def one(code, state, params, dim=None):
-    out, r = bc.run_pass(code.read_text(), [BANG, state], dim=dim, params=params, timeout_ms=30000)
+def one(code, state, params, dim=None, tex=None):
+    inputs = [BANG, state] + ([] if code == VIEW_CODE else [BANG if tex is None else tex])
+    out, r = bc.run_pass(code.read_text(), inputs, dim=dim, params=params, timeout_ms=30000)
     for e in r["errors"]:
         print(f"      error text: {e}")
     assert r["status"] == "ok" and out is not None, f"{code.name}: {r['status']} ({r['job_dir']})"
     return out
 
 
-def gpu_step(state, **kw):
-    return one(STEP_CODE, state, {**STEP, **kw})
+def gpu_step(state, tex=None, **kw):
+    return one(STEP_CODE, state, {**STEP, **kw}, tex=tex)
 
 
-def diff_step(state, **kw):
-    return float(np.abs(gpu_step(state, **kw) - step(state, **kw)).max())
+def diff_step(state, tex=None, **kw):
+    return float(np.abs(gpu_step(state, tex, **kw) - step(state, tex, **kw)).max())
 
 
 def used_state(seed, n=256, tag=3):
@@ -90,15 +91,29 @@ def test_reset_and_spark():
         check(f"reset {num}, random seed", diff_step(s, reset_num=num, seed_sel=1, cells=512), 0)
 
 
+def test_texture_seed():
+    # textures at least as wide as the row. A narrower one is magnified, and the GPU's nearest() then blends
+    # neighboring texels (seen on the bench 2026-12-16, 64 x 48 at 100 cells), which the mirror does not model
+    # 1 cell is left out: its center lies on a texel edge and the GPU blends the two (same day, 640 x 360)
+    for w, h in [(640, 360), (1920, 1080)]:
+        tex = np.random.default_rng(9).random((h, w, 4)).astype(np.float32)
+        for n in (64, 100, 512):
+            kw = dict(cells=n, seed_sel=2, src_seed=1)
+            check(f"{w}x{h} texture, {n} cells: reset and spark, GPU vs mirror",
+                  max(diff_step(used_state(10), tex, reset_num=2, **kw),
+                      diff_step(used_state(10), tex, spark_num=1, **kw)), 0)
+    check("unpatched: GPU vs mirror", diff_step(used_state(10), reset_num=2, seed_sel=2), 0)
+
+
 def test_state_survives_the_loop():
-    out, r = bc.run_temporal(STEP_CODE.read_text(), [BANG, new_state()], steps=[1, 5], feedback=(1, 2),
+    out, r = bc.run_temporal(STEP_CODE.read_text(), [BANG, new_state(), BANG], steps=[1, 5], feedback=(1, 2),
                              params={**STEP, "tick": 7, "spark_num": 2})
     assert r["status"] == "ok", r["errors"]
     want = step(new_state(), tick=7, spark_num=2)
     check("step 1 seeds", float(np.abs(out[1][0] - want).max()), 0)
     check("step 5 is unchanged (channels survive the loop)", float(np.abs(out[5][0] - want).max()), 0)
     s = used_state(5)
-    out, r = bc.run_temporal(STEP_CODE.read_text(), [BANG, s], steps=[5], feedback=(1, 2),
+    out, r = bc.run_temporal(STEP_CODE.read_text(), [BANG, s, BANG], steps=[5], feedback=(1, 2),
                              params={**STEP, "tick": 1})
     assert r["status"] == "ok", r["errors"]
     check("a changed tick steps once over 5 frames", float(np.abs(out[5][0] - step(s, tick=1)).max()), 0)
@@ -120,6 +135,8 @@ def test_cost():
     for code, dim, params in ((STEP_CODE, (512, 512), {**STEP, "tick": 1}),
                               (VIEW_CODE, (1920, 1080), {**VIEW, "width": 1920, "height": 1080})):
         inputs = [np.zeros((dim[1], dim[0], 4), np.float32), used_state(8)]
+        if code == STEP_CODE:
+            inputs.append(BANG)
         r = bc.measure(code.read_text(), inputs, dim=dim, chain=8, params=params)
         check(f"{code.name}: status ok", 0 if r["status"] == "ok" else 1, 0)
         key = "ms_per_pass" if r["gpu_bound"] else "ms_per_pass_upper_bound"

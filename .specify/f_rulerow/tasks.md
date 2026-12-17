@@ -31,20 +31,30 @@ so a fresh texture reading 0 or 1 cannot look already seeded.
 
 ## Phase 2: start and size (stories 3, 4)
 
-- [ ] T007 Reset, spark, seed and edge controls; `cells` change restarts.
+- [x] T007 Reset, spark, seed and edge controls; `cells` change restarts.
       _2026-12-16: reset and spark built early, spark flipping the cell (spec D3); both work
-      (Matt, live, 2026-12-16). Open: seed, edge, `cells` restart._
-- [ ] T008 Bench at two sizes, one not square.
-- [ ] T009 Matt plays it; tune speed, defaults, layout, preset recall.
+      (Matt, live, 2026-12-16). Seed, edge and the restart
+      on a `cells` change added the same day (patcher wiring only); all work (Matt, live, 2026-12-16)._
+- [x] T008 Bench at two sizes, one not square.
+      _In the T003 run: `test_view`, 256 x 256 and 640 x 360._
+- [x] T009 Matt plays it; tune speed, defaults, layout, preset recall.
+      _"Passes as is" (Matt, live, 2026-12-16): nothing changed._
 
 ## Phase 3: texture seed (story 5)
 
-- [ ] T010 Second input on `step` with its `vs_inState` flag; middle row, threshold 0.5 luma; unpatched
+- [x] T010 Second input on `step` with its `vs_inState` flag; middle row, threshold 0.5 luma; unpatched
       falls back to the single cell. Mirror and bench.
-- [ ] T011 Matt patches an image and a ramp.
+      _Built 2026-12-16; mirror 10/10 (Claude, offline); bench 9/9, `tests/logs/20261216-234008-bench.log` (textures
+      at least as wide as the row, 64 cells up; a magnified one is blended by the GPU and not modeled). Spark flips the sampled cells (spec D4)._
+- [x] T011 Matt patches an image and a ramp.
+      _Both work (Matt, live, 2026-12-16; also covers opening the helpfile)._
 
 ## Phase 4: close
 
-- [ ] T012 Reference doc, inventory rows, provenance row.
-- [ ] T013 Helpfile.
+- [x] T012 Reference doc, inventory rows, provenance row.
+- [x] T013 Helpfile.
+      _Written 2026-12-16; works (Matt, live)._
 - [ ] T014 `module-preflight`; idea note, gates and handoff.
+      _2026-12-16: `build/py.sh build/preflight.py f_rulerow`: 10 ok, 0 RED, 0 exempt, 3 owed (two live looks;
+      unlinked sources to confirm by eye). Idea note, gates and handoff updated. Live looks done (Matt). Open: the
+      fresh-context text review (preflight 2a), not run._

@@ -21,7 +21,7 @@
 				"box": {
 					"id": "obj-1",
 					"maxclass": "inlet",
-					"comment": "control",
+					"comment": "seed texture (Seed: Texture) / control",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -77,8 +77,10 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 5,
+					"numoutlets": 7,
 					"outlettype": [
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -88,10 +90,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						367.0,
+						511.0,
 						22.0
 					],
-					"text": "route rule speed cells reset spark"
+					"text": "route rule speed cells seed edge reset spark"
 				}
 			},
 			{
@@ -184,7 +186,7 @@
 				"box": {
 					"id": "obj-51",
 					"maxclass": "newobj",
-					"numinlets": 2,
+					"numinlets": 3,
 					"numoutlets": 2,
 					"outlettype": [
 						"jit_gl_texture",
@@ -245,13 +247,31 @@
 							},
 							{
 								"box": {
-									"code": "// f_rulerow step: the history of a one-row automaton, 512 x 512 float32 (.specify/f_rulerow/plan.md).\n// in1 = the `r draw` bang (not read), in2 = last frame's state (cold).\n//   R = the cell, 0 or 1; row 511 is newest; columns 0 .. cells - 1 used\n//   G = the last clock step applied\n//   B = the last spark count applied\n//   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)\n// Events are counts: the stage acts when a Param differs from what the state remembers, so one change is\n// one event however many frames see it. Neighbors wrap at `cells` or read 0 (edge_off).\n\n// a mod m for whole numbers, exact where the GPU's division is one bit off\nrr_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\n// bit k of the whole number v\nrr_bit(v, k) {\n    return rr_mod(floor(v / floor(pow(2, k) + 0.5)), 2);\n}\n\n// the random seed: a hash of column and reset count; every intermediate stays below 2^24\nrr_seed(x, num) {\n    h = rr_mod(x + rr_mod(num * 1367, 4093) + 1, 4093);\n    h = rr_mod(h * h + 1741, 4093);\n    h = rr_mod(h * h + rr_mod(x * 577 + 101, 4093), 4093);\n    h = rr_mod(h * h + 3217, 4093);\n    return h < 2046;\n}\n\nParam row_rule(30);\nParam cells(256);\nParam tick(0);        // whole rows so far, 0 .. 1048575, from the patcher's clock\nParam reset_num(1);   // 1 at load, so a fresh state seeds itself\nParam spark_num(0);\nParam seed_sel(0);    // 0 = one cell in the middle, 1 = random\nParam edge_off(0);    // 0 = wrap, 1 = cells beyond the edges are off\n\nrule_int = clamp(floor(row_rule + 0.5), 0, 255);\nn = clamp(floor(cells + 0.5), 1, 512);\nmid = floor(n / 2);\nclock_now = floor(tick + 0.5);\nreset_tag = floor(reset_num + 0.5) + 2;\nspark_now = floor(spark_num + 0.5);\n\nxi = floor(norm.x * 512);\nyi = floor(norm.y * 512);\n\nold_clock = nearest(in2, norm).y;\nold_spark = nearest(in2, norm).z;\nold_reset = nearest(in2, norm).w;\ncell_now = nearest(in2, norm).x;\n\nfresh = old_reset != reset_tag;\nmoved = clock_now != old_clock;\n\n// one row on: every row takes the row below it, and row 511 is computed from the old row 511\nlx = xi - 1;\nrx = xi + 1;\nlx_in = switch(lx < 0, n - 1, lx);\nrx_in = switch(rx >= n, 0, rx);\nnewest = 511.5 / 512;\nleft = nearest(in2, vec((lx_in + 0.5) / 512, newest)).x;\nright = nearest(in2, vec((rx_in + 0.5) / 512, newest)).x;\nleft = switch(edge_off > 0.5 && lx < 0, 0, left);\nright = switch(edge_off > 0.5 && rx >= n, 0, right);\nself_on = nearest(in2, vec((xi + 0.5) / 512, newest)).x;\nidx = 4 * (left > 0.5) + 2 * (self_on > 0.5) + (right > 0.5);\nborn = switch(xi < n, rr_bit(rule_int, idx), 0);\nabove = nearest(in2, vec((xi + 0.5) / 512, (yi + 1.5) / 512)).x;\nshifted = switch(yi > 510.5, born, above);\n\ncell_next = switch(moved, shifted, cell_now);\n// a spark flips the cell, so it also restarts a solid row, which no rule can break\ncell_next = switch(spark_now != old_spark && yi > 510.5 && xi == mid, 1 - cell_next, cell_next);\n\nseed_bit = switch(seed_sel > 0.5, rr_seed(xi, floor(reset_num + 0.5)), xi == mid);\nseed_cell = switch(yi > 510.5 && xi < n, seed_bit, 0);\ncell_next = switch(fresh, seed_cell, cell_next);\n\nout1 = vec(cell_next, clock_now, spark_now, reset_tag);\n",
+									"id": "gen-obj-11",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										138.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 3"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_rulerow step: the history of a one-row automaton, 512 x 512 float32 (.specify/f_rulerow/plan.md).\n// in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the seed texture (cold).\n//   R = the cell, 0 or 1; row 511 is newest; columns 0 .. cells - 1 used\n//   G = the last clock step applied\n//   B = the last spark count applied\n//   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)\n// Events are counts: the stage acts when a Param differs from what the state remembers, so one change is\n// one event however many frames see it. Neighbors wrap at `cells` or read 0 (edge_off).\n\n// a mod m for whole numbers, exact where the GPU's division is one bit off\nrr_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\n// bit k of the whole number v\nrr_bit(v, k) {\n    return rr_mod(floor(v / floor(pow(2, k) + 0.5)), 2);\n}\n\n// the random seed: a hash of column and reset count; every intermediate stays below 2^24\nrr_seed(x, num) {\n    h = rr_mod(x + rr_mod(num * 1367, 4093) + 1, 4093);\n    h = rr_mod(h * h + 1741, 4093);\n    h = rr_mod(h * h + rr_mod(x * 577 + 101, 4093), 4093);\n    h = rr_mod(h * h + 3217, 4093);\n    return h < 2046;\n}\n\nParam row_rule(30);\nParam cells(256);\nParam tick(0);        // whole rows so far, 0 .. 1048575, from the patcher's clock\nParam reset_num(1);   // 1 at load, so a fresh state seeds itself\nParam spark_num(0);\nParam seed_sel(0);    // 0 = one cell in the middle, 1 = random, 2 = the texture's middle row\nParam src_seed(0);    // set by vs_inState: 1 = a texture is patched\nParam edge_off(0);    // 0 = wrap, 1 = cells beyond the edges are off\n\nrule_int = clamp(floor(row_rule + 0.5), 0, 255);\nn = clamp(floor(cells + 0.5), 1, 512);\nmid = floor(n / 2);\nclock_now = floor(tick + 0.5);\nreset_tag = floor(reset_num + 0.5) + 2;\nspark_now = floor(spark_num + 0.5);\n\nxi = floor(norm.x * 512);\nyi = floor(norm.y * 512);\n\nold_clock = nearest(in2, norm).y;\nold_spark = nearest(in2, norm).z;\nold_reset = nearest(in2, norm).w;\ncell_now = nearest(in2, norm).x;\n\nfresh = old_reset != reset_tag;\nmoved = clock_now != old_clock;\n\n// one row on: every row takes the row below it, and row 511 is computed from the old row 511\nlx = xi - 1;\nrx = xi + 1;\nlx_in = switch(lx < 0, n - 1, lx);\nrx_in = switch(rx >= n, 0, rx);\nnewest = 511.5 / 512;\nleft = nearest(in2, vec((lx_in + 0.5) / 512, newest)).x;\nright = nearest(in2, vec((rx_in + 0.5) / 512, newest)).x;\nleft = switch(edge_off > 0.5 && lx < 0, 0, left);\nright = switch(edge_off > 0.5 && rx >= n, 0, right);\nself_on = nearest(in2, vec((xi + 0.5) / 512, newest)).x;\nidx = 4 * (left > 0.5) + 2 * (self_on > 0.5) + (right > 0.5);\nborn = switch(xi < n, rr_bit(rule_int, idx), 0);\nabove = nearest(in2, vec((xi + 0.5) / 512, (yi + 1.5) / 512)).x;\nshifted = switch(yi > 510.5, born, above);\n\ncell_next = switch(moved, shifted, cell_now);\n\n// the texture seed: cell i is on where the middle row of the texture, at the cell's center, is lighter than 0.5\n// luma. The small offsets keep a center that falls between two texels from rounding either way. With nothing\n// patched the choice falls back to the single cell (an unpatched inlet reads black: an empty row). A texture\n// narrower than the row is magnified, and there nearest() blends neighboring texels\nfrom_tex = seed_sel > 1.5 && src_seed > 0.5;\nseed_u = (xi + 0.5) / n + 0.00001;\ntex_r = nearest(in3, vec(seed_u, 0.50001)).x;\ntex_g = nearest(in3, vec(seed_u, 0.50001)).y;\ntex_b = nearest(in3, vec(seed_u, 0.50001)).z;\ntex_on = 0.299 * tex_r + 0.587 * tex_g + 0.114 * tex_b > 0.5;\n// a spark flips the cell, so it also restarts a solid row, which no rule can break\n// With the texture seed a spark flips the cells where the sampled row is light, instead of the middle one\nflip = switch(from_tex, tex_on && xi < n, xi == mid);\ncell_next = switch(spark_now != old_spark && yi > 510.5 && flip, 1 - cell_next, cell_next);\n\nrandom_on = rr_seed(xi, floor(reset_num + 0.5));\nseed_bit = switch(seed_sel > 0.5 && seed_sel < 1.5, random_on, xi == mid);\nseed_bit = switch(from_tex, tex_on, seed_bit);\nseed_cell = switch(yi > 510.5 && xi < n, seed_bit, 0);\ncell_next = switch(fresh, seed_cell, cell_next);\n\nout1 = vec(cell_next, clock_now, spark_now, reset_tag);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 2,
+									"numinlets": 3,
 									"numoutlets": 1,
 									"outlettype": [
 										""
@@ -301,6 +321,18 @@
 									],
 									"source": [
 										"gen-obj-10",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										2
+									],
+									"source": [
+										"gen-obj-11",
 										0
 									]
 								}
@@ -526,14 +558,14 @@
 						760.0,
 						260.0,
 						190.0,
-						145.0
+						140.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						145.0
+						140.0
 					],
 					"proportion": 0.5
 				}
@@ -712,6 +744,43 @@
 			},
 			{
 				"box": {
+					"id": "obj-17",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						30.0,
+						120.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-18",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						30.0,
+						150.0,
+						145.2,
+						22.0
+					],
+					"text": "prepend param src_seed"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-20a",
 					"maxclass": "newobj",
 					"numinlets": 0,
@@ -720,7 +789,7 @@
 						""
 					],
 					"patching_rect": [
-						30.0,
+						130.0,
 						120.0,
 						50.0,
 						22.0
@@ -1043,6 +1112,199 @@
 			{
 				"box": {
 					"id": "obj-29",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "What the history starts from, at the next reset: one cell in the middle, a random row, or the middle row of a patched texture (light is on)",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_rulerow_step::seed_sel",
+					"parameter_enable": 1,
+					"patching_rect": [
+						246.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						6.0,
+						112.0,
+						62.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Cell",
+								"Random",
+								"Texture"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "seed_sel",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "seed_sel",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "seed_sel"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-30",
+					"maxclass": "attrui",
+					"attr": "seed_sel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						242.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-31",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						251.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						10.0,
+						92.0,
+						50.0,
+						18.0
+					],
+					"text": "Seed",
+					"textjustification": 1,
+					"varname": "lbl_seed_sel"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-32",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "What lies beyond the side edges: the other side of the row, or off cells",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_rulerow_step::edge_off",
+					"parameter_enable": 1,
+					"patching_rect": [
+						318.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						72.0,
+						112.0,
+						46.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Wrap",
+								"Off"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "edge_off",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "edge_off",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "edge_off"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-33",
+					"maxclass": "attrui",
+					"attr": "edge_off",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						314.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-34",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						323.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						68.0,
+						92.0,
+						50.0,
+						18.0
+					],
+					"text": "Edge",
+					"textjustification": 1,
+					"varname": "lbl_edge_off"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-35",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1070,7 +1332,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-36",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1351,10 +1613,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						55.0,
-						110.0,
-						28.0,
-						28.0
+						127.0,
+						108.0,
+						24.0,
+						24.0
 					],
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1378,9 +1640,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						44.0,
+						122.0,
 						92.0,
-						50.0,
+						34.0,
 						18.0
 					],
 					"fontname": "Ableton Sans Light",
@@ -1458,10 +1720,10 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
-						110.0,
-						28.0,
-						28.0
+						158.0,
+						108.0,
+						24.0,
+						24.0
 					],
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1485,9 +1747,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						96.0,
+						153.0,
 						92.0,
-						50.0,
+						34.0,
 						18.0
 					],
 					"fontname": "Ableton Sans Light",
@@ -1552,6 +1814,62 @@
 						22.0
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-40",
+					"maxclass": "newobj",
+					"text": "expr int($f1 + 0.5)",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"int"
+					],
+					"patching_rect": [
+						610.0,
+						642.0,
+						110.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-41",
+					"maxclass": "newobj",
+					"text": "change",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"int",
+						"int"
+					],
+					"patching_rect": [
+						610.0,
+						672.0,
+						50.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-42",
+					"maxclass": "newobj",
+					"text": "t b",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"patching_rect": [
+						610.0,
+						702.0,
+						30.0,
+						22.0
+					]
+				}
 			}
 		],
 		"lines": [
@@ -1574,7 +1892,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-17",
 						0
 					]
 				}
@@ -1582,11 +1900,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20a",
+						"obj-17",
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-51",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						1
+					],
+					"destination": [
+						"obj-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-18",
+						0
+					],
+					"destination": [
+						"obj-51",
 						0
 					]
 				}
@@ -1599,6 +1941,18 @@
 					],
 					"destination": [
 						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20a",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
@@ -1630,11 +1984,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-29",
+						"obj-35",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-36",
 						0
 					]
 				}
@@ -1642,7 +1996,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-30",
+						"obj-36",
 						0
 					],
 					"destination": [
@@ -1823,6 +2177,78 @@
 				"patchline": {
 					"source": [
 						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						3
+					],
+					"destination": [
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						0
+					],
+					"destination": [
+						"obj-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						4
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-33",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-33",
 						0
 					],
 					"destination": [
@@ -2063,7 +2489,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						3
+						5
 					],
 					"destination": [
 						"obj-raw-22",
@@ -2135,7 +2561,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						4
+						6
 					],
 					"destination": [
 						"obj-raw-32",
@@ -2202,6 +2628,54 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-26",
+						0
+					],
+					"destination": [
+						"obj-raw-40",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-40",
+						0
+					],
+					"destination": [
+						"obj-raw-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-41",
+						0
+					],
+					"destination": [
+						"obj-raw-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-42",
+						0
+					],
+					"destination": [
+						"obj-raw-22",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
@@ -2218,6 +2692,16 @@
 			"obj-26": [
 				"cells",
 				"cells",
+				0
+			],
+			"obj-29": [
+				"seed_sel",
+				"seed_sel",
+				0
+			],
+			"obj-32": [
+				"edge_off",
+				"edge_off",
 				0
 			],
 			"parameterbanks": {

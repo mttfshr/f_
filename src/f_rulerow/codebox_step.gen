@@ -1,5 +1,5 @@
 // f_rulerow step: the history of a one-row automaton, 512 x 512 float32 (.specify/f_rulerow/plan.md).
-// in1 = the `r draw` bang (not read), in2 = last frame's state (cold).
+// in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the seed texture (cold).
 //   R = the cell, 0 or 1; row 511 is newest; columns 0 .. cells - 1 used
 //   G = the last clock step applied
 //   B = the last spark count applied
@@ -33,7 +33,8 @@ Param cells(256);
 Param tick(0);        // whole rows so far, 0 .. 1048575, from the patcher's clock
 Param reset_num(1);   // 1 at load, so a fresh state seeds itself
 Param spark_num(0);
-Param seed_sel(0);    // 0 = one cell in the middle, 1 = random
+Param seed_sel(0);    // 0 = one cell in the middle, 1 = random, 2 = the texture's middle row
+Param src_seed(0);    // set by vs_inState: 1 = a texture is patched
 Param edge_off(0);    // 0 = wrap, 1 = cells beyond the edges are off
 
 rule_int = clamp(floor(row_rule + 0.5), 0, 255);
@@ -71,10 +72,25 @@ above = nearest(in2, vec((xi + 0.5) / 512, (yi + 1.5) / 512)).x;
 shifted = switch(yi > 510.5, born, above);
 
 cell_next = switch(moved, shifted, cell_now);
-// a spark flips the cell, so it also restarts a solid row, which no rule can break
-cell_next = switch(spark_now != old_spark && yi > 510.5 && xi == mid, 1 - cell_next, cell_next);
 
-seed_bit = switch(seed_sel > 0.5, rr_seed(xi, floor(reset_num + 0.5)), xi == mid);
+// the texture seed: cell i is on where the middle row of the texture, at the cell's center, is lighter than 0.5
+// luma. The small offsets keep a center that falls between two texels from rounding either way. With nothing
+// patched the choice falls back to the single cell (an unpatched inlet reads black: an empty row). A texture
+// narrower than the row is magnified, and there nearest() blends neighboring texels
+from_tex = seed_sel > 1.5 && src_seed > 0.5;
+seed_u = (xi + 0.5) / n + 0.00001;
+tex_r = nearest(in3, vec(seed_u, 0.50001)).x;
+tex_g = nearest(in3, vec(seed_u, 0.50001)).y;
+tex_b = nearest(in3, vec(seed_u, 0.50001)).z;
+tex_on = 0.299 * tex_r + 0.587 * tex_g + 0.114 * tex_b > 0.5;
+// a spark flips the cell, so it also restarts a solid row, which no rule can break
+// With the texture seed a spark flips the cells where the sampled row is light, instead of the middle one
+flip = switch(from_tex, tex_on && xi < n, xi == mid);
+cell_next = switch(spark_now != old_spark && yi > 510.5 && flip, 1 - cell_next, cell_next);
+
+random_on = rr_seed(xi, floor(reset_num + 0.5));
+seed_bit = switch(seed_sel > 0.5 && seed_sel < 1.5, random_on, xi == mid);
+seed_bit = switch(from_tex, tex_on, seed_bit);
 seed_cell = switch(yi > 510.5 && xi < n, seed_bit, 0);
 cell_next = switch(fresh, seed_cell, cell_next);
 

@@ -5,7 +5,7 @@ import gpu_sim as g
 
 F = np.float32
 S = 512
-STEP = dict(row_rule=30, cells=256, tick=0, reset_num=1, spark_num=0, seed_sel=0, edge_off=0)
+STEP = dict(row_rule=30, cells=256, tick=0, reset_num=1, spark_num=0, seed_sel=0, src_seed=0, edge_off=0)
 VIEW = dict(cells=256, width=256, height=256, bypass_gate=0)
 
 
@@ -43,7 +43,15 @@ def new_state():
     return np.zeros((S, S, 4), F)
 
 
-def step(state, **params):
+def texture_bits(tex, n):
+    """The cells the texture seed switches on: its middle row, luma above 0.5."""
+    u = (np.arange(S, dtype=F) + F(0.5)) / F(n) + F(0.00001)
+    t = g.nearest(tex, u, F(0.50001))
+    luma = F(0.299) * t[..., 0] + F(0.587) * t[..., 1] + F(0.114) * t[..., 2]
+    return ((luma > 0.5) & (np.arange(S) < n)).astype(F)
+
+
+def step(state, tex=None, **params):
     """One pass of the step stage: (512, 512, 4) in, the next state out."""
     p = {**STEP, **params}
     rule = min(max(int(p["row_rule"]), 0), 255)
@@ -56,12 +64,13 @@ def step(state, **params):
     shifted[:-1] = cell[1:]
     shifted[-1] = new_row(cell[-1], rule, n, p["edge_off"])
     nxt = np.where(state[..., 1] != tick, shifted, cell)
-    sparked = state[-1, mid, 2] != spark
-    if sparked:
-        nxt[-1, mid] = F(1) - nxt[-1, mid]
-
     x = np.arange(S)
-    bits = seed_bits(x, int(p["reset_num"])) if p["seed_sel"] else (x == mid).astype(F)
+    from_tex = int(p["seed_sel"]) == 2 and p["src_seed"] > 0.5
+    lit = texture_bits(tex, n) if from_tex else (x == mid).astype(F)
+    if state[-1, 0, 2] != spark:
+        nxt[-1] = np.where(lit > 0.5, F(1) - nxt[-1], nxt[-1])
+
+    bits = seed_bits(x, int(p["reset_num"])) if int(p["seed_sel"]) == 1 else lit
     seeded = np.zeros((S, S), F)
     seeded[-1] = np.where(x < n, bits, 0)
     nxt = np.where(state[..., 3] != tag, seeded, nxt)

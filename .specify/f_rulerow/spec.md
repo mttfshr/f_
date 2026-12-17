@@ -43,6 +43,8 @@ f_, from `module-inventory.md`:
 - **D3 (Matt, 2026-12-16)** Spark **flips** the middle cell of the newest row instead of switching it on.
   With wrap, a solid row (all off or all on) stays solid under every rule, so sweeping the rule dial leaves a
   black, white or striped screen (seen by Matt in Max); switching a cell on cannot restart a white row.
+- **D4 (Claude, 2026-12-16, following D3; Matt to confirm)** With the texture seed, spark flips the cells where
+  the sampled row is light (the spec had said OR them in, which cannot restart a solid white row).
 
 ## User stories
 
@@ -244,7 +246,8 @@ two states, audio input or output, and typed rules.
 ## Sources
 
 - Idea note: `ideas/f_ca.md`, "Rule-number automata". Took: idea.
-- Idea note: `ideas/bytebeat_video.md`, slow time and composition (Matt's point). Took: idea.
+- The bytebeat idea note (repo): slow time and composition (Matt's point). Took: idea. Took nothing from
+  its outside sources.
 - Rule-number (elementary) automata, Wolfram's numbering, and the looks of rules 30, 90 and 110: from
   model memory, not checked. Took: idea, formula (the neighborhood indexing).
 - `docs/max-reference/temporal_synthesis_architecture.md` and
