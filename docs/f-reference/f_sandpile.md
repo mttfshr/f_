@@ -37,6 +37,8 @@ A dark area of a rain map drops its grains nowhere, so the total falls; raise Ra
 
 Bypass is black on both; the grid keeps running underneath.
 
+The two pair well downstream: out0 as the picture, and out1, the events, driving a color, warp or blend module.
+
 ## Controls
 
 | Control | Message | What it does |
@@ -73,7 +75,8 @@ dark and avalanches paint it in.
 - With Rain at 0 the running avalanches finish and then nothing moves.
 - Rain roughens a level start: in an offline sim the straight lines were gone by about 6,000 generations.
 - With a mostly black rain map, mask or a small Spread, expect little or nothing where grains do not reach.
-- Cost grows with the grid; one cell per pixel at 1080p is over the library's 2 ms target.
+- Cost grows with the grid. At 1080p the upper bound is 2.2 ms with 256 cells, at the library's 2 ms target or a
+  little over, and 5.3 ms at one cell per pixel. These are bounds, not exact timings.
 - Trail near 1 is cut short where a faded cell starts over.
 
 ## References

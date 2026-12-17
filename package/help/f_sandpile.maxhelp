@@ -213,7 +213,7 @@
 						230.0,
 						80.0
 					],
-					"text": "out0 is the grain heights, out1 the topplings.\nBoth are ordinary textures: feed them to a color, warp or halftone module.",
+					"text": "out0 is the grain heights, out1 the topplings.\nout1 is the events: let it drive a color,\nwarp or blend module while out0 is the picture.",
 					"fontsize": 12.0,
 					"bubble": 1
 				}

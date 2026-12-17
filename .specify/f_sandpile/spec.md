@@ -97,7 +97,7 @@ All grains drop at the center of an empty grid, growing the symmetric fractal fi
 
 Matt, after trying the built module: "it feels incomplete", with textures driving things and control over
 the automaton's behavior wanted; then "spec all three", and the area "confine[d] and mask[ed]" by a
-texture. **Status: Q12 to Q16 accepted by Matt 2026-12-17; Q17 (lumps) chosen by Matt the same day; planned, nothing built.** Stories 1 to 4 stand.
+texture. **Status: Q12 to Q16 accepted by Matt 2026-12-17; Q17 (lumps) chosen by Matt the same day; built the same day.** Stories 1 to 4 stand.
 
 Offline mock-ups (throwaway NumPy, 256 x 144, not in the repo, not seen in Max): weighting the rain with an
 image left no visible trace of it; a per-cell threshold image showed clearly in the heights; a one-way
@@ -207,7 +207,8 @@ A control makes some grains vanish as they move.
 
 ### Non-functional
 
-- Within Constitution Constraint 7's typical cost, 2 ms at 1080p, at the highest speed (not measured).
+- Within Constitution Constraint 7's typical cost, 2 ms at 1080p, at the highest speed (benched: upper bound 2.2 ms at 256 cells, 5.3 ms at one
+  cell per pixel).
 
 ## Success criteria
 
