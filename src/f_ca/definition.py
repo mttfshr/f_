@@ -1,0 +1,228 @@
+"""
+f_ca -- definition.py   (spec, plan, tasks: .specify/f_ca/)
+
+A generator that runs a grid cellular automaton: cells on a square grid are updated from their neighbors once per
+generation. Outlet 0 is the cells, outlet 1 a trail that fades where cells have been.
+
+Stage chain (the f_rulerow hold and step loop with one more stage), state at a fixed 512x512 float32:
+    hold -> step -> half -> view        half -> hold (feedback)
+  hold  keeps last frame's state (identity)
+  step  one generation when the clock's count changes; a reset count seeds the grid
+  half  Ising's second checkerboard color; for every other rule, a copy
+  view  square cells at the render size, out1 cells, out2 trail; bypass blacks this stage only
+
+`r draw` bangs step, half and view; the state arrives on cold inlets, so the loop advances once per frame. The
+inlet's texture reaches step and half (their in3), through vs_inState, which sets src_seed: with Seed on Texture a
+reset reads it (light is on). It is never drawn.
+
+Clock (as f_rulerow): [vs_newTime] runs at speed / 1048576 cycles per second; its 0..1 phase times 1048576 is the
+whole generation count `tick`. One generation per change, so at most one per frame.
+
+Reset (the button, or the message `reset`) adds one to a count, reset_num. A change of the cells number (whole
+cells) also adds one, so the grid restarts at the new size. A change between rule families (Life, Ising) adds one
+too; the Life-family rules keep the grid.
+
+Rule: the menu lists the five Life-family rules (phase 1). Ising is built in the codeboxes (rule 5) and joins the
+menu in phase 2, with the labels that follow the rule; until then `a` is the birth noise and `b` is a message
+with no dial that does nothing in the Life family.
+
+Sources: ideas/f_ca.md, through .specify/f_ca/spec.md, where the comparison with the webgpgpu lessons is recorded
+(idea only; no code or constants). Life and its family rules and checkerboard Ising are standard, from model
+memory, not checked.
+"""
+
+_STATE = "@adapt 0 @dim 512 512 @type float32"
+_GRID = ["step", "half"]
+
+patcher = {
+    "name":        "f_ca",
+    "prefix":      "ca",
+    "title":       "Cell Grid",
+    "archetype":   "source",
+
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["step", "half", "primary"],
+        "size_stages":  ["primary"],
+    },
+    "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> view (the primary)
+    "draw_triggers": ["step", "half", "view"],
+
+    "inlet_comment": "seed texture (Seed: Texture) / control",
+    "inlet_fanout": {"texture": [["step", 2], ["half", 2]], "state": _GRID, "state_param": "src_seed"},
+
+    "presentation_width":  190,
+    "presentation_height": 188,
+
+    "params": [
+        {"name": "rule_sel", "type": "menu", "route_name": "rule",
+         "options": ["Life", "HighLife", "Day & Night", "Seeds", "Maze"], "default": 0,
+         "label": "Rule", "pix_target": "step",
+         "hint": "Which neighbor counts give birth to a cell and which keep it on. The grid is kept when this changes"},
+        {"name": "knob_a", "type": "float", "route_name": "a", "min": 0, "max": 1, "default": 0, "label": "Noise",
+         "pix_target": _GRID,
+         "hint": "Chance that an off cell turns on by itself each generation: the way back from a settled grid"},
+        {"name": "speed", "type": "float", "min": 0, "max": 60, "default": 30, "label": "Speed", "pix_wire": False,
+         "hint": "Generations per second, at most one per frame. 0 holds"},
+        {"name": "cells", "type": "float", "min": 1, "max": 512, "default": 256, "label": "Cells",
+         "pix_target": ["step", "half", "view"], "hint": "Square cells across the width. A change restarts the grid"},
+        {"name": "trail_keep", "type": "float", "widget": "numbox", "route_name": "trail", "min": 0, "max": 1, "default": 0.9,
+         "label": "Trail", "pix_target": _GRID,
+         "hint": "How much of the trail (outlet 1) is left after each generation. 1 never fades"},
+        {"name": "density", "type": "float", "widget": "numbox", "min": 0, "max": 1, "default": 0.35, "label": "Density",
+         "pix_target": "step", "hint": "Share of cells on in a random start, at the next reset"},
+        {"name": "seed_sel", "type": "menu", "route_name": "seed", "options": ["Random", "Texture"], "default": 0,
+         "label": "Seed", "pix_target": "step",
+         "hint": "What a reset starts from: random cells, or the light cells of a patched texture"},
+        {"name": "edge_off", "type": "menu", "route_name": "edge", "options": ["Wrap", "Off"], "default": 0,
+         "label": "Edge", "pix_target": _GRID,
+         "hint": "What lies beyond the edges: the other side of the grid, or off cells"},
+        {"name": "reset", "type": "raw_ui"},
+        # Ising's field: the message `b` only, no panel slot until phase 2
+        {"name": "knob_b", "type": "float", "route_name": "b", "min": 0, "max": 1, "default": 0.5, "ui": False,
+         "pix_target": _GRID},
+        {"name": "bypass", "type": "bypass"},
+
+        {"name": "tick",        "type": "internal"},
+        {"name": "src_seed",    "type": "internal"},
+        {"name": "reset_num",   "type": "internal", "pix_target": _GRID},
+        {"name": "bypass_gate", "type": "internal"},
+        {"name": "width",       "type": "internal"},
+        {"name": "height",      "type": "internal"},
+    ],
+
+    "outlets": [{"comment": "cells"}, {"comment": "trail"}],
+
+    "pix_chain": [
+        {"id": "hold", "name": "#0_ca_hold", "gen": "pass",              "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _STATE, "primary": False},
+        {"id": "step", "name": "#0_ca_step", "gen": "codebox_step.gen",  "n_inlets": 3, "n_outlets": 1,
+         "pix_attrs": _STATE, "primary": False},
+        {"id": "half", "name": "#0_ca_half", "gen": "codebox_half.gen",  "n_inlets": 3, "n_outlets": 1,
+         "pix_attrs": _STATE, "primary": False},
+        {"id": "view", "name": "#0_ca_view", "gen": "codebox_view.gen",  "n_inlets": 2, "n_outlets": 2,
+         "pix_attrs": "@adapt 0 @dim 256 256 @type char", "primary": True},
+    ],
+    "pix_wires": [
+        ["hold", 0, "step", 1],     # previous state (cold)
+        ["step", 0, "half", 1],     # step -> half (cold)
+        ["half", 0, "hold", 0],     # feedback edge
+        ["half", 0, "view", 1],     # state -> view (cold)
+    ],
+}
+
+
+# ---- raw boxes: the clock, reset and the rule family ------------------------------------------------------------------
+# A widget's id is obj-(20 + 3n), n = its place among the panel params; support pix are obj-50+ in chain order.
+_UI = [p["name"] for p in patcher["params"] if p["type"] in ("float", "int", "menu") and p.get("ui", True)]
+_CHAIN = [s["id"] for s in patcher["pix_chain"] if not s["primary"]]
+_PIX = {n: f"obj-{50 + i}" for i, n in enumerate(_CHAIN)}
+
+
+def _widget(name):
+    return f"obj-{20 + 3 * _UI.index(name)}"
+
+
+def _obj(i, text, nin, nout, rect, otypes=None):
+    return {"box": {"id": f"obj-raw-{i}", "maxclass": "newobj", "text": text, "numinlets": nin,
+                    "numoutlets": nout, "outlettype": otypes or [""] * nout, "patching_rect": rect}}
+
+
+def _line(src, so, dst, di):
+    ref = lambda o: o if isinstance(o, str) else f"obj-raw-{o}"
+    return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
+
+
+patcher["raw_boxes"] = [
+    _obj(2, "loadbang", 0, 1, [500.0, 360.0, 60.0, 22.0], ["bang"]),
+    _obj(3, "1", 2, 1, [500.0, 400.0, 30.0, 22.0]),
+    _obj(4, "/ 1048576.", 2, 1, [590.0, 400.0, 70.0, 22.0], ["float"]),
+    _obj(5, "vs_newTime", 3, 1, [500.0, 440.0, 80.0, 22.0]),
+    _obj(6, "zl slice 1", 2, 2, [500.0, 480.0, 70.0, 22.0]),
+    _obj(7, "expr int($f1 * 1048576)", 1, 1, [500.0, 520.0, 150.0, 22.0], ["int"]),
+    _obj(8, "prepend param tick", 1, 1, [500.0, 560.0, 150.0, 22.0]),
+]
+
+patcher["raw_lines"] = [
+    _line(2, 0, 3, 0),
+    _line(3, 0, 5, 0),                     # shape
+    _line(3, 0, 5, 1),                     # freq
+    _line(_widget("speed"), 0, 4, 0),
+    _line(4, 0, 5, 2),
+    _line(5, 0, 6, 0),
+    _line(6, 1, 7, 0),                     # the list after the word `time`
+    _line(7, 0, 8, 0),
+    _line(8, 0, _PIX["step"], 0),
+    _line(8, 0, _PIX["half"], 0),
+]
+
+
+# reset: the button (or the route's message) bangs a counter, whose next value goes to the two grid stages.
+# [i] sends its stored value, so it starts one past the codebox default (reset_num 1): the first press must
+# already be a change.
+_ROUTE = "obj-4"
+_RESET_OUTLET = 9      # route: rule a speed cells trail density seed edge b reset
+_HINT = "Clear the grid and its trail and start again from the seed"
+
+patcher["raw_boxes"] += [
+    {"box": {"id": "obj-raw-20", "maxclass": "button", "patching_rect": [700.0, 320.0, 24.0, 24.0],
+             "presentation": 1, "presentation_rect": [143.0, 160.0, 24.0, 24.0], "numinlets": 1, "numoutlets": 1,
+             "outlettype": ["bang"], "varname": "reset_button", "hint": _HINT, "annotation": _HINT}},
+    {"box": {"id": "obj-raw-21", "maxclass": "comment", "patching_rect": [730.0, 320.0, 50.0, 18.0],
+             "presentation": 1, "presentation_rect": [138.0, 144.0, 34.0, 18.0], "fontname": "Ableton Sans Light",
+             "fontsize": 9.5, "numinlets": 1, "numoutlets": 0, "text": "Reset", "textjustification": 1,
+             "varname": "lbl_reset"}},
+    _obj(22, "i 2", 2, 1, [700.0, 380.0, 30.0, 22.0], ["int"]),
+    _obj(23, "+ 1", 2, 1, [740.0, 410.0, 30.0, 22.0], ["int"]),
+    _obj(24, "prepend param reset_num", 1, 1, [700.0, 440.0, 150.0, 22.0]),
+]
+patcher["raw_lines"] += [
+    _line(_ROUTE, _RESET_OUTLET, 22, 0),
+    _line(20, 0, 22, 0),
+    _line(22, 0, 23, 0),
+    _line(23, 0, 22, 1),                   # keep the next value
+    _line(22, 0, 24, 0),
+    _line(24, 0, _PIX["step"], 0),
+    _line(24, 0, _PIX["half"], 0),
+]
+
+
+# a new cell count restarts the grid; so does a change of rule family (0..4 Life, 5 Ising)
+patcher["raw_boxes"] += [
+    _obj(40, "expr int($f1 + 0.5)", 1, 1, [1060.0, 320.0, 110.0, 22.0], ["int"]),
+    _obj(41, "change", 1, 3, [1060.0, 350.0, 50.0, 22.0], ["", "int", "int"]),
+    _obj(42, "t b", 1, 1, [1060.0, 380.0, 30.0, 22.0], ["bang"]),
+    _obj(43, "expr $i1 >= 5", 1, 1, [1200.0, 320.0, 90.0, 22.0], ["int"]),
+    _obj(44, "change", 1, 3, [1200.0, 350.0, 50.0, 22.0], ["", "int", "int"]),
+    _obj(45, "t b", 1, 1, [1200.0, 380.0, 30.0, 22.0], ["bang"]),
+]
+patcher["raw_lines"] += [
+    _line(_widget("cells"), 0, 40, 0),
+    _line(40, 0, 41, 0),
+    _line(41, 0, 42, 0),
+    _line(42, 0, 22, 0),                   # the reset counter
+    _line(_widget("rule_sel"), 0, 43, 0),
+    _line(43, 0, 44, 0),
+    _line(44, 0, 45, 0),
+    _line(45, 0, 22, 0),
+]
+
+
+def _at(x, y, w, h):
+    return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
+
+
+# the rule menu on top; three primary dials; three secondary numboxes; the two other menus and the reset button
+# BEGIN overrides (build/capture.py rewrites only this block)
+patcher["overrides"] = {
+    "rule_sel.label": _at(10, 24, 34, 18), "rule_sel.ctl": _at(48, 25, 118, 15),
+    "knob_a.label": _at(10, 44, 50, 18), "knob_a.ctl": _at(21, 62, 27, 43),
+    "speed.label": _at(70, 44, 50, 18), "speed.ctl": _at(81, 62, 27, 43),
+    "cells.label": _at(130, 44, 50, 18), "cells.ctl": _at(141, 62, 27, 43),
+    "trail_keep.label": _at(10, 108, 50, 18), "trail_keep.ctl": _at(12, 126, 46, 15),
+    "density.label": _at(70, 108, 50, 18), "density.ctl": _at(72, 126, 46, 15),
+    "seed_sel.label": _at(10, 144, 50, 18), "seed_sel.ctl": _at(6, 164, 62, 15),
+    "edge_off.label": _at(68, 144, 50, 18), "edge_off.ctl": _at(72, 164, 46, 15),
+}
+# END overrides

@@ -50,6 +50,7 @@ CATEGORIES = [
     # PDE is gone: its solvers sit in Patterns (emergent) or ∇ Fields (fluid, lbm, ch).  Tensor Fields and Tensor Effects are one Tensor family.
     ("Patterns", [
         ("Bitfield", "bitfield", N),
+        ("Cell Grid", "ca", N),
         ("Chladni", "chladni", V),
         ("Complex Ginzburg-Landau", "cgl", V),
         ("Gray-Scott", "gs", V),

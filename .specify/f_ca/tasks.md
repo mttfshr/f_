@@ -25,10 +25,17 @@ with `tests/bench/bench.maxpat`.
 
 ## Phase 1: module, Life (stories 1, 2)
 
-- [ ] T006 `definition.py`: chain, clock, two outlets, reset, seed, edge, density, trail, speed,
+- [x] T006 `definition.py`: chain, clock, two outlets, reset, seed, edge, density, trail, speed,
       cells; bypass on `view`; build. Panel by the `vsynth-bpatcher` widget rules.
-- [ ] T007 Menu entry (Patterns), README Patches row, Demos stub `demo_ca`, launcher,
+- [x] T007 Menu entry (Patterns), README Patches row, Demos stub `demo_ca`, launcher,
       `BYPASS_EXPECT`; contract and drift tests.
+      _T006, T007 (Claude, offline, 2026-12-17): `src/f_ca/definition.py`, built; `drift.py f_ca` reproduces;
+      contract, drift, layout, launch and menu tests pass (`tests/logs/20261217-090607-offline.log`); `tests/build`
+      and `test_ca.py` passed before the last rebuild (`tests/logs/20261217-090531-offline.log`). Widgets: Noise,
+      Speed, Cells are dials, Trail and Density numboxes, Rule, Seed, Edge menus, one Reset button. `b` (Field) is
+      a message with no dial until T008 / T009; the rule menu lists the five Life rules (Ising joins at T009).
+      `preflight.py f_ca`: 6 ok, 3 RED (no reference doc, helpfile or provenance row: T013, T014), 2 owed (source
+      carryover, live look). Not opened in Max; panel layout not seen; module bypass row not benched._
 
 **Checkpoint**: Life runs in Max with its trail; Matt plays it.
 

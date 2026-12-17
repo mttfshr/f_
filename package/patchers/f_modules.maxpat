@@ -235,6 +235,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Bitfield",
+                                "Cell Grid",
                                 "Chladni \u2207",
                                 "Complex Ginzburg-Landau \u2207",
                                 "Gray-Scott \u2207",
@@ -254,7 +255,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 13,
+                            "parameter_mmax": 14,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -286,6 +287,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "bitfield",
+                                "ca",
                                 "chladni",
                                 "cgl",
                                 "gs",
@@ -305,7 +307,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 13,
+                            "parameter_mmax": 14,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
