@@ -4,7 +4,7 @@ f_ca -- definition.py   (spec, plan, tasks: .specify/f_ca/)
 A generator that runs a grid cellular automaton: cells on a square grid are updated from their neighbors once per
 generation. Outlet 0 is the cells, outlet 1 a trail that fades where cells have been.
 
-Stage chain (the f_rulerow hold and step loop with one more stage), state at a fixed 512x512 float32:
+Stage chain (the f_rulerow hold and step loop with one more stage), float32 state at one texel per cell:
     hold -> step -> half -> view        half -> hold (feedback)
   hold  keeps last frame's state (identity)
   step  one generation when the clock's count changes; a reset count seeds the grid
@@ -32,7 +32,7 @@ Sources: ideas/f_ca.md, through .specify/f_ca/spec.md, where the comparison with
 memory, not checked.
 """
 
-_STATE = "@adapt 0 @dim 512 512 @type float32"
+_STATE = "@adapt 0 @dim 256 256 @type float32"    # resized to the grid by the raw boxes below
 _GRID = ["step", "half"]
 
 patcher = {
@@ -68,8 +68,9 @@ patcher = {
          "pix_target": _GRID, "hint": "Ising: field, pushing cells off (below 0.5) or on. Forest: lightning, 0 is none. Unused by Life"},
         {"name": "speed", "type": "float", "min": 0, "max": 60, "default": 30, "label": "Speed", "pix_wire": False,
          "hint": "Generations per second, at most one per frame. 0 holds"},
-        {"name": "cells", "type": "float", "min": 1, "max": 512, "default": 256, "label": "Cells",
-         "pix_target": ["step", "half", "view"], "hint": "Square cells across the width. A change restarts the grid"},
+        {"name": "cells", "type": "float", "min": 1, "max": 3840, "default": 256, "exponent": 3.0,
+         "label": "Cells",
+         "pix_target": ["step", "half", "view"], "hint": "Square cells across the width, up to one per render pixel. A change restarts the grid"},
         {"name": "trail_keep", "type": "float", "widget": "numbox", "route_name": "trail", "min": 0, "max": 1, "default": 0.9,
          "label": "Trail", "pix_target": _GRID,
          "hint": "How much of the trail (outlet 1) is left after each generation. 1 never fades"},
@@ -167,10 +168,10 @@ _HINT = "Clear the grid and its trail and start again from the seed"
 
 patcher["raw_boxes"] += [
     {"box": {"id": "obj-raw-20", "maxclass": "button", "patching_rect": [700.0, 320.0, 24.0, 24.0],
-             "presentation": 1, "presentation_rect": [143.0, 160.0, 24.0, 24.0], "numinlets": 1, "numoutlets": 1,
+             "presentation": 1, "presentation_rect": [143.0, 60.0, 24.0, 24.0], "numinlets": 1, "numoutlets": 1,
              "outlettype": ["bang"], "varname": "reset_button", "hint": _HINT, "annotation": _HINT}},
     {"box": {"id": "obj-raw-21", "maxclass": "comment", "patching_rect": [730.0, 320.0, 50.0, 18.0],
-             "presentation": 1, "presentation_rect": [138.0, 144.0, 34.0, 18.0], "fontname": "Ableton Sans Light",
+             "presentation": 1, "presentation_rect": [138.0, 44.0, 34.0, 18.0], "fontname": "Ableton Sans Light",
              "fontsize": 9.5, "numinlets": 1, "numoutlets": 0, "text": "Reset", "textjustification": 1,
              "varname": "lbl_reset"}},
     _obj(22, "i 2", 2, 1, [700.0, 380.0, 30.0, 22.0], ["int"]),
@@ -252,21 +253,51 @@ patcher["raw_lines"] += [
 ]
 
 
+# the state textures are sized to the grid: `cells` across (no more than the render width) by enough rows to cover
+# the render, the same numbers the codeboxes compute from cells, width and height
+_N = "min(max($i1\\, 1)\\, $i2)"
+patcher["raw_boxes"] += [
+    _obj(60, "r dim", 0, 1, [1760.0, 320.0, 40.0, 22.0]),
+    _obj(61, "route dim", 2, 2, [1760.0, 350.0, 60.0, 22.0]),
+    _obj(62, "unpack 0 0", 1, 2, [1760.0, 380.0, 70.0, 22.0], ["int", "int"]),
+    _obj(63, "pak 256 256 256", 3, 1, [1760.0, 410.0, 100.0, 22.0]),
+    _obj(64, f"expr {_N}", 2, 1, [1760.0, 450.0, 170.0, 22.0], ["int"]),
+    _obj(65, f"expr ({_N} * $i3 + $i2 - 1) / $i2", 3, 1, [1940.0, 450.0, 260.0, 22.0], ["int"]),
+    _obj(66, "pak 256 256", 2, 1, [1760.0, 490.0, 70.0, 22.0]),
+    _obj(67, "prepend dim", 1, 1, [1760.0, 520.0, 80.0, 22.0]),
+]
+patcher["raw_lines"] += [
+    _line(60, 0, 61, 0),
+    _line(61, 0, 62, 0),
+    _line(62, 0, 63, 1),
+    _line(62, 1, 63, 2),
+    _line(40, 0, 63, 0),                   # the whole cell count, from the cells dial
+    _line(63, 0, 64, 0),
+    _line(63, 0, 65, 0),
+    _line(64, 0, 66, 0),
+    _line(65, 0, 66, 1),
+    _line(66, 0, 67, 0),
+    _line(67, 0, _PIX["hold"], 0),
+    _line(67, 0, _PIX["step"], 0),
+    _line(67, 0, _PIX["half"], 0),
+]
+
+
 def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# the rule menu on top; four primary dials (a and b shared by the rules); two numboxes; two menus and reset
+# the rule menu on top; the two other menus and reset; four primary dials (a and b shared by the rules); two numboxes
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
     "rule_sel.label": _at(10, 24, 34, 18), "rule_sel.ctl": _at(48, 25, 118, 15),
-    "knob_a.label": _at(10, 44, 50, 18), "knob_a.ctl": _at(21, 62, 27, 43),
-    "knob_b.label": _at(70, 44, 50, 18), "knob_b.ctl": _at(81, 62, 27, 43),
-    "speed.label": _at(130, 44, 50, 18), "speed.ctl": _at(141, 62, 27, 43),
-    "cells.label": _at(190, 44, 50, 18), "cells.ctl": _at(201, 62, 27, 43),
-    "trail_keep.label": _at(10, 108, 50, 18), "trail_keep.ctl": _at(12, 126, 46, 15),
-    "density.label": _at(70, 108, 50, 18), "density.ctl": _at(72, 126, 46, 15),
-    "seed_sel.label": _at(10, 144, 50, 18), "seed_sel.ctl": _at(6, 164, 62, 15),
-    "edge_off.label": _at(68, 144, 50, 18), "edge_off.ctl": _at(72, 164, 46, 15),
+    "seed_sel.label": _at(10, 44, 50, 18), "seed_sel.ctl": _at(6, 64, 62, 15),
+    "edge_off.label": _at(68, 44, 50, 18), "edge_off.ctl": _at(72, 64, 46, 15),
+    "knob_a.label": _at(10, 86, 50, 18), "knob_a.ctl": _at(21, 104, 27, 43),
+    "knob_b.label": _at(70, 86, 50, 18), "knob_b.ctl": _at(81, 104, 27, 43),
+    "speed.label": _at(130, 86, 50, 18), "speed.ctl": _at(141, 104, 27, 43),
+    "cells.label": _at(190, 86, 50, 18), "cells.ctl": _at(201, 104, 27, 43),
+    "trail_keep.label": _at(10, 150, 50, 18), "trail_keep.ctl": _at(12, 168, 46, 15),
+    "density.label": _at(70, 150, 50, 18), "density.ctl": _at(72, 168, 46, 15),
 }
 # END overrides

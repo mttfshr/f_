@@ -99,7 +99,7 @@
 						270.0,
 						222.0
 					],
-					"text": "External Control Messages\n\nrule [0 – 6]\na [0 – 1]\nb [0 – 1]\nspeed [0 – 60]\ncells [1 – 512]\ntrail [0 – 1]\ndensity [0 – 1]\nseed [0 / 1]\nedge [0 / 1]\nreset",
+					"text": "External Control Messages\n\nrule [0 – 6]\na [0 – 1]\nb [0 – 1]\nspeed [0 – 60]\ncells [1 – 3840]\ntrail [0 – 1]\ndensity [0 – 1]\nseed [0 / 1]\nedge [0 / 1]\nreset",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

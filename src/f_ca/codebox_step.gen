@@ -1,10 +1,10 @@
-// f_ca step: the grid, 512 x 512 float32, one generation per clock change (.specify/f_ca/plan.md).
+// f_ca step: the grid, float32, one texel per cell, one generation per clock change (.specify/f_ca/plan.md).
 // in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the texture (cold).
 //   R = the cell, 0 or 1. Forest fire: 0 empty, 0.5 tree, 1 burning
 //   G = the trail: 1 where a cell is on (forest: burning), then kept by `trail_keep` per generation
 //   B = 2 x the last clock step applied, plus 1 while the half stage owes its color (Ising)
 //   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)
-// The grid is `cells` across and enough rows to cover the render, in the state's top left corner.
+// The grid is `cells` across and enough rows to cover the render; the patcher sizes the state to it.
 // rule_sel: 0 Life, 1 HighLife, 2 Day and Night, 3 Seeds, 4 Maze, 5 Ising, 6 Forest fire.
 // a mod m for whole numbers, exact where the GPU's division is one bit off
 ca_mod(a, m) {
@@ -47,7 +47,7 @@ ca_at(cx, cy, n, rows, off, outside) {
     out_y = cy < 0 || cy >= rows;
     wx = switch(cx < 0, n - 1, switch(cx >= n, 0, cx));
     wy = switch(cy < 0, rows - 1, switch(cy >= rows, 0, cy));
-    v = nearest(in2, vec((wx + 0.5) / 512, (wy + 0.5) / 512)).x;
+    v = nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).x;
     return switch(off > 0.5 && (out_x || out_y), outside, v);
 }
 
@@ -78,8 +78,8 @@ Param height(256);
 
 w = floor(width + 0.5);
 h = floor(height + 0.5);
-n = clamp(floor(cells + 0.5), 1, min(w, 512));
-rows = clamp(floor((n * h + w - 1) / w), 1, 512);
+n = clamp(floor(cells + 0.5), 1, w);
+rows = clamp(floor((n * h + w - 1) / w), 1, h);
 rule_int = floor(rule_sel + 0.5);
 ising = rule_int == 5;
 forest = rule_int == 6;
@@ -87,10 +87,8 @@ clock_now = floor(tick + 0.5);
 num = floor(reset_num + 0.5);
 reset_tag = num + 2;
 
-xi = floor(norm.x * 512);
-yi = floor(norm.y * 512);
-inside = xi < n && yi < rows;
-
+xi = floor(norm.x * n);    // one texel per cell: the patcher sizes this texture n x rows
+yi = floor(norm.y * rows);
 cell_now = nearest(in2, norm).x;
 trail_now = nearest(in2, norm).y;
 old_clock = floor(nearest(in2, norm).z / 2);
@@ -153,8 +151,6 @@ seed_bit = switch(from_tex, luma > 0.5, r_seed < density);
 cell_next = switch(fresh, switch(forest, seed_bit * 0.5, seed_bit), cell_next);    // forest: the seed is trees
 trail_next = switch(fresh, switch(forest, 0, seed_bit), trail_next);
 
-cell_next = switch(inside, cell_next, 0);
-trail_next = switch(inside, trail_next, 0);
 owed = ising && moved && !fresh;
 
 out1 = vec(cell_next, trail_next, 2 * clock_now + owed, reset_tag);

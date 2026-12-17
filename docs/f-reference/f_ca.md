@@ -1,6 +1,6 @@
 # f_ca
 
-**Type:** Generator with memory (two outlets): a grid of cells at a fixed 512 x 512 state, one optional texture
+**Type:** Generator with memory (two outlets): a grid of cells with one float32 texel each, one optional texture
 **Status:** Built 2026-12-17. Life, Ising and forest fire each seen working by Matt, live, 2026-12-17 (controls not
 itemized). Codebox bench 10/10, at most about 1.3 ms at 1080p (`tests/logs/20261217-091843-bench.log`). Module
 contract bench not run. Panel name: Cell Grid.
@@ -35,7 +35,7 @@ Bypass is black on both; the grid keeps running underneath.
 | Noise / Temp / Grow | `a 0-1` | First shared dial; the label follows the rule (below) |
 | (hidden) / Field / Lightning | `b 0-1` | Second shared dial |
 | Speed | `speed 0-60` | Generations per second, at most one per frame; 0 holds |
-| Cells | `cells 1-512` | Square cells across the width; a change restarts the grid |
+| Cells | `cells 1-3840` | Square cells across the width, up to one per render pixel; a change restarts the grid |
 | Trail | `trail 0-1` | Share of the trail kept each generation: 1 never fades, 0 leaves none |
 | Density | `density 0-1` | Share of cells on (forest: trees) in a random start, at the next reset |
 | Seed | `seed 0/1` | Random or Texture; takes effect at the next reset |
@@ -67,8 +67,9 @@ whatever Seed says, so light areas settle on and dark areas off. With nothing pa
 ## Limits and dead screens
 
 - At most one generation per frame.
-- The grid is `cells` across and enough rows to cover the render, up to 512 x 512. Cells is capped at the render
-  width.
+- The grid is `cells` across and enough rows to cover the render. Cells is capped at the render width. Cost grows
+  with the grid; fine grids at 1080p are over the library's 2 ms budget (not yet measured).
+- A change of the render's aspect changes the row count and stretches the running grid to it.
 - Life can die out or freeze: Reset, or raise Noise.
 - Forest fire with Lightning 0 fills with trees and stays. Grow never reaches 0, so a burned forest returns.
 - Neighbor counts use one cell of distance; no typed birth / survive rules.

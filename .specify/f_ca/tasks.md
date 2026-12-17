@@ -81,3 +81,11 @@ _Passed: Matt, live, 2026-12-17: "Life works" (not itemized: rules, trail, reset
       density), three menus, as the widget rules say; `b` has no name in the Life rules and no dial has a glyph._
 
 T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it is done with T003.
+
+## Phase 5: grid up to the render size (Matt, 2026-12-17)
+
+- [ ] T016 State textures sized to the grid (one texel per cell), Cells up to 3840 (capped at the render width),
+      bench and cost at 1080p.
+      _Built offline (Claude, 2026-12-17; `test_ca.py` 13/13 and offline tests, `tests/logs/20261217-092707-offline.log`).
+      Bench owed. Cost of a full grid is not measured; inferred 4 to 5 ms. Matt chose to raise the limit with that
+      estimate in front of them. Also in this change: Seed, Edge and Reset moved above the dials (Matt)._

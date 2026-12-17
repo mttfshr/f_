@@ -15,7 +15,7 @@ F = np.float32
 
 def grid(cells, n=64, rows=64):
     """A running state holding `cells` [(x, y), ...], reset count applied, clock 0."""
-    s = new_state()
+    s = new_state(n, rows)
     for x, y in cells:
         s[y, x, 0] = 1
     s[..., 3] = 3
@@ -55,8 +55,8 @@ def test_life_rules_against_literal():
         wrong = 0
         for edge_off in (0, 1):
             for n, h in ((17, 11), (8, 8), (3, 2)):
-                s = new_state()
-                s[:h, :n, 0] = rng.random((h, n)) < 0.4
+                s = new_state(n, h)
+                s[..., 0] = rng.random((h, n)) < 0.4
                 s[..., 3] = 3
                 kw = dict(rule_sel=rule, cells=n, width=n, height=h, edge_off=edge_off)
                 for t in range(1, 7):
@@ -96,28 +96,30 @@ def test_trail():
 
 
 def test_events_and_size():
-    s = step(new_state(), cells=40, width=40, height=20)
-    check("a fresh state seeds at the density", abs(s[:20, :40, 0].mean() - 0.35), 0.08)
-    check("nothing outside the grid", s[20:, :, :2].sum() + s[:, 40:, :2].sum(), 0)
+    kw = dict(cells=40, width=40, height=20)
+    s = step(new_state(40, 20), **kw)
+    check("a fresh state seeds at the density", abs(s[..., 0].mean() - 0.35), 0.08)
     check("trail starts as the cells", np.abs(s[..., 0] - s[..., 1]).max(), 0)
     check("rows cover the render (16:9 at 256 cells)", abs(size(dict(cells=256, width=1920, height=1080))[1] - 144), 0)
     check("rows round up", abs(size(dict(cells=10, width=30, height=20))[1] - 7), 0)
     check("same aspect, same grid", abs(size(dict(cells=64, width=640, height=360))[1]
                                         - size(dict(cells=64, width=1920, height=1080))[1]), 0)
-    a, b = step(s, cells=40, width=40, height=20, reset_num=2), step(s, cells=40, width=40, height=20, reset_num=3)
-    check("two resets differ (shortfall)", max(0.0, 0.3 - float((a[:20, :40, 0] != b[:20, :40, 0]).mean())), 0)
+    check("one cell per pixel", float(size(dict(cells=1920, width=1920, height=1080)) != (1920, 1080)), 0)
+    check("cells stop at the render width", float(size(dict(cells=3840, width=640, height=360)) != (640, 360)), 0)
+    a, b = step(s, reset_num=2, **kw), step(s, reset_num=3, **kw)
+    check("two resets differ (shortfall)", max(0.0, 0.3 - float((a[..., 0] != b[..., 0]).mean())), 0)
     tex = np.zeros((20, 40, 4), F)
     tex[:, 20:, :3] = 1
-    t = step(s, tex, cells=40, width=40, height=20, reset_num=2, seed_sel=1, src_seed=1)
-    check("texture seed: the light half", np.abs(t[:20, :40, 0] - tex[..., 0]).max(), 0)
+    t = step(s, tex, reset_num=2, seed_sel=1, src_seed=1, **kw)
+    check("texture seed: the light half", np.abs(t[..., 0] - tex[..., 0]).max(), 0)
 
 
 def test_birth_noise():
     kw = dict(cells=256, width=256, height=256)
-    s = run_steps(grid([]), 1, **kw)
+    s = run_steps(grid([], 256, 256), 1, **kw)
     check("no noise at 0", s[..., 0].sum(), 0)
-    s = run_steps(grid([]), 1, knob_a=1.0, **kw)
-    check("about 1 in 100 born at full", abs(s[:256, :256, 0].mean() - 0.01), 0.002)
+    s = run_steps(grid([], 256, 256), 1, knob_a=1.0, **kw)
+    check("about 1 in 100 born at full", abs(s[..., 0].mean() - 0.01), 0.002)
 
 
 def test_hash():
@@ -153,7 +155,7 @@ def energy(c):
 
 def anneal(temp, gens=600, n=64, start=None, knob_b=0.5, tex=None, src=0, measure=200):
     kw = dict(rule_sel=ISING, cells=n, width=n, height=n, knob_a=temp / 5, knob_b=knob_b, src_seed=src)
-    s = step(new_state(), tex, **{**kw, "density": 0.5 if start is None else start})
+    s = step(new_state(n, n), tex, **{**kw, "density": 0.5 if start is None else start})
     e, m = [], []
     for t in range(1, gens + 1):
         s = generation(s, tex, tick=t, **kw)
@@ -170,8 +172,8 @@ def test_ising_parallel_update_misbehaves():
     for t in range(1, 41):
         a = spin(a, F(0), rand(*np.meshgrid(np.arange(n), np.arange(n)), t, 1, 1), F(0.5), 0)
     check("all at once: energy stays at the worst, +2", abs(energy(a) - 2), 0.05)
-    s = new_state()
-    s[:n, :n, 0] = b
+    s = new_state(n, n)
+    s[..., 0] = b
     s[..., 3] = 3
     for t in range(1, 41):
         s = generation(s, rule_sel=ISING, cells=n, width=n, height=n, knob_a=0.1, tick=t)
@@ -204,7 +206,7 @@ def test_ising_field_texture():
 
 def test_ising_pending_flag():
     kw = dict(rule_sel=ISING, cells=32, width=32, height=32, knob_a=0.5)
-    s = generation(new_state(), **kw)
+    s = generation(new_state(32, 32), **kw)
     a = step(s, tick=1, **kw)
     check("step leaves the second color owed", np.abs(a[..., 2] - 3).max(), 0)
     b = half(a, cells=32, width=32, height=32, knob_a=0.5, tick=1)
@@ -237,21 +239,21 @@ def test_forest_against_literal():
     yy, xx = np.mgrid[0:h, 0:n]
     wrong = 0
     for edge_off in (0, 1):
-        s = new_state()
-        s[:h, :n, 0] = rng.integers(0, 3, (h, n)) / 2
+        s = new_state(n, h)
+        s[..., 0] = rng.integers(0, 3, (h, n)) / 2
         s[..., 3] = 3
         for t in range(1, 9):
-            want = literal_forest(s[:h, :n, 0], not edge_off, rand(xx, yy, t, 1, 1), 0.001 + 0.099 * 0.64,
+            want = literal_forest(s[..., 0], not edge_off, rand(xx, yy, t, 1, 1), 0.001 + 0.099 * 0.64,
                                   0.0005)
             s = step(s, rule_sel=FOREST, tick=t, cells=n, width=n, height=h, edge_off=edge_off, knob_a=0.8,
                      knob_b=1.0)
-            wrong += int((s[:h, :n, 0] != want).any())
+            wrong += int((s[..., 0] != want).any())
     check("steps that differ from the literal forest", wrong, 0)
 
 
 def test_forest_behavior():
     kw = dict(rule_sel=FOREST, cells=64, width=64, height=64)
-    s = step(new_state(), **kw)
+    s = step(new_state(64, 64), **kw)
     check("the seed is trees at the density", abs(float((s[:64, :64, 0] == 0.5).mean()) - 0.35), 0.03)
     check("no trail at the seed", float(s[..., 1].sum()), 0)
     burned = 0
@@ -269,7 +271,7 @@ def test_forest_behavior():
 
 
 def test_view():
-    s = new_state()
+    s = new_state(8, 5)
     s[1, 3, :2] = (1, 0.5)
     cells, trail = view(s, cells=8, width=32, height=20)
     want = np.zeros((20, 32))

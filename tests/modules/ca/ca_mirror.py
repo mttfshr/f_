@@ -4,7 +4,6 @@ import numpy as np
 import gpu_sim as g
 
 F = np.float32
-S = 512
 P = 4091
 COMMON = dict(knob_a=0.0, knob_b=0.5, cells=256, trail_keep=0.9, src_seed=0, edge_off=0, tick=0,
               reset_num=1, width=256, height=256)
@@ -40,14 +39,15 @@ def rand(x, y, t, num, stream):
     return (h1 * P + h2).astype(F) / F(P * P)
 
 
-def new_state():
-    return np.zeros((S, S, 4), F)
+def new_state(n=256, rows=256):
+    """The state texture: one texel per cell."""
+    return np.zeros((rows, n, 4), F)
 
 
 def size(p):
     w, h = int(p["width"]), int(p["height"])
-    n = min(max(int(p["cells"]), 1), min(w, S))
-    return n, min(max((n * h + w - 1) // w, 1), S)
+    n = min(max(int(p["cells"]), 1), w)
+    return n, min(max((n * h + w - 1) // w, 1), h)
 
 
 def _pad(a, off, outside):
@@ -97,12 +97,13 @@ def _color(n, rows):
 
 
 def step(state, tex=None, **params):
-    """One pass of the step stage: (512, 512, 4) in, the next state out."""
+    """One pass of the step stage: (rows, n, 4) in, the next state out."""
     p = {**STEP, **params}
     n, rows = size(p)
     rule, tick, num = int(p["rule_sel"]), int(p["tick"]), int(p["reset_num"])
     ising, forest = rule == ISING, rule == FOREST
-    cell, trail = state[:rows, :n, 0], state[:rows, :n, 1]
+    assert state.shape == (rows, n, 4), (state.shape, n, rows)
+    cell, trail = state[..., 0], state[..., 1]
     moved = np.floor(state[..., 2] / 2) != tick
     fresh = state[..., 3] != num + 2
     yy, xx = np.mgrid[0:rows, 0:n]
@@ -128,7 +129,7 @@ def step(state, tex=None, **params):
         a = F(p["knob_a"])
         ruled = np.where(~alive & (r < a * a * a * F(0.01)), F(1), ruled)
 
-    m, f = moved[:rows, :n], fresh[:rows, :n]
+    m, f = moved, fresh
     nxt = np.where(m, ruled, cell)
     lit = (nxt > 0.75).astype(F) if forest else nxt
     tr = trail if ising else np.where(m, np.maximum(lit, trail * F(p["trail_keep"])), trail)
@@ -137,9 +138,9 @@ def step(state, tex=None, **params):
     nxt = np.where(f, seed * F(0.5) if forest else seed, nxt)
     tr = np.where(f, F(0) if forest else seed, tr)
 
-    out = new_state()
-    out[:rows, :n, 0] = nxt
-    out[:rows, :n, 1] = tr
+    out = new_state(n, rows)
+    out[..., 0] = nxt
+    out[..., 1] = tr
     out[..., 2] = 2 * tick + (ising & moved & ~fresh)
     out[..., 3] = num + 2
     return out
@@ -149,18 +150,19 @@ def half(state, tex=None, **params):
     """One pass of the half stage."""
     p = {**HALF, **params}
     n, rows = size(p)
+    assert state.shape == (rows, n, 4), (state.shape, n, rows)
     out = state.copy()
     out[..., 2] = F(2) * np.floor(state[..., 2] / 2)
-    owed = (state[:rows, :n, 2] % 2) > 0.5
+    owed = (state[..., 2] % 2) > 0.5
     if not owed.any():
         return out
-    cell, trail = state[:rows, :n, 0], state[:rows, :n, 1]
+    cell, trail = state[..., 0], state[..., 1]
     yy, xx = np.mgrid[0:rows, 0:n]
     temp, field, _ = _temp_field(p, tex, n, rows)
     r = rand(xx, yy, int(p["tick"]), int(p["reset_num"]), 2)
     nxt = np.where(owed & (_color(n, rows) == 1), spin(cell, field, r, temp, p["edge_off"]), cell)
-    out[:rows, :n, 0] = nxt
-    out[:rows, :n, 1] = np.where(owed, np.maximum(nxt, trail * F(p["trail_keep"])), trail)
+    out[..., 0] = nxt
+    out[..., 1] = np.where(owed, np.maximum(nxt, trail * F(p["trail_keep"])), trail)
     return out
 
 
@@ -174,12 +176,13 @@ def view(state, **params):
     """The view stage's two outputs, each (height, width, 4)."""
     p = {**VIEW, **params}
     w, h = int(p["width"]), int(p["height"])
-    n = min(max(int(p["cells"]), 1), min(w, S))
+    n, rows = size(p)
+    assert state.shape == (rows, n, 4), (state.shape, n, rows)
     px, py = np.arange(w)[None, :], np.arange(h)[:, None]
     xi = np.broadcast_to((2 * px + 1) * n // (2 * w), (h, w))
     yi = np.broadcast_to((2 * py + 1) * n // (2 * w), (h, w))
-    shown = (yi < S) & (p["bypass_gate"] < 0.5)
-    px_ = state[np.clip(yi, 0, S - 1), xi]
+    shown = np.full((h, w), p["bypass_gate"] < 0.5)
+    px_ = state[np.clip(yi, 0, rows - 1), xi]
     outs = []
     for v in (np.where(shown, px_[..., 0], 0), np.where(shown, px_[..., 1], 0)):
         v = v.astype(F)

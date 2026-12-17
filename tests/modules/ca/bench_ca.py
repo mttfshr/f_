@@ -28,6 +28,8 @@ BANG = np.zeros((512, 512, 4), np.float32)      # stand-in for the `r draw` bang
 
 def one(stage, state, params, tex=None, dim=None, all_outputs=False):
     inputs = [BANG, state] + ([] if stage == "view" else [BANG if tex is None else tex])
+    if dim is None:
+        dim = (state.shape[1], state.shape[0])     # the grid stages run at one texel per cell
     out, r = bc.run_pass(CODE[stage].read_text(), inputs, dim=dim, params=params, timeout_ms=60000,
                          all_outputs=all_outputs)
     for e in r["errors"]:
@@ -51,9 +53,9 @@ def diff_step(state, tex=None, **kw):
 def used_state(seed, n=256, rows=256, tag=3):
     """A running state: random cells and trails in an n x rows grid, the reset already applied."""
     rng = np.random.default_rng(seed)
-    s = new_state()
-    s[:rows, :n, 0] = rng.integers(0, 2, (rows, n))
-    s[:rows, :n, 1] = np.maximum(s[:rows, :n, 0], rng.random((rows, n)) * 0.8)
+    s = new_state(n, rows)
+    s[..., 0] = rng.integers(0, 2, (rows, n))
+    s[..., 1] = np.maximum(s[..., 0], rng.random((rows, n)) * 0.8)
     s[..., 3] = tag
     return s
 
@@ -72,7 +74,7 @@ def test_life_rules():
 
 
 def test_sizes():
-    for n, w, h in ((3, 256, 256), (64, 640, 360), (100, 1920, 1080), (512, 512, 512)):
+    for n, w, h in ((3, 256, 256), (64, 640, 360), (100, 1920, 1080), (512, 512, 512), (1920, 1920, 1080)):
         kw = dict(cells=n, width=w, height=h)
         rows = size({**STEP, **kw})[1]
         check(f"{n} cells at {w}x{h}: GPU vs mirror",
@@ -111,7 +113,7 @@ def test_ising():
 
 def forest_state(seed):
     s = used_state(seed)
-    s[:256, :256, 0] = np.random.default_rng(seed).integers(0, 3, (256, 256)) / 2
+    s[..., 0] = np.random.default_rng(seed).integers(0, 3, (256, 256)) / 2
     return s
 
 
@@ -135,6 +137,7 @@ def test_forest():
 
 def test_state_survives_the_loop():
     out, r = bc.run_temporal(CODE["step"].read_text(), [BANG, new_state(), BANG], steps=[1, 5], feedback=(1, 2),
+                             dim=(256, 256),
                              params={**STEP, "tick": 7})
     assert r["status"] == "ok", r["errors"]
     want = step(new_state(), tick=7)
@@ -143,38 +146,39 @@ def test_state_survives_the_loop():
 
 
 def test_view():
-    s = used_state(6, 512, 512)
     for kw in (dict(), dict(cells=64, width=640, height=360), dict(cells=512, width=512, height=512),
-               dict(cells=4, width=4, height=600), dict(bypass_gate=1)):
+               dict(cells=4, width=4, height=600), dict(cells=1920, width=1920, height=1080), dict(bypass_gate=1)):
         p = {**VIEW, **kw}
-        outs = one("view", s, p, dim=(p["width"], p["height"]), all_outputs=True)
-        for k, (got, want) in enumerate(zip(outs, view(s, **p))):
+        st = used_state(6, *size(p))
+        outs = one("view", st, p, dim=(p["width"], p["height"]), all_outputs=True)
+        for k, (got, want) in enumerate(zip(outs, view(st, **p))):
             check(f"view {kw} out{k + 1}: GPU vs mirror", float(np.abs(got - want).max()), 1e-6)
 
 
 def test_cost():
-    """Constitution 7: 2 ms at 1080p. Step and half run at their fixed size, the view at 1080p."""
-    ising = dict(rule_sel=ISING, knob_a=0.45)
-    owed = used_state(8)
-    owed[..., 2] = 3
-    jobs = [("step Life", "step", used_state(8), {**STEP, "tick": 1}, (512, 512)),
-            ("step Ising", "step", used_state(8), {**STEP, **ising, "tick": 1}, (512, 512)),
-            ("step forest", "step", forest_state(8), {**STEP, "rule_sel": FOREST, "tick": 1}, (512, 512)),
-            ("half Ising", "half", owed, {**HALF, "knob_a": 0.45, "tick": 1}, (512, 512)),
-            ("view", "view", used_state(8), {**VIEW, "width": 1920, "height": 1080}, (1920, 1080))]
-    ms = {}
-    for label, stage, state, params, dim in jobs:
-        inputs = [np.zeros((dim[1], dim[0], 4), np.float32), state]
-        if stage != "view":
-            inputs.append(BANG)
+    """Constitution 7: 2 ms at 1080p. The grid stages run at the grid's size, the view at the render's."""
+    frame = dict(width=1920, height=1080)
+
+    def cost(label, stage, state, params, dim):
+        inputs = [np.zeros((dim[1], dim[0], 4), np.float32), state] + ([] if stage == "view" else [BANG])
         r = bc.measure(CODE[stage].read_text(), inputs, dim=dim, chain=8, params=params)
         check(f"{label}: status ok", 0 if r["status"] == "ok" else 1, 0)
         key = "ms_per_pass" if r["gpu_bound"] else "ms_per_pass_upper_bound"
-        ms[label] = r[key]
         note(f"{label} {dim[0]}x{dim[1]} {key}", r[key])
-    note("Life: step + half + view ms (the hold copy not included; half copies)",
-         ms["step Life"] + ms["half Ising"] + ms["view"])
-    note("Ising: step + half + view ms", ms["step Ising"] + ms["half Ising"] + ms["view"])
+        return r[key]
+
+    for cells, name in ((256, "256 cells"), (1920, "one cell per pixel")):
+        grid = dict(cells=cells, **frame)
+        n, rows = size(grid)
+        st = used_state(8, n, rows)
+        owed = st.copy()
+        owed[..., 2] = 3
+        view_ms = cost(f"{name}, view", "view", st, {**VIEW, **grid}, (1920, 1080))
+        half_ms = cost(f"{name}, half Ising", "half", owed, {**HALF, **grid, "knob_a": 0.45, "tick": 1}, (n, rows))
+        for rule, label in ((0, "Life"), (ISING, "Ising"), (FOREST, "forest")):
+            step_ms = cost(f"{name}, step {label}", "step", st,
+                           {**STEP, **grid, "rule_sel": rule, "knob_a": 0.45, "tick": 1}, (n, rows))
+            note(f"{name}, {label}: step + half + view ms (hold copy not included)", step_ms + half_ms + view_ms)
 
 
 if __name__ == "__main__":
