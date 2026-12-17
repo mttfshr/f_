@@ -127,7 +127,7 @@
 						270.0,
 						196.0
 					],
-					"text": "Using it\n\nRule: five Life rules, Ising, Forest fire.\nThe first two dials change with it.\nSpeed: generations per second, 0 holds.\nCells: a change starts over.\nTrail: how long out1 remembers.\nDecay: fades dead cells on out0.\nDensity, Seed: used at the next Reset.\nEdge: wrap round, or nothing beyond.\nReset: start over.",
+					"text": "Using it\n\nRule: five Life rules, Ising, Forest fire.\nThe first two dials change with it.\nSpeed: generations per second, 0 holds.\nCells: a change starts over.\nTrail: how long out1 remembers.\nDecay: cells that stay put fade out.\nDensity, Seed: used at the next Reset.\nEdge: wrap round, or nothing beyond.\nReset: start over.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

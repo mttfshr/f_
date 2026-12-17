@@ -1,8 +1,9 @@
 // f_ca step: the grid, float32, one texel per cell, one generation per clock change (.specify/f_ca/plan.md).
 // in1 = the `r draw` bang (not read), in2 = last frame's state (cold), in3 = the texture (cold).
 //   R = the cell, 0 or 1. Forest fire: 0 empty, 0.5 tree, 1 burning
-//   G = the age: 1 where a cell is on (forest: burning), one more per generation since; 0 = never on.
-//       The view stage turns it into the trail and the fade
+//   G = since + 4096 x held, two counts of generations the view stage turns into brightness:
+//       since: 1 where a cell is on (forest: burning), one more per generation after; 0 = never on  (trail)
+//       held: how long the cell has stayed as it is, on or a tree; 0 = empty                          (decay)
 //   B = 2 x the last clock step applied, plus 1 while the half stage owes its color (Ising)
 //   A = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)
 // The grid is `cells` across and enough rows to cover the render; the patcher sizes the state to it.
@@ -142,15 +143,19 @@ fire = switch(burning, 0, switch(tree, standing, grown));
 ruled = switch(forest, fire, switch(ising, switch(first, spun, cell_now), life));
 cell_next = switch(moved, ruled, cell_now);
 lit = switch(forest, cell_next > 0.75, cell_next > 0.5);
-older = switch(trail_now > 0, min(trail_now + 1, 1000000), 0);
-trail_next = switch(moved && !ising, switch(lit, 1, older), trail_now);
+since = ca_mod(trail_now, 4096);
+held = floor(trail_now / 4096);
+since_next = switch(lit, 1, switch(since > 0, min(since + 1, 4095), 0));
+held_next = switch(cell_next > 0.25, min(held + 1, 4095), 0);
+held_next = switch(forest && cell_next > 0.75, 1, held_next);    // a tree that catches starts over
+trail_next = switch(moved && !ising, since_next + 4096 * held_next, trail_now);
 
 // reset: a random start at `density`, or the texture's light cells
 r_seed = ca_rand(xi, yi, 0, num, 0);
 from_tex = seed_sel > 0.5 && src_seed > 0.5;
 seed_bit = switch(from_tex, luma > 0.5, r_seed < density);
 cell_next = switch(fresh, switch(forest, seed_bit * 0.5, seed_bit), cell_next);    // forest: the seed is trees
-trail_next = switch(fresh, switch(forest, 0, seed_bit), trail_next);
+trail_next = switch(fresh, seed_bit * switch(forest, 4096, 4097), trail_next);
 
 owed = ising && moved && !fresh;
 

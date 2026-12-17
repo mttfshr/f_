@@ -2,7 +2,7 @@
 // read), in2 = the half stage's state. out1 = cells, out2 = trail. Bypass blacks this stage only.
 Param cells(256);
 Param trail_keep(0.9);    // out2: share of the trail left per generation since the cell was on
-Param decay_keep(0);      // out1: the same for a fading glow behind the cells; 0 = none
+Param decay_amt(0);       // out1: how fast a cell that stays as it is fades out; 0 = not at all
 Param width(256);
 Param height(256);
 Param bypass_gate(0);
@@ -20,10 +20,13 @@ yi = floor(((2 * py + 1) * n + 0.5) / (2 * w));
 shown = bypass_gate < 0.5;
 
 v = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).x;
-age = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).y;
-// pow(0, 0) is undefined on the GPU, so the base never reaches 0
-glow = switch(age > 0.5, pow(max(decay_keep, 0.000000001), age - 1), 0);
-v = switch(shown, max(v, glow), 0);    // the state (0 / 1, a tree as mid gray) over the fading glow
+packed = nearest(in2, vec((xi + 0.5) / n, (yi + 0.5) / rows)).y;
+held = floor(packed / 4096);
+age = packed - 4096 * held;
+// the cube spreads the slow fades over more of the control; pow(0, 0) is undefined on the GPU
+keep = max(1 - decay_amt * decay_amt * decay_amt, 0.000000001);
+still = switch(held > 1.5, pow(keep, held - 1), 1);
+v = switch(shown, v * still, 0);    // the state (0 / 1, a tree as mid gray), dimmer the longer it has held
 tr = switch(age > 0.5, pow(max(trail_keep, 0.000000001), age - 1), 0);
 tr = switch(shown, tr, 0);
 out1 = vec(v, v, v, 1);

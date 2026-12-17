@@ -9,7 +9,7 @@ COMMON = dict(knob_a=0.0, knob_b=0.5, cells=256, src_seed=0, edge_off=0, tick=0,
               reset_num=1, width=256, height=256)
 STEP = dict(COMMON, rule_sel=0, density=0.35, seed_sel=0)
 HALF = dict(COMMON)
-VIEW = dict(cells=256, width=256, height=256, bypass_gate=0, trail_keep=0.9, decay_keep=0.0)
+VIEW = dict(cells=256, width=256, height=256, bypass_gate=0, trail_keep=0.9, decay_amt=0.0)
 # born, survive: neighbor counts
 RULES = {0: ((3,), (2, 3)), 1: ((3, 6), (2, 3)), 2: ((3, 6, 7, 8), (3, 4, 6, 7, 8)),
          3: ((2,), ()), 4: ((3,), (1, 2, 3, 4, 5))}
@@ -56,13 +56,27 @@ def _pad(a, off, outside):
     return np.pad(a, 1, mode="wrap")
 
 
-def aged(lit, age):
-    """1 where a cell is on, one more per generation since, 0 if it never was."""
-    return np.where(lit, F(1), np.where(age > 0, np.minimum(age + 1, F(1e6)), F(0))).astype(F)
+def counts(packed):
+    """G split into (since on, held as it is)."""
+    held = np.floor(packed / 4096)
+    return packed - 4096 * held, held
+
+
+def aged(lit, on, packed, restart=False):
+    """The next G: `lit` cells count as on for the trail, `on` cells are not empty, `restart` ones are new."""
+    since, held = counts(packed)
+    since = np.where(lit, F(1), np.where(since > 0, np.minimum(since + 1, 4095), F(0)))
+    held = np.where(on, np.where(restart, F(1), np.minimum(held + 1, 4095)), F(0))
+    return (since + 4096 * held).astype(F)
 
 
 def faded(age, keep):
     return np.where(age > 0.5, np.power(max(F(keep), F(1e-9)), age - 1, dtype=F), F(0)).astype(F)
+
+
+def still(held, amount):
+    keep = max(F(1) - F(amount) * F(amount) * F(amount), F(1e-9))
+    return np.where(held > 1.5, np.power(keep, held - 1, dtype=F), F(1)).astype(F)
 
 
 def neighbors4(c, off, outside=0.5):
@@ -141,11 +155,11 @@ def step(state, tex=None, **params):
     m, f = moved, fresh
     nxt = np.where(m, ruled, cell)
     lit = nxt > (0.75 if forest else 0.5)
-    tr = trail if ising else np.where(m, aged(lit, trail), trail)
+    tr = trail if ising else np.where(m, aged(lit, nxt > 0.25, trail, forest & (nxt > 0.75)), trail)
     from_tex = p["seed_sel"] > 0.5 and p["src_seed"] > 0.5
     seed = (luma > 0.5 if from_tex else rand(xx, yy, 0, num, 0) < F(p["density"])).astype(F)
     nxt = np.where(f, seed * F(0.5) if forest else seed, nxt)
-    tr = np.where(f, F(0) if forest else seed, tr)
+    tr = np.where(f, seed * F(4096 if forest else 4097), tr)
 
     out = new_state(n, rows)
     out[..., 0] = nxt
@@ -171,7 +185,7 @@ def half(state, tex=None, **params):
     r = rand(xx, yy, int(p["tick"]), int(p["reset_num"]), 2)
     nxt = np.where(owed & (_color(n, rows) == 1), spin(cell, field, r, temp, p["edge_off"]), cell)
     out[..., 0] = nxt
-    out[..., 1] = np.where(owed, aged(nxt > 0.5, trail), trail)
+    out[..., 1] = np.where(owed, aged(nxt > 0.5, nxt > 0.5, trail), trail)
     return out
 
 
@@ -192,9 +206,10 @@ def view(state, **params):
     yi = np.broadcast_to((2 * py + 1) * n // (2 * w), (h, w))
     shown = np.full((h, w), p["bypass_gate"] < 0.5)
     px_ = state[np.clip(yi, 0, rows - 1), xi]
+    since, held = counts(px_[..., 1])
     outs = []
-    for v in (np.where(shown, np.maximum(px_[..., 0], faded(px_[..., 1], p["decay_keep"])), 0),
-              np.where(shown, faded(px_[..., 1], p["trail_keep"]), 0)):
+    for v in (np.where(shown, px_[..., 0] * still(held, p["decay_amt"]), 0),
+              np.where(shown, faded(since, p["trail_keep"]), 0)):
         v = v.astype(F)
         outs.append(np.stack([v, v, v, np.ones_like(v)], axis=-1))
     return outs

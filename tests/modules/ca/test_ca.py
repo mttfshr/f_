@@ -82,7 +82,7 @@ def test_known_patterns():
 
 def test_trail():
     s = grid([(5, 5)])
-    s[5, 5, 1] = 1
+    s[5, 5, 1] = 4097
     kw = dict(cells=64, width=64, height=64)
     worst = 0.0
     for t in range(1, 30):
@@ -90,19 +90,32 @@ def test_trail():
         worst = max(worst, abs(float(s[5, 5, 1] - (t + 1))))
         assert (step(s, tick=t, **kw) == s).all()
     check("a lone cell's age counts generations, not frames", worst, 0)
-    cells, trail = view(s, trail_keep=0.9, decay_keep=0.5, **kw)
+    cells, trail = view(s, trail_keep=0.9, decay_amt=0.5, **kw)
     check("the trail is 0.9 per generation", abs(float(trail[5, 5, 0]) - 0.9 ** 29), 1e-6)
-    check("the fade on out1 is its own rate", abs(float(cells[5, 5, 0]) - 0.5 ** 29), 1e-9)
-    check("a cell never on shows nothing, even at 1",
-          sum(float(o[0, 0, 0]) for o in view(s, trail_keep=1.0, decay_keep=1.0, **kw)), 0)
-    check("no fade at decay 0", float(view(s, **kw)[0][5, 5, 0]), 0)
+    check("decay leaves no glow where a cell is off", float(cells[5, 5, 0]), 0)
+    check("a cell never on has no trail, even at 1", float(view(s, trail_keep=1.0, **kw)[1][0, 0, 0]), 0)
+
+
+def test_decay():
+    kw = dict(cells=64, width=64, height=64)
+    block = [(5, 5), (6, 5), (5, 6), (6, 6)]
+    glider = [(21, 20), (22, 21), (20, 22), (21, 22), (22, 22)]
+    s = grid(block + glider)
+    for x, y in block + glider:
+        s[y, x, 1] = 4097
+    s = run_steps(s, 40, **kw)
+    cells = view(s, decay_amt=0.5, **kw)[0][..., 0]
+    check("a block has faded by 1/8 per generation", abs(float(cells[5, 5]) - 0.875 ** 40), 1e-6)
+    moved = [float(cells[y + 10, x + 10]) for x, y in glider]
+    check("a glider stays bright (shortfall of its dimmest cell)", max(0.0, 0.4 - min(moved)), 0)
+    check("no decay at 0", abs(float(view(s, **kw)[0][5, 5, 0]) - 1), 0)
 
 
 def test_events_and_size():
     kw = dict(cells=40, width=40, height=20)
     s = step(new_state(40, 20), **kw)
     check("a fresh state seeds at the density", abs(s[..., 0].mean() - 0.35), 0.08)
-    check("trail starts as the cells", np.abs(s[..., 0] - s[..., 1]).max(), 0)
+    check("trail starts as the cells", np.abs(s[..., 1] - 4097 * s[..., 0]).max(), 0)
     check("rows cover the render (16:9 at 256 cells)", abs(size(dict(cells=256, width=1920, height=1080))[1] - 144), 0)
     check("rows round up", abs(size(dict(cells=10, width=30, height=20))[1] - 7), 0)
     check("same aspect, same grid", abs(size(dict(cells=64, width=640, height=360))[1]
@@ -258,7 +271,7 @@ def test_forest_behavior():
     kw = dict(rule_sel=FOREST, cells=64, width=64, height=64)
     s = step(new_state(64, 64), **kw)
     check("the seed is trees at the density", abs(float((s[:64, :64, 0] == 0.5).mean()) - 0.35), 0.03)
-    check("no trail at the seed", float(s[..., 1].sum()), 0)
+    check("no trail at the seed", float(view(s, cells=64, width=64, height=64)[1][..., 0].sum()), 0)
     burned = 0
     for t in range(1, 1501):
         s = step(s, tick=t, knob_a=0.3, knob_b=0.0, **kw)
@@ -270,12 +283,12 @@ def test_forest_behavior():
     check("fire reaches the four side neighbors",
           float((s[[9, 11, 10, 10], [10, 10, 9, 11], 0] != 1).sum()), 0)
     check("the diagonal is not yet alight", float(s[11, 11, 0] == 1), 0)
-    check("the burned cell is empty, its trail fading", abs(float(s[10, 10, 0])) + float(s[10, 11, 1] != 1), 0)
+    check("the burned cell is empty, its trail fading", abs(float(s[10, 10, 0])) + float(s[10, 11, 1] != 4097), 0)
 
 
 def test_view():
     s = new_state(8, 5)
-    s[1, 3, :2] = (1, 1)
+    s[1, 3, :2] = (1, 4097)
     cells, trail = view(s, cells=8, width=32, height=20)
     want = np.zeros((20, 32))
     want[4:8, 12:16] = 1
@@ -284,7 +297,7 @@ def test_view():
     check("same cells at twice the size",
           (view(s, cells=8, width=64, height=40)[0][..., 0] != want.repeat(2, 0).repeat(2, 1)).sum(), 0)
     check("bypass is black", view(s, cells=8, width=32, height=20, bypass_gate=1)[0][..., :3].sum(), 0)
-    s[1, 3, :2] = (0.5, 0)    # a tree that has not burned
+    s[1, 3, :2] = (0.5, 4096)    # a tree that has not burned
     check("a tree is mid gray", abs(float(view(s, cells=8, width=32, height=20)[0][4, 12, 0]) - 0.5), 0)
 
 

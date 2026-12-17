@@ -94,4 +94,6 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       _Built offline (Claude, 2026-12-17): state G now holds the generations since a cell was on, and the view
       computes trail and fade from it, so both dials also change what is already on screen. Offline tests pass;
       bench owed with T016. Default 0 (no fade)._
+      _Changed the same day: Matt meant cells that do not move. Decay now fades a cell by how long it has stayed as
+      it is (state G = since on + 4096 x held); the dead-cell fade is gone. Bench still owed._
 
