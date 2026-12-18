@@ -159,7 +159,7 @@ set of likely sources. **Unknown** means our own docs record no source, so there
 compare against. `f_a_decorrelate_inner`, `f_chladni_audio`, `f_search`, `f_texrouter` and
 `f_util_vary_row` were examined by a smaller model, which is weaker evidence.
 
-Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day). `f_ca` added 2026-12-17 as Yellow and `f_sandpile` as Green, `f_rivalry` as Green, `f_excitable` as Green (2026-12-18; not in the counts).
+Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-12-15 as Green, `f_pendulum_lfo` the same day). `f_ca` added 2026-12-17 as Yellow and `f_sandpile` as Green, `f_rivalry` as Green, `f_fn` as Green (2026-12-18; not in the counts).
 
 | Module | Level | Why |
 |---|---|---|
@@ -187,7 +187,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_ca` | Yellow | Rule list and trail idea from webgpgpu; code written here, compared (forest page not). |
 | `f_sandpile` | Green | The Abelian sandpile from memory; our own codeboxes. |
 | `f_rivalry` | Green | Rivalry mechanism from memory; constants chosen in our own mirror; our own codeboxes. |
-| `f_excitable` | Green | FitzHugh-Nagumo equations and spiral seeds from memory; constants chosen in our own mirror and spike; our own codeboxes. VisualPDE preset looked at, not used. |
+| `f_fn` | Green | FitzHugh-Nagumo equations and spiral seeds from memory; constants chosen in our own mirror and spike; our own codeboxes. VisualPDE preset looked at, not used. |
 | `f_rulerow` | Green | Elementary automata and a modular hash from memory; our own codeboxes. |
 | `f_tf_hatch` | Yellow | Hoskins' hash (MIT notice); line integral convolution, cited. |
 | `f_vf_ch` | Yellow | Hoskins' hash, MIT notice included. |

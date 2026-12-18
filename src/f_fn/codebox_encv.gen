@@ -1,6 +1,6 @@
-// codebox_encv.gen -- f_excitable: the recovery outlet. Upsamples v from the grid_w x grid_h state to the render size
+// codebox_encv.gen -- f_fn: the recovery outlet. Upsamples v from the grid_w x grid_h state to the render size
 // (periodic, four nearest taps blended by hand), gray = clamp((v + 1) / 2, 0, 1): rest is about 0.17.
-// Mirror: excitable_mirror.recovery_encode().
+// Mirror: fn_mirror.recovery_encode().
 //
 // Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state (G = v).
 // bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.

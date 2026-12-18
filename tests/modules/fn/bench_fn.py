@@ -1,5 +1,5 @@
 """
-bench_excitable.py -- tier-2: f_excitable's stim, pass, step, enc and encv codeboxes on the GPU against the mirror (task T004).
+bench_fn.py -- tier-2: f_fn's stim, pass, step, enc and encv codeboxes on the GPU against the mirror (task T004).
 
 Every Param is pinned in every job from one base dict per stage (bench-test-authoring 2). The harness carries at most 4
 inputs and a pass job keeps its Params fixed, so a moving clock is driven by single-stage jobs with the output fed back
@@ -8,7 +8,7 @@ size. Tolerances are first guesses (the step is pure float32 arithmetic: 1e-6; t
 hand: 1e-5; the stimulus reads one bilinear sample at a texel centre: 1e-5); the first run's numbers go in the docstring.
 
 Needs Max with tests/bench/bench.maxpat open.
-Run:  tests/bench.sh -q tests/modules/excitable/bench_excitable.py
+Run:  tests/bench.sh -q tests/modules/fn/bench_fn.py
 """
 GROUP = "regression"
 ORDER = 210
@@ -21,10 +21,10 @@ import benchclient as bc
 from harness import check, note, run
 from paths import REPO
 
-from excitable_mirror import (F, disc_frames, frame, kick, new_state, noise_kicks, pass_stage, recovery_encode, rest,
+from fn_mirror import (F, disc_frames, frame, kick, new_state, noise_kicks, pass_stage, recovery_encode, rest,
                               seed_spiral, step, stim_stage, look_encode)
 
-SRC = REPO / "src" / "f_excitable"
+SRC = REPO / "src" / "f_fn"
 CODE = {k: SRC / f"codebox_{k}.gen" for k in ("stim", "pass", "step", "enc", "encv")}
 
 PIN = {

@@ -201,8 +201,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_hold @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_hold"
+					"text": "jit.gl.pix vsynth @name #0_fn_hold @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_hold"
 				}
 			},
 			{
@@ -288,7 +288,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_stim.gen -- f_excitable: the stimulus stage, grid_w x grid_h, float32. Reads this frame's stimulus picture,\n// compares its luma with last frame's (its own output, fed back), and writes the kick for the pass stage.\n// Mirror: tests/modules/excitable/excitable_mirror.stim_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the stimulus texture (any size, read bilinear at\n// the grid; an unpatched inlet reads black), the third this stage's own last output.\n// Output: R = luma now, G = the kick, B = 1 (last frame's luma is valid), A = 1.\n// stim_mode 0 Difference: kick = gain x |luma now - luma before| when that is above floor, and 0 on the first frame\n// (B of the feedback is 0 until the stage has run once); stim_mode 1 Level: kick = gain x luma when above floor;\n// stim_mode 2 Trigger: kick = gain x luma only on the frame luma first rises above floor (last frame's was at or below\n// it), and 0 on the first frame, so a steady bright area fires once, not every frame.\nParam stim_mode(0);\nParam gain(3);\nParam floor_amt(0.02);\n\nlum = 0.2126 * sample(in2, norm).x + 0.7152 * sample(in2, norm).y + 0.0722 * sample(in2, norm).z;\nbefore = nearest(in3, norm).x;\nvalid = nearest(in3, norm).z;\nchange = switch(stim_mode >= 1.5, switch(before <= floor_amt, lum * valid, 0), switch(stim_mode >= 0.5, lum, abs(lum - before) * valid));\nchange = switch(abs(change) < 1e30, change, 0);\nkick = switch(change > floor_amt, change * gain, 0);\nout1 = vec(lum, kick, 1, 1);\n",
+									"code": "// codebox_stim.gen -- f_fn: the stimulus stage, grid_w x grid_h, float32. Reads this frame's stimulus picture,\n// compares its luma with last frame's (its own output, fed back), and writes the kick for the pass stage.\n// Mirror: tests/modules/fn/fn_mirror.stim_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the stimulus texture (any size, read bilinear at\n// the grid; an unpatched inlet reads black), the third this stage's own last output.\n// Output: R = luma now, G = the kick, B = 1 (last frame's luma is valid), A = 1.\n// stim_mode 0 Difference: kick = gain x |luma now - luma before| when that is above floor, and 0 on the first frame\n// (B of the feedback is 0 until the stage has run once); stim_mode 1 Level: kick = gain x luma when above floor;\n// stim_mode 2 Trigger: kick = gain x luma only on the frame luma first rises above floor (last frame's was at or below\n// it), and 0 on the first frame, so a steady bright area fires once, not every frame.\nParam stim_mode(0);\nParam gain(3);\nParam floor_amt(0.02);\n\nlum = 0.2126 * sample(in2, norm).x + 0.7152 * sample(in2, norm).y + 0.0722 * sample(in2, norm).z;\nbefore = nearest(in3, norm).x;\nvalid = nearest(in3, norm).z;\nchange = switch(stim_mode >= 1.5, switch(before <= floor_amt, lum * valid, 0), switch(stim_mode >= 0.5, lum, abs(lum - before) * valid));\nchange = switch(abs(change) < 1e30, change, 0);\nkick = switch(change > floor_amt, change * gain, 0);\nout1 = vec(lum, kick, 1, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -380,8 +380,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_stim @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_stim"
+					"text": "jit.gl.pix vsynth @name #0_fn_stim @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_stim"
 				}
 			},
 			{
@@ -466,8 +466,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_hstim @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_hstim"
+					"text": "jit.gl.pix vsynth @name #0_fn_hstim @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_hstim"
 				}
 			},
 			{
@@ -553,7 +553,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_excitable: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last\n// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: excitable_mirror.pass_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the\n// stimulus stage's output (G = the kick).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at\n// UE) and then, where a Noise kick lands, u = UE.\n// life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1\n// when the stimulus inlet is patched (set by vs_inState).\n// Seed (Seeded): the wave's own path through (u, v), 13 points from a 0D run of the model, laid out over the whole\n// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * angle / 2pi, radial = the\n// distance from the core), 1 rings, 2 plane waves. cores tiles the frame with that many cores across, the turn\n// direction alternating; the arm spacing is lam = 48 texels, the spacing the medium settles into. Reactive and Noise seed rest everywhere.\n// Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame\n// count, reset_num the reset count; both are in the hash, so a reset gives a new run.\n// Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.\nex_pu(i) {\n    r = -1.075;\n    if (i < 0.5) { r = 1.904; } else if (i < 1.5) { r = 1.767; } else if (i < 2.5) { r = 1.496; }\n    else if (i < 3.5) { r = 1.11; } else if (i < 4.5) { r = 0.154; } else if (i < 5.5) { r = -1.998; }\n    else if (i < 6.5) { r = -1.831; } else if (i < 7.5) { r = -1.684; } else if (i < 8.5) { r = -1.545; }\n    else if (i < 9.5) { r = -1.406; } else if (i < 10.5) { r = -1.286; } else if (i < 11.5) { r = -1.176; }\n    return r;\n}\n\nex_pv(i) {\n    r = -0.689;\n    if (i < 0.5) { r = -0.62; } else if (i < 1.5) { r = 0.012; } else if (i < 2.5) { r = 0.48; }\n    else if (i < 3.5) { r = 0.815; } else if (i < 4.5) { r = 0.951; } else if (i < 5.5) { r = 0.608; }\n    else if (i < 6.5) { r = 0.165; } else if (i < 7.5) { r = -0.141; } else if (i < 8.5) { r = -0.361; }\n    else if (i < 9.5) { r = -0.521; } else if (i < 10.5) { r = -0.616; } else if (i < 11.5) { r = -0.668; }\n    return r;\n}\n\nex_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\nex_cube(h) {\n    return ex_mod(ex_mod(h * h, 4091) * h, 4091);\n}\n\nex_chain(p, q, t, salt, num) {\n    h = ex_cube(ex_mod(p + salt, 4091));\n    h = ex_cube(ex_mod(h + q + 1709, 4091));\n    h = ex_cube(ex_mod(h + ex_mod(t, 4091) + num, 4091));\n    h = ex_cube(ex_mod(h + floor(t / 4091) + 2939, 4091));\n    return ex_cube(ex_mod(h + p * 7 + q * 13, 4091));\n}\n\nex_rand(x, y, t, num, stream) {\n    salt = ex_mod(stream * 1367 + 577, 4091);\n    num_mod = ex_mod(ex_mod(num, 4091) * 911, 4091);\n    h1 = ex_chain(x, y, t, salt, num_mod);\n    h2 = ex_chain(y, x, t, ex_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the phase of the seed at texel (ix, iy): 0 = the wave's front, 0.7 / 0.7 = 1 its end, above 1 rest\nex_seed_t(ix, iy, gw, gh, pattern, cores) {\n    x = ix + 0.5;\n    y = iy + 0.5;\n    ncx = max(floor(cores + 0.5), 1);\n    ncy = max(floor(ncx * gh / gw + 0.5), 1);\n    tx = min(floor(x / gw * ncx), ncx - 1);\n    ty = min(floor(y / gh * ncy), ncy - 1);\n    dx = x - (tx + 0.5) * gw / ncx;\n    dy = y - (ty + 0.5) * gh / ncy;\n    sgn = switch(ex_mod(tx + ty, 2) < 0.5, 1, -1);\n    r = sqrt(dx * dx + dy * dy);\n    th = atan2(dy, dx + 0.0000001);\n    angular = switch(pattern < 0.5, sgn * th / twopi, 0);\n    radial = switch(pattern > 1.5, dx, r);\n    q = angular - radial / 48;\n    return (q - floor(q)) / 0.7;\n}\n\nParam reseed(0);\nParam life(0);\nParam src_stim(0);\nParam noise_rate(0.002);\nParam frame_n(0);\nParam reset_num(1);\nParam grid_w(640);\nParam grid_h(360);\nParam seed_pattern(0);\nParam seed_cores(1);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\n\nspiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));\ntt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores);\nt12 = clamp(tt, 0, 1) * 12;\ni0 = min(floor(t12), 11);\nfr = t12 - i0;\nin_pulse = spiral && (tt <= 1);\nsu = switch(in_pulse, mix(ex_pu(i0), ex_pu(i0 + 1), fr), -1.0324802);\nsv = switch(in_pulse, mix(ex_pv(i0), ex_pv(i0 + 1), fr), -0.6656003);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nheal = (reseed >= 0.5) || dead;\n\nkick = nearest(in3, norm).y;\nku = min(fu + kick, 1.8);\nnoisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < switch(life >= 2.5, noise_rate, 0);\nku = switch(noisy, 1.8, ku);\nout1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);\n",
+									"code": "// codebox_pass.gen -- f_fn: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last\n// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: fn_mirror.pass_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the\n// stimulus stage's output (G = the kick).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at\n// UE) and then, where a Noise kick lands, u = UE.\n// life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1\n// when the stimulus inlet is patched (set by vs_inState).\n// Seed (Seeded): the wave's own path through (u, v), 13 points from a 0D run of the model, laid out over the whole\n// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * angle / 2pi, radial = the\n// distance from the core), 1 rings, 2 plane waves. cores tiles the frame with that many cores across, the turn\n// direction alternating; the arm spacing is lam = 48 texels, the spacing the medium settles into. Reactive and Noise seed rest everywhere.\n// Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame\n// count, reset_num the reset count; both are in the hash, so a reset gives a new run.\n// Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.\nex_pu(i) {\n    r = -1.075;\n    if (i < 0.5) { r = 1.904; } else if (i < 1.5) { r = 1.767; } else if (i < 2.5) { r = 1.496; }\n    else if (i < 3.5) { r = 1.11; } else if (i < 4.5) { r = 0.154; } else if (i < 5.5) { r = -1.998; }\n    else if (i < 6.5) { r = -1.831; } else if (i < 7.5) { r = -1.684; } else if (i < 8.5) { r = -1.545; }\n    else if (i < 9.5) { r = -1.406; } else if (i < 10.5) { r = -1.286; } else if (i < 11.5) { r = -1.176; }\n    return r;\n}\n\nex_pv(i) {\n    r = -0.689;\n    if (i < 0.5) { r = -0.62; } else if (i < 1.5) { r = 0.012; } else if (i < 2.5) { r = 0.48; }\n    else if (i < 3.5) { r = 0.815; } else if (i < 4.5) { r = 0.951; } else if (i < 5.5) { r = 0.608; }\n    else if (i < 6.5) { r = 0.165; } else if (i < 7.5) { r = -0.141; } else if (i < 8.5) { r = -0.361; }\n    else if (i < 9.5) { r = -0.521; } else if (i < 10.5) { r = -0.616; } else if (i < 11.5) { r = -0.668; }\n    return r;\n}\n\nex_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\nex_cube(h) {\n    return ex_mod(ex_mod(h * h, 4091) * h, 4091);\n}\n\nex_chain(p, q, t, salt, num) {\n    h = ex_cube(ex_mod(p + salt, 4091));\n    h = ex_cube(ex_mod(h + q + 1709, 4091));\n    h = ex_cube(ex_mod(h + ex_mod(t, 4091) + num, 4091));\n    h = ex_cube(ex_mod(h + floor(t / 4091) + 2939, 4091));\n    return ex_cube(ex_mod(h + p * 7 + q * 13, 4091));\n}\n\nex_rand(x, y, t, num, stream) {\n    salt = ex_mod(stream * 1367 + 577, 4091);\n    num_mod = ex_mod(ex_mod(num, 4091) * 911, 4091);\n    h1 = ex_chain(x, y, t, salt, num_mod);\n    h2 = ex_chain(y, x, t, ex_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the phase of the seed at texel (ix, iy): 0 = the wave's front, 0.7 / 0.7 = 1 its end, above 1 rest\nex_seed_t(ix, iy, gw, gh, pattern, cores) {\n    x = ix + 0.5;\n    y = iy + 0.5;\n    ncx = max(floor(cores + 0.5), 1);\n    ncy = max(floor(ncx * gh / gw + 0.5), 1);\n    tx = min(floor(x / gw * ncx), ncx - 1);\n    ty = min(floor(y / gh * ncy), ncy - 1);\n    dx = x - (tx + 0.5) * gw / ncx;\n    dy = y - (ty + 0.5) * gh / ncy;\n    sgn = switch(ex_mod(tx + ty, 2) < 0.5, 1, -1);\n    r = sqrt(dx * dx + dy * dy);\n    th = atan2(dy, dx + 0.0000001);\n    angular = switch(pattern < 0.5, sgn * th / twopi, 0);\n    radial = switch(pattern > 1.5, dx, r);\n    q = angular - radial / 48;\n    return (q - floor(q)) / 0.7;\n}\n\nParam reseed(0);\nParam life(0);\nParam src_stim(0);\nParam noise_rate(0.002);\nParam frame_n(0);\nParam reset_num(1);\nParam grid_w(640);\nParam grid_h(360);\nParam seed_pattern(0);\nParam seed_cores(1);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\n\nspiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));\ntt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores);\nt12 = clamp(tt, 0, 1) * 12;\ni0 = min(floor(t12), 11);\nfr = t12 - i0;\nin_pulse = spiral && (tt <= 1);\nsu = switch(in_pulse, mix(ex_pu(i0), ex_pu(i0 + 1), fr), -1.0324802);\nsv = switch(in_pulse, mix(ex_pv(i0), ex_pv(i0 + 1), fr), -0.6656003);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nheal = (reseed >= 0.5) || dead;\n\nkick = nearest(in3, norm).y;\nku = min(fu + kick, 1.8);\nnoisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < switch(life >= 2.5, noise_rate, 0);\nku = switch(noisy, 1.8, ku);\nout1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -645,8 +645,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_pass @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_pass"
+					"text": "jit.gl.pix vsynth @name #0_fn_pass @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_pass"
 				}
 			},
 			{
@@ -696,7 +696,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -764,8 +764,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s01 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s01"
+					"text": "jit.gl.pix vsynth @name #0_fn_s01 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s01"
 				}
 			},
 			{
@@ -815,7 +815,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -883,8 +883,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s02 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s02"
+					"text": "jit.gl.pix vsynth @name #0_fn_s02 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s02"
 				}
 			},
 			{
@@ -934,7 +934,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1002,8 +1002,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s03 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s03"
+					"text": "jit.gl.pix vsynth @name #0_fn_s03 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s03"
 				}
 			},
 			{
@@ -1053,7 +1053,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1121,8 +1121,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s04 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s04"
+					"text": "jit.gl.pix vsynth @name #0_fn_s04 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s04"
 				}
 			},
 			{
@@ -1172,7 +1172,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1240,8 +1240,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s05 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s05"
+					"text": "jit.gl.pix vsynth @name #0_fn_s05 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s05"
 				}
 			},
 			{
@@ -1291,7 +1291,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1359,8 +1359,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s06 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s06"
+					"text": "jit.gl.pix vsynth @name #0_fn_s06 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s06"
 				}
 			},
 			{
@@ -1410,7 +1410,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1478,8 +1478,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s07 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s07"
+					"text": "jit.gl.pix vsynth @name #0_fn_s07 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s07"
 				}
 			},
 			{
@@ -1529,7 +1529,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/fn/fn_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). The Curl control changes the grid size, not this\n// stage: a spiral is about 48 texels per turn whatever the grid, so a finer grid curls tighter on screen at the same speed. u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1597,8 +1597,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_s08 @adapt 0 @dim 640 360 @type float32",
-					"varname": "#0_ex_s08"
+					"text": "jit.gl.pix vsynth @name #0_fn_s08 @adapt 0 @dim 640 360 @type float32",
+					"varname": "#0_fn_s08"
 				}
 			},
 			{
@@ -1666,7 +1666,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_enc.gen -- f_excitable: the look outlet. Upsamples the state (R = u, G = v) from the grid_w x grid_h grid to the\n// render size (periodic, four nearest taps per variable blended by hand). look_mode 0: gray = clamp((u + 1.2) / 3, 0, 1).\n// look_mode 1 (phase): the point (u, v) is taken relative to the rest state and scaled; its angle is the hue and its\n// distance from rest the brightness, so rest is black, the wavefront, the excited plateau and the refractory tail each\n// have their own color, and a spiral core is a pinwheel of every hue. hue_off (degrees, 0 to 360) turns the whole palette.\n// Mirror: excitable_mirror.look_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state.\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\nParam look_mode(1);\nParam hue_off(0);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntopu = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbotu = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\ntopv = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);\nbotv = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);\nuu = mix(topu, botu, ty);\nvv = mix(topv, botv, ty);\nlum = clamp((uu + 1.2) / 3, 0, 1);\npx = (uu + 1.0324802) / 2.8;\npy = (vv + 0.6656003) / 1.7;\namp = clamp(sqrt(px * px + py * py) * 1.4, 0, 1);\nhh = atan2(py, px + 0.0000001) / twopi + hue_off / 360;\ncr = amp * (0.5 + 0.5 * cos(twopi * hh));\ncg = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.3333333)));\ncb = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.6666667)));\nkeep = 1 - bypass_gate;\nout1 = vec(mix(lum, cr, look_mode) * keep, mix(lum, cg, look_mode) * keep, mix(lum, cb, look_mode) * keep, 1);\n",
+									"code": "// codebox_enc.gen -- f_fn: the look outlet. Upsamples the state (R = u, G = v) from the grid_w x grid_h grid to the\n// render size (periodic, four nearest taps per variable blended by hand). look_mode 0: gray = clamp((u + 1.2) / 3, 0, 1).\n// look_mode 1 (phase): the point (u, v) is taken relative to the rest state and scaled; its angle is the hue and its\n// distance from rest the brightness, so rest is black, the wavefront, the excited plateau and the refractory tail each\n// have their own color, and a spiral core is a pinwheel of every hue. hue_off (degrees, 0 to 360) turns the whole palette.\n// Mirror: fn_mirror.look_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state.\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\nParam look_mode(1);\nParam hue_off(0);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntopu = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbotu = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\ntopv = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);\nbotv = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);\nuu = mix(topu, botu, ty);\nvv = mix(topv, botv, ty);\nlum = clamp((uu + 1.2) / 3, 0, 1);\npx = (uu + 1.0324802) / 2.8;\npy = (vv + 0.6656003) / 1.7;\namp = clamp(sqrt(px * px + py * py) * 1.4, 0, 1);\nhh = atan2(py, px + 0.0000001) / twopi + hue_off / 360;\ncr = amp * (0.5 + 0.5 * cos(twopi * hh));\ncg = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.3333333)));\ncb = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.6666667)));\nkeep = 1 - bypass_gate;\nout1 = vec(mix(lum, cr, look_mode) * keep, mix(lum, cg, look_mode) * keep, mix(lum, cb, look_mode) * keep, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1746,8 +1746,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_enc @adapt 0 @type float32",
-					"varname": "#0_ex_enc"
+					"text": "jit.gl.pix vsynth @name #0_fn_enc @adapt 0 @type float32",
+					"varname": "#0_fn_enc"
 				}
 			},
 			{
@@ -1815,7 +1815,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_encv.gen -- f_excitable: the recovery outlet. Upsamples v from the grid_w x grid_h state to the render size\n// (periodic, four nearest taps blended by hand), gray = clamp((v + 1) / 2, 0, 1): rest is about 0.17.\n// Mirror: excitable_mirror.recovery_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state (G = v).\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntop = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);\nbot = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);\nlum = clamp((mix(top, bot, ty) + 1) / 2, 0, 1) * (1 - bypass_gate);\nout1 = vec(lum, lum, lum, 1);\n",
+									"code": "// codebox_encv.gen -- f_fn: the recovery outlet. Upsamples v from the grid_w x grid_h state to the render size\n// (periodic, four nearest taps blended by hand), gray = clamp((v + 1) / 2, 0, 1): rest is about 0.17.\n// Mirror: fn_mirror.recovery_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state (G = v).\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntop = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);\nbot = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);\nlum = clamp((mix(top, bot, ty) + 1) / 2, 0, 1) * (1 - bypass_gate);\nout1 = vec(lum, lum, lum, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1895,8 +1895,8 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_ex_encv @adapt 0 @type float32",
-					"varname": "#0_ex_encv"
+					"text": "jit.gl.pix vsynth @name #0_fn_encv @adapt 0 @type float32",
+					"varname": "#0_fn_encv"
 				}
 			},
 			{
@@ -1918,7 +1918,7 @@
 						22.0
 					],
 					"text": "autopattr",
-					"varname": "ex_autopattr"
+					"varname": "fn_autopattr"
 				}
 			},
 			{
@@ -1980,7 +1980,7 @@
 						92.0,
 						21.0
 					],
-					"text": "Excitable"
+					"text": "FitzHugh-Nagumo"
 				}
 			},
 			{
@@ -2237,7 +2237,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_s01::excitability",
+					"param_connect": "#0_fn_s01::excitability",
 					"parameter_enable": 1,
 					"patching_rect": [
 						46.5,
@@ -2341,7 +2341,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_s01::recovery",
+					"param_connect": "#0_fn_s01::recovery",
 					"parameter_enable": 1,
 					"patching_rect": [
 						118.5,
@@ -2445,7 +2445,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_enc::curl",
+					"param_connect": "#0_fn_enc::curl",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -2530,7 +2530,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_s01::rate",
+					"param_connect": "#0_fn_s01::rate",
 					"parameter_enable": 1,
 					"patching_rect": [
 						262.5,
@@ -2628,7 +2628,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_stim::gain",
+					"param_connect": "#0_fn_stim::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,
@@ -2719,7 +2719,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_stim::floor",
+					"param_connect": "#0_fn_stim::floor",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -2810,7 +2810,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::noise",
+					"param_connect": "#0_fn_pass::noise",
 					"parameter_enable": 1,
 					"patching_rect": [
 						470.0,
@@ -2902,7 +2902,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_stim::mode",
+					"param_connect": "#0_fn_stim::mode",
 					"parameter_enable": 1,
 					"patching_rect": [
 						534.0,
@@ -2999,7 +2999,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::life",
+					"param_connect": "#0_fn_pass::life",
 					"parameter_enable": 1,
 					"patching_rect": [
 						606.0,
@@ -3097,7 +3097,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_enc::look",
+					"param_connect": "#0_fn_enc::look",
 					"parameter_enable": 1,
 					"patching_rect": [
 						678.0,
@@ -3192,7 +3192,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_enc::hue",
+					"param_connect": "#0_fn_enc::hue",
 					"parameter_enable": 1,
 					"patching_rect": [
 						758.0,
@@ -3284,7 +3284,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::pattern",
+					"param_connect": "#0_fn_pass::pattern",
 					"parameter_enable": 1,
 					"patching_rect": [
 						822.0,
@@ -3380,7 +3380,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::cores",
+					"param_connect": "#0_fn_pass::cores",
 					"parameter_enable": 1,
 					"patching_rect": [
 						902.0,

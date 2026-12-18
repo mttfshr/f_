@@ -1,5 +1,5 @@
-// codebox_pass.gen -- f_excitable: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last
-// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: excitable_mirror.pass_stage().
+// codebox_pass.gen -- f_fn: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last
+// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: fn_mirror.pass_stage().
 //
 // Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the
 // stimulus stage's output (G = the kick).

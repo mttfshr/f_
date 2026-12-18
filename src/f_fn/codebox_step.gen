@@ -1,5 +1,5 @@
-// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module
-// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().
+// codebox_step.gen -- f_fn: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module
+// chains 8. Mirror: tests/modules/fn/fn_mirror.step().
 // excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of
 // oscillating, 0.7 lets spirals die out).
 // du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)

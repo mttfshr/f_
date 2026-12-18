@@ -1,9 +1,9 @@
-# f_excitable
+# f_fn
 
 **Type:** Generator with memory (two outlets) and one optional texture inlet: an excitable medium on a periodic grid of float32 texels, two numbers each (u, v)
-**Status:** Built 2026-12-17 to 2026-12-18. NumPy mirror and tests 14/14 (`tests/logs/20261218-*-offline.log`, last full run before this doc), codebox bench 7/7 (`tests/logs/20261218-090550-bench.log`), module contract bench 2/2 (same day, git `0337d70e`). Looked at by Matt live, 2026-12-18 ("looks great", after the Curl grid change and Trigger; which clip was not recorded). Panel name: Excitable.
+**Status:** Built 2026-12-17 to 2026-12-18. NumPy mirror and tests 14/14 (`tests/logs/20261218-*-offline.log`, last full run before this doc), codebox bench 7/7 (`tests/logs/20261218-090550-bench.log`), module contract bench 2/2 (same day, git `0337d70e`). Looked at by Matt live, 2026-12-18 ("looks great", after the Curl grid change and Trigger; which clip was not recorded). Panel name: FitzHugh-Nagumo. Renamed from `f_excitable` to `f_fn` on 2026-12-18 (Matt); the idea notes and spike under `ideas/` keep the old name, and `tests/logs/` entries before the rename use it.
 
-_Written 2026-12-18 from `src/f_excitable/`, `.specify/f_excitable/` and `ideas/f_excitable_spike.md`._
+_Written 2026-12-18 from `src/f_fn/`, `.specify/f_fn/` and `ideas/f_excitable_spike.md`._
 
 ## What it does
 
@@ -88,5 +88,5 @@ Fixed inside: eps range 0.01 to 0.1 (period 133 time units at 0.01, 39 at 0.08, 
   - The stepper layout, the hold and step loop, and the grid-sizing boxes follow `f_gs` and `f_rivalry` (our own code); the random kicks use the `f_ca` hash.
   - The seed's wave path (13 points from a 0D run of our own integration) is ours.
 - **License and notices:** none needed; no code or constants taken. The VisualPDE preset constants were looked at in the spike and not used (the preset is oscillatory, an inference from our own calculation).
-- **Ours:** the codeboxes, the stimulus stages (Difference, Level, Trigger), the Phase look (hue from the angle of (u, v) about the rest state), the Curl grid mapping, and the constants chosen in the mirror (`tests/modules/excitable/excitable_mirror.py`) and the spike (`ideas/f_excitable_spike.md`). We have not checked whether others have published the same combination.
+- **Ours:** the codeboxes, the stimulus stages (Difference, Level, Trigger), the Phase look (hue from the angle of (u, v) about the rest state), the Curl grid mapping, and the constants chosen in the mirror (`tests/modules/fn/fn_mirror.py`) and the spike (`ideas/f_excitable_spike.md`). We have not checked whether others have published the same combination.
 - **How known:** recorded at the time (2026-12-17 to 2026-12-18).

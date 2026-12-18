@@ -704,7 +704,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_excitable",
+									"text": "f_fn",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -729,7 +729,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_excitable.maxhelp"
+									"text": "loadunique f_fn.maxhelp"
 								}
 							},
 							{
@@ -744,7 +744,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Excitable medium: motion or brightness in a picture launches waves that collide, annihilate and curl",
+									"text": "FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

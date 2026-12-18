@@ -39,8 +39,8 @@
 						270.0,
 						50.0
 					],
-					"text": "Excitable",
-					"fontsize": 36.0,
+					"text": "FitzHugh-Nagumo",
+					"fontsize": 30.0,
 					"varname": "autohelp_top_digest[4]",
 					"saved_attribute_attributes": {
 						"textcolor": {
@@ -155,7 +155,7 @@
 						270.0,
 						150.0
 					],
-					"text": "References\n\nFitzHugh-Nagumo excitable medium\n(FitzHugh 1961, Nagumo 1962): classical,\nfrom model memory. The stepper layout\nfollows f_gs and f_rivalry (our own code).\nMore: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_excitable.md",
+					"text": "References\n\nFitzHugh-Nagumo excitable medium\n(FitzHugh 1961, Nagumo 1962): classical,\nfrom model memory. The stepper layout\nfollows f_gs and f_rivalry (our own code).\nMore: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_fn.md",
 					"fontsize": 12.0,
 					"saved_attribute_attributes": {
 						"textcolor": {
@@ -243,7 +243,7 @@
 					"lockeddragscroll": 0,
 					"lockedsize": 0,
 					"maxclass": "bpatcher",
-					"name": "f_excitable.maxpat",
+					"name": "f_fn.maxpat",
 					"numinlets": 2,
 					"numoutlets": 2,
 					"offset": [
@@ -261,7 +261,7 @@
 						252.0
 					],
 					"viewvisibility": 1,
-					"varname": "f_excitable"
+					"varname": "f_fn"
 				}
 			},
 			{

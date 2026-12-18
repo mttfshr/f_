@@ -30,7 +30,7 @@ straight from the instability, and a "how wild" dial. [memory]
 | Amplitude (envelope) equation | Near onset the full system reduces to an equation for a slow envelope; Ginzburg–Landau is the universal one [page for the definition] | Built as `f_cgl` (2026-11-28) |
 | Spatiotemporal chaos | Disorder in space as well as time; typically defects (spiral cores, dislocations) that nucleate and annihilate | `f_ks` |
 | Reaction–diffusion | Local chemistry plus diffusion: Turing patterns, spots, worms, spirals | Not yet in f_ |
-| Excitable media | A rest state, a threshold, a recovery period: waves that annihilate on collision and form spirals | Not yet in f_ |
+| Excitable media | A rest state, a threshold, a recovery period: waves that annihilate on collision and form spirals | `f_fn` (FitzHugh-Nagumo, built 2026-12-18) |
 | Coupled oscillators | Many phase or amplitude oscillators with coupling (Kuramoto model; Stuart–Landau [page]); synchrony, chimera states | `ideas/entrainment.md`; see `f_cgl` thread 3 |
 | Conserved dynamics | A quantity that only moves, never appears (Cahn–Hilliard): coarsening, not self-sustaining | `f_vf_ch` |
 | Spectral / split-step methods | Linear part exact per Fourier bin, nonlinear part pointwise | `f_ks`, `f_vf_fluid`, `f_wave_field` |

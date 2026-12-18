@@ -1,4 +1,4 @@
-# Spec: f_excitable (working name; a stimulus-driven excitable medium)
+# Spec: f_fn (working name; a stimulus-driven excitable medium)
 
 _Created: 2026-12-17 (Claude, offline). **Status: recommendations accepted by Matt 2026-12-17 (D1, D2); plan and tasks written; nothing built.**_
 _Idea notes: `ideas/f_excitable.md`, `ideas/excitable_motion.md`. Evidence: `ideas/f_excitable_spike.md` (NumPy only, 2026-12-17; every number below is from it unless it says otherwise). Kinetics are from model memory, not checked against a source (see Sources)._

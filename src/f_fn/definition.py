@@ -1,5 +1,5 @@
 """
-f_excitable -- definition.py   (spec, plan, tasks: .specify/f_excitable/)
+f_fn -- definition.py   (spec, plan, tasks: .specify/f_fn/)
 
 A stimulus-driven excitable medium (FitzHugh-Nagumo, forward Euler): it rests until it is kicked. A picture patched on
 inlet 1 (its change from frame to frame, or its brightness) launches waves that travel, collide, annihilate and leave a
@@ -19,7 +19,7 @@ before the pass runs. The state and the kick arrive on cold inlets.
 Reset (button, message or load) reseeds (`reseed` is 1 for three draws, as f_gs) and counts reset_num up. frame_n is the
 draw count since the last reset; both are in the Noise hash. Bypass: black on both outlets, the solver keeps running.
 
-Verification: tests/modules/excitable/ (mirror, bench_excitable.py). Kinetics from model memory; see the spec Sources.
+Verification: tests/modules/fn/ (mirror, bench_fn.py). Kinetics from model memory; see the spec Sources.
 """
 
 TEXELS = 230400          # the f_gs grid: about this many texels, the frame's aspect (640 x 360 at 16:9)
@@ -28,7 +28,7 @@ STEPS = [f"s{i:02d}" for i in range(1, 9)]
 
 
 def _node(node_id, gen, n_inlets, attrs=_STATE, primary=False):
-    return {"id": node_id, "name": f"#0_ex_{node_id}", "gen": gen, "n_inlets": n_inlets, "n_outlets": 1,
+    return {"id": node_id, "name": f"#0_fn_{node_id}", "gen": gen, "n_inlets": n_inlets, "n_outlets": 1,
             "pix_attrs": attrs, "primary": primary}
 
 
@@ -37,9 +37,9 @@ def _to_steps(name, **kw):
 
 
 patcher = {
-    "name":        "f_excitable",
-    "prefix":      "ex",
-    "title":       "Excitable",
+    "name":        "f_fn",
+    "prefix":      "fn",
+    "title":       "FitzHugh-Nagumo",
     "archetype":   "source",
     "render_trigger": "inlet",          # the raw [t b b b b b] below bangs the stages in order
     "pix_type":    "float32",

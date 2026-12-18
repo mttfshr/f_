@@ -1,4 +1,4 @@
-"""excitable_mirror.py -- tier-1 NumPy mirror of f_excitable (spec FR-002 to FR-006, tasks T001, T002).
+"""fn_mirror.py -- tier-1 NumPy mirror of f_fn (spec FR-002 to FR-006, tasks T001, T002).
 
 FitzHugh-Nagumo on a periodic grid, forward Euler, float32, the f_gs stepper layout (one step = one substep):
     du/dt = u - u^3/3 - v + lap(u)/h^2        dv/dt = eps (u + a - b v)
@@ -147,7 +147,7 @@ def disc_frames(rows, cols, speed, n, radius=8):
     return out
 
 
-# ---------------------------------------------------------------- stages (src/f_excitable/codebox_*.gen)
+# ---------------------------------------------------------------- stages (src/f_fn/codebox_*.gen)
 def seed(rows, cols, mode=1, **kw):
     """codebox_pass.gen's seed: mode 0 rest, 1 the wave pattern (seed_spiral's arguments pass through)."""
     return seed_spiral(rows, cols, **kw) if mode >= 0.5 else new_state(rows, cols)

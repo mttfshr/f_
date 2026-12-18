@@ -1,5 +1,5 @@
 """
-test_excitable.py -- f_excitable's math, offline: rest, stability, the stimulus, the three mover regimes, rest after
+test_fn.py -- f_fn's math, offline: rest, stability, the stimulus, the three mover regimes, rest after
 motion, the three life modes (tasks T001, T002). NumPy mirror only; nothing is measured in Max.
 """
 import sys
@@ -8,7 +8,7 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 
-from excitable_mirror import (F, SUBSTEPS, UE, disc_frames, frame, kick, look_encode, new_state, noise_kicks, pass_stage,
+from fn_mirror import (F, SUBSTEPS, UE, disc_frames, frame, kick, look_encode, new_state, noise_kicks, pass_stage,
                               recovery_encode, rest, seed, seed_spiral, grid_cells, step, stim, stim_stage)
 
 

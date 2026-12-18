@@ -1,6 +1,6 @@
-// codebox_stim.gen -- f_excitable: the stimulus stage, grid_w x grid_h, float32. Reads this frame's stimulus picture,
+// codebox_stim.gen -- f_fn: the stimulus stage, grid_w x grid_h, float32. Reads this frame's stimulus picture,
 // compares its luma with last frame's (its own output, fed back), and writes the kick for the pass stage.
-// Mirror: tests/modules/excitable/excitable_mirror.stim_stage().
+// Mirror: tests/modules/fn/fn_mirror.stim_stage().
 //
 // Inputs: the first inlet is the `r draw` bang (unused), the second the stimulus texture (any size, read bilinear at
 // the grid; an unpatched inlet reads black), the third this stage's own last output.

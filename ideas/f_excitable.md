@@ -85,3 +85,5 @@ Moved here 2026-12-13, as written; the header at the top is current.
 
 Excitable-media generator (FitzHugh-Nagumo and Barkley forms):
 waves, spirals, stimulus inlet; overlaps `f_cgl` and `f_wc`. 2026-11-28.
+
+_2026-12-18: built as `f_fn` (FitzHugh-Nagumo; renamed from `f_excitable` on Matt's word). This note keeps its name as the record of the idea. Module records: `.specify/f_fn/`, `docs/f-reference/f_fn.md`._
