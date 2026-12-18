@@ -50,6 +50,7 @@ with `tests/bench/bench.maxpat`. Phase 1 module built offline (not yet loaded in
 
 - [ ] T008 Inlet 0 (picture A and control) and inlet 1 (picture B); unpatched falls back to its
       built-in; luma scales drive (Q8). Matt patches two sources.
+      _Built in T006 (Claude, offline, 2026-12-17; per the definition and the built patcher, not seen in Max): inlet 0 is picture A with the control messages, inlet 1 is picture B (a `mod_inlets` entry); each goes through its own vs_inState, whose flag sets `src_a` / `src_b` on s0 to s3 and the view, and its texture reaches pix inlets 2 and 3 of those stages. Unpatched, the flag stays 0 and the built-in grating is used (the steps drive it at luma 1). Codebox side benched 10/10 with A only, B only and both patched against the mirror (`tests/logs/20261217-222854-bench.log`, `test_step`). No definition change was needed for Phase 2. **Open: Matt patches two sources live** (A only competes against built-in B; both patched shows neither built-in; a brighter picture wins more often)._
 
 ## Phase 3: dominance outlet (story 5)
 
