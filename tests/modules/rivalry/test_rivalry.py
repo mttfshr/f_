@@ -8,7 +8,7 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 
-from rivalry_mirror import DEFAULT, mix, new_state, step
+from rivalry_mirror import DEFAULT, mix, new_state, step, step_stage, view
 
 F = np.float32
 N = 48
@@ -139,6 +139,57 @@ def test_mix():
     check("a tie is half", abs(float(mix(s)[0, 0]) - 0.5), 0.001)
     s[..., 0], s[..., 1] = 0.55, 0.45
     check("softness widens the edge", float(mix(s, soft=1.0)[0, 0] < mix(s, soft=0.0)[0, 0]), 1)
+
+
+def test_stages_chain_like_steps():
+    s = new_state(16, 9)
+    tag = 3                                  # reset count 1 already applied
+    want = s.copy()
+    for k in range(3):
+        want = step(want, 100 + k)
+    got = s
+    for k in range(4):
+        got, tag = step_stage(got, tag, k, 3, 100)
+    check("three of four stages step, with hash steps 100, 101, 102", float(np.abs(got - want).max()), 0)
+    still, _ = step_stage(s, tag, 2, 2, 50)
+    check("a stage beyond n_steps passes the state through", float(np.abs(still - s).max()), 0)
+    zero = s
+    for k in range(4):
+        zero, tag = step_stage(zero, tag, k, 0, 7)
+    check("n_steps 0 holds", float(np.abs(zero - s).max()), 0)
+
+
+def test_reset_seeds_only_in_stage_zero():
+    s = new_state(16, 9) + 0.3
+    fresh, tag = step_stage(s, 1, 0, 1, 5, num=2)
+    check("stale tag: stage 0 reseeds (adaptation zero, dominance below 0.2)",
+          float(fresh[..., 2:].max()) + float(fresh[..., :2].max() > 0.2), 0)
+    check("the tag comes back as count + 2", tag - 4, 0)
+    same, _ = step_stage(s, 1, 1, 1, 5, num=2)
+    check("stage 1 never reseeds", float(np.abs(same - s).max()), 0)
+
+
+def test_view():
+    s = new_state(8, 5)
+    s[..., 0], s[..., 1] = 0.9, 0.1
+    pic, dom = view(s, 32, 20)
+    check("A far ahead: the picture is the A grating (no B in it)", float(np.abs(pic[..., 2] - 0.2 * (pic[..., 0])).max()), 1e-5)
+    check("dominance map white where A leads", float(np.abs(dom[..., 0] - 1).max()), 1e-6)
+    s[..., 0], s[..., 1] = 0.1, 0.9
+    pic, dom = view(s, 32, 20)
+    check("B far ahead: dominance map black", float(np.abs(dom[..., 0]).max()), 1e-6)
+    check("B far ahead: red is 0.15 x blue", float(np.abs(pic[..., 0] - 0.15 * pic[..., 2]).max()), 1e-5)
+    s[..., 0], s[..., 1] = 0.4, 0.4
+    check("a tie is mid gray", float(np.abs(view(s, 32, 20)[1][..., 0] - 0.5).max()), 1e-6)
+    check("bypass is black", float(view(s, 32, 20, bypass=1)[0][..., :3].sum()), 0)
+    pa = np.ones((20, 32, 4), F) * F(0.7)
+    s[..., 0], s[..., 1] = 0.9, 0.1
+    check("a patched picture A replaces the grating", float(np.abs(view(s, 32, 20, pic_a=pa)[0][..., 0] - 0.7).max()), 1e-5)
+    s[0, 0, 0], s[0, 0, 1] = 0.1, 0.9
+    d = view(s, 256, 160)[1][..., 0]       # 32 pixels per cell
+    jump = float(max(np.abs(np.diff(d, axis=0)).max(), np.abs(np.diff(d, axis=1)).max()))
+    note("largest step between neighboring pixels at the edge of a one-cell patch", round(jump, 3))
+    check("patch edges are smooth: no step above 0.3 between neighboring pixels (measured 0.21)", float(jump > 0.3), 0)
 
 
 if __name__ == "__main__":

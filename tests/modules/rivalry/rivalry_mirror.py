@@ -61,3 +61,40 @@ def mix(s, soft=0.3):
     w = F(0.02) + F(soft) * F(0.5)
     t = np.clip((s[..., 0] - s[..., 1]) / (F(2) * w) + F(0.5), 0, 1).astype(F)
     return (t * t * (F(3) - F(2) * t)).astype(F)
+
+
+def step_stage(s, tag, k, n_steps, tick_base, num=1, ia=None, ib=None, **dials):
+    """One chained stage of src/f_rivalry/codebox_step.gen: stage k steps only when k < n_steps (hash step tick_base + k);
+    stage 0 reseeds when the tag is behind the reset count. Returns (state, tag texture value)."""
+    out = step(s, int(tick_base) + int(k), num, ia, ib, **dials) if k < n_steps else s.copy()
+    if k == 0 and tag != num + 2:
+        out = new_state(s.shape[1], s.shape[0], num)
+    return out, num + 2
+
+
+def view(s, width, height, soft=0.3, pic_a=None, pic_b=None, phase=0.0, freq=12.0, bypass=0):
+    """src/f_rivalry/codebox_view.gen: (picture, dominance) at width x height; None = the built-in grating."""
+    rows, n = s.shape[:2]
+    py, px = np.mgrid[0:height, 0:width]
+    u, v = (px + F(0.5)) / F(width), (py + F(0.5)) / F(height)
+    gx, gy = u * n - F(0.5), v * rows - F(0.5)
+    x0, y0 = np.floor(gx).astype(int), np.floor(gy).astype(int)
+    fx, fy = (gx - x0).astype(F), (gy - y0).astype(F)
+    d = (s[..., 0] - s[..., 1]).astype(F)
+
+    def at(dx, dy):
+        return d[(y0 + dy) % rows, (x0 + dx) % n]
+    dd = ((at(0, 0) * (1 - fx) + at(1, 0) * fx) * (1 - fy) + (at(0, 1) * (1 - fx) + at(1, 1) * fx) * fy).astype(F)
+    wd = F(0.02) + F(soft) * F(0.5)
+    t = np.clip(dd / (F(2) * wd) + F(0.5), 0, 1).astype(F)
+    wt = (t * t * (F(3) - F(2) * t)).astype(F)
+    ap, bp = u * F(width) / F(height), v
+    ga = F(0.5) + F(0.5) * np.sin(F(2 * np.pi) * (F(freq) * (ap + bp) * F(0.70710678) + F(phase)))
+    gb = F(0.5) + F(0.5) * np.sin(F(2 * np.pi) * (F(freq) * (ap - bp) * F(0.70710678) - F(phase)))
+    a = np.stack([ga, F(0.55) * ga, F(0.2) * ga], -1) if pic_a is None else pic_a[..., :3]
+    b = np.stack([F(0.15) * gb, F(0.55) * gb, gb], -1) if pic_b is None else pic_b[..., :3]
+    rgb = (b + (a - b) * wt[..., None]).astype(F)
+    shown = F(0 if bypass else 1)
+    pic = np.concatenate([rgb * shown, np.ones((height, width, 1), F)], -1)
+    dom = np.concatenate([np.repeat(wt[..., None] * shown, 3, -1), np.ones((height, width, 1), F)], -1)
+    return pic, dom

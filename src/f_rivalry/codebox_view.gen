@@ -1,0 +1,62 @@
+// f_rivalry view: the picture at the render size. in1 = the `r draw` bang (not read), in2 = the state, in3 = picture A,
+// in4 = picture B. out1 = B and A mixed by dominance, out2 = the dominance map (A white, B black, a tie gray).
+// A patched picture replaces its built-in one only; the built-ins are two orthogonal gratings (colors, frequency
+// and drift are placeholders, fixed at the bench). Bypass blacks both outlets of this stage only.
+// a mod m for whole numbers, exact where the GPU's division is one bit off
+rv_mod(a, m) {
+    r = a - floor(a / m) * m;
+    r = switch(r >= m, r - m, r);
+    return switch(r < 0, r + m, r);
+}
+
+// dominance A minus B of cell (cx, cy), wrapping at the edges
+rv_diff(cx, cy, n, rows) {
+    wx = rv_mod(cx, n);
+    wy = rv_mod(cy, rows);
+    return nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).x - nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).y;
+}
+
+Param cells(256);
+Param p_soft(0.3);         // width of the patch edge
+Param src_a(0);
+Param src_b(0);
+Param phase(0);            // built-in gratings: drift, in cycles, from the patcher
+Param grat_freq(12);       // built-in gratings: cycles per frame height
+Param width(256);
+Param height(256);
+Param bypass_gate(0);
+
+w = floor(width + 0.5);
+h = floor(height + 0.5);
+n = clamp(floor(cells + 0.5), 1, w);
+rows = clamp(floor((n * h + w - 1) / w), 1, h);
+shown = bypass_gate < 0.5;
+
+// bilinear read of A - B between cell centers, by hand: four nearest taps
+gx = norm.x * n - 0.5;
+gy = norm.y * rows - 0.5;
+x0 = floor(gx);
+y0 = floor(gy);
+fx = gx - x0;
+fy = gy - y0;
+d_top = rv_diff(x0, y0, n, rows) * (1 - fx) + rv_diff(x0 + 1, y0, n, rows) * fx;
+d_bot = rv_diff(x0, y0 + 1, n, rows) * (1 - fx) + rv_diff(x0 + 1, y0 + 1, n, rows) * fx;
+d = d_top * (1 - fy) + d_bot * fy;
+wd = 0.02 + p_soft * 0.5;
+t_edge = clamp(d / (2 * wd) + 0.5, 0, 1);
+wt = t_edge * t_edge * (3 - 2 * t_edge);
+
+// built-in gratings at plus and minus 45 degrees, in picture-height units
+ap = norm.x * w / h;
+bp = norm.y;
+ga = 0.5 + 0.5 * sin(twopi * (grat_freq * (ap + bp) * 0.70710678 + phase));
+gb = 0.5 + 0.5 * sin(twopi * (grat_freq * (ap - bp) * 0.70710678 - phase));
+ar = switch(src_a > 0.5, sample(in3, norm).x, ga);
+ag = switch(src_a > 0.5, sample(in3, norm).y, 0.55 * ga);
+ab = switch(src_a > 0.5, sample(in3, norm).z, 0.2 * ga);
+br = switch(src_b > 0.5, sample(in4, norm).x, 0.15 * gb);
+bg = switch(src_b > 0.5, sample(in4, norm).y, 0.55 * gb);
+bb = switch(src_b > 0.5, sample(in4, norm).z, gb);
+
+out1 = vec(switch(shown, mix(br, ar, wt), 0), switch(shown, mix(bg, ag, wt), 0), switch(shown, mix(bb, ab, wt), 0), 1);
+out2 = vec(switch(shown, wt, 0), switch(shown, wt, 0), switch(shown, wt, 0), 1);

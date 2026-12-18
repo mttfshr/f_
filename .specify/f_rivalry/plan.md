@@ -11,7 +11,8 @@ stage resized to the output). The update is continuous instead of a rule table.
 ## Stages
 
 ```
-hold -> step -> hold (feedback)        step + picA + picB -> view (out0 picture, out1 dominance)
+hold -> step0 -> step1 -> step2 -> step3 -> hold (feedback)   step3 + picA + picB -> view (out0 picture, out1 dominance)
+step0 out2 (tag) -> hold_tag -> step0 in3
 ```
 
 `hold` and `step` are float32, `cells` across (default 256, at most the render width). `picA` and `picB`
@@ -28,9 +29,10 @@ stages or a loop inside one codebox is a T003 decision (cost bench settles it).
 | B | adaptation A |
 | A | adaptation B |
 
-The clock count and the last reset count live in the same place `f_ca` keeps them (a second small
-texture or the codebox's own history); to be fixed in T003 by what `f_ca` does, since packing them into
-A here would cost the adaptation channel.
+The reset count is not in this texture (all four channels are used). Stage 0 has a second output, a tag
+texture at the grid size holding the last reset count applied plus 2, fed back through its own hold and read
+at in3; stage 0 reseeds when it is behind the count. The clock is the patcher's: it sends `n_steps`,
+`tick_base` and each stage its `stage_k` (T003).
 
 ## Update (Q4, from model memory; the mirror decides before anything is written in Max)
 
