@@ -1,6 +1,6 @@
 # Spec: f_excitable (working name; a stimulus-driven excitable medium)
 
-_Created: 2026-12-17 (Claude, offline). **Status: draft. Matt chose "build stimulus-driven" 2026-12-17 (D1); the recommendations under Open questions are not yet accepted.**_
+_Created: 2026-12-17 (Claude, offline). **Status: recommendations accepted by Matt 2026-12-17 (D1, D2); plan and tasks written; nothing built.**_
 _Idea notes: `ideas/f_excitable.md`, `ideas/excitable_motion.md`. Evidence: `ideas/f_excitable_spike.md` (NumPy only, 2026-12-17; every number below is from it unless it says otherwise). Kinetics are from model memory, not checked against a source (see Sources)._
 
 A medium that rests until it is kicked. A texture, or the motion in a video, kicks it; each kick launches a
@@ -25,6 +25,7 @@ generator.
 ## Decided
 
 - **D1 (Matt, 2026-12-17)** Build the stimulus-driven module.
+- **D2 (Matt, 2026-12-17)** "Accept all": every recommendation Q1 to Q8 below is accepted.
 
 ## User stories
 
@@ -80,7 +81,7 @@ Outlet 0 the wave picture (`u`); outlet 1 the recovery variable `v` (gray), for 
 - **First frame:** no previous frame, so no kick.
 - **Stimulus size** differs from the grid: sample bilinearly at the grid.
 
-## Open questions (recommendations; not yet accepted)
+## Open questions (recommendations, all accepted by Matt 2026-12-17, D2)
 - **Q1 Kinetics.** FitzHugh-Nagumo (`eps` 0.08, `a` 0.5, `b` 0.8 defaults); Barkley later as a sharper regime, if wanted.
 - **Q2 Stimulus.** Plain frame difference now; `f_vf_lk` magnitude not used (no gain in the spike on synthetic input). Real-clip check is Matt's; an optional vecfield-magnitude inlet is later.
 - **Q3 Keep-alive.** `life` menu as above; default Seeded when nothing is patched, Reactive when the stimulus inlet is connected.
