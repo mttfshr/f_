@@ -1,0 +1,69 @@
+// codebox_pass.gen -- f_excitable: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last
+// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: excitable_mirror.pass_stage().
+//
+// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the
+// stimulus stage's output (G = the kick).
+// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at
+// UE) and then, where a Noise kick lands, u = UE.
+// Seed: seed_mode 0 rest everywhere; 1 a wave segment moving right over the lower half (iy < grid_h / 2: the half
+// the mirror calls its first rows) with a refractory tail behind it (v = 1): its two free ends curl into a spiral pair.
+// Noise: each 4 x 4 block draws once per frame, kicked when rand < life_noise (0 = none). frame_n is the frame count,
+// reset_num the reset count; both are in the hash, so a reset gives a new run.
+// Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.
+ex_mod(a, m) {
+    r = a - floor(a / m) * m;
+    r = switch(r >= m, r - m, r);
+    return switch(r < 0, r + m, r);
+}
+
+ex_cube(h) {
+    return ex_mod(ex_mod(h * h, 4091) * h, 4091);
+}
+
+ex_chain(p, q, t, salt, num) {
+    h = ex_cube(ex_mod(p + salt, 4091));
+    h = ex_cube(ex_mod(h + q + 1709, 4091));
+    h = ex_cube(ex_mod(h + ex_mod(t, 4091) + num, 4091));
+    h = ex_cube(ex_mod(h + floor(t / 4091) + 2939, 4091));
+    return ex_cube(ex_mod(h + p * 7 + q * 13, 4091));
+}
+
+ex_rand(x, y, t, num, stream) {
+    salt = ex_mod(stream * 1367 + 577, 4091);
+    num_mod = ex_mod(ex_mod(num, 4091) * 911, 4091);
+    h1 = ex_chain(x, y, t, salt, num_mod);
+    h2 = ex_chain(y, x, t, ex_mod(salt + 2053, 4091), num_mod);
+    return (h1 * 4091 + h2) / 16736281;
+}
+
+Param reseed(0);
+Param seed_mode(1);
+Param life_noise(0);
+Param frame_n(0);
+Param reset_num(1);
+Param grid_w(640);
+Param grid_h(360);
+
+ix = floor(norm.x * grid_w);
+iy = floor(norm.y * grid_h);
+
+top = iy < floor(grid_h / 2);
+mid_x = floor(grid_w / 2);
+in_wave = top && (ix >= mid_x - 8) && (ix < mid_x);
+in_tail = top && (ix < mid_x - 8);
+spiral = seed_mode >= 0.5;
+su = switch(spiral && in_wave, 1.8, -1.0324802);
+sv = switch(spiral && in_tail, 1, -0.6656003);
+
+fu = nearest(in2, norm).x;
+fv = nearest(in2, norm).y;
+fu = switch(abs(fu) < 1e30, fu, 0);
+fv = switch(abs(fv) < 1e30, fv, 0);
+dead = (fu == 0) && (fv == 0);
+heal = (reseed >= 0.5) || dead;
+
+kick = nearest(in3, norm).y;
+ku = min(fu + kick, 1.8);
+noisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < life_noise;
+ku = switch(noisy, 1.8, ku);
+out1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);

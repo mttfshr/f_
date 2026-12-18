@@ -111,3 +111,63 @@ def disc_frames(rows, cols, speed, n, radius=8):
         cx = (12 + speed * t) % (cols - 24) + 12
         out.append((((xs - cx) ** 2 + (ys - rows / 2) ** 2) <= radius ** 2).astype(F))
     return out
+
+
+# ---------------------------------------------------------------- stages (src/f_excitable/codebox_*.gen)
+def seed(rows, cols, mode=1):
+    """codebox_pass.gen's seed: mode 0 rest, 1 the spiral-pair seed."""
+    return seed_spiral(rows, cols) if mode >= 0.5 else new_state(rows, cols)
+
+
+def stim_stage(prev_out, cur_luma, mode=0, gain=3.0, floor=0.02):
+    """codebox_stim.gen. prev_out: its last output (rows, cols, 4) or None (all zero); cur_luma: this frame's luma at
+    the grid. Out: R luma now, G kick, B 1, A 1. Difference mode kicks nothing until B of the feedback is 1."""
+    rows, cols = cur_luma.shape
+    po = np.zeros((rows, cols, 4), F) if prev_out is None else prev_out
+    cur = cur_luma.astype(F)
+    if mode >= 0.5:
+        change = cur
+    else:
+        change = np.abs(cur - po[..., 0]) * po[..., 2]
+    k = np.where(change > F(floor), change * F(gain), F(0))
+    out = np.empty((rows, cols, 4), F)
+    out[..., 0], out[..., 1], out[..., 2], out[..., 3] = cur, k, 1, 1
+    return out
+
+
+def pass_stage(fb, stim_out, reseed=0, seed_mode=1, noise=0.0, frame_n=0, reset_num=1):
+    """codebox_pass.gen. fb: the held state (rows, cols, 2) or None (a fresh texture: all zero); returns (rows, cols, 2)."""
+    rows, cols = stim_out.shape[:2]
+    fb = np.zeros((rows, cols, 2), F) if fb is None else np.where(np.abs(fb) < F(1e30), fb, F(0)).astype(F)
+    dead = ((fb[..., 0] == 0) & (fb[..., 1] == 0))[..., None]
+    heal = bool(reseed >= 0.5) | dead
+    s = kick(fb, stim_out[..., 1])
+    if noise > 0:
+        m = noise_kicks(rows, cols, frame_n, reset_num, noise)
+        s[..., 0] = np.where(m, F(UE), s[..., 0])
+    return np.where(heal, seed(rows, cols, seed_mode), s).astype(F)
+
+
+def _bilinear_wrap(f, ow, oh):
+    gh, gw = f.shape
+    ys, xs = np.mgrid[0:oh, 0:ow]
+    fx = (xs + 0.5) / ow * gw - 0.5
+    fy = (ys + 0.5) / oh * gh - 0.5
+    x0, y0 = np.floor(fx).astype(int), np.floor(fy).astype(int)
+    tx, ty = (fx - x0).astype(F), (fy - y0).astype(F)
+    g = lambda yy, xx: f[yy % gh, xx % gw]
+    top = g(y0, x0) * (1 - tx) + g(y0, x0 + 1) * tx
+    bot = g(y0 + 1, x0) * (1 - tx) + g(y0 + 1, x0 + 1) * tx
+    return (top * (1 - ty) + bot * ty).astype(F)
+
+
+def look_encode(s, ow, oh, bypass=0):
+    """codebox_enc.gen: periodic bilinear upsample of u, gray = clamp((u + 1.2) / 3, 0, 1), alpha 1."""
+    lum = np.clip((_bilinear_wrap(s[..., 0], ow, oh) + F(1.2)) / F(3), 0, 1) * F(1 - bypass)
+    return np.stack([lum, lum, lum, np.ones_like(lum)], -1).astype(F)
+
+
+def recovery_encode(s, ow, oh, bypass=0):
+    """codebox_encv.gen: the same for v, gray = clamp((v + 1) / 2, 0, 1)."""
+    lum = np.clip((_bilinear_wrap(s[..., 1], ow, oh) + F(1)) / F(2), 0, 1) * F(1 - bypass)
+    return np.stack([lum, lum, lum, np.ones_like(lum)], -1).astype(F)

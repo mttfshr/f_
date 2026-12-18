@@ -8,8 +8,8 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 
-from excitable_mirror import (F, SUBSTEPS, UE, disc_frames, frame, kick, new_state, noise_kicks, rest, seed_spiral,
-                              step, stim)
+from excitable_mirror import (F, SUBSTEPS, UE, disc_frames, frame, kick, look_encode, new_state, noise_kicks, pass_stage,
+                              recovery_encode, rest, seed, seed_spiral, step, stim, stim_stage)
 
 
 def bad(cond):
@@ -141,6 +141,53 @@ def test_noise_hash():
     check("a new reset count draws different cells", bad(bool((a != c).any())), 0)
     blk = noise_kicks(64, 64, 5, 0, 0.1)[:4, :4]
     check("a kick covers a whole 4 x 4 block", float(blk.min() != blk.max()), 0)
+
+
+def test_stim_stage():
+    cur = np.zeros((6, 8), F)
+    cur[2, 3] = 0.5
+    o1 = stim_stage(None, cur)
+    check("stim stage, first frame: no kick", float(np.abs(o1[..., 1]).max()), 0)
+    check("stim stage: R carries the luma, B the valid flag", float(abs(o1[2, 3, 0] - 0.5) + abs(o1[0, 0, 2] - 1)), 1e-7)
+    o2 = stim_stage(o1, np.zeros((6, 8), F))
+    check("stim stage, second frame: the change kicks 3 x 0.5", abs(o2[2, 3, 1] - 1.5), 1e-6)
+    o3 = stim_stage(o2, np.zeros((6, 8), F))
+    check("stim stage, still picture: no kick", float(np.abs(o3[..., 1]).max()), 0)
+    lv = stim_stage(None, cur, mode=1)
+    check("stim stage, Level: kicks on the first frame", abs(lv[2, 3, 1] - 1.5), 1e-6)
+    check("stim stage agrees with stim() on a frame pair", float(np.abs(o2[..., 1] - stim(cur, np.zeros((6, 8), F))).max()), 1e-6)
+
+
+def test_pass_stage():
+    z = np.zeros((20, 24, 4), F)
+    check("pass: a fresh (zero) texture takes the seed", float(np.abs(pass_stage(None, z) - seed(20, 24)).max()), 0)
+    check("pass: seed_mode 0 seeds rest", float(np.abs(pass_stage(None, z, seed_mode=0) - new_state(20, 24)).max()), 0)
+    s = np.random.default_rng(3).random((20, 24, 2)).astype(F) + F(0.1)
+    check("pass: a live state with no kick holds", float(np.abs(pass_stage(s, z) - s).max()), 0)
+    check("pass: reseed takes the seed", float(np.abs(pass_stage(s, z, reseed=1) - seed(20, 24)).max()), 0)
+    st = z.copy()
+    st[3, 4, 1] = 0.5
+    out = pass_stage(new_state(20, 24), st)
+    check("pass: the kick adds to u only where it lands", float(abs(out[3, 4, 0] - (rest()[0] + 0.5)) + np.abs(np.delete(out[..., 0].ravel(), 3 * 24 + 4) - rest()[0]).max()), 1e-6)
+    bad_in = s.copy()
+    bad_in[0, 0, 0] = np.nan
+    zp = pass_stage(bad_in, z)[0, 0]
+    check("pass: a non-finite u is zapped to 0 (v kept; only a texel exactly (0, 0) reseeds)", float(abs(zp[0]) + abs(zp[1] - bad_in[0, 0, 1])), 0)
+    nz = pass_stage(new_state(20, 24), z, noise=0.2, frame_n=9, reset_num=2)
+    check("pass: Noise matches noise_kicks", float(np.abs((nz[..., 0] >= UE - 1e-6) ^ noise_kicks(20, 24, 9, 2, 0.2)).max()), 0)
+
+
+def test_encoders():
+    s = new_state(6, 8)
+    look = look_encode(s, 40, 30)
+    u, v = rest()
+    check("look: a flat field is flat gray (u + 1.2) / 3", float(np.abs(look[..., 0] - (u + 1.2) / 3).max()), 1e-6)
+    check("look: alpha 1, bypass black", float(abs(look[..., 3].min() - 1) + look_encode(s, 40, 30, bypass=1)[..., :3].max()), 0)
+    check("recovery: flat gray (v + 1) / 2", float(np.abs(recovery_encode(s, 40, 30)[..., 0] - (v + 1) / 2).max()), 1e-6)
+    s[..., 0] = 1.8
+    s[0, 0, 0] = -2.5
+    ex = look_encode(s, 16, 12)
+    check("look: wraps at the edge (the corner texel bleeds to the opposite corner)", bad(ex[-1, -1, 0] < ex[6, 8, 0]), 0)
 
 
 if __name__ == "__main__":

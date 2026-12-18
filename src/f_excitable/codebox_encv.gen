@@ -1,0 +1,24 @@
+// codebox_encv.gen -- f_excitable: the recovery outlet. Upsamples v from the grid_w x grid_h state to the render size
+// (periodic, four nearest taps blended by hand), gray = clamp((v + 1) / 2, 0, 1): rest is about 0.17.
+// Mirror: excitable_mirror.recovery_encode().
+//
+// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state (G = v).
+// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.
+Param bypass_gate(0);
+Param grid_w(640);
+Param grid_h(360);
+
+fx = norm.x * grid_w - 0.5;
+fy = norm.y * grid_h - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+xa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;
+xb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;
+ya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;
+yb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;
+top = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);
+bot = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);
+lum = clamp((mix(top, bot, ty) + 1) / 2, 0, 1) * (1 - bypass_gate);
+out1 = vec(lum, lum, lum, 1);

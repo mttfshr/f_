@@ -1,0 +1,20 @@
+// codebox_stim.gen -- f_excitable: the stimulus stage, grid_w x grid_h, float32. Reads this frame's stimulus picture,
+// compares its luma with last frame's (its own output, fed back), and writes the kick for the pass stage.
+// Mirror: tests/modules/excitable/excitable_mirror.stim_stage().
+//
+// Inputs: the first inlet is the `r draw` bang (unused), the second the stimulus texture (any size, read bilinear at
+// the grid; an unpatched inlet reads black), the third this stage's own last output.
+// Output: R = luma now, G = the kick, B = 1 (last frame's luma is valid), A = 1.
+// stim_mode 0 Difference: kick = gain x |luma now - luma before| when that is above floor, and 0 on the first frame
+// (B of the feedback is 0 until the stage has run once); stim_mode 1 Level: kick = gain x luma when above floor.
+Param stim_mode(0);
+Param gain(3);
+Param floor_amt(0.02);
+
+lum = 0.2126 * sample(in2, norm).x + 0.7152 * sample(in2, norm).y + 0.0722 * sample(in2, norm).z;
+before = nearest(in3, norm).x;
+valid = nearest(in3, norm).z;
+change = switch(stim_mode >= 0.5, lum, abs(lum - before) * valid);
+change = switch(abs(change) < 1e30, change, 0);
+kick = switch(change > floor_amt, change * gain, 0);
+out1 = vec(lum, kick, 1, 1);
