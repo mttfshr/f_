@@ -119,6 +119,11 @@ def test_pass():
         ("fresh texture, Auto with no stimulus patched (spiral)", dict(life=0), z, z, dict()),
         ("fresh texture, Auto with a stimulus patched (rest)", dict(life=0, src_stim=1), z, z, dict(seed_mode=0)),
         ("reseed", dict(reseed=1), st, z, dict(reseed=1)),
+        ("reseed, Rings", dict(reseed=1, seed_pattern=1), st, z, dict(reseed=1, pattern=1)),
+        ("reseed, Waves", dict(reseed=1, seed_pattern=2), st, z, dict(reseed=1, pattern=2)),
+        ("reseed, Spirals 3 cores, curl 0.2, 2 arms", dict(reseed=1, seed_pattern=0, seed_cores=3, seed_curl=0.2, seed_arms=2), st, z,
+         dict(reseed=1, cores=3, curl=0.2, arms=2)),
+        ("reseed, 6 cores, curl 1", dict(reseed=1, seed_pattern=0, seed_cores=6, seed_curl=1.0, seed_arms=1), st, z, dict(reseed=1, cores=6, curl=1.0)),
         ("live state holds", dict(), st, z, dict()),
         ("kicks add, capped at 1.8", dict(), st, kicks, dict()),
         ("Noise 0.2", dict(life=3, noise_rate=0.2, frame_n=9, reset_num=2), st, z, dict(noise=0.2, frame_n=9, reset_num=2)),
@@ -129,12 +134,19 @@ def test_pass():
     for label, gp, fb, ks, mk in cases:
         g = go("pass", [bang(w, h), fb, ks], gp, (w, h))[..., :2]
         want = pass_stage(None if not fb.any() else fb[..., :2], ks, mk.get("reseed", 0), mk.get("seed_mode", 1),
-                          mk.get("noise", 0.0), mk.get("frame_n", 0), mk.get("reset_num", 1))
-        check(f"pass {label}: GPU vs mirror", float(np.abs(g - want).max()), 1e-6)
+                          mk.get("noise", 0.0), mk.get("frame_n", 0), mk.get("reset_num", 1),
+                          **{k: mk[k] for k in ("pattern", "cores", "curl", "arms") if k in mk})
+        if "reseed" in label or "no stimulus" in label or label.startswith("fresh (zero)"):
+            # a seeded texel goes through atan2, a fract and a table: not bit-exact (tolerance inferred). A texel on the front's edge
+            # can land either side, so the check is the share of texels that differ, not the largest difference
+            check(f"pass {label}: share of texels off by over 1e-3, GPU vs mirror", float((np.abs(g - want).max(-1) > 1e-3).mean()), 2e-3)
+            check(f"pass {label}: largest difference outside those texels", float(np.where(np.abs(g - want).max(-1, keepdims=True) > 1e-3, 0, np.abs(g - want)).max()), 2e-4)
+        else:
+            check(f"pass {label}: GPU vs mirror", float(np.abs(g - want).max()), 1e-6)
     for (cw, ch) in ((640, 360), (50, 30), (101, 57)):
         zz = np.zeros((ch, cw, 4), F)
         g = go("pass", [bang(cw, ch), zz, zz], dict(grid_w=cw, grid_h=ch), (cw, ch))[..., :2]
-        check(f"pass seed at {cw}x{ch}: GPU vs mirror", float(np.abs(g - pass_stage(None, zz)).max()), 1e-6)
+        check(f"pass seed at {cw}x{ch}: share of texels off by over 1e-3, GPU vs mirror", float((np.abs(g - pass_stage(None, zz)).max(-1) > 1e-3).mean()), 2e-3)
         g = go("pass", [bang(cw, ch), s4(new_state(ch, cw)), zz], dict(grid_w=cw, grid_h=ch, life=3, noise_rate=0.2, frame_n=3),
                (cw, ch))[..., :2]
         want = pass_stage(new_state(ch, cw), zz, noise=0.2, frame_n=3)
@@ -151,7 +163,7 @@ def test_encoders():
                 check(f"{stage} {gw}x{gh} to {ow}x{oh} bypass {byp}: GPU vs mirror", float(np.abs(g - (fn(st, ow, oh, byp, look=0) if stage == "enc" else fn(st, ow, oh, byp))).max()), 1e-5 if ow < 1920 else 5e-5)
     # phase look: atan2 and cos on the GPU, so the tolerance is looser (inferred ~1e-4; the bench reports the error)
     st = running_state(4, 64, 36)
-    for hue in (0.0, 0.37):
+    for hue in (0.0, 133.0):
         g = go("enc", [bang(128, 72), s4(st)], dict(grid_w=64, grid_h=36, bypass_gate=0, look_mode=1, hue_off=hue), (128, 72))
         check(f"enc phase look hue {hue}: GPU vs mirror", float(np.abs(g - look_encode(st, 128, 72, 0, look=1, hue=hue)).max()), 2e-4)
 

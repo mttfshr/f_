@@ -7,12 +7,31 @@
 // UE) and then, where a Noise kick lands, u = UE.
 // life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1
 // when the stimulus inlet is patched (set by vs_inState).
-// Seed: Seeded is a wave segment moving right over the lower half (iy < grid_h / 2: the half the mirror calls its
-// first rows) with a refractory tail behind it (v = 1): its two free ends curl into a spiral pair. Reactive and Noise
-// seed rest everywhere.
+// Seed (Seeded): the wave's own path through (u, v), 13 points from a 0D run of the model, laid out over the whole
+// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * arms * angle / 2pi, radial = the
+// distance from the core), 1 rings, 2 plane waves. cores tiles the frame with that many cores across, the turn
+// direction alternating; curl 0..1 sets lam = 120 - 96 * curl texels. Reactive and Noise seed rest everywhere.
 // Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame
 // count, reset_num the reset count; both are in the hash, so a reset gives a new run.
 // Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.
+ex_pu(i) {
+    r = -1.075;
+    if (i < 0.5) { r = 1.904; } else if (i < 1.5) { r = 1.767; } else if (i < 2.5) { r = 1.496; }
+    else if (i < 3.5) { r = 1.11; } else if (i < 4.5) { r = 0.154; } else if (i < 5.5) { r = -1.998; }
+    else if (i < 6.5) { r = -1.831; } else if (i < 7.5) { r = -1.684; } else if (i < 8.5) { r = -1.545; }
+    else if (i < 9.5) { r = -1.406; } else if (i < 10.5) { r = -1.286; } else if (i < 11.5) { r = -1.176; }
+    return r;
+}
+
+ex_pv(i) {
+    r = -0.689;
+    if (i < 0.5) { r = -0.62; } else if (i < 1.5) { r = 0.012; } else if (i < 2.5) { r = 0.48; }
+    else if (i < 3.5) { r = 0.815; } else if (i < 4.5) { r = 0.951; } else if (i < 5.5) { r = 0.608; }
+    else if (i < 6.5) { r = 0.165; } else if (i < 7.5) { r = -0.141; } else if (i < 8.5) { r = -0.361; }
+    else if (i < 9.5) { r = -0.521; } else if (i < 10.5) { r = -0.616; } else if (i < 11.5) { r = -0.668; }
+    return r;
+}
+
 ex_mod(a, m) {
     r = a - floor(a / m) * m;
     r = switch(r >= m, r - m, r);
@@ -39,6 +58,25 @@ ex_rand(x, y, t, num, stream) {
     return (h1 * 4091 + h2) / 16736281;
 }
 
+// the phase of the seed at texel (ix, iy): 0 = the wave's front, 0.7 / 0.7 = 1 its end, above 1 rest
+ex_seed_t(ix, iy, gw, gh, pattern, cores, curl, arms) {
+    x = ix + 0.5;
+    y = iy + 0.5;
+    ncx = max(floor(cores + 0.5), 1);
+    ncy = max(floor(ncx * gh / gw + 0.5), 1);
+    tx = min(floor(x / gw * ncx), ncx - 1);
+    ty = min(floor(y / gh * ncy), ncy - 1);
+    dx = x - (tx + 0.5) * gw / ncx;
+    dy = y - (ty + 0.5) * gh / ncy;
+    sgn = switch(ex_mod(tx + ty, 2) < 0.5, 1, -1);
+    r = sqrt(dx * dx + dy * dy);
+    th = atan2(dy, dx + 0.0000001);
+    angular = switch(pattern < 0.5, sgn * arms * th / twopi, 0);
+    radial = switch(pattern > 1.5, dx, r);
+    q = angular - radial / (120 - 96 * curl);
+    return (q - floor(q)) / 0.7;
+}
+
 Param reseed(0);
 Param life(0);
 Param src_stim(0);
@@ -47,17 +85,22 @@ Param frame_n(0);
 Param reset_num(1);
 Param grid_w(640);
 Param grid_h(360);
+Param seed_pattern(0);
+Param seed_cores(1);
+Param seed_curl(0.67);
+Param seed_arms(1);
 
 ix = floor(norm.x * grid_w);
 iy = floor(norm.y * grid_h);
 
-top = iy < floor(grid_h / 2);
-mid_x = floor(grid_w / 2);
-in_wave = top && (ix >= mid_x - 8) && (ix < mid_x);
-in_tail = top && (ix < mid_x - 8);
 spiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));
-su = switch(spiral && in_wave, 1.8, -1.0324802);
-sv = switch(spiral && in_tail, 1, -0.6656003);
+tt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores, seed_curl, seed_arms);
+t12 = clamp(tt, 0, 1) * 12;
+i0 = min(floor(t12), 11);
+fr = t12 - i0;
+in_pulse = spiral && (tt <= 1);
+su = switch(in_pulse, mix(ex_pu(i0), ex_pu(i0 + 1), fr), -1.0324802);
+sv = switch(in_pulse, mix(ex_pv(i0), ex_pv(i0 + 1), fr), -0.6656003);
 
 fu = nearest(in2, norm).x;
 fv = nearest(in2, norm).y;

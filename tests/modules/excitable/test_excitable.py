@@ -113,8 +113,30 @@ def test_seeded_persists():
             ex.append(float(np.abs(s[..., 0] - prev[..., 0]).mean()))
     frac = float((s[..., 0] > 0).mean())
     note("excited fraction at frame 1200, mean change per frame over the last 100", (round(frac, 3), round(float(np.mean(ex)), 4)))
-    check("Seeded: the spiral pair is still alive after 1200 frames (excited over 20%; measured 34%)", bad(frac > 0.2), 0)
+    check("Seeded: the spirals are still alive after 1200 frames (excited over 20%)", bad(frac > 0.2), 0)
     check("Seeded: and still moving (mean change per frame over 0.001)", bad(float(np.mean(ex)) > 1e-3), 0)
+
+
+def test_seed_patterns():
+    """The seed fills the whole frame, each pattern differs, and every pattern survives."""
+    rows, cols = 90, 160
+    u0, _ = rest()
+    for pat, cores in ((0, 1), (0, 3), (1, 1), (2, 1)):
+        s = seed_spiral(rows, cols, pattern=pat, cores=cores)
+        quad = [float((s[a:b, c:d, 0] > u0 + 0.5).mean()) for a, b, c, d in
+                ((0, rows // 2, 0, cols // 2), (0, rows // 2, cols // 2, cols), (rows // 2, rows, 0, cols // 2), (rows // 2, rows, cols // 2, cols))]
+        check(f"seed pattern {pat} cores {cores}: every quarter of the frame has wave in it (least share over 5%)", bad(min(quad) > 0.05), 0)
+        for n in range(250):
+            s = frame(s, None, None, {}, n)
+        frac = float((s[..., 0] > 0).mean())
+        if pat == 0:
+            check(f"seed pattern {pat} cores {cores}: still excited after 250 frames (over 5%)", bad(frac > 0.05), 0)
+        else:   # rings and plane waves have no core: they travel, meet across the periodic edge and annihilate
+            note(f"seed pattern {pat}: excited fraction after 250 frames", round(frac, 3))
+    a, b = seed_spiral(rows, cols, curl=0.0), seed_spiral(rows, cols, curl=1.0)
+    check("seed: curl changes the arm spacing", bad(float(np.abs(a - b).max()) > 1.0), 0)
+    check("seed: arms changes the pattern", bad(float(np.abs(seed_spiral(rows, cols, arms=2) - seed_spiral(rows, cols, arms=1)).max()) > 1.0), 0)
+    check("seed: opposite cores turn opposite ways (mirror symmetry of 2 cores)", bad(float(np.abs(seed_spiral(rows, cols, cores=2)[:, :80, 0] - seed_spiral(rows, cols, cores=2)[:, 80:, 0][:, ::-1]).max()) > 0.5), 0)
 
 
 def test_noise_life():
@@ -201,8 +223,8 @@ def test_phase_look():
     a, b = look_encode(front, 8, 6)[3, 4, :3], look_encode(tail, 8, 6)[3, 4, :3]
     check("phase: front and tail are both lit", bad(a.max() >= 0.2 and b.max() >= 0.2), 0)
     check("phase: front and tail differ in color", bad(np.abs(a / a.max() - b / b.max()).max() >= 0.15), 0)
-    r0, r1 = look_encode(front, 8, 6, hue=0.0)[3, 4, :3], look_encode(front, 8, 6, hue=1.0 / 3)[3, 4, :3]
-    check("phase: hue 1/3 rotates the channels (r1[k] = r0[k+1])", float(np.abs(r1 - np.roll(r0, -1)).max()), 1e-4)
+    r0, r1 = look_encode(front, 8, 6, hue=0.0)[3, 4, :3], look_encode(front, 8, 6, hue=120.0)[3, 4, :3]
+    check("phase: hue 120 degrees rotates the channels (r1[k] = r0[k+1])", float(np.abs(r1 - np.roll(r0, -1)).max()), 1e-4)
     check("phase: look 0 is the gray of before", float(np.abs(look_encode(front, 8, 6, look=0)[..., 0] - np.clip((1.8 + 1.2) / 3, 0, 1)).max()), 1e-6)
 
 

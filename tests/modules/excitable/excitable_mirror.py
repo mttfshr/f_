@@ -79,14 +79,45 @@ def noise_kicks(rows, cols, frame, reset, rate):
     return rand(xs // BLOCK, ys // BLOCK, frame, reset, 7) < F(rate)
 
 
-def seed_spiral(rows, cols):
-    """A wave segment moving right over the top half with a refractory tail behind it (the spike's seed); its two
-    free ends curl into a counter-rotating spiral pair."""
-    s = new_state(rows, cols)
-    band, mid = 8, cols // 2
-    s[: rows // 2, mid - band: mid, 0] = UE
-    s[: rows // 2, : mid - band, 1] = 1.0
-    return s
+# The wave's path through (u, v): 13 points from the front (index 0) to the tail's end (index 12), from a 0D run of the
+# model from a kick (dt 0.2, 2026-12-18). A seed lays this path out in space so the field starts as a wave pattern.
+PULSE_U = (1.904, 1.767, 1.496, 1.11, 0.154, -1.998, -1.831, -1.684, -1.545, -1.406, -1.286, -1.176, -1.075)
+PULSE_V = (-0.62, 0.012, 0.48, 0.815, 0.951, 0.608, 0.165, -0.141, -0.361, -0.521, -0.616, -0.668, -0.689)
+PULSE_FRAC = 0.7        # the wave takes this share of a wavelength; the rest of it is rest
+
+
+def seed_spiral(rows, cols, pattern=0, cores=1, curl=0.67, arms=1):
+    """codebox_pass.gen's seed, over the whole frame. Phase q = angular - radial / lam; the state is the wave path at
+    q's fractional part / PULSE_FRAC, or rest where that passes 1. pattern 0 spirals (angular = sign * arms * angle /
+    2pi, radial = distance from the core), 1 rings (angular 0), 2 plane waves (radial = x from the tile center).
+    cores tiles the frame, alternating the turn direction; curl 0..1 sets the arm spacing lam = 120 - 96 * curl texels."""
+    F_ = F
+    ncx = max(int(np.floor(F_(cores) + F_(0.5))), 1)
+    ncy = max(int(np.floor(F_(ncx) * F_(rows) / F_(cols) + F_(0.5))), 1)
+    lam = F_(120) - F_(96) * F_(curl)
+    ys, xs = np.mgrid[0:rows, 0:cols]
+    x, y = xs.astype(F_) + F_(0.5), ys.astype(F_) + F_(0.5)
+    tx = np.minimum(np.floor(x / F_(cols) * F_(ncx)), ncx - 1)
+    ty = np.minimum(np.floor(y / F_(rows) * F_(ncy)), ncy - 1)
+    cx, cy = (tx + F_(0.5)) * F_(cols) / F_(ncx), (ty + F_(0.5)) * F_(rows) / F_(ncy)
+    sgn = np.where((tx + ty) % 2 < 0.5, F_(1), F_(-1))
+    dx, dy = x - cx, y - cy
+    r = np.sqrt(dx * dx + dy * dy)
+    th = np.arctan2(dy, dx + F_(1e-7))
+    angular = sgn * F_(arms) * th / F_(2 * np.pi) if pattern < 0.5 else F_(0) * th
+    radial = dx if pattern > 1.5 else r
+    q = angular - radial / lam
+    ph = q - np.floor(q)
+    t = ph / F_(PULSE_FRAC)
+    x12 = np.clip(t, 0, 1) * F_(12)
+    i0 = np.minimum(np.floor(x12), 11).astype(int)
+    f = x12 - i0
+    pu, pv = np.array(PULSE_U, F_), np.array(PULSE_V, F_)
+    su = pu[i0] * (1 - f) + pu[i0 + 1] * f
+    sv = pv[i0] * (1 - f) + pv[i0 + 1] * f
+    ru, rv = rest()
+    out = np.stack([np.where(t <= 1, su, ru), np.where(t <= 1, sv, rv)], -1)
+    return out.astype(F_)
 
 
 def frame(s, prev, cur, p, n):
@@ -114,9 +145,9 @@ def disc_frames(rows, cols, speed, n, radius=8):
 
 
 # ---------------------------------------------------------------- stages (src/f_excitable/codebox_*.gen)
-def seed(rows, cols, mode=1):
-    """codebox_pass.gen's seed: mode 0 rest, 1 the spiral-pair seed."""
-    return seed_spiral(rows, cols) if mode >= 0.5 else new_state(rows, cols)
+def seed(rows, cols, mode=1, **kw):
+    """codebox_pass.gen's seed: mode 0 rest, 1 the wave pattern (seed_spiral's arguments pass through)."""
+    return seed_spiral(rows, cols, **kw) if mode >= 0.5 else new_state(rows, cols)
 
 
 def stim_stage(prev_out, cur_luma, mode=0, gain=3.0, floor=0.02):
@@ -135,7 +166,7 @@ def stim_stage(prev_out, cur_luma, mode=0, gain=3.0, floor=0.02):
     return out
 
 
-def pass_stage(fb, stim_out, reseed=0, seed_mode=1, noise=0.0, frame_n=0, reset_num=1):
+def pass_stage(fb, stim_out, reseed=0, seed_mode=1, noise=0.0, frame_n=0, reset_num=1, **seed_kw):
     """codebox_pass.gen. fb: the held state (rows, cols, 2) or None (a fresh texture: all zero); returns (rows, cols, 2)."""
     rows, cols = stim_out.shape[:2]
     fb = np.zeros((rows, cols, 2), F) if fb is None else np.where(np.abs(fb) < F(1e30), fb, F(0)).astype(F)
@@ -145,7 +176,7 @@ def pass_stage(fb, stim_out, reseed=0, seed_mode=1, noise=0.0, frame_n=0, reset_
     if noise > 0:
         m = noise_kicks(rows, cols, frame_n, reset_num, noise)
         s[..., 0] = np.where(m, F(UE), s[..., 0])
-    return np.where(heal, seed(rows, cols, seed_mode), s).astype(F)
+    return np.where(heal, seed(rows, cols, seed_mode, **seed_kw), s).astype(F)
 
 
 def _bilinear_wrap(f, ow, oh):
@@ -161,16 +192,16 @@ def _bilinear_wrap(f, ow, oh):
     return (top * (1 - ty) + bot * ty).astype(F)
 
 
-def look_encode(s, ow, oh, bypass=0, look=1, hue=0.0):
+def look_encode(s, ow, oh, bypass=0, look=1, hue=0.0):  # hue in degrees
     """codebox_enc.gen. look 0: gray = clamp((u + 1.2) / 3, 0, 1). look 1 (phase): (u, v) relative to rest and scaled,
-    hue = its angle / 2pi + hue, brightness = clamp(1.4 * its length, 0, 1); alpha 1."""
+    hue = its angle / 2pi + hue / 360, brightness = clamp(1.4 * its length, 0, 1); alpha 1."""
     uu = _bilinear_wrap(s[..., 0], ow, oh)
     vv = _bilinear_wrap(s[..., 1], ow, oh)
     lum = np.clip((uu + F(1.2)) / F(3), 0, 1)
     px = (uu + F(1.0324802)) / F(2.8)
     py = (vv + F(0.6656003)) / F(1.7)
     amp = np.clip(np.sqrt(px * px + py * py) * F(1.4), 0, 1)
-    hh = np.arctan2(py, px + F(1e-7)) / F(2 * np.pi) + F(hue)
+    hh = np.arctan2(py, px + F(1e-7)) / F(2 * np.pi) + F(hue) / F(360)
     ch = [amp * (F(0.5) + F(0.5) * np.cos(F(2 * np.pi) * (hh + F(k)))) for k in (0.0, 0.3333333, 0.6666667)]
     keep = F(1 - bypass)
     rgb = [(lum * F(1 - look) + c * F(look)) * keep for c in ch]

@@ -45,7 +45,7 @@ patcher = {
     "pix_type":    "float32",
 
     "presentation_width":  190,
-    "presentation_height": 220,
+    "presentation_height": 250,
 
     "outlets": [{"comment": "waves (u)"}, {"comment": "recovery (v)"}],
     "outlet_source": {1: ["encv", 0]},
@@ -72,8 +72,19 @@ patcher = {
         {"name": "look", "type": "menu", "options": ["Gray", "Phase"], "default": 1, "label": "Look", "pix_target": "enc",
          "pix_attr": "look_mode",
          "hint": "Gray: the wave height. Phase: color by where each point is in the wave cycle, rest black, front, plateau and tail each a hue"},
-        {"name": "hue", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Hue",
-         "pix_target": "enc", "pix_attr": "hue_off", "hint": "Turns the palette around the color wheel (Phase look)"},
+        {"name": "hue", "type": "float", "widget": "numbox", "min": 0.0, "max": 360.0, "default": 0.0, "label": "Hue",
+         "pix_target": "enc", "pix_attr": "hue_off", "hint": "Turns the palette around the color wheel, in degrees (Phase look)"},
+        {"name": "pattern", "type": "menu", "options": ["Spirals", "Rings", "Waves"], "default": 0, "label": "Pattern",
+         "pix_target": "pass", "pix_attr": "seed_pattern",
+         "hint": "The shape a reset starts from in Seeded life: spiral cores, rings from a point, or straight waves"},
+        {"name": "cores", "type": "float", "widget": "numbox", "min": 1.0, "max": 6.0, "default": 1.0, "label": "Cores",
+         "pix_target": "pass", "pix_attr": "seed_cores",
+         "hint": "How many cores across the frame (neighbors turn opposite ways). Takes effect at the next reset"},
+        {"name": "curl", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.67, "label": "Curl",
+         "pix_target": "pass", "pix_attr": "seed_curl",
+         "hint": "How tight the starting arms are: 0 wide, 1 close together. The medium relaxes toward its own spacing (set by Recover and Excite). Next reset"},
+        {"name": "arms", "type": "float", "widget": "numbox", "min": 1.0, "max": 4.0, "default": 1.0, "label": "Arms",
+         "pix_target": "pass", "pix_attr": "seed_arms", "hint": "Arms on each spiral core (rounded). Next reset"},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -154,7 +165,7 @@ def _line(src, so, dst, di):
 
 
 _PASS = _PIX["pass"]
-_RESET_OUTLET = 10      # route: excitability recovery rate gain floor noise mode life look hue reset
+_RESET_OUTLET = 14      # route: excitability recovery rate gain floor noise mode life look hue pattern cores curl arms reset
 
 # draw: [t b b b b b] fires right to left: the frame counter, stim, pass, enc, encv
 #   [r draw] -> counter [i] -> [+ 1] -> [i] ; [i] -> frame_n ; [i] -> [sel 2] -> `param reseed 0` (reseed stays 1 for three draws)
@@ -216,5 +227,9 @@ patcher["overrides"] = {
     "life.label": _at(95, 140, 46, 18), "life.ctl": _at(95, 158, 80, 15),
     "look.label": _at(3, 178, 60, 18), "look.ctl": _at(3, 196, 80, 15),
     "hue.label": _at(95, 178, 46, 18), "hue.ctl": _at(98, 196, 40, 15),
+    "pattern.label": _at(3, 216, 60, 18), "pattern.ctl": _at(3, 232, 60, 15),
+    "cores.label": _at(70, 216, 34, 18), "cores.ctl": _at(70, 232, 32, 15),
+    "curl.label": _at(110, 216, 34, 18), "curl.ctl": _at(110, 232, 32, 15),
+    "arms.label": _at(150, 216, 34, 18), "arms.ctl": _at(150, 232, 32, 15),
 }
 # END overrides

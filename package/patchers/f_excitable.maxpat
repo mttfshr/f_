@@ -93,8 +93,12 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 11,
+					"numoutlets": 15,
 					"outlettype": [
+						"",
+						"",
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -110,15 +114,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						799.0,
+						1087.0,
 						22.0
 					],
-					"text": "route excitability recovery rate gain floor noise mode life look hue reset"
+					"text": "route excitability recovery rate gain floor noise mode life look hue pattern cores curl arms reset"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -204,7 +208,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-65",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -383,7 +387,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-66",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -469,7 +473,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-67",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -550,7 +554,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_excitable: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last\n// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: excitable_mirror.pass_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the\n// stimulus stage's output (G = the kick).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at\n// UE) and then, where a Noise kick lands, u = UE.\n// life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1\n// when the stimulus inlet is patched (set by vs_inState).\n// Seed: Seeded is a wave segment moving right over the lower half (iy < grid_h / 2: the half the mirror calls its\n// first rows) with a refractory tail behind it (v = 1): its two free ends curl into a spiral pair. Reactive and Noise\n// seed rest everywhere.\n// Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame\n// count, reset_num the reset count; both are in the hash, so a reset gives a new run.\n// Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.\nex_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\nex_cube(h) {\n    return ex_mod(ex_mod(h * h, 4091) * h, 4091);\n}\n\nex_chain(p, q, t, salt, num) {\n    h = ex_cube(ex_mod(p + salt, 4091));\n    h = ex_cube(ex_mod(h + q + 1709, 4091));\n    h = ex_cube(ex_mod(h + ex_mod(t, 4091) + num, 4091));\n    h = ex_cube(ex_mod(h + floor(t / 4091) + 2939, 4091));\n    return ex_cube(ex_mod(h + p * 7 + q * 13, 4091));\n}\n\nex_rand(x, y, t, num, stream) {\n    salt = ex_mod(stream * 1367 + 577, 4091);\n    num_mod = ex_mod(ex_mod(num, 4091) * 911, 4091);\n    h1 = ex_chain(x, y, t, salt, num_mod);\n    h2 = ex_chain(y, x, t, ex_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\nParam reseed(0);\nParam life(0);\nParam src_stim(0);\nParam noise_rate(0.002);\nParam frame_n(0);\nParam reset_num(1);\nParam grid_w(640);\nParam grid_h(360);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\n\ntop = iy < floor(grid_h / 2);\nmid_x = floor(grid_w / 2);\nin_wave = top && (ix >= mid_x - 8) && (ix < mid_x);\nin_tail = top && (ix < mid_x - 8);\nspiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));\nsu = switch(spiral && in_wave, 1.8, -1.0324802);\nsv = switch(spiral && in_tail, 1, -0.6656003);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nheal = (reseed >= 0.5) || dead;\n\nkick = nearest(in3, norm).y;\nku = min(fu + kick, 1.8);\nnoisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < switch(life >= 2.5, noise_rate, 0);\nku = switch(noisy, 1.8, ku);\nout1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);\n",
+									"code": "// codebox_pass.gen -- f_excitable: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last\n// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: excitable_mirror.pass_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the\n// stimulus stage's output (G = the kick).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at\n// UE) and then, where a Noise kick lands, u = UE.\n// life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1\n// when the stimulus inlet is patched (set by vs_inState).\n// Seed (Seeded): the wave's own path through (u, v), 13 points from a 0D run of the model, laid out over the whole\n// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * arms * angle / 2pi, radial = the\n// distance from the core), 1 rings, 2 plane waves. cores tiles the frame with that many cores across, the turn\n// direction alternating; curl 0..1 sets lam = 120 - 96 * curl texels. Reactive and Noise seed rest everywhere.\n// Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame\n// count, reset_num the reset count; both are in the hash, so a reset gives a new run.\n// Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.\nex_pu(i) {\n    r = -1.075;\n    if (i < 0.5) { r = 1.904; } else if (i < 1.5) { r = 1.767; } else if (i < 2.5) { r = 1.496; }\n    else if (i < 3.5) { r = 1.11; } else if (i < 4.5) { r = 0.154; } else if (i < 5.5) { r = -1.998; }\n    else if (i < 6.5) { r = -1.831; } else if (i < 7.5) { r = -1.684; } else if (i < 8.5) { r = -1.545; }\n    else if (i < 9.5) { r = -1.406; } else if (i < 10.5) { r = -1.286; } else if (i < 11.5) { r = -1.176; }\n    return r;\n}\n\nex_pv(i) {\n    r = -0.689;\n    if (i < 0.5) { r = -0.62; } else if (i < 1.5) { r = 0.012; } else if (i < 2.5) { r = 0.48; }\n    else if (i < 3.5) { r = 0.815; } else if (i < 4.5) { r = 0.951; } else if (i < 5.5) { r = 0.608; }\n    else if (i < 6.5) { r = 0.165; } else if (i < 7.5) { r = -0.141; } else if (i < 8.5) { r = -0.361; }\n    else if (i < 9.5) { r = -0.521; } else if (i < 10.5) { r = -0.616; } else if (i < 11.5) { r = -0.668; }\n    return r;\n}\n\nex_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\nex_cube(h) {\n    return ex_mod(ex_mod(h * h, 4091) * h, 4091);\n}\n\nex_chain(p, q, t, salt, num) {\n    h = ex_cube(ex_mod(p + salt, 4091));\n    h = ex_cube(ex_mod(h + q + 1709, 4091));\n    h = ex_cube(ex_mod(h + ex_mod(t, 4091) + num, 4091));\n    h = ex_cube(ex_mod(h + floor(t / 4091) + 2939, 4091));\n    return ex_cube(ex_mod(h + p * 7 + q * 13, 4091));\n}\n\nex_rand(x, y, t, num, stream) {\n    salt = ex_mod(stream * 1367 + 577, 4091);\n    num_mod = ex_mod(ex_mod(num, 4091) * 911, 4091);\n    h1 = ex_chain(x, y, t, salt, num_mod);\n    h2 = ex_chain(y, x, t, ex_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the phase of the seed at texel (ix, iy): 0 = the wave's front, 0.7 / 0.7 = 1 its end, above 1 rest\nex_seed_t(ix, iy, gw, gh, pattern, cores, curl, arms) {\n    x = ix + 0.5;\n    y = iy + 0.5;\n    ncx = max(floor(cores + 0.5), 1);\n    ncy = max(floor(ncx * gh / gw + 0.5), 1);\n    tx = min(floor(x / gw * ncx), ncx - 1);\n    ty = min(floor(y / gh * ncy), ncy - 1);\n    dx = x - (tx + 0.5) * gw / ncx;\n    dy = y - (ty + 0.5) * gh / ncy;\n    sgn = switch(ex_mod(tx + ty, 2) < 0.5, 1, -1);\n    r = sqrt(dx * dx + dy * dy);\n    th = atan2(dy, dx + 0.0000001);\n    angular = switch(pattern < 0.5, sgn * arms * th / twopi, 0);\n    radial = switch(pattern > 1.5, dx, r);\n    q = angular - radial / (120 - 96 * curl);\n    return (q - floor(q)) / 0.7;\n}\n\nParam reseed(0);\nParam life(0);\nParam src_stim(0);\nParam noise_rate(0.002);\nParam frame_n(0);\nParam reset_num(1);\nParam grid_w(640);\nParam grid_h(360);\nParam seed_pattern(0);\nParam seed_cores(1);\nParam seed_curl(0.67);\nParam seed_arms(1);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\n\nspiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));\ntt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores, seed_curl, seed_arms);\nt12 = clamp(tt, 0, 1) * 12;\ni0 = min(floor(t12), 11);\nfr = t12 - i0;\nin_pulse = spiral && (tt <= 1);\nsu = switch(in_pulse, mix(ex_pu(i0), ex_pu(i0 + 1), fr), -1.0324802);\nsv = switch(in_pulse, mix(ex_pv(i0), ex_pv(i0 + 1), fr), -0.6656003);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nheal = (reseed >= 0.5) || dead;\n\nkick = nearest(in3, norm).y;\nku = min(fu + kick, 1.8);\nnoisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < switch(life >= 2.5, noise_rate, 0);\nku = switch(noisy, 1.8, ku);\nout1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -648,7 +652,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-68",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -767,7 +771,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -886,7 +890,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-70",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1005,7 +1009,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-71",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1124,7 +1128,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-72",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1243,7 +1247,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-73",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1362,7 +1366,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-62",
+					"id": "obj-74",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1481,7 +1485,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-75",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1663,7 +1667,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_enc.gen -- f_excitable: the look outlet. Upsamples the state (R = u, G = v) from the grid_w x grid_h grid to the\n// render size (periodic, four nearest taps per variable blended by hand). look_mode 0: gray = clamp((u + 1.2) / 3, 0, 1).\n// look_mode 1 (phase): the point (u, v) is taken relative to the rest state and scaled; its angle is the hue and its\n// distance from rest the brightness, so rest is black, the wavefront, the excited plateau and the refractory tail each\n// have their own color, and a spiral core is a pinwheel of every hue. hue_off turns the whole palette (0 to 1).\n// Mirror: excitable_mirror.look_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state.\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\nParam look_mode(1);\nParam hue_off(0);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntopu = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbotu = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\ntopv = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);\nbotv = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);\nuu = mix(topu, botu, ty);\nvv = mix(topv, botv, ty);\nlum = clamp((uu + 1.2) / 3, 0, 1);\npx = (uu + 1.0324802) / 2.8;\npy = (vv + 0.6656003) / 1.7;\namp = clamp(sqrt(px * px + py * py) * 1.4, 0, 1);\nhh = atan2(py, px + 0.0000001) / twopi + hue_off;\ncr = amp * (0.5 + 0.5 * cos(twopi * hh));\ncg = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.3333333)));\ncb = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.6666667)));\nkeep = 1 - bypass_gate;\nout1 = vec(mix(lum, cr, look_mode) * keep, mix(lum, cg, look_mode) * keep, mix(lum, cb, look_mode) * keep, 1);\n",
+									"code": "// codebox_enc.gen -- f_excitable: the look outlet. Upsamples the state (R = u, G = v) from the grid_w x grid_h grid to the\n// render size (periodic, four nearest taps per variable blended by hand). look_mode 0: gray = clamp((u + 1.2) / 3, 0, 1).\n// look_mode 1 (phase): the point (u, v) is taken relative to the rest state and scaled; its angle is the hue and its\n// distance from rest the brightness, so rest is black, the wavefront, the excited plateau and the refractory tail each\n// have their own color, and a spiral core is a pinwheel of every hue. hue_off (degrees, 0 to 360) turns the whole palette.\n// Mirror: excitable_mirror.look_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state.\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\nParam look_mode(1);\nParam hue_off(0);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntopu = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbotu = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\ntopv = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);\nbotv = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);\nuu = mix(topu, botu, ty);\nvv = mix(topv, botv, ty);\nlum = clamp((uu + 1.2) / 3, 0, 1);\npx = (uu + 1.0324802) / 2.8;\npy = (vv + 0.6656003) / 1.7;\namp = clamp(sqrt(px * px + py * py) * 1.4, 0, 1);\nhh = atan2(py, px + 0.0000001) / twopi + hue_off / 360;\ncr = amp * (0.5 + 0.5 * cos(twopi * hh));\ncg = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.3333333)));\ncb = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.6666667)));\nkeep = 1 - bypass_gate;\nout1 = vec(mix(lum, cr, look_mode) * keep, mix(lum, cg, look_mode) * keep, mix(lum, cb, look_mode) * keep, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1749,7 +1753,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-64",
+					"id": "obj-76",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1909,7 +1913,7 @@
 						""
 					],
 					"patching_rect": [
-						1135.5,
+						1423.5,
 						100.0,
 						56.0,
 						22.0
@@ -1941,17 +1945,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						915.5,
+						1203.5,
 						260.0,
 						190.0,
-						220.0
+						250.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						220.0
+						250.0
 					],
 					"proportion": 0.5
 				}
@@ -1965,7 +1969,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1135.5,
+						1423.5,
 						200.0,
 						80.0,
 						21.0
@@ -1997,7 +2001,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1135.5,
+						1423.5,
 						232.0,
 						5.0,
 						5.0
@@ -2029,7 +2033,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1135.5,
+						1423.5,
 						244.0,
 						5.0,
 						5.0
@@ -2054,7 +2058,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						1203.5,
 						20.0,
 						60.0,
 						22.0
@@ -2072,7 +2076,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						1203.5,
 						50.0,
 						180.0,
 						22.0
@@ -2093,7 +2097,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						1203.5,
 						110.0,
 						80.0,
 						22.0
@@ -2112,7 +2116,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						1203.5,
 						140.0,
 						60.0,
 						22.0
@@ -2130,7 +2134,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						1203.5,
 						170.0,
 						80.0,
 						22.0
@@ -2148,7 +2152,7 @@
 						""
 					],
 					"patching_rect": [
-						915.5,
+						1203.5,
 						200.0,
 						100.0,
 						22.0
@@ -3096,7 +3100,7 @@
 					"id": "obj-47",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Turns the palette around the color wheel (Phase look)",
+					"hint": "Turns the palette around the color wheel, in degrees (Phase look)",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -3126,7 +3130,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "hue",
-							"parameter_mmax": 1.0,
+							"parameter_mmax": 360.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "hue",
@@ -3185,6 +3189,376 @@
 			{
 				"box": {
 					"id": "obj-50",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "The shape a reset starts from in Seeded life: spiral cores, rings from a point, or straight waves",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_ex_pass::pattern",
+					"parameter_enable": 1,
+					"patching_rect": [
+						750.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						3.0,
+						232.0,
+						60.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Spirals",
+								"Rings",
+								"Waves"
+							],
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "pattern",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "pattern",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "pattern"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-51",
+					"maxclass": "attrui",
+					"attr": "seed_pattern",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						746.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-52",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						755.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						3.0,
+						216.0,
+						60.0,
+						18.0
+					],
+					"text": "Pattern",
+					"textjustification": 1,
+					"varname": "lbl_pattern"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How many cores across the frame (neighbors turn opposite ways). Takes effect at the next reset",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ex_pass::cores",
+					"parameter_enable": 1,
+					"patching_rect": [
+						830.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						70.0,
+						232.0,
+						32.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "cores",
+							"parameter_mmax": 6.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "cores",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "cores"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-54",
+					"maxclass": "attrui",
+					"attr": "seed_cores",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						818.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-55",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						827.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						70.0,
+						216.0,
+						34.0,
+						18.0
+					],
+					"text": "Cores",
+					"textjustification": 1,
+					"varname": "lbl_cores"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-56",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "How tight the starting arms are: 0 wide, 1 close together. The medium relaxes toward its own spacing (set by Recover and Excite). Next reset",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ex_pass::curl",
+					"parameter_enable": 1,
+					"patching_rect": [
+						902.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						110.0,
+						232.0,
+						32.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.67
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "curl",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "curl",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "curl"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-57",
+					"maxclass": "attrui",
+					"attr": "seed_curl",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						890.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-58",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						899.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						110.0,
+						216.0,
+						34.0,
+						18.0
+					],
+					"text": "Curl",
+					"textjustification": 1,
+					"varname": "lbl_curl"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-59",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Arms on each spiral core (rounded). Next reset",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ex_pass::arms",
+					"parameter_enable": 1,
+					"patching_rect": [
+						974.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						150.0,
+						232.0,
+						32.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "arms",
+							"parameter_mmax": 4.0,
+							"parameter_mmin": 1.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "arms",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "arms"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-60",
+					"maxclass": "attrui",
+					"attr": "seed_arms",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						962.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-61",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						971.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						150.0,
+						216.0,
+						34.0,
+						18.0
+					],
+					"text": "Arms",
+					"textjustification": 1,
+					"varname": "lbl_arms"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-62",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3195,7 +3569,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1135.5,
+						1423.5,
 						130.0,
 						18.0,
 						12.0
@@ -3212,7 +3586,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3220,7 +3594,7 @@
 						""
 					],
 					"patching_rect": [
-						1135.5,
+						1423.5,
 						160.0,
 						131.0,
 						22.0
@@ -3793,7 +4167,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-64",
+						"obj-76",
 						0
 					],
 					"destination": [
@@ -3821,7 +4195,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-65",
 						1
 					]
 				}
@@ -3845,175 +4219,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-50",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-52",
-						0
-					],
-					"destination": [
-						"obj-55",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-55",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-54",
-						0
-					],
-					"destination": [
-						"obj-53",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-55",
-						0
-					],
-					"destination": [
-						"obj-56",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-56",
-						0
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-57",
-						0
-					],
-					"destination": [
-						"obj-58",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-62",
+						"obj-67",
 						0
 					]
 				}
@@ -4037,7 +4243,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-5",
 						0
 					]
 				}
@@ -4046,6 +4252,174 @@
 				"patchline": {
 					"source": [
 						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-76",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-64",
+						0
+					],
+					"destination": [
+						"obj-67",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-67",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-65",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						0
+					],
+					"destination": [
+						"obj-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-68",
+						0
+					],
+					"destination": [
+						"obj-69",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-69",
+						0
+					],
+					"destination": [
+						"obj-70",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-70",
+						0
+					],
+					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						0
+					],
+					"destination": [
+						"obj-72",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-72",
+						0
+					],
+					"destination": [
+						"obj-73",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-74",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-75",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
 						0
 					],
 					"destination": [
@@ -4057,11 +4431,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-63",
+						"obj-75",
 						0
 					],
 					"destination": [
-						"obj-64",
+						"obj-76",
 						1
 					]
 				}
@@ -4157,7 +4531,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-68",
 						0
 					]
 				}
@@ -4169,7 +4543,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-69",
 						0
 					]
 				}
@@ -4181,7 +4555,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-70",
 						0
 					]
 				}
@@ -4193,7 +4567,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-71",
 						0
 					]
 				}
@@ -4205,7 +4579,7 @@
 						0
 					],
 					"destination": [
-						"obj-60",
+						"obj-72",
 						0
 					]
 				}
@@ -4217,7 +4591,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-73",
 						0
 					]
 				}
@@ -4229,7 +4603,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-74",
 						0
 					]
 				}
@@ -4241,7 +4615,7 @@
 						0
 					],
 					"destination": [
-						"obj-63",
+						"obj-75",
 						0
 					]
 				}
@@ -4277,7 +4651,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-68",
 						0
 					]
 				}
@@ -4289,7 +4663,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-69",
 						0
 					]
 				}
@@ -4301,7 +4675,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-70",
 						0
 					]
 				}
@@ -4313,7 +4687,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-71",
 						0
 					]
 				}
@@ -4325,7 +4699,7 @@
 						0
 					],
 					"destination": [
-						"obj-60",
+						"obj-72",
 						0
 					]
 				}
@@ -4337,7 +4711,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-73",
 						0
 					]
 				}
@@ -4349,7 +4723,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-74",
 						0
 					]
 				}
@@ -4361,7 +4735,7 @@
 						0
 					],
 					"destination": [
-						"obj-63",
+						"obj-75",
 						0
 					]
 				}
@@ -4397,7 +4771,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-68",
 						0
 					]
 				}
@@ -4409,7 +4783,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-69",
 						0
 					]
 				}
@@ -4421,7 +4795,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-70",
 						0
 					]
 				}
@@ -4433,7 +4807,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-71",
 						0
 					]
 				}
@@ -4445,7 +4819,7 @@
 						0
 					],
 					"destination": [
-						"obj-60",
+						"obj-72",
 						0
 					]
 				}
@@ -4457,7 +4831,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-73",
 						0
 					]
 				}
@@ -4469,7 +4843,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-74",
 						0
 					]
 				}
@@ -4481,7 +4855,7 @@
 						0
 					],
 					"destination": [
-						"obj-63",
+						"obj-75",
 						0
 					]
 				}
@@ -4517,7 +4891,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-65",
 						0
 					]
 				}
@@ -4553,7 +4927,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-65",
 						0
 					]
 				}
@@ -4589,7 +4963,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -4625,7 +4999,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-65",
 						0
 					]
 				}
@@ -4661,7 +5035,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -4741,6 +5115,150 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						10
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						11
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						12
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						13
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-rd-5",
 						0
 					],
@@ -4769,7 +5287,7 @@
 						0
 					],
 					"destination": [
-						"obj-64",
+						"obj-76",
 						0
 					]
 				}
@@ -4913,7 +5431,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -4925,7 +5443,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-68",
 						0
 					]
 				}
@@ -4937,7 +5455,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-69",
 						0
 					]
 				}
@@ -4949,7 +5467,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-70",
 						0
 					]
 				}
@@ -4961,7 +5479,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-71",
 						0
 					]
 				}
@@ -4973,7 +5491,7 @@
 						0
 					],
 					"destination": [
-						"obj-60",
+						"obj-72",
 						0
 					]
 				}
@@ -4985,7 +5503,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-73",
 						0
 					]
 				}
@@ -4997,7 +5515,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-74",
 						0
 					]
 				}
@@ -5009,7 +5527,7 @@
 						0
 					],
 					"destination": [
-						"obj-63",
+						"obj-75",
 						0
 					]
 				}
@@ -5033,7 +5551,7 @@
 						0
 					],
 					"destination": [
-						"obj-64",
+						"obj-76",
 						0
 					]
 				}
@@ -5045,7 +5563,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -5057,7 +5575,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-68",
 						0
 					]
 				}
@@ -5069,7 +5587,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-69",
 						0
 					]
 				}
@@ -5081,7 +5599,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-70",
 						0
 					]
 				}
@@ -5093,7 +5611,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-71",
 						0
 					]
 				}
@@ -5105,7 +5623,7 @@
 						0
 					],
 					"destination": [
-						"obj-60",
+						"obj-72",
 						0
 					]
 				}
@@ -5117,7 +5635,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-73",
 						0
 					]
 				}
@@ -5129,7 +5647,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-74",
 						0
 					]
 				}
@@ -5141,7 +5659,7 @@
 						0
 					],
 					"destination": [
-						"obj-63",
+						"obj-75",
 						0
 					]
 				}
@@ -5165,6 +5683,18 @@
 						0
 					],
 					"destination": [
+						"obj-76",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
 						"obj-64",
 						0
 					]
@@ -5177,7 +5707,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-65",
 						0
 					]
 				}
@@ -5189,7 +5719,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-66",
 						0
 					]
 				}
@@ -5201,7 +5731,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-67",
 						0
 					]
 				}
@@ -5213,7 +5743,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-68",
 						0
 					]
 				}
@@ -5225,7 +5755,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-69",
 						0
 					]
 				}
@@ -5237,7 +5767,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-70",
 						0
 					]
 				}
@@ -5249,7 +5779,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-71",
 						0
 					]
 				}
@@ -5261,7 +5791,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-72",
 						0
 					]
 				}
@@ -5273,7 +5803,7 @@
 						0
 					],
 					"destination": [
-						"obj-60",
+						"obj-73",
 						0
 					]
 				}
@@ -5285,7 +5815,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-74",
 						0
 					]
 				}
@@ -5297,19 +5827,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-35",
-						0
-					],
-					"destination": [
-						"obj-63",
+						"obj-75",
 						0
 					]
 				}
@@ -5345,7 +5863,7 @@
 						3
 					],
 					"destination": [
-						"obj-53",
+						"obj-65",
 						0
 					]
 				}
@@ -5357,7 +5875,7 @@
 						2
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -5381,7 +5899,7 @@
 						0
 					],
 					"destination": [
-						"obj-64",
+						"obj-76",
 						0
 					]
 				}
@@ -5441,7 +5959,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -5465,7 +5983,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -5474,7 +5992,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						10
+						14
 					],
 					"destination": [
 						"obj-raw-3",
@@ -5561,7 +6079,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -5597,7 +6115,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-67",
 						0
 					]
 				}
@@ -5652,6 +6170,26 @@
 			"obj-47": [
 				"hue",
 				"hue",
+				0
+			],
+			"obj-50": [
+				"pattern",
+				"pattern",
+				0
+			],
+			"obj-53": [
+				"cores",
+				"cores",
+				0
+			],
+			"obj-56": [
+				"curl",
+				"curl",
+				0
+			],
+			"obj-59": [
+				"arms",
+				"arms",
 				0
 			],
 			"parameterbanks": {

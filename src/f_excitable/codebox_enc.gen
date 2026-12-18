@@ -2,7 +2,7 @@
 // render size (periodic, four nearest taps per variable blended by hand). look_mode 0: gray = clamp((u + 1.2) / 3, 0, 1).
 // look_mode 1 (phase): the point (u, v) is taken relative to the rest state and scaled; its angle is the hue and its
 // distance from rest the brightness, so rest is black, the wavefront, the excited plateau and the refractory tail each
-// have their own color, and a spiral core is a pinwheel of every hue. hue_off turns the whole palette (0 to 1).
+// have their own color, and a spiral core is a pinwheel of every hue. hue_off (degrees, 0 to 360) turns the whole palette.
 // Mirror: excitable_mirror.look_encode().
 //
 // Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state.
@@ -33,7 +33,7 @@ lum = clamp((uu + 1.2) / 3, 0, 1);
 px = (uu + 1.0324802) / 2.8;
 py = (vv + 0.6656003) / 1.7;
 amp = clamp(sqrt(px * px + py * py) * 1.4, 0, 1);
-hh = atan2(py, px + 0.0000001) / twopi + hue_off;
+hh = atan2(py, px + 0.0000001) / twopi + hue_off / 360;
 cr = amp * (0.5 + 0.5 * cos(twopi * hh));
 cg = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.3333333)));
 cb = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.6666667)));
