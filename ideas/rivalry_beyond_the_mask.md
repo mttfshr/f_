@@ -154,6 +154,10 @@ What this says (numbers observed; the reading of the sheets is inferred):
 Order, inferred: gradient-domain first, tamed per-frequency second; either would be a new module, since the module's
 step is on the picture grid and these run on a different grid.
 
+## Decision (Matt, 2026-12-18): both are modes of `f_rivalry`
+
+Matt said the gradient-domain rebuild is "a mode inside rivalry" (spec `.specify/f_gradmix/spec.md` D4) and then that per-frequency "is also a mode of rivalry". Neither becomes a separate module. Consequence worth keeping: **both modes need the same 256 x 256 transform chain** (forward pair, a per-bin stage, inverse pair), so the stages written for the gradient-domain mode (`src/f_gradmix/gen_dft.py` output) are the shared part, and the per-bin stage is the only thing that differs (a divide by the Laplacian symbol for gradient-domain; the crossed magnitude/phase competition of the tamed recipe for per-frequency, which also needs mirror padding to 2N x 2N and a smoothing of the weights over bins). Per-frequency's competing state would live on the 256 grid in Fourier space, a second state texture beside rivalry's cell grid; that is a larger change than the gradient mode (state, not only a view) and is not specced. Not built; per-frequency has no task yet. Recorded by Claude, 2026-12-18.
+
 ## What already overlaps
 
 Checked in `docs/f-reference/module-inventory.md` on 2026-12-18; `jit_fx.md` was searched for rivalry, hybrid and blend words and has nothing that does this (its blends are fixed mixes: `alphablend`, `tr.xfade`). `jit_fx_vs_ideas.md` was not changed: no grade moves.
