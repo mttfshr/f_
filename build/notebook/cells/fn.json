@@ -1,0 +1,37 @@
+{
+  "id": "fn",
+  "title": "f_fn: FitzHugh-Nagumo (NumPy mirror)",
+  "module": "f_fn",
+  "class": "S",
+  "adapter": "fn.py",
+  "size": 192,
+  "params": {
+    "excite": {"label": "excite", "default": 0.8, "min": 0.0, "max": 1.0, "step": 0.01},
+    "recover": {"label": "recover", "default": 0.08, "min": 0.01, "max": 0.1, "step": 0.005},
+    "rate": {"label": "rate", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01},
+    "stimulus": {"label": "stimulus", "type": "choice", "options": ["Difference", "Level", "Trigger"], "default": "Difference"},
+    "gain": {"label": "gain", "default": 3.0, "min": 0.0, "max": 10.0, "step": 0.1},
+    "life": {"label": "life", "type": "choice", "options": ["Reactive", "Seeded", "Noise"], "default": "Reactive"},
+    "pattern": {"label": "pattern", "type": "choice", "options": ["Spirals", "Rings", "Waves"], "default": "Spirals"},
+    "look": {"label": "look", "type": "choice", "options": ["Phase", "Gray"], "default": "Phase"}
+  },
+  "fixed": {},
+  "inputs": {"kind": "image", "sources": ["moving", "rings", "noise", "bars"], "default": "moving"},
+  "reference": "f_fn",
+  "note": "f_excitable",
+  "blurb": "A medium that rests until it is kicked: motion or brightness in a picture launches waves that collide, annihilate and curl into spirals.",
+  "controls": [
+    "`excite` is how easily a kick becomes a wave; near 0 the medium will not carry one.",
+    "`recover` is how fast a cell recovers behind a wave; low values leave a longer refractory tail.",
+    "`rate` scales the time step; 0 holds.",
+    "`stimulus` picks what the picture does: Difference kicks where it changes, Level kicks where it is bright, Trigger kicks once where it first becomes bright.",
+    "`gain` scales the kick.",
+    "`life` is Reactive (rests until kicked), Seeded (starts from the wave pattern) or Noise (adds random kicks). Changing it starts over.",
+    "`pattern` is the shape Seeded starts from: spirals, rings from a point, or straight waves. Changing it starts over.",
+    "`look` is Phase (hue from the angle of the state around rest) or Gray (the excitation alone).",
+    "The input source is the picture that kicks the medium; Difference mode shows nothing from a still one.",
+    "Reseed starts over."
+  ],
+  "reseed": true,
+  "status": "proposed"
+}
