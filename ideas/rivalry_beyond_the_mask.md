@@ -2,7 +2,7 @@
 theme: simulation
 status: research
 checked: 2026-12-18
-summary: What f_rivalry could do beyond a self-switching mask: hybrid percepts, adaptation that changes the picture, a wave vecfield. NumPy spike run for the view options; nothing built or seen in Max.
+summary: What f_rivalry could do beyond a self-switching mask. 2a is f_blend's Color mode. Non-mask options (per-frequency, gradient-domain, bistable palette) run in NumPy; gradient-domain looks best. Nothing built or seen in Max.
 axes: derived, emergent, percept, field
 ---
 
@@ -78,6 +78,46 @@ What the run says (observed numbers, with the reading inferred):
 Recommendation (inferred): if one is built, take 2a (luma and chroma, clamped), with the fade made local or dropped; test
 2b only with pictures that have detail at two scales. All of it is view-stage work (the `f_rivalry` stepper is unchanged).
 
+## NumPy spike 2: rivalry that never selects a pixel (2026-12-18, Claude offline; Matt: "the ideas here that seem most unique are the ones not related to masking", then "include bistable palette")
+
+`ideas/rivalry_nonmask_spike.py` (outputs in the gitignored `scratch/experiments/rivalry_nonmask/`: `sheet_freq.png`,
+`sheet_grad.png`, `sheet_palette.png`, `results.json`) steps the mirror's `step` unmodified on a different grid, on the same two
+picture pairs. One run, one seed, still frames and a few snapshots; none seen in Max. The off-line distance is as above (0 for any
+mask or plain blend).
+
+| Idea | What competes | Output | Mean off-line distance | Share > 0.05 | Range |
+|---|---|---|---|---|---|
+| per-frequency, mask in frequency | the 192 x 192 Fourier bins of A and B | inverse transform of the winning bins | 0.14 to 0.22 (noise/rings), 0.06 to 0.29 (gradient/bars) | 0.9 to 0.99 (one early frame 0.31) | -0.6 to 1.7 |
+| per-frequency, magnitude and phase crossed | the same bins; magnitude follows dominance, phase follows the other | inverse transform | 0.26 to 0.40, 0.55 to 0.59 | 0.97 to 1.0 | down to -5.9, up to 13.9 |
+| gradient-domain winner | pixels (128 cells); dominance weights the two pictures' gradients | periodic Poisson solve of the mixed gradient | 0.11 to 0.12, 0.17 to 0.20 | 0.84 to 0.98 | -0.28 to 1.54 |
+| bistable palette (K = 5) | K palette colors per pixel, K-way inhibition with adaptation | the winning color | not on a line (one picture) | n/a | 0 to 1 |
+
+What the run says (numbers observed; the reading of the sheets is inferred, from my own look):
+
+- **Per-frequency rivalry does leave pixel space**: the output changes a lot between snapshots (mean absolute change 0.11
+  to 0.18) and no pixel is chosen from a picture. It also rings: the sheet shows ghosted checker and star artifacts on the
+  gradient and bars pair, and the crossed magnitude and phase variant leaves the 0 to 1 range by a wide margin (-5.9 to 13.9),
+  so it needs normalizing before it is anything but noise. On the rings pair the early frames are the more interesting
+  ones: the picture drifts between a ring structure and a blurred hybrid, which reads as a change of scale, not of place.
+  Bins where A leads: 27% and 7% at the last snapshot (one picture wins most of the spectrum under the default dials,
+  because the log magnitude of its strong low bins drives harder; the drive scale is an untuned choice).
+- **Gradient-domain is the cleanest look.** Seam-free, no patches; the edges come from whichever picture leads and the color
+  fields relax smoothly between them (so colors shift, e.g. the bars' hues take on tints of the other picture). Hard (Soft 0)
+  and soft edges give nearly the same distance (0.124 against 0.111), because the solve smooths them. It overshoots a little
+  (-0.28 to 1.54; clamp). Cost shape (inferred, not measured): one forward transform per color channel to take the
+  divergence and one inverse after dividing, per frame, at the render size; `f_phasemag`'s 256 x 256 transform shows the
+  infrastructure exists.
+- **Bistable palette needs retuning before it is rivalry.** At the module's default dials the K-way version is mostly a
+  posterized copy of the picture (12 to 17% of pixels change winner in 20 steps, concentrated at region edges and in speckled
+  contested zones; the dials barely change this because the picture-closeness drive dominates). Weakening that drive
+  (0.25, then 0.1 of the module's own input sensitivity) raises the flip share to 27 to 33% and then 59 to 61%, but the flips are
+  salt-and-pepper speckle, not coherent patches: the neighbor coupling (the module's, 0.3 in model units) is too weak for five
+  competitors. It would need stronger coupling or a different update. As it stands it is not a convincing generator.
+
+Order, inferred: gradient-domain first (a clean look with one extra FFT pair), per-frequency second if the ringing and range
+can be tamed (a window on the transform, as `f_phasemag` has a Hann option), the palette last (it needs a model change, and it
+is a generator more than a mixer, so a new module and not a view option). None of this touches the existing step.
+
 ## What already overlaps
 
 Checked in `docs/f-reference/module-inventory.md` on 2026-12-18; `jit_fx.md` was searched for rivalry, hybrid and blend words and has nothing that does this (its blends are fixed mixes: `alphablend`, `tr.xfade`). `jit_fx_vs_ideas.md` was not changed: no grade moves.
@@ -105,7 +145,8 @@ None. A change to the step (direction 1.3, a built-in wave outlet) would reopen 
 ## Sources
 
 - Matt, chat 2026-12-18: the mask observation, the direction pick (1), the vecfield and tensor questions.
+- `ideas/rivalry_nonmask_spike.py` (our own, run 2026-12-18; imports `rivalry_hybrid_spike.py`, the mirror and `sources.py`). Took: nothing outside the repo.
 - `ideas/rivalry_hybrid_spike.py` (our own, run 2026-12-18; imports the mirror and `build/notebook/runtime/sources.py` for the pictures, scipy's Gaussian filter for 2b). Took: nothing outside the repo.
 - `tests/modules/rivalry/rivalry_mirror.py` and `docs/f-reference/f_rivalry.md`, read 2026-12-18 (our own code and doc). Took: the state layout and how the view mixes.
 - `docs/f-reference/module-inventory.md`, read 2026-12-18 (our own doc). Took: the overlap list above.
-- Model memory, not checked: that rivalry papers describe fused and piecemeal percepts and travelling dominance waves; the Lucas-Kanade aperture-problem behavior as it bears on patch edges; that a different image per eye is what makes rivalry perceptual. No outside source was opened.
+- Model memory, not checked: gradient-domain compositing as a Poisson solve of a mixed gradient field (the idea of Perez, Gangnet and Blake, "Poisson image editing", 2003, recalled, not opened; the periodic Fourier solve is a standard technique), and k-means for the palette. That rivalry papers describe fused and piecemeal percepts and travelling dominance waves; the Lucas-Kanade aperture-problem behavior as it bears on patch edges; that a different image per eye is what makes rivalry perceptual. No outside source was opened.
