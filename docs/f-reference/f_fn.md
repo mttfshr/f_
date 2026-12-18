@@ -3,7 +3,7 @@
 **Type:** Generator with memory (two outlets) and one optional texture inlet: an excitable medium on a periodic grid of float32 texels, two numbers each (u, v)
 **Status:** Built 2026-12-17 to 2026-12-18. NumPy mirror and tests 14/14 (`tests/logs/20261218-*-offline.log`, last full run before this doc), codebox bench 7/7 (`tests/logs/20261218-090550-bench.log`), module contract bench 2/2 (same day, git `0337d70e`). Looked at by Matt live, 2026-12-18 ("looks great", after the Curl grid change and Trigger; which clip was not recorded). Panel name: FitzHugh-Nagumo. Renamed from `f_excitable` to `f_fn` on 2026-12-18 (Matt); the idea notes and spike under `ideas/` keep the old name, and `tests/logs/` entries before the rename use it.
 
-_Written 2026-12-18 from `src/f_fn/`, `.specify/f_fn/` and `ideas/f_excitable_spike.md`._
+_Written 2026-12-18 from `src/f_fn/`, `.specify/stable/f_fn/` and `ideas/f_excitable_spike.md`._
 
 ## What it does
 

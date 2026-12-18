@@ -1,5 +1,5 @@
 """
-f_fn -- definition.py   (spec, plan, tasks: .specify/f_fn/)
+f_fn -- definition.py   (spec, plan, tasks: .specify/stable/f_fn/)
 
 A stimulus-driven excitable medium (FitzHugh-Nagumo, forward Euler): it rests until it is kicked. A picture patched on
 inlet 1 (its change from frame to frame, or its brightness) launches waves that travel, collide, annihilate and leave a
