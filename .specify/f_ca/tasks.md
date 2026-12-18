@@ -114,7 +114,7 @@ T012 runs before the first commit of the codeboxes (`docs/provenance.md`), so it
       spec's status line are out of date. Advisory, Matt decides. Not covered: Max behavior, patcher contents._
       _Module contract bench, 2026-12-17 (Matt's go, `BENCH_MODULES=f_ca`): 2/2, `tests/logs/20261217-214118-bench.log`.
       Preflight `--tests` after: 11 ok, 0 RED, 5 owed; its two bench lines still print "not run" (it did not pick up
-      these logs), so they are stale. Left: Matt's look at the helpfile (and the module defaults)._
+      these logs), so they are stale. Helpfile look: fine (Matt, live, 2026-12-17, not itemized). f_ca closed._
       _Fixed on Matt's go, 2026-12-17: spec FR-006 and status line; two pairings added to the helpfile (R2). The review
       predates these edits._
 
