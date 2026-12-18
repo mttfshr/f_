@@ -1,6 +1,6 @@
 # Spec: f_gradmix (working name; gradient-domain composite of two pictures)
 
-_Created: 2026-12-18 (Claude, offline). **Status: draft. Matt chose this direction ("Spec gradient-domain", 2026-12-18) and accepted the soft 256 solve (Q2, same day). Every other choice under Open questions is Claude's recommendation and awaits his answer. Nothing built, benched or seen in Max.**_
+_Created: 2026-12-18 (Claude, offline). **Status: draft. Matt chose this direction ("Spec gradient-domain", 2026-12-18) and accepted the soft 256 solve (Q2) and then every other recommendation ("Accept all", same day; Q8 as corrected below). Nothing built, benched or seen in Max.**_
 _Idea note: `ideas/rivalry_beyond_the_mask.md` (spike 2, `ideas/rivalry_nonmask_spike.py`, and the check `ideas/rivalry_gradmix_check.py`). Related module: `f_rivalry` (its dominance outlet is the featured mask). The mechanism is from model memory, not checked against a source (see Sources)._
 
 Two pictures and a weight map in; one picture out. Where the weight is 1 the picture takes picture A's structure, where it is
@@ -29,6 +29,7 @@ do not involve masking, the gradient-domain winner was the cleanest in a NumPy s
 
 - **D1 (Matt, 2026-12-18)** Gradient-domain is the direction to spec (after the per-frequency version was tamed in NumPy; per-frequency stays an idea, `ideas/rivalry_beyond_the_mask.md`).
 
+- **D3 (Matt, 2026-12-18)** "Accept all": Q1 and Q3 to Q9 as recommended below. Q8 was written with a family, Compositing, that the menu does not have (checked `src/f_modules/menu.py` after the answer: `Blend` is in Color / Tone, `Phase Mag` and `Convolve` in Space & Optics); the recommendation stands as **Color / Tone, next to Blend**, which Matt's "accept all" covers as the intent (beside `f_blend`). Q9 stays for his live look.
 - **D2 (Matt, 2026-12-18)** Q2 accepted: solve at 256 x 256 (a direct-sum DFT as `f_phasemag`), output = the plain mix at full resolution plus the magnified correction. The correction is soft, as measured (the spike's numbers below); a solve at the render size is a later option if the look asks for it.
 
 ## What the spike found (offline, Claude, 2026-12-18; one run, synthetic pictures, never seen in Max)
@@ -139,7 +140,7 @@ Recommendations, awaiting Matt.
 - **Q5 No weight map.** Recommend a constant 0.5 (the average), not an error; a dial for the constant weight is a later addition if wanted.
 - **Q6 Edge default.** Recommend Mirror (no cross artifacts) if cost allows; Wrap otherwise.
 - **Q7 Name.** `f_gradmix` is a working name; alternatives `f_poisson`, `f_seamless`, `f_flowmix`.
-- **Q8 Menu family.** Recommend Compositing, next to `f_blend` (a mixer of two pictures), if that family exists in the menu (`G-menu`); check `src/f_modules/menu.py` at the plan.
+- **Q8 Menu family.** Recommend Color / Tone, next to `Blend` (a mixer of two pictures). There is no Compositing family (`src/f_modules/menu.py`, checked 2026-12-18); `G-menu` applies to any built module.
 - **Q9 Global effect.** Whether a patch changing the whole frame a little is wanted is for Matt's live look; if not, a Locality control (a spatial window on the correction) is a later addition.
 
 ## Out of scope
