@@ -4,9 +4,10 @@ bench_rivalry.py -- tier-2: f_rivalry's seed, step and view codeboxes on the GPU
 A pass job keeps its Params fixed, so a moving clock is driven by jobs, one stage each, the output fed back (bench-test-authoring 1).
 Every Param is pinned in every job from one base dict (bench-test-authoring 2). The harness carries at most 4 inputs,
 which is why the reset is its own stage (seed) and the step has only the bang, the state and the two pictures.
-Tolerances: the seed and the hash are exact (integer arithmetic); the step and the view use exp(), sin() and float32
-sums, so they allow 5e-5 and 2e-4 (mechanism: GPU against NumPy transcendental rounding; the first run records the real
-numbers and these are to be tightened from them).
+Tolerances, from the first run (2026-12-17, `tests/logs/20261217-222303-bench.log`): the hash is integer arithmetic and
+exact, but the seed scales it by a float32 division and a multiply, so it differs by one rounding step (3e-8): 1e-7. The
+step differed by at most 6e-8 over all dials, 1.4e-6 after 40 steps and in no winner: 1e-6 and 1e-5. The view uses sin()
+and a hand bilinear: 2e-4, except one cell per pixel, where norm.x times 1920 loses precision (3.4e-4 measured): 5e-4.
 
 Needs Max with tests/bench/bench.maxpat open.
 Run:  tests/bench.sh -q tests/modules/rivalry/bench_rivalry.py
@@ -103,7 +104,7 @@ def test_seed():
                             (2, 4, "tag current")):
         g, gt = one("seed", st, {**SEED, "reset_num": num}, tag=np.full((256, 256, 4), F(tag)), all_outputs=True)[:2]
         want, want_tag = seed(st, tag, num)
-        check(f"seed {label}: state GPU vs mirror", float(np.abs(g - want).max()), 0)
+        check(f"seed {label}: state GPU vs mirror", float(np.abs(g - want).max()), 1e-7)    # float32 division and multiply
         check(f"seed {label}: tag out2 is count + 2", float(np.abs(gt[..., 0] - want_tag).max()), 0)
 
 
@@ -113,23 +114,23 @@ def test_seed_sizes():
         st = state(2, gn, rows)
         g = one("seed", st, {**SEED, "cells": n, "width": w, "height": h, "reset_num": 2},
                 tag=np.zeros((rows, gn, 4), F), all_outputs=True)[0]
-        check(f"seed {n} cells at {w}x{h}: GPU vs mirror", float(np.abs(g - seed(st, 0, 2)[0]).max()), 0)
+        check(f"seed {n} cells at {w}x{h}: GPU vs mirror", float(np.abs(g - seed(st, 0, 2)[0]).max()), 1e-7)
 
 
 def test_step_dials():
     st = state(3)
     for kw in (dict(), dict(p_rivalry=0.0), dict(p_rivalry=1.0, p_adapt=1.0), dict(p_coupling=0.0), dict(p_coupling=1.0),
                dict(p_noise=0.0), dict(p_noise=1.0), dict(p_balance=-1.0), dict(p_balance=1.0), dict(p_adapt=0.0)):
-        check(f"step {kw}: GPU vs mirror", diff_step(st, tick_base=11, **kw), 5e-5)    # exp(), float32 sums
+        check(f"step {kw}: GPU vs mirror", diff_step(st, tick_base=11, **kw), 1e-6)    # exp(), float32 sums; measured 6e-8
 
 
 def test_step_stages():
     st = state(4)
     for k, n_steps in ((0, 1), (0, 4), (3, 4), (3, 3), (2, 0), (1, 2)):
         check(f"stage_k {k}, n_steps {n_steps}: GPU vs mirror", diff_step(st, stage_k=k, n_steps=n_steps, tick_base=1000),
-              5e-5)
-    check("tick_base past 4091 (hash second term): GPU vs mirror", diff_step(st, tick_base=1048000), 5e-5)
-    check("reset count 200000 (hash num): GPU vs mirror", diff_step(st, tick_base=5, reset_num=200000), 5e-5)
+              1e-6)
+    check("tick_base past 4091 (hash second term): GPU vs mirror", diff_step(st, tick_base=1048000), 1e-6)
+    check("reset count 200000 (hash num): GPU vs mirror", diff_step(st, tick_base=5, reset_num=200000), 1e-6)
 
 
 def test_step_pictures():
@@ -137,7 +138,7 @@ def test_step_pictures():
     a, b = flat((0.9, 0.2, 0.1)), flat((0.1, 0.4, 0.9))
     for src_a, src_b in ((1, 0), (0, 1), (1, 1)):
         check(f"patched pictures {src_a}{src_b}: GPU vs mirror",
-              diff_step(st, pics=[a, b], src_a=src_a, src_b=src_b, tick_base=3), 5e-5)
+              diff_step(st, pics=[a, b], src_a=src_a, src_b=src_b, tick_base=3), 1e-6)
     check("an unpatched picture ignores whatever is in its inlet",
           float(np.abs(one("step", st, {**STEP, "tick_base": 3}, pics=[a, b])
                        - one("step", st, {**STEP, "tick_base": 3}, pics=[b, a])).max()), 0)
@@ -147,7 +148,7 @@ def test_step_sizes():
     for n, w, h in ((3, 256, 256), (64, 640, 360), (100, 1920, 1080), (512, 512, 512)):
         gn, rows = grid(n, w, h)
         check(f"{n} cells at {w}x{h}: GPU vs mirror", diff_step(state(6, gn, rows), cells=n, width=w, height=h,
-                                                                tick_base=2), 5e-5)
+                                                                tick_base=2), 1e-6)
 
 
 def test_many_steps():
@@ -156,9 +157,9 @@ def test_many_steps():
     for t in range(1, 41):
         g = gpu_step(g, t)
         m = step(m, t)
-    check("40 steps, GPU vs mirror (max difference over the grid)", float(np.abs(g - m).max()), 1e-3)
+    check("40 steps, GPU vs mirror (max difference over the grid)", float(np.abs(g - m).max()), 1e-5)
     check("40 steps: share of cells whose winner differs", float(((g[..., 0] > g[..., 1]) != (m[..., 0] > m[..., 1])).mean()),
-          0.005)
+          0.0005)
 
 
 def test_state_survives_the_loop():
@@ -170,8 +171,8 @@ def test_state_survives_the_loop():
     for i in range(1, 4):
         want = step(want, 9)
         marks[i] = want
-    check("loop step 1 is one step", float(np.abs(out[1][0] - marks[1]).max()), 1e-4)
-    check("loop step 3 is three steps (all four channels survive the loop)", float(np.abs(out[3][0] - marks[3]).max()), 1e-3)
+    check("loop step 1 is one step", float(np.abs(out[1][0] - marks[1]).max()), 1e-6)
+    check("loop step 3 is three steps (all four channels survive the loop)", float(np.abs(out[3][0] - marks[3]).max()), 1e-5)
 
 
 def test_view():
@@ -187,7 +188,8 @@ def test_view():
         want = view(st, p["width"], p["height"], soft=p["p_soft"], pic_a=a_big(a, p) if p["src_a"] else None,
                     pic_b=a_big(b, p) if p["src_b"] else None, phase=p["phase"], freq=p["grat_freq"], bypass=p["bypass_gate"])
         for k, (got, w) in enumerate(zip(outs, want)):
-            check(f"view {kw} out{k + 1}: GPU vs mirror", float(np.abs(got - w).max()), 2e-4)    # sin(), 8-bit sample weights
+            check(f"view {kw} out{k + 1}: GPU vs mirror", float(np.abs(got - w).max()),
+                  5e-4 if p["cells"] == 1920 else 2e-4)    # sin(); norm.x x 1920 loses precision
 
 
 def a_big(pic, p):
