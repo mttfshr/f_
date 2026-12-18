@@ -1,6 +1,6 @@
 # Spec: f_rivalry (working name; two pictures in competition)
 
-_Created: 2026-12-17 (Claude, offline). **Status: recommendations accepted by Matt 2026-12-17; planned (`plan.md`, `tasks.md`); nothing built.**_
+_Created: 2026-12-17 (Claude, offline). **Status: recommendations accepted by Matt 2026-12-17; built, benched and looked at by Matt 2026-12-17 (`tasks.md` T001 to T012); text review and whole-chain cost open.**_
 _Idea note: `ideas/rivalry.md` (gap-cell hub: `ideas/gap_area_module_ideas.md`). Every choice here is Claude's proposal unless it says otherwise. The mechanism is from model memory, not checked against a source (see Sources)._
 
 Two pictures compete for each point of the frame. Where one wins, it shows and the other is hidden. The

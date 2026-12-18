@@ -55,12 +55,14 @@ with `tests/bench/bench.maxpat`. Phase 1 module built offline (not yet loaded in
 
 ## Phase 3: dominance outlet (story 5)
 
-- [ ] T009 Outlet 1 dominance map; confirm it steers a mask or warp in a scratch chain.
+- [x] T009 Outlet 1 dominance map; confirm it steers a mask or warp in a scratch chain.
+      _Built in T006 (out2 of the view, A white, B black, tie gray; matches the mirror's `view`, bench 10/10). Steers a mask or warp in a scratch chain: Matt, live, 2026-12-17._
 
 ## Phase 4: close-out
 
 - [x] T010 `docs/f-reference/f_rivalry.md`, `docs/INDEX.md` row, provenance record if needed.
       _Written (Claude, offline, 2026-12-17): the reference doc (with its Provenance section), a row in each `module-inventory.md` table, a Green row in `docs/provenance.md`, and `ideas/rivalry.md` marked built. `docs/INDEX.md` has no per-module rows (it points at the folder), so no row was added._
 - [x] T011 Helpfile (`f-helpfile` skill); Matt's look.
-      _Written (Claude, offline, 2026-12-17): `package/help/f_rivalry.maxhelp`, from the sandpile helpfile: bare module, `reset` and `coupling 0.7` messages, two previews for the two outlets; launcher regenerated (73 clickable). Preflight: panel frame fit and content fit ok. **Matt's look in Max is open.**_
-- [ ] T012 Module contract bench; `build/py.sh build/preflight.py f_rivalry`; text review.
+      _Written (Claude, offline, 2026-12-17): `package/help/f_rivalry.maxhelp`, from the sandpile helpfile: bare module, `reset` and `coupling 0.7` messages, two previews for the two outlets; launcher regenerated (73 clickable). Preflight: panel frame fit and content fit ok. Matt's look at the helpfile and a re-look at the module with Rate working (after the `n_steps` fix): passed, live, 2026-12-17._
+- [x] T012 Module contract bench; `build/py.sh build/preflight.py f_rivalry`; text review.
+      _Module contract bench 2/2 after the `n_steps` fix (Claude, live bench, 2026-12-17, `tests/logs/20261217-224848-bench.log`). Preflight (offline, after T010, T011): 9 ok, 0 RED, 1 exempt (the Rate cord, `KNOWN_ISSUES`), 3 owed (carryover; the two live looks, passed by Matt, above). **Text review not run** (it uses a subagent, which needs Matt's go). **Whole-chain cost not measured**: the contract bench does not time it; the 1.8 ms figure is the codebox bench's upper bound._

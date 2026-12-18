@@ -1,6 +1,6 @@
 # Plan: f_rivalry
 
-_Created 2026-12-17 (Claude, offline). Spec: `spec.md` (D1 to D3). Phase 0 benched; Phase 1 module built offline (not yet seen in Max)._
+_Created 2026-12-17 (Claude, offline). Spec: `spec.md` (D1 to D3). Built through Phase 4 (see `tasks.md`); text review and whole-chain cost open._
 
 ## Summary
 
