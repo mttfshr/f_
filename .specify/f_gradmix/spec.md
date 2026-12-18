@@ -1,6 +1,6 @@
 # Spec: f_gradmix (working name; gradient-domain composite of two pictures)
 
-_Created: 2026-12-18 (Claude, offline). **Status: draft. Matt chose this direction ("Spec gradient-domain", 2026-12-18). Every choice under Open questions is Claude's recommendation and awaits his answer. Nothing built, benched or seen in Max.**_
+_Created: 2026-12-18 (Claude, offline). **Status: draft. Matt chose this direction ("Spec gradient-domain", 2026-12-18) and accepted the soft 256 solve (Q2, same day). Every other choice under Open questions is Claude's recommendation and awaits his answer. Nothing built, benched or seen in Max.**_
 _Idea note: `ideas/rivalry_beyond_the_mask.md` (spike 2, `ideas/rivalry_nonmask_spike.py`, and the check `ideas/rivalry_gradmix_check.py`). Related module: `f_rivalry` (its dominance outlet is the featured mask). The mechanism is from model memory, not checked against a source (see Sources)._
 
 Two pictures and a weight map in; one picture out. Where the weight is 1 the picture takes picture A's structure, where it is
@@ -28,6 +28,8 @@ do not involve masking, the gradient-domain winner was the cleanest in a NumPy s
 ## Decided
 
 - **D1 (Matt, 2026-12-18)** Gradient-domain is the direction to spec (after the per-frequency version was tamed in NumPy; per-frequency stays an idea, `ideas/rivalry_beyond_the_mask.md`).
+
+- **D2 (Matt, 2026-12-18)** Q2 accepted: solve at 256 x 256 (a direct-sum DFT as `f_phasemag`), output = the plain mix at full resolution plus the magnified correction. The correction is soft, as measured (the spike's numbers below); a solve at the render size is a later option if the look asks for it.
 
 ## What the spike found (offline, Claude, 2026-12-18; one run, synthetic pictures, never seen in Max)
 
@@ -131,7 +133,7 @@ The module offers how color is treated and how the picture's edges are treated.
 Recommendations, awaiting Matt.
 
 - **Q1 Module shape.** Recommend a new processor with a weight inlet (this spec), not a view option inside `f_rivalry`: the operator is general (any mask: `f_chladni`, `f_gs`, a luma key) and `f_rivalry` stays unchanged. Alternatives: a mode of `f_blend` (rejected: `f_blend` is per pixel and stateless in the local sense; this is global) or building the stepper in (rejected: duplicates `f_rivalry`).
-- **Q2 Solve grid.** The spike's finding is to solve at the render size. Recommend a direct-sum DFT at 256 x 256 first, as `f_phasemag` does, with the output rebuilt as the plain mix at full resolution plus a magnified correction (detail kept; the correction is soft, as measured: a quarter size loses up to the effect itself, 256 on 1080p is a quarter). That makes the 256 route visibly different on sharp pictures. Alternative: a grid that follows the render size at higher cost. **Decision wanted**: accept the soft correction at 256 for the first build, or demand the render size?
+- **Q2 Solve grid. DECIDED (D2): soft 256 first.** The spike's finding is to solve at the render size. Recommend a direct-sum DFT at 256 x 256 first, as `f_phasemag` does, with the output rebuilt as the plain mix at full resolution plus a magnified correction (detail kept; the correction is soft, as measured: a quarter size loses up to the effect itself, 256 on 1080p is a quarter). That makes the 256 route visibly different on sharp pictures. Alternative: a grid that follows the render size at higher cost. (Decision wanted, answered: accept the soft correction at 256 for the first build.)
 - **Q3 Color.** Recommend Per channel as the default (the spike's look) and Luminance only as the cheap form; per channel needs two packed transform pairs (R with G, B alone), luminance one.
 - **Q4 Range.** Recommend a hard clamp of each channel (matches the outlet contract); an alternative is the spike's normalization (set each channel's spread to the mean of the two pictures) as a Range control. Start with the clamp.
 - **Q5 No weight map.** Recommend a constant 0.5 (the average), not an error; a dial for the constant weight is a later addition if wanted.
