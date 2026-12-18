@@ -1,0 +1,3 @@
+// f_rivalry hold: keeps the state of the last stage that ran this frame for the next frame's seed stage (a copy).
+// in1 = the `r draw` bang (not read), in2 = the state (cold): the latest texture sent by the seed or a step stage.
+out1 = nearest(in2, norm);

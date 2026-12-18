@@ -7,17 +7,17 @@ Nothing patched draws two built-in gratings.
 
 Stage chain (the f_sandpile hold and step loop, with a seed stage and a tag loop for the reset), float32 at one texel per
 cell:
-    hold -> seed -> s0 -> s1 -> s2 -> s3 -> hold (feedback)         s3 + picture A + picture B -> view
+    hold -> seed -> s0 -> s1 -> s2 -> s3        seed, s0 .. s3 -> hold and view (state, cold; the latest texture wins)
     seed out1 (reset tag) -> htag -> seed in3
-  hold   keeps last frame's state (identity)
+  hold   keeps the state of the last stage that ran this frame for the next frame (a copy; banged after the steps)
   seed   a reset (the tag is behind the reset count) replaces the state with small random dominance; else a copy
-  s0-s3  one competition step each; stage k runs only when k < n_steps (a frame owes at most four)
+  s0-s3  one competition step each; stage k is banged only when k < n_steps, so idle stages cost nothing
   htag   keeps the seed's tag texture (the last reset count applied, plus 2) for the next frame
   view   the picture at the render size, out1 picture, out2 dominance map; bypass blacks this stage only
 
 The stages must be banged in order, so the source archetype's own trigger is not used (render_trigger "inlet"): `r draw`
-feeds a [t b b b b b b b], whose outlets fire right to left: the clock, seed, s0 to s3, view. The state, the tag and the
-pictures arrive on cold inlets.
+feeds a [t b b b b b b b b], whose outlets fire right to left: the clock, seed, s0 to s3 (each through a [spigot] opened
+by [> k] on n_steps), hold, view. The state, the tag and the pictures arrive on cold inlets.
 
 Inlets, each through vs_inState, which sets a connected flag (src_a, src_b); none is drawn:
   0  picture A (optional), with the control messages
@@ -102,7 +102,7 @@ patcher = {
     "outlets": [{"comment": "picture"}, {"comment": "dominance map (A white, B black)"}],
 
     "pix_chain": [
-        {"id": "hold", "name": "#0_rv_hold", "gen": "pass",               "n_inlets": 1, "n_outlets": 1,
+        {"id": "hold", "name": "#0_rv_hold", "gen": "codebox_hold.gen",   "n_inlets": 2, "n_outlets": 1,
          "pix_attrs": _STATE, "primary": False},
         {"id": "seed", "name": "#0_rv_seed", "gen": "codebox_seed.gen",   "n_inlets": 3, "n_outlets": 2,
          "pix_attrs": _STATE, "primary": False},
@@ -119,8 +119,9 @@ patcher = {
         ["s0", 0, "s1", 1],
         ["s1", 0, "s2", 1],
         ["s2", 0, "s3", 1],
-        ["s3", 0, "hold", 0],       # feedback edge
-        ["s3", 0, "view", 1],       # state -> view (cold)
+        # hold and view take the state from whichever stage ran last this frame (all cold; the latest texture wins)
+        *[[s, 0, "hold", 1] for s in ("seed", *_STEPS)],
+        *[[s, 0, "view", 1] for s in ("seed", *_STEPS)],
         ["seed", 1, "htag", 0],     # the reset tag, held for the next frame
         ["htag", 0, "seed", 2],
     ],
@@ -155,16 +156,22 @@ def _line(src, so, dst, di):
     return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
 
 
-# draw order: [t b b b b b b b] fires right to left: the clock (30), seed, s0 .. s3, view
+# draw order: [t b b b b b b b b] fires right to left: the clock (30), seed, s0 .. s3, hold, view. A step stage's bang
+# passes a [spigot] that is open only when the stage has work (k < n_steps), so idle stages do not render
 patcher["raw_boxes"] = [
     _obj(9, "r draw", 0, 1, [500.0, 240.0, 50.0, 22.0]),
-    _obj(1, "t b b b b b b b", 1, 7, [500.0, 280.0, 120.0, 22.0], ["bang"] * 7),
+    _obj(1, "t b b b b b b b b", 1, 8, [500.0, 280.0, 130.0, 22.0], ["bang"] * 8),
+    *[_obj(80 + k, "spigot", 2, 1, [500.0 + 60 * k, 310.0, 50.0, 22.0]) for k in range(4)],
+    *[_obj(84 + k, f"> {k}", 2, 1, [900.0 + 50 * k, 660.0, 40.0, 22.0], ["int"]) for k in range(4)],
 ]
 patcher["raw_lines"] = [
     _line(9, 0, 1, 0),
-    _line(1, 6, 30, 0),
-    _line(1, 5, _PIX["seed"], 0),
-    *[_line(1, 4 - k, _PIX[s], 0) for k, s in enumerate(_STEPS)],
+    _line(1, 7, 30, 0),
+    _line(1, 6, _PIX["seed"], 0),
+    *[_line(1, 5 - k, 80 + k, 0) for k in range(4)],
+    *[_line(80 + k, 0, _PIX[s], 0) for k, s in enumerate(_STEPS)],
+    *[_line(84 + k, 0, 80 + k, 1) for k in range(4)],
+    _line(1, 1, _PIX["hold"], 0),
     _line(1, 0, _VIEW, 0),
 ]
 
@@ -212,6 +219,7 @@ patcher["raw_lines"] += [
     _line(33, 1, 34, 0),                   # first: the difference
     _line(34, 0, 36, 0),
     _line(36, 0, 37, 0),
+    *[_line(36, 0, 84 + k, 0) for k in range(4)],      # which step stages have work this frame
     *[_line(37, 0, _PIX[s], 0) for s in _STEPS],
     _line(33, 0, 32, 1),                   # then: last = cur
     _line(33, 0, 38, 0),

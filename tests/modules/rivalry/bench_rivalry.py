@@ -223,6 +223,9 @@ def test_cost():
         check(f"{cells} cells, hold copy: status ok", 0 if r["status"] == "ok" else 1, 0)
         copy_ms = r["ms_per_pass"] if r["gpu_bound"] else r["ms_per_pass_upper_bound"]
         note(f"{cells} cells, hold copy {n}x{rows}", copy_ms)
+        for k in (1, 2):
+            note(f"{cells} cells: whole chain at {k} step(s) per frame (idle stages not rendered) ms",
+                 k * step_ms + seed_ms + view_ms + 2 * copy_ms)
         note(f"{cells} cells: whole chain, 4 steps + seed + view + 2 copies ms (sum of the measured stages)",
              4 * step_ms + seed_ms + view_ms + 2 * copy_ms)
 
