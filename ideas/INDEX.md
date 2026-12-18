@@ -250,6 +250,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[sync_loss_state.md](sync_loss_state.md)** ⚪ — Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map.
 - **[bismuth.md](bismuth.md)** ⚪ — Bismuth hopper-crystal generator: square stepped terraces from seeds, with a height outlet colored like oxide film. Concept only; nothing built.
 - **[f_excitable_spike.md](f_excitable_spike.md)** 🔵 — Spike: excitable media (FitzHugh-Nagumo, Barkley) in the f_gs explicit stepper. NumPy tier done; build only as a stimulus-driven module, not as another spiral generator.
+- **[rivalry_beyond_the_mask.md](rivalry_beyond_the_mask.md)** ⚪ — What f_rivalry could do beyond a self-switching mask: hybrid percepts, adaptation that changes the picture, and a wave-direction vecfield. Nothing built; sketches only.
 
 ## Build process, architecture & conventions
 

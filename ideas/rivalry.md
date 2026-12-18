@@ -37,3 +37,5 @@ None directly. `G-menu` applies to any built module (it needs a family).
 
 - Matt, chat 2026-12-15: the spitball rounds and the chain-test bias. Origin of the idea list: `gap_area_module_ideas.md`.
 - Model memory, not checked: the physical or mathematical mechanism named above, described in this note's own words from recollection.
+
+_2026-12-18: a follow-up on what it could do beyond a mask, hybrid percepts and a wave vecfield, is in `rivalry_beyond_the_mask.md`._
