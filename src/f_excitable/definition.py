@@ -45,7 +45,7 @@ patcher = {
     "pix_type":    "float32",
 
     "presentation_width":  190,
-    "presentation_height": 292,
+    "presentation_height": 252,
 
     "outlets": [{"comment": "waves (u)"}, {"comment": "recovery (v)"}],
     "outlet_source": {1: ["encv", 0]},
@@ -212,28 +212,28 @@ def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# dials: excite, recover, curl (row 1), rate (row 2) beside the numboxes gain, floor, noise; menus and numboxes below
+# menus first (stimulus, life; look, pattern), then four dials in a row (excite, recover, curl, rate), then numboxes (gain,
+# floor, noise; hue, cores); the reset button sits at the right of the first menu row
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "excitability.label": _at(3, 24, 46, 18), "excitability.ctl": _at(12, 42, 27, 43),
-    "recovery.label": _at(49, 24, 46, 18), "recovery.ctl": _at(58, 42, 27, 43),
-    "curl.label": _at(95, 24, 46, 18), "curl.ctl": _at(104, 42, 27, 43),
-    "rate.label": _at(3, 100, 46, 18), "rate.ctl": _at(12, 118, 27, 43),
-    "gain.label": _at(49, 100, 46, 18), "gain.ctl": _at(52, 118, 40, 15),
-    "floor.label": _at(95, 100, 46, 18), "floor.ctl": _at(98, 118, 40, 15),
-    "noise.label": _at(141, 100, 46, 18), "noise.ctl": _at(144, 118, 40, 15),
-    "mode.label": _at(3, 178, 60, 18), "mode.ctl": _at(3, 196, 80, 15),
-    "life.label": _at(95, 178, 46, 18), "life.ctl": _at(95, 196, 80, 15),
-    "look.label": _at(3, 214, 60, 18), "look.ctl": _at(3, 232, 80, 15),
-    "hue.label": _at(95, 214, 46, 18), "hue.ctl": _at(98, 232, 40, 15),
-    "pattern.label": _at(3, 250, 60, 18), "pattern.ctl": _at(3, 268, 80, 15),
-    "cores.label": _at(95, 250, 46, 18), "cores.ctl": _at(98, 268, 40, 15),
+    "mode.label": _at(3, 24, 60, 18), "mode.ctl": _at(3, 42, 80, 15),
+    "life.label": _at(95, 24, 46, 18), "life.ctl": _at(95, 42, 55, 15),
+    "look.label": _at(3, 60, 60, 18), "look.ctl": _at(3, 78, 80, 15),
+    "pattern.label": _at(95, 60, 50, 18), "pattern.ctl": _at(95, 78, 55, 15),
+    "excitability.label": _at(3, 96, 46, 18), "excitability.ctl": _at(12, 114, 27, 43),
+    "recovery.label": _at(49, 96, 46, 18), "recovery.ctl": _at(58, 114, 27, 43),
+    "curl.label": _at(95, 96, 46, 18), "curl.ctl": _at(104, 114, 27, 43),
+    "rate.label": _at(141, 96, 46, 18), "rate.ctl": _at(150, 114, 27, 43),
+    "gain.label": _at(3, 176, 46, 18), "gain.ctl": _at(6, 194, 40, 15),
+    "floor.label": _at(49, 176, 46, 18), "floor.ctl": _at(52, 194, 40, 15),
+    "noise.label": _at(95, 176, 46, 18), "noise.ctl": _at(98, 194, 40, 15),
+    "hue.label": _at(3, 212, 46, 18), "hue.ctl": _at(6, 230, 40, 15),
+    "cores.label": _at(49, 212, 46, 18), "cores.ctl": _at(52, 230, 40, 15),
 }
 # END overrides
 
 # Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): one under each dial; numboxes and menus have names that say it
 patcher["glyph_strips"] = [
-    {"y": 85.0, "glyphs": [("excitability", "trigger_level", 11.5), ("recovery", "fade_tail", 57.5),
-                           ("curl", "tight_spiral", 103.5)]},
-    {"y": 161.0, "glyphs": [("rate", "speed_arrow", 11.5)]},
+    {"y": 157.0, "glyphs": [("excitability", "trigger_level", 11.5), ("recovery", "fade_tail", 57.5),
+                            ("curl", "tight_spiral", 103.5), ("rate", "speed_arrow", 149.5)]},
 ]
