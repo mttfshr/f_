@@ -13,11 +13,18 @@ cell:
   seed   a reset (the tag is behind the reset count) replaces the state with small random dominance; else a copy
   s0-s3  one competition step each; stage k is banged only when k < n_steps, so idle stages cost nothing
   htag   keeps the seed's tag texture (the last reset count applied, plus 2) for the next frame
-  view   the picture at the render size, out1 picture, out2 dominance map; bypass blacks this stage only
+  view   the picture at the render size, out1 picture, out2 dominance map
+  seam   (the primary) the view's picture plus the Seamless correction; passes the dominance map; bypass blacks both outlets
+
+Seamless mode (Matt, 2026-12-18; .specify/f_gradmix/, D4): the picture rebuilt from the mixed gradients, so the patches are not
+cut-outs. Stages gmw, gmd, gmr, gfx, gfy, gsv, giy, gix run only while Seamless is On (a spigot on their bangs): gmw rivalry's own
+weight at the 256 x 256 grid centers, gmd the difference A - B on the grid, gmr the right-hand side - div(D grad w), gfx gfy a
+forward transform (R + iG and B + iL packed), gsv the divide by the Laplacian symbol, giy gix the inverse; seam adds the
+magnified correction to the view's picture. Stage codeboxes: codebox_gm_*.gen (the transforms made by gen_dft.py).
 
 The stages must be banged in order, so the source archetype's own trigger is not used (render_trigger "inlet"): `r draw`
 feeds a [t b b b b b b b b], whose outlets fire right to left: the clock, seed, s0 to s3 (each through a [spigot] opened
-by [> k] on n_steps), hold, view. The state, the tag and the pictures arrive on cold inlets.
+by [> k] on n_steps), hold, gmw and gmd (each through a [spigot] opened by the Seamless menu), view. The state, the tag and the pictures arrive on cold inlets.
 
 Inlets, each through vs_inState, which sets a connected flag (src_a, src_b); none is drawn:
   0  picture A (optional), with the control messages
@@ -38,6 +45,7 @@ clock, sizing and reset follow f_ca and f_sandpile (our own code).
 """
 
 _STATE = "@adapt 0 @dim 256 256 @type float32"    # resized to the grid by the raw boxes below
+_GRID = "@adapt 0 @dim 256 256 @type float32"     # the Seamless solve grid: a fixed 256 x 256
 _STEPS = ["s0", "s1", "s2", "s3"]
 
 patcher = {
@@ -50,21 +58,22 @@ patcher = {
     "render_dim": {
         "width_param":  "width",
         "height_param": "height",
-        "param_stages": ["seed", *_STEPS, "primary"],
-        "size_stages":  ["primary"],
+        "param_stages": ["seed", *_STEPS, "gmw", "gmd", "view", "primary"],
+        "size_stages":  ["view", "primary"],
     },
-    "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> view (the primary)
+    "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> view and seam (each blacks its outlets)
+    "bypass_target": ["view", "seam"],
 
     "inlet_comment": "picture A (optional) / control",
-    "inlet_fanout": {"texture": [[s, 2] for s in _STEPS] + [["view", 2]], "state": [*_STEPS, "view"],
+    "inlet_fanout": {"texture": [[s, 2] for s in _STEPS] + [["view", 2], ["gmd", 1]], "state": [*_STEPS, "view", "gmd"],
                      "state_param": "src_a"},
     "mod_inlets": [
         {"label": "picture B (optional)", "state_param": "src_b",
-         "fanout": [[s, 3] for s in _STEPS] + [["view", 3]], "state_nodes": [*_STEPS, "view"]},
+         "fanout": [[s, 3] for s in _STEPS] + [["view", 3], ["gmd", 2]], "state_nodes": [*_STEPS, "view", "gmd"]},
     ],
 
     "presentation_width":  190,
-    "presentation_height": 214,
+    "presentation_height": 252,
 
     "params": [
         {"name": "p_rivalry", "type": "float", "route_name": "rivalry", "min": 0, "max": 1, "default": 0.3333,
@@ -85,9 +94,17 @@ patcher = {
         {"name": "rate", "type": "float", "min": 0, "max": 60, "default": 60, "label": "Rate", "pix_wire": False,
          "hint": "Steps per second, at most four per frame. 0 holds"},
         {"name": "p_soft", "type": "float", "widget": "numbox", "route_name": "soft", "min": 0, "max": 1, "default": 0.3,
-         "label": "Soft", "pix_target": "view", "hint": "Width of the patch edge in the picture. 0 is hard-edged"},
+         "label": "Soft", "pix_target": ["view", "gmw"], "hint": "Width of the patch edge in the picture. 0 is hard-edged"},
         {"name": "cells", "type": "float", "widget": "numbox", "min": 16, "max": 512, "default": 256, "label": "Cells",
-         "pix_target": ["seed", *_STEPS, "view"], "hint": "Cells across the width (capped at the render width). A change restarts"},
+         "pix_target": ["seed", *_STEPS, "view", "gmw"], "hint": "Cells across the width (capped at the render width). A change restarts"},
+        {"name": "seam_on", "type": "menu", "options": ["Off", "On"], "default": 0, "route_name": "seamless", "label": "Seamless",
+         "pix_target": "seam",
+         "hint": "On: the picture is rebuilt from the mixed gradients of the two pictures, so patch edges carry no hard step and the colors flow across them. A soft correction on a 256 grid; costs a solve each frame"},
+        {"name": "seam_color", "type": "menu", "options": ["Per channel", "Luminance"], "default": 0, "route_name": "color",
+         "label": "Color", "pix_target": "seam",
+         "hint": "Seamless only. Per channel: each color channel is rebuilt on its own. Luminance: only the brightness is rebuilt, the hue stays the plain mix's"},
+        {"name": "mix_pct", "type": "float", "widget": "numbox", "route_name": "mix", "min": 0, "max": 100, "default": 100,
+         "label": "Mix", "pix_target": "seam", "hint": "Seamless only. 0 is the plain picture, 100 the full rebuild"},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -110,7 +127,25 @@ patcher = {
            "pix_attrs": _STATE, "primary": False} for s in _STEPS],
         {"id": "htag", "name": "#0_rv_htag", "gen": "pass",               "n_inlets": 1, "n_outlets": 1,
          "pix_attrs": _STATE, "primary": False},
+        {"id": "gmw", "name": "#0_rv_gmw", "gen": "codebox_gm_w.gen",           "n_inlets": 2, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "gmd", "name": "#0_rv_gmd", "gen": "codebox_gm_mind.gen",        "n_inlets": 3, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "gmr", "name": "#0_rv_gmr", "gen": "codebox_gm_rhs.gen",         "n_inlets": 2, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "gfx", "name": "#0_rv_gfx", "gen": "codebox_gm_dft_fx.gen",      "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "gfy", "name": "#0_rv_gfy", "gen": "codebox_gm_dft_fy.gen",      "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "gsv", "name": "#0_rv_gsv", "gen": "codebox_gm_solve.gen",       "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "giy", "name": "#0_rv_giy", "gen": "codebox_gm_dft_iy.gen",      "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "gix", "name": "#0_rv_gix", "gen": "codebox_gm_dft_ix.gen",      "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
         {"id": "view", "name": "#0_rv_view", "gen": "codebox_view.gen",   "n_inlets": 4, "n_outlets": 2,
+         "pix_attrs": "@adapt 0 @dim 256 256 @type char", "primary": False},
+        {"id": "seam", "name": "#0_rv_seam", "gen": "codebox_gm_seam.gen", "n_inlets": 3, "n_outlets": 2,
          "pix_attrs": "@adapt 0 @dim 256 256 @type char", "primary": True},
     ],
     "pix_wires": [
@@ -122,6 +157,13 @@ patcher = {
         # hold and view take the state from whichever stage ran last this frame (all cold; the latest texture wins)
         *[[s, 0, "hold", 1] for s in ("seed", *_STEPS)],
         *[[s, 0, "view", 1] for s in ("seed", *_STEPS)],
+        *[[s, 0, "gmw", 1] for s in ("seed", *_STEPS)],     # the Seamless weight reads the same state (cold)
+        ["gmw", 0, "gmr", 1],       # weight grid (cold; gmw runs before gmd)
+        ["gmd", 0, "gmr", 0],       # the difference grid drives the chain
+        ["gmr", 0, "gfx", 0], ["gfx", 0, "gfy", 0], ["gfy", 0, "gsv", 0], ["gsv", 0, "giy", 0], ["giy", 0, "gix", 0],
+        ["view", 0, "seam", 0],     # the plain picture drives the last stage
+        ["gix", 0, "seam", 1],      # the correction grid (cold; the solve ran before the view)
+        ["view", 1, "seam", 2],     # the dominance map
         ["seed", 1, "htag", 0],     # the reset tag, held for the next frame
         ["htag", 0, "seed", 2],
     ],
@@ -132,9 +174,11 @@ patcher = {
 # A widget's id is obj-(20 + 3n), n = its place among the panel params; support pix follow in chain order.
 _UI = [p["name"] for p in patcher["params"] if p["type"] in ("float", "int", "menu")]
 _CHAIN = [s["id"] for s in patcher["pix_chain"] if not s["primary"]]
+_GRIDSTAGES = ["hold", "seed", *_STEPS, "htag"]     # the stages that follow the cell grid size (the `dim` message)
 _BASE = max(50, 20 + 3 * len(_UI) + 2)      # the builder moves the support pix up from 10 widgets (chain_id_base)
 _PIX = {n: f"obj-{_BASE + i}" for i, n in enumerate(_CHAIN)}
-_VIEW = "obj-5"                             # the primary pix
+_VIEW = _PIX["view"]
+_SEAM = "obj-5"                             # the primary pix
 
 
 def _widget(name):
@@ -156,22 +200,31 @@ def _line(src, so, dst, di):
     return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
 
 
-# draw order: [t b b b b b b b b] fires right to left: the clock (30), seed, s0 .. s3, hold, view. A step stage's bang
+# draw order: [t b b b b b b b b b b] fires right to left: the clock (30), seed, s0 .. s3, hold, gmw, gmd, view (gmw and gmd
+# through spigots opened by the Seamless menu; the rest of the solve chain is driven by the textures). A step stage's bang
 # passes a [spigot] that is open only when the stage has work (k < n_steps), so idle stages do not render
 patcher["raw_boxes"] = [
     _obj(9, "r draw", 0, 1, [500.0, 240.0, 50.0, 22.0]),
-    _obj(1, "t b b b b b b b b", 1, 8, [500.0, 280.0, 130.0, 22.0], ["bang"] * 8),
+    _obj(1, "t b b b b b b b b b b", 1, 10, [500.0, 280.0, 150.0, 22.0], ["bang"] * 10),
     *[_obj(80 + k, "spigot", 2, 1, [500.0 + 60 * k, 310.0, 50.0, 22.0]) for k in range(4)],
+    _obj(90, "spigot", 2, 1, [760.0, 310.0, 50.0, 22.0]),      # gmw, open while Seamless is On
+    _obj(91, "spigot", 2, 1, [820.0, 310.0, 50.0, 22.0]),      # gmd
     *[_obj(84 + k, f"> {k}", 2, 1, [900.0 + 50 * k, 660.0, 40.0, 22.0], ["int"]) for k in range(4)],
 ]
 patcher["raw_lines"] = [
     _line(9, 0, 1, 0),
-    _line(1, 7, 30, 0),
-    _line(1, 6, _PIX["seed"], 0),
-    *[_line(1, 5 - k, 80 + k, 0) for k in range(4)],
+    _line(1, 9, 30, 0),
+    _line(1, 8, _PIX["seed"], 0),
+    *[_line(1, 7 - k, 80 + k, 0) for k in range(4)],
     *[_line(80 + k, 0, _PIX[s], 0) for k, s in enumerate(_STEPS)],
     *[_line(84 + k, 0, 80 + k, 1) for k in range(4)],
-    _line(1, 1, _PIX["hold"], 0),
+    _line(1, 3, _PIX["hold"], 0),
+    _line(1, 2, 90, 0),
+    _line(90, 0, _PIX["gmw"], 0),
+    _line(1, 1, 91, 0),
+    _line(91, 0, _PIX["gmd"], 0),
+    _line(_widget("seam_on"), 0, 90, 1),
+    _line(_widget("seam_on"), 0, 91, 1),
     _line(1, 0, _VIEW, 0),
 ]
 
@@ -225,6 +278,7 @@ patcher["raw_lines"] += [
     _line(33, 0, 38, 0),
     _line(38, 0, 39, 0),
     _line(39, 0, _VIEW, 0),
+    _line(39, 0, _PIX["gmd"], 0),
 ]
 
 # pinned once at load: which step each stage is, and the gratings' spatial frequency
@@ -236,13 +290,14 @@ patcher["raw_lines"] += [
     *[_line(2, 0, 70 + k, 0) for k in range(5)],
     *[_line(70 + k, 0, _PIX[s], 0) for k, s in enumerate(_STEPS)],
     _line(74, 0, _VIEW, 0),
+    _line(74, 0, _PIX["gmd"], 0),
 ]
 
 # reset: the button (or the route's message) bangs a counter, whose next value goes to the seed and the steps.
 # [i] sends its stored value, so it starts one past the codebox default (reset_num 1): the first press must
 # already be a change.
 _ROUTE = "obj-4"
-_RESET_OUTLET = 8       # route: rivalry adapt coupling noise balance rate soft cells reset
+_RESET_OUTLET = 11      # route: rivalry adapt coupling noise balance rate soft cells seamless color mix reset (checked in the built patcher)
 _HINT = "Start again from a new random state"
 
 patcher["raw_boxes"] += [
@@ -304,7 +359,7 @@ patcher["raw_lines"] += [
     _line(64, 0, 66, 0),
     _line(65, 0, 66, 1),
     _line(66, 0, 67, 0),
-    *[_line(67, 0, _PIX[s], 0) for s in _CHAIN],    # hold, seed, steps and the tag hold
+    *[_line(67, 0, _PIX[s], 0) for s in _GRIDSTAGES],    # hold, seed, steps and the tag hold
 ]
 
 
@@ -312,24 +367,28 @@ def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# six dials in two rows (rivalry, adapt, coupling; noise, balance, rate), two numboxes below (soft, cells)
+# menus first (Seamless, Color; the reset button sits at the right), then six dials in two rows (rivalry, adapt, coupling;
+# noise, balance, rate), then three numboxes (soft, cells, mix)
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "p_rivalry.label": _at(3, 24, 46, 18), "p_rivalry.ctl": _at(12, 42, 27, 43),
-    "p_adapt.label": _at(49, 24, 46, 18), "p_adapt.ctl": _at(58, 42, 27, 43),
-    "p_coupling.label": _at(95, 24, 46, 18), "p_coupling.ctl": _at(104, 42, 27, 43),
-    "p_noise.label": _at(3, 100, 46, 18), "p_noise.ctl": _at(12, 118, 27, 43),
-    "p_balance.label": _at(49, 100, 46, 18), "p_balance.ctl": _at(58, 118, 27, 43),
-    "rate.label": _at(95, 100, 46, 18), "rate.ctl": _at(104, 118, 27, 43),
-    "p_soft.label": _at(3, 176, 46, 18), "p_soft.ctl": _at(6, 194, 40, 15),
-    "cells.label": _at(49, 176, 46, 18), "cells.ctl": _at(52, 194, 40, 15),
+    "seam_on.label": _at(3, 24, 60, 18), "seam_on.ctl": _at(3, 42, 60, 15),
+    "seam_color.label": _at(75, 24, 46, 18), "seam_color.ctl": _at(75, 42, 70, 15),
+    "p_rivalry.label": _at(3, 62, 46, 18), "p_rivalry.ctl": _at(12, 80, 27, 43),
+    "p_adapt.label": _at(49, 62, 46, 18), "p_adapt.ctl": _at(58, 80, 27, 43),
+    "p_coupling.label": _at(95, 62, 46, 18), "p_coupling.ctl": _at(104, 80, 27, 43),
+    "p_noise.label": _at(3, 138, 46, 18), "p_noise.ctl": _at(12, 156, 27, 43),
+    "p_balance.label": _at(49, 138, 46, 18), "p_balance.ctl": _at(58, 156, 27, 43),
+    "rate.label": _at(95, 138, 46, 18), "rate.ctl": _at(104, 156, 27, 43),
+    "p_soft.label": _at(3, 214, 46, 18), "p_soft.ctl": _at(6, 232, 40, 15),
+    "cells.label": _at(49, 214, 46, 18), "cells.ctl": _at(52, 232, 40, 15),
+    "mix_pct.label": _at(95, 214, 46, 18), "mix_pct.ctl": _at(98, 232, 40, 15),
 }
 # END overrides
 
 # Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): one under each dial
 patcher["glyph_strips"] = [
-    {"y": 85.0, "glyphs": [("p_rivalry", "hard_lines", 11.5), ("p_adapt", "fade_tail", 57.5),
+    {"y": 123.0, "glyphs": [("p_rivalry", "hard_lines", 11.5), ("p_adapt", "fade_tail", 57.5),
                            ("p_coupling", "agreement", 103.5)]},
-    {"y": 161.0, "glyphs": [("p_noise", "grain_count", 11.5), ("p_balance", "a_to_b", 57.5),
+    {"y": 199.0, "glyphs": [("p_noise", "grain_count", 11.5), ("p_balance", "a_to_b", 57.5),
                             ("rate", "speed_arrow", 103.5)]},
 ]

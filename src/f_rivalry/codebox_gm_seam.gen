@@ -4,13 +4,13 @@
 //
 // Inputs: in1 = the view's picture (out1 of codebox_view.gen: B and A mixed by rivalry's weight), in2 = the correction grid
 // vec(cR, cG, cB, cL) from the inverse transforms, in3 = the view's dominance map (out2). Spec D4, plan, T006.
-//   - seamless 0: out1 is the view's picture unchanged (the solve stages are not run); 1: the correction is added
-//   - color 0 (Per channel): add cR, cG, cB;  1 (Luminance): add cL to all three channels
+//   - seam_on 0: out1 is the view's picture unchanged (the solve stages are not run); 1: the correction is added
+//   - seam_color 0 (Per channel): add cR, cG, cB;  1 (Luminance): add cL to all three channels
 //   - magnify: manual bilinear at texel centers, WRAPPED (Edge wrap), as the mirror's magnify
 //   - bypass_gate 1 blacks both outlets, as the view did; alpha is 1 otherwise
 //   - Param names: bypass_gate (never `bypass`), mix_pct (never `mix`)
-Param seamless(0);
-Param color(0);
+Param seam_on(0);
+Param seam_color(0);
 Param mix_pct(100);
 Param bypass_gate(0);
 
@@ -33,12 +33,12 @@ cr = mix(mix(nearest(in2, pa).x, nearest(in2, pb).x, tx), mix(nearest(in2, pc).x
 cg = mix(mix(nearest(in2, pa).y, nearest(in2, pb).y, tx), mix(nearest(in2, pc).y, nearest(in2, pd).y, tx), ty);
 cb = mix(mix(nearest(in2, pa).z, nearest(in2, pb).z, tx), mix(nearest(in2, pc).z, nearest(in2, pd).z, tx), ty);
 cl = mix(mix(nearest(in2, pa).w, nearest(in2, pb).w, tx), mix(nearest(in2, pc).w, nearest(in2, pd).w, tx), ty);
-ul = switch(color >= 0.5, 1, 0);
+ul = switch(seam_color >= 0.5, 1, 0);
 cr = mix(cr, cl, ul);
 cg = mix(cg, cl, ul);
 cb = mix(cb, cl, ul);
 
-k = switch(seamless >= 0.5, mix_pct / 100, 0);
+k = switch(seam_on >= 0.5, mix_pct / 100, 0);
 shown = switch(bypass_gate < 0.5, 1, 0);
 rr = clamp(nearest(in1, norm).x + cr * k, 0, 1);
 rg = clamp(nearest(in1, norm).y + cg * k, 0, 1);
