@@ -36,7 +36,7 @@ should run with nothing patched.
 - **D2 (Matt, 2026-12-17)** It runs with nothing patched.
 - **D3 (Matt, 2026-12-17)** Every recommendation under Open questions is accepted ("Accept all"): four state
   values per cell (Q1); orthogonal gratings with a slow drift as the built-in pictures (Q2); smooth
-  patch edges with a Softness dial (Q3); a two-population rate model, equation fixed in the plan after
+  patch edges with a Soft dial (Q3); a two-population rate model, equation fixed in the plan after
   the mirror (Q4); 256 cells across, wrapped, bilinear draw (Q5); Patterns menu family (Q6); up to 4
   steps per frame (Q7); input luma scales its drive (Q8); dominance map on outlet 1 only (Q9);
   `f_rivalry` for now (Q10).
@@ -115,7 +115,7 @@ other modules (a mask, a warp amount).
 - **FR-003** Each step: A and B are driven by their input minus the other's dominance (mutual
   inhibition) minus their own adaptation plus neighbor average (coupling) plus noise; adaptation
   follows its own dominance slowly. Exact form is recommended in Q4.
-- **FR-004** Dials: Rivalry (inhibition strength, the regime dial), Adaptation (strength of tiring),
+- **FR-004** Dials: Rivalry (inhibition strength, the regime dial), Adapt (strength of tiring),
   Coupling (neighbor spread), Noise, Rate (steps per second, independent of frame rate, 0 holds),
   Balance (bias toward A or B), Cells (grid across the width; see FR-008).
 - **FR-005** Outlet 0 is the picture: B and A mixed per point by dominance. Outlet 1 is the dominance
@@ -157,7 +157,7 @@ other modules (a mask, a warp amount).
 - **Rate high:** more than one step per frame is allowed up to a cap (Q7); never skip or double a step.
 - **Unpatched inlet 1 with inlet 0 patched:** B stays the built-in picture, so the output is never
   just inlet 0.
-- **Nothing flips** (Rivalry or Adaptation at an end): reset or raising Noise is the way back. No
+- **Nothing flips** (Rivalry or Adapt at an end): reset or raising Noise is the way back. No
   automatic reseed.
 
 ## Precedent and feasibility
@@ -192,7 +192,7 @@ Recommendations, all accepted by Matt 2026-12-17 (D3).
   alternative is two noise fields, which hides the patch edges. Colors and drift speed to be chosen
   at the bench, not here.
 - **Q3 Edge of a patch.** Recommend a smooth mix (dominance difference through a smoothstep with a
-  Softness dial), because hard edges would read as a second automaton next to `f_ca`. A hard-edge
+  Soft dial), because hard edges would read as a second automaton next to `f_ca`. A hard-edge
   switch is a cheap later addition.
 - **Q4 Update form.** Recommend a standard two-population rate model with one Euler step (activity
   eases toward a sigmoid of drive; adaptation eases toward activity), from model memory (Wilson-style

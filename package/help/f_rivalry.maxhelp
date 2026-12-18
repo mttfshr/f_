@@ -155,7 +155,7 @@
 						270.0,
 						180.0
 					],
-					"text": "References\n\nBinocular rivalry and neural competition\nmodels: classical, from model memory.\nMore: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_rivalry.md",
+					"text": "References\n\nBinocular rivalry and neural competition\nmodels: classical, from model memory.\nThe loop, clock and reset follow f_ca and\nf_sandpile (our own code).\nMore: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_rivalry.md",
 					"fontsize": 12.0,
 					"saved_attribute_attributes": {
 						"textcolor": {
@@ -184,7 +184,7 @@
 						420.0,
 						130.0
 					],
-					"text": "Inlets, both optional\n\n0  picture A (also takes the messages)\n1  picture B\nUnpatched, each is a built-in grating. A brighter\npicture wins more often.",
+					"text": "Inlets, both optional\n\n0  picture A (also takes the messages)\n1  picture B\nUnpatched, each is a built-in grating.\nTry two videos or noise textures; a\nbrighter picture wins more often.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"

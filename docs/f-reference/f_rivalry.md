@@ -2,9 +2,10 @@
 
 **Type:** Generator with memory (two outlets) and two optional texture inlets: a grid of cells with one float32 texel each
 **Status:** Built 2026-12-17. NumPy mirror 12/12 and codebox bench 10/10 (`tests/logs/20261217-222854-bench.log`): at most
-1.8 ms at 1080p with 256 cells and four steps per frame (seed, four steps and view added; upper bounds, hold copies not
-included). Module contract bench 2/2 (`tests/logs/20261217-224848-bench.log`). Bare module and two patched sources looked
-at by Matt (live, 2026-12-17, before the `n_steps` fix below, so at one step per frame); not looked at since. Panel name: Rivalry.
+2.3 ms at 1080p with 256 cells (2.3 ms at 512): the sum of four steps, seed, view and two hold copies, each measured
+as an upper bound (`tests/logs/20261217-230703-bench.log`); over the library's 2 ms target. Module contract bench 2/2 (`tests/logs/20261217-224848-bench.log`). Bare module, two patched sources, the
+dominance outlet, the helpfile and Rate looked at by Matt (live, 2026-12-17; the first looks were before the `n_steps` fix
+below, so at one step per frame; Rate and the module were looked at again after it). Panel name: Rivalry.
 
 _Written 2026-12-17 from `src/f_rivalry/` and `.specify/f_rivalry/`._
 
@@ -76,8 +77,10 @@ whose flips cluster. Balance of 0.5 gives A about 88% of the lead.
 - Rivalry 0 and the top of the dial do not flip, by design.
 - Two identical or black pictures still flip dominance but the output does not change.
 - Cost: all four step stages render every frame (an idle stage copies the state through), so the cost is the four-step
-  one whatever Rate is: 1.8 ms at 256 cells and 2.2 ms at 512 as upper bounds from the codebox bench, hold copies not
-  included. The whole chain has not been timed.
+  one whatever Rate is. Measured stage by stage (upper bounds, `tests/logs/20261217-230703-bench.log`): view 0.74 ms,
+  seed 0.21, each step 0.24, each of the two hold copies 0.19; the sum is 2.3 ms at 256 cells and 2.3 ms at 512, over
+  the 2 ms target. Each pass costs about 0.2 ms whatever its size, so skipping idle step stages would save about 0.24
+  ms each. The sum is not a timing of the loaded module.
 - `n_steps` was not sent until a `min` object was fixed to `minimum` on 2026-12-17, so the first live look was at one step
   per frame.
 

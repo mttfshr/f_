@@ -218,6 +218,13 @@ def test_cost():
         step_ms = cost(f"{cells} cells, step", "step", st, {**STEP, **g, "src_a": 1, "src_b": 1}, (n, rows))
         note(f"{cells} cells: 1 step + seed + view ms (hold copies not included)", step_ms + seed_ms + view_ms)
         note(f"{cells} cells: 4 steps + seed + view ms (hold copies not included)", 4 * step_ms + seed_ms + view_ms)
+        # the two pass stages of the module (hold and htag) are plain copies at the grid size
+        r = bc.measure("out1 = in1;", [st], dim=(n, rows), chain=8, params={})
+        check(f"{cells} cells, hold copy: status ok", 0 if r["status"] == "ok" else 1, 0)
+        copy_ms = r["ms_per_pass"] if r["gpu_bound"] else r["ms_per_pass_upper_bound"]
+        note(f"{cells} cells, hold copy {n}x{rows}", copy_ms)
+        note(f"{cells} cells: whole chain, 4 steps + seed + view + 2 copies ms (sum of the measured stages)",
+             4 * step_ms + seed_ms + view_ms + 2 * copy_ms)
 
 
 if __name__ == "__main__":
