@@ -29,7 +29,7 @@ CODE = {k: SRC / f"codebox_{k}.gen" for k in ("stim", "pass", "step", "enc", "en
 
 PIN = {
     "stim": dict(stim_mode=0, gain=3.0, floor_amt=0.02),
-    "pass": dict(reseed=0, seed_mode=1, life_noise=0.0, frame_n=0, reset_num=1, grid_w=64, grid_h=36),
+    "pass": dict(reseed=0, life=2, src_stim=0, noise_rate=0.002, frame_n=0, reset_num=1, grid_w=64, grid_h=36),
     "step": dict(step_rate=1.0, eps_rec=0.08, a_exc=0.5, grid_w=64, grid_h=36),
     "enc": dict(bypass_gate=0, grid_w=64, grid_h=36),
     "encv": dict(bypass_gate=0, grid_w=64, grid_h=36),
@@ -82,7 +82,7 @@ def test_step():
         st = running_state(1, w, h)
         for kw in (dict(), dict(step_rate=0.0), dict(step_rate=0.5), dict(step_rate=1.5), dict(eps_rec=0.01),
                    dict(eps_rec=0.1, a_exc=0.7), dict(a_exc=0.45)):
-            g = go("step", [bang(w, h), s4(st)], {**grid_params(w, h), **kw}, (w, h))[..., :2]
+            g = go("step", [s4(st)], {**grid_params(w, h), **kw}, (w, h))[..., :2]
             want = step(st, rate=min(kw.get("step_rate", 1.0), 1.0), eps=kw.get("eps_rec", 0.08), a=kw.get("a_exc", 0.5))
             check(f"step {w}x{h} {kw}: GPU vs mirror", float(np.abs(g - want).max()), 1e-6)
 
@@ -115,12 +115,15 @@ def test_pass():
     kicks[5, 7, 1], kicks[20, 30, 1], kicks[0, 0, 1] = 0.5, 1.5, 9.0
     cases = [
         ("fresh (zero) texture takes the spiral seed", dict(), z, z, dict()),
-        ("fresh texture, seed_mode 0 (rest)", dict(seed_mode=0), z, z, dict(seed_mode=0)),
+        ("fresh texture, Reactive (rest)", dict(life=1), z, z, dict(seed_mode=0)),
+        ("fresh texture, Auto with no stimulus patched (spiral)", dict(life=0), z, z, dict()),
+        ("fresh texture, Auto with a stimulus patched (rest)", dict(life=0, src_stim=1), z, z, dict(seed_mode=0)),
         ("reseed", dict(reseed=1), st, z, dict(reseed=1)),
         ("live state holds", dict(), st, z, dict()),
         ("kicks add, capped at 1.8", dict(), st, kicks, dict()),
-        ("Noise 0.2", dict(life_noise=0.2, frame_n=9, reset_num=2), st, z, dict(noise=0.2, frame_n=9, reset_num=2)),
-        ("Noise, large frame and reset counts", dict(life_noise=0.3, frame_n=5000, reset_num=200000), st, kicks,
+        ("Noise 0.2", dict(life=3, noise_rate=0.2, frame_n=9, reset_num=2), st, z, dict(noise=0.2, frame_n=9, reset_num=2)),
+        ("Seeded with noise_rate set draws no noise", dict(life=2, noise_rate=0.2, frame_n=9), st, z, dict()),
+        ("Noise, large frame and reset counts", dict(life=3, noise_rate=0.3, frame_n=5000, reset_num=200000), st, kicks,
          dict(noise=0.3, frame_n=5000, reset_num=200000)),
     ]
     for label, gp, fb, ks, mk in cases:
@@ -132,11 +135,11 @@ def test_pass():
         zz = np.zeros((ch, cw, 4), F)
         g = go("pass", [bang(cw, ch), zz, zz], dict(grid_w=cw, grid_h=ch), (cw, ch))[..., :2]
         check(f"pass seed at {cw}x{ch}: GPU vs mirror", float(np.abs(g - pass_stage(None, zz)).max()), 1e-6)
-        g = go("pass", [bang(cw, ch), s4(new_state(ch, cw)), zz], dict(grid_w=cw, grid_h=ch, life_noise=0.2, frame_n=3),
+        g = go("pass", [bang(cw, ch), s4(new_state(ch, cw)), zz], dict(grid_w=cw, grid_h=ch, life=3, noise_rate=0.2, frame_n=3),
                (cw, ch))[..., :2]
         want = pass_stage(new_state(ch, cw), zz, noise=0.2, frame_n=3)
         check(f"pass Noise at {cw}x{ch}: GPU vs mirror", float(np.abs(g - want).max()), 1e-6)
-    check("Noise at 0 draws nothing", float(np.abs(go("pass", [bang(w, h), s4(new_state(h, w)), z], dict(life_noise=0.0, frame_n=4), (w, h))[..., :2] - new_state(h, w)).max()), 1e-6)
+    check("Noise at rate 0 draws nothing", float(np.abs(go("pass", [bang(w, h), s4(new_state(h, w)), z], dict(life=3, noise_rate=0.0, frame_n=4), (w, h))[..., :2] - new_state(h, w)).max()), 1e-6)
 
 
 def test_encoders():
@@ -149,18 +152,14 @@ def test_encoders():
 
 
 def test_loop():
-    """Steps fed back inside the harness, from the spiral seed, against the mirror."""
+    """Forty chained single-step jobs, the output fed back as the next input (the harness's feedback only reaches inlets 2 and 3)."""
     w, h = 64, 36
-    st = seed_spiral(h, w)
-    out, r = bc.run_temporal(CODE["step"].read_text(), [bang(w, h), s4(st), bang(w, h), bang(w, h)], steps=[1, 8, 40],
-                             feedback=(1, 2), dim=(w, h), params={**PIN["step"]})
-    assert r["status"] == "ok", r["errors"]
-    m, marks = st, {}
+    g = m = seed_spiral(h, w)
     for i in range(1, 41):
+        g = go("step", [s4(g[..., :2])], grid_params(w, h), (w, h))[..., :2]
         m = step(m)
-        marks[i] = m
-    for i, tol in ((1, 1e-6), (8, 1e-5), (40, 1e-4)):
-        check(f"loop step {i}: GPU vs mirror", float(np.abs(out[i][0][..., :2] - marks[i]).max()), tol)
+        if i in (1, 8, 40):
+            check(f"loop step {i}: GPU vs mirror", float(np.abs(g - m).max()), {1: 1e-6, 8: 1e-5, 40: 1e-4}[i])
 
 
 def test_frames():
@@ -174,7 +173,7 @@ def test_frames():
         feed = go("stim", [bang(w, h), gray(fr[n]), feed], {}, (w, h))
         st = go("pass", [bang(w, h), st, feed], dict(grid_w=w, grid_h=h), (w, h))
         for _ in range(8):
-            st = go("step", [bang(w, h), st], grid_params(w, h), (w, h))
+            st = go("step", [st], grid_params(w, h), (w, h))
         m = frame(seed_spiral(h, w) if m is None else m, prev, fr[n], {}, n)
         prev = fr[n]
     check("12 frames of stim + pass + 8 steps: GPU vs mirror", float(np.abs(st[..., :2] - m).max()), 1e-3)
@@ -194,8 +193,8 @@ def test_cost():
     for (gw, gh) in ((640, 360), (1920, 1080)):
         st = s4(running_state(5, gw, gh))
         g = grid_params(gw, gh)
-        step_ms = cost(f"step grid {gw}x{gh}", "step", [bang(gw, gh), st], g, (gw, gh))
-        pass_ms = cost(f"pass grid {gw}x{gh}", "pass", [bang(gw, gh), st, st], dict(g, life_noise=0.002), (gw, gh))
+        step_ms = cost(f"step grid {gw}x{gh}", "step", [st], g, (gw, gh))
+        pass_ms = cost(f"pass grid {gw}x{gh}", "pass", [bang(gw, gh), st, st], dict(g, life=3), (gw, gh))
         stim_ms = cost(f"stim grid {gw}x{gh}, 1080p stimulus", "stim", [bang(gw, gh), np.zeros((1080, 1920, 4), F), st], {}, (gw, gh))
         tot[gw] = (step_ms, pass_ms, stim_ms)
     for ow, oh in ((1920, 1080),):

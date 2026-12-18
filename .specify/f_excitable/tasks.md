@@ -15,7 +15,8 @@ Spec: `spec.md`. Plan: `plan.md`. Commit at each checkpoint. Bench runs need Mat
 
 ## Phase 1: module
 
-- [ ] T005 `src/f_excitable/definition.py`, build the patcher, drift baseline unchanged.
+- [x] T005 `src/f_excitable/definition.py`, build the patcher, drift baseline unchanged.
+      _Claude, offline, 2026-12-17: `definition.py` written and `package/patchers/f_excitable.maxpat` built (hold, stim, hstim, pass, 8 steps, enc, encv; a [t b b b b b] orders the frame count, stim, pass, enc, encv). Drift: reproduces exactly; offline contract test 9/9 (`tests/logs` latest offline). Two changes came out of building, both **owed a bench re-run** (not run): the step now reads its state on the first inlet (the chain's hot cascade, as `f_gs`; the bench loop is chained single jobs), and `life` is a menu (Auto, Reactive, Seeded, Noise) with `noise_rate` and `src_stim` replacing `seed_mode` and `life_noise` in the pass codebox; bench cases updated. Panel layout is by overrides, not yet seen in Max. Not loaded in Max; menu, README, launcher, helpfile and BYPASS_EXPECT are T007._
 - [ ] T006 Matt loads it bare (Seeded spiral pair), then a synthetic mover and a real clip.
 
 ## Phase 2: close-out

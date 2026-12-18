@@ -2,7 +2,7 @@
 // chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().
 // du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)
 //
-// Inputs: the first inlet is the `r draw` bang (unused), the second the state (R = u, G = v).
+// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.
 // 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit
 // 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].
 Param step_rate(1);
@@ -14,9 +14,9 @@ Param grid_h(360);
 px = 1.0 / grid_w;
 py = 1.0 / grid_h;
 step_dt = clamp(step_rate, 0, 1) * 0.2;
-u = nearest(in2, norm).x;
-v = nearest(in2, norm).y;
-ring_u = nearest(in2, norm + vec(px, 0)).x + nearest(in2, norm - vec(px, 0)).x + nearest(in2, norm + vec(0, py)).x + nearest(in2, norm - vec(0, py)).x;
+u = nearest(in1, norm).x;
+v = nearest(in1, norm).y;
+ring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;
 du = u - u * u * u / 3 - v + (ring_u - u * 4);
 dv = eps_rec * (u + a_exc - 0.8 * v);
 out1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);

@@ -5,10 +5,13 @@
 // stimulus stage's output (G = the kick).
 // Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at
 // UE) and then, where a Noise kick lands, u = UE.
-// Seed: seed_mode 0 rest everywhere; 1 a wave segment moving right over the lower half (iy < grid_h / 2: the half
-// the mirror calls its first rows) with a refractory tail behind it (v = 1): its two free ends curl into a spiral pair.
-// Noise: each 4 x 4 block draws once per frame, kicked when rand < life_noise (0 = none). frame_n is the frame count,
-// reset_num the reset count; both are in the hash, so a reset gives a new run.
+// life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1
+// when the stimulus inlet is patched (set by vs_inState).
+// Seed: Seeded is a wave segment moving right over the lower half (iy < grid_h / 2: the half the mirror calls its
+// first rows) with a refractory tail behind it (v = 1): its two free ends curl into a spiral pair. Reactive and Noise
+// seed rest everywhere.
+// Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame
+// count, reset_num the reset count; both are in the hash, so a reset gives a new run.
 // Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.
 ex_mod(a, m) {
     r = a - floor(a / m) * m;
@@ -37,8 +40,9 @@ ex_rand(x, y, t, num, stream) {
 }
 
 Param reseed(0);
-Param seed_mode(1);
-Param life_noise(0);
+Param life(0);
+Param src_stim(0);
+Param noise_rate(0.002);
 Param frame_n(0);
 Param reset_num(1);
 Param grid_w(640);
@@ -51,7 +55,7 @@ top = iy < floor(grid_h / 2);
 mid_x = floor(grid_w / 2);
 in_wave = top && (ix >= mid_x - 8) && (ix < mid_x);
 in_tail = top && (ix < mid_x - 8);
-spiral = seed_mode >= 0.5;
+spiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));
 su = switch(spiral && in_wave, 1.8, -1.0324802);
 sv = switch(spiral && in_tail, 1, -0.6656003);
 
@@ -64,6 +68,6 @@ heal = (reseed >= 0.5) || dead;
 
 kick = nearest(in3, norm).y;
 ku = min(fu + kick, 1.8);
-noisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < life_noise;
+noisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < switch(life >= 2.5, noise_rate, 0);
 ku = switch(noisy, 1.8, ku);
 out1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);
