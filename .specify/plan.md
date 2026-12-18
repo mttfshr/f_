@@ -18,7 +18,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 ## Next (Claude's lean from those goals; Matt decides, not a ranking he has confirmed)
 
-1. **Showcase set** (Matt's choice, not yet made): the modules he will teach first. Install-test and polish only that set. Modules with a live look recorded in the docs: `f_halftone`, `f_engrave`, `f_singularities` (and its two demos), `f_cgl`, `f_nematic`; not judged for fit.
+1. **Showcase set** (Matt's choice, not yet made; **Matt, 2026-12-17: wait another week, revisit about 2026-12-24**): the modules he will teach first. Install-test and polish only that set. Modules with a live look recorded in the docs: `f_halftone`, `f_engrave`, `f_singularities` (and its two demos), `f_cgl`, `f_nematic`; not judged for fit.
 2. **Class install** (`G-packaging`, `packaging/T008`, `T009`, `T010`): a release zip has never been installed anywhere; do it on a second machine or a clean Packages folder, and find out the students' Max and Vsynth versions.
 3. **UI polish for the showcase set:** look at any unlooked-at panels among them, helpfile and demo consistency (rules: `ideas/ui_design_concepts.md`).
 4. **Conceptual map:** an outline of axes and open questions from the existing idea notes, for Matt to answer; form (doc or conversation) not yet chosen.
