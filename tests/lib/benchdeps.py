@@ -60,6 +60,7 @@ DATA = {
     "bench_temporal": _MACHINERY,
     "bench_perf": _MACHINERY,
     "bench_ca": _MACHINERY + ["src/f_ca/codebox_*.gen", "tests/modules/ca/ca_mirror.py"],
+    "bench_rivalry": _MACHINERY + ["src/f_rivalry/codebox_*.gen", "tests/modules/rivalry/rivalry_mirror.py"],
     "bench_rulerow": _MACHINERY + ["src/f_rulerow/codebox_*.gen", "tests/modules/rulerow/rulerow_mirror.py"],
     "bench_sandpile": _MACHINERY + ["src/f_sandpile/codebox_*.gen", "tests/modules/sandpile/sandpile_mirror.py"],
     "bench_fluid": _MACHINERY + _FLUID_CODEBOXES,

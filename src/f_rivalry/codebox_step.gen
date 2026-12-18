@@ -1,9 +1,8 @@
 // f_rivalry step: one competition step on the grid, float32, one texel per cell (.specify/f_rivalry/plan.md).
 // Up to four of these are chained per frame (stage_k 0 .. 3); stage k runs only when stage_k < n_steps.
-// in1 = the `r draw` bang (not read), in2 = the state so far (cold), in3 = the reset tag texture (cold, stage 0 only),
-// in4 = picture A, in5 = picture B (read only when src_a / src_b say a texture is patched).
-//   state out1: R = dominance A, G = dominance B, B = adaptation A, A = adaptation B   (each 0 .. 1)
-//   tag out2:   R = the last reset count applied, plus 2 (a fresh texture reads 0 or 1, so it can never match)
+// in1 = the `r draw` bang (not read), in2 = the state so far (cold), in3 = picture A, in4 = picture B (read only
+// when src_a / src_b say a texture is patched). The reset is the seed stage's job (codebox_seed.gen).
+//   out1: R = dominance A, G = dominance B, B = adaptation A, A = adaptation B   (each 0 .. 1)
 // Mirror: tests/modules/rivalry/rivalry_mirror.py (step, step_stage). The model is from memory; constants chosen there.
 // a mod m for whole numbers, exact where the GPU's division is one bit off
 rv_mod(a, m) {
@@ -57,7 +56,7 @@ Param cells(256);
 Param stage_k(0);          // 0 .. 3, which of the chained steps this is
 Param n_steps(1);          // 0 .. 4, steps this frame, from the patcher's clock
 Param tick_base(0);        // whole steps before this frame, 0 .. 1048575
-Param reset_num(1);        // 1 at load, so a fresh state seeds itself
+Param reset_num(1);        // the reset count: part of the noise hash, so a reset gives a new run
 Param src_a(0);            // set by vs_inState: 1 = picture A is patched
 Param src_b(0);
 Param width(256);
@@ -70,7 +69,6 @@ rows = clamp(floor((n * h + w - 1) / w), 1, h);
 xi = floor(norm.x * n);    // one texel per cell: the patcher sizes this texture n x rows
 yi = floor(norm.y * rows);
 num = floor(reset_num + 0.5);
-reset_tag = num + 2;
 k_now = floor(stage_k + 0.5);
 runs = k_now < floor(n_steps + 0.5);
 t_now = floor(tick_base + 0.5) + k_now;
@@ -83,10 +81,10 @@ hb_now = nearest(in2, norm).w;
 // input strength: a patched picture's luma moves the drive by 0.25 per unit; a built-in picture is uniform
 lum_u = (xi + 0.5) / n + 0.00001;
 lum_v = (yi + 0.5) / rows + 0.00001;
-luma_a = 0.299 * sample(in4, vec(lum_u, lum_v)).x + 0.587 * sample(in4, vec(lum_u, lum_v)).y
+luma_a = 0.299 * sample(in3, vec(lum_u, lum_v)).x + 0.587 * sample(in3, vec(lum_u, lum_v)).y
+    + 0.114 * sample(in3, vec(lum_u, lum_v)).z;
+luma_b = 0.299 * sample(in4, vec(lum_u, lum_v)).x + 0.587 * sample(in4, vec(lum_u, lum_v)).y
     + 0.114 * sample(in4, vec(lum_u, lum_v)).z;
-luma_b = 0.299 * sample(in5, vec(lum_u, lum_v)).x + 0.587 * sample(in5, vec(lum_u, lum_v)).y
-    + 0.114 * sample(in5, vec(lum_u, lum_v)).z;
 drive_a = switch(src_a > 0.5, 1 + 0.25 * (luma_a - 1), 1);
 drive_b = switch(src_b > 0.5, 1 + 0.25 * (luma_b - 1), 1);
 
@@ -117,13 +115,4 @@ b_next = switch(runs, b_step, b_now);
 ha_next = switch(runs, ha_step, ha_now);
 hb_next = switch(runs, hb_step, hb_now);
 
-// reset: stage 0 seeds small random dominance and no adaptation when the tag texture is behind the count
-tag_now = nearest(in3, norm).x;
-fresh = k_now < 0.5 && tag_now != reset_tag;
-a_next = switch(fresh, 0.2 * rv_rand(xi, yi, 0, num, 11), a_next);
-b_next = switch(fresh, 0.2 * rv_rand(xi, yi, 0, num, 12), b_next);
-ha_next = switch(fresh, 0, ha_next);
-hb_next = switch(fresh, 0, hb_next);
-
 out1 = vec(a_next, b_next, ha_next, hb_next);
-out2 = vec(reset_tag, 0, 0, 1);

@@ -8,7 +8,7 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 
-from rivalry_mirror import DEFAULT, mix, new_state, step, step_stage, view
+from rivalry_mirror import DEFAULT, mix, new_state, seed, step, step_stage, view
 
 F = np.float32
 N = 48
@@ -143,30 +143,28 @@ def test_mix():
 
 def test_stages_chain_like_steps():
     s = new_state(16, 9)
-    tag = 3                                  # reset count 1 already applied
     want = s.copy()
     for k in range(3):
         want = step(want, 100 + k)
     got = s
     for k in range(4):
-        got, tag = step_stage(got, tag, k, 3, 100)
+        got = step_stage(got, k, 3, 100)
     check("three of four stages step, with hash steps 100, 101, 102", float(np.abs(got - want).max()), 0)
-    still, _ = step_stage(s, tag, 2, 2, 50)
-    check("a stage beyond n_steps passes the state through", float(np.abs(still - s).max()), 0)
+    check("a stage beyond n_steps passes the state through", float(np.abs(step_stage(s, 2, 2, 50) - s).max()), 0)
     zero = s
     for k in range(4):
-        zero, tag = step_stage(zero, tag, k, 0, 7)
+        zero = step_stage(zero, k, 0, 7)
     check("n_steps 0 holds", float(np.abs(zero - s).max()), 0)
 
 
-def test_reset_seeds_only_in_stage_zero():
+def test_seed():
     s = new_state(16, 9) + 0.3
-    fresh, tag = step_stage(s, 1, 0, 1, 5, num=2)
-    check("stale tag: stage 0 reseeds (adaptation zero, dominance below 0.2)",
+    fresh, tag = seed(s, 1, num=2)
+    check("stale tag: reseeds (adaptation zero, dominance below 0.2)",
           float(fresh[..., 2:].max()) + float(fresh[..., :2].max() > 0.2), 0)
     check("the tag comes back as count + 2", tag - 4, 0)
-    same, _ = step_stage(s, 1, 1, 1, 5, num=2)
-    check("stage 1 never reseeds", float(np.abs(same - s).max()), 0)
+    same, _ = seed(s, 4, num=2)
+    check("tag current: the state passes through", float(np.abs(same - s).max()), 0)
 
 
 def test_view():

@@ -1,0 +1,54 @@
+// f_rivalry seed: the reset. Replaces the state with small random dominance and no adaptation when the tag texture is
+// behind the reset count, else passes the state through. in1 = the `r draw` bang (not read), in2 = the state (cold),
+// in3 = the tag texture (cold). out1 = the state, out2 = the tag: R = the last reset count applied, plus 2 (a fresh
+// texture reads 0 or 1, so it can never match). Mirror: rivalry_mirror.py `seed`.
+// a mod m for whole numbers, exact where the GPU's division is one bit off
+rv_mod(a, m) {
+    r = a - floor(a / m) * m;
+    r = switch(r >= m, r - m, r);
+    return switch(r < 0, r + m, r);
+}
+
+// cube mod 4091: a one-to-one shuffle of 0 .. 4090; every intermediate stays below 2^24
+rv_cube(h) {
+    return rv_mod(rv_mod(h * h, 4091) * h, 4091);
+}
+
+// one chain over three whole numbers and two salts
+rv_chain(p, q, t, salt, num) {
+    h = rv_cube(rv_mod(p + salt, 4091));
+    h = rv_cube(rv_mod(h + q + 1709, 4091));
+    h = rv_cube(rv_mod(h + rv_mod(t, 4091) + num, 4091));
+    h = rv_cube(rv_mod(h + floor(t / 4091) + 2939, 4091));
+    return rv_cube(rv_mod(h + p * 7 + q * 13, 4091));
+}
+
+// a number in [0, 1) per cell, step, reset count and stream (11, 12 seed A and B; 21, 22 noise on A and B)
+rv_rand(x, y, t, num, stream) {
+    salt = rv_mod(stream * 1367 + 577, 4091);
+    num_mod = rv_mod(rv_mod(num, 4091) * 911, 4091);   // num * 911 alone can pass 2^24
+    h1 = rv_chain(x, y, t, salt, num_mod);
+    h2 = rv_chain(y, x, t, rv_mod(salt + 2053, 4091), num_mod);
+    return (h1 * 4091 + h2) / 16736281;
+}
+
+Param cells(256);
+Param reset_num(1);        // 1 at load, so a fresh state seeds itself
+Param width(256);
+Param height(256);
+
+w = floor(width + 0.5);
+h = floor(height + 0.5);
+n = clamp(floor(cells + 0.5), 1, w);
+rows = clamp(floor((n * h + w - 1) / w), 1, h);
+xi = floor(norm.x * n);
+yi = floor(norm.y * rows);
+num = floor(reset_num + 0.5);
+reset_tag = num + 2;
+tag_now = nearest(in3, norm).x;
+fresh = tag_now != reset_tag;
+
+out1 = vec(switch(fresh, 0.2 * rv_rand(xi, yi, 0, num, 11), nearest(in2, norm).x),
+           switch(fresh, 0.2 * rv_rand(xi, yi, 0, num, 12), nearest(in2, norm).y),
+           switch(fresh, 0, nearest(in2, norm).z), switch(fresh, 0, nearest(in2, norm).w));
+out2 = vec(reset_tag, 0, 0, 1);

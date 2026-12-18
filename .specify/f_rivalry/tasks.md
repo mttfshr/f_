@@ -25,6 +25,7 @@ with `tests/bench/bench.maxpat`. Nothing built yet.
       plus and minus 45 degrees, placeholder colors. Mirror gained `step_stage` and `view`; `test_rivalry.py` 12/12._
 - [ ] T004 `bench_rivalry.py`, registered in `benchdeps.py`: compiles, matches the mirror from the same
       seed, state survives the loop, two render sizes (one not square). Needs Matt's go.
+      _Written, not run (Claude, offline, 2026-12-17): `tests/modules/rivalry/bench_rivalry.py`, registered in `benchdeps.py`. The bench harness carries at most 4 inputs, so the reset moved out of the step into its own stage, `src/f_rivalry/codebox_seed.gen` (state, tag in; state, tag out); the step now has the bang, the state and the two pictures. Tolerances 5e-5 (step) and 2e-4 (view) are guesses to tighten from the first run; the 40-step loop allows 1e-3 and 0.5% flipped winners (the model switches, so a rounding difference can flip a cell). Cost rows measure step, seed and view at 256 and 512 cells and report one-step and four-step sums._
 - [ ] T005 Cost at 1080p against 2 ms at 1 and 4 steps per frame; record upper bounds here.
 
 **Checkpoint**: T001 to T005.

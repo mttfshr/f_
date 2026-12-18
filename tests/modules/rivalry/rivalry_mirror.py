@@ -63,13 +63,14 @@ def mix(s, soft=0.3):
     return (t * t * (F(3) - F(2) * t)).astype(F)
 
 
-def step_stage(s, tag, k, n_steps, tick_base, num=1, ia=None, ib=None, **dials):
-    """One chained stage of src/f_rivalry/codebox_step.gen: stage k steps only when k < n_steps (hash step tick_base + k);
-    stage 0 reseeds when the tag is behind the reset count. Returns (state, tag texture value)."""
-    out = step(s, int(tick_base) + int(k), num, ia, ib, **dials) if k < n_steps else s.copy()
-    if k == 0 and tag != num + 2:
-        out = new_state(s.shape[1], s.shape[0], num)
-    return out, num + 2
+def step_stage(s, k, n_steps, tick_base, num=1, ia=None, ib=None, **dials):
+    """One chained stage of src/f_rivalry/codebox_step.gen: stage k steps only when k < n_steps (hash step tick_base + k)."""
+    return step(s, int(tick_base) + int(k), num, ia, ib, **dials) if k < n_steps else s.copy()
+
+
+def seed(s, tag, num=1):
+    """src/f_rivalry/codebox_seed.gen: (state, tag value). A tag behind the reset count reseeds the grid."""
+    return (new_state(s.shape[1], s.shape[0], num) if tag != num + 2 else s.copy()), num + 2
 
 
 def view(s, width, height, soft=0.3, pic_a=None, pic_b=None, phase=0.0, freq=12.0, bypass=0):
