@@ -39,6 +39,12 @@ For each: whether code was taken, the technique followed, and any inspiration. "
   - Technique: the multi-sample-per-cell idea and cell-scale formula of Glanville, "Texture Bombing", *GPU Gems*, chapter 20, adapted and partly reverted for this module.
 - **`f_sirds`** (random-dot stereograms).
   - Technique and formulas: Policarpo, "Real-Time Stereograms", *GPU Gems*, chapter 41 (2004). The strip-based construction, the depth-map remap and the shift formula are used directly, checked against the chapter's shader source. This is the one module on this list where formulas follow a published shader closely. Its permission status has not been checked.
+- **`f_sandpile`** (Abelian sandpile generator).
+  - Code taken: none. The codeboxes are written in development.
+  - Technique: the Abelian sandpile and its toppling rule, and a modular cubing hash for the random draws (a standard technique), both from the model's memory and not checked against a source. The hold and step loop follows `f_ca` and `f_rulerow`, this project's own code. The extensions (lump sizes from an image, mask, wind from a vector field, leak) were designed here with Matt; whether others have published the same ones was not checked.
+- **`f_rivalry`** (binocular rivalry generator).
+  - Code taken: none. The codeboxes and constants are written in development, with constants chosen in a NumPy mirror.
+  - Technique: two populations that inhibit each other, with slow adaptation, neighbor coupling and noise, from the model's memory and not checked against a source. The same cubing hash as `f_sandpile`; the hold and step loop follows `f_ca` and `f_sandpile`. Whether others have published the same combination was not checked.
 
 ## Work taken or adapted from a specific source
 
