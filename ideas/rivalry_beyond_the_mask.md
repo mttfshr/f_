@@ -2,7 +2,7 @@
 theme: simulation
 status: research
 checked: 2026-12-18
-summary: What f_rivalry could do beyond a self-switching mask. 2a is f_blend's Color mode. Non-mask options (per-frequency, gradient-domain, bistable palette) run in NumPy; gradient-domain looks best. Nothing built or seen in Max.
+summary: What f_rivalry could do beyond a self-switching mask. 2a is f_blend's Color mode. Non-mask options run in NumPy: gradient-domain looks best, per-frequency tamed to a workable recipe, bistable palette needs retuning. Nothing built or seen in Max.
 axes: derived, emergent, percept, field
 ---
 
@@ -118,6 +118,42 @@ Order, inferred: gradient-domain first (a clean look with one extra FFT pair), p
 can be tamed (a window on the transform, as `f_phasemag` has a Hann option), the palette last (it needs a model change, and it
 is a generator more than a mixer, so a new module and not a view option). None of this touches the existing step.
 
+## NumPy spike 3: taming per-frequency rivalry (2026-12-18, Claude offline; Matt: "Tame per-frequency first")
+
+`ideas/rivalry_freq_tame_spike.py` (gitignored outputs in `scratch/experiments/rivalry_freq_tame/`: `sheet_plain.png`,
+`sheet_crossed.png`, `results.json`) adds one change at a time to spike 2's per-frequency rivalry and measures each on both
+picture pairs at the last snapshot (one run, one seed; not seen in Max):
+
+| Step | What changes | What the run showed (noise/rings, gradient/bars) |
+|---|---|---|
+| V0 | baseline (spike 2) | crossed range -0.7 to 1.8 and -5.3 to 12.2; A leads 27% and 7% of bins |
+| V1 | mirror the picture to 2N x 2N before the transform | edge-cross artifacts fade; A leads 37% and 8%; crossed range still -8.6 to 21 on the bars pair |
+| V2 | drive per bin = each picture's share of the two log magnitudes | not enough: the louder picture still wins; on the bars pair A leads 0% (plain output is B, distance from the line 0.002) |
+| V2e | **equal drive** (the content is ignored; the competition decides) | A leads 35% of bins on both pairs; the picture still changes (0.20 and 0.30 between snapshots) |
+| V3 / V3e | weights over frequency widened (Soft 0.8) and Gaussian-smoothed (3 bins) | with V2 the plain version collapses to a copy of one picture or a crossfade (distance 0.007 to 0.036, change 0.05); with V2e the crossed version keeps change 0.21 to 0.28 and the range narrows (-0.26 to 1.21 on the rings pair) |
+| V4 / V4e | spread of each color channel set to the mean spread of the two pictures, then clipped | the shown picture is in 0 to 1 by construction; crossed distance from the A to B line 0.26 and 0.32, change between snapshots 0.25 and 0.30 |
+
+What this says (numbers observed; the reading of the sheets is inferred):
+
+- **The recipe that works is crossed magnitude and phase, equal drive, mirror padding, smoothed weights, normalized and clipped
+  (V4e crossed).** The rings pair gives a soft hybrid image where ring structure and color blobs trade places without edge
+  crosses; the bars pair keeps recognizable colored bands with a checker ghost, much closer to the pictures than V0's
+  mess. Some star-shaped leakage and diagonal hatch remain on the bars pair (inferred: periodic structure that the
+  phase of one picture and the magnitude of the other do not cancel).
+- **The plain version (a mask in frequency) is not worth it once tamed.** Smoothing the weights turns it into an average:
+  distance from the line 0.03 to 0.07, change 0.05 to 0.08. The crossed version is the interesting one.
+- **Equal drive is the key fix for balance.** A bin's picture-dependent drive made the louder picture win nearly
+  everywhere (the same reason as in spike 2); the competition decides only when the content's pull is removed. The cost is
+  that the picture's own spectrum no longer steers anything except through magnitude and phase in the mix.
+- **Cost shape (inferred, not measured):** with padding the transform is 2N x 2N per color channel, two forward (A and B) and
+  one inverse per frame, plus the competition on a 2N x 2N grid (384 x 384 here; larger than the module's 256 cells). A coarser
+  competition grid, upsampled, is a way to cut the step cost and was not tried.
+- **Not tested:** real photographs (the pairs are the library's synthetic sources), a different seed, a different Gaussian width
+  or Soft, and the effect of the dials (Rivalry, Adapt, Coupling) on this grid.
+
+Order, inferred: gradient-domain first, tamed per-frequency second; either would be a new module, since the module's
+step is on the picture grid and these run on a different grid.
+
 ## What already overlaps
 
 Checked in `docs/f-reference/module-inventory.md` on 2026-12-18; `jit_fx.md` was searched for rivalry, hybrid and blend words and has nothing that does this (its blends are fixed mixes: `alphablend`, `tr.xfade`). `jit_fx_vs_ideas.md` was not changed: no grade moves.
@@ -145,6 +181,7 @@ None. A change to the step (direction 1.3, a built-in wave outlet) would reopen 
 ## Sources
 
 - Matt, chat 2026-12-18: the mask observation, the direction pick (1), the vecfield and tensor questions.
+- `ideas/rivalry_freq_tame_spike.py` (our own, run 2026-12-18; imports `rivalry_nonmask_spike.py`). Took: nothing outside the repo.
 - `ideas/rivalry_nonmask_spike.py` (our own, run 2026-12-18; imports `rivalry_hybrid_spike.py`, the mirror and `sources.py`). Took: nothing outside the repo.
 - `ideas/rivalry_hybrid_spike.py` (our own, run 2026-12-18; imports the mirror and `build/notebook/runtime/sources.py` for the pictures, scipy's Gaussian filter for 2b). Took: nothing outside the repo.
 - `tests/modules/rivalry/rivalry_mirror.py` and `docs/f-reference/f_rivalry.md`, read 2026-12-18 (our own code and doc). Took: the state layout and how the view mixes.
