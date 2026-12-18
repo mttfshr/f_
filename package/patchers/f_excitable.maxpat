@@ -93,8 +93,10 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 9,
+					"numoutlets": 11,
 					"outlettype": [
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -108,15 +110,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						655.0,
+						799.0,
 						22.0
 					],
-					"text": "route excitability recovery rate gain floor noise mode life reset"
+					"text": "route excitability recovery rate gain floor noise mode life look hue reset"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -202,7 +204,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -381,7 +383,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -467,7 +469,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -646,7 +648,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -765,7 +767,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -884,7 +886,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1003,7 +1005,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1122,7 +1124,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1241,7 +1243,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1360,7 +1362,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1479,7 +1481,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1661,7 +1663,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_enc.gen -- f_excitable: the look outlet. Upsamples u from the grid_w x grid_h state to the render size\n// (periodic, four nearest taps blended by hand), gray = clamp((u + 1.2) / 3, 0, 1): rest is about 0.06, excited 1.\n// Mirror: excitable_mirror.look_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state (R = u).\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntop = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbot = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\nlum = clamp((mix(top, bot, ty) + 1.2) / 3, 0, 1) * (1 - bypass_gate);\nout1 = vec(lum, lum, lum, 1);\n",
+									"code": "// codebox_enc.gen -- f_excitable: the look outlet. Upsamples the state (R = u, G = v) from the grid_w x grid_h grid to the\n// render size (periodic, four nearest taps per variable blended by hand). look_mode 0: gray = clamp((u + 1.2) / 3, 0, 1).\n// look_mode 1 (phase): the point (u, v) is taken relative to the rest state and scaled; its angle is the hue and its\n// distance from rest the brightness, so rest is black, the wavefront, the excited plateau and the refractory tail each\n// have their own color, and a spiral core is a pinwheel of every hue. hue_off turns the whole palette (0 to 1).\n// Mirror: excitable_mirror.look_encode().\n//\n// Inputs: the first inlet is `r draw` bang (not referenced; it triggers every frame), the second the state.\n// bypass_gate = 1 outputs black, alpha 1; the solver keeps running upstream.\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\nParam look_mode(1);\nParam hue_off(0);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\ntopu = mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx);\nbotu = mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx);\ntopv = mix(nearest(in2, vec(xa, ya)).y, nearest(in2, vec(xb, ya)).y, tx);\nbotv = mix(nearest(in2, vec(xa, yb)).y, nearest(in2, vec(xb, yb)).y, tx);\nuu = mix(topu, botu, ty);\nvv = mix(topv, botv, ty);\nlum = clamp((uu + 1.2) / 3, 0, 1);\npx = (uu + 1.0324802) / 2.8;\npy = (vv + 0.6656003) / 1.7;\namp = clamp(sqrt(px * px + py * py) * 1.4, 0, 1);\nhh = atan2(py, px + 0.0000001) / twopi + hue_off;\ncr = amp * (0.5 + 0.5 * cos(twopi * hh));\ncg = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.3333333)));\ncb = amp * (0.5 + 0.5 * cos(twopi * (hh + 0.6666667)));\nkeep = 1 - bypass_gate;\nout1 = vec(mix(lum, cr, look_mode) * keep, mix(lum, cg, look_mode) * keep, mix(lum, cb, look_mode) * keep, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1747,7 +1749,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-62",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1907,7 +1909,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1135.5,
 						100.0,
 						56.0,
 						22.0
@@ -1939,17 +1941,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						771.5,
+						915.5,
 						260.0,
 						190.0,
-						190.0
+						220.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						190.0
+						220.0
 					],
 					"proportion": 0.5
 				}
@@ -1963,7 +1965,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						200.0,
 						80.0,
 						21.0
@@ -1995,7 +1997,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						232.0,
 						5.0,
 						5.0
@@ -2027,7 +2029,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						244.0,
 						5.0,
 						5.0
@@ -2052,7 +2054,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						20.0,
 						60.0,
 						22.0
@@ -2070,7 +2072,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						50.0,
 						180.0,
 						22.0
@@ -2091,7 +2093,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						110.0,
 						80.0,
 						22.0
@@ -2110,7 +2112,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						140.0,
 						60.0,
 						22.0
@@ -2128,7 +2130,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						170.0,
 						80.0,
 						22.0
@@ -2146,7 +2148,7 @@
 						""
 					],
 					"patching_rect": [
-						771.5,
+						915.5,
 						200.0,
 						100.0,
 						22.0
@@ -2996,6 +2998,193 @@
 			{
 				"box": {
 					"id": "obj-44",
+					"maxclass": "live.menu",
+					"fontname": "Ableton Sans Light",
+					"hint": "Gray: the wave height. Phase: color by where each point is in the wave cycle, rest black, front, plateau and tail each a hue",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"param_connect": "#0_ex_enc::look",
+					"parameter_enable": 1,
+					"patching_rect": [
+						606.0,
+						250.0,
+						60.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						3.0,
+						196.0,
+						80.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"Gray",
+								"Phase"
+							],
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "look",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "look",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "look"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "look_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						3.0,
+						178.0,
+						60.0,
+						18.0
+					],
+					"text": "Look",
+					"textjustification": 1,
+					"varname": "lbl_look"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Turns the palette around the color wheel (Phase look)",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ex_enc::hue",
+					"parameter_enable": 1,
+					"patching_rect": [
+						686.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						98.0,
+						196.0,
+						40.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "hue",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "hue",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "hue"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-48",
+					"maxclass": "attrui",
+					"attr": "hue_off",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						674.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-49",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						683.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						95.0,
+						178.0,
+						46.0,
+						18.0
+					],
+					"text": "Hue",
+					"textjustification": 1,
+					"varname": "lbl_hue"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-50",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3006,7 +3195,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						991.5,
+						1135.5,
 						130.0,
 						18.0,
 						12.0
@@ -3023,7 +3212,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3031,7 +3220,7 @@
 						""
 					],
 					"patching_rect": [
-						991.5,
+						1135.5,
 						160.0,
 						131.0,
 						22.0
@@ -3604,7 +3793,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-62",
+						"obj-64",
 						0
 					],
 					"destination": [
@@ -3632,7 +3821,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						1
 					]
 				}
@@ -3656,43 +3845,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-44",
-						0
-					],
-					"destination": [
-						"obj-45",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-62",
+						"obj-55",
 						0
 					]
 				}
@@ -3704,7 +3857,43 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-52",
+						0
+					],
+					"destination": [
+						"obj-55",
 						1
 					]
 				}
@@ -3712,60 +3901,36 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
 						"obj-53",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-52",
-						0
-					],
-					"destination": [
-						"obj-51",
-						2
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-54",
 						0
 					],
 					"destination": [
 						"obj-55",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
 						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-53",
+						2
 					]
 				}
 			},
@@ -3848,7 +4013,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
+						"obj-62",
 						0
 					]
 				}
@@ -3856,7 +4021,31 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-61",
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
 						0
 					],
 					"destination": [
@@ -3868,11 +4057,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-61",
+						"obj-63",
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-64",
 						1
 					]
 				}
@@ -3968,30 +4157,6 @@
 						0
 					],
 					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						0
-					],
-					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						0
-					],
-					"destination": [
 						"obj-56",
 						0
 					]
@@ -4053,6 +4218,30 @@
 					],
 					"destination": [
 						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
+						"obj-63",
 						0
 					]
 				}
@@ -4088,30 +4277,6 @@
 						0
 					],
 					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
 						"obj-56",
 						0
 					]
@@ -4173,6 +4338,30 @@
 					],
 					"destination": [
 						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-24",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-24",
+						0
+					],
+					"destination": [
+						"obj-63",
 						0
 					]
 				}
@@ -4208,30 +4397,6 @@
 						0
 					],
 					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
 						"obj-56",
 						0
 					]
@@ -4293,6 +4458,30 @@
 					],
 					"destination": [
 						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-63",
 						0
 					]
 				}
@@ -4328,7 +4517,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -4364,7 +4553,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -4400,7 +4589,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -4436,7 +4625,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -4472,7 +4661,79 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						8
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						9
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
@@ -4508,7 +4769,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-64",
 						0
 					]
 				}
@@ -4652,30 +4913,6 @@
 						0
 					],
 					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-32",
-						0
-					],
-					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-32",
-						0
-					],
-					"destination": [
 						"obj-55",
 						0
 					]
@@ -4760,6 +4997,30 @@
 						0
 					],
 					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
 						"obj-5",
 						0
 					]
@@ -4772,31 +5033,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-33",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-33",
-						0
-					],
-					"destination": [
-						"obj-54",
+						"obj-64",
 						0
 					]
 				}
@@ -4892,6 +5129,30 @@
 						0
 					],
 					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
 						"obj-5",
 						0
 					]
@@ -4904,31 +5165,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-35",
-						0
-					],
-					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-35",
-						0
-					],
-					"destination": [
-						"obj-51",
+						"obj-64",
 						0
 					]
 				}
@@ -5056,6 +5293,30 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-raw-10",
 						0
 					],
@@ -5084,7 +5345,7 @@
 						3
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -5096,7 +5357,7 @@
 						2
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5120,7 +5381,7 @@
 						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-64",
 						0
 					]
 				}
@@ -5180,7 +5441,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5204,7 +5465,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5213,7 +5474,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						8
+						10
 					],
 					"destination": [
 						"obj-raw-3",
@@ -5300,7 +5561,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5336,7 +5597,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5381,6 +5642,16 @@
 			"obj-41": [
 				"life",
 				"life",
+				0
+			],
+			"obj-44": [
+				"look",
+				"look",
+				0
+			],
+			"obj-47": [
+				"hue",
+				"hue",
 				0
 			],
 			"parameterbanks": {

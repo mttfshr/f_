@@ -161,10 +161,20 @@ def _bilinear_wrap(f, ow, oh):
     return (top * (1 - ty) + bot * ty).astype(F)
 
 
-def look_encode(s, ow, oh, bypass=0):
-    """codebox_enc.gen: periodic bilinear upsample of u, gray = clamp((u + 1.2) / 3, 0, 1), alpha 1."""
-    lum = np.clip((_bilinear_wrap(s[..., 0], ow, oh) + F(1.2)) / F(3), 0, 1) * F(1 - bypass)
-    return np.stack([lum, lum, lum, np.ones_like(lum)], -1).astype(F)
+def look_encode(s, ow, oh, bypass=0, look=1, hue=0.0):
+    """codebox_enc.gen. look 0: gray = clamp((u + 1.2) / 3, 0, 1). look 1 (phase): (u, v) relative to rest and scaled,
+    hue = its angle / 2pi + hue, brightness = clamp(1.4 * its length, 0, 1); alpha 1."""
+    uu = _bilinear_wrap(s[..., 0], ow, oh)
+    vv = _bilinear_wrap(s[..., 1], ow, oh)
+    lum = np.clip((uu + F(1.2)) / F(3), 0, 1)
+    px = (uu + F(1.0324802)) / F(2.8)
+    py = (vv + F(0.6656003)) / F(1.7)
+    amp = np.clip(np.sqrt(px * px + py * py) * F(1.4), 0, 1)
+    hh = np.arctan2(py, px + F(1e-7)) / F(2 * np.pi) + F(hue)
+    ch = [amp * (F(0.5) + F(0.5) * np.cos(F(2 * np.pi) * (hh + F(k)))) for k in (0.0, 0.3333333, 0.6666667)]
+    keep = F(1 - bypass)
+    rgb = [(lum * F(1 - look) + c * F(look)) * keep for c in ch]
+    return np.stack([*rgb, np.ones_like(lum)], -1).astype(F)
 
 
 def recovery_encode(s, ow, oh, bypass=0):

@@ -3,8 +3,8 @@ f_excitable -- definition.py   (spec, plan, tasks: .specify/f_excitable/)
 
 A stimulus-driven excitable medium (FitzHugh-Nagumo, forward Euler): it rests until it is kicked. A picture patched on
 inlet 1 (its change from frame to frame, or its brightness) launches waves that travel, collide, annihilate and leave a
-refractory tail. A generator: unpatched it runs a spiral pair. Outlet 0 is the wave picture (u), outlet 1 the recovery
-variable (v), both gray. Built on the f_gs layout: a periodic grid of about TEXELS texels shaped like the frame,
+refractory tail. A generator: unpatched it runs a spiral pair. Outlet 0 is the wave picture (gray u, or the Phase look: the hue is the
+(u, v) angle from rest), outlet 1 the recovery variable (v) in gray. Built on the f_gs layout: a periodic grid of about TEXELS texels shaped like the frame,
 8 substeps a frame, upsampled to the render size.
 
 Stage chain (float32 on the grid):
@@ -45,7 +45,7 @@ patcher = {
     "pix_type":    "float32",
 
     "presentation_width":  190,
-    "presentation_height": 190,
+    "presentation_height": 220,
 
     "outlets": [{"comment": "waves (u)"}, {"comment": "recovery (v)"}],
     "outlet_source": {1: ["encv", 0]},
@@ -69,6 +69,11 @@ patcher = {
         {"name": "life", "type": "menu", "options": ["Auto", "Reactive", "Seeded", "Noise"], "default": 0, "label": "Life",
          "pix_target": "pass",
          "hint": "Auto: a spiral pair when no stimulus is patched, else Reactive. Reactive rests when nothing moves. Seeded: a spiral pair. Noise: slow random kicks"},
+        {"name": "look", "type": "menu", "options": ["Gray", "Phase"], "default": 1, "label": "Look", "pix_target": "enc",
+         "pix_attr": "look_mode",
+         "hint": "Gray: the wave height. Phase: color by where each point is in the wave cycle, rest black, front, plateau and tail each a hue"},
+        {"name": "hue", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Hue",
+         "pix_target": "enc", "pix_attr": "hue_off", "hint": "Turns the palette around the color wheel (Phase look)"},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -149,7 +154,7 @@ def _line(src, so, dst, di):
 
 
 _PASS = _PIX["pass"]
-_RESET_OUTLET = 8       # route: excitability recovery rate gain floor noise mode life reset
+_RESET_OUTLET = 10      # route: excitability recovery rate gain floor noise mode life look hue reset
 
 # draw: [t b b b b b] fires right to left: the frame counter, stim, pass, enc, encv
 #   [r draw] -> counter [i] -> [+ 1] -> [i] ; [i] -> frame_n ; [i] -> [sel 2] -> `param reseed 0` (reseed stays 1 for three draws)
@@ -198,7 +203,7 @@ def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# three dials (excite, recover, rate), a row of numboxes (gain, floor, noise), two menus (stimulus, life)
+# three dials (excite, recover, rate), a row of numboxes (gain, floor, noise), two menus (stimulus, life), a menu and a numbox (look, hue)
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
     "excitability.label": _at(3, 24, 46, 18), "excitability.ctl": _at(12, 42, 27, 43),
@@ -209,5 +214,7 @@ patcher["overrides"] = {
     "noise.label": _at(95, 100, 46, 18), "noise.ctl": _at(98, 118, 40, 15),
     "mode.label": _at(3, 140, 60, 18), "mode.ctl": _at(3, 158, 80, 15),
     "life.label": _at(95, 140, 46, 18), "life.ctl": _at(95, 158, 80, 15),
+    "look.label": _at(3, 178, 60, 18), "look.ctl": _at(3, 196, 80, 15),
+    "hue.label": _at(95, 178, 46, 18), "hue.ctl": _at(98, 196, 40, 15),
 }
 # END overrides

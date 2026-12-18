@@ -179,15 +179,31 @@ def test_pass_stage():
 
 def test_encoders():
     s = new_state(6, 8)
-    look = look_encode(s, 40, 30)
+    look = look_encode(s, 40, 30, look=0)
     u, v = rest()
     check("look: a flat field is flat gray (u + 1.2) / 3", float(np.abs(look[..., 0] - (u + 1.2) / 3).max()), 1e-6)
-    check("look: alpha 1, bypass black", float(abs(look[..., 3].min() - 1) + look_encode(s, 40, 30, bypass=1)[..., :3].max()), 0)
+    check("look: alpha 1, bypass black", float(abs(look[..., 3].min() - 1) + look_encode(s, 40, 30, bypass=1)[..., :3].max() + look_encode(s, 40, 30, bypass=1, look=0)[..., :3].max()), 0)
     check("recovery: flat gray (v + 1) / 2", float(np.abs(recovery_encode(s, 40, 30)[..., 0] - (v + 1) / 2).max()), 1e-6)
     s[..., 0] = 1.8
     s[0, 0, 0] = -2.5
-    ex = look_encode(s, 16, 12)
+    ex = look_encode(s, 16, 12, look=0)
     check("look: wraps at the edge (the corner texel bleeds to the opposite corner)", bad(ex[-1, -1, 0] < ex[6, 8, 0]), 0)
+
+
+def test_phase_look():
+    """The phase palette: rest is black, a front and a tail differ in hue, the hue control turns the palette."""
+    s = new_state(6, 8)
+    check("phase: rest is black", float(look_encode(s, 16, 12)[..., :3].max()), 1e-5)
+    u, v = rest()
+    front, tail = s.copy(), s.copy()
+    front[..., 0], front[..., 1] = 1.8, v          # excited, not yet recovered: the plateau
+    tail[..., 0], tail[..., 1] = u, 0.9            # back at the u of rest, v still high: the refractory tail
+    a, b = look_encode(front, 8, 6)[3, 4, :3], look_encode(tail, 8, 6)[3, 4, :3]
+    check("phase: front and tail are both lit", bad(a.max() >= 0.2 and b.max() >= 0.2), 0)
+    check("phase: front and tail differ in color", bad(np.abs(a / a.max() - b / b.max()).max() >= 0.15), 0)
+    r0, r1 = look_encode(front, 8, 6, hue=0.0)[3, 4, :3], look_encode(front, 8, 6, hue=1.0 / 3)[3, 4, :3]
+    check("phase: hue 1/3 rotates the channels (r1[k] = r0[k+1])", float(np.abs(r1 - np.roll(r0, -1)).max()), 1e-4)
+    check("phase: look 0 is the gray of before", float(np.abs(look_encode(front, 8, 6, look=0)[..., 0] - np.clip((1.8 + 1.2) / 3, 0, 1)).max()), 1e-6)
 
 
 if __name__ == "__main__":

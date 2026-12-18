@@ -147,8 +147,13 @@ def test_encoders():
         st = running_state(4, gw, gh)
         for stage, fn in (("enc", look_encode), ("encv", recovery_encode)):
             for byp in (0, 1):
-                g = go(stage, [bang(ow, oh), s4(st)], dict(grid_w=gw, grid_h=gh, bypass_gate=byp), (ow, oh))
-                check(f"{stage} {gw}x{gh} to {ow}x{oh} bypass {byp}: GPU vs mirror", float(np.abs(g - fn(st, ow, oh, byp)).max()), 1e-5 if ow < 1920 else 5e-5)
+                g = go(stage, [bang(ow, oh), s4(st)], dict(grid_w=gw, grid_h=gh, bypass_gate=byp, look_mode=0, hue_off=0.0), (ow, oh))
+                check(f"{stage} {gw}x{gh} to {ow}x{oh} bypass {byp}: GPU vs mirror", float(np.abs(g - (fn(st, ow, oh, byp, look=0) if stage == "enc" else fn(st, ow, oh, byp))).max()), 1e-5 if ow < 1920 else 5e-5)
+    # phase look: atan2 and cos on the GPU, so the tolerance is looser (inferred ~1e-4; the bench reports the error)
+    st = running_state(4, 64, 36)
+    for hue in (0.0, 0.37):
+        g = go("enc", [bang(128, 72), s4(st)], dict(grid_w=64, grid_h=36, bypass_gate=0, look_mode=1, hue_off=hue), (128, 72))
+        check(f"enc phase look hue {hue}: GPU vs mirror", float(np.abs(g - look_encode(st, 128, 72, 0, look=1, hue=hue)).max()), 2e-4)
 
 
 def test_loop():
