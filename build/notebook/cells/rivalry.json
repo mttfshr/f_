@@ -1,0 +1,103 @@
+{
+  "id": "rivalry",
+  "title": "f_rivalry: binocular rivalry (NumPy mirror)",
+  "module": "f_rivalry",
+  "class": "S",
+  "adapter": "rivalry.py",
+  "size": 192,
+  "params": {
+    "rivalry": {
+      "label": "rivalry",
+      "default": 0.3333,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "adapt": {
+      "label": "adapt",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "coupling": {
+      "label": "coupling",
+      "default": 0.3333,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "noise": {
+      "label": "noise",
+      "default": 0.2,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "balance": {
+      "label": "balance",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "rate": {
+      "label": "steps per second",
+      "default": 60,
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "pictures": {
+      "label": "pictures",
+      "type": "choice",
+      "options": [
+        "Gratings",
+        "Sources"
+      ],
+      "default": "Gratings"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "picture",
+        "dominance"
+      ],
+      "default": "picture"
+    }
+  },
+  "fixed": {
+    "soft": 0.3
+  },
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "rings",
+      "moving",
+      "gradient"
+    ],
+    "default": "bars",
+    "second": {
+      "kind": "image",
+      "default": "rings"
+    }
+  },
+  "reference": "f_rivalry",
+  "blurb": "Two pictures compete for every point: one wins and shows, tires, then loses to the other, so patches flip and waves of dominance cross the frame.",
+  "controls": [
+    "`rivalry` is how hard each picture pushes the other down: 0 a steady blend, in the middle patches alternate, high one picture holds the frame.",
+    "`adapt` is how fast the winner tires; 0 never alternates.",
+    "`coupling` is how far a flip spreads: 0 is speckle, high gives wide patches with travelling edges.",
+    "`noise` is the random push that starts flips.",
+    "`balance` biases toward picture A (negative toward B).",
+    "`steps per second` is the clock; 0 holds, including the drifting gratings.",
+    "`pictures` is the module's two built-in gratings, or the two input pictures below (a brighter picture also wins more often).",
+    "`show` is the mixed picture, or the dominance map (white where A wins, black where B wins).",
+    "The input sources are picture A (this menu) and picture B (the second menu); they are used under Sources.",
+    "Reseed starts over."
+  ],
+  "reseed": true,
+  "status": "seen"
+}
