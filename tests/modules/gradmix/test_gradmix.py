@@ -30,7 +30,7 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 
-from gradmix_mirror import (F32, correction, stage_mind, stage_minw, stage_rhs, stage_solve_chain, stage_out, div_bwd, gradmix, grad_fwd, laplacian, luma, magnify, minify, poisson,
+from gradmix_mirror import (F32, correction, stage_mind, stage_minw, stage_rhs, stage_solve_chain, stage_out, stage_seam, div_bwd, gradmix, grad_fwd, laplacian, luma, magnify, minify, poisson,
                             rhs_of)
 
 IDENT_TOL = 2e-5
@@ -235,6 +235,30 @@ def test_stage_pipeline_equals_module():
                 want = gradmix(A, B, w, mix_pct=mixp, color=color, edge="wrap", n=n_g)
                 got = stage_out(A, B, w, cgrid, color, mixp)
                 check(f"stages equal the module (render {n_r}, grid {n_g}, {color}, mix {mixp:g})", float(np.abs(got - want).max()), 2e-5)
+
+
+def test_seam_stage_and_rivalry_weight_grid():
+    """f_rivalry's Seamless mode (D4): the weight on the grid is rivalry's weight at the grid centers, the view's picture is the
+    plain mix, and the seam stage adds the correction. With wgrid given, the module's picture equals stage_seam(view, c)."""
+    n_r, n_g = 128, 64
+    A, B = detailed(n_r, 33), smooth_field(n_r, 34)
+    w = weight(n_r, 35)
+    wgrid = weight(n_g, 36)                                  # stands for rivalry's weight at the grid centers: any (n, n) map
+    cgrid = stage_solve_chain(stage_rhs(stage_mind(A, B, n_g), wgrid))
+    view = B + (A - B) * w[..., None]
+    for color in ("channel", "luma"):
+        want = gradmix(A, B, w, color=color, edge="wrap", n=n_g, wgrid=wgrid)
+        got = stage_seam(view, cgrid, color)
+        check(f"the seam stage on the view's picture equals the solve with a given grid weight ({color})", float(np.abs(got - want).max()), 2e-5)
+    off = stage_seam(view, cgrid, seamless=False)
+    check("seamless off is the view's picture", float(np.abs(off[..., :3] - np.clip(view, 0, 1)).max()), IDENT_TOL)
+    byp = stage_seam(view, cgrid, bypass=True)
+    check("bypass blacks the picture, alpha 1", float(np.abs(byp[..., :3]).max() + np.abs(byp[..., 3] - 1).max()), 0.0)
+    # the identities still hold when the grid weight is a constant (any wgrid equal to the box average of a constant w)
+    for const in (0.0, 1.0, 0.37):
+        wc = np.full((n_r, n_r), const, F32)
+        o = gradmix(A, B, wc, n=n_g, raw=True, wgrid=np.full((n_g, n_g), const, F32))[..., :3]
+        check(f"constant grid weight {const} gives the plain mix", float(np.abs(o - (B + (A - B) * F32(const))).max()), IDENT_TOL)
 
 
 def test_range_and_finite():

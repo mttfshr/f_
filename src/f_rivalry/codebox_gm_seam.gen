@@ -1,0 +1,47 @@
+// codebox_gm_seam.gen -- f_rivalry Seamless mode, the last stage (the primary, at render size): the view's picture plus the
+// magnified correction, Color, Mix, clamp, and bypass. Passes the dominance map on out2.
+// Mirror: gradmix_mirror.stage_out with the plain mix taken from the view (wrapped bilinear magnify, + mix/100 * c, clamp, alpha 1).
+//
+// Inputs: in1 = the view's picture (out1 of codebox_view.gen: B and A mixed by rivalry's weight), in2 = the correction grid
+// vec(cR, cG, cB, cL) from the inverse transforms, in3 = the view's dominance map (out2). Spec D4, plan, T006.
+//   - seamless 0: out1 is the view's picture unchanged (the solve stages are not run); 1: the correction is added
+//   - color 0 (Per channel): add cR, cG, cB;  1 (Luminance): add cL to all three channels
+//   - magnify: manual bilinear at texel centers, WRAPPED (Edge wrap), as the mirror's magnify
+//   - bypass_gate 1 blacks both outlets, as the view did; alpha is 1 otherwise
+//   - Param names: bypass_gate (never `bypass`), mix_pct (never `mix`)
+Param seamless(0);
+Param color(0);
+Param mix_pct(100);
+Param bypass_gate(0);
+
+N = 256;
+fx = norm.x * N - 0.5;
+fy = norm.y * N - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+xa = mod(x0 + N, N);
+xb = mod(x0 + 1 + N, N);
+ya = mod(y0 + N, N);
+yb = mod(y0 + 1 + N, N);
+pa = vec((xa + 0.5) / N, (ya + 0.5) / N);
+pb = vec((xb + 0.5) / N, (ya + 0.5) / N);
+pc = vec((xa + 0.5) / N, (yb + 0.5) / N);
+pd = vec((xb + 0.5) / N, (yb + 0.5) / N);
+cr = mix(mix(nearest(in2, pa).x, nearest(in2, pb).x, tx), mix(nearest(in2, pc).x, nearest(in2, pd).x, tx), ty);
+cg = mix(mix(nearest(in2, pa).y, nearest(in2, pb).y, tx), mix(nearest(in2, pc).y, nearest(in2, pd).y, tx), ty);
+cb = mix(mix(nearest(in2, pa).z, nearest(in2, pb).z, tx), mix(nearest(in2, pc).z, nearest(in2, pd).z, tx), ty);
+cl = mix(mix(nearest(in2, pa).w, nearest(in2, pb).w, tx), mix(nearest(in2, pc).w, nearest(in2, pd).w, tx), ty);
+ul = switch(color >= 0.5, 1, 0);
+cr = mix(cr, cl, ul);
+cg = mix(cg, cl, ul);
+cb = mix(cb, cl, ul);
+
+k = switch(seamless >= 0.5, mix_pct / 100, 0);
+shown = switch(bypass_gate < 0.5, 1, 0);
+rr = clamp(nearest(in1, norm).x + cr * k, 0, 1);
+rg = clamp(nearest(in1, norm).y + cg * k, 0, 1);
+rb = clamp(nearest(in1, norm).z + cb * k, 0, 1);
+out1 = vec(rr * shown, rg * shown, rb * shown, 1);
+out2 = vec(nearest(in3, norm).x * shown, nearest(in3, norm).y * shown, nearest(in3, norm).z * shown, 1);

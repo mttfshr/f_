@@ -1,0 +1,39 @@
+// codebox_gm_mind.gen -- f_rivalry Seamless mode, stage mind: the DIFFERENCE A - B of the two pictures on the 256 x 256 grid (box
+// average), per channel plus luma. A picture that is not patched is rivalry's built-in grating (the same formula as codebox_view.gen).
+// Mirror: gradmix_mirror.stage_mind (minify of a - b; the box average is linear). Spec .specify/f_gradmix/ (D4), plan, T006.
+//
+// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = picture A, in3 = picture B (both via vs_inState).
+// Output: vec(dR, dG, dB, dL), dL = Rec.709 luma of the difference (the weights sum to 1; linear).
+//   - each grid texel is the mean of 8 x 8 nearest() taps (exact at integer factors of the grid up to 8)
+//   - gratings at plus and minus 45 degrees, in picture-height units (width / height from the patcher), as the view
+//   - the integer texel index is floor(norm * N), never `cell`
+Param src_a(0);
+Param src_b(0);
+Param phase(0);
+Param grat_freq(12);
+Param width(256);
+Param height(256);
+
+N = 256;
+ix = floor(norm.x * N);
+iy = floor(norm.y * N);
+asp = floor(width + 0.5) / floor(height + 0.5);
+
+dr = 0;
+dg = 0;
+db = 0;
+for (q = 0; q < 64; q += 1) {
+	ux = (ix + (mod(q, 8) + 0.5) / 8) / N;
+	uy = (iy + (floor(q / 8) + 0.5) / 8) / N;
+	uv = vec(ux, uy);
+	ap = ux * asp;
+	ga = 0.5 + 0.5 * sin(twopi * (grat_freq * (ap + uy) * 0.70710678 + phase));
+	gb = 0.5 + 0.5 * sin(twopi * (grat_freq * (ap - uy) * 0.70710678 - phase));
+	dr += switch(src_a > 0.5, nearest(in2, uv).x, ga) - switch(src_b > 0.5, nearest(in3, uv).x, 0.15 * gb);
+	dg += switch(src_a > 0.5, nearest(in2, uv).y, 0.55 * ga) - switch(src_b > 0.5, nearest(in3, uv).y, 0.55 * gb);
+	db += switch(src_a > 0.5, nearest(in2, uv).z, 0.2 * ga) - switch(src_b > 0.5, nearest(in3, uv).z, gb);
+}
+dr = dr / 64;
+dg = dg / 64;
+db = db / 64;
+out1 = vec(dr, dg, db, 0.2126 * dr + 0.7152 * dg + 0.0722 * db);

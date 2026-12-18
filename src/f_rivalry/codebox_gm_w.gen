@@ -1,0 +1,44 @@
+// codebox_gm_w.gen -- f_rivalry Seamless mode, stage w: rivalry's own weight (the smoothstep of the dominance difference A - B,
+// widened by Soft) evaluated at the centers of the 256 x 256 grid texels. The same arithmetic as codebox_view.gen at norm = the
+// grid texel center, so at the grid texels the grid weight equals the view's weight; it is NOT a box average of the full-size
+// weight (the mirror takes it as `wgrid`).
+// Mirror: gradmix_mirror.gradmix(..., wgrid=...) / rivalry_mirror.mix's weight at the grid centers. Spec D4, T006.
+//
+// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = the state (R = dominance A, G = dominance B; cold, from the
+// last stage that ran this frame). Output: vec(w, 0, 0, 0).
+// rv_mod and rv_diff are the view's functions (a mod m exact where the GPU's division is one bit off; dominance A - B of a
+// cell, wrapping at the edges).
+rv_mod(a, m) {
+    r = a - floor(a / m) * m;
+    r = switch(r >= m, r - m, r);
+    return switch(r < 0, r + m, r);
+}
+
+rv_diff(cx, cy, n, rows) {
+    wx = rv_mod(cx, n);
+    wy = rv_mod(cy, rows);
+    return nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).x - nearest(in2, vec((wx + 0.5) / n, (wy + 0.5) / rows)).y;
+}
+
+Param cells(256);
+Param p_soft(0.3);
+Param width(256);
+Param height(256);
+
+w = floor(width + 0.5);
+h = floor(height + 0.5);
+n = clamp(floor(cells + 0.5), 1, w);
+rows = clamp(floor((n * h + w - 1) / w), 1, h);
+
+gx = norm.x * n - 0.5;
+gy = norm.y * rows - 0.5;
+x0 = floor(gx);
+y0 = floor(gy);
+fx = gx - x0;
+fy = gy - y0;
+d_top = rv_diff(x0, y0, n, rows) * (1 - fx) + rv_diff(x0 + 1, y0, n, rows) * fx;
+d_bot = rv_diff(x0, y0 + 1, n, rows) * (1 - fx) + rv_diff(x0 + 1, y0 + 1, n, rows) * fx;
+d = d_top * (1 - fy) + d_bot * fy;
+wd = 0.02 + p_soft * 0.5;
+t_edge = clamp(d / (2 * wd) + 0.5, 0, 1);
+out1 = vec(t_edge * t_edge * (3 - 2 * t_edge), 0, 0, 0);

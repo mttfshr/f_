@@ -122,8 +122,10 @@ def correction(a, b, w, color="channel", edge="wrap", shifted=True):
     return c.astype(F32)
 
 
-def gradmix(A, B, w=None, mix_pct=100.0, color="channel", edge="wrap", n=GRID, raw=False, shifted=True):
-    """The module: A, B (H, W, 3 or 4), w (H, W) in 0..1 or None (a constant 0.5). Returns (H, W, 4) float32, alpha 1."""
+def gradmix(A, B, w=None, mix_pct=100.0, color="channel", edge="wrap", n=GRID, raw=False, shifted=True, wgrid=None):
+    """The solve: A, B (H, W, 3 or 4), w (H, W) in 0..1 or None (a constant 0.5). Returns (H, W, 4) float32, alpha 1.
+    wgrid (n, n): the weight on the solve grid when it is not the box average of w. In f_rivalry's Seamless mode it is rivalry's
+    own weight evaluated at the grid texel centers (codebox_gm_w.gen), while w is the view's full-size weight (D4, T006)."""
     if color not in COLORS or edge not in EDGES:
         raise ValueError((color, edge))
     A = np.asarray(A, F32)[..., :3]
@@ -131,7 +133,7 @@ def gradmix(A, B, w=None, mix_pct=100.0, color="channel", edge="wrap", n=GRID, r
     h, wd = A.shape[:2]
     w = np.full((h, wd), 0.5, F32) if w is None else np.asarray(w, F32)
     mixed = (B + (A - B) * w[..., None]).astype(F32)
-    c = correction(minify(A, n), minify(B, n), minify(w, n), color, edge, shifted)
+    c = correction(minify(A, n), minify(B, n), minify(w, n) if wgrid is None else np.asarray(wgrid, F32), color, edge, shifted)
     c_full = magnify(c, h, wd, wrap=(edge == "wrap"))
     out = mixed + F32(mix_pct / 100.0) * c_full
     if not raw:
@@ -182,4 +184,17 @@ def stage_out(A, B, w, cgrid, color="channel", mix_pct=100.0, src_w=True):
     c = magnify(cgrid, h, wd, wrap=True)
     c = np.repeat(c[..., 3:4], 3, -1) if color == "luma" else c[..., :3]
     out = np.clip(B + (A - B) * wmap[..., None] + F32(mix_pct / 100.0) * c, 0, 1)
+    return np.concatenate([out, np.ones((h, wd, 1), F32)], -1).astype(F32)
+
+
+def stage_seam(view_picture, cgrid, color="channel", mix_pct=100.0, seamless=True, bypass=False):
+    """codebox_gm_seam in f_rivalry: the view's picture (H, W, 3 or 4) plus the wrapped bilinear correction, clamp, alpha 1.
+    Bypass blacks the picture (rgb 0, alpha 1), as the view's bypass did. Returns (H, W, 4) float32."""
+    pic = np.asarray(view_picture, F32)[..., :3]
+    h, wd = pic.shape[:2]
+    c = magnify(cgrid, h, wd, wrap=True)
+    c = np.repeat(c[..., 3:4], 3, -1) if color == "luma" else c[..., :3]
+    out = np.clip(pic + (F32(mix_pct / 100.0) if seamless else F32(0.0)) * c, 0, 1)
+    if bypass:
+        out = np.zeros_like(out)
     return np.concatenate([out, np.ones((h, wd, 1), F32)], -1).astype(F32)

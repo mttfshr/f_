@@ -1,8 +1,8 @@
-// codebox_rhs.gen -- f_gradmix stage: the right-hand side of the Poisson solve, - div(D grad w), per channel and luma, on the grid.
+// codebox_gm_rhs.gen -- f_rivalry Seamless mode, stage rhs: the right-hand side of the Poisson solve, - div(D grad w), per channel and luma, on the grid.
 // Mirror: gradmix_mirror.rhs_of (shifted form) with periodic reads (Wrap). D(i + 1) is the difference read one cell AHEAD:
 // the discrete product rule for forward differences (without the shift the rebuild is wrong by 0.17, test_gradmix mutation).
 //
-// Inputs: in1 = D grid (vec(dR, dG, dB, dL), from mind), in2 = w grid (R, from minw).
+// Inputs: in1 = D grid (vec(dR, dG, dB, dL), from mind), in2 = w grid (R, from w; cold: the w stage must run before mind in the draw order).
 //   wx(i) = w(i + 1) - w(i);  dxp = D(i + 1) wx(i);  dxm = D(i) wx(i - 1) = D(i) (w(i) - w(i - 1));  likewise in y
 //   rhs = 0 - (dxp - dxm + dyp - dym)       (div by backward differences; never a bare unary minus)
 // Output: vec(rR, rG, rB, rL): u = R + iG, v = B + iL for the forward pair.

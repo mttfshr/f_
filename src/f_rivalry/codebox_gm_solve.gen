@@ -1,4 +1,4 @@
-// codebox_solve.gen -- f_gradmix stage: the per-bin Poisson solve. Divide by the discrete Laplacian's symbol, the (0, 0) bin zeroed.
+// codebox_gm_solve.gen -- f_rivalry Seamless mode, stage solve: the per-bin Poisson solve. Divide by the discrete Laplacian's symbol, the (0, 0) bin zeroed.
 // Mirror: gradmix_mirror.poisson (lam = (2 cos(2 pi kx / N) - 2) + (2 cos(2 pi ky / N) - 2); the correction has mean 0).
 //
 // Input: in1 = the spectrum after fx, fy (R,G = u, B,A = v). Output: the same packing, each component divided by lam; the
