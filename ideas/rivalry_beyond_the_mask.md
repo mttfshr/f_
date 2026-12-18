@@ -1,14 +1,14 @@
 ---
 theme: simulation
-status: concept
+status: research
 checked: 2026-12-18
-summary: What f_rivalry could do beyond a self-switching mask: hybrid percepts, adaptation that changes the picture, and a wave-direction vecfield. Nothing built; sketches only.
+summary: What f_rivalry could do beyond a self-switching mask: hybrid percepts, adaptation that changes the picture, a wave vecfield. NumPy spike run for the view options; nothing built or seen in Max.
 axes: derived, emergent, percept, field
 ---
 
 # Rivalry beyond the mask
 
-_History: 2026-12-18, Claude with Matt in chat, after Matt looked at the `rivalry` notebook cell and said `f_rivalry` reads as a masking composite, not as showing one pixel or the other. Matt asked for adjacent terrain, picked direction 1 (hybrids) as most interesting, and asked about a vecfield and a tensor outlet. Written offline from the mirror (`tests/modules/rivalry/rivalry_mirror.py`), `docs/f-reference/f_rivalry.md` and `module-inventory.md`. Nothing here was built, run or seen in Max. Every design below is inferred, not tried._
+_History: 2026-12-18, Claude with Matt in chat, after Matt looked at the `rivalry` notebook cell and said `f_rivalry` reads as a masking composite, not as showing one pixel or the other. Matt asked for adjacent terrain, picked direction 1 (hybrids) as most interesting, and asked about a vecfield and a tensor outlet. Written offline from the mirror (`tests/modules/rivalry/rivalry_mirror.py`), `docs/f-reference/f_rivalry.md` and `module-inventory.md`. Nothing here was built or seen in Max; the view options in direction 1 were then run in NumPy the same day (section "NumPy spike"); the rest is inferred, not tried._
 
 ## Question
 
@@ -40,6 +40,44 @@ Matt's reading is right: as a picture, rivalry here is a mask by construction. A
 
 **Order if any of it is built:** 1 (adaptation shows in the picture) and 2 (hybrid in the mixed zone) first, both in the view stage; then try `f_vf_lk` on out1 before considering any wave outlet.
 
+## NumPy spike (2026-12-18, Claude offline, Matt: "numpy first")
+
+`ideas/rivalry_hybrid_spike.py` steps the mirror unmodified for 400 steps (128 cells, default dials, two picture pairs at
+192 x 192: smooth noise against rings, gradient against bars) and then draws five variants from the same state: the
+baseline mask, the tired winner (1), a luminance and chroma hybrid (2a), a low and high spatial frequency hybrid (2b,
+Gaussian sigma 6 texels), and 1 + 2b. Outputs in the gitignored `scratch/experiments/rivalry_hybrid/` (`sheet.png`, `results.json`).
+Measure: each output color's distance from the straight line between the two source colors at that point (a mask or plain
+blend lies on it, distance 0). Observed (offline, numbers from one run, one seed, 400 steps):
+
+| Variant | Mean distance (noise/rings, gradient/bars) | Share of points > 0.05 | Outside 0 to 1 |
+|---|---|---|---|
+| baseline mask | 0, 0 | 0, 0 | no |
+| 1 tired winner | 0.078, 0.132 | 0.67, 0.81 | no (0.09 to 0.9) |
+| 2a luma and chroma | 0.063, 0.052 | 0.46, 0.38 | yes (-0.14 to 1.19) |
+| 2b low and high freq. | 0.032, 0.019 | 0.27, 0.13 | yes (-0.17 to 1.17) |
+| 1 + 2b | 0.084, 0.135 | 0.71, 0.81 | no |
+
+At default dials 45 to 67% of the frame is in the mixed zone (weight between 0.1 and 0.9), because Soft 0.3 makes wide
+edges; the baseline still reads as a mask because even there it is a straight mix.
+
+What the run says (observed numbers, with the reading inferred):
+
+- **The tired winner is mostly a global dulling, not a local effect.** Adaptation settles to nearly the same level everywhere
+  (hA mean 0.09, 99th percentile 0.19), so the fade scaled to that range dulls the whole picture to 0.1 to 0.9 and the
+  distance is large and uniform. It does not say "this patch is tired". A local version would scale by how far a point's
+  adaptation is above its neighbors, or only during a flip; not tried.
+- **2a is visibly stronger than 2b at the same mixed-zone weight.** Luma from the leader and chroma from the other
+  gives clear color-shifted patches; the frequency hybrid at sigma 6 is subtle (mean 0.02 to 0.03) on these pictures and
+  depends on the pictures having detail at different scales (the bars and the gradient give it little).
+- **Both hybrids overshoot 0 to 1** (down to -0.17, up to 1.19): the added detail or chroma needs a clamp or a
+  soft limit in the codebox, or the module's outlet range is exceeded.
+- **None of them remove the mask.** Patch edges still show where dominance flips; the hybrids add color inside and along
+  the edges. A still cannot show whether they feel less like a composite over time (flips, fades resetting); that is a look
+  in Max or a clip.
+
+Recommendation (inferred): if one is built, take 2a (luma and chroma, clamped), with the fade made local or dropped; test
+2b only with pictures that have detail at two scales. All of it is view-stage work (the `f_rivalry` stepper is unchanged).
+
 ## What already overlaps
 
 Checked in `docs/f-reference/module-inventory.md` on 2026-12-18; `jit_fx.md` was searched for rivalry, hybrid and blend words and has nothing that does this (its blends are fixed mixes: `alphablend`, `tr.xfade`). `jit_fx_vs_ideas.md` was not changed: no grade moves.
@@ -61,12 +99,13 @@ None. A change to the step (direction 1.3, a built-in wave outlet) would reopen 
 
 - Does `f_vf_lk` give a usable wave direction from out1 in Max? (Inferred only.) A one-minute patch tests it before any outlet is designed.
 - For 1.2, which hybrid reads best: luminance and chroma, or low and high spatial frequency? Needs a NumPy look, as the `f_rivalry` constants were chosen in its mirror.
-- Does 1.1 (the tired winner fading) fight the existing balance dial, or make Rivalry's "stuck" end look broken?
+- Does 1.1 (the tired winner fading) fight the existing balance dial, or make Rivalry's "stuck" end look broken? The spike shows it would dull the whole frame, so a local form is needed first.
 - The rivalry model itself is from memory (mutual inhibition, adaptation, noise, coupling) and was not checked against a source; whether anyone has built the same combination was not checked.
 
 ## Sources
 
 - Matt, chat 2026-12-18: the mask observation, the direction pick (1), the vecfield and tensor questions.
+- `ideas/rivalry_hybrid_spike.py` (our own, run 2026-12-18; imports the mirror and `build/notebook/runtime/sources.py` for the pictures, scipy's Gaussian filter for 2b). Took: nothing outside the repo.
 - `tests/modules/rivalry/rivalry_mirror.py` and `docs/f-reference/f_rivalry.md`, read 2026-12-18 (our own code and doc). Took: the state layout and how the view mixes.
 - `docs/f-reference/module-inventory.md`, read 2026-12-18 (our own doc). Took: the overlap list above.
 - Model memory, not checked: that rivalry papers describe fused and piecemeal percepts and travelling dominance waves; the Lucas-Kanade aperture-problem behavior as it bears on patch edges; that a different image per eye is what makes rivalry perceptual. No outside source was opened.
