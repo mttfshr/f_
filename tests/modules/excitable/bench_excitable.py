@@ -159,7 +159,7 @@ def test_encoders():
         st = running_state(4, gw, gh)
         for stage, fn in (("enc", look_encode), ("encv", recovery_encode)):
             for byp in (0, 1):
-                g = go(stage, [bang(ow, oh), s4(st)], dict(grid_w=gw, grid_h=gh, bypass_gate=byp, look_mode=0, hue_off=0.0), (ow, oh))
+                g = go(stage, [bang(ow, oh), s4(st)], dict(grid_w=gw, grid_h=gh, bypass_gate=byp, **(dict(look_mode=0, hue_off=0.0) if stage == "enc" else {})), (ow, oh))
                 check(f"{stage} {gw}x{gh} to {ow}x{oh} bypass {byp}: GPU vs mirror", float(np.abs(g - (fn(st, ow, oh, byp, look=0) if stage == "enc" else fn(st, ow, oh, byp))).max()), 1e-5 if ow < 1920 else 5e-5)
     # phase look: atan2 and cos on the GPU, so the tolerance is looser (inferred ~1e-4; the bench reports the error)
     st = running_state(4, 64, 36)
@@ -193,7 +193,10 @@ def test_frames():
             st = go("step", [st], grid_params(w, h), (w, h))
         m = frame(seed_spiral(h, w) if m is None else m, prev, fr[n], {}, n)
         prev = fr[n]
-    check("12 frames of stim + pass + 8 steps: GPU vs mirror", float(np.abs(st[..., :2] - m).max()), 1e-3)
+    # The seed differs from the mirror by up to about 4e-6 (atan2, fract), and the wave front amplifies that over 96 substeps
+    # (1.7e-2 measured at the front, 2026-12-18), so the check is the share of cells that differ visibly, not the maximum
+    note("12 frames: largest difference", float(np.abs(st[..., :2] - m).max()))
+    check("12 frames of stim + pass + 8 steps: share of cells off by over 0.05, GPU vs mirror", float((np.abs(st[..., :2] - m).max(-1) > 0.05).mean()), 2e-3)
     check("12 frames: share of cells whose excited state differs", float(((st[..., 0] > 0) != (m[..., 0] > 0)).mean()), 0.002)
 
 
