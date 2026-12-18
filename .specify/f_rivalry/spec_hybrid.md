@@ -1,6 +1,6 @@
 # Spec: f_rivalry Hybrid look (an addition to the built module; view stage only)
 
-_Created: 2026-12-18 (Claude, offline). **Status: draft. Matt chose the option ("Spec 2a", 2026-12-18); every choice under Open questions is Claude's recommendation and awaits his answer. Nothing built, run in Max or benched.**_
+_Created: 2026-12-18 (Claude, offline). **Status: draft, and the recommendation changed the same day: leave the Hybrid control out (see "Overlap found after the first draft"). Matt chose the option ("Spec 2a") and then observed "this reads like a blend mode"; every choice under Open questions is Claude's recommendation and awaits his answer. Nothing built, run in Max or benched.**_
 _Idea note: `ideas/rivalry_beyond_the_mask.md` (option 2a, with the NumPy spike `ideas/rivalry_hybrid_spike.py`). Module spec: `spec.md` (this folder). Reference doc: `docs/f-reference/f_rivalry.md`._
 
 Today the picture out of `f_rivalry` is a mask by construction: at every point it is a straight mix of picture A and
@@ -18,16 +18,40 @@ where the two pictures interact (hybrid percepts), had it run in NumPy first, th
 
 - f_: `docs/f-reference/module-inventory.md`, read the same day for the idea note. `f_phasemag` takes magnitude from one
   picture and phase from the other in a Fourier transform (a one-shot hybrid of two pictures, gray output); `f_blend`
-  has 18 fixed blend modes; `f_crossover` splits by spatial frequency. None makes a hybrid that follows a running
-  dominance state, and none changes `f_rivalry`'s own output. Nothing does this.
+  has 18 modes **including Color and Luminosity, which are this operator** (corrected later the same day, see below);
+  `f_crossover` splits by spatial frequency. None follows a running dominance state or changes `f_rivalry`'s own output, but the operator itself exists in `f_blend`.
 - jit.fx: `jit_fx.md` has fixed mixes only (`alphablend`, `tr.xfade`). No row in `jit_fx_vs_ideas.md` changes.
 - Paused modules left out of the analysis.
+
+## Overlap found after the first draft (2026-12-18, Matt: "this reads like a blend mode")
+
+Matt is right. `f_blend` already has the operator: modes 14 to 17 are Hue, Saturation, Color and Luminosity (W3C formulas, luma
+split with weights 0.3, 0.59, 0.11; `docs/f-reference/f_blend.md`, "Modes", row 14 to 17). Option 2a (one picture's brightness
+with the other's color) is **Color** with the leader as the base and the other picture as the layer. The first draft and
+the idea note listed `f_blend` as "18 fixed blend modes; no dynamic dominance", which hid that. What `f_rivalry` would add is only
+the *gate*: where in the frame the operator applies (the mixed zone, m = 4 w (1 - w)) and with what weight.
+
+What a chain gives today (inferred, not tried in Max): patch the two pictures to `f_rivalry` and to `f_blend` (Color, base
+the leading picture, layer the other); a picture at each point is then out0 (the plain mix) or the `f_blend` result by the
+mixed-zone weight, which needs m made from out1 (w): m = 4 w (1 - w), two multiplies and an invert in the Vsynth mixer.
+Which picture leads varies per point, so the exact form is one `f_blend` per leader, or accept A as the base everywhere
+(then it is the hybrid with A's brightness only, a small difference near B-led points). A mask outlet carrying m would
+remove the arithmetic; it is the one thing the chain makes awkward.
+
+Two ways out, **recommended: the second.**
+1. Build the Hybrid control anyway (this spec): a mixed-zone operator inside the module. It reimplements `f_blend`'s Color
+   mode in the view stage, with different luma weights, and would want a menu (Color, Luminosity, ...) to avoid being a
+   one-trick copy.
+2. Leave the hybrid out of the module. Document the chain in `docs/f-reference/f_rivalry.md`, try it once in Max, and, if
+   the gate is the awkward part, add a second dominance-like outlet (the mixed-zone weight m) to `f_rivalry`. Smaller, no
+   duplicate operator, and every `f_blend` mode becomes usable as a rivalry look.
 
 ## Decided
 
 - **D1 (Matt, 2026-12-18)** The hybrid look is option 2a, luminance and chroma (not the frequency hybrid 2b, not the
   tired-winner fade).
 - **D2 (Matt, 2026-12-18)** NumPy first. Done: `ideas/rivalry_hybrid_spike.py` (offline).
+- **D3 (Matt, 2026-12-18)** "this reads like a blend mode": prompted the overlap check above. No decision yet on build or leave out.
 
 ## User stories
 
@@ -119,6 +143,7 @@ Hybrid is set from the panel and by a named message, like the other controls.
 
 Recommendations, awaiting Matt.
 
+- **Q0 Build the control, or leave it out (new).** Recommend leave it out and use the chain, with an optional mixed-zone mask outlet (Q0a: add the outlet, or only document the chain?). If Matt chooses to build, Q1 to Q8 below apply, and a mode menu (Color, Luminosity) is recommended over a single hard-coded operator.
 - **Q1 Default.** Recommend 1.0 (the full hybrid, what the spike measured). 0 is today's look, available at one click; the module has no saved patches known and is not promoted. A default of 0 would hide the feature.
 - **Q2 Range.** The spike's hybrid overshot (-0.14 to 1.19). Recommend a hard clamp of each channel at the end (simple, matches the outlet contract), not a soft limit. A soft limit is a later tweak if the clamp shows banding at the edges.
 - **Q3 Control form.** Recommend a numbox next to Soft (a companion amount, `vsynth-bpatcher` widget roles), named Hybrid, message `hybrid`. A dial would need a primary-control slot, and the panel's row of dials is for the model (Rivalry, Adapt, Coupling, Noise, Balance).

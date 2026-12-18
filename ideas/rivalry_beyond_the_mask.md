@@ -21,7 +21,7 @@ Matt's reading is right: as a picture, rivalry here is a mask by construction. A
 ### Direction 1: the pictures interact (Matt's pick)
 
 1. **Adaptation that changes the picture (cheapest).** The state is already `[A, B, hA, hB]` (activity and adaptation per picture), and the view stage reads only A - B (inferred from `view()` in the mirror). The tired winner could lose contrast or saturation in proportion to its adaptation, so the picture shows the fatigue and the loser returns from rest, closer to an afterimage than to a switch. Change is in the view codebox only; no new state, no stepper change.
-2. **Hybrid percept in the mixed zone.** Where neither picture dominates (|A - B| small) the output uses a hybrid operator instead of the linear mix: A's luminance with B's chroma, or A's low spatial frequencies with B's high. Plain rivalry papers describe fused and piecemeal percepts; this is the picture-side version. View codebox only; the split can reuse the `f_crossover` blur-ladder idea. Overlaps `f_phasemag` (magnitude of one picture, phase of the other) in spirit, not in code.
+2. **Hybrid percept in the mixed zone. (Correction 2026-12-18, Matt: "this reads like a blend mode": 2a is `f_blend`'s Color mode, W3C, with the leader as the base; the part `f_rivalry` would add is only the dominance gate. See `.specify/f_rivalry/spec_hybrid.md`.)** Where neither picture dominates (|A - B| small) the output uses a hybrid operator instead of the linear mix: A's luminance with B's chroma, or A's low spatial frequencies with B's high. Plain rivalry papers describe fused and piecemeal percepts; this is the picture-side version. View codebox only; the split can reuse the `f_crossover` blur-ladder idea. Overlaps `f_phasemag` (magnitude of one picture, phase of the other) in spirit, not in code.
 3. **Competition per channel or band (heavier).** Run separate dominance states for luminance and chroma, or per spatial-frequency band, so A's edges can beat B's color at one point. Needs more state (an extra texture per channel or band) and more steps, so a stepper change and a new bench. Cost is inferred to scale with the number of states.
 4. **Orientation-selective competition (heavier).** Competition between oriented features, tied to the gratings. Parked as a thought, not a design.
 
@@ -85,7 +85,7 @@ Checked in `docs/f-reference/module-inventory.md` on 2026-12-18; `jit_fx.md` was
 - `f_rivalry`: the mask and dominance outlet this builds on.
 - `f_phasemag`: magnitude of A with phase of B (a Fourier hybrid); the closest "hybrid of two pictures", but a one-shot transform, not a dynamic one.
 - `f_crossover`: splits a picture by spatial frequency (the band split in directions 1.2 and 1.3).
-- `f_blend`: 18 fixed blend modes; no dynamic dominance.
+- `f_blend`: 18 modes **including Hue, Saturation, Color and Luminosity (modes 14 to 17, W3C)**; 2a is Color with the leader as the base. It has no dominance state, so the gate is the only new part. The first version of this note listed it as having "no dynamic dominance" and missed that the operator itself is there (corrected 2026-12-18 on Matt's observation).
 - `f_vf_fieldmap`, `f_vf_lk`, `f_tf_tensormap`, `f_tf_glyph`: the chain that already turns out1 into a gradient field, a motion field and a tensor.
 - `f_gs`, `f_fn`, `f_cgl`: other self-running media on a grid; dominance here is a near-binary choice with a slow variable, theirs is a continuous state.
 - `f_vf_advect`, `f_vf_warp`, `f_vf_prism`: consumers of a vecfield (content flowing with dominance waves).
