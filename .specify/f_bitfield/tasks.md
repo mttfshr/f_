@@ -111,7 +111,7 @@ param bypass).
       rebuilt.
       Matt, live, 2026-12-16: two examples were grayed out in the menu (wrapped in brackets); reworded,
       and "menu works".
-- [ ] T033 Bench `z >> 8` on the GPU (added to `test_typed_formulas`, not run) and Matt tries `z` live.
+- [ ] T033 Bench `z >> 8` on the GPU (added to `test_typed_formulas`, not run) and Matt tries `z` live. (Live half: fine, on Matt's word 2026-12-17, not itemized; the GPU bench half is not run, so the box stays open.)
 
 ## Dependencies
 

@@ -31,7 +31,7 @@ provenance and carryover RED (Phase 3).
 - [x] T007 `definition.py`: params, widgets, `vs_newTime` clock, `r draw`, bypass; build.
 - [x] T008 Menu entry (Patterns), README Patches row, Demos stub `demo_substitution`, launcher,
       `BYPASS_EXPECT`; offline contract and drift tests.
-- [ ] T009 Preset recall (manual, Matt).
+- [x] T009 Preset recall (manual, Matt). Fine, on Matt's word 2026-12-17 (not itemized).
 
 **Checkpoint**: loads and plays in Max (Matt). Met 2026-12-16, live by Matt: "look passes. i love it"
 (settings and preset recall not itemized; T009 stays open).
