@@ -238,6 +238,7 @@
                                 "Cell Grid",
                                 "Chladni \u2207",
                                 "Complex Ginzburg-Landau \u2207",
+                                "Excitable",
                                 "Gray-Scott \u2207",
                                 "Kuramoto-Sivashinsky",
                                 "Nematic \u24c9",
@@ -257,7 +258,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 16,
+                            "parameter_mmax": 17,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -292,6 +293,7 @@
                                 "ca",
                                 "chladni",
                                 "cgl",
+                                "excitable",
                                 "gs",
                                 "ks",
                                 "nematic",
@@ -311,7 +313,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 16,
+                            "parameter_mmax": 17,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

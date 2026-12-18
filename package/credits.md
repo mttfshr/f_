@@ -45,6 +45,9 @@ For each: whether code was taken, the technique followed, and any inspiration. "
 - **`f_rivalry`** (binocular rivalry generator).
   - Code taken: none. The codeboxes and constants are written in development, with constants chosen in a NumPy mirror.
   - Technique: two populations that inhibit each other, with slow adaptation, neighbor coupling and noise, from the model's memory and not checked against a source. The same cubing hash as `f_sandpile`; the hold and step loop follows `f_ca` and `f_sandpile`. Whether others have published the same combination was not checked.
+- **`f_excitable`** (excitable-medium generator).
+  - Code taken: none. The codeboxes and constants are written in development, with constants chosen in a NumPy mirror and an offline spike.
+  - Technique: the FitzHugh-Nagumo equations (FitzHugh 1961, Nagumo and others 1962) and the broken-wave and phase-field spiral seeds, from the model's memory and not checked against a source. The wave path used in the seed is from our own integration. The same cubing hash as `f_ca`; the stepper layout follows `f_gs` and `f_rivalry`. A VisualPDE preset was read in the spike and not used. Whether others have published the same combination was not checked.
 
 ## Work taken or adapted from a specific source
 

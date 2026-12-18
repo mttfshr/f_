@@ -28,5 +28,7 @@ Spec: `spec.md`. Plan: `plan.md`. Commit at each checkpoint. Bench runs need Mat
 
 ## Phase 2: close-out
 
-- [ ] T007 Reference doc `docs/f-reference/f_excitable.md`, helpfile, README and demo stub rows, credits, menu (PDE).
+- [x] T007 Reference doc `docs/f-reference/f_excitable.md`, helpfile, README and demo stub rows, credits, menu (PDE).
+      _Claude, offline, 2026-12-18: reference doc written (controls, outlets, limits, comparison with `vs_chemical_osc`, provenance) and two rows added to `docs/f-reference/module-inventory.md`; `package/help/f_excitable.maxhelp` made from the `f_rivalry` helpfile (embed 190 x 252, two previews, reset and look 0 messages); README Patches row (100 chars) and `demo_excitable` stub row; `package/credits.md` and the `docs/provenance.md` level row (Green); menu entry "Excitable" under Patterns (the PDE family is gone, per `menu.py`), `generate_menu.py` and `generate_launch.py` run, `test_launch.py` 10/10. **The helpfile has not been opened in Max** (preflight owed line). Doc claims of Max behavior are Matt's one look; numbers cite the bench logs._
 - [ ] T008 Preflight, text review, module contract bench; reconcile gates and plan.
+      _Preflight `build/py.sh build/preflight.py f_excitable`, 2026-12-18 (Claude): 10 ok, 0 RED, 0 exempt, 3 owed: carryover (4 sources without a link, confirm by eye: the spike's model-memory lines and the in-repo spike scripts), and two live looks (open the module in Max: defaults sensible; open the helpfile: nothing clipped). Module contract bench 2/2 already run (`tests/logs/20261218-090700`-ish, git 0337d70e). Gates row `P-pattern-gen` and `plan.md` updated. Open: Matt's helpfile look, the text review, and `tests/run.sh -q tests/build/test_gates.py` (Matt's go)._

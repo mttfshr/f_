@@ -53,6 +53,7 @@ CATEGORIES = [
         ("Cell Grid", "ca", N),
         ("Chladni", "chladni", V),
         ("Complex Ginzburg-Landau", "cgl", V),
+        ("Excitable", "excitable", N),
         ("Gray-Scott", "gs", V),
         ("Kuramoto-Sivashinsky", "ks", N),
         ("Nematic", "nematic", T),
