@@ -1,15 +1,15 @@
 ---
 theme: simulation
-status: concept
-checked: 2026-12-13
-summary: Excitable-media generator (FitzHugh-Nagumo, Barkley) with a stimulus inlet; overlaps f_cgl and f_wc. Not built.
+status: research
+checked: 2026-12-17
+summary: Excitable-media generator (FitzHugh-Nagumo, Barkley) with a stimulus inlet. NumPy spike done 2026-12-17 (f_excitable_spike): build only as the stimulus-driven module. Not built.
 axes: emergent, matter, field
-needs: f_rd_stepper_spike
+needs: P-pattern-gen
 ---
 
 # f_excitable — excitable-media generator (working name)
 
-_History: ⚪ concept only. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
+_History: 🔵 NumPy spike run 2026-12-17: see `ideas/f_excitable_spike.md` (recommendation: build only as the stimulus-driven module; not specced). ⚪ concept only before that. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
 Equations are **observed** in VisualPDE's `presets.js`; behavior in Max is **inferred**. Nothing tried.
 Priority 3 in the survey: the novelty is lower than it first looks because `f_cgl` and `f_wc` already give
 spirals._
@@ -65,6 +65,15 @@ very fast and a very slow species (`eps = 0.001`), so the timescale spread is la
 2. Which kinetics to ship: a single FitzHugh-Nagumo form with a regime menu, or Barkley, or both.
 3. Overlap with `f_wc` after both are used in Max.
 4. Boundary: reflecting walls are what makes spirals persist; periodic wrap is a different look.
+
+## Spike result (2026-12-17, Claude offline, NumPy; full record in `ideas/f_excitable_spike.md`)
+
+- **Open question 1 (keep alive):** a spiral-pair seed persisted in 16 of 16 long runs (periodic and walls); a slow noise driver also works (Barkley self-organizes into spiral turbulence). With a stimulus connected no keep-alive is wanted.
+- **Open question 2 (kinetics):** FitzHugh-Nagumo first (excitability dial `a` about 0.45 to 0.7, `eps` 0.01 to 0.1); Barkley as a possible sharper second regime. The `eps` 0.001 spread of 1000 is not usable in FHN form and 8 times the substeps in Barkley form.
+- **Open question 3 (overlap):** as an unforced spiral generator it overlaps `f_cgl` and `f_wc`; what differs is a true rest state and a threshold response to a kick.
+- **Open question 4 (boundary):** periodic gives a clean spiral pair; walls give a busier field.
+- **Correction:** the `FitzHugh-Nagumo-Spirals` constants listed above describe an oscillatory medium (unstable rest state, inferred), not an excitable one.
+- **Cost:** inferred at most about 0.32 ms per substep at 640 x 360 from `f_gs`; simulate at that grid, not at 1080p.
 
 ## Gate
 

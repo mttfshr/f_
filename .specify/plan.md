@@ -6,7 +6,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 1. **Notebook mirrors** (`.specify/web_notebook/tasks.md`): every image module has one; all `seen` (T023 to T030). Chains and browser routes are undecided (`ideas/notebook_chains.md`, `P-web-shim`).
 2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
-3. **Pattern generators** (gates `P-pattern-gen`; history and per-module records in each `tasks.md`): `f_substitution`, `f_rulerow`, `f_ca`, `f_sandpile`, `f_rivalry` built, benched, looked at by Matt and closed 2026-12-16/17; `f_pendulum_field` and `f_pendulum_lfo` promoted to `.specify/stable/` 2026-12-15. Next candidates from the 2026-12-17 survey: excitable media (spike first: `f_gs` cost, distinctness from `f_wc`), then Developer (may fold into `f_gs`). Not chosen.
+3. **Pattern generators** (gates `P-pattern-gen`; history and per-module records in each `tasks.md`): `f_substitution`, `f_rulerow`, `f_ca`, `f_sandpile`, `f_rivalry` built, benched, looked at by Matt and closed 2026-12-16/17; `f_pendulum_field` and `f_pendulum_lfo` promoted to `.specify/stable/` 2026-12-15. Next candidates from the 2026-12-17 survey: excitable media (NumPy spike done 2026-12-17, `ideas/f_excitable_spike.md`: build only as the stimulus-driven module, or drop; awaiting Matt's call), then Developer (may fold into `f_gs`). Not chosen.
 4. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
 ## Goals, next 6 months (Matt, 2026-12-11)

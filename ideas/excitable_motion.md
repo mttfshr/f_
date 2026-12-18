@@ -9,7 +9,7 @@ needs: P-pattern-gen
 
 # Excitable media, motion-driven
 
-_History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried._
+_History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried. 2026-12-17: the NumPy spike in `ideas/f_excitable_spike.md` tried a synthetic moving disc as the stimulus (rings when slower than the front, a V-shaped wake when faster); plain frame difference was enough there; real video not tried._
 
 ## Gist
 
