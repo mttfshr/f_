@@ -137,3 +137,49 @@ def gradmix(A, B, w=None, mix_pct=100.0, color="channel", edge="wrap", n=GRID, r
     if not raw:
         out = np.clip(out, 0, 1)
     return np.concatenate([out, np.ones((h, wd, 1), F32)], -1).astype(F32)
+
+
+# ---- stage-wise arithmetic of the shipped codeboxes (src/f_gradmix/codebox_*.gen), Wrap only; T003 -------------------------
+def stage_mind(a, b, n=GRID):
+    """codebox_mind: the grid difference vec(dR, dG, dB, dL), (n, n, 4)."""
+    d = minify(np.asarray(a, F32)[..., :3], n) - minify(np.asarray(b, F32)[..., :3], n)
+    return np.concatenate([d, luma(d)[..., None]], -1).astype(F32)
+
+
+def stage_minw(w, n=GRID):
+    return minify(np.asarray(w, F32), n)
+
+
+def stage_rhs(dgrid, wgrid):
+    """codebox_rhs: - div(D grad w) with D read one cell ahead, per channel and luma, periodic: (n, n, 4)."""
+    wx_p = np.roll(wgrid, -1, 1) - wgrid           # w(i + 1) - w(i)
+    wx_m = wgrid - np.roll(wgrid, 1, 1)            # w(i) - w(i - 1)
+    wy_p = np.roll(wgrid, -1, 0) - wgrid
+    wy_m = wgrid - np.roll(wgrid, 1, 0)
+    wxp, wxm, wyp, wym = (v[..., None] for v in (wx_p, wx_m, wy_p, wy_m))
+    d = dgrid
+    return (0 - ((np.roll(d, -1, 1) * wxp - d * wxm) + (np.roll(d, -1, 0) * wyp - d * wym))).astype(F32)
+
+
+def stage_solve_chain(rhs):
+    """fx, fy, solve, iy, ix on the packing u = R + iG, v = B + iL; returns (n, n, 4) real [cR, cG, cB, cL]."""
+    u = np.fft.fft2(rhs[..., 0].astype(np.complex64) + 1j * rhs[..., 1])
+    v = np.fft.fft2(rhs[..., 2].astype(np.complex64) + 1j * rhs[..., 3])
+    n = rhs.shape[0]
+    k = np.arange(n)
+    lam = ((2 * np.cos(2 * np.pi * k[None, :] / n) - 2) + (2 * np.cos(2 * np.pi * k[:, None] / n) - 2)).astype(F32)
+    ilam = np.where(lam == 0, 0, 1 / np.where(lam == 0, 1, lam)).astype(F32)
+    cu, cv = np.fft.ifft2(u * ilam), np.fft.ifft2(v * ilam)
+    return np.stack([cu.real, cu.imag, cv.real, cv.imag], -1).astype(F32)
+
+
+def stage_out(A, B, w, cgrid, color="channel", mix_pct=100.0, src_w=True):
+    """codebox_out at render size: plain mix + wrapped bilinear correction, Color, Mix, clamp, alpha 1."""
+    A = np.asarray(A, F32)[..., :3]
+    B = np.asarray(B, F32)[..., :3]
+    h, wd = A.shape[:2]
+    wmap = np.asarray(w, F32) if src_w else np.full((h, wd), 0.5, F32)
+    c = magnify(cgrid, h, wd, wrap=True)
+    c = np.repeat(c[..., 3:4], 3, -1) if color == "luma" else c[..., :3]
+    out = np.clip(B + (A - B) * wmap[..., None] + F32(mix_pct / 100.0) * c, 0, 1)
+    return np.concatenate([out, np.ones((h, wd, 1), F32)], -1).astype(F32)

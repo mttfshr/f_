@@ -1,0 +1,34 @@
+// codebox_rhs.gen -- f_gradmix stage: the right-hand side of the Poisson solve, - div(D grad w), per channel and luma, on the grid.
+// Mirror: gradmix_mirror.rhs_of (shifted form) with periodic reads (Wrap). D(i + 1) is the difference read one cell AHEAD:
+// the discrete product rule for forward differences (without the shift the rebuild is wrong by 0.17, test_gradmix mutation).
+//
+// Inputs: in1 = D grid (vec(dR, dG, dB, dL), from mind), in2 = w grid (R, from minw).
+//   wx(i) = w(i + 1) - w(i);  dxp = D(i + 1) wx(i);  dxm = D(i) wx(i - 1) = D(i) (w(i) - w(i - 1));  likewise in y
+//   rhs = 0 - (dxp - dxm + dyp - dym)       (div by backward differences; never a bare unary minus)
+// Output: vec(rR, rG, rB, rL): u = R + iG, v = B + iL for the forward pair.
+//   - neighbors wrap with mod(); the integer index is floor(norm * N), never `cell`
+N = 256;
+ix = floor(norm.x * N);
+iy = floor(norm.y * N);
+xp = mod(ix + 1, N);
+xm = mod(ix + N - 1, N);
+yp = mod(iy + 1, N);
+ym = mod(iy + N - 1, N);
+
+c0 = vec((ix + 0.5) / N, (iy + 0.5) / N);
+cxp = vec((xp + 0.5) / N, (iy + 0.5) / N);
+cxm = vec((xm + 0.5) / N, (iy + 0.5) / N);
+cyp = vec((ix + 0.5) / N, (yp + 0.5) / N);
+cym = vec((ix + 0.5) / N, (ym + 0.5) / N);
+
+w0 = nearest(in2, c0).x;
+wxp = nearest(in2, cxp).x - w0;
+wxm = w0 - nearest(in2, cxm).x;
+wyp = nearest(in2, cyp).x - w0;
+wym = w0 - nearest(in2, cym).x;
+
+r0 = 0 - ((nearest(in1, cxp).x * wxp - nearest(in1, c0).x * wxm) + (nearest(in1, cyp).x * wyp - nearest(in1, c0).x * wym));
+r1 = 0 - ((nearest(in1, cxp).y * wxp - nearest(in1, c0).y * wxm) + (nearest(in1, cyp).y * wyp - nearest(in1, c0).y * wym));
+r2 = 0 - ((nearest(in1, cxp).z * wxp - nearest(in1, c0).z * wxm) + (nearest(in1, cyp).z * wyp - nearest(in1, c0).z * wym));
+r3 = 0 - ((nearest(in1, cxp).w * wxp - nearest(in1, c0).w * wxm) + (nearest(in1, cyp).w * wyp - nearest(in1, c0).w * wym));
+out1 = vec(r0, r1, r2, r3);

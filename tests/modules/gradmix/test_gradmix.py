@@ -30,7 +30,7 @@ import numpy as np
 
 from harness import check, note, run  # noqa: E402
 
-from gradmix_mirror import (F32, correction, div_bwd, gradmix, grad_fwd, laplacian, luma, magnify, minify, poisson,
+from gradmix_mirror import (F32, correction, stage_mind, stage_minw, stage_rhs, stage_solve_chain, stage_out, div_bwd, gradmix, grad_fwd, laplacian, luma, magnify, minify, poisson,
                             rhs_of)
 
 IDENT_TOL = 2e-5
@@ -222,6 +222,19 @@ def test_soft_route_larger_ratio():
     note("render 1024, patches: mean abs distance to the full-size rebuild, soft 256 route and plain mix", (round(es, 4), round(ep, 4)))
     note("share of the full correction the soft route recovers at 4 x reduction", round(1 - es / ep, 3))
     check("at 4 x reduction the soft route is still closer to the full rebuild than the plain mix", es / ep, 1.0)
+
+
+def test_stage_pipeline_equals_module():
+    """The codebox stages written out (mind, minw, rhs, packed solve chain, out) reproduce gradmix() for Wrap, so the bench
+    can compare each GPU stage with one of these functions. Color luma and Mix included."""
+    for n_r, n_g in ((64, 64), (128, 64)):
+        A, B, w = detailed(n_r, 30), smooth_field(n_r, 31), weight(n_r, 32)
+        cgrid = stage_solve_chain(stage_rhs(stage_mind(A, B, n_g), stage_minw(w, n_g)))
+        for color in ("channel", "luma"):
+            for mixp in (100.0, 40.0):
+                want = gradmix(A, B, w, mix_pct=mixp, color=color, edge="wrap", n=n_g)
+                got = stage_out(A, B, w, cgrid, color, mixp)
+                check(f"stages equal the module (render {n_r}, grid {n_g}, {color}, mix {mixp:g})", float(np.abs(got - want).max()), 2e-5)
 
 
 def test_range_and_finite():

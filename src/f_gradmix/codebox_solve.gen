@@ -1,0 +1,14 @@
+// codebox_solve.gen -- f_gradmix stage: the per-bin Poisson solve. Divide by the discrete Laplacian's symbol, the (0, 0) bin zeroed.
+// Mirror: gradmix_mirror.poisson (lam = (2 cos(2 pi kx / N) - 2) + (2 cos(2 pi ky / N) - 2); the correction has mean 0).
+//
+// Input: in1 = the spectrum after fx, fy (R,G = u, B,A = v). Output: the same packing, each component divided by lam; the
+// symbol is real, so u and v divide as two complex numbers by one real. lam is zero only at (0, 0); that bin is zeroed.
+//   - bin index floor(norm * N), never `cell`; twiddle angle reduced with mod() before the cosine
+N = 256;
+kx = floor(norm.x * N);
+ky = floor(norm.y * N);
+lam = (2 * cos(twopi * kx / N) - 2) + (2 * cos(twopi * ky / N) - 2);
+dc = switch(kx + ky < 0.5, 1, 0);
+keep = 1 - dc;
+ilam = keep / switch(dc > 0.5, 1, lam);
+out1 = vec(nearest(in1, norm).x * ilam, nearest(in1, norm).y * ilam, nearest(in1, norm).z * ilam, nearest(in1, norm).w * ilam);
