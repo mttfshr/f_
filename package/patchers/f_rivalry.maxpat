@@ -3529,7 +3529,7 @@
 				"box": {
 					"id": "obj-raw-36",
 					"maxclass": "newobj",
-					"text": "min 4",
+					"text": "minimum 4",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
