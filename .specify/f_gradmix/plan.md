@@ -2,6 +2,17 @@
 
 _Created 2026-12-18 (Claude, offline). Spec: `spec.md` (D1 to D3; Q1 to Q9 accepted by Matt the same day). Nothing built._
 
+## Decision D4 (Matt, 2026-12-18): this is a mode inside `f_rivalry`, not a module
+
+The plan below was written for a separate processor and is **superseded where it says so**; the math, the stages and the tests carry over. What changes:
+
+- Folder: the work stays under `.specify/f_gradmix/` as a feature of `f_rivalry` (a name for the work, not a module). Code goes in `src/f_rivalry/`: the solve stages are added to its `pix_chain` (`mind`, `rhs`, the four transforms, `solve`) and its `view` stage gains the correction (`codebox_out.gen`'s tail merged into `codebox_view.gen`). The codeboxes already written in `src/f_gradmix/` move or are copied there at T006.
+- Weight: rivalry's `w` (the smoothstep of A - B widened by Soft) replaces the weight inlet. It is made at full size in `view`; the grid weight is its minify, so `minw` becomes a stage that reads rivalry's state texture (the same `w` formula at the 256 grid), or `view`'s w is reduced. T006 decides after reading `codebox_view.gen`.
+- Show: a new view option (working name "Seamless") beside picture and dominance, plus Color and Edge controls; Mix is the dial between the plain mix and the rebuilt picture. Out0 carries the chosen view.
+- Cost: the solve stages run only while Show is Seamless (a bypass of those stages when it is not, so the other views keep rivalry's cost). Cost at 1080p is measured on rivalry with Seamless on.
+- Dropped: weight inlet, `src_w`, name, menu entry, README Patches and Demos rows for a new patcher, a new `BYPASS_EXPECT` entry (rivalry's stands). Added: rivalry's helpfile, reference doc and Demos note gain the mode; the existing `rivalry` notebook cell can show it.
+- Chain order of the stages is unchanged: mind, rhs, fx, fy, solve, iy, ix feed `view`.
+
 ## Summary
 
 A processor with three texture inlets: pictures A and B and a weight map. It forms the plain mix at full resolution, solves
