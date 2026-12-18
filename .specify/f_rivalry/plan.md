@@ -1,6 +1,6 @@
 # Plan: f_rivalry
 
-_Created 2026-12-17 (Claude, offline). Spec: `spec.md` (D1 to D3). Nothing built._
+_Created 2026-12-17 (Claude, offline). Spec: `spec.md` (D1 to D3). Phase 0 benched; Phase 1 module built offline (not yet seen in Max)._
 
 ## Summary
 
@@ -12,7 +12,7 @@ stage resized to the output). The update is continuous instead of a rule table.
 
 ```
 hold -> seed -> step0 -> step1 -> step2 -> step3 -> hold (feedback)   step3 + picA + picB -> view (out0 picture, out1 dominance)
-seed out2 (tag) -> hold_tag -> seed in3
+seed out1 (tag) -> htag -> seed in3 (htag is a pass stage, 0-based outlets)
 ```
 
 `hold` and `step` are float32, `cells` across (default 256, at most the render width). `picA` and `picB`

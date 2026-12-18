@@ -1,7 +1,7 @@
 # Tasks: f_rivalry
 
 Spec: `spec.md`. Plan: `plan.md`. Commit at each checkpoint. Bench runs need Matt's go and Max open
-with `tests/bench/bench.maxpat`. Nothing built yet.
+with `tests/bench/bench.maxpat`. Phase 1 module built offline (not yet loaded in Max).
 
 ## Phase 0: numbers and codeboxes (blocking)
 
@@ -36,10 +36,13 @@ with `tests/bench/bench.maxpat`. Nothing built yet.
 
 ## Phase 1: module, nothing patched (stories 1, 2, 4)
 
-- [ ] T006 `definition.py`: chain, clock, reset, controls of the plan, built-in gratings, smooth mix,
+- [x] T006 `definition.py`: chain, clock, reset, controls of the plan, built-in gratings, smooth mix,
       bypass on `view`; build. Panel by the `vsynth-bpatcher` widget rules.
-- [ ] T007 Menu entry (Patterns), README Patches row, Demos stub `demo_rivalry`, launcher,
+      _Built offline (Claude, 2026-12-17; not loaded in Max): `src/f_rivalry/definition.py` -> `package/patchers/f_rivalry.maxpat`. Chain hold, seed, s0 to s3, view, plus `htag` (a pass stage) that holds the seed's tag texture for the next frame; the stages are banged in order by `r draw` -> `t b b b b b b b` (clock, seed, s0 to s3, view). Clock: at each draw `last` is read, then `cur` (from vs_newTime at Rate / 1048576), `n_steps` = (cur - last) mod 1048576 capped at 4, `tick_base` = last, then last = cur (more than four owed are dropped, not carried); the view's gratings phase is cur / 1024 (a whole 1024 cycles per wrap; so Rate 0 also holds the gratings). `stage_k` 0 to 3 and `grat_freq` 12 are pinned by messages at load; `reset_num` starts at 1, an `i 2` counter as in f_ca (button, message, or a `cells` change). Dials (rule 1, the character): Rivalry, Adapt, Coupling, Noise, Balance, Rate (six, two rows; Balance is bipolar and reached for live, so a dial rather than a numbox); numboxes (secondary, set once): Soft, Cells (16 to 512); reset button top right; glyphs hard_lines, fade_tail, agreement, grain_count, a_to_b, speed_arrow (existing ones, none new). Panel 190 x 214. Dial defaults 0.3333 for Rivalry and Coupling to match the codebox Params. Bypass: `bypass_gate` on the view, black on both outlets, state keeps running._
+      _Cost, inferred not measured: all four step stages are banged every frame (a stage with k >= n_steps still renders, as a pass-through copy, because the state chain runs through them), so the module pays the four-step bound of T005 (1.82 ms at 256 cells, hold copies and the extra `htag` copy not counted) whatever Rate is. The default Rate only decides how many of them do work. If the whole-chain bench shows this too dear, the fix is a routing change (bypass the idle stages), not a codebox change._
+- [x] T007 Menu entry (Patterns), README Patches row, Demos stub `demo_rivalry`, launcher,
       `BYPASS_EXPECT`; contract and drift tests.
+      _Done offline (Claude, 2026-12-17): menu entry after Quasi (`src/f_modules/menu.py`, `generate_menu.py` run), README row (94 chars) and `demo_rivalry` stub, `generate_launch.py` run (85 modules), `BYPASS_EXPECT` `f_rivalry` outlets 1 and 2 black and `INPUT_SIZE` 640 in `tests/contracts/bench_modules.py` (bench not run). Tests one file at a time: `test_module_contracts` 9/9 after adding a `KNOWN_ISSUES` entry for Rate (the dial's cord ends at the cold `cur` store; the stages are reached from the draw bang) and fixing the two dial defaults, `test_bench_expect` 10/10, `test_drift` 16/16, `test_layout` 12/12, `test_launch` 10/10, `test_generate_menu` 15/15 (logs `tests/logs/20261217-2233*` and `-2234*`). Preflight: 5 ok, 3 RED (doc, helpfile, provenance, expected until T010, T011), 1 exempt (the Rate known issue), 2 owed (carryover, livelook)._
 
 **Checkpoint**: loads bare, flips and spreads; Matt sweeps the Rivalry dial.
 

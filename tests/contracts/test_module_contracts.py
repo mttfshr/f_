@@ -93,6 +93,12 @@ KNOWN_ISSUES[("f_vf_stamp", "unrouted", "stamp")] = (
     "(FR-007, FR-008, src/f_vf_stamp/definition.py). The pix is one hop past reach()'s max_depth of 6 and is found at 7. "
     "The gate's logic is tested in tests/build/test_build_gate_button.py, the path by bench_vf_stamp_module.py")
 
+KNOWN_ISSUES[("f_rivalry", "unrouted", "rate")] = (
+    "the rate sets vs_newTime's speed; the step count it makes is stored cold in an [i] and read at each draw "
+    "(the draw order needs the clock to fire before the stages), so the cord from the dial stops at that store and the "
+    "pix is reached only through the draw bang (src/f_rivalry/definition.py, clock). The count reaches n_steps and "
+    "tick_base on the stages; a bench of the whole module varies Rate")
+
 for _n in ("freeze", "reset"):
     KNOWN_ISSUES[("f_timemap", "unrouted", _n)] = (
         "drives the frame store script (v8 f_timemap_ring.js), not a pix (src/f_timemap/definition.py); "

@@ -59,6 +59,7 @@ CATEGORIES = [
         ("Pendulum Field", "pendulum_field", N),
         ("Particles", "particles", V),
         ("Quasi", "quasi", V),
+        ("Rivalry", "rivalry", N),
         ("Substitution", "substitution", N),
         ("Rule Row", "rulerow", N),
         ("Sandpile", "sandpile", N),
