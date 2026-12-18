@@ -42,20 +42,23 @@ dA = (-A + f( I_A - rivalry*B - adapt*hA + coupling*(N_A - A) + balance + noise 
 dhA = (-hA + A) * rate_step / tau_h        (and B likewise)
 ```
 
-`tau_h` is several times slower than activity. Constants are chosen in the mirror by the three
-behaviors in story 2, not copied from a source.
+`tau_h` is 20 times slower than activity. Constants were chosen in the mirror (tasks T002) by the three
+behaviors in story 2, not copied from a source: step 0.1, sigmoid slope 8 at 0.5, input drive
+`1 + 0.25 * (luma - 1)` (a full linear luma stopped all alternation at 0.7 against 1.0, so Q8's linear
+scaling carries a sensitivity of 0.25). Dial scales: rivalry x 6, adapt x 2, coupling x 0.9, noise x 1
+plus a floor of 0.02, balance x 0.1.
 
 ## Controls
 
 | Control | Range | Default | Note |
 |---|---|---|---|
-| `rivalry` | 0-1 | middle (set at the mirror) | inhibition; the regime dial |
-| `adapt` | 0-1 | | tiring strength |
-| `coupling` | 0-1 | | neighbor spread |
-| `noise` | 0-1 | small, never 0 | |
-| `rate` | 0-60 | | steps per second, 0 holds |
+| `rivalry` | 0-1 | 0.33 | inhibition; the regime dial |
+| `adapt` | 0-1 | 0.5 | tiring strength |
+| `coupling` | 0-1 | 0.33 | neighbor spread |
+| `noise` | 0-1 | 0.2, floor 0.02 under it | |
+| `rate` | 0-60 | 60 | steps per second, 0 holds |
 | `balance` | -1 to 1 | 0 | bias to A or B |
-| `soft` | 0-1 | | patch edge softness (Q3) |
+| `soft` | 0-1 | 0.3 | patch edge softness (Q3) |
 | `cells` | 16-512 | 256 | change restarts |
 | `reset` | button, message | | |
 

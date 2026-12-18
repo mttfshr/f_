@@ -5,13 +5,15 @@ with `tests/bench/bench.maxpat`. Nothing built yet.
 
 ## Phase 0: numbers and codeboxes (blocking)
 
-- [ ] T001 NumPy mirror and `tests/modules/rivalry/test_rivalry.py`: the hash (reuse `f_ca`'s checks),
+- [x] T001 NumPy mirror and `tests/modules/rivalry/test_rivalry.py`: the hash (reuse `f_ca`'s checks),
       the update of the plan, and the three behaviors of story 2 by flip rate at Rivalry 0, middle and
       top; coupling 0 gives speckle, high coupling gives patches with travelling edges; stronger input
       wins more often (Q8); symmetric start with noise floor does not freeze.
-- [ ] T002 Choose constants and the default Rivalry, Adapt, Coupling, Rate in the mirror; record the
+      _Claude, offline, 2026-12-17: `tests/modules/rivalry/rivalry_mirror.py`, `test_rivalry.py` 9/9 (`tests/logs/20261217-215407-offline.log`). Reuses `f_ca`'s hash (its histogram checks are in `test_ca.py`). Inferred behavior, not seen in Max._
+- [x] T002 Choose constants and the default Rivalry, Adapt, Coupling, Rate in the mirror; record the
       numbers here and in the plan. Stability: step size against the Rate cap (checkerboard
       oscillation).
+      _Claude, offline, 2026-12-17, 48 x 48 cells, 2500 steps, 800 burn-in. Constants in `rivalry_mirror.py`: step 0.1, adaptation 20 times slower, sigmoid slope 8 at 0.5, rivalry dial x 6, adapt x 2, coupling x 0.9, noise x 1 plus a 0.02 floor, balance x 0.1, input sensitivity 0.25. Defaults: rivalry 1/3, adapt 0.5, coupling 1/3, noise 0.2, balance 0. Decisive flips per cell per 1000 steps (|A - B| past 0.15): rivalry 0 and 0.08 none (a steady blend), 0.33 4.6, 0.5 2.4, 0.83 none (stuck). At 60 steps per second, 4.6 is about one flip per cell every 3.6 s. Coupling 0 is speckle (neighbor autocorrelation 0.0); 0.67 gives patches (0.87) whose flips cluster (+0.27 over chance). Balance +-0.5 gives A a lead of 0.88 or 0.12; the dial is sensitive past that. Adaptation 0 never alternates. Stable at all dials at maximum, no checkerboard._
 - [ ] T003 `src/f_rivalry/codebox_step.gen`, `codebox_view.gen`; decide where the clock and reset
       counters live (plan, State).
 - [ ] T004 `bench_rivalry.py`, registered in `benchdeps.py`: compiles, matches the mirror from the same
