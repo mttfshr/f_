@@ -6,7 +6,9 @@
 // the grid; an unpatched inlet reads black), the third this stage's own last output.
 // Output: R = luma now, G = the kick, B = 1 (last frame's luma is valid), A = 1.
 // stim_mode 0 Difference: kick = gain x |luma now - luma before| when that is above floor, and 0 on the first frame
-// (B of the feedback is 0 until the stage has run once); stim_mode 1 Level: kick = gain x luma when above floor.
+// (B of the feedback is 0 until the stage has run once); stim_mode 1 Level: kick = gain x luma when above floor;
+// stim_mode 2 Trigger: kick = gain x luma only on the frame luma first rises above floor (last frame's was at or below
+// it), and 0 on the first frame, so a steady bright area fires once, not every frame.
 Param stim_mode(0);
 Param gain(3);
 Param floor_amt(0.02);
@@ -14,7 +16,7 @@ Param floor_amt(0.02);
 lum = 0.2126 * sample(in2, norm).x + 0.7152 * sample(in2, norm).y + 0.0722 * sample(in2, norm).z;
 before = nearest(in3, norm).x;
 valid = nearest(in3, norm).z;
-change = switch(stim_mode >= 0.5, lum, abs(lum - before) * valid);
+change = switch(stim_mode >= 1.5, switch(before <= floor_amt, lum * valid, 0), switch(stim_mode >= 0.5, lum, abs(lum - before) * valid));
 change = switch(abs(change) < 1e30, change, 0);
 kick = switch(change > floor_amt, change * gain, 0);
 out1 = vec(lum, kick, 1, 1);

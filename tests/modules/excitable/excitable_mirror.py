@@ -56,7 +56,11 @@ def step(s, rate=1.0, eps=EPS, a=A):
 def stim(prev, cur, mode=0, gain=3.0, floor=0.02):
     """The kick per cell: mode 0 Difference (|luma now - luma before|), mode 1 Level (luma). Below floor: none.
     prev None (the first frame) gives no kick in Difference mode."""
-    if mode == 1:
+    if mode >= 2:       # Trigger: luma that has just risen above floor (the previous frame's was at or below it)
+        if prev is None:
+            return np.zeros_like(cur, F)
+        s = np.where(prev.astype(F) <= F(floor), cur.astype(F), F(0))
+    elif mode == 1:
         s = cur.astype(F)
     elif prev is None:
         return np.zeros_like(cur, F)
@@ -155,7 +159,9 @@ def stim_stage(prev_out, cur_luma, mode=0, gain=3.0, floor=0.02):
     rows, cols = cur_luma.shape
     po = np.zeros((rows, cols, 4), F) if prev_out is None else prev_out
     cur = cur_luma.astype(F)
-    if mode >= 0.5:
+    if mode >= 1.5:
+        change = np.where(po[..., 0] <= F(floor), cur, F(0)) * po[..., 2]
+    elif mode >= 0.5:
         change = cur
     else:
         change = np.abs(cur - po[..., 0]) * po[..., 2]

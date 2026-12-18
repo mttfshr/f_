@@ -93,7 +93,7 @@ def test_stim():
     pic0 = rng.random((h, w)).astype(F) * F(0.5)
     pic1 = rng.random((h, w)).astype(F)
     prev = None
-    for label, kw in (("first frame (no kick)", dict()), ("second frame", dict()), ("Level", dict(stim_mode=1)),
+    for label, kw in (("first frame (no kick)", dict()), ("second frame", dict()), ("Level", dict(stim_mode=1)), ("Trigger", dict(stim_mode=2, floor_amt=0.3)),
                       ("gain 1, floor 0.3", dict(gain=1.0, floor_amt=0.3))):
         feedback = np.zeros((h, w, 4), F) if prev is None else prev
         cur = pic0 if prev is None else pic1

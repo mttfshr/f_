@@ -288,7 +288,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_stim.gen -- f_excitable: the stimulus stage, grid_w x grid_h, float32. Reads this frame's stimulus picture,\n// compares its luma with last frame's (its own output, fed back), and writes the kick for the pass stage.\n// Mirror: tests/modules/excitable/excitable_mirror.stim_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the stimulus texture (any size, read bilinear at\n// the grid; an unpatched inlet reads black), the third this stage's own last output.\n// Output: R = luma now, G = the kick, B = 1 (last frame's luma is valid), A = 1.\n// stim_mode 0 Difference: kick = gain x |luma now - luma before| when that is above floor, and 0 on the first frame\n// (B of the feedback is 0 until the stage has run once); stim_mode 1 Level: kick = gain x luma when above floor.\nParam stim_mode(0);\nParam gain(3);\nParam floor_amt(0.02);\n\nlum = 0.2126 * sample(in2, norm).x + 0.7152 * sample(in2, norm).y + 0.0722 * sample(in2, norm).z;\nbefore = nearest(in3, norm).x;\nvalid = nearest(in3, norm).z;\nchange = switch(stim_mode >= 0.5, lum, abs(lum - before) * valid);\nchange = switch(abs(change) < 1e30, change, 0);\nkick = switch(change > floor_amt, change * gain, 0);\nout1 = vec(lum, kick, 1, 1);\n",
+									"code": "// codebox_stim.gen -- f_excitable: the stimulus stage, grid_w x grid_h, float32. Reads this frame's stimulus picture,\n// compares its luma with last frame's (its own output, fed back), and writes the kick for the pass stage.\n// Mirror: tests/modules/excitable/excitable_mirror.stim_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the stimulus texture (any size, read bilinear at\n// the grid; an unpatched inlet reads black), the third this stage's own last output.\n// Output: R = luma now, G = the kick, B = 1 (last frame's luma is valid), A = 1.\n// stim_mode 0 Difference: kick = gain x |luma now - luma before| when that is above floor, and 0 on the first frame\n// (B of the feedback is 0 until the stage has run once); stim_mode 1 Level: kick = gain x luma when above floor;\n// stim_mode 2 Trigger: kick = gain x luma only on the frame luma first rises above floor (last frame's was at or below\n// it), and 0 on the first frame, so a steady bright area fires once, not every frame.\nParam stim_mode(0);\nParam gain(3);\nParam floor_amt(0.02);\n\nlum = 0.2126 * sample(in2, norm).x + 0.7152 * sample(in2, norm).y + 0.0722 * sample(in2, norm).z;\nbefore = nearest(in3, norm).x;\nvalid = nearest(in3, norm).z;\nchange = switch(stim_mode >= 1.5, switch(before <= floor_amt, lum * valid, 0), switch(stim_mode >= 0.5, lum, abs(lum - before) * valid));\nchange = switch(abs(change) < 1e30, change, 0);\nkick = switch(change > floor_amt, change * gain, 0);\nout1 = vec(lum, kick, 1, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2894,7 +2894,7 @@
 					"id": "obj-41",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Difference: what changes from frame to frame kicks it. Level: the picture's brightness kicks it",
+					"hint": "Difference: what changes from frame to frame kicks it. Level: brightness above Floor kicks it every frame. Trigger: brightness kicks it once, when it first rises above Floor",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
@@ -2921,7 +2921,8 @@
 						"valueof": {
 							"parameter_enum": [
 								"Difference",
-								"Level"
+								"Level",
+								"Trigger"
 							],
 							"parameter_initial": [
 								0.0
@@ -2929,7 +2930,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "mode",
-							"parameter_mmax": 1.0,
+							"parameter_mmax": 2.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "mode",
