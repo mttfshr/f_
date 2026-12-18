@@ -6,9 +6,8 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 1. **Notebook mirrors** (`.specify/web_notebook/tasks.md`): every image module has one; all `seen` (T023 to T030). Chains and browser routes are undecided (`ideas/notebook_chains.md`, `P-web-shim`).
 2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
-3. **`f_pendulum_field`** (promoted to `.specify/stable/f_pendulum_field/` 2026-12-15 on Matt's go, `test_gates.py` 5/5; Matt's pick 2026-12-15): stories 1 to 3 and damp, kick, push built, benched and looked at by Matt; reference doc and helpfile written 2026-12-16. Helpfile look passed (Matt, 2026-12-16). Cost: Matt read 59-60 fps live (2026-12-16, 1920 x 1080; settings not stated). Phases 5 and 6 (angles picture inlet, state outlet) built, benched and looked at by Matt 2026-12-16.
-4. **`f_pendulum_lfo`** (promoted to `.specify/stable/f_pendulum_lfo/` 2026-12-15 on Matt's go, `test_gates.py` 5/5, `tests/logs/20261215-235729-offline.log`; Matt's pick): v1 built, benched 5/5 (`tests/logs/20261215-235254-bench.log`) and looked at by Matt. Outlets: color texture, gray texture, list. Phase 5 (twin outlets inside the module) is undecided and waits on Matt (`tasks.md` there).
-5. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
+3. **Pattern generators** (gates `P-pattern-gen`; history and per-module records in each `tasks.md`): `f_substitution`, `f_rulerow`, `f_ca`, `f_sandpile`, `f_rivalry` built, benched, looked at by Matt and closed 2026-12-16/17; `f_pendulum_field` and `f_pendulum_lfo` promoted to `.specify/stable/` 2026-12-15. Next candidates from the 2026-12-17 survey: excitable media (spike first: `f_gs` cost, distinctness from `f_wc`), then Developer (may fold into `f_gs`). Not chosen.
+4. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
 ## Goals, next 6 months (Matt, 2026-12-11)
 
