@@ -45,16 +45,19 @@ patcher = {
     "pix_type":    "float32",
 
     "presentation_width":  190,
-    "presentation_height": 250,
+    "presentation_height": 292,
 
     "outlets": [{"comment": "waves (u)"}, {"comment": "recovery (v)"}],
     "outlet_source": {1: ["encv", 0]},
 
     "params": [
-        _to_steps("excitability", type="float", min=0.45, max=0.7, default=0.5, label="Excite", pix_attr="a_exc",
-                  hint="How easily it fires. Low is at the edge of oscillating; high lets spirals die out"),
+        _to_steps("excitability", type="float", min=0.0, max=1.0, default=0.8, label="Excite", pix_attr="excite_amt",
+                  hint="How easily a kick starts a wave. High sits near the edge of oscillating; low lets spirals die out"),
         _to_steps("recovery", type="float", min=0.01, max=0.1, default=0.08, label="Recover", pix_attr="eps_rec",
                   hint="How fast it recovers after a wave. Low gives long tails and slow spirals"),
+        {"name": "curl", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Curl",
+         "pix_target": ["pass", *STEPS], "pix_shared_attrui": True, "pix_attr": "curl_amt",
+         "hint": "How tight the spirals curl: 0 wide and loose, 1 close together. Scales the diffusion, so it holds, not only at the start"},
         _to_steps("rate", type="float", min=0.0, max=1.0, default=1.0, label="Rate", pix_attr="step_rate",
                   hint="Speed: 0 holds the picture; 1 is the fastest stable step"),
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 3.0, "label": "Gain",
@@ -80,11 +83,6 @@ patcher = {
         {"name": "cores", "type": "float", "widget": "numbox", "min": 1.0, "max": 6.0, "default": 1.0, "label": "Cores",
          "pix_target": "pass", "pix_attr": "seed_cores",
          "hint": "How many cores across the frame (neighbors turn opposite ways). Takes effect at the next reset"},
-        {"name": "curl", "type": "float", "widget": "numbox", "min": 0.0, "max": 1.0, "default": 0.67, "label": "Curl",
-         "pix_target": "pass", "pix_attr": "seed_curl",
-         "hint": "How tight the starting arms are: 0 wide, 1 close together. The medium relaxes toward its own spacing (set by Recover and Excite). Next reset"},
-        {"name": "arms", "type": "float", "widget": "numbox", "min": 1.0, "max": 4.0, "default": 1.0, "label": "Arms",
-         "pix_target": "pass", "pix_attr": "seed_arms", "hint": "Arms on each spiral core (rounded). Next reset"},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -165,7 +163,7 @@ def _line(src, so, dst, di):
 
 
 _PASS = _PIX["pass"]
-_RESET_OUTLET = 14      # route: excitability recovery rate gain floor noise mode life look hue pattern cores curl arms reset
+_RESET_OUTLET = 13      # route: excitability recovery curl rate gain floor noise mode life look hue pattern cores reset
 
 # draw: [t b b b b b] fires right to left: the frame counter, stim, pass, enc, encv
 #   [r draw] -> counter [i] -> [+ 1] -> [i] ; [i] -> frame_n ; [i] -> [sel 2] -> `param reseed 0` (reseed stays 1 for three draws)
@@ -214,22 +212,28 @@ def _at(x, y, w, h):
     return {"presentation_rect": [float(x), float(y), float(w), float(h)]}
 
 
-# three dials (excite, recover, rate), a row of numboxes (gain, floor, noise), two menus (stimulus, life), a menu and a numbox (look, hue)
+# dials: excite, recover, curl (row 1), rate (row 2) beside the numboxes gain, floor, noise; menus and numboxes below
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
     "excitability.label": _at(3, 24, 46, 18), "excitability.ctl": _at(12, 42, 27, 43),
     "recovery.label": _at(49, 24, 46, 18), "recovery.ctl": _at(58, 42, 27, 43),
-    "rate.label": _at(95, 24, 46, 18), "rate.ctl": _at(104, 42, 27, 43),
-    "gain.label": _at(3, 100, 46, 18), "gain.ctl": _at(6, 118, 40, 15),
-    "floor.label": _at(49, 100, 46, 18), "floor.ctl": _at(52, 118, 40, 15),
-    "noise.label": _at(95, 100, 46, 18), "noise.ctl": _at(98, 118, 40, 15),
-    "mode.label": _at(3, 140, 60, 18), "mode.ctl": _at(3, 158, 80, 15),
-    "life.label": _at(95, 140, 46, 18), "life.ctl": _at(95, 158, 80, 15),
-    "look.label": _at(3, 178, 60, 18), "look.ctl": _at(3, 196, 80, 15),
-    "hue.label": _at(95, 178, 46, 18), "hue.ctl": _at(98, 196, 40, 15),
-    "pattern.label": _at(3, 216, 60, 18), "pattern.ctl": _at(3, 232, 60, 15),
-    "cores.label": _at(70, 216, 34, 18), "cores.ctl": _at(70, 232, 32, 15),
-    "curl.label": _at(110, 216, 34, 18), "curl.ctl": _at(110, 232, 32, 15),
-    "arms.label": _at(150, 216, 34, 18), "arms.ctl": _at(150, 232, 32, 15),
+    "curl.label": _at(95, 24, 46, 18), "curl.ctl": _at(104, 42, 27, 43),
+    "rate.label": _at(3, 100, 46, 18), "rate.ctl": _at(12, 118, 27, 43),
+    "gain.label": _at(49, 100, 46, 18), "gain.ctl": _at(52, 118, 40, 15),
+    "floor.label": _at(95, 100, 46, 18), "floor.ctl": _at(98, 118, 40, 15),
+    "noise.label": _at(141, 100, 46, 18), "noise.ctl": _at(144, 118, 40, 15),
+    "mode.label": _at(3, 178, 60, 18), "mode.ctl": _at(3, 196, 80, 15),
+    "life.label": _at(95, 178, 46, 18), "life.ctl": _at(95, 196, 80, 15),
+    "look.label": _at(3, 214, 60, 18), "look.ctl": _at(3, 232, 80, 15),
+    "hue.label": _at(95, 214, 46, 18), "hue.ctl": _at(98, 232, 40, 15),
+    "pattern.label": _at(3, 250, 60, 18), "pattern.ctl": _at(3, 268, 80, 15),
+    "cores.label": _at(95, 250, 46, 18), "cores.ctl": _at(98, 268, 40, 15),
 }
 # END overrides
+
+# Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): one under each dial; numboxes and menus have names that say it
+patcher["glyph_strips"] = [
+    {"y": 85.0, "glyphs": [("excitability", "trigger_level", 11.5), ("recovery", "fade_tail", 57.5),
+                           ("curl", "tight_spiral", 103.5)]},
+    {"y": 161.0, "glyphs": [("rate", "speed_arrow", 11.5)]},
+]

@@ -41,11 +41,19 @@ def lap(f):
     return (np.roll(f, 1, 0) + np.roll(f, -1, 0) + np.roll(f, 1, 1) + np.roll(f, -1, 1)) - F(4) * f
 
 
-def step(s, rate=1.0, eps=EPS, a=A):
-    """One substep. dt = rate x DTMAX."""
+def diffusion(curl=0.5):
+    """The diffusion scale of the curl control (0 loose .. 1 tight): 3 ** (1 - 2 curl), 1 at curl 0.5. Spiral spacing
+    goes as its square root (measured 2026-12-18: about 80 texels at curl 0, 46 at 0.5, 23 at 1)."""
+    return F(3) ** (F(1) - F(2) * F(curl))
+
+
+def step(s, rate=1.0, eps=EPS, a=A, curl=0.5):
+    """One substep. dt = rate x DTMAX / max(D, 1), D = diffusion(curl): D scales the diffusion term (structures grow with
+    its square root), and dt shrinks with it so D x dt stays inside the diffusion limit."""
+    diff = diffusion(curl)
     u, v = s[..., 0], s[..., 1]
-    dt = F(rate * DTMAX)
-    du = u - u * u * u / F(3) - v + lap(u) / F(H * H)
+    dt = F(rate * DTMAX) / max(F(diff), F(1))
+    du = u - u * u * u / F(3) - v + F(diff) * lap(u) / F(H * H)
     dv = F(eps) * (u + F(a) - F(B) * v)
     out = np.empty_like(s)
     out[..., 0] = np.clip(u + dt * du, U_LO, UE)
@@ -86,15 +94,14 @@ PULSE_V = (-0.62, 0.012, 0.48, 0.815, 0.951, 0.608, 0.165, -0.141, -0.361, -0.52
 PULSE_FRAC = 0.7        # the wave takes this share of a wavelength; the rest of it is rest
 
 
-def seed_spiral(rows, cols, pattern=0, cores=1, curl=0.67, arms=1):
+def seed_spiral(rows, cols, pattern=0, cores=1, curl=0.5):
     """codebox_pass.gen's seed, over the whole frame. Phase q = angular - radial / lam; the state is the wave path at
-    q's fractional part / PULSE_FRAC, or rest where that passes 1. pattern 0 spirals (angular = sign * arms * angle /
-    2pi, radial = distance from the core), 1 rings (angular 0), 2 plane waves (radial = x from the tile center).
-    cores tiles the frame, alternating the turn direction; curl 0..1 sets the arm spacing lam = 120 - 96 * curl texels."""
+    q's fractional part / PULSE_FRAC, or rest where that passes 1. pattern 0 spirals (angular = sign * angle / 2pi, radial = distance from the core), 1 rings (angular 0), 2 plane waves (radial = x from the tile center).
+    cores tiles the frame, alternating the turn direction; curl 0..1 sets the arm spacing lam = 48 * 3 ** (0.5 - curl) texels, the spacing the medium settles into at that curl."""
     F_ = F
     ncx = max(int(np.floor(F_(cores) + F_(0.5))), 1)
     ncy = max(int(np.floor(F_(ncx) * F_(rows) / F_(cols) + F_(0.5))), 1)
-    lam = F_(120) - F_(96) * F_(curl)
+    lam = F_(48) * F_(3) ** (F_(0.5) - F_(curl))
     ys, xs = np.mgrid[0:rows, 0:cols]
     x, y = xs.astype(F_) + F_(0.5), ys.astype(F_) + F_(0.5)
     tx = np.minimum(np.floor(x / F_(cols) * F_(ncx)), ncx - 1)
@@ -104,7 +111,7 @@ def seed_spiral(rows, cols, pattern=0, cores=1, curl=0.67, arms=1):
     dx, dy = x - cx, y - cy
     r = np.sqrt(dx * dx + dy * dy)
     th = np.arctan2(dy, dx + F_(1e-7))
-    angular = sgn * F_(arms) * th / F_(2 * np.pi) if pattern < 0.5 else F_(0) * th
+    angular = sgn * th / F_(2 * np.pi) if pattern < 0.5 else F_(0) * th
     radial = dx if pattern > 1.5 else r
     q = angular - radial / lam
     ph = q - np.floor(q)
@@ -131,7 +138,7 @@ def frame(s, prev, cur, p, n):
         s = s.copy()
         s[..., 0] = np.where(m, F(UE), s[..., 0])
     for _ in range(SUBSTEPS):
-        s = step(s, p.get("rate", 1.0), p.get("eps", EPS), p.get("a", A))
+        s = step(s, p.get("rate", 1.0), p.get("eps", EPS), p.get("a", A), p.get("curl", 0.5))
     return s
 
 

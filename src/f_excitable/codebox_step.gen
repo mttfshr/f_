@@ -1,22 +1,28 @@
 // codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module
 // chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().
+// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of
+// oscillating, 0.7 lets spirals die out).
 // du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)
 //
 // Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.
-// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit
-// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].
+// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;
+// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the
+// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].
 Param step_rate(1);
 Param eps_rec(0.08);
-Param a_exc(0.5);
+Param excite_amt(0.8);
+Param curl_amt(0.5);
 Param grid_w(640);
 Param grid_h(360);
 
 px = 1.0 / grid_w;
 py = 1.0 / grid_h;
-step_dt = clamp(step_rate, 0, 1) * 0.2;
+a_exc = 0.7 - 0.25 * excite_amt;
+diff_scale = pow(3, 1 - 2 * curl_amt);
+step_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);
 u = nearest(in1, norm).x;
 v = nearest(in1, norm).y;
 ring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;
-du = u - u * u * u / 3 - v + (ring_u - u * 4);
+du = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);
 dv = eps_rec * (u + a_exc - 0.8 * v);
 out1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);

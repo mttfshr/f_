@@ -93,9 +93,8 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 15,
+					"numoutlets": 14,
 					"outlettype": [
-						"",
 						"",
 						"",
 						"",
@@ -114,15 +113,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1087.0,
+						1015.0,
 						22.0
 					],
-					"text": "route excitability recovery rate gain floor noise mode life look hue pattern cores curl arms reset"
+					"text": "route excitability recovery curl rate gain floor noise mode life look hue pattern cores reset"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-64",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -208,7 +207,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-65",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -387,7 +386,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-66",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -473,7 +472,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-67",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -554,7 +553,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pass.gen -- f_excitable: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last\n// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: excitable_mirror.pass_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the\n// stimulus stage's output (G = the kick).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at\n// UE) and then, where a Noise kick lands, u = UE.\n// life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1\n// when the stimulus inlet is patched (set by vs_inState).\n// Seed (Seeded): the wave's own path through (u, v), 13 points from a 0D run of the model, laid out over the whole\n// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * arms * angle / 2pi, radial = the\n// distance from the core), 1 rings, 2 plane waves. cores tiles the frame with that many cores across, the turn\n// direction alternating; curl 0..1 sets lam = 120 - 96 * curl texels. Reactive and Noise seed rest everywhere.\n// Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame\n// count, reset_num the reset count; both are in the hash, so a reset gives a new run.\n// Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.\nex_pu(i) {\n    r = -1.075;\n    if (i < 0.5) { r = 1.904; } else if (i < 1.5) { r = 1.767; } else if (i < 2.5) { r = 1.496; }\n    else if (i < 3.5) { r = 1.11; } else if (i < 4.5) { r = 0.154; } else if (i < 5.5) { r = -1.998; }\n    else if (i < 6.5) { r = -1.831; } else if (i < 7.5) { r = -1.684; } else if (i < 8.5) { r = -1.545; }\n    else if (i < 9.5) { r = -1.406; } else if (i < 10.5) { r = -1.286; } else if (i < 11.5) { r = -1.176; }\n    return r;\n}\n\nex_pv(i) {\n    r = -0.689;\n    if (i < 0.5) { r = -0.62; } else if (i < 1.5) { r = 0.012; } else if (i < 2.5) { r = 0.48; }\n    else if (i < 3.5) { r = 0.815; } else if (i < 4.5) { r = 0.951; } else if (i < 5.5) { r = 0.608; }\n    else if (i < 6.5) { r = 0.165; } else if (i < 7.5) { r = -0.141; } else if (i < 8.5) { r = -0.361; }\n    else if (i < 9.5) { r = -0.521; } else if (i < 10.5) { r = -0.616; } else if (i < 11.5) { r = -0.668; }\n    return r;\n}\n\nex_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\nex_cube(h) {\n    return ex_mod(ex_mod(h * h, 4091) * h, 4091);\n}\n\nex_chain(p, q, t, salt, num) {\n    h = ex_cube(ex_mod(p + salt, 4091));\n    h = ex_cube(ex_mod(h + q + 1709, 4091));\n    h = ex_cube(ex_mod(h + ex_mod(t, 4091) + num, 4091));\n    h = ex_cube(ex_mod(h + floor(t / 4091) + 2939, 4091));\n    return ex_cube(ex_mod(h + p * 7 + q * 13, 4091));\n}\n\nex_rand(x, y, t, num, stream) {\n    salt = ex_mod(stream * 1367 + 577, 4091);\n    num_mod = ex_mod(ex_mod(num, 4091) * 911, 4091);\n    h1 = ex_chain(x, y, t, salt, num_mod);\n    h2 = ex_chain(y, x, t, ex_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the phase of the seed at texel (ix, iy): 0 = the wave's front, 0.7 / 0.7 = 1 its end, above 1 rest\nex_seed_t(ix, iy, gw, gh, pattern, cores, curl, arms) {\n    x = ix + 0.5;\n    y = iy + 0.5;\n    ncx = max(floor(cores + 0.5), 1);\n    ncy = max(floor(ncx * gh / gw + 0.5), 1);\n    tx = min(floor(x / gw * ncx), ncx - 1);\n    ty = min(floor(y / gh * ncy), ncy - 1);\n    dx = x - (tx + 0.5) * gw / ncx;\n    dy = y - (ty + 0.5) * gh / ncy;\n    sgn = switch(ex_mod(tx + ty, 2) < 0.5, 1, -1);\n    r = sqrt(dx * dx + dy * dy);\n    th = atan2(dy, dx + 0.0000001);\n    angular = switch(pattern < 0.5, sgn * arms * th / twopi, 0);\n    radial = switch(pattern > 1.5, dx, r);\n    q = angular - radial / (120 - 96 * curl);\n    return (q - floor(q)) / 0.7;\n}\n\nParam reseed(0);\nParam life(0);\nParam src_stim(0);\nParam noise_rate(0.002);\nParam frame_n(0);\nParam reset_num(1);\nParam grid_w(640);\nParam grid_h(360);\nParam seed_pattern(0);\nParam seed_cores(1);\nParam seed_curl(0.67);\nParam seed_arms(1);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\n\nspiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));\ntt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores, seed_curl, seed_arms);\nt12 = clamp(tt, 0, 1) * 12;\ni0 = min(floor(t12), 11);\nfr = t12 - i0;\nin_pulse = spiral && (tt <= 1);\nsu = switch(in_pulse, mix(ex_pu(i0), ex_pu(i0 + 1), fr), -1.0324802);\nsv = switch(in_pulse, mix(ex_pv(i0), ex_pv(i0 + 1), fr), -0.6656003);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nheal = (reseed >= 0.5) || dead;\n\nkick = nearest(in3, norm).y;\nku = min(fu + kick, 1.8);\nnoisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < switch(life >= 2.5, noise_rate, 0);\nku = switch(noisy, 1.8, ku);\nout1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);\n",
+									"code": "// codebox_pass.gen -- f_excitable: the seed and kick stage in front of the substeps, grid_w x grid_h, float32. Holds last\n// frame's state, reseeds it, adds the stimulus kick and the Noise kicks. Mirror: excitable_mirror.pass_stage().\n//\n// Inputs: the first inlet is the `r draw` bang (unused), the second the feedback state (R = u, G = v), the third the\n// stimulus stage's output (G = the kick).\n// Priority: reseed = 1, or a texel that is exactly (0, 0) -> the seed; else the state with the kick added (u capped at\n// UE) and then, where a Noise kick lands, u = UE.\n// life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1\n// when the stimulus inlet is patched (set by vs_inState).\n// Seed (Seeded): the wave's own path through (u, v), 13 points from a 0D run of the model, laid out over the whole\n// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * angle / 2pi, radial = the\n// distance from the core), 1 rings, 2 plane waves. cores tiles the frame with that many cores across, the turn\n// direction alternating; curl_amt (the step's curl) sets lam = 48 * 3^(0.5 - curl_amt) texels, the spacing the medium\n// settles into at that curl. Reactive and Noise seed rest everywhere.\n// Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame\n// count, reset_num the reset count; both are in the hash, so a reset gives a new run.\n// Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.\nex_pu(i) {\n    r = -1.075;\n    if (i < 0.5) { r = 1.904; } else if (i < 1.5) { r = 1.767; } else if (i < 2.5) { r = 1.496; }\n    else if (i < 3.5) { r = 1.11; } else if (i < 4.5) { r = 0.154; } else if (i < 5.5) { r = -1.998; }\n    else if (i < 6.5) { r = -1.831; } else if (i < 7.5) { r = -1.684; } else if (i < 8.5) { r = -1.545; }\n    else if (i < 9.5) { r = -1.406; } else if (i < 10.5) { r = -1.286; } else if (i < 11.5) { r = -1.176; }\n    return r;\n}\n\nex_pv(i) {\n    r = -0.689;\n    if (i < 0.5) { r = -0.62; } else if (i < 1.5) { r = 0.012; } else if (i < 2.5) { r = 0.48; }\n    else if (i < 3.5) { r = 0.815; } else if (i < 4.5) { r = 0.951; } else if (i < 5.5) { r = 0.608; }\n    else if (i < 6.5) { r = 0.165; } else if (i < 7.5) { r = -0.141; } else if (i < 8.5) { r = -0.361; }\n    else if (i < 9.5) { r = -0.521; } else if (i < 10.5) { r = -0.616; } else if (i < 11.5) { r = -0.668; }\n    return r;\n}\n\nex_mod(a, m) {\n    r = a - floor(a / m) * m;\n    r = switch(r >= m, r - m, r);\n    return switch(r < 0, r + m, r);\n}\n\nex_cube(h) {\n    return ex_mod(ex_mod(h * h, 4091) * h, 4091);\n}\n\nex_chain(p, q, t, salt, num) {\n    h = ex_cube(ex_mod(p + salt, 4091));\n    h = ex_cube(ex_mod(h + q + 1709, 4091));\n    h = ex_cube(ex_mod(h + ex_mod(t, 4091) + num, 4091));\n    h = ex_cube(ex_mod(h + floor(t / 4091) + 2939, 4091));\n    return ex_cube(ex_mod(h + p * 7 + q * 13, 4091));\n}\n\nex_rand(x, y, t, num, stream) {\n    salt = ex_mod(stream * 1367 + 577, 4091);\n    num_mod = ex_mod(ex_mod(num, 4091) * 911, 4091);\n    h1 = ex_chain(x, y, t, salt, num_mod);\n    h2 = ex_chain(y, x, t, ex_mod(salt + 2053, 4091), num_mod);\n    return (h1 * 4091 + h2) / 16736281;\n}\n\n// the phase of the seed at texel (ix, iy): 0 = the wave's front, 0.7 / 0.7 = 1 its end, above 1 rest\nex_seed_t(ix, iy, gw, gh, pattern, cores, curl) {\n    x = ix + 0.5;\n    y = iy + 0.5;\n    ncx = max(floor(cores + 0.5), 1);\n    ncy = max(floor(ncx * gh / gw + 0.5), 1);\n    tx = min(floor(x / gw * ncx), ncx - 1);\n    ty = min(floor(y / gh * ncy), ncy - 1);\n    dx = x - (tx + 0.5) * gw / ncx;\n    dy = y - (ty + 0.5) * gh / ncy;\n    sgn = switch(ex_mod(tx + ty, 2) < 0.5, 1, -1);\n    r = sqrt(dx * dx + dy * dy);\n    th = atan2(dy, dx + 0.0000001);\n    angular = switch(pattern < 0.5, sgn * th / twopi, 0);\n    radial = switch(pattern > 1.5, dx, r);\n    q = angular - radial / (48 * pow(3, 0.5 - curl));\n    return (q - floor(q)) / 0.7;\n}\n\nParam reseed(0);\nParam life(0);\nParam src_stim(0);\nParam noise_rate(0.002);\nParam frame_n(0);\nParam reset_num(1);\nParam grid_w(640);\nParam grid_h(360);\nParam seed_pattern(0);\nParam seed_cores(1);\nParam curl_amt(0.5);\n\nix = floor(norm.x * grid_w);\niy = floor(norm.y * grid_h);\n\nspiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));\ntt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores, curl_amt);\nt12 = clamp(tt, 0, 1) * 12;\ni0 = min(floor(t12), 11);\nfr = t12 - i0;\nin_pulse = spiral && (tt <= 1);\nsu = switch(in_pulse, mix(ex_pu(i0), ex_pu(i0 + 1), fr), -1.0324802);\nsv = switch(in_pulse, mix(ex_pv(i0), ex_pv(i0 + 1), fr), -0.6656003);\n\nfu = nearest(in2, norm).x;\nfv = nearest(in2, norm).y;\nfu = switch(abs(fu) < 1e30, fu, 0);\nfv = switch(abs(fv) < 1e30, fv, 0);\ndead = (fu == 0) && (fv == 0);\nheal = (reseed >= 0.5) || dead;\n\nkick = nearest(in3, norm).y;\nku = min(fu + kick, 1.8);\nnoisy = ex_rand(floor(ix / 4), floor(iy / 4), frame_n, reset_num, 7) < switch(life >= 2.5, noise_rate, 0);\nku = switch(noisy, 1.8, ku);\nout1 = vec(switch(heal, su, ku), switch(heal, sv, fv), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -652,7 +651,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-68",
+					"id": "obj-65",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -697,7 +696,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -771,7 +770,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-69",
+					"id": "obj-66",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -816,7 +815,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -890,7 +889,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-70",
+					"id": "obj-67",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -935,7 +934,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1009,7 +1008,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-71",
+					"id": "obj-68",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1054,7 +1053,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1128,7 +1127,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-72",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1173,7 +1172,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1247,7 +1246,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-73",
+					"id": "obj-70",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1292,7 +1291,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1366,7 +1365,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-74",
+					"id": "obj-71",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1411,7 +1410,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1485,7 +1484,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-75",
+					"id": "obj-72",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1530,7 +1529,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps). dt = clamp(step_rate, 0, 1) x 0.2 (0.8 of the diffusion limit\n// 0.25; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam a_exc(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\nstep_dt = clamp(step_rate, 0, 1) * 0.2;\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
+									"code": "// codebox_step.gen -- f_excitable: one forward Euler substep of FitzHugh-Nagumo, float32, grid_w x grid_h. The module\n// chains 8. Mirror: tests/modules/excitable/excitable_mirror.step().\n// excite_amt 0..1 is the Excite dial: a = 0.7 - 0.25 x excite_amt, so more is easier to fire (0.45 is the edge of\n// oscillating, 0.7 lets spirals die out).\n// du/dt = u - u^3/3 - v + lap(u) ;  dv/dt = eps (u + a - 0.8 v)      (h = 1; kinetics from model memory, see the spec)\n//\n// Inputs: the first inlet carries the state (R = u, G = v); the previous stage's output arriving there also renders this one.\n// 5-point Laplacian on u only, periodic (nearest wraps), times diff_scale = 3^(1 - 2 curl_amt) (curl 0 loose .. 1 tight;\n// 1 at 0.5): spiral spacing goes as its square root. dt = clamp(step_rate, 0, 1) x 0.2 / max(diff_scale, 1) (0.8 of the\n// diffusion limit 0.25 at diff_scale 1; a step of 0.24 was unstable in the spike, so the dial stops at 1). u is clamped to [-2.5, 1.8], v to [-1.5, 1.5].\nParam step_rate(1);\nParam eps_rec(0.08);\nParam excite_amt(0.8);\nParam curl_amt(0.5);\nParam grid_w(640);\nParam grid_h(360);\n\npx = 1.0 / grid_w;\npy = 1.0 / grid_h;\na_exc = 0.7 - 0.25 * excite_amt;\ndiff_scale = pow(3, 1 - 2 * curl_amt);\nstep_dt = clamp(step_rate, 0, 1) * 0.2 / max(diff_scale, 1);\nu = nearest(in1, norm).x;\nv = nearest(in1, norm).y;\nring_u = nearest(in1, norm + vec(px, 0)).x + nearest(in1, norm - vec(px, 0)).x + nearest(in1, norm + vec(0, py)).x + nearest(in1, norm - vec(0, py)).x;\ndu = u - u * u * u / 3 - v + diff_scale * (ring_u - u * 4);\ndv = eps_rec * (u + a_exc - 0.8 * v);\nout1 = vec(clamp(u + step_dt * du, -2.5, 1.8), clamp(v + step_dt * dv, -1.5, 1.5), 0, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1753,7 +1752,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-76",
+					"id": "obj-73",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1913,7 +1912,7 @@
 						""
 					],
 					"patching_rect": [
-						1423.5,
+						1351.5,
 						100.0,
 						56.0,
 						22.0
@@ -1945,17 +1944,17 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1203.5,
+						1131.5,
 						260.0,
 						190.0,
-						250.0
+						292.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						250.0
+						292.0
 					],
 					"proportion": 0.5
 				}
@@ -1969,7 +1968,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1351.5,
 						200.0,
 						80.0,
 						21.0
@@ -2001,7 +2000,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1351.5,
 						232.0,
 						5.0,
 						5.0
@@ -2033,7 +2032,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1423.5,
+						1351.5,
 						244.0,
 						5.0,
 						5.0
@@ -2058,7 +2057,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1131.5,
 						20.0,
 						60.0,
 						22.0
@@ -2076,7 +2075,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1131.5,
 						50.0,
 						180.0,
 						22.0
@@ -2097,7 +2096,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1131.5,
 						110.0,
 						80.0,
 						22.0
@@ -2116,7 +2115,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1131.5,
 						140.0,
 						60.0,
 						22.0
@@ -2134,7 +2133,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1131.5,
 						170.0,
 						80.0,
 						22.0
@@ -2152,7 +2151,7 @@
 						""
 					],
 					"patching_rect": [
-						1203.5,
+						1131.5,
 						200.0,
 						100.0,
 						22.0
@@ -2231,7 +2230,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "How easily it fires. Low is at the edge of oscillating; high lets spirals die out",
+					"hint": "How easily a kick starts a wave. High sits near the edge of oscillating; low lets spirals die out",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -2259,13 +2258,13 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								0.5
+								0.8
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "excitability",
-							"parameter_mmax": 0.7,
-							"parameter_mmin": 0.45,
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "excitability",
 							"parameter_type": 0,
@@ -2283,7 +2282,7 @@
 				"box": {
 					"id": "obj-21",
 					"maxclass": "attrui",
-					"attr": "a_exc",
+					"attr": "excite_amt",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2439,14 +2438,14 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Speed: 0 holds the picture; 1 is the fastest stable step",
+					"hint": "How tight the spirals curl: 0 wide and loose, 1 close together. Scales the diffusion, so it holds, not only at the start",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_s01::rate",
+					"param_connect": "#0_ex_pass::curl",
 					"parameter_enable": 1,
 					"patching_rect": [
 						190.5,
@@ -2467,15 +2466,15 @@
 						},
 						"valueof": {
 							"parameter_initial": [
-								1.0
+								0.5
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "rate",
+							"parameter_longname": "curl",
 							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "rate",
+							"parameter_shortname": "curl",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
@@ -2484,14 +2483,14 @@
 					"triangle": 1,
 					"valuepopup": 1,
 					"valuepopuplabel": 1,
-					"varname": "rate"
+					"varname": "curl"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-27",
 					"maxclass": "attrui",
-					"attr": "step_rate",
+					"attr": "curl_amt",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2527,62 +2526,75 @@
 						46.0,
 						18.0
 					],
-					"text": "Rate",
+					"text": "Curl",
 					"textjustification": 1,
-					"varname": "lbl_rate"
+					"varname": "lbl_curl"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-29",
-					"maxclass": "live.numbox",
+					"maxclass": "live.dial",
+					"activedialcolor": [
+						0.8,
+						0.8,
+						0.8,
+						1.0
+					],
 					"fontname": "Ableton Sans Light",
-					"hint": "How hard the stimulus kicks. Low gain ignores small changes",
+					"hint": "Speed: 0 holds the picture; 1 is the fastest stable step",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_stim::gain",
+					"param_connect": "#0_ex_s01::rate",
 					"parameter_enable": 1,
 					"patching_rect": [
-						254.0,
+						262.5,
 						250.0,
-						44.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						6.0,
+						12.0,
 						118.0,
-						40.0,
-						15.0
+						27.0,
+						43.0
 					],
 					"saved_attribute_attributes": {
+						"activedialcolor": {
+							"expression": ""
+						},
 						"valueof": {
 							"parameter_initial": [
-								3.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "gain",
-							"parameter_mmax": 10.0,
+							"parameter_longname": "rate",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "gain",
+							"parameter_shortname": "rate",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "gain"
+					"showname": 0,
+					"triangle": 1,
+					"valuepopup": 1,
+					"valuepopuplabel": 1,
+					"varname": "rate"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-30",
 					"maxclass": "attrui",
-					"attr": "gain",
+					"attr": "step_rate",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2618,9 +2630,9 @@
 						46.0,
 						18.0
 					],
-					"text": "Gain",
+					"text": "Rate",
 					"textjustification": 1,
-					"varname": "lbl_gain"
+					"varname": "lbl_rate"
 				}
 			},
 			{
@@ -2628,14 +2640,14 @@
 					"id": "obj-32",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Changes smaller than this are ignored (camera noise)",
+					"hint": "How hard the stimulus kicks. Low gain ignores small changes",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_stim::floor",
+					"param_connect": "#0_ex_stim::gain",
 					"parameter_enable": 1,
 					"patching_rect": [
 						326.0,
@@ -2653,27 +2665,27 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								0.02
+								3.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "floor",
-							"parameter_mmax": 0.5,
+							"parameter_longname": "gain",
+							"parameter_mmax": 10.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "floor",
+							"parameter_shortname": "gain",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "floor"
+					"varname": "gain"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-33",
 					"maxclass": "attrui",
-					"attr": "floor_amt",
+					"attr": "gain",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2709,9 +2721,9 @@
 						46.0,
 						18.0
 					],
-					"text": "Floor",
+					"text": "Gain",
 					"textjustification": 1,
-					"varname": "lbl_floor"
+					"varname": "lbl_gain"
 				}
 			},
 			{
@@ -2719,14 +2731,14 @@
 					"id": "obj-35",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Random kicks per block per frame, in Noise life only",
+					"hint": "Changes smaller than this are ignored (camera noise)",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::noise",
+					"param_connect": "#0_ex_stim::floor",
 					"parameter_enable": 1,
 					"patching_rect": [
 						398.0,
@@ -2744,27 +2756,27 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								0.002
+								0.02
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "noise",
-							"parameter_mmax": 0.05,
+							"parameter_longname": "floor",
+							"parameter_mmax": 0.5,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "noise",
+							"parameter_shortname": "floor",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "noise"
+					"varname": "floor"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-36",
 					"maxclass": "attrui",
-					"attr": "noise_rate",
+					"attr": "floor_amt",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2800,67 +2812,62 @@
 						46.0,
 						18.0
 					],
-					"text": "Noise",
+					"text": "Floor",
 					"textjustification": 1,
-					"varname": "lbl_noise"
+					"varname": "lbl_floor"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-38",
-					"maxclass": "live.menu",
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Difference: what changes from frame to frame kicks it. Level: the picture's brightness kicks it",
+					"hint": "Random kicks per block per frame, in Noise life only",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
-						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_stim::mode",
+					"param_connect": "#0_ex_pass::noise",
 					"parameter_enable": 1,
 					"patching_rect": [
-						462.0,
+						470.0,
 						250.0,
-						60.0,
+						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						158.0,
-						80.0,
+						144.0,
+						118.0,
+						40.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_enum": [
-								"Difference",
-								"Level"
-							],
 							"parameter_initial": [
-								0.0
+								0.002
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "mode",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "noise",
+							"parameter_mmax": 0.05,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "mode",
-							"parameter_type": 2,
-							"parameter_unitstyle": 0
+							"parameter_modmode": 3,
+							"parameter_shortname": "noise",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "mode"
+					"varname": "noise"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-39",
 					"maxclass": "attrui",
-					"attr": "stim_mode",
+					"attr": "noise_rate",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2891,14 +2898,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						140.0,
-						60.0,
+						141.0,
+						100.0,
+						46.0,
 						18.0
 					],
-					"text": "Stimulus",
+					"text": "Noise",
 					"textjustification": 1,
-					"varname": "lbl_mode"
+					"varname": "lbl_noise"
 				}
 			},
 			{
@@ -2906,7 +2913,7 @@
 					"id": "obj-41",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Auto: a spiral pair when no stimulus is patched, else Reactive. Reactive rests when nothing moves. Seeded: a spiral pair. Noise: slow random kicks",
+					"hint": "Difference: what changes from frame to frame kicks it. Level: the picture's brightness kicks it",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
@@ -2914,7 +2921,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::life",
+					"param_connect": "#0_ex_stim::mode",
 					"parameter_enable": 1,
 					"patching_rect": [
 						534.0,
@@ -2924,41 +2931,39 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						158.0,
+						3.0,
+						196.0,
 						80.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_enum": [
-								"Auto",
-								"Reactive",
-								"Seeded",
-								"Noise"
+								"Difference",
+								"Level"
 							],
 							"parameter_initial": [
 								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "life",
-							"parameter_mmax": 3.0,
+							"parameter_longname": "mode",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
-							"parameter_shortname": "life",
+							"parameter_shortname": "mode",
 							"parameter_type": 2,
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "life"
+					"varname": "mode"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-42",
 					"maxclass": "attrui",
-					"attr": "life",
+					"attr": "stim_mode",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2989,14 +2994,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						140.0,
-						46.0,
+						3.0,
+						178.0,
+						60.0,
 						18.0
 					],
-					"text": "Life",
+					"text": "Stimulus",
 					"textjustification": 1,
-					"varname": "lbl_life"
+					"varname": "lbl_mode"
 				}
 			},
 			{
@@ -3004,7 +3009,7 @@
 					"id": "obj-44",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Gray: the wave height. Phase: color by where each point is in the wave cycle, rest black, front, plateau and tail each a hue",
+					"hint": "Auto: a spiral pair when no stimulus is patched, else Reactive. Reactive rests when nothing moves. Seeded: a spiral pair. Noise: slow random kicks",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
@@ -3012,7 +3017,7 @@
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_enc::look",
+					"param_connect": "#0_ex_pass::life",
 					"parameter_enable": 1,
 					"patching_rect": [
 						606.0,
@@ -3022,7 +3027,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
+						95.0,
 						196.0,
 						80.0,
 						15.0
@@ -3030,31 +3035,33 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_enum": [
-								"Gray",
-								"Phase"
+								"Auto",
+								"Reactive",
+								"Seeded",
+								"Noise"
 							],
 							"parameter_initial": [
-								1.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "look",
-							"parameter_mmax": 1.0,
+							"parameter_longname": "life",
+							"parameter_mmax": 3.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
-							"parameter_shortname": "look",
+							"parameter_shortname": "life",
 							"parameter_type": 2,
 							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "look"
+					"varname": "life"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-45",
 					"maxclass": "attrui",
-					"attr": "look_mode",
+					"attr": "life",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3085,67 +3092,72 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
+						95.0,
 						178.0,
-						60.0,
+						46.0,
 						18.0
 					],
-					"text": "Look",
+					"text": "Life",
 					"textjustification": 1,
-					"varname": "lbl_look"
+					"varname": "lbl_life"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-47",
-					"maxclass": "live.numbox",
+					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Turns the palette around the color wheel, in degrees (Phase look)",
+					"hint": "Gray: the wave height. Phase: color by where each point is in the wave cycle, rest black, front, plateau and tail each a hue",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"outlettype": [
+						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_enc::hue",
+					"param_connect": "#0_ex_enc::look",
 					"parameter_enable": 1,
 					"patching_rect": [
-						686.0,
+						678.0,
 						250.0,
-						44.0,
+						60.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						98.0,
-						196.0,
-						40.0,
+						3.0,
+						232.0,
+						80.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
+							"parameter_enum": [
+								"Gray",
+								"Phase"
+							],
 							"parameter_initial": [
-								0.0
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "hue",
-							"parameter_mmax": 360.0,
+							"parameter_longname": "look",
+							"parameter_mmax": 1.0,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "hue",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_modmode": 0,
+							"parameter_shortname": "look",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "hue"
+					"varname": "look"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-48",
 					"maxclass": "attrui",
-					"attr": "hue_off",
+					"attr": "look_mode",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3176,73 +3188,67 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						95.0,
-						178.0,
-						46.0,
+						3.0,
+						214.0,
+						60.0,
 						18.0
 					],
-					"text": "Hue",
+					"text": "Look",
 					"textjustification": 1,
-					"varname": "lbl_hue"
+					"varname": "lbl_look"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-50",
-					"maxclass": "live.menu",
+					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "The shape a reset starts from in Seeded life: spiral cores, rings from a point, or straight waves",
+					"hint": "Turns the palette around the color wheel, in degrees (Phase look)",
 					"numinlets": 1,
-					"numoutlets": 3,
+					"numoutlets": 2,
 					"outlettype": [
-						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::pattern",
+					"param_connect": "#0_ex_enc::hue",
 					"parameter_enable": 1,
 					"patching_rect": [
-						750.0,
+						758.0,
 						250.0,
-						60.0,
+						44.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
+						98.0,
 						232.0,
-						60.0,
+						40.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_enum": [
-								"Spirals",
-								"Rings",
-								"Waves"
-							],
 							"parameter_initial": [
 								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "pattern",
-							"parameter_mmax": 2.0,
+							"parameter_longname": "hue",
+							"parameter_mmax": 360.0,
 							"parameter_mmin": 0.0,
-							"parameter_modmode": 0,
-							"parameter_shortname": "pattern",
-							"parameter_type": 2,
-							"parameter_unitstyle": 0
+							"parameter_modmode": 3,
+							"parameter_shortname": "hue",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "pattern"
+					"varname": "hue"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-51",
 					"maxclass": "attrui",
-					"attr": "seed_pattern",
+					"attr": "hue_off",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3273,67 +3279,73 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
-						216.0,
-						60.0,
+						95.0,
+						214.0,
+						46.0,
 						18.0
 					],
-					"text": "Pattern",
+					"text": "Hue",
 					"textjustification": 1,
-					"varname": "lbl_pattern"
+					"varname": "lbl_hue"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-53",
-					"maxclass": "live.numbox",
+					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "How many cores across the frame (neighbors turn opposite ways). Takes effect at the next reset",
+					"hint": "The shape a reset starts from in Seeded life: spiral cores, rings from a point, or straight waves",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"outlettype": [
+						"",
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::cores",
+					"param_connect": "#0_ex_pass::pattern",
 					"parameter_enable": 1,
 					"patching_rect": [
-						830.0,
+						822.0,
 						250.0,
-						44.0,
+						60.0,
 						15.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						232.0,
-						32.0,
+						3.0,
+						268.0,
+						80.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
+							"parameter_enum": [
+								"Spirals",
+								"Rings",
+								"Waves"
+							],
 							"parameter_initial": [
-								1.0
+								0.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "cores",
-							"parameter_mmax": 6.0,
-							"parameter_mmin": 1.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "cores",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_longname": "pattern",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 0,
+							"parameter_shortname": "pattern",
+							"parameter_type": 2,
+							"parameter_unitstyle": 0
 						}
 					},
-					"varname": "cores"
+					"varname": "pattern"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-54",
 					"maxclass": "attrui",
-					"attr": "seed_cores",
+					"attr": "seed_pattern",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3364,14 +3376,14 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						70.0,
-						216.0,
-						34.0,
+						3.0,
+						250.0,
+						60.0,
 						18.0
 					],
-					"text": "Cores",
+					"text": "Pattern",
 					"textjustification": 1,
-					"varname": "lbl_cores"
+					"varname": "lbl_pattern"
 				}
 			},
 			{
@@ -3379,14 +3391,14 @@
 					"id": "obj-56",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "How tight the starting arms are: 0 wide, 1 close together. The medium relaxes toward its own spacing (set by Recover and Excite). Next reset",
+					"hint": "How many cores across the frame (neighbors turn opposite ways). Takes effect at the next reset",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
 						"float"
 					],
-					"param_connect": "#0_ex_pass::curl",
+					"param_connect": "#0_ex_pass::cores",
 					"parameter_enable": 1,
 					"patching_rect": [
 						902.0,
@@ -3396,35 +3408,35 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						110.0,
-						232.0,
-						32.0,
+						98.0,
+						268.0,
+						40.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_initial": [
-								0.67
+								1.0
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
-							"parameter_longname": "curl",
-							"parameter_mmax": 1.0,
-							"parameter_mmin": 0.0,
+							"parameter_longname": "cores",
+							"parameter_mmax": 6.0,
+							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
-							"parameter_shortname": "curl",
+							"parameter_shortname": "cores",
 							"parameter_type": 0,
 							"parameter_unitstyle": 1
 						}
 					},
-					"varname": "curl"
+					"varname": "cores"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-57",
 					"maxclass": "attrui",
-					"attr": "seed_curl",
+					"attr": "seed_cores",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3455,110 +3467,19 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						110.0,
-						216.0,
-						34.0,
+						95.0,
+						250.0,
+						46.0,
 						18.0
 					],
-					"text": "Curl",
+					"text": "Cores",
 					"textjustification": 1,
-					"varname": "lbl_curl"
+					"varname": "lbl_cores"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-59",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "Arms on each spiral core (rounded). Next reset",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_ex_pass::arms",
-					"parameter_enable": 1,
-					"patching_rect": [
-						974.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						150.0,
-						232.0,
-						32.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								1.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "arms",
-							"parameter_mmax": 4.0,
-							"parameter_mmin": 1.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "arms",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "arms"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-60",
-					"maxclass": "attrui",
-					"attr": "seed_arms",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						962.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": ""
-				}
-			},
-			{
-				"box": {
-					"id": "obj-61",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						971.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						150.0,
-						216.0,
-						34.0,
-						18.0
-					],
-					"text": "Arms",
-					"textjustification": 1,
-					"varname": "lbl_arms"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-62",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3569,7 +3490,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1423.5,
+						1351.5,
 						130.0,
 						18.0,
 						12.0
@@ -3586,7 +3507,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3594,7 +3515,7 @@
 						""
 					],
 					"patching_rect": [
-						1423.5,
+						1351.5,
 						160.0,
 						131.0,
 						22.0
@@ -4113,6 +4034,82 @@
 						""
 					]
 				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"excitability",
+						"trigger_level",
+						0.0,
+						1.0,
+						11.5,
+						0.0,
+						"recovery",
+						"fade_tail",
+						0.01,
+						0.1,
+						57.5,
+						0.0,
+						"curl",
+						"tight_spiral",
+						0.0,
+						1.0,
+						103.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						400.0,
+						1422.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						85.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"rate",
+						"speed_arrow",
+						0.0,
+						1.0,
+						11.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						400.0,
+						1442.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						161.0,
+						190.0,
+						12.0
+					]
+				}
 			}
 		],
 		"lines": [
@@ -4167,7 +4164,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-76",
+						"obj-73",
 						0
 					],
 					"destination": [
@@ -4195,7 +4192,7 @@
 						0
 					],
 					"destination": [
-						"obj-65",
+						"obj-62",
 						1
 					]
 				}
@@ -4219,8 +4216,68 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-64",
 						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-73",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-61",
+						0
+					],
+					"destination": [
+						"obj-64",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-64",
+						2
 					]
 				}
 			},
@@ -4243,20 +4300,8 @@
 						0
 					],
 					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-63",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
+						"obj-62",
+						2
 					]
 				}
 			},
@@ -4267,20 +4312,8 @@
 						0
 					],
 					"destination": [
-						"obj-67",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-65",
 						0
-					],
-					"destination": [
-						"obj-67",
-						2
 					]
 				}
 			},
@@ -4303,8 +4336,8 @@
 						0
 					],
 					"destination": [
-						"obj-65",
-						2
+						"obj-67",
+						0
 					]
 				}
 			},
@@ -4375,7 +4408,7 @@
 						0
 					],
 					"destination": [
-						"obj-73",
+						"obj-61",
 						0
 					]
 				}
@@ -4383,43 +4416,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-73",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-75",
-						0
-					],
-					"destination": [
-						"obj-64",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-75",
+						"obj-72",
 						0
 					],
 					"destination": [
@@ -4431,11 +4428,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-75",
+						"obj-72",
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-73",
 						1
 					]
 				}
@@ -4531,6 +4528,42 @@
 						0
 					],
 					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
 						"obj-68",
 						0
 					]
@@ -4580,42 +4613,6 @@
 					],
 					"destination": [
 						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						0
-					],
-					"destination": [
-						"obj-75",
 						0
 					]
 				}
@@ -4651,6 +4648,42 @@
 						0
 					],
 					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-24",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-24",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-24",
+						0
+					],
+					"destination": [
 						"obj-68",
 						0
 					]
@@ -4700,42 +4733,6 @@
 					],
 					"destination": [
 						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-75",
 						0
 					]
 				}
@@ -4771,6 +4768,54 @@
 						0
 					],
 					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
 						"obj-68",
 						0
 					]
@@ -4820,42 +4865,6 @@
 					],
 					"destination": [
 						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-75",
 						0
 					]
 				}
@@ -4899,6 +4908,90 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-69",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-70",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-72",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-4",
 						4
 					],
@@ -4927,7 +5020,7 @@
 						0
 					],
 					"destination": [
-						"obj-65",
+						"obj-62",
 						0
 					]
 				}
@@ -4963,7 +5056,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-62",
 						0
 					]
 				}
@@ -4999,7 +5092,7 @@
 						0
 					],
 					"destination": [
-						"obj-65",
+						"obj-64",
 						0
 					]
 				}
@@ -5035,7 +5128,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-62",
 						0
 					]
 				}
@@ -5071,7 +5164,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-64",
 						0
 					]
 				}
@@ -5143,7 +5236,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-5",
 						0
 					]
 				}
@@ -5179,7 +5272,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-64",
 						0
 					]
 				}
@@ -5215,43 +5308,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-4",
-						13
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-67",
+						"obj-64",
 						0
 					]
 				}
@@ -5287,7 +5344,7 @@
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-73",
 						0
 					]
 				}
@@ -5431,6 +5488,42 @@
 						0
 					],
 					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-32",
+						0
+					],
+					"destination": [
 						"obj-67",
 						0
 					]
@@ -5503,42 +5596,6 @@
 						0
 					],
 					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-32",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-32",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-32",
-						0
-					],
-					"destination": [
 						"obj-5",
 						0
 					]
@@ -5551,7 +5608,43 @@
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-73",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-33",
+						0
+					],
+					"destination": [
+						"obj-66",
 						0
 					]
 				}
@@ -5635,42 +5728,6 @@
 						0
 					],
 					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-33",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-33",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-33",
-						0
-					],
-					"destination": [
 						"obj-5",
 						0
 					]
@@ -5683,7 +5740,43 @@
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-73",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-35",
+						0
+					],
+					"destination": [
+						"obj-63",
 						0
 					]
 				}
@@ -5799,42 +5892,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-rd-35",
-						0
-					],
-					"destination": [
-						"obj-73",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-35",
-						0
-					],
-					"destination": [
-						"obj-74",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-35",
-						0
-					],
-					"destination": [
-						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-raw-10",
 						0
 					],
@@ -5863,7 +5920,7 @@
 						3
 					],
 					"destination": [
-						"obj-65",
+						"obj-62",
 						0
 					]
 				}
@@ -5875,7 +5932,7 @@
 						2
 					],
 					"destination": [
-						"obj-67",
+						"obj-64",
 						0
 					]
 				}
@@ -5899,7 +5956,7 @@
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-73",
 						0
 					]
 				}
@@ -5959,7 +6016,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-64",
 						0
 					]
 				}
@@ -5983,7 +6040,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-64",
 						0
 					]
 				}
@@ -5992,7 +6049,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						14
+						13
 					],
 					"destination": [
 						"obj-raw-3",
@@ -6079,7 +6136,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-64",
 						0
 					]
 				}
@@ -6115,7 +6172,7 @@
 						0
 					],
 					"destination": [
-						"obj-67",
+						"obj-64",
 						0
 					]
 				}
@@ -6133,63 +6190,58 @@
 				0
 			],
 			"obj-26": [
-				"rate",
-				"rate",
+				"curl",
+				"curl",
 				0
 			],
 			"obj-29": [
-				"gain",
-				"gain",
+				"rate",
+				"rate",
 				0
 			],
 			"obj-32": [
-				"floor",
-				"floor",
+				"gain",
+				"gain",
 				0
 			],
 			"obj-35": [
-				"noise",
-				"noise",
+				"floor",
+				"floor",
 				0
 			],
 			"obj-38": [
-				"mode",
-				"mode",
+				"noise",
+				"noise",
 				0
 			],
 			"obj-41": [
-				"life",
-				"life",
+				"mode",
+				"mode",
 				0
 			],
 			"obj-44": [
-				"look",
-				"look",
+				"life",
+				"life",
 				0
 			],
 			"obj-47": [
-				"hue",
-				"hue",
+				"look",
+				"look",
 				0
 			],
 			"obj-50": [
-				"pattern",
-				"pattern",
+				"hue",
+				"hue",
 				0
 			],
 			"obj-53": [
-				"cores",
-				"cores",
+				"pattern",
+				"pattern",
 				0
 			],
 			"obj-56": [
-				"curl",
-				"curl",
-				0
-			],
-			"obj-59": [
-				"arms",
-				"arms",
+				"cores",
+				"cores",
 				0
 			],
 			"parameterbanks": {

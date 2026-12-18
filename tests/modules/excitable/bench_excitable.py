@@ -29,8 +29,8 @@ CODE = {k: SRC / f"codebox_{k}.gen" for k in ("stim", "pass", "step", "enc", "en
 
 PIN = {
     "stim": dict(stim_mode=0, gain=3.0, floor_amt=0.02),
-    "pass": dict(reseed=0, life=2, src_stim=0, noise_rate=0.002, frame_n=0, reset_num=1, grid_w=64, grid_h=36),
-    "step": dict(step_rate=1.0, eps_rec=0.08, a_exc=0.5, grid_w=64, grid_h=36),
+    "pass": dict(reseed=0, life=2, src_stim=0, noise_rate=0.002, frame_n=0, reset_num=1, seed_pattern=0, seed_cores=1, curl_amt=0.5, grid_w=64, grid_h=36),
+    "step": dict(step_rate=1.0, eps_rec=0.08, excite_amt=0.8, curl_amt=0.5, grid_w=64, grid_h=36),
     "enc": dict(bypass_gate=0, grid_w=64, grid_h=36),
     "encv": dict(bypass_gate=0, grid_w=64, grid_h=36),
 }
@@ -81,9 +81,9 @@ def test_step():
     for (w, h) in ((64, 36), (640, 360), (50, 30)):
         st = running_state(1, w, h)
         for kw in (dict(), dict(step_rate=0.0), dict(step_rate=0.5), dict(step_rate=1.5), dict(eps_rec=0.01),
-                   dict(eps_rec=0.1, a_exc=0.7), dict(a_exc=0.45)):
+                   dict(eps_rec=0.1, excite_amt=0.0), dict(excite_amt=1.0), dict(curl_amt=0.0), dict(curl_amt=1.0), dict(curl_amt=0.2, step_rate=0.5)):
             g = go("step", [s4(st)], {**grid_params(w, h), **kw}, (w, h))[..., :2]
-            want = step(st, rate=min(kw.get("step_rate", 1.0), 1.0), eps=kw.get("eps_rec", 0.08), a=kw.get("a_exc", 0.5))
+            want = step(st, rate=min(kw.get("step_rate", 1.0), 1.0), eps=kw.get("eps_rec", 0.08), a=0.7 - 0.25 * kw.get("excite_amt", 0.8), curl=kw.get("curl_amt", 0.5))
             check(f"step {w}x{h} {kw}: GPU vs mirror", float(np.abs(g - want).max()), 1e-6)
 
 
@@ -121,9 +121,9 @@ def test_pass():
         ("reseed", dict(reseed=1), st, z, dict(reseed=1)),
         ("reseed, Rings", dict(reseed=1, seed_pattern=1), st, z, dict(reseed=1, pattern=1)),
         ("reseed, Waves", dict(reseed=1, seed_pattern=2), st, z, dict(reseed=1, pattern=2)),
-        ("reseed, Spirals 3 cores, curl 0.2, 2 arms", dict(reseed=1, seed_pattern=0, seed_cores=3, seed_curl=0.2, seed_arms=2), st, z,
-         dict(reseed=1, cores=3, curl=0.2, arms=2)),
-        ("reseed, 6 cores, curl 1", dict(reseed=1, seed_pattern=0, seed_cores=6, seed_curl=1.0, seed_arms=1), st, z, dict(reseed=1, cores=6, curl=1.0)),
+        ("reseed, Spirals 3 cores, curl 0.2", dict(reseed=1, seed_pattern=0, seed_cores=3, curl_amt=0.2), st, z,
+         dict(reseed=1, cores=3, curl=0.2)),
+        ("reseed, 6 cores, curl 1", dict(reseed=1, seed_pattern=0, seed_cores=6, curl_amt=1.0), st, z, dict(reseed=1, cores=6, curl=1.0)),
         ("live state holds", dict(), st, z, dict()),
         ("kicks add, capped at 1.8", dict(), st, kicks, dict()),
         ("Noise 0.2", dict(life=3, noise_rate=0.2, frame_n=9, reset_num=2), st, z, dict(noise=0.2, frame_n=9, reset_num=2)),
@@ -135,7 +135,7 @@ def test_pass():
         g = go("pass", [bang(w, h), fb, ks], gp, (w, h))[..., :2]
         want = pass_stage(None if not fb.any() else fb[..., :2], ks, mk.get("reseed", 0), mk.get("seed_mode", 1),
                           mk.get("noise", 0.0), mk.get("frame_n", 0), mk.get("reset_num", 1),
-                          **{k: mk[k] for k in ("pattern", "cores", "curl", "arms") if k in mk})
+                          **{k: mk[k] for k in ("pattern", "cores", "curl") if k in mk})
         if "reseed" in label or "no stimulus" in label or label.startswith("fresh (zero)"):
             # a seeded texel goes through atan2, a fract and a table: not bit-exact (tolerance inferred). A texel on the front's edge
             # can land either side, so the check is the share of texels that differ, not the largest difference

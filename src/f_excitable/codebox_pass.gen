@@ -8,9 +8,10 @@
 // life: 0 Auto (Seeded when no stimulus picture is patched, else Reactive), 1 Reactive, 2 Seeded, 3 Noise. src_stim = 1
 // when the stimulus inlet is patched (set by vs_inState).
 // Seed (Seeded): the wave's own path through (u, v), 13 points from a 0D run of the model, laid out over the whole
-// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * arms * angle / 2pi, radial = the
+// frame by a phase q = angular - radial / lam. pattern 0 spirals (angular = sign * angle / 2pi, radial = the
 // distance from the core), 1 rings, 2 plane waves. cores tiles the frame with that many cores across, the turn
-// direction alternating; curl 0..1 sets lam = 120 - 96 * curl texels. Reactive and Noise seed rest everywhere.
+// direction alternating; curl_amt (the step's curl) sets lam = 48 * 3^(0.5 - curl_amt) texels, the spacing the medium
+// settles into at that curl. Reactive and Noise seed rest everywhere.
 // Noise (life 3 only): each 4 x 4 block draws once per frame, kicked when rand < noise_rate. frame_n is the frame
 // count, reset_num the reset count; both are in the hash, so a reset gives a new run.
 // Hash: the f_ca cube-mod-4091 chain (tests/modules/ca/ca_mirror.rand), stream 7.
@@ -59,7 +60,7 @@ ex_rand(x, y, t, num, stream) {
 }
 
 // the phase of the seed at texel (ix, iy): 0 = the wave's front, 0.7 / 0.7 = 1 its end, above 1 rest
-ex_seed_t(ix, iy, gw, gh, pattern, cores, curl, arms) {
+ex_seed_t(ix, iy, gw, gh, pattern, cores, curl) {
     x = ix + 0.5;
     y = iy + 0.5;
     ncx = max(floor(cores + 0.5), 1);
@@ -71,9 +72,9 @@ ex_seed_t(ix, iy, gw, gh, pattern, cores, curl, arms) {
     sgn = switch(ex_mod(tx + ty, 2) < 0.5, 1, -1);
     r = sqrt(dx * dx + dy * dy);
     th = atan2(dy, dx + 0.0000001);
-    angular = switch(pattern < 0.5, sgn * arms * th / twopi, 0);
+    angular = switch(pattern < 0.5, sgn * th / twopi, 0);
     radial = switch(pattern > 1.5, dx, r);
-    q = angular - radial / (120 - 96 * curl);
+    q = angular - radial / (48 * pow(3, 0.5 - curl));
     return (q - floor(q)) / 0.7;
 }
 
@@ -87,14 +88,13 @@ Param grid_w(640);
 Param grid_h(360);
 Param seed_pattern(0);
 Param seed_cores(1);
-Param seed_curl(0.67);
-Param seed_arms(1);
+Param curl_amt(0.5);
 
 ix = floor(norm.x * grid_w);
 iy = floor(norm.y * grid_h);
 
 spiral = ((life >= 1.5) && (life < 2.5)) || ((life < 0.5) && (src_stim < 0.5));
-tt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores, seed_curl, seed_arms);
+tt = ex_seed_t(ix, iy, grid_w, grid_h, seed_pattern, seed_cores, curl_amt);
 t12 = clamp(tt, 0, 1) * 12;
 i0 = min(floor(t12), 11);
 fr = t12 - i0;

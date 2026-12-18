@@ -9,7 +9,7 @@ import numpy as np
 from harness import check, note, run  # noqa: E402
 
 from excitable_mirror import (F, SUBSTEPS, UE, disc_frames, frame, kick, look_encode, new_state, noise_kicks, pass_stage,
-                              recovery_encode, rest, seed, seed_spiral, step, stim, stim_stage)
+                              recovery_encode, rest, seed, seed_spiral, diffusion, step, stim, stim_stage)
 
 
 def bad(cond):
@@ -135,8 +135,25 @@ def test_seed_patterns():
             note(f"seed pattern {pat}: excited fraction after 250 frames", round(frac, 3))
     a, b = seed_spiral(rows, cols, curl=0.0), seed_spiral(rows, cols, curl=1.0)
     check("seed: curl changes the arm spacing", bad(float(np.abs(a - b).max()) > 1.0), 0)
-    check("seed: arms changes the pattern", bad(float(np.abs(seed_spiral(rows, cols, arms=2) - seed_spiral(rows, cols, arms=1)).max()) > 1.0), 0)
     check("seed: opposite cores turn opposite ways (mirror symmetry of 2 cores)", bad(float(np.abs(seed_spiral(rows, cols, cores=2)[:, :80, 0] - seed_spiral(rows, cols, cores=2)[:, 80:, 0][:, ::-1]).max()) > 0.5), 0)
+
+
+def test_curl_steady_state():
+    """Curl is the diffusion scale, so it changes the spacing the spirals settle into, not only the start."""
+    rows, cols = 90, 160
+    dens = {}
+    for curl in (0.0, 0.5, 1.0):
+        s = seed_spiral(rows, cols, curl=curl)
+        for n in range(200):
+            s = frame(s, None, None, {"curl": curl}, n)
+        u = s[rows // 2, :, 0]
+        dens[curl] = int(((u[:-1] <= 0) & (u[1:] > 0)).sum()) + int(((s[rows // 4, :-1, 0] <= 0) & (s[rows // 4, 1:, 0] > 0)).sum())
+        check(f"curl {curl}: still excited after 200 frames (over 5%)", bad(float((s[..., 0] > 0).mean()) > 0.05), 0)
+    note("wave fronts along two lines at frame 200, curl 0 / 0.5 / 1", dens)
+    check("curl: more fronts the tighter it is (0 < 0.5 < 1)", bad(dens[0.0] < dens[0.5] < dens[1.0]), 0)
+    check("curl: diffusion scale is 1 at 0.5, 3 at 0, 1/3 at 1", float(abs(float(diffusion(0.5)) - 1) + abs(float(diffusion(0)) - 3) + abs(float(diffusion(1)) - 1 / 3)), 1e-5)
+    s0 = seed_spiral(rows, cols)
+    check("curl 0.5 leaves the step as before (diffusion 1)", float(np.abs(step(s0, curl=0.5) - step(s0)).max()), 0)
 
 
 def test_noise_life():
