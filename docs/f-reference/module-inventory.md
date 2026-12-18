@@ -74,6 +74,7 @@ Output a coherent f_vecfield (or, for f_chladni, an f_vecfield alongside other o
 | `f_substitution` | (params) → pattern | Substitution tiles: one byte is the rule, expanding at every level; levels can differ and drift over time |
 | `f_ca` | (params, tex) → cells + trail | Grid automata: Life family, Ising (a texture sets the field) and forest fire, with a fading trail |
 | `f_sandpile` | (params; optional rain, threshold, mask tex and vecfield) → heights + topplings | Abelian sandpile: dropped grains topple in avalanches; textures shape where they fall and pile, a vecfield pushes them |
+| `f_rivalry` | (params; two optional pictures) → picture + dominance map | Two pictures compete per point with mutual inhibition and slow adaptation: flipping patches and dominance waves; Rivalry runs blend, alternate, stuck |
 | `f_rulerow` | (params, seed tex) → pattern | One-row automata: a rule number 0-255 draws a scrolling history; rule changes stay as bands |
 | `f_quasi` | (params; optional tex sets the aspect) → banded luma + vecfield + scalar | Shepard-zoom quasicrystal generator: five plane waves over seven octaves, endless zoom with a patcher clock (Z.rate, D.rate), exact bounded gradient as a vecfield, the potential as a scalar. Stateless. Reference: `f_quasi.md` |
 | `f_vf_vorticity` | vecfield → vecfield | Vorticity-confinement processor — takes a field, adds back fine swirl its curl implies. Only legible through a temporal consumer (`f_vf_advect`); no visible effect on stateless consumers |
@@ -205,6 +206,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 | `f_substitution` | 1: ctrl (texture not read) | 1: tex (char) | None: draws on its own | Black, A = 1 |
 | `f_ca` | 1: tex (seed or Ising field, optional) / ctrl | 2: cells; trail (char) | Falls back to a random seed and no field | Black, A = 1 |
 | `f_sandpile` | 4: rain map tex / ctrl; threshold tex; mask tex; vecfield (all optional) | 2: heights; topplings (char) | Draws on its own with nothing patched | Black, A = 1 |
+| `f_rivalry` | 2: picture A / ctrl; picture B (both optional) | 2: picture; dominance map (char) | Draws two built-in gratings in competition | Black, A = 1 |
 | `f_rulerow` | 1: tex (seed, optional) / ctrl | 1: tex (char) | Falls back to the single cell | Black, A = 1 |
 | `f_quasi` | 1: tex (optional; its size sets the aspect) + ctrl | 3: tex (banded look); vecfield (gradient, bounded); scalar (potential) | Optional: unconnected = `vs_black`, draws on its own from params | Look black, A = 1; vecfield neutral; potential black, A = 1 |
 | `f_tf_tensormap` | 1: tex (scalar-dominant) + ctrl | 2: tensor-raw; tensor-packed | Required (unconnected = neutral tensor on both) | Neutral tensor on both outlets |

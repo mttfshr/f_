@@ -49,9 +49,9 @@ with `tests/bench/bench.maxpat`. Phase 1 module built offline (not yet loaded in
 
 ## Phase 2: inlets (story 3)
 
-- [ ] T008 Inlet 0 (picture A and control) and inlet 1 (picture B); unpatched falls back to its
+- [x] T008 Inlet 0 (picture A and control) and inlet 1 (picture B); unpatched falls back to its
       built-in; luma scales drive (Q8). Matt patches two sources.
-      _Built in T006 (Claude, offline, 2026-12-17; per the definition and the built patcher, not seen in Max): inlet 0 is picture A with the control messages, inlet 1 is picture B (a `mod_inlets` entry); each goes through its own vs_inState, whose flag sets `src_a` / `src_b` on s0 to s3 and the view, and its texture reaches pix inlets 2 and 3 of those stages. Unpatched, the flag stays 0 and the built-in grating is used (the steps drive it at luma 1). Codebox side benched 10/10 with A only, B only and both patched against the mirror (`tests/logs/20261217-222854-bench.log`, `test_step`). No definition change was needed for Phase 2. **Open: Matt patches two sources live** (A only competes against built-in B; both patched shows neither built-in; a brighter picture wins more often)._
+      _Built in T006 (Claude, offline, 2026-12-17; per the definition and the built patcher, not seen in Max): inlet 0 is picture A with the control messages, inlet 1 is picture B (a `mod_inlets` entry); each goes through its own vs_inState, whose flag sets `src_a` / `src_b` on s0 to s3 and the view, and its texture reaches pix inlets 2 and 3 of those stages. Unpatched, the flag stays 0 and the built-in grating is used (the steps drive it at luma 1). Codebox side benched 10/10 with A only, B only and both patched against the mirror (`tests/logs/20261217-222854-bench.log`, `test_step`). No definition change was needed for Phase 2. Live check passed (Matt, 2026-12-17: patched two sources, all three cases; done before the `n_steps` fix, which does not touch the inlet path, not re-run since)._
 
 ## Phase 3: dominance outlet (story 5)
 
@@ -59,6 +59,8 @@ with `tests/bench/bench.maxpat`. Phase 1 module built offline (not yet loaded in
 
 ## Phase 4: close-out
 
-- [ ] T010 `docs/f-reference/f_rivalry.md`, `docs/INDEX.md` row, provenance record if needed.
-- [ ] T011 Helpfile (`f-helpfile` skill); Matt's look.
+- [x] T010 `docs/f-reference/f_rivalry.md`, `docs/INDEX.md` row, provenance record if needed.
+      _Written (Claude, offline, 2026-12-17): the reference doc (with its Provenance section), a row in each `module-inventory.md` table, a Green row in `docs/provenance.md`, and `ideas/rivalry.md` marked built. `docs/INDEX.md` has no per-module rows (it points at the folder), so no row was added._
+- [x] T011 Helpfile (`f-helpfile` skill); Matt's look.
+      _Written (Claude, offline, 2026-12-17): `package/help/f_rivalry.maxhelp`, from the sandpile helpfile: bare module, `reset` and `coupling 0.7` messages, two previews for the two outlets; launcher regenerated (73 clickable). Preflight: panel frame fit and content fit ok. **Matt's look in Max is open.**_
 - [ ] T012 Module contract bench; `build/py.sh build/preflight.py f_rivalry`; text review.

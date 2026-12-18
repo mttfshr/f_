@@ -1,14 +1,16 @@
 ---
 theme: simulation
-status: concept
-checked: 2026-12-15
-summary: A mixer of two textures with per-pixel adaptation and mutual inhibition: dominance flips in patches and waves of dominance travel. A noise versus adaptation dial runs from blend through alternation to stuck. Concept.
+status: built
+checked: 2026-12-17
+summary: Two pictures compete per point with mutual inhibition and slow adaptation: flipping patches and dominance waves, a regime dial from blend to stuck. Built as f_rivalry.
 axes: derived, emergent, percept, field
 ---
 
 # Rivalry
 
 _History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried._
+
+_Addendum 2026-12-17: built as `f_rivalry` (`docs/f-reference/f_rivalry.md`, `.specify/f_rivalry/`)._
 
 ## Gist
 
