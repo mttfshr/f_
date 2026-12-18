@@ -9,7 +9,7 @@ import numpy as np
 from harness import check, note, run  # noqa: E402
 
 from excitable_mirror import (F, SUBSTEPS, UE, disc_frames, frame, kick, look_encode, new_state, noise_kicks, pass_stage,
-                              recovery_encode, rest, seed, seed_spiral, diffusion, step, stim, stim_stage)
+                              recovery_encode, rest, seed, seed_spiral, grid_cells, step, stim, stim_stage)
 
 
 def bad(cond):
@@ -133,27 +133,23 @@ def test_seed_patterns():
             check(f"seed pattern {pat} cores {cores}: still excited after 250 frames (over 5%)", bad(frac > 0.05), 0)
         else:   # rings and plane waves have no core: they travel, meet across the periodic edge and annihilate
             note(f"seed pattern {pat}: excited fraction after 250 frames", round(frac, 3))
-    a, b = seed_spiral(rows, cols, curl=0.0), seed_spiral(rows, cols, curl=1.0)
-    check("seed: curl changes the arm spacing", bad(float(np.abs(a - b).max()) > 1.0), 0)
     check("seed: opposite cores turn opposite ways (mirror symmetry of 2 cores)", bad(float(np.abs(seed_spiral(rows, cols, cores=2)[:, :80, 0] - seed_spiral(rows, cols, cores=2)[:, 80:, 0][:, ::-1]).max()) > 0.5), 0)
 
 
-def test_curl_steady_state():
-    """Curl is the diffusion scale, so it changes the spacing the spirals settle into, not only the start."""
-    rows, cols = 90, 160
-    dens = {}
-    for curl in (0.0, 0.5, 1.0):
-        s = seed_spiral(rows, cols, curl=curl)
+def test_curl_grid():
+    """Curl sets the grid size; the spirals keep their size in texels, so a finer grid curls tighter on screen at the same speed."""
+    cells = [grid_cells(c / 20) for c in range(21)]
+    check("curl: cells grow with curl", bad(all(a <= b for a, b in zip(cells, cells[1:])) and cells[0] < cells[-1]), 0)
+    check("curl: 320 cells at 0, 800 at 1, 640 at the default 0.75", float(abs(cells[0] - 320) + abs(cells[-1] - 800) + abs(grid_cells(0.75) - 640)), 0)
+    check("curl: every size is a multiple of 16", float(sum(c % 16 for c in cells)), 0)
+    for w in (grid_cells(0.0),):        # the coarse end: do spirals keep going on a 320 x 180 grid?
+        h = int(w * 9 / 16 + 0.5)
+        s = seed_spiral(h, w)
         for n in range(200):
-            s = frame(s, None, None, {"curl": curl}, n)
-        u = s[rows // 2, :, 0]
-        dens[curl] = int(((u[:-1] <= 0) & (u[1:] > 0)).sum()) + int(((s[rows // 4, :-1, 0] <= 0) & (s[rows // 4, 1:, 0] > 0)).sum())
-        check(f"curl {curl}: still excited after 200 frames (over 5%)", bad(float((s[..., 0] > 0).mean()) > 0.05), 0)
-    note("wave fronts along two lines at frame 200, curl 0 / 0.5 / 1", dens)
-    check("curl: more fronts the tighter it is (0 < 0.5 < 1)", bad(dens[0.0] < dens[0.5] < dens[1.0]), 0)
-    check("curl: diffusion scale is 1 at 0.5, 3 at 0, 1/3 at 1", float(abs(float(diffusion(0.5)) - 1) + abs(float(diffusion(0)) - 3) + abs(float(diffusion(1)) - 1 / 3)), 1e-5)
-    s0 = seed_spiral(rows, cols)
-    check("curl 0.5 leaves the step as before (diffusion 1)", float(np.abs(step(s0, curl=0.5) - step(s0)).max()), 0)
+            s = frame(s, None, None, {}, n)
+        check(f"curl 0 ({w} x {h}): still excited after 200 frames (over 5%)", bad(float((s[..., 0] > 0).mean()) > 0.05), 0)
+        u = s[h // 2, :, 0]
+        note("wave fronts per 100 texels along the middle row (about 2 from the earlier runs)", round(int(((u[:-1] <= 0) & (u[1:] > 0)).sum()) / w * 100, 2))
 
 
 def test_noise_life():

@@ -55,9 +55,8 @@ patcher = {
                   hint="How easily a kick starts a wave. High sits near the edge of oscillating; low lets spirals die out"),
         _to_steps("recovery", type="float", min=0.01, max=0.1, default=0.08, label="Recover", pix_attr="eps_rec",
                   hint="How fast it recovers after a wave. Low gives long tails and slow spirals"),
-        {"name": "curl", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Curl",
-         "pix_target": ["pass", *STEPS], "pix_shared_attrui": True, "pix_attr": "curl_amt",
-         "hint": "How tight the spirals curl: 0 wide and loose, 1 close together. Scales the diffusion, so it holds, not only at the start"},
+        {"name": "curl", "type": "float", "min": 0.0, "max": 1.0, "default": 0.75, "label": "Curl", "pix_wire": False,
+         "hint": "How tight the pattern is on screen: 0 wide loose spirals, 1 tight close ones. Sets the grid size (320 to 800 cells across), so it restarts the picture; the speed does not change"},
         _to_steps("rate", type="float", min=0.0, max=1.0, default=1.0, label="Rate", pix_attr="step_rate",
                   hint="Speed: 0 holds the picture; 1 is the fastest stable step"),
         {"name": "gain", "type": "float", "widget": "numbox", "min": 0.0, "max": 10.0, "default": 3.0, "label": "Gain",
@@ -104,11 +103,7 @@ patcher = {
     ],
     "bypass_mode": "param",
     "bypass_target": ["enc", "encv"],
-    "render_dim": {
-        "size_stages": ["enc", "encv"],
-        "area": {"texels": TEXELS, "width_param": "grid_w", "height_param": "grid_h",
-                 "param_stages": ["pass", *STEPS, "enc", "encv"], "stages": ["hold", "stim", "hstim", "pass", *STEPS]},
-    },
+    "render_dim": {"size_stages": ["enc", "encv"]},     # the grid is sized by the raw boxes below (the Curl control)
 
     "pix_chain": [
         _node("hold", "pass", 1),
@@ -141,6 +136,10 @@ _BASE = max(50, 20 + 3 * len(_UI) + 2)      # the builder moves the support pix 
 _PIX = {n: f"obj-{_BASE + i}" for i, n in enumerate(_CHAIN)}
 _ENC = "obj-5"                              # the primary pix
 _ENCV = _PIX["encv"]                       # a chain stage (only the primary is outside it)
+
+
+def _widget(name):
+    return f"obj-{20 + 3 * _UI.index(name)}"
 
 
 def _box(i, cls, rect, **kw):
@@ -205,6 +204,41 @@ patcher["raw_lines"] = [
     _line(3, 2, 6, 0), _line(6, 0, 12, 1),     # right: 0 -> [i] right inlet
     _line(3, 1, 7, 0), _line(7, 0, _PASS, 0),  # middle: reseed 1 -> pass
     _line(3, 0, 8, 0), _line(8, 0, 9, 0), _line(9, 0, _PASS, 0),   # left: counter -> reset_num
+]
+
+
+# the solver grid: `curl` sets the cells across (320 * 2.5 ^ curl, a multiple of 16), the height follows the render's aspect.
+# [r dim] -> W, H; the cells go through [change] to [i], whose [t i i] fires the height first (expr, then the right inlet of
+# [pack]) and then the width (so [pack] fires once, to `dim` for the grid stages). A new render size resends the cells.
+_GRID_STAGES = ["hold", "stim", "hstim", "pass", *STEPS]
+_GRID_PARAMS = [_PIX[n] for n in ("pass", *STEPS, "encv")] + [_ENC]
+patcher["raw_boxes"] += [
+    _obj(50, "r dim", 0, 1, [1100.0, 420.0, 40.0, 22.0]),
+    _obj(51, "route dim", 1, 2, [1100.0, 450.0, 60.0, 22.0]),
+    _obj(52, "unpack 0 0", 1, 2, [1100.0, 480.0, 70.0, 22.0], ["int", "int"]),
+    _obj(62, "t b i", 1, 2, [1100.0, 510.0, 40.0, 22.0], ["bang", "int"]),
+    _obj(53, "expr int(320. * pow(2.5, $f1) / 16. + 0.5) * 16", 1, 1, [1250.0, 420.0, 290.0, 22.0], ["int"]),
+    _obj(54, "change", 1, 3, [1250.0, 450.0, 50.0, 22.0], ["", "int", "int"]),
+    _obj(55, "i 640", 2, 1, [1250.0, 480.0, 40.0, 22.0], ["int"]),
+    _obj(56, "t i i", 1, 2, [1250.0, 510.0, 40.0, 22.0], ["int", "int"]),
+    _obj(57, "expr max(int($i1 * $i3 / max($i2, 1) + 0.5), 1)", 3, 1, [1330.0, 540.0, 300.0, 22.0], ["int"]),
+    _obj(58, "prepend param grid_w", 1, 1, [1250.0, 580.0, 140.0, 22.0]),
+    _obj(59, "prepend param grid_h", 1, 1, [1420.0, 580.0, 140.0, 22.0]),
+    _obj(60, "pack 0 0", 2, 1, [1250.0, 620.0, 60.0, 22.0]),
+    _obj(61, "prepend dim", 1, 1, [1250.0, 650.0, 80.0, 22.0]),
+]
+patcher["raw_lines"] += [
+    _line(50, 0, 51, 0), _line(51, 0, 52, 0),
+    _line(52, 1, 57, 2),                       # H, cold (right outlet fires first)
+    _line(52, 0, 62, 0),                       # W: stored, then the cells are resent
+    _line(62, 1, 57, 1), _line(62, 0, 55, 0),
+    _line(_widget("curl"), 0, 53, 0), _line(53, 0, 54, 0), _line(54, 0, 55, 0), _line(55, 0, 56, 0),
+    _line(56, 1, 57, 0),                       # first: the height
+    _line(57, 0, 59, 0), _line(57, 0, 60, 1),
+    _line(56, 0, 58, 0), _line(56, 0, 60, 0),  # then the width
+    _line(60, 0, 61, 0),
+    *[_line(58, 0, o, 0) for o in _GRID_PARAMS], *[_line(59, 0, o, 0) for o in _GRID_PARAMS],
+    *[_line(61, 0, _PIX[n], 0) for n in _GRID_STAGES],
 ]
 
 
