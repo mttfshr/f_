@@ -1,8 +1,12 @@
 # Spec: f_rivalry Frequency mode (competition between Fourier bins; a second mode beside Seamless)
 
-_Created: 2026-12-18 (Claude, offline). **Status: draft; nothing built.** Matt, chat 2026-12-18: per-frequency "is also a mode of rivalry", then "skip the readmes etc and work on per-frequency". Idea note: `ideas/rivalry_beyond_the_mask.md` ("NumPy spike 2" and "NumPy spike 3: taming per-frequency rivalry"; spike script `ideas/rivalry_freq_tame_spike.py`). Sibling spec: `.specify/f_gradmix/spec.md` (Seamless, built, D4). Module spec: `spec.md` (this folder)._
+_Created: 2026-12-18 (Claude, offline). **Status: draft, Q1 to Q8 accepted (D1); nothing built.** Matt, chat 2026-12-18: per-frequency "is also a mode of rivalry", then "skip the readmes etc and work on per-frequency". Idea note: `ideas/rivalry_beyond_the_mask.md` ("NumPy spike 2" and "NumPy spike 3: taming per-frequency rivalry"; spike script `ideas/rivalry_freq_tame_spike.py`). Sibling spec: `.specify/f_gradmix/spec.md` (Seamless, built, D4). Module spec: `spec.md` (this folder)._
 
 Today `f_rivalry` is a mask by construction: at every point the picture is a straight mix of A and B. Seamless rebuilds the same mix without hard edges. **Frequency** changes what competes: the competing cells are the Fourier bins of the two pictures, not pixels. A bin that A wins takes A's magnitude with B's phase (and the reverse where B wins), so the picture is never a pixel selection: structure from one picture is carried by the other's detail, and the arrangement slowly changes as dominance flips from bin to bin.
+
+## Decided
+
+- **D1 (Matt, 2026-12-18)** "Accept all": Q1 to Q8 as recommended (state reused as a 256 x 256 spectrum with an equal-drive Param; the 128-across mirrored grid; Luminance first; one `mode` menu Pixels / Seamless / Frequency replacing the Seamless on/off menu; out1 the frequency weight picture; Soft 0.8 and sigma 3 fixed; the existing seed; menu item "Frequency"). The notebook cell, helpfile and README stay out of scope for now (Matt, same day).
 
 ## What was asked for
 
@@ -68,7 +72,7 @@ With the mode off nothing changes: the stages do not run and the other views are
 - A flat picture (no spectrum): the phase normalization's guards give zero, not NaN.
 - Fast Rate with Coupling 0: bin-level speckle becomes grain across the picture (inferred; to look at).
 
-## Open questions (recommendations; each wants Matt's answer)
+## Open questions (all accepted as recommended, D1, 2026-12-18)
 
 - **Q1 State.** Recommend reusing rivalry's state texture as the spectrum (square 256, DC centered) with an equal-drive Param on the step codebox. Alternative: a second state loop (eight more stages) so the picture-space state stays alive: more cost and wiring, no benefit unless both run at once.
 - **Q2 Padding and resolution.** Recommend the 128-across mirrored picture on the 256 grid, so the result is soft (128 across), because a 512 padded grid costs about 8 times the transform stages (inferred from the direct-sum cost). Alternative: a smaller render of the result only. A sharper result needs a different solver.
