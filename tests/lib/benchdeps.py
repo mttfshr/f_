@@ -61,6 +61,7 @@ DATA = {
     "bench_perf": _MACHINERY,
     "bench_ca": _MACHINERY + ["src/f_ca/codebox_*.gen", "tests/modules/ca/ca_mirror.py"],
     "bench_rivalry": _MACHINERY + ["src/f_rivalry/codebox_*.gen", "tests/modules/rivalry/rivalry_mirror.py"],
+    "bench_gradmix": _MACHINERY + ["src/f_rivalry/codebox_gm_*.gen", "src/f_rivalry/gen_dft.py", "tests/modules/gradmix/gradmix_mirror.py", "tests/modules/rivalry/rivalry_mirror.py"],
     "bench_fn": _MACHINERY + ["src/f_fn/codebox_*.gen", "tests/modules/fn/fn_mirror.py", "tests/modules/ca/ca_mirror.py"],
     "bench_rulerow": _MACHINERY + ["src/f_rulerow/codebox_*.gen", "tests/modules/rulerow/rulerow_mirror.py"],
     "bench_sandpile": _MACHINERY + ["src/f_sandpile/codebox_*.gen", "tests/modules/sandpile/sandpile_mirror.py"],
