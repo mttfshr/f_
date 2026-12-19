@@ -36,4 +36,5 @@ Spec: `spec.md`. Plan: `plan.md`. Commit at each checkpoint. **Bench runs need M
 ## Phase 2: looks (Matt)
 
 - [ ] T009 Matt's live look: the module with `f_rivalry` out1 on inlet 2 (patches without cut edges), the global shift per patch (Q9), flicker at a fast weight map, Wrap against Mirror.
+      _Matt, live, 2026-12-18: looked at `f_rivalry` with Seamless on in Max: "looks much better" (than the plain mix). That is all he said; not recorded: the panel layout, Color Luminance, Mix, the global shift per patch (Q9), flicker at a fast weight map, whether the Seamless menu opens at load. T009 stays open for those._
 - [ ] T010 Notebook cell `gradmix` (the mirror on the notebook's sources), text review, preflight, reconcile gates and plan; promote to `.specify/stable/` on Matt's go.
