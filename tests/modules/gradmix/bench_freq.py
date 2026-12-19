@@ -166,7 +166,11 @@ def test_chain():
     want = fm.rgb_result(A, B, st)
     rms = float(np.sqrt(((got - want) ** 2).mean()) / want.std())
     note("whole chain, rms difference against the float64-spectrum mirror, relative to the result's spread", round(rms, 4))
-    check("whole chain: rms difference below 0.3 of the spread (noise amplification, see the docstring)", max(0.0, rms - 0.3), 0.0)
+    # Bound 0.6: the first revised run (2026-12-18, Matt's go) measured 0.3585, and a numpy probe (noise of 1e-7 or 1e-6 of the largest bin
+    # added to the spectra of THESE pictures, which are bandlimited with exact-zero bins) gives 0.375 and 0.384: the amplification
+    # saturates near 0.38 for them. The bound catches a gross error (a wrong chain gives about 1 or more), not a small one; the
+    # segment checks above are the precise ones. (The first bound, 0.3, was a guess from a probe on noisier pictures.)
+    check("whole chain: rms difference below 0.6 of the spread (noise amplification, see the docstring)", max(0.0, rms - 0.6), 0.0)
     note("result range (min, max)", (round(float(got.min()), 3), round(float(got.max()), 3)))
     check("channel A of the inverse is ~0 (B field real)", float(np.abs(t[..., 3]).max()), 1e-3)
 
