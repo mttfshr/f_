@@ -49,7 +49,7 @@ TOL_FIT = 2e-4      # measured first run 2026-12-18 after the UV fix: Fit 1.9e-7
 PINNED = dict(
     split_mode=0, split_axes=2, split_lines=1,
     split_x=0.5, split_y=0.5, angle1=0, angle2=270, ring_r=0.5,
-    feather_px=0, gap_px=0, gap_r=0, gap_g=0, gap_b=0, gap_a=1,
+    feather_px=0, gap_px=0, gap_r=0, gap_g=0, gap_b=0,
     fit_mode=0, src_a=1, src_b=1, src_c=1, src_d=1, bypass_gate=0,
 )
 

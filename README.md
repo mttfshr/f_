@@ -125,6 +125,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | Patch | Description |
 |---|---|
 | `f_blend` | ⚠ Unverified. Blend modes the Vsynth mixer lacks (overlay, vivid / linear light, HSL, divide); not seen in Max |
+| `f_splitscreen` | ⚠ Unverified. Splits the frame into up to four regions, one texture each; rect, angled or ring; mask outlet |
 | `f_channel_grader` | Per-channel color grading |
 | `f_crossover` | Splits an image by spatial frequency into low, mid and high bands; band gains, Split sum or EQ mix, Norm |
 | `f_dynamics` | Per-pixel dynamics in ms: slew, gate, peak hold, compressor with sidechain inlet; temporal |
@@ -233,6 +234,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_potential | unbuilt | | | f_vf_potential | stub 2026-11-21: no demo uses this patcher |
 | demo_util_matrix_2 | unbuilt | | | f_util_matrix_2 | stub 2026-11-21: no demo uses this patcher |
 | demo_blend | unbuilt | | | f_blend | stub 2026-12-10: no demo uses this patcher |
+| demo_splitscreen | unbuilt | | | f_splitscreen | stub 2026-12-18: no demo uses this patcher |
 | demo_crossover | unbuilt | | | f_crossover | stub 2026-11-25: no demo uses this patcher |
 | demo_dynamics | unbuilt | | | f_dynamics | stub 2026-11-25: no demo uses this patcher |
 | demo_vf_resonate | unbuilt | | | f_vf_resonate | stub 2026-11-25: no demo uses this patcher |

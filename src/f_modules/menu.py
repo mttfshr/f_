@@ -121,6 +121,7 @@ CATEGORIES = [
     ]),
     ("Color / Tone", [
         ("Blend", "blend", N),
+        ("Splitscreen", "splitscreen", N),
         ("Channel Grader", "channel_grader", N),
         ("Crossover", "crossover", N),
         ("Dynamics", "dynamics", N),

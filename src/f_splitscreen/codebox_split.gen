@@ -64,7 +64,6 @@ Param gap_px(0);
 Param gap_r(0);
 Param gap_g(0);
 Param gap_b(0);
-Param gap_a(1);
 Param fit_mode(0);
 Param src_a(1);
 Param src_b(0);
@@ -145,7 +144,7 @@ cd = switch(fa, ss_tap4(in4, fu, fv), cd);
 // ---- composite and gap ----
 comp = ca * wa + cb * wb + cc * wc + cd * wd;
 guv = gap_px * dim.y / 1080;
-gapc = vec(gap_r, gap_g, gap_b, gap_a);
+gapc = vec(gap_r, gap_g, gap_b, 1);   // divider alpha is 1 (the sources' alpha region)
 on1 = abs(s1) < guv && s1 > -999;       // an off line (off = -1000) never draws
 on2 = abs(s2) < guv && s2 > -999;
 gon = switch(gap_px > 0, max(switch(on1, 1, 0), switch(on2, 1, 0)), 0);

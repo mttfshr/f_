@@ -104,10 +104,26 @@ one named test, `-q`.** Records say who observed what and when.
       four-tap sampling of all four inputs. T009 decides: accept and log, or the Fit
       path is treated as a heavy feature (a user who turns Fit on accepts the cost;
       `f_ca`'s fine grid is the precedent for a costlier-than-typical setting).
-- [ ] T005 `src/f_splitscreen/definition.py`: 4 texture inlets, outlets 0/1, panel (Mode,
+- [x] T005 `src/f_splitscreen/definition.py`: 4 texture inlets, outlets 0/1, panel (Mode,
   Axes, Fit menus; split_x/split_y dials with glyphs; angle1/angle2, ring_r, feather, gap,
   gap_color; reading-order labels on the helpfile, not the panel), menu family Blend;
   rebuild; drift; offline contracts. Not run in Max until T007.
+      _Claude, offline, 2026-12-18: built (`package/patchers/f_splitscreen.maxpat`);
+      drift reproduces exactly; offline contract test 9/9
+      (`tests/logs/20261218-211303-offline.log`) after one fix: `gap_a` was an undriven
+      Param (contracts flagged it), removed from the codebox — the divider's alpha is the
+      constant 1, the sources' alpha region; bench rerun 11/11 (Max up)
+      (`tests/logs/20261218-211433-bench.log`-ish, the -q tail). Definition: processor
+      with `driving_inlet` (as `f_blend`; meaningless without inputs), 4 mod inlets each
+      with its own vs_inState flag (`src_a..d`), `bypass_mode: param` (bypass passes
+      input A, neutralizes the mask). Panel (unlooked-at, from the widget-role rules):
+      Mode / Axes / Lines / Fit menus and the two ridden dials X and Y with `split`
+      glyphs; angle1, angle2, radius, feather, gap as numboxes (set controls); the gap
+      color R/G/B are `ui: False` (correctness settings, no panel slot — the color is
+      editable by message until a swatch is asked for). Menu: "Splitscreen" under
+      Color / Tone beside Blend; README Patches row (95 chars) and a `demo_splitscreen`
+      stub row; launcher and menu regenerated, `test_launch.py` 10/10,
+      `test_benchdeps.py` 23/23. **Not run in Max** (T007 is the live load).
 - [ ] T006 Module contract bench for `f_splitscreen` (`BENCH_MODULES=f_splitscreen`):
   loads, bypass, the four-input paths the codebox bench cannot reach. Needs Matt's go.
 - [ ] T007 Matt loads it bare (all three modes), then with 2, 3 and 4 pictures moving, and

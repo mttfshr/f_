@@ -1205,6 +1205,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Blend",
+                                "Splitscreen",
                                 "Channel Grader",
                                 "Crossover",
                                 "Dynamics",
@@ -1217,7 +1218,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_disp",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1249,6 +1250,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "blend",
+                                "splitscreen",
                                 "channel_grader",
                                 "crossover",
                                 "dynamics",
@@ -1261,7 +1263,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_file",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
