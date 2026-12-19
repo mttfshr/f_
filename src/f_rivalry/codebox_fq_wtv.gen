@@ -2,7 +2,7 @@
 // radius 9, wrapped) along y of the stage wth output. Together wth and wtv are freq_mirror.fwt: hermitian(blur(widen(A - B))).
 // The symmetrizing was done in wth before the x blur; blur and symmetrizing commute (kernel symmetric, grid periodic; test_freq.py).
 //
-// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = the wth output (R = weight blurred along x).
+// Inputs: in1 = the wth output (R = weight blurred along x; the hot inlet).
 // Output: vec(w, 0, 0, 0): the weight over frequency, centred grid (texel j is bin j - 128), A leads where high.
 //   - the integer texel index is floor(norm * N), never `cell`
 N = 256;
@@ -14,6 +14,6 @@ for (i = 0; i < 19; i += 1) {
 	d = i - 9;
 	k = exp(0 - 0.5 * d * d / 9);
 	cy = mod(jy + d + N, N);
-	acc += k * nearest(in2, vec((jx + 0.5) / N, (cy + 0.5) / N)).x;
+	acc += k * nearest(in1, vec((jx + 0.5) / N, (cy + 0.5) / N)).x;
 }
 out1 = vec(acc / 7.5088607, 0, 0, 0);

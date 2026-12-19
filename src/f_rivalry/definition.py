@@ -47,6 +47,7 @@ clock, sizing and reset follow f_ca and f_sandpile (our own code).
 _STATE = "@adapt 0 @dim 256 256 @type float32"    # resized to the grid by the raw boxes below
 _GRID = "@adapt 0 @dim 256 256 @type float32"     # the Seamless solve grid: a fixed 256 x 256
 _STEPS = ["s0", "s1", "s2", "s3"]
+_FQ = ["fpa", "fpb"]                              # Frequency mode: the picture stages (A and B reduced, mirrored, packed)
 
 patcher = {
     "name":        "f_rivalry",
@@ -58,18 +59,18 @@ patcher = {
     "render_dim": {
         "width_param":  "width",
         "height_param": "height",
-        "param_stages": ["seed", *_STEPS, "gmw", "gmd", "view", "primary"],
+        "param_stages": ["seed", *_STEPS, "gmw", "gmd", *_FQ, "view", "primary"],
         "size_stages":  ["view", "primary"],
     },
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> view and seam (each blacks its outlets)
     "bypass_target": ["view", "seam"],
 
     "inlet_comment": "picture A (optional) / control",
-    "inlet_fanout": {"texture": [[s, 2] for s in _STEPS] + [["view", 2], ["gmd", 1]], "state": [*_STEPS, "view", "gmd"],
+    "inlet_fanout": {"texture": [[s, 2] for s in _STEPS] + [["view", 2], ["gmd", 1], ["fpa", 1], ["fpb", 1]], "state": [*_STEPS, "view", "gmd", *_FQ],
                      "state_param": "src_a"},
     "mod_inlets": [
         {"label": "picture B (optional)", "state_param": "src_b",
-         "fanout": [[s, 3] for s in _STEPS] + [["view", 3], ["gmd", 2]], "state_nodes": [*_STEPS, "view", "gmd"]},
+         "fanout": [[s, 3] for s in _STEPS] + [["view", 3], ["gmd", 2], ["fpa", 2], ["fpb", 2]], "state_nodes": [*_STEPS, "view", "gmd", *_FQ]},
     ],
 
     "presentation_width":  190,
@@ -97,14 +98,14 @@ patcher = {
          "label": "Soft", "pix_target": ["view", "gmw"], "hint": "Width of the patch edge in the picture. 0 is hard-edged"},
         {"name": "cells", "type": "float", "widget": "numbox", "min": 16, "max": 512, "default": 256, "label": "Cells",
          "pix_target": ["seed", *_STEPS, "view", "gmw"], "hint": "Cells across the width (capped at the render width). A change restarts"},
-        {"name": "seam_on", "type": "menu", "options": ["Off", "On"], "default": 0, "route_name": "seamless", "label": "Seamless",
+        {"name": "seam_on", "type": "menu", "options": ["Pixels", "Seamless", "Frequency"], "default": 0, "route_name": "mode", "label": "Mode",
          "pix_target": "seam",
-         "hint": "On: the picture is rebuilt from the mixed gradients of the two pictures, so patch edges carry no hard step and the colors flow across them. A soft correction on a 256 grid; costs a solve each frame"},
+         "hint": "Pixels: each point shows one picture or the other. Seamless: the picture is rebuilt from the mixed gradients, so patch edges carry no hard step. Frequency: the pictures compete bin by bin in frequency, so structure from one carries detail from the other; the dominance map shows the competition over frequency, and Cells is ignored"},
         {"name": "seam_color", "type": "menu", "options": ["Per channel", "Luminance"], "default": 0, "route_name": "color",
          "label": "Color", "pix_target": "seam",
-         "hint": "Seamless only. Per channel: each color channel is rebuilt on its own. Luminance: only the brightness is rebuilt, the hue stays the plain mix's"},
+         "hint": "Seamless only (Frequency is always per channel). Per channel: each color channel is rebuilt on its own. Luminance: only the brightness is rebuilt, the hue stays the plain mix's"},
         {"name": "mix_pct", "type": "float", "widget": "numbox", "route_name": "mix", "min": 0, "max": 100, "default": 100,
-         "label": "Mix", "pix_target": "seam", "hint": "Seamless only. 0 is the plain picture, 100 the full rebuild"},
+         "label": "Mix", "pix_target": "seam", "hint": "Seamless and Frequency. 0 is the plain picture (the 50/50 mix in Frequency), 100 the full effect"},
         {"name": "reset", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -143,6 +144,23 @@ patcher = {
          "pix_attrs": _GRID, "primary": False},
         {"id": "gix", "name": "#0_rv_gix", "gen": "codebox_gm_dft_ix.gen",      "n_inlets": 1, "n_outlets": 1,
          "pix_attrs": _GRID, "primary": False},
+        {"id": "fwh", "name": "#0_rv_fwh", "gen": "codebox_fq_wth.gen",         "n_inlets": 2, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "fwv", "name": "#0_rv_fwv", "gen": "codebox_fq_wtv.gen",         "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "fpa", "name": "#0_rv_fpa", "gen": "codebox_fq_pica.gen",        "n_inlets": 3, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "fpb", "name": "#0_rv_fpb", "gen": "codebox_fq_picb.gen",        "n_inlets": 3, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        *[{"id": i, "name": f"#0_rv_{i}", "gen": g, "n_inlets": 1, "n_outlets": 1, "pix_attrs": _GRID, "primary": False}
+          for i, g in (("ffx1", "codebox_gm_dft_fx.gen"), ("ffy1", "codebox_gm_dft_fy.gen"), ("ffx2", "codebox_gm_dft_fx.gen"),
+                       ("ffy2", "codebox_gm_dft_fy.gen"))],
+        {"id": "fbn", "name": "#0_rv_fbn", "gen": "codebox_fq_bin.gen",         "n_inlets": 3, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "fiy", "name": "#0_rv_fiy", "gen": "codebox_gm_dft_iy.gen",      "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
+        {"id": "fix", "name": "#0_rv_fix", "gen": "codebox_gm_dft_ix.gen",      "n_inlets": 1, "n_outlets": 1,
+         "pix_attrs": _GRID, "primary": False},
         {"id": "view", "name": "#0_rv_view", "gen": "codebox_view.gen",   "n_inlets": 4, "n_outlets": 2,
          "pix_attrs": "@adapt 0 @dim 256 256 @type char", "primary": False},
         {"id": "seam", "name": "#0_rv_seam", "gen": "codebox_gm_seam.gen", "n_inlets": 3, "n_outlets": 2,
@@ -163,6 +181,13 @@ patcher = {
         ["gmr", 0, "gfx", 0], ["gfx", 0, "gfy", 0], ["gfy", 0, "gsv", 0], ["gsv", 0, "giy", 0], ["giy", 0, "gix", 0],
         ["view", 0, "seam", 0],     # the plain picture drives the last stage
         ["gix", 0, "seam", 1],      # the correction grid (cold; the solve ran before the view)
+        # Frequency mode: weights from the spectrum state (cold), pictures through two forward chains, the bin stage (hot on
+        # the first chain), one inverse chain; the result grid goes to seam's cold inlet (only one mode's chain runs)
+        *[[s, 0, "fwh", 1] for s in ("seed", *_STEPS)],
+        ["fwh", 0, "fwv", 0], ["fwv", 0, "fbn", 2],
+        ["fpb", 0, "ffx2", 0], ["ffx2", 0, "ffy2", 0], ["ffy2", 0, "fbn", 1],
+        ["fpa", 0, "ffx1", 0], ["ffx1", 0, "ffy1", 0], ["ffy1", 0, "fbn", 0],
+        ["fbn", 0, "fiy", 0], ["fiy", 0, "fix", 0], ["fix", 0, "seam", 1],
         ["view", 1, "seam", 2],     # the dominance map
         ["seed", 1, "htag", 0],     # the reset tag, held for the next frame
         ["htag", 0, "seed", 2],
@@ -200,31 +225,36 @@ def _line(src, so, dst, di):
     return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
 
 
-# draw order: [t b b b b b b b b b b] fires right to left: the clock (30), seed, s0 .. s3, hold, gmw, gmd, view (gmw and gmd
-# through spigots opened by the Seamless menu; the rest of the solve chain is driven by the textures). A step stage's bang
+# draw order: [t b x 13] fires right to left: the clock (30), seed, s0 .. s3, hold, gmw, gmd (spigots opened while Seamless is
+# the mode), fwh, fpb, fpa (spigots opened while Frequency is the mode; fpa last, its chain ends in the hot inlet of fbn), view;
+# the rest of each chain is driven by the textures). A step stage's bang
 # passes a [spigot] that is open only when the stage has work (k < n_steps), so idle stages do not render
 patcher["raw_boxes"] = [
     _obj(9, "r draw", 0, 1, [500.0, 240.0, 50.0, 22.0]),
-    _obj(1, "t b b b b b b b b b b", 1, 10, [500.0, 280.0, 150.0, 22.0], ["bang"] * 10),
+    _obj(1, "t b b b b b b b b b b b b b", 1, 13, [500.0, 280.0, 190.0, 22.0], ["bang"] * 13),
     *[_obj(80 + k, "spigot", 2, 1, [500.0 + 60 * k, 310.0, 50.0, 22.0]) for k in range(4)],
     _obj(90, "spigot", 2, 1, [760.0, 310.0, 50.0, 22.0]),      # gmw, open while Seamless is On
     _obj(91, "spigot", 2, 1, [820.0, 310.0, 50.0, 22.0]),      # gmd
+    _obj(92, "spigot", 2, 1, [880.0, 310.0, 50.0, 22.0]),      # fwh, open while Frequency is on
+    _obj(93, "spigot", 2, 1, [940.0, 310.0, 50.0, 22.0]),      # fpb
+    _obj(94, "spigot", 2, 1, [1000.0, 310.0, 50.0, 22.0]),     # fpa
     *[_obj(84 + k, f"> {k}", 2, 1, [900.0 + 50 * k, 660.0, 40.0, 22.0], ["int"]) for k in range(4)],
 ]
 patcher["raw_lines"] = [
     _line(9, 0, 1, 0),
-    _line(1, 9, 30, 0),
-    _line(1, 8, _PIX["seed"], 0),
-    *[_line(1, 7 - k, 80 + k, 0) for k in range(4)],
+    _line(1, 12, 30, 0),
+    _line(1, 11, _PIX["seed"], 0),
+    *[_line(1, 10 - k, 80 + k, 0) for k in range(4)],
     *[_line(80 + k, 0, _PIX[s], 0) for k, s in enumerate(_STEPS)],
     *[_line(84 + k, 0, 80 + k, 1) for k in range(4)],
-    _line(1, 3, _PIX["hold"], 0),
-    _line(1, 2, 90, 0),
+    _line(1, 6, _PIX["hold"], 0),
+    _line(1, 5, 90, 0),
     _line(90, 0, _PIX["gmw"], 0),
-    _line(1, 1, 91, 0),
+    _line(1, 4, 91, 0),
     _line(91, 0, _PIX["gmd"], 0),
-    _line(_widget("seam_on"), 0, 90, 1),
-    _line(_widget("seam_on"), 0, 91, 1),
+    _line(1, 3, 92, 0), _line(92, 0, _PIX["fwh"], 0),
+    _line(1, 2, 93, 0), _line(93, 0, _PIX["fpb"], 0),
+    _line(1, 1, 94, 0), _line(94, 0, _PIX["fpa"], 0),
     _line(1, 0, _VIEW, 0),
 ]
 
@@ -279,6 +309,8 @@ patcher["raw_lines"] += [
     _line(38, 0, 39, 0),
     _line(39, 0, _VIEW, 0),
     _line(39, 0, _PIX["gmd"], 0),
+    _line(39, 0, _PIX["fpa"], 0),
+    _line(39, 0, _PIX["fpb"], 0),
 ]
 
 # pinned once at load: which step each stage is, and the gratings' spatial frequency
@@ -291,13 +323,15 @@ patcher["raw_lines"] += [
     *[_line(70 + k, 0, _PIX[s], 0) for k, s in enumerate(_STEPS)],
     _line(74, 0, _VIEW, 0),
     _line(74, 0, _PIX["gmd"], 0),
+    _line(74, 0, _PIX["fpa"], 0),
+    _line(74, 0, _PIX["fpb"], 0),
 ]
 
 # reset: the button (or the route's message) bangs a counter, whose next value goes to the seed and the steps.
 # [i] sends its stored value, so it starts one past the codebox default (reset_num 1): the first press must
 # already be a change.
 _ROUTE = "obj-4"
-_RESET_OUTLET = 11      # route: rivalry adapt coupling noise balance rate soft cells seamless color mix reset (checked in the built patcher)
+_RESET_OUTLET = 11      # route: rivalry adapt coupling noise balance rate soft cells mode color mix reset (checked in the built patcher)
 _HINT = "Start again from a new random state"
 
 patcher["raw_boxes"] += [
@@ -359,7 +393,40 @@ patcher["raw_lines"] += [
     _line(64, 0, 66, 0),
     _line(65, 0, 66, 1),
     _line(66, 0, 67, 0),
-    *[_line(67, 0, _PIX[s], 0) for s in _GRIDSTAGES],    # hold, seed, steps and the tag hold
+    _line(67, 0, 99, 0),
+    *[_line(99, 0, _PIX[s], 0) for s in _GRIDSTAGES],    # hold, seed, steps and the tag hold (not while Frequency fixes the grid)
+]
+
+# the mode menu: [== 1] opens the Seamless spigots; the rest sets Frequency up in order: freq_mode on the state stages and the
+# view, the spigots, then the grid size (a fixed 256 x 256 in Frequency; the cells numbers again otherwise), then a restart
+patcher["raw_boxes"] += [
+    _obj(95, "== 1", 2, 1, [1420.0, 240.0, 40.0, 22.0], ["int"]),
+    _obj(96, "== 2", 2, 1, [1480.0, 240.0, 40.0, 22.0], ["int"]),
+    _obj(97, "prepend param freq_mode", 1, 1, [1480.0, 340.0, 150.0, 22.0]),
+    _obj(99, "spigot", 2, 1, [1760.0, 560.0, 50.0, 22.0]),         # the cells-derived dim message, closed in Frequency
+    _obj(100, "== 0", 2, 1, [1640.0, 340.0, 40.0, 22.0], ["int"]),
+    _msg(101, "dim 256 256", [1480.0, 440.0, 80.0, 22.0]),
+    _obj(102, "sel 1 0", 1, 3, [1480.0, 400.0, 60.0, 22.0], ["bang", "bang", ""]),
+    _obj(103, "t b i i", 1, 3, [1480.0, 280.0, 60.0, 22.0], ["bang", "int", "int"]),
+    _obj(104, "1", 2, 1, [1700.0, 520.0, 30.0, 22.0]),             # at load the dim path is open
+]
+patcher["raw_lines"] += [
+    _line(_widget("seam_on"), 0, 95, 0),
+    _line(95, 0, 90, 1),
+    _line(95, 0, 91, 1),
+    _line(_widget("seam_on"), 0, 96, 0),
+    _line(96, 0, 103, 0),
+    _line(103, 2, 97, 0),
+    *[_line(97, 0, _PIX[s], 0) for s in ("seed", *_STEPS, "view")],
+    _line(103, 2, 92, 1), _line(103, 2, 93, 1), _line(103, 2, 94, 1),
+    _line(103, 2, 100, 0), _line(100, 0, 99, 1),
+    _line(103, 1, 102, 0),
+    _line(102, 0, 101, 0),
+    *[_line(101, 0, _PIX[s], 0) for s in _GRIDSTAGES],
+    _line(102, 1, 40, 0),                  # leaving Frequency: the cells-derived dims again (bang: the stored value)
+    _line(103, 0, 22, 0),                  # a mode change restarts the state
+    _line(2, 0, 104, 0),
+    _line(104, 0, 99, 1),
 ]
 
 

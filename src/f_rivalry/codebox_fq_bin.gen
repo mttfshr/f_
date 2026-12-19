@@ -1,8 +1,8 @@
 // codebox_fq_bin.gen -- f_rivalry Frequency mode, stage bin: the per-bin crossed magnitude and phase, for all three color channels.
 // Mirror: freq_mirror.fbin (split, crossed mix) and rgb_result (packing). Spec spec_freq.md FR-005; D2 (Per channel).
 //
-// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = spectrum of fpa (fields u = A_R + iB_R in R,G; v = A_G + iB_G in B,A),
-// in3 = spectrum of fpb (field A_B + iB_B in R,G), in4 = the weight over frequency (centred grid, R). The spectra are in
+// Inputs: in1 = spectrum of pica (fields u = A_R + iB_R in R,G; v = A_G + iB_G in B,A; the HOT inlet: the stage renders when it arrives, after
+// in2 and in3 are in), in2 = spectrum of picb (field A_B + iB_B in R,G), in3 = the weight over frequency (centred grid, R). The spectra are in
 // natural bin order (bin 0 at texel 0); the weight is centred, so its texel for bin k is (k + 128) mod 256.
 // Output: ONE texture, two complex fields for ONE inverse chain: out1 = (Re, Im) of X_R + i X_G in (R,G), (Re, Im) of X_B in (B,A).
 //   X_c is Hermitian (weight symmetric about DC), so x_R + i x_G inverts to R real, G imaginary; X_B inverts to B real.
@@ -21,16 +21,16 @@ mx = mod(N - jx, N);
 my = mod(N - jy, N);
 uv = vec((jx + 0.5) / N, (jy + 0.5) / N);
 um = vec((mx + 0.5) / N, (my + 0.5) / N);
-wc = nearest(in4, vec((mod(jx + 128, N) + 0.5) / N, (mod(jy + 128, N) + 0.5) / N)).x;
+wc = nearest(in3, vec((mod(jx + 128, N) + 0.5) / N, (mod(jy + 128, N) + 0.5) / N)).x;
 
 // channel R: u1 = in2.xy ; channel G: in2.zw ; channel B: in3.xy
 // F_A = (U + conj Um) / 2 : re = (ur + umr) / 2, im = (ui - umi) / 2
 // F_B = (U - conj Um) / (2i) : (a + bi) / (2i) = (b - a i) / 2 with a = ur - umr, b = ui + umi
 //   so re = (ui + umi) / 2, im = (umr - ur) / 2
-ur = nearest(in2, uv).x;
-ui = nearest(in2, uv).y;
-umr = nearest(in2, um).x;
-umi = nearest(in2, um).y;
+ur = nearest(in1, uv).x;
+ui = nearest(in1, uv).y;
+umr = nearest(in1, um).x;
+umi = nearest(in1, um).y;
 far = (ur + umr) / 2;
 fai = (ui - umi) / 2;
 fbr = (ui + umi) / 2;
@@ -44,10 +44,10 @@ mg = wc * ma + (1 - wc) * mb;
 xr_r = mg * pr / pm;
 xr_i = mg * pi_ / pm;
 
-ur = nearest(in2, uv).z;
-ui = nearest(in2, uv).w;
-umr = nearest(in2, um).z;
-umi = nearest(in2, um).w;
+ur = nearest(in1, uv).z;
+ui = nearest(in1, uv).w;
+umr = nearest(in1, um).z;
+umi = nearest(in1, um).w;
 far = (ur + umr) / 2;
 fai = (ui - umi) / 2;
 fbr = (ui + umi) / 2;
@@ -61,10 +61,10 @@ mg = wc * ma + (1 - wc) * mb;
 xg_r = mg * pr / pm;
 xg_i = mg * pi_ / pm;
 
-ur = nearest(in3, uv).x;
-ui = nearest(in3, uv).y;
-umr = nearest(in3, um).x;
-umi = nearest(in3, um).y;
+ur = nearest(in2, uv).x;
+ui = nearest(in2, uv).y;
+umr = nearest(in2, um).x;
+umi = nearest(in2, um).y;
 far = (ur + umr) / 2;
 fai = (ui - umi) / 2;
 fbr = (ui + umi) / 2;

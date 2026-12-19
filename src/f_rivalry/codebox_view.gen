@@ -25,11 +25,14 @@ Param grat_freq(12);       // built-in gratings: cycles per frame height
 Param width(256);
 Param height(256);
 Param bypass_gate(0);
+Param freq_mode(0);        // 1 = Frequency mode: the state is a 256 x 256 spectrum; out1 is the plain 50/50 mix, out2 the weight map
 
 w = floor(width + 0.5);
 h = floor(height + 0.5);
 n = clamp(floor(cells + 0.5), 1, w);
 rows = clamp(floor((n * h + w - 1) / w), 1, h);
+n = switch(freq_mode >= 0.5, 256, n);
+rows = switch(freq_mode >= 0.5, 256, rows);
 shown = bypass_gate < 0.5;
 
 // bilinear read of A - B between cell centers, by hand: four nearest taps
@@ -58,5 +61,6 @@ br = switch(src_b > 0.5, sample(in4, norm).x, 0.15 * gb);
 bg = switch(src_b > 0.5, sample(in4, norm).y, 0.55 * gb);
 bb = switch(src_b > 0.5, sample(in4, norm).z, gb);
 
-out1 = vec(switch(shown, mix(br, ar, wt), 0), switch(shown, mix(bg, ag, wt), 0), switch(shown, mix(bb, ab, wt), 0), 1);
+wp = switch(freq_mode >= 0.5, 0.5, wt);     // Frequency mode: the picture is the plain 50/50 mix
+out1 = vec(switch(shown, mix(br, ar, wp), 0), switch(shown, mix(bg, ag, wp), 0), switch(shown, mix(bb, ab, wp), 0), 1);
 out2 = vec(switch(shown, wt, 0), switch(shown, wt, 0), switch(shown, wt, 0), 1);

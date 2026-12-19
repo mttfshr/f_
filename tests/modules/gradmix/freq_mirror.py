@@ -162,7 +162,7 @@ def rgb_result(a, b, state, soft=SOFT):
     return np.stack([y1.real, y1.imag, y2.real], -1).astype(F)
 
 
-def frequency_rgb(a, b, state, mix_pct=100.0, form="correction", soft=SOFT, raw=False):
+def frequency_rgb(a, b, state, mix_pct=100.0, form="correction", soft=SOFT, raw=False, normalized=True):
     """Frequency mode, Per channel. `correction`: the 128 x 128 hybrid minus the 50/50 mix at that size is magnified and added
     to the full-size 50/50 mix (the Seamless final stage). `hybrid`: the hybrid itself is magnified and Mix blends it with the
     full-size 50/50 mix. Each channel's spread is first set to the mean spread of the two reduced pictures (mean kept)."""
@@ -171,8 +171,9 @@ def frequency_rgb(a, b, state, mix_pct=100.0, form="correction", soft=SOFT, raw=
     x = rgb_result(a3, b3, state, soft)[:INNER, :INNER]
     ra, rb = reduce_rgb(a3), reduce_rgb(b3)
     sa, sb = ra.std((0, 1)), rb.std((0, 1))
-    m = x.mean((0, 1))
-    x = (m + (x - m) * ((sa + sb) / 2 / np.maximum(x.std((0, 1)), 1e-6))).astype(F)
+    if normalized:     # the shipped GPU path does NOT (no global reduction in a pix stage); see tasks_freq.md T006
+        m = x.mean((0, 1))
+        x = (m + (x - m) * ((sa + sb) / 2 / np.maximum(x.std((0, 1)), 1e-6))).astype(F)
     mixed = (F(0.5) * (a3 + b3)).astype(F)
     k = F(mix_pct / 100.0)
     if form == "correction":

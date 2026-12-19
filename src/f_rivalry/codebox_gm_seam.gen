@@ -4,7 +4,10 @@
 //
 // Inputs: in1 = the view's picture (out1 of codebox_view.gen: B and A mixed by rivalry's weight), in2 = the correction grid
 // vec(cR, cG, cB, cL) from the inverse transforms, in3 = the view's dominance map (out2). Spec D4, plan, T006.
-//   - seam_on 0: out1 is the view's picture unchanged (the solve stages are not run); 1: the correction is added
+//   - seam_on is the MODE: 0 Pixels: out1 is the view's picture unchanged (the solve stages are not run); 1 Seamless: the correction is
+//     added; 2 Frequency: in2 is the inverse-transform result of the Frequency chain (R, G, B real, 256 x 256, the picture in its
+//     top-left 128 x 128 quarter), read bilinear with the edge clamped, and out1 = view picture + mix/100 * (that - view picture),
+//     the view's picture being the plain 50/50 mix in this mode (no normalization of the spread: see tasks_freq.md T006)
 //   - seam_color 0 (Per channel): add cR, cG, cB;  1 (Luminance): add cL to all three channels
 //   - magnify: manual bilinear at texel centers, WRAPPED (Edge wrap), as the mirror's magnify
 //   - bypass_gate 1 blacks both outlets, as the view did; alpha is 1 otherwise
@@ -38,10 +41,29 @@ cr = mix(cr, cl, ul);
 cg = mix(cg, cl, ul);
 cb = mix(cb, cl, ul);
 
-k = switch(seam_on >= 0.5, mix_pct / 100, 0);
+k = switch(seam_on > 0.5 && seam_on < 1.5, mix_pct / 100, 0);
 shown = switch(bypass_gate < 0.5, 1, 0);
-rr = clamp(nearest(in1, norm).x + cr * k, 0, 1);
-rg = clamp(nearest(in1, norm).y + cg * k, 0, 1);
-rb = clamp(nearest(in1, norm).z + cb * k, 0, 1);
+// Frequency: the 128 x 128 quarter of in2, bilinear at its texel centers, edge clamped
+hx = norm.x * 128 - 0.5;
+hy = norm.y * 128 - 0.5;
+h0 = floor(hx);
+g0 = floor(hy);
+ux = hx - h0;
+uy = hy - g0;
+ha = clamp(h0, 0, 127);
+hb = clamp(h0 + 1, 0, 127);
+ga = clamp(g0, 0, 127);
+gb = clamp(g0 + 1, 0, 127);
+qa = vec((ha + 0.5) / N, (ga + 0.5) / N);
+qb = vec((hb + 0.5) / N, (ga + 0.5) / N);
+qc = vec((ha + 0.5) / N, (gb + 0.5) / N);
+qd = vec((hb + 0.5) / N, (gb + 0.5) / N);
+fr = mix(mix(nearest(in2, qa).x, nearest(in2, qb).x, ux), mix(nearest(in2, qc).x, nearest(in2, qd).x, ux), uy);
+fg = mix(mix(nearest(in2, qa).y, nearest(in2, qb).y, ux), mix(nearest(in2, qc).y, nearest(in2, qd).y, ux), uy);
+fb = mix(mix(nearest(in2, qa).z, nearest(in2, qb).z, ux), mix(nearest(in2, qc).z, nearest(in2, qd).z, ux), uy);
+kf = switch(seam_on > 1.5, mix_pct / 100, 0);
+rr = clamp(mix(nearest(in1, norm).x + cr * k, fr, kf), 0, 1);
+rg = clamp(mix(nearest(in1, norm).y + cg * k, fg, kf), 0, 1);
+rb = clamp(mix(nearest(in1, norm).z + cb * k, fb, kf), 0, 1);
 out1 = vec(rr * shown, rg * shown, rb * shown, 1);
 out2 = vec(nearest(in3, norm).x * shown, nearest(in3, norm).y * shown, nearest(in3, norm).z * shown, 1);

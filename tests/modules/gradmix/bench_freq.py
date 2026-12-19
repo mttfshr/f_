@@ -110,7 +110,7 @@ def test_weight_stages():
         st = np.random.default_rng(seed).random((G, G, 4)).astype(F)
         st[..., :2] *= F(0.4)
         h = stage("fq_wth", [BANG, st], {})
-        w = stage("fq_wtv", [BANG, h], {})[..., 0]
+        w = stage("fq_wtv", [h], {})[..., 0]
         check(f"wth then wtv seed {seed}: GPU vs freq_mirror.fwt", float(np.abs(w - fm.fwt(st)).max()), 1e-5)
         n = 256
         idx = (n - np.arange(n)) % n
@@ -126,7 +126,7 @@ def test_bin_stage():
     w = fm.fwt(st)
     in2 = pack_rg_ba(u[..., 0], u[..., 1])
     in3 = pack_rg_ba(u[..., 2], u[..., 2] * 0)
-    got = stage("fq_bin", [BANG, in2, in3, np.stack([w, w * 0, w * 0, w * 0], -1)], {})
+    got = stage("fq_bin", [in2, in3, np.stack([w, w * 0, w * 0, w * 0], -1)], {})
     x = np.stack([fm.fbin(u[..., k], w) for k in range(3)], -1)
     want = pack_rg_ba(x[..., 0] + 1j * x[..., 1], x[..., 2])
     scale = float(np.abs(want).max())
@@ -145,7 +145,7 @@ def test_chain():
     A, B = pictures(8), pictures(9)
     st = np.random.default_rng(10).random((G, G, 4)).astype(F)
     st[..., :2] *= F(0.4)
-    w = stage("fq_wtv", [BANG, stage("fq_wth", [BANG, st], {})], {})[..., 0]
+    w = stage("fq_wtv", [stage("fq_wth", [BANG, st], {})], {})[..., 0]
     sa = forward(stage("fq_pica", [BANG, rgba(A), rgba(B)], PIC))
     sb = forward(stage("fq_picb", [BANG, rgba(A), rgba(B)], PIC))
     u = np.fft.fft2(fm.fpic_rgb(A, B), axes=(0, 1))
@@ -155,7 +155,7 @@ def test_chain():
         if ref[1] is not None:
             c1 = got[..., 2] + 1j * got[..., 3]
             check(f"forward spectrum {label}, second field", float(np.abs(c1 - ref[1]).max() / np.abs(ref[1]).max()), 1e-5)
-    b = stage("fq_bin", [BANG, sa, sb, np.stack([w, w * 0, w * 0, w * 0], -1)], {})
+    b = stage("fq_bin", [sa, sb, np.stack([w, w * 0, w * 0, w * 0], -1)], {})
     t = stage("gm_dft_ix", [stage("gm_dft_iy", [b], {})], {})
     f0 = b[..., 0] + 1j * b[..., 1]
     f1 = b[..., 2] + 1j * b[..., 3]
@@ -198,10 +198,10 @@ def test_cost():
         ("pica (1080p pictures)", "fq_pica", [BANG, big, big], PIC),
         ("picb (1080p pictures)", "fq_picb", [BANG, big, big], PIC),
         ("wth", "fq_wth", [BANG, grid], {}),
-        ("wtv", "fq_wtv", [BANG, grid], {}),
+        ("wtv", "fq_wtv", [grid], {}),
         ("fx", "gm_dft_fx", [grid], {}),
         ("fy", "gm_dft_fy", [grid], {}),
-        ("bin", "fq_bin", [BANG, grid, grid, grid], {}),
+        ("bin", "fq_bin", [grid, grid, grid], {}),
         ("iy", "gm_dft_iy", [grid], {}),
         ("ix", "gm_dft_ix", [grid], {}),
         ("step (freq_mode 1)", "step", [BANG, grid, BANG, BANG], STEP),
