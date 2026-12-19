@@ -4,9 +4,13 @@ Class S. The step count is the clock: Rate steps per second, at most 4 per frame
 gratings drift by step count / 1024 cycles. Pictures: Gratings are the module's built-ins; Sources uses the two
 chosen input pictures (picture A is the cell's source, picture B the second one), whose brightness also sets how
 hard each competes. Cells (128) and Soft (0.3, the module's default) are fixed here.
+
+The show option `seamless` (the module's gradient-domain mode, tests/modules/gradmix/gradmix_mirror.py unmodified): the mixed picture is rebuilt
+from the mixed gradients; here on a grid of half the render size (the module uses 256) with the weight box-averaged to it. Color is per channel and Mix 100. The module's Frequency mode is not in this cell (it needs a Fourier transform per frame).
 """
 import numpy as np
 
+import gradmix_mirror as gm
 import rivalry_mirror as m
 
 CELLS = 128
@@ -48,6 +52,17 @@ def render(st, ctx):
     pic, dom = m.view(st["s"], ctx.n, ctx.n, soft=ctx.fixed["soft"],
                       pic_a=ctx.src if sources else None, pic_b=ctx.src2 if sources else None,
                       phase=(st["cur"] % 1024) / 1024.0)
+    if p["show"] == "seamless":
+        if sources:
+            a, b = ctx.src[..., :3], ctx.src2[..., :3]
+        else:       # the built-in gratings, read back from the view: all A (a lead of +1) and all B
+            sa = np.zeros_like(st["s"]); sa[..., 0] = 1
+            sb = np.zeros_like(st["s"]); sb[..., 1] = 1
+            ph = (st["cur"] % 1024) / 1024.0
+            a = m.view(sa, ctx.n, ctx.n, soft=ctx.fixed["soft"], phase=ph)[0][..., :3]
+            b = m.view(sb, ctx.n, ctx.n, soft=ctx.fixed["soft"], phase=ph)[0][..., :3]
+        g = ctx.n // 2 if ctx.n % 2 == 0 else ctx.n
+        pic = gm.gradmix(a, b, dom[..., 0], mix_pct=100.0, color="channel", n=g)
     return ctx.viz.tex_to_rgb(dom if p["show"] == "dominance" else pic)
 
 

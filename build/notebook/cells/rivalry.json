@@ -62,6 +62,7 @@
       "type": "choice",
       "options": [
         "picture",
+        "seamless",
         "dominance"
       ],
       "default": "picture"
@@ -85,7 +86,7 @@
     }
   },
   "reference": "f_rivalry",
-  "blurb": "Two pictures compete for every point: one wins and shows, tires, then loses to the other, so patches flip and waves of dominance cross the frame.",
+  "blurb": "Two pictures compete for every point: one wins and shows, tires, then loses to the other, so patches flip and waves of dominance cross the frame. Seamless mode rebuilds the picture from the mixed gradients, so the patches have no hard edges.",
   "controls": [
     "`rivalry` is how hard each picture pushes the other down: 0 a steady blend, in the middle patches alternate, high one picture holds the frame.",
     "`adapt` is how fast the winner tires; 0 never alternates.",
@@ -94,7 +95,7 @@
     "`balance` biases toward picture A (negative toward B).",
     "`steps per second` is the clock; 0 holds, including the drifting gratings.",
     "`pictures` is the module's two built-in gratings, or the two input pictures below (a brighter picture also wins more often).",
-    "`show` is the mixed picture, or the dominance map (white where A wins, black where B wins).",
+    "`show` is the mixed picture, the same picture rebuilt from the mixed gradients so the patches have no hard edges (`seamless`: the module's Seamless mode, per channel at full mix, here a soft correction on a 96 grid where the module uses 256), or the dominance map (white where A wins, black where B wins). The module's Frequency mode is not in this cell.",
     "The input sources are picture A (this menu) and picture B (the second menu); they are used under Sources.",
     "Reseed starts over."
   ],
