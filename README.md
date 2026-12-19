@@ -39,7 +39,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_ca` | Grid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet |
 | `f_rulerow` | One-row automata: a rule number draws a scrolling history, rule changes stay as bands |
 | `f_sandpile` | Sandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them |
-| `f_rivalry` | Two pictures compete per point, flipping in patches and waves; regime dial from blend to stuck |
+| `f_rivalry` | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |
 | `f_fn` | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl |
@@ -247,7 +247,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_ca | unbuilt | | | f_ca | stub 2026-12-17: no demo uses this patcher |
 | demo_rulerow | unbuilt | | | f_rulerow | stub 2026-12-16: no demo uses this patcher |
 | demo_sandpile | unbuilt | | | f_sandpile | stub 2026-12-17: no demo uses this patcher |
-| demo_rivalry | unbuilt | | | f_rivalry | stub 2026-12-17: no demo uses this patcher |
+| demo_rivalry | unbuilt | | | f_rivalry | stub 2026-12-17: no demo uses this patcher; Seamless and Frequency modes added 2026-12-18, still no demo |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

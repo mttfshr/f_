@@ -483,7 +483,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Two pictures compete per point, flipping in patches and waves; regime dial from blend to stuck",
+									"text": "Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin)",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
