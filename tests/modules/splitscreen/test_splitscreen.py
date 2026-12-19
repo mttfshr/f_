@@ -392,5 +392,155 @@ def test_mutation_side_sign():
     note("good vs mutated A weight", f"{float(mask[2, 2, 0]):.0f} / {badA:.0f}")
 
 
+# ---- US7: multi-ring (2026-12-18) ----
+
+
+def uniform_profile(value, w=8, h=8):
+    """A constant profile texture: every band thickness = base * value."""
+    return np.full((h, w, 3), F(value), F)
+
+
+def ring_radii(d):
+    """The boundary radii the mirror derives: outermost ring_r, then cumulative
+    thickness inward (recomputes the path's loop for assertion)."""
+    n = int(d["rings"])
+    rr = [F(d["ring_r"])]
+    rp = F(d["ring_r"])
+    for k in range(1, n):
+        t = F(d["thickness"]) * F(d.get("_pv", 1.0))
+        rr.append(np.maximum(rp - t, F(0)))
+        rp = rr[-1]
+    return rr
+
+
+def test_ring_two_uniform():
+    """rings=2, uniform profile: three zones A (inner), B (mid), C (outer)."""
+    n = 48
+    p = [pic(n, s) for s in range(4)]
+    pv = 0.5
+    comp, mask = split(p + [uniform_profile(pv)], (n, n), mode=2, rings=2,
+                       ring_r=0.4, thickness=0.2, lines=0,
+                       src_b=1, src_c=1, src_d=1, feather=0)
+    rr = ring_radii(dict(rings=2, ring_r=0.4, thickness=0.2, _pv=pv))
+    y, x = np.mgrid[0:n, 0:n] / (n - 1)
+    r = np.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
+    zones = [(r < rr[1] - 0.02, 0), ((r >= rr[1] + 0.02) & (r < rr[0] - 0.02), 1),
+             (r > rr[0] + 0.02, 2)]
+    for sel, idx in zones:
+        check(f"rings=2 zone {idx} shows picture {idx}",
+              float(np.abs(comp[sel] - p[idx][sel]).max()), IDENT)
+    check("rings=2 mask sums to 1", float(np.abs(mask.sum(-1) - 1).max()), IDENT)
+
+
+def test_ring_cycles_mod4():
+    """rings=4: four bands A, B, C, D innermost outward; the outermost region wraps."""
+    n = 48
+    p = [pic(n, s) for s in range(4)]
+    comp, mask = split(p + [uniform_profile(1.0)], (n, n), mode=2, rings=4,
+                       ring_r=0.4, thickness=0.08, lines=0,
+                       src_b=1, src_c=1, src_d=1, feather=0)
+    rr = ring_radii(dict(rings=4, ring_r=0.4, thickness=0.08, _pv=1.0))
+    y, x = np.mgrid[0:n, 0:n] / (n - 1)
+    r = np.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
+    for k in range(4):
+        hi_r = rr[3 - k]                               # the band's OUTER edge radius
+        lo_r = rr[4 - k] if k > 0 else 0.0              # the band's INNER edge radius
+        sel = (r < hi_r - 0.02) & (r > lo_r + 0.02)
+        inp = k % 4
+        check(f"band {k} shows input {inp}",
+              float(np.abs(comp[sel] - p[inp][sel]).max()), IDENT)
+    sel = r > rr[0] + 0.02
+    check("outermost zone wraps to input A",
+          float(np.abs(comp[sel] - p[0][sel]).max()), IDENT)
+
+
+def test_ring_profile_nonuniform():
+    """A profile texture with distinct columns gives distinct band thicknesses.
+
+    The boundary between bands k and k+1 reads its thickness at profile
+    u = k / (rings + 1), texel-centred and bilinear. Fixtures use wide plateaus
+    so the bilinear tap lands inside one plateau (a ramp half-way between
+    columns would smear 2.0 and 1.0 into 1.5 -- the first draft's bug)."""
+    n = 48
+    # rings=2: boundaries sample u = 1/3 and 2/3; plateaus wide enough that
+    # 0.333 * 8 - 0.5 = 2.17 sits inside column-block 0..3 (value 2.0) and
+    # 0.667 * 8 - 0.5 = 4.83 inside block 4..7 (value 0.5).
+    prof = uniform_profile(0.5)
+    prof[:, :4] = F(2.0)
+    p = [pic(n, s) for s in range(4)]
+    _, mask = split(p + [prof], (n, n), mode=2, rings=2, ring_r=0.42,
+                    thickness=0.1, lines=0, src_b=1, src_c=1, src_d=1,
+                    src_a=1, feather=0)
+    # thicknesses: t1 = 0.2 (band 2), t2 = 0.05 -> radii r2 = 0.22, r1 = 0.42;
+    # bands innermost out: A (r < 0.22), B (0.22..0.42), C (beyond 0.42).
+    y, x = np.mgrid[0:n, 0:n] / (n - 1)
+    r = np.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
+    zones = [(r < 0.20, 0), ((r > 0.24) & (r < 0.40), 1), (r > 0.44, 2)]
+    for sel, idx in zones:
+        check(f"nonuniform profile zone {idx} shows input {idx}",
+              float(np.abs(mask[sel].argmax(-1) - idx).mean()), 0.02)
+    # an even profile of the same total area shifts the middle boundary:
+    _, mask_even = split(p + [uniform_profile(1.25)], (n, n), mode=2, rings=2,
+                         ring_r=0.42, thickness=0.1, lines=0, src_b=1,
+                         src_c=1, src_d=1, src_a=1, feather=0)
+    moved = float(np.abs(mask - mask_even).max())
+    check("uneven profile moves the boundary", 1 if moved > 0.4 else 0, 1)
+
+
+def test_ring_index_vs_wavy():
+    """Wavy mode moves the boundaries with the angle; the partition still sums
+    to 1, the composite differs from index mode, and near the pivot the
+    region is A either way."""
+    n = 64
+    p = [pic(n, s) for s in range(4)]
+    pv = 0.8
+    c1, m1 = split(p + [uniform_profile(pv)], (n, n), mode=2, rings=2, ring_r=0.4,
+                   thickness=0.2, profile_mode=1, wavy_amp=0.25, lines=0,
+                   src_b=1, src_c=1, src_d=1, feather=0)
+    c2, m2 = split(p + [uniform_profile(pv)], (n, n), mode=2, rings=2, ring_r=0.4,
+                   thickness=0.2, profile_mode=0, lines=0,
+                   src_b=1, src_c=1, src_d=1, feather=0)
+    check("wavy partition sums to 1", float(np.abs(m1.sum(-1) - 1).max()), IDENT)
+    check("wavy differs from index", float(np.abs(c1 - c2).max()) > 0.05, 1)
+    near = m1[n // 2, n // 2 + n // 12]
+    check("pivot area is A in wavy", float(1 - near[0]), 0.5)
+
+
+def test_ring_no_profile_collapses():
+    """No profile (None): every thickness is 0, boundaries collapse onto ring_r,
+    and the composite equals the rings=1 partition (the collapsed edges give
+    zero-area slivers that feather cannot see at feather 0)."""
+    n = 32
+    p = [pic(n, s) for s in range(4)]
+    comp, mask = split(p, (n, n), mode=2, rings=3, ring_r=0.3, lines=0,
+                       src_b=1, src_c=1, src_d=1, feather=0)
+    c1, m1 = split(p, (n, n), mode=2, rings=1, ring_r=0.3, lines=0,
+                   src_b=1, src_c=1, src_d=1, feather=0)
+    y, x = np.mgrid[0:n, 0:n] / (n - 1)
+    r = np.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
+    inside = r < 0.28
+    outside = r > 0.32                      # clear of the collapsed boundary
+    # collapsed: interior matches rings=1 (A's disc; the slivers are zero-area);
+    # the OUTSIDE follows the wrap (rings=3 -> band 3 = input D), NOT rings=1's B.
+    check("no profile: interior equals rings=1",
+          float(np.abs(comp[inside] - c1[inside]).max()), 0.02)
+    check("no profile: outside zone follows the wrap (D at rings=3)",
+          float(np.abs(comp[outside] - p[3][outside]).max()), IDENT)
+    check("no profile rings=3 mask sums to 1",
+          float(np.abs(mask.sum(-1) - 1).max()), IDENT)
+
+
+def test_ring_profile_animates_thickness():
+    """A larger profile value grows its band: the LFO/texture hook."""
+    n = 48
+    p = [pic(n, s) for s in range(4)]
+    areas = []
+    for pv in (0.5, 1.0):
+        _, m = split(p + [uniform_profile(pv)], (n, n), mode=2, rings=2, ring_r=0.4,
+                     thickness=0.2, lines=0, src_b=1, src_c=1, src_d=1, feather=0)
+        areas.append(float(m[..., 1].sum()))     # mid band = input B
+    check("thicker profile grows its band", 1 if areas[1] > areas[0] else 0, 1)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

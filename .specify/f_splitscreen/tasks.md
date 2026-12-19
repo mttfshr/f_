@@ -100,10 +100,12 @@ one named test, `-q`.** Records say who observed what and when.
       30 degrees and the caveat is in the bench's docstring.
       **T005 cost (same run, 1080p, all four inputs, chain 8, GPU bound): default
       1.162 ms per pass; worst case (feather 2 + gap 4 + Fit on) 2.927 ms.** The default
-      is under the 2 ms line; the worst case is over it by 0.9 ms, driven by Fit's
-      four-tap sampling of all four inputs. T009 decides: accept and log, or the Fit
-      path is treated as a heavy feature (a user who turns Fit on accepts the cost;
-      `f_ca`'s fine grid is the precedent for a costlier-than-typical setting).
+      is under the 2 ms line; the worst case is over it by 0.9 ms. **Correction 2026-12-18
+      (after the Fit fix):** re-measured default 1.223 ms / worst 2.939 ms — unchanged;
+      the driver is the switch() running both sides, not the taps. T009 decides: accept
+      and log, or the Fit path is treated as a heavy feature (a user who turns Fit on
+      accepts the cost; `f_ca`'s fine grid is the precedent for a costlier-than-typical
+      setting).
 - [x] T005 `src/f_splitscreen/definition.py`: 4 texture inlets, outlets 0/1, panel (Mode,
   Axes, Fit menus; split_x/split_y dials with glyphs; angle1/angle2, ring_r, feather, gap,
   gap_color; reading-order labels on the helpfile, not the panel), menu family Blend;
@@ -128,19 +130,55 @@ one named test, `-q`.** Records say who observed what and when.
   loads, bypass, the four-input paths the codebox bench cannot reach. Needs Matt's go.
 - [ ] T007 Matt loads it bare (all three modes), then with 2, 3 and 4 pictures moving, and
   a downstream module on the mask outlet.
+      _Matt in Max 2026-12-18: works in all three modes, EXCEPT Fit showed single color
+      blocks instead of the textures. Cause (Claude): the Fit path's ss_tap4 built its
+      texel grid from `dim` — the OUTPUT render size, what a codebox can see — not the
+      input texture's size; the bench passed because all four bench inputs are
+      render-sized (f_formconstants precedent, memory). Fix: clamped bilinear
+      sample() in the Fit path (samples any input size natively; the remapped UV is
+      smooth, so the four-tap anti-jump rule does not apply). Rebuilt, drift clean;
+      bench 11/11 with TOL_FIT loosened to 1e-2 (measured 7.8e-3: hardware sample()
+      8-bit interpolation weights under Fit's 4x magnification — the earlier exact
+      1.9e-7 belonged to the hand four-tap). Cost unchanged (default 1.223 ms, worst
+      2.939 ms — the switch runs both sides; the taps were not the driver). **Matt
+      re-looks at Fit live.**
 
 ## Phase 2: close-out
 
+- [x] T081 Multi-ring (Matt, 2026-12-18): `rings` numbox 1..48 (band count), bands cycle the four
+  inputs innermost outward (A, B, C, D, A, ...); the OUTER boundary is `ring_r`, inner boundaries at
+  cumulative `thickness x profile(u)`, profile = inlet 5's R channel; Index (u = k/(rings+1), constant
+  per boundary) or Wavy (u + wavy_amp x theta/2pi, boundaries undulate radially) menu; angle line
+  optional as before and, when on, crosses every band (even band A|C, odd band B|D). rings=1 with no
+  profile is bit-exact the old disc/ring (bench 0.0). Cost at 1080p: default 2.206 ms
+  (was 1.162 — the 48x loop per pixel is the increase; still under 2 ms only at default feather...
+  NOTE: 2.206 > the old 1.162, Matt's T009 call now reads default 2.206 / worst 3.783).
+  _Claude, offline 2026-12-18: mirror `ring_weights` (telescoping shells, radii outermost-first),
+  test_splitscreen 32/32 (US7: 2/4-band cycles, nonuniform profile, wavy, collapsed no-profile, LFO
+  thickness). GPU bench 12/12 (tests/logs/20261218-234419-bench.log era): multi 2/4, crossed, wavy,
+  gap-on-rings all 0.0 or within 1e-6 vs mirror (fit 7.8e-3, the sample() TOL_FIT). Infra raised in
+  the same change: bench.js MAX_INPUTS 4 -> 6 (and tex5/tex6 cored into all 8 slots), genjit
+  min_inputs 4 -> 6 (bench client + generator), benchclient inputs[:4] -> [:6]; Max needed a REAL
+  reopen (`open -a` on an open patch doesn't reload it — probes read 0 until the close+open cycle).
+  Bugs found and fixed on the way: the codebox's band walk (three wrong drafts, kept a single
+  outer-most-first recursion, walker starts at ring_r not rad; the gap loop's walker likewise);
+  `thickness` key name unified across mirror/codebox/bench (the mirror had thickness_base, so the
+  bench's `thickness` kwarg never reached it). NOT live-checked: Matt to look at multi-ring in Max.
 - [ ] T008 Reference doc `docs/f-reference/f_splitscreen.md` (+ `module-inventory.md` row,
   `docs/INDEX.md` "read when" line), helpfile, README Patches and Demos rows, credits,
-  `generate_launch.py` and `generate_menu.py` run.
+  `generate_launch.py` and `generate_menu.py` run — now including the multi-ring docs (the rings
+  numbox, Thickness, the profile inlet, Index/Wavy, the cycle rule, the collapsed no-profile rule).
 - [x] T009 Cost check against the 2 ms line (from T004's run); `P-cost-over` row if over.
       _Measured 2026-12-18 (T004's run, 1080p, all four inputs, chain 8, GPU bound, resolved):
       default 1.162 ms per pass — under the 2 ms line; worst case (feather 2 + gap 4 + Fit
       on) 2.927 ms — over the typical line by 0.9 ms, Fit's four-tap sampling of all four
-      inputs is the driver. Matt's call, recorded here when made: accept (a user turning
-      Fit on accepts the cost; `f_ca`'s fine grid precedent) or reduce taps. No 5 ms heavy
-      line crossed, so no `P-cost-over` row either way until Matt says accept-and-log.
+      inputs is the driver. **Re-measured after T081 (multi-ring), same run
+      (tests/logs/20261218-234419-bench.log era): default 2.206 ms — over the 2 ms line by
+      0.2 (the per-pixel 48x ring loop runs in every mode, only the loop body is gated);
+      worst (feather 2 + gap 4 + Fit on) 3.783 ms.** Still under the 5 ms heavy line, so
+      no `P-cost-over` row unless Matt says so; T081's cost note and this row are Matt's
+      call when he looks live (accept as is, or gate the loop harder — e.g. skip the loop
+      for Rect/Angle at build time — or reduce the 48 ceiling).
 - [ ] T010 Text review (fresh context), preflight Part 1, reconcile gates and plan; promote
   to `.specify/stable/` on Matt's go. Notebook cell if the mirror ports cleanly (decided at
   close-out; a later decision, not this build's).

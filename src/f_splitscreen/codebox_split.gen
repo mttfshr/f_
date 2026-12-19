@@ -17,7 +17,15 @@
 //              split_lines 0 = disc/ring only (regions A/B; FR-005)
 //   - feather and gap are px at 1080p, scaled by dim.y/1080; region weights renormalize (sum to 1);
 //   - fit (Rect only, D1): Reveal samples each input at the pixel's own UV; Fit samples the input at the UV
-//     remapped into its region rectangle (four nearest taps, clamped);
+//     remapped into its region rectangle (clamped bilinear sample(); 2026-12-18: the four-tap nearest
+//     version used dim as the INPUT's texel grid — a codebox cannot size an input texture (f_formconstants
+//     precedent) — so it read blocky color blocks at every input not render-sized; sample() sizes itself);
+//   - multi-ring (2026-12-18, Matt): rings numbox = band count 1..48; bands cycle the four inputs
+//     innermost outward (band k -> input k mod 4); the OUTER boundary is ring_r, inner boundaries at
+//     cumulative thickness thickness_px * profile, profile = in5's R channel: index mode samples
+//     u = b / (rings + 1), wavy mode u = b/(rings+1) + wavy_amp * theta/2pi (theta = aspect-corrected
+//     angle, atan2 biased at (0,0)); no profile -> collapsed boundaries (interior = rings=1 partition);
+//     the angle line, when on, crosses every band (even band A|C, odd band B|D).
 //   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
 //     a neutral mask (A = 1) on out2.
 //   - mode 0 Rect, 1 Angle, 2 Ring; axes 0 X, 1 Y, 2 XY (Rect); split_lines 0 One, 1 Two (Angle/Ring);
@@ -30,26 +38,6 @@ sstep(e0, e1, xv) {
     return tv * tv * (3 - 2 * tv);
 }
 
-// bilinear sample of tex at uv with clamped edges: four nearest taps at texel centres
-ss_tap4(tx, uvx, uvy) {
-    wx = dim.x;
-    wy = dim.y;
-    gx = uvx * wx - 0.5;
-    gy = uvy * wy - 0.5;
-    x0 = floor(gx);
-    y0 = floor(gy);
-    fxv = gx - x0;
-    fyv = gy - y0;
-    x0 = clamp(x0, 0, wx - 1);
-    y0 = clamp(y0, 0, wy - 1);
-    x1 = clamp(x0 + 1, 0, wx - 1);
-    y1 = clamp(y0 + 1, 0, wy - 1);
-    c00 = nearest(tx, vec((x0 + 0.5) / wx, (y0 + 0.5) / wy));
-    c10 = nearest(tx, vec((x1 + 0.5) / wx, (y0 + 0.5) / wy));
-    c01 = nearest(tx, vec((x0 + 0.5) / wx, (y1 + 0.5) / wy));
-    c11 = nearest(tx, vec((x1 + 0.5) / wx, (y1 + 0.5) / wy));
-    return c00 * (1 - fxv) * (1 - fyv) + c10 * fxv * (1 - fyv) + c01 * (1 - fxv) * fyv + c11 * fxv * fyv;
-}
 
 Param split_mode(0);
 Param split_axes(2);
@@ -59,6 +47,10 @@ Param split_y(0.5);
 Param angle1(0);
 Param angle2(270);
 Param ring_r(0.5);
+Param rings(1);
+Param thickness_px(0.1);
+Param profile_mode(0);
+Param wavy_amp(0.08);
 Param feather_px(1);
 Param gap_px(0);
 Param gap_r(0);
@@ -103,6 +95,7 @@ s2 = switch(split_mode < 0.5,
 
 // ---- region weights, renormalized to sum to 1 ----
 fuv = feather_px * dim.y / 1080;
+// Rect and Angle: the two-line weights (Ring overrides below)
 w1n = switch(fuv <= 0, switch(s1 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s1));
 w2n = switch(fuv <= 0, switch(s2 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s2));
 wa = w1n * w2n;
@@ -114,6 +107,68 @@ wa = wa / wtot;
 wb = wb / wtot;
 wc = wc / wtot;
 wd = wd / wtot;
+
+// ---- Ring: the multi-ring partition (2026-12-18) ----
+// Boundaries outermost-in: boundary 1 at ring_r; boundary b+1 sits
+// thickness_px * profile(u_b) inside boundary b, u_b = b/(rings+1) (index) or
+// u_b + wavy_amp*theta/(2pi) (wavy). Band b (innermost band 1) is the shell
+// between boundary b-1 and boundary b, input (b-1) mod 4; the region beyond
+// the outermost boundary is band rings+1, input rings mod 4 (rings=1 -> B
+// outside, the old behavior). The angle line, when on, crosses every band:
+// even band A|C, odd band B|D.
+in_ring = split_mode > 1.5;
+nb = clamp(floor(rings + 0.5), 1, 48);             // the active BOUNDARY count
+inw = in_ring > 0.5 && rings > 1.5;                // the profile loop can be skipped at 1
+theta = atan2(dy + 1e-7, dx) / 6.28318530718;      // biased: (0,0) never reaches atan2
+                                                   // (mirror's own convention)
+racc_a = 0; racc_b = 0; racc_c = 0; racc_d = 0;    // band shell sums (loop-carried)
+rprev_in = 1;                                      // I_0: inside the hypothetical
+racc_last = 1;                                     //   all-containing boundary 0
+// Walk the boundaries OUTERMOST first (the mirror's sbs order): iteration bi
+// emits the shell between boundary bi-1 and boundary bi (I_{bi-1} - I_{bi}),
+// which carries input (nb - bi + 1) mod 4 -- the outermost shell is band nb.
+// Boundary 1 is s_ring1 (radius ring_r, NO profile read); boundary bi (bi>=2)
+// sits t_1 + ... + t_{bi-1} inside ring_r, t_j = thickness_px * profile(u = j/(nb+1)).
+for (bi = 1; bi <= 48; bi += 1) {
+    if (bi <= nb && in_ring > 0.5) {
+        ink = switch(fuv <= 0, switch(s_ring1 < 0, 1, 0),
+                     1 - sstep(0 - fuv, fuv, s_ring1));
+        rhere = ring_r;                             // boundary bi's radius; the walker
+                                                    // starts at ring_r (NOT rad)
+        if (bi > 1.5) {
+            for (gj = 1; gj <= bi - 1; gj += 1) {
+                ub = gj / (nb + 1);
+                uvx = ub + switch(profile_mode > 0.5, wavy_amp * theta, 0);
+                pv = sample(in5, vec(uvx, 0.5), boundmode="clamp").x * thickness_px;
+                rhere = rhere - pv;
+            }
+            ink = switch(fuv <= 0, switch(rad - rhere < 0, 1, 0),
+                         1 - sstep(0 - fuv, fuv, rad - rhere));
+        }
+        band = rprev_in - ink;                     // the shell outside boundary bi
+        imod = mod(nb - bi + 1, 4);                // input (nb - bi + 1) mod 4
+        racc_a = racc_a + switch(imod < 0.5, band, 0);
+        racc_b = racc_b + switch(imod > 0.5 && imod < 1.5, band, 0);
+        racc_c = racc_c + switch(imod > 1.5 && imod < 2.5, band, 0);
+        racc_d = racc_d + switch(imod > 2.5, band, 0);
+        racc_last = ink;
+        rprev_in = ink;
+    }
+}
+// the innermost band (inside boundary nb): input 0
+racc_a = racc_a + racc_last;
+if (in_ring > 0.5) {
+    l0 = switch(fuv <= 0, switch(s_ang1 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s_ang1));
+    l1 = 1 - l0;
+    even = racc_a + racc_c;
+    odd = racc_b + racc_d;
+    wa = switch(split_lines < 0.5, racc_a, even * l0);
+    wb = switch(split_lines < 0.5, racc_b, odd * l0);
+    wc = switch(split_lines < 0.5, racc_c, even * l1);
+    wd = switch(split_lines < 0.5, racc_d, odd * l1);
+    wtot = wa + wb + wc + wd + 1e-9;
+    wa = wa / wtot; wb = wb / wtot; wc = wc / wtot; wd = wd / wtot;
+}
 
 // ---- the four sources: black where unconnected ----
 srcv = vec(src_a, src_b, src_c, src_d);
@@ -136,10 +191,10 @@ fv = (norm.y - vy0) / max(vy1 - vy0, 1e-6);
 // vy0=0, vy1=1 / ux0=0, ux1=1), so the remap degenerates correctly with no special case
 fu = switch(fa, fu, norm.x);
 fv = switch(fa, fv, norm.y);
-ca = switch(fa, ss_tap4(in1, fu, fv), ca);
-cb = switch(fa, ss_tap4(in2, fu, fv), cb);
-cc = switch(fa, ss_tap4(in3, fu, fv), cc);
-cd = switch(fa, ss_tap4(in4, fu, fv), cd);
+ca = switch(fa, sample(in1, vec(fu, fv), boundmode="clamp"), ca);
+cb = switch(fa, sample(in2, vec(fu, fv), boundmode="clamp"), cb);
+cc = switch(fa, sample(in3, vec(fu, fv), boundmode="clamp"), cc);
+cd = switch(fa, sample(in4, vec(fu, fv), boundmode="clamp"), cd);
 
 // ---- composite and gap ----
 comp = ca * wa + cb * wb + cc * wc + cd * wd;
@@ -147,8 +202,31 @@ guv = gap_px * dim.y / 1080;
 gapc = vec(gap_r, gap_g, gap_b, 1);   // divider alpha is 1 (the sources' alpha region)
 on1 = abs(s1) < guv && s1 > -999;       // an off line (off = -1000) never draws
 on2 = abs(s2) < guv && s2 > -999;
-gon = switch(gap_px > 0, max(switch(on1, 1, 0), switch(on2, 1, 0)), 0);
-comp = comp * (1 - gon) + gapc * gon;
+// Ring: every boundary draws the divider (the loop's radii were rk - pv steps);
+// reuse the ring accumulator trick: recompute boundary distances as |rad - rk_b|.
+// The loop already stored the LAST boundary only, so the gap draws on every
+// boundary via a second lightweight loop over the same radius recursion.
+rgap = 0;
+rk2 = rad;
+for (gi = 1; gi <= 48; gi += 1) {
+    if (gi <= nb && in_ring > 0.5) {
+        // boundary gi's radius, recomputed from ring_r each pass
+        // (same recursion the band loop uses; boundary 1 = ring_r)
+        rgi = ring_r;
+        if (gi > 1.5) {
+            for (gj = 1; gj <= gi - 1; gj += 1) {
+                ub2 = gj / (nb + 1);
+                uvx2 = ub2 + switch(profile_mode > 0.5, wavy_amp * theta, 0);
+                pv2 = sample(in5, vec(uvx2, 0.5), boundmode="clamp").x * thickness_px;
+                rgi = rgi - pv2;
+            }
+        }
+        rgap = rgap + switch(abs(rad - rgi) < guv, 1, 0);
+    }
+}
+rgap = rgap + switch(in_ring > 0.5, switch(abs(s_ring1) < guv, 1, 0), 0);
+gon = switch(gap_px > 0, max(switch(on1, 1, 0), switch(on2, 1, 0)), 0) + switch(in_ring > 0.5 && rgap > 0.5, 1, 0);
+comp = comp * (1 - switch(gon > 0.5, 1, 0)) + gapc * switch(gon > 0.5, 1, 0);
 
 // ---- outlets: composite, packed region mask (A, B, C, D) ----
 out1 = comp;

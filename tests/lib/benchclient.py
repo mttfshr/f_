@@ -304,13 +304,15 @@ def _prepare(code, inputs, dim, mode, **fields):
     job, job_dir = new_job(mode, dim=[int(dim[0]), int(dim[1])], type="float32", **fields)
     job["gen"] = "job_" + job["id"]
     job["inputs"] = []
-    for i, arr in enumerate(inputs[:4]):
+    for i, arr in enumerate(inputs[:6]):     # 4 until 2026-12-18; matches bench.js's MAX_INPUTS
         name = f"in{i + 1}.jxf"
         jxf.write_rgba(job_dir / name, arr)
         job["inputs"].append(name)
     (job_dir / "code.gen").write_text(code)
     genjit_path = BENCH_DIR / (job["gen"] + ".genjit")
-    write_genjit(genjit_path, code, min_inputs=4, min_outputs=4)   # constant inlets/outlets
+    write_genjit(genjit_path, code, min_inputs=6, min_outputs=4)   # constant inlets/outlets
+                                                 # (inlets 4 until 2026-12-18: the f_splitscreen
+                                                 # profile inlet needs 5; matches bench.js)
     return job, job_dir, genjit_path
 
 

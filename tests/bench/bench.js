@@ -29,7 +29,7 @@ inlets = 3;
 outlets = 1;
 
 var N_SLOTS = 8;
-var MAX_INPUTS = 4;
+var MAX_INPUTS = 6;   // 4 until 2026-12-18; f_splitscreen's profile inlet needed 5
 
 var job = null;        // parsed job.json of the active job, or null
 var jobDir = null;     // its directory (string, as received)
@@ -159,7 +159,7 @@ function outName(k) { return k === 1 ? "bench_out" : "bench_out" + k; }
 function gateName(k) { return k === 1 ? "bench_gate" : "bench_gate" + k; }
 
 function startCorrectness() {
-    for (var k = 1; k <= 4; k++) obj(outName(k)).message("dim", 1, 1);   // detect silent outlets
+    for (var k = 1; k <= 4; k++) obj(outName(k)).message("dim", 1, 1);   // detect silent outlets (outlets stay 4; inputs went to 6, 2026-12-18)
     setupSlots(1);
     loadInputs();
     startWatchdog();

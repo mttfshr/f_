@@ -23,6 +23,27 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
              C inner wedge-2, D outer wedge-2 (inner/outer x two sides, D2).
              The same `lines` menu turns the angle line off: One = disc/ring
              only, two regions (FR-005).
+             Multi-ring (Matt 2026-12-18): `rings` numbox = band count, any
+             count; bands cycle the inputs A, B, C, D, A, B, ... innermost
+             outward (mod 4); outermost boundary s1 = r - ring_r (so
+             rings=1 stays the old disc/ring, outside = B); inner boundaries
+             at cumulative thickness: r_k = ring_r - (t_{k+1} + ... + t_N),
+             thickness t_j = thickness * profile(u = j / (rings+1)),
+             profile sampled from in5 (R channel, bilinear, clamped, texel-
+             centered), INDEX mode: u = j/(rings+1) constant per boundary;
+             WAVY mode: u = j/(rings+1) + wavy_amp * (atan2(dy, dx)/two pi),
+             so the boundary r_k(r) varies with angle and the bands undulate.
+             Wavy uses the SAME convention as the boundary math (aspect-
+             corrected), atan2(dy, dx) biased at (0,0) like the codebox.
+             A missing profile reads black (0 thickness) -> boundaries all
+             collapse to r_k = ring_r (the rings=1 partition for every k;
+             the bands outside degenerate to one pixel of A/B/C/D each,
+             zero area). So a black profile is NOT a useful disconnected
+             input; the module's flat fallback is a connected uniform
+             profile (thickness / (rings+1) per band, from a constant
+             texture). This is recorded in the helpfile.
+             The angle line, when on, crosses every band (even band is
+             split A|C, odd band B|D).
   - feather and gap are stated in px at 1080p and scale with render height (h/1080),
     so the default 1 px feather is one pixel at any render size (FR-008).
   - Weights renormalize: the four region weights sum to 1 everywhere, including where
@@ -43,6 +64,10 @@ DEFAULT = dict(
     split_x=0.5, split_y=0.5,
     angle1=0.0, angle2=270.0,    # degrees, screen line directions
     ring_r=0.5,
+    rings=1,                     # band count (Ring only); 1 = the old disc/ring
+    thickness=0.1,               # profile values are scaled by this (Ring only)
+    profile_mode=0,              # 0 Index, 1 Wavy (Ring only)
+    wavy_amp=0.08,               # Wavy: angle-to-u gain, in fractions of a turn
     feather=1.0,                 # px at 1080p
     gap=0.0,                     # px at 1080p
     gap_color=(0.0, 0.0, 0.0, 1.0),
@@ -113,8 +138,118 @@ def sides(shape, **d):
     return s1.astype(F), s2.astype(F)
 
 
+def ring_weights(shape, feather_uv, profile, **d):
+    """Ring-mode zone weights for any band count plus the optional angle line.
+
+    profile: the in5 texture (h, w, c), R channel, at the render size or any
+    size (bilinear, clamped); None = every thickness 0 (boundaries collapse
+    onto ring_r; the module's flat fallback is a connected uniform profile).
+
+    Returns (wA, wB, wC, wD), sbs: the weights renormalized to sum to 1 and
+    the N boundary signed distances (sbs[k] = r - r_k for k = 1..N, side0 =
+    inside), in the same order the gap check runs.
+
+    Multi-ring, 2026-12-18. Boundaries are at cumulative thickness from the
+    outermost boundary inward: r_1 = ring_r (the module's existing live
+    radius), and going inward r_{k-1} = r_k - thickness_k, where
+    thickness_k = thickness * profile(u_k) and
+
+        Index:  u_k = k / (rings + 1)
+        Wavy:   u_k(x, y) = k / (rings + 1) + wavy_amp * theta(x, y) / 2pi
+                (theta = aspect-corrected atan2 of the pixel from the pivot,
+                biased at (0,0) like the codebox's atan2)
+
+    Input for band k (1-based, innermost to outermost... NO: the BANDS run
+    innermost outward, but their TEXTURES cycle A, B, C, D from the innermost
+    band band_1 = A, so the k-th BOUNDARY from the OUTSIDE is input
+    ((rings + 1 - k) mod 4); the outside of the last boundary (k = rings, the
+    outermost) is input (rings mod 4), matching rings=1 -> B outside.
+
+    The weights telescope and sum to 1 exactly where no feather band
+    straddles two boundaries (the same identity as today's two-line weights)
+    and renormalize elsewhere (sum identity, spec edge case)."""
+    u, v, asp = _uv(shape)
+    dx = u * asp - F(d["split_x"]) * asp
+    dy = v - F(d["split_y"])
+    r = np.sqrt(dx * dx + dy * dy).astype(F)
+    f = F(feather_uv)
+    n = int(d["rings"])
+    if n < 1:
+        n = 1
+
+    def ins(s):
+        if f <= 0:
+            return (s < 0).astype(F)
+        return 1 - smoothstep(-f, f, s)
+
+    # --- the N boundary radii, outermost first (k = 1..n) ---
+    # Boundary k sits at u = k / (n + 1): the profile is read left to right as
+    # thicknesses of band 2, 3, ... (boundary 1 = ring_r is the OUTER edge of the
+    # whole pattern and carries no thickness of its own). Index mode: u fixed.
+    # Wavy mode: u = k/(n+1) + wavy_amp * theta/2pi, theta = aspect-corrected
+    # angle of the pixel about the pivot (atan2 with a (0,0) bias, as the
+    # codebox must).
+    thet = None
+    if profile is not None and d["profile_mode"]:
+        thet = np.arctan2(dy + F(1e-7), dx).astype(F)   # (-pi, pi], biased like the codebox
+    radii = [F(d["ring_r"])]
+    r_prev = F(d["ring_r"])
+    for k in range(1, n):
+        if profile is None:
+            t = F(0.0)
+        else:
+            ub = F(k) / F(n + 1)
+            if d["profile_mode"]:
+                uu = np.clip(ub + F(d["wavy_amp"]) * thet / F(2.0 * np.pi), 0.0, 1.0).astype(F)
+            else:
+                uu = np.full(dx.shape, ub, F)
+            t = bilinear(profile, uu, np.full(uu.shape, F(0.5), F))[..., 0] * F(d["thickness"])
+        radii.append((r_prev - t).astype(F))
+        r_prev = radii[-1]
+    sbs = [(r - rk).astype(F) for rk in radii]   # side0 = inside, like s1 today
+
+    # --- band weights: k-th boundary from the OUTSIDE (k = 1..n) is `sbs[k-1]`;
+    # band k (1..n, innermost outward) sits INSIDE boundary (n + 1 - k) and OUTSIDE
+    # boundary (n - k), where boundary 0 means "the pivot": band k weight =
+    # inside(b_{n+1-k}) - inside(b_{n-k}) (telescoping; exact 1 partition, no
+    # cross-terms where feather bands do not overlap). Band k cycles input k mod 4
+    # with band n+1 (outside the outermost boundary) = input (n+1) mod 4: rings=1
+    # gives A in the disc and B outside, the old behavior.
+    # sbs is ordered OUTERMOST first (sbs[0] is the ring_r boundary): inside[k] =
+    # inside(sbs[k]) DECREASES as k grows (each further boundary is smaller). Band k
+    # (0-based, innermost band first, k = 0..n) then sits between sbs[k] and sbs[k+1]
+    # (band 0 = inside the innermost boundary sbs[n]; band n = outside sbs[0]):
+    #     band_k = inside_k - inside_{k+1},  inside_0 = 1 (the pivot is inside every
+    #     boundary), inside_{n+1} = 0 (outside the outermost).
+    inside = [ins(s) for s in sbs]
+    acc = [np.zeros_like(r) for _ in range(4)]
+    for k in range(0, n + 1):                    # band k (innermost k=0 .. outermost k=n)
+        # I_j decreases with j (I_0 = inside the OUTERMOST boundary, biggest);
+        # band k = I_{n-1-k} - I_{n-k} with I_{-1} := 1 and I_n := 0.
+        # band 0 = I_{n-1} (inside everything), band n = 1 - I_0 (outside everything).
+        jk = n - 1 - k                            # the boundary just OUTSIDE band k: index jk;
+                                                  # jk = -1 means "outside everything" (band n)
+        hi = inside[jk] if jk >= 0 else F(1.0)
+        lo = inside[jk + 1] if 0 <= jk + 1 <= n - 1 else F(0.0)
+        acc[k % 4] = (acc[k % 4] + (hi - lo).astype(F))
+    if d["lines"]:
+        s_ang0 = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"])
+        l0 = ins(s_ang0)
+        l1 = (1 - l0).astype(F)
+        wA = (acc[0] + acc[2]) * l0
+        wB = (acc[1] + acc[3]) * l0
+        wC = (acc[0] + acc[2]) * l1
+        wD = (acc[1] + acc[3]) * l1
+    else:
+        wA, wB, wC, wD = acc
+    tot = (wA + wB + wC + wD).astype(F)
+    ws = tuple((w / tot).astype(F) for w in (wA, wB, wC, wD))
+    return ws, sbs
+
+
 def weights(s1, s2, feather_uv):
-    """Four region weights (wA, wB, wC, wD), renormalized to sum to 1."""
+    """Two-line weights (Rect and Angle; Ring uses ring_weights):
+    four region weights (wA, wB, wC, wD), renormalized to sum to 1."""
     f = F(feather_uv)
     if f <= 0:
         w1n = (s1 < 0).astype(F)
@@ -165,13 +300,20 @@ def split(imgs, shape=None, **d):
     shape defaults to the first texture's. Returns (composite, mask); mask
     channels (A, B, C, D) sum to 1. Params as in DEFAULT."""
     d = dict(DEFAULT, **d)
+    d.pop("profile", None)          # the profile arrives as imgs[4]; a 'profile' kwarg is not a param
     if shape is None:
         shape = imgs[0].shape[:2]
     h, w = shape[:2]
     mode = int(d["mode"])
     feather_uv = F(d["feather"]) * F(h) / F(REF_H)
-    s1, s2 = sides(shape, **d)
-    wA, wB, wC, wD = weights(s1, s2, feather_uv)
+    profile = imgs[4] if len(imgs) > 4 and imgs[4] is not None else None
+    if mode == 2:                                # Ring: the multi-ring path
+        (wA, wB, wC, wD), sbs_all = ring_weights(shape, feather_uv, profile, **d)
+        s1, s2 = None, sbs_all                   # s1 None (no line unless the path puts one there);
+                                                 # s2 holds the N boundary distances for the gap
+    else:
+        s1, s2 = sides(shape, **d)
+        wA, wB, wC, wD = weights(s1, s2, feather_uv)
 
     u, v, _ = _uv(shape)
     nch = imgs[0].shape[2] if imgs else 3
@@ -179,7 +321,7 @@ def split(imgs, shape=None, **d):
     srcs = [imgs[i] if i < len(imgs) and imgs[i] is not None and flags[i]
             else np.zeros((h, w, nch), F) for i in range(4)]
 
-    if d["fit"] and mode == 0:                      # Fit: Rect only (D1)
+    if d["fit"] and mode == 0:                      # Fit: Rect only (D1), inert in Ring (multi-ring adds none)
         rects = region_rects(d["split_x"], d["split_y"], int(d["axes"]))
         side1 = (s1 < 0)
         side2 = (s2 < 0)
@@ -204,8 +346,12 @@ def split(imgs, shape=None, **d):
     gap_uv = F(d["gap"]) * F(h) / F(REF_H)
     if gap_uv > 0:
         on = np.zeros((h, w), np.float64)
-        for s in (s1, s2):
-            if np.all(s < -F(999)):
+        if mode == 2:
+            ring_sds = ring_weights(shape, feather_uv, profile, **d)[1]
+        else:
+            ring_sds = (s1, s2)
+        for s in ring_sds:
+            if np.all(np.asarray(s) < -F(999)):
                 continue
             on = np.maximum(on, (np.abs(s) < gap_uv).astype(np.float64))
         col = np.array(d["gap_color"], np.float64)[:nch]

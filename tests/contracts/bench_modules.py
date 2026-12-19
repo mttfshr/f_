@@ -103,6 +103,8 @@ BYPASS_EXPECT = {
                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_bitfield": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: black, A = 1, with anything on inlet 0 (FR-009)
     "f_blend": {1: IN1},       # bypass_gate on the single pix: the base (inlet 0), rgb and alpha
+    "f_splitscreen": {1: IN1,   # bypass_gate: input A on the composite (rgb and alpha)
+                      2: ("const", (1.0, 0.0, 0.0, 0.0), 0.0)},   # the mask neutral: region A = 1
     "f_convolve": {1: IN1},    # bypass_gate on the out stage: the source (rgb and alpha); the transform stages keep running
     "f_phasemag": {1: IN1},    # bypass_gate on the out stage: A (rgb and alpha); the transform stages keep running
     "f_timemap": {1: IN1},     # bypass_gate on the out stage: the source; the frame store keeps running underneath
@@ -306,7 +308,9 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               # 2026-11-07: f_poincare follows render_dim and passes inlet 0 through when bypassed.
               "f_poincare": RENDER_DIM_SIZE,
               # 2026-11-06: f_vf_seeds follows render_dim and now passes inlet 0 through on out1.
-              "f_vf_seeds": RENDER_DIM_SIZE}
+              "f_vf_seeds": RENDER_DIM_SIZE,
+              # 2026-12-18: f_splitscreen follows render_dim and passes inlet 0 (A) through on out1.
+              "f_splitscreen": RENDER_DIM_SIZE}
 
 # Modules whose primary inlet takes a VECFIELD (B = 0.5, A = 1): a random-RGBA input is not one,
 # and f_vf_fluid (correctly) refuses a texture whose B is not ~0.5 as a force. Char-representable

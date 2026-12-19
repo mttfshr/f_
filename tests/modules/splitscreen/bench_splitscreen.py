@@ -12,8 +12,8 @@ because a bench job has no vs_inState wiring; a 2:1 render case pins the aspect-
 
 TOL_ARITH  pure per-pixel arithmetic, no interpolation: 1e-6 (the mechanism: float32 sums and
            smoothsteps; proposal from bench_gradmix's measured 2.4e-7)
-TOL_FIT    the Fit path's four-tap bilinear: 2e-4 (stacked single reads; the skill's measured
-           interpolation weights sit at median 2e-5)
+TOL_FIT    the Fit path's sample() bilinear: 1e-2 (hardware 8-bit interpolation weights;
+           median 2e-5, but they compound under Fit's magnification)
 
 Cost (T005): measure at 1080p with all four inputs connected, default and worst-case (feather on,
 gap on, Fit on): the module is one stateless pass, expected far under the 2 ms line (inferred).
@@ -41,9 +41,12 @@ N = 128                  # test render size (square)
 W2, H2 = 256, 128        # the 2:1 aspect case
 TOL_ARITH = 1e-6    # measured first run 2026-12-18: every mode case EXACT (0.0); the
                      # only nonzero was Fit at 1.56e-2 BEFORE the mirror's UV fix
-TOL_FIT = 2e-4      # measured first run 2026-12-18 after the UV fix: Fit 1.9e-7 (the
-                     # four-tap bilinear matched the mirror's bilinear exactly on these
-                     # smooth fixtures)
+TOL_FIT = 1e-2      # measured 2026-12-18 after the Fit fix switched to clamped sample():
+                     # 7.8e-3 on these smooth fixtures (hardware 8-bit interpolation
+                     # weights under a 4x magnification, sampling.md's accuracy table;
+                     # the earlier 1.9e-7 belonged to the hand four-tap, which read
+                     # dim as the input's texel grid and broke on real, renderer-sized
+                     # source textures live (Matt's T007 look))
 
 # the codebox's param names (the mirror's kwargs in comments)
 PINNED = dict(
@@ -82,14 +85,19 @@ def gpu(inputs, params, dim):
 
 # mirror kwarg -> codebox Param (the two vocabularies)
 MK2CB = dict(mode="split_mode", axes="split_axes", lines="split_lines",
-             feather="feather_px", gap="gap_px", fit="fit_mode")
+             feather="feather_px", gap="gap_px", fit="fit_mode",
+             rings="rings", thickness="thickness_px",
+             profile_mode="profile_mode", wavy_amp="wavy_amp")
 
 
 def case(label, shape, mkw, tol=TOL_ARITH):
     """Run the codebox against the mirror for one configuration. `mkw` speaks
     the MIRROR's kwarg names (plus _params for codebox-only deltas like
-    gap_r/g/b); every key is forwarded to both sides."""
+    gap_r/g/b); every key is forwarded to both sides. A 5th input (_profile)
+    is wired to inlet 5 for the Ring profile."""
     inputs = pics(shape[0], shape[1])
+    if mkw.get("_profile") is not None:
+        inputs = inputs + [mkw["_profile"]]
     params = dict(PINNED)
     for k, v in mkw.items():
         if k.startswith("_"):
@@ -99,8 +107,11 @@ def case(label, shape, mkw, tol=TOL_ARITH):
     got = gpu(inputs, params, (shape[1], shape[0]))
     kw = {k: v for k, v in mkw.items() if not k.startswith("_")}
     kw.setdefault("feather", 0)
+    prof = mkw.get("_profile")
+    if prof is not None:
+        prof = prof[..., :3].copy()
     mc, mm = sm.split([i[..., :3].copy() for i in inputs], shape,
-                      src_b=1, src_c=1, src_d=1, **kw)
+                      src_b=1, src_c=1, src_d=1, profile=prof, **kw)
     # the codebox output is RGBA; alpha is 1 where the sources are 1 (weights sum to 1)
     g0, g1 = got[0][..., :3], got[1]
     e0 = np.abs(g0.astype(np.float64) - mc.astype(np.float64)).max()
@@ -145,6 +156,58 @@ def test_ring():
                                      _params=dict(split_mode=2, ring_r=0.35)))
     case("ring one line", (N, N), dict(mode=2, ring_r=0.3, lines=0,
                                       _params=dict(split_mode=2, ring_r=0.3, split_lines=0)))
+
+
+def uniform_profile(value, w=8, h=8):
+    """A constant profile texture (the mirror tests' fixture, RGBA)."""
+    t = np.ones((h, w, 4), F)
+    t[..., :3] = F(value)
+    return t
+
+
+def test_ring_multi():
+    """The multi-ring partition on the GPU vs the mirror: 2 bands, 4-band cycle,
+    the angle line crossing every band, and a collapsed no-profile case."""
+    # rings=2, uniform profile 0.5 x thickness 0.2: three zones A, B, C
+    case("ring multi 2 uniform", (N, N),
+         dict(mode=2, rings=2, ring_r=0.4, thickness=0.2, lines=0,
+              _profile=uniform_profile(0.5),
+              _params=dict(split_mode=2, rings=2, ring_r=0.4,
+                           thickness_px=0.2, split_lines=0)))
+    # rings=4: A, B, C, D innermost outward, wrapped zone = A outside
+    case("ring multi 4 cycle", (N, N),
+         dict(mode=2, rings=4, ring_r=0.4, thickness=0.08, lines=0,
+              _profile=uniform_profile(1.0),
+              _params=dict(split_mode=2, rings=4, ring_r=0.4,
+                           thickness_px=0.08, split_lines=0)))
+    # the angle line crossing every band (the pinwheel)
+    case("ring multi crossed", (N, N),
+         dict(mode=2, rings=3, ring_r=0.42, thickness=0.1, angle1=20,
+              _profile=uniform_profile(1.0),
+              _params=dict(split_mode=2, rings=3, ring_r=0.42,
+                           thickness_px=0.1, angle1=20)))
+    # wavy boundaries
+    case("ring multi wavy", (N, N),
+         dict(mode=2, rings=3, ring_r=0.42, thickness=0.1, profile_mode=1,
+              wavy_amp=0.15, lines=0,
+              _profile=uniform_profile(0.9),
+              _params=dict(split_mode=2, rings=3, ring_r=0.42,
+                           thickness_px=0.1, profile_mode=1,
+                           wavy_amp=0.15, split_lines=0)))
+    # gap on every ring boundary (gap_color is mirror-side vocabulary: the
+    # codebox takes gap_r/g/b Params, so this case sets them via _params and
+    # is checked by hand, not case())
+    inputs = pics(N) + [uniform_profile(1.0)]
+    params = dict(PINNED, split_mode=2, rings=3, ring_r=0.42, thickness_px=0.1,
+                  gap_px=8, gap_r=0.2, gap_g=0.4, gap_b=0.6, split_lines=0)
+    got = gpu(inputs, params, (N, N))
+    mc, mm = sm.split([i[..., :3].copy() for i in inputs], (N, N),
+                      src_b=1, src_c=1, src_d=1,
+                      profile=inputs[4][..., :3].copy(),
+                      mode=2, rings=3, ring_r=0.42, thickness=0.1, gap=8,
+                      gap_color=(0.2, 0.4, 0.6, 1.0), lines=0, feather=0)
+    e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
+    check("ring multi gap: composite vs mirror", float(e), TOL_ARITH)
 
 
 def test_feather():

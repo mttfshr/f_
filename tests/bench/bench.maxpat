@@ -339,6 +339,86 @@
       },
       {
         "box": {
+          "id": "mat5",
+          "maxclass": "newobj",
+          "text": "jit.matrix bench_in5 4 float32 64 64",
+          "numinlets": 1,
+          "numoutlets": 2,
+          "patching_rect": [
+            1020.0,
+            230.0,
+            230.0,
+            22.0
+          ],
+          "outlettype": [
+            "jit_matrix",
+            ""
+          ],
+          "varname": "bench_in5"
+        }
+      },
+      {
+        "box": {
+          "id": "tex5",
+          "maxclass": "newobj",
+          "text": "jit.gl.texture bench_ctx @name bench_tex5 @type float32",
+          "numinlets": 1,
+          "numoutlets": 2,
+          "patching_rect": [
+            1020.0,
+            265.0,
+            230.0,
+            22.0
+          ],
+          "outlettype": [
+            "jit_gl_texture",
+            ""
+          ],
+          "varname": "bench_tex5"
+        }
+      },
+      {
+        "box": {
+          "id": "mat6",
+          "maxclass": "newobj",
+          "text": "jit.matrix bench_in6 4 float32 64 64",
+          "numinlets": 1,
+          "numoutlets": 2,
+          "patching_rect": [
+            1270.0,
+            230.0,
+            230.0,
+            22.0
+          ],
+          "outlettype": [
+            "jit_matrix",
+            ""
+          ],
+          "varname": "bench_in6"
+        }
+      },
+      {
+        "box": {
+          "id": "tex6",
+          "maxclass": "newobj",
+          "text": "jit.gl.texture bench_ctx @name bench_tex6 @type float32",
+          "numinlets": 1,
+          "numoutlets": 2,
+          "patching_rect": [
+            1270.0,
+            265.0,
+            230.0,
+            22.0
+          ],
+          "outlettype": [
+            "jit_gl_texture",
+            ""
+          ],
+          "varname": "bench_tex6"
+        }
+      },
+      {
+        "box": {
           "id": "src",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 1 @type float32",
@@ -362,7 +442,7 @@
           "id": "p1",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -375,7 +455,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p1"
         }
@@ -385,7 +466,7 @@
           "id": "p2",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32 @bypass 1",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -398,7 +479,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p2"
         }
@@ -408,7 +490,7 @@
           "id": "p3",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32 @bypass 1",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -421,7 +503,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p3"
         }
@@ -431,7 +514,7 @@
           "id": "p4",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32 @bypass 1",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -444,7 +527,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p4"
         }
@@ -454,7 +538,7 @@
           "id": "p5",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32 @bypass 1",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -467,7 +551,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p5"
         }
@@ -477,7 +562,7 @@
           "id": "p6",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32 @bypass 1",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -490,7 +575,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p6"
         }
@@ -500,7 +586,7 @@
           "id": "p7",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32 @bypass 1",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -513,7 +599,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p7"
         }
@@ -523,7 +610,7 @@
           "id": "p8",
           "maxclass": "newobj",
           "text": "jit.gl.pix bench_ctx @gen bench_default @adapt 0 @dim 256 256 @type float32 @bypass 1",
-          "numinlets": 4,
+          "numinlets": 6,
           "numoutlets": 5,
           "patching_rect": [
             20.0,
@@ -536,7 +623,8 @@
             "jit_gl_texture",
             "jit_gl_texture",
             "jit_gl_texture",
-            ""
+            "jit_gl_texture",
+            "jit_gl_texture"
           ],
           "varname": "bench_p8"
         }
@@ -838,7 +926,7 @@
         "box": {
           "id": "c-inputs",
           "maxclass": "comment",
-          "text": "bench_inK matrix -> bench_texK texture: the test inputs (K = 1..4). tex1 goes through bench_src into slot 1; tex2 / tex3 / tex4 are corded into inlets 1 / 2 / 3 of every slot (delivery by message failed, 2026-09-22).",
+          "text": "bench_inK matrix -> bench_texK texture: the test inputs (K = 1..6). tex1 goes through bench_src into slot 1; tex2..tex6 are corded into inlets 1..4 of every slot (delivery by message failed, 2026-09-22).",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
@@ -1076,6 +1164,30 @@
       {
         "patchline": {
           "source": [
+            "mat5",
+            0
+          ],
+          "destination": [
+            "tex5",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "mat6",
+            0
+          ],
+          "destination": [
+            "tex6",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "tbb",
             0
           ],
@@ -1148,6 +1260,30 @@
       {
         "patchline": {
           "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p1",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p1",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "p1",
             0
           ],
@@ -1196,6 +1332,30 @@
       {
         "patchline": {
           "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p2",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p2",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "p2",
             0
           ],
@@ -1244,6 +1404,30 @@
       {
         "patchline": {
           "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p3",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p3",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "p3",
             0
           ],
@@ -1292,6 +1476,30 @@
       {
         "patchline": {
           "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p4",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p4",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "p4",
             0
           ],
@@ -1340,6 +1548,30 @@
       {
         "patchline": {
           "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p5",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p5",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "p5",
             0
           ],
@@ -1388,6 +1620,30 @@
       {
         "patchline": {
           "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p6",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p6",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "p6",
             0
           ],
@@ -1436,6 +1692,30 @@
       {
         "patchline": {
           "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p7",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p7",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "p7",
             0
           ],
@@ -1478,6 +1758,30 @@
           "destination": [
             "p8",
             3
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex5",
+            0
+          ],
+          "destination": [
+            "p8",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "tex6",
+            0
+          ],
+          "destination": [
+            "p8",
+            5
           ]
         }
       },
