@@ -1,5 +1,7 @@
 # Spec: f_rivalry Hybrid look (an addition to the built module; view stage only)
 
+> **PARKED, not building (Matt, 2026-12-18: "Park it").** The operator is `f_blend` Color (modes 14 to 17): patch `f_rivalry`'s picture and a second source into `f_blend` for the same look. The mixed-zone mask outlet question is dropped with it. Reopen only if a live look finds the blend route insufficient. The text below is kept as written.
+
 _Created: 2026-12-18 (Claude, offline). **Status: draft, and the recommendation changed the same day: leave the Hybrid control out (see "Overlap found after the first draft"). Matt chose the option ("Spec 2a") and then observed "this reads like a blend mode"; every choice under Open questions is Claude's recommendation and awaits his answer. Nothing built, run in Max or benched.**_
 _Idea note: `ideas/rivalry_beyond_the_mask.md` (option 2a, with the NumPy spike `ideas/rivalry_hybrid_spike.py`). Module spec: `spec.md` (this folder). Reference doc: `docs/f-reference/f_rivalry.md`._
 
