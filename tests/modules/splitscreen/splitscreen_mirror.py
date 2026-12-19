@@ -23,13 +23,14 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
              C inner wedge-2, D outer wedge-2 (inner/outer x two sides, D2).
              The same `lines` menu turns the angle line off: One = disc/ring
              only, two regions (FR-005).
-             Multi-ring (Matt 2026-12-18, reworked the same day: "no line
-             and groups of 4 texture rings"): `groups` numbox; BANDS =
-             4 x groups, one complete A/B/C/D cycle per group, innermost
-             band = A. No angle line in Ring mode ever. Outermost boundary
-             = ring_r; inner boundaries at cumulative thickness t_j =
-             thickness * profile(u = j / (bands + 1)), profile = in5's R
-             channel (bilinear, clamped, texel-centered); INDEX mode: u
+             Multi-ring (Matt 2026-12-19: "a rings number, each ring's
+             thickness controllable"; WFG-driven — ring k reads the profile's
+             column k, so a WFG's vertical stripes are the ring thicknesses):
+             `rings` numbox 1..24. No angle line in Ring mode ever. The
+             OUTER boundary = ring_r; ring k (k = 2..rings) sits at the
+             cumulative thickness of rings 2..k, thickness_j = thickness *
+             profile(u = j / (rings + 1)), profile = in5's R channel
+             (bilinear, clamped, texel-centered); INDEX mode: u
              constant per boundary; WAVY: u += wavy_amp * (atan2(dy, dx)/2pi),
              boundaries undulate radially (theta biased at (0,0) like the
              codebox). No profile -> every inner boundary collapses onto
@@ -56,9 +57,9 @@ DEFAULT = dict(
     split_x=0.5, split_y=0.5,
     angle1=0.0, angle2=270.0,    # degrees, screen line directions
     ring_r=0.5,
-    groups=1,                    # 4-band groups (Ring only): bands = 4 x groups, one complete
-                                 # A/B/C/D cycle per group; groups = 1 is the old disc/ring look
-                                 # widened to 4 bands (A disc, B, C, D ring bands), no line.
+    rings=1,                     # ring count (Ring only, Matt 2026-12-19: 1..24). Ring k's
+                                 # thickness = thickness * profile at column k; inputs cycle
+                                 # A/B/C/D per ring innermost out; rings=1 = the old disc/ring.
     thickness=0.1,               # profile values are scaled by this (Ring only)
     profile_mode=0,              # 0 Index, 1 Wavy (Ring only)
     wavy_amp=0.08,               # Wavy: angle-to-u gain, in fractions of a turn
@@ -148,26 +149,26 @@ def ring_weights(shape, feather_uv, profile, **d):
     radius), and going inward r_{k-1} = r_k - thickness_k, where
     thickness_k = thickness * profile(u_k) and
 
-        Index:  u_k = k / (bands + 1), k = 1..bands-1
+        Index:  u_k = k / (rings + 1), k = 1..rings-1
         Wavy:   u_k(x, y) = u_k + wavy_amp * theta(x, y) / 2pi
                 (theta = aspect-corrected atan2 of the pixel from the pivot,
                 biased at (0,0) like the codebox's atan2)
 
-    Bands cycle A, B, C, D innermost outward; with bands = 4 x groups every
-    input fills an equal-count set of rings and the region beyond the
-    outermost boundary continues the cycle (bands mod 4 = 0 -> A).
+    Bands cycle A, B, C, D innermost outward; the region beyond the
+    outermost boundary continues the cycle (rings mod 4 = the outermost
+    input's index + 1).
 
     The weights telescope and sum to 1 exactly where no feather band
     straddles two boundaries (the same identity as today's two-line weights)
     and renormalize elsewhere (sum identity, spec edge case)."""
     u, v, asp = _uv(shape)
-    n_use = u  # keep u alive: the angle line never acts in Ring (Matt 2026-12-18: "no line
-    # and groups of 4 texture rings"), so (u, v) are only needed for the wavy theta below.
+    # the angle line never acts in Ring (Matt 2026-12-18/19), so (u, v) are only
+    # needed for the wavy theta below.
     dx = u * asp - F(d["split_x"]) * asp
     dy = v - F(d["split_y"])
     r = np.sqrt(dx * dx + dy * dy).astype(F)
     f = F(feather_uv)
-    n = 4 * int(d["groups"])
+    n = int(d["rings"])
 
     def ins(s):
         if f <= 0:

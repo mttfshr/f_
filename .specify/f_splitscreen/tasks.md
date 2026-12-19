@@ -145,6 +145,20 @@ one named test, `-q`.** Records say who observed what and when.
 
 ## Phase 2: close-out
 
+- [x] T083 Rings rework (Matt, 2026-12-19: "no groups number, a rings number, each ring's
+  thickness controllable"; WFG-driven per Matt's question — ring k reads the profile texture's
+  column k, so a vs_wfg_sine / vs_wfg_3 output's vertical stripes ARE the ring thicknesses):
+  Rings numbox 1..24 (max set by Matt 2026-12-19: "max rings = 24"), thickness = base x
+  profile(u = k/(rings+1)); no angle line in Ring; A/B/C/D cycle per ring innermost out; beyond
+  the outermost ring the cycle continues. groups= was removed everywhere (T082's rework
+  replaced within a day — the groups form answer at the time was "up to 3" then the whole
+  design moved to free rings). _Claude, offline + GPU 2026-12-19: test_splitscreen 31/31
+  (tests re-pinned to rings: rings=1 keeps the plain disc/ring with no profile, rings=4/8
+  bullseyes, per-ring taps, wavy); bench 12/12 (tests/logs/20261219-000928-offline.log era,
+  wavy tie case unchanged); cost default 1.188 ms, worst 2.895 ms. Two codebox bugs fixed in
+  the pass: the innermost band's weight was only added at nb=1 (interior mask all-zero at
+  rings>=2), and rings=1's outside complement was double-counted into B (B across the whole
+  frame). NOT live-checked: Matt to look at rings in Max (also with a WFG on inlet 5).
 - [x] T082 Groups rework (Matt, 2026-12-18, live word: "it's better — but what I want is no line
   and groups of 4 texture rings"): Ring mode reworked from any-count bands to `groups` numbox
   (1..12); BANDS = 4 x groups, one complete A/B/C/D cycle per group, innermost band A, the region

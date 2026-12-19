@@ -3,9 +3,9 @@ f_splitscreen -- definition.py   (spec, plan, tasks: .specify/f_splitscreen/)
 
 A compositing processor that divides the frame into up to four regions, one texture each: a rect split
 (X, Y or XY, up to four quadrants), a rotated cross or unequal wedges (Angle), or concentric rings
-about a pivot (Ring; Groups x 4 bands cycling the four inputs, each band's thickness driven by a
-profile texture, no line crossing the rings). The split positions are live, so a boundary can be
-dragged, LFO'd or animated. Outlet 0 is the composite, outlet 1 the packed region mask (R = A's area, G = B's, B = C's,
+about a pivot (Ring; 1 to 24 rings cycling the four inputs, each ring's thickness read from a
+profile texture -- a WFG's stripes drive it directly, no line crossing the rings). The split
+positions are live, so a boundary can be dragged, LFO'd or animated. Outlet 0 is the composite, outlet 1 the packed region mask (R = A's area, G = B's, B = C's,
 A = D's), for a downstream module to treat each region differently.
 
 One stateless pix (float32, render size). Angles are true on screen (aspect-corrected). The `lines` menu
@@ -93,12 +93,12 @@ patcher = {
          "widget": "numbox",
          "hint": "Ring only: the OUTERMOST boundary's radius, a screen-true circle about the pivot "
                  "(0.5 is half the frame height)"},
-        {"name": "groups", "type": "int", "min": 1, "max": 12, "default": 1, "label": "Groups",
+        {"name": "rings", "type": "int", "min": 1, "max": 24, "default": 1, "label": "Rings",
          "widget": "numbox",
-         "hint": "Ring only: 4-band groups. Bands = 4 x Groups, cycling the inputs innermost outward "
-                 "(A disc, then B, C, D, then A, B, C, D again, ...); one group is a complete "
-                 "A/B/C/D bullseye. Each inner boundary sits Thickness x profile inside the next "
-                 "outer one; with no profile connected every inner boundary collapses onto Radius"},
+         "hint": "Ring only: the ring count. Ring k's thickness is Thickness x the profile texture's "
+                 "column k, so a WFG's vertical stripes are the ring thicknesses; the inputs cycle "
+                 "A, B, C, D innermost outward and the region beyond the outermost ring continues "
+                 "the cycle. With no profile connected the inner rings collapse onto Radius"},
         {"name": "thickness_px", "type": "float", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Thickness",
          "widget": "numbox",
          "hint": "Ring only: each inner boundary sits this far (times the profile texture's sampled "
@@ -171,8 +171,8 @@ patcher["overrides"] = {
     "angle2.label": {"presentation_rect": [41.5, 148.0, 50.0, 18.0]},
     "ring_r.ctl": {"presentation_rect": [98.0, 166.0, 40.0, 15.0]},
     "ring_r.label": {"presentation_rect": [90.5, 148.0, 50.0, 18.0]},
-    "groups.ctl": {"presentation_rect": [144.0, 166.0, 40.0, 15.0]},
-    "groups.label": {"presentation_rect": [136.5, 148.0, 50.0, 18.0]},
+    "rings.ctl": {"presentation_rect": [144.0, 166.0, 40.0, 15.0]},
+    "rings.label": {"presentation_rect": [136.5, 148.0, 50.0, 18.0]},
     "thickness_px.ctl": {"presentation_rect": [6.0, 214.0, 40.0, 15.0]},
     "thickness_px.label": {"presentation_rect": [-7.5, 196.0, 50.0, 18.0]},
     "profile_mode.ctl": {"presentation_rect": [52.0, 214.0, 56.0, 15.0]},

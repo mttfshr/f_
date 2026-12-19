@@ -20,13 +20,15 @@
 //     remapped into its region rectangle (clamped bilinear sample(); 2026-12-18: the four-tap nearest
 //     version used dim as the INPUT's texel grid — a codebox cannot size an input texture (f_formconstants
 //     precedent) — so it read blocky color blocks at every input not render-sized; sample() sizes itself);
-//   - multi-ring (2026-12-18, Matt; reworked the same day: "no line and groups of 4 texture rings"):
-//     groups = 4-band groups (BANDS = 4 x groups, one complete A/B/C/D cycle per group, innermost
-//     band A); the OUTER boundary is ring_r, inner boundaries at cumulative thickness
-//     thickness_px * profile, profile = in5's R channel: Index mode samples u = b / (bands + 1),
-//     Wavy mode u = b/(bands+1) + wavy_amp * theta/2pi (theta = aspect-corrected angle, atan2
-//     biased at (0,0)); no profile -> collapsed inner boundaries (zero-width bands past the disc);
-//     NO angle line in Ring mode at all (split_lines is ignored).
+//   - multi-ring (2026-12-19, Matt: "a rings number, each ring's thickness controllable";
+//     WFG-driven: ring k reads the profile's column k, so a WFG's vertical stripes ARE the
+//     ring thicknesses): rings = the ring count 1..24 (innermost band A, cycling A/B/C/D
+//     per ring outward); the OUTER boundary is ring_r, inner boundaries at cumulative
+//     thickness thickness_px * profile, profile = in5's R channel: Index mode samples
+//     u = b / (rings + 1), Wavy mode u = b/(rings+1) + wavy_amp * theta/2pi (theta =
+//     aspect-corrected angle, atan2 biased at (0,0)); no profile -> collapsed inner
+//     boundaries (zero-width rings past the disc); NO angle line in Ring mode (split_lines
+//     is ignored there).
 //   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
 //     a neutral mask (A = 1) on out2.
 //   - mode 0 Rect, 1 Angle, 2 Ring; axes 0 X, 1 Y, 2 XY (Rect); split_lines 0 One, 1 Two (Angle/Ring);
@@ -48,7 +50,7 @@ Param split_y(0.5);
 Param angle1(0);
 Param angle2(270);
 Param ring_r(0.5);
-Param groups(1);  // 4-band groups (Ring only): BANDS = 4 x groups, one full A/B/C/D cycle each
+Param rings(1);   // Ring only: the ring count 1..24 (Matt 2026-12-19)
 Param thickness_px(0.1);
 Param profile_mode(0);
 Param wavy_amp(0.08);
@@ -114,14 +116,15 @@ wd = wd / wtot;
 // thickness_px * profile(u_b) inside boundary b, u_b = b/(bands+1) (index) or
 // u_b + wavy_amp*theta/(2pi) (wavy). Band b (innermost band 1) is the shell
 // between boundary b-1 and boundary b, input (b-1) mod 4; the region beyond
-// the outermost boundary continues the cycle; with bands = 4 x groups every
-// input fills an equal number of rings. NO angle line in Ring mode at all.
+// the outermost boundary continues the cycle (rings mod 4). NO angle line in
+// Ring mode at all.
 in_ring = split_mode > 1.5;
-// The Groups control: bands are 4 x groups, one complete A/B/C/D cycle per
-// group. No angle line in Ring (Matt: "no line and groups of 4 texture
-// rings"): split_lines is ignored here.
-nb = 4 * clamp(floor(groups + 0.5), 1, 12);        // the BAND count: 4 x groups, 4..48
-inw = in_ring > 0.5 && groups > 0.5 && nb > 4.5;   // the profile loop only matters past 1 group
+// The Rings control (Matt 2026-12-19: "a rings number, each ring's thickness
+// controllable"): ring k (k = 2..rings) reads its thickness from profile column
+// k, so a WFG texture's vertical stripes ARE the ring thicknesses. No angle
+// line in Ring (split_lines ignored).
+nb = clamp(floor(rings + 0.5), 1, 24);             // the BOUNDARY count = the ring count, 1..24
+inw = in_ring > 0.5 && rings > 1.5;                // the profile loop needs rings >= 2
 theta = atan2(dy + 1e-7, dx) / 6.28318530718;      // biased: (0,0) never reaches atan2
                                                    // (mirror's own convention)
 racc_a = 0; racc_b = 0; racc_c = 0; racc_d = 0;    // band shell sums (loop-carried)
@@ -161,19 +164,20 @@ for (bi = 1; bi <= 48; bi += 1) {
         rprev_in = ink;
     }
 }
-// the innermost band (inside boundary nb): input 0
-racc_a = racc_a + racc_last;
-// the region BEYOND the outermost boundary: the shell outside boundary nb, same
-// weight racc_last, input nb mod 4 (with bands = 4 x groups, nb mod 4 = 0: A again
-// -- the cycle just continues)
-rimod = mod(nb, 4);
-racc_a = racc_a + switch(rimod < 0.5, racc_last, 0);
-racc_b = racc_b + switch(rimod > 0.5 && rimod < 1.5, racc_last, 0);
-racc_c = racc_c + switch(rimod > 1.5 && rimod < 2.5, racc_last, 0);
-racc_d = racc_d + switch(rimod > 2.5, racc_last, 0);
+// The innermost band (inside boundary nb): every ring configuration has it.
+// The loop emitted the shells outside-in; at nb = 1 the loop never ran, so
+// the disc's weight (racc_last = inside boundary 1) and its complement land
+// in A and B here; at nb >= 2 only the disc add is needed (the walk's own
+// shell at bi = 1 was the outside band, input mod(nb, 4)).
+if (in_ring > 0.5) {
+    racc_a = racc_a + racc_last;
+    if (nb < 1.5) {
+        racc_b = racc_b + (1 - racc_last);
+    }
+}
 if (in_ring > 0.5) {
     // no angle line in Ring: the bands themselves cycle A/B/C/D (the line
-    // branch used to cross them; removed 2026-12-18, Matt's groups-of-4 call)
+    // branch used to cross them; removed for the rings rework, 2026-12-18/19)
     wa = racc_a; wb = racc_b; wc = racc_c; wd = racc_d;
     wtot = wa + wb + wc + wd + 1e-9;
     wa = wa / wtot; wb = wb / wtot; wc = wc / wtot; wd = wd / wtot;

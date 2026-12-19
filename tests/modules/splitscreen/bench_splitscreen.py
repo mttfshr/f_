@@ -93,7 +93,7 @@ def gpu(inputs, params, dim):
 # mirror kwarg -> codebox Param (the two vocabularies)
 MK2CB = dict(mode="split_mode", axes="split_axes", lines="split_lines",
              feather="feather_px", gap="gap_px", fit="fit_mode",
-             groups="groups", thickness="thickness_px",
+             rings="rings", thickness="thickness_px",
              profile_mode="profile_mode", wavy_amp="wavy_amp")
 
 
@@ -160,11 +160,11 @@ def test_angle_aspect():
 
 def test_ring():
     """Ring with no profile: the collapsed partitions (all-A; the old disc/ring
-    tests are retired with the groups rework — the crossed-line look is gone
+    tests are retired — the crossed-line look is gone
     from Ring mode by design)."""
-    case("ring collapsed groups=1", (N, N),
-         dict(mode=2, groups=1, ring_r=0.35,
-              _params=dict(split_mode=2, groups=1, ring_r=0.35)))
+    case("ring collapsed rings=1", (N, N),
+         dict(mode=2, rings=1, ring_r=0.35,
+              _params=dict(split_mode=2, rings=1, ring_r=0.35)))
 
 
 def uniform_profile(value, w=8, h=8):
@@ -175,27 +175,27 @@ def uniform_profile(value, w=8, h=8):
 
 
 def test_ring_multi():
-    """The groups-of-4 ring on the GPU vs the mirror: 1 group (4 bands), 2 groups
-    (8 bands), wavy, gap on every ring boundary; no angle line anywhere."""
+    """The multi-ring ring on the GPU vs the mirror: 1, 2, 4 and 8 rings; wavy;
+    gap on every ring boundary; no angle line anywhere."""
     case("ring group1 bullseye", (N, N),
-         dict(mode=2, groups=1, ring_r=0.4, thickness=0.1,
+         dict(mode=2, rings=1, ring_r=0.4, thickness=0.1,
               _profile=uniform_profile(1.0),
-              _params=dict(split_mode=2, groups=1, ring_r=0.4,
+              _params=dict(split_mode=2, rings=1, ring_r=0.4,
                            thickness_px=0.1, split_lines=0)))
     case("ring group2 8 bands", (N, N),
-         dict(mode=2, groups=2, ring_r=0.4, thickness=0.05,
+         dict(mode=2, rings=2, ring_r=0.4, thickness=0.05,
               _profile=uniform_profile(1.0),
-              _params=dict(split_mode=2, groups=2, ring_r=0.4,
+              _params=dict(split_mode=2, rings=2, ring_r=0.4,
                            thickness_px=0.05, split_lines=0)))
     # wavy boundaries (a ramped profile so wavy differs from Index)
     ramp = uniform_profile(0.0)
     col = np.arange(8, dtype=F) / F(8)
     ramp[..., 0] = np.tile(col[None, :], (8, 1))
-    case("ring groups wavy", (N, N),
-         dict(mode=2, groups=2, ring_r=0.4, thickness=0.04, profile_mode=1,
+    case("ring rings wavy", (N, N),
+         dict(mode=2, rings=2, ring_r=0.4, thickness=0.04, profile_mode=1,
               wavy_amp=0.15,
               _profile=ramp,
-              _params=dict(split_mode=2, groups=2, ring_r=0.4,
+              _params=dict(split_mode=2, rings=2, ring_r=0.4,
                            thickness_px=0.04, profile_mode=1,
                            wavy_amp=0.15, split_lines=0)),
          tol=TOL_BOUNDARY, mask_tol=TOL_BOUNDARY)
@@ -206,16 +206,16 @@ def test_ring_multi():
     # gap on every ring boundary (gap_color is mirror-side vocabulary, so this
     # case is built by hand, not case())
     inputs = pics(N) + [uniform_profile(1.0)]
-    params = dict(PINNED, split_mode=2, groups=1, ring_r=0.42, thickness_px=0.1,
+    params = dict(PINNED, split_mode=2, rings=1, ring_r=0.42, thickness_px=0.1,
                   gap_px=8, gap_r=0.2, gap_g=0.4, gap_b=0.6, split_lines=0)
     got = gpu(inputs, params, (N, N))
     mc, mm = sm.split([i[..., :3].copy() for i in inputs], (N, N),
                       src_b=1, src_c=1, src_d=1,
                       profile=inputs[4][..., :3].copy(),
-                      mode=2, groups=1, ring_r=0.42, thickness=0.1, gap=8,
+                      mode=2, rings=1, ring_r=0.42, thickness=0.1, gap=8,
                       gap_color=(0.2, 0.4, 0.6, 1.0), feather=0)
     e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
-    check("ring groups gap: composite vs mirror", float(e), TOL_ARITH)
+    check("ring rings gap: composite vs mirror", float(e), TOL_ARITH)
 
 
 def test_feather():
@@ -256,7 +256,7 @@ def test_fit():
     e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
     check("fit inert in mode 1", float(e), TOL_ARITH)
     params = dict(PINNED, fit_mode=1, split_mode=2, profile_mode=0, wavy_amp=0.0,
-                  thickness_px=0.0, groups=1)
+                  thickness_px=0.0, rings=1)
     got = gpu(inputs, params, (N, N))
     mc, _ = sm.split([i[..., :3].copy() for i in inputs], (N, N),
                      mode=2, feather=0, fit=1, src_b=1, src_c=1, src_d=1)
@@ -293,12 +293,12 @@ def test_two_render_sizes():
     # at 128 px, so a collapsed ring and one band-bearing case at the square size
     # cover the aspect check together with the offline nonsquare test
     case("ring collapsed at 2:1", (H2, W2),
-         dict(mode=2, groups=1, ring_r=0.4, _params=dict(split_mode=2, groups=1,
+         dict(mode=2, rings=1, ring_r=0.4, _params=dict(split_mode=2, rings=1,
                                                          ring_r=0.4)))
     case("ring group1 at 2:1", (H2, W2),
-         dict(mode=2, groups=1, ring_r=0.4, thickness=0.06,
+         dict(mode=2, rings=1, ring_r=0.4, thickness=0.06,
               _profile=uniform_profile(1.0),
-              _params=dict(split_mode=2, groups=1, ring_r=0.4,
+              _params=dict(split_mode=2, rings=1, ring_r=0.4,
                            thickness_px=0.06, split_lines=0)))
 
 
