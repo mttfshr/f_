@@ -14,9 +14,12 @@ the `r draw` bang inlet is 4x4 where nothing reads dim (8); pictures are 512 x 5
 Not covered here: the shipped primary `seam` is @type char (8-bit); the bench runs float32, so the quantization is not measured.
 Edge Mirror is not written. The view's own arithmetic is bench_rivalry's.
 
-  TOL_SIN   a stage that calls sin(): 2e-4 (as bench_rivalry's view)
-  TOL_ARITH single reads and float32 sums: 1e-5 (proposal)
-  TOL_DFT   the transform chain: 5e-5 (f_phasemag's DFT stages measured 4.5e-6)
+  TOL_SIN   a stage that calls sin(): 2e-4 (as bench_rivalry's view; gmd not yet measured, its first check hit a test bug)
+  TOL_ARITH single reads and float32 sums: 1e-6 (first run 2026-12-18 measured 2.4e-7 at most)
+  TOL_DFT   the transform chain on smooth data: 2e-5 (first run measured 3.8e-6)
+  TOL_WHITE the transform chain on a WHITE-NOISE right-hand side: 1e-3 (first run measured 4.4e-4 against numpy float32's 8.5e-7;
+            INFERRED cause: the solve divides by the Laplacian symbol, as small as 6e-4 at the lowest bins, so the direct-sum DFT's
+            float32 error in those bins is amplified about 1600 times; a smooth right-hand side has little energy there)
 
 Needs Max with tests/bench/bench.maxpat open.
 Run:  tests/bench.sh -q tests/modules/gradmix/bench_gradmix.py          (Matt's go first; Max foreground)
@@ -44,8 +47,9 @@ G = 256                  # the solve grid (a literal in every stage)
 S = 512                  # picture size in the tests: factor 2 onto the grid, the box taps are exact
 BANG = np.zeros((4, 4, 4), F)
 TOL_SIN = 2e-4
-TOL_ARITH = 1e-5
-TOL_DFT = 5e-5
+TOL_WHITE = 1e-3
+TOL_ARITH = 1e-6        # measured first run 2026-12-18: gmw 2.4e-7, gmr 2.4e-7, seam 6e-8
+TOL_DFT = 2e-5          # the whole chain on a smooth right-hand side measured 3.8e-6
 
 PINNED = {
     "gm_w": dict(cells=256, p_soft=0.3, width=256, height=256),
@@ -93,7 +97,7 @@ def grating_difference(width, height, phase, freq, src_a, src_b, A=None, B=None)
     """codebox_gm_mind's box-averaged A - B with the built-in gratings, taps as the codebox, float64 then float32."""
     q = np.arange(64)
     sub = lambda k: (k + 0.5) / 8
-    ix, iy = np.mgrid[0:G, 0:G]
+    iy, ix = np.mgrid[0:G, 0:G]                     # mgrid gives (row, column): the first is y
     d = np.zeros((G, G, 3))
     for qq in q:
         ux = (ix + sub(qq % 8)) / G
@@ -179,7 +183,13 @@ def test_solve_chain():
         t = stage(n, [t], {}, (G, G))
         mids[n] = t
     want = gm.stage_solve_chain(rhs)
-    check("transform and solve chain: GPU vs gradmix_mirror.stage_solve_chain", float(np.abs(t - want).max()), TOL_DFT)
+    # the cause of the white-noise error: compare the spectrum (before the divide) with numpy's, relative to its size
+    spec = np.fft.fft2(rhs[..., 0].astype(np.complex128) + 1j * rhs[..., 1])
+    got_spec = mids["gm_dft_fy"][..., 0] + 1j * mids["gm_dft_fy"][..., 1]
+    note("spectrum after fx, fy: max error relative to the largest bin", float(np.abs(got_spec - spec).max() / np.abs(spec).max()))
+    check("spectrum after fx, fy: GPU vs numpy, relative to the largest bin",
+          float(np.abs(got_spec - spec).max() / np.abs(spec).max()), 1e-5)
+    check("transform and solve chain on white noise: GPU vs gradmix_mirror.stage_solve_chain", float(np.abs(t - want).max()), TOL_WHITE)
     check("the solution has mean 0 (DC bin zeroed)", float(np.abs(t.mean((0, 1))).max()), 1e-5)
     # a known solution through the Laplacian: solve(laplacian(c)) = c
     c = (rng.random((G, G)).astype(F) - 0.5)
@@ -189,7 +199,7 @@ def test_solve_chain():
     tt = r4
     for n in ("gm_dft_fx", "gm_dft_fy", "gm_solve", "gm_dft_iy", "gm_dft_ix"):
         tt = stage(n, [tt], {}, (G, G))
-    check("solve(laplacian(c)) returns the zero-mean c on the GPU", float(np.abs(tt[..., 0] - c).max()), TOL_DFT * 4)
+    check("solve(laplacian(c)) returns the zero-mean c on the GPU (white noise c)", float(np.abs(tt[..., 0] - c).max()), TOL_WHITE * 2)
 
 
 def test_seam_stage():
@@ -224,7 +234,7 @@ def test_full_chain_against_the_module_mirror():
     for color in (0, 1):
         o = stage("gm_seam", [view, t, view], {**PINNED["gm_seam"], "seam_color": color}, (S, S), all_outputs=True)[0]
         want = gm.gradmix(A, B, w_full, color="luma" if color else "channel", n=G, wgrid=wgrid)
-        check(f"whole chain, color {color}: GPU vs gradmix(wgrid)", float(np.abs(o - want).max()), TOL_DFT * 2)
+        check(f"whole chain, color {color}: GPU vs gradmix(wgrid)", float(np.abs(o - want).max()), TOL_DFT)
 
 
 def test_cost():
