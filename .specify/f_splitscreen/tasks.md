@@ -33,8 +33,25 @@ one named test, `-q`.** Records say who observed what and when.
       Angle has no off line; split_x 0 collapses A/C not B; equal angles leave B/C empty;
       the rotation check must compare region LABELS, not composites, since regions show
       different pictures).
-- [ ] T002 Fix constants and defaults in the mirror (feather's 1 px at 1080p in UV units,
+- [x] T002 Fix constants and defaults in the mirror (feather's 1 px at 1080p in UV units,
   angle ranges, gap range, gap_color default); record here.
+      _Claude, offline, 2026-12-18: recorded in the mirror's constants block. feather 0..100
+      px at 1080p, default 1 px (D4), scaled by render height/1080 (1 px is one pixel at any
+      size; at tiny renders the default is effectively hard, observed 0.0015 uv at n=16);
+      gap 0..100 px at 1080p, default 0 (off), verified drawing the gap color at 1080p
+      (10 px gap -> black at the split, 0.08 s for the whole 1080p stage in NumPy);
+      gap_color default black opaque, sliced to the input's channel count (4-channel
+      inputs keep alpha 1, observed). angle1/angle2 0..360 screen line directions,
+      defaults 0 / 270 (reproduce Rect XY). ring_r 0..1 default 0.5; split_x/split_y
+      0..1 default 0.5; fit Reveal default, inert outside Rect (D1).
+      **FR-004 wording correction (recorded for T008's docs): the disableable line is
+      ANGLE1's, not angle2's.** The reading order decides: with one line the two regions
+      must be A and B, and the region index puts the low bit on line1 = the angle-2 line,
+      so lines One turns the angle-1 line OFF and angle2's line survives (spec FR-004 said
+      "angle2 disableable" before the reading-order mapping existed). New `lines` menu
+      (One / Two, default Two) covers Angle (one wedge line) and Ring (disc/ring only,
+      FR-005); `test_splitscreen.py` 26/26 (`tests/logs/20261218-210254-offline.log`):
+      Angle lines One equals Rect X exactly; Ring lines One uses A/B only.
 
 ## Phase 1: codebox and module
 

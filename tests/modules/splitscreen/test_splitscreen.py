@@ -164,7 +164,7 @@ def test_angle_labels_reading_order():
 def test_ring_disc_and_ring():
     n = 48
     pa, pb = pic(n, 0), pic(n, 1)
-    comp, mask = split([pa, pb], (n, n), mode=2, ring_r=0.3, has_line=False,
+    comp, mask = split([pa, pb], (n, n), mode=2, ring_r=0.3, lines=0,
                       src_b=1, feather=0)
     y, x = np.mgrid[0:n, 0:n] / (n - 1)
     r = np.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
@@ -193,7 +193,7 @@ def test_ring_crossed_four():
 def test_ring_moves_with_pivot():
     n = 32
     comp, mask = split([pic(n, 0)], (n, n), mode=2, ring_r=0.25, split_x=0.7,
-                      split_y=0.7, has_line=False, src_a=1, feather=0)
+                      split_y=0.7, lines=0, src_a=1, feather=0)
     y, x = np.mgrid[0:n, 0:n] / (n - 1)
     near = (np.abs(x - 0.7) < 0.1) & (np.abs(y - 0.7) < 0.1)
     check("disc follows the pivot", 1.0 - float(mask[near][..., 0].mean()), 0.1)
@@ -300,6 +300,31 @@ def test_fit_inert_in_angle_ring():
     check("Fit is inert in Ring mode", float(np.abs(c3 - c4).max()), IDENT)
 
 
+# ---- lines menu (FR-004 / FR-005) ----
+
+def test_angle_one_line():
+    """lines One in Angle mode: only the angle-1 line runs -> two wedge regions."""
+    n = 32
+    pa, pb = pic(n, 0), pic(n, 1)
+    comp, mask = split([pa, pb], (n, n), mode=1, angle1=0, angle2=270, lines=0,
+                       src_b=1, feather=0)
+    # the surviving line is angle2's (270 = vertical), so this equals Rect X
+    comp2, mask2 = split([pa, pb], (n, n), mode=0, axes=0, src_b=1, feather=0)
+    check("Angle lines One (angle2=270) equals Rect X",
+          float(np.abs(comp - comp2).max()), IDENT)
+    check("Angle lines One: only regions A/B used",
+          float(mask[..., 2:].sum()), 0.5)
+
+
+def test_ring_lines_one_disc_only():
+    """lines One in Ring mode: disc/ring only, two regions (spec US3 scenario 1)."""
+    n = 48
+    pa, pb = pic(n, 0), pic(n, 1)
+    _, mask = split([pa, pb], (n, n), mode=2, ring_r=0.3, lines=0, src_b=1, feather=0)
+    check("Ring lines One: only A (inside) and B (outside) used",
+          float(mask[..., 2:].sum()), 0.5)
+
+
 # ---- edge cases ----
 
 def test_collapsed_region():
@@ -333,7 +358,7 @@ def test_ring_extremes():
 def test_nonsquare_ring_circular():
     """The ring must stay circular on screen (aspect-corrected radius)."""
     h, w = 60, 120
-    _, mask = split([pic(h, 0, w=w)], (h, w), mode=2, ring_r=0.4, has_line=False,
+    _, mask = split([pic(h, 0, w=w)], (h, w), mode=2, ring_r=0.4, lines=0,
                     src_a=1, feather=0)
     y, x = np.mgrid[0:h, 0:w]
     x = x / (w - 1)

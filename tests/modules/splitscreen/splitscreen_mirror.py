@@ -16,9 +16,13 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
       Angle: line1 = the ANGLE-2 line, line2 = the ANGLE-1 line, so the defaults
              angle1 = 0, angle2 = 270 reproduce Rect XY exactly, labels included.
              (The low bit belongs to the second angle; documented in the helpfile.)
+             The `lines` menu (One / Two, default Two) turns line1 off for a
+             single-line, two-region split (FR-004's "angle2 disableable").
       Ring:  line1 = the ring boundary (side0 = INSIDE, s = r - ring_r),
              line2 = the angle-1 line -> A inner wedge-1, B outer wedge-1,
              C inner wedge-2, D outer wedge-2 (inner/outer x two sides, D2).
+             The same `lines` menu turns the angle line off: One = disc/ring
+             only, two regions (FR-005).
   - feather and gap are stated in px at 1080p and scale with render height (h/1080),
     so the default 1 px feather is one pixel at any render size (FR-008).
   - Weights renormalize: the four region weights sum to 1 everywhere, including where
@@ -43,9 +47,17 @@ DEFAULT = dict(
     gap=0.0,                     # px at 1080p
     gap_color=(0.0, 0.0, 0.0, 1.0),
     fit=0,                       # 0 Reveal, 1 Fit (Rect only)
+    lines=1,                     # 0 One line (Angle: angle1 only; Ring: no angle line),
+                                #   1 Two (default; FR-004 / FR-005)
     src_a=1.0, src_b=0.0, src_c=0.0, src_d=0.0,   # connected flags
     bypass=0.0,
 )
+# ---- constants and ranges (T002, 2026-12-18) ----
+#   feather: 0..100 px at 1080p, default 1 px (D4)
+#   gap:      0..100 px at 1080p, default 0 (off); gap_color default black, opaque
+#   angle1/angle2: 0..360 degrees, screen line directions, wrap; defaults 0 / 270
+#   ring_r: 0..1, default 0.5; split_x/split_y: 0..1, default 0.5
+#   fit: Reveal (0) default; Fit inert outside Rect (D1)
 REF_H = 1080.0                   # feather/gap px are stated at this height
 
 
@@ -83,9 +95,13 @@ def sides(shape, **d):
         s2 = (v - F(d["split_y"])) if axes in (1, 2) else off    # Y split, side0 = top
     elif mode == 1:                                 # Angle: line1 = angle2's line
         s1 = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle2"])
-        s2 = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"])
+        s2 = (line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"])
+              if d["lines"] else off)   # lines One: angle2's line alone -> regions A/B
+                                    # (T002: the disabled line is angle1's, the reverse
+                                    #  of FR-004's wording; the reading order decides)
     else:                                           # Ring: line1 = boundary, line2 = angle1
-        s2 = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"]) if d["has_line"] else off
+        s2 = (line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"])
+              if d["lines"] else off)               # lines One: disc/ring only (FR-005)
         dx = u * asp - F(d["split_x"]) * asp
         dy = v - F(d["split_y"])
         r = np.sqrt(dx * dx + dy * dy).astype(F)
@@ -144,7 +160,6 @@ def split(imgs, shape=None, **d):
     shape defaults to the first texture's. Returns (composite, mask); mask
     channels (A, B, C, D) sum to 1. Params as in DEFAULT."""
     d = dict(DEFAULT, **d)
-    d.setdefault('has_line', True)
     if shape is None:
         shape = imgs[0].shape[:2]
     h, w = shape[:2]
