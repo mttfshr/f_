@@ -1,0 +1,30 @@
+// codebox_fq_picb.gen -- f_rivalry Frequency mode, stage picb: as codebox_fq_pica.gen for the blue channel.
+// Mirror: freq_mirror.fpic_rgb, channel 2. Output: vec(A_B, B_B, 0, 0): field u = A_B + i B_B in (R,G).
+// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = picture A, in3 = picture B (both via vs_inState).
+Param src_a(0);
+Param src_b(0);
+Param phase(0);
+Param grat_freq(12);
+Param width(256);
+Param height(256);
+
+N = 256;
+ix = floor(norm.x * N);
+iy = floor(norm.y * N);
+rx = switch(ix < 128, ix, 255 - ix);
+ry = switch(iy < 128, iy, 255 - iy);
+asp = floor(width + 0.5) / floor(height + 0.5);
+
+ab = 0;
+bb = 0;
+for (q = 0; q < 64; q += 1) {
+	ux = (rx + (mod(q, 8) + 0.5) / 8) / 128;
+	uy = (ry + (floor(q / 8) + 0.5) / 8) / 128;
+	uv = vec(ux, uy);
+	ap = ux * asp;
+	ga = 0.5 + 0.5 * sin(twopi * (grat_freq * (ap + uy) * 0.70710678 + phase));
+	gb = 0.5 + 0.5 * sin(twopi * (grat_freq * (ap - uy) * 0.70710678 - phase));
+	ab += switch(src_a > 0.5, nearest(in2, uv).z, 0.2 * ga);
+	bb += switch(src_b > 0.5, nearest(in3, uv).z, gb);
+}
+out1 = vec(ab / 64, bb / 64, 0, 0);

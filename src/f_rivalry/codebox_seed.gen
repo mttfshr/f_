@@ -36,11 +36,14 @@ Param cells(256);
 Param reset_num(1);        // 1 at load, so a fresh state seeds itself
 Param width(256);
 Param height(256);
+Param freq_mode(0);        // 1 = Frequency mode: a 256 x 256 grid
 
 w = floor(width + 0.5);
 h = floor(height + 0.5);
 n = clamp(floor(cells + 0.5), 1, w);
 rows = clamp(floor((n * h + w - 1) / w), 1, h);
+n = switch(freq_mode >= 0.5, 256, n);
+rows = switch(freq_mode >= 0.5, 256, rows);
 xi = floor(norm.x * n);
 yi = floor(norm.y * rows);
 num = floor(reset_num + 0.5);

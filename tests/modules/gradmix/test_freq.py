@@ -132,6 +132,21 @@ def test_weight_stage():
     check("the kernel sums to 1", abs(float(fm.gauss_kernel().sum()) - 1.0), 1e-6)
 
 
+def test_weight_stages_split():
+    """codebox_fq_wth / fq_wtv: symmetrize + blur along x, then blur along y, equals the mirror's hermitian(blur(widen))."""
+    st = fm.run_state(120)
+    d = fm.widen((st[..., 0] - st[..., 1]).astype(F))
+    k = fm.gauss_kernel()
+    n = 256
+    idx = (n - np.arange(n)) % n
+    sym = (F(0.5) * (d + d[np.ix_(idx, idx)])).astype(F)
+    hx = sum(kv * np.roll(sym, i - fm.RADIUS, 1) for i, kv in enumerate(k)).astype(F)       # stage wth
+    hy = sum(kv * np.roll(hx, i - fm.RADIUS, 0) for i, kv in enumerate(k)).astype(F)         # stage wtv
+    check("wth then wtv equals the mirror's weight", float(np.abs(hy - fm.fwt(st)).max()), 1e-6)
+    ksum = sum(float(np.exp(-0.5 * (x / 3.0) ** 2)) for x in range(-9, 10))
+    check("the kernel sum written in the codeboxes (7.5088607)", abs(ksum - 7.5088607), 1e-6)
+
+
 def dist_from_line(x, a, b):
     lo, hi = np.minimum(a, b), np.maximum(a, b)
     return np.maximum(0, np.maximum(lo - x, x - hi))

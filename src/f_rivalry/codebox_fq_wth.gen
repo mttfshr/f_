@@ -1,0 +1,30 @@
+// codebox_fq_wth.gen -- f_rivalry Frequency mode, stage wth: the weight over frequency, first half. The widened dominance difference,
+// made symmetric about DC and blurred along x (Gaussian, sigma 3 bins, radius 9, wrapped).
+// Mirror: freq_mirror.widen, hermitian, blur. herm(blur(x)) = blur(herm(x)) because the kernel is symmetric and the grid periodic
+// (tested in test_freq.py), so the symmetrizing is done here, once, before the blur.
+//
+// Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = the state (spectrum, 256 x 256, centred; R = dominance A, G = B).
+// Output: vec(blurred along x, 0, 0, 0). The widening is the smoothstep of codebox_view.gen with Soft fixed at 0.8 (width 0.42).
+//   - texel j has bin -k at texel (256 - j) mod 256, in both axes
+//   - the integer texel index is floor(norm * N), never `cell`
+widen(d) {
+    t = clamp(d / 0.84 + 0.5, 0, 1);
+    return t * t * (3 - 2 * t);
+}
+
+N = 256;
+jx = floor(norm.x * N);
+jy = floor(norm.y * N);
+my = mod(N - jy, N);
+
+acc = 0;
+for (i = 0; i < 19; i += 1) {
+	d = i - 9;
+	k = exp(0 - 0.5 * d * d / 9);
+	cx = mod(jx + d + N, N);
+	mx = mod(N - cx, N);
+	d1 = nearest(in2, vec((cx + 0.5) / N, (jy + 0.5) / N)).x - nearest(in2, vec((cx + 0.5) / N, (jy + 0.5) / N)).y;
+	d2 = nearest(in2, vec((mx + 0.5) / N, (my + 0.5) / N)).x - nearest(in2, vec((mx + 0.5) / N, (my + 0.5) / N)).y;
+	acc += k * 0.5 * (widen(d1) + widen(d2));
+}
+out1 = vec(acc / 7.5088607, 0, 0, 0);

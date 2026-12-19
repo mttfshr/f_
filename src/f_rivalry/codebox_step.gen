@@ -61,11 +61,14 @@ Param src_a(0);            // set by vs_inState: 1 = picture A is patched
 Param src_b(0);
 Param width(256);
 Param height(256);
+Param freq_mode(0);        // 1 = Frequency mode: the state is a 256 x 256 spectrum and the drive is equal (spec_freq.md FR-002, FR-003)
 
 w = floor(width + 0.5);
 h = floor(height + 0.5);
 n = clamp(floor(cells + 0.5), 1, w);
 rows = clamp(floor((n * h + w - 1) / w), 1, h);
+n = switch(freq_mode >= 0.5, 256, n);
+rows = switch(freq_mode >= 0.5, 256, rows);
 xi = floor(norm.x * n);    // one texel per cell: the patcher sizes this texture n x rows
 yi = floor(norm.y * rows);
 num = floor(reset_num + 0.5);
@@ -85,8 +88,8 @@ luma_a = 0.299 * sample(in3, vec(lum_u, lum_v)).x + 0.587 * sample(in3, vec(lum_
     + 0.114 * sample(in3, vec(lum_u, lum_v)).z;
 luma_b = 0.299 * sample(in4, vec(lum_u, lum_v)).x + 0.587 * sample(in4, vec(lum_u, lum_v)).y
     + 0.114 * sample(in4, vec(lum_u, lum_v)).z;
-drive_a = switch(src_a > 0.5, 1 + 0.25 * (luma_a - 1), 1);
-drive_b = switch(src_b > 0.5, 1 + 0.25 * (luma_b - 1), 1);
+drive_a = switch(src_a > 0.5 && freq_mode < 0.5, 1 + 0.25 * (luma_a - 1), 1);
+drive_b = switch(src_b > 0.5 && freq_mode < 0.5, 1 + 0.25 * (luma_b - 1), 1);
 
 riv = p_rivalry * 6;
 ad = p_adapt * 2;
