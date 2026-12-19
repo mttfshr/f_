@@ -1,6 +1,6 @@
 # Spec: f_rivalry Frequency mode (competition between Fourier bins; a second mode beside Seamless)
 
-_Created: 2026-12-18 (Claude, offline). **Status: draft, Q1 to Q8 accepted (D1), Per channel chosen (D2); mirror done (tasks_freq T002); nothing built.** Matt, chat 2026-12-18: per-frequency "is also a mode of rivalry", then "skip the readmes etc and work on per-frequency". Idea note: `ideas/rivalry_beyond_the_mask.md` ("NumPy spike 2" and "NumPy spike 3: taming per-frequency rivalry"; spike script `ideas/rivalry_freq_tame_spike.py`). Sibling spec: `.specify/f_gradmix/spec.md` (Seamless, built, D4). Module spec: `spec.md` (this folder)._
+_Created: 2026-12-18 (Claude, offline). **Status: draft, Q1 to Q8 accepted (D1), Per channel chosen (D2); mirror done (tasks_freq T002); nothing built.** Matt, chat 2026-12-18: per-frequency "is also a mode of rivalry", then "skip the readmes etc and work on per-frequency". Idea note: `ideas/rivalry_beyond_the_mask.md` ("NumPy spike 2" and "NumPy spike 3: taming per-frequency rivalry"; spike script `ideas/rivalry_freq_tame_spike.py`). Sibling spec: `.specify/stable/f_gradmix/spec.md` (Seamless, built, D4). Module spec: `spec.md` (this folder)._
 
 Today `f_rivalry` is a mask by construction: at every point the picture is a straight mix of A and B. Seamless rebuilds the same mix without hard edges. **Frequency** changes what competes: the competing cells are the Fourier bins of the two pictures, not pixels. A bin that A wins takes A's magnitude with B's phase (and the reverse where B wins), so the picture is never a pixel selection: structure from one picture is carried by the other's detail, and the arrangement slowly changes as dominance flips from bin to bin.
 
@@ -62,7 +62,7 @@ With the mode off nothing changes: the stages do not run and the other views are
 - **FR-006** Pictures enter reduced to the grid and mirrored to a square; the result's inner quarter is the picture. Alpha 1.
 - **FR-007** Normalization: per color channel, the result's spread is set to the mean spread of the two reduced pictures, its mean kept, then clamped 0 to 1.
 - **FR-008** out1 in Frequency mode is the weight over frequency (DC centered), white where A leads, labeled in the reference doc and helpfile; bypass blacks both outlets as today.
-- **NF-001** The extra stages are reported at 1080p. The line is 5 ms for the extra alone (D5 of `.specify/f_gradmix/spec.md`, Matt). Inferred: about 4 DFT stages (one forward pair, one inverse pair) at about 0.5 ms, up to 4 step stages at about 0.25, the picture stage (about 0.8 as `gmd`), the per-bin stage (about 0.3), the final stage (about 0.8): about 5 ms, close to the line.
+- **NF-001** The extra stages are reported at 1080p. The line is 5 ms for the extra alone (D5 of `.specify/stable/f_gradmix/spec.md`, Matt). Inferred: about 4 DFT stages (one forward pair, one inverse pair) at about 0.5 ms, up to 4 step stages at about 0.25, the picture stage (about 0.8 as `gmd`), the per-bin stage (about 0.3), the final stage (about 0.8): about 5 ms, close to the line.
 - **NF-002** No state beyond the existing; no new inlets.
 
 ## Edge cases
@@ -96,6 +96,6 @@ Per-channel color first build (Q3); a sharper result than 128 across; a separate
 ## Sources
 
 - Idea note: `ideas/rivalry_beyond_the_mask.md` (its Sources list carries here); spike script `ideas/rivalry_freq_tame_spike.py` (own, read 2026-12-18).
-- `.specify/f_gradmix/spec.md`, `plan.md`, `tasks.md` (own, 2026-12-18): the transform stages, the seam stage, the cost line.
+- `.specify/stable/f_gradmix/spec.md`, `plan.md`, `tasks.md` (own, 2026-12-18): the transform stages, the seam stage, the cost line.
 - `docs/f-reference/f_phasemag.md` (own, read earlier in this session): crossed magnitude and phase, the eps guards.
 - **From model memory, not checked:** that two real signals can be carried in one complex transform and separated by Hermitian symmetry; the Gaussian smoothing and mirror padding as standard remedies for edge leakage and ringing.

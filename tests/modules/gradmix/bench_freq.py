@@ -1,5 +1,5 @@
 """
-bench_freq.py -- tier-2: f_rivalry's Frequency mode (spec .specify/f_rivalry/spec_freq.md, D1, D2; tasks_freq.md T004, T005).
+bench_freq.py -- tier-2: f_rivalry's Frequency mode (spec .specify/stable/f_rivalry/spec_freq.md, D1, D2; tasks_freq.md T004, T005).
 The shipped codeboxes src/f_rivalry/codebox_fq_*.gen (and the freq_mode Param of codebox_step.gen / codebox_seed.gen, and the
 Seamless transform stages codebox_gm_dft_*.gen, used as separate instances) on the GPU, diffed against freq_mirror.py.
 WRITTEN 2026-12-18 (Claude, offline); NOT RUN. The first run (Matt's go, one named test, -q) calibrates every tolerance; each is a

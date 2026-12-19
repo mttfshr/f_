@@ -1,5 +1,5 @@
 """
-test_gradmix.py -- tier-1 NumPy mirror tests for the future f_gradmix module (.specify/f_gradmix/spec.md, tasks.md T002).
+test_gradmix.py -- tier-1 NumPy mirror tests for the future f_gradmix module (.specify/stable/f_gradmix/spec.md, tasks.md T002).
 No codebox exists yet; the mirror (gradmix_mirror.py) is the arithmetic a codebox author translates.
 
 Ground truth is independent of the mirror's solve: a known solution pushed through the discrete Laplacian, the defining

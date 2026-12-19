@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check for .specify/f_gradmix/spec.md: the gradient-domain result as 'plain mix plus a smooth correction'.
+"""Check for .specify/stable/f_gradmix/spec.md: the gradient-domain result as 'plain mix plus a smooth correction'.
 
 Run (from the repo root):
     uv run --no-project --with numpy --with scipy --with pillow python3 ideas/rivalry_gradmix_check.py

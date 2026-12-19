@@ -1,6 +1,6 @@
 // codebox_gm_mind.gen -- f_rivalry Seamless mode, stage mind: the DIFFERENCE A - B of the two pictures on the 256 x 256 grid (box
 // average), per channel plus luma. A picture that is not patched is rivalry's built-in grating (the same formula as codebox_view.gen).
-// Mirror: gradmix_mirror.stage_mind (minify of a - b; the box average is linear). Spec .specify/f_gradmix/ (D4), plan, T006.
+// Mirror: gradmix_mirror.stage_mind (minify of a - b; the box average is linear). Spec .specify/stable/f_gradmix/ (D4), plan, T006.
 //
 // Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = picture A, in3 = picture B (both via vs_inState).
 // Output: vec(dR, dG, dB, dL), dL = Rec.709 luma of the difference (the weights sum to 1; linear).

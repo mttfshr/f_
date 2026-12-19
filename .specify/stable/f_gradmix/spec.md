@@ -147,7 +147,7 @@ Recommendations, awaiting Matt.
 
 ## Out of scope
 
-The per-frequency version, the bistable palette, the Hybrid look in `f_rivalry` (`.specify/f_rivalry/spec_hybrid.md`), temporal behavior or feedback, and a built-in dominance stepper.
+The per-frequency version, the bistable palette, the Hybrid look in `f_rivalry` (`.specify/stable/f_rivalry/spec_hybrid.md`), temporal behavior or feedback, and a built-in dominance stepper.
 
 ## Gates
 

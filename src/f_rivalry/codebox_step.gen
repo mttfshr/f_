@@ -1,4 +1,4 @@
-// f_rivalry step: one competition step on the grid, float32, one texel per cell (.specify/f_rivalry/plan.md).
+// f_rivalry step: one competition step on the grid, float32, one texel per cell (.specify/stable/f_rivalry/plan.md).
 // Up to four of these are chained per frame (stage_k 0 .. 3); stage k runs only when stage_k < n_steps.
 // in1 = the `r draw` bang (not read), in2 = the state so far (cold), in3 = picture A, in4 = picture B (read only
 // when src_a / src_b say a texture is patched). The reset is the seed stage's job (codebox_seed.gen).

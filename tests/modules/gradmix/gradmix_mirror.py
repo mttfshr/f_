@@ -1,5 +1,5 @@
 """
-gradmix_mirror.py -- NumPy mirror of the future f_gradmix module (.specify/f_gradmix/spec.md, plan.md; tasks.md T002).
+gradmix_mirror.py -- NumPy mirror of the future f_gradmix module (.specify/stable/f_gradmix/spec.md, plan.md; tasks.md T002).
 No codebox exists yet: every function is the arithmetic of one future stage, float32.
 
 What it computes (spec FR-003, plan "The math the mirror checks"). With the plain mix M = B + (A - B) w, the picture

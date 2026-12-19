@@ -1,5 +1,5 @@
 """
-test_freq.py -- tier-1 NumPy mirror tests for f_rivalry's Frequency mode (.specify/f_rivalry/spec_freq.md, tasks_freq.md T002).
+test_freq.py -- tier-1 NumPy mirror tests for f_rivalry's Frequency mode (.specify/stable/f_rivalry/spec_freq.md, tasks_freq.md T002).
 Ground truth is independent of the mirror's own split: numpy's fft of each picture alone, the f_phasemag mirror's swap_bins for
 w = 1 and w = 0, closed forms for constant weights. Mutations: a wrong bin -k index in the Hermitian split, and a weight that
 is not symmetrized, must each break a check.

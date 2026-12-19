@@ -10,7 +10,7 @@ axes: derived, emergent, percept, field
 
 _History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried._
 
-_Addendum 2026-12-17: built as `f_rivalry` (`docs/f-reference/f_rivalry.md`, `.specify/f_rivalry/`)._
+_Addendum 2026-12-17: built as `f_rivalry` (`docs/f-reference/f_rivalry.md`, `.specify/stable/f_rivalry/`)._
 
 ## Gist
 

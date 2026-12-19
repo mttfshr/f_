@@ -54,5 +54,5 @@ fwt out also feeds the out1 picture (the frequency map) through seam
 
 ## Sources
 
-- `spec_freq.md` and its Sources; `ideas/rivalry_freq_tame_spike.py`; `.specify/f_gradmix/plan.md` (the stages and the final stage reused).
+- `spec_freq.md` and its Sources; `ideas/rivalry_freq_tame_spike.py`; `.specify/stable/f_gradmix/plan.md` (the stages and the final stage reused).
 - **From model memory, not checked:** the Hermitian separation formulas for two real signals packed in one complex transform.

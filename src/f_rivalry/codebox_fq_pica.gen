@@ -1,5 +1,5 @@
 // codebox_fq_pica.gen -- f_rivalry Frequency mode, stage pica: the two pictures reduced to 128 x 128 (box average), mirrored to the
-// 256 x 256 grid and packed for the forward transform, channels R and G. Spec .specify/f_rivalry/spec_freq.md (D1, D2), plan_freq.md.
+// 256 x 256 grid and packed for the forward transform, channels R and G. Spec .specify/stable/f_rivalry/spec_freq.md (D1, D2), plan_freq.md.
 // Mirror: freq_mirror.fpic_rgb (the reduction is gradmix_mirror.minify to 128, the mirror is gradmix_mirror.mirror_pad).
 //
 // Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = picture A, in3 = picture B (both via vs_inState). An unpatched picture

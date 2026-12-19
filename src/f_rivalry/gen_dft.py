@@ -1,5 +1,5 @@
 """
-gen_dft.py -- writes the four separable-DFT stage codeboxes of the Seamless mode of f_rivalry (spec .specify/f_gradmix/, D4) from one template. COPIED from
+gen_dft.py -- writes the four separable-DFT stage codeboxes of the Seamless mode of f_rivalry (spec .specify/stable/f_gradmix/, D4) from one template. COPIED from
 src/f_phasemag/gen_dft.py 2026-12-18 (itself a copy of f_convolve's and f_vf_fluid's; ADR-1 "to be shared": fix a transform
 bug in all of them until the template is factored out).
 Difference from f_phasemag's copy: the last stage `ix` keeps ALL FOUR real channels (Re u, Im u, Re v, Im v), because the

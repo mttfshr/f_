@@ -1,5 +1,5 @@
 """
-f_rivalry -- definition.py   (spec, plan, tasks: .specify/f_rivalry/)
+f_rivalry -- definition.py   (spec, plan, tasks: .specify/stable/f_rivalry/)
 
 A generator in which two pictures compete for every point of the frame. The winner tires (adapts) and loses to the other,
 so patches flip between the pictures and dominance spreads in waves. Outlet 0 is the picture, outlet 1 the dominance map.
@@ -16,7 +16,7 @@ cell:
   view   the picture at the render size, out1 picture, out2 dominance map
   seam   (the primary) the view's picture plus the Seamless correction; passes the dominance map; bypass blacks both outlets
 
-Seamless mode (Matt, 2026-12-18; .specify/f_gradmix/, D4): the picture rebuilt from the mixed gradients, so the patches are not
+Seamless mode (Matt, 2026-12-18; .specify/stable/f_gradmix/, D4): the picture rebuilt from the mixed gradients, so the patches are not
 cut-outs. Stages gmw, gmd, gmr, gfx, gfy, gsv, giy, gix run only while Seamless is On (a spigot on their bangs): gmw rivalry's own
 weight at the 256 x 256 grid centers, gmd the difference A - B on the grid, gmr the right-hand side - div(D grad w), gfx gfy a
 forward transform (R + iG and B + iL packed), gsv the divide by the Laplacian symbol, giy gix the inverse; seam adds the
@@ -39,7 +39,7 @@ cycles per wrap). Stage k is pinned once at load (stage_k 0 to 3). Stage k hashe
 Reset (the button, or the message `reset`) adds one to a count, reset_num. A change of the cells number also adds one,
 so the grid restarts at the new size.
 
-Sources: ideas/rivalry.md, through .specify/f_rivalry/spec.md. The competition model (mutual inhibition, slow adaptation,
+Sources: ideas/rivalry.md, through .specify/stable/f_rivalry/spec.md. The competition model (mutual inhibition, slow adaptation,
 neighbor coupling, noise) is from model memory, not checked; its constants were chosen in the NumPy mirror. The loop,
 clock, sizing and reset follow f_ca and f_sandpile (our own code).
 """

@@ -1,5 +1,5 @@
 """
-freq_mirror.py -- NumPy mirror of f_rivalry's Frequency mode (.specify/f_rivalry/spec_freq.md, plan_freq.md; tasks_freq.md T002).
+freq_mirror.py -- NumPy mirror of f_rivalry's Frequency mode (.specify/stable/f_rivalry/spec_freq.md, plan_freq.md; tasks_freq.md T002).
 No codebox exists yet: every function is the arithmetic of one future stage, float32 unless noted.
 
 The competing cells are Fourier bins. rivalry's state texture is 256 x 256 and is READ as the spectrum, DC at the centre

@@ -1,5 +1,5 @@
 """
-bench_gradmix.py -- tier-2: f_rivalry's Seamless mode (spec .specify/f_gradmix/, D4; tasks T004, T005). The shipped codeboxes
+bench_gradmix.py -- tier-2: f_rivalry's Seamless mode (spec .specify/stable/f_gradmix/, D4; tasks T004, T005). The shipped codeboxes
 src/f_rivalry/codebox_gm_*.gen on the GPU, diffed against the stage mirrors in gradmix_mirror.py and rivalry_mirror.py.
 WRITTEN 2026-12-18 (Claude, offline); NOT RUN. The first run (Matt's go, one named test, -q) calibrates every tolerance below;
 each is a PROPOSAL from the mechanism named beside it, to be replaced with the measured value and recorded in tasks.md.

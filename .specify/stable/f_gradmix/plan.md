@@ -6,7 +6,7 @@ _Created 2026-12-18 (Claude, offline). Spec: `spec.md` (D1 to D3; Q1 to Q9 accep
 
 The plan below was written for a separate processor and is **superseded where it says so**; the math, the stages and the tests carry over. What changes:
 
-- Folder: the work stays under `.specify/f_gradmix/` as a feature of `f_rivalry` (a name for the work, not a module). Code goes in `src/f_rivalry/`: the solve stages are added to its `pix_chain` (`mind`, `rhs`, the four transforms, `solve`) and its `view` stage gains the correction (`codebox_out.gen`'s tail merged into `codebox_view.gen`). The codeboxes already written in `src/f_gradmix/` move or are copied there at T006.
+- Folder: the work stays under `.specify/stable/f_gradmix/` as a feature of `f_rivalry` (a name for the work, not a module). Code goes in `src/f_rivalry/`: the solve stages are added to its `pix_chain` (`mind`, `rhs`, the four transforms, `solve`) and its `view` stage gains the correction (`codebox_out.gen`'s tail merged into `codebox_view.gen`). The codeboxes already written in `src/f_gradmix/` move or are copied there at T006.
 - Weight: rivalry's `w` (the smoothstep of A - B widened by Soft) replaces the weight inlet. It is made at full size in `view`; the grid weight is its minify, so `minw` becomes a stage that reads rivalry's state texture (the same `w` formula at the 256 grid), or `view`'s w is reduced. T006 decides after reading `codebox_view.gen`.
 - Show: a new view option (working name "Seamless") beside picture and dominance, plus Color and Edge controls; Mix is the dial between the plain mix and the rebuilt picture. Out0 carries the chosen view.
 - Cost: the solve stages run only while Show is Seamless (a bypass of those stages when it is not, so the other views keep rivalry's cost). Cost at 1080p is measured on rivalry with Seamless on.
@@ -74,5 +74,5 @@ Ports counted from 0. Inlet 0: A and the control messages; 1: B; 2: weight (each
 
 ## Sources
 
-- `.specify/f_gradmix/spec.md` and its Sources; `docs/f-reference/f_phasemag.md`, `f_vf_fluid.md` (read 2026-12-18): stage layout, the copied DFT template, the per-bin operator.
+- `.specify/stable/f_gradmix/spec.md` and its Sources; `docs/f-reference/f_phasemag.md`, `f_vf_fluid.md` (read 2026-12-18): stage layout, the copied DFT template, the per-bin operator.
 - **Model memory, not checked:** the Poisson solve by a divide by the discrete Laplacian's symbol, a standard technique, not looked up.
