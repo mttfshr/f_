@@ -46,7 +46,7 @@ CODE = {n: (SRC / f"codebox_{n}.gen").read_text() for n in NAMES}
 G = 256                  # the solve grid (a literal in every stage)
 S = 512                  # picture size in the tests: factor 2 onto the grid, the box taps are exact
 BANG = np.zeros((4, 4, 4), F)
-TOL_SIN = 2e-4
+TOL_SIN = 1e-5          # gmd measured 1.7e-6 at most on 2026-12-18 (rerun); bench_rivalry's view needs 2e-4, gmd averages 64 taps
 TOL_WHITE = 1e-3
 TOL_ARITH = 1e-6        # measured first run 2026-12-18: gmw 2.4e-7, gmr 2.4e-7, seam 6e-8
 TOL_DFT = 2e-5          # the whole chain on a smooth right-hand side measured 3.8e-6
@@ -199,7 +199,7 @@ def test_solve_chain():
     tt = r4
     for n in ("gm_dft_fx", "gm_dft_fy", "gm_solve", "gm_dft_iy", "gm_dft_ix"):
         tt = stage(n, [tt], {}, (G, G))
-    check("solve(laplacian(c)) returns the zero-mean c on the GPU (white noise c)", float(np.abs(tt[..., 0] - c).max()), TOL_WHITE * 2)
+    check("solve(laplacian(c)) returns the zero-mean c on the GPU (white noise c)", float(np.abs(tt[..., 0] - c).max()), 5e-5)    # measured 6.6e-6; the white-noise rhs below is the badly conditioned case
 
 
 def test_seam_stage():
