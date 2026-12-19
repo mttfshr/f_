@@ -20,12 +20,13 @@
 //     remapped into its region rectangle (clamped bilinear sample(); 2026-12-18: the four-tap nearest
 //     version used dim as the INPUT's texel grid — a codebox cannot size an input texture (f_formconstants
 //     precedent) — so it read blocky color blocks at every input not render-sized; sample() sizes itself);
-//   - multi-ring (2026-12-18, Matt): rings numbox = band count 1..48; bands cycle the four inputs
-//     innermost outward (band k -> input k mod 4); the OUTER boundary is ring_r, inner boundaries at
-//     cumulative thickness thickness_px * profile, profile = in5's R channel: index mode samples
-//     u = b / (rings + 1), wavy mode u = b/(rings+1) + wavy_amp * theta/2pi (theta = aspect-corrected
-//     angle, atan2 biased at (0,0)); no profile -> collapsed boundaries (interior = rings=1 partition);
-//     the angle line, when on, crosses every band (even band A|C, odd band B|D).
+//   - multi-ring (2026-12-18, Matt; reworked the same day: "no line and groups of 4 texture rings"):
+//     groups = 4-band groups (BANDS = 4 x groups, one complete A/B/C/D cycle per group, innermost
+//     band A); the OUTER boundary is ring_r, inner boundaries at cumulative thickness
+//     thickness_px * profile, profile = in5's R channel: Index mode samples u = b / (bands + 1),
+//     Wavy mode u = b/(bands+1) + wavy_amp * theta/2pi (theta = aspect-corrected angle, atan2
+//     biased at (0,0)); no profile -> collapsed inner boundaries (zero-width bands past the disc);
+//     NO angle line in Ring mode at all (split_lines is ignored).
 //   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
 //     a neutral mask (A = 1) on out2.
 //   - mode 0 Rect, 1 Angle, 2 Ring; axes 0 X, 1 Y, 2 XY (Rect); split_lines 0 One, 1 Two (Angle/Ring);
@@ -47,7 +48,7 @@ Param split_y(0.5);
 Param angle1(0);
 Param angle2(270);
 Param ring_r(0.5);
-Param rings(1);
+Param groups(1);  // 4-band groups (Ring only): BANDS = 4 x groups, one full A/B/C/D cycle each
 Param thickness_px(0.1);
 Param profile_mode(0);
 Param wavy_amp(0.08);
@@ -110,25 +111,30 @@ wd = wd / wtot;
 
 // ---- Ring: the multi-ring partition (2026-12-18) ----
 // Boundaries outermost-in: boundary 1 at ring_r; boundary b+1 sits
-// thickness_px * profile(u_b) inside boundary b, u_b = b/(rings+1) (index) or
+// thickness_px * profile(u_b) inside boundary b, u_b = b/(bands+1) (index) or
 // u_b + wavy_amp*theta/(2pi) (wavy). Band b (innermost band 1) is the shell
 // between boundary b-1 and boundary b, input (b-1) mod 4; the region beyond
-// the outermost boundary is band rings+1, input rings mod 4 (rings=1 -> B
-// outside, the old behavior). The angle line, when on, crosses every band:
-// even band A|C, odd band B|D.
+// the outermost boundary continues the cycle; with bands = 4 x groups every
+// input fills an equal number of rings. NO angle line in Ring mode at all.
 in_ring = split_mode > 1.5;
-nb = clamp(floor(rings + 0.5), 1, 48);             // the active BOUNDARY count
-inw = in_ring > 0.5 && rings > 1.5;                // the profile loop can be skipped at 1
+// The Groups control: bands are 4 x groups, one complete A/B/C/D cycle per
+// group. No angle line in Ring (Matt: "no line and groups of 4 texture
+// rings"): split_lines is ignored here.
+nb = 4 * clamp(floor(groups + 0.5), 1, 12);        // the BAND count: 4 x groups, 4..48
+inw = in_ring > 0.5 && groups > 0.5 && nb > 4.5;   // the profile loop only matters past 1 group
 theta = atan2(dy + 1e-7, dx) / 6.28318530718;      // biased: (0,0) never reaches atan2
                                                    // (mirror's own convention)
 racc_a = 0; racc_b = 0; racc_c = 0; racc_d = 0;    // band shell sums (loop-carried)
 rprev_in = 1;                                      // I_0: inside the hypothetical
-racc_last = 1;                                     //   all-containing boundary 0
+ins1 = switch(fuv <= 0, switch(s_ring1 < 0, 1, 0),
+              1 - sstep(0 - fuv, fuv, s_ring1));   // inside(boundary 1 = ring_r):
+racc_last = ins1;                                  //   the loop's fallback when the
+                                                   //   profile loop is skipped (nb = 4)
 // Walk the boundaries OUTERMOST first (the mirror's sbs order): iteration bi
 // emits the shell between boundary bi-1 and boundary bi (I_{bi-1} - I_{bi}),
 // which carries input (nb - bi + 1) mod 4 -- the outermost shell is band nb.
 // Boundary 1 is s_ring1 (radius ring_r, NO profile read); boundary bi (bi>=2)
-// sits t_1 + ... + t_{bi-1} inside ring_r, t_j = thickness_px * profile(u = j/(nb+1)).
+// sits t_1 + ... + t_{bi-1} inside ring_r, t_j = thickness_px * profile(u = j/(bands+1)).
 for (bi = 1; bi <= 48; bi += 1) {
     if (bi <= nb && in_ring > 0.5) {
         ink = switch(fuv <= 0, switch(s_ring1 < 0, 1, 0),
@@ -157,15 +163,18 @@ for (bi = 1; bi <= 48; bi += 1) {
 }
 // the innermost band (inside boundary nb): input 0
 racc_a = racc_a + racc_last;
+// the region BEYOND the outermost boundary: the shell outside boundary nb, same
+// weight racc_last, input nb mod 4 (with bands = 4 x groups, nb mod 4 = 0: A again
+// -- the cycle just continues)
+rimod = mod(nb, 4);
+racc_a = racc_a + switch(rimod < 0.5, racc_last, 0);
+racc_b = racc_b + switch(rimod > 0.5 && rimod < 1.5, racc_last, 0);
+racc_c = racc_c + switch(rimod > 1.5 && rimod < 2.5, racc_last, 0);
+racc_d = racc_d + switch(rimod > 2.5, racc_last, 0);
 if (in_ring > 0.5) {
-    l0 = switch(fuv <= 0, switch(s_ang1 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s_ang1));
-    l1 = 1 - l0;
-    even = racc_a + racc_c;
-    odd = racc_b + racc_d;
-    wa = switch(split_lines < 0.5, racc_a, even * l0);
-    wb = switch(split_lines < 0.5, racc_b, odd * l0);
-    wc = switch(split_lines < 0.5, racc_c, even * l1);
-    wd = switch(split_lines < 0.5, racc_d, odd * l1);
+    // no angle line in Ring: the bands themselves cycle A/B/C/D (the line
+    // branch used to cross them; removed 2026-12-18, Matt's groups-of-4 call)
+    wa = racc_a; wb = racc_b; wc = racc_c; wd = racc_d;
     wtot = wa + wb + wc + wd + 1e-9;
     wa = wa / wtot; wb = wb / wtot; wc = wc / wtot; wd = wd / wtot;
 }

@@ -294,6 +294,7 @@ def with_param_defaults(code, params):
 def _prepare(code, inputs, dim, mode, **fields):
     """Create a job dir with inputs, code.gen and this job's .genjit. Unsupplied Params are reset to their defaults."""
     import jxf
+    import numpy as np
     from genjit import write_genjit
 
     if not inputs:
@@ -308,6 +309,11 @@ def _prepare(code, inputs, dim, mode, **fields):
         name = f"in{i + 1}.jxf"
         jxf.write_rgba(job_dir / name, arr)
         job["inputs"].append(name)
+    for i in range(len(inputs[:6]), 6):      # the bench keeps input textures between jobs
+        name = f"in{i + 1}.jxf"              # (loadInputs only re-uploads what a job lists);
+        jxf.write_rgba(job_dir / name, np.zeros((h, w, 4), np.float32))
+        job["inputs"].append(name)           # black the unused ones so a job with fewer
+                                             # inputs cannot read its predecessor's texture
     (job_dir / "code.gen").write_text(code)
     genjit_path = BENCH_DIR / (job["gen"] + ".genjit")
     write_genjit(genjit_path, code, min_inputs=6, min_outputs=4)   # constant inlets/outlets

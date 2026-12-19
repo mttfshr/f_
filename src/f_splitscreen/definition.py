@@ -2,10 +2,10 @@
 f_splitscreen -- definition.py   (spec, plan, tasks: .specify/f_splitscreen/)
 
 A compositing processor that divides the frame into up to four regions, one texture each: a rect split
-(X, Y or XY, up to four quadrants), a rotated cross or unequal wedges (Angle), or concentric rings about
-a pivot (Ring; 1 to 48 bands cycling the four inputs, each band's thickness driven by a profile texture,
-optionally crossed by an angle line). The split positions are live, so a boundary can be dragged, LFO'd
-or animated. Outlet 0 is the composite, outlet 1 the packed region mask (R = A's area, G = B's, B = C's,
+(X, Y or XY, up to four quadrants), a rotated cross or unequal wedges (Angle), or concentric rings
+about a pivot (Ring; Groups x 4 bands cycling the four inputs, each band's thickness driven by a
+profile texture, no line crossing the rings). The split positions are live, so a boundary can be
+dragged, LFO'd or animated. Outlet 0 is the composite, outlet 1 the packed region mask (R = A's area, G = B's, B = C's,
 A = D's), for a downstream module to treat each region differently.
 
 One stateless pix (float32, render size). Angles are true on screen (aspect-corrected). The `lines` menu
@@ -68,14 +68,14 @@ patcher = {
         {"name": "split_mode", "type": "menu", "options": ["Rect", "Angle", "Ring"], "default": 0,
          "label": "Mode",
          "hint": "Rect: axis-aligned splits (the Axes menu picks X, Y or both). Angle: two lines through "
-                 "the pivot at screen-true angles, a rotated cross or unequal wedges. Ring: an inner disc "
-                 "against an outer ring about the pivot, optionally crossed by the angle line"},
+                 "the pivot at screen-true angles, a rotated cross or unequal wedges. Ring: concentric "
+                 "rings about the pivot (4 x Groups bands cycling the inputs), no line crossing them"},
         {"name": "split_axes", "type": "menu", "options": ["X", "Y", "XY"], "default": 2, "label": "Axes",
          "hint": "Rect only. X: one vertical line, regions A left / B right. Y: one horizontal line, A "
                  "above / B below. XY: four quadrants A, B, C, D in reading order"},
         {"name": "split_lines", "type": "menu", "options": ["One", "Two"], "default": 1, "label": "Lines",
-         "hint": "Angle: One runs only Angle 2's line (two wedges, A/B). Ring: One is the disc against the "
-                 "ring without the angle line (A inside, B outside). Rect ignores this"},
+         "hint": "Angle: One runs only Angle 2's line (two wedges, A/B). Rect and Ring ignore this "
+                 "(Ring's rings never have a line crossing them)"},
         {"name": "split_x", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "X",
          "hint": "The pivot's horizontal position, 0 to 1 across. In Rect it is the X split; in Angle and "
                  "Ring both lines and the disc center follow it"},
@@ -84,8 +84,7 @@ patcher = {
         {"name": "angle1", "type": "float", "min": 0.0, "max": 360.0, "default": 0.0, "label": "Angle 1",
          "widget": "numbox",
          "hint": "Angle: the second boundary line's angle in degrees on screen (0 horizontal). With Lines "
-                 "One it is turned off and Angle 2's line runs alone. Ring: the angle line crossing disc "
-                 "and ring; Lines One turns it off"},
+                 "One it is turned off and Angle 2's line runs alone. Unused in Rect and Ring"},
         {"name": "angle2", "type": "float", "min": 0.0, "max": 360.0, "default": 270.0, "label": "Angle 2",
          "widget": "numbox",
          "hint": "Angle mode's first boundary (the low bit of the region index): at the 0/270 defaults "
@@ -94,13 +93,12 @@ patcher = {
          "widget": "numbox",
          "hint": "Ring only: the OUTERMOST boundary's radius, a screen-true circle about the pivot "
                  "(0.5 is half the frame height)"},
-        {"name": "rings", "type": "int", "min": 1, "max": 48, "default": 1, "label": "Rings",
+        {"name": "groups", "type": "int", "min": 1, "max": 12, "default": 1, "label": "Groups",
          "widget": "numbox",
-         "hint": "Ring only: the band count. Bands cycle the four inputs innermost outward (A, B, C, D, "
-                 "A, ...): 4 is one full cycle, 8 two, and the region beyond the outermost boundary "
-                 "continues the cycle. 1 is the plain disc/ring. An inner boundary sits thickness x "
-                 "profile inside the next outer one (see Thickness and the profile inlet); with no "
-                 "profile connected every inner boundary collapses onto Radius"},
+         "hint": "Ring only: 4-band groups. Bands = 4 x Groups, cycling the inputs innermost outward "
+                 "(A disc, then B, C, D, then A, B, C, D again, ...); one group is a complete "
+                 "A/B/C/D bullseye. Each inner boundary sits Thickness x profile inside the next "
+                 "outer one; with no profile connected every inner boundary collapses onto Radius"},
         {"name": "thickness_px", "type": "float", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Thickness",
          "widget": "numbox",
          "hint": "Ring only: each inner boundary sits this far (times the profile texture's sampled "
@@ -173,8 +171,8 @@ patcher["overrides"] = {
     "angle2.label": {"presentation_rect": [41.5, 148.0, 50.0, 18.0]},
     "ring_r.ctl": {"presentation_rect": [98.0, 166.0, 40.0, 15.0]},
     "ring_r.label": {"presentation_rect": [90.5, 148.0, 50.0, 18.0]},
-    "rings.ctl": {"presentation_rect": [144.0, 166.0, 40.0, 15.0]},
-    "rings.label": {"presentation_rect": [136.5, 148.0, 50.0, 18.0]},
+    "groups.ctl": {"presentation_rect": [144.0, 166.0, 40.0, 15.0]},
+    "groups.label": {"presentation_rect": [136.5, 148.0, 50.0, 18.0]},
     "thickness_px.ctl": {"presentation_rect": [6.0, 214.0, 40.0, 15.0]},
     "thickness_px.label": {"presentation_rect": [-7.5, 196.0, 50.0, 18.0]},
     "profile_mode.ctl": {"presentation_rect": [52.0, 214.0, 56.0, 15.0]},

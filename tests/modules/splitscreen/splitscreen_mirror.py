@@ -23,27 +23,19 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
              C inner wedge-2, D outer wedge-2 (inner/outer x two sides, D2).
              The same `lines` menu turns the angle line off: One = disc/ring
              only, two regions (FR-005).
-             Multi-ring (Matt 2026-12-18): `rings` numbox = band count, any
-             count; bands cycle the inputs A, B, C, D, A, B, ... innermost
-             outward (mod 4); outermost boundary s1 = r - ring_r (so
-             rings=1 stays the old disc/ring, outside = B); inner boundaries
-             at cumulative thickness: r_k = ring_r - (t_{k+1} + ... + t_N),
-             thickness t_j = thickness * profile(u = j / (rings+1)),
-             profile sampled from in5 (R channel, bilinear, clamped, texel-
-             centered), INDEX mode: u = j/(rings+1) constant per boundary;
-             WAVY mode: u = j/(rings+1) + wavy_amp * (atan2(dy, dx)/two pi),
-             so the boundary r_k(r) varies with angle and the bands undulate.
-             Wavy uses the SAME convention as the boundary math (aspect-
-             corrected), atan2(dy, dx) biased at (0,0) like the codebox.
-             A missing profile reads black (0 thickness) -> boundaries all
-             collapse to r_k = ring_r (the rings=1 partition for every k;
-             the bands outside degenerate to one pixel of A/B/C/D each,
-             zero area). So a black profile is NOT a useful disconnected
-             input; the module's flat fallback is a connected uniform
-             profile (thickness / (rings+1) per band, from a constant
-             texture). This is recorded in the helpfile.
-             The angle line, when on, crosses every band (even band is
-             split A|C, odd band B|D).
+             Multi-ring (Matt 2026-12-18, reworked the same day: "no line
+             and groups of 4 texture rings"): `groups` numbox; BANDS =
+             4 x groups, one complete A/B/C/D cycle per group, innermost
+             band = A. No angle line in Ring mode ever. Outermost boundary
+             = ring_r; inner boundaries at cumulative thickness t_j =
+             thickness * profile(u = j / (bands + 1)), profile = in5's R
+             channel (bilinear, clamped, texel-centered); INDEX mode: u
+             constant per boundary; WAVY: u += wavy_amp * (atan2(dy, dx)/2pi),
+             boundaries undulate radially (theta biased at (0,0) like the
+             codebox). No profile -> every inner boundary collapses onto
+             ring_r (a black profile is NOT useful; the flat fallback is a
+             connected UNIFORM profile, thickness / (bands + 1) per band --
+             helpfile).
   - feather and gap are stated in px at 1080p and scale with render height (h/1080),
     so the default 1 px feather is one pixel at any render size (FR-008).
   - Weights renormalize: the four region weights sum to 1 everywhere, including where
@@ -64,7 +56,9 @@ DEFAULT = dict(
     split_x=0.5, split_y=0.5,
     angle1=0.0, angle2=270.0,    # degrees, screen line directions
     ring_r=0.5,
-    rings=1,                     # band count (Ring only); 1 = the old disc/ring
+    groups=1,                    # 4-band groups (Ring only): bands = 4 x groups, one complete
+                                 # A/B/C/D cycle per group; groups = 1 is the old disc/ring look
+                                 # widened to 4 bands (A disc, B, C, D ring bands), no line.
     thickness=0.1,               # profile values are scaled by this (Ring only)
     profile_mode=0,              # 0 Index, 1 Wavy (Ring only)
     wavy_amp=0.08,               # Wavy: angle-to-u gain, in fractions of a turn
@@ -154,28 +148,26 @@ def ring_weights(shape, feather_uv, profile, **d):
     radius), and going inward r_{k-1} = r_k - thickness_k, where
     thickness_k = thickness * profile(u_k) and
 
-        Index:  u_k = k / (rings + 1)
-        Wavy:   u_k(x, y) = k / (rings + 1) + wavy_amp * theta(x, y) / 2pi
+        Index:  u_k = k / (bands + 1), k = 1..bands-1
+        Wavy:   u_k(x, y) = u_k + wavy_amp * theta(x, y) / 2pi
                 (theta = aspect-corrected atan2 of the pixel from the pivot,
                 biased at (0,0) like the codebox's atan2)
 
-    Input for band k (1-based, innermost to outermost... NO: the BANDS run
-    innermost outward, but their TEXTURES cycle A, B, C, D from the innermost
-    band band_1 = A, so the k-th BOUNDARY from the OUTSIDE is input
-    ((rings + 1 - k) mod 4); the outside of the last boundary (k = rings, the
-    outermost) is input (rings mod 4), matching rings=1 -> B outside.
+    Bands cycle A, B, C, D innermost outward; with bands = 4 x groups every
+    input fills an equal-count set of rings and the region beyond the
+    outermost boundary continues the cycle (bands mod 4 = 0 -> A).
 
     The weights telescope and sum to 1 exactly where no feather band
     straddles two boundaries (the same identity as today's two-line weights)
     and renormalize elsewhere (sum identity, spec edge case)."""
     u, v, asp = _uv(shape)
+    n_use = u  # keep u alive: the angle line never acts in Ring (Matt 2026-12-18: "no line
+    # and groups of 4 texture rings"), so (u, v) are only needed for the wavy theta below.
     dx = u * asp - F(d["split_x"]) * asp
     dy = v - F(d["split_y"])
     r = np.sqrt(dx * dx + dy * dy).astype(F)
     f = F(feather_uv)
-    n = int(d["rings"])
-    if n < 1:
-        n = 1
+    n = 4 * int(d["groups"])
 
     def ins(s):
         if f <= 0:
@@ -232,16 +224,7 @@ def ring_weights(shape, feather_uv, profile, **d):
         hi = inside[jk] if jk >= 0 else F(1.0)
         lo = inside[jk + 1] if 0 <= jk + 1 <= n - 1 else F(0.0)
         acc[k % 4] = (acc[k % 4] + (hi - lo).astype(F))
-    if d["lines"]:
-        s_ang0 = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"])
-        l0 = ins(s_ang0)
-        l1 = (1 - l0).astype(F)
-        wA = (acc[0] + acc[2]) * l0
-        wB = (acc[1] + acc[3]) * l0
-        wC = (acc[0] + acc[2]) * l1
-        wD = (acc[1] + acc[3]) * l1
-    else:
-        wA, wB, wC, wD = acc
+    wA, wB, wC, wD = acc        # no line in Ring: the bands themselves cycle A/B/C/D
     tot = (wA + wB + wC + wD).astype(F)
     ws = tuple((w / tot).astype(F) for w in (wA, wB, wC, wD))
     return ws, sbs

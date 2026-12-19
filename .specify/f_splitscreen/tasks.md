@@ -145,6 +145,23 @@ one named test, `-q`.** Records say who observed what and when.
 
 ## Phase 2: close-out
 
+- [x] T082 Groups rework (Matt, 2026-12-18, live word: "it's better — but what I want is no line
+  and groups of 4 texture rings"): Ring mode reworked from any-count bands to `groups` numbox
+  (1..12); BANDS = 4 x groups, one complete A/B/C/D cycle per group, innermost band A, the region
+  beyond the outermost boundary continuing the cycle; **no angle line in Ring mode at all**
+  (split_lines ignored there; the old crossed-ring look is gone by design — the retired crossed
+  bench cases and tests are reworked to bullseyes). Params renamed rings -> groups in the codebox,
+  definition (Groups numbox on the multi-ring row), mirror and bench; Index/Wavy, Thickness and
+  the profile inlet unchanged. rings=1-no-profile's all-A collapse replaces the old disc/ring
+  (tests re-pinned). _Claude, offline + GPU 2026-12-18: test_splitscreen 31/31, bench 12/12
+  (groups 1 and 2 EXACT 0.0; wavy: 2 of 16384 boundary texels flip on a float tie, d 1.0 —
+  recorded as TOL_BOUNDARY = 1.0 with the measured count in the case comment; the mask compare
+  gets mask_tol for the same tie). **Cost RE-MEASURED: default 1.161 ms, worst (feather+gap+fit)
+  2.936 ms — back under the 2 ms line** (the loop is gated at nb<=4: the collapse path skips it).
+  Bugs found and fixed: the GPU's collapsed case read its PREDECESSOR's in5 texture (the bench
+  keeps input textures between jobs; loadInputs only uploads what a job lists) — benchclient now
+  writes black jxf for all 6 inputs so unused inlets read 0. T009's cost call is moot again
+  (under the line; Fit's worst case 2.936 still Matt's accept/reduce call). Live look still Matt's.
 - [x] T081 Multi-ring (Matt, 2026-12-18): `rings` numbox 1..48 (band count), bands cycle the four
   inputs innermost outward (A, B, C, D, A, ...); the OUTER boundary is `ring_r`, inner boundaries at
   cumulative `thickness x profile(u)`, profile = inlet 5's R channel; Index (u = k/(rings+1), constant
