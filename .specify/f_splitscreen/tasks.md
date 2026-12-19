@@ -55,11 +55,29 @@ one named test, `-q`.** Records say who observed what and when.
 
 ## Phase 1: codebox and module
 
-- [ ] T003 `src/f_splitscreen/codebox_split.gen` (one pix, 4 texture inputs, Params per the
+- [x] T003 `src/f_splitscreen/codebox_split.gen` (one pix, 4 texture inputs, Params per the
   spec, mask outlet packed RGBA); py-syntax sanity per the `jit-gen-codebox` skill; the
       All four inputs are bench-wired (4-input bench, corrected from a stale 3-input
       claim); the connected flags need explicit Params in bench jobs (no `src_*` wiring
       there) — or FR-011 lands in the contract bench.
+      _Claude, offline, 2026-12-18: written, **not compiled** (that is T004, Matt's go).
+      One stateless codebox: in1..in4 the four textures, out1 the composite, out2 the
+      packed mask (A, B, C, D); 20 Params (`split_mode`, `split_axes`, `split_lines`,
+      `split_x/y`, `angle1/2`, `ring_r`, `feather_px`, `gap_px`, `gap_r/g/b/a`,
+      `fit_mode`, `src_a..d`, `bypass_gate`; none is a builtin or `jit.gl.pix` attribute
+      name; `gap_color` arrives as four Params, the `f_separate` convention of H/S/L
+      numboxes applies at the panel instead). Fit samples with four clamped `nearest`
+      taps at texel centres (`ss_tap4`), the skill's interpolation rule; off lines are
+      s = -1000 so they never draw a gap and side to region A. 94 statement-ish lines,
+      well under the 450 budget. Sanity checks passed: braces balanced, no banned tokens,
+      no stored-component reads, no builtin-name Params, no constant assignments.
+      **Two bugs found by transliterating the codebox to Python and running all 12 mode/
+      control cases against the mirror** (worst error 2.4e-7 after the fix): the Rect
+      axes switches were wrong (axes X ran the Y split as line2, and axes XY turned line1
+      off; the correct wiring is line1 = X split for axes 0/2, line2 = Y split for axes
+      1/2, off otherwise — the mirror's `rect_sides` semantics). A transliteration is not
+      a compile: T004 is still the gate that proves the GenExpr builds and matches on the
+      GPU. `test_splitscreen.py` 26/26 unchanged (`tests/logs/20261218-210617-offline.log`).
 - [ ] T004 `bench_splitscreen.py` registered in `tests/lib/benchdeps.py`: compile, GPU
   against the mirror (modes, axes, angles, ring, feather, gap, Fit-Rect, bypass), two render
   sizes, cost with upper bounds stated. Needs Matt's go.

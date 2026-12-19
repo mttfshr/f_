@@ -1,0 +1,160 @@
+// codebox_split.gen -- f_splitscreen: the one stage. Divides the frame into up to four regions, one texture each.
+// Stateless, per pixel. Float32. Mirror: tests/modules/splitscreen/splitscreen_mirror.py (conventions in its
+// docstring; T001/T002 record the numbers).
+//
+// Conventions (the mirror's, settled 2026-12-18):
+//   - angles are true screen line directions (0 = horizontal), aspect-corrected: x scaled by w/h (the pix's
+//     dim, safe here because in1 carries a render-sized texture in the module), so 45 reads as 45 on any frame
+//     and the ring stays circular.
+//   - signed distance to the line through the pivot at angle a: s = dy*cos(a) - dx*sin(a); the NEGATIVE side
+//     is the region-A side.
+//   - region index = side(line1) + 2*side(line2), side 0 = s < 0:
+//       Rect:  line1 = the X split, line2 = the Y split -> A TL, B TR, C BL, D BR
+//       Angle: line1 = the ANGLE-2 line, line2 = the ANGLE-1 line (defaults 0/270 reproduce Rect XY);
+//              split_lines 0 turns the angle-1 line OFF (one line -> regions A/B; FR-004's wording corrected
+//              in T002: the disableable line is angle1's)
+//       Ring:  line1 = the ring boundary (side 0 = inside), line2 = the angle-1 line;
+//              split_lines 0 = disc/ring only (regions A/B; FR-005)
+//   - feather and gap are px at 1080p, scaled by dim.y/1080; region weights renormalize (sum to 1);
+//   - fit (Rect only, D1): Reveal samples each input at the pixel's own UV; Fit samples the input at the UV
+//     remapped into its region rectangle (four nearest taps, clamped);
+//   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
+//     a neutral mask (A = 1) on out2.
+//   - mode 0 Rect, 1 Angle, 2 Ring; axes 0 X, 1 Y, 2 XY (Rect); split_lines 0 One, 1 Two (Angle/Ring);
+//     fit 0 Reveal, 1 Fit.
+// Params are named so none equals a jit.gl.pix attribute (split_mode, split_axes, split_lines, fit_mode, gap_px).
+
+// a smoothstep that works with a param-driven edge (step() with two literals folds wrong)
+sstep(e0, e1, xv) {
+    tv = clamp((xv - e0) / (e1 - e0), 0, 1);
+    return tv * tv * (3 - 2 * tv);
+}
+
+// bilinear sample of tex at uv with clamped edges: four nearest taps at texel centres
+ss_tap4(tx, uvx, uvy) {
+    wx = dim.x;
+    wy = dim.y;
+    gx = uvx * wx - 0.5;
+    gy = uvy * wy - 0.5;
+    x0 = floor(gx);
+    y0 = floor(gy);
+    fxv = gx - x0;
+    fyv = gy - y0;
+    x0 = clamp(x0, 0, wx - 1);
+    y0 = clamp(y0, 0, wy - 1);
+    x1 = clamp(x0 + 1, 0, wx - 1);
+    y1 = clamp(y0 + 1, 0, wy - 1);
+    c00 = nearest(tx, vec((x0 + 0.5) / wx, (y0 + 0.5) / wy));
+    c10 = nearest(tx, vec((x1 + 0.5) / wx, (y0 + 0.5) / wy));
+    c01 = nearest(tx, vec((x0 + 0.5) / wx, (y1 + 0.5) / wy));
+    c11 = nearest(tx, vec((x1 + 0.5) / wx, (y1 + 0.5) / wy));
+    return c00 * (1 - fxv) * (1 - fyv) + c10 * fxv * (1 - fyv) + c01 * (1 - fxv) * fyv + c11 * fxv * fyv;
+}
+
+Param split_mode(0);
+Param split_axes(2);
+Param split_lines(1);
+Param split_x(0.5);
+Param split_y(0.5);
+Param angle1(0);
+Param angle2(270);
+Param ring_r(0.5);
+Param feather_px(1);
+Param gap_px(0);
+Param gap_r(0);
+Param gap_g(0);
+Param gap_b(0);
+Param gap_a(1);
+Param fit_mode(0);
+Param src_a(1);
+Param src_b(0);
+Param src_c(0);
+Param src_d(0);
+Param bypass_gate(0);
+
+asp = dim.x / dim.y;
+
+// ---- the two signed distances (screen units, x aspect-corrected) ----
+dx = (norm.x - split_x) * asp;
+dy = norm.y - split_y;
+off = -1000;                          // an unused line: all side-0
+
+a1 = angle1 * DEGTORAD;
+a2 = angle2 * DEGTORAD;
+s_ang1 = dy * cos(a1) - dx * sin(a1);  // the angle-1 line (line2)
+s_ang2 = dy * cos(a2) - dx * sin(a2);  // the angle-2 line (line1)
+
+s_rect1 = norm.x - split_x;            // the X split (line1, side 0 = left)
+s_rect2 = norm.y - split_y;            // the Y split (line2, side 0 = top)
+
+rad = sqrt(dx * dx + dy * dy);
+s_ring1 = rad - ring_r;                // the ring boundary (line1, side 0 = inside)
+
+// Rect: line1/2 by the axes menu; Angle: line1 = angle2's line, line2 = angle1's (off when split_lines 0);
+// Ring: line1 = the boundary, line2 = the angle line (off when split_lines 0)
+// Rect axes Y: the mirror puts the Y split on LINE2 and line1 off (regions A top / B bottom,
+// C/D unused); axes X mirrors that on line1 (A left / B right)
+s1 = switch(split_mode < 0.5,
+            switch(split_axes > 0.5 && split_axes < 1.5, off, s_rect1),
+            switch(split_mode < 1.5, s_ang2, s_ring1));
+s2 = switch(split_mode < 0.5,
+            switch(split_axes > 0.5, s_rect2, off),
+            switch(split_mode < 1.5, switch(split_lines < 0.5, off, s_ang1),
+                   switch(split_lines < 0.5, off, s_ang1)));
+
+// ---- region weights, renormalized to sum to 1 ----
+fuv = feather_px * dim.y / 1080;
+w1n = switch(fuv <= 0, switch(s1 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s1));
+w2n = switch(fuv <= 0, switch(s2 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s2));
+wa = w1n * w2n;
+wb = (1 - w1n) * w2n;
+wc = w1n * (1 - w2n);
+wd = (1 - w1n) * (1 - w2n);
+wtot = wa + wb + wc + wd + 1e-9;       // the renormalization (sum identity)
+wa = wa / wtot;
+wb = wb / wtot;
+wc = wc / wtot;
+wd = wd / wtot;
+
+// ---- the four sources: black where unconnected ----
+srcv = vec(src_a, src_b, src_c, src_d);
+ca = sample(in1, norm) * src_a;
+cb = sample(in2, norm) * src_b;
+cc = sample(in3, norm) * src_c;
+cd = sample(in4, norm) * src_d;
+
+// ---- Fit (Rect only): remap each input's UV into its region rectangle ----
+// region rectangle per (side1, side2); the pixel samples its own region's input at the remapped UV
+fa = fit_mode > 0.5 && split_mode < 0.5;
+ux0 = switch(s1 < 0, 0, split_x);          // region x0: left edge of the pixel's x half
+ux1 = switch(s1 < 0, split_x, 1);
+vy0 = switch(s2 < 0, 0, split_y);
+vy1 = switch(s2 < 0, split_y, 1);
+fu = (norm.x - ux0) / max(ux1 - ux0, 1e-6);
+fv = (norm.y - vy0) / max(vy1 - vy0, 1e-6);
+// one line (axes X or Y, or split_lines 0): the collapsed dimension maps the whole frame
+// one line: the other side's bounds span the whole axis (the off-line side0 region keeps
+// vy0=0, vy1=1 / ux0=0, ux1=1), so the remap degenerates correctly with no special case
+fu = switch(fa, fu, norm.x);
+fv = switch(fa, fv, norm.y);
+ca = switch(fa, ss_tap4(in1, fu, fv), ca);
+cb = switch(fa, ss_tap4(in2, fu, fv), cb);
+cc = switch(fa, ss_tap4(in3, fu, fv), cc);
+cd = switch(fa, ss_tap4(in4, fu, fv), cd);
+
+// ---- composite and gap ----
+comp = ca * wa + cb * wb + cc * wc + cd * wd;
+guv = gap_px * dim.y / 1080;
+gapc = vec(gap_r, gap_g, gap_b, gap_a);
+on1 = abs(s1) < guv && s1 > -999;       // an off line (off = -1000) never draws
+on2 = abs(s2) < guv && s2 > -999;
+gon = switch(gap_px > 0, max(switch(on1, 1, 0), switch(on2, 1, 0)), 0);
+comp = comp * (1 - gon) + gapc * gon;
+
+// ---- outlets: composite, packed region mask (A, B, C, D) ----
+out1 = comp;
+out2 = vec(wa, wb, wc, wd);
+
+// ---- bypass: input A and a neutral mask ----
+out1 = switch(bypass_gate > 0.5, sample(in1, norm), out1);
+out2 = switch(bypass_gate > 0.5, vec(1, 0, 0, 0), out2);
