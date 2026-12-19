@@ -145,6 +145,24 @@ one named test, `-q`.** Records say who observed what and when.
 
 ## Phase 2: close-out
 
+- [x] T084 ABSOLUTE profile-as-radius (Matt, 2026-12-19: a WFG on inlet 5 made rings
+  appear/disappear at fixed radii; his "radar sweep" — rings expanding/contracting, never
+  crossing): ring k's ABSOLUTE radius = ring_r × thickness × (in5's R channel at
+  u = k/(rings+1)); Thickness is a global scale, not per-band thickness. The b/w-stripe
+  metaphor (his words): stripes expand and shrink, never cross — implemented as the
+  NESTED CLAMP: the drawn radii walk outermost-in with a running min (a ring whose
+  column rises above its outer neighbour collapses onto it, a stripe pinching shut; a
+  per-pixel sort is impossible in GenExpr — no arrays, and Matt chose the clamp).
+  Band ownership: the zone between rings k and k+1 belongs to ring k (kin_imod =
+  mod(rk-1, 4)); the region BEYOND ring 1's drawn boundary = ring 1's input + 1 (B),
+  computed pre-loop (an in-loop track of a loop-carried var read after the loop fails
+  to compile — the walk's rprev_in update was ALSO lost in an earlier rewrite, found
+  only by dumping raw racc values: bands stuck at 1 - inside per ring). Wavy unchanged.
+  rings=1, no profile: the plain disc/ring kept (ring 1's no-profile arm is 1 - rconn).
+  _Claude, offline + GPU 2026-12-19: test_splitscreen 31/31 (the ring tests re-pinned
+  to the absolute semantics: plateau fixtures, out-of-order clamp test); bench 12/12
+  (rings=4/8 radar, out-of-order, rings=1 collapsed, 2:1); cost 2.195 ms default,
+  3.416 ms worst. NOT live-checked: Matt to look (WFG on inlet 5 again).
 - [x] T083 Rings rework (Matt, 2026-12-19: "no groups number, a rings number, each ring's
   thickness controllable"; WFG-driven per Matt's question — ring k reads the profile texture's
   column k, so a vs_wfg_sine / vs_wfg_3 output's vertical stripes ARE the ring thicknesses):

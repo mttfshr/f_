@@ -165,6 +165,24 @@ def test_ring():
     case("ring collapsed rings=1", (N, N),
          dict(mode=2, rings=1, ring_r=0.35,
               _params=dict(split_mode=2, rings=1, ring_r=0.35)))
+    case("ring rings=4 radar (plateau profile)", (N, N),
+         dict(mode=2, rings=4, ring_r=0.4, thickness=1.0,
+              _profile=plateau_profile([1.0, 0.75, 0.5, 0.25]),
+              _params=dict(split_mode=2, rings=4, ring_r=0.4,
+                           thickness_px=1.0, split_lines=0)))
+
+
+def plateau_profile(values, h=8, m=2):
+    """The ring tests' plateau fixture (see test_splitscreen.py): ring k's tap
+    reads values[k-1] under the u = k/(rings+1) mapping, padded to RGBA."""
+    n = len(values)
+    w = m * (n + 1)
+    a = np.zeros((h, w, 3), F) + F(values[0])
+    for k, v in enumerate(values, start=1):
+        a[:, m * k - 1:m * k + 1, :] = F(v)
+    t = np.ones((h, w, 4), F)
+    t[..., :3] = a
+    return t
 
 
 def uniform_profile(value, w=8, h=8):
@@ -177,16 +195,20 @@ def uniform_profile(value, w=8, h=8):
 def test_ring_multi():
     """The multi-ring ring on the GPU vs the mirror: 1, 2, 4 and 8 rings; wavy;
     gap on every ring boundary; no angle line anywhere."""
-    case("ring group1 bullseye", (N, N),
-         dict(mode=2, rings=1, ring_r=0.4, thickness=0.1,
-              _profile=uniform_profile(1.0),
-              _params=dict(split_mode=2, rings=1, ring_r=0.4,
-                           thickness_px=0.1, split_lines=0)))
-    case("ring group2 8 bands", (N, N),
-         dict(mode=2, rings=2, ring_r=0.4, thickness=0.05,
-              _profile=uniform_profile(1.0),
+    case("ring rings=8 radar (line profile)", (N, N),
+         dict(mode=2, rings=8, ring_r=0.4, thickness=1.0,
+              _profile=plateau_profile([1.0, 0.875, 0.75, 0.625, 0.5, 0.375,
+                                        0.25, 0.125]),
+              _params=dict(split_mode=2, rings=8, ring_r=0.4,
+                           thickness_px=1.0, split_lines=0)))
+    case("ring rings=2 radar (out of order)", (N, N),
+         # ring 2's tap ABOVE ring 1's: the clamp pins ring 2 onto ring 1
+         # (a stripe pinched shut; the partition stays A outside / B inside...
+         # ring1 = A at 0.4, ring2 clamps to 0.4: B/C/D zero-width)
+         dict(mode=2, rings=2, ring_r=0.4, thickness=1.0,
+              _profile=plateau_profile([0.5, 1.0]),
               _params=dict(split_mode=2, rings=2, ring_r=0.4,
-                           thickness_px=0.05, split_lines=0)))
+                           thickness_px=1.0, split_lines=0)))
     # wavy boundaries (a ramped profile so wavy differs from Index)
     ramp = uniform_profile(0.0)
     col = np.arange(8, dtype=F) / F(8)
@@ -295,11 +317,11 @@ def test_two_render_sizes():
     case("ring collapsed at 2:1", (H2, W2),
          dict(mode=2, rings=1, ring_r=0.4, _params=dict(split_mode=2, rings=1,
                                                          ring_r=0.4)))
-    case("ring group1 at 2:1", (H2, W2),
-         dict(mode=2, rings=1, ring_r=0.4, thickness=0.06,
-              _profile=uniform_profile(1.0),
-              _params=dict(split_mode=2, rings=1, ring_r=0.4,
-                           thickness_px=0.06, split_lines=0)))
+    case("ring rings=4 radar at 2:1", (H2, W2),
+         dict(mode=2, rings=4, ring_r=0.4, thickness=1.0,
+              _profile=plateau_profile([1.0, 0.75, 0.5, 0.25]),
+              _params=dict(split_mode=2, rings=4, ring_r=0.4,
+                           thickness_px=1.0, split_lines=0)))
 
 
 def test_cost():

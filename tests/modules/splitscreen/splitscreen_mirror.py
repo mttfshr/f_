@@ -24,19 +24,19 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
              The same `lines` menu turns the angle line off: One = disc/ring
              only, two regions (FR-005).
              Multi-ring (Matt 2026-12-19: "a rings number, each ring's
-             thickness controllable"; WFG-driven — ring k reads the profile's
-             column k, so a WFG's vertical stripes are the ring thicknesses):
-             `rings` numbox 1..24. No angle line in Ring mode ever. The
-             OUTER boundary = ring_r; ring k (k = 2..rings) sits at the
-             cumulative thickness of rings 2..k, thickness_j = thickness *
-             profile(u = j / (rings + 1)), profile = in5's R channel
-             (bilinear, clamped, texel-centered); INDEX mode: u
-             constant per boundary; WAVY: u += wavy_amp * (atan2(dy, dx)/2pi),
-             boundaries undulate radially (theta biased at (0,0) like the
-             codebox). No profile -> every inner boundary collapses onto
-             ring_r (a black profile is NOT useful; the flat fallback is a
-             connected UNIFORM profile, thickness / (bands + 1) per band --
-             helpfile).
+             thickness controllable"; final semantics his, ABSOLUTE profile-
+             as-radius — "that's the radar sweep I meant": boundary k of
+             rings sits at ring_r * profile(u = k/(rings+1)), profile =
+             in5's R channel, bilinear clamped; INDEX mode: u constant
+             per ring; WAVY: u += wavy_amp * (atan2(dy, dx)/2pi), rings
+             undulate radially (theta biased at (0,0) like the codebox).
+             Thickness base scales all radii. A ring's column at 0 puts
+             its boundary at the pivot (ring gone), at 1 at ring_r:
+             rings travel and sweep, they never change thickness. No
+             profile -> rings=1 keeps the plain disc/ring; rings > 1
+             collapses all boundaries to the pivot (all-A frame —
+             a black profile is NOT useful; the flat fallback is a
+             connected UNIFORM profile at ring_r — helpfile).
   - feather and gap are stated in px at 1080p and scale with render height (h/1080),
     so the default 1 px feather is one pixel at any render size (FR-008).
   - Weights renormalize: the four region weights sum to 1 everywhere, including where
@@ -175,33 +175,38 @@ def ring_weights(shape, feather_uv, profile, **d):
             return (s < 0).astype(F)
         return 1 - smoothstep(-f, f, s)
 
-    # --- the N boundary radii, outermost first (k = 1..n) ---
-    # Boundary k sits at u = k / (n + 1): the profile is read left to right as
-    # thicknesses of band 2, 3, ... (boundary 1 = ring_r is the OUTER edge of the
-    # whole pattern and carries no thickness of its own). Index mode: u fixed.
-    # Wavy mode: u = k/(n+1) + wavy_amp * theta/2pi, theta = aspect-corrected
-    # angle of the pixel about the pivot (atan2 with a (0,0) bias, as the
-    # codebox must).
+    # --- the N boundary radii, outermost first (k = 1..n), ABSOLUTE profile-
+    # as-radius (Matt's radar sweep, 2026-12-19): boundary k sits at
+    # ring_r * profile_k, profile_k = the profile's R channel sampled at
+    # u = k/(n+1); Wavy adds wavy_amp * theta/2pi to u first. Boundary 1
+    # (outermost) too: a connected profile rescales even the outer boundary
+    # (profile 1.0 everywhere = ring_r, the un-scaled look). Index mode: u fixed.
     thet = None
     if profile is not None and d["profile_mode"]:
         thet = np.arctan2(dy + F(1e-7), dx).astype(F)   # (-pi, pi], biased like the codebox
-    radii = [F(d["ring_r"])]
-    r_prev = F(d["ring_r"])
-    for k in range(1, n):
+    radii = []
+    for k in range(1, n + 1):
         if profile is None:
-            t = F(0.0)
+            # unconnected: boundary 1 at ring_r; boundaries 2.. at the pivot (0)
+            radii.append((F(d["ring_r"]) if k == 1 else F(0.0)).astype(F))
+            continue
+        ub = F(k) / F(n + 1)
+        if d["profile_mode"]:
+            uu = np.clip(ub + F(d["wavy_amp"]) * thet / F(2.0 * np.pi), 0.0, 1.0).astype(F)
         else:
-            ub = F(k) / F(n + 1)
-            if d["profile_mode"]:
-                uu = np.clip(ub + F(d["wavy_amp"]) * thet / F(2.0 * np.pi), 0.0, 1.0).astype(F)
-            else:
-                uu = np.full(dx.shape, ub, F)
-            t = bilinear(profile, uu, np.full(uu.shape, F(0.5), F))[..., 0] * F(d["thickness"])
-        radii.append((r_prev - t).astype(F))
-        r_prev = radii[-1]
-    sbs = [(r - rk).astype(F) for rk in radii]   # side0 = inside, like s1 today
+            uu = np.full(dx.shape, ub, F)
+        t = bilinear(profile, uu, np.full(uu.shape, F(0.5), F))[..., 0] * F(d["thickness"])
+        radii.append((F(d["ring_r"]) * t).astype(F))
+    # NESTED CLAMP (the codebox's rule): the drawn radii walk as a running min --
+    # rings never cross; a ring whose column rises above its outer neighbor's
+    # collapses onto it (a stripe pinching shut; it reopens as the sweep moves).
+    _run = F(1e9)
+    for k in range(n):
+        radii[k] = np.minimum(radii[k], _run).astype(F)
+        _run = radii[k]
+    sbs = [(r - rk).astype(F) for rk in radii]   # sorted, outermost first
 
-    # --- band weights: k-th boundary from the OUTSIDE (k = 1..n) is `sbs[k-1]`;
+    # --- band weights: boundary list sorted outermost first (sbs[0] outermost);
     # band k (1..n, innermost outward) sits INSIDE boundary (n + 1 - k) and OUTSIDE
     # boundary (n - k), where boundary 0 means "the pivot": band k weight =
     # inside(b_{n+1-k}) - inside(b_{n-k}) (telescoping; exact 1 partition, no
@@ -216,15 +221,22 @@ def ring_weights(shape, feather_uv, profile, **d):
     #     boundary), inside_{n+1} = 0 (outside the outermost).
     inside = [ins(s) for s in sbs]
     acc = [np.zeros_like(r) for _ in range(4)]
-    for k in range(0, n + 1):                    # band k (innermost k=0 .. outermost k=n)
+    m = len(sbs)                                 # the boundary count (== rings)
+    for k in range(0, m + 1):                    # band k (innermost k=0 .. outermost k=n)
         # I_j decreases with j (I_0 = inside the OUTERMOST boundary, biggest);
-        # band k = I_{n-1-k} - I_{n-k} with I_{-1} := 1 and I_n := 0.
-        # band 0 = I_{n-1} (inside everything), band n = 1 - I_0 (outside everything).
-        jk = n - 1 - k                            # the boundary just OUTSIDE band k: index jk;
+        # band k = I_{m-1-k} - I_{m-k} with I_{-1} := 1 and I_m := 0.
+        # band 0 = I_{m-1} (inside everything), band n = 1 - I_0 (outside everything).
+        jk = m - 1 - k                            # the boundary just OUTSIDE band k: index jk;
                                                   # jk = -1 means "outside everything" (band n)
         hi = inside[jk] if jk >= 0 else F(1.0)
-        lo = inside[jk + 1] if 0 <= jk + 1 <= n - 1 else F(0.0)
-        acc[k % 4] = (acc[k % 4] + (hi - lo).astype(F))
+        lo = inside[jk + 1] if 0 <= jk + 1 <= m - 1 else F(0.0)
+        # the boundary list is not sorted after the clamp; it stays in RING order
+        # (sbs[jk] = ring jk+1) and each ring carries its own input jk mod 4;
+        # a zero-radius ring (clamp-closed) contributes a zero-width band naturally
+        # (its ins() == the next boundary's ins(), the hi - lo term is 0).
+        inp = jk % 4 if jk >= 0 else 1            # jk = -1: outside = ring 1's input + 1
+                                                  # (ring k -> input k-1 mod 4; ring 1 = A)
+        acc[inp] = (acc[inp] + (hi - lo).astype(F))
     wA, wB, wC, wD = acc        # no line in Ring: the bands themselves cycle A/B/C/D
     tot = (wA + wB + wC + wD).astype(F)
     ws = tuple((w / tot).astype(F) for w in (wA, wB, wC, wD))
