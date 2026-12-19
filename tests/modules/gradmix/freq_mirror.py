@@ -135,3 +135,50 @@ def run_state(n_steps, seed=1, **dials):
     for t in range(1, n_steps + 1):
         s = step(s, t, seed, **dials)
     return s
+
+
+# ---- Per channel (Matt, 2026-12-18: "per channel"); two forms, both measured in test_freq.py ------------------------------
+def reduce_rgb(p, n=INNER):
+    return gm.minify(np.asarray(p, F)[..., :3], n)
+
+
+def fpic_rgb(a, b):
+    """Three packed fields, one per color channel: A_c + i B_c on the mirrored 256 grid: complex64 (256, 256, 3)."""
+    ra, rb = reduce_rgb(a), reduce_rgb(b)
+    ma = np.stack([gm.mirror_pad(ra[..., k]) for k in range(3)], -1)
+    mb = np.stack([gm.mirror_pad(rb[..., k]) for k in range(3)], -1)
+    return (ma.astype(np.complex64) + 1j * mb.astype(np.complex64)).astype(np.complex64)
+
+
+def rgb_result(a, b, state, soft=SOFT):
+    """Per channel: forward transforms of the three packed fields, the per-bin stage with ONE weight shared by the channels,
+    then the inverse of the result spectra PACKED two real channels to a complex field (R + iG, and B) as the GPU would:
+    returns the real (256, 256, 3) result."""
+    w = fwt(state, soft)
+    u = np.fft.fft2(fpic_rgb(a, b), axes=(0, 1))
+    x = np.stack([fbin(u[..., k], w) for k in range(3)], -1)               # three result spectra (each Hermitian)
+    y1 = np.fft.ifft2(x[..., 0] + 1j * x[..., 1])                          # R + iG spectrum -> R real, G imaginary
+    y2 = np.fft.ifft2(x[..., 2])
+    return np.stack([y1.real, y1.imag, y2.real], -1).astype(F)
+
+
+def frequency_rgb(a, b, state, mix_pct=100.0, form="correction", soft=SOFT, raw=False):
+    """Frequency mode, Per channel. `correction`: the 128 x 128 hybrid minus the 50/50 mix at that size is magnified and added
+    to the full-size 50/50 mix (the Seamless final stage). `hybrid`: the hybrid itself is magnified and Mix blends it with the
+    full-size 50/50 mix. Each channel's spread is first set to the mean spread of the two reduced pictures (mean kept)."""
+    a3, b3 = np.asarray(a, F)[..., :3], np.asarray(b, F)[..., :3]
+    h, w = a3.shape[:2]
+    x = rgb_result(a3, b3, state, soft)[:INNER, :INNER]
+    ra, rb = reduce_rgb(a3), reduce_rgb(b3)
+    sa, sb = ra.std((0, 1)), rb.std((0, 1))
+    m = x.mean((0, 1))
+    x = (m + (x - m) * ((sa + sb) / 2 / np.maximum(x.std((0, 1)), 1e-6))).astype(F)
+    mixed = (F(0.5) * (a3 + b3)).astype(F)
+    k = F(mix_pct / 100.0)
+    if form == "correction":
+        out = mixed + k * gm.magnify((x - F(0.5) * (ra + rb)).astype(F), h, w, wrap=False)
+    else:
+        out = (F(1) - k) * mixed + k * gm.magnify(x, h, w, wrap=False)
+    if not raw:
+        out = np.clip(out, 0, 1)
+    return np.concatenate([out, np.ones((h, w, 1), F)], -1).astype(F)

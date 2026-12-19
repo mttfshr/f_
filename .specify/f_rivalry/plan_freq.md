@@ -11,6 +11,10 @@ stage separates them by Hermitian symmetry, makes the weight from the state and 
 pair gives the luma picture; the final stage reads its inner quarter, normalizes and clamps. Seamless's `seam` stage becomes the final stage of
 both modes (its input is a correction in Seamless and the finished luma picture in Frequency, selected by `mode`).
 
+## Per channel (D2, Matt, 2026-12-18) supersedes the Luminance-first stage list below
+
+Stages instead: `fpa` and `fpb` (A and B reduced to 128, mirrored to 256, packed per channel: `fpa` writes u = A_R + iB_R in R,G and v = A_G + iB_G in B,A; `fpb` writes u = A_B + iB_B), two forward chains (`ffx1 ffy1` on `fpa`, `ffx2 ffy2` on `fpb`; four DFT stages), `fwt` (one shared weight over frequency), `fbin` (reads both spectra, separates each channel by Hermitian symmetry, crosses, and writes the result spectra packed R + iG in R,G,B,A of u and B in v), one inverse chain (`fiy fix`: real part of u is R, imaginary part G, real part of v is B), then `seam` adds the correction to the 50/50 mix. Six DFT stages in all. The mirror (`freq_mirror.rgb_result`, `frequency_rgb`) is the arithmetic, tested equal to three separate single-channel runs. Luminance stays as the Color setting (the one-channel path, cheaper, weaker).
+
 ## Stages (proposed; the mirror and the cost bench decide)
 
 ```

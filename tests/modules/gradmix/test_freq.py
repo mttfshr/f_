@@ -161,6 +161,40 @@ def test_mode_on_pairs():
         check(f"{name}: differs from the 50/50 mix at Mix 100", 0.0 if float(np.abs(o200[..., :3] - mix50).mean()) > 0.005 else 1.0, 0.0)
 
 
+def seg_dist(x, a, b):
+    """Distance of each pixel x (H, W, 3) from the RGB segment A..B."""
+    ab = b - a
+    t = np.clip(((x - a) * ab).sum(-1) / np.maximum((ab * ab).sum(-1), 1e-9), 0, 1)[..., None]
+    return np.sqrt(((x - (a + t * ab)) ** 2).sum(-1))
+
+
+def test_per_channel():
+    """Per channel (Matt, 2026-12-18): the packed pipeline equals three separate single-channel runs; the two forms measured
+    against the RGB segment A..B (the spike's measure, 0 for a mask). Limits EMPIRICAL, recorded in tasks_freq.md."""
+    a, b = PAIRS["noise/rings"]
+    st = fm.run_state(200)
+    w = fm.fwt(st)
+    got = fm.rgb_result(a, b, st)
+    for k in range(3):
+        la = gm.mirror_pad(fm.reduce_rgb(a)[..., k])
+        lb = gm.mirror_pad(fm.reduce_rgb(b)[..., k])
+        x = np.fft.ifft2(fm.fbin(np.fft.fft2(la.astype(np.complex64) + 1j * lb.astype(np.complex64)), w)).real
+        check(f"channel {k}: packed R+iG / B inverse equals the single-channel run", float(np.abs(got[..., k] - x).max()), 5e-4)
+    for name, (a, b) in PAIRS.items():
+        s150, s200 = fm.run_state(150), fm.run_state(200)
+        for form in ("correction", "hybrid"):
+            o = fm.frequency_rgb(a, b, s200, form=form)
+            o150 = fm.frequency_rgb(a, b, s150, form=form)
+            d = float(seg_dist(o[..., :3], a, b).mean())
+            ch = float(np.abs(o - o150)[..., :3].mean())
+            ra = float(((o[..., :3] < -1e-6) | (o[..., :3] > 1 + 1e-6)).mean())
+            note(f"{name}, per channel, {form}: mean RGB distance from the A..B segment, change 150 to 200",
+                 (round(d, 4), round(ch, 4)))
+            check(f"{name} {form}: within 0..1, alpha 1", float(max(-o.min(), o.max() - 1, np.abs(o[..., 3] - 1).max())), 1e-6)
+            m0 = fm.frequency_rgb(a, b, s200, mix_pct=0.0, form=form)
+            check(f"{name} {form}: Mix 0 is the 50/50 mix", float(np.abs(m0[..., :3] - np.clip((a + b) / 2, 0, 1)).max()), 1e-6)
+
+
 def test_finite():
     st = fm.run_state(20)
     flat = np.full((256, 256, 3), 0.5, F)
