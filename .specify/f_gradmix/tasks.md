@@ -6,6 +6,7 @@ Spec: `spec.md`. Plan: `plan.md`. Commit at each checkpoint. **Bench runs need M
 
 - **Matt, 2026-12-18:** gradient-domain direction; Q2 soft 256 first; "Accept all" for Q1 and Q3 to Q9 (Q8 as corrected to Color / Tone beside Blend). Q9 (the global effect) is for his live look.
 
+- **Matt, 2026-12-18 (after T005):** the 5 ms cost line applies to the Seamless extra alone (4.45 ms, an upper-bound sum), not to the whole module; no `P-cost-over` row. A measured whole frame with Seamless on is still owed (Max look).
 - **Matt, 2026-12-18 (after T003):** a mode inside `f_rivalry`, not a separate module (D4, reopens Q1). Phase 1 below is rewritten accordingly; Phase 0 stands (the mirror takes any weight).
 
 ## Phase 0: numbers and codeboxes (blocking)
