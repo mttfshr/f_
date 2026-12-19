@@ -17,7 +17,9 @@ one named test, `-q`.** Records say who observed what and when.
 
 - [ ] T003 `src/f_splitscreen/codebox_split.gen` (one pix, 4 texture inputs, Params per the
   spec, mask outlet packed RGBA); py-syntax sanity per the `jit-gen-codebox` skill; the
-      C/D paths cannot be bench-wired (3-input limit), so a compile check is the floor.
+      All four inputs are bench-wired (4-input bench, corrected from a stale 3-input
+      claim); the connected flags need explicit Params in bench jobs (no `src_*` wiring
+      there) — or FR-011 lands in the contract bench.
 - [ ] T004 `bench_splitscreen.py` registered in `tests/lib/benchdeps.py`: compile, GPU
   against the mirror (modes, axes, angles, ring, feather, gap, Fit-Rect, bypass), two render
   sizes, cost with upper bounds stated. Needs Matt's go.

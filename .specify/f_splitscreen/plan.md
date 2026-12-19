@@ -54,9 +54,9 @@ Ring the inner-disc A/B split by the line and the outer-ring C/D likewise.
 
 ## Risks
 
-- **4-input codebox vs the bench's 3-input limit**: mitigated as above (contract bench
-  covers C and D); if the contract bench also cannot drive four textures, the C/D paths get
-  a one-off bench job with two spigoted inputs (fallback, decided at bench time).
+- **Connected flags on the bench** (the corrected risk): a bench job has no `src_*`
+  wiring, so FR-011's black fallback must be driven by explicit Params in the job, or
+  asserted in the module contract bench; check how `f_rivalry`'s view bench handled it.
 - **Angle aspect correction at extreme aspect ratios**: the rotation happens in
   aspect-scaled space; at 21:9 the correction is large but exact — no risk beyond the tests.
 - **Feather in screen pixels vs UV**: `feather` is a screen-space width (about one pixel
