@@ -27,9 +27,14 @@ closed-form check at moderate cost, so the mirror is the first evidence.
      bypass, unconnected black, degenerate angles/radii, non-square aspect).
 2. **Codebox** (`src/f_splitscreen/codebox_split.gen`): one pix, 4 texture inputs (A to D)
    plus the connected flags — the f_ `src_a`-style convention; Params for every control;
-   outputs `vec(o, mask)` where mask = (wA, wB, wC, wD). The bench wires at most 3 inputs
-   (benchclient limit, per `f_rivalry`'s view precedent), so the 4-input paths (C and D) are
-   asserted by the module contract bench, not the codebox bench.
+   outputs `vec(o, mask)` where mask = (wA, wB, wC, wD). The bench wires 4 texture
+   inputs (corrected 2026-12-18 after re-reading: `benchclient.py` `inputs[:4]`, `bench.js`
+   `MAX_INPUTS = 4`, `bench.maxpat` slots carry 4 corded inlets; an earlier "3 inputs"
+   claim was stale, pre-dating the 2026-11-04 raise), so all four inputs are reachable on
+   the codebox bench. What a bench job cannot reproduce is the real patcher's `src_*`
+   connected-flag wiring: unwired inlets hold no state there, so FR-011's black fallback
+   has its flags driven as explicit Params in the bench job, or is asserted by the module
+   contract bench — decided at bench time.
 3. **Module** from `definition.py`: 4 texture inlets, outlet 0 composite, outlet 1 packed
    mask; panel by the `vsynth-bpatcher` rules — Mode, Axes and Fit menus, `gap_color` as a
    color control, `split_x`/`split_y` (the main control) as dials with glyphs, angles and
