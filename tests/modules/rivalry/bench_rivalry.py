@@ -32,8 +32,8 @@ F = np.float32
 
 STEP = dict(p_rivalry=DEFAULT["rivalry"], p_adapt=DEFAULT["adapt"], p_coupling=DEFAULT["coupling"],
             p_noise=DEFAULT["noise"], p_balance=0.0, cells=256, stage_k=0, n_steps=1, tick_base=0, reset_num=1,
-            src_a=0, src_b=0, width=256, height=256)
-SEED = dict(cells=256, reset_num=1, width=256, height=256)
+            src_a=0, src_b=0, width=256, height=256, freq_mode=0)
+SEED = dict(cells=256, reset_num=1, width=256, height=256, freq_mode=0)
 VIEW = dict(cells=256, p_soft=0.3, src_a=0, src_b=0, phase=0.0, grat_freq=12.0, width=256, height=256, bypass_gate=0)
 DIALS = {"p_rivalry": "rivalry", "p_adapt": "adapt", "p_coupling": "coupling", "p_noise": "noise", "p_balance": "balance"}
 

@@ -4,10 +4,9 @@
 // Inputs: in1 = `r draw` bang (unused; sizes this pix), in2 = spectrum of fpa (fields u = A_R + iB_R in R,G; v = A_G + iB_G in B,A),
 // in3 = spectrum of fpb (field A_B + iB_B in R,G), in4 = the weight over frequency (centred grid, R). The spectra are in
 // natural bin order (bin 0 at texel 0); the weight is centred, so its texel for bin k is (k + 128) mod 256.
-// Output: two fields for ONE inverse chain (the stages that follow keep both):
+// Output: ONE texture, two complex fields for ONE inverse chain: out1 = (Re, Im) of X_R + i X_G in (R,G), (Re, Im) of X_B in (B,A).
 //   X_c is Hermitian (weight symmetric about DC), so x_R + i x_G inverts to R real, G imaginary; X_B inverts to B real.
-//   out1 = (Re, Im) of X_R + i X_G  =  (Re X_R - Im X_G, Im X_R + Re X_G)
-//   out2 = (Re, Im) of X_B
+//   (Re, Im) of X_R + i X_G = (Re X_R - Im X_G, Im X_R + Re X_G); the inverse (gm_dft_iy, gm_dft_ix) returns R, G in (R,G), B in B
 // Per channel c, per bin k (bin -k is texel (256 - k) mod 256, same on both axes):
 //   F_A = (U(k) + conj U(-k)) / 2,  F_B = (U(k) - conj U(-k)) / (2i)
 //   |F| = w |F_A| + (1 - w) |F_B|;  phase = normalize((1 - w) F_A / (|F_A| + eps) + w F_B / (|F_B| + eps)) (eps 1e-6, as f_phasemag)
@@ -80,5 +79,4 @@ xb_r = mg * pr / pm;
 xb_i = mg * pi_ / pm;
 
 // X_R + i X_G: re = xr_r - xg_i, im = xr_i + xg_r
-out1 = vec(xr_r - xg_i, xr_i + xg_r, 0, 0);
-out2 = vec(xb_r, xb_i, 0, 0);
+out1 = vec(xr_r - xg_i, xr_i + xg_r, xb_r, xb_i);
