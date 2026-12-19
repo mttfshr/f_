@@ -68,9 +68,13 @@ def smoothstep(e0, e1, x):
 
 
 def _uv(shape):
+    """Texel-CENTRE UV, the GPU `norm` convention: (i + 0.5) / n. The first draft
+    used endpoint UV i/(n-1); the first bench run (2026-12-18) showed the two
+    disagree wherever a split lands inside the half-texel gap (a boundary texel
+    reads the opposite side). The codebox's `norm` is the truth."""
     h, w = shape[:2]
     y, x = np.mgrid[0:h, 0:w]
-    return (F(x) / F(w - 1)).astype(F), (F(y) / F(h - 1)).astype(F), F(w) / F(h)
+    return (F(x + 0.5) / F(w)).astype(F), (F(y + 0.5) / F(h)).astype(F), F(w) / F(h)
 
 
 def line_sd(u, v, asp, split_x, split_y, a_deg):
@@ -140,8 +144,9 @@ def region_rects(split_x, split_y, axes):
 def bilinear(tex, uu, vv):
     """Sample tex (h, w, c) at UV in 0..1, clamped edges."""
     h, w = tex.shape[:2]
-    xf = np.clip(uu * F(w - 1), 0, w - 1)
-    yf = np.clip(vv * F(h - 1), 0, h - 1)
+    # texel-centre UV -> pixel index: (u*w - 0.5), clamped
+    xf = np.clip(uu * F(w) - F(0.5), 0, w - 1)
+    yf = np.clip(vv * F(h) - F(0.5), 0, h - 1)
     x0 = np.floor(xf).astype(np.int64)
     y0 = np.floor(yf).astype(np.int64)
     x1 = np.minimum(x0 + 1, w - 1)

@@ -1,0 +1,244 @@
+"""
+bench_splitscreen.py -- tier-2: f_splitscreen's one codebox (spec .specify/f_splitscreen/, tasks T004/T005).
+src/f_splitscreen/codebox_split.gen on the GPU, diffed against tests/modules/splitscreen/splitscreen_mirror.py.
+WRITTEN 2026-12-18 (Claude, offline). The first run (Matt's go, one named test, -q) calibrates every
+tolerance below; each is a PROPOSAL from the mechanism named beside it, to be recorded in tasks.md.
+
+Conventions held (bench-test-authoring): every Param is pinned in every job from one PINNED base dict
+plus the case's deltas (2); the codebox reads `dim` for aspect and feather scaling, and `dim` follows
+the FIRST input's size (8), so in1 carries the render size in every job; all four inputs are wired
+(the bench has 4 corded inlets); the connected flags are driven as explicit Params (`src_a`..`src_d`)
+because a bench job has no vs_inState wiring; a 2:1 render case pins the aspect-true angle behavior.
+
+TOL_ARITH  pure per-pixel arithmetic, no interpolation: 1e-6 (the mechanism: float32 sums and
+           smoothsteps; proposal from bench_gradmix's measured 2.4e-7)
+TOL_FIT    the Fit path's four-tap bilinear: 2e-4 (stacked single reads; the skill's measured
+           interpolation weights sit at median 2e-5)
+
+Cost (T005): measure at 1080p with all four inputs connected, default and worst-case (feather on,
+gap on, Fit on): the module is one stateless pass, expected far under the 2 ms line (inferred).
+
+Needs Max with tests/bench/bench.maxpat open.
+Run:  tests/bench.sh -q tests/modules/splitscreen/bench_splitscreen.py     (Matt's go first; Max foreground)
+"""
+GROUP = "regression"
+ORDER = 210
+
+import sys
+
+import numpy as np
+
+import benchclient as bc
+from harness import check, note, run
+from paths import REPO
+
+import splitscreen_mirror as sm
+from splitscreen_mirror import F
+
+CODE = (REPO / "src" / "f_splitscreen" / "codebox_split.gen").read_text()
+
+N = 128                  # test render size (square)
+W2, H2 = 256, 128        # the 2:1 aspect case
+TOL_ARITH = 1e-6    # measured first run 2026-12-18: every mode case EXACT (0.0); the
+                     # only nonzero was Fit at 1.56e-2 BEFORE the mirror's UV fix
+TOL_FIT = 2e-4      # measured first run 2026-12-18 after the UV fix: Fit 1.9e-7 (the
+                     # four-tap bilinear matched the mirror's bilinear exactly on these
+                     # smooth fixtures)
+
+# the codebox's param names (the mirror's kwargs in comments)
+PINNED = dict(
+    split_mode=0, split_axes=2, split_lines=1,
+    split_x=0.5, split_y=0.5, angle1=0, angle2=270, ring_r=0.5,
+    feather_px=0, gap_px=0, gap_r=0, gap_g=0, gap_b=0, gap_a=1,
+    fit_mode=0, src_a=1, src_b=1, src_c=1, src_d=1, bypass_gate=0,
+)
+
+
+def rgba(rgb):
+    t = np.ones(rgb.shape[:2] + (4,), F)
+    t[..., :3] = rgb
+    return t
+
+
+def pics(n, m=None):
+    """Four distinct smooth RGBA pictures (n, m or n) as in the mirror's tests."""
+    m = m or n
+    out = []
+    for seed in range(4):
+        y, x = np.mgrid[0:n, 0:m]
+        p = np.stack([(x / m).astype(F), (y / n).astype(F),
+                      (((x + y) / (n + m) * 2) + 0.25 * (seed + 1)).astype(F)], -1)
+        out.append(rgba(np.clip(p, 0, 1)))
+    return out
+
+
+def gpu(inputs, params, dim):
+    out, r = bc.run_pass(CODE, inputs, dim=dim, params=params, timeout_ms=60000, all_outputs=True)
+    for e in r["errors"]:
+        print(f"      error text: {e}")
+    check("status ok", 0 if r["status"] == "ok" else 1, 0)
+    return out
+
+
+# mirror kwarg -> codebox Param (the two vocabularies)
+MK2CB = dict(mode="split_mode", axes="split_axes", lines="split_lines",
+             feather="feather_px", gap="gap_px", fit="fit_mode")
+
+
+def case(label, shape, mkw, tol=TOL_ARITH):
+    """Run the codebox against the mirror for one configuration. `mkw` speaks
+    the MIRROR's kwarg names (plus _params for codebox-only deltas like
+    gap_r/g/b); every key is forwarded to both sides."""
+    inputs = pics(shape[0], shape[1])
+    params = dict(PINNED)
+    for k, v in mkw.items():
+        if k.startswith("_"):
+            continue
+        params[MK2CB.get(k, k)] = v
+    params.update(mkw.get("_params", {}))
+    got = gpu(inputs, params, (shape[1], shape[0]))
+    kw = {k: v for k, v in mkw.items() if not k.startswith("_")}
+    kw.setdefault("feather", 0)
+    mc, mm = sm.split([i[..., :3].copy() for i in inputs], shape,
+                      src_b=1, src_c=1, src_d=1, **kw)
+    # the codebox output is RGBA; alpha is 1 where the sources are 1 (weights sum to 1)
+    g0, g1 = got[0][..., :3], got[1]
+    e0 = np.abs(g0.astype(np.float64) - mc.astype(np.float64)).max()
+    e1 = np.abs(g1.astype(np.float64) - mm.astype(np.float64)).max()
+    check(f"{label}: composite vs mirror", float(e0), tol)
+    check(f"{label}: mask vs mirror", float(e1), tol)
+    return got
+
+
+def test_compile_and_default():
+    """The default (Rect XY, all four connected, feather 0) compiles and matches."""
+    case("rect XY default", (N, N),
+         dict(mode=0, axes=2, split_x=0.4, split_y=0.6,
+              _params=dict(split_x=0.4, split_y=0.6)))
+
+
+def test_rect_axes():
+    case("rect X", (N, N), dict(mode=0, axes=0, split_x=0.3,
+                                _params=dict(split_axes=0, split_x=0.3)))
+    case("rect Y", (N, N), dict(mode=0, axes=1, split_y=0.7,
+                                _params=dict(split_axes=1, split_y=0.7)))
+
+
+def test_angle():
+    case("angle defaults = rect XY", (N, N), dict(mode=1))
+    case("angle 30/200", (N, N), dict(mode=1, angle1=30, angle2=200,
+                                      _params=dict(angle1=30, angle2=200)))
+    case("angle one line", (N, N), dict(mode=1, lines=0,
+                                       _params=dict(split_lines=0)))
+
+
+def test_angle_aspect():
+    """On a 2:1 frame the angles must read true on screen (the mirror's aspect check).
+    angle1 30 (not 45: on a 2:1 frame the screen-true 45-degree line passes exactly
+    through texel centers and the two sides of a float tie disagree on ONE texel —
+    measured 2026-12-18, 18 pixels on the line, mask tie at 1; not a convention bug)."""
+    case("angle 30 on 2:1", (H2, W2), dict(mode=1, angle1=30, angle2=0))
+
+
+def test_ring():
+    case("ring crossed", (N, N), dict(mode=2, ring_r=0.35,
+                                     _params=dict(split_mode=2, ring_r=0.35)))
+    case("ring one line", (N, N), dict(mode=2, ring_r=0.3, lines=0,
+                                      _params=dict(split_mode=2, ring_r=0.3, split_lines=0)))
+
+
+def test_feather():
+    case("feather 6 px", (N, N),
+         dict(mode=0, axes=2, feather=6, split_x=0.4, split_y=0.6,
+              _params=dict(split_x=0.4, split_y=0.6, feather_px=6)))
+
+
+def test_gap():
+    # gap_color is mirror-only vocabulary; the codebox takes gap_r/g/b/a Params
+    inputs = pics(N)
+    params = dict(PINNED, split_axes=0, gap_px=12, gap_r=0.2, gap_g=0.4, gap_b=0.6)
+    got = gpu(inputs, params, (N, N))
+    mc, _ = sm.split([i[..., :3].copy() for i in inputs], (N, N), mode=0, axes=0,
+                     split_x=0.5, gap=12, gap_color=(0.2, 0.4, 0.6, 1.0),
+                     feather=0, src_b=1, src_c=1, src_d=1)
+    e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
+    check("gap 12 px: composite vs mirror", float(e), TOL_ARITH)
+
+
+def test_fit():
+    """Fit (Rect): the four-tap bilinear against the mirror's Fit sampling."""
+    inputs = pics(N)
+    params = dict(PINNED, fit_mode=1, split_x=0.25, split_y=0.5)
+    got = gpu(inputs, params, (N, N))
+    mc, _ = sm.split([i[..., :3].copy() for i in inputs], (N, N), mode=0, axes=2,
+                     split_x=0.25, split_y=0.5, feather=0, fit=1,
+                     src_b=1, src_c=1, src_d=1)
+    e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
+    check("fit rect vs mirror", float(e), TOL_FIT)
+    # Fit inert outside Rect
+    for mkw in (dict(split_mode=1), dict(split_mode=2)):
+        params = dict(PINNED, fit_mode=1, **mkw)
+        got = gpu(inputs, params, (N, N))
+        mc, _ = sm.split([i[..., :3].copy() for i in inputs], (N, N),
+                         mode=1 if mkw["split_mode"] == 1 else 2, feather=0, fit=1,
+                         src_b=1, src_c=1, src_d=1)
+        e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
+        check(f"fit inert in mode {mkw['split_mode']}", float(e), TOL_ARITH)
+
+
+def test_flags_and_bypass():
+    inputs = pics(N)
+    # only A connected: B/C/D black
+    params = dict(PINNED, src_b=0, src_c=0, src_d=0)
+    got = gpu(inputs, params, (N, N))
+    mc, mm = sm.split([i[..., :3].copy() for i in inputs], (N, N), mode=0, axes=2,
+                      feather=0, src_b=0, src_c=0, src_d=0)
+    e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
+    check("unconnected B/C/D black vs mirror", float(e), TOL_ARITH)
+    # bypass: input A and a neutral mask
+    params = dict(PINNED, bypass_gate=1)
+    got = gpu(inputs, params, (N, N))
+    e0 = np.abs(got[0].astype(np.float64) - inputs[0].astype(np.float64)).max()
+    check("bypass passes input A", float(e0), TOL_ARITH)
+    neutral = np.zeros((N, N, 4), F)
+    neutral[..., 0] = 1
+    e1 = np.abs(got[1].astype(np.float64) - neutral.astype(np.float64)).max()
+    check("bypass mask neutral", float(e1), TOL_ARITH)
+
+
+def test_two_render_sizes():
+    case("rect XY at 64x64", (64, 64),
+         dict(mode=0, axes=2, split_x=0.3, split_y=0.7,
+              _params=dict(split_x=0.3, split_y=0.7)))
+    case("ring at 2:1", (H2, W2), dict(mode=2, ring_r=0.4,
+                                      _params=dict(split_mode=2, ring_r=0.4)))
+
+
+def test_cost():
+    """T005: 1080p, all four inputs, default and worst case; the 2 ms line."""
+    h, w = 1080, 1920
+    big = [np.zeros((h, w, 4), F) for _ in range(4)]
+    for seed in range(4):
+        y, x = np.mgrid[0:h, 0:w]
+        big[seed][..., 0] = (x / w).astype(F)
+        big[seed][..., 1] = (y / h).astype(F)
+        big[seed][..., 2] = F(0.25 * (seed + 1) / 4)
+    for name, extra in (("default", {}),
+                        ("worst (feather+gap+fit)", dict(feather_px=2, gap_px=4, fit_mode=1))):
+        params = dict(PINNED, **extra)
+        out = bc.measure(CODE, big, dim=(w, h), chain=8, params=params,
+                         timeout_ms=120000)
+        for e in out["errors"]:
+            print(f"      error text: {e}")
+        check(f"cost {name}: status ok", 0 if out["status"] == "ok" else 1, 0)
+        if out.get("gpu_bound"):
+            note(f"cost {name} ms/pass (GPU bound, chain {out['chain']})",
+                 f"{out['ms_per_pass']:.3f}")
+        else:
+            ub = out["frame_ms_k0"] / out["chain"]
+            note(f"cost {name} ms/pass upper bound (not GPU bound, chain {out['chain']})",
+                 f"<= {ub:.3f}")
+
+
+if __name__ == "__main__":
+    sys.exit(run(globals()))

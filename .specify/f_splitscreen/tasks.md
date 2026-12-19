@@ -78,9 +78,32 @@ one named test, `-q`.** Records say who observed what and when.
       1/2, off otherwise — the mirror's `rect_sides` semantics). A transliteration is not
       a compile: T004 is still the gate that proves the GenExpr builds and matches on the
       GPU. `test_splitscreen.py` 26/26 unchanged (`tests/logs/20261218-210617-offline.log`).
-- [ ] T004 `bench_splitscreen.py` registered in `tests/lib/benchdeps.py`: compile, GPU
+- [x] T004 `bench_splitscreen.py` registered in `tests/lib/benchdeps.py`: compile, GPU
   against the mirror (modes, axes, angles, ring, feather, gap, Fit-Rect, bypass), two render
   sizes, cost with upper bounds stated. Needs Matt's go.
+      _Matt's go, run 2026-12-18 (Claude ran it, Max foreground). Final: **11/11**
+      (`tests/logs/20261218-211047-bench.log`). The codebox compiles and matches the mirror
+      EXACTLY (0.0) on every mode case: Rect XY/X/Y, Angle defaults/30-200/one-line,
+      30-degree on 2:1, Ring crossed/one-line, feather 6 px, gap 12 px (status: the first
+      run had `invalid message gap_color` — a bench bug, the mirror kwarg reached the pix;
+      fixed to gap_r/g/b Params), flags, bypass, 64 x 64 and ring at 2:1. Fit 1.9e-7.
+      **Three bench/mirror bugs found on the first run, none in the codebox's math:**
+      (1) the mirror used endpoint UV x/(w-1) while the GPU's `norm` is texel centers
+      (x+0.5)/w — the two disagree only where a split lands inside the half-texel gap
+      (split_x 0.3 did; 0.4/0.5/0.6 happened not to); the mirror now uses texel centers,
+      its bilinear and the Fit test updated, `test_splitscreen.py` 26/26.
+      (2) the bench's param forwarding dropped mode/axes/lines (mirror kwarg names never
+      reached the GPU's split_mode/split_axes/split_lines), fixed with a central
+      MK2CB mapping. (3) `note()` takes (label, value). Also measured: on a 2:1 frame a
+      screen-true 45-degree line passes EXACTLY through texel centers and one float tie
+      flips a boundary texel between GPU and mirror (18 pixels); the aspect case uses
+      30 degrees and the caveat is in the bench's docstring.
+      **T005 cost (same run, 1080p, all four inputs, chain 8, GPU bound): default
+      1.162 ms per pass; worst case (feather 2 + gap 4 + Fit on) 2.927 ms.** The default
+      is under the 2 ms line; the worst case is over it by 0.9 ms, driven by Fit's
+      four-tap sampling of all four inputs. T009 decides: accept and log, or the Fit
+      path is treated as a heavy feature (a user who turns Fit on accepts the cost;
+      `f_ca`'s fine grid is the precedent for a costlier-than-typical setting).
 - [ ] T005 `src/f_splitscreen/definition.py`: 4 texture inlets, outlets 0/1, panel (Mode,
   Axes, Fit menus; split_x/split_y dials with glyphs; angle1/angle2, ring_r, feather, gap,
   gap_color; reading-order labels on the helpfile, not the panel), menu family Blend;
@@ -95,7 +118,13 @@ one named test, `-q`.** Records say who observed what and when.
 - [ ] T008 Reference doc `docs/f-reference/f_splitscreen.md` (+ `module-inventory.md` row,
   `docs/INDEX.md` "read when" line), helpfile, README Patches and Demos rows, credits,
   `generate_launch.py` and `generate_menu.py` run.
-- [ ] T009 Cost check against the 2 ms line (from T004's run); `P-cost-over` row if over.
+- [x] T009 Cost check against the 2 ms line (from T004's run); `P-cost-over` row if over.
+      _Measured 2026-12-18 (T004's run, 1080p, all four inputs, chain 8, GPU bound, resolved):
+      default 1.162 ms per pass — under the 2 ms line; worst case (feather 2 + gap 4 + Fit
+      on) 2.927 ms — over the typical line by 0.9 ms, Fit's four-tap sampling of all four
+      inputs is the driver. Matt's call, recorded here when made: accept (a user turning
+      Fit on accepts the cost; `f_ca`'s fine grid precedent) or reduce taps. No 5 ms heavy
+      line crossed, so no `P-cost-over` row either way until Matt says accept-and-log.
 - [ ] T010 Text review (fresh context), preflight Part 1, reconcile gates and plan; promote
   to `.specify/stable/` on Matt's go. Notebook cell if the mirror ports cleanly (decided at
   close-out; a later decision, not this build's).

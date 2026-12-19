@@ -281,7 +281,7 @@ def test_fit_rect_stretches():
     # picture into it. Sample the region's center -> the picture's center.
     # sample the region-A pixel at (row 5, col 2) and derive its Fit source UV exactly
     rr, cc = int(0.25 * (n - 1)), int(0.125 * (n - 1))
-    u_px, v_px = F(cc / (n - 1)), F(rr / (n - 1))
+    u_px, v_px = F((cc + 0.5) / n), F((rr + 0.5) / n)   # texel-centre UV (the mirror's)
     uu = (u_px - F(0)) / F(0.25 - 0)
     vv = (v_px - F(0)) / F(0.5 - 0)
     want = bilinear(pa, np.array(uu), np.array(vv))    # (3,) at a scalar UV
