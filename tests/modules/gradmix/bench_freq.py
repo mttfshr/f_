@@ -135,20 +135,40 @@ def test_bin_stage():
 
 
 def test_chain():
-    """The whole chain (state -> weights; pictures -> spectra -> bin -> inverse) against freq_mirror.rgb_result."""
+    """The whole chain, tested by segments, because the crossed phase is ill-conditioned by design: it normalizes a sum of two
+    unit phases, so float32 noise in a spectrum bin is amplified wherever one picture's bin is below the noise (the mirror-padded
+    grid has exact zeros on the Nyquist lines) or the two phases nearly cancel. The first run (2026-12-18, Matt's go) measured
+    0.245 max difference for the whole chain against numpy; an offline probe (noise of 1e-7, 1e-6 of the largest bin added to the
+    numpy spectra) reproduced it: rms 4% and 14% of the result's spread. So: forward spectra against numpy (relative to the
+    largest bin, as the Seamless bench), the inverse against numpy's ifft2 of the GPU's own bin output (well conditioned), and the
+    whole chain only as a statistical bound on the rms difference."""
     A, B = pictures(8), pictures(9)
     st = np.random.default_rng(10).random((G, G, 4)).astype(F)
     st[..., :2] *= F(0.4)
     w = stage("fq_wtv", [BANG, stage("fq_wth", [BANG, st], {})], {})[..., 0]
     sa = forward(stage("fq_pica", [BANG, rgba(A), rgba(B)], PIC))
     sb = forward(stage("fq_picb", [BANG, rgba(A), rgba(B)], PIC))
+    u = np.fft.fft2(fm.fpic_rgb(A, B), axes=(0, 1))
+    for label, got, ref in (("pica fields (R, G)", sa, (u[..., 0], u[..., 1])), ("picb field (B)", sb[..., :2], (u[..., 2], None))):
+        c0 = got[..., 0] + 1j * got[..., 1]
+        check(f"forward spectrum {label}: GPU vs numpy, relative to the largest bin", float(np.abs(c0 - ref[0]).max() / np.abs(ref[0]).max()), 1e-5)
+        if ref[1] is not None:
+            c1 = got[..., 2] + 1j * got[..., 3]
+            check(f"forward spectrum {label}, second field", float(np.abs(c1 - ref[1]).max() / np.abs(ref[1]).max()), 1e-5)
     b = stage("fq_bin", [BANG, sa, sb, np.stack([w, w * 0, w * 0, w * 0], -1)], {})
     t = stage("gm_dft_ix", [stage("gm_dft_iy", [b], {})], {})
+    f0 = b[..., 0] + 1j * b[..., 1]
+    f1 = b[..., 2] + 1j * b[..., 3]
+    i0, i1 = np.fft.ifft2(f0), np.fft.ifft2(f1)
+    inv = np.stack([i0.real, i0.imag, i1.real, i1.imag], -1)
+    check("inverse chain on the GPU's own bin output: GPU vs numpy ifft2", float(np.abs(t - inv).max()), 1e-3)
     got = t[..., :3]
     want = fm.rgb_result(A, B, st)
-    check("whole chain: GPU result (R, G, B) vs freq_mirror.rgb_result", float(np.abs(got - want).max()), TOL_DFT)
+    rms = float(np.sqrt(((got - want) ** 2).mean()) / want.std())
+    note("whole chain, rms difference against the float64-spectrum mirror, relative to the result's spread", round(rms, 4))
+    check("whole chain: rms difference below 0.3 of the spread (noise amplification, see the docstring)", max(0.0, rms - 0.3), 0.0)
     note("result range (min, max)", (round(float(got.min()), 3), round(float(got.max()), 3)))
-    check("imaginary leftovers: channel A of the inverse is ~0 (B field real)", float(np.abs(t[..., 3]).max()), 1e-3)
+    check("channel A of the inverse is ~0 (B field real)", float(np.abs(t[..., 3]).max()), 1e-3)
 
 
 def test_step_freq_mode():
@@ -158,7 +178,7 @@ def test_step_freq_mode():
     for cells in (256, 64):
         p = {**STEP, "cells": cells, "tick_base": 11, "n_steps": 2}
         got = stage("step", [BANG, st, rgba(pictures(1)), rgba(pictures(2))], {**p, "src_a": 1, "src_b": 1}, dim=(256, 256))
-        want = step_stage(step_stage(st, 0, 2, 11), 1, 2, 11)
+        want = step_stage(st, 0, 2, 11)                      # stage_k 0: one step per pass
         check(f"step freq_mode=1, cells {cells}, patched pictures: equal drive, 256 x 256, GPU vs mirror",
               float(np.abs(got - want).max()), 1e-5)
     p0 = {**STEP, "freq_mode": 0, "tick_base": 11, "n_steps": 1}
