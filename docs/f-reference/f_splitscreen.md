@@ -77,7 +77,7 @@ One stateless `jit.gl.pix`, float32, at the render size. Each pixel gets four re
 
 - Mirror: `tests/modules/splitscreen/test_splitscreen.py` 35/35 (offline, Claude, 2026-12-19).
 - Bench (live, 2026-12-19): codebox 15/15 (`tests/logs/20261219-234048-bench.log`), contract bench 2/2 (`tests/logs/20261219-234020-bench.log`). Ring profiles differ from the mirror on under 1% of pixels, at edges.
-- Seen in Max: Matt, 2026-12-19 (pad, per-mode panel, rings). Spiral and Stripes not yet.
+- Seen in Max: Matt, 2026-12-19 (pad, per-mode panel, rings). Spiral, Stripes and the helpfile: Matt, 2026-12-20.
 - Cost (1080p, chain 8, 2026-12-19, `tests/logs/20261219-234048-bench.log`): Rect default 1.12 ms, Ring 1.30, Rect with feather, gap and Fit 2.82. Readings taken earlier that evening on a busier machine were about three times higher.
 
 ## References

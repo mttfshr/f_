@@ -182,7 +182,7 @@ _Live 2026-12-19, Matt: "live looks all pass". Closes the looks T086 to T090 wer
   Gap (new: `pivot_y`, `wavy_ring`, `gap_split`). Panel 190 x 356. _Claude, offline: drift, build
   conventions, overrides, contracts, layout green; preview by `scratch/mockups/render.py`. Not seen
   in Max. Reworked the same day to Matt's general preference: menus on top, then dials, then number boxes; headings removed; panel 190 x 278._
-- [ ] T085 Ring, RADIAL profile trial (Matt, 2026-12-19: "Try the radial design"; replaces T084's
+- [x] T085 Ring, RADIAL profile trial (Matt, 2026-12-19: "Try the radial design"; replaces T084's
   profile-as-radius). in5 is read along the radius, one profile width per Radius, repeating;
   brightness picks the input (2 to 4 levels by the highest connected input). No profile: `rings` even
   rings, A at the center, cycling outward. Wavy = 6 lobes (Claude's choice, not confirmed by Matt).
@@ -287,11 +287,11 @@ _Live 2026-12-19, Matt: "live looks all pass". Closes the looks T086 to T090 wer
       no `P-cost-over` row unless Matt says so; T081's cost note and this row are Matt's
       call when he looks live (accept as is, or gate the loop harder — e.g. skip the loop
       for Rect/Angle at build time — or reduce the 48 ceiling).
-- [ ] T091 Spiral mode (Matt, 2026-12-19: "could we have a turning spiral mode?", "Build it"): fourth
+- [x] T091 Spiral mode (Matt, 2026-12-19: "could we have a turning spiral mode?", "Build it"): fourth
   Mode with Arms and Speed, turned by a `vs_newTime` clock; reuses Ring's taps.
   _Claude, offline: mirror tests 33/33, build tests green. GPU bench (`test_spiral` added) not run,
   cost not measured, not seen in Max (turn direction, speed, panel). To tick: bench and Matt's look._
-- [ ] T092 Stripes mode, with the profile inlet (Matt, 2026-12-19: "could it be controlled by a wfg
+- [x] T092 Stripes mode, with the profile inlet (Matt, 2026-12-19: "could it be controlled by a wfg
   like rings?", "Build it"). _Claude, offline: mirror tests and build tests; GPU bench (`test_stripes`
   added) not run, cost not measured, not seen in Max. To tick: bench and Matt's look._
 _Bench 2026-12-19 (Matt's go), Spiral and Stripes: 15/15 (`tests/logs/20261219-234048-bench.log`),
@@ -299,6 +299,9 @@ contract bench 2/2 (`tests/logs/20261219-234020-bench.log`). Cost at 1080p: Rect
 1.30, feather+gap+Fit 2.82. These match the morning's figures, so the higher evening readings were the
 machine (inferred). Default is under the 2 ms line; worst is under 5. Spiral and Stripes not timed
 themselves (they share Ring's taps). T091 and T092 still need Matt's look._
+
+_Live 2026-12-20, Matt: "the live looks pass" (Spiral, Stripes, helpfile). T085's cost question is closed
+by the 234048 bench._
 
 - [ ] T010 Text review (fresh context), preflight Part 1, reconcile gates and plan; promote
   to `.specify/stable/` on Matt's go. Notebook cell if the mirror ports cleanly (decided at
