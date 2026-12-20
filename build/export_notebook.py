@@ -50,12 +50,12 @@ SOURCES = [
 
 # The site lists the guides in this order with these lines; a guide not named here follows, with its first paragraph.
 GUIDES = {
-    "newcomers": "Start here if you don't write code: a tour of the repository and how modules get made.",
-    "install": "Install Vsynth and f_ inside Max.",
+    "newcomers": "A tour of the repository and how modules get made.",
+    "install": "Vsynth first, then f_ from GitHub.",
     "concepts": "Definitions, mirrors and the bench, for people who already patch in Max.",
     "dev-environment": "Set up to work on f_, or to start your own library.",
     "development-flow": "Build a module by hand, then see the same steps with an agent and its skills.",
-    "documentation-trail": "Where to look for a module's documentation, from idea note to help patch.",
+    "documentation-trail": "From idea note to help patch.",
 }
 REPO_URL = "https://github.com/mttfshr/f_/blob/main/"
 
