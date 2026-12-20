@@ -74,7 +74,7 @@ Vsynth is CC BY-NC 4.0 (attribution, non-commercial). Open questions, not legal 
 
 ## Reference pages
 
-`build/generate_refpages.py` writes one `package/docs/<module>.maxref.xml` per README Patches row. Seen live by Matt, 2026-12-20, on a hand-written `f_droste` page: after a restart Max lists it under the `f_` package, titles it "f_droste Reference" and adds an "Open Help" button; a message's description is shown and its digest is not. **Not verified:** whether right-clicking the bpatcher offers the page, how inlets and outlets display, and how the generated pages look in Max.
+`build/generate_refpages.py` writes one `package/docs/<module>.maxref.xml` per README Patches row. Seen live by Matt, 2026-12-20, on a hand-written `f_droste` page: after a restart Max lists it under the `f_` package, titles it "f_droste Reference" and adds an "Open Help" button; a message's description is shown and its digest is not. Right-clicking an `f_droste` bpatcher offers "Open f_droste Reference" (Matt, live, 2026-12-20), so the generator's output is reachable that way. **Not verified:** how inlets and outlets display, and how the other generated pages look in Max.
 
 Sources: av-toolbox's `docs/av.pix.delay.maxref.xml` (installed package), read for the XML element names; no text taken.
 
