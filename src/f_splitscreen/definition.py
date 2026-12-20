@@ -63,12 +63,12 @@ patcher = {
     ],
 
     "params": [
-        {"name": "split_mode", "type": "menu", "options": ["Rect", "Angle", "Ring"], "default": 0,
+        {"name": "split_mode", "type": "menu", "options": ["Rect", "Angle", "Ring", "Spiral", "Stripes"], "default": 0,
          "label": "Mode",
          "hint": "Rect: axis-aligned splits (the Split menu picks X, Y or both). Angle: two lines through "
                  "the pivot at screen-true angles, a rotated cross or unequal wedges. Ring: concentric "
                  "rings about the pivot (1 to 24 rings cycling the inputs, radii set by the profile "
-                 "inlet), no line crossing them"},
+                 "inlet), no line crossing them. Spiral: the same regions wound into turning arms. Stripes: scrolling parallel bands, or bands read from the profile inlet"},
         {"name": "split_axes", "type": "menu", "options": ["X", "Y", "XY"], "default": 2, "label": "Split",
          "hint": "Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line "
                  "(horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One "
@@ -81,19 +81,26 @@ patcher = {
          "widget": "numbox",
          "hint": "The pivot's vertical position, 0 to 1 down. In Rect it is the Y split"},
         {"name": "angle1", "type": "float", "min": 0.0, "max": 360.0, "default": 0.0, "label": "Angle 1",
-         "hint": "Angle: the second line's angle in degrees on screen (0 horizontal). Used by Split Y and XY"},
+         "hint": "Stripes: their direction. Angle: the second line's angle in degrees on screen (0 horizontal). Used by Split Y and XY"},
         {"name": "angle2", "type": "float", "min": 0.0, "max": 360.0, "default": 270.0, "label": "Angle 2",
          "hint": "Angle: the first line's angle in degrees on screen. Used by Split X and XY. At the 0/270 "
                  "defaults Angle reproduces Rect exactly, labels included"},
         {"name": "ring_r", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Radius",
          "widget": "numbox",
-         "hint": "Ring only: the radius one profile width covers (the pattern repeats beyond it); with "
+         "hint": "Ring and Spiral: the radius one profile width covers (the pattern repeats beyond it); with "
                  "no profile, the outermost even ring. 0.5 is half the frame height"},
         {"name": "rings", "type": "int", "min": 1, "max": 24, "default": 1, "label": "Rings",
          "widget": "numbox",
-         "hint": "Ring only, with nothing on the profile inlet: that many even rings inside Radius, A at "
+         "hint": "Stripes (labelled Bands): stripes per frame height, with no profile. Spiral: how tightly the bands pack. Ring, with nothing on the profile inlet: that many even rings inside Radius, A at "
                  "the center, cycling A, B, C, D outward, with one more region beyond. Ignored when a "
                  "profile is connected"},
+        {"name": "arms", "type": "int", "min": -8, "max": 8, "default": 1, "label": "Arms",
+         "widget": "numbox",
+         "hint": "Spiral only: how far it winds. Each arm carries every connected picture once; negative winds the "
+                 "other way, 0 gives circles"},
+        {"name": "speed", "type": "float", "min": -2.0, "max": 2.0, "default": 0.25, "label": "Speed",
+         "widget": "numbox", "pix_wire": False,
+         "hint": "Spiral: turns per second, positive clockwise. Stripes: stripes per second. 0 holds still"},
         {"name": "feather_px", "type": "float", "min": 0.0, "max": 100.0, "default": 1.0, "label": "Feather",
          "widget": "numbox",
          "hint": "Boundary softness in pixels at 1080p (scaled with the render height). The default 1 px "
@@ -123,6 +130,8 @@ patcher = {
         {"name": "src_c",       "type": "internal"},
         {"name": "src_d",       "type": "internal"},
         {"name": "src_p",       "type": "internal"},
+        # Driven by the clock below (speed, integrated)
+        {"name": "spin",        "type": "internal"},
         {"name": "bypass_gate", "type": "internal"},
         # Driven by the render size (render_dim)
         {"name": "render_w",    "type": "internal"},
@@ -139,6 +148,10 @@ patcher["overrides"] = {
     "split_axes.label": {"presentation_rect": [70.0, 22.0, 50.0, 18.0]},
     "fit_mode.ctl": {"presentation_rect": [128.0, 40.0, 56.0, 15.0]},
     "fit_mode.label": {"presentation_rect": [131.0, 22.0, 50.0, 18.0]},
+    "arms.ctl": {"presentation_rect": [133.0, 140.0, 34.0, 15.0]},
+    "arms.label": {"presentation_rect": [125.0, 122.0, 50.0, 18.0]},
+    "speed.ctl": {"presentation_rect": [133.0, 176.0, 34.0, 15.0]},
+    "speed.label": {"presentation_rect": [125.0, 158.0, 50.0, 18.0]},
     "split_x.ctl": {"presentation_rect": [98.0, 96.0, 34.0, 15.0]},
     "split_x.label": {"presentation_rect": [90.0, 78.0, 50.0, 18.0]},
     "split_y.ctl": {"presentation_rect": [138.0, 96.0, 34.0, 15.0]},
@@ -212,14 +225,18 @@ patcher["raw_lines"] = [
 
 # Only the controls the Mode uses are shown (Matt, 2026-12-19); the rest of each row stays where it is. The Mode
 # menu drives `script show / hide` on each control and its label; f_dial_glyphs.js skips a hidden control's glyph.
-_MODE_CONTROLS = {"split_axes": (0, 1), "fit_mode": (0,), "angle1": (1,), "angle2": (1,), "ring_r": (2,), "rings": (2,)}
+_MODE_CONTROLS = {"split_axes": (0, 1), "fit_mode": (0,), "angle1": (1, 4), "angle2": (1,), "ring_r": (2, 3), "rings": (2, 3, 4),
+                  "arms": (3,), "speed": (3, 4)}
 
 
 # The layout per mode: the pad and X / Y never move. Only Angle has the dial row (below the pad), so Rect and Ring
 # pull the number boxes up by 84 px, packed left (Ring's four across). The static overrides are Angle's rows with
 # Ring's columns, so nothing overlaps in the built patcher; a loadbang re-sends the Mode to lay it out.
 _NUM_COLUMNS = {0: {"feather_px": 35, "gap_px": 95}, 1: {"feather_px": 35, "gap_px": 95},
-                2: {"ring_r": 27, "rings": 72, "feather_px": 117, "gap_px": 162}}
+                2: {"ring_r": 27, "rings": 72, "feather_px": 117, "gap_px": 162},
+                3: {"arms": 27, "speed": 72, "rings": 117, "ring_r": 162, "feather_px": 27, "gap_px": 72},
+                4: {"rings": 27, "speed": 72, "feather_px": 117, "gap_px": 162}}
+_SECOND_ROW = {3: ("feather_px", "gap_px")}           # Spiral has six boxes: these two sit 58 px lower
 
 
 def _place(box, x, y, w, h):
@@ -233,24 +250,27 @@ def _label(name, c, y):
 def _visibility(mode):
     cmds = ["script %s %s" % ("show" if mode in modes else "hide", box)
             for name, modes in _MODE_CONTROLS.items() for box in (name, "lbl_" + name)]
-    cmds += ["script %s glyphs_1" % ("show" if mode == 2 else "hide")]
-    up = 0 if mode == 1 else 84
+    cmds += ["script %s glyphs_1" % ("show" if mode in (2, 3) else "hide")]
+    up = 0 if mode in (1, 4) else 84                  # the dial row is in use
+    cmds += ["script send lbl_rings set %s" % ("Bands" if mode == 4 else "Rings")]
+    low = {name: 58 if name in _SECOND_ROW.get(mode, ()) else 0 for name in _NUM_COLUMNS[mode]}
     for name, c in _NUM_COLUMNS[mode].items():
-        cmds += [_place(name, c - 17, 247 - up, 34, 15), _label(name, c, 214 - up)]
+        y = low[name] - up
+        cmds += [_place(name, c - 17, 247 + y, 34, 15), _label(name, c, 214 + y)]
     for strip, name in (("glyphs_1", "ring_r"), ("glyphs_2", "feather_px"), ("glyphs_3", "gap_px")):
         c = _NUM_COLUMNS[mode].get(name)
         if c is not None:
-            cmds += [_place(strip, c - 17, 232 - up, 34, 12)]
+            cmds += [_place(strip, c - 17, 232 - up + low[name], 34, 12)]
     return {"box": {"id": "obj-vis-%d" % mode, "maxclass": "message", "text": ", ".join(cmds), "numinlets": 2,
                     "numoutlets": 1, "outlettype": [""], "patching_rect": [700.0, 320.0 + mode * 30.0, 300.0, 22.0]}}
 
 
 patcher["raw_boxes"] += [
-    {"box": {"id": "obj-vis-sel", "maxclass": "newobj", "text": "sel 0 1 2", "numinlets": 1, "numoutlets": 4,
-             "outlettype": ["bang", "bang", "bang", ""], "patching_rect": [700.0, 290.0, 70.0, 22.0]}},
+    {"box": {"id": "obj-vis-sel", "maxclass": "newobj", "text": "sel 0 1 2 3 4", "numinlets": 1, "numoutlets": 6,
+             "outlettype": ["bang", "bang", "bang", "bang", "bang", ""], "patching_rect": [700.0, 290.0, 70.0, 22.0]}},
     {"box": {"id": "obj-vis-this", "maxclass": "newobj", "text": "thispatcher", "numinlets": 1, "numoutlets": 2,
              "outlettype": ["", ""], "patching_rect": [700.0, 420.0, 70.0, 22.0]}},
-    _visibility(0), _visibility(1), _visibility(2),
+    _visibility(0), _visibility(1), _visibility(2), _visibility(3), _visibility(4),
 ]
 patcher["raw_boxes"] += [
     {"box": {"id": "obj-vis-load", "maxclass": "newobj", "text": "loadbang", "numinlets": 1, "numoutlets": 1,
@@ -261,8 +281,32 @@ patcher["raw_boxes"] += [
 patcher["raw_lines"] += [_wire("obj-vis-load", 0, "obj-vis-defer", 0),
                          _wire("obj-vis-defer", 0, _widget("split_mode"), 0)]
 patcher["raw_lines"] += [_wire(_widget("split_mode"), 0, "obj-vis-sel", 0)]
-patcher["raw_lines"] += [_wire("obj-vis-sel", m, "obj-vis-%d" % m, 0) for m in range(3)]
-patcher["raw_lines"] += [_wire("obj-vis-%d" % m, 0, "obj-vis-this", 0) for m in range(3)]
+patcher["raw_lines"] += [_wire("obj-vis-sel", m, "obj-vis-%d" % m, 0) for m in range(5)]
+patcher["raw_lines"] += [_wire("obj-vis-%d" % m, 0, "obj-vis-this", 0) for m in range(5)]
+
+# The Spiral clock, as f_ca's: vs_newTime runs at speed / 1048576 cycles a second, so its phase times 1048576 is the
+# turns made so far (negative speeds count down).
+def _clock(i, text, nin, nout, x, y):
+    return {"box": {"id": "obj-clk-%d" % i, "maxclass": "newobj", "text": text, "numinlets": nin,
+                    "numoutlets": nout, "outlettype": [""] * nout, "patching_rect": [x, y, 150.0, 22.0]}}
+
+
+patcher["raw_boxes"] += [
+    _clock(1, "loadbang", 1, 1, 1040.0, 40.0),
+    _clock(2, "1", 2, 1, 1040.0, 70.0),
+    _clock(3, "/ 1048576.", 2, 1, 1130.0, 70.0),
+    _clock(4, "vs_newTime", 3, 1, 1040.0, 110.0),
+    _clock(5, "zl slice 1", 2, 2, 1040.0, 140.0),
+    _clock(6, "expr $f1 * 1048576.", 1, 1, 1040.0, 170.0),
+    _clock(7, "prepend param spin", 1, 1, 1040.0, 200.0),
+]
+patcher["raw_lines"] += [
+    _wire("obj-clk-1", 0, "obj-clk-2", 0),
+    _wire("obj-clk-2", 0, "obj-clk-4", 0), _wire("obj-clk-2", 0, "obj-clk-4", 1),
+    _wire(_widget("speed"), 0, "obj-clk-3", 0), _wire("obj-clk-3", 0, "obj-clk-4", 2),
+    _wire("obj-clk-4", 0, "obj-clk-5", 0), _wire("obj-clk-5", 1, "obj-clk-6", 0),
+    _wire("obj-clk-6", 0, "obj-clk-7", 0), _wire("obj-clk-7", 0, "obj-5", 0),       # obj-5: the pix
+]
 
 # Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): below a dial, above a number box
 patcher["glyph_strips"] = [

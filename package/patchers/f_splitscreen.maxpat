@@ -95,8 +95,10 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 14,
+					"numoutlets": 16,
 					"outlettype": [
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -115,10 +117,10 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1015.0,
+						1159.0,
 						22.0
 					],
-					"text": "route split_mode split_axes split_x split_y angle1 angle2 ring_r rings feather_px gap_px gap_r gap_g gap_b fit_mode"
+					"text": "route split_mode split_axes split_x split_y angle1 angle2 ring_r rings arms speed feather_px gap_px gap_r gap_g gap_b fit_mode"
 				}
 			},
 			{
@@ -241,7 +243,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_split.gen -- f_splitscreen: the one stage. Divides the frame into up to four regions, one texture each.\n// Stateless, per pixel. Float32. Mirror: tests/modules/splitscreen/splitscreen_mirror.py (conventions in its\n// docstring; T001/T002 record the numbers).\n//\n// Conventions (the mirror's, settled 2026-12-18):\n//   - angles are true screen line directions (0 = horizontal), aspect-corrected: x scaled by\n//     render_w/render_h, so 45 reads as 45 on any frame\n//     and the ring stays circular.\n//   - signed distance to the line through the pivot at angle a: s = dy*cos(a) - dx*sin(a); the NEGATIVE side\n//     is the region-A side.\n//   - region index = side(line1) + 2*side(line2), side 0 = s < 0:\n//       Rect:  first line = the X split, second = the Y split\n//       Angle: first line = the ANGLE-2 line, second = the ANGLE-1 line (defaults 0/270 reproduce Rect XY)\n//       The Split menu (split_axes; T088) picks: X = the first line alone, Y = the second alone, XY = both.\n//       One line always uses regions A and B; XY is A, B, C, D in reading order. Ring ignores it.\n//   - feather and gap are px at 1080p, i.e. px/1080 of the frame height; region weights renormalize (sum to 1);\n//   - fit (Rect only, D1): Reveal samples each input at the pixel's own UV; Fit samples the input at the UV\n//     remapped into its region rectangle (clamped bilinear sample(); 2026-12-18: the four-tap nearest\n//     version used dim as the INPUT's texel grid \u2014 a codebox cannot size an input texture (f_formconstants\n//     precedent) \u2014 so it read blocky color blocks at every input not render-sized; sample() sizes itself);\n//   - Ring, POLAR MAP (T087, 2026-12-19): the profile texture (in5, R channel) is read with u = radius and\n//     v = angle: u = fract(r / ring_r), so one texture width spans Radius and repeats outward; v = theta/2pi\n//     + 0.5 (the seam is on the left, -x). Vertical stripes are circles, diagonal stripes spirals; scrolling\n//     in x moves rings in or out, in y rotates the shape. The brightness picks the input: floor(value * n),\n//     n = 2, 3 or 4 from the highest connected input. No profile (src_p 0): `rings` even circles inside\n//     ring_r, A at the center, cycling outward, one more region beyond. Feather averages 16 taps over\n//     +/- feather along the radius; a gap is drawn where the input differs at r - gap and r + gap.\n//   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and\n//     a neutral mask (A = 1) on out2.\n//   - mode 0 Rect, 1 Angle, 2 Ring; split_axes 0 X, 1 Y, 2 XY (Rect and Angle); fit 0 Reveal, 1 Fit.\n// Params are named so none equals a jit.gl.pix attribute (split_mode, split_axes, fit_mode, gap_px).\n\n// a smoothstep that works with a param-driven edge (step() with two literals folds wrong)\nsstep(e0, e1, xv) {\n    tv = clamp((xv - e0) / (e1 - e0), 0, 1);\n    return tv * tv * (3 - 2 * tv);\n}\n\n\nParam split_mode(0);\nParam split_axes(2);\nParam split_x(0.5);\nParam split_y(0.5);\nParam angle1(0);\nParam angle2(270);\nParam ring_r(0.5);\nParam rings(1);   // Ring only: the ring count 1..24 (Matt 2026-12-19)\nParam feather_px(1);\nParam gap_px(0);\nParam gap_r(0);\nParam gap_g(0);\nParam gap_b(0);\nParam fit_mode(0);\nParam src_a(1);\nParam src_b(0);\nParam src_c(0);\nParam src_d(0);\nParam src_p(0);   // 1 = a profile is connected on in5\nParam bypass_gate(0);\nParam render_w(1);   // the render size, from `r dim` (render_dim): `dim` reads 1 in a live pix\nParam render_h(1);\n\nasp = render_w / render_h;\n\n// ---- the two signed distances (screen units, x aspect-corrected) ----\ndx = (norm.x - split_x) * asp;\ndy = norm.y - split_y;\noff = -1000;                          // an unused line: all side-0\n\na1 = angle1 * DEGTORAD;\na2 = angle2 * DEGTORAD;\ns_ang1 = dy * cos(a1) - dx * sin(a1);  // the angle-1 line (line2)\ns_ang2 = dy * cos(a2) - dx * sin(a2);  // the angle-2 line (line1)\n\ns_rect1 = (norm.x - split_x) * asp;    // the X split (line1, side 0 = left)\ns_rect2 = norm.y - split_y;            // the Y split (line2, side 0 = top)\n\nring_rad = sqrt(dx * dx + dy * dy);\n\n// the two candidate lines for the mode, then the Split menu: X = first alone, Y = second alone, XY = both.\n// A lone line is always line1, so its two sides are regions A and B.\nfirst = switch(split_mode < 0.5, s_rect1, s_ang2);\nsecond = switch(split_mode < 0.5, s_rect2, s_ang1);\ns1 = switch(split_axes > 0.5 && split_axes < 1.5, second, first);\ns2 = switch(split_axes > 1.5, second, off);\n\n// ---- region weights, renormalized to sum to 1 ----\nfuv = feather_px / 1080;                           // px at 1080p, in frame heights\n// Rect and Angle: the two-line weights (Ring overrides below)\nw1n = switch(fuv <= 0, switch(s1 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s1));\nw2n = switch(fuv <= 0, switch(s2 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s2));\nwa = w1n * w2n;\nwb = (1 - w1n) * w2n;\nwc = w1n * (1 - w2n);\nwd = (1 - w1n) * (1 - w2n);\nwtot = wa + wb + wc + wd + 1e-9;       // the renormalization (sum identity)\nwa = wa / wtot;\nwb = wb / wtot;\nwc = wc / wtot;\nwd = wd / wtot;\n\n// ---- Ring: the profile read as a polar map (u radius, v angle) ----\nin_ring = split_mode > 1.5;\nguv = gap_px / 1080;\nnb = clamp(floor(rings + 0.5), 1, 24);             // the even-ring count (no profile)\nrad = max(ring_r, 1e-4);                           // one profile width spans this radius\nnin = switch(src_d > 0.5, 4, switch(src_c > 0.5, 3, 2));\ntheta = atan2(dy + 1e-7, dx);                      // biased: (0,0) never reaches atan2\npang = theta / twopi + 0.5;                        // the map's vertical axis: the angle\n\nacc_a = 0; acc_b = 0; acc_c = 0; acc_d = 0;\ng_lo = 0; g_hi = 0;                                // the input just inside / outside, for the gap\n// taps 0..15: the feather average over r +/- feather; taps 16, 17: the gap pair\nif (in_ring > 0.5) {                               // gated: Rect and Angle skip the taps\n    for (j = 0; j < 18; j += 1) {\n        ofs = switch(j < 16, ((j + 0.5) / 8 - 1) * fuv, switch(j < 17, 0 - guv, guv));\n        rr = max(ring_rad + ofs, 0);\n        pv = sample(in5, vec(fract(rr / rad), pang), boundmode=\"wrap\").x;\n        k_prof = clamp(floor(pv * nin), 0, nin - 1);\n        k_even = mod(min(floor(rr * nb / rad), nb), 4);\n        kin = switch(src_p > 0.5, k_prof, k_even);\n        tap = switch(j < 16, 1, 0);\n        acc_a = acc_a + switch(kin < 0.5, tap, 0);\n        acc_b = acc_b + switch(kin > 0.5 && kin < 1.5, tap, 0);\n        acc_c = acc_c + switch(kin > 1.5 && kin < 2.5, tap, 0);\n        acc_d = acc_d + switch(kin > 2.5, tap, 0);\n        g_lo = switch(j > 15.5 && j < 16.5, kin, g_lo);\n        g_hi = switch(j > 16.5, kin, g_hi);\n    }\n}\nif (in_ring > 0.5) {\n    wa = acc_a / 16; wb = acc_b / 16; wc = acc_c / 16; wd = acc_d / 16;\n}\n\n// ---- the four sources: black where unconnected ----\nsrcv = vec(src_a, src_b, src_c, src_d);\nca = sample(in1, norm) * src_a;\ncb = sample(in2, norm) * src_b;\ncc = sample(in3, norm) * src_c;\ncd = sample(in4, norm) * src_d;\n\n// ---- Fit (Rect only): remap each input's UV into its region rectangle ----\n// region rectangle per (side1, side2); the pixel samples its own region's input at the remapped UV\nfa = fit_mode > 0.5 && split_mode < 0.5;\nuse_x = split_axes < 0.5 || split_axes > 1.5;    // an unsplit dimension maps the whole frame\nuse_y = split_axes > 0.5;\nux0 = switch(use_x && s_rect1 >= 0, split_x, 0);\nux1 = switch(use_x && s_rect1 < 0, split_x, 1);\nvy0 = switch(use_y && s_rect2 >= 0, split_y, 0);\nvy1 = switch(use_y && s_rect2 < 0, split_y, 1);\nfu = (norm.x - ux0) / max(ux1 - ux0, 1e-6);\nfv = (norm.y - vy0) / max(vy1 - vy0, 1e-6);\nfu = switch(fa, fu, norm.x);\nfv = switch(fa, fv, norm.y);\nca = switch(fa, sample(in1, vec(fu, fv), boundmode=\"clamp\"), ca);\ncb = switch(fa, sample(in2, vec(fu, fv), boundmode=\"clamp\"), cb);\ncc = switch(fa, sample(in3, vec(fu, fv), boundmode=\"clamp\"), cc);\ncd = switch(fa, sample(in4, vec(fu, fv), boundmode=\"clamp\"), cd);\n\n// ---- composite and gap ----\ncomp = ca * wa + cb * wb + cc * wc + cd * wd;\ngapc = vec(gap_r, gap_g, gap_b, 1);   // divider alpha is 1 (the sources' alpha region)\non1 = abs(s1) < guv && s1 > -999;       // an off line (off = -1000) never draws\non2 = abs(s2) < guv && s2 > -999;\nline_on = max(switch(on1, 1, 0), switch(on2, 1, 0));\nring_on = switch(abs(g_hi - g_lo) > 0.5, 1, 0);   // Ring: the input changes across the gap width\ngon = switch(gap_px > 0, switch(in_ring > 0.5, ring_on, line_on), 0);\ncomp = comp * (1 - gon) + gapc * gon;\n\n// ---- outlets: composite, packed region mask (A, B, C, D) ----\nout1 = comp;\nout2 = vec(wa, wb, wc, wd);\n\n// ---- bypass: input A and a neutral mask ----\nout1 = switch(bypass_gate > 0.5, sample(in1, norm), out1);\nout2 = switch(bypass_gate > 0.5, vec(1, 0, 0, 0), out2);\n",
+									"code": "// codebox_split.gen -- f_splitscreen: the one stage. Divides the frame into up to four regions, one texture each.\n// Stateless, per pixel. Float32. Mirror: tests/modules/splitscreen/splitscreen_mirror.py (conventions in its\n// docstring; T001/T002 record the numbers).\n//\n// Conventions (the mirror's, settled 2026-12-18):\n//   - angles are true screen line directions (0 = horizontal), aspect-corrected: x scaled by\n//     render_w/render_h, so 45 reads as 45 on any frame\n//     and the ring stays circular.\n//   - signed distance to the line through the pivot at angle a: s = dy*cos(a) - dx*sin(a); the NEGATIVE side\n//     is the region-A side.\n//   - region index = side(line1) + 2*side(line2), side 0 = s < 0:\n//       Rect:  first line = the X split, second = the Y split\n//       Angle: first line = the ANGLE-2 line, second = the ANGLE-1 line (defaults 0/270 reproduce Rect XY)\n//       The Split menu (split_axes; T088) picks: X = the first line alone, Y = the second alone, XY = both.\n//       One line always uses regions A and B; XY is A, B, C, D in reading order. Ring ignores it.\n//   - feather and gap are px at 1080p, i.e. px/1080 of the frame height; region weights renormalize (sum to 1);\n//   - fit (Rect only, D1): Reveal samples each input at the pixel's own UV; Fit samples the input at the UV\n//     remapped into its region rectangle (clamped bilinear sample(); 2026-12-18: the four-tap nearest\n//     version used dim as the INPUT's texel grid \u2014 a codebox cannot size an input texture (f_formconstants\n//     precedent) \u2014 so it read blocky color blocks at every input not render-sized; sample() sizes itself);\n//   - Ring, POLAR MAP (T087, 2026-12-19): the profile texture (in5, R channel) is read with u = radius and\n//     v = angle: u = fract(r / ring_r), so one texture width spans Radius and repeats outward; v = theta/2pi\n//     + 0.5 (the seam is on the left, -x). Vertical stripes are circles, diagonal stripes spirals; scrolling\n//     in x moves rings in or out, in y rotates the shape. The brightness picks the input: floor(value * n),\n//     n = 2, 3 or 4 from the highest connected input. No profile (src_p 0): `rings` even circles inside\n//     ring_r, A at the center, cycling outward, one more region beyond. Feather averages 16 taps over\n//     +/- feather along the radius; a gap is drawn where the input differs at r - gap and r + gap.\n//   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and\n//     a neutral mask (A = 1) on out2.\n//   - SPIRAL (mode 3, T091): input = floor(r*rings/ring_r + arms*n*(theta/2pi - frac(spin))) mod n.\n//   - STRIPES (mode 4, T092): across = distance from the angle1 line through the pivot; bands per frame\n//     height = rings, scrolled by spin; a profile is read across/along (one width = one frame height).\n//   - mode 0 Rect, 1 Angle, 2 Ring, 3 Spiral, 4 Stripes; split_axes 0 X, 1 Y, 2 XY (Rect and Angle); fit 0 Reveal, 1 Fit.\n// Params are named so none equals a jit.gl.pix attribute (split_mode, split_axes, fit_mode, gap_px).\n\n// a smoothstep that works with a param-driven edge (step() with two literals folds wrong)\nsstep(e0, e1, xv) {\n    tv = clamp((xv - e0) / (e1 - e0), 0, 1);\n    return tv * tv * (3 - 2 * tv);\n}\n\n\nParam split_mode(0);\nParam split_axes(2);\nParam split_x(0.5);\nParam split_y(0.5);\nParam angle1(0);\nParam angle2(270);\nParam ring_r(0.5);\nParam arms(1);   // Spiral: arms; negative winds the other way\nParam spin(0);   // Spiral: turns made so far, fed by the patcher's clock\nParam rings(1);   // Ring only: the ring count 1..24 (Matt 2026-12-19)\nParam feather_px(1);\nParam gap_px(0);\nParam gap_r(0);\nParam gap_g(0);\nParam gap_b(0);\nParam fit_mode(0);\nParam src_a(1);\nParam src_b(0);\nParam src_c(0);\nParam src_d(0);\nParam src_p(0);   // 1 = a profile is connected on in5\nParam bypass_gate(0);\nParam render_w(1);   // the render size, from `r dim` (render_dim): `dim` reads 1 in a live pix\nParam render_h(1);\n\nasp = render_w / render_h;\n\n// ---- the two signed distances (screen units, x aspect-corrected) ----\ndx = (norm.x - split_x) * asp;\ndy = norm.y - split_y;\noff = -1000;                          // an unused line: all side-0\n\na1 = angle1 * DEGTORAD;\na2 = angle2 * DEGTORAD;\ns_ang1 = dy * cos(a1) - dx * sin(a1);  // the angle-1 line (line2)\ns_ang2 = dy * cos(a2) - dx * sin(a2);  // the angle-2 line (line1)\n\ns_rect1 = (norm.x - split_x) * asp;    // the X split (line1, side 0 = left)\ns_rect2 = norm.y - split_y;            // the Y split (line2, side 0 = top)\n\nring_rad = sqrt(dx * dx + dy * dy);\n\n// the two candidate lines for the mode, then the Split menu: X = first alone, Y = second alone, XY = both.\n// A lone line is always line1, so its two sides are regions A and B.\nfirst = switch(split_mode < 0.5, s_rect1, s_ang2);\nsecond = switch(split_mode < 0.5, s_rect2, s_ang1);\ns1 = switch(split_axes > 0.5 && split_axes < 1.5, second, first);\ns2 = switch(split_axes > 1.5, second, off);\n\n// ---- region weights, renormalized to sum to 1 ----\nfuv = feather_px / 1080;                           // px at 1080p, in frame heights\n// Rect and Angle: the two-line weights (Ring overrides below)\nw1n = switch(fuv <= 0, switch(s1 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s1));\nw2n = switch(fuv <= 0, switch(s2 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s2));\nwa = w1n * w2n;\nwb = (1 - w1n) * w2n;\nwc = w1n * (1 - w2n);\nwd = (1 - w1n) * (1 - w2n);\nwtot = wa + wb + wc + wd + 1e-9;       // the renormalization (sum identity)\nwa = wa / wtot;\nwb = wb / wtot;\nwc = wc / wtot;\nwd = wd / wtot;\n\n// ---- Ring: the profile read as a polar map (u radius, v angle) ----\nin_ring = split_mode > 1.5;\nguv = gap_px / 1080;\nnb = clamp(floor(rings + 0.5), 1, 24);             // the even-ring count (no profile)\nrad = max(ring_r, 1e-4);                           // one profile width spans this radius\nnin = switch(src_d > 0.5, 4, switch(src_c > 0.5, 3, 2));\ntheta = atan2(dy + 1e-7, dx);                      // biased: (0,0) never reaches atan2\nspiral = split_mode > 2.5 && split_mode < 3.5;\nstripes = split_mode > 3.5;\nwind = floor(arms + 0.5) * nin;                    // a whole number of input steps per turn: no seam\nturn = theta / twopi - (spin - floor(spin));\nsa = dy * cos(angle1 * DEGTORAD) - dx * sin(angle1 * DEGTORAD);   // Stripes: across\nta = dx * cos(angle1 * DEGTORAD) + dy * sin(angle1 * DEGTORAD);   // and along\npang = theta / twopi + 0.5;                        // the map's vertical axis: the angle\n\nacc_a = 0; acc_b = 0; acc_c = 0; acc_d = 0;\ng_lo = 0; g_hi = 0;                                // the input just inside / outside, for the gap\n// taps 0..15: the feather average over r +/- feather; taps 16, 17: the gap pair\nif (in_ring > 0.5) {                               // gated: Rect and Angle skip the taps\n    for (j = 0; j < 18; j += 1) {\n        ofs = switch(j < 16, ((j + 0.5) / 8 - 1) * fuv, switch(j < 17, 0 - guv, guv));\n        rr = max(ring_rad + ofs, 0);\n        ss = sa + ofs;\n        pu = switch(stripes, ss - spin / nb, rr / rad);\n        pw = switch(stripes, ta + 0.5, pang);\n        pv = sample(in5, vec(pu - floor(pu), pw - floor(pw)), boundmode=\"wrap\").x;\n        k_prof = clamp(floor(pv * nin), 0, nin - 1);\n        k_even = mod(min(floor(rr * nb / rad), nb), 4);\n        k_arm = floor(rr * nb / rad + wind * turn);\n        k_arm = k_arm - nin * floor(k_arm / nin);\n        k_str = floor(ss * nb - spin);\n        k_str = k_str - nin * floor(k_str / nin);\n        k_even = switch(stripes, k_str, k_even);\n        kin = switch(spiral, k_arm, switch(src_p > 0.5, k_prof, k_even));\n        tap = switch(j < 16, 1, 0);\n        acc_a = acc_a + switch(kin < 0.5, tap, 0);\n        acc_b = acc_b + switch(kin > 0.5 && kin < 1.5, tap, 0);\n        acc_c = acc_c + switch(kin > 1.5 && kin < 2.5, tap, 0);\n        acc_d = acc_d + switch(kin > 2.5, tap, 0);\n        g_lo = switch(j > 15.5 && j < 16.5, kin, g_lo);\n        g_hi = switch(j > 16.5, kin, g_hi);\n    }\n}\nif (in_ring > 0.5) {\n    wa = acc_a / 16; wb = acc_b / 16; wc = acc_c / 16; wd = acc_d / 16;\n}\n\n// ---- the four sources: black where unconnected ----\nsrcv = vec(src_a, src_b, src_c, src_d);\nca = sample(in1, norm) * src_a;\ncb = sample(in2, norm) * src_b;\ncc = sample(in3, norm) * src_c;\ncd = sample(in4, norm) * src_d;\n\n// ---- Fit (Rect only): remap each input's UV into its region rectangle ----\n// region rectangle per (side1, side2); the pixel samples its own region's input at the remapped UV\nfa = fit_mode > 0.5 && split_mode < 0.5;\nuse_x = split_axes < 0.5 || split_axes > 1.5;    // an unsplit dimension maps the whole frame\nuse_y = split_axes > 0.5;\nux0 = switch(use_x && s_rect1 >= 0, split_x, 0);\nux1 = switch(use_x && s_rect1 < 0, split_x, 1);\nvy0 = switch(use_y && s_rect2 >= 0, split_y, 0);\nvy1 = switch(use_y && s_rect2 < 0, split_y, 1);\nfu = (norm.x - ux0) / max(ux1 - ux0, 1e-6);\nfv = (norm.y - vy0) / max(vy1 - vy0, 1e-6);\nfu = switch(fa, fu, norm.x);\nfv = switch(fa, fv, norm.y);\nca = switch(fa, sample(in1, vec(fu, fv), boundmode=\"clamp\"), ca);\ncb = switch(fa, sample(in2, vec(fu, fv), boundmode=\"clamp\"), cb);\ncc = switch(fa, sample(in3, vec(fu, fv), boundmode=\"clamp\"), cc);\ncd = switch(fa, sample(in4, vec(fu, fv), boundmode=\"clamp\"), cd);\n\n// ---- composite and gap ----\ncomp = ca * wa + cb * wb + cc * wc + cd * wd;\ngapc = vec(gap_r, gap_g, gap_b, 1);   // divider alpha is 1 (the sources' alpha region)\non1 = abs(s1) < guv && s1 > -999;       // an off line (off = -1000) never draws\non2 = abs(s2) < guv && s2 > -999;\nline_on = max(switch(on1, 1, 0), switch(on2, 1, 0));\nring_on = switch(abs(g_hi - g_lo) > 0.5, 1, 0);   // Ring: the input changes across the gap width\ngon = switch(gap_px > 0, switch(in_ring > 0.5, ring_on, line_on), 0);\ncomp = comp * (1 - gon) + gapc * gon;\n\n// ---- outlets: composite, packed region mask (A, B, C, D) ----\nout1 = comp;\nout2 = vec(wa, wb, wc, wd);\n\n// ---- bypass: input A and a neutral mask ----\nout1 = switch(bypass_gate > 0.5, sample(in1, norm), out1);\nout2 = switch(bypass_gate > 0.5, vec(1, 0, 0, 0), out2);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -402,7 +404,7 @@
 						""
 					],
 					"patching_rect": [
-						1390.0,
+						1495.5,
 						100.0,
 						56.0,
 						22.0
@@ -434,7 +436,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1170.0,
+						1275.5,
 						260.0,
 						190.0,
 						270.0
@@ -458,7 +460,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1390.0,
+						1495.5,
 						200.0,
 						80.0,
 						21.0
@@ -490,7 +492,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1390.0,
+						1495.5,
 						232.0,
 						5.0,
 						5.0
@@ -522,7 +524,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1390.0,
+						1495.5,
 						244.0,
 						5.0,
 						5.0
@@ -547,7 +549,7 @@
 						""
 					],
 					"patching_rect": [
-						1170.0,
+						1275.5,
 						20.0,
 						60.0,
 						22.0
@@ -565,7 +567,7 @@
 						""
 					],
 					"patching_rect": [
-						1170.0,
+						1275.5,
 						50.0,
 						180.0,
 						22.0
@@ -586,7 +588,7 @@
 						""
 					],
 					"patching_rect": [
-						1170.0,
+						1275.5,
 						110.0,
 						80.0,
 						22.0
@@ -605,7 +607,7 @@
 						""
 					],
 					"patching_rect": [
-						1170.0,
+						1275.5,
 						140.0,
 						60.0,
 						22.0
@@ -623,7 +625,7 @@
 						""
 					],
 					"patching_rect": [
-						1170.0,
+						1275.5,
 						170.0,
 						80.0,
 						22.0
@@ -641,7 +643,7 @@
 						""
 					],
 					"patching_rect": [
-						1170.0,
+						1275.5,
 						200.0,
 						100.0,
 						22.0
@@ -919,7 +921,7 @@
 					"id": "obj-20",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Rect: axis-aligned splits (the Split menu picks X, Y or both). Angle: two lines through the pivot at screen-true angles, a rotated cross or unequal wedges. Ring: concentric rings about the pivot (1 to 24 rings cycling the inputs, radii set by the profile inlet), no line crossing them",
+					"hint": "Rect: axis-aligned splits (the Split menu picks X, Y or both). Angle: two lines through the pivot at screen-true angles, a rotated cross or unequal wedges. Ring: concentric rings about the pivot (1 to 24 rings cycling the inputs, radii set by the profile inlet), no line crossing them. Spiral: the same regions wound into turning arms. Stripes: scrolling parallel bands, or bands read from the profile inlet",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
@@ -947,7 +949,9 @@
 							"parameter_enum": [
 								"Rect",
 								"Angle",
-								"Ring"
+								"Ring",
+								"Spiral",
+								"Stripes"
 							],
 							"parameter_initial": [
 								0.0
@@ -955,7 +959,7 @@
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "split_mode",
-							"parameter_mmax": 2.0,
+							"parameter_mmax": 4.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 0,
 							"parameter_shortname": "split_mode",
@@ -1301,7 +1305,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Angle: the second line's angle in degrees on screen (0 horizontal). Used by Split Y and XY",
+					"hint": "Stripes: their direction. Angle: the second line's angle in degrees on screen (0 horizontal). Used by Split Y and XY",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1503,7 +1507,7 @@
 					"id": "obj-38",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Ring only: the radius one profile width covers (the pattern repeats beyond it); with no profile, the outermost even ring. 0.5 is half the frame height",
+					"hint": "Ring and Spiral: the radius one profile width covers (the pattern repeats beyond it); with no profile, the outermost even ring. 0.5 is half the frame height",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1594,7 +1598,7 @@
 					"id": "obj-41",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "Ring only, with nothing on the profile inlet: that many even rings inside Radius, A at the center, cycling A, B, C, D outward, with one more region beyond. Ignored when a profile is connected",
+					"hint": "Stripes (labelled Bands): stripes per frame height, with no profile. Spiral: how tightly the bands pack. Ring, with nothing on the profile inlet: that many even rings inside Radius, A at the center, cycling A, B, C, D outward, with one more region beyond. Ignored when a profile is connected",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1685,6 +1689,169 @@
 					"id": "obj-44",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
+					"hint": "Spiral only: how far it winds. Each arm carries every connected picture once; negative winds the other way, 0 gives circles",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ss_pix::arms",
+					"parameter_enable": 1,
+					"patching_rect": [
+						614.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						133.0,
+						140.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "arms",
+							"parameter_mmax": 8.0,
+							"parameter_mmin": -8.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "arms",
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
+						}
+					},
+					"varname": "arms"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "attrui",
+					"attr": "arms",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						602.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						611.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						125.0,
+						122.0,
+						50.0,
+						18.0
+					],
+					"text": "Arms",
+					"textjustification": 1,
+					"varname": "lbl_arms"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Spiral: turns per second, positive clockwise. Stripes: stripes per second. 0 holds still",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_ss_pix::speed",
+					"parameter_enable": 1,
+					"patching_rect": [
+						686.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						133.0,
+						176.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.25
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "speed",
+							"parameter_mmax": 2.0,
+							"parameter_mmin": -2.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "speed",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "speed"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-49",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						683.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						125.0,
+						158.0,
+						50.0,
+						18.0
+					],
+					"text": "Speed",
+					"textjustification": 1,
+					"varname": "lbl_speed"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-50",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
 					"hint": "Boundary softness in pixels at 1080p (scaled with the render height). The default 1 px keeps angled cuts from aliasing; 0 is a hard cut",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1695,7 +1862,7 @@
 					"param_connect": "#0_ss_pix::feather_px",
 					"parameter_enable": 1,
 					"patching_rect": [
-						614.0,
+						758.0,
 						250.0,
 						44.0,
 						15.0
@@ -1728,7 +1895,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-51",
 					"maxclass": "attrui",
 					"attr": "feather_px",
 					"numinlets": 1,
@@ -1737,7 +1904,7 @@
 						""
 					],
 					"patching_rect": [
-						602.0,
+						746.0,
 						310.0,
 						68.0,
 						22.0
@@ -1747,14 +1914,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-52",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						611.0,
+						755.0,
 						180.0,
 						50.0,
 						18.0
@@ -1773,7 +1940,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-53",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
 					"hint": "A divider drawn along every active boundary, this many pixels at 1080p, in the gap color below. 0 draws nothing",
@@ -1786,7 +1953,7 @@
 					"param_connect": "#0_ss_pix::gap_px",
 					"parameter_enable": 1,
 					"patching_rect": [
-						686.0,
+						830.0,
 						250.0,
 						44.0,
 						15.0
@@ -1819,7 +1986,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-54",
 					"maxclass": "attrui",
 					"attr": "gap_px",
 					"numinlets": 1,
@@ -1828,7 +1995,7 @@
 						""
 					],
 					"patching_rect": [
-						674.0,
+						818.0,
 						310.0,
 						68.0,
 						22.0
@@ -1838,14 +2005,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-49",
+					"id": "obj-55",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						683.0,
+						827.0,
 						180.0,
 						50.0,
 						18.0
@@ -1864,49 +2031,9 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
-					"maxclass": "attrui",
-					"attr": "gap_r",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						746.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": "",
-					"varname": "gap_r"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-54",
-					"maxclass": "attrui",
-					"attr": "gap_g",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						818.0,
-						310.0,
-						68.0,
-						22.0
-					],
-					"style": "",
-					"varname": "gap_g"
-				}
-			},
-			{
-				"box": {
 					"id": "obj-57",
 					"maxclass": "attrui",
-					"attr": "gap_b",
+					"attr": "gap_r",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1919,12 +2046,52 @@
 						22.0
 					],
 					"style": "",
+					"varname": "gap_r"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-60",
+					"maxclass": "attrui",
+					"attr": "gap_g",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						962.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": "",
+					"varname": "gap_g"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-63",
+					"maxclass": "attrui",
+					"attr": "gap_b",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1034.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": "",
 					"varname": "gap_b"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-65",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
 					"hint": "Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input is remapped to fill its own region, a multi-viewport. In Angle and Ring Fit does nothing (a wedge has no natural rectangle)",
@@ -1938,7 +2105,7 @@
 					"param_connect": "#0_ss_pix::fit_mode",
 					"parameter_enable": 1,
 					"patching_rect": [
-						966.0,
+						1110.0,
 						250.0,
 						60.0,
 						15.0
@@ -1975,7 +2142,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-66",
 					"maxclass": "attrui",
 					"attr": "fit_mode",
 					"numinlets": 1,
@@ -1984,7 +2151,7 @@
 						""
 					],
 					"patching_rect": [
-						962.0,
+						1106.0,
 						310.0,
 						68.0,
 						22.0
@@ -1994,14 +2161,14 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-67",
 					"maxclass": "comment",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						971.0,
+						1115.0,
 						180.0,
 						50.0,
 						18.0
@@ -2020,7 +2187,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-62",
+					"id": "obj-68",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2031,7 +2198,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1390.0,
+						1495.5,
 						130.0,
 						18.0,
 						12.0
@@ -2048,7 +2215,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2056,7 +2223,7 @@
 						""
 					],
 					"patching_rect": [
-						1390.0,
+						1495.5,
 						160.0,
 						131.0,
 						22.0
@@ -2451,10 +2618,12 @@
 				"box": {
 					"id": "obj-vis-sel",
 					"maxclass": "newobj",
-					"text": "sel 0 1 2",
+					"text": "sel 0 1 2 3 4",
 					"numinlets": 1,
-					"numoutlets": 4,
+					"numoutlets": 6,
 					"outlettype": [
+						"bang",
+						"bang",
 						"bang",
 						"bang",
 						"bang",
@@ -2491,7 +2660,7 @@
 				"box": {
 					"id": "obj-vis-0",
 					"maxclass": "message",
-					"text": "script show split_axes, script show lbl_split_axes, script show fit_mode, script show lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script hide ring_r, script hide lbl_ring_r, script hide rings, script hide lbl_rings, script hide glyphs_1, script sendbox feather_px presentation_rect 18 163 34 15, script sendbox lbl_feather_px presentation_rect 10 130 50 18, script sendbox gap_px presentation_rect 78 163 34 15, script sendbox lbl_gap_px presentation_rect 70 130 50 18, script sendbox glyphs_2 presentation_rect 18 148 34 12, script sendbox glyphs_3 presentation_rect 78 148 34 12",
+					"text": "script show split_axes, script show lbl_split_axes, script show fit_mode, script show lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script hide ring_r, script hide lbl_ring_r, script hide rings, script hide lbl_rings, script hide arms, script hide lbl_arms, script hide speed, script hide lbl_speed, script hide glyphs_1, script send lbl_rings set Rings, script sendbox feather_px presentation_rect 18 163 34 15, script sendbox lbl_feather_px presentation_rect 10 130 50 18, script sendbox gap_px presentation_rect 78 163 34 15, script sendbox lbl_gap_px presentation_rect 70 130 50 18, script sendbox glyphs_2 presentation_rect 18 148 34 12, script sendbox glyphs_3 presentation_rect 78 148 34 12",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2509,7 +2678,7 @@
 				"box": {
 					"id": "obj-vis-1",
 					"maxclass": "message",
-					"text": "script show split_axes, script show lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script show angle1, script show lbl_angle1, script show angle2, script show lbl_angle2, script hide ring_r, script hide lbl_ring_r, script hide rings, script hide lbl_rings, script hide glyphs_1, script sendbox feather_px presentation_rect 18 247 34 15, script sendbox lbl_feather_px presentation_rect 10 214 50 18, script sendbox gap_px presentation_rect 78 247 34 15, script sendbox lbl_gap_px presentation_rect 70 214 50 18, script sendbox glyphs_2 presentation_rect 18 232 34 12, script sendbox glyphs_3 presentation_rect 78 232 34 12",
+					"text": "script show split_axes, script show lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script show angle1, script show lbl_angle1, script show angle2, script show lbl_angle2, script hide ring_r, script hide lbl_ring_r, script hide rings, script hide lbl_rings, script hide arms, script hide lbl_arms, script hide speed, script hide lbl_speed, script hide glyphs_1, script send lbl_rings set Rings, script sendbox feather_px presentation_rect 18 247 34 15, script sendbox lbl_feather_px presentation_rect 10 214 50 18, script sendbox gap_px presentation_rect 78 247 34 15, script sendbox lbl_gap_px presentation_rect 70 214 50 18, script sendbox glyphs_2 presentation_rect 18 232 34 12, script sendbox glyphs_3 presentation_rect 78 232 34 12",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2527,7 +2696,7 @@
 				"box": {
 					"id": "obj-vis-2",
 					"maxclass": "message",
-					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script show ring_r, script show lbl_ring_r, script show rings, script show lbl_rings, script show glyphs_1, script sendbox ring_r presentation_rect 10 163 34 15, script sendbox lbl_ring_r presentation_rect 2 130 50 18, script sendbox rings presentation_rect 55 163 34 15, script sendbox lbl_rings presentation_rect 47 130 50 18, script sendbox feather_px presentation_rect 100 163 34 15, script sendbox lbl_feather_px presentation_rect 92 130 50 18, script sendbox gap_px presentation_rect 145 163 34 15, script sendbox lbl_gap_px presentation_rect 137 130 50 18, script sendbox glyphs_1 presentation_rect 10 148 34 12, script sendbox glyphs_2 presentation_rect 100 148 34 12, script sendbox glyphs_3 presentation_rect 145 148 34 12",
+					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script show ring_r, script show lbl_ring_r, script show rings, script show lbl_rings, script hide arms, script hide lbl_arms, script hide speed, script hide lbl_speed, script show glyphs_1, script send lbl_rings set Rings, script sendbox ring_r presentation_rect 10 163 34 15, script sendbox lbl_ring_r presentation_rect 2 130 50 18, script sendbox rings presentation_rect 55 163 34 15, script sendbox lbl_rings presentation_rect 47 130 50 18, script sendbox feather_px presentation_rect 100 163 34 15, script sendbox lbl_feather_px presentation_rect 92 130 50 18, script sendbox gap_px presentation_rect 145 163 34 15, script sendbox lbl_gap_px presentation_rect 137 130 50 18, script sendbox glyphs_1 presentation_rect 10 148 34 12, script sendbox glyphs_2 presentation_rect 100 148 34 12, script sendbox glyphs_3 presentation_rect 145 148 34 12",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2536,6 +2705,42 @@
 					"patching_rect": [
 						330.0,
 						930.0,
+						300.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-vis-3",
+					"maxclass": "message",
+					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script hide angle1, script hide lbl_angle1, script hide angle2, script hide lbl_angle2, script show ring_r, script show lbl_ring_r, script show rings, script show lbl_rings, script show arms, script show lbl_arms, script show speed, script show lbl_speed, script show glyphs_1, script send lbl_rings set Rings, script sendbox arms presentation_rect 10 163 34 15, script sendbox lbl_arms presentation_rect 2 130 50 18, script sendbox speed presentation_rect 55 163 34 15, script sendbox lbl_speed presentation_rect 47 130 50 18, script sendbox rings presentation_rect 100 163 34 15, script sendbox lbl_rings presentation_rect 92 130 50 18, script sendbox ring_r presentation_rect 145 163 34 15, script sendbox lbl_ring_r presentation_rect 137 130 50 18, script sendbox feather_px presentation_rect 10 221 34 15, script sendbox lbl_feather_px presentation_rect 2 188 50 18, script sendbox gap_px presentation_rect 55 221 34 15, script sendbox lbl_gap_px presentation_rect 47 188 50 18, script sendbox glyphs_1 presentation_rect 145 148 34 12, script sendbox glyphs_2 presentation_rect 10 206 34 12, script sendbox glyphs_3 presentation_rect 55 206 34 12",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						330.0,
+						960.0,
+						300.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-vis-4",
+					"maxclass": "message",
+					"text": "script hide split_axes, script hide lbl_split_axes, script hide fit_mode, script hide lbl_fit_mode, script show angle1, script show lbl_angle1, script hide angle2, script hide lbl_angle2, script hide ring_r, script hide lbl_ring_r, script show rings, script show lbl_rings, script hide arms, script hide lbl_arms, script show speed, script show lbl_speed, script hide glyphs_1, script send lbl_rings set Bands, script sendbox rings presentation_rect 10 247 34 15, script sendbox lbl_rings presentation_rect 2 214 50 18, script sendbox speed presentation_rect 55 247 34 15, script sendbox lbl_speed presentation_rect 47 214 50 18, script sendbox feather_px presentation_rect 100 247 34 15, script sendbox lbl_feather_px presentation_rect 92 214 50 18, script sendbox gap_px presentation_rect 145 247 34 15, script sendbox lbl_gap_px presentation_rect 137 214 50 18, script sendbox glyphs_2 presentation_rect 100 232 34 12, script sendbox glyphs_3 presentation_rect 145 232 34 12",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						330.0,
+						990.0,
 						300.0,
 						22.0
 					]
@@ -2573,6 +2778,133 @@
 						330.0,
 						810.0,
 						60.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-clk-1",
+					"maxclass": "newobj",
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						670.0,
+						590.0,
+						150.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-clk-2",
+					"maxclass": "newobj",
+					"text": "1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						670.0,
+						620.0,
+						150.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-clk-3",
+					"maxclass": "newobj",
+					"text": "/ 1048576.",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						760.0,
+						620.0,
+						150.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-clk-4",
+					"maxclass": "newobj",
+					"text": "vs_newTime",
+					"numinlets": 3,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						670.0,
+						660.0,
+						150.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-clk-5",
+					"maxclass": "newobj",
+					"text": "zl slice 1",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						670.0,
+						690.0,
+						150.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-clk-6",
+					"maxclass": "newobj",
+					"text": "expr $f1 * 1048576.",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						670.0,
+						720.0,
+						150.0,
+						22.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-clk-7",
+					"maxclass": "newobj",
+					"text": "prepend param spin",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						670.0,
+						750.0,
+						150.0,
 						22.0
 					]
 				}
@@ -3016,11 +3348,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-62",
+						"obj-68",
 						0
 					],
 					"destination": [
-						"obj-63",
+						"obj-69",
 						0
 					]
 				}
@@ -3028,7 +3360,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-63",
+						"obj-69",
 						0
 					],
 					"destination": [
@@ -3436,32 +3768,20 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
-						0
-					],
-					"destination": [
-						"obj-48",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						0
-					],
-					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-4",
 						10
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
 					],
 					"destination": [
 						"obj-51",
@@ -3486,6 +3806,18 @@
 					"source": [
 						"obj-4",
 						11
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
 					],
 					"destination": [
 						"obj-54",
@@ -3536,7 +3868,7 @@
 						13
 					],
 					"destination": [
-						"obj-59",
+						"obj-60",
 						0
 					]
 				}
@@ -3544,11 +3876,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-59",
+						"obj-60",
 						0
 					],
 					"destination": [
-						"obj-60",
+						"obj-5",
 						0
 					]
 				}
@@ -3556,7 +3888,55 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-60",
+						"obj-4",
+						14
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						15
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
 						0
 					],
 					"destination": [
@@ -3976,6 +4356,30 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-vis-sel",
+						3
+					],
+					"destination": [
+						"obj-vis-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-vis-sel",
+						4
+					],
+					"destination": [
+						"obj-vis-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-vis-0",
 						0
 					],
@@ -4005,6 +4409,138 @@
 					],
 					"destination": [
 						"obj-vis-this",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-vis-3",
+						0
+					],
+					"destination": [
+						"obj-vis-this",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-vis-4",
+						0
+					],
+					"destination": [
+						"obj-vis-this",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-1",
+						0
+					],
+					"destination": [
+						"obj-clk-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-2",
+						0
+					],
+					"destination": [
+						"obj-clk-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-2",
+						0
+					],
+					"destination": [
+						"obj-clk-4",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-clk-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-3",
+						0
+					],
+					"destination": [
+						"obj-clk-4",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-4",
+						0
+					],
+					"destination": [
+						"obj-clk-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-5",
+						1
+					],
+					"destination": [
+						"obj-clk-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-6",
+						0
+					],
+					"destination": [
+						"obj-clk-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-clk-7",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
@@ -4052,16 +4588,26 @@
 				0
 			],
 			"obj-44": [
-				"feather_px",
-				"feather_px",
+				"arms",
+				"arms",
 				0
 			],
 			"obj-47": [
+				"speed",
+				"speed",
+				0
+			],
+			"obj-50": [
+				"feather_px",
+				"feather_px",
+				0
+			],
+			"obj-53": [
 				"gap_px",
 				"gap_px",
 				0
 			],
-			"obj-59": [
+			"obj-65": [
 				"fit_mode",
 				"fit_mode",
 				0

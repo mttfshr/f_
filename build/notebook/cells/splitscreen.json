@@ -1,0 +1,110 @@
+{
+  "id": "splitscreen",
+  "title": "f_splitscreen: up to four pictures on one screen (NumPy mirror)",
+  "module": "f_splitscreen",
+  "class": "P",
+  "adapter": "splitscreen.py",
+  "size": 192,
+  "params": {
+    "mode": {
+      "label": "mode",
+      "type": "choice",
+      "options": [
+        "Rect",
+        "Angle",
+        "Ring"
+      ],
+      "default": "Ring"
+    },
+    "split": {
+      "label": "split",
+      "type": "choice",
+      "options": [
+        "X",
+        "Y",
+        "XY",
+        "XY fit"
+      ],
+      "default": "XY"
+    },
+    "x": {
+      "label": "x",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "y": {
+      "label": "y",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    "angle": {
+      "label": "angle",
+      "default": 0,
+      "min": 0,
+      "max": 360,
+      "step": 1
+    },
+    "rings": {
+      "label": "rings",
+      "default": 5,
+      "min": 1,
+      "max": 24,
+      "step": 1
+    },
+    "profile": {
+      "label": "profile",
+      "type": "choice",
+      "options": [
+        "even rings",
+        "stripes",
+        "spiral",
+        "noise"
+      ],
+      "default": "spiral"
+    },
+    "gap": {
+      "label": "gap",
+      "default": 8,
+      "min": 0,
+      "max": 60,
+      "step": 1
+    }
+  },
+  "fixed": {
+    "radius": 0.5,
+    "feather": 4.0
+  },
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "rings",
+      "moving",
+      "gradient"
+    ],
+    "default": "bars",
+    "second": {
+      "kind": "image",
+      "default": "rings"
+    }
+  },
+  "reference": "f_splitscreen",
+  "note": "f_splitscreen",
+  "blurb": "Divides the frame into up to four regions, one picture each: straight splits, two turning lines, or rings and spirals about a pivot.",
+  "controls": [
+    "`mode` is Rect (straight splits), Angle (two lines through the pivot) or Ring.",
+    "`split` picks the lines in Rect and Angle: one (two pictures) or both (four). `XY fit` shrinks each picture into its own region (Rect only).",
+    "`x` and `y` move the pivot.",
+    "`angle` turns both lines in Angle mode. In the module each line has its own dial.",
+    "`rings` is the number of even rings (Ring with `even rings`).",
+    "`profile` is what drives the rings: the module reads a picture on its fifth inlet as a polar map, across for radius and down for angle. Stripes give circles that travel, the spiral turns, noise gives ragged boundaries.",
+    "`gap` draws a divider along the boundaries, in pixels at 1080p.",
+    "Picture A is this menu, picture B the second one; C and D are a fixed gradient and noise.",
+    "Feather and Radius are fixed here."
+  ],
+  "status": "checked"
+}

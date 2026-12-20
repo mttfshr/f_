@@ -287,6 +287,19 @@ _Live 2026-12-19, Matt: "live looks all pass". Closes the looks T086 to T090 wer
       no `P-cost-over` row unless Matt says so; T081's cost note and this row are Matt's
       call when he looks live (accept as is, or gate the loop harder — e.g. skip the loop
       for Rect/Angle at build time — or reduce the 48 ceiling).
+- [ ] T091 Spiral mode (Matt, 2026-12-19: "could we have a turning spiral mode?", "Build it"): fourth
+  Mode with Arms and Speed, turned by a `vs_newTime` clock; reuses Ring's taps.
+  _Claude, offline: mirror tests 33/33, build tests green. GPU bench (`test_spiral` added) not run,
+  cost not measured, not seen in Max (turn direction, speed, panel). To tick: bench and Matt's look._
+- [ ] T092 Stripes mode, with the profile inlet (Matt, 2026-12-19: "could it be controlled by a wfg
+  like rings?", "Build it"). _Claude, offline: mirror tests and build tests; GPU bench (`test_stripes`
+  added) not run, cost not measured, not seen in Max. To tick: bench and Matt's look._
+_Bench 2026-12-19 (Matt's go), Spiral and Stripes: 15/15 (`tests/logs/20261219-234048-bench.log`),
+contract bench 2/2 (`tests/logs/20261219-234020-bench.log`). Cost at 1080p: Rect default 1.12 ms, Ring
+1.30, feather+gap+Fit 2.82. These match the morning's figures, so the higher evening readings were the
+machine (inferred). Default is under the 2 ms line; worst is under 5. Spiral and Stripes not timed
+themselves (they share Ring's taps). T091 and T092 still need Matt's look._
+
 - [ ] T010 Text review (fresh context), preflight Part 1, reconcile gates and plan; promote
   to `.specify/stable/` on Matt's go. Notebook cell if the mirror ports cleanly (decided at
   close-out; a later decision, not this build's).

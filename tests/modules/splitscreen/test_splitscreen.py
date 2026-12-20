@@ -452,5 +452,58 @@ def test_mutation_side_sign():
     note("good vs mutated A weight", f"{float(mask[2, 2, 0]):.0f} / {badA:.0f}")
 
 
+def spiral(n, **kw):
+    return split([pic(n, s) for s in range(4)], (n, n), mode=3, feather=0, **kw)[1]
+
+
+def test_spiral_closes_without_a_seam():
+    """Across the -x axis, where the angle wraps, the input only changes where a boundary crosses: a few texels."""
+    n = 128
+    for flags, arms in ((dict(src_b=1), 1), (dict(src_b=1, src_c=1), 2), (ALL, -3)):
+        k = spiral(n, arms=arms, rings=2, **flags).argmax(-1)
+        jump = float(np.mean(k[n // 2 - 1, : n // 2] != k[n // 2, : n // 2]))
+        check(f"arms {arms}: no seam on the left axis", 1 if jump < 0.3 else 0, 1)
+
+
+def test_spiral_turns_clockwise():
+    """A quarter turn of spin is the picture turned a quarter clockwise; a whole turn is no change."""
+    n = 64
+    a = spiral(n, arms=2, **ALL)
+    b = spiral(n, arms=2, spin=0.25, **ALL)
+    check("spin 0.25 = rot90 clockwise", float(np.mean(np.rot90(a, -1).argmax(-1) != b.argmax(-1)) > 0.02), 0.0)
+    check("spin 1 = spin 0", float(np.mean(spiral(n, arms=2, spin=1.0, **ALL).argmax(-1) != a.argmax(-1))), 0.0)
+
+
+def test_spiral_with_no_arms_is_circles():
+    n = 64
+    k = spiral(n, arms=0, rings=3, ring_r=0.4, **ALL).argmax(-1)
+    check("arms 0: circles (same after a quarter turn)", float(np.mean(np.rot90(k) != k)), 0.0)
+
+
+def stripes(n, profile=None, **kw):
+    kw = dict(dict(angle1=0.0, src_b=1, feather=0), **kw)
+    return split([pic(n, s) for s in range(4)] + [profile], (n, n), mode=4, **kw)[1].argmax(-1)
+
+
+def test_stripes_count_direction_and_scroll():
+    n = 80
+    k = stripes(n, rings=5)
+    check("angle 0: horizontal stripes", float(np.mean(k != k[:, :1])), 0.0)
+    # 5 per frame height about a centred pivot: half a stripe at each edge, so 5 boundaries
+    check("5 per frame height: 5 boundaries", float((np.diff(k[:, 0]) != 0).sum()), 5.0)
+    check("angle 90: vertical stripes", float(np.mean(stripes(n, rings=5, angle1=90.0) != stripes(n, rings=5, angle1=90.0)[:1])), 0.0)
+    check("spin 1 moves one stripe down", float(np.mean(stripes(n, rings=5, spin=1.0)[16:] != k[:-16])), 0.0)
+    check("spin n = spin 0", float(np.mean(stripes(n, rings=5, spin=2.0) != k)), 0.0)
+
+
+def test_stripes_read_the_profile():
+    n = 64
+    across = np.zeros((16, 64, 3), F); across[:, 32:] = 1        # varies along u: bands parallel to the angle
+    along = np.zeros((64, 16, 3), F); along[32:] = 1             # varies along v: bands across it
+    a, b = stripes(n, across), stripes(n, along)
+    check("u is across the stripes", float(np.mean(a != a[:, :1])), 0.0)
+    check("v is along the stripes", float(np.mean(b != b[:1])), 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

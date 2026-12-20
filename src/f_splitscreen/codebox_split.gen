@@ -27,7 +27,10 @@
 //     +/- feather along the radius; a gap is drawn where the input differs at r - gap and r + gap.
 //   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
 //     a neutral mask (A = 1) on out2.
-//   - mode 0 Rect, 1 Angle, 2 Ring; split_axes 0 X, 1 Y, 2 XY (Rect and Angle); fit 0 Reveal, 1 Fit.
+//   - SPIRAL (mode 3, T091): input = floor(r*rings/ring_r + arms*n*(theta/2pi - frac(spin))) mod n.
+//   - STRIPES (mode 4, T092): across = distance from the angle1 line through the pivot; bands per frame
+//     height = rings, scrolled by spin; a profile is read across/along (one width = one frame height).
+//   - mode 0 Rect, 1 Angle, 2 Ring, 3 Spiral, 4 Stripes; split_axes 0 X, 1 Y, 2 XY (Rect and Angle); fit 0 Reveal, 1 Fit.
 // Params are named so none equals a jit.gl.pix attribute (split_mode, split_axes, fit_mode, gap_px).
 
 // a smoothstep that works with a param-driven edge (step() with two literals folds wrong)
@@ -44,6 +47,8 @@ Param split_y(0.5);
 Param angle1(0);
 Param angle2(270);
 Param ring_r(0.5);
+Param arms(1);   // Spiral: arms; negative winds the other way
+Param spin(0);   // Spiral: turns made so far, fed by the patcher's clock
 Param rings(1);   // Ring only: the ring count 1..24 (Matt 2026-12-19)
 Param feather_px(1);
 Param gap_px(0);
@@ -106,6 +111,12 @@ nb = clamp(floor(rings + 0.5), 1, 24);             // the even-ring count (no pr
 rad = max(ring_r, 1e-4);                           // one profile width spans this radius
 nin = switch(src_d > 0.5, 4, switch(src_c > 0.5, 3, 2));
 theta = atan2(dy + 1e-7, dx);                      // biased: (0,0) never reaches atan2
+spiral = split_mode > 2.5 && split_mode < 3.5;
+stripes = split_mode > 3.5;
+wind = floor(arms + 0.5) * nin;                    // a whole number of input steps per turn: no seam
+turn = theta / twopi - (spin - floor(spin));
+sa = dy * cos(angle1 * DEGTORAD) - dx * sin(angle1 * DEGTORAD);   // Stripes: across
+ta = dx * cos(angle1 * DEGTORAD) + dy * sin(angle1 * DEGTORAD);   // and along
 pang = theta / twopi + 0.5;                        // the map's vertical axis: the angle
 
 acc_a = 0; acc_b = 0; acc_c = 0; acc_d = 0;
@@ -115,10 +126,18 @@ if (in_ring > 0.5) {                               // gated: Rect and Angle skip
     for (j = 0; j < 18; j += 1) {
         ofs = switch(j < 16, ((j + 0.5) / 8 - 1) * fuv, switch(j < 17, 0 - guv, guv));
         rr = max(ring_rad + ofs, 0);
-        pv = sample(in5, vec(fract(rr / rad), pang), boundmode="wrap").x;
+        ss = sa + ofs;
+        pu = switch(stripes, ss - spin / nb, rr / rad);
+        pw = switch(stripes, ta + 0.5, pang);
+        pv = sample(in5, vec(pu - floor(pu), pw - floor(pw)), boundmode="wrap").x;
         k_prof = clamp(floor(pv * nin), 0, nin - 1);
         k_even = mod(min(floor(rr * nb / rad), nb), 4);
-        kin = switch(src_p > 0.5, k_prof, k_even);
+        k_arm = floor(rr * nb / rad + wind * turn);
+        k_arm = k_arm - nin * floor(k_arm / nin);
+        k_str = floor(ss * nb - spin);
+        k_str = k_str - nin * floor(k_str / nin);
+        k_even = switch(stripes, k_str, k_even);
+        kin = switch(spiral, k_arm, switch(src_p > 0.5, k_prof, k_even));
         tap = switch(j < 16, 1, 0);
         acc_a = acc_a + switch(kin < 0.5, tap, 0);
         acc_b = acc_b + switch(kin > 0.5 && kin < 1.5, tap, 0);

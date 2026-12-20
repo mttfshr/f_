@@ -8807,7 +8807,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Splits the frame into up to four regions, one texture each; rect, angled or ring; mask outlet",
+									"text": "Splits the frame into up to four regions, one texture each; rect, angled, ring, spiral or stripes; mask out",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

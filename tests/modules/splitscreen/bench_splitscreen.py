@@ -165,9 +165,10 @@ EDGE_FRAC = 0.01    # profile rings, measured 2026-12-19: 40 of 16384 (square) a
 
 
 def edge_case(label, shape, mkw):
-    """A profile-ring case: count the pixels that differ, not the largest difference."""
-    inputs = pics(shape[0], shape[1]) + [mkw["_profile"]]
-    params = dict(PINNED, src_p=1)
+    """A case with thresholded boundaries (profile, spiral, stripes): count the pixels that differ."""
+    profile = mkw.get("_profile")
+    inputs = pics(shape[0], shape[1]) + ([profile] if profile is not None else [])
+    params = dict(PINNED, src_p=int(profile is not None))
     params.update({MK2CB.get(k, k): v for k, v in mkw.items() if not k.startswith("_")})
     got = gpu(inputs, params, (shape[1], shape[0]))
     kw = {k: v for k, v in mkw.items() if not k.startswith("_")}
@@ -211,6 +212,17 @@ def test_ring_profile():
          dict(mode=2, ring_r=0.3, feather=6, _profile=stairs_profile()))
     edge_case("ring profile gap 12 px", (N, N),
          dict(mode=2, ring_r=0.3, gap=12, _profile=stairs_profile()))
+
+
+def test_spiral():
+    """Spiral: arms both ways, mid-turn, with a gap. Boundary ties are allowed for, as with the profile cases."""
+    edge_case("spiral arms 1", (N, N), dict(mode=3, arms=1, rings=2, ring_r=0.35, spin=0.1))
+    edge_case("spiral arms -3, gap", (N, N), dict(mode=3, arms=-3, rings=2, ring_r=0.35, spin=-0.37, gap=12))
+
+
+def test_stripes():
+    edge_case("stripes even", (N, N), dict(mode=4, rings=5, angle1=30, spin=0.4, gap=12))
+    edge_case("stripes profile", (N, N), dict(mode=4, angle1=30, spin=0.4, _profile=diagonal_profile()))
 
 
 def test_fit_one_line():

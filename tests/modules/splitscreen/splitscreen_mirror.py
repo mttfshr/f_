@@ -25,6 +25,13 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
              cycling outward, one more beyond. Feather = 16 taps over +/-
              feather along the radius; a gap is drawn where the input differs
              at r - gap and r + gap.
+             SPIRAL (mode 3, T091): input = floor(r * rings / ring_r + arms * n *
+             (theta/2pi - frac(spin))) mod n. `arms * n` is a whole number, so the
+             circle closes with no seam; the profile is ignored.
+             STRIPES (mode 4, T092): s = distance from the line through the
+             pivot at angle1, t along it. No profile: input = floor(s * rings -
+             spin) mod n. Profile: u = fract(s - spin/rings) (one width per frame
+             height), v = fract(t + 0.5).
   - feather and gap are stated in px at 1080p and are px/1080 of the frame height,
     so the default 1 px feather is one pixel at any render size (FR-008).
   - Weights renormalize: the four region weights sum to 1 everywhere, including where
@@ -40,7 +47,9 @@ F = np.float32
 
 # ---- defaults (T002 records the choices) ----
 DEFAULT = dict(
-    mode=0,                      # 0 Rect, 1 Angle, 2 Ring
+    mode=0,                      # 0 Rect, 1 Angle, 2 Ring, 3 Spiral, 4 Stripes
+    arms=1,                      # Spiral: each arm carries every picture once; negative winds the other way
+    spin=0.0,                    # Spiral: turns made so far; positive turns clockwise on screen
     axes=2,                      # 0 X, 1 Y, 2 XY (Rect and Angle)
     split_x=0.5, split_y=0.5,
     angle1=0.0, angle2=270.0,    # degrees, screen line directions
@@ -120,14 +129,27 @@ def ring_weights(shape, feather_uv, profile, gap_uv=0.0, **d):
     theta = np.arctan2(dy + F(1e-7), dx).astype(F)
     vpos = theta.astype(np.float64) / (2 * np.pi) + 0.5
 
+    spiral = int(d.get("mode", 2)) == 3
+    stripes = int(d.get("mode", 2)) == 4
+    if stripes:                                      # distance across the stripes (r) and along them
+        a = np.deg2rad(d["angle1"]).astype(F)
+        r = (dy * np.cos(a) - dx * np.sin(a)).astype(F)
+        along = (dx * np.cos(a) + dy * np.sin(a)).astype(F)
+    turn = theta.astype(np.float64) / (2 * np.pi) - (d.get("spin", 0.0) % 1.0)
+
     def level(ofs):
-        rr = np.maximum(r + F(ofs), 0).astype(F)
+        rr = (r + F(ofs)).astype(F) if stripes else np.maximum(r + F(ofs), 0).astype(F)
+        if spiral:
+            return (np.floor(rr * F(nb) / rad + int(d["arms"]) * nin * turn) % nin).astype(np.int64)
+        if profile is None and stripes:
+            return (np.floor(rr * F(nb) - F(d.get("spin", 0.0))) % nin).astype(np.int64)
         if profile is None:
             return (np.minimum(np.floor(rr * F(nb) / rad), nb) % 4).astype(np.int64)
         tex = profile[..., 0]
         th, tw = tex.shape
-        xf = np.mod(rr / rad, 1.0) * tw - 0.5
-        yf = vpos * th - 0.5
+        pu = np.mod(rr - F(d.get("spin", 0.0)) / F(nb), 1.0) if stripes else np.mod(rr / rad, 1.0)
+        xf = pu * tw - 0.5
+        yf = (np.mod(along + 0.5, 1.0) if stripes else vpos) * th - 0.5
         x0, y0 = np.floor(xf), np.floor(yf)
         fx, fy = xf - x0, yf - y0
         i0 = x0.astype(np.int64) % tw
@@ -208,8 +230,8 @@ def split(imgs, shape=None, **d):
     feather_uv = F(d["feather"]) / F(REF_H)
     profile = imgs[4] if len(imgs) > 4 and imgs[4] is not None else None
     gap_uv = F(d["gap"]) / F(REF_H)
-    if mode == 2:                                # Ring: the profile along the radius
-        (wA, wB, wC, wD), edge = ring_weights(shape, feather_uv, profile, gap_uv, **d)
+    if mode >= 2:                                # Ring and Spiral: the profile along the radius
+        (wA, wB, wC, wD), edge = ring_weights(shape, feather_uv, None if mode == 3 else profile, gap_uv, **d)
     else:
         s1, s2 = sides(shape, **d)
         wA, wB, wC, wD = weights(s1, s2, feather_uv)
@@ -244,7 +266,7 @@ def split(imgs, shape=None, **d):
 
     if gap_uv > 0:
         on = np.zeros((h, w), np.float64)
-        if mode == 2:
+        if mode >= 2:
             on = edge.astype(np.float64)
         else:
             for s in (s1, s2):

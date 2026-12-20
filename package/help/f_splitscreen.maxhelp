@@ -97,9 +97,9 @@
 						15.0,
 						145.0,
 						270.0,
-						250.0
+						280.0
 					],
-					"text": "External Control Messages\n\nsplit_mode [0 \u2013 2]  Rect, Angle, Ring\nsplit_axes [0 \u2013 2]  X, Y, XY\nfit_mode [0 / 1]\nsplit_x [0.0 \u2013 1.0]\nsplit_y [0.0 \u2013 1.0]\nangle1 [0 \u2013 360]\nangle2 [0 \u2013 360]\nring_r [0.0 \u2013 1.0]\nrings [1 \u2013 24]\nfeather_px [0 \u2013 100]\ngap_px [0 \u2013 100]\ngap_r gap_g gap_b [0.0 \u2013 1.0]",
+					"text": "External Control Messages\n\nsplit_mode [0 \u2013 4]  Rect, Angle, Ring, Spiral, Stripes\nsplit_axes [0 \u2013 2]  X, Y, XY\nfit_mode [0 / 1]\nsplit_x [0.0 \u2013 1.0]\nsplit_y [0.0 \u2013 1.0]\nangle1 [0 \u2013 360]\nangle2 [0 \u2013 360]\nring_r [0.0 \u2013 1.0]\nrings [1 \u2013 24]\narms [-8 \u2013 8]\nspeed [-2.0 \u2013 2.0]\nfeather_px [0 \u2013 100]\ngap_px [0 \u2013 100]\ngap_r gap_g gap_b [0.0 \u2013 1.0]",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
@@ -123,11 +123,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						15.0,
-						405.0,
+						430.0,
 						270.0,
 						350.0
 					],
-					"text": "Inlets and outlets\n\nInlets 0 to 3: pictures A, B, C, D. An unconnected one is black.\n\nInlet 4: ring profile (Ring mode). Across the picture is radius, down is angle, brightness picks the input: vertical stripes give circles, diagonal ones spirals, and scrolling moves them.\n\nOutlet 0: the composite.\nOutlet 1: region mask (R = A, G = B, B = C, A = D), for treating regions differently.\n\nDrag the pad to move the pivot; double-click to recenter. LFO X, Y or an angle for moving wipes. Fit (Rect) shrinks each picture into its own region. The panel shows only the current mode's controls.",
+					"text": "Inlets and outlets\n\nInlets 0 to 3: pictures A, B, C, D. An unconnected one is black.\n\nInlet 4: profile (Ring and Stripes). Across the picture is radius, down is angle, brightness picks the input: vertical stripes give circles, diagonal ones spirals, and scrolling moves them.\n\nOutlet 0: the composite.\nOutlet 1: region mask (R = A, G = B, B = C, A = D), for treating regions differently.\n\nDrag the pad to move the pivot; double-click to recenter. LFO X, Y or an angle for moving wipes. Mode Spiral turns by itself: Arms winds it, Speed turns it.\nMode Stripes scrolls bands at Angle 1; with a profile, its width runs across the stripes.\nFit (Rect) shrinks each picture into its own region. The panel shows only the current mode's controls.",
 					"saved_attribute_attributes": {
 						"textcolor": {
 							"expression": "themecolor.live_control_fg"
