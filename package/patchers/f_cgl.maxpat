@@ -2523,8 +2523,8 @@
 							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "twist",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "twist"

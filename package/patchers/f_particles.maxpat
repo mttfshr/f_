@@ -1733,8 +1733,8 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "size",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "size"

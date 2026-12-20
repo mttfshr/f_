@@ -615,6 +615,9 @@ def numbox_box(n, p, object_name):
     row = n // 5
     x = 4.0 + col * 37.0
     y = 38.0 + row * 62.0
+    ptype, unit = 0, 1                                          # Float
+    if p["type"] == "int":                                      # whole-number display; Max's Int type holds only
+        ptype, unit = int(p["max"] - p["min"] <= 255), 0        # 256 values, so a wider range stays type Float
     return box(param_obj_id(n),
         maxclass="live.numbox",
         fontname=FONT,
@@ -635,8 +638,8 @@ def numbox_box(n, p, object_name):
                 "parameter_mmin": float(p["min"]),
                 "parameter_modmode": _modmode(p),
                 "parameter_shortname": p["name"],
-                "parameter_type": 0,
-                "parameter_unitstyle": 1
+                "parameter_type": ptype,
+                "parameter_unitstyle": unit
             }
         },
         varname=p["name"])
@@ -2872,8 +2875,6 @@ def build_audio(defn, debug=None, side_files=None):
             b = dial_box(n, p, core_name)
         elif p["type"] == "int":
             b = numbox_box(n, p, core_name)
-            vo = b["box"]["saved_attribute_attributes"]["valueof"]
-            vo["parameter_type"], vo["parameter_unitstyle"] = 1, 0     # an Int numbox: band 4.5 is not a band
         else:
             b = menu_box(n, p, core_name)
         bx = b["box"]

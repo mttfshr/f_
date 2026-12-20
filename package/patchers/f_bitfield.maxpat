@@ -951,8 +951,8 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "bit_mask",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "bit_mask"
@@ -1043,7 +1043,7 @@
 							"parameter_modmode": 3,
 							"parameter_shortname": "mod_n",
 							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "mod_n"
@@ -1133,8 +1133,8 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "thresh_at",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "thresh_at"
@@ -1224,8 +1224,8 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "bit_show",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "bit_show"
@@ -1316,7 +1316,7 @@
 							"parameter_modmode": 3,
 							"parameter_shortname": "offset_amt",
 							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "offset_amt"

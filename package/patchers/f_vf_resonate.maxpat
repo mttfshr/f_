@@ -1273,8 +1273,8 @@
 							"parameter_mmin": 4.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "taps",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "taps"
@@ -1364,8 +1364,8 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "direction",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "direction"
@@ -1455,8 +1455,8 @@
 							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "spacing",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "spacing"
@@ -1546,8 +1546,8 @@
 							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "echoes",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "echoes"

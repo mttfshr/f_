@@ -847,8 +847,8 @@
 							"parameter_mmin": 1.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "sub_levels",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "sub_levels"
@@ -938,8 +938,8 @@
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 3,
 							"parameter_shortname": "level_step",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_type": 1,
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "level_step"

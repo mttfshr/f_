@@ -2513,7 +2513,7 @@
 							"parameter_modmode": 3,
 							"parameter_shortname": "table_w",
 							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "table_w"
@@ -2604,7 +2604,7 @@
 							"parameter_modmode": 3,
 							"parameter_shortname": "table_h",
 							"parameter_type": 0,
-							"parameter_unitstyle": 1
+							"parameter_unitstyle": 0
 						}
 					},
 					"varname": "table_h"

@@ -100,6 +100,7 @@ patcher = {
 {"name": str, "type": "float", "min": float, "max": float, "default": float, "hint": str}
 
 # Int param — renders as live.numbox
+# (whole-number display; parameter_type Int when max - min <= 255, else Float: Max's Int holds 256 values)
 {"name": str, "type": "int", "min": int, "max": int, "default": int, "hint": str}
 
 # Optional on a float or int param (dial / numbox): "modmode": int 0-4 -- the control's
