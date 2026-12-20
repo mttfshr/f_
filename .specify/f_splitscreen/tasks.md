@@ -145,6 +145,17 @@ one named test, `-q`.** Records say who observed what and when.
 
 ## Phase 2: close-out
 
+_Bench 2026-12-19 (Matt's go) on the T087/T088 codebox: 13/13
+(`tests/logs/20261219-224816-bench.log`). Cost at 1080p: default 3.43 ms (over the 2 ms line), Ring
+3.77, worst 8.31. Readings for Rect have ranged 1.16 to 3.43 ms today; cause not established. T087
+and T088 still need Matt's look._
+
+_Back-to-back 2026-12-19 (Matt's go), 1080p chain 8, old = `2c4873ee` codebox, new = `798a8e85`,
+alternated three rounds, medians ms: Rect default 5.72 -> 3.29; Ring without in5 5.74 -> 3.76; Rect
+feather+gap+fit 8.59 -> 8.19. The new shader is not a regression; today's higher readings come from
+the machine state (inferred: the old code also reads far above its earlier figures). Absolute cost is
+still over the 2 ms (default) and 5 ms (worst) lines; re-measure on an idle machine before deciding._
+
 - [ ] T090 Show only the controls the Mode uses (Matt, 2026-12-19). Then per-mode positions ("now
   adjust layout"): the pad and X / Y stay put (Matt), Angle's dials sit
   below them, and Rect and Ring move the number boxes up 84 px. Offline tests
