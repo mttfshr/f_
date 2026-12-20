@@ -67,7 +67,7 @@ Public-facing introductions. They repeat facts from the README, `tests/README.md
 | [max-reference/intraframe_multipass_architecture.md](max-reference/intraframe_multipass_architecture.md) | 2026-07-05 | — | Multi-pass work inside one frame, `jit.gl.node @capture`/`@layer`, or a claim that a pix can bind in a node's sub-context (falsified there by an isolated test, per the doc). |
 | [max-reference/jit_gl_pass_architecture.md](max-reference/jit_gl_pass_architecture.md) | created 2026-07-01, tightened 2026-07-05 | 2026-07-01 scratch test (per the doc; who not stated): texture-only subpass chains work | Considering `jit.gl.pass`. Not used for `f_sirds`. |
 | [max-reference/jit_gl_asyncread_architecture.md](max-reference/jit_gl_asyncread_architecture.md) | created 2026-07-01, reviewed 2026-07-05 | — (sourced from Cycling '74 docs, not run) | Any GPU-to-CPU readback (analysis scalars, `f_util_analysis`, envelope inputs). |
-| [max-reference/packaging.md](max-reference/packaging.md) | 2026-10-01 | — (the doc marks its own facts verified or unverified; check those marks) | Package structure, `package-info.json`, `build/release.sh`, install or Package Manager questions, Max-version minimums. |
+| [max-reference/packaging.md](max-reference/packaging.md) | 2026-10-01 | 2026-12-20, Claude offline: only the license files' commit status, against git (the doc marks its own facts verified or unverified; check those marks) | Package structure, `package-info.json`, `build/release.sh`, install or Package Manager questions, Max-version minimums. |
 
 ## Vsynth (Kevin Kripper's library; notes only, CC BY-NC 4.0)
 

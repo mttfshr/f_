@@ -77,6 +77,8 @@ Added 2026-12-12. **When you use a source, or recall a technique from training, 
 
 The table is the source for the launcher patcher `package/extras/f_Launch.maxpat`. Keep each description to 110 characters, and after editing the table run `build/py.sh build/generate_launch.py` to regenerate the launcher (`tests/run.sh tests/build/test_launch.py` fails if it is stale).
 
+The pages Max's documentation window shows (`package/docs/*.maxref.xml`) are also generated, from that table, `docs/f-reference/`, the definitions and the built patchers. After editing any of those, run `build/py.sh build/generate_refpages.py` (`tests/build/test_refpages.py` fails if a page is stale).
+
 ## Build system rules
 
 Modules are built from definition files, not patched by hand. `definition.py` is the source of truth: a change made by hand in Max has to be written back into it. `tests/build/test_drift.py` enforces that; the modules that don't yet reproduce from their definitions are listed in `tests/build/drift_baseline.json`, a list that only shrinks. Hand-tuning the schema doesn't model (a compact dial, a moved jsui, a label color) is written back into the definition's `overrides` block by `build/capture.py`; see `build/spec.md`.
