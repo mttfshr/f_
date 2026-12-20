@@ -5,7 +5,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 ## Active
 
 1. **Notebook mirrors** (`.specify/web_notebook/tasks.md`): every image module has one; all `seen` (T023 to T030). Chains and browser routes are undecided (`ideas/notebook_chains.md`, `P-web-shim`).
-2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T021 onward waits for Matt's go.
+2. **Preflight** (`.specify/preflight/`): Phases 0 and 1 and T020 done; T033, T040 and T041 are open (Matt's).
 3. **Pattern generators** (gates `P-pattern-gen`; history and per-module records in each `tasks.md`): `f_substitution`, `f_rulerow`, `f_ca`, `f_sandpile`, `f_rivalry` built, benched, looked at by Matt and closed 2026-12-16/17, with its Seamless and Frequency modes added and promoted to `.specify/stable/f_rivalry/` 2026-12-18 on Matt's go; `f_pendulum_field` and `f_pendulum_lfo` promoted to `.specify/stable/` 2026-12-15. Next candidates from the 2026-12-17 survey: excitable media (NumPy spike done 2026-12-17, `ideas/f_excitable_spike.md`: build only as the stimulus-driven module, or drop; Matt chose build 2026-12-17; `f_fn` built, benched and looked at by Matt 2026-12-18, closed 2026-12-18 (T001 to T008 done, all livelooks passed): `.specify/stable/f_fn/`), then Developer (may fold into `f_gs`). Not chosen.
 4. **Cross-synthesis specs** (`G-cross-synth`): `f_convolve` built and parked as not stable (`P-convolve`); `f_phasemag` built, looked by Matt (all pass) and parked as not stable (`P-phasemag`); `f_midside` shelved; the rest drafts.
 
@@ -22,7 +22,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 3. **UI polish for the showcase set:** look at any unlooked-at panels among them, helpfile and demo consistency (rules: `ideas/ui_design_concepts.md`).
 4. **Conceptual map:** an outline of axes and open questions from the existing idea notes, for Matt to answer; form (doc or conversation) not yet chosen.
 5. **Demo wiring cleanup** for demos in the showcase set (`packaging/T024`, the 2026-12-11 audit).
-6. **Preflight** (T021 onward), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design skill from the confirmed rules.
+6. **Preflight** (T033, T040, T041), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design skill from the confirmed rules.
 
 ## Owed to Matt
 
@@ -36,7 +36,7 @@ Carried from the earlier plan unless a date says otherwise; not re-verified.
 - **`f_blend` (moved to stable 2026-12-10, on Matt's go):** a look at the patcher panel and helpfile in Max (Part 2b), and another image-editor comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/stable/f_blend/tasks.md` T050, row `G-blend`).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
-- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_sandpile` start mean of 2.3 (spec D6); the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076); the panel glyphs and drawings not yet seen (`HANDOFF.md`); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
+- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_sandpile` start mean of 2.3 (spec D6); the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
 - **Open on stable modules:** `f_vf_resonate` T061 (unexplained radius ramp), `f_lfo` T053 (ms cost, left open on purpose), `f_wave_field` T041 (`f_cymascope` front end, not started).
 - **agent-skills repo** (checked 2026-12-13): nothing unpushed; four zip files in `packages/f-library/skills/` deleted or modified, uncommitted.
 
