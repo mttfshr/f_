@@ -31,8 +31,10 @@
 //     reopens as the sweep moves); each ring carries its own input
 //     (ring k -> input k-1 mod 4); the region beyond the outermost DRAWN
 //     boundary continues the cycle (outermost drawn boundary's input + 1); no
-//     profile -> ring 1 at ring_r, rings 2+ at the pivot; NO angle line in
-//     Ring mode (split_lines is ignored there).
+//     profile -> EVEN rings (Matt 2026-12-19: "nothing on 5 should show 8
+//     equally sized rings"): ring k at ring_r x (rings+1-k)/rings, rings=1
+//     unchanged (the plain disc/ring at ring_r); NO angle line in Ring mode
+//     (split_lines is ignored there).
 //   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
 //     a neutral mask (A = 1) on out2.
 //   - mode 0 Rect, 1 Angle, 2 Ring; axes 0 X, 1 Y, 2 XY (Rect); split_lines 0 One, 1 Two (Angle/Ring);
@@ -55,7 +57,7 @@ Param angle1(0);
 Param angle2(270);
 Param ring_r(0.5);
 Param rings(1);   // Ring only: the ring count 1..24 (Matt 2026-12-19)
-Param thickness_px(0.1);
+Param thickness_px(1.0);
 Param profile_mode(0);
 Param wavy_amp(0.08);
 Param feather_px(1);
@@ -155,21 +157,29 @@ drawn_count = 0;                                   // rings that actually drew (
 // 2026-12-19, tests/jobs 00:37..00:44)
 wav_off = switch(profile_mode > 0.5, wavy_amp * theta / 6.28318530718, 0);
 // The connected guard (the f_caustic probe: an unconnected pix inlet reads the
-// constant (0, 0, 0, 1); sum the R channel at the four corners): an UNCONNECTED
-// profile keeps ring 1 at ring_r (the mirror's no-profile partition: disc/ring);
-// a CONNECTED black profile IS the no-ring state (every ring at the pivot).
+// constant (0, 0, 0, 1); sum the R channel at the four corners): a corner sum
+// of 0 (unconnected, OR a connected all-black frame -- the probe cannot tell
+// the two apart) takes the no-profile arm: EVEN rings from the pivot to
+// ring_r, and Thickness is inert there.
 walk1 = switch(fuv <= 0, 0, 1);                    // 1 = feathered, 0 = hard edges
 rconn_sum = sample(in5, vec(0.25, 0.25)).x + sample(in5, vec(0.75, 0.25)).x
           + sample(in5, vec(0.25, 0.75)).x + sample(in5, vec(0.75, 0.75)).x;
 rconn = switch(rconn_sum > 0, 1, 0);
 pv_out = sample(in5, vec(1.0 / (nb + 1) + wav_off, 0.5), boundmode="clamp").x * thickness_px;
 beyond_rad = ring_r * switch(rconn > 0.5, pv_out, 1 - rconn) * in_ring;
+                                                   // no-profile arm = 1: ring 1
+                                                   // of the even spread sits at
+                                                   // ring_r ((nb - 0)/nb)
 beyond_in = switch(walk1 > 0.5, 1 - sstep(0 - fuv, fuv, ring_rad - beyond_rad), switch(ring_rad - beyond_rad < 0, 1, 0));
 racc_b2 = switch(beyond_rad > 1e-6, 1 - beyond_in, 0.0);
 for (rk = 0; rk < 24; rk += 1) {
     pv = sample(in5, vec((rk + 1) / (nb + 1) + wav_off, 0.5), boundmode="clamp").x * thickness_px;
-    rk_rad = ring_r * switch(rk < 0.5, switch(rconn > 0.5, pv, 1 - rconn), pv) *
+    rk_rad = ring_r * switch(rconn > 0.5, pv, (nb - rk) / nb) *
              switch(rk < nb, 1, 0) * in_ring;
+                                                   // the no-profile arm (Matt
+                                                   // 2026-12-19): even rings --
+                                                   // ring 1 (rk 0) at ring_r,
+                                                   // ring nb at ring_r/nb
     rk_rad = min(rk_rad, rmin - 1e-4);             // the clamp: nested, rings never cross
     // kin_v: inside(rk_rad), EXCEPT an inactive ring (r <= 0): its inside = the
     // previous boundary's inside (rprev_in -- the shell it emits is 0).
@@ -269,7 +279,7 @@ rgap = 0;
 rgap_min = 1.01;
 for (gi = 0; gi < 24; gi += 1) {
     rgap_pv = sample(in5, vec((gi + 1) / (nb + 1) + wav_off, 0.5), boundmode="clamp").x * thickness_px;
-    rgap_r = ring_r * switch(gi < 0.5, switch(rconn > 0.5, rgap_pv, 1 - rconn), rgap_pv) *
+    rgap_r = ring_r * switch(rconn > 0.5, rgap_pv, (nb - gi) / nb) *
              switch(gi < nb, 1, 0) * in_ring;
     rgap_r = min(rgap_r, rgap_min - 1e-4);
     rgap = rgap + switch(rgap_r > 0 && abs(ring_rad - rgap_r) < guv, 1, 0);

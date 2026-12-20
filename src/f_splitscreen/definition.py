@@ -3,8 +3,9 @@ f_splitscreen -- definition.py   (spec, plan, tasks: .specify/f_splitscreen/)
 
 A compositing processor that divides the frame into up to four regions, one texture each: a rect split
 (X, Y or XY, up to four quadrants), a rotated cross or unequal wedges (Angle), or concentric rings
-about a pivot (Ring; 1 to 24 rings cycling the four inputs, each ring's thickness read from a
-profile texture -- a WFG's stripes drive it directly, no line crossing the rings). The split
+about a pivot (Ring; 1 to 24 rings cycling the four inputs, each ring's radius read from a
+profile texture -- a WFG's stripes drive the radar sweep directly, no line crossing the rings;
+with no profile the rings spread evenly from the pivot to Radius). The split
 positions are live, so a boundary can be dragged, LFO'd or animated. Outlet 0 is the composite, outlet 1 the packed region mask (R = A's area, G = B's, B = C's,
 A = D's), for a downstream module to treat each region differently.
 
@@ -60,7 +61,7 @@ patcher = {
         {"label": "picture B (region B, none = black)", "vs_instate": True, "state_param": "src_b"},
         {"label": "picture C (region C, none = black)", "vs_instate": True, "state_param": "src_c"},
         {"label": "picture D (region D, none = black)", "vs_instate": True, "state_param": "src_d"},
-        {"label": "ring profile (R channel; Band thickness; Index or Wavy)",
+        {"label": "ring profile (R channel; radius per ring; Index or Wavy)",
          "vs_instate": False},
     ],
 
@@ -69,7 +70,8 @@ patcher = {
          "label": "Mode",
          "hint": "Rect: axis-aligned splits (the Axes menu picks X, Y or both). Angle: two lines through "
                  "the pivot at screen-true angles, a rotated cross or unequal wedges. Ring: concentric "
-                 "rings about the pivot (4 x Groups bands cycling the inputs), no line crossing them"},
+                 "rings about the pivot (1 to 24 rings cycling the inputs, radii set by the profile "
+                 "inlet), no line crossing them"},
         {"name": "split_axes", "type": "menu", "options": ["X", "Y", "XY"], "default": 2, "label": "Axes",
          "hint": "Rect only. X: one vertical line, regions A left / B right. Y: one horizontal line, A "
                  "above / B below. XY: four quadrants A, B, C, D in reading order"},
@@ -95,15 +97,17 @@ patcher = {
                  "(0.5 is half the frame height)"},
         {"name": "rings", "type": "int", "min": 1, "max": 24, "default": 1, "label": "Rings",
          "widget": "numbox",
-         "hint": "Ring only: the ring count. Ring k's thickness is Thickness x the profile texture's "
-                 "column k, so a WFG's vertical stripes are the ring thicknesses; the inputs cycle "
-                 "A, B, C, D innermost outward and the region beyond the outermost ring continues "
-                 "the cycle. With no profile connected the inner rings collapse onto Radius"},
-        {"name": "thickness_px", "type": "float", "min": 0.0, "max": 1.0, "default": 0.1, "label": "Thickness",
+         "hint": "Ring only: the ring count. Ring k's radius is Radius x Thickness x the profile "
+                 "texture's column k, so a WFG's vertical stripes are the ring radii; the inputs "
+                 "cycle A, B, C, D outermost inward and the region beyond the outermost ring "
+                 "continues the cycle. With no profile connected the rings spread evenly from "
+                 "the pivot to Radius"},
+        {"name": "thickness_px", "type": "float", "min": 0.0, "max": 1.0, "default": 1.0, "label": "Thickness",
          "widget": "numbox",
-         "hint": "Ring only: each inner boundary sits this far (times the profile texture's sampled "
-                 "value) inside the next outer boundary, in UV units. Animate with the profile inlet, "
-                 "or set it by hand"},
+         "hint": "Ring only: a global scale on every ring's radius -- radius = Radius x Thickness x "
+                 "the profile column's brightness, so at 1 a white (full-height) WFG stripe puts its "
+                 "ring exactly at Radius, at 0.5 halfway to the pivot. With no profile the rings "
+                 "spread evenly and Thickness is inert"},
         {"name": "profile_mode", "type": "menu", "options": ["Index", "Wavy"], "default": 0, "label": "Profile",
          "hint": "Ring only, how the profile inlet's texture is read. Index: every point of a boundary "
                  "samples one column (u = band / (rings + 1)); the rings stay circles whose thickness "
@@ -112,7 +116,9 @@ patcher = {
         {"name": "wavy_amp", "type": "float", "min": 0.0, "max": 0.5, "default": 0.08, "label": "Wavy",
          "widget": "numbox",
          "hint": "Wavy profile mode only: how far the boundary column shifts over one full turn, in "
-                 "fractions of the profile's width. 0 is circles; 0.08 is a gentle wobble"},
+                 "fractions of the profile's width. 0 is circles; 0.08 is a gentle wobble. Sharp "
+                 "stripe columns turn the undulation into a radial staircase -- smooth profiles "
+                 "give round wavy rings"},
         {"name": "feather_px", "type": "float", "min": 0.0, "max": 100.0, "default": 1.0, "label": "Feather",
          "widget": "numbox",
          "hint": "Boundary softness in pixels at 1080p (scaled with the render height). The default 1 px "

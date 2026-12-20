@@ -30,13 +30,17 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
              in5's R channel, bilinear clamped; INDEX mode: u constant
              per ring; WAVY: u += wavy_amp * (atan2(dy, dx)/2pi), rings
              undulate radially (theta biased at (0,0) like the codebox).
-             Thickness base scales all radii. A ring's column at 0 puts
-             its boundary at the pivot (ring gone), at 1 at ring_r:
-             rings travel and sweep, they never change thickness. No
-             profile -> rings=1 keeps the plain disc/ring; rings > 1
-             collapses all boundaries to the pivot (all-A frame —
-             a black profile is NOT useful; the flat fallback is a
-             connected UNIFORM profile at ring_r — helpfile).
+             Thickness base scales all radii (default 1.0: at that a
+             white stripe lands its ring at ring_r exactly). A ring's
+             column at 0 puts its boundary at the pivot (ring gone),
+             at 1 at ring_r: rings travel and sweep, they never change
+             thickness. No profile -> EVEN rings (Matt 2026-12-19: "8
+             rings should show 8 equally sized rings"): ring k at
+             ring_r * (rings+1-k)/rings, so rings=1 keeps the plain
+             disc/ring at ring_r and Thickness is inert. The codebox's
+             rconn corner-sum probe reads 0 for unconnected AND for a
+             connected all-black frame alike — both take the even
+             fallback.
   - feather and gap are stated in px at 1080p and scale with render height (h/1080),
     so the default 1 px feather is one pixel at any render size (FR-008).
   - Weights renormalize: the four region weights sum to 1 everywhere, including where
@@ -58,9 +62,11 @@ DEFAULT = dict(
     angle1=0.0, angle2=270.0,    # degrees, screen line directions
     ring_r=0.5,
     rings=1,                     # ring count (Ring only, Matt 2026-12-19: 1..24). Ring k's
-                                 # thickness = thickness * profile at column k; inputs cycle
-                                 # A/B/C/D per ring innermost out; rings=1 = the old disc/ring.
-    thickness=0.1,               # profile values are scaled by this (Ring only)
+                                 # radius = ring_r * thickness * profile at column k;
+                                 # inputs cycle A/B/C/D per ring outermost inward; rings=1
+                                 # = the old disc/ring.
+    thickness=1.0,               # radii are scaled by this (Ring only; 1 = a white
+                                 # stripe lands its ring at ring_r)
     profile_mode=0,              # 0 Index, 1 Wavy (Ring only)
     wavy_amp=0.08,               # Wavy: angle-to-u gain, in fractions of a turn
     feather=1.0,                 # px at 1080p
@@ -137,26 +143,27 @@ def ring_weights(shape, feather_uv, profile, **d):
     """Ring-mode zone weights for any band count plus the optional angle line.
 
     profile: the in5 texture (h, w, c), R channel, at the render size or any
-    size (bilinear, clamped); None = every thickness 0 (boundaries collapse
-    onto ring_r; the module's flat fallback is a connected uniform profile).
+    size (bilinear, clamped); None = the no-profile EVEN spread: ring k at
+    ring_r * (n + 1 - k)/n (Matt 2026-12-19), thickness inert.
 
     Returns (wA, wB, wC, wD), sbs: the weights renormalized to sum to 1 and
     the N boundary signed distances (sbs[k] = r - r_k for k = 1..N, side0 =
     inside), in the same order the gap check runs.
 
-    Multi-ring, 2026-12-18. Boundaries are at cumulative thickness from the
-    outermost boundary inward: r_1 = ring_r (the module's existing live
-    radius), and going inward r_{k-1} = r_k - thickness_k, where
-    thickness_k = thickness * profile(u_k) and
+    Multi-ring, ABSOLUTE profile-as-radius (Matt's radar sweep, 2026-12-19):
+    boundary k (1..rings, outermost first) sits at ring_r * profile_k, where
+    profile_k = thickness * the profile's R channel sampled at
 
-        Index:  u_k = k / (rings + 1), k = 1..rings-1
+        Index:  u_k = k / (rings + 1)
         Wavy:   u_k(x, y) = u_k + wavy_amp * theta(x, y) / 2pi
                 (theta = aspect-corrected atan2 of the pixel from the pivot,
                 biased at (0,0) like the codebox's atan2)
 
-    Bands cycle A, B, C, D innermost outward; the region beyond the
-    outermost boundary continues the cycle (rings mod 4 = the outermost
-    input's index + 1).
+    and the drawn radii then pass the NESTED CLAMP (running min, below), so
+    rings never cross. Each ring carries its own input (ring k -> k-1 mod 4;
+    the cycle runs A, B, C, D outermost inward); the region beyond the
+    outermost boundary continues the cycle (ring 1's input + 1 = B), and the
+    center disc carries the innermost ring's input.
 
     The weights telescope and sum to 1 exactly where no feather band
     straddles two boundaries (the same identity as today's two-line weights)
@@ -187,8 +194,10 @@ def ring_weights(shape, feather_uv, profile, **d):
     radii = []
     for k in range(1, n + 1):
         if profile is None:
-            # unconnected: boundary 1 at ring_r; boundaries 2.. at the pivot (0)
-            radii.append((F(d["ring_r"]) if k == 1 else F(0.0)).astype(F))
+            # unconnected (Matt 2026-12-19): even rings -- boundary k
+            # (outermost first) at ring_r * (n + 1 - k)/n; rings=1 = ring_r
+            # (the plain disc/ring, unchanged)
+            radii.append((F(d["ring_r"]) * F(n + 1 - k) / F(n)).astype(F))
             continue
         ub = F(k) / F(n + 1)
         if d["profile_mode"]:

@@ -5,7 +5,9 @@
 
 **Idea note: `ideas/f_splitscreen.md`** (captured 2026-11-27 from Matt's description, with his
 decisions Q1 to Q4). The four open points below were answered by Matt 2026-12-18: Fit is Reveal-only
-outside Rect (D1), Ring mode uses the ring plus one angle line (D2), unconnected inputs are black
+outside Rect (D1); D2 (one angle line in Ring) was superseded 2026-12-18 — Ring has NO angle line
+(T082), and the multi-ring reworks moved it to 1..24 profile-driven rings (T081/T083/T084: absolute
+profile-as-radius, nested clamp; no profile -> even rings, Matt 2026-12-19); unconnected inputs are black
 (D3), feather defaults to about one pixel and gap to 0 (D4).
 
 Divide the frame into up to four regions and show a different texture in each. The split positions

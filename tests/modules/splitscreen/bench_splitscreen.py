@@ -159,12 +159,18 @@ def test_angle_aspect():
 
 
 def test_ring():
-    """Ring with no profile: the collapsed partitions (all-A; the old disc/ring
-    tests are retired — the crossed-line look is gone
-    from Ring mode by design)."""
+    """Ring with no profile: rings=1 keeps the old disc/ring; rings>1 spreads
+    evenly from the pivot to ring_r (Matt 2026-12-19: "8 rings should show 8
+    equally sized rings"). The crossed-line look stays gone by design."""
     case("ring collapsed rings=1", (N, N),
          dict(mode=2, rings=1, ring_r=0.35,
               _params=dict(split_mode=2, rings=1, ring_r=0.35)))
+    case("ring rings=4 no profile (even spread)", (N, N),
+         # the 2026-12-19 fallback (Matt: "8 rings should show 8 equally sized
+         # rings"): rconn=0 -> boundaries at ring_r x 4/4, 3/4, 2/4, 1/4
+         dict(mode=2, rings=4, ring_r=0.4, thickness=1.0,
+              _params=dict(split_mode=2, rings=4, ring_r=0.4,
+                           thickness_px=1.0, profile_mode=0, split_lines=0)))
     case("ring rings=4 radar (plateau profile)", (N, N),
          dict(mode=2, rings=4, ring_r=0.4, thickness=1.0,
               _profile=plateau_profile([1.0, 0.75, 0.5, 0.25]),

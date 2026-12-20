@@ -597,27 +597,42 @@ def test_ring_index_vs_wavy():
     check("wavy at the ramp-zero axes: A", 1.0 - float(near[0]), 0.5)
 
 
-def test_ring_no_profile_collapses():
-    """No profile: ring k's ABSOLUTE radius is 0 for k >= 2 (the profile is
-    absent): ring 1 stays at ring_r, so bands B.. fill the disc and the
-    outside cycles (input rings mod 4 = C at rings=2). A zero-radius ring
-    is its pivot point only."""
+def test_ring_no_profile_even():
+    """No profile (Matt 2026-12-19: "nothing on 5 should show 8 equally sized
+    rings"): the rings spread EVENLY from the pivot to ring_r -- boundary k of
+    rings (1-based, outermost first) at ring_r * (rings + 1 - k)/rings, each ring
+    keeping its own input, the beyond region ring 1's input + 1 = B. rings=1 is
+    unchanged (the plain disc/ring at ring_r, pinned in
+    test_ring_bullseye_and_collapse)."""
     n = 32
     p = [pic(n, s) for s in range(4)]
-    comp, mask = split(p, (n, n), mode=2, rings=2, ring_r=0.3,
-                       src_b=1, src_c=1, src_d=1, feather=0)
     y, x = np.mgrid[0:n, 0:n] / (n - 1)
     r = np.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
-    inner = r < 0.28
-    outer = r > 0.32
-    # absolute semantics, no profile: ring 2's boundary sits at the pivot (radius 0)
-    # but the disc (0..0.3, between rings 1 and 2) belongs to ring 1 = input A; the
-    # outside continues the cycle: A + 1 = B (the old disc/ring, still).
-    check("no profile, rings=2: disc A", float(np.abs(comp[inner] - p[0][inner]).max()), IDENT)
+    # rings=2, ring_r 0.3: boundaries at 0.3 (ring 1) and 0.15 (ring 2) ->
+    # disc B (ring 2's input), shell A, beyond B.
+    comp, mask = split(p, (n, n), mode=2, rings=2, ring_r=0.3,
+                       src_b=1, src_c=1, src_d=1, feather=0)
+    check("no profile, rings=2: disc B (ring 2's input)",
+          float(np.abs(comp[r < 0.13] - p[1][r < 0.13]).max()), IDENT)
+    check("no profile, rings=2: shell A",
+          float(np.abs(comp[(r > 0.17) & (r < 0.28)] - p[0][(r > 0.17) & (r < 0.28)]).max()),
+          IDENT)
     check("no profile, rings=2: outside B (ring 1's input + 1)",
-          float(np.abs(comp[outer] - p[1][outer]).max()), IDENT)
+          float(np.abs(comp[r > 0.32] - p[1][r > 0.32]).max()), IDENT)
     check("no profile partition sums to 1",
           float(np.abs(mask.sum(-1) - 1).max()), IDENT)
+    # rings=4, ring_r 0.4: boundaries at 0.4, 0.3, 0.2, 0.1 -- the SAME geometry
+    # as the plateau-profile bullseye (taps 1.0, 0.75, 0.5, 0.25), inputs
+    # D, C, B, A innermost-out and B beyond.
+    comp4, mask4 = split(p, (n, n), mode=2, rings=4, ring_r=0.4,
+                         src_b=1, src_c=1, src_d=1, feather=0)
+    zones = [(r < 0.08, 3), ((r > 0.12) & (r < 0.18), 2), ((r > 0.22) & (r < 0.28), 1),
+             ((r > 0.32) & (r < 0.38), 0), (r > 0.42, 1)]
+    for sel, inp in zones:
+        check(f"no profile, rings=4 zone shows input {inp}",
+              float(np.abs(comp4[sel] - p[inp][sel]).max()), IDENT)
+    check("no profile rings=4 partition sums to 1",
+          float(np.abs(mask4.sum(-1) - 1).max()), IDENT)
 
 
 def test_ring_profile_animates_thickness():
