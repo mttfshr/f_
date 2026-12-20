@@ -6,6 +6,15 @@ This repo is more than the patchers themselves — it also documents the process
 
 ## Installation
 
+Guides:
+
+- [Start here if you don't write code](docs/guides/newcomers.md): a tour of the repository and how modules get made
+- [Install Vsynth and f_](docs/guides/install.md)
+- [How f_ modules are developed](docs/guides/concepts.md): definitions, mirrors and the bench, for Max users
+- [Set up a development environment](docs/guides/dev-environment.md)
+- [Build a module, from idea to finished](docs/guides/development-flow.md)
+- [Where to find a module's documentation](docs/guides/documentation-trail.md), from idea note to help patch
+
 You need Max 9 and the Vsynth package (see Requirements below).
 
 There's no release yet. It's not stable enough for that. I will eventually make this installable via Max's Package Manager, but for now you need to clone the repository and link or copy its `package/` folder into your Max Packages folder under the name `f_`. On a Mac the default Packages folder is `~/Documents/Max 9/Packages/`:
@@ -360,4 +369,4 @@ The reason for the split: judging a patch by eye tests two things at once — wh
 
 ## License
 
-The repo has two licenses. The product (the package, its source and the specs) is CC BY-NC 4.0 with an extra permission for paid professional work: use it, remix it and get paid for what you make with it, but don't sell the software. Everything else (the build system, tests, AI-aided workflow, documentation and ideas) is MIT. See [LICENSE.md](LICENSE.md). One module, `f_wc`, is a port of GPLv3 code and is offered under the GPLv3 instead (see `package/license.md`). `f_` requires Vsynth, which has its own license.
+The repo has two licenses. The product (the package, its source and the specs) is CC BY-NC 4.0 with an extra permission for paid professional work: use it, remix it and get paid for what you make with it, but don't sell the software. Everything else (the build system, tests, AI-aided workflow, documentation and ideas) is MIT, as is the one script generated modules need, `bypass_toggle.js`. See [LICENSE.md](LICENSE.md). One module, `f_wc`, is a port of GPLv3 code and is offered under the GPLv3 instead (see `package/license.md`). `f_` requires Vsynth, which has its own license.

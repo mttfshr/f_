@@ -1,0 +1,12 @@
+# Agent skills for working on f_. Run `apm install` from this folder; see docs/guides/dev-environment.md.
+name: f_
+version: 0.1.0
+description: Agent skills for building f_ modules
+targets:
+  - claude
+dependencies:
+  apm:
+    - mttfshr/agent-skills/packages/spec-workflow
+    - mttfshr/agent-skills/packages/session-hygiene
+    - mttfshr/agent-skills/packages/max-msp
+    - mttfshr/agent-skills/packages/f-library

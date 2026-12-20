@@ -43,3 +43,8 @@ archive/
 # open-notebook export (build/export_notebook.py)
 build/notebook_out/
 /UNBLOCK_MAP.html
+
+# Installed by `apm install` (apm.yml); the skills are edited in agent-skills, never here
+apm_modules/
+apm.lock.yaml
+.claude/skills/

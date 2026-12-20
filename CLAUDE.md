@@ -36,6 +36,8 @@ Added 2026-11-01, after a workstream was reported closed while its gate row was 
   (`~/Github/agent-skills`, set up with `sh scripts/link-skills.sh`). **Edit a skill there, never a copy,**
   and commit it there. Rebuilding or re-uploading zips for claude.ai is done in that repo
   (`scripts/upload-check.sh`, `scripts/build-zips.sh`).
+- `apm.yml` at the root is for other people (`docs/guides/dev-environment.md`). Don't run `apm install` on
+  Matt's machine: it would put a second copy of each skill in `.claude/skills/`.
 - f_-only notes for a skill live here in `.claude/local/<skill>.md` and are edited here.
 - Skill trigger evals live in agent-skills (`evals/`).
 - Older notes in `docs/`, `tests/` and `.specify/` say `skills/<name>`; that now means the skill of

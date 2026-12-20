@@ -31,6 +31,10 @@ The GPL text is in [package/licenses/GPL-3.0.txt](package/licenses/GPL-3.0.txt).
 
 `f_` requires Vsynth, a separate work by Kevin Kripper that is distributed under its own license terms. Nothing in this repository changes Vsynth's terms. The notes in `docs/vsynth-reference/` describe Vsynth; they are notes about it, not part of it.
 
+## Exception: `bypass_toggle.js` is MIT
+
+`package/javascript/bypass_toggle.js`, the bypass switch that generated modules load, is under the MIT License below, **not** the product license, so that libraries built with this build system can ship it. The notice is also in the file.
+
 ## Third-party code: Hash without Sine (MIT)
 
 Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW) is used in some codeboxes, patchers, tests and mirrors, under the MIT License. His notice is in [package/licenses/hash-without-sine-MIT.txt](package/licenses/hash-without-sine-MIT.txt) and applies to that code.

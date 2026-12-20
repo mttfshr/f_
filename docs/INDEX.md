@@ -19,6 +19,19 @@ reference doc, add its row here.
   row here in the same change: date, who (Claude offline, or Matt live), and what was checked.
   A fix to a doc is not a verification unless you checked the claim it fixed.
 
+## Guides for newcomers
+
+Public-facing introductions. They repeat facts from the README, `tests/README.md` and the skills, so update them when those change.
+
+| Doc | Doc dated | Last verified | Read when |
+|---|---|---|---|
+| [guides/newcomers.md](guides/newcomers.md) | 2026-12-20 | — (simplified from the concepts guide) | Changing folder layout, the build or test flow, or anything a first-time visitor would see. |
+| [guides/concepts.md](guides/concepts.md) | 2026-12-20 | — (written from the constitution, `tests/README.md` and `build/spec.md`; nothing run) | Changing definition keys, drift, verification tiers or the planning files. |
+| [guides/documentation-trail.md](guides/documentation-trail.md) | 2026-12-20 | 2026-12-20, Claude offline: folders and `f_splitscreen`'s files checked on disk | Changing where module documents live, or the lifecycle folders. |
+| [guides/install.md](guides/install.md) | 2026-12-20 | — (written from the README and `packaging.md`; a fresh install was not tried) | Changing how `f_` or Vsynth is installed. |
+| [guides/dev-environment.md](guides/dev-environment.md) | 2026-12-20 | — (commands and paths read from the scripts; not tried on a clean machine) | Changing build or test tooling, or the skills' setup. |
+| [guides/development-flow.md](guides/development-flow.md) | 2026-12-20 | 2026-12-20, Claude offline: the example module builds, passes its 3 mirror tests and reproduces in a scratch copy; not opened in Max | Changing the builder's definition schema, preflight, or the lifecycle skills. |
+
 ## Before building from research
 
 | Doc | Doc dated | Last verified | Read when |
