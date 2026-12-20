@@ -9,29 +9,26 @@
 //   - signed distance to the line through the pivot at angle a: s = dy*cos(a) - dx*sin(a); the NEGATIVE side
 //     is the region-A side.
 //   - region index = side(line1) + 2*side(line2), side 0 = s < 0:
-//       Rect:  line1 = the X split, line2 = the Y split -> A TL, B TR, C BL, D BR
-//       Angle: line1 = the ANGLE-2 line, line2 = the ANGLE-1 line (defaults 0/270 reproduce Rect XY);
-//              split_lines 0 turns the angle-1 line OFF (one line -> regions A/B; FR-004's wording corrected
-//              in T002: the disableable line is angle1's)
-//       Ring:  line1 = the ring boundary (side 0 = inside), line2 = the angle-1 line;
-//              split_lines 0 = disc/ring only (regions A/B; FR-005)
+//       Rect:  first line = the X split, second = the Y split
+//       Angle: first line = the ANGLE-2 line, second = the ANGLE-1 line (defaults 0/270 reproduce Rect XY)
+//       The Split menu (split_axes; T088) picks: X = the first line alone, Y = the second alone, XY = both.
+//       One line always uses regions A and B; XY is A, B, C, D in reading order. Ring ignores it.
 //   - feather and gap are px at 1080p, i.e. px/1080 of the frame height; region weights renormalize (sum to 1);
 //   - fit (Rect only, D1): Reveal samples each input at the pixel's own UV; Fit samples the input at the UV
 //     remapped into its region rectangle (clamped bilinear sample(); 2026-12-18: the four-tap nearest
 //     version used dim as the INPUT's texel grid — a codebox cannot size an input texture (f_formconstants
 //     precedent) — so it read blocky color blocks at every input not render-sized; sample() sizes itself);
-//   - Ring, RADIAL profile (T085, 2026-12-19 trial): the profile texture (in5, row 0.5, R channel) is read
-//     ALONG THE RADIUS: u = fract(r / ring_r), so one profile width spans Radius and repeats outward. Stripes
-//     are rings; scrolling the profile moves them. The brightness picks the input: floor(v * n), n = 2, 3 or 4
-//     from the highest connected input (a saw cycles A, B, C, D; black/white stripes give the first and last).
-//     Wavy adds wavy_amp * sin(6 * theta) to u. No profile (src_p 0): `rings` even rings inside ring_r, A at
-//     the center, cycling outward, one more region beyond. Feather averages 16 taps over +/- feather; a gap
-//     is drawn where the input differs at r - gap and r + gap. No angle line in Ring.
+//   - Ring, POLAR MAP (T087, 2026-12-19): the profile texture (in5, R channel) is read with u = radius and
+//     v = angle: u = fract(r / ring_r), so one texture width spans Radius and repeats outward; v = theta/2pi
+//     + 0.5 (the seam is on the left, -x). Vertical stripes are circles, diagonal stripes spirals; scrolling
+//     in x moves rings in or out, in y rotates the shape. The brightness picks the input: floor(value * n),
+//     n = 2, 3 or 4 from the highest connected input. No profile (src_p 0): `rings` even circles inside
+//     ring_r, A at the center, cycling outward, one more region beyond. Feather averages 16 taps over
+//     +/- feather along the radius; a gap is drawn where the input differs at r - gap and r + gap.
 //   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
 //     a neutral mask (A = 1) on out2.
-//   - mode 0 Rect, 1 Angle, 2 Ring; axes 0 X, 1 Y, 2 XY (Rect); split_lines 0 One, 1 Two (Angle/Ring);
-//     fit 0 Reveal, 1 Fit.
-// Params are named so none equals a jit.gl.pix attribute (split_mode, split_axes, split_lines, fit_mode, gap_px).
+//   - mode 0 Rect, 1 Angle, 2 Ring; split_axes 0 X, 1 Y, 2 XY (Rect and Angle); fit 0 Reveal, 1 Fit.
+// Params are named so none equals a jit.gl.pix attribute (split_mode, split_axes, fit_mode, gap_px).
 
 // a smoothstep that works with a param-driven edge (step() with two literals folds wrong)
 sstep(e0, e1, xv) {
@@ -42,15 +39,12 @@ sstep(e0, e1, xv) {
 
 Param split_mode(0);
 Param split_axes(2);
-Param split_lines(1);
 Param split_x(0.5);
 Param split_y(0.5);
 Param angle1(0);
 Param angle2(270);
 Param ring_r(0.5);
 Param rings(1);   // Ring only: the ring count 1..24 (Matt 2026-12-19)
-Param profile_mode(0);
-Param wavy_amp(0.08);
 Param feather_px(1);
 Param gap_px(0);
 Param gap_r(0);
@@ -82,19 +76,13 @@ s_rect1 = (norm.x - split_x) * asp;    // the X split (line1, side 0 = left)
 s_rect2 = norm.y - split_y;            // the Y split (line2, side 0 = top)
 
 ring_rad = sqrt(dx * dx + dy * dy);
-s_ring1 = ring_rad - ring_r;                // the ring boundary (line1, side 0 = inside)
 
-// Rect: line1/2 by the axes menu; Angle: line1 = angle2's line, line2 = angle1's (off when split_lines 0);
-// Ring: line1 = the boundary, line2 = the angle line (off when split_lines 0)
-// Rect axes Y: the mirror puts the Y split on LINE2 and line1 off (regions A top / B bottom,
-// C/D unused); axes X mirrors that on line1 (A left / B right)
-s1 = switch(split_mode < 0.5,
-            switch(split_axes > 0.5 && split_axes < 1.5, off, s_rect1),
-            switch(split_mode < 1.5, s_ang2, s_ring1));
-s2 = switch(split_mode < 0.5,
-            switch(split_axes > 0.5, s_rect2, off),
-            switch(split_mode < 1.5, switch(split_lines < 0.5, off, s_ang1),
-                   switch(split_lines < 0.5, off, s_ang1)));
+// the two candidate lines for the mode, then the Split menu: X = first alone, Y = second alone, XY = both.
+// A lone line is always line1, so its two sides are regions A and B.
+first = switch(split_mode < 0.5, s_rect1, s_ang2);
+second = switch(split_mode < 0.5, s_rect2, s_ang1);
+s1 = switch(split_axes > 0.5 && split_axes < 1.5, second, first);
+s2 = switch(split_axes > 1.5, second, off);
 
 // ---- region weights, renormalized to sum to 1 ----
 fuv = feather_px / 1080;                           // px at 1080p, in frame heights
@@ -111,14 +99,14 @@ wb = wb / wtot;
 wc = wc / wtot;
 wd = wd / wtot;
 
-// ---- Ring: the profile read along the radius ----
+// ---- Ring: the profile read as a polar map (u radius, v angle) ----
 in_ring = split_mode > 1.5;
 guv = gap_px / 1080;
 nb = clamp(floor(rings + 0.5), 1, 24);             // the even-ring count (no profile)
 rad = max(ring_r, 1e-4);                           // one profile width spans this radius
 nin = switch(src_d > 0.5, 4, switch(src_c > 0.5, 3, 2));
 theta = atan2(dy + 1e-7, dx);                      // biased: (0,0) never reaches atan2
-wav = switch(profile_mode > 0.5, wavy_amp * sin(theta * 6), 0);   // 6 lobes, seamless
+pang = theta / twopi + 0.5;                        // the map's vertical axis: the angle
 
 acc_a = 0; acc_b = 0; acc_c = 0; acc_d = 0;
 g_lo = 0; g_hi = 0;                                // the input just inside / outside, for the gap
@@ -127,7 +115,7 @@ if (in_ring > 0.5) {                               // gated: Rect and Angle skip
     for (j = 0; j < 18; j += 1) {
         ofs = switch(j < 16, ((j + 0.5) / 8 - 1) * fuv, switch(j < 17, 0 - guv, guv));
         rr = max(ring_rad + ofs, 0);
-        pv = sample(in5, vec(fract(rr / rad + wav), 0.5), boundmode="wrap").x;
+        pv = sample(in5, vec(fract(rr / rad), pang), boundmode="wrap").x;
         k_prof = clamp(floor(pv * nin), 0, nin - 1);
         k_even = mod(min(floor(rr * nb / rad), nb), 4);
         kin = switch(src_p > 0.5, k_prof, k_even);
@@ -154,15 +142,14 @@ cd = sample(in4, norm) * src_d;
 // ---- Fit (Rect only): remap each input's UV into its region rectangle ----
 // region rectangle per (side1, side2); the pixel samples its own region's input at the remapped UV
 fa = fit_mode > 0.5 && split_mode < 0.5;
-ux0 = switch(s1 < 0, 0, split_x);          // region x0: left edge of the pixel's x half
-ux1 = switch(s1 < 0, split_x, 1);
-vy0 = switch(s2 < 0, 0, split_y);
-vy1 = switch(s2 < 0, split_y, 1);
+use_x = split_axes < 0.5 || split_axes > 1.5;    // an unsplit dimension maps the whole frame
+use_y = split_axes > 0.5;
+ux0 = switch(use_x && s_rect1 >= 0, split_x, 0);
+ux1 = switch(use_x && s_rect1 < 0, split_x, 1);
+vy0 = switch(use_y && s_rect2 >= 0, split_y, 0);
+vy1 = switch(use_y && s_rect2 < 0, split_y, 1);
 fu = (norm.x - ux0) / max(ux1 - ux0, 1e-6);
 fv = (norm.y - vy0) / max(vy1 - vy0, 1e-6);
-// one line (axes X or Y, or split_lines 0): the collapsed dimension maps the whole frame
-// one line: the other side's bounds span the whole axis (the off-line side0 region keeps
-// vy0=0, vy1=1 / ux0=0, ux1=1), so the remap degenerates correctly with no special case
 fu = switch(fa, fu, norm.x);
 fv = switch(fa, fv, norm.y);
 ca = switch(fa, sample(in1, vec(fu, fv), boundmode="clamp"), ca);

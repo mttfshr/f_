@@ -32,6 +32,7 @@ function poll() {
         it = items[i];
         o = this.patcher.getnamed(it.name);
         if (!o) continue;
+        if (it.off !== !!o.hidden) { it.off = !!o.hidden; changed = true; }     // a hidden control has no glyph
         v = o.getvalueof();
         if (v instanceof Array) v = v[0];
         if (vals[it.name] !== v) { vals[it.name] = v; changed = true; }
@@ -52,7 +53,7 @@ function onclick(x, y, but, cmd, shift) {
     held = null;
     for (i = 0; i < items.length; i++) {
         it = items[i];
-        if (x >= it.x - 3 && x <= it.x + W + 3 && vals[it.name] !== undefined) { held = it; break; }
+        if (!it.off && x >= it.x - 3 && x <= it.x + W + 3 && vals[it.name] !== undefined) { held = it; break; }
     }
     if (!held) return;
     lastY = y;
@@ -265,6 +266,8 @@ var GLYPHS = {
     pos_x: function (v, n) { grey(0.45); seg(2, 6, 26, 6, 1); ink(); dot(2 + n * 24, 6, 3); },
     pos_y: function (v, n) { grey(0.45); seg(14, 0, 14, H, 1); ink(); dot(14, 10 - n * 8, 2.5); },
     inversion: function (v, n) { var t = clamp(v, 0, 1); grey(0.45); ring(14, 6, 4, 1); ink(); dot(14 + 1.5 + t * 7, 6, 1.8); ink(1 - 0.7 * t); dot(14 - 1.5 - (1 - t) * 7, 6, 1.8); },
+    // f_splitscreen
+    gap_split: function (v, n) { var d = 1 + Math.sqrt(n) * 14; rect(2, 2, 12 - d / 2, 8); rect(14 + d / 2, 2, 12 - d / 2, 8); },
     // f_rulerow
     rule_bits: function (v) {                                       // the rule's eight outputs, neighborhood 111 first
         var i, r = Math.round(v);
@@ -298,7 +301,7 @@ function paint() {
     for (i = 0; i < items.length; i++) {
         it = items[i];
         v = vals[it.name];
-        if (v === undefined || !GLYPHS[it.type]) continue;
+        if (it.off || v === undefined || !GLYPHS[it.type]) continue;
         k = 1; ox = it.x; oy = it.y;
         n = clamp((v - it.lo) / (it.hi - it.lo), 0, 1);
         ink();

@@ -121,7 +121,7 @@ def test_angle_rotation_equivalence():
 
 
 def test_angle_two_lines_no_off():
-    """Angle mode always runs both lines (no axes menu); the one-line case is Rect's.
+    """Angle at XY runs both lines.
     Instead: a wedge pair must tile the frame with no gap (sum identity) and the two
     angles must give four distinct regions at a non-symmetric setting."""
     n = 24
@@ -233,13 +233,33 @@ def test_ring_even_rings_without_profile():
               float(np.mean(mask.argmax(-1)[safe] != want[safe])), 0.0)
 
 
-def test_ring_wavy():
+def test_ring_vertical_axis_is_angle():
+    """A texture that varies only vertically gives sectors: top half of the map = the upper half-turn."""
     n = 64
-    prof = np.repeat([0.0, 1.0] * 2, 32)
-    _, m0 = ring_split(n, prof, ring_r=0.3, src_b=1)
-    _, m1 = ring_split(n, prof, ring_r=0.3, src_b=1, profile_mode=1, wavy_amp=0.1)
-    check("wavy moves the boundaries", 1 if np.abs(m0 - m1).max() > 0.5 else 0, 1)
-    check("wavy sums to 1", float(np.abs(m1.sum(-1) - 1).max()), IDENT)
+    tex = np.zeros((64, 16, 3), F)
+    tex[32:] = 1                                       # v >= 0.5: theta in [0, pi], below the pivot
+    _, mask = split([pic(n, s) for s in range(4)] + [tex], (n, n), mode=2, ring_r=0.3,
+                    src_b=1, feather=0)
+    y = (np.mgrid[0:n, 0:n][0] + 0.5) / n
+    away = (np.abs(y - 0.5) > 0.05) & (radius(n) > 0.1) & ((np.mgrid[0:n, 0:n][1] + 0.5) / n > 0.45)
+    check("vertical variation reads as angle",
+          float(np.mean((mask.argmax(-1) == 1)[away] != (y > 0.5)[away])), 0.0)
+
+
+def test_ring_diagonal_stripes_spiral():
+    """Diagonal stripes: the ring boundary's radius changes with the angle."""
+    n = 96
+    yy, xx = np.mgrid[0:128, 0:128]
+    tex = np.repeat((((xx + yy) % 64) < 32).astype(F)[..., None], 3, 2)
+    _, mask = split([pic(n, s) for s in range(4)] + [tex], (n, n), mode=2, ring_r=0.4,
+                    src_b=1, feather=0)
+    k = mask.argmax(-1)
+    d = int(0.1 * n)
+    c = n // 2
+    right = k[c, c:c + 3 * d]
+    down = k[c:c + 3 * d, c]
+    check("spiral: the two radii differ", 1 if np.mean(right != down) > 0.2 else 0, 1)
+    check("spiral sums to 1", float(np.abs(mask.sum(-1) - 1).max()), IDENT)
 
 
 def test_ring_feather_and_gap():
@@ -360,20 +380,29 @@ def test_fit_inert_in_angle_ring():
     check("Fit is inert in Ring mode", float(np.abs(c3 - c4).max()), IDENT)
 
 
-# ---- lines menu (FR-004 / FR-005) ----
+# ---- the Split menu (T088) ----
 
-def test_angle_one_line():
-    """lines One in Angle mode: only the angle-1 line runs -> two wedge regions."""
+def test_split_one_line_uses_a_and_b():
+    """One line, either direction, Rect or Angle: only A and B."""
+    n = 32
+    imgs = [pic(n, s) for s in range(4)]
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    for mode in (0, 1):
+        for axes, want in ((0, x > 0.5), (1, y > 0.5)):
+            _, mask = split(imgs, (n, n), mode=mode, axes=axes, src_b=1, src_c=1, src_d=1, feather=0)
+            check(f"mode {mode} axes {axes}: C and D unused", float(mask[..., 2:].sum()), 0.0)
+            check(f"mode {mode} axes {axes}: B on the far side",
+                  float(np.mean((mask.argmax(-1) == 1) != want)), 0.0)
+
+
+def test_split_fit_one_line_keeps_the_other_axis():
+    """Fit with one line stretches only across that line."""
     n = 32
     pa, pb = pic(n, 0), pic(n, 1)
-    comp, mask = split([pa, pb], (n, n), mode=1, angle1=0, angle2=270, lines=0,
-                       src_b=1, feather=0)
-    # the surviving line is angle2's (270 = vertical), so this equals Rect X
-    comp2, mask2 = split([pa, pb], (n, n), mode=0, axes=0, src_b=1, feather=0)
-    check("Angle lines One (angle2=270) equals Rect X",
-          float(np.abs(comp - comp2).max()), IDENT)
-    check("Angle lines One: only regions A/B used",
-          float(mask[..., 2:].sum()), 0.5)
+    comp, _ = split([pa, pb], (n, n), mode=0, axes=0, split_x=0.5, src_b=1, fit=1, feather=0)
+    row = 25
+    check("Fit, Split X: rows are not remapped",
+          float(abs(comp[row, 3, 1] - pa[row, 3, 1])), IDENT)
 
 
 # ---- edge cases ----

@@ -145,6 +145,28 @@ one named test, `-q`.** Records say who observed what and when.
 
 ## Phase 2: close-out
 
+- [ ] T090 Show only the controls the Mode uses (Matt, 2026-12-19). Then per-mode positions ("now
+  adjust layout"): the pad and X / Y stay put (Matt), Angle's dials sit
+  below them, and Rect and Ring move the number boxes up 84 px. Offline tests
+  green; not run in Max. To tick: Matt's look (switching modes, reload, preset recall, glyphs follow).
+- [ ] T089 XY pad for the pivot (Matt, 2026-12-19: "Yes, build it"): Vsynth's `vsc_center_ctrl`
+  replaces the X / Y dials, which became number boxes; gates stop pad and boxes echoing each other.
+  _Claude, offline: tests green, wiring read from the built patcher. Not run in Max: check that
+  dragging up moves the split up (the pad's Y direction is inferred), that nothing loops, and that a
+  preset or message moves the dot. To tick: Matt's look._
+- [ ] T088 One Split menu (X / Y / XY) for Rect and Angle replaces Axes and Lines (Matt, 2026-12-19:
+  "Merge them"). A lone line uses A and B; Rect Y is now A above, B below (was C). Also fixed: Fit with
+  one line remapped the unsplit axis too. `split_lines` removed. _To tick: bench, Matt's look._
+- [ ] T087 Ring as a polar map (Matt, 2026-12-19: "try the polar map"; Wavy judged underdeveloped):
+  in5 is read at u = radius (one width per Radius), v = angle (seam on the left). `Profile` menu and
+  `Wavy` removed. _Claude, offline 2026-12-19: test_splitscreen 29/29, drift, build conventions,
+  overrides, layout, contracts green (`tests/logs/20261219-221818-offline.log`). Bench NOT run on this
+  codebox, not seen live. To tick: bench, Matt's look._
+- [ ] T086 Panel layout and glyph pass (Matt approved 2026-12-19): grouped by mode with fixed
+  headings; Angle 1, Angle 2 and Radius became dials; glyphs on X, Y, angles, Radius, Wavy, Feather,
+  Gap (new: `pivot_y`, `wavy_ring`, `gap_split`). Panel 190 x 356. _Claude, offline: drift, build
+  conventions, overrides, contracts, layout green; preview by `scratch/mockups/render.py`. Not seen
+  in Max. Reworked the same day to Matt's general preference: menus on top, then dials, then number boxes; headings removed; panel 190 x 278._
 - [ ] T085 Ring, RADIAL profile trial (Matt, 2026-12-19: "Try the radial design"; replaces T084's
   profile-as-radius). in5 is read along the radius, one profile width per Radius, repeating;
   brightness picks the input (2 to 4 levels by the highest connected input). No profile: `rings` even

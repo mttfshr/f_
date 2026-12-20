@@ -57,11 +57,10 @@ TOL_FIT = 1e-2      # measured 2026-12-18 after the Fit fix switched to clamped 
 
 # the codebox's param names (the mirror's kwargs in comments)
 PINNED = dict(
-    split_mode=0, split_axes=2, split_lines=1,
+    split_mode=0, split_axes=2,
     split_x=0.5, split_y=0.5, angle1=0, angle2=270, ring_r=0.5,
     feather_px=0, gap_px=0, gap_r=0, gap_g=0, gap_b=0,
-    fit_mode=0, src_a=1, src_b=1, src_c=1, src_d=1, src_p=0, rings=1,
-    profile_mode=0, wavy_amp=0.08, bypass_gate=0,
+    fit_mode=0, src_a=1, src_b=1, src_c=1, src_d=1, src_p=0, rings=1, bypass_gate=0,
 )
 
 
@@ -93,10 +92,9 @@ def gpu(inputs, params, dim):
 
 
 # mirror kwarg -> codebox Param (the two vocabularies)
-MK2CB = dict(mode="split_mode", axes="split_axes", lines="split_lines",
+MK2CB = dict(mode="split_mode", axes="split_axes",
              feather="feather_px", gap="gap_px", fit="fit_mode",
-             rings="rings",
-             profile_mode="profile_mode", wavy_amp="wavy_amp")
+             rings="rings",)
 
 
 def case(label, shape, mkw, tol=TOL_ARITH, mask_tol=None):
@@ -148,8 +146,9 @@ def test_angle():
     case("angle defaults = rect XY", (N, N), dict(mode=1))
     case("angle 30/200", (N, N), dict(mode=1, angle1=30, angle2=200,
                                       _params=dict(angle1=30, angle2=200)))
-    case("angle one line", (N, N), dict(mode=1, lines=0,
-                                       _params=dict(split_lines=0)))
+    for axes in (0, 1):
+        case(f"angle one line, split {axes}", (N, N),
+             dict(mode=1, axes=axes, angle1=30, _params=dict(split_axes=axes, angle1=30)))
 
 
 def test_angle_aspect():
@@ -188,6 +187,14 @@ def stairs_profile():
     return t
 
 
+def diagonal_profile():
+    """Diagonal stripes, RGBA: varies in both radius and angle."""
+    yy, xx = np.mgrid[0:256, 0:256]
+    t = np.ones((256, 256, 4), F)
+    t[..., :3] = (0.1 + 0.25 * (((xx + yy) // 64) % 4)).astype(F)[..., None]
+    return t
+
+
 def test_ring():
     """No profile: even rings."""
     for rings in (1, 4):
@@ -195,15 +202,22 @@ def test_ring():
 
 
 def test_ring_profile():
-    """The profile read along the radius: index, wavy, feather, gap. A tap landing on a
+    """The profile read along the radius: index, polar, feather, gap. A tap landing on a
     stripe edge can tie between float implementations; the first run measures that."""
     edge_case("ring profile index", (N, N), dict(mode=2, ring_r=0.3, _profile=stairs_profile()))
-    edge_case("ring profile wavy", (N, N),
-         dict(mode=2, ring_r=0.3, profile_mode=1, wavy_amp=0.1, _profile=stairs_profile()))
+    edge_case("ring profile polar (diagonal)", (N, N),
+              dict(mode=2, ring_r=0.3, _profile=diagonal_profile()))
     edge_case("ring profile feather 6 px", (N, N),
          dict(mode=2, ring_r=0.3, feather=6, _profile=stairs_profile()))
     edge_case("ring profile gap 12 px", (N, N),
          dict(mode=2, ring_r=0.3, gap=12, _profile=stairs_profile()))
+
+
+def test_fit_one_line():
+    for axes in (0, 1):
+        case(f"fit one line, split {axes}", (N, N),
+             dict(mode=0, axes=axes, split_x=0.3, split_y=0.7, fit=1,
+                  _params=dict(split_axes=axes, split_x=0.3, split_y=0.7, fit_mode=1)), tol=TOL_FIT)
 
 
 def test_feather():

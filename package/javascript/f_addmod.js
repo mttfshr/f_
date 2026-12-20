@@ -69,7 +69,7 @@ var SIZES = {
     "stereo":         [160, 102],
     "timemap":        [150, 132],
     "blend":          [190, 136],
-    "splitscreen":    [190, 252],
+    "splitscreen":    [190, 270],
     "channel_grader": [150, 177],
     "crossover":      [190, 162],
     "dynamics":       [190, 174],

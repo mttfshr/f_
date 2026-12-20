@@ -16,15 +16,15 @@ Conventions (settled here 2026-12-18, recorded for the codebox and helpfile):
       Angle: line1 = the ANGLE-2 line, line2 = the ANGLE-1 line, so the defaults
              angle1 = 0, angle2 = 270 reproduce Rect XY exactly, labels included.
              (The low bit belongs to the second angle; documented in the helpfile.)
-             The `lines` menu (One / Two, default Two) turns line1 off for a
-             single-line, two-region split (FR-004's "angle2 disableable").
-             Ring, RADIAL profile (T085): in5's R channel at v = 0.5 is read
-             along the radius, u = fract(r / ring_r) (wrapping bilinear); Wavy
-             adds wavy_amp * sin(6 * theta). Input = floor(value * n), n = 2..4
-             from the highest connected input. No profile: `rings` even rings
-             inside ring_r, A at the center, cycling outward, one more beyond.
-             Feather = 16 taps over +/- feather; a gap is drawn where the input
-             differs at r - gap and r + gap. No angle line.
+             The Split menu (`axes`, T088): X = the first line alone, Y = the second
+             alone, XY = both. A lone line is always line1, so it uses A and B.
+             Ring, POLAR MAP (T087): in5's R channel read at u = fract(r /
+             ring_r), v = atan2/2pi + 0.5 (wrapping bilinear). Input =
+             floor(value * n), n = 2..4 from the highest connected input. No
+             profile: `rings` even circles inside ring_r, A at the center,
+             cycling outward, one more beyond. Feather = 16 taps over +/-
+             feather along the radius; a gap is drawn where the input differs
+             at r - gap and r + gap.
   - feather and gap are stated in px at 1080p and are px/1080 of the frame height,
     so the default 1 px feather is one pixel at any render size (FR-008).
   - Weights renormalize: the four region weights sum to 1 everywhere, including where
@@ -41,19 +41,15 @@ F = np.float32
 # ---- defaults (T002 records the choices) ----
 DEFAULT = dict(
     mode=0,                      # 0 Rect, 1 Angle, 2 Ring
-    axes=2,                      # 0 X, 1 Y, 2 XY (Rect only)
+    axes=2,                      # 0 X, 1 Y, 2 XY (Rect and Angle)
     split_x=0.5, split_y=0.5,
     angle1=0.0, angle2=270.0,    # degrees, screen line directions
     ring_r=0.5,
     rings=1,                     # even-ring count, used with no profile (Ring only)
-    profile_mode=0,              # 0 Index, 1 Wavy (Ring only)
-    wavy_amp=0.08,               # Wavy: swing of u, six lobes
     feather=1.0,                 # px at 1080p
     gap=0.0,                     # px at 1080p
     gap_color=(0.0, 0.0, 0.0, 1.0),
     fit=0,                       # 0 Reveal, 1 Fit (Rect only)
-    lines=1,                     # 0 One line (Angle: angle1 only; Ring: no angle line),
-                                #   1 Two (default; FR-004 / FR-005)
     src_a=1.0, src_b=0.0, src_c=0.0, src_d=0.0,   # connected flags
     bypass=0.0,
 )
@@ -92,22 +88,22 @@ def line_sd(u, v, asp, split_x, split_y, a_deg):
 
 
 def sides(shape, **d):
+    d = dict(DEFAULT, **d)
     """(s1, s2) signed distances for the active mode. Unused lines are -1e3
     (all-negative: their side weight is 1 everywhere, so the region math
     degenerates cleanly to two regions)."""
     u, v, asp = _uv(shape)
     mode = int(d["mode"])
     off = np.full(u.shape, -F(1e3), F)
-    if mode == 0:                                   # Rect (Ring has no lines)
-        axes = int(d["axes"])
-        s1 = ((u - F(d["split_x"])) * asp).astype(F) if axes in (0, 2) else off    # X split, side0 = left
-        s2 = (v - F(d["split_y"])) if axes in (1, 2) else off    # Y split, side0 = top
-    else:                                           # Angle: line1 = angle2's line
-        s1 = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle2"])
-        s2 = (line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"])
-              if d["lines"] else off)   # lines One: angle2's line alone -> regions A/B
-                                    # (T002: the disabled line is angle1's, the reverse
-                                    #  of FR-004's wording; the reading order decides)
+    if mode == 0:                                   # Rect
+        first = ((u - F(d["split_x"])) * asp).astype(F)     # X split, side0 = left
+        second = v - F(d["split_y"])                        # Y split, side0 = top
+    else:                                           # Angle: angle2's line, then angle1's
+        first = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle2"])
+        second = line_sd(u, v, asp, d["split_x"], d["split_y"], d["angle1"])
+    axes = int(d["axes"])
+    s1 = second if axes == 1 else first
+    s2 = second if axes == 2 else off
     return s1.astype(F), s2.astype(F)
 
 
@@ -122,19 +118,23 @@ def ring_weights(shape, feather_uv, profile, gap_uv=0.0, **d):
     nb = int(d["rings"])
     nin = 4 if d["src_d"] else 3 if d["src_c"] else 2
     theta = np.arctan2(dy + F(1e-7), dx).astype(F)
-    wav = (F(d["wavy_amp"]) * np.sin(theta * F(6))).astype(F) if d["profile_mode"] else F(0)
+    vpos = theta.astype(np.float64) / (2 * np.pi) + 0.5
 
     def level(ofs):
         rr = np.maximum(r + F(ofs), 0).astype(F)
         if profile is None:
             return (np.minimum(np.floor(rr * F(nb) / rad), nb) % 4).astype(np.int64)
-        pos = np.mod(rr / rad + wav, 1.0)
-        row = profile[profile.shape[0] // 2, :, 0]
-        xf = pos * len(row) - 0.5
-        x0 = np.floor(xf)
-        fx = xf - x0
-        i0 = x0.astype(np.int64) % len(row)
-        val = row[i0] * (1 - fx) + row[(i0 + 1) % len(row)] * fx
+        tex = profile[..., 0]
+        th, tw = tex.shape
+        xf = np.mod(rr / rad, 1.0) * tw - 0.5
+        yf = vpos * th - 0.5
+        x0, y0 = np.floor(xf), np.floor(yf)
+        fx, fy = xf - x0, yf - y0
+        i0 = x0.astype(np.int64) % tw
+        j0 = y0.astype(np.int64) % th
+        i1, j1 = (i0 + 1) % tw, (j0 + 1) % th
+        val = ((tex[j0, i0] * (1 - fx) + tex[j0, i1] * fx) * (1 - fy)
+               + (tex[j1, i0] * (1 - fx) + tex[j1, i1] * fx) * fy)
         return np.clip(np.floor(val * nin), 0, nin - 1).astype(np.int64)
 
     acc = [np.zeros(r.shape, F) for _ in range(4)]

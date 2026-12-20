@@ -3,13 +3,13 @@ f_splitscreen -- definition.py   (spec, plan, tasks: .specify/f_splitscreen/)
 
 A compositing processor that divides the frame into up to four regions, one texture each: a rect split
 (X, Y or XY, up to four quadrants), a rotated cross or unequal wedges (Angle), or concentric rings
-about a pivot (Ring; a profile texture read along the radius, so its stripes are the rings and scrolling it
-moves them; its brightness picks the input. With no profile, 1 to 24 even rings). The split
+about a pivot (Ring; a profile texture read as a polar map: across = radius, down = angle, so vertical stripes are circles,
+diagonal ones spirals, and scrolling it moves or rotates them; its brightness picks the input. With no profile, 1 to 24 even rings). The split
 positions are live, so a boundary can be dragged, LFO'd or animated. Outlet 0 is the composite, outlet 1 the packed region mask (R = A's area, G = B's, B = C's,
 A = D's), for a downstream module to treat each region differently.
 
-One stateless pix (float32, render size). Angles are true on screen (aspect-corrected). The `lines` menu
-turns the second boundary off in Angle and Ring (two regions: A/B in reading order). Fit (Rect only)
+One stateless pix (float32, render size). Angles are true on screen (aspect-corrected). The Split menu picks one
+line or both (one line: regions A/B). Fit (Rect only)
 remaps each input into its own region rectangle; outside Rect the control is inert. Feather and gap are
 stated in pixels at 1080p and scale with the render height, so the 1 px default feather is one pixel at
 any size. Unconnected region inlets are black (each inlet's vs_inState flag, the profile inlet included);
@@ -35,7 +35,7 @@ patcher = {
     "bypass_mode":   "param",
 
     "presentation_width":  190,
-    "presentation_height": 300,
+    "presentation_height": 270,
 
     "codebox":   (_HERE / "codebox_split.gen").open(newline="").read(),
     "pix_attrs": "@adapt 0 @dim 256 256 @type float32",
@@ -59,35 +59,32 @@ patcher = {
         {"label": "picture B (region B, none = black)", "vs_instate": True, "state_param": "src_b"},
         {"label": "picture C (region C, none = black)", "vs_instate": True, "state_param": "src_c"},
         {"label": "picture D (region D, none = black)", "vs_instate": True, "state_param": "src_d"},
-        {"label": "ring profile (R channel along the radius)", "vs_instate": True, "state_param": "src_p"},
+        {"label": "ring profile (R channel; polar map: x = radius, y = angle)", "vs_instate": True, "state_param": "src_p"},
     ],
 
     "params": [
         {"name": "split_mode", "type": "menu", "options": ["Rect", "Angle", "Ring"], "default": 0,
          "label": "Mode",
-         "hint": "Rect: axis-aligned splits (the Axes menu picks X, Y or both). Angle: two lines through "
+         "hint": "Rect: axis-aligned splits (the Split menu picks X, Y or both). Angle: two lines through "
                  "the pivot at screen-true angles, a rotated cross or unequal wedges. Ring: concentric "
                  "rings about the pivot (1 to 24 rings cycling the inputs, radii set by the profile "
                  "inlet), no line crossing them"},
-        {"name": "split_axes", "type": "menu", "options": ["X", "Y", "XY"], "default": 2, "label": "Axes",
-         "hint": "Rect only. X: one vertical line, regions A left / B right. Y: one horizontal line, A "
-                 "above / B below. XY: four quadrants A, B, C, D in reading order"},
-        {"name": "split_lines", "type": "menu", "options": ["One", "Two"], "default": 1, "label": "Lines",
-         "hint": "Angle: One runs only Angle 2's line (two wedges, A/B). Rect and Ring ignore this "
-                 "(Ring's rings never have a line crossing them)"},
+        {"name": "split_axes", "type": "menu", "options": ["X", "Y", "XY"], "default": 2, "label": "Split",
+         "hint": "Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line "
+                 "(horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One "
+                 "line always uses inputs A and B. Ring ignores this"},
         {"name": "split_x", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "X",
+         "widget": "numbox",
          "hint": "The pivot's horizontal position, 0 to 1 across. In Rect it is the X split; in Angle and "
                  "Ring both lines and the disc center follow it"},
         {"name": "split_y", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Y",
+         "widget": "numbox",
          "hint": "The pivot's vertical position, 0 to 1 down. In Rect it is the Y split"},
         {"name": "angle1", "type": "float", "min": 0.0, "max": 360.0, "default": 0.0, "label": "Angle 1",
-         "widget": "numbox",
-         "hint": "Angle: the second boundary line's angle in degrees on screen (0 horizontal). With Lines "
-                 "One it is turned off and Angle 2's line runs alone. Unused in Rect and Ring"},
+         "hint": "Angle: the second line's angle in degrees on screen (0 horizontal). Used by Split Y and XY"},
         {"name": "angle2", "type": "float", "min": 0.0, "max": 360.0, "default": 270.0, "label": "Angle 2",
-         "widget": "numbox",
-         "hint": "Angle mode's first boundary (the low bit of the region index): at the 0/270 defaults "
-                 "Angle reproduces Rect XY exactly, labels included"},
+         "hint": "Angle: the first line's angle in degrees on screen. Used by Split X and XY. At the 0/270 "
+                 "defaults Angle reproduces Rect exactly, labels included"},
         {"name": "ring_r", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Radius",
          "widget": "numbox",
          "hint": "Ring only: the radius one profile width covers (the pattern repeats beyond it); with "
@@ -97,12 +94,6 @@ patcher = {
          "hint": "Ring only, with nothing on the profile inlet: that many even rings inside Radius, A at "
                  "the center, cycling A, B, C, D outward, with one more region beyond. Ignored when a "
                  "profile is connected"},
-        {"name": "profile_mode", "type": "menu", "options": ["Index", "Wavy"], "default": 0, "label": "Profile",
-         "hint": "Ring only, how the profile is read along the radius. Index: circles. Wavy: the read "
-                 "position also swings with the angle around the pivot, giving six-lobed rings"},
-        {"name": "wavy_amp", "type": "float", "min": 0.0, "max": 0.5, "default": 0.08, "label": "Wavy",
-         "widget": "numbox",
-         "hint": "Wavy only: how far the rings swing in and out, as a fraction of Radius. 0 is circles"},
         {"name": "feather_px", "type": "float", "min": 0.0, "max": 100.0, "default": 1.0, "label": "Feather",
          "widget": "numbox",
          "hint": "Boundary softness in pixels at 1080p (scaled with the render height). The default 1 px "
@@ -140,45 +131,143 @@ patcher = {
 }
 
 # BEGIN overrides (build/capture.py rewrites only this block)
-# Layout (Claude, offline, unlooked-at): the three menus top-left in a row (Mode, Axes,
-# Fit), then the two ridden dials X and Y beside each other, then the setting numboxes in
-# two rows (Angle 1, Angle 2, Radius, Rings; Profile, Wavy), then Feather and
-# Gap on a third row. The gap R/G/B numboxes are ui=False (correctness settings, no panel
-# slot). 2026-12-18: the multi-ring row (Rings numbox, Profile menu, Wavy);
-# Feather/Gap moved to y=262; presentation_height 252 -> 300.
+# Menus on top, then dials, then number boxes (Matt, 2026-12-19).
 patcher["overrides"] = {
-    "split_mode.ctl": {"presentation_rect": [4.0, 42.0, 56.0, 15.0]},
-    "split_mode.label": {"presentation_rect": [-7.5, 24.0, 50.0, 18.0]},
-    "split_axes.ctl": {"presentation_rect": [66.0, 42.0, 56.0, 15.0]},
-    "split_axes.label": {"presentation_rect": [58.5, 24.0, 50.0, 18.0]},
-    "split_lines.ctl": {"presentation_rect": [128.0, 42.0, 56.0, 15.0]},
-    "split_lines.label": {"presentation_rect": [120.5, 24.0, 50.0, 18.0]},
-    "split_x.ctl": {"presentation_rect": [12.0, 106.0, 27.0, 43.0]},
-    "split_x.label": {"presentation_rect": [3.0, 88.0, 46.0, 18.0]},
-    "split_y.ctl": {"presentation_rect": [58.0, 106.0, 27.0, 43.0]},
-    "split_y.label": {"presentation_rect": [49.0, 88.0, 46.0, 18.0]},
-    "fit_mode.ctl": {"presentation_rect": [128.0, 106.0, 56.0, 15.0]},
-    "fit_mode.label": {"presentation_rect": [120.5, 88.0, 50.0, 18.0]},
-    "angle1.ctl": {"presentation_rect": [6.0, 166.0, 40.0, 15.0]},
-    "angle1.label": {"presentation_rect": [-7.5, 148.0, 50.0, 18.0]},
-    "angle2.ctl": {"presentation_rect": [52.0, 166.0, 40.0, 15.0]},
-    "angle2.label": {"presentation_rect": [41.5, 148.0, 50.0, 18.0]},
-    "ring_r.ctl": {"presentation_rect": [98.0, 166.0, 40.0, 15.0]},
-    "ring_r.label": {"presentation_rect": [90.5, 148.0, 50.0, 18.0]},
-    "rings.ctl": {"presentation_rect": [144.0, 166.0, 40.0, 15.0]},
-    "rings.label": {"presentation_rect": [136.5, 148.0, 50.0, 18.0]},
-    "profile_mode.ctl": {"presentation_rect": [6.0, 214.0, 56.0, 15.0]},
-    "profile_mode.label": {"presentation_rect": [-1.5, 196.0, 50.0, 18.0]},
-    "wavy_amp.ctl": {"presentation_rect": [70.0, 214.0, 40.0, 15.0]},
-    "wavy_amp.label": {"presentation_rect": [62.5, 196.0, 50.0, 18.0]},
-    "feather_px.ctl": {"presentation_rect": [6.0, 262.0, 40.0, 15.0]},
-    "feather_px.label": {"presentation_rect": [-7.5, 244.0, 50.0, 18.0]},
-    "gap_px.ctl": {"presentation_rect": [52.0, 262.0, 40.0, 15.0]},
-    "gap_px.label": {"presentation_rect": [47.5, 244.0, 50.0, 18.0]},
+    "split_mode.ctl": {"presentation_rect": [6.0, 40.0, 56.0, 15.0]},
+    "split_mode.label": {"presentation_rect": [9.0, 22.0, 50.0, 18.0]},
+    "split_axes.ctl": {"presentation_rect": [67.0, 40.0, 56.0, 15.0]},
+    "split_axes.label": {"presentation_rect": [70.0, 22.0, 50.0, 18.0]},
+    "fit_mode.ctl": {"presentation_rect": [128.0, 40.0, 56.0, 15.0]},
+    "fit_mode.label": {"presentation_rect": [131.0, 22.0, 50.0, 18.0]},
+    "split_x.ctl": {"presentation_rect": [98.0, 96.0, 34.0, 15.0]},
+    "split_x.label": {"presentation_rect": [90.0, 78.0, 50.0, 18.0]},
+    "split_y.ctl": {"presentation_rect": [138.0, 96.0, 34.0, 15.0]},
+    "split_y.label": {"presentation_rect": [130.0, 78.0, 50.0, 18.0]},
+    "ring_r.ctl": {"presentation_rect": [10.0, 247.0, 34.0, 15.0]},
+    "ring_r.label": {"presentation_rect": [2.0, 214.0, 50.0, 18.0]},
+    "angle1.ctl": {"presentation_rect": [21.5, 148.0, 27.0, 43.0]},
+    "angle1.label": {"presentation_rect": [10.0, 130.0, 50.0, 18.0]},
+    "angle2.ctl": {"presentation_rect": [81.5, 148.0, 27.0, 43.0]},
+    "angle2.label": {"presentation_rect": [70.0, 130.0, 50.0, 18.0]},
+    "rings.ctl": {"presentation_rect": [55.0, 247.0, 34.0, 15.0]},
+    "rings.label": {"presentation_rect": [47.0, 214.0, 50.0, 18.0]},
+    "feather_px.ctl": {"presentation_rect": [100.0, 247.0, 34.0, 15.0]},
+    "feather_px.label": {"presentation_rect": [92.0, 214.0, 50.0, 18.0]},
+    "gap_px.ctl": {"presentation_rect": [145.0, 247.0, 34.0, 15.0]},
+    "gap_px.label": {"presentation_rect": [137.0, 214.0, 50.0, 18.0]},
 }
 # END overrides
 
-# Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): the two ridden dials
+# The pivot pad: Vsynth's vsc_center_ctrl (drag to place, double-click to recenter), as f_vf_vortex_multi uses.
+# It emits `center x y` with y flipped against its inlet, so the value fed back in is 1 - Y. The two gates stop the
+# pad and the number boxes from echoing each other (and from rounding X / Y to the pad's 127 steps).
+def _obj(i, text, nin, nout, x, y):
+    return {"box": {"id": "obj-pad-%d" % i, "maxclass": "newobj", "text": text, "numinlets": nin,
+                    "numoutlets": nout, "outlettype": [""] * nout, "patching_rect": [x, y, 90.0, 22.0]}}
+
+
+def _wire(src, so, dst, di):
+    ref = lambda v: "obj-pad-%d" % v if isinstance(v, int) else v
+    return {"patchline": {"source": [ref(src), so], "destination": [ref(dst), di]}}
+
+
+def _widget(name):
+    names = [q["name"] for q in patcher["params"] if q["type"] not in ("bypass", "internal")]
+    return "obj-%d" % (20 + 3 * names.index(name))       # the builder's control ids, as in f_fn
+
+
+patcher["raw_boxes"] = [
+    {"box": {"id": "obj-pad-0", "maxclass": "bpatcher", "name": "vsc_center_ctrl.maxpat", "numinlets": 1,
+             "numoutlets": 1, "outlettype": [""], "bgmode": 0, "border": 0, "clickthrough": 0, "lockeddragscroll": 0,
+             "offset": [0.0, 0.0], "viewvisibility": 1, "varname": "center_pad",
+             "patching_rect": [700.0, 40.0, 60.0, 60.0], "presentation": 1,
+             "presentation_rect": [17.0, 62.0, 60.0, 60.0]}},
+    # pad -> X / Y
+    _obj(1, "gate 1 1", 2, 1, 700.0, 110.0),
+    _obj(2, "route center", 2, 2, 700.0, 140.0),
+    _obj(3, "t b l b", 1, 3, 700.0, 170.0),
+    _obj(4, "unpack f f", 1, 2, 700.0, 230.0),
+    _obj(5, "t 0", 1, 1, 860.0, 200.0),
+    _obj(6, "t 1", 1, 1, 760.0, 200.0),
+    # X / Y -> pad
+    _obj(7, "!- 1.", 2, 1, 920.0, 40.0),
+    _obj(8, "pak 0.5 0.5", 2, 1, 860.0, 70.0),
+    _obj(9, "gate 1 1", 2, 1, 860.0, 110.0),
+    _obj(10, "t b l b", 1, 3, 860.0, 140.0),
+    _obj(11, "t 0", 1, 1, 1020.0, 170.0),
+    _obj(12, "t 1", 1, 1, 960.0, 170.0),
+]
+patcher["raw_lines"] = [
+    _wire(0, 0, 1, 1), _wire(1, 0, 2, 0), _wire(2, 0, 3, 0),
+    _wire(3, 2, 5, 0), _wire(5, 0, 9, 0),                     # first: close the X/Y -> pad gate
+    _wire(3, 1, 4, 0),                                        # then set the boxes
+    _wire(4, 0, _widget("split_x"), 0), _wire(4, 1, _widget("split_y"), 0),
+    _wire(3, 0, 6, 0), _wire(6, 0, 9, 0),                     # last: reopen
+    _wire(_widget("split_x"), 0, 8, 0), _wire(_widget("split_y"), 0, 7, 0), _wire(7, 0, 8, 1),
+    _wire(8, 0, 9, 1), _wire(9, 0, 10, 0),
+    _wire(10, 2, 11, 0), _wire(11, 0, 1, 0),                  # first: close the pad -> X/Y gate
+    _wire(10, 1, 0, 0),
+    _wire(10, 0, 12, 0), _wire(12, 0, 1, 0),
+]
+
+# Only the controls the Mode uses are shown (Matt, 2026-12-19); the rest of each row stays where it is. The Mode
+# menu drives `script show / hide` on each control and its label; f_dial_glyphs.js skips a hidden control's glyph.
+_MODE_CONTROLS = {"split_axes": (0, 1), "fit_mode": (0,), "angle1": (1,), "angle2": (1,), "ring_r": (2,), "rings": (2,)}
+
+
+# The layout per mode: the pad and X / Y never move. Only Angle has the dial row (below the pad), so Rect and Ring
+# pull the number boxes up by 84 px, packed left (Ring's four across). The static overrides are Angle's rows with
+# Ring's columns, so nothing overlaps in the built patcher; a loadbang re-sends the Mode to lay it out.
+_NUM_COLUMNS = {0: {"feather_px": 35, "gap_px": 95}, 1: {"feather_px": 35, "gap_px": 95},
+                2: {"ring_r": 27, "rings": 72, "feather_px": 117, "gap_px": 162}}
+
+
+def _place(box, x, y, w, h):
+    return "script sendbox %s presentation_rect %g %g %g %g" % (box, x, y, w, h)
+
+
+def _label(name, c, y):
+    return _place("lbl_" + name, min(max(c - 25, 0), 140), y, 50, 18)
+
+
+def _visibility(mode):
+    cmds = ["script %s %s" % ("show" if mode in modes else "hide", box)
+            for name, modes in _MODE_CONTROLS.items() for box in (name, "lbl_" + name)]
+    cmds += ["script %s glyphs_1" % ("show" if mode == 2 else "hide")]
+    up = 0 if mode == 1 else 84
+    for name, c in _NUM_COLUMNS[mode].items():
+        cmds += [_place(name, c - 17, 247 - up, 34, 15), _label(name, c, 214 - up)]
+    for strip, name in (("glyphs_1", "ring_r"), ("glyphs_2", "feather_px"), ("glyphs_3", "gap_px")):
+        c = _NUM_COLUMNS[mode].get(name)
+        if c is not None:
+            cmds += [_place(strip, c - 17, 232 - up, 34, 12)]
+    return {"box": {"id": "obj-vis-%d" % mode, "maxclass": "message", "text": ", ".join(cmds), "numinlets": 2,
+                    "numoutlets": 1, "outlettype": [""], "patching_rect": [700.0, 320.0 + mode * 30.0, 300.0, 22.0]}}
+
+
+patcher["raw_boxes"] += [
+    {"box": {"id": "obj-vis-sel", "maxclass": "newobj", "text": "sel 0 1 2", "numinlets": 1, "numoutlets": 4,
+             "outlettype": ["bang", "bang", "bang", ""], "patching_rect": [700.0, 290.0, 70.0, 22.0]}},
+    {"box": {"id": "obj-vis-this", "maxclass": "newobj", "text": "thispatcher", "numinlets": 1, "numoutlets": 2,
+             "outlettype": ["", ""], "patching_rect": [700.0, 420.0, 70.0, 22.0]}},
+    _visibility(0), _visibility(1), _visibility(2),
+]
+patcher["raw_boxes"] += [
+    {"box": {"id": "obj-vis-load", "maxclass": "newobj", "text": "loadbang", "numinlets": 1, "numoutlets": 1,
+             "outlettype": ["bang"], "patching_rect": [700.0, 230.0, 60.0, 22.0]}},
+    {"box": {"id": "obj-vis-defer", "maxclass": "newobj", "text": "deferlow", "numinlets": 1, "numoutlets": 1,
+             "outlettype": [""], "patching_rect": [700.0, 260.0, 60.0, 22.0]}},
+]
+patcher["raw_lines"] += [_wire("obj-vis-load", 0, "obj-vis-defer", 0),
+                         _wire("obj-vis-defer", 0, _widget("split_mode"), 0)]
+patcher["raw_lines"] += [_wire(_widget("split_mode"), 0, "obj-vis-sel", 0)]
+patcher["raw_lines"] += [_wire("obj-vis-sel", m, "obj-vis-%d" % m, 0) for m in range(3)]
+patcher["raw_lines"] += [_wire("obj-vis-%d" % m, 0, "obj-vis-this", 0) for m in range(3)]
+
+# Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): below a dial, above a number box
 patcher["glyph_strips"] = [
-    {"y": 152.0, "glyphs": [("split_x", "split", 11.5), ("split_y", "split", 57.5)]},
+    {"y": 194.0, "glyphs": [("angle1", "hatch_angle", 21.0), ("angle2", "hatch_angle", 81.0)]},
+    {"y": 232.0, "x": 10.0, "w": 34.0, "glyphs": [("ring_r", "ring_radius", 13.0)]},
+    {"y": 232.0, "x": 100.0, "w": 34.0, "glyphs": [("feather_px", "soft_edge", 103.0)]},
+    {"y": 232.0, "x": 145.0, "w": 34.0, "glyphs": [("gap_px", "gap_split", 148.0)]},
 ]
