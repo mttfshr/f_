@@ -126,9 +126,10 @@ one named test, `-q`.** Records say who observed what and when.
       Color / Tone beside Blend; README Patches row (95 chars) and a `demo_splitscreen`
       stub row; launcher and menu regenerated, `test_launch.py` 10/10,
       `test_benchdeps.py` 23/23. **Not run in Max** (T007 is the live load).
-- [ ] T006 Module contract bench for `f_splitscreen` (`BENCH_MODULES=f_splitscreen`):
+- [x] T006 Module contract bench for `f_splitscreen` (`BENCH_MODULES=f_splitscreen`):
   loads, bypass, the four-input paths the codebox bench cannot reach. Needs Matt's go.
-- [ ] T007 Matt loads it bare (all three modes), then with 2, 3 and 4 pictures moving, and
+      _Done 2026-12-19 (Matt's go): contract bench 2/2, `tests/logs/20261219-225622-bench.log`._
+- [x] T007 Matt loads it bare (all three modes), then with 2, 3 and 4 pictures moving, and
   a downstream module on the mask outlet.
       _Matt in Max 2026-12-18: works in all three modes, EXCEPT Fit showed single color
       blocks instead of the textures. Cause (Claude): the Fit path's ss_tap4 built its
@@ -156,24 +157,27 @@ feather+gap+fit 8.59 -> 8.19. The new shader is not a regression; today's higher
 the machine state (inferred: the old code also reads far above its earlier figures). Absolute cost is
 still over the 2 ms (default) and 5 ms (worst) lines; re-measure on an idle machine before deciding._
 
-- [ ] T090 Show only the controls the Mode uses (Matt, 2026-12-19). Then per-mode positions ("now
+      _Matt 2026-12-19: "t007 passes"._
+- [x] T090 Show only the controls the Mode uses (Matt, 2026-12-19). Then per-mode positions ("now
   adjust layout"): the pad and X / Y stay put (Matt), Angle's dials sit
   below them, and Rect and Ring move the number boxes up 84 px. Offline tests
   green; not run in Max. To tick: Matt's look (switching modes, reload, preset recall, glyphs follow).
-- [ ] T089 XY pad for the pivot (Matt, 2026-12-19: "Yes, build it"): Vsynth's `vsc_center_ctrl`
+- [x] T089 XY pad for the pivot (Matt, 2026-12-19: "Yes, build it"): Vsynth's `vsc_center_ctrl`
   replaces the X / Y dials, which became number boxes; gates stop pad and boxes echoing each other.
   _Claude, offline: tests green, wiring read from the built patcher. Not run in Max: check that
   dragging up moves the split up (the pad's Y direction is inferred), that nothing loops, and that a
   preset or message moves the dot. To tick: Matt's look._
-- [ ] T088 One Split menu (X / Y / XY) for Rect and Angle replaces Axes and Lines (Matt, 2026-12-19:
+- [x] T088 One Split menu (X / Y / XY) for Rect and Angle replaces Axes and Lines (Matt, 2026-12-19:
   "Merge them"). A lone line uses A and B; Rect Y is now A above, B below (was C). Also fixed: Fit with
   one line remapped the unsplit axis too. `split_lines` removed. _To tick: bench, Matt's look._
-- [ ] T087 Ring as a polar map (Matt, 2026-12-19: "try the polar map"; Wavy judged underdeveloped):
+- [x] T087 Ring as a polar map (Matt, 2026-12-19: "try the polar map"; Wavy judged underdeveloped):
   in5 is read at u = radius (one width per Radius), v = angle (seam on the left). `Profile` menu and
   `Wavy` removed. _Claude, offline 2026-12-19: test_splitscreen 29/29, drift, build conventions,
   overrides, layout, contracts green (`tests/logs/20261219-221818-offline.log`). Bench NOT run on this
   codebox, not seen live. To tick: bench, Matt's look._
-- [ ] T086 Panel layout and glyph pass (Matt approved 2026-12-19): grouped by mode with fixed
+_Live 2026-12-19, Matt: "live looks all pass". Closes the looks T086 to T090 were waiting on._
+
+- [x] T086 Panel layout and glyph pass (Matt approved 2026-12-19): grouped by mode with fixed
   headings; Angle 1, Angle 2 and Radius became dials; glyphs on X, Y, angles, Radius, Wavy, Feather,
   Gap (new: `pivot_y`, `wavy_ring`, `gap_split`). Panel 190 x 356. _Claude, offline: drift, build
   conventions, overrides, contracts, layout green; preview by `scratch/mockups/render.py`. Not seen
@@ -265,10 +269,13 @@ still over the 2 ms (default) and 5 ms (worst) lines; re-measure on an idle mach
   outer-most-first recursion, walker starts at ring_r not rad; the gap loop's walker likewise);
   `thickness` key name unified across mirror/codebox/bench (the mirror had thickness_base, so the
   bench's `thickness` kwarg never reached it). NOT live-checked: Matt to look at multi-ring in Max.
-- [ ] T008 Reference doc `docs/f-reference/f_splitscreen.md` (+ `module-inventory.md` row,
+- [x] T008 Reference doc `docs/f-reference/f_splitscreen.md` (+ `module-inventory.md` row,
   `docs/INDEX.md` "read when" line), helpfile, README Patches and Demos rows, credits,
   `generate_launch.py` and `generate_menu.py` run — now including the multi-ring docs (the rings
   numbox, Thickness, the profile inlet, Index/Wavy, the cycle rule, the collapsed no-profile rule).
+      _Done 2026-12-19 (Claude): doc, index and inventory rows, helpfile, README row (Unverified mark
+      removed after Matt's live looks), launcher and menu. Preflight 10 ok, 0 RED, 3 owed. Demos row
+      stays `unbuilt`; nothing to add to credits. Helpfile not yet opened in Max._
 - [x] T009 Cost check against the 2 ms line (from T004's run); `P-cost-over` row if over.
       _Measured 2026-12-18 (T004's run, 1080p, all four inputs, chain 8, GPU bound, resolved):
       default 1.162 ms per pass — under the 2 ms line; worst case (feather 2 + gap 4 + Fit
