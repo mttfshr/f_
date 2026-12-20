@@ -60,7 +60,8 @@ PINNED = dict(
     split_mode=0, split_axes=2, split_lines=1,
     split_x=0.5, split_y=0.5, angle1=0, angle2=270, ring_r=0.5,
     feather_px=0, gap_px=0, gap_r=0, gap_g=0, gap_b=0,
-    fit_mode=0, src_a=1, src_b=1, src_c=1, src_d=1, bypass_gate=0,
+    fit_mode=0, src_a=1, src_b=1, src_c=1, src_d=1, src_p=0, rings=1,
+    profile_mode=0, wavy_amp=0.08, bypass_gate=0,
 )
 
 
@@ -83,6 +84,7 @@ def pics(n, m=None):
 
 
 def gpu(inputs, params, dim):
+    params = dict(params, render_w=dim[0], render_h=dim[1])    # the module's `r dim` feed
     out, r = bc.run_pass(CODE, inputs, dim=dim, params=params, timeout_ms=60000, all_outputs=True)
     for e in r["errors"]:
         print(f"      error text: {e}")
@@ -93,7 +95,7 @@ def gpu(inputs, params, dim):
 # mirror kwarg -> codebox Param (the two vocabularies)
 MK2CB = dict(mode="split_mode", axes="split_axes", lines="split_lines",
              feather="feather_px", gap="gap_px", fit="fit_mode",
-             rings="rings", thickness="thickness_px",
+             rings="rings",
              profile_mode="profile_mode", wavy_amp="wavy_amp")
 
 
@@ -105,7 +107,7 @@ def case(label, shape, mkw, tol=TOL_ARITH, mask_tol=None):
     inputs = pics(shape[0], shape[1])
     if mkw.get("_profile") is not None:
         inputs = inputs + [mkw["_profile"]]
-    params = dict(PINNED)
+    params = dict(PINNED, src_p=int(mkw.get("_profile") is not None))
     for k, v in mkw.items():
         if k.startswith("_"):
             continue
@@ -158,92 +160,50 @@ def test_angle_aspect():
     case("angle 30 on 2:1", (H2, W2), dict(mode=1, angle1=30, angle2=0))
 
 
+EDGE_FRAC = 0.01    # profile rings, measured 2026-12-19: 40 of 16384 (square) and 88 of 32768 (2:1)
+                    # pixels differ, all within 0.006 quarter-widths of a stripe edge (the GPU's
+                    # 8-bit interpolation weights move a hard threshold); bound: under 1% of pixels
+
+
+def edge_case(label, shape, mkw):
+    """A profile-ring case: count the pixels that differ, not the largest difference."""
+    inputs = pics(shape[0], shape[1]) + [mkw["_profile"]]
+    params = dict(PINNED, src_p=1)
+    params.update({MK2CB.get(k, k): v for k, v in mkw.items() if not k.startswith("_")})
+    got = gpu(inputs, params, (shape[1], shape[0]))
+    kw = {k: v for k, v in mkw.items() if not k.startswith("_")}
+    kw.setdefault("feather", 0)
+    mc, mm = sm.split([i[..., :3].copy() for i in inputs], shape, src_b=1, src_c=1, src_d=1, **kw)
+    for name, g, m in (("composite", got[0][..., :3], mc), ("mask", got[1], mm)):
+        step = 1 / 16 if kw["feather"] else 0.0    # feathered: one of 16 taps may tie on an edge
+        frac = float((np.abs(g.astype(np.float64) - m).max(-1) > step + 1e-2).mean())
+        note(f"{label}: {name} differing fraction", f"{frac:.5f}")
+        check(f"{label}: {name} differs only at edges", frac, EDGE_FRAC)
+
+
+def stairs_profile():
+    """Four plateaus, RGBA, 256 wide: one input per quarter of the radius."""
+    t = np.ones((8, 256, 4), F)
+    t[..., :3] = np.repeat([0.1, 0.35, 0.6, 0.85], 64).astype(F)[None, :, None]
+    return t
+
+
 def test_ring():
-    """Ring with no profile: rings=1 keeps the old disc/ring; rings>1 spreads
-    evenly from the pivot to ring_r (Matt 2026-12-19: "8 rings should show 8
-    equally sized rings"). The crossed-line look stays gone by design."""
-    case("ring collapsed rings=1", (N, N),
-         dict(mode=2, rings=1, ring_r=0.35,
-              _params=dict(split_mode=2, rings=1, ring_r=0.35)))
-    case("ring rings=4 no profile (even spread)", (N, N),
-         # the 2026-12-19 fallback (Matt: "8 rings should show 8 equally sized
-         # rings"): rconn=0 -> boundaries at ring_r x 4/4, 3/4, 2/4, 1/4
-         dict(mode=2, rings=4, ring_r=0.4, thickness=1.0,
-              _params=dict(split_mode=2, rings=4, ring_r=0.4,
-                           thickness_px=1.0, profile_mode=0, split_lines=0)))
-    case("ring rings=4 radar (plateau profile)", (N, N),
-         dict(mode=2, rings=4, ring_r=0.4, thickness=1.0,
-              _profile=plateau_profile([1.0, 0.75, 0.5, 0.25]),
-              _params=dict(split_mode=2, rings=4, ring_r=0.4,
-                           thickness_px=1.0, split_lines=0)))
+    """No profile: even rings."""
+    for rings in (1, 4):
+        case(f"ring even rings={rings}", (N, N), dict(mode=2, rings=rings, ring_r=0.35))
 
 
-def plateau_profile(values, h=8, m=2):
-    """The ring tests' plateau fixture (see test_splitscreen.py): ring k's tap
-    reads values[k-1] under the u = k/(rings+1) mapping, padded to RGBA."""
-    n = len(values)
-    w = m * (n + 1)
-    a = np.zeros((h, w, 3), F) + F(values[0])
-    for k, v in enumerate(values, start=1):
-        a[:, m * k - 1:m * k + 1, :] = F(v)
-    t = np.ones((h, w, 4), F)
-    t[..., :3] = a
-    return t
-
-
-def uniform_profile(value, w=8, h=8):
-    """A constant profile texture (the mirror tests' fixture, RGBA)."""
-    t = np.ones((h, w, 4), F)
-    t[..., :3] = F(value)
-    return t
-
-
-def test_ring_multi():
-    """The multi-ring ring on the GPU vs the mirror: 1, 2, 4 and 8 rings; wavy;
-    gap on every ring boundary; no angle line anywhere."""
-    case("ring rings=8 radar (line profile)", (N, N),
-         dict(mode=2, rings=8, ring_r=0.4, thickness=1.0,
-              _profile=plateau_profile([1.0, 0.875, 0.75, 0.625, 0.5, 0.375,
-                                        0.25, 0.125]),
-              _params=dict(split_mode=2, rings=8, ring_r=0.4,
-                           thickness_px=1.0, split_lines=0)))
-    case("ring rings=2 radar (out of order)", (N, N),
-         # ring 2's tap ABOVE ring 1's: the clamp pins ring 2 onto ring 1
-         # (a stripe pinched shut; the partition stays A outside / B inside...
-         # ring1 = A at 0.4, ring2 clamps to 0.4: B/C/D zero-width)
-         dict(mode=2, rings=2, ring_r=0.4, thickness=1.0,
-              _profile=plateau_profile([0.5, 1.0]),
-              _params=dict(split_mode=2, rings=2, ring_r=0.4,
-                           thickness_px=1.0, split_lines=0)))
-    # wavy boundaries (a ramped profile so wavy differs from Index)
-    ramp = uniform_profile(0.0)
-    col = np.arange(8, dtype=F) / F(8)
-    ramp[..., 0] = np.tile(col[None, :], (8, 1))
-    case("ring rings wavy", (N, N),
-         dict(mode=2, rings=2, ring_r=0.4, thickness=0.04, profile_mode=1,
-              wavy_amp=0.15,
-              _profile=ramp,
-              _params=dict(split_mode=2, rings=2, ring_r=0.4,
-                           thickness_px=0.04, profile_mode=1,
-                           wavy_amp=0.15, split_lines=0)),
-         tol=TOL_BOUNDARY, mask_tol=TOL_BOUNDARY)
-         # 2 of 16384 boundary texels flip on a float tie (measured 2026-12-18):
-         # the wavy boundary position is a smooth float and the tie lands the texel
-         # either side; the flipped texel moves a full unit of one mask channel to
-         # another (across the boundary), so the mask needs the same loose tolerance
-    # gap on every ring boundary (gap_color is mirror-side vocabulary, so this
-    # case is built by hand, not case())
-    inputs = pics(N) + [uniform_profile(1.0)]
-    params = dict(PINNED, split_mode=2, rings=1, ring_r=0.42, thickness_px=0.1,
-                  gap_px=8, gap_r=0.2, gap_g=0.4, gap_b=0.6, split_lines=0)
-    got = gpu(inputs, params, (N, N))
-    mc, mm = sm.split([i[..., :3].copy() for i in inputs], (N, N),
-                      src_b=1, src_c=1, src_d=1,
-                      profile=inputs[4][..., :3].copy(),
-                      mode=2, rings=1, ring_r=0.42, thickness=0.1, gap=8,
-                      gap_color=(0.2, 0.4, 0.6, 1.0), feather=0)
-    e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
-    check("ring rings gap: composite vs mirror", float(e), TOL_ARITH)
+def test_ring_profile():
+    """The profile read along the radius: index, wavy, feather, gap. A tap landing on a
+    stripe edge can tie between float implementations; the first run measures that."""
+    edge_case("ring profile index", (N, N), dict(mode=2, ring_r=0.3, _profile=stairs_profile()))
+    edge_case("ring profile wavy", (N, N),
+         dict(mode=2, ring_r=0.3, profile_mode=1, wavy_amp=0.1, _profile=stairs_profile()))
+    edge_case("ring profile feather 6 px", (N, N),
+         dict(mode=2, ring_r=0.3, feather=6, _profile=stairs_profile()))
+    edge_case("ring profile gap 12 px", (N, N),
+         dict(mode=2, ring_r=0.3, gap=12, _profile=stairs_profile()))
 
 
 def test_feather():
@@ -274,22 +234,19 @@ def test_fit():
                      src_b=1, src_c=1, src_d=1)
     e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
     check("fit rect vs mirror", float(e), TOL_FIT)
-    # Fit inert outside Rect (mode 2 with no profile: every inner boundary collapses
-    # and the wrap puts A outside, so both sides are all-A — compared on the GPU's
-    # own terms via the profile-free mirror)
+    # Fit inert outside Rect
     params = dict(PINNED, fit_mode=1, split_mode=1)
     got = gpu(inputs, params, (N, N))
     mc, _ = sm.split([i[..., :3].copy() for i in inputs], (N, N),
                      mode=1, feather=0, fit=1, src_b=1, src_c=1, src_d=1)
     e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
     check("fit inert in mode 1", float(e), TOL_ARITH)
-    params = dict(PINNED, fit_mode=1, split_mode=2, profile_mode=0, wavy_amp=0.0,
-                  thickness_px=0.0, rings=1)
+    params = dict(PINNED, fit_mode=1, split_mode=2)
     got = gpu(inputs, params, (N, N))
     mc, _ = sm.split([i[..., :3].copy() for i in inputs], (N, N),
                      mode=2, feather=0, fit=1, src_b=1, src_c=1, src_d=1)
     e = np.abs(got[0][..., :3].astype(np.float64) - mc.astype(np.float64)).max()
-    check("fit inert in mode 2 (collapsed)", float(e), TOL_ARITH)
+    check("fit inert in mode 2", float(e), TOL_ARITH)
 
 
 def test_flags_and_bypass():
@@ -316,18 +273,10 @@ def test_two_render_sizes():
     case("rect XY at 64x64", (64, 64),
          dict(mode=0, axes=2, split_x=0.3, split_y=0.7,
               _params=dict(split_x=0.3, split_y=0.7)))
-    # a real 4-band ring on the 2:1 frame (screen-circular radius, thin bands):
-    # thickness 0.02, profile 1.0 -> bands 0.02 apart; bands that thin would alias
-    # at 128 px, so a collapsed ring and one band-bearing case at the square size
-    # cover the aspect check together with the offline nonsquare test
-    case("ring collapsed at 2:1", (H2, W2),
-         dict(mode=2, rings=1, ring_r=0.4, _params=dict(split_mode=2, rings=1,
-                                                         ring_r=0.4)))
-    case("ring rings=4 radar at 2:1", (H2, W2),
-         dict(mode=2, rings=4, ring_r=0.4, thickness=1.0,
-              _profile=plateau_profile([1.0, 0.75, 0.5, 0.25]),
-              _params=dict(split_mode=2, rings=4, ring_r=0.4,
-                           thickness_px=1.0, split_lines=0)))
+    # Ring on the 2:1 frame (screen-circular radius)
+    case("ring even at 2:1", (H2, W2), dict(mode=2, rings=4, ring_r=0.4))
+    edge_case("ring profile at 2:1", (H2, W2),
+         dict(mode=2, ring_r=0.4, _profile=stairs_profile()))
 
 
 def test_cost():
@@ -340,8 +289,9 @@ def test_cost():
         big[seed][..., 1] = (y / h).astype(F)
         big[seed][..., 2] = F(0.25 * (seed + 1) / 4)
     for name, extra in (("default", {}),
+                        ("ring", dict(split_mode=2)),
                         ("worst (feather+gap+fit)", dict(feather_px=2, gap_px=4, fit_mode=1))):
-        params = dict(PINNED, **extra)
+        params = dict(PINNED, render_w=w, render_h=h, **extra)
         out = bc.measure(CODE, big, dim=(w, h), chain=8, params=params,
                          timeout_ms=120000)
         for e in out["errors"]:

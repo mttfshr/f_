@@ -3,8 +3,8 @@
 // docstring; T001/T002 record the numbers).
 //
 // Conventions (the mirror's, settled 2026-12-18):
-//   - angles are true screen line directions (0 = horizontal), aspect-corrected: x scaled by w/h (the pix's
-//     dim, safe here because in1 carries a render-sized texture in the module), so 45 reads as 45 on any frame
+//   - angles are true screen line directions (0 = horizontal), aspect-corrected: x scaled by
+//     render_w/render_h, so 45 reads as 45 on any frame
 //     and the ring stays circular.
 //   - signed distance to the line through the pivot at angle a: s = dy*cos(a) - dx*sin(a); the NEGATIVE side
 //     is the region-A side.
@@ -15,26 +15,18 @@
 //              in T002: the disableable line is angle1's)
 //       Ring:  line1 = the ring boundary (side 0 = inside), line2 = the angle-1 line;
 //              split_lines 0 = disc/ring only (regions A/B; FR-005)
-//   - feather and gap are px at 1080p, scaled by dim.y/1080; region weights renormalize (sum to 1);
+//   - feather and gap are px at 1080p, i.e. px/1080 of the frame height; region weights renormalize (sum to 1);
 //   - fit (Rect only, D1): Reveal samples each input at the pixel's own UV; Fit samples the input at the UV
 //     remapped into its region rectangle (clamped bilinear sample(); 2026-12-18: the four-tap nearest
 //     version used dim as the INPUT's texel grid — a codebox cannot size an input texture (f_formconstants
 //     precedent) — so it read blocky color blocks at every input not render-sized; sample() sizes itself);
-//   - multi-ring (2026-12-19/20, Matt: "a rings number, each ring's thickness
-//     controllable"; WFG-driven: ring k reads the profile's column k, so a WFG's
-//     vertical stripes ARE the ring thicknesses; the radar-sweep semantics):
-//     rings = the ring count 1..24; ring k's ABSOLUTE radius = ring_r x
-//     thickness_px x in5's R channel at u = k / (rings + 1) (Index mode; Wavy
-//     adds wavy_amp * theta/2pi to u first, theta the aspect-corrected angle
-//     with the (0,0) atan2 bias); NESTED CLAMP: the drawn radii are a running
-//     min outermost-in, so rings never cross (a stripe pinches shut and
-//     reopens as the sweep moves); each ring carries its own input
-//     (ring k -> input k-1 mod 4); the region beyond the outermost DRAWN
-//     boundary continues the cycle (outermost drawn boundary's input + 1); no
-//     profile -> EVEN rings (Matt 2026-12-19: "nothing on 5 should show 8
-//     equally sized rings"): ring k at ring_r x (rings+1-k)/rings, rings=1
-//     unchanged (the plain disc/ring at ring_r); NO angle line in Ring mode
-//     (split_lines is ignored there).
+//   - Ring, RADIAL profile (T085, 2026-12-19 trial): the profile texture (in5, row 0.5, R channel) is read
+//     ALONG THE RADIUS: u = fract(r / ring_r), so one profile width spans Radius and repeats outward. Stripes
+//     are rings; scrolling the profile moves them. The brightness picks the input: floor(v * n), n = 2, 3 or 4
+//     from the highest connected input (a saw cycles A, B, C, D; black/white stripes give the first and last).
+//     Wavy adds wavy_amp * sin(6 * theta) to u. No profile (src_p 0): `rings` even rings inside ring_r, A at
+//     the center, cycling outward, one more region beyond. Feather averages 16 taps over +/- feather; a gap
+//     is drawn where the input differs at r - gap and r + gap. No angle line in Ring.
 //   - unconnected inputs (src_a..d, driven by vs_inState) are black; bypass_gate passes input A on out1 and
 //     a neutral mask (A = 1) on out2.
 //   - mode 0 Rect, 1 Angle, 2 Ring; axes 0 X, 1 Y, 2 XY (Rect); split_lines 0 One, 1 Two (Angle/Ring);
@@ -57,7 +49,6 @@ Param angle1(0);
 Param angle2(270);
 Param ring_r(0.5);
 Param rings(1);   // Ring only: the ring count 1..24 (Matt 2026-12-19)
-Param thickness_px(1.0);
 Param profile_mode(0);
 Param wavy_amp(0.08);
 Param feather_px(1);
@@ -70,9 +61,12 @@ Param src_a(1);
 Param src_b(0);
 Param src_c(0);
 Param src_d(0);
+Param src_p(0);   // 1 = a profile is connected on in5
 Param bypass_gate(0);
+Param render_w(1);   // the render size, from `r dim` (render_dim): `dim` reads 1 in a live pix
+Param render_h(1);
 
-asp = dim.x / dim.y;
+asp = render_w / render_h;
 
 // ---- the two signed distances (screen units, x aspect-corrected) ----
 dx = (norm.x - split_x) * asp;
@@ -84,7 +78,7 @@ a2 = angle2 * DEGTORAD;
 s_ang1 = dy * cos(a1) - dx * sin(a1);  // the angle-1 line (line2)
 s_ang2 = dy * cos(a2) - dx * sin(a2);  // the angle-2 line (line1)
 
-s_rect1 = norm.x - split_x;            // the X split (line1, side 0 = left)
+s_rect1 = (norm.x - split_x) * asp;    // the X split (line1, side 0 = left)
 s_rect2 = norm.y - split_y;            // the Y split (line2, side 0 = top)
 
 ring_rad = sqrt(dx * dx + dy * dy);
@@ -103,7 +97,7 @@ s2 = switch(split_mode < 0.5,
                    switch(split_lines < 0.5, off, s_ang1)));
 
 // ---- region weights, renormalized to sum to 1 ----
-fuv = feather_px * dim.y / 1080;
+fuv = feather_px / 1080;                           // px at 1080p, in frame heights
 // Rect and Angle: the two-line weights (Ring overrides below)
 w1n = switch(fuv <= 0, switch(s1 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s1));
 w2n = switch(fuv <= 0, switch(s2 < 0, 1, 0), 1 - sstep(0 - fuv, fuv, s2));
@@ -117,128 +111,37 @@ wb = wb / wtot;
 wc = wc / wtot;
 wd = wd / wtot;
 
-// ---- Ring: the multi-ring partition (2026-12-18) ----
-// Boundaries outermost-in: boundary 1 at ring_r; boundary b+1 sits
-// thickness_px * profile(u_b) inside boundary b, u_b = b/(bands+1) (index) or
-// u_b + wavy_amp*theta/(2pi) (wavy). Band b (innermost band 1) is the shell
-// between boundary b-1 and boundary b, input (b-1) mod 4; the region beyond
-// the outermost boundary continues the cycle (rings mod 4). NO angle line in
-// Ring mode at all.
+// ---- Ring: the profile read along the radius ----
 in_ring = split_mode > 1.5;
-// The Rings control (Matt 2026-12-19, ABSOLUTE profile-as-radius, his "radar
-// sweep"): ring k sits AT ring_r x profile(u = k/(rings+1)) -- the profile
-// texture's R channel, Thickness a global scale. A WFG there makes the rings
-// travel outward/inward independently (never change their own width); a
-// column at 0 puts its ring at the pivot (ring gone), at 1 at ring_r.
-// Rings carry their own input: ring k -> input k-1 mod 4, and the rings
-// NEVER cross (Matt, 2026-12-19: the b/w-stripe metaphor) -- the clamp
-// walk below enforces monotone radii. No angle line in Ring (split_lines
-// ignored).
-nb = clamp(floor(rings + 0.5), 1, 24);             // the boundary count = the ring count, 1..24
+guv = gap_px / 1080;
+nb = clamp(floor(rings + 0.5), 1, 24);             // the even-ring count (no profile)
+rad = max(ring_r, 1e-4);                           // one profile width spans this radius
+nin = switch(src_d > 0.5, 4, switch(src_c > 0.5, 3, 2));
 theta = atan2(dy + 1e-7, dx);                      // biased: (0,0) never reaches atan2
-                                                   // (the mirror's own convention); the
-                                                   // /2pi happens at each wavy use
-// NESTED CLAMP (Matt's pick, 2026-12-19; the mirror's ring_weights): the drawn
-// radii walk the rings outermost-in with a running min -- a ring's drawn radius
-// = min(its profile tap, the ring outside it). Rings never cross: a ring whose
-// column rises above its outer neighbor's collapses onto it (a stripe pinching
-// shut; it reopens as the sweep moves). No arrays, no sort (GenExpr has neither
-// on the GPU); pure scalar accumulators. Ring k carries its own input
-// ((k-1) mod 4); the region beyond the outermost drawn boundary = that input
-// + 1 mod 4 (the continuation; at rings=1 it is the old disc/ring: A in, B out).
-racc_a = 0; racc_b = 0; racc_c = 0; racc_d = 0;    // band shell sums (loop-carried)
-rprev_in = 1;                                      // I_0: the pivot is inside everything
-rmin = 1.01;                                       // the running min above any radius
-racc_last_a = 0; racc_last_i = 0; racc_last_s = 0;       // the LAST emitted shell (the
-                                                   // innermost band) and its input
-drawn_count = 0;                                   // rings that actually drew (rk_rad > 0)
-// Wavy offset hoisted (the GL3 transformer trips on statements nested three ifs
-// deep; every hoistable expression goes to the top -- measured in the bisection,
-// 2026-12-19, tests/jobs 00:37..00:44)
-wav_off = switch(profile_mode > 0.5, wavy_amp * theta / 6.28318530718, 0);
-// The connected guard (the f_caustic probe: an unconnected pix inlet reads the
-// constant (0, 0, 0, 1); sum the R channel at the four corners): a corner sum
-// of 0 (unconnected, OR a connected all-black frame -- the probe cannot tell
-// the two apart) takes the no-profile arm: EVEN rings from the pivot to
-// ring_r, and Thickness is inert there.
-walk1 = switch(fuv <= 0, 0, 1);                    // 1 = feathered, 0 = hard edges
-rconn_sum = sample(in5, vec(0.25, 0.25)).x + sample(in5, vec(0.75, 0.25)).x
-          + sample(in5, vec(0.25, 0.75)).x + sample(in5, vec(0.75, 0.75)).x;
-rconn = switch(rconn_sum > 0, 1, 0);
-pv_out = sample(in5, vec(1.0 / (nb + 1) + wav_off, 0.5), boundmode="clamp").x * thickness_px;
-beyond_rad = ring_r * switch(rconn > 0.5, pv_out, 1 - rconn) * in_ring;
-                                                   // no-profile arm = 1: ring 1
-                                                   // of the even spread sits at
-                                                   // ring_r ((nb - 0)/nb)
-beyond_in = switch(walk1 > 0.5, 1 - sstep(0 - fuv, fuv, ring_rad - beyond_rad), switch(ring_rad - beyond_rad < 0, 1, 0));
-racc_b2 = switch(beyond_rad > 1e-6, 1 - beyond_in, 0.0);
-for (rk = 0; rk < 24; rk += 1) {
-    pv = sample(in5, vec((rk + 1) / (nb + 1) + wav_off, 0.5), boundmode="clamp").x * thickness_px;
-    rk_rad = ring_r * switch(rconn > 0.5, pv, (nb - rk) / nb) *
-             switch(rk < nb, 1, 0) * in_ring;
-                                                   // the no-profile arm (Matt
-                                                   // 2026-12-19): even rings --
-                                                   // ring 1 (rk 0) at ring_r,
-                                                   // ring nb at ring_r/nb
-    rk_rad = min(rk_rad, rmin - 1e-4);             // the clamp: nested, rings never cross
-    // kin_v: inside(rk_rad), EXCEPT an inactive ring (r <= 0): its inside = the
-    // previous boundary's inside (rprev_in -- the shell it emits is 0).
-    kin_inside = switch(walk1 > 0.5, 1 - sstep(0 - fuv, fuv, ring_rad - rk_rad),
-                                  switch(ring_rad - rk_rad < 0, 1, 0));
-    kin_v = switch(in_ring > 0.5 && rk_rad > 1e-6, kin_inside, rprev_in);
-    band = rprev_in - kin_v;                         // the shell this boundary closes
-    // BAND OWNERSHIP (the mirror's model, 31/31): the zone between ring k and
-    // ring k+1 belongs to ring k -- the OUTER of the pair -- so the shell that
-    // ring k's step closes (between rings k-1 and k) carries ring k-1's input:
-    kin_imod = mod(rk - 1, 4);                     // input (rk - 1) mod 4 (the
-                                                   // step's band belongs to ring
-                                                   // rk, 1-based: rings 1..4 map to
-                                                   // A..D, 5..8 wrap to A..D); the
-                                                   // rk = 0 step's band (the beyond
-                                                   // region) is excluded below
-                                                         // (ring 1's step's band);
-                                                         // the post block adds it
-    racc_a = racc_a + switch(kin_imod < 0.5 && rk > 0.5, band, 0);
-    racc_b = racc_b + switch(kin_imod > 0.5 && kin_imod < 1.5 && rk > 0.5, band, 0);
-    racc_c = racc_c + switch(kin_imod > 1.5 && kin_imod < 2.5 && rk > 0.5, band, 0);
-    racc_d = racc_d + switch(kin_imod > 2.5 && rk > 0.5, band, 0);
-    rprev_in = kin_v;                              // the walk's I_{k}: the next band
-                                                   // closes against this boundary
-    drawn_count = drawn_count + switch(rk_rad > 1e-6, 1, 0);
-    rmin = min(rmin, rk_rad);
-    // outer_inp: the outermost drawn ring is ring 1 whenever anything is drawn
-    // (radii clamp monotonically), so the beyond-region's owner is always
-    // ring 1's input + 1 = 1 (B): hardcode outmod, no tracker needed.
-}
-// the innermost band: inside the innermost drawn boundary = the shell still
-// pending after the loop (rprev_in). Its ring is the innermost DRAWN one:
-// the loop walked all 24; the drawn rings are 1..(active count); the innermost
-// drawn ring's input = ((active count) - 1) mod 4 -- recompute by walking the
-// clamp again is overkill: with the clamp, drawn rings are 1..k for the LAST
-// k whose radius stayed > 0; since radii collapse monotonically, the drawn
-// count = the number of rings whose tap kept its radius (rk_rad > 0), tracked
-// in the loop as drawn_count. The innermost drawn ring (1-based count d) has
-// input (d-1) mod 4.
-disc_inp = switch(drawn_count < 1.5, 0, switch(drawn_count < 2.5, 1,
-             switch(drawn_count < 3.5, 2, switch(drawn_count < 4.5, 3,
-             mod(drawn_count - 1, 4)))));
-                                                   // (drawn_count - 1) mod 4, the
-                                                   // innermost drawn ring's input
-if (in_ring > 0.5 && drawn_count > 0.5) {
-    racc_a = racc_a + switch(disc_inp < 0.5, rprev_in, 0);
-    racc_b = racc_b + switch(disc_inp > 0.5 && disc_inp < 1.5, rprev_in, 0);
-    racc_c = racc_c + switch(disc_inp > 1.5 && disc_inp < 2.5, rprev_in, 0);
-    racc_d = racc_d + switch(disc_inp > 2.5, rprev_in, 0);
-                                                   // band at ring 1's step; owner B
-                                                   // (ring 1's input 0 + 1)
+wav = switch(profile_mode > 0.5, wavy_amp * sin(theta * 6), 0);   // 6 lobes, seamless
+
+acc_a = 0; acc_b = 0; acc_c = 0; acc_d = 0;
+g_lo = 0; g_hi = 0;                                // the input just inside / outside, for the gap
+// taps 0..15: the feather average over r +/- feather; taps 16, 17: the gap pair
+if (in_ring > 0.5) {                               // gated: Rect and Angle skip the taps
+    for (j = 0; j < 18; j += 1) {
+        ofs = switch(j < 16, ((j + 0.5) / 8 - 1) * fuv, switch(j < 17, 0 - guv, guv));
+        rr = max(ring_rad + ofs, 0);
+        pv = sample(in5, vec(fract(rr / rad + wav), 0.5), boundmode="wrap").x;
+        k_prof = clamp(floor(pv * nin), 0, nin - 1);
+        k_even = mod(min(floor(rr * nb / rad), nb), 4);
+        kin = switch(src_p > 0.5, k_prof, k_even);
+        tap = switch(j < 16, 1, 0);
+        acc_a = acc_a + switch(kin < 0.5, tap, 0);
+        acc_b = acc_b + switch(kin > 0.5 && kin < 1.5, tap, 0);
+        acc_c = acc_c + switch(kin > 1.5 && kin < 2.5, tap, 0);
+        acc_d = acc_d + switch(kin > 2.5, tap, 0);
+        g_lo = switch(j > 15.5 && j < 16.5, kin, g_lo);
+        g_hi = switch(j > 16.5, kin, g_hi);
+    }
 }
 if (in_ring > 0.5) {
-    // no angle line in Ring: the bands themselves cycle A/B/C/D (the line
-    // branch used to cross them; removed for the rings rework, 2026-12-18/19)
-    racc_b = racc_b + racc_b2 * in_ring;       // the beyond band (owner B)
-    wa = racc_a; wb = racc_b; wc = racc_c; wd = racc_d;
-    wtot = wa + wb + wc + wd + 1e-9;
-    wa = wa / wtot; wb = wb / wtot; wc = wc / wtot; wd = wd / wtot;
+    wa = acc_a / 16; wb = acc_b / 16; wc = acc_c / 16; wd = acc_d / 16;
 }
 
 // ---- the four sources: black where unconnected ----
@@ -269,25 +172,13 @@ cd = switch(fa, sample(in4, vec(fu, fv), boundmode="clamp"), cd);
 
 // ---- composite and gap ----
 comp = ca * wa + cb * wb + cc * wc + cd * wd;
-guv = gap_px * dim.y / 1080;
 gapc = vec(gap_r, gap_g, gap_b, 1);   // divider alpha is 1 (the sources' alpha region)
 on1 = abs(s1) < guv && s1 > -999;       // an off line (off = -1000) never draws
 on2 = abs(s2) < guv && s2 > -999;
-// Ring: every drawn boundary draws the divider; the SAME flattened walk as the
-// band weights (the sample is free to repeat: one more texture fetch per ring).
-rgap = 0;
-rgap_min = 1.01;
-for (gi = 0; gi < 24; gi += 1) {
-    rgap_pv = sample(in5, vec((gi + 1) / (nb + 1) + wav_off, 0.5), boundmode="clamp").x * thickness_px;
-    rgap_r = ring_r * switch(rconn > 0.5, rgap_pv, (nb - gi) / nb) *
-             switch(gi < nb, 1, 0) * in_ring;
-    rgap_r = min(rgap_r, rgap_min - 1e-4);
-    rgap = rgap + switch(rgap_r > 0 && abs(ring_rad - rgap_r) < guv, 1, 0);
-    rgap_min = min(rgap_min, rgap_r);
-}
-
-gon = switch(gap_px > 0, max(switch(on1, 1, 0), switch(on2, 1, 0)), 0) + switch(in_ring > 0.5 && rgap > 0.5, 1, 0);
-comp = comp * (1 - switch(gon > 0.5, 1, 0)) + gapc * switch(gon > 0.5, 1, 0);
+line_on = max(switch(on1, 1, 0), switch(on2, 1, 0));
+ring_on = switch(abs(g_hi - g_lo) > 0.5, 1, 0);   // Ring: the input changes across the gap width
+gon = switch(gap_px > 0, switch(in_ring > 0.5, ring_on, line_on), 0);
+comp = comp * (1 - gon) + gapc * gon;
 
 // ---- outlets: composite, packed region mask (A, B, C, D) ----
 out1 = comp;

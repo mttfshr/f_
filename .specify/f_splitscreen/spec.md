@@ -223,3 +223,5 @@ configuration using only inputs A and B leaves C and D black where they would sh
 - The region-index and mask conventions follow the library's own (`f_rivalry`'s dominance map,
   composite-plus-mask outlets; from this repo's docs, not an external source).
 - Nothing else consulted; no technique taken from training beyond the note's own content.
+- T085 (Ring as a lookup of a texture row along the radius): a common polar-ramp technique,
+  recalled from training; no specific source consulted.

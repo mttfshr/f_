@@ -145,6 +145,25 @@ one named test, `-q`.** Records say who observed what and when.
 
 ## Phase 2: close-out
 
+- [ ] T085 Ring, RADIAL profile trial (Matt, 2026-12-19: "Try the radial design"; replaces T084's
+  profile-as-radius). in5 is read along the radius, one profile width per Radius, repeating;
+  brightness picks the input (2 to 4 levels by the highest connected input). No profile: `rings` even
+  rings, A at the center, cycling outward. Wavy = 6 lobes (Claude's choice, not confirmed by Matt).
+  in5 now has a `vs_inState` flag (`src_p`); Thickness removed. Also fixed: feather and gap were in
+  pixels but compared with 0..1 coordinates (all modes; 1 px covered the whole frame at 1080p), and
+  Ring drew Rect/Angle's lines into its gap. Gap still spans gap_px on EACH side of a boundary.
+  _Claude, offline 2026-12-19: test_splitscreen 28/28, drift 16/16, contracts 9/9, overrides 12/12,
+  build conventions 40/40 (`tests/logs/20261219-211226-offline.log`)._
+  _Bench (Matt's go, 2026-12-19): 12/12 (`tests/logs/20261219-212349-bench.log`); the codebox compiles.
+  Profile rings differ from the mirror on under 0.3% of pixels, at stripe edges. The ring taps are
+  now gated to Ring mode. Cost at 1080p: default (Rect) 2.28 ms, Ring 2.17 ms, worst (Rect, feather,
+  gap, Fit) 5.48 ms; the morning's run of the previous codebox read 1.92 and 2.86. Cause of the rise
+  not established. Not seen live. To tick: Matt's look, and the cost call._
+  _Matt, live 2026-12-19: "It looks great!", but rings stretched at 1920 x 1080. Fix (Claude): the
+  aspect now comes from `render_w` / `render_h` (`render_dim`), not `dim`; this also sets Angle's
+  angles. Offline green (`tests/logs/20261219-220923-offline.log`), bench 12/12
+  (`tests/logs/20261219-220926-bench.log`; cost read 3.31 ms default, 6.72 worst). Matt, live 2026-12-19:
+  the rings are round. T085 stays open only for the cost call._
 - [x] T084 ABSOLUTE profile-as-radius (Matt, 2026-12-19: a WFG on inlet 5 made rings
   appear/disappear at fixed radii; his "radar sweep" — rings expanding/contracting, never
   crossing): ring k's ABSOLUTE radius = ring_r × thickness × (in5's R channel at
