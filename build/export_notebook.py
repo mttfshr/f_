@@ -2,13 +2,15 @@
 """
 export_notebook.py -- export the public "open notebook" content for the mattfisher.io /f/ section.
 
-Public by intent (Matt, 2026-11-29): ideas/*.md and docs/f-reference/*.md. Nothing else is read
-(not HANDOFF.md, .specify/, gates.md, the README Demos table).
+Public by intent (Matt, 2026-11-29): ideas/*.md and docs/f-reference/*.md; docs/guides/*.md added
+2026-12-20 (Matt). No other notes are published (not HANDOFF.md, .specify/, gates.md, the README Demos
+table); a guide's link to a repo file that is not published goes to it on GitHub.
 
 Writes to build/notebook_out/ (gitignored; regenerate any time):
     manifest.json       one entry per note: kind, slug, path, title, summary, status_emoji, status_text
     notes/ideas/*.md    copies of the notes
     notes/reference/*.md
+    notes/guides/*.md   the newcomer guides, listed in GUIDES order
     mirror/*.py         flat, importable bundle for Pyodide: the union of every cell's closure (adapter, mirrors,
                         tests/lib files, build/notebook/runtime files); see build/notebook/ and .specify/notebook/contract.md
     map.html            build/generate_idea_map.py's map, linked to the published notes (/f/map.html on the site); it
@@ -43,7 +45,40 @@ OUT = REPO_ROOT / "build" / "notebook_out"
 SOURCES = [
     ("ideas", REPO_ROOT / "ideas"),
     ("reference", REPO_ROOT / "docs" / "f-reference"),
+    ("guides", REPO_ROOT / "docs" / "guides"),
 ]
+
+# The site lists the guides in this order with these lines; a guide not named here follows, with its first paragraph.
+GUIDES = {
+    "newcomers": "Start here if you don't write code: a tour of the repository and how modules get made.",
+    "install": "Install Vsynth and f_ inside Max.",
+    "concepts": "Definitions, mirrors and the bench, for people who already patch in Max.",
+    "dev-environment": "Set up to work on f_, or to start your own library.",
+    "development-flow": "Build a module by hand, then see the same steps with an agent and its skills.",
+    "documentation-trail": "Where to look for a module's documentation, from idea note to help patch.",
+}
+REPO_URL = "https://github.com/mttfshr/f_/blob/main/"
+
+
+def link_to_repo(text, source):
+    """A guide's relative links to files the site does not publish become GitHub links; links to published
+    notes stay relative, for the site to rewrite."""
+    published = [src.resolve() for _, src in SOURCES]
+
+    def fix(m):
+        href = m.group(2)
+        if re.match(r"(https?:|mailto:|#|/)", href):
+            return m.group(0)
+        path, _, anchor = href.partition("#")
+        target = (source.parent / path).resolve()
+        if target.suffix == ".md" and target.parent in published and target.exists():
+            return m.group(0)
+        if not target.exists() or not target.is_relative_to(REPO_ROOT.resolve()):
+            return m.group(0)
+        url = REPO_URL + target.relative_to(REPO_ROOT.resolve()).as_posix() + (f"#{anchor}" if anchor else "")
+        return f"[{m.group(1)}]({url})"
+
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", fix, text)
 
 NB = REPO_ROOT / "build" / "notebook"
 CELLS_DIR = NB / "cells"
@@ -177,7 +212,7 @@ META_START = ("_", "**", "---", "|", "#", ">", "- ", "* ", "```", "<", "1.")
 def strip_md(s):
     s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
     s = re.sub(r"[`*]", "", s)
-    s = re.sub(r"(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])", "", s)  # emphasis underscores only, keep f_cgl
+    s = re.sub(r"(?<![A-Za-z0-9])_|(?<!\bf)_(?![A-Za-z0-9])", "", s)  # emphasis underscores only, keep f_cgl and f_
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -254,6 +289,9 @@ def build():
         for p in sorted(src.glob("*.md")):
             e = parse_note(p)
             e.update({"kind": kind, "slug": p.stem, "path": str(p.relative_to(REPO_ROOT))})
+            if kind == "guides":
+                order = list(GUIDES).index(p.stem) if p.stem in GUIDES else len(GUIDES)
+                e.update({"order": order, "summary": GUIDES.get(p.stem, e["summary"])})
             entries.append(e)
     return entries
 
@@ -351,7 +389,10 @@ def main():
     for kind, src in SOURCES:
         (OUT / "notes" / kind).mkdir(parents=True)
         for p in sorted(src.glob("*.md")):
-            (OUT / "notes" / kind / p.name).write_text(public_note(p.read_text(encoding="utf-8")), encoding="utf-8")
+            text = public_note(p.read_text(encoding="utf-8"))
+            if kind == "guides":
+                text = link_to_repo(text, p)
+            (OUT / "notes" / kind / p.name).write_text(text, encoding="utf-8")
     (OUT / "map.html").write_text(idea_map(entries), encoding="utf-8")
     idx = file_index()
     cells = load_cells(idx)
