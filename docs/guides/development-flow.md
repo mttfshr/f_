@@ -151,6 +151,10 @@ the menu and README table. That list is what separates "it runs" from "it's fini
 
 The repository also expects a demo stub row in the README's Demos table for every new patcher.
 
+Once the README row and the reference doc exist, run `build/py.sh build/generate_refpages.py`: it writes the
+module's page for Max's documentation window (`package/docs/f_invertfade.maxref.xml`). Preflight does not
+ask for it yet; `tests/build/test_refpages.py` fails if the page is missing or stale.
+
 ### Clean up
 
 This deletes the tutorial's files. Look at the list first:

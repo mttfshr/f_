@@ -299,7 +299,8 @@ stem. The old-path to new-path table for the 2026-10-18 move is `.specify/test_b
   exactly unless it is in `drift_baseline.json`, which may only shrink; rewrite it with
   `python3 tests/build/test_drift.py --write-baseline`; see `build/spec.md`, "Source of Truth and Drift"),
   `test_build_conventions`, `test_build_multistage`, `test_build_seeds_keys`, `test_capture_raw`,
-  `test_generate_menu`, `test_launch`, `test_layout`, `test_overrides`.
+  `test_generate_menu`, `test_launch`, `test_layout`, `test_overrides`, `test_refpages` (the generated
+  `package/docs/*.maxref.xml` are current and match their patchers).
 - `contracts/` -- cross-module checks of every shipped bpatcher: `test_module_contracts` (offline route -> attrui ->
   Param wiring from the patch JSON, plus per-pix checks), `test_bench_expect` (the bypass-expectation table), and
   `bench_modules` (live, on the module bench; `--changed` runs only the modules whose patcher changed).

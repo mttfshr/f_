@@ -9,6 +9,7 @@ different reader. This guide follows one module's trail and says where to look.
 |---|---|
 | What it actually does right now | `src/<module>/definition.py` and `codebox_*.gen` |
 | How to use it | Its help patch, `package/help/<module>.maxhelp` |
+| Its ports and messages, from inside Max | The reference page in Max's documentation window (generated: `package/docs/<module>.maxref.xml`) |
 | What every control and port does, and how it works | `docs/f-reference/<module>.md` |
 | What it does in one line, or whether it's ready | The [Patches table](../../README.md#patches) (⚠ means unfinished or unverified) |
 | Why it was built this way | `spec.md` and `plan.md` in its `.specify/` folder |
@@ -56,11 +57,21 @@ something was actually observed.
 The record of the module **as built**: ports, parameters, how it works, limits, what has been
 verified, references and provenance. This is the document to read before changing a module.
 
+Max's own reference page for the module is generated from it, so what you write here is also what a
+user sees in Max's documentation window. The generator reads `## What it does` (or `## Concept`) as the
+description and `## How it works`, `## Notes and limits` and `## References` as the discussion; it
+leaves the rest out (Provenance, Status, Loose Threads, Source File). It drops file paths and task IDs
+from that text, so keep a sentence's meaning without them. Ports and messages come from the built patcher
+and `definition.py`, not from this file. After editing a doc, a definition or the README row, run
+`build/py.sh build/generate_refpages.py`; `tests/build/test_refpages.py` fails while a page is stale.
+Never edit the XML by hand.
+
 ### 6. Help patch: `package/help/<module>.maxhelp`
 
 The same knowledge cut down for someone at the Max window: a working example and short explanations.
 It is written from the reference doc and links to it. Open it from **f_Launch**, or as you would any
-Max help patch.
+Max help patch. The generated reference page (`package/docs/<module>.maxref.xml`) has an **Open Help**
+button that leads here.
 
 ### 7. Stable: `.specify/stable/<module>/`
 

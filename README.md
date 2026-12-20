@@ -307,6 +307,7 @@ The build system that generates patchers from definition files, plus supporting 
 - `release.sh` — the release zip script.
 - `generate_launch.py` — builds the `f_Launch` homepatcher from the Patches table above.
 - `generate_menu.py` — builds the `f_modules` menu from `src/f_modules/menu.py`.
+- `generate_refpages.py` — builds the Max reference pages (`package/docs/*.maxref.xml`) from the Patches table, `docs/f-reference/`, the definitions and the built patchers.
 - `preflight.py`, `helpfile_fit.py` — the per-module readiness checks and the helpfile-cropping check.
 - `layout.py` — the panel layout rules the builder applies.
 - `export_notebook.py` and `notebook/` — the export behind the open notebook on mattfisher.io: a manifest of the public notes, the NumPy mirrors, and per-cell adapters (`notebook/cells/`) that run a mirror live in the browser through Pyodide, with `notebook/check_cell.py` as their checker. Records: `.specify/web_notebook/`, `.specify/notebook/`.
