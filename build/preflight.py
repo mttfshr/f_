@@ -176,14 +176,87 @@ def check_readme(module, ctx):
     return [Result("readme", "ok", f"row present, {n} chars (limit {gl.MAX_DESC})", src)]
 
 
+# A doc with fewer words than this outside its title, ## Provenance and ## Sources is a stub.
+STUB_WORDS = 100
+_NAME = r"[A-Za-z_][A-Za-z0-9_]*"
+_RANGE = re.compile(rf"`({_NAME})`\s*(?:\.\.\.|\.\.|…|-|–|—|to|through)\s*`({_NAME})`")
+
+
+def doc_words(text):
+    """Words of description: everything but the title and the ## Provenance and ## Sources sections."""
+    body = re.sub(r"^## (?:Provenance|Sources)\b.*?(?=^## |\Z)", "", text, flags=re.M | re.S)
+    return len(re.sub(r"^# .*$", "", body, flags=re.M).split())
+
+
+def range_members(a, b, order):
+    """The names a written range `a` ... `b` stands for.  gain1 - gain3 and ink1_h - ink3_h count up their
+    one differing number; any other pair (phase_r_x ... phase_b_y) is the run from a to b in definition
+    order, limited to names with the two ends' shared prefix."""
+    pa, pb = re.split(r"(\d+)", a), re.split(r"(\d+)", b)
+    if len(pa) == len(pb):
+        diff = [i for i, (x, y) in enumerate(zip(pa, pb)) if x != y]
+        if len(diff) == 1 and diff[0] % 2:
+            i = diff[0]
+            return ["".join(pa[:i] + [str(n).zfill(len(pa[i]))] + pa[i + 1:])
+                    for n in range(int(pa[i]), int(pb[i]) + 1)]
+    prefix = a[:next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))]
+    if prefix and a in order and b in order:
+        return [n for n in order[order.index(a):order.index(b) + 1] if n.startswith(prefix)]
+    return []
+
+
+def unmentioned_controls(params, text):
+    """Names of the UI controls the doc never mentions.  A control counts as mentioned by its definition
+    name anywhere, by its message name (route_name) at the start of a code span, by its panel label in the
+    first column of a table, or inside a written range."""
+    import build_patcher as bp
+    controls = [p for p in params
+                if p.get("type") not in ("bypass", "internal") and p.get("ui", True) is not False]
+    in_range = set()
+    for order in ([p["name"] for p in controls], [bp.route_token(p) for p in controls]):
+        for a, b in _RANGE.findall(text):
+            in_range.update(range_members(a, b, order))
+
+    rows = re.findall(r"^\|([^|\n]*)\|", text, re.M)
+    labels = {part.strip(" `*").lower() for cell in rows for part in re.split(r" / |,", cell)}
+
+    def mentioned(p):
+        name, token = p["name"], bp.route_token(p)
+        return (name in in_range or token in in_range or (p.get("label") or "").lower() in labels - {""}
+                or re.search(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])", text) is not None
+                or re.search(rf"`{re.escape(token)}(?![A-Za-z0-9_])", text) is not None)
+
+    return [p["name"] for p in controls if not mentioned(p)]
+
+
 def check_doc(module, ctx):
     import generate_launch as gl
+    import build_patcher as bp
     path = ctx["docs_dir"] / f"{module}.md"
+    definition = ctx["src_dir"] / module / "definition.py"
+    src = f"{rel(path)} against {rel(definition)}"
     if module in gl.NOT_MODULES:
         return [Result("doc", "exempt", "dependency, not a module (generate_launch.NOT_MODULES)", rel(path))]
-    if path.exists():
-        return [Result("doc", "ok", "reference doc exists (content not judged here)", rel(path))]
-    return [Result("doc", "RED", "no docs/f-reference doc", rel(path))]
+    if (ctx["repo_root"] / ".specify" / "paused" / module).is_dir():
+        return [Result("doc", "exempt", "paused module, doc not judged", f".specify/paused/{module}")]
+    if not path.exists():
+        return [Result("doc", "RED", "no docs/f-reference doc", rel(path))]
+    text = path.read_text(encoding="utf-8")
+    problems = []
+    words = doc_words(text)
+    if words < STUB_WORDS:
+        problems.append(f"stub: {words} words of description (need {STUB_WORDS})")
+    if definition.exists():
+        try:
+            params = bp.load_definition(definition).get("params", [])
+        except Exception as e:
+            return [Result("doc", "RED", f"cannot read definition: {type(e).__name__}: {e}"[:200], src)]
+        missing = unmentioned_controls(params, text)
+        if missing:
+            problems.append(f"{len(missing)} control(s) never mentioned: {', '.join(missing)}")
+    if problems:
+        return [Result("doc", "RED", "; ".join(problems), src)]
+    return [Result("doc", "ok", "not a stub, every UI control mentioned", src)]
 
 
 def check_helpfile(module, ctx):

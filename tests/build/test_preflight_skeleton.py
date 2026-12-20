@@ -115,7 +115,7 @@ def test_a_result_needs_a_known_status_and_a_source():
 
 def _ctx(d, **kw):
     return {"patchers_dir": d / "patchers", "help_dir": d / "help", "docs_dir": d / "docs",
-            "readme": d / "README.md", **kw}
+            "readme": d / "README.md", "src_dir": d / "src", "repo_root": d, **kw}
 
 
 def test_names_module_matches_whole_names_only():
@@ -138,7 +138,7 @@ def test_doc_and_helpfile_checks_on_a_synthetic_tree():
     (d / "docs").mkdir()
     ctx = _ctx(d)
     assert pf.check_doc("f_x", ctx)[0].status == "RED"
-    (d / "docs" / "f_x.md").write_text("x")
+    (d / "docs" / "f_x.md").write_text("word " * pf.STUB_WORDS)
     assert pf.check_doc("f_x", ctx)[0].status == "ok"
     got = {r.check: r.status for r in pf.check_helpfile("f_x", ctx)}
     assert got == {"helpfile": "RED", "content-fit": "owed"}

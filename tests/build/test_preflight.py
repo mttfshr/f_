@@ -111,6 +111,51 @@ def test_provenance_wants_section_link_notice_and_level_row():
     assert pf.check_provenance("f_a", ctx)[0].status == "ok"
 
 
+def test_doc_is_red_for_a_stub_or_an_unmentioned_control():
+    root = Path(tempfile.mkdtemp())
+    for d in ("docs", "src/f_a"):
+        (root / d).mkdir(parents=True)
+    ctx = {"docs_dir": root / "docs", "src_dir": root / "src", "repo_root": root}
+    check = lambda: pf.check_doc("f_a", ctx)[0]                              # noqa: E731
+    assert check().status == "RED" and "no docs" in check().detail
+    (root / "src/f_a/definition.py").write_text("patcher = " + repr({"params": [
+        {"name": "amount", "type": "float"}, {"name": "num_a", "type": "float", "route_name": "num"},
+        {"name": "bypass", "type": "bypass"}, {"name": "w", "type": "internal"},
+        {"name": "hidden", "type": "float", "ui": False}]}))
+    long = "word " * pf.STUB_WORDS
+    (root / "docs/f_a.md").write_text(f"# f_a\n\nNot written.\n\n## Provenance\n\n{long}\n")
+    red = check()                                                            # provenance does not count
+    assert red.status == "RED" and "stub" in red.detail and "amount, num_a" in red.detail
+    assert "hidden" not in red.detail
+    (root / "docs/f_a.md").write_text(f"# f_a\n\n{long}\n\n`amount`, and a num of things.\n")
+    assert check().status == "RED" and check().detail.endswith("never mentioned: num_a")
+    (root / "docs/f_a.md").write_text(f"# f_a\n\n{long}\n\n`amount`, `num 0-32`.\n")
+    assert check().status == "ok"
+    (root / ".specify/paused/f_a").mkdir(parents=True)
+    assert check().status == "exempt"
+
+
+def test_doc_ranges_cover_the_controls_between_their_ends():
+    params = [{"name": n, "type": "float"} for n in
+              ("gain1", "ink1_h", "gain2", "ink2_h", "gain3", "ink3_h", "phase_r_x", "phase_r_y", "seed",
+               "phase_b_x", "phase_b_y")]
+    doc = "`gain1` - `gain3`, `ink1_h` – `ink3_h`, `phase_r_x` ... `phase_b_y`"
+    assert pf.unmentioned_controls(params, doc) == ["seed"]
+    assert pf.unmentioned_controls(params[:5], "`gain1` and `gain3`") == ["ink1_h", "gain2", "ink2_h"]
+
+
+def test_doc_counts_a_panel_label_in_a_tables_first_column_only():
+    params = [{"name": "crossover_low", "type": "float", "label": "Low X"}, {"name": "x", "type": "float", "label": ""}]
+    assert pf.unmentioned_controls(params, "| Noise / Low X | 5 to 128 |\n| x | y |") == []
+    assert pf.unmentioned_controls(params, "the Low X dial\n| a | Low X |\n| x |") == ["crossover_low"]
+
+
+def test_doc_on_the_shipped_modules_that_use_ranges_and_the_known_stub():
+    got = {m: pf.check_doc(m, pf.default_ctx())[0] for m in ("f_halftone", "f_separate", "f_splitscreen", "f_a_purr")}
+    assert [got[m].status for m in ("f_halftone", "f_separate", "f_splitscreen")] == ["ok"] * 3
+    assert got["f_a_purr"].status == "RED" and "stub" in got["f_a_purr"].detail
+
+
 def test_carryover_follows_the_spec_to_its_note():
     root = Path(tempfile.mkdtemp())
     for d in ("docs", "ideas", ".specify/f_a"):
