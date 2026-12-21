@@ -107,7 +107,9 @@ Library convention for a generator: outlet 0 black, outlet 1 neutral vecfield, o
 - **FR-004** Coefficients, with `a` = Duty: Slit `c_0 = a`, `c_n = sin(pi n a) / (pi n)`; Phase step
   `c_0 = 1 - 2a`, `c_n = -2 sin(pi n a) / (pi n)`; Cosine `c_0 = 1/2`, `c_(+-1) = 1/4`, others 0.
 - **FR-005** The distance is reduced to its fractional part before use (`z = fract(z)`): the field has
-  period 1 in `z`, and this keeps float32 accurate at any Center (idea note, "Checked offline").
+  period 1 in `z`. Float32 accuracy comes from keeping Center and the clock phase in [0, 1) (the patcher wraps
+  them), so `z` stays under about 3.5; the reduction itself is a small extra (about 2.4x at `z` 200, `tasks.md`
+  T003). Corrected 2026-12-20: the offline check had converted the already-reduced value.
 - **FR-006** Carpet view: `x` runs across the width with `Cycles` periods; `z` runs down the height from
   `Center - Span/2` (top) to `Center + Span/2` (bottom). Image view: one `z = Center` for the whole frame;
   Angle rotates the grating's lines about the frame center; `Cycles` counts periods across the frame width

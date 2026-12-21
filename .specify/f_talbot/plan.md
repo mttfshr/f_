@@ -45,7 +45,7 @@ docs/f-reference/f_talbot.md          plus two rows in module-inventory.md
 Early exit is unverified in this GenExpr path (`ideas/f_apollonian.md`); the loop bound is the cap, so none is needed.
 
 ### D-3. Float32 phase, one rule
-`z = fract(z)` before use (spec FR-005) and each term's phase `t = n x - n^2 z` wrapped with `fract` before the `2 pi` multiply, as in the offline check. The check was at 64 orders; at 128, `n^2 z` reaches 16384 where float32 steps are 2e-3 turns. T003 measures it and either keeps 128, lowers the Orders range, or splits `z` into a high and a low part.
+`z = fract(z)` before use (spec FR-005) and each term's phase `t = n x - n^2 z` wrapped with `fract` before the `2 pi` multiply, as in the offline check. The check was at 64 orders; at 128, `n^2 z` reaches 16384 where float32 steps are 2e-3 turns. T003 measured it (2026-12-20): 128 stays, no split; the `fract` reductions are near-neutral and the patcher wrapping Center and the clock into [0, 1) is what keeps `z` small (`tasks.md` T003).
 
 ### D-4. Settled in the mirror, not here
 Conventions the spec leaves open and Phase 0 fixes (each recorded in tasks.md with a number):
