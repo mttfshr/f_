@@ -47,7 +47,7 @@ PINNED = {
     "spec": {"viscosity": 0.3, "aspect": 1.0, "drag": m.DRAG, "dt": m.DT, "finger": 0},
     "ix": {"finger": 0},
     "enc": {"gray_on": 0, "shape_mode": 0, "flow_gain": 1.0, "bypass_gate": 0, "finger": 0, "buoyancy": 0.5,
-            "aspect": 1.0, "dt": m.DT, "from_light": 0},
+            "aspect": 1.0, "dt": m.DT},
 }
 
 
@@ -345,8 +345,7 @@ def test_finger_stages_match_mirror():
 
 def enc_params(p):
     return {"gray_on": int(p.gray), "shape_mode": 2 if p.image else int(p.ring), "flow_gain": p.flow,
-            "finger": int(p.finger), "buoyancy": p.buoyancy, "aspect": p.aspect,
-            "from_light": int(p.from_light)}
+            "finger": int(p.finger), "buoyancy": p.buoyancy, "aspect": p.aspect}
 
 
 def test_dark_sources_loop_matches_mirror():

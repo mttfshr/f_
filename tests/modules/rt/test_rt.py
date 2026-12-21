@@ -435,8 +435,8 @@ def test_finger_outlets_and_the_picture():
     s.step(300)
     check("the picture's colors move", bad(np.abs(s.dye[..., 1:] - start[..., 1:]).mean() > 0.01), 0)
     look, flow, dens = m.enc(s.vel, s.dye, s.p, (DYE, DYE))
-    check("Image: outlet 0 is the colors, black where injected",
-          np.abs(look[..., :3] - s.dye[..., 1:] * (1 - s.d[..., None])).max(), 1e-6)
+    check("Image: outlet 0 is the carried colors, the injected fluid in its own",
+          np.abs(look[..., :3] - s.dye[..., 1:]).max(), 1e-6)
     check("outlet 2 is the injected fluid", np.abs(dens[..., 0] - s.d).max(), 1e-6)
     still = m.enc(zero_state(SOL), s.dye, s.p.with_(image=False), (DYE, DYE))[1]
     r = 30.5 / DYE                                                  # texel center right of the frame center
@@ -491,7 +491,8 @@ def test_invert_and_cut():
     check("Cut 0: no sources", float(m.seed(p.with_(from_light=False, cut=0.0), dot_picture(), DYE)[..., 0].max()), 0.0)
     s = sim(p, light_dot).step(m.LOAD_HOLD)
     look = m.enc(s.vel, s.dye, s.p, (DYE, DYE))[0]
-    check("inverted: injected fluid shows white", float(np.abs(look[s.d > 0.999][:, :3] - 1).max()), 2e-3)
+    inside = (s.d > 0.999) & (np.hypot(*(c - o for c, o in zip(grid(DYE, DYE)[:2], (0.35, 0.5)))) < 0.06)
+    check("inverted: the injected fluid has the light source's color", float(np.abs(look[inside][:, :3] - 0.98).max()), 2e-3)
 
 
 def test_the_sources_balance_the_sinks():

@@ -176,10 +176,10 @@ patcher["raw_boxes"] = [
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
          numinlets=1, numoutlets=0, presentation=1, presentation_rect=[137.0, 62.0, 50.0, 18.0],
          text="Drop", textjustification=1, varname="lbl_drop"),
-    # Invert (spec A2): a toggle of its own, since it reaches four stages
+    # Invert (spec A2): a toggle of its own, since it reaches three stages
     _box(40, "live.toggle", [760.0, 320.0, 20.0, 20.0], numinlets=1, numoutlets=1, outlettype=[""], parameter_enable=1,
          presentation=1, presentation_rect=[153.0, 164.0, 20.0, 20.0], varname="invert_toggle",
-         hint="Invert: in Finger with Image, light parts are the sources and the fluid shows white",
+         hint="Invert: in Finger with Image, light parts are the sources, so the fingers carry their colors",
          saved_attribute_attributes={"valueof": {
              "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
              "parameter_longname": "invert", "parameter_shortname": "invert", "parameter_mmin": 0.0,
@@ -223,7 +223,7 @@ patcher["raw_lines"] = [
     _line("obj-4", _ROUTE_DROP, 3, 0),                      # `drop` message
     _line("obj-4", _ROUTE_INVERT, 40, 0),                   # `invert 0|1` message sets the toggle
     _line(40, 0, 42, 0), _line(42, 0, _OBJ["seed"], 0), _line(42, 0, _OBJ["dye"], 0),
-    _line(42, 0, _OBJ["adv"], 0), _line(42, 0, "obj-5", 0),
+    _line(42, 0, _OBJ["adv"], 0),
     _line(1, 0, 3, 0),                                      # button
     _line(4, 0, 5, 0), _line(5, 0, 3, 0),                   # loadbang -> delay
     _line(3, 2, 6, 0), _line(6, 0, 13, 1),                  # restart the count

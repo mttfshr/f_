@@ -477,10 +477,6 @@ def enc(vel, dye, p, size):
     look = dens.copy()
     if not p.gray:
         look[..., :3] = periodic(dye[..., 1:], nx, ny) if p.image else ramp(d)
-        if p.image and p.finger:
-            look[..., :3] *= (F32(1) - d)[..., None]                    # black where the thin fluid is
-            if p.from_light:
-                look[..., :3] += d[..., None]                           # inverted: white
     if p.finger and not p.image:
         su, sv = source(nx, ny, p)
         uv = (uv + np.stack([su, sv], -1)).astype(F32)

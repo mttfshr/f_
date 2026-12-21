@@ -202,8 +202,9 @@ make it inversible with a toggle"). Replaces the center injection when Physics =
   picture as it is now, so video moves them. No central disk.
 - **FR-018** The same amount of fluid is drawn out through the other areas, the brightest most, so the flow runs
   toward the light. Drive sets the rate.
-- **FR-019** An **Invert** toggle (message `invert 0|1`): light areas are the sources, the flow runs toward the dark, and
-  injected fluid shows white in place of black.
+- **FR-019** An **Invert** toggle (message `invert 0|1`): light areas are the sources and the flow runs toward the dark.
+- **FR-020** The injected fluid shows in the color it carried from its source, not black or white (Matt, live,
+  2026-12-21: "it's great except the fingers are black. can we use the image color?"; replaces FR-015's black).
 - A picture that is all source (all black, or nothing connected) fills the frame and does not flow.
 - Outlet 1 is the whole flow. Weight, and Finger without Image, do not change.
 - **Limit:** the flow's frame wraps around, so light at one edge also pulls from just past the opposite edge. The

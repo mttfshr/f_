@@ -172,3 +172,5 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
   - Record (2026-12-21): Claude, offline: built. The tenth widget moved the builder's stage ids from 50 to 52; the contract test caught the stale hand-wiring, fixed. drift 16/16, contracts 9/9, layout 12/12, render_dim 15/15. Not seen in Max.
 - [x] T043 Rerun the codebox bench (Matt's go), then contract bench and cost (T033), Matt's looks (T034), docs (T035).
   - Record (2026-12-21): Claude: benches done (T041, T031, T033). The looks and docs are tracked by T034 and T035.
+- [ ] T044 FR-020: the injected fluid shows its source's color.
+  - Record (2026-12-21): Matt, live: "it's great except the fingers are black". `enc` no longer blackens or whitens (mirror, codebox, tests); built. Offline: drift 16/16, contracts 9/9, the two image outlet tests pass.
