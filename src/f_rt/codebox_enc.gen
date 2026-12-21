@@ -2,7 +2,7 @@
 // Mirror: tests/modules/rt/rt_mirror.enc().
 //
 // Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the
-// density (512x512; R = density, G B A = carried color). Outlets: the look (color ramp, the picture's carried
+// density (the render size; R = density, G B A = carried color). Outlets: the look (color ramp, the picture's carried
 // colors when shape_mode is Image, or gray), the velocity as an f_vecfield, the density.
 //   - both upsamples are manual periodic 4-taps
 //   - finger 1: the velocity input is only u', so the radial source is added to outlet 1; an Image look is the
@@ -17,8 +17,10 @@ Param buoyancy(0.5);
 Param aspect(1);
 Param dt(0.01);
 
+Param dye_w(512);
+Param dye_h(512);
+
 N = 256;
-M = 512;
 
 fx = norm.x * N - 0.5;
 fy = norm.y * N - 0.5;
@@ -35,16 +37,16 @@ v = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(n
 u = switch(abs(u) < 1e30, u, 0);
 v = switch(abs(v) < 1e30, v, 0);
 
-px = norm.x * M - 0.5;
-py = norm.y * M - 0.5;
+px = norm.x * dye_w - 0.5;
+py = norm.y * dye_h - 0.5;
 ix0 = floor(px);
 iy0 = floor(py);
 sx = px - ix0;
 sy = py - iy0;
-ca = (wrap(ix0, 0, M) + 0.5) / M;
-cb = (wrap(ix0 + 1, 0, M) + 0.5) / M;
-ra = (wrap(iy0, 0, M) + 0.5) / M;
-rb = (wrap(iy0 + 1, 0, M) + 0.5) / M;
+ca = (wrap(ix0, 0, dye_w) + 0.5) / dye_w;
+cb = (wrap(ix0 + 1, 0, dye_w) + 0.5) / dye_w;
+ra = (wrap(iy0, 0, dye_h) + 0.5) / dye_h;
+rb = (wrap(iy0 + 1, 0, dye_h) + 0.5) / dye_h;
 d = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);
 d = switch(abs(d) < 1e30, d, 0);
 

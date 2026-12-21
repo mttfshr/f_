@@ -1,4 +1,4 @@
-// codebox_seed.gen -- f_rt stage 0: the starting density. 512x512 float32.
+// codebox_seed.gen -- f_rt stage 0: the starting density. The render size, float32.
 // Mirror: tests/modules/rt/rt_mirror.seed().
 //
 // Inlets: first = the draw bang (unused), second = the optional picture at render size (all black when

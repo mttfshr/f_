@@ -1,5 +1,5 @@
 // codebox_dye.gen -- f_rt stage 1: carry the density with last frame's velocity, pour and drain, or take the
-// starting density on a drop. 512x512 float32. Mirror: tests/modules/rt/rt_mirror.dye_step().
+// starting density on a drop. The render size, float32. Mirror: tests/modules/rt/rt_mirror.dye_step().
 //
 // Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the
 // density of the last frame, fourth = the starting density from the seed stage, fifth = the picture at render size
@@ -25,9 +25,10 @@ Param finger(0);
 Param buoyancy(0.5);
 Param cut(0.35);
 Param from_light(0);
+Param dye_w(512);
+Param dye_h(512);
 
 N = 256;
-M = 512;
 
 // velocity at this texel
 fx = norm.x * N - 0.5;
@@ -53,19 +54,19 @@ if (finger >= 0.5) {
 	ay = norm.y - 0.5;
 	a0 = 0.05 * min(aspect, 1);
 	k = switch(shape_mode > 1.5, 0, 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0)));
-	qx = clamp(norm.x - (u + k * ax) * dt / aspect, 0.5 / M, 1 - 0.5 / M);
-	qy = clamp(norm.y - (v + k * ay) * dt, 0.5 / M, 1 - 0.5 / M);
+	qx = clamp(norm.x - (u + k * ax) * dt / aspect, 0.5 / dye_w, 1 - 0.5 / dye_w);
+	qy = clamp(norm.y - (v + k * ay) * dt, 0.5 / dye_h, 1 - 0.5 / dye_h);
 }
-px = qx * M - 0.5;
-py = qy * M - 0.5;
+px = qx * dye_w - 0.5;
+py = qy * dye_h - 0.5;
 ix0 = floor(px);
 iy0 = floor(py);
 sx = px - ix0;
 sy = py - iy0;
-ca = (wrap(ix0, 0, M) + 0.5) / M;
-cb = (wrap(ix0 + 1, 0, M) + 0.5) / M;
-ra = (wrap(iy0, 0, M) + 0.5) / M;
-rb = (wrap(iy0 + 1, 0, M) + 0.5) / M;
+ca = (wrap(ix0, 0, dye_w) + 0.5) / dye_w;
+cb = (wrap(ix0 + 1, 0, dye_w) + 0.5) / dye_w;
+ra = (wrap(iy0, 0, dye_h) + 0.5) / dye_h;
+rb = (wrap(iy0 + 1, 0, dye_h) + 0.5) / dye_h;
 d = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);
 d = switch(abs(d) < 1e30, d, 0);
 col_g = mix(mix(nearest(in3, vec(ca, ra)).y, nearest(in3, vec(cb, ra)).y, sx), mix(nearest(in3, vec(ca, rb)).y, nearest(in3, vec(cb, rb)).y, sx), sy);
@@ -119,13 +120,13 @@ col_b += (pg - col_b) * wc;
 col_a += (pb - col_a) * wc;
 d = d * (1 - 0.08 * drn * (1 - imaged));
 if (finger >= 0.5) {
-	lo = 0.5 / M;
-	hi = 1 - 0.5 / M;
+	lx = 0.5 / dye_w;
+	ly = 0.5 / dye_h;
 	c0 = nearest(in3, norm).x;
-	lap = nearest(in3, vec(clamp(norm.x - 1.0 / M, lo, hi), norm.y)).x + nearest(in3, vec(clamp(norm.x + 1.0 / M, lo, hi), norm.y)).x;
-	lap += nearest(in3, vec(norm.x, clamp(norm.y - 1.0 / M, lo, hi))).x + nearest(in3, vec(norm.x, clamp(norm.y + 1.0 / M, lo, hi))).x;
+	lap = nearest(in3, vec(clamp(norm.x - 1.0 / dye_w, lx, 1 - lx), norm.y)).x + nearest(in3, vec(clamp(norm.x + 1.0 / dye_w, lx, 1 - lx), norm.y)).x;
+	lap += nearest(in3, vec(norm.x, clamp(norm.y - 1.0 / dye_h, ly, 1 - ly))).x + nearest(in3, vec(norm.x, clamp(norm.y + 1.0 / dye_h, ly, 1 - ly))).x;
 	lap -= 4 * c0;
-	d = d_in + 0.02 * lap;
+	d = d_in + min(0.02 * (dye_h / 512.0) * (dye_h / 512.0), 0.2) * lap;
 	d = switch(abs(d) < 1e30, clamp(d, 0, 1), 0);
 	pt = switch(from_light >= 0.5, 1 - pl, pl);
 	d = switch(imaged >= 0.5, max(d, clamp((cut - pt) / 0.05, 0, 1)), switch(r * s < 0.8 * 0.05 * s, 1, d));

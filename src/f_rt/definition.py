@@ -27,7 +27,7 @@ Stage chain:
 stage reads this frame's starting density), the left bangs `dye`. A drop holds `load` 1 for three draw bangs (never a
 timer), the f_ks reset: if rendering has not started the drop waits. `drop` is a button, a message, and fires on load.
 
-Aspect: the codeboxes take `aspect` (W / H), computed here from Vsynth's `dim W H`. `render_dim` sizes `enc`.
+Aspect: the codeboxes take `aspect` (W / H), computed here from Vsynth's `dim W H`. `render_dim` sizes `enc` and the density stages.
 
 Verification: tests/modules/rt (mirror, 17 tests), bench_rt.py (codeboxes on the GPU, 10/10 2026-12-20).
 """
@@ -113,13 +113,17 @@ patcher = {
         {"name": "salt", "type": "internal"},
         {"name": "src_ph", "type": "internal"},
         {"name": "aspect", "type": "internal"},
+        {"name": "dye_w", "type": "internal"},
+        {"name": "dye_h", "type": "internal"},
         {"name": "bypass_gate", "type": "internal"},
     ],
 
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc (the primary)
     "inlet_fanout": {"texture": [["seed", 1], ["dye", 4], ["adv", 2]]},
     "draw_triggers": ["enc"],
-    "render_dim": {"size_stages": ["enc"]},
+    # the density stages run at the render size (the solver stays 256): seed, dye and its hold are resized
+    "render_dim": {"size_stages": ["enc", "seed", "dye", "dhold"], "width_param": "dye_w", "height_param": "dye_h",
+                   "param_stages": ["dye", "enc"]},
 
     "pix_chain": _CHAIN,
     "pix_wires": [

@@ -1,7 +1,7 @@
 // codebox_adv.gen -- f_rt stage 2: self-advect the velocity and add buoyancy from the density; zero on a drop.
 // 256x256 float32. Mirror: tests/modules/rt/rt_mirror.adv().
 //
-// Inlets: first = the new density (512x512, from the dye stage; it also triggers the pass), second = the velocity
+// Inlets: first = the new density (the render size, from the dye stage; it also triggers the pass), second = the velocity
 // state of the last frame (R = u, B = v). Output: vec(u, 0, v, 0), domain units (frame heights).
 //   - buoyancy is the dial 0..1 -> 0..0.0048 velocity per frame at density 1; gravity is down, or toward the
 //     center on a ring, fading out at the middle

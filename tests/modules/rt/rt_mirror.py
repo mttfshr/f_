@@ -45,7 +45,7 @@ from gpu_sim import F32, TWOPI, grid, store_float32  # noqa: E402
 # ------------------------------------------------------------------ constants (T008; see .specify/stable/f_rt/tasks.md)
 
 SOL = 256                   # velocity grid
-DYE = 512                   # density grid
+DYE = 512                   # density grid of the offline tests (the module runs it at the render size)
 DT = 0.01
 DRAG = 0.5
 LOAD_HOLD = 3               # draw bangs `load` stays 1 after a drop (the f_ks reset)
@@ -96,7 +96,7 @@ SRC_MAX = 0.032             # Image sources: Drive 0..1 -> divergence per frame 
 SRC_SOFT = 0.05             # brightness width of the source edge
 SINK_CAP = 10.0             # largest ratio of source mean to sink-weight mean
 RELAX = 0.5                 # share of the new vorticity taken each frame
-DIFFUSION = 0.02            # 4-neighbor diffusion of c per frame, in DYE texels
+DIFFUSION = 0.02            # 4-neighbor diffusion of c per frame, in texels of a 512 high density grid
 
 
 @dataclass(frozen=True)
@@ -160,6 +160,26 @@ def gray_tex(d):
     t[..., 0] = t[..., 1] = t[..., 2] = d
     t[..., 3] = 1.0
     return t
+
+
+def size(n):
+    """(w, h) of a density grid given as one number (square) or as (w, h)."""
+    return (n, n) if np.isscalar(n) else tuple(n)
+
+
+def diffusion(h):
+    """The diffusion weight on a grid h texels high: the same width in the frame at any render size."""
+    return min(DIFFUSION * (h / 512.0) ** 2, 0.2)
+
+
+def block(c, n):
+    """The density `c` on the n x n velocity grid: the mean of 4 nearest reads, 1/4 of a velocity texel off center."""
+    h, w = c.shape
+    nx, ny, _, _ = grid(n, n)
+    o = F32(0.25 / n)
+    ix = [np.floor((nx + s * o) * F32(w)).astype(np.int64) for s in (-1, 1)]
+    iy = [np.floor((ny + s * o) * F32(h)).astype(np.int64) for s in (-1, 1)]
+    return (sum(c[y, x] for y in iy for x in ix) * F32(0.25)).astype(F32)
 
 
 def dye_tex(d, rgb=None):
@@ -247,7 +267,8 @@ def sources(picture, nx, ny, p):
 
 def seed(p, picture=None, n=DYE):
     """Starting density. `picture` is a render-size RGBA texture or None (unconnected: same as all black)."""
-    nx, ny, _, _ = grid(n, n)
+    w, h = size(n)
+    nx, ny, _, _ = grid(h, w)
     phases = salted_phases(p.salt)
     bend = np.zeros_like(nx)
     s = min(float(p.aspect), 1.0)
@@ -293,7 +314,8 @@ def seed(p, picture=None, n=DYE):
 
 def pour_fields(p, n=DYE):
     """(source, drain) weights in [0, 1] on the density grid."""
-    nx, ny, _, _ = grid(n, n)
+    w, h = size(n)
+    nx, ny, _, _ = grid(h, w)
     ph = F32(np.mod(p.frame, PHASE_FRAMES)) * F32(PHASE_RATE)
     drift = (ph, F32(-1.7) * ph, F32(2.3) * ph)
     weights = (0.5, 0.7, 1.0)
@@ -319,22 +341,22 @@ def dye_step(dye, vel, start, p, load=False, dt=DT, picture=None):
     the whole picture as it is now (brightness and color) where it is at least `thresh` bright; no drain."""
     if load:
         return start.copy()
-    n = dye.shape[0]
-    nx, ny, _, _ = grid(n, n)
+    h, w = dye.shape[:2]
+    nx, ny, _, _ = grid(h, w)
     u = periodic(vel[..., 0], nx, ny)
     v = periodic(vel[..., 2], nx, ny)
     if p.finger:
         su, sv = (F32(0), F32(0)) if p.image else source(nx, ny, p, dt)     # Image: the state holds the whole flow
         # no re-entry: the departure point stops at the outermost texel centers
-        half = F32(0.5 / n)
-        px = np.clip(nx - (u + su) * F32(dt) / F32(p.aspect), half, F32(1) - half)
-        py = np.clip(ny - (v + sv) * F32(dt), half, F32(1) - half)
+        hx, hy = F32(0.5 / w), F32(0.5 / h)
+        px = np.clip(nx - (u + su) * F32(dt) / F32(p.aspect), hx, F32(1) - hx)
+        py = np.clip(ny - (v + sv) * F32(dt), hy, F32(1) - hy)
         carried = periodic(dye, px, py)
         d = carried[..., 0]
         c0 = dye[..., 0]
         pad = np.pad(c0, 1, mode="edge")
         lap = pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:] - F32(4) * c0
-        d = np.clip(d + F32(DIFFUSION) * lap, F32(0), F32(1))
+        d = np.clip(d + F32(diffusion(h)) * lap, F32(0), F32(1))
         if p.image:
             d = np.maximum(d, sources(picture, nx, ny, p)[0]).astype(F32)
         else:
@@ -344,7 +366,7 @@ def dye_step(dye, vel, start, p, load=False, dt=DT, picture=None):
     carried = periodic(dye, nx - u * F32(dt) / F32(p.aspect), ny - v * F32(dt))
     d, rgb = carried[..., 0], carried[..., 1:]
     if p.pour:
-        src, drn = pour_fields(p, n)
+        src, drn = pour_fields(p, (w, h))
         if p.image:
             tex = (np.zeros(nx.shape + (4,), F32) if picture is None
                    else fm.sample(picture, nx, ny, wrap=False, oob="clamp"))
@@ -379,8 +401,7 @@ def adv(vel, dye, p, load=False, dt=DT, picture=None):
     nx, ny, _, _ = grid(n, n)
     if p.finger:
         # the vorticity of Darcy flow from the NEW density and LAST frame's flow, taken half way (RELAX)
-        k = dye.shape[0] // n
-        c = dye[..., 0].reshape(n, k, n, k).mean((1, 3), dtype=F32)
+        c = block(dye[..., 0], n)
         lnm = (F32(-ratio(p.viscosity)) * c - roughness(n, p)).astype(F32)
         lx = (np.roll(lnm, -1, 1) - np.roll(lnm, 1, 1)) * F32(n / (2.0 * p.aspect))
         ly = (np.roll(lnm, -1, 0) - np.roll(lnm, 1, 0)) * F32(n / 2.0)
@@ -397,8 +418,7 @@ def adv(vel, dye, p, load=False, dt=DT, picture=None):
         return store_float32(out)
     u, v = vel[..., 0], vel[..., 2]
     a = periodic(vel, nx - u * F32(dt) / F32(p.aspect), ny - v * F32(dt))
-    k = dye.shape[0] // n
-    rho = dye[..., 0].reshape(n, k, n, k).mean((1, 3), dtype=F32)
+    rho = block(dye[..., 0], n)
     gx, gy = gravity(n, p)
     force = F32(buoy_solver(p.buoyancy)) * rho
     out[..., 0] = a[..., 0] + force * gx
@@ -495,7 +515,7 @@ class Sim:
     def __init__(self, p=Params(), picture=None, sol=SOL, dye=DYE):
         self.p, self.picture, self.sol, self.n = p, picture, sol, dye
         self.vel = fm.zero_state(sol)
-        self.dye = dye_tex(np.zeros((dye, dye), F32))
+        self.dye = dye_tex(np.zeros(size(dye)[::-1], F32))
         self.held = 0
         self.drop(advance=False)
 

@@ -41,13 +41,13 @@ BANG = np.zeros((4, 4, 4), F32)                 # stand-in for the `r draw` bang
 PINNED = {
     "seed": {"ripples": 9, "aspect": 1.0, "salt": 0, "shape_mode": 0, "finger": 0, "cut": 0.35, "from_light": 0},
     "dye": {"load": 0, "dt": m.DT, "aspect": 1.0, "pour_on": 0, "shape_mode": 0, "src_ph": 0.0, "pour_thresh": 0.0,
-            "finger": 0, "buoyancy": 0.5, "cut": 0.35, "from_light": 0},
+            "finger": 0, "buoyancy": 0.5, "cut": 0.35, "from_light": 0, "dye_w": D, "dye_h": D},
     "adv": {"load": 0, "dt": m.DT, "aspect": 1.0, "buoyancy": 0.5, "shape_mode": 0, "finger": 0, "viscosity": 0.3,
             "ripples": 9, "salt": 0, "cut": 0.35, "from_light": 0},
     "spec": {"viscosity": 0.3, "aspect": 1.0, "drag": m.DRAG, "dt": m.DT, "finger": 0},
     "ix": {"finger": 0},
     "enc": {"gray_on": 0, "shape_mode": 0, "flow_gain": 1.0, "bypass_gate": 0, "finger": 0, "buoyancy": 0.5,
-            "aspect": 1.0, "dt": m.DT},
+            "aspect": 1.0, "dt": m.DT, "dye_w": D, "dye_h": D},
 }
 
 
@@ -89,12 +89,13 @@ def black(h=64, w=64):
     return m.gray_tex(np.zeros((h, w), F32))
 
 
-def g_seed(p, picture=None):
-    return gpu("seed", [BANG, black() if picture is None else picture], dim=(D, D), **mirror_params(p)["seed"])
+def g_seed(p, picture=None, n=D):
+    return gpu("seed", [BANG, black() if picture is None else picture], dim=m.size(n), **mirror_params(p)["seed"])
 
 
 def g_dye(dye, vel, start, p, load=False, picture=None):
-    return gpu("dye", [BANG, vel, dye, start, black() if picture is None else picture], dim=(D, D), load=int(load),
+    w, h = dye.shape[1], dye.shape[0]
+    return gpu("dye", [BANG, vel, dye, start, black() if picture is None else picture], dim=(w, h), dye_w=w, dye_h=h, load=int(load),
                **mirror_params(p)["dye"])
 
 
@@ -378,18 +379,46 @@ def test_finger_loop_matches_mirror():
         check(f"finger {label}: the field moved (not a vacuous test)", float(np.abs(md - dye).max() < 0.05), 0.0)
 
 
+# ----------------------------------------------------------------- the density grid at a render size
+
+def test_render_size_grid_matches_mirror():
+    """The density stages on a 960 x 540 grid over the 256 solver: seed, dye, adv's reads and enc."""
+    big = (960, 540)
+    pic = color_picture()
+    for finger, image in ((False, False), (True, False), (True, True)):
+        tag = f"960x540 finger={finger} image={image}"
+        p = Params(finger=finger, image=image, aspect=16 / 9, salt=3)
+        check(f"{tag}: seed", mx(g_seed(p, pic if image else None, big), m.seed(p, pic if image else None, big)), 5e-3)
+        sim = m.Sim(p, pic if image else None, dye=big).step(60)
+        vel, dye, p = sim.vel, sim.dye, sim.p
+        gv, gd, mv, md = vel, dye, vel, dye
+        for _ in range(5):
+            gd = g_dye(gd, gv, black(D, D), p, picture=pic if image else None)
+            gv = g_solve(gv, gd, p, picture=pic if image else None)
+            md = m.dye_step(md, mv, None, p, picture=pic if image else None)
+            mv = m.solve(mv, md, p, picture=pic if image else None)
+        check(f"{tag}: flow over 5 frames", mx(gv[..., [0, 2]], mv[..., [0, 2]]), 1e-2)
+        check(f"{tag}: density over 5 frames", mx(gd, md), 2e-2)
+        got = gpu("enc", [BANG, vel, dye], dim=big, all_outputs=True, **enc_params(p))
+        want = m.enc(vel, dye, p, (big[1], big[0]))
+        for i, label in enumerate(("look", "velocity", "density")):
+            check(f"{tag}: enc {label}", mx(got[i], want[i]), 1e-4)
+
+
 # ----------------------------------------------------------------- cost
 
 def stage_cost(stage, inputs, dim):
-    r = bc.measure(code(stage), inputs, dim=dim, chain=8, params=PINNED.get(stage, {}))
+    size = {"dye_w": 1920, "dye_h": 1080} if stage in ("dye", "enc") else {}
+    r = bc.measure(code(stage), inputs, dim=dim, chain=8, params={**PINNED.get(stage, {}), **size})
     if r.get("gpu_bound"):
         return r["ms_per_pass"], True
     return r.get("ms_per_pass_upper_bound", float("nan")), False
 
 
 def finger_stage_cost(p, stage, inputs, dim):
-    r = bc.measure(code(stage), inputs, dim=dim, chain=8, params={**PINNED.get(stage, {}), **mirror_params(p)[stage]}
-                   if stage != "enc" else {**PINNED["enc"], **enc_params(p)})
+    size = {"dye_w": 1920, "dye_h": 1080} if stage in ("dye", "enc") else {}
+    r = bc.measure(code(stage), inputs, dim=dim, chain=8, params={**PINNED.get(stage, {}), **mirror_params(p)[stage], **size}
+                   if stage != "enc" else {**PINNED["enc"], **enc_params(p), **size})
     if r.get("gpu_bound"):
         return r["ms_per_pass"], True
     return r.get("ms_per_pass_upper_bound", float("nan")), False
@@ -400,9 +429,10 @@ def test_finger_cost_at_1080p():
     vel, dye, p = moving_state(Params(finger=True), 200)
     spectral = m.fm.fft2_np(m.adv(vel, dye, p))
     total = 0.0
-    for stage, inputs, dim in (("dye", [BANG, vel, dye, dye, black()], (D, D)), ("adv", [dye, vel, black()], (S, S)),
+    big = m.dye_tex(np.zeros((1080, 1920), F32))
+    for stage, inputs, dim in (("dye", [BANG, vel, big, big, black()], (1920, 1080)), ("adv", [big, vel, black()], (S, S)),
                                ("spec", [spectral], None), ("ix", [spectral], None),
-                               ("enc", [BANG, vel, dye], (1920, 1080))):
+                               ("enc", [BANG, vel, big], (1920, 1080))):
         ms, bound = finger_stage_cost(p, stage, inputs, dim)
         total += ms
         print(f"    ...  finger {stage:5s} {ms:7.3f} ms/pass  ({'GPU bound' if bound else 'UPPER BOUND, not resolved'})")
@@ -415,10 +445,11 @@ def test_cost_at_1080p():
     module bangs it only while a drop is held (Phase 2)."""
     vel, dye, _ = moving_state(Params(), 200)
     spectral = m.fm.fft2_np(vel)
-    plan = [("dye", [BANG, vel, dye, dye, black()], (D, D)), ("pass", [dye], (D, D)), ("adv", [dye, vel, black()], (S, S)),
+    big, R = m.dye_tex(np.zeros((1080, 1920), F32)), (1920, 1080)
+    plan = [("dye", [BANG, vel, big, big, black()], R), ("pass", [big], R), ("adv", [big, vel, black()], (S, S)),
             ("pass", [vel], (S, S)), ("fx", [vel], None), ("fy", [vel], None), ("spec", [spectral], None),
-            ("iy", [spectral], None), ("ix", [spectral], None), ("enc", [BANG, vel, dye], (1920, 1080)),
-            ("seed", [BANG, black()], (D, D))]
+            ("iy", [spectral], None), ("ix", [spectral], None), ("enc", [BANG, vel, big], R),
+            ("seed", [BANG, black()], R)]
     total, unresolved = 0.0, 0
     for stage, inputs, dim in plan:
         ms, bound = stage_cost(stage, inputs, dim)
