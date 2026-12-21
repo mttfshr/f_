@@ -101,6 +101,9 @@ BYPASS_EXPECT = {
                    2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_rivalry": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: picture and dominance map black, A = 1
                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
+    "f_rt": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),              # generator: look black, A = 1
+             2: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),             # neutral vecfield
+             3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},             # density black, A = 1
     "f_bitfield": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: black, A = 1, with anything on inlet 0 (FR-009)
     "f_blend": {1: IN1},       # bypass_gate on the single pix: the base (inlet 0), rgb and alpha
     "f_splitscreen": {1: IN1,   # bypass_gate: input A on the composite (rgb and alpha)
@@ -277,6 +280,7 @@ RENDER_DIM_SIZE = 640
 TEXTURE_OUTLETS = {"f_singularities": 2}
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
+              "f_rt": RENDER_DIM_SIZE,   # the enc stage follows render_dim
               "f_substitution": RENDER_DIM_SIZE,
               "f_rulerow": RENDER_DIM_SIZE,
               "f_ca": RENDER_DIM_SIZE,

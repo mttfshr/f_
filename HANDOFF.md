@@ -1,4 +1,4 @@
-## START HERE (2026-12-20, f_rt codeboxes benched; next: its contract bench)
+## START HERE (2026-12-20, f_rt codeboxes benched; next: Matt's looks on f_rt)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,7 @@
 
 **Claude's, waiting on a go**
 
-- **`f_rt`** (Rayleigh-Taylor fingers): Phases 0 and 1 done 2026-12-20 (mirror 17/17; codeboxes in `src/f_rt/`, codebox bench 10/10 live, at most 3.67 ms at 1080p; T001 to T014). Plan decisions not reviewed by Matt. Module built (T015 to T018, offline; not opened in Max). **Next:** T019, the contract bench and a `bench_rt.py` rerun (`seed` changed) on Matt's go, then his looks.
+- **`f_rt`** (Rayleigh-Taylor fingers): Phases 0 and 1 done 2026-12-20 (mirror 17/17; codeboxes in `src/f_rt/`, codebox bench 10/10 live, at most 3.67 ms at 1080p; T001 to T014). Plan decisions not reviewed by Matt. Module built and benched (T015 to T019: contract bench 2/2, codebox bench 10/10 rerun, 3.79 ms at 1080p). **Next:** Matt's looks, Phase 3 (T020 to T023); not yet looked at.
 - **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
@@ -39,4 +39,4 @@
 - Mirror and 17 tests (T001 to T008), all offline by Claude; nothing run in Max. Full-grid 3000-frame pour checked in a scratch script.
 - Corner for Matt's look: Ripples 24 with Viscosity 1 nearly stalls (T022).
 - Phase 1 (T009 to T014): codeboxes, then the codebox bench 10/10 live; cost at most 3.67 ms (6 of 10 passes are upper bounds).
-- Phase 2 (T015 to T018): module built, offline tests pass except the launcher and ref page ones (no README Patches row yet: `f_rt` and `f_talbot`).
+- Phase 2 (T015 to T018): module built, offline tests pass except the launcher and ref page ones (no README Patches row yet: `f_rt` and `f_talbot`). T019 passed the same day.

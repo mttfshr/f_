@@ -92,7 +92,8 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
   - Record (2026-12-20, Claude, offline): panel 190 x 172: menus, then dials with the drop button, then Flow. No glyphs. Not looked at.
 - [x] T018 Build `package/patchers/f_rt.maxpat`; drift reproduces; offline contract test passes.
   - Record (2026-12-20, Claude, offline): built; `test_module_contracts.py` 9/9, `test_drift.py` 16/16, `test_layout.py` 12/12, `test_render_dim.py` 15/15, `test_rt.py` 17/17. `test_launch.py` and `test_refpages.py` fail on missing README Patches rows for `f_rt` (T026) and `f_talbot`. `demo_rt` stub row added.
-- [ ] T019 Run the module contract bench (Matt's go, announced). Record the result and cost.
+- [x] T019 Run the module contract bench (Matt's go, announced). Record the result and cost.
+  - Record (2026-12-20, run by Claude on Matt's go): `BENCH_MODULES=f_rt` contract bench 2/2 (three outlets give frames; bypass is black, neutral, black), log `tests/logs/20261220-232119-bench.log`. `bench_rt.py --slow` rerun 10/10, 3.79 ms per frame without `seed` at 1080p (target 5), log `tests/logs/20261220-231907-bench.log`.
 
 **Checkpoint**: module builds, contracts pass. Commit.
 
