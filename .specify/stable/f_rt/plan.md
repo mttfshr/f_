@@ -122,3 +122,39 @@ before any GenExpr is written.
   2026-12-20 (this library). Took: structure.
 - Spec and idea note sources carry over (`spec.md`, `ideas/convection_instabilities.md`).
 - A spectral solver on a rectangular periodic domain (scaled wavenumbers): from model memory, not checked.
+
+## Amendment A1: Finger mode (spec A1, 2026-12-21; Claude's decisions, not reviewed)
+
+### Seen in the spike (`scratch/st/`, offline NumPy by Claude, 2026-12-21; 256² velocity and dye)
+- Branching, tip-splitting fingers; no consistent 4-fold grid bias; round growth on 16:9.
+- Bilinear advection with diffusion 0.01 looks about like cubic with 0.03. Cubic with one unrelaxed solve blew up.
+- One solve per frame, bilinear: unrelaxed, stable at ratio R up to 3.5 with roughness 0.25, fails at R 4, or at
+  R 3 with roughness 0.5. **Relaxed by 0.5, no blow-up up to R 5 and roughness 0.5** (3 seeds, 600 frames; peak 3.7
+  texels per frame at R 5).
+- Not tried: a 512² dye grid, the top of the rate range, fingers reaching the edges, anything on the GPU.
+
+### Model
+Darcy flow, viscosity exp(R (1 - c)), permeability k from static noise: `w = -grad(ln mu - ln k) x u`, `u = U + u'`,
+where U is the radial source, computed where it is used, and u' is divergence-free with curl w, from the FFT.
+
+| Stage | In Finger |
+|---|---|
+| seed | a small disk with a lumpy edge (c = 1 inside); Image: colors = picture, c = 0 outside |
+| dye | backtrace with U + u'; diffusion; c held at 1 inside 0.8 r0; no pour or drain; no periodic re-entry |
+| adv | outputs w, relaxed: `0.5 w_prev + 0.5 w_new` (roughness noise computed here) |
+| fx, fy, iy | unchanged |
+| spec | u'-hat from w-hat (`i ky w/k²`, `-i kx w/k²`), no viscous decay; adds `i w-hat` so w comes out with u |
+| ix | keeps the imaginary part (w) in a spare channel, to be `w_prev` next frame |
+| enc | outlet 1 = U + u'; Image look = picture color x (1 - c) |
+
+### Decisions
+- **D-9** One relaxed solve per frame: no added stages. Alternative: no relaxation and R capped at 3, which leaves
+  `ix` alone but has little margin before a blow-up.
+- **D-10** Starting mappings, all for the mirror to move: R = 2 to 4 over the Viscosity dial (default 3 at 0.5; the
+  module's dial default 0.3 gives 2.6); source area rate Q = Buoyancy x 1.33e-3 per frame (frame heights²);
+  r0 0.05; roughness 0.25, its grain set by Ripples; diffusion about 0.01 at 256², to be re-found on 512².
+- **D-11** `gen_dft.py` gains the `ix` variant; only f_rt's copy changes.
+
+### Risks
+- The 512² dye grid may need different diffusion, and a sharper boundary is what makes the solve unstable.
+- Panel: a fourth menu does not fit the menu row at its present width; the layout is redone at build.

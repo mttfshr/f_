@@ -156,3 +156,39 @@ shell version, the painted Crab nebula (`scratch/crab/`), Rayleigh-Benard and Ke
   read 2026-12-20. Took: structure.
 - Claude's own test code, `scratch/rt/` (gitignored), 2026-12-20: the NumPy movie and three test patches.
   The source and drain rates there are Claude's guesses.
+
+## Amendment A1: Finger mode (Saffman-Taylor)
+
+_2026-12-21, Claude. **Status: asked for by Matt ("I want it as a mode of f_rt"; "Test, then spec"). Not yet reviewed by Matt; nothing built.**_
+
+A thin fluid pushed from the middle of the frame into a thick one, between two close plates, breaks into branching,
+tip-splitting fingers. A new menu, Physics (Weight, Finger), chooses it. Weight is the module as built and must not change.
+
+### Story 7: Finger into your picture
+**Given** Physics = Finger, Shape = Image and a connected picture, **when** `drop` is sent, **then** the picture appears,
+a small round hole opens in the middle and grows branching fingers that push the picture outward and drag its colors.
+**Given** Shape = Down or Ring, **then** the same fingers grow in the built-in color ramp.
+**Verify**: test: mirror; manual: Matt looks
+
+### Requirements
+- **FR-011** Physics menu, message `physics 0|1`, default Weight. In Weight every outlet matches the current module.
+- **FR-012** Finger injects at the center in every Shape. Shape only says whether the picture is the thick fluid.
+- **FR-013** Controls in Finger: Buoyancy = injection rate (0 holds still); Viscosity = viscosity ratio; Ripples = grain
+  of the plate roughness that sets the branching; Flow and Thresh: Flow as before, Thresh does nothing.
+- **FR-014** Mode (Drop, Pour) does nothing in Finger: injection is continuous. `drop` restarts with new roughness.
+- **FR-015** Outlets: 0 the look (in Image, picture colors, black where injected), 1 the whole flow (injection
+  included), 2 the injected fluid's fraction.
+- **FR-016** No blow-up at any dial setting over 1200 frames, on 16:9 and square.
+- **NF-004** No added stages; Finger and Weight both stay within NF-001 (5 ms at 1080p). Not measured.
+
+### Open questions (Claude's recommendation first)
+- **Q7** Relabel the Buoyancy dial "Drive" (message name stays `buoyancy`)? Or keep the label.
+- **Q8** When the frame fills, keep injecting until `drop` (as Q3, no timer)? Or stop by itself.
+
+### Out of scope
+A flat front from one edge (not tried), a drain, immiscible fluids with surface tension.
+
+### Sources (A1)
+- Saffman and Taylor 1958, Proc. R. Soc. A 245 (the instability). From model memory, not reread. Took: mechanism.
+- Tan and Homsy 1988, Phys. Fluids 31 (miscible fingering, vorticity form with log viscosity). From model memory, not reread. Took: method.
+- Claude's spike, `scratch/st/` (gitignored), 2026-12-21.

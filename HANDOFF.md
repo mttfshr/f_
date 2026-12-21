@@ -6,6 +6,7 @@
 
 **Claude's, waiting on a go**
 
+- **`f_rt` Finger mode** (Saffman-Taylor): spiked offline and written as amendment A1 in `.specify/stable/f_rt/` (spec, plan, tasks T028 to T036). Waiting for Matt to read it (Q7, Q8). Next: T028, the mirror.
 - **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.

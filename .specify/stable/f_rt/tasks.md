@@ -135,3 +135,16 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 ## Dependencies
 
 Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests share one file, so "[P]" there means no order between them). T010 to T012 are separate files and can go in any order.
+
+## Phase 5: Finger mode (spec and plan amendment A1; waiting on Matt's review)
+
+- [ ] T028 `rt_mirror.py`: Finger branch of seed, dye, adv, spec, ix, enc on the 512² / 256² grids.
+- [ ] T029 `test_rt.py`: fingers grow from a disk; R = 0 stays round; no blow-up over 1200 frames at the dial ends,
+  square and 16:9; Weight results unchanged. Record the constants chosen here.
+- [ ] T030 Codeboxes (seed, dye, adv, spec, ix via `gen_dft.py`, enc).
+- [ ] T031 `bench_rt.py` Finger rows and cost in both modes (Matt's go, Max foreground).
+- [ ] T032 `definition.py`: Physics menu, `physics` route, params to the stages, panel relayout with glyphs; build; offline build tests.
+- [ ] T033 Contract bench (Matt's go).
+- [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
+- [ ] T035 Reference doc, helpfile, ref page, README row and provenance level row.
+- [ ] T036 Preflight; reconcile `plan.md`, `gates.md`, `HANDOFF.md`.
