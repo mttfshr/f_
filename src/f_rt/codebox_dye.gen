@@ -1,0 +1,77 @@
+// codebox_dye.gen -- f_rt stage 1: carry the density with last frame's velocity, pour and drain, or take the
+// starting density on a drop. 512x512 float32. Mirror: tests/modules/rt/rt_mirror.dye_step().
+//
+// Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the
+// density of the last frame, fourth = the starting density from the seed stage.
+//   - both reads are manual periodic 4-taps with wrapped integer indices
+//   - velocity is in domain units: x displacement is divided by aspect
+//   - src_ph is the pour ripple drift in turns (the patcher counts frames x 0.0007)
+//   - selection uses switch(), not mix(): a NaN must not survive a drop
+Param load(0);
+Param dt(0.01);
+Param aspect(1);
+Param pour_on(0);
+Param ring_on(0);
+Param src_ph(0);
+
+N = 256;
+M = 512;
+
+// velocity at this texel
+fx = norm.x * N - 0.5;
+fy = norm.y * N - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+xa = (wrap(x0, 0, N) + 0.5) / N;
+xb = (wrap(x0 + 1, 0, N) + 0.5) / N;
+ya = (wrap(y0, 0, N) + 0.5) / N;
+yb = (wrap(y0 + 1, 0, N) + 0.5) / N;
+u = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);
+v = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);
+u = switch(abs(u) < 1e30, u, 0);
+v = switch(abs(v) < 1e30, v, 0);
+
+// density at the departure point
+px = (norm.x - u * dt / aspect) * M - 0.5;
+py = (norm.y - v * dt) * M - 0.5;
+ix0 = floor(px);
+iy0 = floor(py);
+sx = px - ix0;
+sy = py - iy0;
+ca = (wrap(ix0, 0, M) + 0.5) / M;
+cb = (wrap(ix0 + 1, 0, M) + 0.5) / M;
+ra = (wrap(iy0, 0, M) + 0.5) / M;
+rb = (wrap(iy0 + 1, 0, M) + 0.5) / M;
+d = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);
+d = switch(abs(d) < 1e30, d, 0);
+
+// pour: a rippled source whose ripples drift, and a drain at the other side
+s = min(aspect, 1);
+rx = (norm.x - 0.5) * aspect;
+ry = norm.y - 0.5;
+r = sqrt(rx * rx + ry * ry) / s;
+th = atan2(ry, rx + 0.0000001) / twopi;
+
+m0 = max(1, floor(5 * aspect + 0.5));
+m1 = max(1, floor(8 * aspect + 0.5));
+m2 = max(1, floor(13 * aspect + 0.5));
+wob = 0.5 * sin(twopi * (m0 * norm.x + src_ph));
+wob += 0.7 * sin(twopi * (m1 * norm.x - 1.7 * src_ph));
+wob += sin(twopi * (m2 * norm.x + 2.3 * src_ph));
+src_d = smoothstep(0.02, 0.04, norm.y) * smoothstep(-0.006, 0.006, 0.1 + 0.012 * wob - norm.y);
+drn_d = smoothstep(0.86, 0.94, norm.y);
+
+wr = 0.5 * sin(twopi * (7 * th + src_ph));
+wr += 0.7 * sin(twopi * (11 * th - 1.7 * src_ph));
+wr += sin(twopi * (17 * th + 2.3 * src_ph));
+src_r = smoothstep(-0.006, 0.006, r - (0.34 + 0.008 * wr)) * smoothstep(-0.006, 0.006, 0.39 - r);
+drn_r = 1 - smoothstep(0.08, 0.16, r);
+
+src = switch(ring_on >= 0.5, src_r, src_d) * switch(pour_on >= 0.5, 1, 0);
+drn = switch(ring_on >= 0.5, drn_r, drn_d) * switch(pour_on >= 0.5, 1, 0);
+d = d + (1 - d) * 0.15 * src;
+d = d * (1 - 0.08 * drn);
+d = switch(load >= 0.5, nearest(in4, norm).x, d);
+out1 = vec(d, d, d, 1);

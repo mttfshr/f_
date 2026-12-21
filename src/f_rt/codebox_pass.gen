@@ -1,0 +1,2 @@
+// codebox_pass.gen -- f_rt: identity. Holds a feedback state for one frame (the density and the velocity loops).
+out1 = nearest(in1, norm);

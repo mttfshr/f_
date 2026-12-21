@@ -1,4 +1,4 @@
-## START HERE (2026-12-20, f_rt Phase 0 done; next: its Phase 1)
+## START HERE (2026-12-20, f_rt codeboxes written; next: its bench)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,7 @@
 
 **Claude's, waiting on a go**
 
-- **`f_rt`** (Rayleigh-Taylor fingers): Phase 0 done 2026-12-20 (mirror and tests in `tests/modules/rt/`, 17/17 offline; constants in `.specify/f_rt/tasks.md` T008). No codeboxes or patcher yet; plan decisions not reviewed by Matt. **Next:** Phase 1, codeboxes and bench file (T009 to T013, offline), then the codebox bench on Matt's go (T014).
+- **`f_rt`** (Rayleigh-Taylor fingers): Phases 0 (mirror, 17/17) and the offline part of 1 (codeboxes in `src/f_rt/`, `bench_rt.py`; T009 to T013) done 2026-12-20. Nothing compiled in Max; plan decisions not reviewed by Matt. **Next:** the codebox bench on Matt's go (T014, `tests/bench.sh -q tests/modules/rt/bench_rt.py`), then Phase 2 (module).
 - **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
@@ -38,3 +38,4 @@
 
 - Mirror and 17 tests (T001 to T008), all offline by Claude; nothing run in Max. Full-grid 3000-frame pour checked in a scratch script.
 - Corner for Matt's look: Ripples 24 with Viscosity 1 nearly stalls (T022).
+- Then Phase 1's offline part (T009 to T013): codeboxes and bench file, not compiled.

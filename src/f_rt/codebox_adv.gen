@@ -1,0 +1,48 @@
+// codebox_adv.gen -- f_rt stage 2: self-advect the velocity and add buoyancy from the density; zero on a drop.
+// 256x256 float32. Mirror: tests/modules/rt/rt_mirror.adv().
+//
+// Inlets: first = the new density (512x512, from the dye stage; it also triggers the pass), second = the velocity
+// state of the last frame (R = u, B = v). Output: vec(u, 0, v, 0), domain units (frame heights).
+//   - buoyancy is the dial 0..1 -> 0..0.0048 velocity per frame at density 1; gravity is down, or toward the
+//     center on a ring, fading out at the middle
+//   - the velocity is a manual periodic 4-tap (as in f_vf_fluid); the density is the 2x2 average
+Param load(0);
+Param dt(0.01);
+Param aspect(1);
+Param buoyancy(0.5);
+Param ring_on(0);
+
+N = 256;
+u = nearest(in2, norm).x;
+v = nearest(in2, norm).z;
+
+fx = (norm.x - u * dt / aspect) * N - 0.5;
+fy = (norm.y - v * dt) * N - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+xa = (wrap(x0, 0, N) + 0.5) / N;
+xb = (wrap(x0 + 1, 0, N) + 0.5) / N;
+ya = (wrap(y0, 0, N) + 0.5) / N;
+yb = (wrap(y0 + 1, 0, N) + 0.5) / N;
+au = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);
+av = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);
+
+h = 0.5 / 512.0;
+rho = nearest(in1, vec(norm.x - h, norm.y - h)).x + nearest(in1, vec(norm.x + h, norm.y - h)).x;
+rho += nearest(in1, vec(norm.x - h, norm.y + h)).x + nearest(in1, vec(norm.x + h, norm.y + h)).x;
+rho = rho * 0.25;
+
+s = min(aspect, 1);
+rx = (norm.x - 0.5) * aspect;
+ry = norm.y - 0.5;
+r = sqrt(rx * rx + ry * ry);
+w = smoothstep(0.02 * s, 0.12 * s, r);
+gx = switch(ring_on >= 0.5, 0 - rx / (r + 0.000001) * w, 0);
+gy = switch(ring_on >= 0.5, 0 - ry / (r + 0.000001) * w, 1);
+
+force = 0.0048 * buoyancy * rho;
+nu = switch(load >= 0.5, 0, au + force * gx);
+nv = switch(load >= 0.5, 0, av + force * gy);
+out1 = vec(nu, 0, nv, 0);

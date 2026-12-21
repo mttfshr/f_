@@ -1,0 +1,61 @@
+// codebox_seed.gen -- f_rt stage 0: the starting density. 512x512 float32.
+// Mirror: tests/modules/rt/rt_mirror.seed().
+//
+// Inlets: first = the draw bang (unused), second = the optional picture at render size (all black when
+// unconnected, which bends nothing). Output: R = G = B = density in [0, 1], A = 1.
+//   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.
+//   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height
+//   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)
+//   - salt changes the four ripple phases; it advances on every drop
+//   - scalars only: components are read inline on sample()
+rip(coord, m0, m1, m2, m3, p0, p1, p2, p3) {
+	sm = 0.5 * sin(twopi * (m0 * coord + p0));
+	sm += 0.7 * sin(twopi * (m1 * coord + p1));
+	sm += sin(twopi * (m2 * coord + p2));
+	sm += 0.6 * sin(twopi * (m3 * coord + p3));
+	return sm;
+}
+
+Param ripples(9);
+Param aspect(1);
+Param salt(0);
+Param ring_on(0);
+
+s = min(aspect, 1);
+p0 = fract(0.13 + salt * 0.6180340);
+p1 = fract(0.61 + salt * 0.7548777);
+p2 = fract(0.37 + salt * 0.5698403);
+p3 = fract(0.82 + salt * 0.4301597);
+
+// picture: mean luminance along the undisturbed edge
+msum = 0;
+for (k = 0; k < 16; k += 1) {
+	a = (k + 0.5) / 16;
+	qx = switch(ring_on >= 0.5, 0.5 + 0.27 * s / aspect * cos(twopi * a), a);
+	qy = switch(ring_on >= 0.5, 0.5 + 0.27 * s * sin(twopi * a), 0.4);
+	msum += 0.299 * sample(in2, vec(qx, qy), boundmode="clamp").x;
+	msum += 0.587 * sample(in2, vec(qx, qy), boundmode="clamp").y;
+	msum += 0.114 * sample(in2, vec(qx, qy), boundmode="clamp").z;
+}
+lum = 0.299 * sample(in2, norm, boundmode="clamp").x + 0.587 * sample(in2, norm, boundmode="clamp").y + 0.114 * sample(in2, norm, boundmode="clamp").z;
+bend = 0.12 * (lum - msum / 16);
+
+// slab: waves per frame height, times aspect, rounded
+m0 = max(1, floor((ripples - 4) * aspect + 0.5));
+m1 = max(1, floor((ripples - 1) * aspect + 0.5));
+m2 = max(1, floor((ripples + 2) * aspect + 0.5));
+m3 = max(1, floor((ripples + 4) * aspect + 0.5));
+edge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + bend;
+slab = smoothstep(-0.006, 0.006, edge - norm.y) * smoothstep(0.03, 0.09, norm.y);
+
+// ring: waves around
+rx = (norm.x - 0.5) * aspect;
+ry = norm.y - 0.5;
+r = sqrt(rx * rx + ry * ry);
+th = atan2(ry, rx + 0.0000001) / twopi;
+wr = rip(th, max(1, ripples - 2), max(1, ripples + 2), max(1, ripples + 7), max(1, ripples + 10), p0, p1, p2, p3);
+inner = (0.27 + 0.003 * wr - bend) * s;
+ring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);
+
+d = switch(ring_on >= 0.5, ring, slab);
+out1 = vec(d, d, d, 1);

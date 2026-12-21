@@ -62,11 +62,16 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 
 **Verify**: test: `tests/modules/rt/bench_rt.py` (Max, Matt's go) -> compiles, matches the mirror, cost stated
 
-- [ ] T009 Read `bench-test-authoring` and `jit-gen-codebox` (with `references/numerics-and-limits.md` and `sampling.md`). No Param or variable named `e`, `phi`, `pi`, `cell`; moved coordinates read with four `nearest()` taps.
-- [ ] T010 [P] [US1] `src/f_rt/codebox_adv.gen`, `codebox_spec.gen`, `codebox_dft_{fx,fy,iy,ix}.gen`, `codebox_pass.gen`: the velocity loop (DFT copied from `f_ks`).
-- [ ] T011 [P] [US1] [US2] [US4] `src/f_rt/codebox_seed.gen` and `codebox_dye.gen`: starting boundary, advection, pour and drain, `load`.
-- [ ] T012 [P] [US5] `src/f_rt/codebox_enc.gen`: three outlets at render size, `bypass_gate`.
-- [ ] T013 `tests/modules/rt/bench_rt.py`, registered in `tests/lib/benchdeps.py`: per-stage parity, a multi-frame loop (drop, then run), two aspects, and cost at 1080p with default settings.
+- [x] T009 Read `bench-test-authoring` and `jit-gen-codebox` (with `references/numerics-and-limits.md` and `sampling.md`). No Param or variable named `e`, `phi`, `pi`, `cell`; moved coordinates read with four `nearest()` taps.
+  - 2026-12-20, offline by Claude: read the `jit-gen-codebox` skill with `numerics-and-limits.md` and `sampling.md`, and `bench-test-authoring`.
+- [x] T010 [P] [US1] `src/f_rt/codebox_adv.gen`, `codebox_spec.gen`, `codebox_dft_{fx,fy,iy,ix}.gen`, `codebox_pass.gen`: the velocity loop (DFT copied from `f_ks`).
+  - 2026-12-20, offline by Claude: written; `gen_dft.py` renders the four DFT stages from `f_vf_fluid`'s template (code lines asserted identical), as `f_ks` does. Not compiled in Max.
+- [x] T011 [P] [US1] [US2] [US4] `src/f_rt/codebox_seed.gen` and `codebox_dye.gen`: starting boundary, advection, pour and drain, `load`.
+  - 2026-12-20, offline by Claude: `codebox_seed.gen` and `codebox_dye.gen` written. Not compiled in Max. The dial mappings for Ripples (here), Buoyancy (`adv`) and Viscosity (`spec`) live in the codeboxes, so the panel sends dial values; `src_ph` (turns) comes from a frame counter in the patcher.
+- [x] T012 [P] [US5] `src/f_rt/codebox_enc.gen`: three outlets at render size, `bypass_gate`.
+  - 2026-12-20, offline by Claude: `codebox_enc.gen` written (`gray_on`, `flow_gain`, `bypass_gate`). Not compiled in Max.
+- [x] T013 `tests/modules/rt/bench_rt.py`, registered in `tests/lib/benchdeps.py`: per-stage parity, a multi-frame loop (drop, then run), two aspects, and cost at 1080p with default settings.
+  - 2026-12-20, offline by Claude: `bench_rt.py` written and registered; `test_benchdeps.py` 23/23. Not run. Before writing this record, the codeboxes were translated to NumPy in a throwaway script (not kept) and the bench's parity and loop tests run against it: they matched the mirror, with the DFT stages replaced by the mirror's FFT and `pass` untested. That checks the math and Param names in Python only, not the GenExpr compiler, GPU precision or sampling.
 - [ ] T014 Run the codebox bench (Matt's go, announced). Record compile result, parity and cost against 5 ms. If over, try a 384² density grid, then a `P-cost-over` row.
 
 **Checkpoint**: codebox bench passes, cost stated. Commit.
@@ -76,6 +81,7 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 **Verify**: test: patcher builds and reproduces; `tests/contracts/bench_modules.py` -> f_rt passes (Matt's go)
 
 - [ ] T015 [US1] `src/f_rt/definition.py`: generator with an optional texture on inlet 0, multi-stage chain, `render_dim` and `aspect`, three outlets, `bypass_mode: param`.
+  - Note (2026-12-20, Claude): `seed` is only read while a drop is held and runs a 16-tap loop at 512², so bang it only then (`bench_rt.py` leaves it out of the frame cost).
 - [ ] T016 [US1] Drop logic in the same file (raw boxes, as `f_ks`): button, `drop` message and load raise `load` for the counted draw bangs and advance `salt`. Confirm the starting picture is back on the next frame (spec FR-006 says one frame; reword if the held frames show).
 - [ ] T017 [US2] [US3] Panel per the `vsynth-bpatcher` rules: menus Mode, Shape, Look; dials Buoyancy, Viscosity, Ripples; number box Flow; drop button.
 - [ ] T018 Build `package/patchers/f_rt.maxpat`; drift reproduces; offline contract test passes.

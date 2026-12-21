@@ -1,0 +1,62 @@
+// codebox_enc.gen -- f_rt stage 8: the three outlets at render size, and the bypass gate.
+// Mirror: tests/modules/rt/rt_mirror.enc().
+//
+// Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the
+// density (512x512). Outlets: the look (color ramp, or gray), the velocity as an f_vecfield, the density.
+//   - both upsamples are manual periodic 4-taps
+//   - flow_gain clips by rescaling the whole vector, so the direction is kept
+Param gray_on(0);
+Param flow_gain(1);
+Param bypass_gate(0);
+
+N = 256;
+M = 512;
+
+fx = norm.x * N - 0.5;
+fy = norm.y * N - 0.5;
+x0 = floor(fx);
+y0 = floor(fy);
+tx = fx - x0;
+ty = fy - y0;
+xa = (wrap(x0, 0, N) + 0.5) / N;
+xb = (wrap(x0 + 1, 0, N) + 0.5) / N;
+ya = (wrap(y0, 0, N) + 0.5) / N;
+yb = (wrap(y0 + 1, 0, N) + 0.5) / N;
+u = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);
+v = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);
+u = switch(abs(u) < 1e30, u, 0);
+v = switch(abs(v) < 1e30, v, 0);
+
+px = norm.x * M - 0.5;
+py = norm.y * M - 0.5;
+ix0 = floor(px);
+iy0 = floor(py);
+sx = px - ix0;
+sy = py - iy0;
+ca = (wrap(ix0, 0, M) + 0.5) / M;
+cb = (wrap(ix0 + 1, 0, M) + 0.5) / M;
+ra = (wrap(iy0, 0, M) + 0.5) / M;
+rb = (wrap(iy0 + 1, 0, M) + 0.5) / M;
+d = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);
+d = switch(abs(d) < 1e30, d, 0);
+
+// color ramp: stops at 0, 0.2, 0.5, 0.8, 1
+a = clamp(d / 0.2, 0, 1);
+b = clamp((d - 0.2) / 0.3, 0, 1);
+c = clamp((d - 0.5) / 0.3, 0, 1);
+hi = clamp((d - 0.8) / 0.2, 0, 1);
+cr = mix(mix(mix(mix(6.0 / 255.0, 30.0 / 255.0, a), 190.0 / 255.0, b), 250.0 / 255.0, c), 1.0, hi);
+cg = mix(mix(mix(mix(8.0 / 255.0, 40.0 / 255.0, a), 60.0 / 255.0, b), 160.0 / 255.0, c), 236.0 / 255.0, hi);
+cl = mix(mix(mix(mix(20.0 / 255.0, 110.0 / 255.0, a), 40.0 / 255.0, b), 50.0 / 255.0, c), 190.0 / 255.0, hi);
+lr = switch(gray_on >= 0.5, d, cr);
+lg = switch(gray_on >= 0.5, d, cg);
+lb = switch(gray_on >= 0.5, d, cl);
+
+gu = flow_gain * u;
+gv = flow_gain * v;
+kk = 1 / max(max(abs(gu), abs(gv)), 1);
+
+off = switch(bypass_gate >= 0.5, 1, 0);
+out1 = vec(lr * (1 - off), lg * (1 - off), lb * (1 - off), 1);
+out2 = vec(switch(off >= 0.5, 0.5, 0.5 + 0.5 * gu * kk), switch(off >= 0.5, 0.5, 0.5 + 0.5 * gv * kk), 0.5, 1);
+out3 = vec(d * (1 - off), d * (1 - off), d * (1 - off), 1);

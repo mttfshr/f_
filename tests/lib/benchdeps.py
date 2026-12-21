@@ -127,6 +127,7 @@ DATA = {
     "bench_lfo_module": _MODULE_BENCH + ["package/patchers/f_lfo.maxpat"],
     "bench_pendulum_lfo_module": _MODULE_BENCH + ["package/patchers/f_pendulum_lfo.maxpat", "package/javascript/f_pendulum_lfo.js"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
+    "bench_rt": _MACHINERY + ["src/f_rt/codebox_*.gen", "tests/modules/rt/rt_mirror.py", "tests/modules/fluid/fluid_mirror.py"],
     "bench_talbot": _MACHINERY + ["src/f_talbot/codebox_*.gen", "tests/modules/talbot/talbot_mirror.py"],
     "bench_nematic_module": _MODULE_BENCH + ["package/patchers/f_nematic.maxpat", "src/f_nematic/codebox_*.gen"],
     "bench_nematic_cost": _MACHINERY + ["src/f_nematic/codebox_*.gen"],
