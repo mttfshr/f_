@@ -83,11 +83,15 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 
 **Verify**: test: patcher builds and reproduces; `tests/contracts/bench_modules.py` -> f_rt passes (Matt's go)
 
-- [ ] T015 [US1] `src/f_rt/definition.py`: generator with an optional texture on inlet 0, multi-stage chain, `render_dim` and `aspect`, three outlets, `bypass_mode: param`.
+- [x] T015 [US1] `src/f_rt/definition.py`: generator with an optional texture on inlet 0, multi-stage chain, `render_dim` and `aspect`, three outlets, `bypass_mode: param`.
   - Note (2026-12-20, Claude): `seed` is only read while a drop is held and runs a 16-tap loop at 512², so bang it only then (`bench_rt.py` leaves it out of the frame cost).
-- [ ] T016 [US1] Drop logic in the same file (raw boxes, as `f_ks`): button, `drop` message and load raise `load` for the counted draw bangs and advance `salt`. Confirm the starting picture is back on the next frame (spec FR-006 says one frame; reword if the held frames show).
-- [ ] T017 [US2] [US3] Panel per the `vsynth-bpatcher` rules: menus Mode, Shape, Look; dials Buoyancy, Viscosity, Ripples; number box Flow; drop button.
-- [ ] T018 Build `package/patchers/f_rt.maxpat`; drift reproduces; offline contract test passes.
+  - Record (2026-12-20, Claude, offline): `src/f_rt/definition.py`: eleven-stage chain, `aspect` computed in the patch from Vsynth's `dim`, `enc` follows the render size. `dt` and `drag` stay Params with no control (`KNOWN_ISSUES` in the contract test). `seed` now rounds `ripples` to a whole number; codebox bench not rerun since.
+- [x] T016 [US1] Drop logic in the same file (raw boxes, as `f_ks`): button, `drop` message and load raise `load` for the counted draw bangs and advance `salt`. Confirm the starting picture is back on the next frame (spec FR-006 says one frame; reword if the held frames show).
+  - Record (2026-12-20, Claude, offline): the starting picture is loaded on the next draw and held for three draws; FR-006 reworded. Cords read back from the built patcher; the behavior is not verified in Max.
+- [x] T017 [US2] [US3] Panel per the `vsynth-bpatcher` rules: menus Mode, Shape, Look; dials Buoyancy, Viscosity, Ripples; number box Flow; drop button.
+  - Record (2026-12-20, Claude, offline): panel 190 x 172: menus, then dials with the drop button, then Flow. No glyphs. Not looked at.
+- [x] T018 Build `package/patchers/f_rt.maxpat`; drift reproduces; offline contract test passes.
+  - Record (2026-12-20, Claude, offline): built; `test_module_contracts.py` 9/9, `test_drift.py` 16/16, `test_layout.py` 12/12, `test_render_dim.py` 15/15, `test_rt.py` 17/17. `test_launch.py` and `test_refpages.py` fail on missing README Patches rows for `f_rt` (T026) and `f_talbot`. `demo_rt` stub row added.
 - [ ] T019 Run the module contract bench (Matt's go, announced). Record the result and cost.
 
 **Checkpoint**: module builds, contracts pass. Commit.

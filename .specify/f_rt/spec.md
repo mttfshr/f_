@@ -86,7 +86,7 @@ Outlet 0 is colored or gray; outlet 1 is the flow for other modules; outlet 2 is
   possible (no thin-spike, round-bubble asymmetry).
 - **FR-005** Density is carried by the flow with smooth interpolation: a slow flow still moves it, and no
   whole-pixel stepping is visible.
-- **FR-006** `drop` clears the flow and reloads the starting boundary in one frame.
+- **FR-006** `drop` clears the flow and reloads the starting boundary on the next frame, and holds it for three.
 - **FR-007** Pour adds density in a rippled source band (top, or the outer ring) and removes it in a
   drain (bottom, or the center). The source's ripples change over time.
 - **FR-008** Panel (menus, then dials, then number boxes): menus Mode (Drop, Pour), Shape (Down, Ring),

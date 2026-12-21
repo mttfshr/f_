@@ -21,6 +21,7 @@ Param aspect(1);
 Param salt(0);
 Param ring_on(0);
 
+rn = floor(ripples + 0.5);        // whole waves, or the ring would not close
 s = min(aspect, 1);
 p0 = fract(0.13 + salt * 0.6180340);
 p1 = fract(0.61 + salt * 0.7548777);
@@ -41,10 +42,10 @@ lum = 0.299 * sample(in2, norm, boundmode="clamp").x + 0.587 * sample(in2, norm,
 bend = 0.12 * (lum - msum / 16);
 
 // slab: waves per frame height, times aspect, rounded
-m0 = max(1, floor((ripples - 4) * aspect + 0.5));
-m1 = max(1, floor((ripples - 1) * aspect + 0.5));
-m2 = max(1, floor((ripples + 2) * aspect + 0.5));
-m3 = max(1, floor((ripples + 4) * aspect + 0.5));
+m0 = max(1, floor((rn - 4) * aspect + 0.5));
+m1 = max(1, floor((rn - 1) * aspect + 0.5));
+m2 = max(1, floor((rn + 2) * aspect + 0.5));
+m3 = max(1, floor((rn + 4) * aspect + 0.5));
 edge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + bend;
 slab = smoothstep(-0.006, 0.006, edge - norm.y) * smoothstep(0.03, 0.09, norm.y);
 
@@ -53,7 +54,7 @@ rx = (norm.x - 0.5) * aspect;
 ry = norm.y - 0.5;
 r = sqrt(rx * rx + ry * ry);
 th = atan2(ry, rx + 0.0000001) / twopi;
-wr = rip(th, max(1, ripples - 2), max(1, ripples + 2), max(1, ripples + 7), max(1, ripples + 10), p0, p1, p2, p3);
+wr = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3);
 inner = (0.27 + 0.003 * wr - bend) * s;
 ring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);
 

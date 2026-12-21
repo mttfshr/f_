@@ -259,6 +259,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_rulerow | unbuilt | | | f_rulerow | stub 2026-12-16: no demo uses this patcher |
 | demo_sandpile | unbuilt | | | f_sandpile | stub 2026-12-17: no demo uses this patcher |
 | demo_rivalry | unbuilt | | | f_rivalry | stub 2026-12-17: no demo uses this patcher; Seamless and Frequency modes added 2026-12-18, still no demo |
+| demo_rt | unbuilt | | | f_rt | stub 2026-12-20: module built, not yet opened in Max |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
