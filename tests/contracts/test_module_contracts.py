@@ -65,7 +65,7 @@ _WF_NOTE = ("documented in src/f_wave_field/codebox_spec.gen and codebox_real.ge
             "(tests/modules/wave_field/bench_wave_field.py); it is not a performable control")
 for _n in ("spec", "real"):
     KNOWN_ISSUES[("f_wave_field", "undriven", f"#0_wf_{_n}.dt")] = _WF_NOTE
-_RT_NOTE = ("documented in the src/f_rt/codebox_*.gen headers: {} is a fixed constant of the simulation that stays a Param "
+_RT_NOTE = ("set as DT and DRAG in tests/modules/rt/rt_mirror.py: {} is a fixed constant of the simulation that stays a Param "
             "only so the bench can set it (tests/modules/rt/bench_rt.py); it is not a performable control")
 for _stage, _name in (("dye", "dt"), ("adv", "dt"), ("spec", "dt"), ("spec", "drag")):
     KNOWN_ISSUES[("f_rt", "undriven", f"#0_rt_{_stage}.{_name}")] = _RT_NOTE.format(_name)
