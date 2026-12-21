@@ -95,6 +95,9 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 - [x] T019 Run the module contract bench (Matt's go, announced). Record the result and cost.
   - Record (2026-12-20, run by Claude on Matt's go): `BENCH_MODULES=f_rt` contract bench 2/2 (three outlets give frames; bypass is black, neutral, black), log `tests/logs/20261220-232119-bench.log`. `bench_rt.py --slow` rerun 10/10, 3.79 ms per frame without `seed` at 1080p (target 5), log `tests/logs/20261220-231907-bench.log`.
 
+- [ ] T019a [US6] Shape Image: the picture is the starting density, its colors carried; Pour feeds it in (Matt, chat 2026-12-20). Rerun both benches.
+  - Record (2026-12-20, Claude, offline): mirror, codeboxes and panel done; `test_rt.py` 20/20, contracts 9/9, drift 16/16. The dye texture is now R = density, G B A = color; `ring_on` became `shape_mode` (0 Down, 1 Ring, 2 Image). Benches not rerun, so T014 and T019 results are stale; not seen in Max.
+
 **Checkpoint**: module builds, contracts pass. Commit.
 
 ## Phase 3: Matt's looks (live; Matt only)

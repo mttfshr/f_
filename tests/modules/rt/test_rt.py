@@ -261,6 +261,56 @@ def test_a_picture_bends_the_boundary():
     check("Ring: bright side reaches inward, dark side pulls back", bad(right < -0.02 and left > 0.02), 0)
 
 
+# ------------------------------------------------------------------ T019a: Shape Image
+
+def color_picture(h=90, w=160):
+    nx, ny, _, _ = grid(h, w)
+    t = m.gray_tex(np.zeros((h, w), F32))
+    t[..., 0] = np.where(nx < 0.5, 0.9, 0.1)
+    t[..., 1] = np.where(ny < 0.5, 0.7, 0.2)
+    t[..., 2] = 0.3
+    return t
+
+
+def test_image_shape_reads_the_picture():
+    p = Params(image=True)
+    check("no picture: an empty frame", np.abs(m.seed(p, None, DYE)).max(), 0.0)
+    flat = m.gray_tex(np.zeros((32, 32), F32))
+    flat[..., :3] = (0.8, 0.4, 0.2)
+    d = m.seed(p, flat, DYE)
+    want = np.array([0.299 * 0.8 + 0.587 * 0.4 + 0.114 * 0.2, 0.8, 0.4, 0.2], F32)
+    check("flat picture: density is its brightness, G B A its color", np.abs(d - want).max(), 1e-6)
+    a, b = m.seed(p, color_picture(), DYE), m.seed(p.with_(salt=1), color_picture(), DYE)
+    check("the ripples wobble the picture's edges (two drops differ)", bad(np.abs(a - b).max() > 0.1), 0)
+
+
+def test_image_colors_ride_with_the_flow():
+    s = sim(Params(image=True), color_picture()).step(m.LOAD_HOLD)
+    start = s.dye.copy()
+    s.step(200)
+    note("color change, speed", (round(float(np.abs(s.dye[..., 1:] - start[..., 1:]).mean()), 3), round(speed(s), 3)))
+    check("colors move", bad(np.abs(s.dye[..., 1:] - start[..., 1:]).mean() > 0.01), 0)
+    check("colors stay in the picture's range", bad(s.dye[..., 1:].min() >= 0.1 - 1e-4
+                                                    and s.dye[..., 1:].max() <= 0.9 + 1e-4), 0)
+    look, _, dens = m.enc(s.vel, s.dye, s.p, (DYE, DYE))
+    check("Color: outlet 0 shows the carried colors", np.abs(look[..., :3] - s.dye[..., 1:]).max(), 1e-6)
+    gray = m.enc(s.vel, s.dye, s.p.with_(gray=True), (DYE, DYE))[0]
+    check("Gray: outlet 0 equals the density outlet", np.abs(gray - dens).max(), 0.0)
+
+
+def test_image_pour_feeds_the_picture():
+    s = sim(Params(image=True, pour=True), color_picture()).step(m.LOAD_HOLD + 50)
+    new = m.gray_tex(np.zeros((90, 160), F32))
+    new[..., :3] = (0.2, 0.9, 0.8)                      # the video has moved on
+    s.picture = new
+    s.step(300)
+    band = s.dye[int(0.05 * DYE)]
+    check("the source band now shows the new picture's color", np.abs(band[:, 1:].mean(0) - (0.2, 0.9, 0.8)).max(), 0.1)
+    last = s.d.copy()
+    s.step(100)
+    check("still moving", bad(np.abs(s.d - last).mean() > 0.005), 0)
+
+
 # ------------------------------------------------------------------ T007: outlets
 
 def test_velocity_outlet_encoding():

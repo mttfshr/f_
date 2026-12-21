@@ -2,7 +2,8 @@
 // Mirror: tests/modules/rt/rt_mirror.seed().
 //
 // Inlets: first = the draw bang (unused), second = the optional picture at render size (all black when
-// unconnected, which bends nothing). Output: R = G = B = density in [0, 1], A = 1.
+// unconnected, which bends nothing). Output: R = density in [0, 1], G B A = the carried color.
+//   - shape_mode 0 Down, 1 Ring, 2 Image (the picture's brightness is the density, its colors ride along)
 //   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.
 //   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height
 //   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)
@@ -19,10 +20,12 @@ rip(coord, m0, m1, m2, m3, p0, p1, p2, p3) {
 Param ripples(9);
 Param aspect(1);
 Param salt(0);
-Param ring_on(0);
+Param shape_mode(0);
 
 rn = floor(ripples + 0.5);        // whole waves, or the ring would not close
 s = min(aspect, 1);
+ringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);
+imaged = switch(shape_mode > 1.5, 1, 0);
 p0 = fract(0.13 + salt * 0.6180340);
 p1 = fract(0.61 + salt * 0.7548777);
 p2 = fract(0.37 + salt * 0.5698403);
@@ -32,8 +35,8 @@ p3 = fract(0.82 + salt * 0.4301597);
 msum = 0;
 for (k = 0; k < 16; k += 1) {
 	a = (k + 0.5) / 16;
-	qx = switch(ring_on >= 0.5, 0.5 + 0.27 * s / aspect * cos(twopi * a), a);
-	qy = switch(ring_on >= 0.5, 0.5 + 0.27 * s * sin(twopi * a), 0.4);
+	qx = switch(ringed >= 0.5, 0.5 + 0.27 * s / aspect * cos(twopi * a), a);
+	qy = switch(ringed >= 0.5, 0.5 + 0.27 * s * sin(twopi * a), 0.4);
 	msum += 0.299 * sample(in2, vec(qx, qy), boundmode="clamp").x;
 	msum += 0.587 * sample(in2, vec(qx, qy), boundmode="clamp").y;
 	msum += 0.114 * sample(in2, vec(qx, qy), boundmode="clamp").z;
@@ -58,5 +61,13 @@ wr = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0
 inner = (0.27 + 0.003 * wr - bend) * s;
 ring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);
 
-d = switch(ring_on >= 0.5, ring, slab);
-out1 = vec(d, d, d, 1);
+d = switch(ringed >= 0.5, ring, slab);
+
+// image: the ripples wobble where the picture is read
+yy = norm.y - 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3);
+pr = sample(in2, vec(norm.x, yy), boundmode="clamp").x;
+pg = sample(in2, vec(norm.x, yy), boundmode="clamp").y;
+pb = sample(in2, vec(norm.x, yy), boundmode="clamp").z;
+di = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
+
+out1 = vec(switch(imaged >= 0.5, di, d), switch(imaged >= 0.5, pr, d), switch(imaged >= 0.5, pg, d), switch(imaged >= 0.5, pb, d));

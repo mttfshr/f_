@@ -72,6 +72,14 @@ Outlet 0 is colored or gray; outlet 1 is the flow for other modules; outlet 2 is
 - **Given** Look = Gray, **then** outlet 0 equals outlet 2.
 - **Given** any settings, **then** outlet 1 is a finite, valid `f_vecfield`.
 
+### 6. Your picture as the fluid (P2)
+Shape = Image: the picture's brightness is the density and its colors are carried with the flow (Matt, 2026-12-20).
+It falls like Down. In Pour the source band feeds the picture as it is now; the drain is unchanged.
+**Verify**: test: mirror; manual: Matt patches a picture
+- **Given** a connected picture and `drop`, **then** the picture appears and breaks into fingers, in its colors.
+- **Given** Pour, **then** the picture keeps being fed in at the top.
+- **Given** nothing connected, **then** the frame is empty.
+
 ## Requirements
 
 ### Functional
@@ -89,7 +97,7 @@ Outlet 0 is colored or gray; outlet 1 is the flow for other modules; outlet 2 is
 - **FR-006** `drop` clears the flow and reloads the starting boundary on the next frame, and holds it for three.
 - **FR-007** Pour adds density in a rippled source band (top, or the outer ring) and removes it in a
   drain (bottom, or the center). The source's ripples change over time.
-- **FR-008** Panel (menus, then dials, then number boxes): menus Mode (Drop, Pour), Shape (Down, Ring),
+- **FR-008** Panel (menus, then dials, then number boxes): menus Mode (Drop, Pour), Shape (Down, Ring, Image),
   Look (Color, Gray); dials Buoyancy, Viscosity, Ripples; number boxes as the plan finds needed; a drop
   button. `drop` is also a message.
 - **FR-009** Bypass as for a generator: outlet 0 black, outlet 1 neutral, outlet 2 black.

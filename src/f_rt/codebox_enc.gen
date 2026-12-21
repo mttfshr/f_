@@ -2,10 +2,12 @@
 // Mirror: tests/modules/rt/rt_mirror.enc().
 //
 // Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the
-// density (512x512). Outlets: the look (color ramp, or gray), the velocity as an f_vecfield, the density.
+// density (512x512; R = density, G B A = carried color). Outlets: the look (color ramp, the picture's carried
+// colors when shape_mode is Image, or gray), the velocity as an f_vecfield, the density.
 //   - both upsamples are manual periodic 4-taps
 //   - flow_gain clips by rescaling the whole vector, so the direction is kept
 Param gray_on(0);
+Param shape_mode(0);
 Param flow_gain(1);
 Param bypass_gate(0);
 
@@ -48,9 +50,15 @@ hi = clamp((d - 0.8) / 0.2, 0, 1);
 cr = mix(mix(mix(mix(6.0 / 255.0, 30.0 / 255.0, a), 190.0 / 255.0, b), 250.0 / 255.0, c), 1.0, hi);
 cg = mix(mix(mix(mix(8.0 / 255.0, 40.0 / 255.0, a), 60.0 / 255.0, b), 160.0 / 255.0, c), 236.0 / 255.0, hi);
 cl = mix(mix(mix(mix(20.0 / 255.0, 110.0 / 255.0, a), 40.0 / 255.0, b), 50.0 / 255.0, c), 190.0 / 255.0, hi);
-lr = switch(gray_on >= 0.5, d, cr);
-lg = switch(gray_on >= 0.5, d, cg);
-lb = switch(gray_on >= 0.5, d, cl);
+// image: the carried colors, the same 4 taps
+img_r = mix(mix(nearest(in3, vec(ca, ra)).y, nearest(in3, vec(cb, ra)).y, sx), mix(nearest(in3, vec(ca, rb)).y, nearest(in3, vec(cb, rb)).y, sx), sy);
+img_g = mix(mix(nearest(in3, vec(ca, ra)).z, nearest(in3, vec(cb, ra)).z, sx), mix(nearest(in3, vec(ca, rb)).z, nearest(in3, vec(cb, rb)).z, sx), sy);
+img_b = mix(mix(nearest(in3, vec(ca, ra)).w, nearest(in3, vec(cb, ra)).w, sx), mix(nearest(in3, vec(ca, rb)).w, nearest(in3, vec(cb, rb)).w, sx), sy);
+imaged = switch(shape_mode > 1.5, 1, 0);
+
+lr = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_r, cr));
+lg = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_g, cg));
+lb = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_b, cl));
 
 gu = flow_gain * u;
 gv = flow_gain * v;

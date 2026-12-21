@@ -3,7 +3,8 @@ f_rt -- definition.py   (spec .specify/f_rt/spec.md, plan and tasks beside it)
 
 Rayleigh-Taylor fingers: a heavy fluid over a light one, simulated with the module's own spectral flow solver (256x256)
 and density field (512x512). One clean release (Drop) or a feed that never stops (Pour), falling down the frame or
-inward from a ring. A generator: a texture on the inlet is optional and bends the starting boundary.
+inward from a ring, or starting from a picture (Image: brightness is density, the colors ride along). Pour in Image feeds the picture as it is now. A generator: a
+texture on the inlet is optional; in Down and Ring it bends the starting boundary.
 
   outlet 0  the look (color ramp or gray)
   outlet 1  the flow velocity as an f_vecfield
@@ -36,7 +37,7 @@ _CHAIN = [
     _node("dhold", "pass", 1, 512),
     _node("vhold", "pass", 1),
     _node("seed", "codebox_seed.gen", 2, 512),
-    _node("dye", "codebox_dye.gen", 4, 512),
+    _node("dye", "codebox_dye.gen", 5, 512),
     _node("adv", "codebox_adv.gen", 2),
     _node("fx", "codebox_dft_fx.gen", 1),
     _node("fy", "codebox_dft_fy.gen", 1),
@@ -69,9 +70,9 @@ patcher = {
         {"name": "pour_on", "type": "menu", "route_name": "mode", "options": ["Drop", "Pour"], "default": 0,
          "label": "Mode", "pix_target": "dye",
          "hint": "Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops"},
-        {"name": "ring_on", "type": "menu", "route_name": "shape", "options": ["Down", "Ring"], "default": 0,
-         "label": "Shape", "pix_target": ["seed", "dye", "adv"],
-         "hint": "Down: a heavy slab falling down the frame. Ring: a heavy ring with fingers growing inward. Takes full effect at the next drop"},
+        {"name": "shape_mode", "type": "menu", "route_name": "shape", "options": ["Down", "Ring", "Image"], "default": 0,
+         "label": "Shape", "pix_target": ["seed", "dye", "adv", "enc"],
+         "hint": "Down: a heavy slab falling down the frame. Ring: a heavy ring with fingers growing inward. Image: the picture on the inlet is the fluid, bright parts heavy, colors carried (Pour keeps feeding it in). Takes full effect at the next drop"},
         {"name": "gray_on", "type": "menu", "route_name": "look", "options": ["Color", "Gray"], "default": 0,
          "label": "Look", "pix_target": "enc",
          "hint": "What the first outlet shows: the density through a color ramp, or gray"},
@@ -99,7 +100,7 @@ patcher = {
     ],
 
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc (the primary)
-    "inlet_fanout": {"texture": [["seed", 1]]},
+    "inlet_fanout": {"texture": [["seed", 1], ["dye", 4]]},
     "draw_triggers": ["enc"],
     "render_dim": {"size_stages": ["enc"]},
 
@@ -213,7 +214,7 @@ def _at(x, y, w, h):
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
     "pour_on.label": _at(4, 24, 58, 18), "pour_on.ctl": _at(4, 42, 58, 15),
-    "ring_on.label": _at(66, 24, 58, 18), "ring_on.ctl": _at(66, 42, 58, 15),
+    "shape_mode.label": _at(66, 24, 58, 18), "shape_mode.ctl": _at(66, 42, 58, 15),
     "gray_on.label": _at(128, 24, 58, 18), "gray_on.ctl": _at(128, 42, 58, 15),
     "buoyancy.label": _at(0, 62, 46, 18), "buoyancy.ctl": _at(9, 80, 27, 43),
     "viscosity.label": _at(45, 62, 48, 18), "viscosity.ctl": _at(55, 80, 27, 43),

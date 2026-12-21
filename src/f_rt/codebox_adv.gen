@@ -10,7 +10,7 @@ Param load(0);
 Param dt(0.01);
 Param aspect(1);
 Param buoyancy(0.5);
-Param ring_on(0);
+Param shape_mode(0);
 
 N = 256;
 u = nearest(in2, norm).x;
@@ -39,8 +39,9 @@ rx = (norm.x - 0.5) * aspect;
 ry = norm.y - 0.5;
 r = sqrt(rx * rx + ry * ry);
 w = smoothstep(0.02 * s, 0.12 * s, r);
-gx = switch(ring_on >= 0.5, 0 - rx / (r + 0.000001) * w, 0);
-gy = switch(ring_on >= 0.5, 0 - ry / (r + 0.000001) * w, 1);
+ringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);
+gx = switch(ringed >= 0.5, 0 - rx / (r + 0.000001) * w, 0);
+gy = switch(ringed >= 0.5, 0 - ry / (r + 0.000001) * w, 1);
 
 force = 0.0048 * buoyancy * rho;
 nu = switch(load >= 0.5, 0, au + force * gx);

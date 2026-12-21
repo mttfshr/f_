@@ -6,7 +6,8 @@ Chain (one frame):   seed -> dye (carried by LAST frame's velocity) -> adv (read
                      spec -> iy -> ix -> velocity state ;  enc (render size) reads the velocity and the density.
 
 Textures (float32 RGBA, row 0 at the top of the frame, +y is down):
-  density (dye)    R = G = B = d in [0, 1], A = 1           DYE x DYE texels
+  density (dye)    R = d in [0, 1], G B A = carried color    DYE x DYE texels
+                   (Down, Ring: G = B = A = d at the drop; Image: the picture's r g b)
   velocity state   R = u, G = 0, B = v, A = 0 (f_vf_fluid)  SOL x SOL texels
 
 Domain (plan D-2): periodic, `aspect` wide and 1 high (aspect = W / H of the render size). Velocities and distances are
@@ -81,7 +82,8 @@ class Params:
     viscosity: float = 0.3      # dial 0..1
     ripples: int = 9            # whole number
     pour: bool = False          # Mode
-    ring: bool = False          # Shape
+    ring: bool = False          # Shape Ring
+    image: bool = False         # Shape Image (falls like Down)
     gray: bool = False          # Look
     flow: float = 1.0           # outlet 1 gain
     aspect: float = 1.0         # render W / H
@@ -133,6 +135,14 @@ def gray_tex(d):
     return t
 
 
+def dye_tex(d, rgb=None):
+    """The dye layout: density in R, the carried color in G B A (the density again when there is no color)."""
+    t = np.empty(d.shape + (4,), F32)
+    t[..., 0] = d
+    t[..., 1:] = d[..., None] if rgb is None else rgb
+    return t
+
+
 def luma(tex):
     return (tex[..., 0] * F32(LUMA[0]) + tex[..., 1] * F32(LUMA[1]) + tex[..., 2] * F32(LUMA[2])).astype(F32)
 
@@ -175,6 +185,13 @@ def seed(p, picture=None, n=DYE):
     phases = salted_phases(p.salt)
     bend = np.zeros_like(nx)
     s = min(float(p.aspect), 1.0)
+    if p.image:
+        # the picture itself: brightness is the density, its colors ride along. The ripples wobble where it is read
+        if picture is None:
+            return dye_tex(np.zeros_like(nx), np.zeros(nx.shape + (3,), F32))
+        yy = ny - F32(ROUGH) * ripple(nx, slab_waves(p.ripples, p.aspect), phases)
+        tex = fm.sample(picture, nx, yy, wrap=False, oob="clamp")
+        return dye_tex(np.clip(luma(tex), F32(0), F32(1)).astype(F32), tex[..., :3])
     if picture is not None:
         # luminance minus its mean along the undisturbed boundary: an all-one-value picture bends nothing
         lum = luma(fm.sample(picture, nx, ny, wrap=False, oob="clamp"))
@@ -195,7 +212,7 @@ def seed(p, picture=None, n=DYE):
         wob = ripple(nx, slab_waves(p.ripples, p.aspect), phases)
         edge = F32(SLAB_Y) + F32(ROUGH) * wob + bend
         d = smooth(-EDGE, EDGE, edge - ny) * smooth(*SLAB_TOP, ny)
-    return gray_tex(d.astype(F32))
+    return dye_tex(d.astype(F32))
 
 
 def pour_fields(p, n=DYE):
@@ -221,20 +238,29 @@ def pour_fields(p, n=DYE):
     return src.astype(F32), drn.astype(F32)
 
 
-def dye_step(dye, vel, start, p, load=False, dt=DT):
-    """Carry the density with last frame's velocity, pour and drain, or take the seed on a drop."""
+def dye_step(dye, vel, start, p, load=False, dt=DT, picture=None):
+    """Carry the density with last frame's velocity, pour and drain, or take the seed on a drop. In Image the source
+    band feeds the picture as it is now (brightness and color); the drain is the same."""
     if load:
         return start.copy()
     n = dye.shape[0]
     nx, ny, _, _ = grid(n, n)
     u = periodic(vel[..., 0], nx, ny)
     v = periodic(vel[..., 2], nx, ny)
-    d = periodic(dye[..., 0], nx - u * F32(dt) / F32(p.aspect), ny - v * F32(dt))
+    carried = periodic(dye, nx - u * F32(dt) / F32(p.aspect), ny - v * F32(dt))
+    d, rgb = carried[..., 0], carried[..., 1:]
     if p.pour:
         src, drn = pour_fields(p, n)
-        d = d + (F32(1) - d) * F32(POUR_RATE) * src
+        if p.image:
+            tex = (np.zeros(nx.shape + (4,), F32) if picture is None
+                   else fm.sample(picture, nx, ny, wrap=False, oob="clamp"))
+            w = F32(POUR_RATE) * src
+            d = d + (np.clip(luma(tex), F32(0), F32(1)) - d) * w
+            rgb = rgb + (tex[..., :3] - rgb) * w[..., None]
+        else:
+            d = d + (F32(1) - d) * F32(POUR_RATE) * src
         d = d * (F32(1) - F32(DRAIN_RATE) * drn)
-    return gray_tex(d.astype(F32))
+    return dye_tex(d.astype(F32), rgb.astype(F32))
 
 
 def gravity(n, p):
@@ -316,7 +342,7 @@ def enc(vel, dye, p, size):
     dens = gray_tex(d)
     look = dens.copy()
     if not p.gray:
-        look[..., :3] = ramp(d)
+        look[..., :3] = periodic(dye[..., 1:], nx, ny) if p.image else ramp(d)
     flow = encode_velocity(uv, p.flow)
     if p.bypass_gate >= 0.5:
         black = gray_tex(np.zeros_like(d))
@@ -332,7 +358,7 @@ class Sim:
     def __init__(self, p=Params(), picture=None, sol=SOL, dye=DYE):
         self.p, self.picture, self.sol, self.n = p, picture, sol, dye
         self.vel = fm.zero_state(sol)
-        self.dye = gray_tex(np.zeros((dye, dye), F32))
+        self.dye = dye_tex(np.zeros((dye, dye), F32))
         self.held = 0
         self.drop(advance=False)
 
@@ -345,7 +371,7 @@ class Sim:
         for _ in range(frames):
             load = self.held > 0
             start = seed(self.p, self.picture, self.n) if load else None
-            self.dye = dye_step(self.dye, self.vel, start, self.p, load)
+            self.dye = dye_step(self.dye, self.vel, start, self.p, load, picture=self.picture)
             self.vel = solve(self.vel, self.dye, self.p, load)
             self.held = max(0, self.held - 1)
             self.p = self.p.with_(frame=(self.p.frame + 1) % PHASE_FRAMES)

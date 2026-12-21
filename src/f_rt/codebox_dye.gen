@@ -2,16 +2,18 @@
 // starting density on a drop. 512x512 float32. Mirror: tests/modules/rt/rt_mirror.dye_step().
 //
 // Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the
-// density of the last frame, fourth = the starting density from the seed stage.
+// density of the last frame, fourth = the starting density from the seed stage, fifth = the picture at render size
+// (Image only: the pour source feeds its brightness and color as they are now).
 //   - both reads are manual periodic 4-taps with wrapped integer indices
 //   - velocity is in domain units: x displacement is divided by aspect
 //   - src_ph is the pour ripple drift in turns (the patcher counts frames x 0.0007)
+//   - R is the density; G B A are the carried color, moved by the same read and left alone by pour and drain
 //   - selection uses switch(), not mix(): a NaN must not survive a drop
 Param load(0);
 Param dt(0.01);
 Param aspect(1);
 Param pour_on(0);
-Param ring_on(0);
+Param shape_mode(0);
 Param src_ph(0);
 
 N = 256;
@@ -46,6 +48,12 @@ ra = (wrap(iy0, 0, M) + 0.5) / M;
 rb = (wrap(iy0 + 1, 0, M) + 0.5) / M;
 d = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);
 d = switch(abs(d) < 1e30, d, 0);
+col_g = mix(mix(nearest(in3, vec(ca, ra)).y, nearest(in3, vec(cb, ra)).y, sx), mix(nearest(in3, vec(ca, rb)).y, nearest(in3, vec(cb, rb)).y, sx), sy);
+col_b = mix(mix(nearest(in3, vec(ca, ra)).z, nearest(in3, vec(cb, ra)).z, sx), mix(nearest(in3, vec(ca, rb)).z, nearest(in3, vec(cb, rb)).z, sx), sy);
+col_a = mix(mix(nearest(in3, vec(ca, ra)).w, nearest(in3, vec(cb, ra)).w, sx), mix(nearest(in3, vec(ca, rb)).w, nearest(in3, vec(cb, rb)).w, sx), sy);
+col_g = switch(abs(col_g) < 1e30, col_g, 0);
+col_b = switch(abs(col_b) < 1e30, col_b, 0);
+col_a = switch(abs(col_a) < 1e30, col_a, 0);
 
 // pour: a rippled source whose ripples drift, and a drain at the other side
 s = min(aspect, 1);
@@ -69,9 +77,20 @@ wr += sin(twopi * (17 * th + 2.3 * src_ph));
 src_r = smoothstep(-0.006, 0.006, r - (0.34 + 0.008 * wr)) * smoothstep(-0.006, 0.006, 0.39 - r);
 drn_r = 1 - smoothstep(0.08, 0.16, r);
 
-src = switch(ring_on >= 0.5, src_r, src_d) * switch(pour_on >= 0.5, 1, 0);
-drn = switch(ring_on >= 0.5, drn_r, drn_d) * switch(pour_on >= 0.5, 1, 0);
-d = d + (1 - d) * 0.15 * src;
+ringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);
+src = switch(ringed >= 0.5, src_r, src_d) * switch(pour_on >= 0.5, 1, 0);
+drn = switch(ringed >= 0.5, drn_r, drn_d) * switch(pour_on >= 0.5, 1, 0);
+imaged = switch(shape_mode > 1.5, 1, 0);
+pr = sample(in5, norm, boundmode="clamp").x;
+pg = sample(in5, norm, boundmode="clamp").y;
+pb = sample(in5, norm, boundmode="clamp").z;
+pl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
+wt = 0.15 * src;
+d = d + (switch(imaged >= 0.5, pl, 1) - d) * wt;
+wc = switch(imaged >= 0.5, wt, 0);
+col_g += (pr - col_g) * wc;
+col_b += (pg - col_b) * wc;
+col_a += (pb - col_a) * wc;
 d = d * (1 - 0.08 * drn);
-d = switch(load >= 0.5, nearest(in4, norm).x, d);
-out1 = vec(d, d, d, 1);
+out1 = vec(switch(load >= 0.5, nearest(in4, norm).x, d), switch(load >= 0.5, nearest(in4, norm).y, col_g),
+           switch(load >= 0.5, nearest(in4, norm).z, col_b), switch(load >= 0.5, nearest(in4, norm).w, col_a));
