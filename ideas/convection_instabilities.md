@@ -2,7 +2,7 @@
 theme: simulation
 status: building
 checked: 2026-12-20
-summary: Rayleigh-Benard cells, Rayleigh-Taylor and Kelvin-Helmholtz instabilities, marbling and ink in water. Buoyancy is the missing loop; a Rayleigh-Taylor test patch grows curling caps in Max with a smooth dye step. f_rt spec accepted; not built.
+summary: Rayleigh-Benard cells, Rayleigh-Taylor and Kelvin-Helmholtz instabilities, marbling and ink in water. Buoyancy is the missing loop; a Rayleigh-Taylor test patch grows curling caps in Max with a smooth dye step. f_rt built 2026-12-20 (with a picture mode), live look passed.
 axes: emergent, matter, field
 ---
 

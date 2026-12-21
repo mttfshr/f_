@@ -1719,14 +1719,14 @@
 						771.5,
 						260.0,
 						190.0,
-						172.0
+						190.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						0.0,
 						190.0,
-						172.0
+						190.0
 					],
 					"proportion": 0.5
 				}
@@ -2685,7 +2685,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						11.0,
-						146.0,
+						167.0,
 						34.0,
 						15.0
 					],
@@ -2744,7 +2744,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						3.0,
-						128.0,
+						137.0,
 						50.0,
 						18.0
 					],
@@ -2776,7 +2776,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						55.0,
-						146.0,
+						167.0,
 						34.0,
 						15.0
 					],
@@ -2835,7 +2835,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						47.0,
-						128.0,
+						137.0,
 						50.0,
 						18.0
 					],
@@ -3455,6 +3455,88 @@
 					"numoutlets": 1,
 					"outlettype": [
 						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-0",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"buoyancy",
+						"speed_arrow",
+						0.0,
+						1.0,
+						8.5,
+						0.0,
+						"viscosity",
+						"swirl_calm",
+						0.0,
+						1.0,
+						54.5,
+						0.0,
+						"ripples",
+						"noise_freq",
+						5.0,
+						24.0,
+						99.5,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_0",
+					"patching_rect": [
+						400.0,
+						1418.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						123.0,
+						190.0,
+						12.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-glyphs-1",
+					"maxclass": "jsui",
+					"filename": "f_dial_glyphs.js",
+					"jsarguments": [
+						"flow_gain",
+						"gain_bar",
+						0.0,
+						8.0,
+						14.0,
+						0.0,
+						"pour_thresh",
+						"threshold",
+						0.0,
+						1.0,
+						58.0,
+						0.0
+					],
+					"numinlets": 1,
+					"numoutlets": 0,
+					"border": 0,
+					"varname": "glyphs_1",
+					"patching_rect": [
+						400.0,
+						1438.0,
+						190.0,
+						12.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						0.0,
+						155.0,
+						190.0,
+						12.0
 					]
 				}
 			}

@@ -56,7 +56,7 @@ patcher = {
     "pix_type":  "float32",
 
     "presentation_width":  190,
-    "presentation_height": 172,
+    "presentation_height": 190,
     "inlet_comment":       "picture / control",
 
     "outlets": [
@@ -222,7 +222,14 @@ patcher["overrides"] = {
     "buoyancy.label": _at(0, 62, 46, 18), "buoyancy.ctl": _at(9, 80, 27, 43),
     "viscosity.label": _at(45, 62, 48, 18), "viscosity.ctl": _at(55, 80, 27, 43),
     "ripples.label": _at(91, 62, 46, 18), "ripples.ctl": _at(100, 80, 27, 43),
-    "flow_gain.label": _at(3, 128, 50, 18), "flow_gain.ctl": _at(11, 146, 34, 15),
-    "pour_thresh.label": _at(47, 128, 50, 18), "pour_thresh.ctl": _at(55, 146, 34, 15),
+    "flow_gain.label": _at(3, 137, 50, 18), "flow_gain.ctl": _at(11, 167, 34, 15),
+    "pour_thresh.label": _at(47, 137, 50, 18), "pour_thresh.ctl": _at(55, 167, 34, 15),
 }
 # END overrides
+
+# Panel glyphs (ideas/ui_design_concepts.md "Panel visuals"): below each dial, above each number box.
+patcher["glyph_strips"] = [
+    {"y": 123.0, "glyphs": [("buoyancy", "speed_arrow", 8.5), ("viscosity", "swirl_calm", 54.5),
+                            ("ripples", "noise_freq", 99.5)]},
+    {"y": 155.0, "glyphs": [("flow_gain", "gain_bar", 14.0), ("pour_thresh", "threshold", 58.0)]},
+]

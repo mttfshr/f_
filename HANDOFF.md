@@ -1,4 +1,4 @@
-## START HERE (2026-12-20, f_rt codeboxes benched; next: Matt's looks on f_rt)
+## START HERE (2026-12-20, f_rt codeboxes benched; next: f_rt helpfile look and promote)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,7 @@
 
 **Claude's, waiting on a go**
 
-- **`f_rt`** (Rayleigh-Taylor fingers): Phases 0 and 1 done 2026-12-20 (mirror 17/17; codeboxes in `src/f_rt/`, codebox bench 10/10 live, at most 3.67 ms at 1080p; T001 to T014). Plan decisions not reviewed by Matt. Module built and benched (T015 to T019: contract bench 2/2, codebox bench 10/10 rerun, 3.79 ms at 1080p). Shape Image with whole-frame Pour and Thresh added the same day (T019a, T019b); both benches rerun and passing. **Next:** Matt's looks (T020 to T023).
+- **`f_rt`** (Rayleigh-Taylor fingers, with a picture mode): built, benched, Matt's live look passed 2026-12-20; glyphs, doc, helpfile, menu and launcher added after (not seen). Preflight 9 ok, 0 RED. **Next:** Matt opens the helpfile and panel; fresh-context text review (preflight 2a); promote to `.specify/stable/` on his go.
 - **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
@@ -34,10 +34,8 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-20: f_rt Phase 0
+## 2026-12-20: f_rt built and closed out (not yet promoted)
 
-- Mirror and 17 tests (T001 to T008), all offline by Claude; nothing run in Max. Full-grid 3000-frame pour checked in a scratch script.
-- Corner for Matt's look: Ripples 24 with Viscosity 1 nearly stalls (T022).
-- Phase 1 (T009 to T014): codeboxes, then the codebox bench 10/10 live; cost at most 3.67 ms (6 of 10 passes are upper bounds).
-- Phase 2 (T015 to T018): module built, offline tests pass except the launcher and ref page ones (no README Patches row yet: `f_rt` and `f_talbot`). T019 passed the same day.
-- T019a: Image shape with carried colors and live Pour; mirror 21/21; benched 11/11 and 2/2, 3.75 ms at 1080p; not seen.
+- Spec to module in one day (T001 to T027). Shape Image makes a picture the fluid; Image Pour feeds it at 0.005 per frame above Thresh.
+- Benches 11/11 and 2/2, about 3.75 ms at 1080p. Live look passed (Matt); the per-story checks were not reported one by one.
+- The menu, launcher and ref page generators refuse to run while `f_talbot` has no README row or menu entry: they were run with it left out. Its close-out has to add both.

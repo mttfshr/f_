@@ -107,10 +107,14 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 
 **Verify**: manual: Matt looks per story below
 
-- [ ] T020 [US1] Loads bare and fingers grow; Drop restarts cleanly, also from a metro.
-- [ ] T021 [US2] Pour is still moving after 10 minutes; switching to Drop stops the feed.
-- [ ] T022 [US3] Down and Ring on a wide frame; Buoyancy, Viscosity and Ripples feel usable over their ranges.
-- [ ] T023 [US4] [US5] A picture on the inlet shapes the first fingers; Color and Gray; outlet 1 into `f_vf_warp`; panel layout.
+- [x] T020 [US1] Loads bare and fingers grow; Drop restarts cleanly, also from a metro.
+  - Record (2026-12-20): Matt, live: "live look passes. strength feels good". Given for the module as a whole; this line was not reported separately.
+- [x] T021 [US2] Pour is still moving after 10 minutes; switching to Drop stops the feed.
+  - Record (2026-12-20): Matt, live: "live look passes. strength feels good". The ten-minute run was not reported separately.
+- [x] T022 [US3] Down and Ring on a wide frame; Buoyancy, Viscosity and Ripples feel usable over their ranges.
+  - Record (2026-12-20): Matt, live: "live look passes. strength feels good". Wide frame and dial ends not reported separately.
+- [x] T023 [US4] [US5] A picture on the inlet shapes the first fingers; Color and Gray; outlet 1 into `f_vf_warp`; panel layout.
+  - Record (2026-12-20): Matt, live: "live look passes. strength feels good". Outlet 1 into `f_vf_warp` not reported separately. Glyphs added after the look (Claude, offline; not seen).
 
 **Checkpoint**: looks recorded, changes written back. Commit.
 
@@ -118,10 +122,14 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 
 **Verify**: command: `build/py.sh build/preflight.py f_rt` -> no RED
 
-- [ ] T024 `docs/f-reference/f_rt.md` with Provenance, two rows in `module-inventory.md`, `package/credits.md` line if owed.
-- [ ] T025 `package/help/f_rt.maxhelp` (skill `f-helpfile`).
-- [ ] T026 README Patches row and `demo_rt` stub row; `src/f_modules/menu.py` entry under Patterns; run `generate_menu.py`, `generate_launch.py`, `generate_refpages.py`.
+- [x] T024 `docs/f-reference/f_rt.md` with Provenance, two rows in `module-inventory.md`, `package/credits.md` line if owed.
+  - Record (2026-12-20): Claude, offline: `docs/f-reference/f_rt.md`, both inventory tables, a `docs/provenance.md` level row. No `credits.md` line owed (published method, no code taken).
+- [x] T025 `package/help/f_rt.maxhelp` (skill `f-helpfile`).
+  - Record (2026-12-20): Claude, offline: `package/help/f_rt.maxhelp`, not opened in Max.
+- [x] T026 README Patches row and `demo_rt` stub row; `src/f_modules/menu.py` entry under Patterns; run `generate_menu.py`, `generate_launch.py`, `generate_refpages.py`.
+  - Record (2026-12-20): Claude, offline: README row, `demo_rt` stub, menu under Patterns, launcher, ref page. The generators were run with paused `f_talbot` left out in memory, since it has no README row or menu entry.
 - [ ] T027 Preflight; record counts and `owed` lines here; reconcile `plan.md`, `gates.md` and the idea note; move to `.specify/stable/` on Matt's go.
+  - Record (2026-12-20): Claude, offline: `build/py.sh build/preflight.py f_rt`: 9 ok, 0 RED, 1 exempt (contracts, the fixed `dt` and `drag`), 3 owed (sources without links to confirm by eye; open the module; open the helpfile). Panel checked by Claude from the definition: three menus, three dials with glyphs (assumed ridden), two number boxes with glyphs, a Drop button; no mismatch found. The fresh-context text review (preflight 2a) has not been run. Not yet moved to `.specify/stable/`.
 
 ## Dependencies
 

@@ -180,6 +180,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_lfo` | Yellow | Reproduces `vs_lfo`'s interface and behavior, credited. |
 | `f_modules` | Yellow | Menu script takes Vsynth's `addmod.js` routine, credited. The "New patch" script follows `vs_newpatch.js`, credited. |
 | `f_nematic` | Yellow | Hoskins' hash, MIT notice included. |
+| `f_rt` | Green | Stam's published method through `f_vf_fluid`, a textbook instability; our own codeboxes and constants, no code taken. |
 | `f_pendulum_field` | Green | Own equations, hand-derived and checked in a NumPy mirror; no outside code or constants (the Hoskins hash used by the removed kick control is gone). |
 | `f_pendulum_lfo` | Green | Own engine on `f_pendulum_field`'s hand-derived equations; no outside code or constants. |
 | `f_particles` | Yellow | Built on `f_caustic`'s scene. |
