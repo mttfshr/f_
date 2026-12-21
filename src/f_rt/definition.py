@@ -6,6 +6,10 @@ and density field (512x512). One clean release (Drop) or a feed that never stops
 inward from a ring, or starting from a picture (Image: brightness is density, the colors ride along). Pour in Image feeds the picture as it is now, all of it above Thresh. A generator: a
 texture on the inlet is optional; in Down and Ring it bends the starting boundary.
 
+Physics = Finger (spec amendment A1): Saffman-Taylor fingers. Thin fluid is injected at the middle into a thick one
+(the picture in Image); Buoyancy, labeled Drive, is the rate, Viscosity the ratio, Ripples the grain of the plate.
+The flow state is then only the divergence-free part, with the vorticity in G; the radial source is added by dye and enc.
+
   outlet 0  the look (color ramp or gray)
   outlet 1  the flow velocity as an f_vecfield
   outlet 2  the density, gray
@@ -67,24 +71,27 @@ patcher = {
 
     # Panel by role: menus, then dials, then the number box; the drop button sits with the dials.
     "params": [
+        {"name": "finger", "type": "menu", "route_name": "physics", "options": ["Weight", "Finger"], "default": 0,
+         "label": "Physics", "pix_target": ["seed", "dye", "adv", "spec", "ix", "enc"],
+         "hint": "Weight: heavy fluid falls through light. Finger: thin fluid is pushed from the middle into thick and branches (the picture, in Image). Takes full effect at the next drop"},
         {"name": "pour_on", "type": "menu", "route_name": "mode", "options": ["Drop", "Pour"], "default": 0,
          "label": "Mode", "pix_target": "dye",
-         "hint": "Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops"},
+         "hint": "Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops. No effect in Finger"},
         {"name": "shape_mode", "type": "menu", "route_name": "shape", "options": ["Down", "Ring", "Image"], "default": 0,
          "label": "Shape", "pix_target": ["seed", "dye", "adv", "enc"],
          "hint": "Down: a heavy slab falling down the frame. Ring: a heavy ring with fingers growing inward. Image: the picture on the inlet is the fluid, bright parts heavy, colors carried (Pour keeps feeding it in, see Thresh). Takes full effect at the next drop"},
         {"name": "gray_on", "type": "menu", "route_name": "look", "options": ["Color", "Gray"], "default": 0,
          "label": "Look", "pix_target": "enc",
          "hint": "What the first outlet shows: the density through a color ramp, or gray"},
-        {"name": "buoyancy", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Buoyancy",
-         "pix_target": "adv",
-         "hint": "How hard the heavy fluid is pulled: the speed of the fall. 0 adds no force"},
+        {"name": "buoyancy", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "Drive",
+         "pix_target": ["adv", "dye", "enc"],
+         "hint": "Weight: how hard the heavy fluid is pulled, the speed of the fall. Finger: how fast thin fluid is injected. 0 holds still"},
         {"name": "viscosity", "type": "float", "min": 0.0, "max": 1.0, "default": 0.3, "label": "Viscosity",
-         "pix_target": "spec",
-         "hint": "Low: thin curling fingers. High: fat calm ones, growing slowly"},
+         "pix_target": ["spec", "adv"],
+         "hint": "Weight: low gives thin curling fingers, high fat calm ones. Finger: how much thicker the outer fluid is; higher branches more"},
         {"name": "ripples", "type": "float", "min": 5.0, "max": 24.0, "default": 9.0, "label": "Ripples",
-         "pix_target": "seed",
-         "hint": "How many ripples the boundary starts with (per frame height). Takes effect at the next drop"},
+         "pix_target": ["seed", "adv"],
+         "hint": "Weight: ripples on the starting boundary (per frame height). Finger: how fine the plate's roughness is. Takes effect at the next drop"},
         {"name": "flow_gain", "type": "float", "widget": "numbox", "route_name": "flow", "min": 0.0, "max": 8.0,
          "default": 1.0, "label": "Flow", "pix_target": "enc",
          "hint": "Strength of the velocity outlet. The simulation is not changed"},
@@ -189,14 +196,14 @@ patcher["raw_boxes"] = [
     _obj(33, "expr $f1 / $f2", 2, 1, [660.0, 480.0, 90.0, 22.0], ["float"]),
     _obj(34, "prepend param aspect", 1, 1, [660.0, 510.0, 130.0, 22.0]),
 ]
-_ROUTE_DROP = 8                      # route outlet: after the eight panel params
+_ROUTE_DROP = 9                      # route outlet: after the nine panel params
 patcher["raw_lines"] = [
     _line("obj-4", _ROUTE_DROP, 3, 0),                      # `drop` message
     _line(1, 0, 3, 0),                                      # button
     _line(4, 0, 5, 0), _line(5, 0, 3, 0),                   # loadbang -> delay
     _line(3, 2, 6, 0), _line(6, 0, 13, 1),                  # restart the count
     _line(3, 1, 7, 0), _line(7, 0, _OBJ["dye"], 0), _line(7, 0, _OBJ["adv"], 0),
-    _line(3, 0, 8, 0), _line(8, 0, 9, 0), _line(9, 0, 10, 0), _line(10, 0, _OBJ["seed"], 0),
+    _line(3, 0, 8, 0), _line(8, 0, 9, 0), _line(9, 0, 10, 0), _line(10, 0, _OBJ["seed"], 0), _line(10, 0, _OBJ["adv"], 0),
     _line(11, 0, 12, 0),
     _line(12, 1, 13, 0), _line(13, 0, 14, 0), _line(14, 0, 13, 1),       # count frames
     _line(13, 0, 15, 0), _line(15, 0, 16, 0), _line(16, 0, _OBJ["seed"], 0),
@@ -206,7 +213,7 @@ patcher["raw_lines"] = [
     _line(30, 0, 31, 0), _line(31, 0, 32, 0),
     _line(32, 1, 33, 1), _line(32, 0, 33, 0), _line(33, 0, 34, 0),
     _line(34, 0, _OBJ["seed"], 0), _line(34, 0, _OBJ["dye"], 0),
-    _line(34, 0, _OBJ["adv"], 0), _line(34, 0, _OBJ["spec"], 0),
+    _line(34, 0, _OBJ["adv"], 0), _line(34, 0, _OBJ["spec"], 0), _line(34, 0, "obj-5", 0),
 ]
 
 
@@ -216,9 +223,10 @@ def _at(x, y, w, h):
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
-    "pour_on.label": _at(4, 24, 58, 18), "pour_on.ctl": _at(4, 42, 58, 15),
-    "shape_mode.label": _at(66, 24, 58, 18), "shape_mode.ctl": _at(66, 42, 58, 15),
-    "gray_on.label": _at(128, 24, 58, 18), "gray_on.ctl": _at(128, 42, 58, 15),
+    "finger.label": _at(3, 24, 45, 18), "finger.ctl": _at(3, 42, 45, 15),
+    "pour_on.label": _at(49, 24, 45, 18), "pour_on.ctl": _at(49, 42, 45, 15),
+    "shape_mode.label": _at(95, 24, 45, 18), "shape_mode.ctl": _at(95, 42, 45, 15),
+    "gray_on.label": _at(141, 24, 45, 18), "gray_on.ctl": _at(141, 42, 45, 15),
     "buoyancy.label": _at(0, 62, 46, 18), "buoyancy.ctl": _at(9, 80, 27, 43),
     "viscosity.label": _at(45, 62, 48, 18), "viscosity.ctl": _at(55, 80, 27, 43),
     "ripples.label": _at(91, 62, 46, 18), "ripples.ctl": _at(100, 80, 27, 43),

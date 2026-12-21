@@ -150,7 +150,8 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
 - [ ] T031 `bench_rt.py` Finger rows and cost in both modes (Matt's go, Max foreground).
   - Record (2026-12-21): Claude, offline: rows written and dry-run against a stand-in GPU (Params match every codebox). 
   - Record (2026-12-21): Claude, bench on Matt's go: `bench_rt.py` 12/12, 2 slow cost tests skipped (`tests/logs/20261221-090713-bench.log`). Finger stage errors 6e-6 or less (adv relative 1e-6); 20-frame loop u' 4e-5, density 2e-5. **Open: cost** (`--slow`), to go with T033.
-- [ ] T032 `definition.py`: Physics menu, `physics` route, params to the stages, panel relayout with glyphs; build; offline build tests.
+- [x] T032 `definition.py`: Physics menu, `physics` route, params to the stages, panel relayout with glyphs; build; offline build tests.
+  - Record (2026-12-21): Claude, offline: built. Four menus at 45 px in one row (panel size and glyphs unchanged), Buoyancy labeled Drive. drift 16/16, contracts 9/9 (`enc.dt` added to the fixed-constant note), layout 12/12, render_dim 15/15. Not seen in Max.
 - [ ] T033 Contract bench (Matt's go).
 - [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
 - [ ] T035 Reference doc, helpfile, ref page, README row and provenance level row.

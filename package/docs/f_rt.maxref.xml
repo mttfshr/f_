@@ -30,10 +30,15 @@
 		</outlet>
 	</outletlist>
 	<methodlist>
+		<method name="physics">
+			<arglist><arg name="value" type="int" optional="0" /></arglist>
+			<digest>Weight: heavy fluid falls through light. Finger: thin fluid is pushed from the middle into thick and branches (the picture, in Image). Takes full effect at the next drop. Values: 0 Weight, 1 Finger. Default 0.</digest>
+			<description>Weight: heavy fluid falls through light. Finger: thin fluid is pushed from the middle into thick and branches (the picture, in Image). Takes full effect at the next drop. Values: 0 Weight, 1 Finger. Default 0.</description>
+		</method>
 		<method name="mode">
 			<arglist><arg name="value" type="int" optional="0" /></arglist>
-			<digest>Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops. Values: 0 Drop, 1 Pour. Default 0.</digest>
-			<description>Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops. Values: 0 Drop, 1 Pour. Default 0.</description>
+			<digest>Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops. No effect in Finger. Values: 0 Drop, 1 Pour. Default 0.</digest>
+			<description>Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops. No effect in Finger. Values: 0 Drop, 1 Pour. Default 0.</description>
 		</method>
 		<method name="shape">
 			<arglist><arg name="value" type="int" optional="0" /></arglist>
@@ -47,18 +52,18 @@
 		</method>
 		<method name="buoyancy">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>How hard the heavy fluid is pulled: the speed of the fall. 0 adds no force. Range 0 to 1. Default 0.5.</digest>
-			<description>How hard the heavy fluid is pulled: the speed of the fall. 0 adds no force. Range 0 to 1. Default 0.5.</description>
+			<digest>Weight: how hard the heavy fluid is pulled, the speed of the fall. Finger: how fast thin fluid is injected. 0 holds still. Range 0 to 1. Default 0.5.</digest>
+			<description>Weight: how hard the heavy fluid is pulled, the speed of the fall. Finger: how fast thin fluid is injected. 0 holds still. Range 0 to 1. Default 0.5.</description>
 		</method>
 		<method name="viscosity">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Low: thin curling fingers. High: fat calm ones, growing slowly. Range 0 to 1. Default 0.3.</digest>
-			<description>Low: thin curling fingers. High: fat calm ones, growing slowly. Range 0 to 1. Default 0.3.</description>
+			<digest>Weight: low gives thin curling fingers, high fat calm ones. Finger: how much thicker the outer fluid is; higher branches more. Range 0 to 1. Default 0.3.</digest>
+			<description>Weight: low gives thin curling fingers, high fat calm ones. Finger: how much thicker the outer fluid is; higher branches more. Range 0 to 1. Default 0.3.</description>
 		</method>
 		<method name="ripples">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>How many ripples the boundary starts with (per frame height). Takes effect at the next drop. Range 5 to 24. Default 9.</digest>
-			<description>How many ripples the boundary starts with (per frame height). Takes effect at the next drop. Range 5 to 24. Default 9.</description>
+			<digest>Weight: ripples on the starting boundary (per frame height). Finger: how fine the plate's roughness is. Takes effect at the next drop. Range 5 to 24. Default 9.</digest>
+			<description>Weight: ripples on the starting boundary (per frame height). Finger: how fine the plate's roughness is. Takes effect at the next drop. Range 5 to 24. Default 9.</description>
 		</method>
 		<method name="flow">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
