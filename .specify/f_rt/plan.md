@@ -50,7 +50,8 @@ domain is `aspect` wide and 1 high: `spec` uses `kx = 2 pi mx / aspect`, advecti
 `aspect`, and seed, drain and gravity measure distance in the same units. `aspect` comes from the render
 size. The grids stay 256² and 512², so horizontal detail is coarser on wide frames.
 **Alternatives:** stretch (simple, wrong look); crop a square (loses the top and bottom walls of the pour).
-Inferred to work; the mirror checks it (a ring stays round at aspect 16:9).
+The mirror confirms it (offline, 2026-12-20): divergence-free on 16:9, starting ring round on 16:9 and 9:16.
+Ring radii scale by `min(aspect, 1)` so a tall frame holds the ring; wave numbers are per frame height.
 
 ### D-3. Buoyancy goes straight into `adv`
 No vecfield encode in between, so no second force filter and no range limit on the force.
@@ -62,15 +63,17 @@ values are the test patches' (Claude's guesses); the mirror and Matt's looks may
 ### D-5. Dial mappings
 - Viscosity 0 to 1 maps to the solver's 0.03 to 0.20 (default 0.08). The top of the range must still grow
   fingers (spec story 3).
-- Buoyancy 0 to 1 maps to 0 to 0.0048 velocity per frame at full density (default 0.0024).
-- Ripples is a whole number setting the middle of the starting wave numbers.
+- Buoyancy 0 to 1 maps to 0 to 0.0048 velocity per frame at full density (default dial 0.5 = 0.0024).
+- Ripples is a whole number, 5 to 24 (default 9), setting the middle of the starting wave numbers.
+- Viscosity is linear, dial default 0.3 (= 0.081). All fixed values: the table under T008 in `tasks.md`.
 
 ### D-6. Each drop differs
 The seed takes a `salt` that advances on every drop (as `f_ks`), so repeated drops on a beat are not copies.
 
 ### D-7. One number box for the flow's strength
 Velocities here are small against the vecfield range (inferred from the test runs), so outlet 1 gets a
-`Flow` gain, default 1 (the spec's encoding), with the direction kept when it clips.
+`Flow` gain, range 0 to 8, default 1 (the spec's encoding), with the direction kept when it clips. Mirror speeds peak near
+0.23 (offline, 2026-12-20).
 
 ### D-8. Mirror before codebox
 The mirror fixes the constants and proves growth, the flat-boundary null, the long pour and the aspect rule
@@ -89,7 +92,7 @@ before any GenExpr is written.
 ## Risks
 
 - **Density smear.** The test dye step stayed crisp for the run watched; a long pour at 512² may soften. The
-  mirror's 3000-frame pour shows how much.
+  mirror's 3000-frame pour showed some softening of old material, sharp fresh feed; 512 kept (`tasks.md` T008).
 - **The pour turns to large swirls** (seen; accepted, Q6).
 - **Three outlets from one encode pass** at render size: follow `f_talbot`; check the capture limit.
 - **Copied solver code** drifts from `f_vf_fluid`. Accepted, as for `f_ks`; the mirror is what pins it.

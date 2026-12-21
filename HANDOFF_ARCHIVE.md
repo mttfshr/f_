@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-20: f_rt, from idea to tasks
+
+- Matt asked about `ideas/convection_instabilities.md`, then Rayleigh-Taylor; the note now holds the findings.
+- Max test patch with a smooth dye step grew caps, and a pour kept churning (seen by Claude on screen). Matt likes both looks.
+- Found, cause inferred: `f_vf_advect` seems to move slow flow in whole-pixel steps (idea note). Not probed.
+- Spec (accepted, named `f_rt`), plan and tasks written. A painted Crab-nebula still is in `scratch/crab/` (not pursued).
+- `f_talbot` files remain uncommitted, as before.
+
 ## 2026-12-20: f_talbot Phase 3, the looks
 
 - Matt looked at the module live: loads, views, gratings, looks, zoom and the flux outlet all passed (`.specify/f_talbot/tasks.md` T015 to T017).

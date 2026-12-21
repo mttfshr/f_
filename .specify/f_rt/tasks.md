@@ -15,14 +15,46 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 
 **Verify**: test: `tests/run.sh -q tests/modules/rt/test_rt.py` -> all pass
 
-- [ ] T001 [US1] `tests/modules/rt/rt_mirror.py`: one function per stage of the plan's chain (seed, dye, adv, DFT, spec, enc) in float32, starting from `scratch/rt/rt_movie.py` and checked against `tests/modules/fluid/fluid_mirror.py` where the math is shared (square domain, no buoyancy).
-- [ ] T002 [US3] Rectangular domain (plan D-2) in `rt_mirror.py`: `kx = 2 pi mx / aspect`, x displacement divided by `aspect`, distances measured in domain units.
-- [ ] T003 [P] [US1] `tests/modules/rt/test_rt.py`: a rippled boundary grows fingers; a flat boundary and Buoyancy 0 stay at rest; the flow stays divergence-free and has no mean; a drop clears the velocity and restores the starting density.
-- [ ] T004 [P] [US2] Same file: 3000 frames of Pour, no NaN, mean density within 0.1 to 0.9, the field still changing at the end.
-- [ ] T005 [P] [US3] Same file: both shapes grow; Ring fingers go inward; a ring's starting boundary is round at aspect 16:9; more viscosity gives fewer fingers; the top of the Viscosity range still grows.
-- [ ] T006 [P] [US4] Same file: an input picture bends the starting boundary; a flat picture and no picture both leave the built-in ripples.
-- [ ] T007 [P] [US5] Same file: velocity encoding (B 0.5, A 1, direction kept when `Flow` clips), Gray equals density, the color ramp's stops, bypass outputs.
-- [ ] T008 Fix the constants and record them here and in `plan.md`: dial mappings (plan D-5), pour and drain rates and bands, ripple wave numbers, `salt` use, `load` hold length, density grid 512 (note how much a 3000-frame pour softens it).
+- [x] T001 [US1] `tests/modules/rt/rt_mirror.py`: one function per stage of the plan's chain (seed, dye, adv, DFT, spec, enc) in float32, starting from `scratch/rt/rt_movie.py` and checked against `tests/modules/fluid/fluid_mirror.py` where the math is shared (square domain, no buoyancy).
+  - 2026-12-20, offline by Claude: `rt_mirror.py` written; projection, decay, DFT and ix cleanup imported from `fluid_mirror.py`; at aspect 1 with no buoyancy `adv` and `spec` match it (<= 1e-6). One frame is `dye` (last frame's velocity) then `adv` (reads the new density).
+- [x] T002 [US3] Rectangular domain (plan D-2) in `rt_mirror.py`: `kx = 2 pi mx / aspect`, x displacement divided by `aspect`, distances measured in domain units.
+  - 2026-12-20, offline by Claude: wavenumbers, displacement and distances in domain units; divergence-free on 16:9 (<= 1e-4 relative); starting ring round on 16:9 and 9:16. Added: ring radii and gravity fade scale by `min(aspect, 1)`, or a tall frame wraps the ring; ripple wave numbers scale with `aspect` (per frame height).
+- [x] T003 [P] [US1] `tests/modules/rt/test_rt.py`: a rippled boundary grows fingers; a flat boundary and Buoyancy 0 stay at rest; the flow stays divergence-free and has no mean; a drop clears the velocity and restores the starting density.
+  - 2026-12-20, offline by Claude: rippled slab grows; flat slab stays under 1e-4 speed (float32 round-off, not exact rest; ripples reach about 0.1); Buoyancy 0 exact rest; no mean; drop zeroes velocity and restores the start.
+- [x] T004 [P] [US2] Same file: 3000 frames of Pour, no NaN, mean density within 0.1 to 0.9, the field still changing at the end.
+  - 2026-12-20, offline by Claude: 3000 frames of Pour, Down and Ring, on the 128/256 test grids: no NaN, mean density inside 0.1 to 0.9, still changing at the end.
+- [x] T005 [P] [US3] Same file: both shapes grow; Ring fingers go inward; a ring's starting boundary is round at aspect 16:9; more viscosity gives fewer fingers; the top of the Viscosity range still grows.
+  - 2026-12-20, offline by Claude: both shapes grow; ring fingers go inward (measured at frame 300; by 600 they reach the outer edge); more Buoyancy, deeper; Viscosity 1 gives fewer fingers than 0.3 and 0 and still grows at Ripples 9.
+- [x] T006 [P] [US4] Same file: an input picture bends the starting boundary; a flat picture and no picture both leave the built-in ripples.
+  - 2026-12-20, offline by Claude: flat picture (0, 0.5, 1) equals no picture; a striped picture moves the boundary by `0.12 x (luma - line mean)`; on the ring, bright reaches inward.
+- [x] T007 [P] [US5] Same file: velocity encoding (B 0.5, A 1, direction kept when `Flow` clips), Gray equals density, the color ramp's stops, bypass outputs.
+  - 2026-12-20, offline by Claude: encoding equals `f_vf_fluid`'s `enc`; direction kept when `Flow` clips; Gray equals density; ramp stops; bypass black, neutral, black.
+- [x] T008 Fix the constants and record them here and in `plan.md`: dial mappings (plan D-5), pour and drain rates and bands, ripple wave numbers, `salt` use, `load` hold length, density grid 512 (note how much a 3000-frame pour softens it).
+  - 2026-12-20, offline by Claude: constants below, held at the top of `rt_mirror.py` (the codeboxes copy them). `tests/run.sh -q tests/modules/rt/test_rt.py` 17/17 (log `tests/logs/20261220-230121-offline.log`, about 105 s).
+
+| Constant | Value |
+|---|---|
+| Grids, `dt`, drag | 256 velocity, 512 density, 0.01, 0.5; projection 1, mean flow zeroed |
+| Viscosity dial | 0 to 1 -> solver 0.03 to 0.20 (linear), default 0.3 (= 0.081) |
+| Buoyancy dial | 0 to 1 -> 0 to 0.0048 per frame at density 1 (linear), default 0.5 |
+| Ripples | whole, 5 to 24, default 9. Down: waves per frame height `Ripples + (-4, -1, 2, 4)`, times `aspect`, rounded. Ring: `Ripples + (-2, 2, 7, 10)` around |
+| Ripple weights, amplitude | 0.5, 0.7, 1.0, 0.6; 0.004 (ring 0.003); soft edges +-0.006 |
+| Start | slab edge y = 0.40, top fade 0.03 to 0.09; ring radii 0.27 to 0.37 |
+| `salt` | counts drops, wraps at 1000; ripple phase i = `fract(c_i + salt * g_i)`, c = (0.13, 0.61, 0.37, 0.82), g = (0.6180340, 0.7548777, 0.5698403, 0.4301597) |
+| `load` hold | 3 draw bangs (the `f_ks` reset) |
+| Picture | edge moves by `0.12 x (luma(pixel) - mean luma)`, mean of 16 taps along y = 0.40 (ring: radius 0.27) |
+| Pour, drain | `d += (1 - d) * 0.15 * source`, then `d *= 1 - 0.08 * drain` |
+| Down bands | source: rises y 0.02 to 0.04, lower edge 0.10 + 0.012 * wob (waves 5, 8, 13 times `aspect`); drain smoothstep 0.86 to 0.94 |
+| Ring bands | source r 0.34 + 0.008 * wob to 0.39 (waves 7, 11, 17); drain 1 - smoothstep 0.08 to 0.16 |
+| Source drift | phase = counter * 0.0007 turns, terms x 1, -1.7, 2.3; counter wraps at 100000 (no jump) |
+| Gravity | Down (0, 1); Ring toward the center, smoothstep 0.02 to 0.12 |
+| `Flow` | 0 to 8, default 1 |
+| Luma, color ramp | 0.299, 0.587, 0.114; stops 0, 0.2, 0.5, 0.8, 1 from the test movie |
+
+**Found on the way** (offline, 2026-12-20):
+- **Softening at 512:** full 256/512 grids, 3000 frames of Pour. Mean density 0.38 to 0.42 (Down), 0.27 to 0.41 (Ring); share of texels between 0.1 and 0.9 goes 0.07 -> 0.60 (Down) and 0.10 -> 0.23 (Ring), which counts mixing and blur together. By eye (rendered stills) fresh feed stays sharp and old material turns to soft marbling; 512 kept.
+- **Speeds are small** (at most about 0.23), so outlet 1 at `Flow` 1 is weak; hence the range to 8. The test movie's velocity clip never acts and is dropped from the state.
+- **Ripples 24 with Viscosity 1 nearly stalls** (128 grid: depth 0.41 -> 0.42 in 800 frames). The spec's "any Viscosity still grows" holds at the default Ripples, not at this corner. For Matt's look (T022).
 
 **Checkpoint**: mirror and tests pass; constants recorded. Commit.
 
