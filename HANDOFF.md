@@ -1,4 +1,4 @@
-## START HERE (2026-12-20, f_rt codeboxes benched; next: f_rt helpfile look and promote)
+## START HERE (2026-12-20, f_rt closed and promoted)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,6 @@
 
 **Claude's, waiting on a go**
 
-- **`f_rt`** (Rayleigh-Taylor fingers, with a picture mode): built, benched, Matt's live look passed 2026-12-20; glyphs, doc, helpfile, menu and launcher added after (not seen). Preflight 9 ok, 0 RED. **Next:** Matt opens the helpfile and panel; fresh-context text review (preflight 2a); promote to `.specify/stable/` on his go.
 - **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
@@ -34,8 +33,9 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-20: f_rt built and closed out (not yet promoted)
+## 2026-12-20: f_rt built, closed and promoted
 
 - Spec to module in one day (T001 to T027). Shape Image makes a picture the fluid; Image Pour feeds it at 0.005 per frame above Thresh.
+- In `.specify/stable/f_rt/`. Matt looked at the module and docs live. The preflight 2a text review was not run.
 - Benches 11/11 and 2/2, about 3.75 ms at 1080p. Live look passed (Matt); the per-story checks were not reported one by one.
 - The menu, launcher and ref page generators refuse to run while `f_talbot` has no README row or menu entry: they were run with it left out. Its close-out has to add both.

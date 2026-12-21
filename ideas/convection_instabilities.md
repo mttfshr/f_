@@ -85,7 +85,7 @@ large marbled plumes as big swirls take over. Radial pour (ring source, central 
 
 **2026-12-20, Matt:** likes both the clean caps and the marbled churn; a module should give both.
 
-**2026-12-20:** spec written and accepted by Matt as `f_rt`, `.specify/f_rt/spec.md`.
+**2026-12-20:** spec written and accepted by Matt as `f_rt`, `.specify/stable/f_rt/spec.md`.
 
 ## What already overlaps
 

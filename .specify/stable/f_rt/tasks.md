@@ -128,8 +128,9 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
   - Record (2026-12-20): Claude, offline: `package/help/f_rt.maxhelp`, not opened in Max.
 - [x] T026 README Patches row and `demo_rt` stub row; `src/f_modules/menu.py` entry under Patterns; run `generate_menu.py`, `generate_launch.py`, `generate_refpages.py`.
   - Record (2026-12-20): Claude, offline: README row, `demo_rt` stub, menu under Patterns, launcher, ref page. The generators were run with paused `f_talbot` left out in memory, since it has no README row or menu entry.
-- [ ] T027 Preflight; record counts and `owed` lines here; reconcile `plan.md`, `gates.md` and the idea note; move to `.specify/stable/` on Matt's go.
+- [x] T027 Preflight; record counts and `owed` lines here; reconcile `plan.md`, `gates.md` and the idea note; move to `.specify/stable/` on Matt's go.
   - Record (2026-12-20): Claude, offline: `build/py.sh build/preflight.py f_rt`: 9 ok, 0 RED, 1 exempt (contracts, the fixed `dt` and `drag`), 3 owed (sources without links to confirm by eye; open the module; open the helpfile). Panel checked by Claude from the definition: three menus, three dials with glyphs (assumed ridden), two number boxes with glyphs, a Drop button; no mismatch found. The fresh-context text review (preflight 2a) has not been run. Not yet moved to `.specify/stable/`.
+  - Record (2026-12-20): Matt, live: "docs look great. move to stable". Moved to `.specify/stable/f_rt/`. The fresh-context text review (preflight 2a) was not run.
 
 ## Dependencies
 

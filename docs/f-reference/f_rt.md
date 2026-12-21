@@ -5,7 +5,7 @@
 strength in Image (Matt, 2026-12-20). The separate checks (ten minutes of Pour, outlet 1 into `f_vf_warp`, a wide
 frame, the ends of each dial) have not been reported one by one.
 
-_Written 2026-12-20 (Claude, offline) from `src/f_rt/`, `.specify/f_rt/` and `tests/modules/rt/`. Inlets and outlets
+_Written 2026-12-20 (Claude, offline) from `src/f_rt/`, `.specify/stable/f_rt/` and `tests/modules/rt/`. Inlets and outlets
 count from 0._
 
 ---
@@ -89,7 +89,7 @@ About 3.75 ms per frame at 1080p for every stage but `seed`, which runs only dur
 
 ## Source files
 
-`src/f_rt/definition.py`, `src/f_rt/codebox_*.gen`, `package/patchers/f_rt.maxpat`, `.specify/f_rt/{spec,plan,tasks}.md`.
+`src/f_rt/definition.py`, `src/f_rt/codebox_*.gen`, `package/patchers/f_rt.maxpat`, `.specify/stable/f_rt/{spec,plan,tasks}.md`.
 
 ## Provenance
 
@@ -100,7 +100,7 @@ About 3.75 ms per frame at 1080p for every stage but `seed`, which runs only dur
   - From memory, not checked: the Boussinesq approximation; a spectral solver on a rectangular periodic domain.
 - **License and notices:** None needed for a published method; no code taken from outside this library.
 - **Ours:** the codeboxes, the constants, the shapes, the picture mode.
-- **How known:** recorded at the time (`.specify/f_rt/spec.md`, Sources; `ideas/convection_instabilities.md`).
+- **How known:** recorded at the time (`.specify/stable/f_rt/spec.md`, Sources; `ideas/convection_instabilities.md`).
 
 ## Sources
 

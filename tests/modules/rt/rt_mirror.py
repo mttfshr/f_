@@ -1,5 +1,5 @@
 """
-rt_mirror.py -- NumPy mirror of the f_rt model (.specify/f_rt/spec.md, plan.md), written BEFORE the codeboxes exist.
+rt_mirror.py -- NumPy mirror of the f_rt model (.specify/stable/f_rt/spec.md, plan.md), written BEFORE the codeboxes exist.
 One function per stage of the plan's chain, in float32; the codeboxes are written against these.
 
 Chain (one frame):   seed -> dye (carried by LAST frame's velocity) -> adv (reads the NEW density) -> fx -> fy ->
@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import fluid_mirror as fm  # noqa: E402
 from gpu_sim import F32, TWOPI, grid, store_float32  # noqa: E402
 
-# ------------------------------------------------------------------ constants (T008; see .specify/f_rt/tasks.md)
+# ------------------------------------------------------------------ constants (T008; see .specify/stable/f_rt/tasks.md)
 
 SOL = 256                   # velocity grid
 DYE = 512                   # density grid

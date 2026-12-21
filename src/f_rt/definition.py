@@ -1,5 +1,5 @@
 """
-f_rt -- definition.py   (spec .specify/f_rt/spec.md, plan and tasks beside it)
+f_rt -- definition.py   (spec .specify/stable/f_rt/spec.md, plan and tasks beside it)
 
 Rayleigh-Taylor fingers: a heavy fluid over a light one, simulated with the module's own spectral flow solver (256x256)
 and density field (512x512). One clean release (Drop) or a feed that never stops (Pour), falling down the frame or
