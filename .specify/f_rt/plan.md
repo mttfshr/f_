@@ -1,0 +1,121 @@
+# Plan: f_rt
+
+Spec: `spec.md` (accepted by Matt 2026-12-20, D1, D2). Created 2026-12-20 (Claude, offline). The decisions below are Claude's and have not been reviewed.
+
+## Summary
+
+One self-contained generator: its own spectral flow solver on a 256² float32 grid, its own density field on a
+512² grid, and one encode pass at render size with three outlets. Two feedback loops (velocity, density).
+Patterns: `f_ks` (generator, solver stages, reset by counted draw bangs, render-size encode), `f_vf_fluid`
+(self-advection, projection, spectral viscosity), `f_talbot` (generator with an optional texture on inlet 0).
+
+## Stage chain
+
+```
+seed (512²)      starting density: slab or ring, rippled; an inlet texture bends the boundary
+dye  (512²)      density carried by last frame's velocity (periodic, four nearest() taps), pour and drain;
+                 takes the seed on a drop
+dhold            density feedback
+vhold -> adv (256²)   self-advect, add buoyancy from the density (2x2 average), zero on a drop
+      -> fx -> fy -> spec -> iy -> ix -> vhold
+enc  (render)    outlet 0 look, outlet 1 velocity vecfield, outlet 2 density; bypass gate
+```
+
+## Project structure
+
+```
+src/f_rt/
+  definition.py          generator, multi-stage chain, drop logic (raw boxes, as f_ks), panel
+  codebox_{seed,dye,adv,spec,enc,pass}.gen
+  codebox_dft_{fx,fy,iy,ix}.gen      copied from f_ks (as f_ks holds its own)
+tests/modules/rt/
+  rt_mirror.py           stage-by-stage float32 mirror (starts from scratch/rt/rt_movie.py)
+  test_rt.py             tier 1
+  bench_rt.py            tier 2, registered in tests/lib/benchdeps.py
+package/patchers/f_rt.maxpat      (built, not edited by hand)
+package/help/f_rt.maxhelp
+docs/f-reference/f_rt.md          plus module-inventory.md rows
+```
+
+## Decisions
+
+### D-1. A drop is one reseed, not a sequence
+The test patches cleared the flow by damping it for most of a second. Here `drop` raises a `load` Param on `dye`
+(take the seed) and `adv` (velocity zero), held for a few counted draw bangs as `f_ks` holds `reseed`. It also
+fires once on load.
+
+### D-2. The domain has the frame's shape
+A square domain stretched to a wide frame would draw fat, squashed fingers and an oval ring. Instead the
+domain is `aspect` wide and 1 high: `spec` uses `kx = 2 pi mx / aspect`, advection divides x displacement by
+`aspect`, and seed, drain and gravity measure distance in the same units. `aspect` comes from the render
+size. The grids stay 256² and 512², so horizontal detail is coarser on wide frames.
+**Alternatives:** stretch (simple, wrong look); crop a square (loses the top and bottom walls of the pour).
+Inferred to work; the mirror checks it (a ring stays round at aspect 16:9).
+
+### D-3. Buoyancy goes straight into `adv`
+No vecfield encode in between, so no second force filter and no range limit on the force.
+
+### D-4. Fixed, not on the panel
+`dt` 0.01, projection 1, drag 0.5, mean flow zeroed, pour and drain rates and band positions. Starting
+values are the test patches' (Claude's guesses); the mirror and Matt's looks may move them.
+
+### D-5. Dial mappings
+- Viscosity 0 to 1 maps to the solver's 0.03 to 0.20 (default 0.08). The top of the range must still grow
+  fingers (spec story 3).
+- Buoyancy 0 to 1 maps to 0 to 0.0048 velocity per frame at full density (default 0.0024).
+- Ripples is a whole number setting the middle of the starting wave numbers.
+
+### D-6. Each drop differs
+The seed takes a `salt` that advances on every drop (as `f_ks`), so repeated drops on a beat are not copies.
+
+### D-7. One number box for the flow's strength
+Velocities here are small against the vecfield range (inferred from the test runs), so outlet 1 gets a
+`Flow` gain, default 1 (the spec's encoding), with the direction kept when it clips.
+
+### D-8. Mirror before codebox
+The mirror fixes the constants and proves growth, the flat-boundary null, the long pour and the aspect rule
+before any GenExpr is written.
+
+## Constitution check
+
+- 1, 3 (Vsynth flow, one concern): one generator. judged
+- 2 (codebox before patcher): codebox bench before the build. mechanical: task order
+- 4, 5 (spec first, tasks anchor): `spec.md` accepted; `tasks.md` to be generated. mechanical: files
+- 6 (numbers before eyes): mirror and bench before looks. judged
+- 7 (cost): solver class, 5 ms at 1080p. Inferred about 3 ms (`f_vf_fluid`'s recorded figure plus the 512²
+  density step and a three-output encode), not measured. If over, try a 384² density grid before anything
+  else, then a `P-cost-over` row.
+
+## Risks
+
+- **Density smear.** The test dye step stayed crisp for the run watched; a long pour at 512² may soften. The
+  mirror's 3000-frame pour shows how much.
+- **The pour turns to large swirls** (seen; accepted, Q6).
+- **Three outlets from one encode pass** at render size: follow `f_talbot`; check the capture limit.
+- **Copied solver code** drifts from `f_vf_fluid`. Accepted, as for `f_ks`; the mirror is what pins it.
+
+## Verification strategy
+
+| Story | Verify (spec) | Mechanism | Runs |
+|---|---|---|---|
+| 1 Drop | mirror; Matt looks | growth from ripples, none when flat; drop resets state | Phase 0, then Phase 3 |
+| 2 Pour | mirror; Matt looks | 3000 frames, mean density in 0.1 to 0.9, no NaN | Phase 0, then Phase 3 |
+| 3 Shape | mirror; Matt looks | both shapes grow; more viscosity, fewer fingers; Buoyancy 0 stays at rest | Phase 0, then Phase 3 |
+| 4 Picture | Matt patches and drops | mirror: a bent boundary follows the input | Phase 3 |
+| 5 Outlets | encodings; Matt patches outlet 1 | mirror and bench | Phases 1, 3 |
+
+## Phases
+
+0. **Mirror and tests** (offline). Checkpoint: tests pass, constants recorded in `tasks.md`.
+1. **Codeboxes and codebox bench** (bench on Matt's go, Max foreground). Checkpoint: parity and cost.
+2. **Module:** `definition.py`, build, drop logic, panel, offline build tests, contract bench (Matt's go).
+3. **Matt's looks:** Drop, Pour, both shapes, a picture inlet, outlet 1 into another module.
+4. **Close-out:** reference doc, helpfile, menu under Patterns, launcher, README and demo rows, ref pages,
+   credits, preflight.
+
+## Sources
+
+- `src/f_ks/definition.py`, `src/f_vf_fluid/definition.py` and codeboxes, `.specify/f_talbot/plan.md`, read
+  2026-12-20 (this library). Took: structure.
+- Spec and idea note sources carry over (`spec.md`, `ideas/convection_instabilities.md`).
+- A spectral solver on a rectangular periodic domain (scaled wavenumbers): from model memory, not checked.

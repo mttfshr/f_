@@ -1,0 +1,76 @@
+# Tasks: f_rt
+
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-20 (Claude, offline). Commit at each checkpoint. Bench runs need Matt's go and Max open in front with `tests/bench/bench.maxpat`; announce, no `--changed`, batch (one after the codeboxes, one after the module). Tests run with `tests/run.sh -q`; no re-runs after doc-only edits. Each record line says who observed what: offline by Claude, or live by Matt, with the date.
+
+## Expected source layout
+
+```
+src/f_rt/definition.py, codebox_{seed,dye,adv,spec,enc,pass}.gen, codebox_dft_{fx,fy,iy,ix}.gen
+tests/modules/rt/rt_mirror.py, test_rt.py, bench_rt.py   (bench registered in tests/lib/benchdeps.py)
+package/patchers/f_rt.maxpat (built)   package/help/f_rt.maxhelp
+docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
+```
+
+## Phase 0: mirror and constants (blocking; offline, no Max)
+
+**Verify**: test: `tests/run.sh -q tests/modules/rt/test_rt.py` -> all pass
+
+- [ ] T001 [US1] `tests/modules/rt/rt_mirror.py`: one function per stage of the plan's chain (seed, dye, adv, DFT, spec, enc) in float32, starting from `scratch/rt/rt_movie.py` and checked against `tests/modules/fluid/fluid_mirror.py` where the math is shared (square domain, no buoyancy).
+- [ ] T002 [US3] Rectangular domain (plan D-2) in `rt_mirror.py`: `kx = 2 pi mx / aspect`, x displacement divided by `aspect`, distances measured in domain units.
+- [ ] T003 [P] [US1] `tests/modules/rt/test_rt.py`: a rippled boundary grows fingers; a flat boundary and Buoyancy 0 stay at rest; the flow stays divergence-free and has no mean; a drop clears the velocity and restores the starting density.
+- [ ] T004 [P] [US2] Same file: 3000 frames of Pour, no NaN, mean density within 0.1 to 0.9, the field still changing at the end.
+- [ ] T005 [P] [US3] Same file: both shapes grow; Ring fingers go inward; a ring's starting boundary is round at aspect 16:9; more viscosity gives fewer fingers; the top of the Viscosity range still grows.
+- [ ] T006 [P] [US4] Same file: an input picture bends the starting boundary; a flat picture and no picture both leave the built-in ripples.
+- [ ] T007 [P] [US5] Same file: velocity encoding (B 0.5, A 1, direction kept when `Flow` clips), Gray equals density, the color ramp's stops, bypass outputs.
+- [ ] T008 Fix the constants and record them here and in `plan.md`: dial mappings (plan D-5), pour and drain rates and bands, ripple wave numbers, `salt` use, `load` hold length, density grid 512 (note how much a 3000-frame pour softens it).
+
+**Checkpoint**: mirror and tests pass; constants recorded. Commit.
+
+## Phase 1: codeboxes on the GPU (blocking)
+
+**Verify**: test: `tests/modules/rt/bench_rt.py` (Max, Matt's go) -> compiles, matches the mirror, cost stated
+
+- [ ] T009 Read `bench-test-authoring` and `jit-gen-codebox` (with `references/numerics-and-limits.md` and `sampling.md`). No Param or variable named `e`, `phi`, `pi`, `cell`; moved coordinates read with four `nearest()` taps.
+- [ ] T010 [P] [US1] `src/f_rt/codebox_adv.gen`, `codebox_spec.gen`, `codebox_dft_{fx,fy,iy,ix}.gen`, `codebox_pass.gen`: the velocity loop (DFT copied from `f_ks`).
+- [ ] T011 [P] [US1] [US2] [US4] `src/f_rt/codebox_seed.gen` and `codebox_dye.gen`: starting boundary, advection, pour and drain, `load`.
+- [ ] T012 [P] [US5] `src/f_rt/codebox_enc.gen`: three outlets at render size, `bypass_gate`.
+- [ ] T013 `tests/modules/rt/bench_rt.py`, registered in `tests/lib/benchdeps.py`: per-stage parity, a multi-frame loop (drop, then run), two aspects, and cost at 1080p with default settings.
+- [ ] T014 Run the codebox bench (Matt's go, announced). Record compile result, parity and cost against 5 ms. If over, try a 384² density grid, then a `P-cost-over` row.
+
+**Checkpoint**: codebox bench passes, cost stated. Commit.
+
+## Phase 2: module
+
+**Verify**: test: patcher builds and reproduces; `tests/contracts/bench_modules.py` -> f_rt passes (Matt's go)
+
+- [ ] T015 [US1] `src/f_rt/definition.py`: generator with an optional texture on inlet 0, multi-stage chain, `render_dim` and `aspect`, three outlets, `bypass_mode: param`.
+- [ ] T016 [US1] Drop logic in the same file (raw boxes, as `f_ks`): button, `drop` message and load raise `load` for the counted draw bangs and advance `salt`. Confirm the starting picture is back on the next frame (spec FR-006 says one frame; reword if the held frames show).
+- [ ] T017 [US2] [US3] Panel per the `vsynth-bpatcher` rules: menus Mode, Shape, Look; dials Buoyancy, Viscosity, Ripples; number box Flow; drop button.
+- [ ] T018 Build `package/patchers/f_rt.maxpat`; drift reproduces; offline contract test passes.
+- [ ] T019 Run the module contract bench (Matt's go, announced). Record the result and cost.
+
+**Checkpoint**: module builds, contracts pass. Commit.
+
+## Phase 3: Matt's looks (live; Matt only)
+
+**Verify**: manual: Matt looks per story below
+
+- [ ] T020 [US1] Loads bare and fingers grow; Drop restarts cleanly, also from a metro.
+- [ ] T021 [US2] Pour is still moving after 10 minutes; switching to Drop stops the feed.
+- [ ] T022 [US3] Down and Ring on a wide frame; Buoyancy, Viscosity and Ripples feel usable over their ranges.
+- [ ] T023 [US4] [US5] A picture on the inlet shapes the first fingers; Color and Gray; outlet 1 into `f_vf_warp`; panel layout.
+
+**Checkpoint**: looks recorded, changes written back. Commit.
+
+## Phase 4: close-out
+
+**Verify**: command: `build/py.sh build/preflight.py f_rt` -> no RED
+
+- [ ] T024 `docs/f-reference/f_rt.md` with Provenance, two rows in `module-inventory.md`, `package/credits.md` line if owed.
+- [ ] T025 `package/help/f_rt.maxhelp` (skill `f-helpfile`).
+- [ ] T026 README Patches row and `demo_rt` stub row; `src/f_modules/menu.py` entry under Patterns; run `generate_menu.py`, `generate_launch.py`, `generate_refpages.py`.
+- [ ] T027 Preflight; record counts and `owed` lines here; reconcile `plan.md`, `gates.md` and the idea note; move to `.specify/stable/` on Matt's go.
+
+## Dependencies
+
+Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests share one file, so "[P]" there means no order between them). T010 to T012 are separate files and can go in any order.

@@ -3,6 +3,22 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-20: f_talbot Phase 3, the looks
+
+- Matt looked at the module live: loads, views, gratings, looks, zoom and the flux outlet all passed (`.specify/f_talbot/tasks.md` T015 to T017).
+- Changed from the looks: Soften now 0 (hard) to 1 (soft), default 0.1; panel re-laid as menus, dials, number boxes; cap readout dropped.
+- Then added a depth-map input with Depth and Tilt for parallax (spec FR-013, T017b).
+- Checks (Claude, offline): `test_talbot.py` 17/17, contract 9/9, drift 1 of 1. Both Max benches are stale and not rerun.
+- Scratch patch for the looks: `scratch/talbot_looks.maxpat` (gitignored).
+
+## 2026-12-20: introductory guides, on the site
+
+- Six guides in `docs/guides/` (install, dev setup, tutorial, concepts, newcomers, documentation trail), listed in README and `docs/INDEX.md`; `apm.yml` installs the skills; `bypass_toggle.js` is MIT (`9d350f72`).
+- Site export now carries the guides (`0e0048fd`, `8a071c8f`); mattfisher.io `7906d0a` and `e37ee0a` (headings in IBM Plex Mono 300). The guides list was seen live; the font change was not checked live.
+- Matt's decision: spec files are development aids; where spec and reference doc disagree, the reference doc wins.
+- Also: preflight's doc check flags stubs and unmentioned controls (`9e7f7a06`, agent-skills pushed); `f_a_purr` reference doc (`d247edaa`).
+- Checks: `test_check_cell.py` 12/12 after the export changes; site build exit 0; tutorial mirror test 3/3 in a scratch copy. No benches.
+
 ## START HERE block as pruned on 2026-12-20
 
 START HERE (2026-12-20, guides published; f_splitscreen T010 close-out still open)

@@ -1,4 +1,4 @@
-## START HERE (2026-12-20, guides published; f_splitscreen T010 close-out still open)
+## START HERE (2026-12-20, f_rt specced and planned; next: its Phase 0)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,6 +6,8 @@
 
 **Claude's, waiting on a go**
 
+- **`f_rt`** (Rayleigh-Taylor fingers): spec accepted by Matt, plan and tasks written 2026-12-20 (`.specify/f_rt/`, T001 to T027); nothing built. **Next:** Phase 0, the NumPy mirror and tests (T001 to T008, offline). Look tests and the movie are in `scratch/rt/` (local, gitignored).
+- **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
 - **`f_rivalry`:** the revised Frequency chain bench is not rerun; T009 (panel layout, Luminance, Mix, global shift, flicker) was recorded as open, not verified against a tasks box. `stable/f_gradmix/tasks.md` still has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile.
@@ -32,10 +34,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-20: introductory guides, on the site
+## 2026-12-20: f_rt, from idea to tasks
 
-- Six guides in `docs/guides/` (install, dev setup, tutorial, concepts, newcomers, documentation trail), listed in README and `docs/INDEX.md`; `apm.yml` installs the skills; `bypass_toggle.js` is MIT (`9d350f72`).
-- Site export now carries the guides (`0e0048fd`, `8a071c8f`); mattfisher.io `7906d0a` and `e37ee0a` (headings in IBM Plex Mono 300). The guides list was seen live; the font change was not checked live.
-- Matt's decision: spec files are development aids; where spec and reference doc disagree, the reference doc wins.
-- Also: preflight's doc check flags stubs and unmentioned controls (`9e7f7a06`, agent-skills pushed); `f_a_purr` reference doc (`d247edaa`).
-- Checks: `test_check_cell.py` 12/12 after the export changes; site build exit 0; tutorial mirror test 3/3 in a scratch copy. No benches.
+- Matt asked about `ideas/convection_instabilities.md`, then Rayleigh-Taylor; the note now holds the findings.
+- Max test patch with a smooth dye step grew caps, and a pour kept churning (seen by Claude on screen). Matt likes both looks.
+- Found, cause inferred: `f_vf_advect` seems to move slow flow in whole-pixel steps (idea note). Not probed.
+- Spec (accepted, named `f_rt`), plan and tasks written. A painted Crab-nebula still is in `scratch/crab/` (not pursued).
+- `f_talbot` files remain uncommitted, as before.
