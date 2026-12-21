@@ -147,12 +147,14 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
   - Seen in stills (Claude, `scratch/st/`): fine tip-splitting fingers; at the maximum rate the frame is mostly filled by 1200 frames; picture colors smear a little near the boundary.
 - [x] T030 Codeboxes (seed, dye, adv, spec, ix via `gen_dft.py`, enc).
   - Record (2026-12-21): Claude, offline: written, each behind a `finger` Param (default 0). Compiled and matched on the GPU by T031's run (`tests/logs/20261221-090713-bench.log`). The shipped patcher is not rebuilt (bench before build), so `test_drift.py` is red for f_rt (6 code diffs) until T032.
-- [ ] T031 `bench_rt.py` Finger rows and cost in both modes (Matt's go, Max foreground).
+- [x] T031 `bench_rt.py` Finger rows and cost in both modes (Matt's go, Max foreground).
   - Record (2026-12-21): Claude, offline: rows written and dry-run against a stand-in GPU (Params match every codebox). 
-  - Record (2026-12-21): Claude, bench on Matt's go: `bench_rt.py` 12/12, 2 slow cost tests skipped (`tests/logs/20261221-090713-bench.log`). Finger stage errors 6e-6 or less (adv relative 1e-6); 20-frame loop u' 4e-5, density 2e-5. **Open: cost** (`--slow`), to go with T033.
+  - Record (2026-12-21): Claude, bench on Matt's go: `bench_rt.py` 12/12, 2 slow cost tests skipped (`tests/logs/20261221-090713-bench.log`). Finger stage errors 6e-6 or less (adv relative 1e-6); 20-frame loop u' 4e-5, density 2e-5. Cost was left open.
+  - Record (2026-12-21): Claude, bench: `--slow` 15/15 (`tests/logs/20261221-095917-bench.log`). At 1080p, upper bounds for several passes: Weight 4.14 ms/frame; Finger about 4.2 (its own stages 2.06 plus fx, fy, iy and two passes from the Weight run). Target 5 (NF-001, NF-004).
 - [x] T032 `definition.py`: Physics menu, `physics` route, params to the stages, panel relayout with glyphs; build; offline build tests.
   - Record (2026-12-21): Claude, offline: built. Four menus at 45 px in one row (panel size and glyphs unchanged), Buoyancy labeled Drive. drift 16/16, contracts 9/9 (`enc.dt` added to the fixed-constant note), layout 12/12, render_dim 15/15. Not seen in Max.
-- [ ] T033 Contract bench (Matt's go).
+- [x] T033 Contract bench (Matt's go).
+  - Record (2026-12-21): Claude, bench: `bench_modules.py` for f_rt 2/2, at default settings.
 - [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
 - [ ] T035 Reference doc, helpfile, ref page, README row and provenance level row.
 - [ ] T036 Preflight; reconcile `plan.md`, `gates.md`, `HANDOFF.md`.
@@ -168,4 +170,5 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
   - Record (2026-12-21): Claude, bench: 13/13, 2 slow skipped (`tests/logs/20261221-095146-bench.log`). Source and sink errors 1.4e-6 or less, dark-source loop density 3e-5: the single-read cause is confirmed.
 - [x] T042 `cut` number box, `invert` toggle and message, picture into `adv`; build.
   - Record (2026-12-21): Claude, offline: built. The tenth widget moved the builder's stage ids from 50 to 52; the contract test caught the stale hand-wiring, fixed. drift 16/16, contracts 9/9, layout 12/12, render_dim 15/15. Not seen in Max.
-- [ ] T043 Rerun the codebox bench (Matt's go), then contract bench and cost (T033), Matt's looks (T034), docs (T035).
+- [x] T043 Rerun the codebox bench (Matt's go), then contract bench and cost (T033), Matt's looks (T034), docs (T035).
+  - Record (2026-12-21): Claude: benches done (T041, T031, T033). The looks and docs are tracked by T034 and T035.

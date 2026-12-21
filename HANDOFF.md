@@ -6,7 +6,7 @@
 
 **Claude's, waiting on a go**
 
-- **`f_rt` Finger mode** (Saffman-Taylor): built with a Physics menu; then (A2) dark areas of the picture became the sources, with Cut and Invert. The A2 codeboxes are built into the patcher but **not yet benched**; nothing seen in Max. **Next:** codebox bench on Matt's go (T041), contract bench and cost, Matt's looks, docs.
+- **`f_rt` Finger mode** (Saffman-Taylor, with a picture's dark areas as sources, Cut and Invert): built; codebox bench, module bench and cost pass (2026-12-21); nothing seen in Max. **Next:** Matt's looks (T034), then reference doc and helpfile (T035), preflight (T036).
 - **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
