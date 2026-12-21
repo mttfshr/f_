@@ -145,10 +145,11 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
   - Record (2026-12-21): Claude, offline: `tests/run.sh -q tests/modules/rt/test_rt.py` 26/27 (log `tests/logs/20261221-085553-offline.log`); the one failure was a wrong threshold in the new test, fixed and that test rerun, passing. 334 s. Boundary 2.6 times a disk's at frame 600; peak u' 0.50 (square) and 0.61 (16:9) at maximum dials over 1200 frames.
   - Constants: R 2 to 4 over Viscosity; area rate Buoyancy x 1.33e-3 per frame; r0 0.05 x min(aspect, 1), held at 1 inside 0.8 r0, edge lumps 0.03; roughness sd 0.25 as 12 plane waves of 1.3 to 2.7 x Ripples per frame height; diffusion 0.02 at 512²; relaxation 0.5.
   - Seen in stills (Claude, `scratch/st/`): fine tip-splitting fingers; at the maximum rate the frame is mostly filled by 1200 frames; picture colors smear a little near the boundary.
-- [ ] T030 Codeboxes (seed, dye, adv, spec, ix via `gen_dft.py`, enc).
-  - Record (2026-12-21): Claude, offline: written, each behind a `finger` Param (default 0). **Not compiled on a GPU**; tick after T031. The shipped patcher is not rebuilt (bench before build), so `test_drift.py` is red for f_rt (6 code diffs) until T032.
+- [x] T030 Codeboxes (seed, dye, adv, spec, ix via `gen_dft.py`, enc).
+  - Record (2026-12-21): Claude, offline: written, each behind a `finger` Param (default 0). Compiled and matched on the GPU by T031's run (`tests/logs/20261221-090713-bench.log`). The shipped patcher is not rebuilt (bench before build), so `test_drift.py` is red for f_rt (6 code diffs) until T032.
 - [ ] T031 `bench_rt.py` Finger rows and cost in both modes (Matt's go, Max foreground).
-  - Record (2026-12-21): Claude, offline: rows written and dry-run against a stand-in GPU (Params match every codebox). Not run. The tolerances are guesses until the first run.
+  - Record (2026-12-21): Claude, offline: rows written and dry-run against a stand-in GPU (Params match every codebox). 
+  - Record (2026-12-21): Claude, bench on Matt's go: `bench_rt.py` 12/12, 2 slow cost tests skipped (`tests/logs/20261221-090713-bench.log`). Finger stage errors 6e-6 or less (adv relative 1e-6); 20-frame loop u' 4e-5, density 2e-5. **Open: cost** (`--slow`), to go with T033.
 - [ ] T032 `definition.py`: Physics menu, `physics` route, params to the stages, panel relayout with glyphs; build; offline build tests.
 - [ ] T033 Contract bench (Matt's go).
 - [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
