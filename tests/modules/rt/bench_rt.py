@@ -399,7 +399,7 @@ def test_render_size_grid_matches_mirror():
             mv = m.solve(mv, md, p, picture=pic if image else None)
         check(f"{tag}: flow over 5 frames", mx(gv[..., [0, 2]], mv[..., [0, 2]]), 1e-2)
         check(f"{tag}: density over 5 frames", mx(gd, md), 2e-2)
-        got = gpu("enc", [BANG, vel, dye], dim=big, all_outputs=True, **enc_params(p))
+        got = gpu("enc", [BANG, vel, dye], dim=big, all_outputs=True, dye_w=big[0], dye_h=big[1], **enc_params(p))
         want = m.enc(vel, dye, p, (big[1], big[0]))
         for i, label in enumerate(("look", "velocity", "density")):
             check(f"{tag}: enc {label}", mx(got[i], want[i]), 1e-4)
