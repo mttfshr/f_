@@ -183,7 +183,7 @@ round holes, arbitrary pictures (`ideas/propagate.md`), and a rotated Carpet (ro
   look already offers as a picture. Recommendation: intensity.
 - **Q4 Defaults.** Slit, Duty 0.5, Soften about 20 orders, Orders 64 before the cap, Cycles 8, View Carpet,
   Center 0.5, Span 1, Gain 1, Look Intensity.
-- **Q5 Ranges.** Duty 0.05 to 0.95, Soften 0 to 64, Center 0 to 1 (wraps), Span 0.01 to 2, Angle 0 to 360,
+- **Q5 Ranges.** (Orders default 64 kept, Matt 2026-12-20, pending the Image-view cost in `tasks.md` T014.) Duty 0.05 to 0.95, Soften 0 to 64, Center 0 to 1 (wraps), Span 0.01 to 2, Angle 0 to 360,
   Gain 0.1 to 4, Cycles 1 to 64, Orders 1 to 128.
 - **Q6 Clock.** One patcher-side rate dial advancing Center, as `f_quasi`'s Z.rate does; no second clock
   (Angle drift is not needed).

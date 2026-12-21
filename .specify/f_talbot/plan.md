@@ -39,7 +39,7 @@ docs/f-reference/f_talbot.md          plus two rows in module-inventory.md
 **Context**: the cap `N = floor(min(Orders, d_px / 2, sqrt(H / (2 Span))))` (spec FR-007) depends on the render size, which the codebox already knows (`width`, `height`).
 **Decision**: the codebox computes it and loops to it; the mirror has the same function. The panel's cap display is a small control-rate `expr` copy that cannot change the picture.
 **Alternatives**: the patcher computes it and sends `ncap` as a Param (one source for the display too, but the patcher needs the render size and the formula duplicated in a patch, untestable offline). Rejected for the second reason.
-**Consequence**: the display can drift from the picture without anyone noticing; Matt's look checks that they agree (T016). A Param-bounded loop compiles and runs (`jit-gen-codebox`, numerics: "a Param-bounded loop compiles and runs"); a bound that is a computed variable is not recorded as tested, so T008 tests it first and falls back to a Param if it fails.
+**Consequence**: the display can drift from the picture without anyone noticing; Matt's look checks that they agree (T016). A Param-bounded loop compiles and runs (`jit-gen-codebox`, numerics); a bound that is a computed variable compiled and ran in the 2026-12-20 bench (tasks T008, T011), so no fallback.
 
 ### D-2. No `break`
 Early exit is unverified in this GenExpr path (`ideas/f_apollonian.md`); the loop bound is the cap, so none is needed.
