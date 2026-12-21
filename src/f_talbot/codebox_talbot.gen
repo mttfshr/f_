@@ -1,0 +1,131 @@
+// codebox_talbot.gen -- f_talbot: Talbot-carpet generator (working name, .specify/f_talbot/spec.md).
+// Mirror: tests/modules/talbot/talbot_mirror.py (render, core_f32, orders_cap, coords). Bench: tests/modules/talbot/bench_talbot.py.
+//
+// A stateless generator, one pass, three outlets. A grating lit by coherent light and followed down a distance z (in Talbot
+// lengths): the field is a sum over the grating's Fourier orders, u = c0 + 2 sum_n c_n T_n cos(2 pi n x) exp(-2 pi i n^2 z),
+// x in periods. Brightness is |u|^2; the energy flux j = Im(conj(u) du/dx) / pi obeys dI/dz + dj/dx = 0.
+//   first outlet:  the look (Intensity, Phase hue, Amplitude)
+//   second outlet: the flow as an f_vecfield: Carpet (j A, I) / (I + |j A| + 1e-3), Image tanh(j / 2) along the grating's
+//                  normal; encoded v * gain * 0.5 + 0.5, B = 0.5, A = 1
+//   third outlet:  brightness clamp(I * gain), whatever the look
+// Conventions (settled in the mirror, tasks.md T002): a slit is centered on the frame's middle column; Carpet x = cycles *
+// (nx - 0.5), z = fract(center + clock + (ny - 0.5) * span), rows run down; Image x = cycles * ((nx - 0.5) W cos a +
+// (ny - 0.5) H sin a) / W, z = fract(center + clock). Duty is clamped to 0.05 .. 0.95. Soften tapers the orders by
+// exp(-(n / soften)^2) (Slit and Phase step only; Cosine ignores Duty and Soften and uses the one order it has).
+// Orders cap (spec FR-007): floor(min(orders, W / cycles / 2, sqrt(H / (2 span)) [Carpet only])), never below 1. The loop
+// bound is a computed variable (plan D-1; tasks T008 tests that it compiles, the fallback is a Param).
+// z and x are reduced by fract and each term's phase (n x, n^2 z) by fract before the 2 pi multiply (plan D-3): near-neutral
+// in range, kept for the float32 stress cases. center_clk is the patcher clock's wrapped phase (adds to the center dial).
+// src_mode is the dual-archetype flag from vs_inState; this module does not read it. width and height are the render size,
+// driven by the builder's render_dim.
+// bypass_gate = 1 (module bypass, never the native @bypass): first and third outlets black with alpha 1, second neutral.
+// Compile hazards avoided (skills/jit-gen-codebox): no unary minus before a product or parenthesis, no variables named e,
+// phi, pi, cell or active, accumulators declared before the loop, components read inline on norm, no outlet or inlet
+// names in comments, no Param named like an operator or a jit.gl.pix attribute.
+
+// one RGB channel of a full-saturation hue: clamp(|fract(h + off) * 6 - 3| - 1, 0, 1)
+hue_ch(hh, off) {
+    kk = fract(hh + off) * 6;
+    return clamp(abs(kk - 3) - 1, 0, 1);
+}
+
+Param grating(0);       // 0 slit, 1 phase step, 2 cosine
+Param view_mode(0);     // 0 carpet, 1 image
+Param look_mode(0);     // 0 intensity, 1 phase hue, 2 amplitude
+Param duty(0.5);
+Param soften(20);
+Param center_z(0.5);
+Param z_span(1);
+Param angle(0);
+Param gain(1);
+Param cycles(8);
+Param orders(64);
+Param center_clk(0);
+Param src_mode(0);
+Param bypass_gate(0);
+Param width(640.0);     // render size; `dim` reads 1 live, so Params (render_dim drives them)
+Param height(480.0);
+
+is_slit = grating < 0.5;
+is_phase = (grating >= 0.5) * (grating < 1.5);
+is_cos = grating >= 1.5;
+is_car = view_mode < 0.5;
+l_int = look_mode < 0.5;
+l_pha = (look_mode >= 0.5) * (look_mode < 1.5);
+l_amp = look_mode >= 1.5;
+
+aa0 = clamp(duty, 0.05, 0.95);
+cyc = max(cycles, 0.01);
+span_c = max(z_span, 0.001);
+zc = center_z + center_clk;
+ang = angle * 0.017453292519943295;
+ca = cos(ang);
+sa = sin(ang);
+
+// coordinates: x in periods, z in Talbot lengths
+x_car = cyc * (norm.x - 0.5);
+z_car = zc + (norm.y - 0.5) * span_c;
+x_img = cyc * ((norm.x - 0.5) * width * ca + (norm.y - 0.5) * height * sa) / width;
+xx = mix(x_img, x_car, is_car);
+zz = mix(zc, z_car, is_car);
+xw = xx - floor(xx);
+zw = zz - floor(zz);
+
+// the Orders cap
+cap_a = min(orders, width / cyc * 0.5);
+cap_v = sqrt(height / (2 * span_c));
+cap_f = mix(cap_a, min(cap_a, cap_v), is_car);
+ncap = max(1, floor(cap_f));
+nuse = mix(ncap, 1, is_cos);
+
+use_taper = (soften > 0) * (1 - is_cos);
+sf = max(soften, 0.001);
+c_zero = is_slit * aa0 + is_phase * (1 - 2 * aa0) + is_cos * 0.5;
+sgn = is_slit - 2 * is_phase;
+
+ur = c_zero;
+ui = 0;
+uxr = 0;
+uxi = 0;
+for (i = 1; i <= nuse; i += 1) {
+    tx = fract(i * xw);
+    tz = fract(i * i * zw);
+    cx = cos(twopi * tx);
+    sx = sin(twopi * tx);
+    cz = cos(twopi * tz);
+    sz = sin(twopi * tz);
+    sinq = sin(pi * i * aa0) / (pi * i);
+    cn = sgn * sinq + is_cos * 0.25;
+    tp = mix(1, exp(0 - (i / sf) * (i / sf)), use_taper);
+    ca2 = 2 * cn * tp;
+    ur += ca2 * cx * cz;
+    ui = ui - ca2 * cx * sz;
+    bb = 0 - ca2 * twopi * i;
+    uxr += bb * sx * cz;
+    uxi = uxi - bb * sx * sz;
+}
+
+inten = ur * ur + ui * ui;
+jf = (ur * uxi - ui * uxr) / pi;
+vis = clamp(inten * gain, 0, 1);
+amp = clamp(sqrt(inten) * gain, 0, 1);
+hue = fract(atan2(ui, ur + 0.0000001) / twopi);
+gray = l_int * vis + l_amp * amp;
+cr = hue_ch(hue, 0);
+cg = hue_ch(hue, 0.6666666666666666);
+cb = hue_ch(hue, 0.3333333333333333);
+
+// the flow: Carpet turns the (x, z) slope into a screen slope by A, Image is the transverse flux along the normal
+aspect_a = (width / cyc) / (height / span_c);
+vxc = jf * aspect_a;
+den = inten + abs(vxc) + 0.001;
+mt = tanh(jf / 2);
+fvx = mix(mt * ca, vxc / den, is_car);
+fvy = mix(mt * sa, inten / den, is_car);
+fr = clamp(fvx * gain * 0.5 + 0.5, 0, 1);
+fg = clamp(fvy * gain * 0.5 + 0.5, 0, 1);
+
+keep = 1 - bypass_gate;
+out1 = vec((gray + l_pha * vis * cr) * keep, (gray + l_pha * vis * cg) * keep, (gray + l_pha * vis * cb) * keep, 1);
+out2 = vec(0.5 + (fr - 0.5) * keep, 0.5 + (fg - 0.5) * keep, 0.5, 1);
+out3 = vec(vis * keep, vis * keep, vis * keep, 1);

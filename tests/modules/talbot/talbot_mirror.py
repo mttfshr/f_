@@ -194,7 +194,7 @@ def render(w, h, bug=None, **params):
         a = np.clip(np.sqrt(inten) * gain, 0, 1)
         look = np.stack([a, a, a, ones], -1)
     else:
-        hue = _fract(np.arctan2(ui, ur) / F32(TWOPI64))
+        hue = _fract(np.arctan2(ui, ur + F32(1e-7)) / F32(TWOPI64))   # the codebox biases atan2 against (0, 0)
         r, gg, b = _hsv_to_rgb(hue, F32(1), vis)
         look = np.stack([r, gg, b, ones], -1)
     if p["view"] == "carpet":
