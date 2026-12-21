@@ -5,11 +5,17 @@
 // density (512x512; R = density, G B A = carried color). Outlets: the look (color ramp, the picture's carried
 // colors when shape_mode is Image, or gray), the velocity as an f_vecfield, the density.
 //   - both upsamples are manual periodic 4-taps
+//   - finger 1: the velocity input is only u', so the radial source is added to outlet 1; an Image look is the
+//     carried colors, black where the thin fluid is
 //   - flow_gain clips by rescaling the whole vector, so the direction is kept
 Param gray_on(0);
 Param shape_mode(0);
 Param flow_gain(1);
 Param bypass_gate(0);
+Param finger(0);
+Param buoyancy(0.5);
+Param aspect(1);
+Param dt(0.01);
 
 N = 256;
 M = 512;
@@ -60,6 +66,18 @@ lr = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_r, cr));
 lg = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_g, cg));
 lb = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_b, cl));
 
+if (finger >= 0.5) {
+	ax = (norm.x - 0.5) * aspect;
+	ay = norm.y - 0.5;
+	a0 = 0.05 * min(aspect, 1);
+	k = 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0));
+	u = u + k * ax;
+	v = v + k * ay;
+	thick = switch(imaged >= 0.5 && gray_on < 0.5, 1 - d, 1);
+	lr = lr * thick;
+	lg = lg * thick;
+	lb = lb * thick;
+}
 gu = flow_gain * u;
 gv = flow_gain * v;
 kk = 1 / max(max(abs(gu), abs(gv)), 1);

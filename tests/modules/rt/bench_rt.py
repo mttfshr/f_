@@ -12,6 +12,8 @@ Stage jobs:
     enc   in1 = bang stand-in, in2 = velocity state, in3 = density; three outlets
     pass  in1 = state
 
+Finger mode (T031): the same stages with finger 1. Every job pins `finger`, because the bench keeps it between jobs.
+
 Needs Max with tests/bench/bench.maxpat open.
 Run:  tests/bench.sh -q tests/modules/rt/bench_rt.py
 """
@@ -37,11 +39,15 @@ FILES.update({k: f"codebox_dft_{k}.gen" for k in ("fx", "fy", "iy", "ix")})
 BANG = np.zeros((4, 4, 4), F32)                 # stand-in for the `r draw` bang inlet
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 PINNED = {
-    "seed": {"ripples": 9, "aspect": 1.0, "salt": 0, "shape_mode": 0},
-    "dye": {"load": 0, "dt": m.DT, "aspect": 1.0, "pour_on": 0, "shape_mode": 0, "src_ph": 0.0, "pour_thresh": 0.0},
-    "adv": {"load": 0, "dt": m.DT, "aspect": 1.0, "buoyancy": 0.5, "shape_mode": 0},
-    "spec": {"viscosity": 0.3, "aspect": 1.0, "drag": m.DRAG, "dt": m.DT},
-    "enc": {"gray_on": 0, "shape_mode": 0, "flow_gain": 1.0, "bypass_gate": 0},
+    "seed": {"ripples": 9, "aspect": 1.0, "salt": 0, "shape_mode": 0, "finger": 0},
+    "dye": {"load": 0, "dt": m.DT, "aspect": 1.0, "pour_on": 0, "shape_mode": 0, "src_ph": 0.0, "pour_thresh": 0.0,
+            "finger": 0, "buoyancy": 0.5},
+    "adv": {"load": 0, "dt": m.DT, "aspect": 1.0, "buoyancy": 0.5, "shape_mode": 0, "finger": 0, "viscosity": 0.3,
+            "ripples": 9, "salt": 0},
+    "spec": {"viscosity": 0.3, "aspect": 1.0, "drag": m.DRAG, "dt": m.DT, "finger": 0},
+    "ix": {"finger": 0},
+    "enc": {"gray_on": 0, "shape_mode": 0, "flow_gain": 1.0, "bypass_gate": 0, "finger": 0, "buoyancy": 0.5,
+            "aspect": 1.0, "dt": m.DT},
 }
 
 
@@ -62,12 +68,19 @@ def mirror_params(p):
     """The codebox Params a mirror Params stands for, per stage."""
     ph = float(F32(p.frame % m.PHASE_FRAMES) * F32(m.PHASE_RATE))
     shape = 2 if p.image else int(p.ring)
-    return {
+    f = int(p.finger)
+    out = {
         "seed": {"ripples": p.ripples, "aspect": p.aspect, "salt": p.salt, "shape_mode": shape},
         "dye": {"aspect": p.aspect, "pour_on": int(p.pour), "shape_mode": shape, "src_ph": ph, "pour_thresh": p.thresh},
         "adv": {"aspect": p.aspect, "buoyancy": p.buoyancy, "shape_mode": shape},
         "spec": {"viscosity": p.viscosity, "aspect": p.aspect},
+        "ix": {},
     }
+    for stage in out:
+        out[stage]["finger"] = f
+    out["dye"]["buoyancy"] = p.buoyancy
+    out["adv"].update(viscosity=p.viscosity, ripples=p.ripples, salt=p.salt)
+    return out
 
 
 def black(h=64, w=64):
@@ -88,7 +101,7 @@ def g_solve(vel, dye, p, load=False):
     x = gpu("adv", [dye, vel], dim=(S, S), load=int(load), **mirror_params(p)["adv"])
     x = gpu("fy", [gpu("fx", [x])])
     x = gpu("spec", [x], **mirror_params(p)["spec"])
-    return gpu("ix", [gpu("iy", [x])])
+    return gpu("ix", [gpu("iy", [x])], **mirror_params(p)["ix"])
 
 
 def mx(a, b):
@@ -299,6 +312,49 @@ def test_a_moving_field_stays_on_the_mirror():
         check(f"{label}: the field moved (not a vacuous test)", float(np.abs(md - dye).max() < 0.05), 0.0)
 
 
+# ----------------------------------------------------------------- Finger mode (T031)
+
+def test_finger_stages_match_mirror():
+    pic = color_picture()
+    for aspect in (1.0, 16 / 9):
+        for image in (False, True):
+            tag = f"finger aspect={aspect:.3f} image={image}"
+            p = Params(finger=True, image=image, aspect=aspect, salt=3, viscosity=0.7)
+            start = m.seed(p, pic)
+            check(f"{tag}: seed", mx(g_seed(p, pic), start), 5e-3)
+            sim = m.Sim(p, pic).step(200)
+            vel, dye, p = sim.vel, sim.dye, sim.p
+            want = m.dye_step(dye, vel, None, p)
+            check(f"{tag}: dye", mx(g_dye(dye, vel, black(D, D), p), want), 1e-3)
+            x = gpu("adv", [want, vel], dim=(S, S), **mirror_params(p)["adv"])
+            w = m.adv(vel, want, p)
+            check(f"{tag}: adv (w), relative", rel(x, w), 1e-3)
+            tex = m.fm.fft2_np(w)
+            check(f"{tag}: spec, relative", rel(gpu("spec", [tex], **mirror_params(p)["spec"]), m.spec(tex, p)), 1e-4)
+            got = gpu("enc", [BANG, vel, dye], dim=(D, D), all_outputs=True, **enc_params(p))
+            for i, label in enumerate(("look", "velocity", "density")):
+                check(f"{tag}: enc {label}", mx(got[i], m.enc(vel, dye, p, (D, D))[i]), 1e-4)
+    check("finger adv load 1: zero", float(np.abs(gpu("adv", [dye, vel], dim=(S, S), load=1, finger=1)).max()), 0.0)
+
+
+def enc_params(p):
+    return {"gray_on": int(p.gray), "shape_mode": 2 if p.image else int(p.ring), "flow_gain": p.flow,
+            "finger": int(p.finger), "buoyancy": p.buoyancy, "aspect": p.aspect}
+
+
+def test_finger_loop_matches_mirror():
+    for label, p in (("square", Params(finger=True, viscosity=0.5)), ("16:9 max", Params(
+            finger=True, viscosity=1.0, buoyancy=1.0, aspect=16 / 9))):
+        vel, dye, p = moving_state(p)
+        gv, gd, mv, md = chain(p, vel, dye, dye, 20, 0)
+        note(f"finger {label}: max u', density change over 20 frames",
+             (float(np.abs(mv[..., [0, 2]]).max()), float(np.abs(md - dye).max())))
+        check(f"finger {label}: u'", mx(gv[..., [0, 2]], mv[..., [0, 2]]), 2e-3)
+        check(f"finger {label}: w, relative", rel(gv[..., 1], mv[..., 1]), 2e-2)
+        check(f"finger {label}: density", mx(gd, md), 1e-2)
+        check(f"finger {label}: the field moved (not a vacuous test)", float(np.abs(md - dye).max() < 0.05), 0.0)
+
+
 # ----------------------------------------------------------------- cost
 
 def stage_cost(stage, inputs, dim):
@@ -306,6 +362,28 @@ def stage_cost(stage, inputs, dim):
     if r.get("gpu_bound"):
         return r["ms_per_pass"], True
     return r.get("ms_per_pass_upper_bound", float("nan")), False
+
+
+def finger_stage_cost(p, stage, inputs, dim):
+    r = bc.measure(code(stage), inputs, dim=dim, chain=8, params={**PINNED.get(stage, {}), **mirror_params(p)[stage]}
+                   if stage != "enc" else {**PINNED["enc"], **enc_params(p)})
+    if r.get("gpu_bound"):
+        return r["ms_per_pass"], True
+    return r.get("ms_per_pass_upper_bound", float("nan")), False
+
+
+@slow
+def test_finger_cost_at_1080p():
+    vel, dye, p = moving_state(Params(finger=True), 200)
+    spectral = m.fm.fft2_np(m.adv(vel, dye, p))
+    total = 0.0
+    for stage, inputs, dim in (("dye", [BANG, vel, dye, dye, black()], (D, D)), ("adv", [dye, vel], (S, S)),
+                               ("spec", [spectral], None), ("ix", [spectral], None),
+                               ("enc", [BANG, vel, dye], (1920, 1080))):
+        ms, bound = finger_stage_cost(p, stage, inputs, dim)
+        total += ms
+        print(f"    ...  finger {stage:5s} {ms:7.3f} ms/pass  ({'GPU bound' if bound else 'UPPER BOUND, not resolved'})")
+    note("finger: stages that differ, summed (ms); add fx, fy, iy and the two passes from the Weight run", round(total, 3))
 
 
 @slow

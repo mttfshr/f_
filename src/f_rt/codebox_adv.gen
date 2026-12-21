@@ -6,11 +6,36 @@
 //   - buoyancy is the dial 0..1 -> 0..0.0048 velocity per frame at density 1; gravity is down, or toward the
 //     center on a ring, fading out at the middle
 //   - the velocity is a manual periodic 4-tap (as in f_vf_fluid); the density is the 2x2 average
+//   - finger 1: out R is the vorticity w of Darcy flow (viscosity exp(R (1 - c)), static roughness k), taken half
+//     way from last frame's (velocity input G): w = -(grad(ln mu - ln k) x (U + u')). G B A = 0
+dens(x, y) {
+	h = 0.5 / 512.0;
+	tot = nearest(in1, vec(wrap(x - h, 0, 1), wrap(y - h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y - h, 0, 1))).x;
+	tot += nearest(in1, vec(wrap(x - h, 0, 1), wrap(y + h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y + h, 0, 1))).x;
+	return tot * 0.25;
+}
+rough(x, y, rp, asp, sl) {
+	sm = 0;
+	for (i = 0; i < 12; i += 1) {
+		turn = fract(i * 0.6180340 + 0.11);
+		wsize = floor(rp + 0.5) * (1.3 + 1.4 * fract(i * 0.7548777 + 0.29));
+		wx = floor(wsize * cos(twopi * turn) * asp + 0.5);
+		wy = floor(wsize * sin(twopi * turn) + 0.5);
+		ph = fract(i * 0.5698403 + sl * (0.4301597 + 0.0731 * i));
+		sm += sin(twopi * fract(wx * x + wy * y + ph));
+	}
+	return sm * 0.25 * sqrt(2.0 / 12.0);
+}
+
 Param load(0);
 Param dt(0.01);
 Param aspect(1);
 Param buoyancy(0.5);
 Param shape_mode(0);
+Param finger(0);
+Param viscosity(0.3);
+Param ripples(9);
+Param salt(0);
 
 N = 256;
 u = nearest(in2, norm).x;
@@ -46,4 +71,22 @@ gy = switch(ringed >= 0.5, 0 - ry / (r + 0.000001) * w, 1);
 force = 0.0048 * buoyancy * rho;
 nu = switch(load >= 0.5, 0, au + force * gx);
 nv = switch(load >= 0.5, 0, av + force * gy);
+if (finger >= 0.5) {
+	ratio = 2 + 2 * viscosity;
+	step_x = 1.0 / N;
+	xm = wrap(norm.x - step_x, 0, 1);
+	xp = wrap(norm.x + step_x, 0, 1);
+	ym = wrap(norm.y - step_x, 0, 1);
+	yp = wrap(norm.y + step_x, 0, 1);
+	lx = 0 - ratio * (dens(xp, norm.y) - dens(xm, norm.y)) - (rough(xp, norm.y, ripples, aspect, salt) - rough(xm, norm.y, ripples, aspect, salt));
+	ly = 0 - ratio * (dens(norm.x, yp) - dens(norm.x, ym)) - (rough(norm.x, yp, ripples, aspect, salt) - rough(norm.x, ym, ripples, aspect, salt));
+	lx = lx * N / (2 * aspect);
+	ly = ly * N / 2;
+	a0 = 0.05 * s;
+	k = 0.00133 * buoyancy / dt / (twopi * max(r * r, a0 * a0));
+	wnew = 0 - (lx * (v + k * ry) - ly * (u + k * rx));
+	wold = nearest(in2, norm).y;
+	nu = switch(load >= 0.5, 0, wold + 0.5 * (wnew - wold));
+	nv = 0;
+}
 out1 = vec(nu, 0, nv, 0);

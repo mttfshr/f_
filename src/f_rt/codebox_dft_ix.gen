@@ -10,6 +10,7 @@
 //   - a NaN/Inf guard must use abs(x) < 1e30 (NaN == NaN is TRUE on this GPU)
 //   - no unary minus in front of a product/parenthesis: write `0 - ...` (GenExpr mis-parses it)
 
+Param finger(0);
 N = 256;
 k = floor(norm.x * N);
 
@@ -36,4 +37,7 @@ ru = acc0 / N;
 rv = acc2 / N;
 ru = switch(abs(ru) < 1e30, ru, 0);
 rv = switch(abs(rv) < 1e30, rv, 0);
-out1 = vec(ru, 0, rv, 0);
+// f_rt, finger 1: keep the imaginary part of u (the vorticity w) in G
+wi = acc1 / N;
+wi = switch(abs(wi) < 1e30, wi, 0);
+out1 = vec(ru, switch(finger >= 0.5, wi, 0), rv, 0);

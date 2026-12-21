@@ -10,6 +10,8 @@
 //   - src_ph is the pour ripple drift in turns (the patcher counts frames x 0.0007)
 //   - R is the density; G B A are the carried color, moved by the same read and left alone by pour and drain
 //   - selection uses switch(), not mix(): a NaN must not survive a drop
+//   - finger 1: the velocity input is only u', so the radial source is added here; departure points stop at the
+//     edge (no re-entry); R diffuses (from the last frame's 4 neighbors) and is held at 1 in the middle; no pour
 Param load(0);
 Param dt(0.01);
 Param aspect(1);
@@ -17,6 +19,8 @@ Param pour_on(0);
 Param shape_mode(0);
 Param src_ph(0);
 Param pour_thresh(0);
+Param finger(0);
+Param buoyancy(0.5);
 
 N = 256;
 M = 512;
@@ -38,8 +42,18 @@ u = switch(abs(u) < 1e30, u, 0);
 v = switch(abs(v) < 1e30, v, 0);
 
 // density at the departure point
-px = (norm.x - u * dt / aspect) * M - 0.5;
-py = (norm.y - v * dt) * M - 0.5;
+qx = norm.x - u * dt / aspect;
+qy = norm.y - v * dt;
+if (finger >= 0.5) {
+	ax = (norm.x - 0.5) * aspect;
+	ay = norm.y - 0.5;
+	a0 = 0.05 * min(aspect, 1);
+	k = 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0));
+	qx = clamp(norm.x - (u + k * ax) * dt / aspect, 0.5 / M, 1 - 0.5 / M);
+	qy = clamp(norm.y - (v + k * ay) * dt, 0.5 / M, 1 - 0.5 / M);
+}
+px = qx * M - 0.5;
+py = qy * M - 0.5;
 ix0 = floor(px);
 iy0 = floor(py);
 sx = px - ix0;
@@ -56,6 +70,11 @@ col_a = mix(mix(nearest(in3, vec(ca, ra)).w, nearest(in3, vec(cb, ra)).w, sx), m
 col_g = switch(abs(col_g) < 1e30, col_g, 0);
 col_b = switch(abs(col_b) < 1e30, col_b, 0);
 col_a = switch(abs(col_a) < 1e30, col_a, 0);
+
+d_in = d;
+g_in = col_g;
+b_in = col_b;
+a_in = col_a;
 
 // pour: a rippled source whose ripples drift, and a drain at the other side
 s = min(aspect, 1);
@@ -95,5 +114,19 @@ col_g += (pr - col_g) * wc;
 col_b += (pg - col_b) * wc;
 col_a += (pb - col_a) * wc;
 d = d * (1 - 0.08 * drn * (1 - imaged));
+if (finger >= 0.5) {
+	lo = 0.5 / M;
+	hi = 1 - 0.5 / M;
+	c0 = nearest(in3, norm).x;
+	lap = nearest(in3, vec(clamp(norm.x - 1.0 / M, lo, hi), norm.y)).x + nearest(in3, vec(clamp(norm.x + 1.0 / M, lo, hi), norm.y)).x;
+	lap += nearest(in3, vec(norm.x, clamp(norm.y - 1.0 / M, lo, hi))).x + nearest(in3, vec(norm.x, clamp(norm.y + 1.0 / M, lo, hi))).x;
+	lap -= 4 * c0;
+	d = d_in + 0.02 * lap;
+	d = switch(abs(d) < 1e30, clamp(d, 0, 1), 0);
+	d = switch(r * s < 0.8 * 0.05 * s, 1, d);
+	col_g = switch(imaged >= 0.5, g_in, d);
+	col_b = switch(imaged >= 0.5, b_in, d);
+	col_a = switch(imaged >= 0.5, a_in, d);
+}
 out1 = vec(switch(load >= 0.5, nearest(in4, norm).x, d), switch(load >= 0.5, nearest(in4, norm).y, col_g),
            switch(load >= 0.5, nearest(in4, norm).z, col_b), switch(load >= 0.5, nearest(in4, norm).w, col_a));
