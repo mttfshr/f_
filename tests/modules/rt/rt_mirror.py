@@ -63,6 +63,8 @@ BEND = 0.12                 # picture: boundary shift per unit of luminance abov
 BEND_TAPS = 16
 
 POUR_RATE, DRAIN_RATE = 0.15, 0.08
+PICTURE_RATE = 0.005        # Image pour: share of the picture fed in per frame
+THRESH_SOFT = 0.02          # Image pour: brightness range over which Thresh opens
 PHASE_RATE = 0.0007         # source ripple phase (turns) per frame
 PHASE_FRAMES = 100000       # counter wrap: 70 turns, so the 1.7x and 2.3x terms wrap without a jump
 SLAB_SRC = dict(rise=(0.02, 0.04), edge=0.10, amp=0.012, waves=(5, 8, 13))
@@ -85,6 +87,7 @@ class Params:
     ring: bool = False          # Shape Ring
     image: bool = False         # Shape Image (falls like Down)
     gray: bool = False          # Look
+    thresh: float = 0.0         # Image pour: feed only what is at least this bright
     flow: float = 1.0           # outlet 1 gain
     aspect: float = 1.0         # render W / H
     salt: int = 0
@@ -239,8 +242,8 @@ def pour_fields(p, n=DYE):
 
 
 def dye_step(dye, vel, start, p, load=False, dt=DT, picture=None):
-    """Carry the density with last frame's velocity, pour and drain, or take the seed on a drop. In Image the source
-    band feeds the picture as it is now (brightness and color); the drain is the same."""
+    """Carry the density with last frame's velocity, pour and drain, or take the seed on a drop. In Image, Pour feeds
+    the whole picture as it is now (brightness and color) where it is at least `thresh` bright; no drain."""
     if load:
         return start.copy()
     n = dye.shape[0]
@@ -254,12 +257,13 @@ def dye_step(dye, vel, start, p, load=False, dt=DT, picture=None):
         if p.image:
             tex = (np.zeros(nx.shape + (4,), F32) if picture is None
                    else fm.sample(picture, nx, ny, wrap=False, oob="clamp"))
-            w = F32(POUR_RATE) * src
-            d = d + (np.clip(luma(tex), F32(0), F32(1)) - d) * w
+            lum = np.clip(luma(tex), F32(0), F32(1))
+            w = F32(PICTURE_RATE) * smooth(p.thresh - THRESH_SOFT, p.thresh, lum)
+            d = d + (lum - d) * w
             rgb = rgb + (tex[..., :3] - rgb) * w[..., None]
         else:
             d = d + (F32(1) - d) * F32(POUR_RATE) * src
-        d = d * (F32(1) - F32(DRAIN_RATE) * drn)
+            d = d * (F32(1) - F32(DRAIN_RATE) * drn)
     return dye_tex(d.astype(F32), rgb.astype(F32))
 
 

@@ -3,7 +3,8 @@
 //
 // Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the
 // density of the last frame, fourth = the starting density from the seed stage, fifth = the picture at render size
-// (Image only: the pour source feeds its brightness and color as they are now).
+// (Image only: Pour feeds the whole picture, brightness and color as they are now, where it is at least as bright
+// as pour_thresh; no source band and no drain).
 //   - both reads are manual periodic 4-taps with wrapped integer indices
 //   - velocity is in domain units: x displacement is divided by aspect
 //   - src_ph is the pour ripple drift in turns (the patcher counts frames x 0.0007)
@@ -15,6 +16,7 @@ Param aspect(1);
 Param pour_on(0);
 Param shape_mode(0);
 Param src_ph(0);
+Param pour_thresh(0);
 
 N = 256;
 M = 512;
@@ -85,12 +87,13 @@ pr = sample(in5, norm, boundmode="clamp").x;
 pg = sample(in5, norm, boundmode="clamp").y;
 pb = sample(in5, norm, boundmode="clamp").z;
 pl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
-wt = 0.15 * src;
+gate = smoothstep(pour_thresh - 0.02, pour_thresh, pl) * switch(pour_on >= 0.5, 1, 0);
+wt = switch(imaged >= 0.5, 0.005 * gate, 0.15 * src);
 d = d + (switch(imaged >= 0.5, pl, 1) - d) * wt;
 wc = switch(imaged >= 0.5, wt, 0);
 col_g += (pr - col_g) * wc;
 col_b += (pg - col_b) * wc;
 col_a += (pb - col_a) * wc;
-d = d * (1 - 0.08 * drn);
+d = d * (1 - 0.08 * drn * (1 - imaged));
 out1 = vec(switch(load >= 0.5, nearest(in4, norm).x, d), switch(load >= 0.5, nearest(in4, norm).y, col_g),
            switch(load >= 0.5, nearest(in4, norm).z, col_b), switch(load >= 0.5, nearest(in4, norm).w, col_a));

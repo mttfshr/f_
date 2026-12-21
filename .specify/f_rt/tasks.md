@@ -98,6 +98,9 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 - [ ] T019a [US6] Shape Image: the picture is the starting density, its colors carried; Pour feeds it in (Matt, chat 2026-12-20). Rerun both benches.
   - Record (2026-12-20, Claude, offline): mirror, codeboxes and panel done; `test_rt.py` 20/20, contracts 9/9, drift 16/16. The dye texture is now R = density, G B A = color; `ring_on` became `shape_mode` (0 Down, 1 Ring, 2 Image). Benches not rerun, so T014 and T019 results are stale; not seen in Max.
 
+- [x] T019b [US6] Image Pour feeds the whole frame, with a Thresh number box (Matt, chat 2026-12-20).
+  - Record (2026-12-20, Claude, offline): feed rate 0.005 per frame, picked from renders at 0.005, 0.01, 0.02 and 0.05 (0.02 and up nearly settles into the still picture). Benches not rerun.
+
 **Checkpoint**: module builds, contracts pass. Commit.
 
 ## Phase 3: Matt's looks (live; Matt only)

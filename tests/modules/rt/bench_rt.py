@@ -38,7 +38,7 @@ BANG = np.zeros((4, 4, 4), F32)                 # stand-in for the `r draw` bang
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 PINNED = {
     "seed": {"ripples": 9, "aspect": 1.0, "salt": 0, "shape_mode": 0},
-    "dye": {"load": 0, "dt": m.DT, "aspect": 1.0, "pour_on": 0, "shape_mode": 0, "src_ph": 0.0},
+    "dye": {"load": 0, "dt": m.DT, "aspect": 1.0, "pour_on": 0, "shape_mode": 0, "src_ph": 0.0, "pour_thresh": 0.0},
     "adv": {"load": 0, "dt": m.DT, "aspect": 1.0, "buoyancy": 0.5, "shape_mode": 0},
     "spec": {"viscosity": 0.3, "aspect": 1.0, "drag": m.DRAG, "dt": m.DT},
     "enc": {"gray_on": 0, "shape_mode": 0, "flow_gain": 1.0, "bypass_gate": 0},
@@ -64,7 +64,7 @@ def mirror_params(p):
     shape = 2 if p.image else int(p.ring)
     return {
         "seed": {"ripples": p.ripples, "aspect": p.aspect, "salt": p.salt, "shape_mode": shape},
-        "dye": {"aspect": p.aspect, "pour_on": int(p.pour), "shape_mode": shape, "src_ph": ph},
+        "dye": {"aspect": p.aspect, "pour_on": int(p.pour), "shape_mode": shape, "src_ph": ph, "pour_thresh": p.thresh},
         "adv": {"aspect": p.aspect, "buoyancy": p.buoyancy, "shape_mode": shape},
         "spec": {"viscosity": p.viscosity, "aspect": p.aspect},
     }
@@ -181,6 +181,9 @@ def test_image_shape_matches_mirror():
     q = p.with_(pour=True)
     check("dye image pour: feeds the picture's brightness and color",
           mx(g_dye(dye, vel, black(D, D), q, picture=pic), m.dye_step(dye, vel, None, q, picture=pic)), 1e-3)
+    q = p.with_(pour=True, thresh=0.5)
+    check("dye image pour, Thresh 0.5",
+          mx(g_dye(dye, vel, black(D, D), q, picture=pic), m.dye_step(dye, vel, None, q, picture=pic)), 5e-3)
     check("dye image load 1: takes all four channels", mx(g_dye(black(D, D), vel, dye, p, load=True), dye), 0.0)
     for (w, h), tol in (((512, 512), 1e-5), ((320, 180), 1e-4)):
         got = gpu("enc", [BANG, vel, dye], dim=(w, h), all_outputs=True, shape_mode=2)

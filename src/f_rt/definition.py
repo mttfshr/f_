@@ -3,7 +3,7 @@ f_rt -- definition.py   (spec .specify/f_rt/spec.md, plan and tasks beside it)
 
 Rayleigh-Taylor fingers: a heavy fluid over a light one, simulated with the module's own spectral flow solver (256x256)
 and density field (512x512). One clean release (Drop) or a feed that never stops (Pour), falling down the frame or
-inward from a ring, or starting from a picture (Image: brightness is density, the colors ride along). Pour in Image feeds the picture as it is now. A generator: a
+inward from a ring, or starting from a picture (Image: brightness is density, the colors ride along). Pour in Image feeds the picture as it is now, all of it above Thresh. A generator: a
 texture on the inlet is optional; in Down and Ring it bends the starting boundary.
 
   outlet 0  the look (color ramp or gray)
@@ -72,7 +72,7 @@ patcher = {
          "hint": "Drop: one clean release. Pour: heavy fluid is fed on one side and drained on the other, so it never stops"},
         {"name": "shape_mode", "type": "menu", "route_name": "shape", "options": ["Down", "Ring", "Image"], "default": 0,
          "label": "Shape", "pix_target": ["seed", "dye", "adv", "enc"],
-         "hint": "Down: a heavy slab falling down the frame. Ring: a heavy ring with fingers growing inward. Image: the picture on the inlet is the fluid, bright parts heavy, colors carried (Pour keeps feeding it in). Takes full effect at the next drop"},
+         "hint": "Down: a heavy slab falling down the frame. Ring: a heavy ring with fingers growing inward. Image: the picture on the inlet is the fluid, bright parts heavy, colors carried (Pour keeps feeding it in, see Thresh). Takes full effect at the next drop"},
         {"name": "gray_on", "type": "menu", "route_name": "look", "options": ["Color", "Gray"], "default": 0,
          "label": "Look", "pix_target": "enc",
          "hint": "What the first outlet shows: the density through a color ramp, or gray"},
@@ -88,6 +88,9 @@ patcher = {
         {"name": "flow_gain", "type": "float", "widget": "numbox", "route_name": "flow", "min": 0.0, "max": 8.0,
          "default": 1.0, "label": "Flow", "pix_target": "enc",
          "hint": "Strength of the velocity outlet. The simulation is not changed"},
+        {"name": "pour_thresh", "type": "float", "widget": "numbox", "route_name": "threshold", "min": 0.0, "max": 1.0,
+         "default": 0.0, "label": "Thresh", "pix_target": "dye",
+         "hint": "Pour in Image: only parts of the picture at least this bright are fed in. 0 feeds the whole picture"},
         {"name": "drop", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
@@ -186,7 +189,7 @@ patcher["raw_boxes"] = [
     _obj(33, "expr $f1 / $f2", 2, 1, [660.0, 480.0, 90.0, 22.0], ["float"]),
     _obj(34, "prepend param aspect", 1, 1, [660.0, 510.0, 130.0, 22.0]),
 ]
-_ROUTE_DROP = 7                      # route outlet: after the seven panel params
+_ROUTE_DROP = 8                      # route outlet: after the eight panel params
 patcher["raw_lines"] = [
     _line("obj-4", _ROUTE_DROP, 3, 0),                      # `drop` message
     _line(1, 0, 3, 0),                                      # button
@@ -220,5 +223,6 @@ patcher["overrides"] = {
     "viscosity.label": _at(45, 62, 48, 18), "viscosity.ctl": _at(55, 80, 27, 43),
     "ripples.label": _at(91, 62, 46, 18), "ripples.ctl": _at(100, 80, 27, 43),
     "flow_gain.label": _at(3, 128, 50, 18), "flow_gain.ctl": _at(11, 146, 34, 15),
+    "pour_thresh.label": _at(47, 128, 50, 18), "pour_thresh.ctl": _at(55, 146, 34, 15),
 }
 # END overrides

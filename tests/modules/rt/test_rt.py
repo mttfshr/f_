@@ -300,15 +300,30 @@ def test_image_colors_ride_with_the_flow():
 
 def test_image_pour_feeds_the_picture():
     s = sim(Params(image=True, pour=True), color_picture()).step(m.LOAD_HOLD + 50)
+    last = s.d.copy()
+    s.step(100)
+    note("density change over 100 frames while feeding", round(float(np.abs(s.d - last).mean()), 4))
+    check("still moving while the picture is fed in", bad(np.abs(s.d - last).mean() > 0.005), 0)
     new = m.gray_tex(np.zeros((90, 160), F32))
     new[..., :3] = (0.2, 0.9, 0.8)                      # the video has moved on
     s.picture = new
-    s.step(300)
-    band = s.dye[int(0.05 * DYE)]
-    check("the source band now shows the new picture's color", np.abs(band[:, 1:].mean(0) - (0.2, 0.9, 0.8)).max(), 0.1)
-    last = s.d.copy()
-    s.step(100)
-    check("still moving", bad(np.abs(s.d - last).mean() > 0.005), 0)
+    s.step(800)
+    check("the whole frame has taken the new picture's color",
+          np.abs(s.dye[..., 1:] - np.array((0.2, 0.9, 0.8), F32)).mean(), 0.05)
+
+
+def test_image_pour_threshold():
+    p = Params(image=True, pour=True)
+    s = sim(p, color_picture()).step(m.LOAD_HOLD + 30)
+    above = m.dye_step(s.dye, s.vel, None, s.p.with_(thresh=1.0), picture=s.picture)
+    off = m.dye_step(s.dye, s.vel, None, s.p.with_(pour=False), picture=s.picture)
+    check("Thresh above the picture's brightness feeds nothing", np.abs(above - off).max(), 0.0)
+    pic = m.gray_tex(np.zeros((90, 160), F32))
+    pic[:, :80, :3], pic[:, 80:, :3] = 0.9, 0.3
+    empty = m.dye_tex(np.zeros((DYE, DYE), F32), np.zeros((DYE, DYE, 3), F32))
+    fed = m.dye_step(empty, zero_state(SOL), None, p.with_(thresh=0.5), picture=pic)
+    check("only the parts above Thresh are fed", bad(fed[:, : DYE // 2 - 4, 0].min() > 0.004
+                                                     and fed[:, DYE // 2 + 4 : -4, 0].max() == 0.0), 0)
 
 
 # ------------------------------------------------------------------ T007: outlets

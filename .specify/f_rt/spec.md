@@ -74,10 +74,12 @@ Outlet 0 is colored or gray; outlet 1 is the flow for other modules; outlet 2 is
 
 ### 6. Your picture as the fluid (P2)
 Shape = Image: the picture's brightness is the density and its colors are carried with the flow (Matt, 2026-12-20).
-It falls like Down. In Pour the source band feeds the picture as it is now; the drain is unchanged.
+It falls like Down. In Pour the whole picture is fed in as it is now, a little each frame, where it is at least as bright as the
+Thresh number box; there is no source band or drain (Matt, 2026-12-20: the band alone read as only the top pouring).
 **Verify**: test: mirror; manual: Matt patches a picture
 - **Given** a connected picture and `drop`, **then** the picture appears and breaks into fingers, in its colors.
-- **Given** Pour, **then** the picture keeps being fed in at the top.
+- **Given** Pour, **then** the picture keeps being fed in over the whole frame.
+- **Given** Thresh above 0, **then** darker parts are not fed and are left to the flow.
 - **Given** nothing connected, **then** the frame is empty.
 
 ## Requirements
