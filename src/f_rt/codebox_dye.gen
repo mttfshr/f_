@@ -12,6 +12,8 @@
 //   - selection uses switch(), not mix(): a NaN must not survive a drop
 //   - finger 1: the velocity input is only u', so the radial source is added here; departure points stop at the
 //     edge (no re-entry); R diffuses (from the last frame's 4 neighbors) and is held at 1 in the middle; no pour
+//   - finger 1 with Image: the input velocity is the whole flow (no source added), and R is held at least at the
+//     source strength of the picture as it is now
 Param load(0);
 Param dt(0.01);
 Param aspect(1);
@@ -21,6 +23,8 @@ Param src_ph(0);
 Param pour_thresh(0);
 Param finger(0);
 Param buoyancy(0.5);
+Param cut(0.35);
+Param from_light(0);
 
 N = 256;
 M = 512;
@@ -48,7 +52,7 @@ if (finger >= 0.5) {
 	ax = (norm.x - 0.5) * aspect;
 	ay = norm.y - 0.5;
 	a0 = 0.05 * min(aspect, 1);
-	k = 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0));
+	k = switch(shape_mode > 1.5, 0, 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0)));
 	qx = clamp(norm.x - (u + k * ax) * dt / aspect, 0.5 / M, 1 - 0.5 / M);
 	qy = clamp(norm.y - (v + k * ay) * dt, 0.5 / M, 1 - 0.5 / M);
 }
@@ -123,7 +127,8 @@ if (finger >= 0.5) {
 	lap -= 4 * c0;
 	d = d_in + 0.02 * lap;
 	d = switch(abs(d) < 1e30, clamp(d, 0, 1), 0);
-	d = switch(r * s < 0.8 * 0.05 * s, 1, d);
+	pt = switch(from_light >= 0.5, 1 - pl, pl);
+	d = switch(imaged >= 0.5, max(d, clamp((cut - pt) / 0.05, 0, 1)), switch(r * s < 0.8 * 0.05 * s, 1, d));
 	col_g = switch(imaged >= 0.5, g_in, d);
 	col_b = switch(imaged >= 0.5, b_in, d);
 	col_a = switch(imaged >= 0.5, a_in, d);

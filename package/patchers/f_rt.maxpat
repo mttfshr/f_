@@ -109,8 +109,10 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 10,
+					"numoutlets": 12,
 					"outlettype": [
+						"",
+						"",
 						"",
 						"",
 						"",
@@ -125,15 +127,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						727.0,
+						871.0,
 						22.0
 					],
-					"text": "route physics mode shape look buoyancy viscosity ripples flow threshold drop"
+					"text": "route physics mode shape look buoyancy viscosity ripples flow threshold cut drop invert"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -219,7 +221,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -305,7 +307,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -368,7 +370,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_seed.gen -- f_rt stage 0: the starting density. 512x512 float32.\n// Mirror: tests/modules/rt/rt_mirror.seed().\n//\n// Inlets: first = the draw bang (unused), second = the optional picture at render size (all black when\n// unconnected, which bends nothing). Output: R = density in [0, 1], G B A = the carried color.\n//   - shape_mode 0 Down, 1 Ring, 2 Image (the picture's brightness is the density, its colors ride along)\n//   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.\n//   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height\n//   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)\n//   - salt changes the four ripple phases; it advances on every drop\n//   - finger 1: a small disk of thin fluid with a lumpy edge; Image only gives the colors (the thick fluid)\n//   - scalars only: components are read inline on sample()\nrip(coord, m0, m1, m2, m3, p0, p1, p2, p3) {\n\tsm = 0.5 * sin(twopi * (m0 * coord + p0));\n\tsm += 0.7 * sin(twopi * (m1 * coord + p1));\n\tsm += sin(twopi * (m2 * coord + p2));\n\tsm += 0.6 * sin(twopi * (m3 * coord + p3));\n\treturn sm;\n}\n\nParam ripples(9);\nParam aspect(1);\nParam salt(0);\nParam shape_mode(0);\nParam finger(0);\n\nrn = floor(ripples + 0.5);        // whole waves, or the ring would not close\ns = min(aspect, 1);\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\nimaged = switch(shape_mode > 1.5, 1, 0);\np0 = fract(0.13 + salt * 0.6180340);\np1 = fract(0.61 + salt * 0.7548777);\np2 = fract(0.37 + salt * 0.5698403);\np3 = fract(0.82 + salt * 0.4301597);\n\n// picture: mean luminance along the undisturbed edge\nmsum = 0;\nfor (k = 0; k < 16; k += 1) {\n\ta = (k + 0.5) / 16;\n\tqx = switch(ringed >= 0.5, 0.5 + 0.27 * s / aspect * cos(twopi * a), a);\n\tqy = switch(ringed >= 0.5, 0.5 + 0.27 * s * sin(twopi * a), 0.4);\n\tmsum += 0.299 * sample(in2, vec(qx, qy), boundmode=\"clamp\").x;\n\tmsum += 0.587 * sample(in2, vec(qx, qy), boundmode=\"clamp\").y;\n\tmsum += 0.114 * sample(in2, vec(qx, qy), boundmode=\"clamp\").z;\n}\nlum = 0.299 * sample(in2, norm, boundmode=\"clamp\").x + 0.587 * sample(in2, norm, boundmode=\"clamp\").y + 0.114 * sample(in2, norm, boundmode=\"clamp\").z;\nbend = 0.12 * (lum - msum / 16);\n\n// slab: waves per frame height, times aspect, rounded\nm0 = max(1, floor((rn - 4) * aspect + 0.5));\nm1 = max(1, floor((rn - 1) * aspect + 0.5));\nm2 = max(1, floor((rn + 2) * aspect + 0.5));\nm3 = max(1, floor((rn + 4) * aspect + 0.5));\nedge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + bend;\nslab = smoothstep(-0.006, 0.006, edge - norm.y) * smoothstep(0.03, 0.09, norm.y);\n\n// ring: waves around\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry);\nth = atan2(ry, rx + 0.0000001) / twopi;\nwr = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3);\ninner = (0.27 + 0.003 * wr - bend) * s;\nring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);\n\nd = switch(ringed >= 0.5, ring, slab);\n\n// image: the ripples wobble where the picture is read\nyy = norm.y - 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3);\npr = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").x;\npg = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").y;\npb = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").z;\ndi = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\nod = switch(imaged >= 0.5, di, d);\ncr = switch(imaged >= 0.5, pr, d);\ncg = switch(imaged >= 0.5, pg, d);\ncb = switch(imaged >= 0.5, pb, d);\n\nif (finger >= 0.5) {\n\tlump = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3) / 2.8;\n\tod = smoothstep(-0.006, 0.006, 0.05 * s * (1 + 0.03 * lump) - r);\n\tcr = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").x, od);\n\tcg = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").y, od);\n\tcb = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").z, od);\n}\nout1 = vec(od, cr, cg, cb);\n",
+									"code": "// codebox_seed.gen -- f_rt stage 0: the starting density. 512x512 float32.\n// Mirror: tests/modules/rt/rt_mirror.seed().\n//\n// Inlets: first = the draw bang (unused), second = the optional picture at render size (all black when\n// unconnected, which bends nothing). Output: R = density in [0, 1], G B A = the carried color.\n//   - shape_mode 0 Down, 1 Ring, 2 Image (the picture's brightness is the density, its colors ride along)\n//   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.\n//   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height\n//   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)\n//   - salt changes the four ripple phases; it advances on every drop\n//   - finger 1: a small disk of thin fluid with a lumpy edge. Image instead: the picture's parts darker than cut\n//     (from_light 1: lighter than 1 - cut) are the thin fluid, and the picture gives the colors\n//   - scalars only: components are read inline on sample()\nbright_at(x, y, flip) {\n\tpr = sample(in2, vec(x, y), boundmode=\"clamp\").x;\n\tpg = sample(in2, vec(x, y), boundmode=\"clamp\").y;\n\tpb = sample(in2, vec(x, y), boundmode=\"clamp\").z;\n\tpl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\treturn switch(flip >= 0.5, 1 - pl, pl);\n}\nrip(coord, m0, m1, m2, m3, p0, p1, p2, p3) {\n\tsm = 0.5 * sin(twopi * (m0 * coord + p0));\n\tsm += 0.7 * sin(twopi * (m1 * coord + p1));\n\tsm += sin(twopi * (m2 * coord + p2));\n\tsm += 0.6 * sin(twopi * (m3 * coord + p3));\n\treturn sm;\n}\n\nParam ripples(9);\nParam aspect(1);\nParam salt(0);\nParam shape_mode(0);\nParam finger(0);\nParam cut(0.35);\nParam from_light(0);\n\nrn = floor(ripples + 0.5);        // whole waves, or the ring would not close\ns = min(aspect, 1);\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\nimaged = switch(shape_mode > 1.5, 1, 0);\np0 = fract(0.13 + salt * 0.6180340);\np1 = fract(0.61 + salt * 0.7548777);\np2 = fract(0.37 + salt * 0.5698403);\np3 = fract(0.82 + salt * 0.4301597);\n\n// picture: mean luminance along the undisturbed edge\nmsum = 0;\nfor (k = 0; k < 16; k += 1) {\n\ta = (k + 0.5) / 16;\n\tqx = switch(ringed >= 0.5, 0.5 + 0.27 * s / aspect * cos(twopi * a), a);\n\tqy = switch(ringed >= 0.5, 0.5 + 0.27 * s * sin(twopi * a), 0.4);\n\tmsum += 0.299 * sample(in2, vec(qx, qy), boundmode=\"clamp\").x;\n\tmsum += 0.587 * sample(in2, vec(qx, qy), boundmode=\"clamp\").y;\n\tmsum += 0.114 * sample(in2, vec(qx, qy), boundmode=\"clamp\").z;\n}\nlum = 0.299 * sample(in2, norm, boundmode=\"clamp\").x + 0.587 * sample(in2, norm, boundmode=\"clamp\").y + 0.114 * sample(in2, norm, boundmode=\"clamp\").z;\nbend = 0.12 * (lum - msum / 16);\n\n// slab: waves per frame height, times aspect, rounded\nm0 = max(1, floor((rn - 4) * aspect + 0.5));\nm1 = max(1, floor((rn - 1) * aspect + 0.5));\nm2 = max(1, floor((rn + 2) * aspect + 0.5));\nm3 = max(1, floor((rn + 4) * aspect + 0.5));\nedge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + bend;\nslab = smoothstep(-0.006, 0.006, edge - norm.y) * smoothstep(0.03, 0.09, norm.y);\n\n// ring: waves around\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry);\nth = atan2(ry, rx + 0.0000001) / twopi;\nwr = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3);\ninner = (0.27 + 0.003 * wr - bend) * s;\nring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);\n\nd = switch(ringed >= 0.5, ring, slab);\n\n// image: the ripples wobble where the picture is read\nyy = norm.y - 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3);\npr = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").x;\npg = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").y;\npb = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").z;\ndi = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\nod = switch(imaged >= 0.5, di, d);\ncr = switch(imaged >= 0.5, pr, d);\ncg = switch(imaged >= 0.5, pg, d);\ncb = switch(imaged >= 0.5, pb, d);\n\nif (finger >= 0.5) {\n\tlump = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3) / 2.8;\n\tod = smoothstep(-0.006, 0.006, 0.05 * s * (1 + 0.03 * lump) - r);\n\tod = switch(imaged >= 0.5, clamp((cut - bright_at(norm.x, norm.y, from_light)) / 0.05, 0, 1), od);\n\tcr = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").x, od);\n\tcg = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").y, od);\n\tcb = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").z, od);\n}\nout1 = vec(od, cr, cg, cb);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -454,7 +456,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 5,
 					"numoutlets": 2,
@@ -571,7 +573,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_dye.gen -- f_rt stage 1: carry the density with last frame's velocity, pour and drain, or take the\n// starting density on a drop. 512x512 float32. Mirror: tests/modules/rt/rt_mirror.dye_step().\n//\n// Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the\n// density of the last frame, fourth = the starting density from the seed stage, fifth = the picture at render size\n// (Image only: Pour feeds the whole picture, brightness and color as they are now, where it is at least as bright\n// as pour_thresh; no source band and no drain).\n//   - both reads are manual periodic 4-taps with wrapped integer indices\n//   - velocity is in domain units: x displacement is divided by aspect\n//   - src_ph is the pour ripple drift in turns (the patcher counts frames x 0.0007)\n//   - R is the density; G B A are the carried color, moved by the same read and left alone by pour and drain\n//   - selection uses switch(), not mix(): a NaN must not survive a drop\n//   - finger 1: the velocity input is only u', so the radial source is added here; departure points stop at the\n//     edge (no re-entry); R diffuses (from the last frame's 4 neighbors) and is held at 1 in the middle; no pour\nParam load(0);\nParam dt(0.01);\nParam aspect(1);\nParam pour_on(0);\nParam shape_mode(0);\nParam src_ph(0);\nParam pour_thresh(0);\nParam finger(0);\nParam buoyancy(0.5);\n\nN = 256;\nM = 512;\n\n// velocity at this texel\nfx = norm.x * N - 0.5;\nfy = norm.y * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, N) + 0.5) / N;\nxb = (wrap(x0 + 1, 0, N) + 0.5) / N;\nya = (wrap(y0, 0, N) + 0.5) / N;\nyb = (wrap(y0 + 1, 0, N) + 0.5) / N;\nu = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);\nv = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);\nu = switch(abs(u) < 1e30, u, 0);\nv = switch(abs(v) < 1e30, v, 0);\n\n// density at the departure point\nqx = norm.x - u * dt / aspect;\nqy = norm.y - v * dt;\nif (finger >= 0.5) {\n\tax = (norm.x - 0.5) * aspect;\n\tay = norm.y - 0.5;\n\ta0 = 0.05 * min(aspect, 1);\n\tk = 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0));\n\tqx = clamp(norm.x - (u + k * ax) * dt / aspect, 0.5 / M, 1 - 0.5 / M);\n\tqy = clamp(norm.y - (v + k * ay) * dt, 0.5 / M, 1 - 0.5 / M);\n}\npx = qx * M - 0.5;\npy = qy * M - 0.5;\nix0 = floor(px);\niy0 = floor(py);\nsx = px - ix0;\nsy = py - iy0;\nca = (wrap(ix0, 0, M) + 0.5) / M;\ncb = (wrap(ix0 + 1, 0, M) + 0.5) / M;\nra = (wrap(iy0, 0, M) + 0.5) / M;\nrb = (wrap(iy0 + 1, 0, M) + 0.5) / M;\nd = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);\nd = switch(abs(d) < 1e30, d, 0);\ncol_g = mix(mix(nearest(in3, vec(ca, ra)).y, nearest(in3, vec(cb, ra)).y, sx), mix(nearest(in3, vec(ca, rb)).y, nearest(in3, vec(cb, rb)).y, sx), sy);\ncol_b = mix(mix(nearest(in3, vec(ca, ra)).z, nearest(in3, vec(cb, ra)).z, sx), mix(nearest(in3, vec(ca, rb)).z, nearest(in3, vec(cb, rb)).z, sx), sy);\ncol_a = mix(mix(nearest(in3, vec(ca, ra)).w, nearest(in3, vec(cb, ra)).w, sx), mix(nearest(in3, vec(ca, rb)).w, nearest(in3, vec(cb, rb)).w, sx), sy);\ncol_g = switch(abs(col_g) < 1e30, col_g, 0);\ncol_b = switch(abs(col_b) < 1e30, col_b, 0);\ncol_a = switch(abs(col_a) < 1e30, col_a, 0);\n\nd_in = d;\ng_in = col_g;\nb_in = col_b;\na_in = col_a;\n\n// pour: a rippled source whose ripples drift, and a drain at the other side\ns = min(aspect, 1);\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry) / s;\nth = atan2(ry, rx + 0.0000001) / twopi;\n\nm0 = max(1, floor(5 * aspect + 0.5));\nm1 = max(1, floor(8 * aspect + 0.5));\nm2 = max(1, floor(13 * aspect + 0.5));\nwob = 0.5 * sin(twopi * (m0 * norm.x + src_ph));\nwob += 0.7 * sin(twopi * (m1 * norm.x - 1.7 * src_ph));\nwob += sin(twopi * (m2 * norm.x + 2.3 * src_ph));\nsrc_d = smoothstep(0.02, 0.04, norm.y) * smoothstep(-0.006, 0.006, 0.1 + 0.012 * wob - norm.y);\ndrn_d = smoothstep(0.86, 0.94, norm.y);\n\nwr = 0.5 * sin(twopi * (7 * th + src_ph));\nwr += 0.7 * sin(twopi * (11 * th - 1.7 * src_ph));\nwr += sin(twopi * (17 * th + 2.3 * src_ph));\nsrc_r = smoothstep(-0.006, 0.006, r - (0.34 + 0.008 * wr)) * smoothstep(-0.006, 0.006, 0.39 - r);\ndrn_r = 1 - smoothstep(0.08, 0.16, r);\n\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\nsrc = switch(ringed >= 0.5, src_r, src_d) * switch(pour_on >= 0.5, 1, 0);\ndrn = switch(ringed >= 0.5, drn_r, drn_d) * switch(pour_on >= 0.5, 1, 0);\nimaged = switch(shape_mode > 1.5, 1, 0);\npr = sample(in5, norm, boundmode=\"clamp\").x;\npg = sample(in5, norm, boundmode=\"clamp\").y;\npb = sample(in5, norm, boundmode=\"clamp\").z;\npl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\ngate = smoothstep(pour_thresh - 0.02, pour_thresh, pl) * switch(pour_on >= 0.5, 1, 0);\nwt = switch(imaged >= 0.5, 0.005 * gate, 0.15 * src);\nd = d + (switch(imaged >= 0.5, pl, 1) - d) * wt;\nwc = switch(imaged >= 0.5, wt, 0);\ncol_g += (pr - col_g) * wc;\ncol_b += (pg - col_b) * wc;\ncol_a += (pb - col_a) * wc;\nd = d * (1 - 0.08 * drn * (1 - imaged));\nif (finger >= 0.5) {\n\tlo = 0.5 / M;\n\thi = 1 - 0.5 / M;\n\tc0 = nearest(in3, norm).x;\n\tlap = nearest(in3, vec(clamp(norm.x - 1.0 / M, lo, hi), norm.y)).x + nearest(in3, vec(clamp(norm.x + 1.0 / M, lo, hi), norm.y)).x;\n\tlap += nearest(in3, vec(norm.x, clamp(norm.y - 1.0 / M, lo, hi))).x + nearest(in3, vec(norm.x, clamp(norm.y + 1.0 / M, lo, hi))).x;\n\tlap -= 4 * c0;\n\td = d_in + 0.02 * lap;\n\td = switch(abs(d) < 1e30, clamp(d, 0, 1), 0);\n\td = switch(r * s < 0.8 * 0.05 * s, 1, d);\n\tcol_g = switch(imaged >= 0.5, g_in, d);\n\tcol_b = switch(imaged >= 0.5, b_in, d);\n\tcol_a = switch(imaged >= 0.5, a_in, d);\n}\nout1 = vec(switch(load >= 0.5, nearest(in4, norm).x, d), switch(load >= 0.5, nearest(in4, norm).y, col_g),\n           switch(load >= 0.5, nearest(in4, norm).z, col_b), switch(load >= 0.5, nearest(in4, norm).w, col_a));\n",
+									"code": "// codebox_dye.gen -- f_rt stage 1: carry the density with last frame's velocity, pour and drain, or take the\n// starting density on a drop. 512x512 float32. Mirror: tests/modules/rt/rt_mirror.dye_step().\n//\n// Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the\n// density of the last frame, fourth = the starting density from the seed stage, fifth = the picture at render size\n// (Image only: Pour feeds the whole picture, brightness and color as they are now, where it is at least as bright\n// as pour_thresh; no source band and no drain).\n//   - both reads are manual periodic 4-taps with wrapped integer indices\n//   - velocity is in domain units: x displacement is divided by aspect\n//   - src_ph is the pour ripple drift in turns (the patcher counts frames x 0.0007)\n//   - R is the density; G B A are the carried color, moved by the same read and left alone by pour and drain\n//   - selection uses switch(), not mix(): a NaN must not survive a drop\n//   - finger 1: the velocity input is only u', so the radial source is added here; departure points stop at the\n//     edge (no re-entry); R diffuses (from the last frame's 4 neighbors) and is held at 1 in the middle; no pour\n//   - finger 1 with Image: the input velocity is the whole flow (no source added), and R is held at least at the\n//     source strength of the picture as it is now\nParam load(0);\nParam dt(0.01);\nParam aspect(1);\nParam pour_on(0);\nParam shape_mode(0);\nParam src_ph(0);\nParam pour_thresh(0);\nParam finger(0);\nParam buoyancy(0.5);\nParam cut(0.35);\nParam from_light(0);\n\nN = 256;\nM = 512;\n\n// velocity at this texel\nfx = norm.x * N - 0.5;\nfy = norm.y * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, N) + 0.5) / N;\nxb = (wrap(x0 + 1, 0, N) + 0.5) / N;\nya = (wrap(y0, 0, N) + 0.5) / N;\nyb = (wrap(y0 + 1, 0, N) + 0.5) / N;\nu = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);\nv = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);\nu = switch(abs(u) < 1e30, u, 0);\nv = switch(abs(v) < 1e30, v, 0);\n\n// density at the departure point\nqx = norm.x - u * dt / aspect;\nqy = norm.y - v * dt;\nif (finger >= 0.5) {\n\tax = (norm.x - 0.5) * aspect;\n\tay = norm.y - 0.5;\n\ta0 = 0.05 * min(aspect, 1);\n\tk = switch(shape_mode > 1.5, 0, 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0)));\n\tqx = clamp(norm.x - (u + k * ax) * dt / aspect, 0.5 / M, 1 - 0.5 / M);\n\tqy = clamp(norm.y - (v + k * ay) * dt, 0.5 / M, 1 - 0.5 / M);\n}\npx = qx * M - 0.5;\npy = qy * M - 0.5;\nix0 = floor(px);\niy0 = floor(py);\nsx = px - ix0;\nsy = py - iy0;\nca = (wrap(ix0, 0, M) + 0.5) / M;\ncb = (wrap(ix0 + 1, 0, M) + 0.5) / M;\nra = (wrap(iy0, 0, M) + 0.5) / M;\nrb = (wrap(iy0 + 1, 0, M) + 0.5) / M;\nd = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);\nd = switch(abs(d) < 1e30, d, 0);\ncol_g = mix(mix(nearest(in3, vec(ca, ra)).y, nearest(in3, vec(cb, ra)).y, sx), mix(nearest(in3, vec(ca, rb)).y, nearest(in3, vec(cb, rb)).y, sx), sy);\ncol_b = mix(mix(nearest(in3, vec(ca, ra)).z, nearest(in3, vec(cb, ra)).z, sx), mix(nearest(in3, vec(ca, rb)).z, nearest(in3, vec(cb, rb)).z, sx), sy);\ncol_a = mix(mix(nearest(in3, vec(ca, ra)).w, nearest(in3, vec(cb, ra)).w, sx), mix(nearest(in3, vec(ca, rb)).w, nearest(in3, vec(cb, rb)).w, sx), sy);\ncol_g = switch(abs(col_g) < 1e30, col_g, 0);\ncol_b = switch(abs(col_b) < 1e30, col_b, 0);\ncol_a = switch(abs(col_a) < 1e30, col_a, 0);\n\nd_in = d;\ng_in = col_g;\nb_in = col_b;\na_in = col_a;\n\n// pour: a rippled source whose ripples drift, and a drain at the other side\ns = min(aspect, 1);\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry) / s;\nth = atan2(ry, rx + 0.0000001) / twopi;\n\nm0 = max(1, floor(5 * aspect + 0.5));\nm1 = max(1, floor(8 * aspect + 0.5));\nm2 = max(1, floor(13 * aspect + 0.5));\nwob = 0.5 * sin(twopi * (m0 * norm.x + src_ph));\nwob += 0.7 * sin(twopi * (m1 * norm.x - 1.7 * src_ph));\nwob += sin(twopi * (m2 * norm.x + 2.3 * src_ph));\nsrc_d = smoothstep(0.02, 0.04, norm.y) * smoothstep(-0.006, 0.006, 0.1 + 0.012 * wob - norm.y);\ndrn_d = smoothstep(0.86, 0.94, norm.y);\n\nwr = 0.5 * sin(twopi * (7 * th + src_ph));\nwr += 0.7 * sin(twopi * (11 * th - 1.7 * src_ph));\nwr += sin(twopi * (17 * th + 2.3 * src_ph));\nsrc_r = smoothstep(-0.006, 0.006, r - (0.34 + 0.008 * wr)) * smoothstep(-0.006, 0.006, 0.39 - r);\ndrn_r = 1 - smoothstep(0.08, 0.16, r);\n\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\nsrc = switch(ringed >= 0.5, src_r, src_d) * switch(pour_on >= 0.5, 1, 0);\ndrn = switch(ringed >= 0.5, drn_r, drn_d) * switch(pour_on >= 0.5, 1, 0);\nimaged = switch(shape_mode > 1.5, 1, 0);\npr = sample(in5, norm, boundmode=\"clamp\").x;\npg = sample(in5, norm, boundmode=\"clamp\").y;\npb = sample(in5, norm, boundmode=\"clamp\").z;\npl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\ngate = smoothstep(pour_thresh - 0.02, pour_thresh, pl) * switch(pour_on >= 0.5, 1, 0);\nwt = switch(imaged >= 0.5, 0.005 * gate, 0.15 * src);\nd = d + (switch(imaged >= 0.5, pl, 1) - d) * wt;\nwc = switch(imaged >= 0.5, wt, 0);\ncol_g += (pr - col_g) * wc;\ncol_b += (pg - col_b) * wc;\ncol_a += (pb - col_a) * wc;\nd = d * (1 - 0.08 * drn * (1 - imaged));\nif (finger >= 0.5) {\n\tlo = 0.5 / M;\n\thi = 1 - 0.5 / M;\n\tc0 = nearest(in3, norm).x;\n\tlap = nearest(in3, vec(clamp(norm.x - 1.0 / M, lo, hi), norm.y)).x + nearest(in3, vec(clamp(norm.x + 1.0 / M, lo, hi), norm.y)).x;\n\tlap += nearest(in3, vec(norm.x, clamp(norm.y - 1.0 / M, lo, hi))).x + nearest(in3, vec(norm.x, clamp(norm.y + 1.0 / M, lo, hi))).x;\n\tlap -= 4 * c0;\n\td = d_in + 0.02 * lap;\n\td = switch(abs(d) < 1e30, clamp(d, 0, 1), 0);\n\tpt = switch(from_light >= 0.5, 1 - pl, pl);\n\td = switch(imaged >= 0.5, max(d, clamp((cut - pt) / 0.05, 0, 1)), switch(r * s < 0.8 * 0.05 * s, 1, d));\n\tcol_g = switch(imaged >= 0.5, g_in, d);\n\tcol_b = switch(imaged >= 0.5, b_in, d);\n\tcol_a = switch(imaged >= 0.5, a_in, d);\n}\nout1 = vec(switch(load >= 0.5, nearest(in4, norm).x, d), switch(load >= 0.5, nearest(in4, norm).y, col_g),\n           switch(load >= 0.5, nearest(in4, norm).z, col_b), switch(load >= 0.5, nearest(in4, norm).w, col_a));\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -693,9 +695,9 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-56",
 					"maxclass": "newobj",
-					"numinlets": 2,
+					"numinlets": 3,
 					"numoutlets": 2,
 					"outlettype": [
 						"jit_gl_texture",
@@ -756,13 +758,31 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_adv.gen -- f_rt stage 2: self-advect the velocity and add buoyancy from the density; zero on a drop.\n// 256x256 float32. Mirror: tests/modules/rt/rt_mirror.adv().\n//\n// Inlets: first = the new density (512x512, from the dye stage; it also triggers the pass), second = the velocity\n// state of the last frame (R = u, B = v). Output: vec(u, 0, v, 0), domain units (frame heights).\n//   - buoyancy is the dial 0..1 -> 0..0.0048 velocity per frame at density 1; gravity is down, or toward the\n//     center on a ring, fading out at the middle\n//   - the velocity is a manual periodic 4-tap (as in f_vf_fluid); the density is the 2x2 average\n//   - finger 1: out R is the vorticity w of Darcy flow (viscosity exp(R (1 - c)), static roughness k), taken half\n//     way from last frame's (velocity input G): w = -(grad(ln mu - ln k) x (U + u')). G B A = 0\ndens(x, y) {\n\th = 0.5 / 512.0;\n\ttot = nearest(in1, vec(wrap(x - h, 0, 1), wrap(y - h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y - h, 0, 1))).x;\n\ttot += nearest(in1, vec(wrap(x - h, 0, 1), wrap(y + h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y + h, 0, 1))).x;\n\treturn tot * 0.25;\n}\nrough(x, y, rp, asp, sl) {\n\tsm = 0;\n\tfor (i = 0; i < 12; i += 1) {\n\t\tturn = fract(i * 0.6180340 + 0.11);\n\t\twsize = floor(rp + 0.5) * (1.3 + 1.4 * fract(i * 0.7548777 + 0.29));\n\t\twx = floor(wsize * cos(twopi * turn) * asp + 0.5);\n\t\twy = floor(wsize * sin(twopi * turn) + 0.5);\n\t\tph = fract(i * 0.5698403 + sl * (0.4301597 + 0.0731 * i));\n\t\tsm += sin(twopi * fract(wx * x + wy * y + ph));\n\t}\n\treturn sm * 0.25 * sqrt(2.0 / 12.0);\n}\n\nParam load(0);\nParam dt(0.01);\nParam aspect(1);\nParam buoyancy(0.5);\nParam shape_mode(0);\nParam finger(0);\nParam viscosity(0.3);\nParam ripples(9);\nParam salt(0);\n\nN = 256;\nu = nearest(in2, norm).x;\nv = nearest(in2, norm).z;\n\nfx = (norm.x - u * dt / aspect) * N - 0.5;\nfy = (norm.y - v * dt) * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, N) + 0.5) / N;\nxb = (wrap(x0 + 1, 0, N) + 0.5) / N;\nya = (wrap(y0, 0, N) + 0.5) / N;\nyb = (wrap(y0 + 1, 0, N) + 0.5) / N;\nau = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);\nav = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);\n\nh = 0.5 / 512.0;\nrho = nearest(in1, vec(norm.x - h, norm.y - h)).x + nearest(in1, vec(norm.x + h, norm.y - h)).x;\nrho += nearest(in1, vec(norm.x - h, norm.y + h)).x + nearest(in1, vec(norm.x + h, norm.y + h)).x;\nrho = rho * 0.25;\n\ns = min(aspect, 1);\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry);\nw = smoothstep(0.02 * s, 0.12 * s, r);\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\ngx = switch(ringed >= 0.5, 0 - rx / (r + 0.000001) * w, 0);\ngy = switch(ringed >= 0.5, 0 - ry / (r + 0.000001) * w, 1);\n\nforce = 0.0048 * buoyancy * rho;\nnu = switch(load >= 0.5, 0, au + force * gx);\nnv = switch(load >= 0.5, 0, av + force * gy);\nif (finger >= 0.5) {\n\tratio = 2 + 2 * viscosity;\n\tstep_x = 1.0 / N;\n\txm = wrap(norm.x - step_x, 0, 1);\n\txp = wrap(norm.x + step_x, 0, 1);\n\tym = wrap(norm.y - step_x, 0, 1);\n\typ = wrap(norm.y + step_x, 0, 1);\n\tlx = 0 - ratio * (dens(xp, norm.y) - dens(xm, norm.y)) - (rough(xp, norm.y, ripples, aspect, salt) - rough(xm, norm.y, ripples, aspect, salt));\n\tly = 0 - ratio * (dens(norm.x, yp) - dens(norm.x, ym)) - (rough(norm.x, yp, ripples, aspect, salt) - rough(norm.x, ym, ripples, aspect, salt));\n\tlx = lx * N / (2 * aspect);\n\tly = ly * N / 2;\n\ta0 = 0.05 * s;\n\tk = 0.00133 * buoyancy / dt / (twopi * max(r * r, a0 * a0));\n\twnew = 0 - (lx * (v + k * ry) - ly * (u + k * rx));\n\twold = nearest(in2, norm).y;\n\tnu = switch(load >= 0.5, 0, wold + 0.5 * (wnew - wold));\n\tnv = 0;\n}\nout1 = vec(nu, 0, nv, 0);\n",
+									"id": "gen-obj-11",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										138.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 3"
+								}
+							},
+							{
+								"box": {
+									"code": "// codebox_adv.gen -- f_rt stage 2: self-advect the velocity and add buoyancy from the density; zero on a drop.\n// 256x256 float32. Mirror: tests/modules/rt/rt_mirror.adv().\n//\n// Inlets: first = the new density (512x512, from the dye stage; it also triggers the pass), second = the velocity\n// state of the last frame (R = u, B = v). Output: vec(u, 0, v, 0), domain units (frame heights).\n//   - buoyancy is the dial 0..1 -> 0..0.0048 velocity per frame at density 1; gravity is down, or toward the\n//     center on a ring, fading out at the middle\n//   - the velocity is a manual periodic 4-tap (as in f_vf_fluid); the density is the 2x2 average\n//   - finger 1: out R is the vorticity w of Darcy flow (viscosity exp(R (1 - c)), static roughness k), taken half\n//     way from last frame's (velocity input G): w = -(grad(ln mu - ln k) x (U + u')). G B A = 0\n//   - finger 1 with Image (shape_mode 2): the third input is the picture, the velocity state is the whole flow, and\n//     B = the divergence wanted in the sources, A = the sink weight (spec balances the two)\nbright_at(x, y, flip) {\n\tpr = sample(in3, vec(x, y), boundmode=\"clamp\").x;\n\tpg = sample(in3, vec(x, y), boundmode=\"clamp\").y;\n\tpb = sample(in3, vec(x, y), boundmode=\"clamp\").z;\n\tpl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\treturn switch(flip >= 0.5, 1 - pl, pl);\n}\ndens(x, y) {\n\th = 0.5 / 512.0;\n\ttot = nearest(in1, vec(wrap(x - h, 0, 1), wrap(y - h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y - h, 0, 1))).x;\n\ttot += nearest(in1, vec(wrap(x - h, 0, 1), wrap(y + h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y + h, 0, 1))).x;\n\treturn tot * 0.25;\n}\nrough(x, y, rp, asp, sl) {\n\tsm = 0;\n\tfor (i = 0; i < 12; i += 1) {\n\t\tturn = fract(i * 0.6180340 + 0.11);\n\t\twsize = floor(rp + 0.5) * (1.3 + 1.4 * fract(i * 0.7548777 + 0.29));\n\t\twx = floor(wsize * cos(twopi * turn) * asp + 0.5);\n\t\twy = floor(wsize * sin(twopi * turn) + 0.5);\n\t\tph = fract(i * 0.5698403 + sl * (0.4301597 + 0.0731 * i));\n\t\tsm += sin(twopi * fract(wx * x + wy * y + ph));\n\t}\n\treturn sm * 0.25 * sqrt(2.0 / 12.0);\n}\n\nParam load(0);\nParam dt(0.01);\nParam aspect(1);\nParam buoyancy(0.5);\nParam shape_mode(0);\nParam finger(0);\nParam viscosity(0.3);\nParam ripples(9);\nParam salt(0);\nParam cut(0.35);\nParam from_light(0);\n\nN = 256;\nu = nearest(in2, norm).x;\nv = nearest(in2, norm).z;\n\nfx = (norm.x - u * dt / aspect) * N - 0.5;\nfy = (norm.y - v * dt) * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, N) + 0.5) / N;\nxb = (wrap(x0 + 1, 0, N) + 0.5) / N;\nya = (wrap(y0, 0, N) + 0.5) / N;\nyb = (wrap(y0 + 1, 0, N) + 0.5) / N;\nau = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);\nav = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);\n\nh = 0.5 / 512.0;\nrho = nearest(in1, vec(norm.x - h, norm.y - h)).x + nearest(in1, vec(norm.x + h, norm.y - h)).x;\nrho += nearest(in1, vec(norm.x - h, norm.y + h)).x + nearest(in1, vec(norm.x + h, norm.y + h)).x;\nrho = rho * 0.25;\n\ns = min(aspect, 1);\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry);\nw = smoothstep(0.02 * s, 0.12 * s, r);\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\ngx = switch(ringed >= 0.5, 0 - rx / (r + 0.000001) * w, 0);\ngy = switch(ringed >= 0.5, 0 - ry / (r + 0.000001) * w, 1);\n\nforce = 0.0048 * buoyancy * rho;\nsrc_b = 0;\nsink_a = 0;\nnu = switch(load >= 0.5, 0, au + force * gx);\nnv = switch(load >= 0.5, 0, av + force * gy);\nif (finger >= 0.5) {\n\tratio = 2 + 2 * viscosity;\n\tstep_x = 1.0 / N;\n\txm = wrap(norm.x - step_x, 0, 1);\n\txp = wrap(norm.x + step_x, 0, 1);\n\tym = wrap(norm.y - step_x, 0, 1);\n\typ = wrap(norm.y + step_x, 0, 1);\n\tlx = 0 - ratio * (dens(xp, norm.y) - dens(xm, norm.y)) - (rough(xp, norm.y, ripples, aspect, salt) - rough(xm, norm.y, ripples, aspect, salt));\n\tly = 0 - ratio * (dens(norm.x, yp) - dens(norm.x, ym)) - (rough(norm.x, yp, ripples, aspect, salt) - rough(norm.x, ym, ripples, aspect, salt));\n\tlx = lx * N / (2 * aspect);\n\tly = ly * N / 2;\n\ta0 = 0.05 * s;\n\tk = switch(shape_mode > 1.5, 0, 0.00133 * buoyancy / dt / (twopi * max(r * r, a0 * a0)));\n\tif (shape_mode > 1.5) {\n\t\tpt = bright_at(norm.x, norm.y, from_light);\n\t\tsrc = clamp((cut - pt) / 0.05, 0, 1);\n\t\tfar = clamp((pt - cut) / max(1 - cut, 0.001), 0, 1);\n\t\tamp = switch(load >= 0.5, 0, 0.032 * buoyancy / dt);\n\t\tsrc_b = amp * src;\n\t\tsink_a = amp * (1 - src) * far * far * far * far;\n\t}\n\twnew = 0 - (lx * (v + k * ry) - ly * (u + k * rx));\n\twold = nearest(in2, norm).y;\n\tnu = switch(load >= 0.5, 0, wold + 0.5 * (wnew - wold));\n\tnv = 0;\n}\nout1 = vec(nu, 0, switch(finger >= 0.5, src_b, nv), sink_a);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 2,
+									"numinlets": 3,
 									"numoutlets": 1,
 									"outlettype": [
 										""
@@ -819,6 +839,18 @@
 							{
 								"patchline": {
 									"destination": [
+										"gen-obj-2",
+										2
+									],
+									"source": [
+										"gen-obj-11",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
 										"gen-obj-3",
 										0
 									],
@@ -842,7 +874,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -961,7 +993,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1080,7 +1112,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1125,7 +1157,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_spec.gen -- f_rt stage 5: projection, then viscosity and drag decay, mean flow zeroed. 256x256 float32.\n// Mirror: tests/modules/rt/rt_mirror.spec().\n//\n// f_vf_fluid's spec on a domain aspect wide and 1 high: kx = 2 pi mx / aspect, ky = 2 pi my.\n// Packing: R,G = Re,Im of u-hat; B,A = Re,Im of v-hat. The viscosity dial 0..1 maps to 0.03..0.20 of\n// f_vf_fluid's viscosity, whose per-frame coefficient is 0.0016 * viscosity^3.\n// finger 1: in R, G is the spectrum of the vorticity w. Out u-hat = (i ky, -i kx) w-hat / k^2, with i w-hat added to\n// u so that w comes back in the imaginary part of u (ix keeps it). No decay.\nParam finger(0);\nParam viscosity(0.3);\nParam aspect(1);\nParam drag(0.5);\nParam dt(0.01);\n\nN = 256;\nbx = floor(norm.x * N);\nby = floor(norm.y * N);\nmx = switch(bx < N * 0.5, bx, bx - N);\nmy = switch(by < N * 0.5, by, by - N);\nkx = twopi * mx / aspect;\nky = twopi * my;\nk2 = kx * kx + ky * ky;\nkxo = switch(abs(mx) == N * 0.5, 0, kx);\nkyo = switch(abs(my) == N * 0.5, 0, ky);\nk2o = kxo * kxo + kyo * kyo;\nik2 = switch(k2o > 0, 1 / max(k2o, 1e-30), 0);\n\nur = nearest(in1, norm).x;\nui = nearest(in1, norm).y;\nvr = nearest(in1, norm).z;\nvi = nearest(in1, norm).w;\n\ndr = (kxo * ur + kyo * vr) * ik2;\ndi = (kxo * ui + kyo * vi) * ik2;\n\nsv = 0.03 + 0.17 * viscosity;\nnu_dt = 0.0016 * sv * sv * sv;\ndc = (1 - step(0.5, bx)) * (1 - step(0.5, by));\ng = exp(0 - (nu_dt * k2 + drag * dt)) * (1 - dc);\nout1 = vec((ur - kxo * dr) * g, (ui - kxo * di) * g, (vr - kyo * dr) * g, (vi - kyo * di) * g);\nif (finger >= 0.5) {\n\tout1 = vec(0 - kyo * ui * ik2 - ui, kyo * ur * ik2 + ur, kxo * ui * ik2, 0 - kxo * ur * ik2);\n}\n",
+									"code": "// codebox_spec.gen -- f_rt stage 5: projection, then viscosity and drag decay, mean flow zeroed. 256x256 float32.\n// Mirror: tests/modules/rt/rt_mirror.spec().\n//\n// f_vf_fluid's spec on a domain aspect wide and 1 high: kx = 2 pi mx / aspect, ky = 2 pi my.\n// Packing: R,G = Re,Im of u-hat; B,A = Re,Im of v-hat. The viscosity dial 0..1 maps to 0.03..0.20 of\n// f_vf_fluid's viscosity, whose per-frame coefficient is 0.0016 * viscosity^3.\n// finger 1: in R, G is the spectrum of the vorticity w. Out u-hat = (i ky, -i kx) w-hat / k^2, with i w-hat added to\n// u so that w comes back in the imaginary part of u (ix keeps it). No decay.\n// B, A in: the spectrum of source + i sink (two real fields, zero outside Image). They are separated with the mirrored\n// bin, the sink is scaled by the ratio of their means (bin 0, at most 10), and -i k Q / k^2 is added.\nParam finger(0);\nParam viscosity(0.3);\nParam aspect(1);\nParam drag(0.5);\nParam dt(0.01);\n\nN = 256;\nbx = floor(norm.x * N);\nby = floor(norm.y * N);\nmx = switch(bx < N * 0.5, bx, bx - N);\nmy = switch(by < N * 0.5, by, by - N);\nkx = twopi * mx / aspect;\nky = twopi * my;\nk2 = kx * kx + ky * ky;\nkxo = switch(abs(mx) == N * 0.5, 0, kx);\nkyo = switch(abs(my) == N * 0.5, 0, ky);\nk2o = kxo * kxo + kyo * kyo;\nik2 = switch(k2o > 0, 1 / max(k2o, 1e-30), 0);\n\nur = nearest(in1, norm).x;\nui = nearest(in1, norm).y;\nvr = nearest(in1, norm).z;\nvi = nearest(in1, norm).w;\n\ndr = (kxo * ur + kyo * vr) * ik2;\ndi = (kxo * ui + kyo * vi) * ik2;\n\nsv = 0.03 + 0.17 * viscosity;\nnu_dt = 0.0016 * sv * sv * sv;\ndc = (1 - step(0.5, bx)) * (1 - step(0.5, by));\ng = exp(0 - (nu_dt * k2 + drag * dt)) * (1 - dc);\nout1 = vec((ur - kxo * dr) * g, (ui - kxo * di) * g, (vr - kyo * dr) * g, (vi - kyo * di) * g);\nif (finger >= 0.5) {\n\tback = vec((mod(N - bx, N) + 0.5) / N, (mod(N - by, N) + 0.5) / N);\n\tmr = nearest(in1, back).z;\n\tmi = nearest(in1, back).w;\n\ts0 = nearest(in1, vec(0.5 / N, 0.5 / N)).z;\n\tk0 = nearest(in1, vec(0.5 / N, 0.5 / N)).w;\n\tratio = switch(k0 > 0.000000001, min(s0 / max(k0, 0.000000001), 10), 0);\n\tqr = 0.5 * (vr + mr) - ratio * 0.5 * (vi + mi);\n\tqi = 0.5 * (vi - mi) + ratio * 0.5 * (vr - mr);\n\tout1 = vec(0 - kyo * ui * ik2 - ui + kxo * qi * ik2, kyo * ur * ik2 + ur - kxo * qr * ik2,\n\t           kxo * ui * ik2 + kyo * qi * ik2, 0 - kxo * ur * ik2 - kyo * qr * ik2);\n}\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1199,7 +1231,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1318,7 +1350,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1520,7 +1552,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_enc.gen -- f_rt stage 8: the three outlets at render size, and the bypass gate.\n// Mirror: tests/modules/rt/rt_mirror.enc().\n//\n// Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the\n// density (512x512; R = density, G B A = carried color). Outlets: the look (color ramp, the picture's carried\n// colors when shape_mode is Image, or gray), the velocity as an f_vecfield, the density.\n//   - both upsamples are manual periodic 4-taps\n//   - finger 1: the velocity input is only u', so the radial source is added to outlet 1; an Image look is the\n//     carried colors, black where the thin fluid is\n//   - flow_gain clips by rescaling the whole vector, so the direction is kept\nParam gray_on(0);\nParam shape_mode(0);\nParam flow_gain(1);\nParam bypass_gate(0);\nParam finger(0);\nParam buoyancy(0.5);\nParam aspect(1);\nParam dt(0.01);\n\nN = 256;\nM = 512;\n\nfx = norm.x * N - 0.5;\nfy = norm.y * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, N) + 0.5) / N;\nxb = (wrap(x0 + 1, 0, N) + 0.5) / N;\nya = (wrap(y0, 0, N) + 0.5) / N;\nyb = (wrap(y0 + 1, 0, N) + 0.5) / N;\nu = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);\nv = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);\nu = switch(abs(u) < 1e30, u, 0);\nv = switch(abs(v) < 1e30, v, 0);\n\npx = norm.x * M - 0.5;\npy = norm.y * M - 0.5;\nix0 = floor(px);\niy0 = floor(py);\nsx = px - ix0;\nsy = py - iy0;\nca = (wrap(ix0, 0, M) + 0.5) / M;\ncb = (wrap(ix0 + 1, 0, M) + 0.5) / M;\nra = (wrap(iy0, 0, M) + 0.5) / M;\nrb = (wrap(iy0 + 1, 0, M) + 0.5) / M;\nd = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);\nd = switch(abs(d) < 1e30, d, 0);\n\n// color ramp: stops at 0, 0.2, 0.5, 0.8, 1\na = clamp(d / 0.2, 0, 1);\nb = clamp((d - 0.2) / 0.3, 0, 1);\nc = clamp((d - 0.5) / 0.3, 0, 1);\nhi = clamp((d - 0.8) / 0.2, 0, 1);\ncr = mix(mix(mix(mix(6.0 / 255.0, 30.0 / 255.0, a), 190.0 / 255.0, b), 250.0 / 255.0, c), 1.0, hi);\ncg = mix(mix(mix(mix(8.0 / 255.0, 40.0 / 255.0, a), 60.0 / 255.0, b), 160.0 / 255.0, c), 236.0 / 255.0, hi);\ncl = mix(mix(mix(mix(20.0 / 255.0, 110.0 / 255.0, a), 40.0 / 255.0, b), 50.0 / 255.0, c), 190.0 / 255.0, hi);\n// image: the carried colors, the same 4 taps\nimg_r = mix(mix(nearest(in3, vec(ca, ra)).y, nearest(in3, vec(cb, ra)).y, sx), mix(nearest(in3, vec(ca, rb)).y, nearest(in3, vec(cb, rb)).y, sx), sy);\nimg_g = mix(mix(nearest(in3, vec(ca, ra)).z, nearest(in3, vec(cb, ra)).z, sx), mix(nearest(in3, vec(ca, rb)).z, nearest(in3, vec(cb, rb)).z, sx), sy);\nimg_b = mix(mix(nearest(in3, vec(ca, ra)).w, nearest(in3, vec(cb, ra)).w, sx), mix(nearest(in3, vec(ca, rb)).w, nearest(in3, vec(cb, rb)).w, sx), sy);\nimaged = switch(shape_mode > 1.5, 1, 0);\n\nlr = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_r, cr));\nlg = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_g, cg));\nlb = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_b, cl));\n\nif (finger >= 0.5) {\n\tax = (norm.x - 0.5) * aspect;\n\tay = norm.y - 0.5;\n\ta0 = 0.05 * min(aspect, 1);\n\tk = 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0));\n\tu = u + k * ax;\n\tv = v + k * ay;\n\tthick = switch(imaged >= 0.5 && gray_on < 0.5, 1 - d, 1);\n\tlr = lr * thick;\n\tlg = lg * thick;\n\tlb = lb * thick;\n}\ngu = flow_gain * u;\ngv = flow_gain * v;\nkk = 1 / max(max(abs(gu), abs(gv)), 1);\n\noff = switch(bypass_gate >= 0.5, 1, 0);\nout1 = vec(lr * (1 - off), lg * (1 - off), lb * (1 - off), 1);\nout2 = vec(switch(off >= 0.5, 0.5, 0.5 + 0.5 * gu * kk), switch(off >= 0.5, 0.5, 0.5 + 0.5 * gv * kk), 0.5, 1);\nout3 = vec(d * (1 - off), d * (1 - off), d * (1 - off), 1);\n",
+									"code": "// codebox_enc.gen -- f_rt stage 8: the three outlets at render size, and the bypass gate.\n// Mirror: tests/modules/rt/rt_mirror.enc().\n//\n// Inlets: first = the draw bang (unused), second = the velocity state (R = u, B = v, 256x256), third = the\n// density (512x512; R = density, G B A = carried color). Outlets: the look (color ramp, the picture's carried\n// colors when shape_mode is Image, or gray), the velocity as an f_vecfield, the density.\n//   - both upsamples are manual periodic 4-taps\n//   - finger 1: the velocity input is only u', so the radial source is added to outlet 1; an Image look is the\n//     carried colors, black where the thin fluid is (white with from_light); Image adds no source to outlet 1\n//   - flow_gain clips by rescaling the whole vector, so the direction is kept\nParam gray_on(0);\nParam shape_mode(0);\nParam flow_gain(1);\nParam bypass_gate(0);\nParam finger(0);\nParam buoyancy(0.5);\nParam aspect(1);\nParam dt(0.01);\nParam from_light(0);\n\nN = 256;\nM = 512;\n\nfx = norm.x * N - 0.5;\nfy = norm.y * N - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = (wrap(x0, 0, N) + 0.5) / N;\nxb = (wrap(x0 + 1, 0, N) + 0.5) / N;\nya = (wrap(y0, 0, N) + 0.5) / N;\nyb = (wrap(y0 + 1, 0, N) + 0.5) / N;\nu = mix(mix(nearest(in2, vec(xa, ya)).x, nearest(in2, vec(xb, ya)).x, tx), mix(nearest(in2, vec(xa, yb)).x, nearest(in2, vec(xb, yb)).x, tx), ty);\nv = mix(mix(nearest(in2, vec(xa, ya)).z, nearest(in2, vec(xb, ya)).z, tx), mix(nearest(in2, vec(xa, yb)).z, nearest(in2, vec(xb, yb)).z, tx), ty);\nu = switch(abs(u) < 1e30, u, 0);\nv = switch(abs(v) < 1e30, v, 0);\n\npx = norm.x * M - 0.5;\npy = norm.y * M - 0.5;\nix0 = floor(px);\niy0 = floor(py);\nsx = px - ix0;\nsy = py - iy0;\nca = (wrap(ix0, 0, M) + 0.5) / M;\ncb = (wrap(ix0 + 1, 0, M) + 0.5) / M;\nra = (wrap(iy0, 0, M) + 0.5) / M;\nrb = (wrap(iy0 + 1, 0, M) + 0.5) / M;\nd = mix(mix(nearest(in3, vec(ca, ra)).x, nearest(in3, vec(cb, ra)).x, sx), mix(nearest(in3, vec(ca, rb)).x, nearest(in3, vec(cb, rb)).x, sx), sy);\nd = switch(abs(d) < 1e30, d, 0);\n\n// color ramp: stops at 0, 0.2, 0.5, 0.8, 1\na = clamp(d / 0.2, 0, 1);\nb = clamp((d - 0.2) / 0.3, 0, 1);\nc = clamp((d - 0.5) / 0.3, 0, 1);\nhi = clamp((d - 0.8) / 0.2, 0, 1);\ncr = mix(mix(mix(mix(6.0 / 255.0, 30.0 / 255.0, a), 190.0 / 255.0, b), 250.0 / 255.0, c), 1.0, hi);\ncg = mix(mix(mix(mix(8.0 / 255.0, 40.0 / 255.0, a), 60.0 / 255.0, b), 160.0 / 255.0, c), 236.0 / 255.0, hi);\ncl = mix(mix(mix(mix(20.0 / 255.0, 110.0 / 255.0, a), 40.0 / 255.0, b), 50.0 / 255.0, c), 190.0 / 255.0, hi);\n// image: the carried colors, the same 4 taps\nimg_r = mix(mix(nearest(in3, vec(ca, ra)).y, nearest(in3, vec(cb, ra)).y, sx), mix(nearest(in3, vec(ca, rb)).y, nearest(in3, vec(cb, rb)).y, sx), sy);\nimg_g = mix(mix(nearest(in3, vec(ca, ra)).z, nearest(in3, vec(cb, ra)).z, sx), mix(nearest(in3, vec(ca, rb)).z, nearest(in3, vec(cb, rb)).z, sx), sy);\nimg_b = mix(mix(nearest(in3, vec(ca, ra)).w, nearest(in3, vec(cb, ra)).w, sx), mix(nearest(in3, vec(ca, rb)).w, nearest(in3, vec(cb, rb)).w, sx), sy);\nimaged = switch(shape_mode > 1.5, 1, 0);\n\nlr = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_r, cr));\nlg = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_g, cg));\nlb = switch(gray_on >= 0.5, d, switch(imaged >= 0.5, img_b, cl));\n\nif (finger >= 0.5) {\n\tax = (norm.x - 0.5) * aspect;\n\tay = norm.y - 0.5;\n\ta0 = 0.05 * min(aspect, 1);\n\tk = switch(imaged >= 0.5, 0, 0.00133 * buoyancy / dt / (twopi * max(ax * ax + ay * ay, a0 * a0)));\n\tu = u + k * ax;\n\tv = v + k * ay;\n\tthick = switch(imaged >= 0.5 && gray_on < 0.5, 1 - d, 1);\n\tlr = lr * thick;\n\tlg = lg * thick;\n\tlb = lb * thick;\n\twhite = switch(imaged >= 0.5 && gray_on < 0.5 && from_light >= 0.5, d, 0);\n\tlr = lr + white;\n\tlg = lg + white;\n\tlb = lb + white;\n}\ngu = flow_gain * u;\ngv = flow_gain * v;\nkk = 1 / max(max(abs(gu), abs(gv)), 1);\n\noff = switch(bypass_gate >= 0.5, 1, 0);\nout1 = vec(lr * (1 - off), lg * (1 - off), lb * (1 - off), 1);\nout2 = vec(switch(off >= 0.5, 0.5, 0.5 + 0.5 * gu * kk), switch(off >= 0.5, 0.5, 0.5 + 0.5 * gv * kk), 0.5, 1);\nout3 = vec(d * (1 - off), d * (1 - off), d * (1 - off), 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1685,7 +1717,7 @@
 						""
 					],
 					"patching_rect": [
-						1063.5,
+						1207.5,
 						100.0,
 						56.0,
 						22.0
@@ -1717,7 +1749,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						843.5,
+						987.5,
 						260.0,
 						190.0,
 						190.0
@@ -1741,7 +1773,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1063.5,
+						1207.5,
 						200.0,
 						80.0,
 						21.0
@@ -1773,7 +1805,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1063.5,
+						1207.5,
 						232.0,
 						5.0,
 						5.0
@@ -1805,7 +1837,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1063.5,
+						1207.5,
 						244.0,
 						5.0,
 						5.0
@@ -1837,7 +1869,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1075.5,
+						1219.5,
 						244.0,
 						5.0,
 						5.0
@@ -1862,7 +1894,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						987.5,
 						20.0,
 						60.0,
 						22.0
@@ -1880,7 +1912,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						987.5,
 						50.0,
 						180.0,
 						22.0
@@ -1901,7 +1933,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						987.5,
 						110.0,
 						80.0,
 						22.0
@@ -1920,7 +1952,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						987.5,
 						140.0,
 						60.0,
 						22.0
@@ -1938,7 +1970,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						987.5,
 						170.0,
 						80.0,
 						22.0
@@ -1956,7 +1988,7 @@
 						""
 					],
 					"patching_rect": [
-						843.5,
+						987.5,
 						200.0,
 						100.0,
 						22.0
@@ -3115,6 +3147,135 @@
 			{
 				"box": {
 					"id": "obj-47",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Finger in Image: parts of the picture darker than this are where the fluid comes from (lighter than 1 - this, inverted)",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_rt_seed::cut",
+					"parameter_enable": 1,
+					"patching_rect": [
+						686.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						99.0,
+						167.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.35
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "cut",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "cut",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "cut"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-48",
+					"maxclass": "attrui",
+					"attr": "cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						674.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-712",
+					"maxclass": "attrui",
+					"attr": "cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						674.0,
+						344.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-713",
+					"maxclass": "attrui",
+					"attr": "cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						674.0,
+						368.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-49",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						683.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						91.0,
+						137.0,
+						50.0,
+						18.0
+					],
+					"text": "Cut",
+					"textjustification": 1,
+					"varname": "lbl_cut"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-50",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3125,7 +3286,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1063.5,
+						1207.5,
 						130.0,
 						18.0,
 						12.0
@@ -3142,7 +3303,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3150,7 +3311,7 @@
 						""
 					],
 					"patching_rect": [
-						1063.5,
+						1207.5,
 						160.0,
 						131.0,
 						22.0
@@ -3261,6 +3422,97 @@
 					"text": "Drop",
 					"textjustification": 1,
 					"varname": "lbl_drop"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-40",
+					"maxclass": "live.toggle",
+					"patching_rect": [
+						760.0,
+						1086.0,
+						20.0,
+						20.0
+					],
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"parameter_enable": 1,
+					"presentation": 1,
+					"presentation_rect": [
+						153.0,
+						164.0,
+						20.0,
+						20.0
+					],
+					"varname": "invert_toggle",
+					"hint": "Invert: in Finger with Image, light parts are the sources and the fluid shows white",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "invert",
+							"parameter_shortname": "invert",
+							"parameter_mmin": 0.0,
+							"parameter_mmax": 1.0,
+							"parameter_modmode": 0,
+							"parameter_type": 2,
+							"parameter_unitstyle": 0,
+							"parameter_enum": [
+								"off",
+								"on"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-41",
+					"maxclass": "comment",
+					"patching_rect": [
+						760.0,
+						1112.0,
+						50.0,
+						18.0
+					],
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"presentation": 1,
+					"presentation_rect": [
+						138.0,
+						137.0,
+						50.0,
+						18.0
+					],
+					"text": "Invert",
+					"textjustification": 1,
+					"varname": "lbl_invert"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-raw-42",
+					"maxclass": "newobj",
+					"patching_rect": [
+						760.0,
+						1146.0,
+						150.0,
+						22.0
+					],
+					"text": "prepend param from_light",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
 				}
 			},
 			{
@@ -3787,6 +4039,12 @@
 						0.0,
 						1.0,
 						58.0,
+						0.0,
+						"cut",
+						"threshold",
+						0.0,
+						1.0,
+						102.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3841,7 +4099,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						1
 					]
 				}
@@ -3853,8 +4111,20 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						4
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						0
+					],
+					"destination": [
+						"obj-56",
+						2
 					]
 				}
 			},
@@ -3921,72 +4191,60 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
-						0
-					],
-					"destination": [
-						"obj-48",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						0
-					],
-					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-53",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-54",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-5",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-50",
 						0
 					],
 					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-53",
-						2
+						0
+					],
+					"destination": [
+						"obj-55",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
+						"obj-56",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
+						"obj-5",
+						1
 					]
 				}
 			},
@@ -3997,43 +4255,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
-						3
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-5",
+						"obj-55",
 						2
 					]
 				}
@@ -4046,7 +4268,7 @@
 					],
 					"destination": [
 						"obj-55",
-						0
+						3
 					]
 				}
 			},
@@ -4065,6 +4287,30 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-55",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						0
+					],
+					"destination": [
+						"obj-5",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-56",
 						0
 					],
@@ -4105,7 +4351,31 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-61",
+						0
+					],
+					"destination": [
+						"obj-53",
 						0
 					]
 				}
@@ -4201,7 +4471,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -4237,7 +4507,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -4273,7 +4543,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -4345,7 +4615,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
 						0
 					]
 				}
@@ -4381,7 +4651,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-59",
 						0
 					]
 				}
@@ -4417,7 +4687,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -4489,7 +4759,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -4497,11 +4767,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20",
+						"obj-4",
+						9
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
 						0
 					],
 					"destination": [
-						"obj-700",
+						"obj-48",
 						0
 					]
 				}
@@ -4509,31 +4791,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-700",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-20",
-						0
-					],
-					"destination": [
-						"obj-701",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-701",
+						"obj-48",
 						0
 					],
 					"destination": [
@@ -4549,6 +4807,54 @@
 						0
 					],
 					"destination": [
+						"obj-700",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-700",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-701",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-701",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
 						"obj-702",
 						0
 					]
@@ -4561,7 +4867,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-59",
 						0
 					]
 				}
@@ -4585,7 +4891,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-61",
 						0
 					]
 				}
@@ -4633,7 +4939,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -4657,7 +4963,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
 						0
 					]
 				}
@@ -4705,7 +5011,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -4753,7 +5059,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
 						0
 					]
 				}
@@ -4777,7 +5083,55 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-712",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-712",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-713",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-713",
+						0
+					],
+					"destination": [
+						"obj-56",
 						0
 					]
 				}
@@ -4810,10 +5164,82 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						9
+						10
 					],
 					"destination": [
 						"obj-raw-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						11
+					],
+					"destination": [
+						"obj-raw-40",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-40",
+						0
+					],
+					"destination": [
+						"obj-raw-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-42",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-42",
+						0
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-42",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-42",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
@@ -4897,7 +5323,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -4909,7 +5335,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
 						0
 					]
 				}
@@ -4957,7 +5383,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -4969,7 +5395,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
 						0
 					]
 				}
@@ -5053,7 +5479,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -5089,7 +5515,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5101,7 +5527,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
 						0
 					]
 				}
@@ -5113,7 +5539,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5161,7 +5587,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -5233,30 +5659,6 @@
 						0
 					],
 					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-34",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-34",
-						0
-					],
-					"destination": [
 						"obj-54",
 						0
 					]
@@ -5269,7 +5671,31 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-34",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-34",
+						0
+					],
+					"destination": [
+						"obj-59",
 						0
 					]
 				}
@@ -5331,6 +5757,11 @@
 			"obj-44": [
 				"pour_thresh",
 				"pour_thresh",
+				0
+			],
+			"obj-47": [
+				"cut",
+				"cut",
 				0
 			],
 			"parameterbanks": {

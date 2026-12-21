@@ -8,8 +8,16 @@
 //   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height
 //   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)
 //   - salt changes the four ripple phases; it advances on every drop
-//   - finger 1: a small disk of thin fluid with a lumpy edge; Image only gives the colors (the thick fluid)
+//   - finger 1: a small disk of thin fluid with a lumpy edge. Image instead: the picture's parts darker than cut
+//     (from_light 1: lighter than 1 - cut) are the thin fluid, and the picture gives the colors
 //   - scalars only: components are read inline on sample()
+bright_at(x, y, flip) {
+	pr = sample(in2, vec(x, y), boundmode="clamp").x;
+	pg = sample(in2, vec(x, y), boundmode="clamp").y;
+	pb = sample(in2, vec(x, y), boundmode="clamp").z;
+	pl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
+	return switch(flip >= 0.5, 1 - pl, pl);
+}
 rip(coord, m0, m1, m2, m3, p0, p1, p2, p3) {
 	sm = 0.5 * sin(twopi * (m0 * coord + p0));
 	sm += 0.7 * sin(twopi * (m1 * coord + p1));
@@ -23,6 +31,8 @@ Param aspect(1);
 Param salt(0);
 Param shape_mode(0);
 Param finger(0);
+Param cut(0.35);
+Param from_light(0);
 
 rn = floor(ripples + 0.5);        // whole waves, or the ring would not close
 s = min(aspect, 1);
@@ -80,6 +90,7 @@ cb = switch(imaged >= 0.5, pb, d);
 if (finger >= 0.5) {
 	lump = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3) / 2.8;
 	od = smoothstep(-0.006, 0.006, 0.05 * s * (1 + 0.03 * lump) - r);
+	od = switch(imaged >= 0.5, clamp((cut - bright_at(norm.x, norm.y, from_light)) / 0.05, 0, 1), od);
 	cr = switch(imaged >= 0.5, sample(in2, norm, boundmode="clamp").x, od);
 	cg = switch(imaged >= 0.5, sample(in2, norm, boundmode="clamp").y, od);
 	cb = switch(imaged >= 0.5, sample(in2, norm, boundmode="clamp").z, od);

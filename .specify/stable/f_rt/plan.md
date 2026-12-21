@@ -158,3 +158,12 @@ where U is the radial source, computed where it is used, and u' is divergence-fr
 ### Risks
 - The 512² dye grid may need different diffusion, and a sharper boundary is what makes the solve unstable.
 - Panel: a fourth menu does not fit the menu row at its present width; the layout is redone at build.
+
+## Amendment A2 (spec A2; Claude's decisions)
+
+- `adv` gains the picture as inlet 3 and puts the source strength s in B and the sink weight in A of its output:
+  `q = Drive x 0.032 / dt x s`, sink weight `(1 - s) x clip((l - Cut) / (1 - Cut), 0, 1)^4` (l = brightness, or 1 - it
+  inverted), s soft over 0.05 around Cut.
+- `spec` separates the two from the one complex transform, scales the sink by the ratio of their means (bin 0, capped
+  at 10) and adds `-i k Q / k^2`. The flow state then holds the source flow; `dye` and `enc` add no analytic source.
+- `dye` holds c at least s. No new stages. Seen in `scratch/st/src.py` (NumPy, 256, 2026-12-21).

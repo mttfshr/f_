@@ -192,3 +192,19 @@ A flat front from one edge (not tried), a drain, immiscible fluids with surface 
 - Saffman and Taylor 1958, Proc. R. Soc. A 245 (the instability). From model memory, not reread. Took: mechanism.
 - Tan and Homsy 1988, Phys. Fluids 31 (miscible fingering, vorticity form with log viscosity). From model memory, not reread. Took: method.
 - Claude's spike, `scratch/st/` (gitignored), 2026-12-21.
+
+## Amendment A2: in Finger with a picture, its dark areas are the sources
+
+_2026-12-21. Asked for by Matt ("fingers start from dark areas and flow either outward or toward light areas"; "can we
+make it inversible with a toggle"). Replaces the center injection when Physics = Finger and Shape = Image._
+
+- **FR-017** Sources are the parts of the picture darker than the **Cut** number box (default 0.35), read from the
+  picture as it is now, so video moves them. No central disk.
+- **FR-018** The same amount of fluid is drawn out through the other areas, the brightest most, so the flow runs
+  toward the light. Drive sets the rate.
+- **FR-019** An **Invert** toggle (message `invert 0|1`): light areas are the sources, the flow runs toward the dark, and
+  injected fluid shows white in place of black.
+- A picture that is all source (all black, or nothing connected) fills the frame and does not flow.
+- Outlet 1 is the whole flow. Weight, and Finger without Image, do not change.
+- **Limit:** the flow's frame wraps around, so light at one edge also pulls from just past the opposite edge. The
+  direction is clear when the light is nearer one way round than the other (mirror, T040).

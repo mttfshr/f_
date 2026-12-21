@@ -6,6 +6,8 @@
 // f_vf_fluid's viscosity, whose per-frame coefficient is 0.0016 * viscosity^3.
 // finger 1: in R, G is the spectrum of the vorticity w. Out u-hat = (i ky, -i kx) w-hat / k^2, with i w-hat added to
 // u so that w comes back in the imaginary part of u (ix keeps it). No decay.
+// B, A in: the spectrum of source + i sink (two real fields, zero outside Image). They are separated with the mirrored
+// bin, the sink is scaled by the ratio of their means (bin 0, at most 10), and -i k Q / k^2 is added.
 Param finger(0);
 Param viscosity(0.3);
 Param aspect(1);
@@ -39,5 +41,14 @@ dc = (1 - step(0.5, bx)) * (1 - step(0.5, by));
 g = exp(0 - (nu_dt * k2 + drag * dt)) * (1 - dc);
 out1 = vec((ur - kxo * dr) * g, (ui - kxo * di) * g, (vr - kyo * dr) * g, (vi - kyo * di) * g);
 if (finger >= 0.5) {
-	out1 = vec(0 - kyo * ui * ik2 - ui, kyo * ur * ik2 + ur, kxo * ui * ik2, 0 - kxo * ur * ik2);
+	back = vec((mod(N - bx, N) + 0.5) / N, (mod(N - by, N) + 0.5) / N);
+	mr = nearest(in1, back).z;
+	mi = nearest(in1, back).w;
+	s0 = nearest(in1, vec(0.5 / N, 0.5 / N)).z;
+	k0 = nearest(in1, vec(0.5 / N, 0.5 / N)).w;
+	ratio = switch(k0 > 0.000000001, min(s0 / max(k0, 0.000000001), 10), 0);
+	qr = 0.5 * (vr + mr) - ratio * 0.5 * (vi + mi);
+	qi = 0.5 * (vi - mi) + ratio * 0.5 * (vr - mr);
+	out1 = vec(0 - kyo * ui * ik2 - ui + kxo * qi * ik2, kyo * ur * ik2 + ur - kxo * qr * ik2,
+	           kxo * ui * ik2 + kyo * qi * ik2, 0 - kxo * ur * ik2 - kyo * qr * ik2);
 }

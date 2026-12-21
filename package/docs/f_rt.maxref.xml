@@ -75,7 +75,17 @@
 			<digest>Pour in Image: only parts of the picture at least this bright are fed in. 0 feeds the whole picture. Range 0 to 1. Default 0.</digest>
 			<description>Pour in Image: only parts of the picture at least this bright are fed in. 0 feeds the whole picture. Range 0 to 1. Default 0.</description>
 		</method>
+		<method name="cut">
+			<arglist><arg name="value" type="float" optional="0" /></arglist>
+			<digest>Finger in Image: parts of the picture darker than this are where the fluid comes from (lighter than 1 - this, inverted). Range 0 to 1. Default 0.35.</digest>
+			<description>Finger in Image: parts of the picture darker than this are where the fluid comes from (lighter than 1 - this, inverted). Range 0 to 1. Default 0.35.</description>
+		</method>
 		<method name="drop">
+			<arglist></arglist>
+			<digest></digest>
+			<description></description>
+		</method>
+		<method name="invert">
 			<arglist></arglist>
 			<digest></digest>
 			<description></description>

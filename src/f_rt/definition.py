@@ -9,6 +9,8 @@ texture on the inlet is optional; in Down and Ring it bends the starting boundar
 Physics = Finger (spec amendment A1): Saffman-Taylor fingers. Thin fluid is injected at the middle into a thick one
 (the picture in Image); Buoyancy, labeled Drive, is the rate, Viscosity the ratio, Ripples the grain of the plate.
 The flow state is then only the divergence-free part, with the vorticity in G; the radial source is added by dye and enc.
+In Finger with Image there is no middle source (spec A2): the picture's parts darker than Cut are the sources and the
+rest draws the fluid out, the brightest most (Invert swaps light and dark); the state then holds the whole flow.
 
   outlet 0  the look (color ramp or gray)
   outlet 1  the flow velocity as an f_vecfield
@@ -42,7 +44,7 @@ _CHAIN = [
     _node("vhold", "pass", 1),
     _node("seed", "codebox_seed.gen", 2, 512),
     _node("dye", "codebox_dye.gen", 5, 512),
-    _node("adv", "codebox_adv.gen", 2),
+    _node("adv", "codebox_adv.gen", 3),
     _node("fx", "codebox_dft_fx.gen", 1),
     _node("fy", "codebox_dft_fy.gen", 1),
     _node("spec", "codebox_spec.gen", 1),
@@ -98,11 +100,16 @@ patcher = {
         {"name": "pour_thresh", "type": "float", "widget": "numbox", "route_name": "threshold", "min": 0.0, "max": 1.0,
          "default": 0.0, "label": "Thresh", "pix_target": "dye",
          "hint": "Pour in Image: only parts of the picture at least this bright are fed in. 0 feeds the whole picture"},
+        {"name": "cut", "type": "float", "widget": "numbox", "route_name": "cut", "min": 0.0, "max": 1.0,
+         "default": 0.35, "label": "Cut", "pix_target": ["seed", "dye", "adv"],
+         "hint": "Finger in Image: parts of the picture darker than this are where the fluid comes from (lighter than 1 - this, inverted)"},
         {"name": "drop", "type": "raw_ui"},
+        {"name": "invert", "type": "raw_ui"},
         {"name": "bypass", "type": "bypass"},
 
         # Driven by the module itself (`prepend param ...`), never by the route
         {"name": "load", "type": "internal"},
+        {"name": "from_light", "type": "internal"},
         {"name": "salt", "type": "internal"},
         {"name": "src_ph", "type": "internal"},
         {"name": "aspect", "type": "internal"},
@@ -110,7 +117,7 @@ patcher = {
     ],
 
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc (the primary)
-    "inlet_fanout": {"texture": [["seed", 1], ["dye", 4]]},
+    "inlet_fanout": {"texture": [["seed", 1], ["dye", 4], ["adv", 2]]},
     "draw_triggers": ["enc"],
     "render_dim": {"size_stages": ["enc"]},
 
@@ -130,8 +137,9 @@ patcher = {
 
 
 # ---- raw boxes: drop logic, pour drift, aspect ----------------------------------------------------------
-# The builder numbers the support pix obj-50, 51, ... in chain order (build/spec.md); enc, the primary, is obj-5.
-_OBJ = {n["id"]: f"obj-{50 + i}" for i, n in enumerate(c for c in _CHAIN if not c["primary"])}
+# The builder numbers the support pix in chain order (build/spec.md); enc, the primary, is obj-5. The first number is
+# build_patcher.chain_id_base: 50 below ten panel widgets, 52 with the ten here. The contract test catches a mismatch.
+_OBJ = {n["id"]: f"obj-{52 + i}" for i, n in enumerate(c for c in _CHAIN if not c["primary"])}
 
 
 def _box(i, cls, rect, **kw):
@@ -168,6 +176,19 @@ patcher["raw_boxes"] = [
     _box(2, "comment", [90.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
          numinlets=1, numoutlets=0, presentation=1, presentation_rect=[137.0, 62.0, 50.0, 18.0],
          text="Drop", textjustification=1, varname="lbl_drop"),
+    # Invert (spec A2): a toggle of its own, since it reaches four stages
+    _box(40, "live.toggle", [760.0, 320.0, 20.0, 20.0], numinlets=1, numoutlets=1, outlettype=[""], parameter_enable=1,
+         presentation=1, presentation_rect=[153.0, 164.0, 20.0, 20.0], varname="invert_toggle",
+         hint="Invert: in Finger with Image, light parts are the sources and the fluid shows white",
+         saved_attribute_attributes={"valueof": {
+             "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
+             "parameter_longname": "invert", "parameter_shortname": "invert", "parameter_mmin": 0.0,
+             "parameter_mmax": 1.0, "parameter_modmode": 0, "parameter_type": 2, "parameter_unitstyle": 0,
+             "parameter_enum": ["off", "on"]}}),
+    _box(41, "comment", [760.0, 346.0, 50.0, 18.0], fontname="Ableton Sans Light", fontsize=9.5,
+         numinlets=1, numoutlets=0, presentation=1, presentation_rect=[138.0, 137.0, 50.0, 18.0],
+         text="Invert", textjustification=1, varname="lbl_invert"),
+    _obj(42, "prepend param from_light", 1, 1, [760.0, 380.0, 150.0, 22.0]),
     _obj(3, "t b b b", 1, 3, [90.0, 380.0, 52.0, 22.0], ["bang", "bang", "bang"]),
     _obj(4, "loadbang", 1, 1, [200.0, 330.0, 60.0, 22.0], ["bang"]),
     _obj(5, "delay 200", 2, 1, [200.0, 355.0, 60.0, 22.0], ["bang"]),
@@ -196,9 +217,13 @@ patcher["raw_boxes"] = [
     _obj(33, "expr $f1 / $f2", 2, 1, [660.0, 480.0, 90.0, 22.0], ["float"]),
     _obj(34, "prepend param aspect", 1, 1, [660.0, 510.0, 130.0, 22.0]),
 ]
-_ROUTE_DROP = 9                      # route outlet: after the nine panel params
+_ROUTE_DROP = 10                     # route outlet: after the ten panel params
+_ROUTE_INVERT = 11                   # ... then `invert`
 patcher["raw_lines"] = [
     _line("obj-4", _ROUTE_DROP, 3, 0),                      # `drop` message
+    _line("obj-4", _ROUTE_INVERT, 40, 0),                   # `invert 0|1` message sets the toggle
+    _line(40, 0, 42, 0), _line(42, 0, _OBJ["seed"], 0), _line(42, 0, _OBJ["dye"], 0),
+    _line(42, 0, _OBJ["adv"], 0), _line(42, 0, "obj-5", 0),
     _line(1, 0, 3, 0),                                      # button
     _line(4, 0, 5, 0), _line(5, 0, 3, 0),                   # loadbang -> delay
     _line(3, 2, 6, 0), _line(6, 0, 13, 1),                  # restart the count
@@ -232,6 +257,7 @@ patcher["overrides"] = {
     "ripples.label": _at(91, 62, 46, 18), "ripples.ctl": _at(100, 80, 27, 43),
     "flow_gain.label": _at(3, 137, 50, 18), "flow_gain.ctl": _at(11, 167, 34, 15),
     "pour_thresh.label": _at(47, 137, 50, 18), "pour_thresh.ctl": _at(55, 167, 34, 15),
+    "cut.label": _at(91, 137, 50, 18), "cut.ctl": _at(99, 167, 34, 15),
 }
 # END overrides
 
@@ -239,5 +265,6 @@ patcher["overrides"] = {
 patcher["glyph_strips"] = [
     {"y": 123.0, "glyphs": [("buoyancy", "speed_arrow", 8.5), ("viscosity", "swirl_calm", 54.5),
                             ("ripples", "noise_freq", 99.5)]},
-    {"y": 155.0, "glyphs": [("flow_gain", "gain_bar", 14.0), ("pour_thresh", "threshold", 58.0)]},
+    {"y": 155.0, "glyphs": [("flow_gain", "gain_bar", 14.0), ("pour_thresh", "threshold", 58.0),
+                            ("cut", "threshold", 102.0)]},
 ]

@@ -156,3 +156,13 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
 - [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
 - [ ] T035 Reference doc, helpfile, ref page, README row and provenance level row.
 - [ ] T036 Preflight; reconcile `plan.md`, `gates.md`, `HANDOFF.md`.
+
+## Phase 6: Dark areas as sources, and Invert (spec and plan A2)
+
+- [x] T040 Mirror and tests.
+  - Record (2026-12-21): Claude, offline: `sources()`, `adv`, `spec` balance, `enc`. The 4 new and changed image tests and the dial-end test passed when run by name; the whole file has not been rerun since. Direction toward the light holds when the light is nearer one way round (the flow wraps).
+- [ ] T041 Codeboxes (seed, dye, adv, spec, enc) and `bench_rt.py` rows.
+  - Record (2026-12-21): Claude, offline: written, **not compiled on a GPU**. Tick after a bench.
+- [x] T042 `cut` number box, `invert` toggle and message, picture into `adv`; build.
+  - Record (2026-12-21): Claude, offline: built. The tenth widget moved the builder's stage ids from 50 to 52; the contract test caught the stale hand-wiring, fixed. drift 16/16, contracts 9/9, layout 12/12, render_dim 15/15. Not seen in Max.
+- [ ] T043 Rerun the codebox bench (Matt's go), then contract bench and cost (T033), Matt's looks (T034), docs (T035).

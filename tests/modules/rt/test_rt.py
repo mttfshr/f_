@@ -438,7 +438,7 @@ def test_finger_outlets_and_the_picture():
     check("Image: outlet 0 is the colors, black where injected",
           np.abs(look[..., :3] - s.dye[..., 1:] * (1 - s.d[..., None])).max(), 1e-6)
     check("outlet 2 is the injected fluid", np.abs(dens[..., 0] - s.d).max(), 1e-6)
-    still = m.enc(zero_state(SOL), s.dye, s.p, (DYE, DYE))[1]
+    still = m.enc(zero_state(SOL), s.dye, s.p.with_(image=False), (DYE, DYE))[1]
     r = 30.5 / DYE                                                  # texel center right of the frame center
     out = m.RATE_MAX * p.buoyancy / (2 * np.pi * r * m.DT)          # outward speed of the source there
     check("outlet 1 is the source alone when u' is zero", abs(float(still[DYE // 2, DYE // 2 + 30, 0]) - (0.5 + 0.5 * out)),
@@ -446,6 +446,78 @@ def test_finger_outlets_and_the_picture():
     pour = m.dye_step(s.dye, s.vel, None, s.p.with_(pour=True), picture=s.picture)
     drop = m.dye_step(s.dye, s.vel, None, s.p, picture=s.picture)
     check("Mode does nothing in Finger", np.abs(pour - drop).max(), 0.0)
+
+
+# ------------------------------------------------------------------ T040: the picture's dark areas are the sources
+
+def dot_picture(dot=0.02, band=(0.6, 0.75), h=256, w=256):
+    """A dark dot left of center on mid gray, with a bright upright band (inside the frame: the flow wraps)."""
+    nx, ny, _, _ = grid(h, w)
+    g = np.where((nx > band[0]) & (nx < band[1]), 0.95, 0.5).astype(F32)
+    g[np.hypot(nx - 0.35, ny - 0.5) < 0.08] = dot
+    return m.gray_tex(g)
+
+
+def spread(d):
+    """Extent of the fluid left and right of the dot's center, frame widths."""
+    cols = np.where((d[int(0.35 * len(d)): int(0.65 * len(d))] > 0.5).any(0))[0]
+    x = (cols + 0.5) / len(d)
+    return 0.35 - float(x[x < 0.6].min()), float(x[x < 0.7].max()) - 0.35
+
+
+def test_dark_areas_are_the_sources_and_the_flow_runs_to_the_light():
+    p = Params(finger=True, image=True)
+    mirrored = sim(p, dot_picture(band=(0.02, 0.15))).step(m.LOAD_HOLD + 300)
+    l2, r2 = spread(mirrored.d)
+    check("light on the left: further left", bad(l2 > r2 + 0.02), 0)
+    s = sim(p, dot_picture()).step(m.LOAD_HOLD)
+    start = s.d.copy()
+    check("the start is the dark dot, not a central disk", abs(float(start.mean()) - np.pi * 0.08 ** 2), 2e-3)
+    s.step(300)
+    left, right = spread(s.d)
+    note("reach left and right of the dot, share of frame", (round(left, 3), round(right, 3), round(float(s.d.mean()), 3)))
+    check("the fluid grows", bad(s.d.mean() > 3 * start.mean()), 0)
+    check("further toward the light than away from it", bad(right > left + 0.02), 0)
+    check("finite", bad(np.isfinite(s.vel).all() and np.isfinite(s.dye).all()), 0)
+
+
+def test_invert_and_cut():
+    p = Params(finger=True, image=True, from_light=True)
+    light_dot = dot_picture(0.02)
+    light_dot[..., :3] = 1 - light_dot[..., :3]
+    a = m.seed(p, light_dot, DYE)[..., 0]
+    b = m.seed(p.with_(from_light=False), dot_picture(0.02), DYE)[..., 0]
+    check("inverted on the negative = plain on the picture", np.abs(a - b).max(), 1e-5)
+    check("Cut 0: no sources", float(m.seed(p.with_(from_light=False, cut=0.0), dot_picture(), DYE)[..., 0].max()), 0.0)
+    s = sim(p, light_dot).step(m.LOAD_HOLD)
+    look = m.enc(s.vel, s.dye, s.p, (DYE, DYE))[0]
+    check("inverted: injected fluid shows white", float(np.abs(look[s.d > 0.999][:, :3] - 1).max()), 2e-3)
+
+
+def test_the_sources_balance_the_sinks():
+    p = Params(finger=True, image=True)
+    s = sim(p, dot_picture()).step(100)
+    u, v = s.vel[..., 0].astype(np.float64), s.vel[..., 2].astype(np.float64)
+    _, kx, ky = m.wavenumbers(SOL, 1.0)
+    div = np.fft.ifft2(1j * (kx * np.fft.fft2(u) + ky * np.fft.fft2(v))).real
+    at, sink = m.sources(dot_picture(), *grid(SOL, SOL)[:2], p)
+    q = m.SRC_MAX * p.buoyancy / m.DT
+    check("divergence inside the source is the rate (relative)", abs(float(div[at > 0.999].mean()) / q - 1), 0.1)
+    check("divergence is negative in the bright part", bad(div[sink > 0.5].mean() < 0), 0)
+
+
+def test_dark_sources_hold_at_the_dial_ends():
+    nx, ny, _, _ = grid(256, 256)
+    half = m.gray_tex(np.where(nx < 0.5, 0.05, 0.9).astype(F32))
+    for label, pic in (("half dark", half), ("dot", dot_picture())):
+        s = Sim(Params(finger=True, image=True, buoyancy=1.0, viscosity=1.0), pic)
+        peak = 0.0
+        for _ in range(6):
+            s.step(100)
+            peak = max(peak, speed(s))
+        note(f"{label}: peak speed over 600 frames", round(peak, 3))
+        check(f"{label}: finite", bad(np.isfinite(s.dye).all() and np.isfinite(s.vel).all()), 0)
+        check(f"{label}: no blow-up (speed under 3)", peak, 3.0)
 
 
 if __name__ == "__main__":

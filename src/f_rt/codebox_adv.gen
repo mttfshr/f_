@@ -8,6 +8,15 @@
 //   - the velocity is a manual periodic 4-tap (as in f_vf_fluid); the density is the 2x2 average
 //   - finger 1: out R is the vorticity w of Darcy flow (viscosity exp(R (1 - c)), static roughness k), taken half
 //     way from last frame's (velocity input G): w = -(grad(ln mu - ln k) x (U + u')). G B A = 0
+//   - finger 1 with Image (shape_mode 2): the third input is the picture, the velocity state is the whole flow, and
+//     B = the divergence wanted in the sources, A = the sink weight (spec balances the two)
+bright_at(x, y, flip) {
+	pr = sample(in3, vec(x, y), boundmode="clamp").x;
+	pg = sample(in3, vec(x, y), boundmode="clamp").y;
+	pb = sample(in3, vec(x, y), boundmode="clamp").z;
+	pl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
+	return switch(flip >= 0.5, 1 - pl, pl);
+}
 dens(x, y) {
 	h = 0.5 / 512.0;
 	tot = nearest(in1, vec(wrap(x - h, 0, 1), wrap(y - h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y - h, 0, 1))).x;
@@ -36,6 +45,8 @@ Param finger(0);
 Param viscosity(0.3);
 Param ripples(9);
 Param salt(0);
+Param cut(0.35);
+Param from_light(0);
 
 N = 256;
 u = nearest(in2, norm).x;
@@ -69,6 +80,8 @@ gx = switch(ringed >= 0.5, 0 - rx / (r + 0.000001) * w, 0);
 gy = switch(ringed >= 0.5, 0 - ry / (r + 0.000001) * w, 1);
 
 force = 0.0048 * buoyancy * rho;
+src_b = 0;
+sink_a = 0;
 nu = switch(load >= 0.5, 0, au + force * gx);
 nv = switch(load >= 0.5, 0, av + force * gy);
 if (finger >= 0.5) {
@@ -83,10 +96,18 @@ if (finger >= 0.5) {
 	lx = lx * N / (2 * aspect);
 	ly = ly * N / 2;
 	a0 = 0.05 * s;
-	k = 0.00133 * buoyancy / dt / (twopi * max(r * r, a0 * a0));
+	k = switch(shape_mode > 1.5, 0, 0.00133 * buoyancy / dt / (twopi * max(r * r, a0 * a0)));
+	if (shape_mode > 1.5) {
+		pt = bright_at(norm.x, norm.y, from_light);
+		src = clamp((cut - pt) / 0.05, 0, 1);
+		far = clamp((pt - cut) / max(1 - cut, 0.001), 0, 1);
+		amp = switch(load >= 0.5, 0, 0.032 * buoyancy / dt);
+		src_b = amp * src;
+		sink_a = amp * (1 - src) * far * far * far * far;
+	}
 	wnew = 0 - (lx * (v + k * ry) - ly * (u + k * rx));
 	wold = nearest(in2, norm).y;
 	nu = switch(load >= 0.5, 0, wold + 0.5 * (wnew - wold));
 	nv = 0;
 }
-out1 = vec(nu, 0, nv, 0);
+out1 = vec(nu, 0, switch(finger >= 0.5, src_b, nv), sink_a);
