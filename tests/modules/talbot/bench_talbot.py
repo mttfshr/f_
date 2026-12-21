@@ -189,6 +189,7 @@ def test_cost():
     rows = {
         "defaults, Carpet (cap 23)": ({}, True),
         "zoomed Carpet, Span 0.05, 4 cycles, 128 orders (cap 103)": (dict(z_span=0.05, cycles=4.0, orders=128.0), False),
+        "Image, default Orders 64 (cap 64)": (dict(view_mode=1.0), False),
         "Image, 4 cycles, 128 orders (cap 128)": (dict(view_mode=1.0, cycles=4.0, orders=128.0), False),
         "defaults, Phase hue look": (dict(look_mode=1.0), False),
     }

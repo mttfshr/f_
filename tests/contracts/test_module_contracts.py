@@ -88,6 +88,11 @@ KNOWN_ISSUES[("f_quasi", "unused", "#0_quasi_pix.src_mode")] = (
     "the builder; this generator has no processor mode, so the codebox declares it and never reads it "
     "(declared so the prepend param does not raise an invalid message)")
 
+KNOWN_ISSUES[("f_talbot", "unused", "#0_talbot_pix.src_mode")] = (
+    "documented in src/f_talbot/codebox_talbot.gen header: src_mode is the dual archetype's vs_inState flag, driven by "
+    "the builder; this generator has no processor mode, so the codebox declares it and never reads it "
+    "(declared so the prepend param does not raise an invalid message)")
+
 KNOWN_ISSUES[("f_vf_stamp", "unrouted", "stamp")] = (
     "the press is real but long: stamp -> gate_button -> `param stamp_gate` -> the envelope -> `param env` -> the stage "
     "(FR-007, FR-008, src/f_vf_stamp/definition.py). The pix is one hop past reach()'s max_depth of 6 and is found at 7. "
