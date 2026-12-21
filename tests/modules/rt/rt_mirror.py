@@ -9,6 +9,10 @@ Textures (float32 RGBA, row 0 at the top of the frame, +y is down):
   density (dye)    R = d in [0, 1], G B A = carried color    DYE x DYE texels
                    (Down, Ring: G = B = A = d at the drop; Image: the picture's r g b)
   velocity state   R = u, G = 0, B = v, A = 0 (f_vf_fluid)  SOL x SOL texels
+                   (Finger: u and v are only the divergence-free part u'; G = the relaxed vorticity w)
+
+Finger mode (spec amendment A1): Darcy flow with viscosity exp(R (1 - c)) and static roughness k, c = the injected thin
+fluid: w = -grad(ln mu - ln k) x (U + u'), u' = the flow with curl w, U = the radial source, computed where it is used.
 
 Domain (plan D-2): periodic, `aspect` wide and 1 high (aspect = W / H of the render size). Velocities and distances are
 in domain units (frame heights), so a displacement of u * dt moves u * dt / aspect in normalized x.
@@ -21,6 +25,9 @@ tests/modules/fluid/fluid_mirror.py; only the wavenumbers differ (kx = 2 pi mx /
 - tests/modules/fluid/fluid_mirror.py (this library). Took: solver math.
 - A spectral solver on a rectangular periodic domain (scaled wavenumbers): from model memory, checked by test_rt.py
   (divergence-free in domain units, round ring), not against a reference.
+- Saffman and Taylor 1958, Proc. R. Soc. A 245; Tan and Homsy 1988, Phys. Fluids 31. From model memory, not reread.
+  Took: the instability, and the vorticity form with log viscosity (Finger mode).
+- scratch/st/ (Claude's spike, 2026-12-21). Took: the model, one relaxed solve per frame.
 
 Run the tests:  tests/run.sh tests/modules/rt/test_rt.py
 """
@@ -77,6 +84,17 @@ LUMA = (0.299, 0.587, 0.114)
 RAMP_AT = (0.0, 0.2, 0.5, 0.8, 1.0)
 RAMP = np.array([[6, 8, 20], [30, 40, 110], [190, 60, 40], [250, 160, 50], [255, 236, 190]], F32) / F32(255.0)
 
+# Finger mode (T028; see .specify/stable/f_rt/tasks.md)
+RATIO_LO, RATIO_HI = 2.0, 4.0       # Viscosity 0..1 -> R = ln(thick / thin), linear
+RATE_MAX = 1.33e-3                  # Buoyancy 0..1 -> injected area per frame, frame heights^2, linear
+INJECT_R = 0.05             # starting disk radius (times min(aspect, 1))
+INJECT_HOLD = 0.8           # c is held at 1 inside this share of it
+INJECT_ROUGH = 0.03         # lumps on the starting edge, share of the radius
+ROUGHNESS = 0.25            # standard deviation of ln k
+ROUGH_WAVES = 12            # plane waves summed for ln k, about 2 x Ripples waves per frame height
+RELAX = 0.5                 # share of the new vorticity taken each frame
+DIFFUSION = 0.02            # 4-neighbor diffusion of c per frame, in DYE texels
+
 
 @dataclass(frozen=True)
 class Params:
@@ -93,6 +111,7 @@ class Params:
     salt: int = 0
     frame: int = 0              # draw-bang counter (pour ripple drift)
     bypass_gate: float = 0.0
+    finger: bool = False        # Physics: Finger
 
     def with_(self, **kw):
         return replace(self, **kw)
@@ -180,6 +199,33 @@ def turns(rx, ry):
     return (np.arctan2(ry, rx + F32(1e-7)) / TWOPI).astype(F32)
 
 
+def ratio(dial):
+    return RATIO_LO + (RATIO_HI - RATIO_LO) * float(dial)
+
+
+def source(nx, ny, p, dt=DT):
+    """The radial source U at normalized (nx, ny), velocity units: it adds Buoyancy x RATE_MAX of area per frame."""
+    rx, ry, r = centered(nx, ny, p.aspect)
+    r0 = F32(INJECT_R * min(float(p.aspect), 1.0))
+    q = F32(RATE_MAX * float(p.buoyancy) / dt)
+    k = q / (TWOPI * np.maximum(r * r, r0 * r0))
+    return (k * rx).astype(F32), (k * ry).astype(F32)
+
+
+def roughness(n, p):
+    """ln k on the velocity grid: ROUGH_WAVES periodic plane waves, redrawn on every drop."""
+    nx, ny, _, _ = grid(n, n)
+    s = np.zeros_like(nx)
+    for i in range(ROUGH_WAVES):
+        turn = (i * 0.6180340 + 0.11) % 1.0
+        size = p.ripples * (1.3 + 1.4 * ((i * 0.7548777 + 0.29) % 1.0))
+        mx = np.floor(size * np.cos(2 * np.pi * turn) * p.aspect + 0.5)
+        my = np.floor(size * np.sin(2 * np.pi * turn) + 0.5)
+        phase = (i * 0.5698403 + p.salt * (0.4301597 + 0.0731 * i)) % 1.0
+        s += np.sin(TWOPI * (F32(mx) * nx + F32(my) * ny + F32(phase)))
+    return (s * F32(ROUGHNESS * np.sqrt(2.0 / ROUGH_WAVES))).astype(F32)
+
+
 # ------------------------------------------------------------------ stages
 
 def seed(p, picture=None, n=DYE):
@@ -188,6 +234,16 @@ def seed(p, picture=None, n=DYE):
     phases = salted_phases(p.salt)
     bend = np.zeros_like(nx)
     s = min(float(p.aspect), 1.0)
+    if p.finger:
+        # a small disk with a lumpy edge; Image: the picture is the thick fluid and only gives the colors
+        rx, ry, r = centered(nx, ny, p.aspect)
+        lump = ripple(turns(rx, ry), ring_waves(p.ripples), phases) / F32(sum(WEIGHTS))
+        d = smooth(-EDGE, EDGE, F32(INJECT_R * s) * (F32(1) + F32(INJECT_ROUGH) * lump) - r).astype(F32)
+        if not p.image:
+            return dye_tex(d)
+        rgb = (np.zeros(nx.shape + (3,), F32) if picture is None
+               else fm.sample(picture, nx, ny, wrap=False, oob="clamp")[..., :3])
+        return dye_tex(d, rgb)
     if p.image:
         # the picture itself: brightness is the density, its colors ride along. The ripples wobble where it is read
         if picture is None:
@@ -250,6 +306,21 @@ def dye_step(dye, vel, start, p, load=False, dt=DT, picture=None):
     nx, ny, _, _ = grid(n, n)
     u = periodic(vel[..., 0], nx, ny)
     v = periodic(vel[..., 2], nx, ny)
+    if p.finger:
+        su, sv = source(nx, ny, p, dt)
+        # no re-entry: the departure point stops at the outermost texel centers
+        half = F32(0.5 / n)
+        px = np.clip(nx - (u + su) * F32(dt) / F32(p.aspect), half, F32(1) - half)
+        py = np.clip(ny - (v + sv) * F32(dt), half, F32(1) - half)
+        carried = periodic(dye, px, py)
+        d = carried[..., 0]
+        c0 = dye[..., 0]
+        pad = np.pad(c0, 1, mode="edge")
+        lap = pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:] - F32(4) * c0
+        d = np.clip(d + F32(DIFFUSION) * lap, F32(0), F32(1))
+        r = centered(nx, ny, p.aspect)[2]
+        d = np.where(r < F32(INJECT_HOLD * INJECT_R * min(float(p.aspect), 1.0)), F32(1), d).astype(F32)
+        return dye_tex(d, carried[..., 1:].astype(F32) if p.image else None)
     carried = periodic(dye, nx - u * F32(dt) / F32(p.aspect), ny - v * F32(dt))
     d, rgb = carried[..., 0], carried[..., 1:]
     if p.pour:
@@ -286,6 +357,17 @@ def adv(vel, dye, p, load=False, dt=DT):
     if load:
         return out
     nx, ny, _, _ = grid(n, n)
+    if p.finger:
+        # the vorticity of Darcy flow from the NEW density and LAST frame's flow, taken half way (RELAX)
+        k = dye.shape[0] // n
+        c = dye[..., 0].reshape(n, k, n, k).mean((1, 3), dtype=F32)
+        lnm = (F32(-ratio(p.viscosity)) * c - roughness(n, p)).astype(F32)
+        lx = (np.roll(lnm, -1, 1) - np.roll(lnm, 1, 1)) * F32(n / (2.0 * p.aspect))
+        ly = (np.roll(lnm, -1, 0) - np.roll(lnm, 1, 0)) * F32(n / 2.0)
+        su, sv = source(nx, ny, p, dt)
+        w = -(lx * (vel[..., 2] + sv) - ly * (vel[..., 0] + su))
+        out[..., 0] = vel[..., 1] + F32(RELAX) * (w - vel[..., 1])
+        return store_float32(out)
     u, v = vel[..., 0], vel[..., 2]
     a = periodic(vel, nx - u * F32(dt) / F32(p.aspect), ny - v * F32(dt))
     k = dye.shape[0] // n
@@ -311,6 +393,13 @@ def wavenumbers(n, aspect):
 def spec(tex, p, drag=DRAG, dt=DT):
     """Projection, viscosity and drag decay, mean flow zeroed."""
     k2, kxo, kyo = wavenumbers(tex.shape[0], p.aspect)
+    if p.finger:
+        # u'-hat = (i ky, -i kx) w-hat / k^2, plus i w-hat on u so w comes back in the imaginary part. No decay.
+        wr, wi = tex[..., 0], tex[..., 1]
+        k2o = kxo * kxo + kyo * kyo
+        ik2 = np.where(k2o > 0, F32(1) / np.where(k2o > 0, k2o, F32(1)), F32(0)).astype(F32)
+        return store_float32(np.stack([-kyo * wi * ik2 - wi, kyo * wr * ik2 + wr,
+                                       kxo * wi * ik2, -kxo * wr * ik2], -1))
     ur, ui, vr, vi = fm.project_vec(tex[..., 0], tex[..., 1], tex[..., 2], tex[..., 3], kxo, kyo)
     g = fm.decay(k2, fm.visc_to_nudt(visc_solver(p.viscosity)), drag, dt).copy()
     g[0, 0] = 0.0
@@ -319,7 +408,11 @@ def spec(tex, p, drag=DRAG, dt=DT):
 
 def solve(vel, dye, p, load=False):
     """adv -> fx -> fy -> spec -> iy -> ix."""
-    return fm.ix_cleanup(fm.ifft2_np(spec(fm.fft2_np(adv(vel, dye, p, load)), p)))
+    t = fm.ifft2_np(spec(fm.fft2_np(adv(vel, dye, p, load)), p))
+    out = fm.ix_cleanup(t)
+    if p.finger:
+        out[..., 1] = np.where(np.abs(t[..., 1]) < 1e30, t[..., 1], F32(0))      # ix keeps w beside u
+    return out
 
 
 def ramp(d):
@@ -347,6 +440,11 @@ def enc(vel, dye, p, size):
     look = dens.copy()
     if not p.gray:
         look[..., :3] = periodic(dye[..., 1:], nx, ny) if p.image else ramp(d)
+        if p.image and p.finger:
+            look[..., :3] *= (F32(1) - d)[..., None]                    # black where the thin fluid is
+    if p.finger:
+        su, sv = source(nx, ny, p)
+        uv = (uv + np.stack([su, sv], -1)).astype(F32)
     flow = encode_velocity(uv, p.flow)
     if p.bypass_gate >= 0.5:
         black = gray_tex(np.zeros_like(d))

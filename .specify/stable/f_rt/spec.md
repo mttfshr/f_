@@ -159,7 +159,7 @@ shell version, the painted Crab nebula (`scratch/crab/`), Rayleigh-Benard and Ke
 
 ## Amendment A1: Finger mode (Saffman-Taylor)
 
-_2026-12-21, Claude. **Status: asked for by Matt ("I want it as a mode of f_rt"; "Test, then spec"). Not yet reviewed by Matt; nothing built.**_
+_2026-12-21, Claude. **Status: asked for by Matt ("I want it as a mode of f_rt"; "Test, then spec"); accepted with Claude's recommendations ("Accept, start mirror", 2026-12-21): Q7 the dial reads "Drive", Q8 it injects until `drop`.**_
 
 A thin fluid pushed from the middle of the frame into a thick one, between two close plates, breaks into branching,
 tip-splitting fingers. A new menu, Physics (Weight, Finger), chooses it. Weight is the module as built and must not change.

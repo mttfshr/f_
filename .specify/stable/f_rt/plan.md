@@ -152,7 +152,7 @@ where U is the radial source, computed where it is used, and u' is divergence-fr
   `ix` alone but has little margin before a blow-up.
 - **D-10** Starting mappings, all for the mirror to move: R = 2 to 4 over the Viscosity dial (default 3 at 0.5; the
   module's dial default 0.3 gives 2.6); source area rate Q = Buoyancy x 1.33e-3 per frame (frame heights²);
-  r0 0.05; roughness 0.25, its grain set by Ripples; diffusion about 0.01 at 256², to be re-found on 512².
+  r0 0.05; roughness 0.25, its grain set by Ripples; diffusion 0.02 at 512² (found in the mirror; T029 record).
 - **D-11** `gen_dft.py` gains the `ix` variant; only f_rt's copy changes.
 
 ### Risks

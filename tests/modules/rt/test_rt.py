@@ -1,5 +1,5 @@
 """
-test_rt.py -- f_rt's math, offline (tasks T001 to T007): the shared solver against f_vf_fluid's mirror, growth and
+test_rt.py -- f_rt's math, offline (tasks T001 to T007, and T029 Finger mode): the shared solver against f_vf_fluid's mirror, growth and
 rest, the drop, the long pour, both shapes, the rectangular domain, the picture inlet and the outlet encodings.
 NumPy mirror only; nothing is measured in Max.
 
@@ -357,6 +357,95 @@ def test_looks_and_bypass():
     check("bypass: outlet 0 black", np.abs(look - black).max(), 0.0)
     check("bypass: outlet 1 neutral", np.abs(flow - np.array([0.5, 0.5, 0.5, 1], F32)).max(), 0.0)
     check("bypass: outlet 2 black", np.abs(dens - black).max(), 0.0)
+
+
+# ------------------------------------------------------------------ T029: Finger mode
+
+def interface(d):
+    """Boundary length over that of a disk of the same area (grid staircase length for both)."""
+    b = d > 0.5
+    per = (b != np.roll(b, 1, 0)).sum() + (b != np.roll(b, 1, 1)).sum()
+    return float(per / (8 * np.sqrt(b.sum() / np.pi)))
+
+
+def test_fingers_grow_from_the_disk():
+    s = sim(Params(finger=True, viscosity=0.5)).step(m.LOAD_HOLD)
+    start, area0 = interface(s.d), int((s.d > 0.5).sum())
+    s.step(600)
+    note("boundary / disk at the start and after 600 frames", (round(start, 2), round(interface(s.d), 2)))
+    check("starts as a disk", bad(start < 1.3), 0)
+    check("fingers: the boundary is over twice a disk's", bad(interface(s.d) > 2.0), 0)
+    check("injection adds area", bad((s.d > 0.5).sum() > 10 * area0), 0)
+    check("density stays in [0, 1]", bad(s.d.min() >= 0 and s.d.max() <= 1), 0)
+
+
+def test_equal_viscosities_stay_round():
+    lo, hi, rough = m.RATIO_LO, m.RATIO_HI, m.ROUGHNESS
+    m.RATIO_LO = m.RATIO_HI = m.ROUGHNESS = 0.0
+    try:
+        s = sim(Params(finger=True)).step(600)
+    finally:
+        m.RATIO_LO, m.RATIO_HI, m.ROUGHNESS = lo, hi, rough
+    check("R = 0, smooth plate: still a disk", interface(s.d), 1.15)
+    check("R = 0, smooth plate: no u'", speed(s), 1e-6)
+
+
+def test_finger_rate_zero_and_drop():
+    s = sim(Params(finger=True, buoyancy=0.0)).step(100)
+    check("rate 0: u' stays zero", speed(s), 0.0)
+    check("rate 0: the disk does not grow", float(s.d.mean()), 0.012)
+    s = sim(Params(finger=True)).step(200)
+    s.drop()
+    s.step(1)
+    check("first frame after a drop: flow and w zero", np.abs(s.vel).max(), 0.0)
+    check("first frame after a drop: the new start", np.abs(s.dye - m.seed(s.p, None, DYE)).max(), 0.0)
+    a, b = m.roughness(SOL, Params(salt=0)), m.roughness(SOL, Params(salt=1))
+    check("two drops get different plates", bad(np.abs(a - b).max() > 0.2), 0)
+    check("roughness has the stated spread", abs(float(a.std()) - m.ROUGHNESS), 0.05)
+
+
+def test_finger_flow_has_the_darcy_curl():
+    p = Params(finger=True, aspect=16 / 9)
+    s = sim(p).step(300)
+    u, w, v = (s.vel[..., i].astype(np.float64) for i in range(3))
+    _, kx, ky = m.wavenumbers(SOL, p.aspect)
+    U, W, V = (np.fft.fft2(a) for a in (u, w, v))
+    away = (kx != 0) & (ky != 0)
+    scale = np.abs(kx * V).max() + np.abs(ky * U).max()
+    check("u' is divergence-free (relative)", np.abs((kx * U + ky * V)[away]).max() / scale, 1e-4)
+    check("curl of u' is the carried w (relative)", np.abs((1j * (kx * V - ky * U) - W)[away]).max() / scale, 1e-4)
+
+
+def test_finger_holds_at_the_dial_ends():
+    for aspect in (1.0, 16 / 9):
+        s = Sim(Params(finger=True, buoyancy=1.0, viscosity=1.0, ripples=24, aspect=aspect))    # the module's grids
+        peak = 0.0
+        for _ in range(12):
+            s.step(100)
+            peak = max(peak, speed(s))
+        note(f"aspect {aspect:.2f}: peak u' over 1200 frames", round(peak, 3))
+        check(f"aspect {aspect:.2f}: finite", bad(np.isfinite(s.dye).all() and np.isfinite(s.vel).all()), 0)
+        check(f"aspect {aspect:.2f}: no blow-up (u' under 1; a blow-up passes 100)", peak, 1.0)
+
+
+def test_finger_outlets_and_the_picture():
+    p = Params(finger=True, image=True)
+    s = sim(p, color_picture()).step(m.LOAD_HOLD)
+    start = s.dye.copy()
+    s.step(300)
+    check("the picture's colors move", bad(np.abs(s.dye[..., 1:] - start[..., 1:]).mean() > 0.01), 0)
+    look, flow, dens = m.enc(s.vel, s.dye, s.p, (DYE, DYE))
+    check("Image: outlet 0 is the colors, black where injected",
+          np.abs(look[..., :3] - s.dye[..., 1:] * (1 - s.d[..., None])).max(), 1e-6)
+    check("outlet 2 is the injected fluid", np.abs(dens[..., 0] - s.d).max(), 1e-6)
+    still = m.enc(zero_state(SOL), s.dye, s.p, (DYE, DYE))[1]
+    r = 30.5 / DYE                                                  # texel center right of the frame center
+    out = m.RATE_MAX * p.buoyancy / (2 * np.pi * r * m.DT)          # outward speed of the source there
+    check("outlet 1 is the source alone when u' is zero", abs(float(still[DYE // 2, DYE // 2 + 30, 0]) - (0.5 + 0.5 * out)),
+          1e-4)
+    pour = m.dye_step(s.dye, s.vel, None, s.p.with_(pour=True), picture=s.picture)
+    drop = m.dye_step(s.dye, s.vel, None, s.p, picture=s.picture)
+    check("Mode does nothing in Finger", np.abs(pour - drop).max(), 0.0)
 
 
 if __name__ == "__main__":

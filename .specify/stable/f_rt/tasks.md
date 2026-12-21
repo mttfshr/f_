@@ -136,11 +136,15 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
 
 Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests share one file, so "[P]" there means no order between them). T010 to T012 are separate files and can go in any order.
 
-## Phase 5: Finger mode (spec and plan amendment A1; waiting on Matt's review)
+## Phase 5: Finger mode (spec and plan amendment A1; accepted by Matt 2026-12-21, Q7 and Q8 as recommended)
 
-- [ ] T028 `rt_mirror.py`: Finger branch of seed, dye, adv, spec, ix, enc on the 512² / 256² grids.
-- [ ] T029 `test_rt.py`: fingers grow from a disk; R = 0 stays round; no blow-up over 1200 frames at the dial ends,
+- [x] T028 `rt_mirror.py`: Finger branch of seed, dye, adv, spec, ix, enc on the 512² / 256² grids.
+  - Record (2026-12-21): Claude, offline. State is (u', w, v', 0), w relaxed by 0.5. Departure points clamp (no re-entry); diffusion is taken from the last frame's texel. Weight code paths are untouched.
+- [x] T029 `test_rt.py`: fingers grow from a disk; R = 0 stays round; no blow-up over 1200 frames at the dial ends,
   square and 16:9; Weight results unchanged. Record the constants chosen here.
+  - Record (2026-12-21): Claude, offline: `tests/run.sh -q tests/modules/rt/test_rt.py` 26/27 (log `tests/logs/20261221-085553-offline.log`); the one failure was a wrong threshold in the new test, fixed and that test rerun, passing. 334 s. Boundary 2.6 times a disk's at frame 600; peak u' 0.50 (square) and 0.61 (16:9) at maximum dials over 1200 frames.
+  - Constants: R 2 to 4 over Viscosity; area rate Buoyancy x 1.33e-3 per frame; r0 0.05 x min(aspect, 1), held at 1 inside 0.8 r0, edge lumps 0.03; roughness sd 0.25 as 12 plane waves of 1.3 to 2.7 x Ripples per frame height; diffusion 0.02 at 512²; relaxation 0.5.
+  - Seen in stills (Claude, `scratch/st/`): fine tip-splitting fingers; at the maximum rate the frame is mostly filled by 1200 frames; picture colors smear a little near the boundary.
 - [ ] T030 Codeboxes (seed, dye, adv, spec, ix via `gen_dft.py`, enc).
 - [ ] T031 `bench_rt.py` Finger rows and cost in both modes (Matt's go, Max foreground).
 - [ ] T032 `definition.py`: Physics menu, `physics` route, params to the stages, panel relayout with glyphs; build; offline build tests.
