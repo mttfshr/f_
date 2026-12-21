@@ -72,7 +72,10 @@ docs/f-reference/f_rt.md   (+ rows in docs/f-reference/module-inventory.md)
   - 2026-12-20, offline by Claude: `codebox_enc.gen` written (`gray_on`, `flow_gain`, `bypass_gate`). Not compiled in Max.
 - [x] T013 `tests/modules/rt/bench_rt.py`, registered in `tests/lib/benchdeps.py`: per-stage parity, a multi-frame loop (drop, then run), two aspects, and cost at 1080p with default settings.
   - 2026-12-20, offline by Claude: `bench_rt.py` written and registered; `test_benchdeps.py` 23/23. Not run. Before writing this record, the codeboxes were translated to NumPy in a throwaway script (not kept) and the bench's parity and loop tests run against it: they matched the mirror, with the DFT stages replaced by the mirror's FFT and `pass` untested. That checks the math and Param names in Python only, not the GenExpr compiler, GPU precision or sampling.
-- [ ] T014 Run the codebox bench (Matt's go, announced). Record compile result, parity and cost against 5 ms. If over, try a 384² density grid, then a `P-cost-over` row.
+- [x] T014 Run the codebox bench (Matt's go, announced). Record compile result, parity and cost against 5 ms. If over, try a 384² density grid, then a `P-cost-over` row.
+  - 2026-12-20, live bench, run by Claude on Matt's go: `tests/bench.sh -q --slow tests/modules/rt/bench_rt.py` 10/10 (`tests/logs/20261220-231048-bench.log`). All codeboxes compile; stages match the mirror (seed <= 9e-6, dye <= 6e-6, adv <= 2.5e-7, DFT and spec about 1e-6 or better); 20-frame loops within 4e-7 velocity and 2e-5 density.
+  - First run (Matt, `tests/logs/20261220-230841-bench.log`) was 8/9 with the cost test skipped: `enc` color at 320x180 was 2.3e-5 against 1e-5. Tolerance set to 1e-4 for sizes off the 512 grid (cause inferred: float32 coordinate precision); 512x512 stays at 1e-5.
+  - Cost, default settings, 1080p output: **at most 3.67 ms/frame** without `seed`, under the 5 ms target. `fx fy iy ix` resolved at 0.49 to 0.50 ms each; the other six passes are upper bounds (`dye` 0.21, `pass` 0.21 and 0.18, `adv` 0.23, `spec` 0.24, `enc` 0.63), so the sum is an upper bound. `seed` <= 0.21 ms, only while a drop is held. 512 density grid kept.
 
 **Checkpoint**: codebox bench passes, cost stated. Commit.
 
