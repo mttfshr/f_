@@ -1,14 +1,14 @@
 ---
 theme: simulation
-status: research
+status: building
 checked: 2026-12-20
-summary: Two threads. Layer moiré only earns a module as an encoder plus matching revealer (hidden image, barrier animation, magnifier); the Talbot carpet (x against distance) is new and cheap in closed form. Offline analysis.
+summary: Two threads. Layer moiré only earns a module as an encoder plus matching revealer (hidden image, barrier animation, magnifier); the Talbot carpet (f_talbot) is checked offline and has a draft spec, `.specify/f_talbot/spec.md`. Nothing built.
 axes: authored, derived, light, field
 ---
 
 # Moiré and Talbot carpets
 
-_History: 2026-12-15, Claude with Matt in chat. Split out of `phenomena_survey.md` (family: Waves and interference) so it shows on the idea map; the survey keeps the framing and the comparison. **2026-12-20, Claude with Matt in chat:** Matt asked to develop it, then steered thread 1 toward encoded layers (slit and zoetrope animation, hidden images; see "Direction"). Done offline: the repo notes and reference docs named below were read; the mechanism sections are worked out from model memory in my own words. Nothing was built, run or seen in Max, and no number here was computed by a script. Everything marked (inferred) is reasoning, not observation._
+_History: 2026-12-15, Claude with Matt in chat. Split out of `phenomena_survey.md` (family: Waves and interference) so it shows on the idea map; the survey keeps the framing and the comparison. **2026-12-20, Claude with Matt in chat:** Matt asked to develop it, steered thread 1 toward encoded layers (slit and zoetrope animation, hidden images; see "Direction"), then asked to flesh out `f_talbot` (thread 2); its facts were checked offline in a throwaway NumPy script. Done offline: the repo notes and reference docs named below were read; the mechanism sections are worked out from model memory in my own words. Nothing was built, run or seen in Max. The only numbers computed are the ones under "Checked offline" in thread 2. Everything marked (inferred) is reasoning, not observation._
 
 ## Gist
 
@@ -87,38 +87,64 @@ Not a decision, and none of it is specced. Revised after Matt's direction (2026-
 | B. `f_moire`, an encoder with its revealer | One lattice (pitch, angle, phase, duty) shared by two outlets: **Print** (made from the picture or pictures: Interleave `N` pictures or `N` transforms of one; Phase or Duty hidden image; Tile) and **Reveal** (Barrier, Dots, Rings), plus **Composite** (Print x Reveal at a sliding offset) and optionally a fringe vecfield. Modes Linear, Polar. | Worth it if the recipes in A fall short on registration, synthesized animation or the magnifier. The separate outlets keep it chainable: warp one layer with a vecfield before combining and the moiré is the shear |
 | C. A mode of `f_wavetable` | A second layer inside the stripe generator | Not recommended: it is a stateless stripe generator with several modulation inlets, and these tricks need picture inlets (inferred) |
 
-## Thread 2: the Talbot carpet
+## Thread 2: the Talbot carpet (`f_talbot`, working name)
 
-### Mechanism (from memory)
+### Mechanism (from memory; the checkable parts were checked, see below)
 
-A grating of period `d` lit by a coherent plane wave is a sum of Fourier orders `n`. In the paraxial form, order `n` picks up a phase proportional to `n^2` times the distance `z`. Measuring `z` in Talbot lengths (`z_T = 2 d^2 / wavelength`), `zeta = z / z_T`, the phase is `exp(-2 pi i n^2 zeta)`:
+A grating of period `d` lit by a coherent plane wave is a sum of Fourier orders `n`. In the paraxial form, order `n` picks up a phase proportional to `n^2` times the distance `z`. Measuring `z` in Talbot lengths (`z_T = 2 d^2 / wavelength`), `zeta = z / z_T`, the field is
 
-- At `zeta = 1` every order has a phase that is a whole number of turns, so the field is the grating again (the self-image).
-- At `zeta = 1/2` odd orders are flipped in sign and even orders are not, which is a shift by half a period: the self-image displaced by `d/2`.
-- At other rational `zeta = p/q` the field is a sum of a few shifted copies, which gives fractional images with finer periods (the weights are Gauss sums; recalled, not checked).
-- The **carpet** is `|u(x, zeta)|^2` drawn with `x` across and `zeta` down: a woven, self-similar pattern.
+`u(x, zeta) = sum over n of c_n * exp(2 pi i (n x/d - n^2 zeta))`
 
-For a slit grating with open fraction `a`, the orders have amplitudes `sin(pi n a) / (pi n)` (so a 50% duty, `a = 1/2`, leaves only the odd orders; recalled, easy to verify). Summing a finite number of orders `N` replaces the sharp edge by a band-limited one with ringing; `N` would be the sharpness dial. Real light stops propagating for orders past `d / wavelength`, but dropping the `n^2` approximation is a different, non-self-imaging look (inferred, out of scope for v1).
+and the picture is `|u|^2` with `x` across and `zeta` down: the **carpet**. The coefficients `c_n` are the grating's Fourier coefficients: a slit of open fraction `a` has `c_0 = a` and `c_n = sin(pi n a) / (pi n)`; a binary phase grating (open fraction shifted by half a wave, so intensity is uniform at `zeta = 0`) has `c_0 = 1 - 2a` and `c_n = -2 sin(pi n a) / (pi n)`.
 
-The same equation is the free Schrödinger equation on a ring, so the carpet is the "quantum revival" picture of a wavepacket: it connects to `quantum_wavepackets.md` (survey line: "would reuse the spectral solver machinery"). Square lattices are separable, so a 2D Talbot image at one distance is the product of two 1D ones (inferred); hexagonal lattices are not.
+### Checked offline (Claude, 2026-12-20; a throwaway NumPy script in the session scratchpad, not in the repo and not kept; double precision unless stated; nothing run in Max)
+
+- **Self-image.** At `zeta = 1` the intensity equals the `zeta = 0` intensity to rounding (mean error 0.000 for a 50% slit, 200 orders; 7e-41 for the phase grating). `zeta` is periodic with period 1 in the formula for any grating, so a sweep of `zeta` loops seamlessly.
+- **Half-length shift.** At `zeta = 1/2` the pattern equals the `zeta = 0` pattern shifted by half a period (mean error 0.000), for any grating (odd orders flip sign).
+- **Energy.** Mean intensity stays at the open fraction (0.499 for a 50% slit at `zeta = 0.137`).
+- **Fractional images depend on duty.** At `zeta = 1/4` a 25% slit gives a pattern with period `d/2` (the spectrum is at the second harmonic and its odd multiples). A 50% slit gives a nearly flat interior (0.49 to 0.51), because the two displaced copies exactly fill each other's gaps. So "fractional Talbot images" is true but duty-dependent; the carpet for a 50% slit has structure at other fractions (for example `1/6` peaks at about 1.45 in intensity, `1/8` swings 0.14 to 0.87).
+- **Hard edges ring; softening removes it.** Truncating the sum overshoots the edge by the Gibbs amount: peak intensity 1.187 at `zeta = 0`, the same for 8, 16, 32, 64 or 128 orders. More orders narrow the ringing, they do not lower it. A Gaussian taper on the coefficients (`exp(-(n/sigma)^2)`) with `sigma` of 10, 20 or 40 orders gives a peak of 1.000: a smooth edge, no overshoot. So a "Soften" dial is better than relying on the order count.
+- **Phase grating.** Uniform intensity at `zeta = 0` (apart from the edge samples) that develops strong structure with distance (standard deviation 0.8 over `zeta` 0.1 to 0.9): a picture that appears from nothing, a look no amplitude grating gives.
+- **Energy flow is exact and cheap.** The transverse flux `j = (1/pi) Im(conj(u) * du/dx)` obeys `d(I)/d(zeta) + d(j)/dx = 0` (residual 3e-3 against a derivative scale of 25 on a fine grid, 8 orders; finite differences at 60 orders were too coarse to test and are not evidence). `du/dx` is the same sum with each term multiplied by `2 pi i n`, so the flux costs one more accumulator. The rays are the curves along which `j / I` is the transverse speed. This is the same kind of exact derivative `f_quasi` ships as a vecfield.
+- **float32 accuracy.** Computing the phase `n x - n^2 zeta` directly in float32 loses accuracy as `zeta` grows (intensity error 2.97e-05 at `zeta` 0.5, 1.85e-04 at 3, 4e-03 at 20, 64 orders). Reducing `zeta` to its fractional part first gives 3.1e-05 at `zeta` 0.3, 3.3, 20.3 and 200.3: `n^2 * floor(zeta)` is a whole number of turns and drops out exactly. Rule: use `fract(zeta)` (the period is 1 anyway).
+
+Not checked: the paraxial approximation against real wave propagation; fractional images for duties other than 25% and 50%; anything about the Gauss-sum weights themselves (not needed by the formula above).
+
+### Resolution limits (derived from the formula, inferred, not run)
+
+- **Across (x).** An order `n` has `n` cycles per period, so the order count is capped by `d_px / 2`, where `d_px` is a period in pixels (at 120 px per period, 60 orders).
+- **Down (zeta).** An order's phase turns `n^2` times per unit of `zeta`. If the frame covers a `Span` of `zeta` over `H` rows, the phase advances `n^2 * Span / H` turns per row, which must stay under half a turn: `n_max = sqrt(H / (2 * Span))`. At 1080 rows and `Span = 1` that is about 23 orders, a tighter limit than the across one. Zooming into a short `Span` (for example 0.05) allows about 104 orders. So the module should cap Orders by `min(d_px / 2, sqrt(H / (2 Span)))` automatically, the way `f_halftone` holds a pitch floor, and show the cap; otherwise the carpet aliases into moiré, which is a fine look to offer deliberately but not by accident.
 
 ### Why it is not the Propagate note
 
-`propagate.md` takes any picture as an aperture and moves it a distance with an angular-spectrum phase on the 256² DFT (`tests/lib/dft_mirror.py`). That gives one distance per frame and works for arbitrary content, with the periodic-domain wrap as a constraint. The carpet is different in two ways: it needs only a handful of known coefficients, so a closed-form per-pixel sum over `N` orders with no FFT and no resolution cap works; and the interesting output is the **whole distance axis in one image**, which a distance dial can only show by sweeping. They share physics, not machinery. If both are built, the carpet could also be an output mode of Propagate (x–z slice of a row), but that is a choice, not a need.
+`propagate.md` takes any picture as an aperture and moves it a distance with an angular-spectrum phase on the 256² DFT (`tests/lib/dft_mirror.py`). That gives one distance per frame and works for arbitrary content, with the periodic-domain wrap as a constraint. The carpet needs only a handful of known coefficients, so a closed-form per-pixel sum over `N` orders works with no FFT and no resolution cap, and its interesting output is the **whole distance axis in one image**, which a distance dial can only show by sweeping. They share physics, not machinery. If both are built, the carpet could also be an output mode of Propagate (an x-z slice of a row), but that is a choice, not a need.
 
 ### Overlap
 
 - No module computes it. `f_wave_field` is a spectral wave field on 256² with forcing; it solves the wave equation, not Fresnel propagation of a grating (per module-inventory; not checked in detail). `f_vf_fluid`, `f_convolve` and `f_phasemag` use the DFT machinery but none multiplies a spectrum by a propagation phase (same reading as `propagate.md`).
-- `f_cgl` shows phase as hue and amplitude as luma; the same look could carry the complex field's phase here (inferred reuse of a design idea, not a shared codebox).
+- `f_cgl` shows phase as hue and amplitude as luma; the same look can carry the complex field's phase here (a design idea, not shared code).
 - jit.fx: none (no wave-optics object in `jit_fx.md`).
 
-### Rough cost (inferred, unmeasured)
+### Cost (inferred, unmeasured)
 
-A per-pixel loop of `N` complex terms is `N` sine and cosine pairs. At `N` around 32 to 64 and 1080p that is on the order of a hundred million trig evaluations a frame; plausible to land in the low milliseconds on the M3 Max but it could break the 2 ms typical target (constitution Constraint 7, via `P-cost-over`). A recurrence in place of trig is possible and may lose float32 accuracy over many orders. Both are for a spike to answer, not for this note.
+In Carpet view the structure helps: for a symmetric grating `u = c_0 + 2 * sum_n c_n cos(2 pi n x) * exp(-2 pi i n^2 zeta)`, so the phasor `c_n exp(-2 pi i n^2 zeta)` depends only on the row and `cos(2 pi n x)` only on the column. The frame is a matrix product, an `N` by `H` table of row phasors times an `N` by `W` table of cosines. Even without exploiting that, `N` around 23 to 64 at 1080p is roughly 50 to 130 million complex multiply-adds a frame, which I would expect to fit the 2 ms typical target on the M3 Max (`P-cost-over` is the row to watch), but the number is a guess and a Max cost tier is the test. A recurrence in place of trig is possible; the float32 rule above (reduce `zeta` first) is what keeps the phase honest.
 
-### Candidate shape
+### Design sketch (not a spec; names and ranges are proposals)
 
-`f_talbot` (name is a placeholder): Grating menu (Slit, Cosine, later a dot lattice), cycles across the frame (an integer, so the frame is periodic and the self-image is exact), duty, Orders `N`, a distance span in Talbot lengths (`zeta` from 0 to a dial value down the frame), a view menu (Carpet: `x` against `zeta`; Image: one distance `zeta` over the whole frame), and Amplitude, Intensity or Phase-as-hue looks. Generator, stateless, no inlet needed. Placement guess: Patterns or Optics in the menu (needs a family under `G-menu`).
+Generator, stateless, no inlet. Panel order per the library's rules (menus, then dials, then number boxes):
+
+- **Menus:** Grating (Slit, Phase step, Cosine); View (Carpet: `x` across, `zeta` down; Image: one `zeta` over the frame); Look (Intensity; Phase as hue with intensity as luma; Amplitude).
+- **Dials:** Duty (open fraction), Soften (Gaussian taper in orders; 0 is the hard cut at Orders), Center (`zeta` at the frame middle; in Image view it is the distance), Span (`zeta` covered by the frame; Carpet only), Angle (rotates the lines or the carpet axis), Gain (intensity peaks above 1 clip).
+- **Number boxes:** Cycles (whole periods across the frame, so the frame tiles and the self-image is exact; a non-integer value makes a seam, which could be allowed), Orders (capped automatically, see above).
+- **Outlets (like `f_quasi`):** look (float32 texture); flow vecfield (the transverse ray velocity `j / I`, bounded and encoded the way `f_quasi`'s gradient is; inferred to suit `f_caustic` and `f_vf_warp`, not tried); intensity as a scalar.
+- **Clock:** a patcher-side rate that advances Center (`f_quasi`'s Z.rate is the precedent). In Image view the sweep is a seamless loop at `zeta` 0 to 1, with the half-period shift at 1/2; in Carpet view it scrolls the window.
+- **Zooming a rational.** Center and Span together let you dive into the neighborhood of `zeta = p/q` and watch the self-similar structure, which is the carpet's main wonder. No separate control needed.
+- **2D later.** A square lattice is separable: the field is a product of an `x` field and a `y` field, so intensity is the product of two 1D intensities and costs two sums (inferred from the algebra, not run). A hexagonal lattice is not separable and is left out.
+- **Not in v1:** the non-paraxial form (orders past `d / wavelength` fade out instead of being self-imaging), round holes (Bessel coefficients), arbitrary pictures (that is `propagate.md`).
+
+### Spec
+
+Matt said go 2026-12-20 (and Phase step in v1); a draft is at `.specify/f_talbot/spec.md`, with the `Sources` list carried into it. Its recommendations (Q1 to Q8) are not yet accepted. A Phase 0 mirror would extend the check above: the closed form in float32 against the double-precision sum, the aliasing cap, and the soften taper, in `tests/modules/f_talbot/`.
 
 ## Where the work stops and the siblings begin
 
@@ -134,7 +160,7 @@ A per-pixel loop of `N` complex terms is `N` sine and cosine pairs. At `N` aroun
 - `P-quasi-nwaves`: its parked spectrum-texture idea overlaps thread 1's wave pair (inferred).
 - `P-wavetable-tile`: a lattice with a matrix phase is the kind of thing the magnifier's tile and dot lattice would need; its tripwire (a `vs_displacement` wrap chain falls short and Matt wants it) is about tiling, not moiré, so it does not fire. If the magnifier is tried by that chain first, this is the row it would report on.
 - `P-feasibility`: `f_timemap` is cited there; the barrier-animation recipe leans on its 121-frame ring and adds no new claim about GPU-resident frames.
-- `P-cost-over` is the one to watch for thread 2's trig loop (see above); nothing is measured.
+- `P-cost-over` is the one to watch for thread 2's sum over orders (see Cost); nothing is measured.
 - `G-menu` applies to any built module (it needs a family).
 - `G-print-prelim` / `f_halftone`: moiré between plates is a known behavior of the screen angles; no change to that gate from this note.
 
@@ -145,8 +171,9 @@ Decisions for Matt are in the reply, not here. Facts still unknown:
 - Does `f_wavetable` give a hard-edged square stripe at an arbitrary frequency, and does Multiply of two such stripes look good at 1080p? Can it hold a clean staircase to drive `f_timemap`'s map (barrier animation of live video)? Can two `f_weave` instances register for a hidden image, with usable gray levels? Looks in Max would settle thread 1's recipe-or-module question.
 - Does barrier animation read on a 60 Hz display at pitches a screen can show, or only as a comb sweep? Only a live look answers it.
 - How many frames, and from where: four pictures (the `f_splitscreen` limit), `f_timemap`'s ring, or `N` transforms of one picture?
-- Is the per-pixel sum over orders cheap enough, with trig or a recurrence? A NumPy mirror plus a Max cost tier would answer it (the `f_rd_stepper_spike` route).
-- Verify the recalled Talbot facts (half-length shift, fractional copies, Gauss-sum weights, slit coefficients) against a source before anything is specced; the carpet is easy to check numerically in NumPy.
+- Is the per-pixel sum over orders cheap enough in Max, with trig or a recurrence or the row-phasor table? A Max cost tier would answer it (the `f_rd_stepper_spike` route).
+- The Talbot formula was checked against itself (self-image, half shift, energy, flux continuity), not against an outside source or against real wave propagation. Is a source check wanted before a spec?
+- Which Look should be the default, and should Phase step be offered in v1 or held for later?
 - Keep as one note, split into two, or merge thread 1 into `beat_heterodyne.md`? (Matt keeps everything for now.)
 
 ## Sources
@@ -157,4 +184,5 @@ Decisions for Matt are in the reply, not here. Facts still unknown:
 - `docs/f-reference/f_timemap.md`, `f_weave.md`, `module-inventory.md` rows for `f_splitscreen`, `f_stipple`, `f_vf_warp` (repo, read 2026-12-20, passages only). Took: what each can do, for the recipe claims; nothing else.
 - Matt, chat 2026-12-20: the direction that a moiré module must compute effects two separate textures cannot (slit and zoetrope animation, hidden images).
 - Model memory, not checked, added 2026-12-20: hidden image by phase or duty encoding, barrier-grid animation and parallax barriers, the slit zoetrope, the moiré magnifier and its magnification and rotation formula, moiré topography. Technique names are generic; no product name is relied on.
-- Model memory, not checked: the beat-vector and fringe-period algebra, the contour (moiré topography) reading, displacement magnification, harmonic combination `m k1 - n k2`, aliasing of a grating against the pixel grid, the Talbot length `2 d^2 / wavelength`, the `n^2` phase, the half-length shift, fractional Talbot images and their Gauss-sum weights, slit Fourier coefficients, the equivalence to free Schrödinger propagation on a ring, and the separability for square lattices. Described in this note's own words from recollection; no source was opened and none of it was run.
+- Model memory, not checked: the beat-vector and fringe-period algebra, the contour (moiré topography) reading, displacement magnification, harmonic combination `m k1 - n k2`, aliasing of a grating against the pixel grid, the Talbot length `2 d^2 / wavelength`, the `n^2` phase, the equivalence to free Schrödinger propagation on a ring, the Gauss-sum weights of fractional images, and the separability for square lattices. Described in this note's own words from recollection; no source was opened. Of these, the `n^2` phase form, the half-length shift, self-image and slit and phase-grating coefficients were then checked for self-consistency in the NumPy script (next line); the rest was not run.
+- Throwaway NumPy check, Claude, 2026-12-20 (session scratchpad, not kept in the repo; run with `uv` as `tests/run.sh` does). Own derivation from the formula in thread 2, no outside source. Took: nothing; it checked self-image, half shift, energy, duty dependence, Gibbs overshoot and Gaussian taper, flux continuity, and float32 phase accuracy. It checks the formula against itself, not against real propagation.
