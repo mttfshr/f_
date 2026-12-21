@@ -17,6 +17,13 @@ bright_at(x, y, flip) {
 	pl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
 	return switch(flip >= 0.5, 1 - pl, pl);
 }
+src_of(pt, cut) {
+	return clamp((cut - pt) / 0.05, 0, 1);
+}
+sink_of(pt, cut) {
+	far = clamp((pt - cut) / max(1 - cut, 0.001), 0, 1);
+	return (1 - clamp((cut - pt) / 0.05, 0, 1)) * far * far * far * far;
+}
 dens(x, y) {
 	h = 0.5 / 512.0;
 	tot = nearest(in1, vec(wrap(x - h, 0, 1), wrap(y - h, 0, 1))).x + nearest(in1, vec(wrap(x + h, 0, 1), wrap(y - h, 0, 1))).x;
@@ -98,12 +105,15 @@ if (finger >= 0.5) {
 	a0 = 0.05 * s;
 	k = switch(shape_mode > 1.5, 0, 0.00133 * buoyancy / dt / (twopi * max(r * r, a0 * a0)));
 	if (shape_mode > 1.5) {
-		pt = bright_at(norm.x, norm.y, from_light);
-		src = clamp((cut - pt) / 0.05, 0, 1);
-		far = clamp((pt - cut) / max(1 - cut, 0.001), 0, 1);
+		// 4 reads per texel (a single read of a larger picture is nearest-like on the GPU)
+		e = 0.5 / 512.0;
+		p1 = bright_at(norm.x - e, norm.y - e, from_light);
+		p2 = bright_at(norm.x + e, norm.y - e, from_light);
+		p3 = bright_at(norm.x - e, norm.y + e, from_light);
+		p4 = bright_at(norm.x + e, norm.y + e, from_light);
 		amp = switch(load >= 0.5, 0, 0.032 * buoyancy / dt);
-		src_b = amp * src;
-		sink_a = amp * (1 - src) * far * far * far * far;
+		src_b = amp * 0.25 * (src_of(p1, cut) + src_of(p2, cut) + src_of(p3, cut) + src_of(p4, cut));
+		sink_a = amp * 0.25 * (sink_of(p1, cut) + sink_of(p2, cut) + sink_of(p3, cut) + sink_of(p4, cut));
 	}
 	wnew = 0 - (lx * (v + k * ry) - ly * (u + k * rx));
 	wold = nearest(in2, norm).y;

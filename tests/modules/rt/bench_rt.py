@@ -331,7 +331,10 @@ def test_finger_stages_match_mirror():
             check(f"{tag}: dye", mx(g_dye(dye, vel, black(D, D), p, picture=pic), want), 5e-3 if image else 1e-3)
             x = gpu("adv", [want, vel, pic], dim=(S, S), **mirror_params(p)["adv"])
             w = m.adv(vel, want, p, picture=pic)
-            check(f"{tag}: adv (w, source, sink), relative", rel(x, w), 2e-2 if image else 1e-3)
+            check(f"{tag}: adv (w, source, sink), relative", rel(x, w), 1e-3)
+            if image:
+                check(f"{tag}: adv source", mx(x[..., 2], w[..., 2]), 2e-3)
+                check(f"{tag}: adv sink", mx(x[..., 3], w[..., 3]), 2e-3)
             tex = m.fm.fft2_np(w)
             check(f"{tag}: spec, relative", rel(gpu("spec", [tex], **mirror_params(p)["spec"]), m.spec(tex, p)), 1e-4)
             got = gpu("enc", [BANG, vel, dye], dim=(D, D), all_outputs=True, **enc_params(p))

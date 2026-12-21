@@ -388,7 +388,10 @@ def adv(vel, dye, p, load=False, dt=DT, picture=None):
         w = -(lx * (vel[..., 2] + sv) - ly * (vel[..., 0] + su))
         out[..., 0] = vel[..., 1] + F32(RELAX) * (w - vel[..., 1])
         if p.image:
-            s, sink = sources(picture, nx, ny, p)
+            # the mean of 4 reads per velocity texel (at the density grid's texel centers): a single read of a larger
+            # picture is nearest-like on the GPU and aliases
+            fx, fy, _, _ = grid(2 * n, 2 * n)
+            s, sink = (a.reshape(n, 2, n, 2).mean((1, 3), dtype=F32) for a in sources(picture, fx, fy, p))
             q = F32(SRC_MAX * float(p.buoyancy) / dt)
             out[..., 2], out[..., 3] = q * s, q * sink
         return store_float32(out)
