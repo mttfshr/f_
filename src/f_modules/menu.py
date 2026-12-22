@@ -45,37 +45,50 @@ T = ("tensor",)
 VT = ("vec", "tensor")
 
 CATEGORIES = [
-    # Regrouped 2026-12-11 into the eleven module families of ideas/territory_map.md section 4 (Matt: utility split from audio,
+    # Regrouped 2026-12-11 into the module families of ideas/territory_map.md section 4 (Matt: utility split from audio,
     # "this is now what the f_modules menu should look like"; G-menu).  The earlier placement history is in .specify/gates.md G-menu and git.
-    # PDE is gone: its solvers sit in Patterns (emergent) or ∇ Fields (fluid, lbm, ch).  Tensor Fields and Tensor Effects are one Tensor family.
-    ("Patterns", [
-        ("Bitfield", "bitfield", N),
-        ("Cell Grid", "ca", N),
-        ("Chladni", "chladni", V),
+    # Patterns split 2026-12-22 (Matt): Solvers (state stepped from an equation), Cells (a rule per cell: automata, sandpile, tiles,
+    # integer formulas), Patterns (drawn from a closed formula or table); Jam and Particles moved to Discrete Items.
+    # PDE is gone: all its solvers sit in Solvers (fluid, lbm and ch moved there from ∇ Fields 2026-12-22, Matt).  Tensor Fields and Tensor Effects are one Tensor family.
+    ("Solvers", [
+        ("Cahn-Hilliard", "vf_ch", V),
         ("Complex Ginzburg-Landau", "cgl", V),
         ("FitzHugh-Nagumo", "fn", N),
+        ("Fluid", "vf_fluid", V),
         ("Gray-Scott", "gs", V),
-        ("Jam", "jam", V),
         ("Kuramoto-Sivashinsky", "ks", N),
+        ("Lattice Boltzmann", "vf_lbm", V),
         ("Nematic", "nematic", T),
         ("Pendulum Field", "pendulum_field", N),
-        ("Particles", "particles", V),
-        ("Quasi", "quasi", V),
         ("Rayleigh-Taylor", "rt", V),
         ("Rivalry", "rivalry", N),
-        ("Substitution", "substitution", N),
-        ("Rule Row", "rulerow", N),
-        ("Sandpile", "sandpile", N),
         ("Wave Field", "wave_field", V),
-        ("Wavetable", "wavetable", N),
         ("Wilson-Cowan", "wc", N),
     ]),
+    ("Cells", [
+        ("Bitfield", "bitfield", N),
+        ("Cell Grid", "ca", N),
+        ("Rule Row", "rulerow", N),
+        ("Sandpile", "sandpile", N),
+        ("Substitution", "substitution", N),
+    ]),
+    ("Patterns", [
+        ("Chladni", "chladni", V),
+        ("Quasi", "quasi", V),
+        ("Wavetable", "wavetable", N),
+    ]),
+    ("Discrete Items", [
+        ("Grain", "grain", N),
+        ("Jam", "jam", V),
+        ("Masonry", "masonry", N),
+        ("Particles", "particles", V),
+        ("Seeds", "vf_seeds", V),
+        ("Stipple", "stipple", N),
+        ("Weave", "weave", N),
+    ]),
     ("\u2207 Fields", [
-        ("Cahn-Hilliard", "vf_ch", V),
         ("Fieldmap", "vf_fieldmap", V),
         ("Flow", "vf_flow", V),
-        ("Fluid", "vf_fluid", V),
-        ("Lattice Boltzmann", "vf_lbm", V),
         ("Lucas Kanade", "vf_lk", V),
         ("Repulse", "vf_repulse", V),
         ("Vortex", "vf_vortex", V),
@@ -101,13 +114,6 @@ CATEGORIES = [
         ("Aniso Blur", "tf_aniso_blur", T),
         ("Glyph", "tf_glyph", T),
         ("Hatch", "tf_hatch", T),
-    ]),
-    ("Discrete Items", [
-        ("Grain", "grain", N),
-        ("Masonry", "masonry", N),
-        ("Seeds", "vf_seeds", V),
-        ("Stipple", "stipple", N),
-        ("Weave", "weave", N),
     ]),
     ("Space & Optics", [
         ("Convolve", "convolve", N),

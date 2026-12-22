@@ -39,41 +39,61 @@ Every patcher in `package/patchers/` is listed here, grouped by category and alp
 
 This table is also the source for the package's launcher patcher (`package/extras/f_Launch.maxpat`, opened by the Package Manager's Launch button and the Extras menu), which lists every module on one tab per group below.
 
-### Patterns
+### Solvers
+
+| Patch | Description |
+|---|---|
+| `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
+| `f_fn` | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl |
+| `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |
+| `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
+| `f_nematic` | Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets |
+| `f_pendulum_field` | A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials |
+| `f_rivalry` | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) |
+| `f_rt` | Rayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward |
+| `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
+| `f_vf_fluid` | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow |
+| `f_vf_lbm` | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out |
+| `f_wave_field` | Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out |
+| `f_wc` | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it |
+
+### Cells
 
 | Patch | Description |
 |---|---|
 | `f_bitfield` | Integer formulas per cell (bytebeat idea), from a menu or typed; a texture can shift time |
-| `f_substitution` | Substitution tiles: one byte is the rule, expanding at every level and drifting |
 | `f_ca` | Grid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet |
 | `f_rulerow` | One-row automata: a rule number draws a scrolling history, rule changes stay as bands |
 | `f_sandpile` | Sandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them |
-| `f_jam` | Discs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules |
-| `f_rt` | Rayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward |
-| `f_rivalry` | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) |
-| `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
-| `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |
-| `f_fn` | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl |
-| `f_pendulum_field` | A double pendulum in every pixel: smooth angles break into chaos; coupling and sync dials |
+| `f_substitution` | Substitution tiles: one byte is the rule, expanding at every level and drifting |
+
+### Patterns
+
+| Patch | Description |
+|---|---|
 | `f_chladni` | Chladni plate modal synthesis visualizer (Bessel modes); audio companion patch included |
 | `f_cmap` | ⚠ Paused. Complex-map feedback pull (z^n + w) for live input; built and benched, look not confirmed |
-| `f_ks` | Kuramoto-Sivashinsky generator: a self-sustaining chaotic pattern, solved on the GPU |
-| `f_nematic` | Active-nematic demo source, no input: raw, packed and schlieren tensor-field outlets |
-| `f_particles` | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
 | `f_quasi` | Shepard-zoom quasicrystal generator: endless zoom, banded pattern; gradient vecfield and potential outlets |
-| `f_wave_field` | Spectral wave field: held outline strike, LFO inlet, tunable dispersion; luma and gradient out |
 | `f_wavetable` | Texture-table waveform generator: scan, blend, additive, FM/PM/PWM; Accumulate: per-pixel phase |
-| `f_wc` | Wilson-Cowan form-constant generator: fixed 1024² solver, retinal map; a texture pulses it |
+
+### Discrete Items
+
+| Patch | Description |
+|---|---|
+| `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
+| `f_jam` | Discs that collide, jam and slip, pushed by a vecfield; outputs their centers for other modules |
+| `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
+| `f_particles` | Particles pushed by a vecfield or a scalar's slope, drawn as density; seen live 2026-11-29 |
+| `f_stipple` | 2D hash field stipple texture |
+| `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
+| `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
 
 ### ∇ Fields
 
 | Patch | Description |
 |---|---|
-| `f_vf_ch` | Blends two velocity vecfields (two Fluids) via a Cahn-Hilliard phase field; blended vecfield and phase out |
 | `f_vf_fieldmap` | Scalar texture to vecfield via central difference gradient -- primary source: jit.gl.bfg |
 | `f_vf_flow` | Texture-driven direction field -- the red channel sets the flow angle; feeds any vecfield consumer |
-| `f_vf_fluid` | Incompressible-flow solver -- force vecfield in, evolving velocity field out; feed it to advect / warp / glow |
-| `f_vf_lbm` | Lattice Boltzmann channel flow around a mask-shaped obstacle; velocity vecfield out |
 | `f_vf_lk` | Lucas-Kanade optical flow from source motion -- confidence-gated, with aperture-problem fill; two outlets |
 | `f_vf_repulse` | Texture-driven repulsion vecfield -- 16-sample ring accumulation, luma threshold, four accumulation modes |
 | `f_vf_vortex` | Single fixed-point vortex field -- convergence, curl, position, 4 mod inlets |
@@ -105,16 +125,6 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_tf_aniso_blur` | ⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction |
 | `f_tf_glyph` | ⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool) |
 | `f_tf_hatch` | Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks |
-
-### Discrete Items
-
-| Patch | Description |
-|---|---|
-| `f_grain` | Stochastic grain field with per-grain displacement and luma gating |
-| `f_masonry` | Parametric masonry texture -- courses, bond, mortar, drift, color |
-| `f_stipple` | 2D hash field stipple texture |
-| `f_vf_seeds` | Discrete mark placement and orientation from a vecfield and shape tex -- Voronoi-style seeds with overlap |
-| `f_weave` | Parametric distance-field line texture with per-line phase variation; optional across and along inlets |
 
 ### Space & Optics
 

@@ -91,6 +91,13 @@ Constraints found by reading: `generate_menu.py` requires the menu categories to
 - Run offline (all `-q`; `tests/logs/20261116-234724-offline.log`): `test_build_audio.py` 8/8 (new: audio modules are in the Audio category and their f_addmod size is their panel), `test_generate_menu.py` 17/17, `test_launch.py` 8/8, `test_drift.py` 16/16, `test_gates.py` 5/5, `test_build_conventions.py` 40/40, `test_layout.py` 11/12 (the known `f_vf_erode` pair).
 - Not verified: everything in Max (T076); how the menu column looks at 460 px; that the example patches embedding it at 420 px or less now cut off its bottom (Recipes), inferred from the arithmetic, not looked at (the demos are not touched).
 
+## Phase 8: Patterns split (2026-12-22, Matt's go)
+
+- [x] T080: `src/f_modules/menu.py` and the README groups: Patterns (20) becomes Solvers (10, with Rivalry), Cells (5) and Patterns (3: Chladni, Quasi, Wavetable); Jam and Particles move to Discrete Items (7). Paused `f_cmap` stays in the README's Patterns group, not in the menu.
+- [x] T081: `PANEL_H` 460 -> 540 (13 slots need 531 px); menu, search table, launcher and reference pages regenerated.
+- [x] T083: same day, Matt: all solvers together, so `vf_ch`, `vf_fluid` and `vf_lbm` move from ∇ Fields (now 7) to Solvers (now 13); Discrete Items moves above ∇ Fields.
+- [ ] T082 (owed to Matt, Max): look at the taller menu, open the Solvers, Cells, Patterns and Discrete Items dropdowns, insert one module from each; the launcher's 13 tabs. The example patches embed the menu at 468 px or less, so its bottom sections are cut off there until the embeds are resized (from the saved sizes, not looked at).
+
 ## Open questions (carry from the spec)
 
 - Optical Flow `temporal`?

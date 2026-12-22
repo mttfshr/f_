@@ -8,15 +8,17 @@ Status: 🔵 framing note. Every figure and placement below is offline (Claude, 
 
 ## 2. What exists
 
-Counts are menu entries in `src/f_modules/menu.py` (74 entries; `package/patchers/` has 80 files, which include inner patchers and non-menu items). The grid columns are placements inferred from `axes_of_investigation.md` and `module-inventory.md`, not measured; "mostly" means exceptions exist.
+The Solvers, Cells, Patterns, Discrete Items and ∇ Fields rows follow the 2026-12-22 menu split; the other rows and totals are as of 2026-12-15. Counts are menu entries in `src/f_modules/menu.py` (74 entries; `package/patchers/` has 80 files, which include inner patchers and non-menu items). The grid columns are placements inferred from `axes_of_investigation.md` and `module-inventory.md`, not measured; "mostly" means exceptions exist.
 
 | Menu family | n | Examples | Source (axis 1) | State (axis 3) | Field or object (axis 9) |
 |---|---|---|---|---|---|
-| Patterns | 11 | `f_ks`, `f_cgl`, `f_gs`, `f_nematic`, `f_wc`, `f_particles`, `f_quasi`, `f_bitfield`, `f_wavetable` | emergent, some authored | mostly self-sustaining; quasi, bitfield, wavetable stateless | field; particles objects; cgl and nematic hold defects as objects |
-| ∇ Fields | 10 | `f_vf_vortex`, `fieldmap`, `flow`, `lk`, solvers `fluid`, `lbm`, `ch` | derived; solvers emergent | stateless; solvers self-sustaining | field |
+| Solvers | 13 | `f_ks`, `f_cgl`, `f_gs`, `f_nematic`, `f_wc`, `f_fn`, `f_rt`, `f_rivalry`, `f_vf_fluid`, `f_vf_lbm`, `f_vf_ch` | emergent | mostly self-sustaining | field; cgl and nematic hold defects as objects |
+| Cells | 5 | `f_ca`, `f_rulerow`, `f_sandpile`, `f_substitution`, `f_bitfield` | emergent; bitfield and substitution authored | automata and sandpile hold state; bitfield stateless | field |
+| Patterns | 3 | `f_chladni`, `f_quasi`, `f_wavetable` | authored | quasi stateless; wavetable stateless except Accumulate | field |
+| Discrete Items | 7 | `f_grain`, `masonry`, `weave`, `stipple`, `f_vf_seeds`, `f_jam`, `f_particles` | derived; jam and particles emergent | stateless; jam and particles hold state | objects |
+| ∇ Fields | 7 | `f_vf_vortex`, `fieldmap`, `flow`, `lk` | derived | stateless | field |
 | ∇ Effects | 9 | `f_vf_warp`, `advect`, `streak`, `glow`, `f_caustic` | derived | stateless; caustic accumulates | field |
 | Tensor | 7 | `f_tf_tensormap`, `smooth`, `axisflow`, `glyph`, `hatch`, `f_nematic` | derived; nematic emergent | stateless; smooth temporal | field; glyph and hatch draw objects |
-| Discrete Items | 5 | `f_grain`, `masonry`, `weave`, `stipple`, `f_vf_seeds` | derived | stateless | objects |
 | Space & Optics | 10 | `f_droste`, `mobius`, `poincare`, `lens`, `timemap`, `convolve`, `phasemag` | derived | stateless; timemap holds frames | field (warps) |
 | Color / Tone | 7 | `f_tone_curve`, `crossover`, `dynamics`, `blend` | derived | mostly stateless; dynamics adapts | field |
 | Print | 4 | `f_separate`, `halftone`, `engrave`, `f_vf_erode` | derived | stateless; erode temporal | field turned into objects (dots, lines) |

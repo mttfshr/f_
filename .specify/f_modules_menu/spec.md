@@ -14,6 +14,7 @@ Matt saw the sheet mock render (45 names, dots, key). At a legible size it was 2
 - **Section-title colors (Matt, 2026-10-22):** `∇ Fields` and `∇ Effects` are drawn in the title-bar vecfield cyan, `T_ Fields` and `T_ Effects` in the tensor amber (a first request had them swapped, and was put back). Other titles stay grey. The colors come from `build_patcher.SIGNAL_TYPE_COLORS` and a test pins them.
 - **On hold:** the floating palette window (a larger always-open view in its own window: all groups, a filter, a hover description, recipes). It was designed around the dots and the sheet; it is only built if Matt asks for it.
 - **Amended 2026-11-16 (Matt's G-audio decision, tasks Phase 7): Audio is now a menu category and the panel is 460 px; the Audio-stays-out lines below are the 2026-10-22 history.**
+- **Amended 2026-12-22 (Matt, tasks Phase 8): Patterns is split into Solvers, Cells and Patterns, Jam and Particles are in Discrete Items, Fluid, Lattice Boltzmann and Cahn-Hilliard are in Solvers, Discrete Items sits above ∇ Fields, and the panel is 540 px.**
 - **Footprint:** the new grouping has 8 dropdowns (Audio stays out of the menu), one fewer than today. At the current 39 px slot that is shorter than the 380 px panel, so the panel and the example patches that embed it do not have to change.
 
 **Tasks**: `.specify/f_modules_menu/tasks.md`

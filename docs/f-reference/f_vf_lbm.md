@@ -1,7 +1,7 @@
 # f_vf_lbm
 
 **Type:** Processor (obstacle mask in → f_vecfield out) — **temporal / has memory**
-**Status:** Verified by use (Matt, 2026-10-21; README ⚠ removed). Three Max benches are still unrun and the `tilt` dial has not been run in Max (see Known issues). Menu entry: `Lattice Boltzmann`, in ∇ Fields (the menu was regrouped 2026-10-22).
+**Status:** Verified by use (Matt, 2026-10-21; README ⚠ removed). Three Max benches are still unrun and the `tilt` dial has not been run in Max (see Known issues). Menu entry: `Lattice Boltzmann`, in Solvers (the menu was regrouped 2026-10-22).
 
 _Reference written 2026-10-22 from `src/f_vf_lbm/` (definition + codeboxes), `.specify/stable/f_vf_lbm/{spec,tasks}.md`, `HANDOFF.md` and the module's tests. Where the spec and the shipped module differ, this doc follows the shipped module._
 

@@ -15,6 +15,7 @@
 
 **Matt's (decision, look or listen)**
 
+- **`f_modules` split (2026-12-22):** Patterns is now Solvers, Cells and Patterns; Jam and Particles are in Discrete Items (now above ∇ Fields); the fluid, lbm and ch solvers are in Solvers. Built offline; look owed (`.specify/f_modules_menu/tasks.md` T082).
 - **Two recipes to try in Max** when he likes: shaped regions on `f_gs`, steady drive on `f_wc` (`ideas/homeostat.md`, "Closed").
 - **Guides:** his read. Not tried: install on a clean machine, the tutorial's bench step, a full APM install from GitHub.
 - **`f_blend`:** panel and helpfile look, image-editor comparison (T050, `G-blend`).
