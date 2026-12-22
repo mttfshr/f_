@@ -6,7 +6,7 @@
 
 **Claude's, waiting on a go**
 
-- **NEXT SESSION: jammed grains** (Matt, 2026-12-21; `ideas/jammed_grains.md`, one of the 22 in `ideas/beyond_pix.md`; nothing built). Plan with Matt before any code: start with the three questions in the note's "To settle first". Then a scratch patch with a disc count he can raise while watching the frame rate (needs him at Max). It should also build the point and line renderer that ideas 1 to 11 mostly share. If the count is too low, stop; Claude's fallback is relaxed points (`ideas/seed_distribution_beyond_grid.md`).
+- **Jammed grains, now `f_jam`** (working name; `.specify/f_jam/spec.md`, draft 2026-12-21; background `ideas/jammed_grains.md`). Spike done: about 3,000 discs at 60 fps under gravity (Matt, live), and "Yes, keep going" on the vecfield push. Patches in `scratch/jammed/` (gitignored), made by the two `build_patch*.py` beside them. **Next:** Matt answers Q1 to Q6 (`G-jam`; Q2 is a constitution exception), then plan and tasks. Not reported: frame rate with the field, Flip Y.
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
@@ -41,4 +41,4 @@
 - Spec rewritten to the shipped module (five modes); doc and three control hints corrected. Codebox unchanged, benches not rerun.
 - Preflight 10 ok, 0 RED. Text review (fresh context, Sonnet): no fail, three concerns, recorded in T010.
 - Offered, not decided: Arms and Speed as dials if Matt rides them; three small helpfile additions.
-- **Next:** jammed grains (Matt's pick; see In progress). The class install (`packaging/T008` to `T010`) is still owed before the class, around mid-January.
+- **Next:** `f_jam` (see In progress). The class install (`packaging/T008` to `T010`) is still owed before the class, around mid-January.

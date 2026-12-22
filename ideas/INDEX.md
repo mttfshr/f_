@@ -255,7 +255,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[rivalry_beyond_the_mask.md](rivalry_beyond_the_mask.md)** 🔵 — What f_rivalry could do beyond a self-switching mask. 2a is f_blend's Color mode. Non-mask options run in NumPy: gradient-domain looks best, per-frequency tamed to a workable recipe, bistable palette needs retuning. Nothing built or seen in Max.
 - **[grammar_growth.md](grammar_growth.md)** ⚪ — Rewrite rules (L-systems) drawn as strokes: branching forms from a short rule string. A line-drawing cousin of f_substitution. Concept.
 - **[growing_line.md](growing_line.md)** ⚪ — One closed curve that keeps lengthening while avoiding itself, so it folds into coral or brain-like shapes. Differential growth; needs a line renderer. Concept.
-- **[jammed_grains.md](jammed_grains.md)** ⚪ — Colliding discs that jam, pile and avalanche in flat 2D, pushed by a vecfield and drawn to a texture. First spike of the non-pix set; not started.
+- **[jammed_grains.md](jammed_grains.md)** 🟡 — Colliding discs that jam, pile and avalanche in flat 2D, pushed by a vecfield and drawn to a texture. First spike of the non-pix set; about 3,000 discs hold 60 fps under gravity (Matt, live).
 - **[point_morph.md](point_morph.md)** ⚪ — Every dot of picture A is assigned a dot of picture B and travels there, so a transition moves matter instead of fading. Concept.
 
 ## Build process, architecture & conventions
