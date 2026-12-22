@@ -71,5 +71,6 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 - [x] T018 `docs/f-reference/f_jam.md`, module-inventory rows, provenance and Sources. 2026-12-22, by Claude; the six sources without a link checked against the doc's Provenance.
 - [x] T019 Helpfile (`f-helpfile` skill), README row and demo stub row, menu entry, launcher and reference pages regenerated. 2026-12-22, by Claude: `package/help/f_jam.maxhelp`; the `f_vf_seeds` helpfile now lists its five inlets, from 0.
-- [ ] T020 Preflight report cited; Matt's helpfile look; move to `stable/` on Matt's go.
+- [x] T020 Preflight report cited; Matt's helpfile look; move to `stable/` on Matt's go.
   - 2026-12-22, by Claude: preflight `f_jam` 9 ok, 0 RED, 1 exempt, 3 owed; the sources are done since, the module's live look passed (T013), so the helpfile look remains.
+  - 2026-12-22, Matt: "Move it to stable", asked on condition that both helpfiles look right. Moved to `.specify/stable/f_jam/`, links updated.

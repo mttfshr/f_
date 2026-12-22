@@ -1,4 +1,4 @@
-## START HERE (2026-12-21, f_splitscreen closed)
+## START HERE (2026-12-22, f_jam closed)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,6 @@
 
 **Claude's, waiting on a go**
 
-- **`f_jam`** (jammed discs; `.specify/f_jam/`; background `ideas/jammed_grains.md`). Spike passed; spec settled (Matt, 2026-12-21, D1 to D6), plan and tasks T001 to T020 written. Phase 1 done offline (`package/javascript/f_jam.js`, `tests/modules/jam/`, 13/13). Phase 2 done (T007 to T009): six codeboxes in `src/f_jam/`, bench 7/7, GPU chain at most 3.0 ms at 1080p (`tests/logs/20261221-230656-bench.log`). Probe done (T010, live), and the field steers well (Matt, live). Phase 3 built and benched (T011, T012): `package/patchers/f_jam.maxpat`, live bench 5/5, contract bench 2/2. The main use is other modules reading the disc centers (outlet 1). First reader built and benched (T015, T016): `f_vf_seeds` inlet 4 takes the center map. Low-Count crushing fixed (T021): the physics had kept old disc sizes after every restart. All live looks passed (Matt, 2026-12-22). Helpfile written, preflight 0 RED (T018, T019). **Next:** Matt's look at the `f_jam` and `f_vf_seeds` helpfiles, then `f_jam` to `stable/` on his go (T020).
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **`f_util_profile`, suspected (2026-12-21, from reading code, not run):** `profile_rows.js`, `profile_cols.js` and `profile_compute.js` weight planes 0, 1, 2 as R, G, B, but a matrix read back from a texture is A, R, G, B, so its luminance would be off. Check on a pure red, green and blue frame before changing it.
@@ -36,10 +35,13 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-21: f_splitscreen closed and promoted
+## 2026-12-22: f_jam built, closed and promoted
 
-- T010 done, on Matt's go ("Review, then move"): records are in `.specify/stable/f_splitscreen/`; links updated.
-- Spec rewritten to the shipped module (five modes); doc and three control hints corrected. Codebox unchanged, benches not rerun.
-- Preflight 10 ok, 0 RED. Text review (fresh context, Sonnet): no fail, three concerns, recorded in T010.
-- Offered, not decided: Arms and Speed as dials if Matt rides them; three small helpfile additions.
-- **Next:** `f_jam` (see In progress). The class install (`packaging/T008` to `T010`) is still owed before the class, around mid-January.
+- Records are in `.specify/stable/f_jam/` (T001 to T021 all ticked). Preflight 9 ok, 0 RED; live looks passed (Matt).
+- Three outlets: discs, center map, density. First reader: `f_vf_seeds` inlet 4, one mark per disc.
+- Worth knowing for any `jit.phys.multiple` work: it ignores new sizes for bodies it already has unless they are sent again after
+  a physics step (T021). Outlet textures read back as A, R, G, B.
+- The codebox bench feeds six inputs and silently drops a seventh. If a live module bench returns no pictures, close and reopen
+  `bench_module.maxpat`; the cause is not known.
+- `test_gates.py` not run (needs Matt's go).
+- **Next:** nothing chosen. The class install (`packaging/T008` to `T010`) is still owed before the class, around mid-January.

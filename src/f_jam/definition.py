@@ -1,5 +1,5 @@
 """
-f_jam -- definition.py   (spec, plan, tasks: .specify/f_jam/)
+f_jam -- definition.py   (spec, plan, tasks: .specify/stable/f_jam/)
 
 A generator: discs with real contact, pushed by a vecfield and by gravity. They crowd, jam and slip.
 Outlet 0 is the discs (gray), outlet 1 the center map (float32), outlet 2 the density.

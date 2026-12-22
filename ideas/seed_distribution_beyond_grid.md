@@ -247,7 +247,7 @@ Two ways to use the list:
 
 The second is more useful, because every mark module could then share one arrangement. jit.fx `ge.pattern` has a mode that outputs cell ID, distance and center coordinates, so it is worth reading first.
 
-_2026-12-21: `f_jam` (`.specify/f_jam/`) will output such a center map from colliding discs, and its plan recommends the new `f_vf_seeds` input as the first reader._
+_2026-12-21: `f_jam` (`.specify/stable/f_jam/`) outputs such a center map from colliding discs, and `f_vf_seeds` reads it on inlet 4 (built 2026-12-21)._
 
 **First question:** how many seeds settle at 60 fps, and whether the settling motion is itself worth seeing.
 

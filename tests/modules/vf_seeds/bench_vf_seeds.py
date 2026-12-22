@@ -1,5 +1,5 @@
 """
-bench_vf_seeds.py -- f_vf_seeds with and without a center map on inlet 4 (.specify/f_jam/tasks.md T016).
+bench_vf_seeds.py -- f_vf_seeds with and without a center map on inlet 4 (.specify/stable/f_jam/tasks.md T016).
 
     merge    codebox_seeds_merge.gen against the mirror: no map, and a map that covers part of the frame.  Codebox bench.
 The live module with a map is bench_vf_seeds_module.py.

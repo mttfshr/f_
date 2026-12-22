@@ -1,7 +1,7 @@
 ---
 theme: simulation
-status: building
-checked: 2026-12-21
+status: built
+checked: 2026-12-22
 summary: Colliding discs that jam, pile and avalanche in flat 2D, pushed by a vecfield and drawn to a texture. First spike of the non-pix set; about 3,000 discs hold 60 fps under gravity (Matt, live).
 axes: emergent, matter, object
 ---
@@ -58,7 +58,7 @@ not Max). The field is a force, not a target speed, so Drag sets how fast discs 
 (black) field gives no push. Open: frame rate, and whether the readback is upside down (Flip Y).
 
 **Verdict (Matt, 2026-12-21):** asked whether the clump jams and slips in a way he would use: "Yes, keep going". Frame
-rates with the field were not reported. Module spec, settled the same day, with plan and tasks: `.specify/f_jam/spec.md`.
+rates with the field were not reported. Module spec, settled the same day, with plan and tasks: `.specify/stable/f_jam/spec.md`.
 Correction, same day: that patch read the field planes in the wrong order (a Jitter matrix is A, R, G, B) and pushed
 every disc right. Fixed, and looked at again the same day: "Yes, it steers well" (Matt, live).
 

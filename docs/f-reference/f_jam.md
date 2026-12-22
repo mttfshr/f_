@@ -1,7 +1,7 @@
 # f_jam
 
 **Type:** Generator with memory (three outlets): up to 3,000 discs with real contact, one optional vecfield
-**Status:** Built 2026-12-21. Benches pass (`.specify/f_jam/tasks.md` T009, T012); Matt's live looks
+**Status:** Built 2026-12-21. Benches pass (`.specify/stable/f_jam/tasks.md` T009, T012); Matt's live looks
 passed 2026-12-22 (T013, T014, T017). Panel name: Jam.
 
 _Written 2026-12-21 from `src/f_jam/`, `package/javascript/f_jam.js` and the bench runs._

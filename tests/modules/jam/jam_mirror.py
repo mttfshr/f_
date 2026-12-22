@@ -1,5 +1,5 @@
 """
-jam_mirror.py -- NumPy mirror of f_jam's picture chain (.specify/f_jam/plan.md): the capture of the drawn discs, the jump
+jam_mirror.py -- NumPy mirror of f_jam's picture chain (.specify/stable/f_jam/plan.md): the capture of the drawn discs, the jump
 flood that fills the gaps, the three outlets, and the density stages.  Physics is not mirrored (jit.phys does it).
 
 State texture, capture to comp: R, G = disc center (0..1, y down), B = radius in frame heights (0 = no disc yet), A = shade.

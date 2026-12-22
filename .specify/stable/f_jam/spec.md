@@ -1,6 +1,6 @@
 # Spec: f_jam (discs that jam, pushed by a vecfield)
 
-_Created: 2026-12-21 (Claude, with Matt in chat). **Status: Q1 to Q6 answered by Matt 2026-12-21 (D1 to D6). Plan: `plan.md`; tasks: `tasks.md`. Nothing is built beyond the two spike patches.**_
+_Created: 2026-12-21 (Claude, with Matt in chat). **Status: Q1 to Q6 answered by Matt 2026-12-21 (D1 to D6). Plan: `plan.md`; tasks: `tasks.md`. Built and closed 2026-12-22.**_
 _Idea note: `ideas/jammed_grains.md` (mechanism, refpage findings, spike results; not repeated here)._
 
 About a thousand solid discs share the frame. A vecfield pushes them; they collide, wedge, hold and slip.

@@ -1,5 +1,5 @@
 // f_jam.js (v8) -- the discs of f_jam: starting layout, gravity, one force per disc from the vecfield, and the
-// matrices that draw each disc's center, radius and shade.  jit.phys.* does the contact.  .specify/f_jam/plan.md
+// matrices that draw each disc's center, radius and shade.  jit.phys.* does the contact.  .specify/stable/f_jam/plan.md
 //
 // In:  bang (once per frame), jit_matrix (field readback, 4-plane float32), discpos jit_matrix <name> (from the
 //      physics), dim W H, restart, and the controls count, fill, sizemix, push, gravity, angle, turn.

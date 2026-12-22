@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-21: f_splitscreen closed and promoted
+
+- T010 done, on Matt's go ("Review, then move"): records are in `.specify/stable/f_splitscreen/`; links updated.
+- Spec rewritten to the shipped module (five modes); doc and three control hints corrected. Codebox unchanged, benches not rerun.
+- Preflight 10 ok, 0 RED. Text review (fresh context, Sonnet): no fail, three concerns, recorded in T010.
+- Offered, not decided: Arms and Speed as dials if Matt rides them; three small helpfile additions.
+- **Next:** `f_jam` (see In progress). The class install (`packaging/T008` to `T010`) is still owed before the class, around mid-January.
+
 ## 2026-12-21: homeostat tested offline and closed
 
 - Matt picked it over the physics spike. Tested offline only: a whole-frame controller on `f_cgl` and `f_gs`, against made-up video (his image: a sailboat autopilot), then a memory per area on `f_gs`, `f_fn` and `f_wc`.

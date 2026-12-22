@@ -1,5 +1,5 @@
 """
-bench_vf_seeds_module.py -- the built f_vf_seeds in the live module bench (.specify/f_jam/tasks.md T016), 640 x 640:
+bench_vf_seeds_module.py -- the built f_vf_seeds in the live module bench (.specify/stable/f_jam/tasks.md T016), 640 x 640:
 marks on the items of a center map, and the module's own seeds when inlet 4 is unconnected.
 
 Needs Max with tests/bench/bench_module.maxpat open and Vsynth performance patches closed.
