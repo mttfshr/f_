@@ -30,6 +30,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 ## Phase 3: module (Block 3)
 
 - [ ] T010 [US4] Probe patch in `scratch/jammed/`: centers through `jit.gl.multiple` color into a float32 capture, compared with the script's own numbers (plan D-1). Matt opens it.
+  - 2026-12-21, offline by Claude: moved ahead of Phase 2. `scratch/jammed/jp_probe.maxpat` (gitignored; made by `build_probe.py`) runs the real `f_jam.js` and physics and checks centers through color, drawing shape and direction, readback direction (the Flip Y half of T001), the floor position, and whether Restart stops the discs. It writes `scratch/jammed/probe_result.txt`. Tried against a simulated Max: passes when all is well, and each of seven faults is reported. Not yet opened in Max.
 - [ ] T011 [US1 to US5] `definition.py` and `jam_scene.py`: scene, walls that follow `r dim`, three outlets, panel, bypass. Build; drift and contract tests offline.
 - [ ] T012 Module contract bench. Commit.
 - [ ] T013 [US1, US2, US3, US5] Matt looks: unconnected pile with Turn; vortex and fluid fields; the material controls; density; bypass; a 9:16 frame.
