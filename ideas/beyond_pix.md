@@ -28,8 +28,8 @@ _History: 2026-12-21, Claude with Matt in chat. Matt asked what f_ is overlookin
 |---|---|---|---|
 | 1 | Jammed grains | `jammed_grains` | new; built as `f_jam` |
 | 2 | Merging drops | `rain_on_glass` | added |
-| 3 | Breakable sheet | `cracks_craquelure` | added |
-| 4 | Foam as a graph | `foam_coarsening` | added |
+| 3 | Breakable sheet | `cracks_craquelure` | added; works in a scratch patch |
+| 4 | Foam as a graph | `foam_coarsening` | added; on hold (`P-foam`) |
 | 5 | Growing line | `growing_line` | new |
 | 6 | Branches seeking light | `dendrites_fractal_growth` | added |
 | 7 | Grammar growth | `grammar_growth` | new |

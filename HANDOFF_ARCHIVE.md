@@ -3,6 +3,20 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-22: f_jam built, closed, and live on mattfisher.io
+
+- Records are in `.specify/stable/f_jam/` (T001 to T021 all ticked). Preflight 9 ok, 0 RED; live looks passed (Matt).
+- Three outlets: discs, center map, density. First reader: `f_vf_seeds` inlet 4, one mark per disc.
+- Worth knowing for any `jit.phys.multiple` work: it ignores new sizes for bodies it already has unless they are sent again after
+  a physics step (T021). Outlet textures read back as A, R, G, B.
+- The codebox bench feeds six inputs and silently drops a seventh. If a live module bench returns no pictures, close and reopen
+  `bench_module.maxpat`; the cause is not known.
+- `test_gates.py` 5/5 (`tests/logs/20261222-001748-offline.log`); no gates row names `f_jam`.
+- Site synced and the `f_jam` cell published at Matt's direction (`web_notebook` T051, T052; mattfisher.io `94eb9af`). Its contact
+  solver is a stand-in written for the page, not compared with Max; the page says so. f_ pushed to GitHub the same day.
+- **Next:** nothing chosen. The showcase set comes back about 2026-12-24 (Matt, plan.md Next 1). The class install
+  (`packaging/T008` to `T010`) is still owed before the class, around mid-January.
+
 ## 2026-12-21: f_splitscreen closed and promoted
 
 - T010 done, on Matt's go ("Review, then move"): records are in `.specify/stable/f_splitscreen/`; links updated.

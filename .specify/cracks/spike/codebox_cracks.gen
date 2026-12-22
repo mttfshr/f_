@@ -1,0 +1,26 @@
+// Cracks spike: a soft-edged line whose radius runs from one end of the segment to the other.
+// The capture holds R, B = (round(8 r) + (x + 0.25) / 1.5) / 256 and G, A = (y + 0.25) / 1.5; x, y are 0..1, y down; all zero = nothing drawn.
+Param fw(1280);
+Param fh(720);
+Param behind(0.25);
+
+ka = nearest(in1, norm).x * 256;
+kb = nearest(in1, norm).z * 256;
+ra = floor(ka) / 8;
+rb = floor(kb) / 8;
+ax = (fract(ka) * 1.5 - 0.25) * fw;
+ay = (nearest(in1, norm).y * 1.5 - 0.25) * fh;
+bx = (fract(kb) * 1.5 - 0.25) * fw;
+by = (nearest(in1, norm).w * 1.5 - 0.25) * fh;
+px = norm.x * fw;
+py = norm.y * fh;
+dx = bx - ax;
+dy = by - ay;
+along = clamp(((px - ax) * dx + (py - ay) * dy) / max(dx * dx + dy * dy, 0.000001), 0, 1);
+ex = px - ax - along * dx;
+ey = py - ay - along * dy;
+d = sqrt(ex * ex + ey * ey);
+drawn = switch(ka + kb > 0, 1, 0);
+v = clamp(0.5 - (d - (ra + (rb - ra) * along)), 0, 1) * drawn;
+v = max(v, clamp(sample(in2, norm).x, 0, 1) * behind);
+out1 = vec(v, v, v, 1);

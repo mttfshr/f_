@@ -1,4 +1,4 @@
-## START HERE (2026-12-22, f_jam closed and on the site)
+## START HERE (2026-12-22, f_meander has a plan and tasks; cracks look passed, needs a spec)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,6 +6,8 @@
 
 **Claude's, waiting on a go**
 
+- **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** Phase 0 (T001 to T003), one probe patch for Matt to run: the mask's additive blending, and why some stretches took about 6 ms per step. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
+- **Cracks** (a drying film that cracks and heals; no module name yet): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Code: `.specify/cracks/spike/`; notes: `ideas/cracks_craquelure.md`. **Next:** a spec, with name, healing by band or picture, the line cap, and whether it shares line drawing with `f_meander`. Foam is on hold (gate `P-foam`).
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **`f_util_profile`, suspected (2026-12-21, from reading code, not run):** `profile_rows.js`, `profile_cols.js` and `profile_compute.js` weight planes 0, 1, 2 as R, G, B, but a matrix read back from a texture is A, R, G, B, so its luminance would be off. Check on a pure red, green and blue frame before changing it.
@@ -37,16 +39,14 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-22: f_jam built, closed, and live on mattfisher.io
+## 2026-12-22: line drawing works in Max; f_meander planned; cracks works in Max
 
-- Records are in `.specify/stable/f_jam/` (T001 to T021 all ticked). Preflight 9 ok, 0 RED; live looks passed (Matt).
-- Three outlets: discs, center map, density. First reader: `f_vf_seeds` inlet 4, one mark per disc.
-- Worth knowing for any `jit.phys.multiple` work: it ignores new sizes for bodies it already has unless they are sent again after
-  a physics step (T021). Outlet textures read back as A, R, G, B.
-- The codebox bench feeds six inputs and silently drops a seventh. If a live module bench returns no pictures, close and reopen
-  `bench_module.maxpat`; the cause is not known.
-- `test_gates.py` 5/5 (`tests/logs/20261222-001748-offline.log`); no gates row names `f_jam`.
-- Site synced and the `f_jam` cell published at Matt's direction (`web_notebook` T051, T052; mattfisher.io `94eb9af`). Its contact
-  solver is a stand-in written for the page, not compared with Max; the page says so. f_ pushed to GitHub the same day.
-- **Next:** nothing chosen. The showcase set comes back about 2026-12-24 (Matt, plan.md Next 1). The class install
-  (`packaging/T008` to `T010`) is still owed before the class, around mid-January.
+- Question from `ideas/beyond_pix.md`: did `f_jam` build the shared point and line renderer? Points, yes. Lines, now also: segments drawn as tents and cones with a depth test, endpoints as the color. Self-check in Max exact, looks clean (Matt, live).
+- Neither half is packaged as a shared part. Pull it out when a second line idea is chosen; `f_meander` keeps drawing apart from growth (NF-003).
+- Growing line: offline tests, then a Max patch ("it's really great", follows his image well; Matt, live). It loses light that jumps away, hence D2.
+- Worth knowing for any `v8` work: script globals, `Math` included, read in a per-point loop made the step 12 times slower. Hold them in locals, and time the script as a top-level script, not as a Node module.
+- `constitution.md` has a fourth codebox-first exception (lines or networks kept as a list), Matt 2026-12-22.
+- `plan.md` Next 8, NumPy exploration: first round run offline on drift, mask, cracks and foam.
+- `test_gates.py` 5/5 (`tests/logs/20261222-101810-offline.log`). No bench run. Nothing pushed since the site work.
+- Matt: go on `f_meander` and cracks, hold foam. Plan and tasks written; cracks patch built; his look passed ("it's really great", live).
+- **Next:** the `f_meander` Phase 0 probe patch, and a spec for cracks. The showcase set comes back about 2026-12-24, and the class install (`packaging/T008` to `T010`) is still owed before about mid-January.
