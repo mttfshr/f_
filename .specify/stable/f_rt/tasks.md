@@ -180,5 +180,6 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
 - [x] T046 FR-021: Invert in Weight with Shape Image.
   - Record (2026-12-21): Claude, offline: built (mirror, seed and dye codeboxes, hint); test_rt 32/32, drift 16/16, contracts 9/9. Bench pending.
   - Record (2026-12-21): Claude, bench 14/14, 2 slow skipped (`tests/logs/20261221-164632-bench.log`). Not seen in Max.
-- [ ] T047 FR-022: a Bend number for Down and Ring.
+- [x] T047 FR-022: a Bend number for Down and Ring.
   - Record (2026-12-21): Claude, offline: built; test_rt 32/32, drift 16/16, contracts 9/9, layout 12/12. Default 0 (changes the look from before: the picture no longer bends the edge unless turned up). Bench pending.
+  - Record (2026-12-21): Claude, bench 14/14, 2 slow skipped (`tests/logs/20261221-171651-bench.log`), covers the live Weight Invert too. Not seen in Max.
