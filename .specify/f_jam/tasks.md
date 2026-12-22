@@ -4,8 +4,9 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 ## Phase 0: spike answers still owed (Matt, live)
 
-- [ ] T001 [US1] In `scratch/jammed/jammed_grains_field.maxpat`: frame rate at 1,500 and 3,000 discs with Push 30, and whether the discs gather at the vortex center, also when it is moved up (Flip Y). Reopen it first: its push was wrong until 2026-12-21, see T010. If the rate is well below the gravity patch, revisit the default Count.
-  - 2026-12-21, live by Matt, in the fixed patch: "Yes, it steers well". Still open: the frame rates, and whether Flip Y was needed.
+- [x] T001 [US1] In `scratch/jammed/jammed_grains_field.maxpat`: frame rate at 1,500 and 3,000 discs with Push 30, and whether the discs gather at the vortex center, also when it is moved up (Flip Y). Reopen it first: its push was wrong until 2026-12-21, see T010. If the rate is well below the gravity patch, revisit the default Count.
+  - 2026-12-22, live by Matt: "all live looks pass" (no numbers given).
+  - 2026-12-21, live by Matt, in the fixed patch: "Yes, it steers well". Flip Y is not needed in the module (its bench: a field pointing down moves the discs down).
 
 ## Phase 1: offline core (Block 1)
 
@@ -45,8 +46,10 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
   - (The numbers in the next two points were taken with wrong collision sizes; T021 has the right ones.)
   - Found there: a pile squashes. One-off runs, no log kept: share of the discs' own area visible in a pile of 1,000, and ms per frame at 3,000 discs, by physics rate: 60 Hz 0.82, 18.4 ms; 120 Hz 0.92, 22.2 ms; 180 Hz 0.93, 28.0 ms; 240 Hz 0.93, 32.0 ms. Built at 120 Hz.
   - Also one-off: 1,000 discs pushed into a corner, discs left in the map: Push 10 1,000; Push 30 about 970, steady from 130 to 600 frames, so buried and not leaking; Push 100 818. Into a central sink: Push 30 1,000; Push 100 944. The default of 30 comes from the spike and is Matt's to judge (T013).
-- [ ] T013 [US1, US2, US3, US5] Matt looks: unconnected pile with Turn; vortex and fluid fields; the material controls; density; bypass; a 9:16 frame.
-- [ ] T014 Matt looks: two instances in one patch; frame rate at the default Count in a normal patch; the Push limit.
+- [x] T013 [US1, US2, US3, US5] Matt looks: unconnected pile with Turn; vortex and fluid fields; the material controls; density; bypass; a 9:16 frame.
+  - 2026-12-22, live by Matt: "all live looks pass" (no numbers given).
+- [x] T014 Matt looks: two instances in one patch; frame rate at the default Count in a normal patch; the Push limit.
+  - 2026-12-22, live by Matt: "all live looks pass" (no numbers given).
 
 ## Phase 4: first reader (Block 4)
 
@@ -56,7 +59,8 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
   - 2026-12-21, by Claude: inlet 4 of `f_vf_seeds`. Size 0.2 (the default) is the disc's own radius. Offline: mirror tests 11/11 and 5/5, drift, contracts, layout and render_dim pass. In Max: merge codebox 2/2 (`tests/logs/20261221-232452-bench.log`), live module 2/2 (`tests/logs/20261221-232608-bench.log`), contract 2/2 (`tests/logs/20261221-232312-bench.log`).
   - One-off, no log: the previous patcher against the new one with no map, two settings, all three outlets: difference 0. A real `f_jam` map of 300 discs: seed coord equals the map, no mark outside its disc.
   - The codebox bench feeds six inputs and silently drops a seventh, so `bench_vf_seeds.py` packs two inputs into one.
-- [ ] T017 [US4] Matt looks: marks ride the discs through a jam and a slip.
+- [x] T017 [US4] Matt looks: marks ride the discs through a jam and a slip.
+  - 2026-12-22, live by Matt: "all live looks pass" (no numbers given).
 
 - [x] T021 **Defect in `f_jam`: few discs are crushed by gravity.** Find the cause and fix it, then add low Counts to `bench_jam_module.py`, which only runs 1,000.
   - 2026-12-21, by Claude, in Max. Cause: `jit.phys.multiple` ignores new sizes for discs it already has unless they are sent again after a physics step, so after any restart the discs collided at their old sizes while the picture showed the new ones. Nearest distance over drawn diameter was 0.54 at Count 300 and 1.31 at Count 1,000 with Fill 0.2 (1 is right). Tried without effect: `local_scaling`, sending twice in one frame, shrinking to one disc in the same frame, resetting `shape`, `enable`, `kinematic`, `worldname`, `physparams`, `shareshape`.
@@ -65,6 +69,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 ## Phase 5: close-out (Block 5)
 
-- [ ] T018 `docs/f-reference/f_jam.md`, module-inventory rows, provenance and Sources.
-- [ ] T019 Helpfile (`f-helpfile` skill), README row and demo stub row, menu entry, launcher and reference pages regenerated.
+- [x] T018 `docs/f-reference/f_jam.md`, module-inventory rows, provenance and Sources. 2026-12-22, by Claude; the six sources without a link checked against the doc's Provenance.
+- [x] T019 Helpfile (`f-helpfile` skill), README row and demo stub row, menu entry, launcher and reference pages regenerated. 2026-12-22, by Claude: `package/help/f_jam.maxhelp`; the `f_vf_seeds` helpfile now lists its five inlets, from 0.
 - [ ] T020 Preflight report cited; Matt's helpfile look; move to `stable/` on Matt's go.
+  - 2026-12-22, by Claude: preflight `f_jam` 9 ok, 0 RED, 1 exempt, 3 owed; the sources are done since, the module's live look passed (T013), so the helpfile look remains.

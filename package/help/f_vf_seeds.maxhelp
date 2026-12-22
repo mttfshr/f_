@@ -224,10 +224,10 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						500.0,
+						338.0,
 						524.0,
-						210.0,
-						51.0
+						320.0,
+						140.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -237,10 +237,8 @@
 						0.0,
 						0.0
 					],
-					"bubble": 1,
-					"text": "Feed a vecfield into in2; optionally a\nshape texture into in1.",
-					"fontsize": 12.0,
-					"linecount": 2
+					"text": "Inlets\n\n0  shape: the picture each mark is made of\n1  vecfield: turns the marks\n2  modulation for Size Mod and Str Mod (optional)\n3  color for each mark, with Color Mode (optional)\n4  center map (optional): f_jam outlet 1 puts one\n    mark on each disc; Size 0.2 is the disc's size",
+					"fontsize": 12.0
 				}
 			}
 		],

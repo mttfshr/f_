@@ -1,8 +1,8 @@
 # f_jam
 
 **Type:** Generator with memory (three outlets): up to 3,000 discs with real contact, one optional vecfield
-**Status:** Built 2026-12-21. Benches pass (`.specify/f_jam/tasks.md` T009, T012); the built module has not been looked at
-live yet. Panel name: Jam.
+**Status:** Built 2026-12-21. Benches pass (`.specify/f_jam/tasks.md` T009, T012); Matt's live looks
+passed 2026-12-22 (T013, T014, T017). Panel name: Jam.
 
 _Written 2026-12-21 from `src/f_jam/`, `package/javascript/f_jam.js` and the bench runs._
 
@@ -55,7 +55,14 @@ Bypass is black on all three and stops the physics.
 
 The line at the bottom right of the panel shows the count, and says when the discs had to be made smaller than Fill asks.
 
-## Limits
+## How it works
+
+Max's physics engine moves the discs and keeps them apart, two steps per frame, in a flat box the shape of the frame. A script
+reads the vecfield at each disc's center and turns it into a push. Every disc is then drawn in a color that holds its own
+center and size, and the gaps are filled with the nearest disc's values: that is the center map. The picture and the density
+are both made from it.
+
+## Notes and limits
 
 - **Count costs CPU, not GPU.** The physics runs on the CPU, so the GPU timing does not show it. On the bench a pile of 3,000
   discs held 60 fps (16.6 ms per frame, the bench's own pacing, 2026-12-21). Below 60 fps the discs move in slow motion;
@@ -76,6 +83,7 @@ The line at the bottom right of the panel shows the count, and says when the dis
   - `jit.phys.world`, `jit.phys.multiple` and `jit.phys.body`, from Max's reference pages and the `jit.phys.multiple` help
     patch: attribute names and the matrix wiring.
   - Jump flooding, which fills the gaps between discs: from model memory, not checked.
+  - That discs under drag settle to a steady speed, and that equal discs pack in rows: from model memory, not checked.
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** the script and the codeboxes.
 - **How known:** recorded at the time (2026-12-21).
