@@ -23,8 +23,8 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 4. **Conceptual map:** an outline of axes and open questions from the existing idea notes, for Matt to answer; form (doc or conversation) not yet chosen.
 5. **Demo wiring cleanup** for demos in the showcase set (`packaging/T024`, the 2026-12-11 audit).
 6. **Preflight** (T033, T040, T041), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design skill from the confirmed rules.
-7. **Ideas beyond `jit.gl.pix`** (22 captured 2026-12-21, `ideas/beyond_pix.md`): none chosen next. Two are finished: the homeostat (closed, not built) and the physics spike (`f_jam`, stable).
-8. **NumPy exploration sessions** (Matt, 2026-12-22): a few sessions that test concepts offline, with no Max building. Candidates (Claude's): growing line, foam, cracks (`ideas/growing_line.md`, `foam_coarsening.md`, `cracks_craquelure.md`). Each gets a stop rule before its first run, and its result goes in its idea note. NumPy can settle geometry, stability and whether the shapes are interesting; frame rate, Max object behavior and feel need a quick Max patch before any spec. The line-joint test they would draw with is in progress (`ideas/beyond_pix.md`).
+7. **Ideas beyond `jit.gl.pix`** (22 captured 2026-12-21, `ideas/beyond_pix.md`): one chosen: the growing line, spec drafted 2026-12-22 (`.specify/f_meander/spec.md`, all questions answered, plan and tasks next). Two are finished: the homeostat (closed, not built) and the physics spike (`f_jam`, stable).
+8. **NumPy exploration sessions** (Matt, 2026-12-22): a few sessions that test concepts offline, with no Max building. Candidates (Claude's): growing line, foam, cracks (`ideas/growing_line.md`, `foam_coarsening.md`, `cracks_craquelure.md`). Each gets a stop rule before its first run, and its result goes in its idea note. NumPy can settle geometry, stability and whether the shapes are interesting; frame rate, Max object behavior and feel need a quick Max patch before any spec. The line drawing they need works in a scratch patch, and the growing line has moved on to a spec (2026-12-22).
 
 ## Owed to Matt
 
@@ -38,7 +38,7 @@ Carried from the earlier plan unless a date says otherwise; not re-verified.
 - **`f_blend` (moved to stable 2026-12-10, on Matt's go):** a look at the patcher panel and helpfile in Max (Part 2b), and another image-editor comparison of Pin Light, Hard Mix, Vivid Light, Darker/Lighter Color (`.specify/stable/f_blend/tasks.md` T050, row `G-blend`).
 - **Cross-synthesis:** the question table in `.specify/cross_synthesis/overview.md`, plus a go and an image pair for S1.
 - **Audio, in Max (nothing heard):** `f_a_ripple` T013, `f_a_purr` T047, `f_a_decorrelate` T016 and T024, menu T076.
-- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_sandpile` start mean of 2.3 (spec D6); the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
+- **Looks:** the 8 pool panels; `f_vf_ch` and `f_wc` helpfile embeds (10 px short); `f_separate` T055; the `f_vf_stamp` helpfile; the `f_sandpile` start mean of 2.3 (spec D6); the `f_modules` dropdowns and Audio entries (`.specify/f_modules_menu/tasks.md` T037, T076, T082); the edit-view layout of the 10 modules regenerated 2026-09-24 (`build/layout.py`); the `f_caustic` helpfile and demo cost.
 - **Open on stable modules:** `f_vf_resonate` T061 (unexplained radius ramp), `f_lfo` T053 (ms cost, left open on purpose), `f_wave_field` T041 (`f_cymascope` front end, not started).
 - **agent-skills repo** (checked 2026-12-13): nothing unpushed; four zip files in `packages/f-library/skills/` deleted or modified, uncommitted.
 

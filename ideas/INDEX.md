@@ -254,7 +254,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[f_excitable_spike.md](f_excitable_spike.md)** 🔵 — Spike: excitable media (FitzHugh-Nagumo, Barkley) in the f_gs explicit stepper. NumPy tier done; build only as a stimulus-driven module, not as another spiral generator.
 - **[rivalry_beyond_the_mask.md](rivalry_beyond_the_mask.md)** 🔵 — What f_rivalry could do beyond a self-switching mask. 2a is f_blend's Color mode. Non-mask options run in NumPy: gradient-domain looks best, per-frequency tamed to a workable recipe, bistable palette needs retuning. Nothing built or seen in Max.
 - **[grammar_growth.md](grammar_growth.md)** ⚪ — Rewrite rules (L-systems) drawn as strokes: branching forms from a short rule string. A line-drawing cousin of f_substitution. Concept.
-- **[growing_line.md](growing_line.md)** ⚪ — One closed curve that keeps lengthening while avoiding itself, so it folds into coral or brain-like shapes. Differential growth; needs a line renderer. Concept.
+- **[growing_line.md](growing_line.md)** 🔵 — One closed curve that keeps lengthening while avoiding itself, so it folds into coral or brain-like shapes. Differential growth. Offline 2026-12-22: fast and stable, and with shrinking in the dark it keeps moving. A scratch patch in Max follows his image well and Matt likes it (live). Spec drafted: .specify/f_meander/.
 - **[jammed_grains.md](jammed_grains.md)** 🟢 — Colliding discs that jam, pile and avalanche in flat 2D, pushed by a vecfield and drawn to a texture. First spike of the non-pix set; about 3,000 discs hold 60 fps under gravity (Matt, live).
 - **[point_morph.md](point_morph.md)** ⚪ — Every dot of picture A is assigned a dot of picture B and travels there, so a transition moves matter instead of fading. Concept.
 
@@ -467,7 +467,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   now (Matt).
 - **[bytebeat_video.md](bytebeat_video.md)** 🟢 — Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live). Picture variables proposed 2026-12-16.
 - **[substitution_tiles.md](substitution_tiles.md)** 🟢 — Pattern generator from a tiny substitution table, each symbol expanding into a block at every scale; computable per cell without state. Module f_substitution built 2026-12-16, look passed (Matt, live).
-- **[beyond_pix.md](beyond_pix.md)** 🔵 — Hub for 22 ideas that do not center on jit.gl.pix: what a pix cannot do, which Max objects can, and the drawing part 11 of them share. Points are proven in f_jam; lines are not built.
+- **[beyond_pix.md](beyond_pix.md)** 🔵 — Hub for 22 ideas that do not center on jit.gl.pix: what a pix cannot do, which Max objects can, and the drawing part 11 of them share. Points are proven in f_jam; lines work in a scratch patch.
 - **[browser_solver.md](browser_solver.md)** ⚪ — Test whether jit.web can run a WebGPU simulation and hand it to Vsynth as a texture. A route question, not a module proposal yet.
 
 ## Scratchpad & catch-all
