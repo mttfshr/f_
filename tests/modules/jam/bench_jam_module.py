@@ -36,6 +36,7 @@ JOBS = {"pile": "gravity 9.8", "pushed": "gravity 0", "still": "gravity 0"}
 @functools.lru_cache(None)
 def job(name):
     """Outlets 0 to 2 about four seconds after load."""
+    cr.ensure_bench()                 # the codebox bench may have been the last one open
     cr.refresh_file_db(1.0)
     inputs = [np.zeros((4, 4, 4), F32)]
     if name == "pushed":

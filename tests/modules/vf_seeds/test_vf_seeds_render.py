@@ -58,5 +58,34 @@ def test_color_drive_replaces_the_shape_color():
     ok("red marks", (out[inside, 0] == 1).all() and (out[inside, 1] == 0).all())
 
 
+def _two_items():
+    """A center map with two items: left half (0.25, 0.5) radius 0.2, right half (0.75, 0.5) radius 0.1; no item in row 0."""
+    x, _ = _xy()
+    t = _flat(0, 0.5, 0)
+    t[..., 0], t[..., 2] = np.where(x < 0.5, 0.25, 0.75), np.where(x < 0.5, 0.2, 0.1)
+    t[0, :, 2] = 0
+    return t
+
+
+def _searched():
+    a, b = (m.search_stage(_flat(0.5, 0.5, 0.5), s, density=D) for s in (m.SALTS_A, m.SALTS_B))
+    return (*a, *b)
+
+
+def test_center_map_places_marks_at_its_own_radius():
+    x, y = _xy()
+    c = _two_items()
+    o1, o2, o3 = m.merge_stage(*_searched(), centers=c)
+    own = m.merge_stage(*_searched())
+    ok("row without an item keeps the search", all(np.array_equal(a[0], b[0]) for a, b in zip((o1, o2, o3), own)))
+    ok("seed coord is the center", np.array_equal(o3[1:, :, :2], c[1:, :, :2]))
+    field = _flat(1.0, 0.5, 0.5)
+    r1 = m.render_stage(o1, _flat(1, 1, 1), field)                # default Size 0.2
+    r2 = m.render_stage(o2, _flat(1, 1, 1), field, size=0.5, stretch=1.0, mag_weight=1.0, phase=1.0)
+    want = (np.abs(x - c[..., 0]) <= c[..., 2]) & (np.abs(y - 0.5) <= c[..., 2])
+    ok("marks as wide as the items", np.array_equal(r1[1:, :, 3] > 0.5, want[1:]))
+    ok("rank 2 draws nothing at the largest marks", r2[1:].max() == 0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

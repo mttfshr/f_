@@ -492,7 +492,7 @@
 				"box": {
 					"id": "obj-63",
 					"maxclass": "newobj",
-					"numinlets": 6,
+					"numinlets": 7,
 					"numoutlets": 4,
 					"outlettype": [
 						"jit_gl_texture",
@@ -627,13 +627,31 @@
 							},
 							{
 								"box": {
-									"code": "// f_vf_seeds \u2014 Stage 1c: Merge\n// in1: rank1A_coord  in2: rank2A_coord  in3: priA_pair\n// in4: rank1B_coord  in5: rank2B_coord  in6: priB_pair\n//\n// Small top-2 insertion across the 4 candidates surviving Stage 1a/1b\n// (each half already reduced its own 9 down to 2). Confirmed compiling\n// and correctly wired via direct scratch testing (2026-07-04) \u2014 full\n// history in plan.md ADR 7/8.\n//\n// out3 = seed coord, matching the ORIGINAL single-codebox contract\n// exactly (gx, gy, 0.0, 1.0) \u2014 not the dx/dy-carrying internal format\n// out1/out2 use for Stage 2/3's consumption. This outlet bypasses Stage 4\n// entirely (wired directly to the outer module's outlet), so it needs\n// its own bypass gating here rather than relying on Stage 4's.\n\nParam bypass_gate(0.0);\n\ngxA1=sample(in1,vec(norm.x,norm.y)).x; gyA1=sample(in1,vec(norm.x,norm.y)).y;\ndxA1=sample(in1,vec(norm.x,norm.y)).z; dyA1=sample(in1,vec(norm.x,norm.y)).w;\ngxA2=sample(in2,vec(norm.x,norm.y)).x; gyA2=sample(in2,vec(norm.x,norm.y)).y;\ndxA2=sample(in2,vec(norm.x,norm.y)).z; dyA2=sample(in2,vec(norm.x,norm.y)).w;\npriA1=sample(in3,vec(norm.x,norm.y)).x;\npriA2=sample(in3,vec(norm.x,norm.y)).y;\n\ngxB1=sample(in4,vec(norm.x,norm.y)).x; gyB1=sample(in4,vec(norm.x,norm.y)).y;\ndxB1=sample(in4,vec(norm.x,norm.y)).z; dyB1=sample(in4,vec(norm.x,norm.y)).w;\ngxB2=sample(in5,vec(norm.x,norm.y)).x; gyB2=sample(in5,vec(norm.x,norm.y)).y;\ndxB2=sample(in5,vec(norm.x,norm.y)).z; dyB2=sample(in5,vec(norm.x,norm.y)).w;\npriB1=sample(in6,vec(norm.x,norm.y)).x;\npriB2=sample(in6,vec(norm.x,norm.y)).y;\n\nt0=step(priA2,priA1);\nbest_pri=mix(priA1,priA2,t0); best_gx=mix(gxA1,gxA2,t0); best_gy=mix(gyA1,gyA2,t0); best_dx=mix(dxA1,dxA2,t0); best_dy=mix(dyA1,dyA2,t0);\nsecond_pri=mix(priA2,priA1,t0); second_gx=mix(gxA2,gxA1,t0); second_gy=mix(gyA2,gyA1,t0); second_dx=mix(dxA2,dxA1,t0); second_dy=mix(dyA2,dyA1,t0);\n\nt=step(priB1,best_pri);\ndemoted_pri=mix(priB1,best_pri,t); demoted_gx=mix(gxB1,best_gx,t); demoted_gy=mix(gyB1,best_gy,t); demoted_dx=mix(dxB1,best_dx,t); demoted_dy=mix(dyB1,best_dy,t);\nbest_pri=mix(best_pri,priB1,t); best_gx=mix(best_gx,gxB1,t); best_gy=mix(best_gy,gyB1,t); best_dx=mix(best_dx,dxB1,t); best_dy=mix(best_dy,dyB1,t);\nt2=step(demoted_pri,second_pri);\nsecond_pri=mix(second_pri,demoted_pri,t2); second_gx=mix(second_gx,demoted_gx,t2); second_gy=mix(second_gy,demoted_gy,t2); second_dx=mix(second_dx,demoted_dx,t2); second_dy=mix(second_dy,demoted_dy,t2);\n\nt=step(priB2,best_pri);\ndemoted_pri=mix(priB2,best_pri,t); demoted_gx=mix(gxB2,best_gx,t); demoted_gy=mix(gyB2,best_gy,t); demoted_dx=mix(dxB2,best_dx,t); demoted_dy=mix(dyB2,best_dy,t);\nbest_pri=mix(best_pri,priB2,t); best_gx=mix(best_gx,gxB2,t); best_gy=mix(best_gy,gyB2,t); best_dx=mix(best_dx,dxB2,t); best_dy=mix(best_dy,dyB2,t);\nt2=step(demoted_pri,second_pri);\nsecond_pri=mix(second_pri,demoted_pri,t2); second_gx=mix(second_gx,demoted_gx,t2); second_gy=mix(second_gy,demoted_gy,t2); second_dx=mix(second_dx,demoted_dx,t2); second_dy=mix(second_dy,demoted_dy,t2);\n\nout1 = vec(best_gx, best_gy, best_dx, best_dy);\nout2 = vec(second_gx, second_gy, second_dx, second_dy);\nout3 = mix(vec(best_gx, best_gy, 0.0, 1.0), vec(0.0, 0.0, 0.0, 1.0), bypass_gate);\n",
+									"id": "gen-obj-15",
+									"maxclass": "newobj",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										370.0,
+										30.0,
+										28.0,
+										22.0
+									],
+									"text": "in 7"
+								}
+							},
+							{
+								"box": {
+									"code": "// f_vf_seeds \u2014 Stage 1c: Merge\n// in1: rank1A_coord  in2: rank2A_coord  in3: priA_pair\n// in4: rank1B_coord  in5: rank2B_coord  in6: priB_pair\n// in7: center map (optional; f_jam outlet 1): R, G = the center of the item this pixel belongs to, B = its radius in\n//      frame heights\n//\n// Small top-2 insertion across the 4 candidates surviving Stage 1a/1b\n// (each half already reduced its own 9 down to 2). Confirmed compiling\n// and correctly wired via direct scratch testing (2026-07-04) \u2014 full\n// history in plan.md ADR 7/8.\n//\n// out3 = seed coord, matching the ORIGINAL single-codebox contract\n// exactly (gx, gy, 0.0, 1.0) \u2014 not the dx/dy-carrying internal format\n// out1/out2 use for Stage 2/3's consumption. This outlet bypasses Stage 4\n// entirely (wired directly to the outer module's outlet), so it needs\n// its own bypass gating here rather than relying on Stage 4's.\n\nParam bypass_gate(0.0);\nParam src_centers(0.0);\n\ngxA1=sample(in1,vec(norm.x,norm.y)).x; gyA1=sample(in1,vec(norm.x,norm.y)).y;\ndxA1=sample(in1,vec(norm.x,norm.y)).z; dyA1=sample(in1,vec(norm.x,norm.y)).w;\ngxA2=sample(in2,vec(norm.x,norm.y)).x; gyA2=sample(in2,vec(norm.x,norm.y)).y;\ndxA2=sample(in2,vec(norm.x,norm.y)).z; dyA2=sample(in2,vec(norm.x,norm.y)).w;\npriA1=sample(in3,vec(norm.x,norm.y)).x;\npriA2=sample(in3,vec(norm.x,norm.y)).y;\n\ngxB1=sample(in4,vec(norm.x,norm.y)).x; gyB1=sample(in4,vec(norm.x,norm.y)).y;\ndxB1=sample(in4,vec(norm.x,norm.y)).z; dyB1=sample(in4,vec(norm.x,norm.y)).w;\ngxB2=sample(in5,vec(norm.x,norm.y)).x; gyB2=sample(in5,vec(norm.x,norm.y)).y;\ndxB2=sample(in5,vec(norm.x,norm.y)).z; dyB2=sample(in5,vec(norm.x,norm.y)).w;\npriB1=sample(in6,vec(norm.x,norm.y)).x;\npriB2=sample(in6,vec(norm.x,norm.y)).y;\n\nt0=step(priA2,priA1);\nbest_pri=mix(priA1,priA2,t0); best_gx=mix(gxA1,gxA2,t0); best_gy=mix(gyA1,gyA2,t0); best_dx=mix(dxA1,dxA2,t0); best_dy=mix(dyA1,dyA2,t0);\nsecond_pri=mix(priA2,priA1,t0); second_gx=mix(gxA2,gxA1,t0); second_gy=mix(gyA2,gyA1,t0); second_dx=mix(dxA2,dxA1,t0); second_dy=mix(dyA2,dyA1,t0);\n\nt=step(priB1,best_pri);\ndemoted_pri=mix(priB1,best_pri,t); demoted_gx=mix(gxB1,best_gx,t); demoted_gy=mix(gyB1,best_gy,t); demoted_dx=mix(dxB1,best_dx,t); demoted_dy=mix(dyB1,best_dy,t);\nbest_pri=mix(best_pri,priB1,t); best_gx=mix(best_gx,gxB1,t); best_gy=mix(best_gy,gyB1,t); best_dx=mix(best_dx,dxB1,t); best_dy=mix(best_dy,dyB1,t);\nt2=step(demoted_pri,second_pri);\nsecond_pri=mix(second_pri,demoted_pri,t2); second_gx=mix(second_gx,demoted_gx,t2); second_gy=mix(second_gy,demoted_gy,t2); second_dx=mix(second_dx,demoted_dx,t2); second_dy=mix(second_dy,demoted_dy,t2);\n\nt=step(priB2,best_pri);\ndemoted_pri=mix(priB2,best_pri,t); demoted_gx=mix(gxB2,best_gx,t); demoted_gy=mix(gyB2,best_gy,t); demoted_dx=mix(dxB2,best_dx,t); demoted_dy=mix(dyB2,best_dy,t);\nbest_pri=mix(best_pri,priB2,t); best_gx=mix(best_gx,gxB2,t); best_gy=mix(best_gy,gyB2,t); best_dx=mix(best_dx,dxB2,t); best_dy=mix(best_dy,dyB2,t);\nt2=step(demoted_pri,second_pri);\nsecond_pri=mix(second_pri,demoted_pri,t2); second_gx=mix(second_gx,demoted_gx,t2); second_gy=mix(second_gy,demoted_gy,t2); second_dx=mix(second_dx,demoted_dx,t2); second_dy=mix(second_dy,demoted_dy,t2);\n\n// A connected center map replaces the search: its center is the seed.  The offset is scaled so that Size 0.2 (the default)\n// is the item's own radius.  A map has one item per pixel, so rank 2 is sent far outside any mark.  radius > 0 is checked\n// as well as the flag, because the flag lags the black fallback texture at load.\nrad = nearest(in7, norm).z;\nhas = switch(src_centers > 0.5 && rad > 0.0, 1.0, 0.0);\nfit = 0.2 / max(rad, 0.00001);\nccx = nearest(in7, norm).x;\nccy = nearest(in7, norm).y;\nbest_gx = mix(best_gx, ccx, has);\nbest_gy = mix(best_gy, ccy, has);\nbest_dx = mix(best_dx, (norm.x - ccx) * fit, has);\nbest_dy = mix(best_dy, (norm.y - ccy) * fit, has);\nsecond_dx = mix(second_dx, 100.0, has);\nsecond_dy = mix(second_dy, 100.0, has);\n\nout1 = vec(best_gx, best_gy, best_dx, best_dy);\nout2 = vec(second_gx, second_gy, second_dx, second_dy);\nout3 = mix(vec(best_gx, best_gy, 0.0, 1.0), vec(0.0, 0.0, 0.0, 1.0), bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
-									"numinlets": 6,
+									"numinlets": 7,
 									"numoutlets": 3,
 									"outlettype": [
 										"",
@@ -763,6 +781,18 @@
 									],
 									"source": [
 										"gen-obj-14",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-2",
+										6
+									],
+									"source": [
+										"gen-obj-15",
 										0
 									]
 								}
@@ -1950,6 +1980,44 @@
 			},
 			{
 				"box": {
+					"id": "obj-109",
+					"maxclass": "inlet",
+					"comment": "center map",
+					"index": 0,
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						770.0,
+						20.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-110",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						770.0,
+						70.0,
+						80.0,
+						22.0
+					],
+					"text": "vs_inState"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-102",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2000,6 +2068,24 @@
 						22.0
 					],
 					"text": "prepend param src_color_drive"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-111",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						770.0,
+						120.0,
+						160.0,
+						22.0
+					],
+					"text": "prepend param src_centers"
 				}
 			},
 			{
@@ -3988,6 +4074,54 @@
 					],
 					"destination": [
 						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-109",
+						0
+					],
+					"destination": [
+						"obj-110",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-110",
+						0
+					],
+					"destination": [
+						"obj-63",
+						6
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-110",
+						1
+					],
+					"destination": [
+						"obj-111",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-111",
+						0
+					],
+					"destination": [
+						"obj-63",
 						0
 					]
 				}

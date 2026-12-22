@@ -44,8 +44,11 @@ def _step(edge, x):
     return (x >= edge).astype(F32)
 
 
-def merge_stage(coordA1, coordA2, priA, coordB1, coordB2, priB, bypass=0.0, bug=None):
+def merge_stage(coordA1, coordA2, priA, coordB1, coordB2, priB, bypass=0.0, bug=None, centers=None):
     """Stage 1c: keep the best two of four candidates by LOWER priority value.
+
+    `centers` is in7, the center map (R, G = center, B = radius in frame heights), None = unconnected. Where its radius is
+    over 0 it replaces rank 1, the offset scaled so that 0.2 is the radius, and rank 2 goes far outside any mark.
 
     Returns (out1, out2, out3): rank-1 coord (gx, gy, dx, dy), rank-2 coord,
     and the seed-coord contract outlet (best gx, best gy, 0, 1), blended to
@@ -117,6 +120,15 @@ def merge_stage(coordA1, coordA2, priA, coordB1, coordB2, priB, bypass=0.0, bug=
         second_gy = _mix(second_gy, demoted_gy, t2)
         second_dx = _mix(second_dx, demoted_dx, t2)
         second_dy = _mix(second_dy, demoted_dy, t2)
+
+    if centers is not None:
+        x, y, _, _ = g.grid(*centers.shape[:2])
+        ccx, ccy, rad = (centers[..., i].astype(F32) for i in range(3))
+        has = (rad > 0).astype(F32)
+        fit = F32(0.2) / np.maximum(rad, F32(0.00001))
+        best_gx, best_gy = _mix(best_gx, ccx, has), _mix(best_gy, ccy, has)
+        best_dx, best_dy = _mix(best_dx, (x - ccx) * fit, has), _mix(best_dy, (y - ccy) * fit, has)
+        second_dx, second_dy = _mix(second_dx, F32(100), has), _mix(second_dy, F32(100), has)
 
     out1 = np.stack([best_gx, best_gy, best_dx, best_dy], axis=-1).astype(F32)
     out2 = np.stack([second_gx, second_gy, second_dx, second_dy], axis=-1).astype(F32)

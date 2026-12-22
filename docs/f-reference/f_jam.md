@@ -32,6 +32,8 @@ Its main use is feeding other modules: outlet 1 says, for every pixel, where the
 In a codebox that reads out1, the position inside a disc is `(norm - center) / radius` with x multiplied by the aspect
 ratio. Read it with `nearest()`: blending two centers gives a place where no disc is.
 
+`f_vf_seeds` reads out1 on its inlet 4: its marks then ride the discs, one mark per disc, sized to it.
+
 Bypass is black on all three and stops the physics.
 
 ## Controls
@@ -57,6 +59,9 @@ The line at the bottom right of the panel shows the count, and says when the dis
 
 - **Count costs CPU, not GPU.** The physics runs on the CPU, so the GPU timing does not show it. At 3,000 discs the bench ran
   at about 22 ms per frame. Below 60 fps the discs move in slow motion; they do not jump to catch up.
+- **Open defect: few discs are crushed by gravity.** At the default Gravity and Fill, a pile of 1,000 discs keeps about 93
+  percent of its area visible, but 300 keep about 39 percent and 100 about 20 percent, whatever the Size mix. Gravity 2
+  brings 300 discs back to about 82 percent. Cause not known (`.specify/f_jam/tasks.md` T021).
 - **Strong pushing squashes the pack.** Contact is slightly soft. With 1,000 discs driven into a corner, Push 10 kept every
   disc visible and Push 30 buried about 3 percent under others; into a central sink, Push 30 buried none and Push 100 about
   6 percent. For speed without the squash, lower Drag before raising Push. No disc was seen to leave the frame for good.

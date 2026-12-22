@@ -1,6 +1,6 @@
 # f_vf_seeds — Bpatcher Spec
 
-_Last updated: 2026-07-05_
+_Last updated: 2026-12-21 (center map inlet)_
 _Status: Working_
 
 ## Concept
@@ -53,6 +53,7 @@ Traces to GPU Gems Ch. 20 ("Texture Bombing") throughout — see References.
 | 1 | texture (required) | Vecfield — float32 RG, drives mark orientation and (via `mag_weight`/priority) mark growth and selection |
 | 2 | texture (optional) | Mod tex — sampled at seed UV, per-seed weight/marklen modulation |
 | 3 | texture (optional) | Color driving texture — sampled once per seed at its position, blended against the shape tex's color via `color_mode` (Evolution 3) |
+| 4 | texture (optional) | Center map, float32: R, G = the center of the item each pixel belongs to, B = its radius in frame heights (`f_jam` outlet 1). Replaces the module's own seeds; see "Center map" |
 
 ## Outlets
 
@@ -61,6 +62,20 @@ Traces to GPU Gems Ch. 20 ("Texture Bombing") throughout — see References.
 | 0 | Mark color — composited rank-1-over-rank-2, gated by mark footprint |
 | 1 | Mark mask — luma of composited mark, grayscale |
 | 2 | Seed coord — **rank 1's UV position only.** Rank 2 isn't exposed here; this preserves the pre-Evolution-2 contract exactly (there was only ever one rank before) |
+
+## Center map (inlet 4, 2026-12-21)
+
+With a center map connected, the marks sit on the map's items instead of the module's own seeds, and move with them.
+
+- **Size is relative to the item:** 0.2, the default, makes a mark exactly as wide as its item, so large items get large
+  marks. 0.4 is twice that. The Size and Stretch modulation work on top as before.
+- The vecfield, mod and color inlets are read at the item's center, as they are at a seed.
+- **Density, Jitter, Field Pri, Field Gain and Bomb do nothing** where the map has an item: they belong to the search.
+- **Marks do not overlap.** The map names one item per pixel, so a mark larger than its item is cut where the next item's
+  area begins.
+- Outlet 2 gives the item's center. A pixel whose radius is 0 in the map falls back to the module's own seeds.
+
+It is done in the merge stage (1c) only; with nothing connected the output is bit-identical to the version before it.
 
 ## Architecture
 

@@ -26,6 +26,10 @@
 			<digest>color drive tex</digest>
 			<description>color drive tex</description>
 		</inlet>
+		<inlet id="4" type="">
+			<digest>center map</digest>
+			<description>center map</description>
+		</inlet>
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">

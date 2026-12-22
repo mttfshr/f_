@@ -49,9 +49,16 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 ## Phase 4: first reader (Block 4)
 
-- [ ] T015 [US4] Matt decides the reader (plan, Block 4: `f_vf_seeds` input recommended). Open its code and confirm the change fits before starting.
-- [ ] T016 [US4] Build it, with its existing behavior unchanged when no map is connected (its current tests and bench pass).
+- [x] T015 [US4] Matt decides the reader (plan, Block 4: `f_vf_seeds` input recommended). Open its code and confirm the change fits before starting.
+  - 2026-12-21, Matt: `f_vf_seeds`. It fits: only the merge stage changes, and it compiles.
+- [x] T016 [US4] Build it, with its existing behavior unchanged when no map is connected (its current tests and bench pass).
+  - 2026-12-21, by Claude: inlet 4 of `f_vf_seeds`. Size 0.2 (the default) is the disc's own radius. Offline: mirror tests 11/11 and 5/5, drift, contracts, layout and render_dim pass. In Max: merge codebox 2/2 (`tests/logs/20261221-232452-bench.log`), live module 2/2 (`tests/logs/20261221-232608-bench.log`), contract 2/2 (`tests/logs/20261221-232312-bench.log`).
+  - One-off, no log: the previous patcher against the new one with no map, two settings, all three outlets: difference 0. A real `f_jam` map of 300 discs: seed coord equals the map, no mark outside its disc.
+  - The codebox bench feeds six inputs and silently drops a seventh, so `bench_vf_seeds.py` packs two inputs into one.
 - [ ] T017 [US4] Matt looks: marks ride the discs through a jam and a slip.
+
+- [ ] T021 **Defect in `f_jam`: few discs are crushed by gravity.** Find the cause and fix it, then add low Counts to `bench_jam_module.py`, which only runs 1,000.
+  - 2026-12-21, by Claude (one-off runs in Max, 260 frames, no log). Visible area of 0.400 at Gravity 9.8: Count 1,000 at Size mix 1.0 / 1.4 / 1.8: 0.381 / 0.372 / 0.357; Count 300 at 1.0 / 1.4: 0.158 / 0.155; Count 100 at 1.4: 0.080, with 11 of 100 discs buried. Count 300, mix 1.8, Gravity 2: 0.327. With Gravity 0 nothing is lost. Cause unknown; the step-rate choice in T012 was measured at 1,000 only.
 
 ## Phase 5: close-out (Block 5)
 

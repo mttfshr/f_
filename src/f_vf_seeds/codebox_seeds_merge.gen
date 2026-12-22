@@ -1,6 +1,8 @@
 // f_vf_seeds — Stage 1c: Merge
 // in1: rank1A_coord  in2: rank2A_coord  in3: priA_pair
 // in4: rank1B_coord  in5: rank2B_coord  in6: priB_pair
+// in7: center map (optional; f_jam outlet 1): R, G = the center of the item this pixel belongs to, B = its radius in
+//      frame heights
 //
 // Small top-2 insertion across the 4 candidates surviving Stage 1a/1b
 // (each half already reduced its own 9 down to 2). Confirmed compiling
@@ -14,6 +16,7 @@
 // its own bypass gating here rather than relying on Stage 4's.
 
 Param bypass_gate(0.0);
+Param src_centers(0.0);
 
 gxA1=sample(in1,vec(norm.x,norm.y)).x; gyA1=sample(in1,vec(norm.x,norm.y)).y;
 dxA1=sample(in1,vec(norm.x,norm.y)).z; dyA1=sample(in1,vec(norm.x,norm.y)).w;
@@ -44,6 +47,21 @@ demoted_pri=mix(priB2,best_pri,t); demoted_gx=mix(gxB2,best_gx,t); demoted_gy=mi
 best_pri=mix(best_pri,priB2,t); best_gx=mix(best_gx,gxB2,t); best_gy=mix(best_gy,gyB2,t); best_dx=mix(best_dx,dxB2,t); best_dy=mix(best_dy,dyB2,t);
 t2=step(demoted_pri,second_pri);
 second_pri=mix(second_pri,demoted_pri,t2); second_gx=mix(second_gx,demoted_gx,t2); second_gy=mix(second_gy,demoted_gy,t2); second_dx=mix(second_dx,demoted_dx,t2); second_dy=mix(second_dy,demoted_dy,t2);
+
+// A connected center map replaces the search: its center is the seed.  The offset is scaled so that Size 0.2 (the default)
+// is the item's own radius.  A map has one item per pixel, so rank 2 is sent far outside any mark.  radius > 0 is checked
+// as well as the flag, because the flag lags the black fallback texture at load.
+rad = nearest(in7, norm).z;
+has = switch(src_centers > 0.5 && rad > 0.0, 1.0, 0.0);
+fit = 0.2 / max(rad, 0.00001);
+ccx = nearest(in7, norm).x;
+ccy = nearest(in7, norm).y;
+best_gx = mix(best_gx, ccx, has);
+best_gy = mix(best_gy, ccy, has);
+best_dx = mix(best_dx, (norm.x - ccx) * fit, has);
+best_dy = mix(best_dy, (norm.y - ccy) * fit, has);
+second_dx = mix(second_dx, 100.0, has);
+second_dy = mix(second_dy, 100.0, has);
 
 out1 = vec(best_gx, best_gy, best_dx, best_dy);
 out2 = vec(second_gx, second_gy, second_dx, second_dy);

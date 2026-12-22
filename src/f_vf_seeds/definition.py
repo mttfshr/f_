@@ -55,7 +55,8 @@ priority magnitude scales with density/jitter/field_gain/field_priority, so no f
 stays correctly scaled -- confirmed empirically, plan.md's toggle-behavior addendum).
 
 Inlets:  0 shape tex + control (the driving inlet) | 1 vecfield (float32 RG, drives mark orientation per
-         seed) | 2 mod tex (sampled at seed UV) | 3 color driving texture (Evolution 3, optional)
+         seed) | 2 mod tex (sampled at seed UV) | 3 color driving texture (Evolution 3, optional) | 4 center map (f_jam outlet 1,
+         optional, 2026-12-21): replaces the seed search in Stage 1c; Size 0.2 is then the item's own radius
 Outlets: 0 mark color (rank 1 over rank 2, gated by the footprint) | 1 mark mask (luma, grayscale) |
          2 seed coord (rank 1's UV position only)
 Bypass:  Param bypass_gate on Stage 1c and Stage 4 (Matt, 2026-11-06): outlet 0 passes the shape texture
@@ -149,6 +150,7 @@ patcher = {
         {"name": "src_vecfield", "type": "internal"},
         {"name": "src_mod", "type": "internal"},
         {"name": "src_color_drive", "type": "internal"},
+        {"name": "src_centers", "type": "internal"},
         {"name": "width", "type": "internal"},       # render size, driven by render_dim
         {"name": "height", "type": "internal"},
         {"name": "bypass", "type": "bypass"},
@@ -158,7 +160,7 @@ patcher = {
     # connected flag -> `prepend param src_shape` -> both render stages
     "inlet_fanout": {"texture": [["render_1", 1], ["render_2", 1], ["4", 2]],
                      "state": _RENDER, "state_param": "src_shape"},
-    # inlets 1-3: each its own vs_inState, fanned out to the stages that read it
+    # inlets 1-4: each its own vs_inState, fanned out to the stages that read it
     "mod_inlets": [
         {"type": "vec", "label": "vecfield", "vs_instate": True, "state_param": "src_vecfield",
          "fanout": [["1a", 0], ["1b", 0], ["render_1", 2], ["render_2", 2]], "state_nodes": []},
@@ -166,6 +168,8 @@ patcher = {
          "fanout": [["render_1", 3], ["render_2", 3]], "state_nodes": _RENDER},
         {"label": "color drive tex", "vs_instate": True, "state_param": "src_color_drive",
          "fanout": [["render_1", 4], ["render_2", 4]], "state_nodes": _RENDER},
+        {"label": "center map", "vs_instate": True, "state_param": "src_centers",
+         "fanout": [["1c", 6]], "state_nodes": ["1c"]},
     ],
 
     # Bypass: Param bypass_gate on the merge and composite stages only; the search halves and the render
@@ -189,7 +193,7 @@ patcher = {
          "pix_attrs": F32, "primary": False},
         {"id": "1b", "name": "vfseeds_search_b", "gen_code": _search(_SALTS_B), "n_inlets": 1, "n_outlets": 3,
          "pix_attrs": F32, "primary": False},
-        {"id": "1c", "name": "vfseeds_merge", "gen": "codebox_seeds_merge.gen", "n_inlets": 6, "n_outlets": 3,
+        {"id": "1c", "name": "vfseeds_merge", "gen": "codebox_seeds_merge.gen", "n_inlets": 7, "n_outlets": 3,
          "pix_attrs": F32, "primary": False},
         {"id": "render_1", "name": "vfseeds_render_1", "gen": "codebox_seeds_render.gen", "n_inlets": 5,
          "n_outlets": 1, "pix_attrs": DEF, "primary": False},
