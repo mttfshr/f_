@@ -99,6 +99,7 @@ BYPASS_EXPECT = {
     "f_rulerow": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},        # generator: black, A = 1
     "f_sandpile": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: heights and topplings black, A = 1
                    2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
+    "f_jam": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: discs, center map and density black, A = 1
     "f_rivalry": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: picture and dominance map black, A = 1
                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
     "f_rt": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),              # generator: look black, A = 1

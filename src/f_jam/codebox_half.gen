@@ -1,7 +1,10 @@
 // codebox_half.gen -- f_jam: the capture at half size, for the flood (plan D-2). Takes one of the four full-size texels under
 // each half-size texel; the exact disc interiors come from the capture itself, later. Mirror: jam_mirror.half().
-// `dim` reads the capture's size (the first input); this stage renders at floor(dim / 2).
-tu = norm.x - 0.25 / floor(dim.x * 0.5);
-tv = norm.y - 0.25 / floor(dim.y * 0.5);
+// fw, fh = the render size (`dim` reads 1 inside a live module). This stage renders at half of it.
+Param fw(640);
+Param fh(640);
+
+tu = norm.x - 0.25 / floor(fw * 0.5);
+tv = norm.y - 0.25 / floor(fh * 0.5);
 
 out1 = nearest(in1, vec(tu, tv));

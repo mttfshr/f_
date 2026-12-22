@@ -73,6 +73,7 @@ Output a coherent f_vecfield (or, for f_chladni, an f_vecfield alongside other o
 | `f_bitfield` | (params; typed text) → pattern | Small integer formulas per cell, low 8 bits kept (bytebeat idea): menu, examples or typed; modulus, threshold, bit plane, color |
 | `f_substitution` | (params) → pattern | Substitution tiles: one byte is the rule, expanding at every level; levels can differ and drift over time |
 | `f_ca` | (params, tex) → cells + trail | Grid automata: Life family, Ising (a texture sets the field) and forest fire, with a fading trail |
+| `f_jam` | (params; optional vecfield) → discs + center map + density | Discs with real contact (`jit.phys`) that crowd, jam and slip under a vecfield and gravity. Outlet 1 holds the position of each pixel's disc, for placing marks or colors per disc |
 | `f_sandpile` | (params; optional rain, threshold, mask tex and vecfield) → heights + topplings | Abelian sandpile: dropped grains topple in avalanches; textures shape where they fall and pile, a vecfield pushes them |
 | `f_rivalry` | (params; two optional pictures) → picture + dominance map | Two pictures compete per point with mutual inhibition and slow adaptation: flipping patches and dominance waves; Rivalry runs blend, alternate, stuck. Mode menu: Seamless (gradient-domain rebuild, no hard edges) and Frequency (the Fourier bins compete, crossed magnitude and phase) |
 | `f_rulerow` | (params, seed tex) → pattern | One-row automata: a rule number 0-255 draws a scrolling history; rule changes stay as bands |
@@ -209,6 +210,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 | `f_bitfield` | 1: tex (optional; adds time cell by cell) + ctrl | 1: tex (char) | None: draws on its own | Black, A = 1 |
 | `f_substitution` | 1: ctrl (texture not read) | 1: tex (char) | None: draws on its own | Black, A = 1 |
 | `f_ca` | 1: tex (seed or Ising field, optional) / ctrl | 2: cells; trail (char) | Falls back to a random seed and no field | Black, A = 1 |
+| `f_jam` | 2: ctrl; vecfield (optional) | 3: discs; center map (float32: R, G = center, B = radius); density | Draws on its own with nothing patched | Black, A = 1; physics stopped |
 | `f_sandpile` | 4: rain map tex / ctrl; threshold tex; mask tex; vecfield (all optional) | 2: heights; topplings (char) | Draws on its own with nothing patched | Black, A = 1 |
 | `f_rivalry` | 2: picture A / ctrl; picture B (both optional) | 2: picture; dominance map (char) | Draws two built-in gratings in competition | Black, A = 1 |
 | `f_rulerow` | 1: tex (seed, optional) / ctrl | 1: tex (char) | Falls back to the single cell | Black, A = 1 |

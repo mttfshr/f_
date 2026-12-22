@@ -46,7 +46,7 @@ the color matrix. The math sits in plain functions with no Max calls, so it can 
 **D-4. Physics units.** The box is 20 units high, as in the spike, and 20 x aspect wide. `r dim` moves the walls and
 restarts when the frame shape changes; a size change of the same shape does not restart.
 
-**D-5. Order and names.** The world runs with `@automatic 0`, stepped by the draw bang in the spike's order. World, node and
+**D-5. Order and names.** The world runs with `@automatic 0` at 120 Hz, two steps per frame (T012: one step squashes a pile), stepped by the draw bang in the spike's order. World, node and
 walls use `#0` names so instances stay apart.
 
 **D-6. Bypass.** `bypass_gate` blacks out `comp` and `dens`, and the same toggle disables the physics world.
@@ -57,7 +57,7 @@ time the bench does not see, so it is judged by the frame rate Matt reads at the
 ## Files
 
 ```
-src/f_jam/definition.py, jam_scene.py (writes raw_ui.json, as f_particles does), codebox_{half,flood,comp,cov,blur,dens}.gen
+src/f_jam/definition.py (the scene is inline), codebox_{half,flood,comp,cov,blur,dens}.gen
 package/javascript/f_jam.js
 tests/modules/jam/jam_mirror.py, test_jam.py, bench_jam.py
 package/patchers/f_jam.maxpat (built)   package/help/f_jam.maxhelp   docs/f-reference/f_jam.md

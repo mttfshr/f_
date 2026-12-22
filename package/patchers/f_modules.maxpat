@@ -240,6 +240,7 @@
                                 "Complex Ginzburg-Landau \u2207",
                                 "FitzHugh-Nagumo",
                                 "Gray-Scott \u2207",
+                                "Jam \u2207",
                                 "Kuramoto-Sivashinsky",
                                 "Nematic \u24c9",
                                 "Pendulum Field",
@@ -259,7 +260,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 18,
+                            "parameter_mmax": 19,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -296,6 +297,7 @@
                                 "cgl",
                                 "fn",
                                 "gs",
+                                "jam",
                                 "ks",
                                 "nematic",
                                 "pendulum_field",
@@ -315,7 +317,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 18,
+                            "parameter_mmax": 19,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

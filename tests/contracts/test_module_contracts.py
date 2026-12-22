@@ -109,6 +109,14 @@ for _n in ("freeze", "reset"):
         "drives the frame store script (v8 f_timemap_ring.js), not a pix (src/f_timemap/definition.py); "
         "the script's behavior is tested in tests/modules/timemap/test_timemap.py")
 
+for _n in ("push", "gravity", "angle", "turn", "count", "fill", "sizemix", "restart", "drag", "friction"):
+    KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
+        "drives the script (v8 f_jam.js) or the physics (jit.phys.multiple), not a pix (src/f_jam/definition.py); "
+        "the script is tested in tests/modules/jam/test_jam.py, the live module in bench_jam_module.py")
+for _n in ("wall", "0", "1", "2", "3"):
+    KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
+        "not a control: an inner route that hands the script's wall positions to the four jit.phys.body walls")
+
 # default_mismatch: f_masonry (mortar/width) and f_hue_processor (hue_upper) were initially
 # flagged here pending Matt's call on which side -- dial or codebox literal -- was stale.
 # Resolved 2026-10-15: masonry's shipped dial (0.5/0.5) confirmed as an intentional hand

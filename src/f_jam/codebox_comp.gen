@@ -4,20 +4,22 @@
 // First input: the capture, at the render size. Second: the flooded state, at half of it. Inside a disc the capture is exact.
 // Elsewhere, of the four nearest flood texels, the disc whose edge is nearest to this pixel wins.
 // First outlet: discs over black, gray by each disc's shade, with a one-pixel soft edge. Second outlet: the center map,
-// R, G = the center of the pixel's disc (0..1, y down), B = its radius in frame heights, A = 1.
+// R, G = the center of the pixel's disc (0..1, y down), B = its radius in frame heights, A = 1. fw, fh = the render size.
 edge_dist(cx, cy, r, px, py, asp) {
 	dx = (px - cx) * asp;
 	dy = py - cy;
 	return switch(r > 0, sqrt(dx * dx + dy * dy) - r, 1000000);
 }
 
+Param fw(640);
+Param fh(640);
 Param shade_amt(1);
 Param bypass_gate(0);
 
 on = switch(bypass_gate >= 0.5, 0, 1);
-asp = dim.x / dim.y;
-lw = floor(dim.x * 0.5);
-lh = floor(dim.y * 0.5);
+asp = fw / fh;
+lw = floor(fw * 0.5);
+lh = floor(fh * 0.5);
 ix = floor(norm.x * lw - 0.5);
 iy = floor(norm.y * lh - 0.5);
 bx = 0;
@@ -48,7 +50,7 @@ cy = switch(drawn > 0.5, nearest(in1, norm).y, by);
 r = switch(drawn > 0.5, nearest(in1, norm).z, br);
 s = switch(drawn > 0.5, nearest(in1, norm).w, bs);
 d = edge_dist(cx, cy, r, norm.x, norm.y, asp);
-v = clamp(0.5 - d * dim.y, 0, 1) * (1 + shade_amt * (0.65 * s - 0.65)) * on;
+v = clamp(0.5 - d * fh, 0, 1) * (1 + shade_amt * (0.65 * s - 0.65)) * on;
 
 out1 = vec(v, v, v, 1);
 out2 = vec(cx * on, cy * on, r * on, 1);

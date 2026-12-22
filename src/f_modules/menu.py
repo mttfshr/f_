@@ -55,6 +55,7 @@ CATEGORIES = [
         ("Complex Ginzburg-Landau", "cgl", V),
         ("FitzHugh-Nagumo", "fn", N),
         ("Gray-Scott", "gs", V),
+        ("Jam", "jam", V),
         ("Kuramoto-Sivashinsky", "ks", N),
         ("Nematic", "nematic", T),
         ("Pendulum Field", "pendulum_field", N),

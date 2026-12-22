@@ -33,16 +33,27 @@ SRC = _paths.REPO / "src" / "f_jam"
 N = m.DENS
 SHAPES = ((180, 320), (320, 180))            # h, w
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
-PINNED = {"half": {}, "flood": {"jump": 1}, "comp": {"shade_amt": 1.0, "bypass_gate": 0}, "cov": {"dens_n": N},
-          "blur": {"spread": 0.05, "vertical": 0, "frame_aspect": 1.0, "dens_n": N}, "dens": {"bypass_gate": 0, "dens_n": N}}
+PINNED = {"half": {}, "flood": {}, "comp": {"shade_amt": 1.0, "bypass_gate": 0}, "cov": {}, "blur": {"spread": 0.05},
+          "dens": {"bypass_gate": 0}}
+SIZED = ("half", "flood", "comp", "cov", "blur")        # stages that take the render size
+WRITTEN = {"jump": "jump = 1;", "vertical": "vertical = 0;"}    # settings the definition writes into its copies of the file
 
 
-def code(stage):
-    return (SRC / f"codebox_{stage}.gen").read_text()
+def code(stage, **written):
+    src = (SRC / f"codebox_{stage}.gen").read_text()
+    for name, value in written.items():
+        assert src.count(WRITTEN[name]) == 1, name
+        src = src.replace(WRITTEN[name], f"{name} = {value};")
+    return src
 
 
-def gpu(stage, *images, dim=None, all_outputs=False, **deltas):
-    out, r = bc.run_pass(code(stage), [np.asarray(i, F32) for i in images], dim=dim, params={**PINNED[stage], **deltas},
+def params(stage, size, deltas):
+    return {**PINNED[stage], **({"fw": size[0], "fh": size[1]} if stage in SIZED else {}), **deltas}
+
+
+def gpu(stage, *images, size=None, dim=None, all_outputs=False, written={}, **deltas):
+    """`size` is the render size (w, h)."""
+    out, r = bc.run_pass(code(stage, **written), [np.asarray(i, F32) for i in images], dim=dim, params=params(stage, size, deltas),
                          all_outputs=all_outputs, timeout_ms=30000)
     if r["status"] != "ok" or out is None:
         raise AssertionError(f"{stage}: bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
@@ -67,10 +78,10 @@ def start(h, w, clump=False):
 @functools.lru_cache(None)
 def g_map(h, w, clump=False):
     """The center map from the whole chain of real GPU passes."""
-    s = gpu("half", start(h, w, clump), dim=(w // 2, h // 2))
+    s = gpu("half", start(h, w, clump), size=(w, h), dim=(w // 2, h // 2))
     for j in m.flood_steps(h // 2, w // 2):
-        s = gpu("flood", s, jump=j)
-    return gpu("comp", start(h, w, clump), s, all_outputs=True)[1]
+        s = gpu("flood", s, size=(w, h), written={"jump": j})
+    return gpu("comp", start(h, w, clump), s, size=(w, h), all_outputs=True)[1]
 
 
 def dist(state):
@@ -82,7 +93,7 @@ def dist(state):
 def test_half():
     for h, w in SHAPES:
         s = start(h, w)
-        check(f"{w} x {h}: half size, exact", np.abs(gpu("half", s, dim=(w // 2, h // 2)) - m.half(s)).max(), 0)
+        check(f"{w} x {h}: half size, exact", np.abs(gpu("half", s, size=(w, h), dim=(w // 2, h // 2)) - m.half(s)).max(), 0)
 
 
 def test_one_flood_pass():
@@ -90,7 +101,7 @@ def test_one_flood_pass():
     for h, w in SHAPES:
         s = m.half(start(h, w))
         for j in (64, 16, 1):
-            g, t = dist(gpu("flood", s, jump=j)), dist(m.flood_pass(s, j))
+            g, t = dist(gpu("flood", s, size=(w, h), written={"jump": j})), dist(m.flood_pass(s, j))
             check(f"{w} x {h} jump {j}: pixels filled in one and not the other", ((g > 1e5) != (t > 1e5)).sum(), 0)
             both = (g < 1e5) & (t < 1e5)
             check(f"{w} x {h} jump {j}: distance to the owner's edge", np.abs(g - t)[both].max(), 2e-6)
@@ -111,7 +122,7 @@ def test_center_map_against_brute_force():
 
 
 def test_flood_with_no_discs():
-    g = gpu("flood", np.zeros((90, 160, 4), F32), jump=8)
+    g = gpu("flood", np.zeros((90, 160, 4), F32), size=(320, 180), written={"jump": 8})
     check("stays empty and finite", np.abs(g).max(), 0)
 
 
@@ -121,12 +132,12 @@ def test_comp():
         low = m.flood(m.half(cap))
         s = m.join(cap, low)
         for shade in (0.0, 1.0):
-            pic, cmap = gpu("comp", cap, low, all_outputs=True, shade_amt=shade)[:2]
+            pic, cmap = gpu("comp", cap, low, size=(w, h), all_outputs=True, shade_amt=shade)[:2]
             t_pic, t_map = m.comp(s, shade)
             # the soft edge multiplies a float32 distance by the frame height, so rounding grows to about 1e-4
             check(f"{w} x {h} shade {shade}: discs", np.abs(pic - t_pic).max(), 2e-4)
             check(f"{w} x {h} shade {shade}: center map, exact", np.abs(cmap - t_map).max(), 0)
-    pic, cmap = gpu("comp", cap, low, all_outputs=True, bypass_gate=1)[:2]
+    pic, cmap = gpu("comp", cap, low, size=(w, h), all_outputs=True, bypass_gate=1)[:2]
     check("bypass: black on both", max(np.abs(pic[..., :3]).max(), np.abs(cmap[..., :3]).max()), 0)
 
 
@@ -134,15 +145,15 @@ def test_density_stages():
     for h, w in SHAPES:
         s, asp = m.solve(start(h, w, True)), w / h
         c = m.cov(s)
-        g = gpu("cov", s, dim=(N, N))[..., 0]
+        g = gpu("cov", s, size=(w, h), dim=(N, N))[..., 0]
         # a point read that lands on a disc's edge or a texel's edge may round either way: one of 16 reads
         check(f"{w} x {h} cov: worst texel, in reads of 16", np.abs(g - c).max() * 16, 1.001)
         check(f"{w} x {h} cov: texels that differ, share", (np.abs(g - c) > 1e-6).mean(), 5e-3)
         for spread in (0.03, m.SPREAD_MAX):
             a = m.blur(c, spread, asp, 1)
             b = m.blur(a, spread, asp, 0)
-            ga = gpu("blur", gray(c), spread=spread, frame_aspect=asp)[..., 0]
-            gb = gpu("blur", gray(a), spread=spread, frame_aspect=asp, vertical=1)[..., 0]
+            ga = gpu("blur", gray(c), size=(w, h), spread=spread)[..., 0]
+            gb = gpu("blur", gray(a), size=(w, h), spread=spread, written={"vertical": 1})[..., 0]
             check(f"{w} x {h} spread {spread}: blur x", np.abs(ga - a).max(), 2e-6)
             check(f"{w} x {h} spread {spread}: blur y", np.abs(gb - b).max(), 2e-6)
             check(f"{w} x {h} spread {spread}: average kept by two GPU passes", abs(float(gb.mean()) - float(c.mean())), 2e-6)
@@ -152,7 +163,7 @@ def test_density_stages():
 
 
 def stage_cost(stage, images, dim, **deltas):
-    r = bc.measure(code(stage), [np.asarray(i, F32) for i in images], dim=dim, chain=8, params={**PINNED[stage], **deltas})
+    r = bc.measure(code(stage), [np.asarray(i, F32) for i in images], dim=dim, chain=8, params=params(stage, (1920, 1080), deltas))
     if r.get("gpu_bound"):
         return r["ms_per_pass"], True
     return r.get("ms_per_pass_upper_bound", float("nan")), False
@@ -161,7 +172,7 @@ def stage_cost(stage, images, dim, **deltas):
 def repeated_flood():
     """The flood codebox with its nine reads repeated `reps` times, each at another jump so nothing can be shared or lifted out."""
     src = code("flood")
-    for old, new in (("Param jump(1);", "Param jump(1);\nParam reps(1);"),
+    for old, new in (("Param fh(640);", "Param fh(640);\nParam reps(1);"), ("jump = 1;", "jump = 16;"),
                      ("for (j = 0;", "for (rep = 0; rep < reps; rep += 1) {\nhop = mod(jump * (rep + 1), 509) + 1;\nfor (j = 0;"),
                      ("(i - 1) * jump", "(i - 1) * hop"), ("(j - 1) * jump", "(j - 1) * hop"), ("\nout1 =", "}\nout1 =")):
         assert src.count(old) == 1, old
@@ -178,7 +189,7 @@ def test_cost_at_1080p():
     low = m.half(s)
     src, ms = repeated_flood(), {}
     for reps in (32, 64, 128):
-        r = bc.measure(src, [np.asarray(low, F32)], dim=H, chain=8, params={"jump": 16, "reps": reps})
+        r = bc.measure(src, [np.asarray(low, F32)], dim=H, chain=8, params={"fw": 1920, "fh": 1080, "reps": reps})
         check(f"{reps} repeats: timed by the GPU (0 = yes)", 0.0 if r.get("gpu_bound") else 1.0, 0)
         ms[reps] = r["ms_per_pass"]
         note(f"flood, {reps} repeats: ms per pass", round(ms[reps], 3))
@@ -186,7 +197,7 @@ def test_cost_at_1080p():
     note("flood: ms per pass from each slope", (round(lo, 4), round(hi, 4)))
     check("the two slopes agree, relative", abs(lo - hi) / hi, 0.25)
     small = gray(np.zeros((N, N), F32))
-    passes = len(m.flood_steps(540, 960))
+    passes = len(m.JUMPS)
     total = max(lo, hi) * passes
     note(f"flood, {passes} passes, ms per frame", round(total, 3))
     for stage, images, dim, times in (("half", [s], H, 1), ("comp", [s, low], R, 1), ("cov", [s], (N, N), 1),

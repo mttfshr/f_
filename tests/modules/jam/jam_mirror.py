@@ -39,10 +39,12 @@ def edge_dist(state, nx, ny, asp):
     return np.where(state[..., 2] > 0, d, F32(1e6))
 
 
+JUMPS = [2 ** i for i in range(10, -1, -1)] + [1]     # the module's passes, the same at any size: halving, then one more at 1.  Enough for a half-size grid of 2048
+
+
 def flood_steps(h, w):
-    """Halving steps down to 1, then one more pass at 1."""
-    k = math.ceil(math.log2(max(h, w)))
-    return [2 ** i for i in range(k - 1, -1, -1)] + [1]
+    """The passes that can do anything on an h x w grid: a longer jump only reads outside the frame."""
+    return [j for j in JUMPS if j < max(h, w)]
 
 
 def flood_pass(state, step):
