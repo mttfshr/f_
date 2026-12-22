@@ -6,7 +6,7 @@
 
 **Claude's, waiting on a go**
 
-- **Jammed grains, now `f_jam`** (working name; `.specify/f_jam/spec.md`, draft 2026-12-21; background `ideas/jammed_grains.md`). Spike done: about 3,000 discs at 60 fps under gravity (Matt, live), and "Yes, keep going" on the vecfield push. Patches in `scratch/jammed/` (gitignored), made by the two `build_patch*.py` beside them. **Next:** Matt answers Q1 to Q6 (`G-jam`; Q2 is a constitution exception), then plan and tasks. Not reported: frame rate with the field, Flip Y.
+- **`f_jam`** (jammed discs; `.specify/f_jam/`; background `ideas/jammed_grains.md`). Spike passed; spec settled (Matt, 2026-12-21, D1 to D6), plan and tasks T001 to T020 written, nothing built. The main use is other modules reading the disc centers (outlet 1). Spike patches are in `scratch/jammed/` (gitignored). **Next:** Phase 1 offline (T002 to T006), on a go. **Matt's:** T001 (frame rate with the field, Flip Y), T015 (first reader: an input on `f_vf_seeds` is recommended).
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.

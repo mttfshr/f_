@@ -1,6 +1,6 @@
 # Spec: f_jam (discs that jam, pushed by a vecfield)
 
-_Created: 2026-12-21 (Claude, with Matt in chat). **Status: draft. Q1 to Q6 below are open; nothing is built beyond the two spike patches.** `f_jam` is a working name (Q1)._
+_Created: 2026-12-21 (Claude, with Matt in chat). **Status: Q1 to Q6 answered by Matt 2026-12-21 (D1 to D6). Plan: `plan.md`; tasks: `tasks.md`. Nothing is built beyond the two spike patches.**_
 _Idea note: `ideas/jammed_grains.md` (mechanism, refpage findings, spike results; not repeated here)._
 
 About a thousand solid discs share the frame. A vecfield pushes them; they collide, wedge, hold and slip.
@@ -44,21 +44,36 @@ Count, Fill, Size mix, Friction and Drag take it from loose balls to a stiff pac
 - **Given** Friction or Drag changed, **then** the discs keep their places.
 - **Given** `restart`, **then** the discs return to a fresh layout, at rest.
 
-### 4. Use the discs downstream (P2)
-A second outlet other modules can read, not just a picture (Q3).
-**Verify**: manual: Matt patches it into a module of his choice
+### 4. Other modules use the centers (P1; raised from P2 by D4)
+Outlet 1 is a center map: every pixel holds the position of the disc it belongs to, so a module can place a mark,
+or take a color, per disc.
+**Why**: Matt expects this to be the main use.
+**Verify**: test: the map against a brute-force nearest-disc answer; manual: Matt sees marks ride the discs
+- **Given** a pixel inside a disc, **then** it holds that disc's center. Outside every disc, it holds the disc whose
+  edge is nearest.
+- **Given** `f_vf_seeds`' seed-coordinate outlet as the existing format (R, G = position, 0 to 1, y down), **then**
+  this map reads the same way. B adds the disc's radius in frame heights; A = 1.
+- **Given** a moving disc, **then** its marks move with it smoothly and never jump to another disc.
+No module found so far reads such a map as an input, so a first reader is part of the work (plan, Block 4).
+
+### 5. Density picture (P2)
+Outlet 2 is brighter where discs are packed.
+**Verify**: test: a full pack reads near its true covered share and an empty frame reads 0; manual: Matt looks
+- **Given** a clump beside open space, **then** the clump is bright with a soft edge, and single discs do not show.
+- **Given** Spread raised, **then** the picture gets smoother and its average stays the same.
 
 ## Requirements
 
 - **FR-001** Inlet 0: control messages. Inlet 1: vecfield (`f_vecfield_type.md`), optional.
-- **FR-002** Outlet 0: discs over black, at the render size, round at any frame shape.
+- **FR-002** Outlets, at the render size: 0 discs over black (gray), round at any frame shape; 1 center map (float32);
+  2 density (gray).
 - **FR-003** The walls are the frame edges and follow the render shape. A shape change restarts the discs.
 - **FR-004** The field is a force, so terminal speed comes from Push and Drag. It is read back from the GPU, so the
   push may arrive a frame or more late.
-- **FR-005** Bypass outputs black and stops the physics, so a bypassed module costs almost nothing.
+- **FR-005** Bypass outputs black on all three outlets and stops the physics, so a bypassed module costs almost nothing.
 - **FR-006** Two instances in one patch do not touch or steer each other.
 - **FR-007** Controls (first proposal; roles per the panel rules at plan time): Count, Fill, Size mix, Push, Drag,
-  Friction, Gravity, Angle, Turn, Restart.
+  Friction, Gravity, Angle, Turn, Shade, Spread, Restart.
 - **NF-001** Default Count holds 60 fps in a normal Vsynth patch. If cost is roughly linear in count, 3,000 discs fill
   a 16.7 ms frame and 1,000 take about a third of it (inferred, not measured). This is CPU time, which the GPU
   cost bench does not see.
@@ -77,19 +92,16 @@ A second outlet other modules can read, not just a picture (Q3).
 Pictures as walls (no route found for bodies to collide with a texture), shapes other than discs, density fed back
 into the field, breakable links, 3D.
 
-## Open questions (Matt)
+## Decided (Matt, 2026-12-21)
 
-- **Q1 Name.** Recommend `f_jam`: `f_grains` is one letter from `f_grain`.
-- **Q2 Constitution.** This needs a third exception to codebox-first: contact between bodies, which a pix cannot
-  compute, may use `jit.phys.*` with a script for the field lookup; compositing and bypass stay in pix codeboxes.
-  Recommend yes, worded that narrowly.
-- **Q3 Second outlet.** Recommend a nearest-disc map (each pixel holds its disc's center), so other modules can place
-  marks on the discs. The alternatives are a density picture (also reachable by blurring outlet 0) or no second outlet.
-- **Q4 Disc look.** Recommend flat gray per disc, as in the spike, with a Shade control from uniform white to mixed.
-  Color from an input picture could come later.
-- **Q5 Default Count.** Recommend 1,000, with 3,000 as the top of the control.
-- **Q6 Unconnected behavior.** Recommend gravity on with a slow Turn when no field is patched, and gravity still
-  available, at the user's setting, when one is.
+- **D1** The name is `f_jam`.
+- **D2** A third codebox-first exception, for contact between bodies (now in `constitution.md`).
+- **D3** Both extra outlets: the center map and a density picture.
+- **D4** Disc look: flat gray with a Shade control. But the expected main use is other modules reading the centers,
+  so the center map is P1 and the disc picture is the plain view of it.
+- **D5** Default Count 1,000 (top of the control 3,000).
+- **D6** With nothing patched, gravity is on with a slow Turn. The same controls apply when a field is patched;
+  nothing switches by itself.
 
 ## Sources
 

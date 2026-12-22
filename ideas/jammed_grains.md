@@ -58,7 +58,7 @@ not Max). The field is a force, not a target speed, so Drag sets how fast discs 
 (black) field gives no push. Open: frame rate, and whether the readback is upside down (Flip Y).
 
 **Verdict (Matt, 2026-12-21):** asked whether the clump jams and slips in a way he would use: "Yes, keep going". Frame
-rates with the field were not reported. Draft module spec: `.specify/f_jam/spec.md`.
+rates with the field were not reported. Module spec, settled the same day, with plan and tasks: `.specify/f_jam/spec.md`.
 
 A further use (inferred, Claude): packed discs are a moving, evenly spaced set of points, so a nearest-seed map
 drawn from them could place marks for modules like `f_vf_seeds`, which would need a new input. See
