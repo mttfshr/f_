@@ -57,14 +57,12 @@ The line at the bottom right of the panel shows the count, and says when the dis
 
 ## Limits
 
-- **Count costs CPU, not GPU.** The physics runs on the CPU, so the GPU timing does not show it. At 3,000 discs the bench ran
-  at about 22 ms per frame. Below 60 fps the discs move in slow motion; they do not jump to catch up.
-- **Open defect: few discs are crushed by gravity.** At the default Gravity and Fill, a pile of 1,000 discs keeps about 93
-  percent of its area visible, but 300 keep about 39 percent and 100 about 20 percent, whatever the Size mix. Gravity 2
-  brings 300 discs back to about 82 percent. Cause not known (`.specify/f_jam/tasks.md` T021).
-- **Strong pushing squashes the pack.** Contact is slightly soft. With 1,000 discs driven into a corner, Push 10 kept every
-  disc visible and Push 30 buried about 3 percent under others; into a central sink, Push 30 buried none and Push 100 about
-  6 percent. For speed without the squash, lower Drag before raising Push. No disc was seen to leave the frame for good.
+- **Count costs CPU, not GPU.** The physics runs on the CPU, so the GPU timing does not show it. On the bench a pile of 3,000
+  discs held 60 fps (16.6 ms per frame, the bench's own pacing, 2026-12-21). Below 60 fps the discs move in slow motion;
+  they do not jump to catch up.
+- **Strong pushing squashes the pack.** Contact is slightly soft. With discs driven into a corner for four seconds, Push 10
+  kept all 1,000 visible, Push 30 buried about 2 percent and Push 100 about 14 percent. More discs squash sooner: at Push 30,
+  300 lost none and 3,000 lost about 19 percent. For speed without the squash, lower Drag before raising Push.
 - The walls are the frame edges. A change of frame shape starts over; a change of size does not.
 - GPU cost at 1080p is at most about 4 ms, an upper bound.
 

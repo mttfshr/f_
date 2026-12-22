@@ -101,6 +101,7 @@ def test_message_flow():
     check("walls", abs(d["walls"] - 4), 0)
     check("scale goes out before position (0 = yes)", bad(d["order"].index(1) < d["order"].index(0)), 0)
     check("a size change of the same shape restarts", d["same_shape"], 0)
+    check("sizes sent once more after a restart, off 1", abs(d["sizes_again"] - 1), 0)
     check("force sent before any field arrives", d["no_field_force"], 0)
     check("drawing matrices sent (0 = yes)", bad(d["color"]), 0)
     check("Count set to the same value restarts", d["same_count"], 0)

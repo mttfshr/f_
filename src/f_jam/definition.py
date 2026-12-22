@@ -16,8 +16,8 @@ Stages:
     cov -> blurx -> blury (128 x 128) -> dens -> outlet 2
 A [t l l] sends the capture down the half-size chain first, so comp joins a capture with its own flood.
 
-The physics takes two steps per 60 fps frame (120 Hz): at one, a pile of 1,000 squashed until 18 percent of the discs' area was
-overlap; at two, 8; four was no better and cost more (tasks.md T012). Below 60 fps it runs in slow motion instead of catching up.
+The physics takes two steps per 60 fps frame (120 Hz): at one, discs in a pile of 3,000 sank into each other until their
+centers were 0.63 of a diameter apart; at two, 0.96; at four, 0.99 (tasks.md T021). Below 60 fps it runs in slow motion instead of catching up.
 
 Bypass blacks all three outlets and closes the gate, which stops the script and the physics.
 

@@ -31,6 +31,8 @@ N = 640
 COUNT = 1000
 BASE = f"count {COUNT}, fill 0.4, sizemix 1.4, friction 0.5, push 10, drag 0.6, angle 0, turn 0, shade 0, spread 0.05"
 JOBS = {"pile": "gravity 9.8", "pushed": "gravity 0", "still": "gravity 0"}
+# Settings changed after load, one size of disc: do the discs collide at the size they are drawn?
+SIZES = {"100 discs": (100, 0.4), "300 discs": (300, 0.4), "3000 discs": (3000, 0.4), "1000 thin": (1000, 0.2)}
 
 
 @functools.lru_cache(None)
@@ -39,11 +41,12 @@ def job(name):
     cr.ensure_bench()                 # the codebox bench may have been the last one open
     cr.refresh_file_db(1.0)
     inputs = [np.zeros((4, 4, 4), F32)]
+    extra = JOBS.get(name) or "count %d, fill %s, sizemix 1, gravity 9.8" % SIZES[name]
     if name == "pushed":
         field = np.ones((N, N, 4), F32)
         field[..., :3] = 0.9, 0.7, 0.5
         inputs.append(field)
-    res, out = cr.run(inputs, [], "f_jam.maxpat", n_out=3, settings=f"{BASE}, {JOBS[name]}, restart", warmup=260, settle=6)
+    res, out = cr.run(inputs, [], "f_jam.maxpat", n_out=3, settings=f"{BASE}, {extra}, restart", warmup=260, settle=6)
     errs = [e for e in (res.get("errors") or []) if "getattr" not in e]
     assert not errs, f"max errors: {errs[:4]}"
     a = out.get("base") or {}
@@ -68,7 +71,7 @@ def test_center_map_and_discs_agree_with_position():
         check(f"{name}: discs missing from the map", abs(COUNT - len(d)), COUNT * 0.02)      # one may be hidden under an overlap
         want = np.pi * (d[:, 2] ** 2).sum()
         note(f"{name}: white share / discs' own area", f"{pic[..., 0].mean():.4f} / {want:.4f}")
-        check(f"{name}: white share against the discs' own area, relative", abs(pic[..., 0].mean() / want - 1), 0.10)   # overlap under load: 0.076 in the pile at 120 Hz, 0.18 at 60
+        check(f"{name}: white share against the discs' own area, relative", abs(pic[..., 0].mean() / want - 1), 0.03)   # overlap under load: 0.014 in the pile
 
 
 def test_gravity_piles_the_discs_at_the_bottom():
@@ -77,6 +80,16 @@ def test_gravity_piles_the_discs_at_the_bottom():
     check("pile: lowest edge past the frame, in frame heights", (d[:, 1] + d[:, 2]).max() - 1, 0.02)
     check("pile: mean y above 0.65 (1 is the bottom)", 0.0 if d[:, 1].mean() > 0.65 else 1.0, 0)
     check("pile: mean x stays central", abs(d[:, 0].mean() - 0.5), 0.05)
+
+
+def test_discs_collide_at_their_drawn_size():
+    for name, (count, _) in SIZES.items():
+        d = discs(job(name)[1])
+        gap = np.hypot(*(d[:, None, i] - d[None, :, i] for i in (0, 1)))
+        np.fill_diagonal(gap, 9)
+        check(f"{name}: missing from the map", count - len(d), count * 0.02)
+        # 1 is touching; 0.54 at 300 discs and 1.31 at 1000 thin while the physics kept the sizes of the first layout
+        check(f"{name}: nearest neighbor / drawn diameter, off 1", abs(np.median(gap.min(1) / (2 * d[:, 2])) - 1), 0.06)
 
 
 def test_field_pushes_along_its_direction():

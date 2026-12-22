@@ -100,7 +100,7 @@ function drawing(P, R, S, n, aspect, DP, DS, DC) {
 // ---- Max side ----
 
 const p = { count: 1000, fill: 0.4, sizemix: 1.4, push: 30, gravity: 9.8, angle: 0, turn: 10 };
-let aspect = 1, ready = 0, n = 0, turned = 0, last = 0, frames = 0;
+let aspect = 1, ready = 0, n = 0, turned = 0, last = 0, resend = 0;
 let discs = null, A = null, M = null;
 let field = null, fw = 0, fh = 0;
 
@@ -120,6 +120,13 @@ function allocate(k) {
     for (const k2 in A) M[k2] = new JitterMatrix(k2 === "DC" ? 4 : 3, "float32", n);
 }
 
+// jit.phys.multiple ignores new sizes for discs it already has unless they are sent again after a physics step: without the
+// second send, 300 discs kept the size they had at Count 1000 and piled up overlapping (bench, 2026-12-21).
+function place() {
+    send(1, M.PS, A.PS);
+    send(0, M.P, A.P);                  // the hot inlet, last
+}
+
 function restart() {
     if (!ready) return;                 // wait for the first `dim`, so the discs are laid out once, in the right frame
     if (n !== p.count) allocate(p.count);
@@ -128,8 +135,8 @@ function restart() {
     for (let i = 0; i < n; i++) A.PS[i * 3] = A.PS[i * 3 + 1] = A.PS[i * 3 + 2] = discs.R[i];
     turned = 0;
     sendgravity();
-    send(1, M.PS, A.PS);
-    send(0, M.P, A.P);                  // the hot inlet, last
+    place();
+    resend = 2;                         // frames
     outlet(7, "set", n + " discs" + (discs.capped ? ", smaller than Fill asks" : ""));
 }
 
@@ -179,6 +186,10 @@ function bang() {
     const now = Date.now(), dt = Math.min(0.1, (now - last) / 1000);     // no jump after a pause
     last = now;
     if (!discs) return;
+    if (resend > 0 && --resend === 0) {
+        A.P.set(discs.P);
+        place();
+    }
     if (p.turn !== 0 && p.gravity !== 0) {
         turned = (turned + p.turn * dt) % 360;
         sendgravity();

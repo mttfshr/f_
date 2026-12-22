@@ -44,6 +44,7 @@ if (mode === "layout") {
     res.walls = out.filter(x => x[1] === "wall").length;
     out = []; box.dim(500 * q.aspect, 500); res.same_shape = out.length;
     box.bang(); res.no_field_force = out.filter(x => x[0] === 2).length;
+    out = []; for (let k = 0; k < 5; k++) box.bang(); res.sizes_again = out.filter(x => x[0] === 1).length;
     const W = 128, H = 72, f = new JitterMatrix(4, "float32", W, H);
     if (q.field === "black") for (let k = 0; k < W * H; k++) f.data[k * 4] = q.alpha || 0;
     if (q.field === "sink") for (let j = 0; j < H; j++) for (let i = 0; i < W; i++)

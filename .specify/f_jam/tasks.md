@@ -42,6 +42,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
   - 2026-12-21, offline by Claude: built. The scene is inline in `definition.py`, as `f_sandpile` does it, so there is no `jam_scene.py`. The codeboxes now take the render size as Params (`dim` reads 1 inside a live module), and the flood is a fixed 12 passes. Drift 16/16, contracts 9/9, layout 12/12.
 - [x] T012 Module contract bench. Commit.
   - 2026-12-21, by Claude (bench, in Max): contract bench 2/2 (`tests/logs/20261221-231628-bench.log`). New `bench_jam_module.py` runs the built module, 5/5 (`tests/logs/20261221-231758-bench.log`): all 1,000 discs in the center map, picture and map agree, gravity piles down, a field pushes the way it points, no push when unplugged. Codebox bench again after the size change, 7/7, at most 3.8 ms at 1080p (`tests/logs/20261221-231905-bench.log`).
+  - (The numbers in the next two points were taken with wrong collision sizes; T021 has the right ones.)
   - Found there: a pile squashes. One-off runs, no log kept: share of the discs' own area visible in a pile of 1,000, and ms per frame at 3,000 discs, by physics rate: 60 Hz 0.82, 18.4 ms; 120 Hz 0.92, 22.2 ms; 180 Hz 0.93, 28.0 ms; 240 Hz 0.93, 32.0 ms. Built at 120 Hz.
   - Also one-off: 1,000 discs pushed into a corner, discs left in the map: Push 10 1,000; Push 30 about 970, steady from 130 to 600 frames, so buried and not leaking; Push 100 818. Into a central sink: Push 30 1,000; Push 100 944. The default of 30 comes from the spike and is Matt's to judge (T013).
 - [ ] T013 [US1, US2, US3, US5] Matt looks: unconnected pile with Turn; vortex and fluid fields; the material controls; density; bypass; a 9:16 frame.
@@ -57,8 +58,10 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
   - The codebox bench feeds six inputs and silently drops a seventh, so `bench_vf_seeds.py` packs two inputs into one.
 - [ ] T017 [US4] Matt looks: marks ride the discs through a jam and a slip.
 
-- [ ] T021 **Defect in `f_jam`: few discs are crushed by gravity.** Find the cause and fix it, then add low Counts to `bench_jam_module.py`, which only runs 1,000.
-  - 2026-12-21, by Claude (one-off runs in Max, 260 frames, no log). Visible area of 0.400 at Gravity 9.8: Count 1,000 at Size mix 1.0 / 1.4 / 1.8: 0.381 / 0.372 / 0.357; Count 300 at 1.0 / 1.4: 0.158 / 0.155; Count 100 at 1.4: 0.080, with 11 of 100 discs buried. Count 300, mix 1.8, Gravity 2: 0.327. With Gravity 0 nothing is lost. Cause unknown; the step-rate choice in T012 was measured at 1,000 only.
+- [x] T021 **Defect in `f_jam`: few discs are crushed by gravity.** Find the cause and fix it, then add low Counts to `bench_jam_module.py`, which only runs 1,000.
+  - 2026-12-21, by Claude, in Max. Cause: `jit.phys.multiple` ignores new sizes for discs it already has unless they are sent again after a physics step, so after any restart the discs collided at their old sizes while the picture showed the new ones. Nearest distance over drawn diameter was 0.54 at Count 300 and 1.31 at Count 1,000 with Fill 0.2 (1 is right). Tried without effect: `local_scaling`, sending twice in one frame, shrinking to one disc in the same frame, resetting `shape`, `enable`, `kinematic`, `worldname`, `physparams`, `shareshape`.
+  - Fix: `f_jam.js` sends the layout again two frames after a restart. Script test 13/13 (`tests/logs/20261221-234435-offline.log`), live bench 6/6 with 100, 300 and 3,000 discs and a thin Fill added (`tests/logs/20261221-234440-bench.log`), `f_vf_seeds` live 2/2 (`tests/logs/20261221-234556-bench.log`).
+  - It also made the T012 one-off numbers wrong (step rates, Push limits, 22 ms at 3,000). Again with right sizes, no log: distance over diameter in a pile of 3,000 at 60 / 120 / 240 Hz: 0.63 / 0.96 / 0.99, so 120 Hz stays; 3,000 discs hold the bench's 60 fps; corner push in `docs/f-reference/f_jam.md`, Limits.
 
 ## Phase 5: close-out (Block 5)
 
