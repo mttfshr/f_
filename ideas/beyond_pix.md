@@ -62,7 +62,7 @@ Ideas 1 to 11 mostly need the same part: take a changing list of points or lines
 1. `jammed_grains.md`: tests contact and builds the renderer.
 2. `seed_distribution_beyond_grid.md` (relaxed points): answers an old wish of Matt's.
 3. `sync_loss_state.md`: a small `gen~` job.
-4. `homeostat.md`: could give every solver already built a new behavior.
+4. `homeostat.md`: tested offline and closed 2026-12-21, not built (Matt).
 
 ## Decided
 

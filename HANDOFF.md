@@ -1,4 +1,4 @@
-## START HERE (2026-12-21, 22 ideas beyond jit.gl.pix captured)
+## START HERE (2026-12-21, homeostat tested and closed)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,7 @@
 
 **Claude's, waiting on a go**
 
-- **Ideas beyond `jit.gl.pix`:** 22 captured, nothing built or run (`ideas/beyond_pix.md`). **Next:** the physics spike in `ideas/jammed_grains.md`; plan it with Matt first. Its first question is how many discs hold 60 fps, and it should build the point and line renderer that ideas 1 to 11 mostly share.
+- **Ideas beyond `jit.gl.pix`:** 22 captured, nothing built (`ideas/beyond_pix.md`). **Later:** the physics spike in `ideas/jammed_grains.md`; plan it with Matt first. Its first question is how many discs hold 60 fps, and it should build the point and line renderer that ideas 1 to 11 mostly share.
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
@@ -15,6 +15,7 @@
 
 **Matt's (decision, look or listen)**
 
+- **Two recipes to try in Max** when he likes: shaped regions on `f_gs`, steady drive on `f_wc` (`ideas/homeostat.md`, "Closed").
 - **Guides:** his read. Not tried: install on a clean machine, the tutorial's bench step, a full APM install from GitHub.
 - **`f_blend`:** panel and helpfile look, image-editor comparison (T050, `G-blend`).
 - **Preflight:** T033, T040, T041.
@@ -35,10 +36,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-21: ideas beyond jit.gl.pix
+## 2026-12-21: homeostat tested offline and closed
 
-- Matt asked what f_ overlooks outside shaders, then narrowed it to Max, Jitter and gen objects other than `jit.gl.pix`. Vsynth's vector family is interesting to him but not high priority (no oscilloscope).
-- Hub `ideas/beyond_pix.md`, 11 new notes, and dated sections in 12 existing ones. All offline; nothing run in Max.
-- Decision (Matt): point data and instancing are back in scope for flat 2D work; full 3D stays out (`ideas/touchdesigner_gap_survey.md`).
-- Vsynth inventory: `vs_snapshot` corrected (it exports a still image), four missing modules added.
-- A finished physics or growth module may need a new exception to the codebox-first rule (Matt's call then).
+- Matt picked it over the physics spike. Tested offline only: a whole-frame controller on `f_cgl` and `f_gs`, against made-up video (his image: a sailboat autopilot), then a memory per area on `f_gs`, `f_fn` and `f_wc`.
+- No look needed it, so Matt closed it. Spec is in `.specify/superseded/f_util_homeostat/`; `G-homeostat` is removed.
+- Kept: recipes for `f_gs` and `f_wc` in `ideas/homeostat.md`, none tried in Max. Plain stripes on the `f_gs` map inlet give ribbed maze with gliders between.
+- Scripts: `ideas/homeostat_spike.py`, `homeostat_gs_spike.py`, `homeostat_others_spike.py`; their solver steps match the tier-1 mirrors.
+- **Next:** Matt's pick. The remaining lean from `ideas/beyond_pix.md` is the physics spike, `ideas/jammed_grains.md`; plan it with him first.

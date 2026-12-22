@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-21: ideas beyond jit.gl.pix
+
+- Matt asked what f_ overlooks outside shaders, then narrowed it to Max, Jitter and gen objects other than `jit.gl.pix`. Vsynth's vector family is interesting to him but not high priority (no oscilloscope).
+- Hub `ideas/beyond_pix.md`, 11 new notes, and dated sections in 12 existing ones. All offline; nothing run in Max.
+- Decision (Matt): point data and instancing are back in scope for flat 2D work; full 3D stays out (`ideas/touchdesigner_gap_survey.md`).
+- Vsynth inventory: `vs_snapshot` corrected (it exports a still image), four missing modules added.
+- A finished physics or growth module may need a new exception to the codebox-first rule (Matt's call then).
+
 ## 2026-12-20: f_rt built, closed and promoted
 
 - Spec to module in one day (T001 to T027). Shape Image makes a picture the fluid; Image Pour feeds it at 0.005 per frame above Thresh.
