@@ -90,8 +90,9 @@ def test_forces_follow_the_field():
 
 
 def test_black_field_gives_no_push():
-    d = node("drive", field="black", aspect=16 / 9, n=500)
-    check("force with nothing connected", np.abs(d["F"]).max(), 0)
+    for alpha in (0, 1):
+        d = node("drive", field="black", aspect=16 / 9, n=500, alpha=alpha)
+        check(f"force with nothing connected, alpha {alpha}", np.abs(d["F"]).max(), 0)
 
 
 def test_message_flow():

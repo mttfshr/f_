@@ -28,8 +28,8 @@ flood -> cov (128 x 128) -> blur x -> blur y -> dens     outlet 2; bypass
 **D-1. Centers go through the draw's color, and the flood fills only the gaps.** Pixels inside a disc get its exact center
 from the draw. Gaps are filled by jump flooding on distance to the disc's *edge*, which suits mixed sizes. Alternatives:
 large cones with a depth test (about 1,000 near-full-frame draws in an open frame) or a loop over all discs per pixel
-(1,000 reads per pixel); both rejected on cost, by reasoning. *Probe:* `color` through `jit.gl.multiple` reaches a
-float32 capture unclamped and unblended.
+(1,000 reads per pixel); both rejected on cost, by reasoning. Confirmed live 2026-12-21 (T010): `color` through
+`jit.gl.multiple` reaches a float32 capture bit-exact.
 
 **D-2. Passes.** Jump flooding needs about log2 of the longest side: 11 at 1080p, for an empty region of any size. Measure
 it, and if it is over budget, flood at half size and take disc interiors from the full-size capture.
@@ -80,8 +80,7 @@ this map, so that rank would be empty. Alternative: a small new module that only
 
 ## Risks
 
-- The color route clamps or blends (D-1): fall back to a texture of centers read by index.
-- The field readback's delay and vertical direction are unconfirmed (spike Flip Y not reported).
+- The field readback's delay and vertical direction are not confirmed live (T001).
 - Very fast discs pass through each other or a wall: find the limit, then cap Push (spec, edge cases).
 
 ## Sources

@@ -4,7 +4,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 ## Phase 0: spike answers still owed (Matt, live)
 
-- [ ] T001 [US1] In `scratch/jammed/jammed_grains_field.maxpat`: frame rate at 1,500 and 3,000 discs with Push 30, and whether Flip Y was needed. If the rate is well below the gravity patch, revisit the default Count.
+- [ ] T001 [US1] In `scratch/jammed/jammed_grains_field.maxpat`: frame rate at 1,500 and 3,000 discs with Push 30, and whether the discs gather at the vortex center, also when it is moved up (Flip Y). Reopen it first: its push was wrong until 2026-12-21, see T010. If the rate is well below the gravity patch, revisit the default Count.
 
 ## Phase 1: offline core (Block 1)
 
@@ -29,10 +29,12 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 ## Phase 3: module (Block 3)
 
-- [ ] T010 [US4] Probe patch in `scratch/jammed/`: centers through `jit.gl.multiple` color into a float32 capture, compared with the script's own numbers (plan D-1). Matt opens it.
+- [x] T010 [US4] Probe patch in `scratch/jammed/`: centers through `jit.gl.multiple` color into a float32 capture, compared with the script's own numbers (plan D-1). Matt opens it.
   - 2026-12-21, offline by Claude: moved ahead of Phase 2. `scratch/jammed/jp_probe.maxpat` (gitignored; made by `build_probe.py`) runs the real `f_jam.js` and physics and checks centers through color, drawing shape and direction, readback direction (the Flip Y half of T001), the floor position, and whether Restart stops the discs. It writes `scratch/jammed/probe_result.txt`. Tried against a simulated Max: passes when all is well, and each of seven faults is reported. Opened by Matt, below.
   - 2026-12-21, live by Matt (run), read by Claude from `scratch/jammed/probe_result_1.txt`: readback upright (no Flip Y); `restart` leaves the discs still, no `reset` needed; lowest disc 0.69 percent of the height into the floor; capture float32. **Colors came through wrong**: not one disc's center matched, cause not known. The "upside down" and "round" lines are void: the probe chose the direction from the color errors.
-  - 2026-12-21, offline by Claude: `scratch/jammed/jp_probe2.maxpat` finds the direction from where discs are drawn, sends the color five ways and saves raw values. Not yet opened in Max.
+  - 2026-12-21, offline by Claude: `scratch/jammed/jp_probe2.maxpat` finds the direction from where discs are drawn, sends the color five ways and saves raw values.
+  - 2026-12-21, live by Matt (run), read by Claude from `scratch/jammed/probe2_dump.txt`: **the color route works.** All 5,000 rows are bit-identical once read as A, R, G, B, the plane order of a Jitter matrix; both probes had read R, G, B, A. All 1,000 discs were drawn at their centers, upright. The first probe's "upright readback" line is void too (it tested x, not y); rows run top-down in the bench note of 2026-09-22 (`tests/lib/jxf.py`), measured on `jit.matrix`, not on `jit.gl.asyncread`.
+  - 2026-12-21, offline by Claude: the same mistake was in the field lookup, in `f_jam.js` and in the spike: alpha was read as the x push, so discs were shoved right. Fixed in both; the test now feeds Max's plane order, failed on the old script and passes on the new one (13/13, `tests/logs/20261221-230103-offline.log`).
 - [ ] T011 [US1 to US5] `definition.py` and `jam_scene.py`: scene, walls that follow `r dim`, three outlets, panel, bypass. Build; drift and contract tests offline.
 - [ ] T012 Module contract bench. Commit.
 - [ ] T013 [US1, US2, US3, US5] Matt looks: unconnected pile with Turn; vortex and fluid fields; the material controls; density; bypass; a 9:16 frame.

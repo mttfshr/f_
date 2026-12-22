@@ -54,7 +54,7 @@ function walls(aspect) {
     return [[0, -hh - WALL, long, WALL], [0, hh + WALL, long, WALL], [-hw - WALL, 0, WALL, long], [hw + WALL, 0, WALL, long]];
 }
 
-// Fills F with push * field at each disc (V: w x h texels, 4 planes, row 0 at the top).  Returns the summed strength.
+// Fills F with push * field at each disc (V: w x h texels, planes A R G B, row 0 at the top).  Returns the summed strength.
 // Everything is passed in because reading script globals in the loop was about 40 times slower (Node, 2026-12-21).
 function forces(P, F, V, n, w, h, push, aspect) {
     const floor = Math.floor, sqrt = Math.sqrt, HW = HALF_H * aspect, HH = HALF_H, bmin = FIELD_B_MIN;
@@ -69,10 +69,11 @@ function forces(P, F, V, n, w, h, push, aspect) {
         const a = (y0 * w + x0) * 4, b = (y0 * w + x1) * 4, c = (y1 * w + x0) * 4, d = (y1 * w + x1) * 4;
         const wa = (1 - tx) * (1 - ty), wb = tx * (1 - ty), wc = (1 - tx) * ty, wd = tx * ty;
         let ox = 0, oy = 0;
+        // a matrix read back from a texture holds A, R, G, B in planes 0 to 3
         // B is 0.5 in a real vecfield and 0 in vs_black (nothing connected): then there is no push
-        if (V[a + 2] * wa + V[b + 2] * wb + V[c + 2] * wc + V[d + 2] * wd >= bmin) {
-            ox = (V[a] * wa + V[b] * wb + V[c] * wc + V[d] * wd - 0.5) * 2;
-            oy = (V[a + 1] * wa + V[b + 1] * wb + V[c + 1] * wc + V[d + 1] * wd - 0.5) * 2;
+        if (V[a + 3] * wa + V[b + 3] * wb + V[c + 3] * wc + V[d + 3] * wd >= bmin) {
+            ox = (V[a + 1] * wa + V[b + 1] * wb + V[c + 1] * wc + V[d + 1] * wd - 0.5) * 2;
+            oy = (V[a + 2] * wa + V[b + 2] * wb + V[c + 2] * wc + V[d + 2] * wd - 0.5) * 2;
         }
         F[j] = ox * push;
         F[j + 1] = -oy * push;          // the field's y runs down, the physics' y runs up

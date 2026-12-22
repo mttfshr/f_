@@ -71,6 +71,9 @@ is actually needed (e.g. blob/color tracking doesn't need full-res input).
 
 ## Practical gotchas
 
+- **The matrix is alpha first (seen live, 2026-12-21, `f_jam` T010):** planes 0 to 3 are A, R, G, B, as in every
+  4-plane Jitter matrix, so red is plane 1. Float32 values came through a `jit.gl.pix` and this object bit-exact.
+  A script reading plane 0 as red fails without any error.
 - **Matrix readback is fundamentally a performance cost, not a free
   convenience.** Every source consulted treats this as something to avoid
   unless a CPU-only matrix operation genuinely requires it — not a casual

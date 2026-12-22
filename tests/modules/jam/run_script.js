@@ -45,8 +45,9 @@ if (mode === "layout") {
     out = []; box.dim(500 * q.aspect, 500); res.same_shape = out.length;
     box.bang(); res.no_field_force = out.filter(x => x[0] === 2).length;
     const W = 128, H = 72, f = new JitterMatrix(4, "float32", W, H);
+    if (q.field === "black") for (let k = 0; k < W * H; k++) f.data[k * 4] = q.alpha || 0;
     if (q.field === "sink") for (let j = 0; j < H; j++) for (let i = 0; i < W; i++)
-        f.data.set([0.5 + 0.5 * (0.75 - (i + 0.5) / W), 0.5 + 0.5 * (0.25 - (j + 0.5) / H), 0.5, 1], (j * W + i) * 4);
+        f.data.set([1, 0.5 + 0.5 * (0.75 - (i + 0.5) / W), 0.5 + 0.5 * (0.25 - (j + 0.5) / H), 0.5], (j * W + i) * 4);   // A, R, G, B: Jitter's plane order
     box.jit_matrix(f.name);
     const pos = new JitterMatrix(3, "float32", q.n);
     for (let i = 0; i < q.n; i++) pos.data.set([(2 * i / q.n - 1) * 10 * q.aspect, ((i * 7919 % q.n) / q.n * 2 - 1) * 10, 0], i * 3);
