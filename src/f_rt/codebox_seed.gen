@@ -6,7 +6,7 @@
 //   - shape_mode 0 Down, 1 Ring, 2 Image (the picture's brightness is the density, its colors ride along)
 //   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.
 //   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height
-//   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)
+//   - the picture moves the edge by bend x 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)
 //   - salt changes the four ripple phases; it advances on every drop
 //   - finger 1: a small disk of thin fluid with a lumpy edge. Image instead: the picture's parts darker than cut
 //     (from_light 1: lighter than 1 - cut) are the thin fluid, and the picture gives the colors
@@ -33,6 +33,7 @@ Param shape_mode(0);
 Param finger(0);
 Param cut(0.35);
 Param from_light(0);
+Param bend(0);
 
 rn = floor(ripples + 0.5);        // whole waves, or the ring would not close
 s = min(aspect, 1);
@@ -54,14 +55,14 @@ for (k = 0; k < 16; k += 1) {
 	msum += 0.114 * sample(in2, vec(qx, qy), boundmode="clamp").z;
 }
 lum = 0.299 * sample(in2, norm, boundmode="clamp").x + 0.587 * sample(in2, norm, boundmode="clamp").y + 0.114 * sample(in2, norm, boundmode="clamp").z;
-bend = 0.12 * (lum - msum / 16);
+push = 0.12 * bend * (lum - msum / 16);
 
 // slab: waves per frame height, times aspect, rounded
 m0 = max(1, floor((rn - 4) * aspect + 0.5));
 m1 = max(1, floor((rn - 1) * aspect + 0.5));
 m2 = max(1, floor((rn + 2) * aspect + 0.5));
 m3 = max(1, floor((rn + 4) * aspect + 0.5));
-edge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + bend;
+edge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + push;
 slab = smoothstep(-0.006, 0.006, edge - norm.y) * smoothstep(0.03, 0.09, norm.y);
 
 // ring: waves around
@@ -70,7 +71,7 @@ ry = norm.y - 0.5;
 r = sqrt(rx * rx + ry * ry);
 th = atan2(ry, rx + 0.0000001) / twopi;
 wr = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3);
-inner = (0.27 + 0.003 * wr - bend) * s;
+inner = (0.27 + 0.003 * wr - push) * s;
 ring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);
 
 d = switch(ringed >= 0.5, ring, slab);

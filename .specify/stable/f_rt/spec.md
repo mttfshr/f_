@@ -206,6 +206,9 @@ make it inversible with a toggle"). Replaces the center injection when Physics =
 - **FR-021** In Weight with Shape Image, **Invert** makes the picture's dark parts heavy, live: gravity on the
   picture's density turns round (Thresh then keeps the darkest for Pour). Colors and the density outlet are unchanged.
   Down and Ring ignore it (Matt, 2026-12-21: "add invert to weight mode"; then that it should not need a Drop).
+- **FR-022** A **Bend** number (message `bend 0..1`, default 0): how far the picture's brightness pushes the starting
+  edge in Down and Ring; 1 is the former fixed strength (Matt, 2026-12-21: the picture's shapes read as bleeding
+  through; "add a Bend amount").
 - **FR-020** The injected fluid shows in the color it carried from its source, not black or white (Matt, live,
   2026-12-21: "it's great except the fingers are black. can we use the image color?"; replaces FR-015's black).
 - A picture that is all source (all black, or nothing connected) fills the frame and does not flow.

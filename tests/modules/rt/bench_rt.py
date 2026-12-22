@@ -39,7 +39,7 @@ FILES.update({k: f"codebox_dft_{k}.gen" for k in ("fx", "fy", "iy", "ix")})
 BANG = np.zeros((4, 4, 4), F32)                 # stand-in for the `r draw` bang inlet
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 PINNED = {
-    "seed": {"ripples": 9, "aspect": 1.0, "salt": 0, "shape_mode": 0, "finger": 0, "cut": 0.35, "from_light": 0},
+    "seed": {"ripples": 9, "aspect": 1.0, "salt": 0, "shape_mode": 0, "finger": 0, "cut": 0.35, "from_light": 0, "bend": 0.0},
     "dye": {"load": 0, "dt": m.DT, "aspect": 1.0, "pour_on": 0, "shape_mode": 0, "src_ph": 0.0, "pour_thresh": 0.0,
             "finger": 0, "buoyancy": 0.5, "cut": 0.35, "from_light": 0, "dye_w": D, "dye_h": D},
     "adv": {"load": 0, "dt": m.DT, "aspect": 1.0, "buoyancy": 0.5, "shape_mode": 0, "finger": 0, "viscosity": 0.3,
@@ -70,7 +70,7 @@ def mirror_params(p):
     shape = 2 if p.image else int(p.ring)
     f = int(p.finger)
     out = {
-        "seed": {"ripples": p.ripples, "aspect": p.aspect, "salt": p.salt, "shape_mode": shape},
+        "seed": {"ripples": p.ripples, "aspect": p.aspect, "salt": p.salt, "shape_mode": shape, "bend": p.bend},
         "dye": {"aspect": p.aspect, "pour_on": int(p.pour), "shape_mode": shape, "src_ph": ph, "pour_thresh": p.thresh},
         "adv": {"aspect": p.aspect, "buoyancy": p.buoyancy, "shape_mode": shape},
         "spec": {"viscosity": p.viscosity, "aspect": p.aspect},
@@ -173,7 +173,9 @@ def test_seed_matches_mirror():
     pic = m.gray_tex((0.5 + 0.4 * np.sin(TWOPI * 2 * nx) * np.cos(TWOPI * ny)).astype(F32))
     for ring in (False, True):
         p = Params(ring=ring)
-        check(f"seed ring={ring} with a picture", mx(g_seed(p, pic), m.seed(p, pic)), 5e-3)
+        q = p.with_(bend=1.0)
+        check(f"seed ring={ring} with a picture, Bend 1", mx(g_seed(q, pic), m.seed(q, pic)), 5e-3)
+        check(f"seed ring={ring} with a picture, Bend 0", mx(g_seed(p, pic), m.seed(p, pic)), 2e-4)
         check(f"seed ring={ring}: a flat white picture = no picture",
               mx(g_seed(p, m.gray_tex(np.ones((64, 64), F32))), m.seed(p)), 2e-4)
 

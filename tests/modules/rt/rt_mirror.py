@@ -117,6 +117,7 @@ class Params:
     finger: bool = False        # Physics: Finger
     cut: float = 0.35           # Finger in Image: darker than this is a source
     from_light: bool = False    # Invert: lighter areas are the sources
+    bend: float = 0.0           # Down and Ring: how far the picture pushes the starting edge
 
     def with_(self, **kw):
         return replace(self, **kw)
@@ -299,7 +300,7 @@ def seed(p, picture=None, n=DYE):
         else:
             px, py = a, np.full_like(a, SLAB_Y)
         mean = F32(luma(fm.sample(picture, px, py, wrap=False, oob="clamp")).mean())
-        bend = F32(BEND) * (lum - mean)
+        bend = F32(BEND) * F32(p.bend) * (lum - mean)
     if p.ring:
         rx, ry, r = centered(nx, ny, p.aspect)
         wob = ripple(turns(rx, ry), ring_waves(p.ripples), phases)

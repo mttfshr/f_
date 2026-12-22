@@ -109,8 +109,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 12,
+					"numoutlets": 13,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -127,15 +128,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						871.0,
+						943.0,
 						22.0
 					],
-					"text": "route physics mode shape look buoyancy viscosity ripples flow threshold cut drop invert"
+					"text": "route physics mode shape look buoyancy viscosity ripples flow threshold cut bend drop invert"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -221,7 +222,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -307,7 +308,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -370,7 +371,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_seed.gen -- f_rt stage 0: the starting density. The render size, float32.\n// Mirror: tests/modules/rt/rt_mirror.seed().\n//\n// Inlets: first = the draw bang (unused), second = the optional picture at render size (all black when\n// unconnected, which bends nothing). Output: R = density in [0, 1], G B A = the carried color.\n//   - shape_mode 0 Down, 1 Ring, 2 Image (the picture's brightness is the density, its colors ride along)\n//   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.\n//   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height\n//   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)\n//   - salt changes the four ripple phases; it advances on every drop\n//   - finger 1: a small disk of thin fluid with a lumpy edge. Image instead: the picture's parts darker than cut\n//     (from_light 1: lighter than 1 - cut) are the thin fluid, and the picture gives the colors\n//   - scalars only: components are read inline on sample()\nbright_at(x, y, flip) {\n\tpr = sample(in2, vec(x, y), boundmode=\"clamp\").x;\n\tpg = sample(in2, vec(x, y), boundmode=\"clamp\").y;\n\tpb = sample(in2, vec(x, y), boundmode=\"clamp\").z;\n\tpl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\treturn switch(flip >= 0.5, 1 - pl, pl);\n}\nrip(coord, m0, m1, m2, m3, p0, p1, p2, p3) {\n\tsm = 0.5 * sin(twopi * (m0 * coord + p0));\n\tsm += 0.7 * sin(twopi * (m1 * coord + p1));\n\tsm += sin(twopi * (m2 * coord + p2));\n\tsm += 0.6 * sin(twopi * (m3 * coord + p3));\n\treturn sm;\n}\n\nParam ripples(9);\nParam aspect(1);\nParam salt(0);\nParam shape_mode(0);\nParam finger(0);\nParam cut(0.35);\nParam from_light(0);\n\nrn = floor(ripples + 0.5);        // whole waves, or the ring would not close\ns = min(aspect, 1);\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\nimaged = switch(shape_mode > 1.5, 1, 0);\np0 = fract(0.13 + salt * 0.6180340);\np1 = fract(0.61 + salt * 0.7548777);\np2 = fract(0.37 + salt * 0.5698403);\np3 = fract(0.82 + salt * 0.4301597);\n\n// picture: mean luminance along the undisturbed edge\nmsum = 0;\nfor (k = 0; k < 16; k += 1) {\n\ta = (k + 0.5) / 16;\n\tqx = switch(ringed >= 0.5, 0.5 + 0.27 * s / aspect * cos(twopi * a), a);\n\tqy = switch(ringed >= 0.5, 0.5 + 0.27 * s * sin(twopi * a), 0.4);\n\tmsum += 0.299 * sample(in2, vec(qx, qy), boundmode=\"clamp\").x;\n\tmsum += 0.587 * sample(in2, vec(qx, qy), boundmode=\"clamp\").y;\n\tmsum += 0.114 * sample(in2, vec(qx, qy), boundmode=\"clamp\").z;\n}\nlum = 0.299 * sample(in2, norm, boundmode=\"clamp\").x + 0.587 * sample(in2, norm, boundmode=\"clamp\").y + 0.114 * sample(in2, norm, boundmode=\"clamp\").z;\nbend = 0.12 * (lum - msum / 16);\n\n// slab: waves per frame height, times aspect, rounded\nm0 = max(1, floor((rn - 4) * aspect + 0.5));\nm1 = max(1, floor((rn - 1) * aspect + 0.5));\nm2 = max(1, floor((rn + 2) * aspect + 0.5));\nm3 = max(1, floor((rn + 4) * aspect + 0.5));\nedge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + bend;\nslab = smoothstep(-0.006, 0.006, edge - norm.y) * smoothstep(0.03, 0.09, norm.y);\n\n// ring: waves around\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry);\nth = atan2(ry, rx + 0.0000001) / twopi;\nwr = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3);\ninner = (0.27 + 0.003 * wr - bend) * s;\nring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);\n\nd = switch(ringed >= 0.5, ring, slab);\n\n// image: the ripples wobble where the picture is read\nyy = norm.y - 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3);\npr = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").x;\npg = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").y;\npb = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").z;\ndi = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\nod = switch(imaged >= 0.5, di, d);\ncr = switch(imaged >= 0.5, pr, d);\ncg = switch(imaged >= 0.5, pg, d);\ncb = switch(imaged >= 0.5, pb, d);\n\nif (finger >= 0.5) {\n\tlump = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3) / 2.8;\n\tod = smoothstep(-0.006, 0.006, 0.05 * s * (1 + 0.03 * lump) - r);\n\tod = switch(imaged >= 0.5, clamp((cut - bright_at(norm.x, norm.y, from_light)) / 0.05, 0, 1), od);\n\tcr = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").x, od);\n\tcg = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").y, od);\n\tcb = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").z, od);\n}\nout1 = vec(od, cr, cg, cb);\n",
+									"code": "// codebox_seed.gen -- f_rt stage 0: the starting density. The render size, float32.\n// Mirror: tests/modules/rt/rt_mirror.seed().\n//\n// Inlets: first = the draw bang (unused), second = the optional picture at render size (all black when\n// unconnected, which bends nothing). Output: R = density in [0, 1], G B A = the carried color.\n//   - shape_mode 0 Down, 1 Ring, 2 Image (the picture's brightness is the density, its colors ride along)\n//   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.\n//   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height\n//   - the picture moves the edge by bend x 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)\n//   - salt changes the four ripple phases; it advances on every drop\n//   - finger 1: a small disk of thin fluid with a lumpy edge. Image instead: the picture's parts darker than cut\n//     (from_light 1: lighter than 1 - cut) are the thin fluid, and the picture gives the colors\n//   - scalars only: components are read inline on sample()\nbright_at(x, y, flip) {\n\tpr = sample(in2, vec(x, y), boundmode=\"clamp\").x;\n\tpg = sample(in2, vec(x, y), boundmode=\"clamp\").y;\n\tpb = sample(in2, vec(x, y), boundmode=\"clamp\").z;\n\tpl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\treturn switch(flip >= 0.5, 1 - pl, pl);\n}\nrip(coord, m0, m1, m2, m3, p0, p1, p2, p3) {\n\tsm = 0.5 * sin(twopi * (m0 * coord + p0));\n\tsm += 0.7 * sin(twopi * (m1 * coord + p1));\n\tsm += sin(twopi * (m2 * coord + p2));\n\tsm += 0.6 * sin(twopi * (m3 * coord + p3));\n\treturn sm;\n}\n\nParam ripples(9);\nParam aspect(1);\nParam salt(0);\nParam shape_mode(0);\nParam finger(0);\nParam cut(0.35);\nParam from_light(0);\nParam bend(0);\n\nrn = floor(ripples + 0.5);        // whole waves, or the ring would not close\ns = min(aspect, 1);\nringed = switch(abs(shape_mode - 1) < 0.5, 1, 0);\nimaged = switch(shape_mode > 1.5, 1, 0);\np0 = fract(0.13 + salt * 0.6180340);\np1 = fract(0.61 + salt * 0.7548777);\np2 = fract(0.37 + salt * 0.5698403);\np3 = fract(0.82 + salt * 0.4301597);\n\n// picture: mean luminance along the undisturbed edge\nmsum = 0;\nfor (k = 0; k < 16; k += 1) {\n\ta = (k + 0.5) / 16;\n\tqx = switch(ringed >= 0.5, 0.5 + 0.27 * s / aspect * cos(twopi * a), a);\n\tqy = switch(ringed >= 0.5, 0.5 + 0.27 * s * sin(twopi * a), 0.4);\n\tmsum += 0.299 * sample(in2, vec(qx, qy), boundmode=\"clamp\").x;\n\tmsum += 0.587 * sample(in2, vec(qx, qy), boundmode=\"clamp\").y;\n\tmsum += 0.114 * sample(in2, vec(qx, qy), boundmode=\"clamp\").z;\n}\nlum = 0.299 * sample(in2, norm, boundmode=\"clamp\").x + 0.587 * sample(in2, norm, boundmode=\"clamp\").y + 0.114 * sample(in2, norm, boundmode=\"clamp\").z;\npush = 0.12 * bend * (lum - msum / 16);\n\n// slab: waves per frame height, times aspect, rounded\nm0 = max(1, floor((rn - 4) * aspect + 0.5));\nm1 = max(1, floor((rn - 1) * aspect + 0.5));\nm2 = max(1, floor((rn + 2) * aspect + 0.5));\nm3 = max(1, floor((rn + 4) * aspect + 0.5));\nedge = 0.4 + 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3) + push;\nslab = smoothstep(-0.006, 0.006, edge - norm.y) * smoothstep(0.03, 0.09, norm.y);\n\n// ring: waves around\nrx = (norm.x - 0.5) * aspect;\nry = norm.y - 0.5;\nr = sqrt(rx * rx + ry * ry);\nth = atan2(ry, rx + 0.0000001) / twopi;\nwr = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3);\ninner = (0.27 + 0.003 * wr - push) * s;\nring = smoothstep(-0.006, 0.006, r - inner) * smoothstep(-0.006, 0.006, 0.37 * s - r);\n\nd = switch(ringed >= 0.5, ring, slab);\n\n// image: the ripples wobble where the picture is read\nyy = norm.y - 0.004 * rip(norm.x, m0, m1, m2, m3, p0, p1, p2, p3);\npr = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").x;\npg = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").y;\npb = sample(in2, vec(norm.x, yy), boundmode=\"clamp\").z;\ndi = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);\n\nod = switch(imaged >= 0.5, di, d);\ncr = switch(imaged >= 0.5, pr, d);\ncg = switch(imaged >= 0.5, pg, d);\ncb = switch(imaged >= 0.5, pb, d);\n\nif (finger >= 0.5) {\n\tlump = rip(th, max(1, rn - 2), max(1, rn + 2), max(1, rn + 7), max(1, rn + 10), p0, p1, p2, p3) / 2.8;\n\tod = smoothstep(-0.006, 0.006, 0.05 * s * (1 + 0.03 * lump) - r);\n\tod = switch(imaged >= 0.5, clamp((cut - bright_at(norm.x, norm.y, from_light)) / 0.05, 0, 1), od);\n\tcr = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").x, od);\n\tcg = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").y, od);\n\tcb = switch(imaged >= 0.5, sample(in2, norm, boundmode=\"clamp\").z, od);\n}\nout1 = vec(od, cr, cg, cb);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -456,7 +457,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 5,
 					"numoutlets": 2,
@@ -695,7 +696,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -874,7 +875,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -993,7 +994,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1112,7 +1113,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1231,7 +1232,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1350,7 +1351,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1717,7 +1718,7 @@
 						""
 					],
 					"patching_rect": [
-						1207.5,
+						1279.5,
 						100.0,
 						56.0,
 						22.0
@@ -1749,7 +1750,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						987.5,
+						1059.5,
 						260.0,
 						190.0,
 						190.0
@@ -1773,7 +1774,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1207.5,
+						1279.5,
 						200.0,
 						80.0,
 						21.0
@@ -1805,7 +1806,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1207.5,
+						1279.5,
 						232.0,
 						5.0,
 						5.0
@@ -1837,7 +1838,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1207.5,
+						1279.5,
 						244.0,
 						5.0,
 						5.0
@@ -1869,7 +1870,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1219.5,
+						1291.5,
 						244.0,
 						5.0,
 						5.0
@@ -1894,7 +1895,7 @@
 						""
 					],
 					"patching_rect": [
-						987.5,
+						1059.5,
 						20.0,
 						60.0,
 						22.0
@@ -1912,7 +1913,7 @@
 						""
 					],
 					"patching_rect": [
-						987.5,
+						1059.5,
 						50.0,
 						180.0,
 						22.0
@@ -1933,7 +1934,7 @@
 						""
 					],
 					"patching_rect": [
-						987.5,
+						1059.5,
 						110.0,
 						80.0,
 						22.0
@@ -1952,7 +1953,7 @@
 						""
 					],
 					"patching_rect": [
-						987.5,
+						1059.5,
 						140.0,
 						60.0,
 						22.0
@@ -1970,7 +1971,7 @@
 						""
 					],
 					"patching_rect": [
-						987.5,
+						1059.5,
 						170.0,
 						80.0,
 						22.0
@@ -1988,7 +1989,7 @@
 						""
 					],
 					"patching_rect": [
-						987.5,
+						1059.5,
 						200.0,
 						100.0,
 						22.0
@@ -2984,9 +2985,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						11.0,
+						5.0,
 						167.0,
-						34.0,
+						30.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3043,9 +3044,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						3.0,
+						1.0,
 						137.0,
-						50.0,
+						38.0,
 						18.0
 					],
 					"text": "Flow",
@@ -3075,9 +3076,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						55.0,
+						43.0,
 						167.0,
-						34.0,
+						30.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3134,9 +3135,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						47.0,
+						38.0,
 						137.0,
-						50.0,
+						40.0,
 						18.0
 					],
 					"text": "Thresh",
@@ -3166,9 +3167,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						99.0,
+						80.0,
 						167.0,
-						34.0,
+						30.0,
 						15.0
 					],
 					"saved_attribute_attributes": {
@@ -3263,9 +3264,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						91.0,
+						76.0,
 						137.0,
-						50.0,
+						38.0,
 						18.0
 					],
 					"text": "Cut",
@@ -3276,6 +3277,97 @@
 			{
 				"box": {
 					"id": "obj-50",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Down and Ring: how far the picture's brightness pushes the starting edge. 0 ignores the picture. Takes effect at the next drop",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_rt_seed::bend",
+					"parameter_enable": 1,
+					"patching_rect": [
+						758.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						117.0,
+						167.0,
+						30.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "bend",
+							"parameter_mmax": 1.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "bend",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "bend"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-51",
+					"maxclass": "attrui",
+					"attr": "bend",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						746.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-52",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						755.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						112.0,
+						137.0,
+						38.0,
+						18.0
+					],
+					"text": "Bend",
+					"textjustification": 1,
+					"varname": "lbl_bend"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -3286,7 +3378,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1207.5,
+						1279.5,
 						130.0,
 						18.0,
 						12.0
@@ -3303,7 +3395,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3311,7 +3403,7 @@
 						""
 					],
 					"patching_rect": [
-						1207.5,
+						1279.5,
 						160.0,
 						131.0,
 						22.0
@@ -3516,7 +3608,7 @@
 					"parameter_enable": 1,
 					"presentation": 1,
 					"presentation_rect": [
-						153.0,
+						160.0,
 						164.0,
 						20.0,
 						20.0
@@ -3561,9 +3653,9 @@
 					"numoutlets": 0,
 					"presentation": 1,
 					"presentation_rect": [
-						138.0,
+						150.0,
 						137.0,
-						50.0,
+						40.0,
 						18.0
 					],
 					"text": "Invert",
@@ -4106,19 +4198,25 @@
 						"gain_bar",
 						0.0,
 						8.0,
-						14.0,
+						6.0,
 						0.0,
 						"pour_thresh",
 						"threshold",
 						0.0,
 						1.0,
-						58.0,
+						44.0,
 						0.0,
 						"cut",
 						"threshold",
 						0.0,
 						1.0,
-						102.0,
+						81.0,
+						0.0,
+						"bend",
+						"bend",
+						0.0,
+						1.0,
+						118.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -4173,7 +4271,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						1
 					]
 				}
@@ -4185,7 +4283,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						4
 					]
 				}
@@ -4197,7 +4295,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						2
 					]
 				}
@@ -4265,72 +4363,12 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-53",
 						0
 					],
 					"destination": [
-						"obj-55",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
+						"obj-54",
 						0
-					],
-					"destination": [
-						"obj-56",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-5",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-52",
-						0
-					],
-					"destination": [
-						"obj-55",
-						2
 					]
 				}
 			},
@@ -4341,7 +4379,67 @@
 						0
 					],
 					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-58",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-59",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-5",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-55",
+						0
+					],
+					"destination": [
+						"obj-58",
+						2
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-58",
 						3
 					]
 				}
@@ -4349,11 +4447,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-58",
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -4361,11 +4459,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-58",
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						0
 					]
 				}
@@ -4373,7 +4471,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-58",
 						0
 					],
 					"destination": [
@@ -4385,71 +4483,71 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-61",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-64",
+						0
+					],
+					"destination": [
 						"obj-56",
-						0
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-57",
-						0
-					],
-					"destination": [
-						"obj-58",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-59",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-53",
 						0
 					]
 				}
@@ -4545,7 +4643,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -4581,7 +4679,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -4617,7 +4715,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -4689,7 +4787,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -4725,7 +4823,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-62",
 						0
 					]
 				}
@@ -4761,7 +4859,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -4833,7 +4931,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -4869,7 +4967,43 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						10
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-57",
 						0
 					]
 				}
@@ -4893,7 +5027,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -4914,30 +5048,6 @@
 				"patchline": {
 					"source": [
 						"obj-701",
-						0
-					],
-					"destination": [
-						"obj-56",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-20",
-						0
-					],
-					"destination": [
-						"obj-702",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-702",
 						0
 					],
 					"destination": [
@@ -4953,6 +5063,30 @@
 						0
 					],
 					"destination": [
+						"obj-702",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-702",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
 						"obj-703",
 						0
 					]
@@ -4965,7 +5099,7 @@
 						0
 					],
 					"destination": [
-						"obj-61",
+						"obj-64",
 						0
 					]
 				}
@@ -5013,7 +5147,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5037,7 +5171,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5085,7 +5219,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5133,7 +5267,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5157,7 +5291,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5181,7 +5315,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5205,7 +5339,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5241,7 +5375,19 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-58",
 						0
 					]
 				}
@@ -5254,18 +5400,6 @@
 					],
 					"destination": [
 						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-0",
-						0
-					],
-					"destination": [
-						"obj-52",
 						0
 					]
 				}
@@ -5325,7 +5459,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5349,7 +5483,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5370,7 +5504,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						10
+						11
 					],
 					"destination": [
 						"obj-raw-3",
@@ -5382,7 +5516,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						11
+						12
 					],
 					"destination": [
 						"obj-raw-40",
@@ -5409,7 +5543,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -5421,7 +5555,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5433,7 +5567,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5517,7 +5651,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5529,7 +5663,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5577,7 +5711,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -5589,7 +5723,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5673,7 +5807,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -5709,7 +5843,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5721,7 +5855,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5733,7 +5867,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5781,7 +5915,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -5853,7 +5987,7 @@
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -5865,19 +5999,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-34",
-						0
-					],
-					"destination": [
-						"obj-56",
+						"obj-58",
 						0
 					]
 				}
@@ -5890,6 +6012,18 @@
 					],
 					"destination": [
 						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-34",
+						0
+					],
+					"destination": [
+						"obj-62",
 						0
 					]
 				}
@@ -5956,6 +6090,11 @@
 			"obj-47": [
 				"cut",
 				"cut",
+				0
+			],
+			"obj-50": [
+				"bend",
+				"bend",
 				0
 			],
 			"parameterbanks": {

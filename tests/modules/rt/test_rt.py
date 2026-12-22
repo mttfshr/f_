@@ -248,14 +248,15 @@ def test_flat_picture_and_no_picture_leave_the_built_in_ripples():
 def test_a_picture_bends_the_boundary():
     pic = picture_of(lambda x: 0.5 + 0.5 * np.sin(TWOPI * 2 * x))
     d0 = m.seed(Params(), None, DYE)[..., 0]
-    d1 = m.seed(Params(), pic, DYE)[..., 0]
+    d1 = m.seed(Params(bend=1.0), pic, DYE)[..., 0]
     shift = (d1.sum(0) - d0.sum(0)) / DYE                  # boundary shift per column, frame heights
     x = (np.arange(DYE) + 0.5) / DYE
     want = m.BEND * 0.5 * np.sin(2 * np.pi * 2 * x)
     check("Down: boundary shift follows BEND x (luma - line mean)", np.abs(shift - want).max(), 4e-3)
     r0 = ring_radius(m.seed(Params(ring=True), None, 512)[..., 0], 1.0)
     pic = picture_of(lambda x: (x > 0.5).astype(F32), 256, 256)
-    r1 = ring_radius(m.seed(Params(ring=True), pic, 512)[..., 0], 1.0)
+    r1 = ring_radius(m.seed(Params(ring=True, bend=1.0), pic, 512)[..., 0], 1.0)
+    check("Bend 0: the picture is ignored", np.abs(m.seed(Params(), pic, DYE) - m.seed(Params(), None, DYE)).max(), 0.0)
     right, left = np.median((r1 - r0)[:90]), np.median((r1 - r0)[90:270])     # ray 0 points to +x, clockwise
     note("Ring: inner radius shift, bright side and dark side", (round(float(right), 3), round(float(left), 3)))
     check("Ring: bright side reaches inward, dark side pulls back", bad(right < -0.02 and left > 0.02), 0)

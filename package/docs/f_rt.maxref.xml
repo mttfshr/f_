@@ -80,6 +80,11 @@
 			<digest>Finger in Image: parts of the picture darker than this are where the fluid comes from (lighter than 1 - this, inverted). Range 0 to 1. Default 0.35.</digest>
 			<description>Finger in Image: parts of the picture darker than this are where the fluid comes from (lighter than 1 - this, inverted). Range 0 to 1. Default 0.35.</description>
 		</method>
+		<method name="bend">
+			<arglist><arg name="value" type="float" optional="0" /></arglist>
+			<digest>Down and Ring: how far the picture's brightness pushes the starting edge. 0 ignores the picture. Takes effect at the next drop. Range 0 to 1. Default 0.</digest>
+			<description>Down and Ring: how far the picture's brightness pushes the starting edge. 0 ignores the picture. Takes effect at the next drop. Range 0 to 1. Default 0.</description>
+		</method>
 		<method name="drop">
 			<arglist></arglist>
 			<digest></digest>
