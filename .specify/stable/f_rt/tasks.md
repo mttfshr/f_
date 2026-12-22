@@ -156,11 +156,14 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
 - [x] T033 Contract bench (Matt's go).
   - Record (2026-12-21): Claude, bench: `bench_modules.py` for f_rt 2/2, at default settings.
 - [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
+  - Record (2026-12-21): Matt, live: Finger with a picture, Invert, Bend, the bottom row and the helpfile look right. **Not reported:** Finger without a picture, dial ends, wide frame.
+
 - [x] T035 Reference doc, helpfile, ref page, README row and provenance level row.
   - Record (2026-12-21): Claude, offline: reference doc, helpfile, ref page, README row, inventory and provenance rows updated. `build/py.sh build/preflight.py f_rt`: 9 ok, 0 RED, 1 exempt, 3 owed (carryover by eye; open the module and the helpfile in Max). test_launch and test_refpages fail only on the paused f_talbot, which has no README row. Helpfile not seen in Max.
   - Record (2026-12-21): Claude, contract bench for f_rt on the updated patcher passes (`tests/logs/20261221-180206-bench.log`).
 
-- [ ] T036 Preflight; reconcile `plan.md`, `gates.md`, `HANDOFF.md`.
+- [x] T036 Preflight; reconcile `plan.md`, `gates.md`, `HANDOFF.md`.
+  - Record (2026-12-21): Claude: preflight 9 ok, 0 RED (T035); `tasks.md`, `gates.md`, `plan.md`, `HANDOFF.md` reconciled; `test_gates.py` 5/5.
 
 ## Phase 6: Dark areas as sources, and Invert (spec and plan A2)
 
@@ -175,9 +178,10 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
   - Record (2026-12-21): Claude, offline: built. The tenth widget moved the builder's stage ids from 50 to 52; the contract test caught the stale hand-wiring, fixed. drift 16/16, contracts 9/9, layout 12/12, render_dim 15/15. Not seen in Max.
 - [x] T043 Rerun the codebox bench (Matt's go), then contract bench and cost (T033), Matt's looks (T034), docs (T035).
   - Record (2026-12-21): Claude: benches done (T041, T031, T033). The looks and docs are tracked by T034 and T035.
-- [ ] T044 FR-020: the injected fluid shows its source's color.
+- [x] T044 FR-020: the injected fluid shows its source's color.
   - Record (2026-12-21): Matt, live: "it's great except the fingers are black". `enc` no longer blackens or whitens (mirror, codebox, tests); built. Offline: drift 16/16, contracts 9/9, the two image outlet tests pass.
   - Record (2026-12-21): Matt, live: in use since, no complaint about color (not explicitly confirmed).
+  - Record (2026-12-21): Claude: covered by the codebox bench runs since (`tests/logs/20261221-171651-bench.log`).
 
 - [ ] T045 Density stages (seed, dye, hold) at the render size; the solver stays 256 (Matt, live, 2026-12-21: "looks very pixelated" at 1920 x 1080).
   - Record (2026-12-21): Claude, offline: built; test_rt 31/31, drift 16/16, contracts 9/9, render_dim 15/15. Diffusion scales with (height / 512)^2, capped at 0.2. GPU bench and cost pending.
