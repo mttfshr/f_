@@ -150,10 +150,10 @@ def test_doc_counts_a_panel_label_in_a_tables_first_column_only():
     assert pf.unmentioned_controls(params, "the Low X dial\n| a | Low X |\n| x |") == ["crossover_low"]
 
 
-def test_doc_on_the_shipped_modules_that_use_ranges_and_the_known_stub():
-    got = {m: pf.check_doc(m, pf.default_ctx())[0] for m in ("f_halftone", "f_separate", "f_splitscreen", "f_a_purr")}
-    assert [got[m].status for m in ("f_halftone", "f_separate", "f_splitscreen")] == ["ok"] * 3
-    assert got["f_a_purr"].status == "RED" and "stub" in got["f_a_purr"].detail
+def test_doc_on_the_shipped_modules_that_use_ranges():
+    # the stub case is test_doc_is_red_for_a_stub_or_an_unmentioned_control: no shipped doc is relied on to stay one
+    got = {m: pf.check_doc(m, pf.default_ctx())[0] for m in ("f_halftone", "f_separate", "f_splitscreen")}
+    assert [r.status for r in got.values()] == ["ok"] * 3
 
 
 def test_carryover_follows_the_spec_to_its_note():
