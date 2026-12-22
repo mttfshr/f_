@@ -174,12 +174,19 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
   - Record (2026-12-21): Claude: benches done (T041, T031, T033). The looks and docs are tracked by T034 and T035.
 - [ ] T044 FR-020: the injected fluid shows its source's color.
   - Record (2026-12-21): Matt, live: "it's great except the fingers are black". `enc` no longer blackens or whitens (mirror, codebox, tests); built. Offline: drift 16/16, contracts 9/9, the two image outlet tests pass.
+  - Record (2026-12-21): Matt, live: in use since, no complaint about color (not explicitly confirmed).
+
 - [ ] T045 Density stages (seed, dye, hold) at the render size; the solver stays 256 (Matt, live, 2026-12-21: "looks very pixelated" at 1920 x 1080).
   - Record (2026-12-21): Claude, offline: built; test_rt 31/31, drift 16/16, contracts 9/9, render_dim 15/15. Diffusion scales with (height / 512)^2, capped at 0.2. GPU bench and cost pending.
   - Record (2026-12-21): Claude, bench: correctness rows pass, 960 x 540 included (`tests/logs/20261221-134939-bench.log`). Cost **not measured**: the `--slow` run (`tests/logs/20261221-134122-bench.log`) read the unchanged 256 FFT passes about 4x slower than `tests/logs/20261221-095917-bench.log`, inferred another patch was rendering. Rerun with only the bench patch open.
+  - Record (2026-12-21): Matt, live: the stair steps seen at 1080p came from the source (gone with a generated one). Cost at 1080p still not measured.
+
 - [x] T046 FR-021: Invert in Weight with Shape Image.
   - Record (2026-12-21): Claude, offline: built (mirror, seed and dye codeboxes, hint); test_rt 32/32, drift 16/16, contracts 9/9. Bench pending.
   - Record (2026-12-21): Claude, bench 14/14, 2 slow skipped (`tests/logs/20261221-164632-bench.log`). Not seen in Max.
+  - Record (2026-12-21): Matt, live: "All good".
+
 - [x] T047 FR-022: a Bend number for Down and Ring.
   - Record (2026-12-21): Claude, offline: built; test_rt 32/32, drift 16/16, contracts 9/9, layout 12/12. Default 0 (changes the look from before: the picture no longer bends the edge unless turned up). Bench pending.
   - Record (2026-12-21): Claude, bench 14/14, 2 slow skipped (`tests/logs/20261221-171651-bench.log`), covers the live Weight Invert too. Not seen in Max.
+  - Record (2026-12-21): Matt, live: "All good" (Bend, bottom row).
