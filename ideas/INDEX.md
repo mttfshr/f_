@@ -467,7 +467,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   now (Matt).
 - **[bytebeat_video.md](bytebeat_video.md)** 🟢 — Whether bytebeat's counter-formula-truncate idea carries over to video. It does, best as f(x, y, t) per pixel; a scratch patch with adjustable formulas was fun to play (Matt); module f_bitfield built, with typed formulas, examples and a texture inlet (Matt, live). Picture variables proposed 2026-12-16.
 - **[substitution_tiles.md](substitution_tiles.md)** 🟢 — Pattern generator from a tiny substitution table, each symbol expanding into a block at every scale; computable per cell without state. Module f_substitution built 2026-12-16, look passed (Matt, live).
-- **[beyond_pix.md](beyond_pix.md)** 🔵 — Hub for 22 ideas that do not center on jit.gl.pix: what a pix cannot do, which Max objects can, and the drawing part most of them share. Nothing run.
+- **[beyond_pix.md](beyond_pix.md)** 🔵 — Hub for 22 ideas that do not center on jit.gl.pix: what a pix cannot do, which Max objects can, and the drawing part 11 of them share. Points are proven in f_jam; lines are not built.
 - **[browser_solver.md](browser_solver.md)** ⚪ — Test whether jit.web can run a WebGPU simulation and hand it to Vsynth as a texture. A route question, not a module proposal yet.
 
 ## Scratchpad & catch-all

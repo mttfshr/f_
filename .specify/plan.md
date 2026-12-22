@@ -24,6 +24,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 5. **Demo wiring cleanup** for demos in the showcase set (`packaging/T024`, the 2026-12-11 audit).
 6. **Preflight** (T033, T040, T041), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design skill from the confirmed rules.
 7. **Ideas beyond `jit.gl.pix`** (22 captured 2026-12-21, `ideas/beyond_pix.md`): none chosen next. Two are finished: the homeostat (closed, not built) and the physics spike (`f_jam`, stable).
+8. **NumPy exploration sessions** (Matt, 2026-12-22): a few sessions that test concepts offline, with no Max building. Candidates (Claude's): growing line, foam, cracks (`ideas/growing_line.md`, `foam_coarsening.md`, `cracks_craquelure.md`). Each gets a stop rule before its first run, and its result goes in its idea note. NumPy can settle geometry, stability and whether the shapes are interesting; frame rate, Max object behavior and feel need a quick Max patch before any spec. The line-joint test they would draw with is in progress (`ideas/beyond_pix.md`).
 
 ## Owed to Matt
 
