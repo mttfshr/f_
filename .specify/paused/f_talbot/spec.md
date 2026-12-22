@@ -75,7 +75,7 @@ neighborhood of a fraction such as 1/3 and shows the self-similar detail.
 **Verify**: manual: Matt zooms in on 1/4 and 1/6; test: mirror (the automatic Orders cap, below)
 - **Given** Span 0.05 about Center 1/6, **then** finer structure than at Span 1 appears, without aliasing.
 - **Given** a Span that would alias the highest orders, **then** Orders is capped automatically and the
-  panel shows the cap.
+  Orders hint says it may (no readout: Matt, 2026-12-20, tasks T016).
 
 ### 5. Looks (P2)
 Look menu: Intensity (gray), Phase hue (the field's phase as hue, intensity as luma, as `f_cgl` shows
@@ -102,7 +102,7 @@ Library convention for a generator: outlet 0 black, outlet 1 neutral vecfield, o
 - **FR-002** Stateless: every frame is computed from the dials alone. Animation is by a patcher-side rate
   that advances Center (the `f_quasi` precedent); Center stays a plain dial so a mod source can drive it.
 - **FR-003** Field: `u(x, z) = sum over n from -N to N of c_n T_n exp(2 pi i (n x - n² z))`, with `x` in
-  periods, `z` the distance in Talbot lengths, `T_n = exp(-(n / Soften)²)` (1 when Soften is 0), `N` the
+  periods, `z` the distance in Talbot lengths, `T_n = exp(-(n Soften / 2)²)` (Soften 0 to 1; 0 leaves every order whole; reversed 2026-12-20, tasks T015a), `N` the
   Orders after the cap. Brightness is `|u|²`.
 - **FR-004** Coefficients, with `a` = Duty: Slit `c_0 = a`, `c_n = sin(pi n a) / (pi n)`; Phase step
   `c_0 = 1 - 2a`, `c_n = -2 sin(pi n a) / (pi n)`; Cosine `c_0 = 1/2`, `c_(+-1) = 1/4`, others 0.
@@ -116,15 +116,20 @@ Library convention for a generator: outlet 0 black, outlet 1 neutral vecfield, o
   along the grating's normal.
 - **FR-007** Automatic Orders cap: `N = floor(min(Orders, d_px / 2, sqrt(H / (2 Span))))` in Carpet view,
   `min(Orders, d_px / 2)` in Image view, where `d_px` is one period in pixels and `H` the render height.
-  Never below 1. The cap is reported on the panel (a number box that shows it).
+  Never below 1. No panel readout (dropped by Matt 2026-12-20; the Orders hint says the module may use fewer).
 - **FR-008** Flow (outlet 1), using `j = (1/pi) Im(conj(u) du/dx)` with `du/dx` the same sum with each
   term times `2 pi i n`. Carpet: the ray direction `(j, |u|²) / (|u|² + |j| + e)` in (x, z), turned into
   screen directions by the frame's axes. Image: `j` along the grating's normal through `tanh`. Finite
   everywhere, no NaN where brightness is near zero (Q2 for the exact form).
 - **FR-009** Dials and boxes (menus, then dials, then number boxes, per the panel rules): menus Grating,
-  View, Look; dials Duty, Soften, Center, Span (Carpet only), Angle (Image only), Gain; number boxes
+  View, Look; dials Duty, Soften, Center, Span (Carpet only), Angle (Image only); number boxes Gain,
   Cycles, Orders. Ranges are proposals (Q5). Controls that do nothing in the current mode say so on the
   panel rather than vanish.
+- **FR-013** Depth and Tilt (added 2026-12-20, Matt: "ability to animate a parallax effect or somilar", preview
+  accepted; tasks T017a to T017c). With a texture on inlet 0, `d` = its luminance, 0 to 1, sampled at the pixel:
+  `z` becomes `z + Depth d` and `x` becomes `x + Tilt d` (Depth 0 to 1 Talbot lengths, default 0.25; Tilt -2 to 2
+  periods, default 0). Both views. With nothing connected `d` is 0 and the picture is as before. This replaces
+  "inlet 0: control messages and the draw bang only" in FR-001.
 - **FR-010** Cycles whole numbers by default (a seam appears otherwise; allowed, see Edge cases).
 - **FR-011** `bypass` and library plumbing as in `f_quasi`; a generator has no passthrough.
 - **FR-012** Deliverables when built: panel, menu entry under Patterns, launcher row, helpfile,
@@ -158,12 +163,12 @@ Library convention for a generator: outlet 0 black, outlet 1 neutral vecfield, o
   carpet is still structured elsewhere. Not a bug: a note on the panel or helpfile.
 - **Non-integer Cycles** leaves a seam at the frame edge; allowed.
 - **Cycles so high that a period is under 4 pixels** leaves one order; the output is a plain cosine and the
-  cap number box says 1.
+  cap is 1.
 - **Span near 0** is a single distance repeated down; the cap rule reaches its Orders ceiling.
 - **Span above 1** shows the carpet repeating vertically (the field has period 1 in `z`).
 - **Negative Center** is allowed and wraps (same field).
 - **Duty at the ends** (0 or 1) gives an empty or fully open grating: clamp to 0.05 to 0.95.
-- **Soften above Orders** has no further effect; Soften below 1 leaves only the zero order.
+- **Small Soften** (under about 2 / Orders) barely tapers: the Orders cap does the cutting and the edges ring. At 1 the grating is very soft but still has its bars.
 - **Render aspect ratio** changes `d_px` and `H` and so the cap; nothing else.
 - **Square or hexagonal lattices** and **non-paraxial propagation** are out (see Out of scope).
 
@@ -181,9 +186,9 @@ round holes, arbitrary pictures (`ideas/propagate.md`), and a rotated Carpet (ro
   the offline check). Recommendation: the bounded form.
 - **Q3 Outlet 2.** Intensity, whatever the Look. Alternative: the phase as a scalar, which `f_cgl`'s Phase
   look already offers as a picture. Recommendation: intensity.
-- **Q4 Defaults.** Slit, Duty 0.5, Soften about 20 orders, Orders 64 before the cap, Cycles 8, View Carpet,
+- **Q4 Defaults.** Slit, Duty 0.5, Soften 0.1, Orders 64 before the cap, Cycles 8, View Carpet,
   Center 0.5, Span 1, Gain 1, Look Intensity.
-- **Q5 Ranges.** (Orders default 64 kept, Matt 2026-12-20, pending the Image-view cost in `tasks.md` T014.) Duty 0.05 to 0.95, Soften 0 to 64, Center 0 to 1 (wraps), Span 0.01 to 2, Angle 0 to 360,
+- **Q5 Ranges.** (Orders default 64 kept, Matt 2026-12-20, pending the Image-view cost in `tasks.md` T014.) Duty 0.05 to 0.95, Soften 0 to 1, Center 0 to 1 (wraps), Span 0.01 to 2, Angle 0 to 360,
   Gain 0.1 to 4, Cycles 1 to 64, Orders 1 to 128.
 - **Q6 Clock.** One patcher-side rate dial advancing Center, as `f_quasi`'s Z.rate does; no second clock
   (Angle drift is not needed).
@@ -194,6 +199,7 @@ round holes, arbitrary pictures (`ideas/propagate.md`), and a rotated Carpet (ro
 
 ## Sources
 
+- Model memory, not checked, 2026-12-20: light arriving at an angle shifts the propagated field sideways in proportion to distance. FR-013 applies the shift per depth-map value instead (an effect, not the physics).
 - Idea note: `ideas/moire_gratings.md` (thread 2), whose `Sources` list carries over: model memory, not
   checked, for the Talbot effect, the `n²` phase, slit and phase-grating Fourier coefficients and the
   link to free Schrödinger propagation; the Gaussian-taper idea is Claude's own.

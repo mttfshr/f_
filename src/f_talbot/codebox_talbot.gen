@@ -11,13 +11,14 @@
 // Conventions (settled in the mirror, tasks.md T002): a slit is centered on the frame's middle column; Carpet x = cycles *
 // (nx - 0.5), z = fract(center + clock + (ny - 0.5) * span), rows run down; Image x = cycles * ((nx - 0.5) W cos a +
 // (ny - 0.5) H sin a) / W, z = fract(center + clock). Duty is clamped to 0.05 .. 0.95. Soften tapers the orders by
-// exp(-(n / soften)^2) (Slit and Phase step only; Cosine ignores Duty and Soften and uses the one order it has).
+// exp(-(n soften / 2)^2), 0 is hard edges, higher is softer (Slit and Phase step only; Cosine ignores Duty and Soften and uses the one order it has).
 // Orders cap (spec FR-007): floor(min(orders, W / cycles / 2, sqrt(H / (2 span)) [Carpet only])), never below 1. The loop
 // bound is a computed variable (plan D-1; tasks T008 tests that it compiles, the fallback is a Param).
 // z and x are reduced by fract and each term's phase (n x, n^2 z) by fract before the 2 pi multiply (plan D-3): near-neutral
 // in range, kept for the float32 stress cases. center_clk is the patcher clock's wrapped phase (adds to the center dial).
-// src_mode is the dual-archetype flag from vs_inState; this module does not read it. width and height are the render size,
-// driven by the builder's render_dim.
+// The first input is an optional depth map (spec FR-013): its luminance d adds depth_amt d to z and tilt d periods to x.
+// src_mode is the dual-archetype flag from vs_inState, 1 while a texture is connected; 0 makes d zero. width and height are
+// the render size, driven by the builder's render_dim.
 // bypass_gate = 1 (module bypass, never the native @bypass): first and third outlets black with alpha 1, second neutral.
 // Compile hazards avoided (skills/jit-gen-codebox): no unary minus before a product or parenthesis, no variables named e,
 // phi, pi, cell or active, accumulators declared before the loop, components read inline on norm, no outlet or inlet
@@ -33,10 +34,12 @@ Param grating(0);       // 0 slit, 1 phase step, 2 cosine
 Param view_mode(0);     // 0 carpet, 1 image
 Param look_mode(0);     // 0 intensity, 1 phase hue, 2 amplitude
 Param duty(0.5);
-Param soften(20);
+Param soften(0.1);
 Param center_z(0.5);
 Param z_span(1);
 Param angle(0);
+Param depth_amt(0.25);
+Param tilt(0);
 Param gain(1);
 Param cycles(8);
 Param orders(64);
@@ -68,6 +71,12 @@ z_car = zc + (norm.y - 0.5) * span_c;
 x_img = cyc * ((norm.x - 0.5) * width * ca + (norm.y - 0.5) * height * sa) / width;
 xx = mix(x_img, x_car, is_car);
 zz = mix(zc, z_car, is_car);
+// the depth map: luminance of the first input, only while a texture is connected; it moves this texel farther and sideways
+lum = 0.299 * sample(in1, norm).x + 0.587 * sample(in1, norm).y + 0.114 * sample(in1, norm).z;
+dd = clamp(lum, 0, 1) * (src_mode >= 0.5);
+xx = xx + tilt * dd;
+zz = zz + depth_amt * dd;
+
 xw = xx - floor(xx);
 zw = zz - floor(zz);
 
@@ -78,8 +87,7 @@ cap_f = mix(cap_a, min(cap_a, cap_v), is_car);
 ncap = max(1, floor(cap_f));
 nuse = mix(ncap, 1, is_cos);
 
-use_taper = (soften > 0) * (1 - is_cos);
-sf = max(soften, 0.001);
+ks = max(soften, 0) * 0.5 * (1 - is_cos);     // taper rate: 0 leaves every order whole
 c_zero = is_slit * aa0 + is_phase * (1 - 2 * aa0) + is_cos * 0.5;
 sgn = is_slit - 2 * is_phase;
 
@@ -96,7 +104,7 @@ for (i = 1; i <= nuse; i += 1) {
     sz = sin(twopi * tz);
     sinq = sin(pi * i * aa0) / (pi * i);
     cn = sgn * sinq + is_cos * 0.25;
-    tp = mix(1, exp(0 - (i / sf) * (i / sf)), use_taper);
+    tp = exp(0 - (i * ks) * (i * ks));
     ca2 = 2 * cn * tp;
     ur += ca2 * cx * cz;
     ui = ui - ca2 * cx * sz;

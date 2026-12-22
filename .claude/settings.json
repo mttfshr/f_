@@ -14,10 +14,10 @@
       "Bash(tests/bg.sh list)",
       "Bash(build/py.sh build/generate_menu.py --check)",
       "Bash(build/py.sh build/generate_launch.py --check)",
-      "Bash(build/py.sh build/generate_bluenoise.py --check)"
+      "Bash(build/py.sh build/generate_bluenoise.py --check)",
+      "Bash(tests/bench.sh:*)"
     ],
     "ask": [
-      "Bash(tests/bench.sh:*)",
       "Bash(tests/check.sh full:*)",
       "Bash(tests/bg.sh start bench:*)",
       "Bash(tests/bg.sh start all:*)",

@@ -70,7 +70,7 @@ def test_self_image_and_half_length_shift():
 
 
 def test_image_sweep_loops_and_half_shift():
-    kw = dict(view="image", cycles=8, orders=64, soften=20.0)
+    kw = dict(view="image", cycles=8, orders=64, soften=0.1)
     a0 = render(256, 64, center=0.0, **kw)["look"]
     a1 = render(256, 64, center=1.0, **kw)["look"]
     check("Image: Center 1 gives the frame of Center 0", float(np.abs(a1 - a0).max()), 1e-6)
@@ -83,13 +83,13 @@ def test_image_sweep_loops_and_half_shift():
 
 
 def test_carpet_rows_and_tiling():
-    r = render(256, 256, view="carpet", cycles=8, span=1.0, center=0.5, soften=20.0, orders=64)
+    r = render(256, 256, view="carpet", cycles=8, span=1.0, center=0.5, soften=0.1, orders=64)
     I = r["I"]
     top, mid, bot = I[0], I[127], I[255]
-    z0 = core_f32(coords(256, 256, dict(m.DEFAULTS))[0][0], np.zeros(256, F32), "slit", 0.5, 20.0, r["cap"])
+    z0 = core_f32(coords(256, 256, dict(m.DEFAULTS))[0][0], np.zeros(256, F32), "slit", 0.5, 0.1, r["cap"])
     g0 = z0[0] ** 2 + z0[1] ** 2
     note("cap at 256 rows, Span 1", r["cap"])
-    check("Carpet: top row is the grating (mean abs difference, Soften 20)", float(np.abs(top - g0).mean()), 0.06)
+    check("Carpet: top row is the grating (mean abs difference, Soften 0.1)", float(np.abs(top - g0).mean()), 0.06)
     check("Carpet: middle row is the grating shifted half a period", float(np.abs(mid - np.roll(g0, 16)).mean()), 0.06)
     check("Carpet: bottom row is the grating again", float(np.abs(bot - g0).mean()), 0.06)
     check("Carpet: the whole picture repeats every W / Cycles = 32 px across", float(np.abs(I - np.roll(I, 32, axis=1)).max()), 1e-4)
@@ -111,7 +111,7 @@ def test_mean_brightness_is_the_open_fraction():
     for n_ord in (8, 16, 32, 64, 128):
         pk = float((np.abs(field_ref(x, np.zeros(M), "slit", 0.5, 0.0, n_ord)[0]) ** 2).max())
         check(f"hard Slit, {n_ord} orders: peak at z = 0 is 1.187 +/- 0.01 (Gibbs; more orders do not lower it)", abs(pk - 1.187), 0.01)
-    for sg in (10.0, 20.0, 40.0):
+    for sg in (0.2, 0.1, 0.05):
         pk = float((np.abs(field_ref(x, np.zeros(M), "slit", 0.5, sg, 128)[0]) ** 2).max())
         check(f"Soften {sg:g}, 128 orders: peak at z = 0 at most 1.001 (no overshoot)", max(0.0, pk - 1.001), 0.0)
 
@@ -119,18 +119,18 @@ def test_mean_brightness_is_the_open_fraction():
 def test_phase_step_is_uniform_then_structured():
     M = 4096
     x = np.arange(M) / M - 0.5
-    u0 = field_ref(x, np.zeros(M), "phase", 0.5, 10.0, 128)[0]
+    u0 = field_ref(x, np.zeros(M), "phase", 0.5, 0.2, 128)[0]
     I0 = np.abs(u0) ** 2
     mask = (np.abs(x) < 0.15) | ((np.abs(x) > 0.35) & (np.abs(x) < 0.5))
     check("Phase step: brightness uniform at z = 0 away from the edges (|I - 1|)", float(np.abs(I0[mask] - 1).max()), 5e-3)
     zs = np.linspace(0.1, 0.9, 200)
-    sd = float(np.std([np.abs(field_ref(x[::16], np.full(M // 16, z), "phase", 0.5, 10.0, 128)[0]) ** 2 for z in zs]))
+    sd = float(np.std([np.abs(field_ref(x[::16], np.full(M // 16, z), "phase", 0.5, 0.2, 128)[0]) ** 2 for z in zs]))
     check("Phase step: structure appears with distance (standard deviation of I over z in 0.1..0.9 above 0.5)", max(0.0, 0.5 - sd), 0.0)
 
 
 def test_cosine_ignores_duty_and_soften_and_duty_is_clamped():
     a = render(64, 32, grating="cosine", duty=0.2, soften=0.0)["look"]
-    b = render(64, 32, grating="cosine", duty=0.8, soften=30.0)["look"]
+    b = render(64, 32, grating="cosine", duty=0.8, soften=0.07)["look"]
     check("Cosine: Duty and Soften change nothing", float(np.abs(a - b).max()), 0.0)
     c, _ = m.coeffs("slit", 0.0, 4, np.float64)
     d, _ = m.coeffs("slit", 0.05, 4, np.float64)
@@ -153,11 +153,11 @@ def test_orders_cap():
 
 def test_capped_sum_matches_a_high_order_sum_after_area_filtering():
     W, H, S = 192, 108, 4
-    p = dict(m.DEFAULTS, view="carpet", cycles=4.0, span=0.05, center=0.5, soften=20.0, orders=64)
+    p = dict(m.DEFAULTS, view="carpet", cycles=4.0, span=0.05, center=0.5, soften=0.1, orders=64)
     r = render(W, H, **p)
     # the same picture at 4x the resolution with 128 orders, then a 4 x 4 box average (what a pixel would see)
     x, z, _, _, _ = coords(W * S, H * S, p)
-    ur, ui, _, _ = core_f32(x, z, "slit", 0.5, 20.0, 128)
+    ur, ui, _, _ = core_f32(x, z, "slit", 0.5, 0.1, 128)
     ref = (ur * ur + ui * ui).reshape(H, S, W, S).mean(axis=(1, 3))
     d = np.abs(r["I"] - ref)
     note("cap at 192 x 108, 4 cycles, Span 0.05", r["cap"])
@@ -225,7 +225,7 @@ def test_flow_is_bounded_finite_and_neutral_where_dark():
     check("flow: |v| at most 1 before Gain (5 settings; observed maximum is the number)", max(0.0, worst_len - 1.0), 0.0)
     note("flow: largest |v| seen", round(worst_len, 4))
     # a dark sample: a slit's closed region at z = 0 (brightness about 0, flux about 0) gives the neutral vector
-    r = render(256, 8, view="image", center=0.0, soften=20.0, cycles=8.0, orders=64)
+    r = render(256, 8, view="image", center=0.0, soften=0.1, cycles=8.0, orders=64)
     dark = r["I"] < 1e-4
     vv = np.hypot((r["flow"][..., 0] - 0.5) * 2, (r["flow"][..., 1] - 0.5) * 2)
     check("flow: neutral (|v| < 1e-2) in the dark region at z = 0", bad(dark.any() and vv[dark].max() < 1e-2), 0)
@@ -237,10 +237,10 @@ def test_float32_accuracy_rule():
     worst = 0.0
     for n_ord in (16, 64, 128):
         for z in (0.3, 1.3, 2.9):
-            u, _ = field_ref(x, np.full_like(x, z), "slit", 0.5, 20.0, n_ord)
-            ur, ui, _, _ = core_f32(x, np.full_like(x, z), "slit", 0.5, 20.0, n_ord)
+            u, _ = field_ref(x, np.full_like(x, z), "slit", 0.5, 0.1, n_ord)
+            ur, ui, _, _ = core_f32(x, np.full_like(x, z), "slit", 0.5, 0.1, n_ord)
             worst = max(worst, float(np.abs((ur.astype(np.float64) ** 2 + ui.astype(np.float64) ** 2) - np.abs(u) ** 2).max()))
-    check("float32 brightness error vs float64, Orders 16, 64, 128, z up to 2.9, Soften 20", worst, 5e-5)
+    check("float32 brightness error vs float64, Orders 16, 64, 128, z up to 2.9, Soften 0.1", worst, 5e-5)
     hard = 0.0
     for z in (0.3, 2.9):
         u, _ = field_ref(x, np.full_like(x, z), "slit", 0.5, 0.0, 128)
@@ -250,8 +250,8 @@ def test_float32_accuracy_rule():
     # The two reductions (z and x by fract, plan D-3) are near-neutral: the per-term fract(n^2 z) and fract(n x) already
     # carry the accuracy, and the rest is the float32 rounding of the coordinate itself. Observed, not assumed:
     def stress(xs, z, **bug):
-        u, _ = field_ref(xs, z, "slit", 0.5, 20.0, 64)
-        c = core_f32(xs, z, "slit", 0.5, 20.0, 64, **bug)
+        u, _ = field_ref(xs, z, "slit", 0.5, 0.1, 64)
+        c = core_f32(xs, z, "slit", 0.5, 0.1, 64, **bug)
         return float(np.abs((c[0].astype(np.float64) ** 2 + c[1].astype(np.float64) ** 2) - np.abs(u) ** 2).max())
     xs = np.linspace(-16, 16, 512)
     z = np.full_like(xs, 200.3)
@@ -272,7 +272,7 @@ def test_mutations_are_caught():
     mean_bad = abs(float((ur.astype(np.float64) ** 2 + ui.astype(np.float64) ** 2).mean()) - 0.5)
     check("mutation no_double is caught (mean brightness off by more than 0.05)", bad(mean_bad > 0.05), 0)
     a = render(64, 32, grating="cosine", soften=0.0)["look"]
-    b = render(64, 32, grating="cosine", soften=3.0, bug="no_taper_cosine")["look"]
+    b = render(64, 32, grating="cosine", soften=0.7, bug="no_taper_cosine")["look"]
     check("mutation no_taper_cosine is caught (Soften then changes Cosine)", bad(np.abs(a - b).max() > 1e-3), 0)
 
 
@@ -281,6 +281,19 @@ def test_bypass_outputs():
     check("bypass: look black A = 1, flow neutral (0.5, 0.5, 0.5, 1), intensity black A = 1",
           float(max(np.abs(b["look"][..., :3]).max(), np.abs(b["inten"][..., :3]).max(), np.abs(b["flow"][..., :3] - 0.5).max(),
                     np.abs(b["look"][..., 3] - 1).max(), np.abs(b["flow"][..., 3] - 1).max(), np.abs(b["inten"][..., 3] - 1).max())), 0.0)
+
+
+def test_depth_map_sets_distance_and_tilt_shift():
+    """FR-013: a flat depth d is the same picture as Center + Depth d, shifted by Tilt d periods; no map or d = 0 changes nothing."""
+    base = render(256, 16, view="image", center=0.125, cycles=8.0)["look"]
+    zero = render(256, 16, view="image", center=0.125, cycles=8.0, depth=np.zeros((16, 256), F32), tilt=1.5)["look"]
+    check("depth: an all-black map changes nothing, whatever Tilt", float(np.abs(base - zero).max()), 0.0)
+    flat = np.full((16, 256), 0.5, F32)
+    a = render(256, 16, view="image", center=0.125, cycles=8.0, depth=flat, depth_amt=0.25)["look"]
+    b = render(256, 16, view="image", center=0.25, cycles=8.0)["look"]
+    check("depth: flat 0.5 with Depth 0.25 equals Center + 0.125", float(np.abs(a - b).max()), 1e-6)
+    t = render(256, 16, view="image", center=0.125, cycles=8.0, depth=flat, depth_amt=0.0, tilt=1.0)["look"]
+    check("depth: Tilt 1 at d = 0.5 shifts half a period (16 px)", float(np.abs(t[:, :-16] - base[:, 16:]).max()), 1e-5)
 
 
 if __name__ == "__main__":

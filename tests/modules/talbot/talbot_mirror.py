@@ -15,7 +15,7 @@ Model (spec FR-003, FR-004). x in periods, z the distance in Talbot lengths:
     Slit(a):        c_0 = a,      c_n = sin(pi n a) / (pi n)
     Phase step(a):  c_0 = 1 - 2a, c_n = -2 sin(pi n a) / (pi n)
     Cosine:         c_0 = 1/2,    c_1 = 1/4, all others 0      (Duty and Soften are ignored)
-    T_n = exp(-(n / soften)^2), 1 when soften is 0 (Slit and Phase step only)
+    T_n = exp(-(n soften / 2)^2), soften 0 .. 1: 0 is hard edges (Slit and Phase step only)
 
 Conventions fixed here (open in the spec and plan, decided at T002; the numbers are in tasks.md):
   - Duty is clamped to [0.05, 0.95]. The aperture is centered at x = 0.
@@ -54,7 +54,7 @@ J0 = 2.0               # the Image flow's tanh scale, fixed at T002 from the dis
 DUTY_MIN, DUTY_MAX = 0.05, 0.95
 BUGS = ("no_taper_cosine", "no_zwrap", "no_xwrap", "cap_no_span", "no_double")
 
-DEFAULTS = dict(grating="slit", view="carpet", look="intensity", duty=0.5, soften=20.0, center=0.5, span=1.0,
+DEFAULTS = dict(grating="slit", view="carpet", look="intensity", duty=0.5, soften=0.1, depth_amt=0.25, tilt=0.0, center=0.5, span=1.0,
                 angle=0.0, gain=1.0, cycles=8.0, orders=64, center_clk=0.0)
 
 
@@ -80,7 +80,7 @@ def coeffs(grating, duty, n_max, dtype=np.float64, soften=0.0, bug=None):
     else:
         raise ValueError(grating)
     if soften > 0 and (grating != "cosine" or bug == "no_taper_cosine"):
-        t = np.exp(-((n / d(soften)) ** 2))
+        t = np.exp(-((n * (d(soften) * d(0.5))) ** 2))
     else:
         t = np.ones(n_max + 1, dtype=d)
     return c, t
@@ -176,11 +176,15 @@ def coords(w, h, p):
     return x, z, F32(1), ca, sa
 
 
-def render(w, h, bug=None, **params):
+def render(w, h, bug=None, depth=None, **params):
     """Float32 render at w x h: dict with look, flow, inten (each h x w x 4), cap, I (brightness), ur, ui, j."""
     p = dict(DEFAULTS)
     p.update(params)
     x, z, aspect_a, nxd, nyd = coords(w, h, p)
+    if depth is not None:                       # FR-013: a connected texture's luminance, h x w in [0, 1]
+        d = np.clip(np.asarray(depth, F32), 0, 1)
+        x = x + F32(p["tilt"]) * d
+        z = z + F32(p["depth_amt"]) * d
     cap = orders_cap(p["orders"], p["cycles"], p["span"], w, h, p["view"], bug)
     ur, ui, uxr, uxi = core_f32(x, z, p["grating"], p["duty"], p["soften"], cap, bug)
     inten = ur * ur + ui * ui

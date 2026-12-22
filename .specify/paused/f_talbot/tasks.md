@@ -62,10 +62,26 @@ docs/f-reference/f_talbot.md   (+ rows in docs/f-reference/module-inventory.md)
 
 **Verify**: manual: Matt looks per story below
 
-- [ ] T015 [US1] [US2] [US3] [US5] Load it bare (carpet shows, not black); Image view and the Center sweep loops; the three gratings; the three looks; the Soften default reads clean.
-- [ ] T016 [US4] [US6] Zoom on 1/4 and 1/6 with a small Span without aliasing (the cap holds); the flow outlet patched into `f_caustic` or `f_vf_warp`; the panel's cap display agrees with the picture (**the cap display is not built yet**: add it here as a control-rate `expr` copy of the codebox's cap, or drop it with a note if Matt does not want it).
-- [ ] T017 Any change Matt asks for after the looks goes in as numbered sub-tasks here (T015a, T016a), as `f_fn`'s did, each with the date and his words.
-**Checkpoint**: looks recorded.
+- [x] T015 [US1] [US2] [US3] [US5] Load it bare (carpet shows, not black); Image view and the Center sweep loops; the three gratings; the three looks; the Soften default reads clean.
+      _Live, Matt, 2026-12-20: (1) loads bare, the carpet shows (`scratch/talbot_looks.maxpat`, nothing on the inlet); (2) Image view, the Center sweep loops cleanly; (3) the three gratings all good; (4) the three looks look good._
+- [x] T015a Soften runs backward and jumps at the bottom. Matt, live, 2026-12-20: "hmm soften works sweeping down until 1.0 then under that it seems to flip. .5 is a solid coloe". Cause (Claude, inferred from the codebox, not run): the taper is `exp(-(n / Soften)^2)`, so a larger Soften is **sharper**; below 1 only the zero order is left (a solid field, as spec "edge cases" says), and exactly 0 switches the taper off (hard edges). Matt 2026-12-20: "Reverse it".
+      _Claude, offline, 2026-12-20: Soften is now 0 to 1, default 0.1, taper `exp(-(n Soften / 2)^2)` (0.1 equals the old 20), in the codebox, mirror, tests, bench file, definition and spec; module rebuilt, drift 1 of 1, `test_talbot.py` 16/16 (`tests/logs/20261220-165448-offline.log`). **The codebox and contract benches (T011, T014) are stale for this codebox: rerun with Matt's go.** Matt, live, 2026-12-20: "Soften is good" (also closes T015's Soften check)._
+- [x] T015b Panel layout (builder's default grid, T012 deviation 2): Matt judges it; rect changes are written back with `build/capture.py` into the definition's `overrides`.
+      _Claude, offline, 2026-12-20, on Matt's "Re-lay it": menus 70 px wide on the first row, dials Duty, Soften, Center, Span, Angle on the second, number boxes Gain, Cycles, Orders, Rate on the third; panel 227 x 170; `overrides` block written by hand in the definition (not captured); rebuilt, drift 1 of 1._
+      _Live, Matt, 2026-12-20: "Panel is good"._
+- [x] T016 [US4] [US6] Zoom on 1/4 and 1/6 with a small Span without aliasing (the cap holds); the flow outlet patched into `f_caustic` or `f_vf_warp`; the panel's cap display agrees with the picture (**the cap display is not built yet**: add it here as a control-rate `expr` copy of the codebox's cap, or drop it with a note if Matt does not want it).
+      _T016 so far, live, Matt, 2026-12-20: (1) zoom on 1/4 and 1/6 with Span 0.05, Cycles 4, Soften 0: "Zoom is clean"; later, with a screenshot at Span 0.5, Soften 0, Cycles 4: "this appears soft or blurry to me but not aliased"._
+      _(2) Flux outlet into `f_caustic` and `f_vf_warp` (scratch patch): both react (live, Matt, 2026-12-20)._
+      _(3) Cap display: Matt, 2026-12-20: "Drop it". Not built; the Orders hint, spec and plan say the module may use fewer orders than asked. Claude, offline: rebuilt after the hint change, drift checked._
+- [x] T017 Any change Matt asks for after the looks goes in as numbered sub-tasks here (T015a, T016a), as `f_fn`'s did, each with the date and his words.
+      _2026-12-20: the changes from the looks are T015a (Soften reversed) and T015b (panel re-laid), both looked at by Matt, and the cap display dropped (T016). Noticed, not requested: after the clock has run, Rate 0 keeps its phase, so the Center dial is not the absolute distance._
+- [x] T017a Direction. Matt, 2026-12-20, on when he would use the module: "What you sort of want is ability to animate a parallax effect or somilar". Claude's proposal (not built, not tried): a depth texture inlet that sets the distance per pixel, plus a Tilt dial that shifts the pattern in proportion to distance (`x + tilt z`). Preview offline before any build.
+      _Claude, offline, 2026-12-20: preview rendered from the mirror (`scratch/talbot_parallax/`, gitignored); Matt: "Yes, build it"._
+- [x] T017b Depth map on inlet 0 (spec FR-013): Depth (0 to 1, default 0.25) and Tilt (-2 to 2 periods, default 0) dials on a second dial row; panel 227 x 236. Mirror, test, codebox, definition, bench file.
+      _Claude, offline, 2026-12-20: built; `test_talbot.py` 17/17 (`tests/logs/20261220-171325-offline.log`), contract test 9/9 with the `src_mode` KNOWN_ISSUES entry removed (`20261220-171337-offline.log`), drift 1 of 1. **Codebox not compiled in Max; both benches owed, Matt's go.**_
+- [ ] T017c Matt's live look at the depth input and Tilt (picture or video into the inlet).
+      _Live, Matt, 2026-12-20: "hmm no, not really. let's pause here while I think about and do some research." Paused. Open: what parallax should mean here, and whether Depth and Tilt stay or come out. Benches, commit and close-out (T018 to T023) wait on that._
+**Checkpoint**: looks recorded. Owed before close-out: codebox and contract benches rerun (stale since T015a), Matt's go.
 
 ## Phase 4: close-out
 
