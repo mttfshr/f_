@@ -1,0 +1,20 @@
+// codebox_dens.gen -- f_jam density 4 of 4: the blurred 128 x 128 share brought up to the render size, blended by hand from
+// four texels, and the bypass gate. Mirror: tests/modules/jam/jam_mirror.density().
+Param bypass_gate(0);
+Param dens_n(128);
+
+fx = clamp(norm.x * dens_n - 0.5, 0, dens_n - 1);
+fy = clamp(norm.y * dens_n - 0.5, 0, dens_n - 1);
+ix = floor(fx);
+iy = floor(fy);
+tx = fx - ix;
+ty = fy - iy;
+ua = (ix + 0.5) / dens_n;
+ub = (min(ix + 1, dens_n - 1) + 0.5) / dens_n;
+va = (iy + 0.5) / dens_n;
+vb = (min(iy + 1, dens_n - 1) + 0.5) / dens_n;
+top = mix(nearest(in1, vec(ua, va)).x, nearest(in1, vec(ub, va)).x, tx);
+bot = mix(nearest(in1, vec(ua, vb)).x, nearest(in1, vec(ub, vb)).x, tx);
+v = mix(top, bot, ty) * switch(bypass_gate >= 0.5, 0, 1);
+
+out1 = vec(v, v, v, 1);

@@ -1,0 +1,29 @@
+// codebox_blur.gen -- f_jam density 2 and 3 of 4: a Gaussian along x (vertical 0) or y (vertical 1), at 128 x 128.
+// Mirror: tests/modules/jam/jam_mirror.blur().
+//
+// spread is the Gaussian's sigma as a share of the frame's shorter side; 48 texels each way hold three sigma at its top,
+// 0.12. Reads past the frame reflect (by hand: the native mirror wraps on y), so a wall does not darken what leans on
+// it and the average is kept.
+Param spread(0.05);
+Param vertical(0);
+Param frame_aspect(1);
+Param dens_n(128);
+
+sig = spread * min(frame_aspect, 1) * dens_n / switch(vertical >= 0.5, 1, frame_aspect);
+here = floor(switch(vertical >= 0.5, norm.y, norm.x) * dens_n);
+acc = 0;
+wsum = 0;
+for (k = 0; k < 97; k += 1) {
+	off = k - 48;
+	z = off / sig;
+	w = exp(0 - 0.5 * z * z);
+	q = here + off;
+	q = switch(q < 0, 0 - 1 - q, q);
+	q = switch(q >= dens_n, 2 * dens_n - 1 - q, q);
+	q = (q + 0.5) / dens_n;
+	acc += w * nearest(in1, vec(switch(vertical >= 0.5, norm.x, q), switch(vertical >= 0.5, q, norm.y))).x;
+	wsum += w;
+}
+acc = acc / wsum;
+
+out1 = vec(acc, acc, acc, 1);

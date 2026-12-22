@@ -5,6 +5,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 ## Phase 0: spike answers still owed (Matt, live)
 
 - [ ] T001 [US1] In `scratch/jammed/jammed_grains_field.maxpat`: frame rate at 1,500 and 3,000 discs with Push 30, and whether the discs gather at the vortex center, also when it is moved up (Flip Y). Reopen it first: its push was wrong until 2026-12-21, see T010. If the rate is well below the gravity patch, revisit the default Count.
+  - 2026-12-21, live by Matt, in the fixed patch: "Yes, it steers well". Still open: the frame rates, and whether Flip Y was needed.
 
 ## Phase 1: offline core (Block 1)
 
@@ -23,9 +24,11 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 ## Phase 2: codeboxes (Block 2)
 
-- [ ] T007 [US4] `codebox_flood.gen` and `codebox_comp.gen`, from the mirror (`jit-gen-codebox` skill first).
-- [ ] T008 [US5] `codebox_cov.gen`, `codebox_blur.gen`, `codebox_dens.gen`, from the mirror: 128 x 128 for any frame shape, reflecting at the edges.
-- [ ] T009 `bench_jam.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size, and GPU cost at 1080p with the full pass count (`bench-test-authoring` skill first). Commit.
+- [x] T007 [US4] `codebox_flood.gen` and `codebox_comp.gen`, from the mirror (`jit-gen-codebox` skill first).
+  - 2026-12-21, by Claude (bench): matched the mirror at the render size, but the chain cost 6.4 ms at 1080p (`tests/logs/20261221-230526-bench.log`), over the target. So the flood runs at half size (plan D-2): `codebox_half.gen` added, and `comp` joins the capture with the flood. Mirror and tests changed the same way, 13/13 offline (`tests/logs/20261221-230625-offline.log`).
+- [x] T008 [US5] `codebox_cov.gen`, `codebox_blur.gen`, `codebox_dens.gen`, from the mirror: 128 x 128 for any frame shape, reflecting at the edges.
+- [x] T009 `bench_jam.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size, and GPU cost at 1080p with the full pass count (`bench-test-authoring` skill first). Commit.
+  - 2026-12-21, by Claude (bench): 7/7 at 320 x 180 and 180 x 320 (`tests/logs/20261221-230656-bench.log`). Center map exact inside discs, worst 0.12 pixel off elsewhere. Cost at 1080p at most 3.0 ms: 11 flood passes 0.7 ms (from the slope of repeated work), the other five stages upper bounds, 2.3 ms together. Not covered: the disc draw, the capture, the physics and the patcher.
 
 ## Phase 3: module (Block 3)
 

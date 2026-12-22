@@ -1,0 +1,20 @@
+// codebox_cov.gen -- f_jam density 1 of 4: the share of each texel covered by discs, from 4 x 4 point reads of the
+// flooded state. Runs at 128 x 128 for any frame shape. Mirror: tests/modules/jam/jam_mirror.cov().
+// `dim` reads the state's size here (the first input), which gives the frame's shape.
+Param dens_n(128);
+
+asp = dim.x / dim.y;
+acc = 0;
+for (j = 0; j < 4; j += 1) {
+	for (i = 0; i < 4; i += 1) {
+		tu = norm.x + ((i + 0.5) / 4 - 0.5) / dens_n;
+		tv = norm.y + ((j + 0.5) / 4 - 0.5) / dens_n;
+		r = nearest(in1, vec(tu, tv)).z;
+		dx = (tu - nearest(in1, vec(tu, tv)).x) * asp;
+		dy = tv - nearest(in1, vec(tu, tv)).y;
+		acc += switch(r > 0 && dx * dx + dy * dy < r * r, 1, 0);
+	}
+}
+acc = acc / 16;
+
+out1 = vec(acc, acc, acc, 1);

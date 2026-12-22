@@ -1,0 +1,54 @@
+// codebox_comp.gen -- f_jam: joins the capture and the half-size flood, then makes the disc picture and the center map.
+// Mirror: tests/modules/jam/jam_mirror.join() and comp().
+//
+// First input: the capture, at the render size. Second: the flooded state, at half of it. Inside a disc the capture is exact.
+// Elsewhere, of the four nearest flood texels, the disc whose edge is nearest to this pixel wins.
+// First outlet: discs over black, gray by each disc's shade, with a one-pixel soft edge. Second outlet: the center map,
+// R, G = the center of the pixel's disc (0..1, y down), B = its radius in frame heights, A = 1.
+edge_dist(cx, cy, r, px, py, asp) {
+	dx = (px - cx) * asp;
+	dy = py - cy;
+	return switch(r > 0, sqrt(dx * dx + dy * dy) - r, 1000000);
+}
+
+Param shade_amt(1);
+Param bypass_gate(0);
+
+on = switch(bypass_gate >= 0.5, 0, 1);
+asp = dim.x / dim.y;
+lw = floor(dim.x * 0.5);
+lh = floor(dim.y * 0.5);
+ix = floor(norm.x * lw - 0.5);
+iy = floor(norm.y * lh - 0.5);
+bx = 0;
+by = 0;
+br = 0;
+bs = 0;
+bd = 2000000;
+for (j = 0; j < 2; j += 1) {
+	for (i = 0; i < 2; i += 1) {
+		tu = (clamp(ix + i, 0, lw - 1) + 0.5) / lw;
+		tv = (clamp(iy + j, 0, lh - 1) + 0.5) / lh;
+		qx = nearest(in2, vec(tu, tv)).x;
+		qy = nearest(in2, vec(tu, tv)).y;
+		qr = nearest(in2, vec(tu, tv)).z;
+		qs = nearest(in2, vec(tu, tv)).w;
+		qd = edge_dist(qx, qy, qr, norm.x, norm.y, asp);
+		take = switch(qd < bd, 1, 0);
+		bx = switch(take > 0.5, qx, bx);
+		by = switch(take > 0.5, qy, by);
+		br = switch(take > 0.5, qr, br);
+		bs = switch(take > 0.5, qs, bs);
+		bd = switch(take > 0.5, qd, bd);
+	}
+}
+drawn = switch(nearest(in1, norm).z > 0, 1, 0);
+cx = switch(drawn > 0.5, nearest(in1, norm).x, bx);
+cy = switch(drawn > 0.5, nearest(in1, norm).y, by);
+r = switch(drawn > 0.5, nearest(in1, norm).z, br);
+s = switch(drawn > 0.5, nearest(in1, norm).w, bs);
+d = edge_dist(cx, cy, r, norm.x, norm.y, asp);
+v = clamp(0.5 - d * dim.y, 0, 1) * (1 + shade_amt * (0.65 * s - 0.65)) * on;
+
+out1 = vec(v, v, v, 1);
+out2 = vec(cx * on, cy * on, r * on, 1);

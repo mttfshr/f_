@@ -72,8 +72,36 @@ def flood(state, steps=None):
     return state
 
 
+def half(state):
+    """The capture at half size: one of the four full-size texels under each half-size texel (read a quarter texel up and left of its center)."""
+    h, w = state.shape[0] // 2, state.shape[1] // 2
+    return state[np.ix_(((np.arange(h) + 0.25) / h * state.shape[0]).astype(int), ((np.arange(w) + 0.25) / w * state.shape[1]).astype(int))]
+
+
+def join(cap, low):
+    """Full-size state: the capture inside discs; elsewhere, of the four nearest texels of the half-size flood, the disc whose edge is
+    nearest to this pixel."""
+    h, w = cap.shape[:2]
+    lh, lw = low.shape[:2]
+    nx, ny, _, _ = grid(h, w)
+    x0, y0 = np.floor(nx * lw - 0.5).astype(int), np.floor(ny * lh - 0.5).astype(int)
+    best, bd = np.zeros_like(cap), np.full((h, w), 2e6)
+    for j in (0, 1):
+        for i in (0, 1):
+            c = low[np.clip(y0 + j, 0, lh - 1), np.clip(x0 + i, 0, lw - 1)]
+            d = edge_dist(c, nx, ny, w / h)
+            t = d < bd
+            best[t], bd = c[t], np.where(t, d, bd)
+    return np.where(cap[..., 2:3] > 0, cap, best)
+
+
+def solve(cap):
+    """The chain: half size, flood, join."""
+    return join(cap, flood(half(cap)))
+
+
 def comp(state, shade=1.0, bypass=0.0):
-    """Outlet 0: discs over black, one-pixel soft edge.  Outlet 1: the center map."""
+    """Outlet 0: discs over black, one-pixel soft edge.  Outlet 1: the center map.  `state` is join()'s (one codebox does both)."""
     h, w = state.shape[:2]
     nx, ny, _, _ = grid(h, w)
     cover = np.clip(0.5 - edge_dist(state, nx, ny, w / h) * h, 0, 1)

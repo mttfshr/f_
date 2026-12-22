@@ -23,7 +23,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 4. **Conceptual map:** an outline of axes and open questions from the existing idea notes, for Matt to answer; form (doc or conversation) not yet chosen.
 5. **Demo wiring cleanup** for demos in the showcase set (`packaging/T024`, the 2026-12-11 audit).
 6. **Preflight** (T033, T040, T041), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design skill from the confirmed rules.
-7. **Ideas beyond `jit.gl.pix`** (22 captured 2026-12-21, `ideas/beyond_pix.md`): the homeostat was tested offline and closed 2026-12-21, not built (`ideas/homeostat.md`). The flat 2D physics spike passed 2026-12-21 (Matt, live); its module, `f_jam`, has a settled spec, plan and tasks (`.specify/f_jam/`); Phase 1 (script and offline math) is done, the patcher is not built.
+7. **Ideas beyond `jit.gl.pix`** (22 captured 2026-12-21, `ideas/beyond_pix.md`): the homeostat was tested offline and closed 2026-12-21, not built (`ideas/homeostat.md`). The flat 2D physics spike passed 2026-12-21 (Matt, live); its module, `f_jam`, has a settled spec, plan and tasks (`.specify/f_jam/`); Phases 1 and 2 (script, offline math, benched codeboxes) are done, the patcher is not built.
 
 ## Owed to Matt
 

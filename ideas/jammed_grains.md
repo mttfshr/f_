@@ -60,7 +60,7 @@ not Max). The field is a force, not a target speed, so Drag sets how fast discs 
 **Verdict (Matt, 2026-12-21):** asked whether the clump jams and slips in a way he would use: "Yes, keep going". Frame
 rates with the field were not reported. Module spec, settled the same day, with plan and tasks: `.specify/f_jam/spec.md`.
 Correction, same day: that patch read the field planes in the wrong order (a Jitter matrix is A, R, G, B) and pushed
-every disc right. Fixed; a look at real field steering is owed (T001).
+every disc right. Fixed, and looked at again the same day: "Yes, it steers well" (Matt, live).
 
 A further use (inferred, Claude): packed discs are a moving, evenly spaced set of points, so a nearest-seed map
 drawn from them could place marks for modules like `f_vf_seeds`, which would need a new input. See

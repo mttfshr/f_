@@ -18,9 +18,9 @@ r draw -> f_jam.js (v8): turn gravity, force per disc from the last field readba
        -> jit.gl.multiple -> jit.gl.gridshape circle -> jit.gl.node (float32, render size, no blending)
 inlet 1 (field) -> vs_inState -> small (128 x 72, float32) -> jit.gl.asyncread -> f_jam.js
 
-capture -> flood (N jump-flood passes, float32)   fills the gaps between discs
-        -> comp    outlet 0 discs; outlet 1 center map; bypass
-flood -> cov (128 x 128) -> blur x -> blur y -> dens     outlet 2; bypass
+capture -> half -> flood (N jump-flood passes, half size, float32)   fills the gaps between discs
+capture + flood -> comp    outlet 0 discs; outlet 1 center map; bypass
+center map -> cov (128 x 128) -> blur x -> blur y -> dens     outlet 2; bypass
 ```
 
 ## Decisions
@@ -31,11 +31,13 @@ large cones with a depth test (about 1,000 near-full-frame draws in an open fram
 (1,000 reads per pixel); both rejected on cost, by reasoning. Confirmed live 2026-12-21 (T010): `color` through
 `jit.gl.multiple` reaches a float32 capture bit-exact.
 
-**D-2. Passes.** Jump flooding needs about log2 of the longest side: 11 at 1080p, for an empty region of any size. Measure
-it, and if it is over budget, flood at half size and take disc interiors from the full-size capture.
+**D-2. Passes.** Jump flooding needs about log2 of the longest side: 11 at 1080p, for an empty region of any size. Measured
+2026-12-21 (bench): at the render size the chain cost 6.4 ms at 1080p, over the target, so the flood runs at half size (11
+passes) and `comp` takes disc interiors from the full-size capture, and elsewhere the nearest disc among four flood texels.
+At most 3.0 ms.
 
 **D-2a. Density (settled while writing the mirror, 2026-12-21).** Covered share on 128 x 128 texels for any frame shape, from
-16 point reads each of the flooded map; a Gaussian whose width is Spread (0.03 to 0.12 of the shorter side), 97 reads per
+16 point reads each of the center map; a Gaussian whose width is Spread (0.03 to 0.12 of the shorter side), 97 reads per
 axis; reads past the frame reflect, so walls do not darken the pack and the average is kept.
 
 **D-3. One script.** `package/javascript/f_jam.js` merges the spike's two scripts (layout, gravity, force lookup) and adds
@@ -55,7 +57,7 @@ time the bench does not see, so it is judged by the frame rate Matt reads at the
 ## Files
 
 ```
-src/f_jam/definition.py, jam_scene.py (writes raw_ui.json, as f_particles does), codebox_{flood,comp,cov,blur,dens}.gen
+src/f_jam/definition.py, jam_scene.py (writes raw_ui.json, as f_particles does), codebox_{half,flood,comp,cov,blur,dens}.gen
 package/javascript/f_jam.js
 tests/modules/jam/jam_mirror.py, test_jam.py, bench_jam.py
 package/patchers/f_jam.maxpat (built)   package/help/f_jam.maxhelp   docs/f-reference/f_jam.md

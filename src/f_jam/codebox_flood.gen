@@ -1,0 +1,41 @@
+// codebox_flood.gen -- f_jam: one jump of the flood that fills the gaps between discs (plan D-1, D-2).
+// Mirror: tests/modules/jam/jam_mirror.flood_pass().
+//
+// State texture: R, G = the disc's center (0..1, y down), B = its radius in frame heights (0 = no disc yet), A = its shade.
+// Each pixel keeps the disc whose edge is nearest among itself and its eight neighbors `jump` pixels away. Neighbors
+// outside the frame are ignored. The chain runs this with jump halving down to 1, then once more at 1.
+edge_dist(cx, cy, r, px, py, asp) {
+	dx = (px - cx) * asp;
+	dy = py - cy;
+	return switch(r > 0, sqrt(dx * dx + dy * dy) - r, 1000000);
+}
+
+Param jump(1);
+
+asp = dim.x / dim.y;
+bx = nearest(in1, norm).x;
+by = nearest(in1, norm).y;
+br = nearest(in1, norm).z;
+bs = nearest(in1, norm).w;
+bd = edge_dist(bx, by, br, norm.x, norm.y, asp);
+
+for (j = 0; j < 3; j += 1) {
+	for (i = 0; i < 3; i += 1) {
+		tu = norm.x + (i - 1) * jump / dim.x;
+		tv = norm.y + (j - 1) * jump / dim.y;
+		ok = switch(tu > 0 && tu < 1 && tv > 0 && tv < 1, 1, 0);
+		qx = nearest(in1, vec(tu, tv)).x;
+		qy = nearest(in1, vec(tu, tv)).y;
+		qr = nearest(in1, vec(tu, tv)).z * ok;
+		qs = nearest(in1, vec(tu, tv)).w;
+		qd = edge_dist(qx, qy, qr, norm.x, norm.y, asp);
+		take = switch(qd < bd, 1, 0);
+		bx = switch(take > 0.5, qx, bx);
+		by = switch(take > 0.5, qy, by);
+		br = switch(take > 0.5, qr, br);
+		bs = switch(take > 0.5, qs, bs);
+		bd = switch(take > 0.5, qd, bd);
+	}
+}
+
+out1 = vec(bx, by, br, bs);

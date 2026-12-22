@@ -135,7 +135,7 @@ def test_center_map_against_brute_force():
     for name, discs in (("1 disc", layout(1)["DC"]), ("200 spread", layout(200)["DC"]), ("1000 spread", layout(1000)["DC"]), ("1000 clumped", clumped(1000))):
         discs = np.asarray(discs, F32)
         best, _ = brute(discs, H, W)
-        got = m.edge_dist(m.flood(m.capture(discs, H, W)), nx, ny, W / H)
+        got = m.edge_dist(m.solve(m.capture(discs, H, W)), nx, ny, W / H)
         over = (got - best) * H
         check(f"{name}: pixels off by over half a pixel, share", (over > 0.5).mean(), 1e-3)
         check(f"{name}: worst, pixels", over.max(), 2.0)
@@ -144,7 +144,7 @@ def test_center_map_against_brute_force():
 def test_inside_a_disc_is_that_disc():
     discs = np.asarray(layout(1000)["DC"], F32)
     best, who = brute(discs, H, W)
-    _, cmap = m.comp(m.flood(m.capture(discs, H, W)))
+    _, cmap = m.comp(m.solve(m.capture(discs, H, W)))
     t = best < 0
     check("center error inside discs", np.abs(cmap[t][:, :2] - discs[who[t]][:, :2]).max(), 0)
     check("radius error inside discs", np.abs(cmap[t][:, 2] - discs[who[t]][:, 2]).max(), 0)
@@ -152,7 +152,7 @@ def test_inside_a_disc_is_that_disc():
 
 
 def test_flood_handles_no_discs():
-    s = m.flood(np.zeros((90, 160, 4), F32))
+    s = m.solve(np.zeros((90, 160, 4), F32))
     pic, cmap = m.comp(s)
     check("discs in an empty frame", pic[..., :3].max(), 0)
     check("finite", bad(np.isfinite(cmap).all()), 0)
@@ -161,7 +161,7 @@ def test_flood_handles_no_discs():
 def test_disc_picture():
     for h, w in ((H, W), (W, H)):
         d = np.array([[0.5, 0.5, 0.2, 0.0]], F32)
-        s = m.flood(m.capture(d, h, w))
+        s = m.solve(m.capture(d, h, w))
         pic, _ = m.comp(s, shade=0.0)
         area = pic[..., 0].sum() / h ** 2
         check(f"{w} x {h}: area against pi r^2, relative", abs(area / (np.pi * 0.04) - 1), 2e-3)
@@ -184,7 +184,7 @@ def hexpack(r, asp):
 
 
 def test_density_levels():
-    full = m.density(m.flood(m.capture(hexpack(0.0165, W / H), 540, 960)), 0.05)
+    full = m.density(m.solve(m.capture(hexpack(0.0165, W / H), 540, 960)), 0.05)
     note("full pack: lowest, highest", (round(float(full.min()), 3), round(float(full.max()), 3)))
     check("full hexagonal pack against 0.9069", np.abs(full - 0.9069).max(), 0.03)
     check("empty frame", m.density(np.zeros((H, W, 4), F32), 0.05).max(), 0)
@@ -193,7 +193,7 @@ def test_density_levels():
 def test_density_average_is_the_covered_share():
     for name, discs in (("spread", layout(1000)["DC"]), ("clumped", clumped(1000))):
         discs = np.asarray(discs, F32)
-        s = m.flood(m.capture(discs, 540, 960))
+        s = m.solve(m.capture(discs, 540, 960))
         true = np.pi * (discs[:, 2] ** 2).sum() / (960 / 540)
         means = [float(m.density(s, sp).mean()) for sp in (0.03, 0.05, m.SPREAD_MAX)]
         check(f"{name}: average against the discs' area", abs(means[1] - true), 5e-3)
@@ -201,13 +201,13 @@ def test_density_average_is_the_covered_share():
 
 
 def test_density_shows_the_clump_not_the_discs():
-    s = m.flood(m.capture(clumped(1000), 540, 960))
+    s = m.solve(m.capture(clumped(1000), 540, 960))
     a = m.density(s, 0.05, 270, 480)
     check("dark far from the clump", a[200:, 300:].max(), 0.01)
     inner = a[30:90, 50:160]
     note("inside the clump: lowest, highest", (round(float(inner.min()), 3), round(float(inner.max()), 3)))
     check("bright in the clump (0 = yes)", bad(inner.min() > 0.25), 0)
-    pack = m.density(m.flood(m.capture(hexpack(0.0165, W / H), 540, 960)), 0.03)
+    pack = m.density(m.solve(m.capture(hexpack(0.0165, W / H), 540, 960)), 0.03)
     check("ripple from single discs at the lowest Spread", float(np.ptp(pack[20:-20, 20:-20])), 0.03)
 
 

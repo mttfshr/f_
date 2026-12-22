@@ -13,6 +13,7 @@ What it adds to the library is contact: pushed material that can stop itself.
 - Field patch: asked whether the clump jams and slips in a way he would use, Matt answered "Yes, keep going"
   (2026-12-21). That patch read the field's planes in the wrong order and pushed every disc to the right (fixed the
   same day), so his yes covers the jamming, not a field steering it. Frame rates with the field were not reported.
+- Field patch, fixed: "Yes, it steers well" (Matt, live, 2026-12-21).
 - Not tried: collision threads, two instances, a moving or noisy field, frame shapes other than 16:9.
 
 ## Overlap check
