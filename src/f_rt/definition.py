@@ -183,7 +183,7 @@ patcher["raw_boxes"] = [
     # Invert (spec A2): a toggle of its own, since it reaches three stages
     _box(40, "live.toggle", [760.0, 320.0, 20.0, 20.0], numinlets=1, numoutlets=1, outlettype=[""], parameter_enable=1,
          presentation=1, presentation_rect=[153.0, 164.0, 20.0, 20.0], varname="invert_toggle",
-         hint="Invert, in Image. Weight: dark parts are heavy instead of light (from the next drop). Finger: light parts are the sources",
+         hint="Invert, in Image. Weight: dark parts are heavy instead of light. Finger: light parts are the sources",
          saved_attribute_attributes={"valueof": {
              "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
              "parameter_longname": "invert", "parameter_shortname": "invert", "parameter_mmin": 0.0,

@@ -193,7 +193,9 @@ def test_image_shape_matches_mirror():
         start = g_seed(p, pic)
         check(f"seed image aspect={aspect:.3f}: max err", mx(start, m.seed(p, pic)), 5e-3)
     inv = p.with_(from_light=True)
-    check("seed image inverted (Weight)", mx(g_seed(inv, pic), m.seed(inv, pic)), 5e-3)
+    d0, v0 = m.seed(p, pic), smooth_state(7)
+    check("adv image inverted (Weight)",
+          mx(gpu("adv", [d0, v0, pic], dim=(S, S), **mirror_params(inv)["adv"]), m.adv(v0, d0, inv, picture=pic)), 1e-5)
     inv = inv.with_(pour=True, thresh=0.5)
     empty = m.seed(p)
     check("dye image pour inverted, Thresh 0.5 (Weight)",

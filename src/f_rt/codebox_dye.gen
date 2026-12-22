@@ -111,10 +111,10 @@ pr = sample(in5, norm, boundmode="clamp").x;
 pg = sample(in5, norm, boundmode="clamp").y;
 pb = sample(in5, norm, boundmode="clamp").z;
 pl = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
-pt = switch(from_light >= 0.5, 1 - pl, pl);      // Invert: the dark parts are heavy (Finger: the sources)
+pt = switch(from_light >= 0.5, 1 - pl, pl);      // Invert: Thresh keeps the dark parts (Finger: the sources)
 gate = smoothstep(pour_thresh - 0.02, pour_thresh, pt) * switch(pour_on >= 0.5, 1, 0);
 wt = switch(imaged >= 0.5, 0.005 * gate, 0.15 * src);
-d = d + (switch(imaged >= 0.5, pt, 1) - d) * wt;
+d = d + (switch(imaged >= 0.5, pl, 1) - d) * wt;
 wc = switch(imaged >= 0.5, wt, 0);
 col_g += (pr - col_g) * wc;
 col_b += (pg - col_b) * wc;

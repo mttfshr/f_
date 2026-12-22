@@ -285,18 +285,27 @@ def test_image_shape_reads_the_picture():
 
 
 def test_image_invert_in_weight():
-    p = Params(image=True, from_light=True)
-    a, b = m.seed(p.with_(from_light=False), color_picture(), DYE), m.seed(p, color_picture(), DYE)
-    check("Invert: density is 1 - brightness", np.abs(a[..., 0] + b[..., 0] - 1).max(), 1e-6)
-    check("Invert: colors unchanged", np.abs(a[..., 1:] - b[..., 1:]).max(), 0.0)
+    p = Params(image=True)
+    q = p.with_(from_light=True)
+    s = sim(p, color_picture()).step(m.LOAD_HOLD)
+    zero = zero_state(SOL)
+    flipped = m.dye_tex((1 - s.d).astype(F32), s.dye[..., 1:])
+    a, b = m.spec(m.fm.fft2_np(m.adv(zero, s.dye, q)), q), m.spec(m.fm.fft2_np(m.adv(zero, flipped, p)), p)
+    check("Invert is density 1 - brightness, after projection", np.abs(a - b).max() / np.abs(b).max(), 1e-4)
+    s.step(100)
+    before = float(s.vel[..., 2].std())
+    d0 = s.dye.copy()
+    on = m.adv(s.vel, d0, q)[..., 2] - m.adv(s.vel, d0, p)[..., 2]
+    check("toggling turns the pull round with no drop", bad(np.abs(on).max() > 0 and before > 0), 0)
     pic = m.gray_tex(np.zeros((90, 160), F32))
     pic[:, :80, :3], pic[:, 80:, :3] = 0.9, 0.3
     empty = m.dye_tex(np.zeros((DYE, DYE), F32), np.zeros((DYE, DYE, 3), F32))
-    fed = m.dye_step(empty, zero_state(SOL), None, p.with_(pour=True, thresh=0.5), picture=pic)
-    check("Invert: Pour with Thresh feeds only the dark side", bad(fed[:, DYE // 2 + 4 : -4, 0].min() > 0.003
+    fed = m.dye_step(empty, zero, None, q.with_(pour=True, thresh=0.5), picture=pic)
+    check("Invert: Pour with Thresh feeds only the dark side", bad(fed[:, DYE // 2 + 4 : -4, 0].min() > 0.001
                                                              and fed[:, 4 : DYE // 2 - 4, 0].max() == 0.0), 0)
-    off = m.seed(Params(from_light=True), None, DYE)
-    check("Down ignores Invert", np.abs(off - m.seed(Params(), None, DYE)).max(), 0.0)
+    down = Params(from_light=True)
+    d = m.seed(down, None, DYE)
+    check("Down ignores Invert", np.abs(m.adv(zero, d, down) - m.adv(zero, d, Params())).max(), 0.0)
 
 
 def test_image_colors_ride_with_the_flow():

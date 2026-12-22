@@ -7,7 +7,6 @@
 //   - Shape Down: a heavy slab with a rippled lower edge. Ring: a heavy ring rippled inside.
 //   - the domain is aspect wide and 1 high; ripple wave numbers are per frame height
 //   - the picture moves the edge by 0.12 x (luminance - its mean along the undisturbed edge, 16 taps)
-//   - from_light (Invert) in Image: darkness is the density
 //   - salt changes the four ripple phases; it advances on every drop
 //   - finger 1: a small disk of thin fluid with a lumpy edge. Image instead: the picture's parts darker than cut
 //     (from_light 1: lighter than 1 - cut) are the thin fluid, and the picture gives the colors
@@ -83,7 +82,6 @@ pg = sample(in2, vec(norm.x, yy), boundmode="clamp").y;
 pb = sample(in2, vec(norm.x, yy), boundmode="clamp").z;
 di = clamp(0.299 * pr + 0.587 * pg + 0.114 * pb, 0, 1);
 
-di = switch(from_light >= 0.5, 1 - di, di);      // Invert: the dark parts are heavy
 od = switch(imaged >= 0.5, di, d);
 cr = switch(imaged >= 0.5, pr, d);
 cg = switch(imaged >= 0.5, pg, d);

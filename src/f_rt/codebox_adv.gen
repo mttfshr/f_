@@ -87,6 +87,8 @@ gx = switch(ringed >= 0.5, 0 - rx / (r + 0.000001) * w, 0);
 gy = switch(ringed >= 0.5, 0 - ry / (r + 0.000001) * w, 1);
 
 force = 0.0048 * buoyancy * rho;
+// Invert in Image: dark is heavy. The same flow as density 1 - rho (the uniform part is projected out), and live
+force = force * switch(shape_mode > 1.5 && from_light >= 0.5, -1, 1);
 src_b = 0;
 sink_a = 0;
 nu = switch(load >= 0.5, 0, au + force * gx);
