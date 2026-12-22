@@ -43,5 +43,5 @@
   a physics step (T021). Outlet textures read back as A, R, G, B.
 - The codebox bench feeds six inputs and silently drops a seventh. If a live module bench returns no pictures, close and reopen
   `bench_module.maxpat`; the cause is not known.
-- `test_gates.py` not run (needs Matt's go).
+- `test_gates.py` 5/5 (`tests/logs/20261222-001748-offline.log`); no gates row names `f_jam`.
 - **Next:** nothing chosen. The class install (`packaging/T008` to `T010`) is still owed before the class, around mid-January.
