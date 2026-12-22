@@ -1,5 +1,5 @@
 """
-bench_splitscreen.py -- tier-2: f_splitscreen's one codebox (spec .specify/f_splitscreen/, tasks T004/T005).
+bench_splitscreen.py -- tier-2: f_splitscreen's one codebox (spec .specify/stable/f_splitscreen/, tasks T004/T005).
 src/f_splitscreen/codebox_split.gen on the GPU, diffed against tests/modules/splitscreen/splitscreen_mirror.py.
 WRITTEN 2026-12-18 (Claude, offline). The first run (Matt's go, one named test, -q) calibrates every
 tolerance below; each is a PROPOSAL from the mechanism named beside it, to be recorded in tasks.md.

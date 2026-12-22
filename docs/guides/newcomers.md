@@ -155,9 +155,9 @@ The agent also has **skills**: written instructions for particular jobs, like a 
 Follow one module, `f_splitscreen`, which shows up to four pictures in one frame:
 
 1. [The idea note](../../ideas/f_splitscreen.md), where it began as a description
-2. [The spec](../../.specify/f_splitscreen/spec.md): read the headings and "User Story" parts, skip
+2. [The spec](../../.specify/stable/f_splitscreen/spec.md): read the headings and "User Story" parts, skip
    the rest
-3. [The task list](../../.specify/f_splitscreen/tasks.md): dense, but notice each entry records who
+3. [The task list](../../.specify/stable/f_splitscreen/tasks.md): dense, but notice each entry records who
    checked it
 4. [The manual page](../f-reference/f_splitscreen.md) for the finished module
 

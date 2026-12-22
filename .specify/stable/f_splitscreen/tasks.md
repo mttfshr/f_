@@ -303,7 +303,7 @@ themselves (they share Ring's taps). T091 and T092 still need Matt's look._
 _Live 2026-12-20, Matt: "the live looks pass" (Spiral, Stripes, helpfile). T085's cost question is closed
 by the 234048 bench._
 
-- [ ] T010 Text review (fresh context), preflight Part 1, reconcile gates and plan; promote
+- [x] T010 Text review (fresh context), preflight Part 1, reconcile gates and plan; promote
   to `.specify/stable/` on Matt's go. Notebook cell if the mirror ports cleanly (decided at
   close-out; a later decision, not this build's).
       _2026-12-21 (Claude, offline). Done: spec requirements rewritten to the shipped module (five modes, Split
@@ -320,4 +320,10 @@ by the 234048 bench._
       Radius, Feather, Gap are number boxes with glyphs (rule 1, secondary); Rings, Arms, Speed are number
       boxes with no glyph. One question, not a fault: Speed and Arms would be dials if Matt rides them
       (which controls are ridden was assumed)._
-      _Open: the fresh-context text review (preflight 2a), then the move to `stable/`, both on Matt's go._
+      _reviewed offline by Claude (fresh context, Sonnet), 2026-12-21: R1 pass, R2 concern, R3 concern, R4 pass,
+      R5 concern; no fail; advisory. Fixed: spec success criterion 3 lacked "default settings"; US6 scenario 2 now
+      names the modes it holds for. Not changed (optional, helpfile): name a waveform generator as the profile's
+      source, say inlet 0 takes the messages, give concrete uses for the mask. R3 was only this task being open. It
+      asked whether the mask was tried downstream: that is part of T007, which Matt passed 2026-12-19. Not
+      covered: Max behavior, patcher contents. The review predates these two spec fixes._
+      _Moved to `.specify/stable/f_splitscreen/` 2026-12-21 on Matt's go ("Review, then move")._

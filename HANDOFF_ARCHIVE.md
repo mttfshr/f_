@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-21: homeostat tested offline and closed
+
+- Matt picked it over the physics spike. Tested offline only: a whole-frame controller on `f_cgl` and `f_gs`, against made-up video (his image: a sailboat autopilot), then a memory per area on `f_gs`, `f_fn` and `f_wc`.
+- No look needed it, so Matt closed it. Spec is in `.specify/superseded/f_util_homeostat/`; `G-homeostat` is removed.
+- Kept: recipes for `f_gs` and `f_wc` in `ideas/homeostat.md`, none tried in Max. Plain stripes on the `f_gs` map inlet give ribbed maze with gliders between.
+- Scripts: `ideas/homeostat_spike.py`, `homeostat_gs_spike.py`, `homeostat_others_spike.py`; their solver steps match the tier-1 mirrors.
+- **Next:** Matt's pick. The remaining lean from `ideas/beyond_pix.md` is the physics spike, `ideas/jammed_grains.md`; plan it with him first.
+
 ## 2026-12-21: ideas beyond jit.gl.pix
 
 - Matt asked what f_ overlooks outside shaders, then narrowed it to Max, Jitter and gen objects other than `jit.gl.pix`. Vsynth's vector family is interesting to him but not high priority (no oscilloscope).

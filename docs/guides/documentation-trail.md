@@ -135,12 +135,12 @@ definition. Every key is described in [build/spec.md](../../build/spec.md).
 
 ## An example to walk
 
-`f_splitscreen` has the whole trail, and at the time of writing had not yet moved to `stable/`:
+`f_splitscreen` has the whole trail, and is finished, so its records are in `stable/`:
 
 1. [ideas/f_splitscreen.md](../../ideas/f_splitscreen.md)
-2. [spec.md](../../.specify/f_splitscreen/spec.md)
-3. [plan.md](../../.specify/f_splitscreen/plan.md)
-4. [tasks.md](../../.specify/f_splitscreen/tasks.md)
+2. [spec.md](../../.specify/stable/f_splitscreen/spec.md)
+3. [plan.md](../../.specify/stable/f_splitscreen/plan.md)
+4. [tasks.md](../../.specify/stable/f_splitscreen/tasks.md)
 5. [definition.py](../../src/f_splitscreen/definition.py)
 6. [docs/f-reference/f_splitscreen.md](../f-reference/f_splitscreen.md)
 7. `package/help/f_splitscreen.maxhelp` (open in Max)

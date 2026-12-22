@@ -146,8 +146,8 @@ configuration using only inputs A and B leaves C and D black where they would sh
 **Acceptance Scenarios**:
 1. **Given** any configuration, **When** bypass is on, **Then** out0 is input A unchanged and the
    mask outlet is neutral (all regions of A: R = 1, G = B = A = 0).
-2. **Given** inputs A and B only in a four-region mode, **When** the frame renders, **Then** regions
-   C and D are black.
+2. **Given** inputs A and B only, in Rect or Angle with Split XY or in Ring's even rings, **When** the frame
+   renders, **Then** regions C and D are black. (Spiral, Stripes and a profile use only the connected pictures.)
 3. **Given** nothing connected, **When** the module runs, **Then** the output is black (no crash,
    no garbage).
 
@@ -231,7 +231,7 @@ A user can scroll parallel bands across the frame, or read the bands from the pr
 1. Matt's live look: the five modes read as clean splits with moving boundaries; the mask
    steers a downstream grade.
 2. Mirror match to float tolerance on every mode at three render sizes, per the verification tiers.
-3. Cost at or under 2 ms at 1080p on the cost bench.
+3. Cost at or under 2 ms at 1080p, default settings, on the cost bench.
 4. Preflight Part 1 with no RED.
 
 ## Edge Cases

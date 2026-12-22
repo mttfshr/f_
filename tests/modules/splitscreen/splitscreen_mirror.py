@@ -1,4 +1,4 @@
-"""float32 NumPy mirror of f_splitscreen (spec: .specify/f_splitscreen/spec.md, tasks T001/T002).
+"""float32 NumPy mirror of f_splitscreen (spec: .specify/stable/f_splitscreen/spec.md, tasks T001/T002).
 
 The module is one stateless per-pixel stage, so the mirror IS the reference: the region
 partition, feather, gap and Fit-Rect remap in the same arithmetic the codebox will use.

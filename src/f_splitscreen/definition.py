@@ -1,5 +1,5 @@
 """
-f_splitscreen -- definition.py   (spec, plan, tasks: .specify/f_splitscreen/)
+f_splitscreen -- definition.py   (spec, plan, tasks: .specify/stable/f_splitscreen/)
 
 A compositing processor that divides the frame into up to four regions, one texture each: a rect split
 (X, Y or XY, up to four quadrants), a rotated cross or unequal wedges (Angle), or concentric rings

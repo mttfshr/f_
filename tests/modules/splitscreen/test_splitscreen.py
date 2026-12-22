@@ -1,6 +1,6 @@
 """
 test_splitscreen.py -- tier-1 NumPy mirror tests for f_splitscreen
-(.specify/f_splitscreen/spec.md, tasks.md T001). The mirror
+(.specify/stable/f_splitscreen/spec.md, tasks.md T001). The mirror
 (splitscreen_mirror.py) is the arithmetic the codebox author translates.
 
 Ground truth is independent of the mirror where possible:

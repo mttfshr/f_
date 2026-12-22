@@ -203,9 +203,9 @@ and skip to the codebox when there are none.
 `f_splitscreen` (up to four textures in one frame) went through these stages. Read them in order:
 
 1. [ideas/f_splitscreen.md](../../ideas/f_splitscreen.md): the description and the first decisions
-2. [spec.md](../../.specify/f_splitscreen/spec.md): user stories, each with a way to verify it
-3. [plan.md](../../.specify/f_splitscreen/plan.md): approach, risks
-4. [tasks.md](../../.specify/f_splitscreen/tasks.md): what was done, and who observed what
+2. [spec.md](../../.specify/stable/f_splitscreen/spec.md): user stories, each with a way to verify it
+3. [plan.md](../../.specify/stable/f_splitscreen/plan.md): approach, risks
+4. [tasks.md](../../.specify/stable/f_splitscreen/tasks.md): what was done, and who observed what
 5. [f_splitscreen.md](../f-reference/f_splitscreen.md): the reference doc
 
 The design changed while it was being built. The task list and the reference doc follow those changes;

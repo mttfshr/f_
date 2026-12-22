@@ -2,7 +2,7 @@
 
 Divides the frame into up to four regions, one picture each: straight splits (**Rect**), two lines at any angle through a pivot (**Angle**), rings about the pivot (**Ring**), turning spiral arms (**Spiral**), or scrolling stripes (**Stripes**). The pivot is live, so a boundary can be dragged, LFO'd or animated. Use it for multi-viewport layouts (with **Fit**), moving wipes, a rotating cross, or rings and spirals that cut between sources. A second outlet marks each region's area, so a later module can treat the regions differently.
 
-Written 2026-12-19 (Claude) from `src/f_splitscreen/{definition.py,codebox_split.gen}`, `.specify/f_splitscreen/` and the bench logs under "Status". Ports are counted from 0.
+Written 2026-12-19 (Claude) from `src/f_splitscreen/{definition.py,codebox_split.gen}`, `.specify/stable/f_splitscreen/` and the bench logs under "Status". Ports are counted from 0.
 
 ## Inputs and outputs
 
