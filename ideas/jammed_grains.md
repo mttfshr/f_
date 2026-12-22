@@ -32,6 +32,18 @@ A few hundred discs with real contact: they collide, wedge, stack and let go. A 
 
 The constitution's codebox-first rule has exceptions for scatter and for reads a pix cannot do. A finished module here may need another; Matt's call. `G-menu` applies to any built module. Point data and instancing were reopened for flat 2D work by Matt on 2026-12-21 (`touchdesigner_gap_survey.md`).
 
+## To settle first (for the planning talk with Matt)
+
+Added 2026-12-21, after Matt chose this for the next session.
+
+1. What should it look like: visible discs, or a density texture that other modules process?
+2. What pushes the grains first: gravity, a vecfield, or a picture acting as walls?
+3. How few discs is too few? (Sets the stop rule above.)
+
+A further use (inferred, Claude): packed discs are a moving, evenly spaced set of points, so a nearest-seed map
+drawn from them could place marks for modules like `f_vf_seeds`, which would need a new input. See
+`seed_distribution_beyond_grid.md`, "relaxed points", also the fallback if the disc count is too low.
+
 ## Open questions
 
 - How many bodies at 60 fps?
