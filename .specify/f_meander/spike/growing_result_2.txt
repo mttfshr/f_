@@ -1,0 +1,11 @@
+30 s: grow 1.63 ms, draw script 0.52 ms, frame 16.81 ms, slowest script 6 ms; points 31 to 894; crossings 0 | grow 0.03, shrink 0.05, spacing 36, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 2.10 ms, draw script 0.53 ms, frame 16.90 ms, slowest script 4 ms; points 274 to 689; crossings 0 | grow 0.03, shrink 0.05, spacing 36, stiff 0.5, speed 1, radius 8, level 0.5
+30 s: grow 2.86 ms, draw script 0.66 ms, frame 16.98 ms, slowest script 6 ms; points 341 to 861; crossings 0 | grow 0.05, shrink 0.02, spacing 36, stiff 0.5, speed 1, radius 8, level 0.5
+30 s: grow 2.33 ms, draw script 0.59 ms, frame 16.79 ms, slowest script 6 ms; points 41 to 917; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 5.66 ms, draw script 1.20 ms, frame 17.83 ms, slowest script 10 ms; points 754 to 1450; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 6.01 ms, draw script 1.26 ms, frame 16.70 ms, slowest script 10 ms; points 1059 to 1480; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 6.06 ms, draw script 1.27 ms, frame 16.70 ms, slowest script 10 ms; points 1026 to 1483; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 6.45 ms, draw script 1.30 ms, frame 17.26 ms, slowest script 12 ms; points 988 to 1808; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 1.75 ms, draw script 1.13 ms, frame 17.00 ms, slowest script 14 ms; points 556 to 2999; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 0.86 ms, draw script 1.64 ms, frame 16.97 ms, slowest script 4 ms; points 1374 to 2999; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5
+30 s: grow 0.12 ms, draw script 0.41 ms, frame 16.72 ms, slowest script 2 ms; points 291 to 1373; crossings 0 | grow 0.05, shrink 0.02, spacing 30, stiff 0.5, speed 1, radius 5, level 0.5

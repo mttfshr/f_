@@ -1,6 +1,6 @@
 # Spec: f_meander (a line that grows in the light and never crosses itself)
 
-_Created: 2026-12-22 (Claude, with Matt in chat). **Status: all questions answered by Matt (D1 to D5); no plan or tasks yet.**_
+_Created: 2026-12-22 (Claude, with Matt in chat). **Status: all questions answered by Matt (D1 to D5); plan and tasks written the same day (`plan.md`, `tasks.md`).**_
 _Idea note: `ideas/growing_line.md` (mechanism, tests, his first run). Drawing method: `ideas/beyond_pix.md`, "The shared point and line renderer". Not repeated here._
 
 One closed line lengthens where a picture is bright and shortens where it is dark. It keeps its distance from itself, so it
@@ -14,7 +14,19 @@ folds instead of crossing. What it adds to the library is a line that is one obj
 - Speed, fixed script (his second run, read by Claude from the patch's log): 0.9 and 1.8 ms per growth step in the last two
   30 s windows, which reached 3,000 points. **Four earlier windows took 5.7 to 6.5 ms at 750 to 1,800 points, cause not
   known.** Frames averaged 16.7 to 17.8 ms throughout. The first version took 14 ms at 3,000.
-- Not tried: 1080p, other frame shapes, two instances, long runs, the inside mask, a starved line's drift.
+- Not tried: 1080p, other frame shapes, two instances, long runs, the inside mask, a starved line's drift. (The last two were tested offline later the same day, below.)
+
+## Offline tests of D2 and D3 (2026-12-22)
+
+_Sonnet subagent, Node and Python; main runs repeated by Claude with the same numbers. Nothing in Max. Code and full results: `spike/offline_d2_d3/`._
+
+- **Drift (D2) works.** After a cut the ring drifts to the light and regrows in 2 to 14 s when each light holds for 60 s (landscape, 3 seeds); before, it never did. No crossings, nothing outside. In full dark it sits still. Speed 0.1 frame heights per second, to be set by a look.
+- **Method:** head for the nearest lit area with room for the ring, velocity smoothed. A well-lit line is unchanged. Drift is per growth step, so Speed scales it.
+- **One limit missed as written:** "no point moves more per step than in the unmodified code" fails on three pictures (3.0 px against about 0.5), because there the old ring never grew at all. 3.0 px is the step's normal limit, reached on every picture where the line grows.
+- **Bars were a weak test:** the old code met that limit too. Drift raises the time spent regrown from about 42% to 61%; the ring still gets carried into a corner and waits.
+- **Mask (D3): use a triangle fan with parity**, one triangle per link from a fixed point. No wrong pixels and no flips at 500, 1,500 and 3,000 points. Taking the side of the nearest segment fails unless each pixel also knows the neighboring points.
+- **Unproven in Max:** additive blending into a float32 capture with multisampling off. The mask's edge is hard, not soft.
+- **Not tested:** readback delay, Speed other than 1, live pictures, mask on a shrinking line or at 1080p.
 
 ## Overlap check
 

@@ -1,0 +1,39 @@
+# Tasks: f_meander
+
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who observed what: offline by Claude, or live by Matt, with the date.
+
+## Phase 0: probes in Max (Block 0)
+
+- [ ] T001 [US5] Probe patch in `scratch/lines/`: the triangle fan with additive blending into a float32 capture, checked against the script's own exact inside test at 500 and 3,000 points. It reports wrong pixels, gray edge pixels (multisampling) and which way is up.
+- [ ] T002 [US1] Same patch: log step time per 5 s window with point count, control changes and slowest step, over five minutes. Find what the 6 ms windows have in common.
+- [ ] T003 Matt runs it once; Claude reads the saved results. Record the answers here and settle plan D-3 and D-4.
+
+## Phase 1: offline core (Block 1)
+
+**Verify**: test: `tests/run.sh -q tests/modules/meander/test_meander.py` -> all pass
+
+- [ ] T004 [US1, US3, US4] `package/javascript/f_meander.js` from `spike/`: growth, drift tied to time, any frame shape, controls, restart, point cap with a message. Math in plain functions; no script globals inside loops.
+- [ ] T005 [US1, US3] Tests: density at least 3 on the moving pictures; the ring regrows after each cut; full dark sits still; no crossing and nothing outside, at 16:9, 1:1 and 9:16.
+- [ ] T006 [US4] Tests: every control at both ends of its range for several thousand steps; no crossing, no buzzing. Settles the Stiffness limit and the Speed cap.
+- [ ] T007 [US1, US5] `meander_mirror.py`: line and mask from the script's own meshes, against the exact nearest segment and an exact inside test, including a shrinking line and 1080p.
+- [ ] T008 Commit.
+
+## Phase 2: codeboxes (Block 2)
+
+- [ ] T009 [US1, US2, US5] `codebox_pic.gen`, `codebox_line.gen`, `codebox_mask.gen` (`jit-gen-codebox` skill first).
+- [ ] T010 `bench_meander.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size, and GPU cost at 1080p (`bench-test-authoring` skill first). Commit.
+
+## Phase 3: module (Block 3)
+
+- [ ] T011 [US1 to US5] `definition.py`: scene, picture inlet with the default lights, two outlets, panel, bypass that stops the script (`vsynth-bpatcher` skill first). Build; drift, contract and layout tests offline.
+- [ ] T012 Module contract bench, and `bench_meander_module.py` on the built module: line and mask agree, bypass is black and stops growth, a frame-shape change starts over. Commit.
+- [ ] T013 [US1, US2] Matt looks: unconnected for five minutes; a live picture; a 9:16 frame.
+- [ ] T014 [US3] Matt looks: cuts between two pictures. He sets the drift speed.
+- [ ] T015 [US4, US5] Matt looks: the controls; the mask mixing two pictures. Is the hard edge fine?
+- [ ] T016 Matt looks: two instances in one patch. Claude reads step time and frame rate from the log against NF-001.
+
+## Phase 4: close-out (Block 4)
+
+- [ ] T017 `docs/f-reference/f_meander.md`, module-inventory row, provenance and Sources.
+- [ ] T018 Helpfile (`f-helpfile` skill), README row and demo stub row, menu family (`G-menu`), launcher and reference pages regenerated.
+- [ ] T019 Preflight report cited; Matt's helpfile look; move to `stable/` on Matt's go.

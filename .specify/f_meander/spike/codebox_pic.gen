@@ -1,0 +1,23 @@
+// Growing line: the picture it follows, as brightness on a 64 x 36 grid. own 0 = two orbiting discs, 1 = the second inlet.
+Param own(0);
+Param lap(0);
+
+px = norm.x * 1280;
+py = norm.y * 720;
+cx = 330 * cos(twopi * lap);
+cy = 150 * sin(twopi * lap);
+da = sqrt((px - 640 - cx) * (px - 640 - cx) + (py - 360 - cy) * (py - 360 - cy));
+db = sqrt((px - 640 + cx) * (px - 640 + cx) + (py - 360 + cy) * (py - 360 + cy));
+qa = clamp((240 - da) / 100, 0, 1);
+qb = clamp((200 - db) / 100, 0, 1);
+discs = max(qa * qa * (3 - 2 * qa), qb * qb * (3 - 2 * qb));
+acc = 0;
+for (j = 0; j < 4; j += 1) {
+	for (i = 0; i < 4; i += 1) {
+		tu = norm.x + ((i + 0.5) / 4 - 0.5) / 64;
+		tv = norm.y + ((j + 0.5) / 4 - 0.5) / 36;
+		acc += sample(in2, vec(tu, tv)).x * 0.2126 + sample(in2, vec(tu, tv)).y * 0.7152 + sample(in2, vec(tu, tv)).z * 0.0722;
+	}
+}
+v = switch(own > 0.5, acc / 16, discs) + sample(in1, norm).x * 0;
+out1 = vec(v, v, v, 1);

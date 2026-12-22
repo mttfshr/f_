@@ -1,0 +1,21 @@
+// Line spike: the distance from this pixel to the segment whose endpoints the capture holds here, as a soft-edged line.
+// The capture holds x0, y0, x1, y1 (0..1, y down); all zero = nothing drawn. fw, fh = the capture size, rad_px = the radius.
+Param fw(1280);
+Param fh(720);
+Param rad_px(12);
+
+ax = nearest(in1, norm).x * fw;
+ay = nearest(in1, norm).y * fh;
+bx = nearest(in1, norm).z * fw;
+by = nearest(in1, norm).w * fh;
+px = norm.x * fw;
+py = norm.y * fh;
+dx = bx - ax;
+dy = by - ay;
+along = clamp(((px - ax) * dx + (py - ay) * dy) / max(dx * dx + dy * dy, 0.000001), 0, 1);
+ex = px - ax - along * dx;
+ey = py - ay - along * dy;
+d = sqrt(ex * ex + ey * ey);
+drawn = switch(abs(ax) + abs(ay) + abs(bx) + abs(by) > 0, 1, 0);
+v = clamp(0.5 - (d - rad_px), 0, 1) * drawn;
+out1 = vec(v, v, v, 1);

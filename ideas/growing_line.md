@@ -54,7 +54,7 @@ Matt: "Try grow-and-shrink". Points split where a picture is bright and drop out
 - **Speed in his run** (read by Claude from the patch's own log, `growing_result_1.txt`, 30 s averages): the growth step took 0.8 ms at up to 1,028 points, 5 to 10 ms while the count was mostly 800 to 1,900, and 14 ms at 3,000, where a frame took 25.6 ms (39 fps). That is over the 4 ms limit. Drawing script at most 2.2 ms. No crossings.
 - **Cause and fix (Claude, offline):** the per-point loops read script globals, including `Math`. Run as a top-level script in Node, the step took 9.1 ms at 2,500 points, and 0.7 ms with those held in locals; same math, and the same 60 s simulated run gives an identical summary. The earlier Node timings missed it because a Node module does not have this cost. **Fixed version, his second run (`growing_result_2.txt`):** 0.9 and 1.8 ms in the last two windows, which reached 3,000 points, but 5.7 to 6.5 ms in four earlier ones at 750 to 1,800, cause not known. Frames averaged 16.7 to 17.8 ms.
 
-Spec: `.specify/f_meander/spec.md` (draft, 2026-12-22).
+Spec: `.specify/f_meander/spec.md` (2026-12-22). The scripts named above under `scratch/lines/` are copied to `.specify/f_meander/spike/`.
 
 ## What already overlaps
 
