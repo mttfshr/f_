@@ -251,6 +251,12 @@ def roughness(n, p):
     return (s * F32(ROUGHNESS * np.sqrt(2.0 / ROUGH_WAVES))).astype(F32)
 
 
+def weight(tex, p):
+    """The picture as Weight reads it: brightness in [0, 1], darkness with Invert (from_light)."""
+    lum = np.clip(luma(tex), F32(0), F32(1)).astype(F32)
+    return F32(1) - lum if p.from_light else lum
+
+
 def sources(picture, nx, ny, p):
     """(s, w): source strength and sink weight of the picture at normalized (nx, ny). No picture reads as black."""
     tex = (np.zeros(nx.shape + (4,), F32) if picture is None
@@ -288,7 +294,7 @@ def seed(p, picture=None, n=DYE):
             return dye_tex(np.zeros_like(nx), np.zeros(nx.shape + (3,), F32))
         yy = ny - F32(ROUGH) * ripple(nx, slab_waves(p.ripples, p.aspect), phases)
         tex = fm.sample(picture, nx, yy, wrap=False, oob="clamp")
-        return dye_tex(np.clip(luma(tex), F32(0), F32(1)).astype(F32), tex[..., :3])
+        return dye_tex(weight(tex, p).astype(F32), tex[..., :3])
     if picture is not None:
         # luminance minus its mean along the undisturbed boundary: an all-one-value picture bends nothing
         lum = luma(fm.sample(picture, nx, ny, wrap=False, oob="clamp"))
@@ -370,7 +376,7 @@ def dye_step(dye, vel, start, p, load=False, dt=DT, picture=None):
         if p.image:
             tex = (np.zeros(nx.shape + (4,), F32) if picture is None
                    else fm.sample(picture, nx, ny, wrap=False, oob="clamp"))
-            lum = np.clip(luma(tex), F32(0), F32(1))
+            lum = weight(tex, p)
             w = F32(PICTURE_RATE) * smooth(p.thresh - THRESH_SOFT, p.thresh, lum)
             d = d + (lum - d) * w
             rgb = rgb + (tex[..., :3] - rgb) * w[..., None]

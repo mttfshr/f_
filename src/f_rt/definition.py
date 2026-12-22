@@ -99,7 +99,7 @@ patcher = {
          "hint": "Strength of the velocity outlet. The simulation is not changed"},
         {"name": "pour_thresh", "type": "float", "widget": "numbox", "route_name": "threshold", "min": 0.0, "max": 1.0,
          "default": 0.0, "label": "Thresh", "pix_target": "dye",
-         "hint": "Pour in Image: only parts of the picture at least this bright are fed in. 0 feeds the whole picture"},
+         "hint": "Pour in Image: only parts of the picture at least this bright (dark, with Invert) are fed in. 0 feeds the whole picture"},
         {"name": "cut", "type": "float", "widget": "numbox", "route_name": "cut", "min": 0.0, "max": 1.0,
          "default": 0.35, "label": "Cut", "pix_target": ["seed", "dye", "adv"],
          "hint": "Finger in Image: parts of the picture darker than this are where the fluid comes from (lighter than 1 - this, inverted)"},
@@ -183,7 +183,7 @@ patcher["raw_boxes"] = [
     # Invert (spec A2): a toggle of its own, since it reaches three stages
     _box(40, "live.toggle", [760.0, 320.0, 20.0, 20.0], numinlets=1, numoutlets=1, outlettype=[""], parameter_enable=1,
          presentation=1, presentation_rect=[153.0, 164.0, 20.0, 20.0], varname="invert_toggle",
-         hint="Invert: in Finger with Image, light parts are the sources, so the fingers carry their colors",
+         hint="Invert, in Image. Weight: dark parts are heavy instead of light (from the next drop). Finger: light parts are the sources",
          saved_attribute_attributes={"valueof": {
              "parameter_initial": [0.0], "parameter_initial_enable": 1, "parameter_linknames": 1,
              "parameter_longname": "invert", "parameter_shortname": "invert", "parameter_mmin": 0.0,

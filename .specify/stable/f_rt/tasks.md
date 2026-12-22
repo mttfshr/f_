@@ -177,3 +177,5 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
 - [ ] T045 Density stages (seed, dye, hold) at the render size; the solver stays 256 (Matt, live, 2026-12-21: "looks very pixelated" at 1920 x 1080).
   - Record (2026-12-21): Claude, offline: built; test_rt 31/31, drift 16/16, contracts 9/9, render_dim 15/15. Diffusion scales with (height / 512)^2, capped at 0.2. GPU bench and cost pending.
   - Record (2026-12-21): Claude, bench: correctness rows pass, 960 x 540 included (`tests/logs/20261221-134939-bench.log`). Cost **not measured**: the `--slow` run (`tests/logs/20261221-134122-bench.log`) read the unchanged 256 FFT passes about 4x slower than `tests/logs/20261221-095917-bench.log`, inferred another patch was rendering. Rerun with only the bench patch open.
+- [ ] T046 FR-021: Invert in Weight with Shape Image.
+  - Record (2026-12-21): Claude, offline: built (mirror, seed and dye codeboxes, hint); test_rt 32/32, drift 16/16, contracts 9/9. Bench pending.

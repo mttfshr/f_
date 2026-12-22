@@ -284,6 +284,21 @@ def test_image_shape_reads_the_picture():
     check("the ripples wobble the picture's edges (two drops differ)", bad(np.abs(a - b).max() > 0.1), 0)
 
 
+def test_image_invert_in_weight():
+    p = Params(image=True, from_light=True)
+    a, b = m.seed(p.with_(from_light=False), color_picture(), DYE), m.seed(p, color_picture(), DYE)
+    check("Invert: density is 1 - brightness", np.abs(a[..., 0] + b[..., 0] - 1).max(), 1e-6)
+    check("Invert: colors unchanged", np.abs(a[..., 1:] - b[..., 1:]).max(), 0.0)
+    pic = m.gray_tex(np.zeros((90, 160), F32))
+    pic[:, :80, :3], pic[:, 80:, :3] = 0.9, 0.3
+    empty = m.dye_tex(np.zeros((DYE, DYE), F32), np.zeros((DYE, DYE, 3), F32))
+    fed = m.dye_step(empty, zero_state(SOL), None, p.with_(pour=True, thresh=0.5), picture=pic)
+    check("Invert: Pour with Thresh feeds only the dark side", bad(fed[:, DYE // 2 + 4 : -4, 0].min() > 0.003
+                                                             and fed[:, 4 : DYE // 2 - 4, 0].max() == 0.0), 0)
+    off = m.seed(Params(from_light=True), None, DYE)
+    check("Down ignores Invert", np.abs(off - m.seed(Params(), None, DYE)).max(), 0.0)
+
+
 def test_image_colors_ride_with_the_flow():
     s = sim(Params(image=True), color_picture()).step(m.LOAD_HOLD)
     start = s.dye.copy()

@@ -72,8 +72,8 @@
 		</method>
 		<method name="threshold">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Pour in Image: only parts of the picture at least this bright are fed in. 0 feeds the whole picture. Range 0 to 1. Default 0.</digest>
-			<description>Pour in Image: only parts of the picture at least this bright are fed in. 0 feeds the whole picture. Range 0 to 1. Default 0.</description>
+			<digest>Pour in Image: only parts of the picture at least this bright (dark, with Invert) are fed in. 0 feeds the whole picture. Range 0 to 1. Default 0.</digest>
+			<description>Pour in Image: only parts of the picture at least this bright (dark, with Invert) are fed in. 0 feeds the whole picture. Range 0 to 1. Default 0.</description>
 		</method>
 		<method name="cut">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>

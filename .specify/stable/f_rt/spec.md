@@ -203,6 +203,8 @@ make it inversible with a toggle"). Replaces the center injection when Physics =
 - **FR-018** The same amount of fluid is drawn out through the other areas, the brightest most, so the flow runs
   toward the light. Drive sets the rate.
 - **FR-019** An **Invert** toggle (message `invert 0|1`): light areas are the sources and the flow runs toward the dark.
+- **FR-021** In Weight with Shape Image, **Invert** makes the picture's dark parts heavy (seed and Pour; Thresh then
+  keeps the darkest). Colors are unchanged. Down and Ring ignore it (Matt, 2026-12-21: "add invert to weight mode").
 - **FR-020** The injected fluid shows in the color it carried from its source, not black or white (Matt, live,
   2026-12-21: "it's great except the fingers are black. can we use the image color?"; replaces FR-015's black).
 - A picture that is all source (all black, or nothing connected) fills the frame and does not flow.
