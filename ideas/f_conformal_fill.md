@@ -52,3 +52,17 @@ This is a genuinely new module category for this project — everything else in 
 Moved here 2026-12-13, as written; the header at the top is current.
 
 Genuinely different architecture: numerically solve a discrete-harmonic system to conformally map a tessellation onto an *arbitrary bitmap shape* (not just disk/ half-plane). Offline precompute (~5 min/shape) + thin GPU sampler at runtime — not a `f_poincare` mode, its own build track.
+
+## A general form: slow solves (added 2026-12-21)
+
+_Claude with Matt in chat, offline; nothing run in Max. Inferred unless marked. Idea list: `beyond_pix.md`._
+
+This note calls itself a new category: solve offline, sample live. The solve could also run inside Max, in the background, with `node.script` (a separate process, so the picture should not stall). When it finishes, the new map replaces the old one, or crossfades with it. The performer drops in a shape, keeps playing, and the result arrives.
+
+That pattern would serve other work too slow for a frame: a good one-line route (`one_line_picture.md`), an exact pairing (`point_morph.md`), or `metric_authored_warp.md`.
+
+**First question:** how small a solve still looks good. The time quoted above is about five minutes for a shape of about 1,000 pixels; a quarter-size solve with an iterative method may be far quicker, which needs a test in NumPy before anything in Max.
+
+## Sources
+
+- Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.

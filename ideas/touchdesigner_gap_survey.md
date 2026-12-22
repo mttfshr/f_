@@ -15,6 +15,8 @@ TouchDesigner help.
 
 **Decisions (Matt, 2026-12-06).**
 1. 3D and point data (SOP, POP, MAT, instancing) is **out of scope for now**, maybe later.
+   **Reopened in part (Matt, 2026-12-21, chat):** point data and instancing are back in scope for flat 2D work
+   (first case: a 2D physics spike). Full 3D (SOP, MAT, lit scenes) stays out.
 2. Frame-history access (below, item 1) is **wanted**.
 
 ## How TouchDesigner is organized, and where f_ sits
@@ -104,7 +106,7 @@ GPU-to-CPU readback works. jit.fx has `an.*` (`jit_fx.md`, `jit_fx_vs_ideas.md` 
 
 ### 5. 3D and point data (SOP, POP, MAT, instancing, particles)
 
-**Out of scope for now** (decision 1). Recorded so it is not rediscovered: POP treats
+**Out of scope for now** (decision 1; flat 2D point data and instancing reopened 2026-12-21). Recorded so it is not rediscovered: POP treats
 points with attributes as a data type, with Field, Force Radial, Proximity, Neighbor,
 Trail, Accumulate, Lookup Texture and GLSL operators. The nearest f_ pieces are
 `f_particles` (262,144 points, a field pushes them), `f_vf_seeds` (seed coordinates) and

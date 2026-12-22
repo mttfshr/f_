@@ -233,3 +233,23 @@ f_vf_seeds) always has implicit grid-scale structure. Candidates: Poisson
 disk, density-field-driven scatter, precomputed point-set textures. None
 vetted — the fast 3×3 neighbor search is load-bearing and doesn't
 generalize for free.
+
+## A route: relaxed points (added 2026-12-21)
+
+_Claude with Matt in chat, offline; nothing run in Max. Inferred unless marked. Idea list: `beyond_pix.md`._
+
+This makes the "texture-fed point set" direction above concrete. Keep the seeds as a list in `v8` and let them push apart each frame until they are evenly spread, closer together where a density picture is bright. No cell boundary limits any point.
+
+Two ways to use the list:
+
+1. Draw marks directly with the shared renderer in `beyond_pix.md`.
+2. Draw a nearest-seed map (each pixel holds its seed's coordinates) for other modules to read. `f_vf_seeds` would need a new input for it, since it computes its own seeds today.
+
+The second is more useful, because every mark module could then share one arrangement. jit.fx `ge.pattern` has a mode that outputs cell ID, distance and center coordinates, so it is worth reading first.
+
+**First question:** how many seeds settle at 60 fps, and whether the settling motion is itself worth seeing.
+
+## Sources
+
+- Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.
+- point relaxation (Lloyd-style): from model memory, not checked.

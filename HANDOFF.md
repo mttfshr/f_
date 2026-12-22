@@ -1,4 +1,4 @@
-## START HERE (2026-12-20, f_rt closed and promoted)
+## START HERE (2026-12-21, 22 ideas beyond jit.gl.pix captured)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,8 +6,9 @@
 
 **Claude's, waiting on a go**
 
+- **Ideas beyond `jit.gl.pix`:** 22 captured, nothing built or run (`ideas/beyond_pix.md`). **Next:** the physics spike in `ideas/jammed_grains.md`; plan it with Matt first. Its first question is how many discs hold 60 fps, and it should build the point and line renderer that ideas 1 to 11 mostly share.
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
-- **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are still uncommitted; leave them.
+- **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
 - **`f_rivalry`:** the revised Frequency chain bench is not rerun; T009 (panel layout, Luminance, Mix, global shift, flicker) was recorded as open, not verified against a tasks box. `stable/f_gradmix/tasks.md` still has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile.
@@ -34,8 +35,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-20: f_rt built, closed and promoted
+## 2026-12-21: ideas beyond jit.gl.pix
 
-- Spec to module in one day (T001 to T027). Shape Image makes a picture the fluid; Image Pour feeds it at 0.005 per frame above Thresh.
-- In `.specify/stable/f_rt/`. Matt looked at the module and docs live. The preflight 2a text review was not run.
-- Benches 11/11 and 2/2, about 3.75 ms at 1080p. Live look passed (Matt); the per-story checks were not reported one by one.
+- Matt asked what f_ overlooks outside shaders, then narrowed it to Max, Jitter and gen objects other than `jit.gl.pix`. Vsynth's vector family is interesting to him but not high priority (no oscilloscope).
+- Hub `ideas/beyond_pix.md`, 11 new notes, and dated sections in 12 existing ones. All offline; nothing run in Max.
+- Decision (Matt): point data and instancing are back in scope for flat 2D work; full 3D stays out (`ideas/touchdesigner_gap_survey.md`).
+- Vsynth inventory: `vs_snapshot` corrected (it exports a still image), four missing modules added.
+- A finished physics or growth module may need a new exception to the codebox-first rule (Matt's call then).

@@ -16,6 +16,14 @@ From the survey: Clifford and de Jong attractors: nonrepeating shapes by accumul
 
 The survey's practical filter calls this kind awkward for the GPU-pix chain (scatter or agents).
 
+## A route: collect it from gen~ (added 2026-12-21)
+
+_Claude with Matt in chat, offline; nothing run in Max. Inferred unless marked. Idea list: `beyond_pix.md`._
+
+Compute the attractor in `gen~`, collect the points with `jit.catch~`, and add them into a float texture. At 48 kHz that is 800 points per frame at 60 fps for each channel (arithmetic), so the figure builds up over seconds, and a slow fade lets it follow dial moves. The generator is described in `chaotic_circuits.md`.
+
+Adding points into a texture needs the mesh route that `f_caustic` and `f_particles` use. `vector_audio2tex` in Vsynth already collects a signal and draws it as a line, and is the quickest first look.
+
 ## What already overlaps
 
 Not checked individually against jit.fx; the survey's jit.fx check found no pattern-forming solver there. The survey's Vsynth check (2026-11-27) found no Vsynth module that is a PDE solver or a field-dynamics generator. Not checked individually against `docs/f-reference/module-inventory.md` beyond what the survey did. Related notes: `f_caustic.md`, `pendulum_lfo.md`.
@@ -33,3 +41,4 @@ None directly. `G-menu` applies to any built module (it needs a family).
 
 - `phenomena_survey.md` (2026-11-27, Claude offline, from memory), and the chat of 2026-12-15 that asked for per-idea notes.
 - Model memory, not checked: the phenomenon and its mechanism.
+- Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.

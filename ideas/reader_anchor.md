@@ -15,6 +15,16 @@ _History: 2026-12-15, Claude with Matt in chat. Split out of `point_readers_down
 
 Use 7 (Anchor): attach another thing to the objects: a lens, a displacement, a `f_droste` center, an `f_vf_vortex` site. The parent says this needs positions as numbers (a list) unless the effect can read a mark texture, so it leans on a CPU readback path (precedent: `f_util_profile`).
 
+## A source that is already numbers: hands (added 2026-12-21)
+
+_Claude with Matt in chat, offline; nothing run in Max. Inferred unless marked. Idea list: `beyond_pix.md`._
+
+This note is held up by needing positions as numbers. The Vision package's `jit.vis.hands` already gives 21 points per hand as a matrix with x and y from 0 to 1 (`docs/max-reference/jit_vision.md`). No field reader is needed, so anchoring can be tried without waiting for `P-cores-sibling-reader`.
+
+First patch to try: two fingertips drive two of the three sites in `f_vf_vortex_multi`, and a pinch sets strength.
+
+**Limits:** Vision is a separate package that needs Max 9.2, so this suits a demo before a module. `jit_vision.md` holds the wider spike plan and its undecided questions.
+
 ## What already overlaps
 
 Read from the parent only; not re-checked against `docs/f-reference/module-inventory.md`. The parent's own overlap check is in its first section, and its claims are inferred, nothing run. Related notes: `f_singularities.md`, `f_droste.md`, `f_vf_vortex.md`, `defect_events.md`.
@@ -32,4 +42,5 @@ Read from the parent only; not re-checked against `docs/f-reference/module-inven
 
 - `point_readers_downstream.md` (the parent note), and the chat of 2026-12-15 that asked for per-idea notes.
 - Model memory, not checked: the mechanism named above, from memory.
-
+- Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.
+- `docs/max-reference/jit_vision.md`, read in part 2026-12-21. Took: nothing beyond the facts cited.

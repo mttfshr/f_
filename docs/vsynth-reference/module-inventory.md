@@ -199,8 +199,12 @@
 | `vs_output` | — | Output / cornerpins routing to display |
 | `vs_preview` | — | Preview window |
 | `vs_preview_floating` | — | Floating preview |
-| `vs_snapshot` | — | State snapshot |
-| `vs_snapshot_2` | — | |
+| `vs_snapshot` | — | Still-image export, not a state snapshot (corrected 2026-12-21): `jit.gl.asyncread` into a matrix, `exportimage` to a dated `.png` on the Desktop; accepts `bang` and `dpi`. Patcher read, offline, 2026-12-21. |
+| `vs_snapshot_2` | — | Still-image export to a chosen folder with a file name and a running number; accepts `bang` and `dpi`. Patcher read, offline, 2026-12-21. |
+| `vsc_presets` | — | Preset panel over the host's `pattrstorage`: store, name, delete, read, write; one tab morphs between two presets (`vs_preset_ease`), another morphs among four by `recallmulti` weights from a `nodes` pad. No timeline, cue order or timed sequence. Patcher read, offline, 2026-12-21. |
+| `vs_video_monitors` | — | Video measuring display: `jit.gl.asyncread` into `jit.scope` with a mode menu and Freeze. Display only, no data outlet seen. Patcher read, offline, 2026-12-21. |
+| `vs_title_generator` | — | Text source: `jit.gl.text` captured by a `jit.gl.node`; font, size, align, tracking, scroll, a typewriter mode. Patcher read, offline, 2026-12-21. |
+| `vs_xyz_disp` | — | The raster family's 3D module: a 100x100 `jit.gl.gridshape` plane into a `jit.gl.mesh`, displaced in x, y and z by a texture in a vertex shader (`vtfk.jxs`), captured by a `jit.gl.node`; draw mode, line width, rotation and position. Patcher read, offline, 2026-12-21. |
 | `vs_capture` | — | Video capture |
 | `vs_syphon_client` | — | Syphon texture input |
 | `vs_syphon_server` | — | Syphon texture output |

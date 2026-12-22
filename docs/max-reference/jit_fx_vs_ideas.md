@@ -104,6 +104,19 @@ Added to "Things in jit.fx the ideas files do not mention": CRT and VHS looks an
 sorting are now named in `ideas/media_artifacts_map.md`, which does not recommend building
 them (they ship in Jitter Tools).
 
+## Addendum 2026-12-21: the `beyond_pix.md` set
+
+Offline, Claude, from this file and `jit_fx.md`; nothing run in Max. Twenty-two ideas not centered on
+`jit.gl.pix` were checked. No grade above changed. Only these have a jit.fx neighbor:
+
+| Idea | jit.fx candidate | Grade | What it covers, and what it does not |
+|---|---|---|---|
+| `streamline_pathline_streakline` (lines as strokes) | `ge.flowfield` | partial (inferred) | Draws lines from an input image; keeps no line as an object, no pathline or streakline |
+| `one_line_picture` | `ge.randlines`, `ge.lineinterp` | none likely | Lines from an image, no single route (judged from attributes) |
+| `seed_distribution_beyond_grid` (relaxed points) | `ge.pattern` | building block | One mode outputs cell ID, distance and center coordinates; its point placement was not read |
+| `homeostat` | `an.mean`, `co.difference` | building block | Could measure activity; the result is a 1x1 texture and still needs a readback |
+| `point_morph` | `tr.*` | none | Transitions mix in place; none moves material |
+
 ## What would settle the inferred items (live, in Max)
 
 1. `slide` at equal up/down on a flat-then-step input: is it a plain one-pole, and what
