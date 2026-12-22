@@ -10,16 +10,21 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-21 (Claude, offline). Commit a
 
 **Verify**: test: `tests/run.sh -q tests/modules/jam/test_jam.py` -> all pass
 
-- [ ] T002 [US1, US3] `package/javascript/f_jam.js`: layout for any aspect, gravity turn, force lookup, and the position, scale and color matrices, with the math in plain functions.
-- [ ] T003 [US1, US3] `test_jam.py`, script part: layouts have no overlaps and stay in frame across Count, Fill, Size mix and aspect; forces point the right way on a known field; a black field gives zero force.
-- [ ] T004 [US4] `jam_mirror.py`: capture, flood, center map and disc picture. Test the map against a brute-force nearest-edge answer for 1, 200 and 1,000 mixed discs, clumped and spread. Set the allowed error first, since jump flooding is approximate.
-- [ ] T005 [US5] Same files: density stages; a full pack reads near its covered share, an empty frame reads 0, Spread keeps the average.
-- [ ] T006 Commit.
+- [x] T002 [US1, US3] `package/javascript/f_jam.js`: layout for any aspect, gravity turn, force lookup, and the position, scale and color matrices, with the math in plain functions.
+  - 2026-12-21, offline by Claude: `f_jam.js` written (v8), run in Node only, never in Max. Waits for the first `dim` before laying out; exactly half the discs are large. For T010/T011 to check in Max: whether a restart leaves old velocities (the spike did not clear them), and that an unplugged field reads back black.
+- [x] T003 [US1, US3] `test_jam.py`, script part: layouts have no overlaps and stay in frame across Count, Fill, Size mix and aspect; forces point the right way on a known field; a black field gives zero force.
+  - 2026-12-21, offline by Claude: 54 layouts (Count 1 to 3,000, three Fill and Size mix pairs, three aspects): no overlap, none outside; forces within 2e-6 of the exact field; black gives zero. About 0.04 ms per frame at 2,000 discs, Node. `tests/logs/20261221-225432-offline.log`, 13/13 with T004 and T005.
+- [x] T004 [US4] `jam_mirror.py`: capture, flood, center map and disc picture. Test the map against a brute-force nearest-edge answer for 1, 200 and 1,000 mixed discs, clumped and spread. Set the allowed error first, since jump flooding is approximate.
+  - 2026-12-21, offline by Claude: limits set before the first run (0.1 percent of pixels over half a pixel off, none over 2). Measured at 480 x 270: no pixel over half a pixel off, worst 0.16 pixel (1,000 clumped); exact center and radius inside discs. Same log.
+- [x] T005 [US5] Same files: density stages; a full pack reads near its covered share, an empty frame reads 0, Spread keeps the average.
+  - 2026-12-21, offline by Claude: full pack 0.891 to 0.906 against 0.9069; empty 0; average within 1.2e-4 of the discs' area and unchanged by Spread. Seven deliberate breaks in temporary copies (wrong y sign, no black guard, overlaps, late frames, too few passes, distance to center, no reflection) each failed the tests.
+- [x] T006 Commit.
+  - 2026-12-21, offline by Claude: committed with this record.
 
 ## Phase 2: codeboxes (Block 2)
 
 - [ ] T007 [US4] `codebox_flood.gen` and `codebox_comp.gen`, from the mirror (`jit-gen-codebox` skill first).
-- [ ] T008 [US5] `codebox_cov.gen`, `codebox_blur.gen`, `codebox_dens.gen`.
+- [ ] T008 [US5] `codebox_cov.gen`, `codebox_blur.gen`, `codebox_dens.gen`, from the mirror: 128 x 128 for any frame shape, reflecting at the edges.
 - [ ] T009 `bench_jam.py`, registered in `tests/lib/benchdeps.py`: each stage against the mirror at a non-square size, and GPU cost at 1080p with the full pass count (`bench-test-authoring` skill first). Commit.
 
 ## Phase 3: module (Block 3)

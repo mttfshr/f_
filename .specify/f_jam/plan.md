@@ -20,7 +20,7 @@ inlet 1 (field) -> vs_inState -> small (128 x 72, float32) -> jit.gl.asyncread -
 
 capture -> flood (N jump-flood passes, float32)   fills the gaps between discs
         -> comp    outlet 0 discs; outlet 1 center map; bypass
-capture -> cov (256 wide) -> blur x -> blur y -> dens    outlet 2; bypass
+flood -> cov (128 x 128) -> blur x -> blur y -> dens     outlet 2; bypass
 ```
 
 ## Decisions
@@ -33,6 +33,10 @@ float32 capture unclamped and unblended.
 
 **D-2. Passes.** Jump flooding needs about log2 of the longest side: 11 at 1080p, for an empty region of any size. Measure
 it, and if it is over budget, flood at half size and take disc interiors from the full-size capture.
+
+**D-2a. Density (settled while writing the mirror, 2026-12-21).** Covered share on 128 x 128 texels for any frame shape, from
+16 point reads each of the flooded map; a Gaussian whose width is Spread (0.03 to 0.12 of the shorter side), 97 reads per
+axis; reads past the frame reflect, so walls do not darken the pack and the average is kept.
 
 **D-3. One script.** `package/javascript/f_jam.js` merges the spike's two scripts (layout, gravity, force lookup) and adds
 the color matrix. The math sits in plain functions with no Max calls, so it can be tested outside Max.
