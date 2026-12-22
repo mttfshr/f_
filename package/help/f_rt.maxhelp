@@ -69,7 +69,7 @@
       270.0,
       63.0
      ],
-     "text": "Heavy fluid, or your own picture, pouring through light in curling plumes: a moving picture and a flow field for other modules",
+     "text": "A fluid, or your own picture, falling in curling plumes or branching outward: a moving picture and a flow field for other modules",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
@@ -98,9 +98,9 @@
       15.0,
       150.0,
       270.0,
-      190.0
+      265.0
      ],
-     "text": "External Control Messages\n\nmode [0 = Drop, 1 = Pour]\nshape [0 = Down, 1 = Ring, 2 = Image]\nlook [0 = Color, 1 = Gray]\nbuoyancy [0.0 \u2013 1.0]\nviscosity [0.0 \u2013 1.0]\nripples [5 \u2013 24]\nflow [0.0 \u2013 8.0]\nthreshold [0.0 \u2013 1.0]\ndrop",
+     "text": "External Control Messages\n\nphysics [0 = Weight, 1 = Finger]\nmode [0 = Drop, 1 = Pour]\nshape [0 = Down, 1 = Ring, 2 = Image]\nlook [0 = Color, 1 = Gray]\nbuoyancy (Drive) [0.0 – 1.0]\nviscosity [0.0 – 1.0]\nripples [5 – 24]\nflow [0.0 – 8.0]\nthreshold [0.0 – 1.0]\ncut [0.0 – 1.0]\nbend [0.0 – 1.0]\ninvert [0 / 1]\ndrop",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
@@ -125,11 +125,11 @@
      "numoutlets": 0,
      "patching_rect": [
       15.0,
-      360.0,
+      430.0,
       270.0,
-      370.0
+      400.0
      ],
-     "text": "Drop releases a new start; put a metro on it to re-release in time. Pour keeps it going.\n\nShape: Down falls, Ring grows fingers inward, Image turns the picture on the inlet into the fluid, bright parts heavy, colors carried. Press Drop after patching a picture.\n\nIn Image, Pour feeds the picture back in all the time (video stays live); raise Thresh to feed only its bright parts and let the rest trail.\n\nIn Down and Ring a picture bends the starting edge.\n\nOutlet 0: the look. Outlet 1: the flow as a vecfield, for f_vf_warp and friends. Outlet 2: density.",
+     "text": "Drop releases a new start; put a metro on it to re-release in time.\n\nPhysics Weight: heavy fluid falls in plumes. Pour keeps it going. Physics Finger: thin fluid pushes into thick and branches.\n\nShape Image turns the picture on the inlet into the fluid, colors carried. Press Drop after patching a picture. Weight: bright is heavy. Finger: areas darker than Cut are the sources, and fingers grow toward the light. Invert swaps light and dark.\n\nIn Weight, Pour feeds the picture back in all the time (video stays live); raise Thresh to feed only part of it.\n\nIn Down and Ring, Bend lets a picture shape the starting edge.\n\nOutlet 0: the look. Outlet 1: the flow as a vecfield, for f_vf_warp and friends. Outlet 2: density.",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
@@ -154,11 +154,11 @@
      "numoutlets": 0,
      "patching_rect": [
       15.0,
-      750.0,
+      845.0,
       270.0,
-      120.0
+      135.0
      ],
-     "text": "References\n\nFluid solver: Jos Stam, \"A Simple Fluid Solver based on the FFT\" (2001).\nThe Rayleigh-Taylor instability.\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_rt.md",
+     "text": "References\n\nFluid solver: Jos Stam, \"A Simple Fluid Solver based on the FFT\" (2001).\nWeight: the Rayleigh-Taylor instability.\nFinger: Saffman and Taylor (1958); Tan and Homsy (1988).\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_rt.md",
      "saved_attribute_attributes": {
       "textcolor": {
        "expression": "themecolor.live_control_fg"
@@ -177,7 +177,7 @@
       0.0,
       -2.0,
       303.0,
-      900.0
+      1000.0
      ]
     }
    },
@@ -357,6 +357,24 @@
       22.0
      ]
     }
+   },
+   {
+    "box": {
+     "id": "m-3",
+     "maxclass": "message",
+     "text": "physics 1",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      515.0,
+      200.0,
+      70.0,
+      22.0
+     ]
+    }
    }
   ],
   "lines": [
@@ -424,6 +442,18 @@
     "patchline": {
      "source": [
       "m-2",
+      0
+     ],
+     "destination": [
+      "d-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "m-3",
       0
      ],
      "destination": [

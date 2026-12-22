@@ -48,7 +48,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_ca` | Grid automata: Life family, Ising spins and forest fire, with a fading trail on a second outlet |
 | `f_rulerow` | One-row automata: a rule number draws a scrolling history, rule changes stay as bands |
 | `f_sandpile` | Sandpile avalanches; textures shape where grains fall and pile, a vecfield pushes them |
-| `f_rt` | Rayleigh-Taylor fingers: a heavy fluid, or your picture, falls in curling plumes; drop once or pour |
+| `f_rt` | Rayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward |
 | `f_rivalry` | Two pictures compete in patches and waves; modes: Seamless (no hard edges), Frequency (bin by bin) |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_gs` | Gray-Scott reaction-diffusion: gliders, mazes, worms, dividing spots and chaos, blendable |

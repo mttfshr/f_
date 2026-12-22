@@ -483,7 +483,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Rayleigh-Taylor fingers: a heavy fluid, or your picture, falls in curling plumes; drop once or pour",
+									"text": "Rayleigh-Taylor and Saffman-Taylor fingers: a fluid or your picture curls and falls, or branches outward",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

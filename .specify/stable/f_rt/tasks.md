@@ -156,7 +156,9 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
 - [x] T033 Contract bench (Matt's go).
   - Record (2026-12-21): Claude, bench: `bench_modules.py` for f_rt 2/2, at default settings.
 - [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
-- [ ] T035 Reference doc, helpfile, ref page, README row and provenance level row.
+- [x] T035 Reference doc, helpfile, ref page, README row and provenance level row.
+  - Record (2026-12-21): Claude, offline: reference doc, helpfile, ref page, README row, inventory and provenance rows updated. `build/py.sh build/preflight.py f_rt`: 9 ok, 0 RED, 1 exempt, 3 owed (carryover by eye; open the module and the helpfile in Max). test_launch and test_refpages fail only on the paused f_talbot, which has no README row. Helpfile not seen in Max.
+
 - [ ] T036 Preflight; reconcile `plan.md`, `gates.md`, `HANDOFF.md`.
 
 ## Phase 6: Dark areas as sources, and Invert (spec and plan A2)
