@@ -1,0 +1,41 @@
+{
+  "id": "jam",
+  "title": "f_jam: discs that jam and slip (NumPy mirror, stand-in physics)",
+  "module": "f_jam",
+  "class": "S",
+  "adapter": "jam.py",
+  "size": 192,
+  "params": {
+    "push": {"label": "push", "default": 30, "min": 0, "max": 100, "step": 1},
+    "drag": {"label": "drag", "default": 0.6, "min": 0, "max": 1, "step": 0.01},
+    "gravity": {"label": "gravity", "default": 9.8, "min": 0, "max": 20, "step": 0.1},
+    "turn": {"label": "turn", "default": 10, "min": -60, "max": 60, "step": 1},
+    "count": {"label": "count", "default": 200, "min": 20, "max": 400, "step": 1},
+    "fill": {"label": "fill", "default": 0.4, "min": 0.05, "max": 0.6, "step": 0.01},
+    "sizemix": {"label": "size mix", "default": 1.4, "min": 1, "max": 3, "step": 0.05},
+    "show": {"label": "show", "type": "choice", "options": ["discs", "center map", "density"], "default": "discs"}
+  },
+  "fixed": {"friction": 0.1},
+  "inputs": {
+    "kind": "vecfield",
+    "sources": ["swirl", "shear", "uniform", "curlnoise", "moving"],
+    "default": "swirl"
+  },
+  "note": "jammed_grains",
+  "reference": "f_jam",
+  "blurb": "Discs collide, crowd and jam, then slip. The picture, center map and density are the module's tested math. The collisions are not: Max's physics engine does them in the module, and a small solver written for this page stands in for it here.",
+  "controls": [
+    "`push` is how hard the vecfield pushes the discs; 0 leaves only gravity.",
+    "`drag` slows moving discs.",
+    "`gravity` is a constant pull; 0 leaves only the field.",
+    "`turn` turns gravity, in degrees per second, so a pile keeps sliding; 0 holds it.",
+    "`count` is how many discs (the module goes to 3,000); a change starts over.",
+    "`fill` is the share of the frame they cover; a change starts over.",
+    "`size mix` is how much larger the large half is; 1 is all equal, which packs in neat rows. A change starts over.",
+    "`show` picks the outlet: the discs, the center map (each pixel's color is its disc's center) or the density.",
+    "The source picker chooses the vecfield.",
+    "Reseed lays the discs out again."
+  ],
+  "status": "checked",
+  "reseed": true
+}
