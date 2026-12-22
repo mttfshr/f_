@@ -49,8 +49,8 @@
 		</method>
 		<method name="split_axes">
 			<arglist><arg name="value" type="int" optional="0" /></arglist>
-			<digest>Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line (horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One line always uses inputs A and B. Ring ignores this. Values: 0 X, 1 Y, 2 XY. Default 2.</digest>
-			<description>Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line (horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One line always uses inputs A and B. Ring ignores this. Values: 0 X, 1 Y, 2 XY. Default 2.</description>
+			<digest>Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line (horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One line always uses inputs A and B. The other modes ignore this. Values: 0 X, 1 Y, 2 XY. Default 2.</digest>
+			<description>Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line (horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One line always uses inputs A and B. The other modes ignore this. Values: 0 X, 1 Y, 2 XY. Default 2.</description>
 		</method>
 		<method name="split_x">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
@@ -99,8 +99,8 @@
 		</method>
 		<method name="gap_px">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>A divider drawn along every active boundary, this many pixels at 1080p, in the gap color below. 0 draws nothing. Range 0 to 100. Default 0.</digest>
-			<description>A divider drawn along every active boundary, this many pixels at 1080p, in the gap color below. 0 draws nothing. Range 0 to 100. Default 0.</description>
+			<digest>A divider drawn along every active boundary, this many pixels at 1080p on each side of it. Black unless gap_r, gap_g, gap_b are sent. 0 draws nothing. Range 0 to 100. Default 0.</digest>
+			<description>A divider drawn along every active boundary, this many pixels at 1080p on each side of it. Black unless gap_r, gap_g, gap_b are sent. 0 draws nothing. Range 0 to 100. Default 0.</description>
 		</method>
 		<method name="gap_r">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
@@ -119,9 +119,9 @@
 		</method>
 		<method name="fit_mode">
 			<arglist><arg name="value" type="int" optional="0" /></arglist>
-			<digest>Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input is remapped to fill its own region, a multi-viewport. In Angle and Ring Fit does nothing (a wedge has no natural rectangle). Values: 0 Reveal, 1 Fit. Default 0.</digest>
-			<description>Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input is remapped to fill its own region, a multi-viewport. In Angle and Ring Fit does nothing (a wedge has no natural rectangle). Values: 0 Reveal, 1 Fit. Default 0.</description>
+			<digest>Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input is remapped to fill its own region, a multi-viewport. In the other modes Fit does nothing (a wedge has no natural rectangle). Values: 0 Reveal, 1 Fit. Default 0.</digest>
+			<description>Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input is remapped to fill its own region, a multi-viewport. In the other modes Fit does nothing (a wedge has no natural rectangle). Values: 0 Reveal, 1 Fit. Default 0.</description>
 		</method>
 	</methodlist>
-	<discussion><b>How it works</b><br/><br/>One stateless jit.gl.pix, float32, at the render size. Each pixel gets four region weights that sum to 1: from the signed distance to the two lines (Rect, Angle), or from 16 samples along the radius for the feather (Ring). The composite is the weighted sum of the four pictures, and the same weights go out as the mask. The pad is Vsynth's vsc_center_ctrl.<br/><br/><b>Notes and limits</b><br/><br/>• Fit does nothing in Angle or Ring (a wedge has no natural rectangle).<br/>• The pad is square: it places the pivot correctly but does not show the frame's shape.<br/>• A saved setup that used the earlier split_lines, Profile or Wavy controls no longer applies them.<br/>• Cost of the worst case (feather, gap and Fit) is over the library's 2 ms target and under 5 ms. Spiral and Stripes are not timed on their own (they share Ring's sampling).<br/><br/><b>References</b><br/><br/>No outside code. The ring lookup (a texture row read along the radius, then a polar map) is a common technique, from model memory, not checked against a source.</discussion>
+	<discussion><b>How it works</b><br/><br/>One stateless jit.gl.pix, float32, at the render size. Each pixel gets four region weights that sum to 1: from the signed distance to the two lines (Rect, Angle), or from 16 samples across the boundary for the feather (Ring, Spiral, Stripes). The composite is the weighted sum of the four pictures, and the same weights go out as the mask. The pad is Vsynth's vsc_center_ctrl.<br/><br/><b>Notes and limits</b><br/><br/>• Fit works in Rect only (a wedge or a ring has no natural rectangle).<br/>• The pad is square: it places the pivot correctly but does not show the frame's shape.<br/>• A saved setup that used the earlier split_lines, Profile or Wavy controls no longer applies them.<br/>• Cost of the worst case (feather, gap and Fit) is over the library's 2 ms target and under 5 ms. Spiral and Stripes are not timed on their own (they share Ring's sampling).<br/><br/><b>References</b><br/><br/>No outside code. The ring lookup (a texture row read along the radius, then a polar map) is a common technique, from model memory, not checked against a source.</discussion>
 </c74object>

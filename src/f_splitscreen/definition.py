@@ -72,7 +72,7 @@ patcher = {
         {"name": "split_axes", "type": "menu", "options": ["X", "Y", "XY"], "default": 2, "label": "Split",
          "hint": "Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line "
                  "(horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One "
-                 "line always uses inputs A and B. Ring ignores this"},
+                 "line always uses inputs A and B. The other modes ignore this"},
         {"name": "split_x", "type": "float", "min": 0.0, "max": 1.0, "default": 0.5, "label": "X",
          "widget": "numbox",
          "hint": "The pivot's horizontal position, 0 to 1 across. In Rect it is the X split; in Angle and "
@@ -107,8 +107,8 @@ patcher = {
                  "keeps angled cuts from aliasing; 0 is a hard cut"},
         {"name": "gap_px", "type": "float", "min": 0.0, "max": 100.0, "default": 0.0, "label": "Gap",
          "widget": "numbox",
-         "hint": "A divider drawn along every active boundary, this many pixels at 1080p, in the gap "
-                 "color below. 0 draws nothing"},
+         "hint": "A divider drawn along every active boundary, this many pixels at 1080p on each side of it. "
+                 "Black unless gap_r, gap_g, gap_b are sent. 0 draws nothing"},
         {"name": "gap_r", "type": "float", "min": 0.0, "max": 1.0, "default": 0.0, "label": "Gap R",
          "widget": "numbox", "ui": False,
          "hint": "Divider color, red 0-1"},
@@ -120,7 +120,7 @@ patcher = {
          "hint": "Divider color, blue 0-1"},
         {"name": "fit_mode", "type": "menu", "options": ["Reveal", "Fit"], "default": 0, "label": "Fit",
          "hint": "Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input "
-                 "is remapped to fill its own region, a multi-viewport. In Angle and Ring Fit does "
+                 "is remapped to fill its own region, a multi-viewport. In the other modes Fit does "
                  "nothing (a wedge has no natural rectangle)"},
         {"name": "bypass", "type": "bypass"},
 

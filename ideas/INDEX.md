@@ -472,12 +472,12 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 
 ## Scratchpad & catch-all
 
-- **[f_splitscreen.md](f_splitscreen.md)** ⚪ — Captured 2026-11-27. Split the frame with one
+- **[f_splitscreen.md](f_splitscreen.md)** 🟢 — Built 2026-12-18 to 20 (`docs/f-reference/f_splitscreen.md`). Captured 2026-11-27. Split the frame with one
   or two lines (Rect: X, Y or both; Angle: lines at degrees) and show up to four textures,
   one per region; split positions are live params. Composite plus packed RGBA region mask.
   Nothing overlaps in the inventory; `tr.gridwipe` is the closest jit.fx (two inputs). Decided
   2026-11-27: radial = wedges and ring, Reveal and Fit both, name accepted. Angle is aspect-corrected
-  on screen. Open: Fit for wedge/ring. Not built or specced.
+  on screen. Fit ended up Rect only.
 - **[f_weave_scope_questions.md](f_weave_scope_questions.md)** ⚪ — OPEN (captured 2026-11-01): much of what `f_weave` does could be had from straight marks warped by a vecfield; what should the module be, and what should it be called? Tracked as gate `G-weave-scope`; Matt kept the name for now.
 - **[scratchpad.md](scratchpad.md)** 🔵 — Loose threads not yet graduated to
   their own file: `f_chladni_audio` spectral normalization, `f_mobius`

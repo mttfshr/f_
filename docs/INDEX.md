@@ -86,7 +86,7 @@ here. For chains or comparisons, read the inventory first. Superseded docs are i
 
 - Newest: [f-reference/f_pendulum_field.md](f-reference/f_pendulum_field.md) | doc dated 2026-12-15 | Last verified: 2026-12-15, Claude offline, against `definition.py`, the built patcher's `route` and the task and log records, nothing run in Max for this doc; the looks it cites are Matt's live (2026-12-15) | read when changing, extending or citing the double pendulum field.
 - Also new: [f-reference/f_pendulum_lfo.md](f-reference/f_pendulum_lfo.md) | doc dated 2026-12-15 | Last verified: 2026-12-15, Claude offline, against the engine, the builder, the task and log records and the bench log; Matt's first live look (display, restart) is the only live check recorded | read when changing, extending or citing
-- [f-reference/f_splitscreen.md](f-reference/f_splitscreen.md) | doc dated 2026-12-19 | Last verified: 2026-12-19, Claude, against `definition.py`, the codebox and the bench logs; module looks are Matt's live, helpfile not yet opened in Max | read when changing, extending or citing splitscreen.
+- [f-reference/f_splitscreen.md](f-reference/f_splitscreen.md) | doc dated 2026-12-19 | Last verified: 2026-12-19, Claude, against `definition.py`, the codebox and the bench logs; module looks and helpfile are Matt's live (2026-12-20); text re-read against the codebox 2026-12-21, Claude, offline | read when changing, extending or citing splitscreen.
 
 ## Other places that hold learned facts (outside `docs/`)
 

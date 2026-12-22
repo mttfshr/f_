@@ -1,6 +1,8 @@
 # f_splitscreen — split the frame into up to four regions, one texture each
 
-_Captured 2026-11-27 from Matt's description. Status: ⚪ concept only. Nothing built, specced or run._
+_Captured 2026-11-27 from Matt's description. Status: built 2026-12-18 to 20 as
+`f_splitscreen`, with Spiral and Stripes modes added. This note is the original idea; what shipped is in
+`docs/f-reference/f_splitscreen.md`._
 
 ## The idea
 

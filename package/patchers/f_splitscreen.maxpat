@@ -1020,7 +1020,7 @@
 					"id": "obj-23",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line (horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One line always uses inputs A and B. Ring ignores this",
+					"hint": "Rect and Angle. X: one line (vertical in Rect, Angle 2's line in Angle). Y: one line (horizontal in Rect, Angle 1's line in Angle). XY: both, four regions A, B, C, D. One line always uses inputs A and B. The other modes ignore this",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [
@@ -1943,7 +1943,7 @@
 					"id": "obj-53",
 					"maxclass": "live.numbox",
 					"fontname": "Ableton Sans Light",
-					"hint": "A divider drawn along every active boundary, this many pixels at 1080p, in the gap color below. 0 draws nothing",
+					"hint": "A divider drawn along every active boundary, this many pixels at 1080p on each side of it. Black unless gap_r, gap_g, gap_b are sent. 0 draws nothing",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -2094,7 +2094,7 @@
 					"id": "obj-65",
 					"maxclass": "live.menu",
 					"fontname": "Ableton Sans Light",
-					"hint": "Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input is remapped to fill its own region, a multi-viewport. In Angle and Ring Fit does nothing (a wedge has no natural rectangle)",
+					"hint": "Reveal: each region is a window onto its full-frame input. Fit (Rect only): each input is remapped to fill its own region, a multi-viewport. In the other modes Fit does nothing (a wedge has no natural rectangle)",
 					"numinlets": 1,
 					"numoutlets": 3,
 					"outlettype": [

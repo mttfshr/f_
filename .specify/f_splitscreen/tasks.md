@@ -306,3 +306,18 @@ by the 234048 bench._
 - [ ] T010 Text review (fresh context), preflight Part 1, reconcile gates and plan; promote
   to `.specify/stable/` on Matt's go. Notebook cell if the mirror ports cleanly (decided at
   close-out; a later decision, not this build's).
+      _2026-12-21 (Claude, offline). Done: spec requirements rewritten to the shipped module (five modes, Split
+      menu, profile, clock; FR-015 to FR-018 and stories 7 and 8 added). Text corrected against the codebox:
+      Gap covers `gap_px` on EACH side of a boundary (doc and hint read as the full width); the profile inlet
+      and `rings` also serve Stripes; even rings always cycle through four inputs, so with fewer connected some
+      rings are black; three control hints, rebuilt, reference page regenerated. Preflight after the rebuild:
+      10 ok, 0 RED, 0 exempt, 3 owed (`build/py.sh build/preflight.py f_splitscreen`). The owed lines: carryover
+      confirmed by eye (all four are in the doc's Provenance); both live looks passed (Matt, 2026-12-20).
+      Codebox unchanged, so the 2026-12-19 benches stand. The notebook cell already exists
+      (`web_notebook` T049)._
+      _Panel checked by Claude from the definition, 2026-12-21: Mode, Split, Fit are menus (rule 2a); the pivot
+      is a pad with X / Y number boxes (T089, Matt); Angle 1 and 2 are dials with glyphs (rule 2c, circular);
+      Radius, Feather, Gap are number boxes with glyphs (rule 1, secondary); Rings, Arms, Speed are number
+      boxes with no glyph. One question, not a fault: Speed and Arms would be dials if Matt rides them
+      (which controls are ridden was assumed)._
+      _Open: the fresh-context text review (preflight 2a), then the move to `stable/`, both on Matt's go._

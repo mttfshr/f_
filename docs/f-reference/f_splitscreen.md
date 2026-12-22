@@ -12,7 +12,7 @@ Written 2026-12-19 (Claude) from `src/f_splitscreen/{definition.py,codebox_split
 | Inlet 1 | texture | picture B (nothing connected: black) |
 | Inlet 2 | texture | picture C (nothing connected: black) |
 | Inlet 3 | texture | picture D (nothing connected: black) |
-| Inlet 4 | texture | ring profile, R channel, used in Ring mode (see below) |
+| Inlet 4 | texture | profile, R channel, used in Ring and Stripes (see below) |
 | Outlet 0 | texture, float32 | the composite, at the render size |
 | Outlet 1 | texture, float32 | region mask: R = A's area, G = B's, B = C's, A = D's; the four sum to 1 |
 
@@ -27,11 +27,11 @@ Written 2026-12-19 (Claude) from `src/f_splitscreen/{definition.py,codebox_split
 | Angle 1 | `angle1` | 0 to 360, 0 | Angle, Stripes | the line used by Split Y and XY, degrees on screen; in Stripes, the stripes' direction |
 | Angle 2 | `angle2` | 0 to 360, 270 | Angle | the line used by Split X and XY. 0 and 270 reproduce Rect |
 | Radius | `ring_r` | 0 to 1, 0.5 | Ring, Spiral | the radius one profile width (or `Rings` bands) covers, in frame heights |
-| Rings | `rings` | 1 to 24, 1 | Ring, Spiral | even rings inside Radius when no profile is connected; in Spiral, how tightly the bands pack |
+| Rings (Bands in Stripes) | `rings` | 1 to 24, 1 | Ring, Spiral, Stripes | even rings inside Radius when no profile is connected; in Spiral, how tightly the bands pack; in Stripes, bands per frame height |
 | Arms | `arms` | -8 to 8, 1 | Spiral | how far it winds; each arm carries every connected picture once; negative winds the other way; 0 gives circles |
 | Speed | `speed` | -2 to 2, 0.25 | Spiral, Stripes | turns (Spiral) or stripes (Stripes) per second; 0 holds |
 | Feather | `feather_px` | 0 to 100, 1 | all | boundary softness, pixels at 1080p (scales with render height); 0 is a hard cut |
-| Gap | `gap_px` | 0 to 100, 0 | all | divider width, pixels at 1080p; 0 draws nothing |
+| Gap | `gap_px` | 0 to 100, 0 | all | divider, this many pixels at 1080p on each side of a boundary (so twice this wide in all); 0 draws nothing |
 | (no control) | `gap_r`, `gap_g`, `gap_b` | 0 to 1, 0 | all | divider color |
 | Bypass | | toggle | | picture A out; the mask marks A everywhere |
 
@@ -41,7 +41,7 @@ The panel shows only the controls the current mode uses.
 
 - **Rect and Angle, XY:** A, B, C, D in reading order at the default angles. **X or Y alone:** A and B.
 - **Angle:** the lines run at true screen angles (45 reads as 45 on any frame shape).
-- **Ring, no profile:** `Rings` even circles inside `Radius`, A at the center, cycling A, B, C, D outward, with one more region beyond. A circle stays round at any frame shape.
+- **Ring, no profile:** `Rings` even circles inside `Radius`, A at the center, cycling A, B, C, D outward, with one more region beyond. The cycle is always four long here, so with fewer pictures connected some rings are black; Spiral, Stripes and a profile cycle only through the connected pictures. A circle stays round at any frame shape.
 
 ## Spiral
 
@@ -64,11 +64,11 @@ With a picture on inlet 4, Ring reads it as a **polar map**: across the picture 
 
 ## How it works
 
-One stateless `jit.gl.pix`, float32, at the render size. Each pixel gets four region weights that sum to 1: from the signed distance to the two lines (Rect, Angle), or from 16 samples along the radius for the feather (Ring). The composite is the weighted sum of the four pictures, and the same weights go out as the mask. The pad is Vsynth's `vsc_center_ctrl`.
+One stateless `jit.gl.pix`, float32, at the render size. Each pixel gets four region weights that sum to 1: from the signed distance to the two lines (Rect, Angle), or from 16 samples across the boundary for the feather (Ring, Spiral, Stripes). The composite is the weighted sum of the four pictures, and the same weights go out as the mask. The pad is Vsynth's `vsc_center_ctrl`.
 
 ## Notes and limits
 
-- Fit does nothing in Angle or Ring (a wedge has no natural rectangle).
+- Fit works in Rect only (a wedge or a ring has no natural rectangle).
 - The pad is square: it places the pivot correctly but does not show the frame's shape.
 - A saved setup that used the earlier `split_lines`, Profile or Wavy controls no longer applies them.
 - **Cost** of the worst case (feather, gap and Fit) is over the library's 2 ms target and under 5 ms. Spiral and Stripes are not timed on their own (they share Ring's sampling).
