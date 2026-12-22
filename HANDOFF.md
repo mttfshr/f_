@@ -6,8 +6,8 @@
 
 **Claude's, waiting on a go**
 
-- **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045); remaining looks (T034: Finger without a picture, dial ends, wide frame).
-- **`f_talbot`:** built; Matt's looks passed 2026-12-20 (T015 to T017); a depth-map input with Depth and Tilt added the same day. **Paused by Matt 2026-12-20:** the depth and Tilt effect did not give him parallax (T017c); he is thinking and researching. Uncommitted. **When he returns:** keep or remove Depth and Tilt, then rerun the codebox and contract benches (stale since the Soften change), then close-out T018 to T023 in a separate session. Not yet in the menu, README or demo table.
+- **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
+- **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are still uncommitted; leave them.
 - **`f_splitscreen`:** built, Matt's looks passed 2026-12-20. **Next:** T010 (text review, preflight, gates and plan, promote on Matt's go; spec FR requirements are stale).
 - **Doc gaps:** `f_a_purr` has no helpfile; preflight flags `f_modules` (stub doc) and `f_search` (no doc), per a child session, not rerun.
 - **`f_rivalry`:** the revised Frequency chain bench is not rerun; T009 (panel layout, Luminance, Mix, global shift, flicker) was recorded as open, not verified against a tasks box. `stable/f_gradmix/tasks.md` still has unticked T002, T008, T008b, T010, some apparently done under `f_rivalry` (inferred): reconcile.
@@ -39,4 +39,3 @@
 - Spec to module in one day (T001 to T027). Shape Image makes a picture the fluid; Image Pour feeds it at 0.005 per frame above Thresh.
 - In `.specify/stable/f_rt/`. Matt looked at the module and docs live. The preflight 2a text review was not run.
 - Benches 11/11 and 2/2, about 3.75 ms at 1080p. Live look passed (Matt); the per-story checks were not reported one by one.
-- The menu, launcher and ref page generators refuse to run while `f_talbot` has no README row or menu entry: they were run with it left out. Its close-out has to add both.

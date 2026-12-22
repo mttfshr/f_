@@ -36,6 +36,7 @@ PATCHERS_DIR = REPO_ROOT / "package" / "patchers"
 # (pfft-spectral-processing skill: pfft~ cannot embed its subpatch inline) --
 # dependencies, not modules: no README row, exempt from module checks.
 NOT_MODULES = {"f_a_decorrelate_inner", "f_util_vary_row"}
+PAUSED_DIR = REPO_ROOT / ".specify" / "paused"
 HELP_DIR = REPO_ROOT / "package" / "help"
 THUMB_DIR = REPO_ROOT / "package" / "media" / "thumbs"
 OUT = REPO_ROOT / "package" / "extras" / "f_Launch.maxpat"
@@ -83,6 +84,11 @@ def parse_readme(text):
     return groups
 
 
+def parked(listed):
+    """Modules in .specify/paused/ that are not listed: they need no README row, menu entry or ref page."""
+    return {p.name for p in PAUSED_DIR.glob("f_*") if p.is_dir()} - set(listed)
+
+
 def validate(groups):
     problems = []
     names = [n for _, rows in groups for n, _ in rows]
@@ -91,7 +97,7 @@ def validate(groups):
     for heading, rows in groups:
         if not rows:
             problems.append(f"empty group: {heading!r}")
-    on_disk = {p.stem for p in PATCHERS_DIR.glob("*.maxpat")} - NOT_MODULES
+    on_disk = {p.stem for p in PATCHERS_DIR.glob("*.maxpat")} - NOT_MODULES - parked(names)
     for n in sorted(set(names) - on_disk):
         problems.append(f"in README table but no package/patchers/{n}.maxpat")
     for n in sorted(on_disk - set(names)):

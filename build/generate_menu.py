@@ -184,7 +184,7 @@ def validate(menu, groups):
             problems.append(f"NOT_IN_MENU names {name}, which is not a shipped patcher")
         if name.removeprefix("f_") in modules:
             problems.append(f"{name} is both in the menu and in NOT_IN_MENU")
-    for name in sorted(on_disk):
+    for name in sorted(on_disk - launch.parked([f"f_{m}" for m in modules])):    # parked: need no entry
         if name.removeprefix("f_") not in modules and name not in skip:
             problems.append(f"patcher {name}.maxpat is neither in the menu nor in NOT_IN_MENU")
 

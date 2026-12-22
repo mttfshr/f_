@@ -2,7 +2,7 @@
 theme: simulation
 status: building
 checked: 2026-12-20
-summary: Two threads. Layer moiré only earns a module as an encoder plus matching revealer (hidden image, barrier animation, magnifier); the Talbot carpet (f_talbot) is checked offline and has a draft spec, `.specify/f_talbot/spec.md`. Nothing built.
+summary: Two threads. Layer moiré only earns a module as an encoder plus matching revealer (hidden image, barrier animation, magnifier); the Talbot carpet (f_talbot) is checked offline and has a draft spec, `.specify/paused/f_talbot/spec.md`. Nothing built.
 axes: authored, derived, light, field
 ---
 
@@ -144,7 +144,7 @@ Generator, stateless, no inlet. Panel order per the library's rules (menus, then
 
 ### Spec
 
-Matt said go 2026-12-20 (and Phase step in v1); a draft is at `.specify/f_talbot/spec.md`, with the `Sources` list carried into it. Its recommendations (Q1 to Q8) are not yet accepted. A Phase 0 mirror would extend the check above: the closed form in float32 against the double-precision sum, the aliasing cap, and the soften taper, in `tests/modules/f_talbot/`.
+Matt said go 2026-12-20 (and Phase step in v1); a draft is at `.specify/paused/f_talbot/spec.md`, with the `Sources` list carried into it. Its recommendations (Q1 to Q8) are not yet accepted. A Phase 0 mirror would extend the check above: the closed form in float32 against the double-precision sum, the aliasing cap, and the soften taper, in `tests/modules/f_talbot/`.
 
 ## Where the work stops and the siblings begin
 

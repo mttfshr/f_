@@ -155,8 +155,9 @@ Phase 0 blocks 1, which blocks 2, 3 and 4. T001 before T002 to T007 (the tests s
   - Record (2026-12-21): Claude, offline: built. Four menus at 45 px in one row (panel size and glyphs unchanged), Buoyancy labeled Drive. drift 16/16, contracts 9/9 (`enc.dt` added to the fixed-constant note), layout 12/12, render_dim 15/15. Not seen in Max.
 - [x] T033 Contract bench (Matt's go).
   - Record (2026-12-21): Claude, bench: `bench_modules.py` for f_rt 2/2, at default settings.
-- [ ] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
+- [x] T034 Matt's looks: Finger with and without a picture, dial ends, wide frame, `drop`.
   - Record (2026-12-21): Matt, live: Finger with a picture, Invert, Bend, the bottom row and the helpfile look right. **Not reported:** Finger without a picture, dial ends, wide frame.
+  - Record (2026-12-21): Matt, live: "all rt looks pass for now".
 
 - [x] T035 Reference doc, helpfile, ref page, README row and provenance level row.
   - Record (2026-12-21): Claude, offline: reference doc, helpfile, ref page, README row, inventory and provenance rows updated. `build/py.sh build/preflight.py f_rt`: 9 ok, 0 RED, 1 exempt, 3 owed (carryover by eye; open the module and the helpfile in Max). test_launch and test_refpages fail only on the paused f_talbot, which has no README row. Helpfile not seen in Max.

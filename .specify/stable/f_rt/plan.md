@@ -118,7 +118,7 @@ before any GenExpr is written.
 
 ## Sources
 
-- `src/f_ks/definition.py`, `src/f_vf_fluid/definition.py` and codeboxes, `.specify/f_talbot/plan.md`, read
+- `src/f_ks/definition.py`, `src/f_vf_fluid/definition.py` and codeboxes, `.specify/paused/f_talbot/plan.md`, read
   2026-12-20 (this library). Took: structure.
 - Spec and idea note sources carry over (`spec.md`, `ideas/convection_instabilities.md`).
 - A spectral solver on a rectangular periodic domain (scaled wavenumbers): from model memory, not checked.
