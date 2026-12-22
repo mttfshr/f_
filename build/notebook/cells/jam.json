@@ -36,6 +36,6 @@
     "The source picker chooses the vecfield.",
     "Reseed lays the discs out again."
   ],
-  "status": "checked",
+  "status": "seen",
   "reseed": true
 }
