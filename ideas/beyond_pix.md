@@ -83,7 +83,7 @@ The last one raises each segment along its center line (a tent) with a cone at e
 - Endpoints arrive exact (within 1e-5) at all 42,796 pixels checked.
 - 3,000 short segments at radius 3 held 60 fps (16.7 ms per frame, the screen's own rate, so an upper bound); the script took 2.8 ms, 1.0 ms at 1,000. Not measured: GPU cost, wide lines at high counts, 1080p.
 
-**How many points at 60 fps:** about 3,000 colliding discs, with the physics as the likely limit, not the drawing (`jammed_grains.md`). Points that check their own neighbors: 4,000 took 0.94 ms per step in Node (`growing_line.md`, 2026-12-22). In Max's `v8` the first version took 14 ms at 3,000, traced to script globals read in the loop; the fixed one took 0.9 to 1.8 ms at up to 3,000 in its best windows and about 6 ms in others, not explained.
+**How many points at 60 fps:** about 3,000 colliding discs, with the physics as the likely limit, not the drawing (`jammed_grains.md`). Points that check their own neighbors: 4,000 took 0.94 ms per step in Node (`growing_line.md`, 2026-12-22). In Max's `v8` the first version took 14 ms at 3,000, traced to script globals read in the loop; the fixed one took 0.9 to 1.8 ms at up to 3,000 in its best windows and about 6 ms in others (seen again 2026-12-23, likely the engine running it uncompiled: `docs/max-reference/v8_script_speed.md`).
 
 ## Suggested order (Claude's, not a decision)
 

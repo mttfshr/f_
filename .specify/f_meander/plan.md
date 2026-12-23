@@ -30,7 +30,7 @@ growth steps, so Speed does not change it (the offline version did scale with Sp
 per orientation, or an even-odd fill computed in the script at a lower size. Neither has been tried.
 The edge is hard. A soft edge can come from the line capture, which already knows the distance to the line near it.
 
-**D-4. The unexplained 6 ms.** Four of six 30 s windows in Matt's second run took 5.7 to 6.5 ms per step, at fewer points than
+**D-4. The 6 ms.** Seen again 2026-12-23; likely the script engine running the step uncompiled, no fix tested (T002, `docs/max-reference/v8_script_speed.md`). Four of six 30 s windows in Matt's second run took 5.7 to 6.5 ms per step, at fewer points than
 the fast ones. NF-001 fails if that stays. Measured before the module is built, because the cause may change the script.
 Suspects, all inferred: a new sampling function made every frame, a control changed mid-run, memory cleanup, or other work in Max.
 Evidence against the first (2026-12-22): the cracks patch also makes one every frame and its net step never averaged over 1.0 ms in ten windows.

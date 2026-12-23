@@ -1,4 +1,4 @@
-# Max probes (2026-12-23, Claude; offline only until Matt runs them)
+# Max probes (2026-12-23, Claude; `draw_probe` run live by Matt the same day)
 
 One patch per kind of question, made by a script, so Matt runs each once. The patches land in `scratch/probes/` (local).
 
@@ -9,6 +9,8 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 | `max_side.js` | the run order, timing and report |
 | `rain_step.js`, `check_rain.py` | the rain step in JavaScript, and its check against the Python: same to 1e-13 over 600 steps |
 | `sim_draw.js` | runs the patch's script in a stand-in Max; `node sim_draw.js clamp` (or `nodepth`, `8bit`, `half`, `flip`) breaks it on purpose |
+| `draw_result_1.txt` | Matt's run: 11 of 11 checks pass, script speed unstable (`docs/max-reference/v8_script_speed.md`) |
+| `tier.js` | the same work at each compiler level: `node tier.js`, then with `--no-opt --no-maglev --no-sparkplug` |
 
 `draw_probe` answers `f_crack` T004, `f_meander` T001 and T002, `f_branch` T002 and T003, `f_rain` T005 and T006.
 Not made yet: the sound patches (`f_orbit` T002 and T003, `f_attractor` T007) and the `f_soap` cost bench (T007, T008).

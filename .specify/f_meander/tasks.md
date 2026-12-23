@@ -4,9 +4,9 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Commit a
 
 ## Phase 0: probes in Max (Block 0)
 
-- [ ] T001 [US5] Probe patch in `scratch/lines/`: the triangle fan with additive blending into a float32 capture, checked against the script's own exact inside test at 500 and 3,000 points. It reports wrong pixels, gray edge pixels (multisampling) and which way is up. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
-- [ ] T002 [US1] Same patch: log step time per 5 s window with point count, control changes and slowest step, over five minutes. Find what the 6 ms windows have in common. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
-- [ ] T003 Matt runs it once; Claude reads the saved results. Record the answers here and settle plan D-3 and D-4.
+- [x] T001 [US5] Probe patch in `scratch/lines/`: the triangle fan with additive blending into a float32 capture, checked against the script's own exact inside test at 500 and 3,000 points. It reports wrong pixels, gray edge pixels (multisampling) and which way is up. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; run. **Passes: no wrong pixel away from the line at 500 and 3,000 points, no gray pixels, upright; the antialias setting changes nothing** (`.specify/max_probes/draw_result_1.txt`, live run by Matt 2026-12-23, read by Claude).
+- [x] T002 [US1] Same patch: log step time per 5 s window with point count, control changes and slowest step, over five minutes. Find what the 6 ms windows have in common. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; run. **Seen again: steps of .3 to .65 ms, then 5 to 8 ms from about 200 to 290 s at the same number of points, then .4.** What the slow windows share is not a control, the mesh, the sampler or a slow computer; the script engine probably runs the step uncompiled (inferred, `docs/max-reference/v8_script_speed.md`) (`.specify/max_probes/draw_result_1.txt`, live run by Matt 2026-12-23, read by Claude).
+- [ ] T003 Matt runs it once; Claude reads the saved results. Record the answers here and settle plan D-3 and D-4. D-3 settled 2026-12-23: the fan with additive blending. **D-4 still open: the cause is likely, a fix is not tested.**
 
 ## Phase 1: offline core (Block 1)
 

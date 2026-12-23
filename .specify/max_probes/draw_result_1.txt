@@ -1,0 +1,12 @@
+clock Date.now, whole milliseconds
+PASS require from the package's javascript folder
+PASS require from the package's javascript folder, with .js
+PASS require from the patch's own folder
+PASS mask fan, 500 points: wrong pixels away from the line 0, on the line 6 of 18343, gray 0, most layers 3, inside 287447, upright
+PASS mask fan, 3000 points: wrong pixels away from the line 0, on the line 15 of 18429, gray 0, most layers 3, inside 288095, upright
+PASS mask fan, 3000 points, antialias 0: wrong pixels away from the line 0, on the line 15 of 18429, gray 0, most layers 3, inside 288095, upright
+PASS width and brightness packed, 1500 segments: values not bit-exact 0 of 58764 drawn, line off by more than .1 at 1 (0.002%), worst 0.142, wrong brightness 1 (0.002%), upright
+PASS width and brightness packed, 4000 segments: values not bit-exact 0 of 68369 drawn, line off by more than .1 at 1 (0.002%), worst 0.265, wrong brightness 1 (0.002%), upright
+PASS added bumps, plain ovals, 1000: largest error 0.0411 of a highest sum 3.15, over .02 at 1522 (0.327%), height times radius off by 0.0278, upright
+PASS added bumps, pear-shaped, 1000: largest error 0.1172 of a highest sum 3.21, over .02 at 61118 (13.133%), height times radius off by 0.0880, upright
+PASS strokes, strongest on top, 1000: wrong pixels 0 of 368676, worst 0.000, upright

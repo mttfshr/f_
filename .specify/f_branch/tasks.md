@@ -7,9 +7,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 ## Phase 0: probes in Max
 
 - [ ] T001 Read a source for growth by space colonization, with its license (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T005.
-- [ ] T002 [US1] Probe patch in `scratch/branch/`, made by a script: 1,500 and 4,000 segments of varying width and brightness, packed as plan P-4 and drawn with P-5's depth. It reports values that do not match the exact answer, by pixel. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
-- [ ] T003 [US1] Same patch: `ideas/light_branches_speed.js` wrapped for `v8`, growing under a moving light and under a whole-frame flash. It logs script time per 5 s window with segment count. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
-- [ ] T004 **[Matt]** Runs it once. Claude reads the results, records them here and settles P-3 to P-5 against NF-001.
+- [x] T002 [US1] Probe patch in `scratch/branch/`, made by a script: 1,500 and 4,000 segments of varying width and brightness, packed as plan P-4 and drawn with P-5's depth. It reports values that do not match the exact answer, by pixel. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; run. **Passes: every one of 68,369 drawn values bit-exact, line and brightness wrong at 1 pixel at 4,000 segments** (`.specify/max_probes/draw_result_1.txt`, live run by Matt 2026-12-23, read by Claude).
+- [x] T003 [US1] Same patch: `ideas/light_branches_speed.js` wrapped for `v8`, growing under a moving light and under a whole-frame flash. It logs script time per 5 s window with segment count. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; run. **Moving light, about 1,300 segments: growth .3 to .4 ms and mesh 1.1 once warm, but 3.3 ms and 1.1 in the first 15 s. Flashes, up to 7,140 segments: 2.2 ms together, slowest frame 38 ms in the first 5 s, then 8 to 9; 60 fps on average** (`.specify/max_probes/draw_result_1.txt`, live run by Matt 2026-12-23, read by Claude).
+- [x] T004 **[Matt]** Runs it once. Claude reads the results, records them here and settles P-3 to P-5 against NF-001. 2026-12-23: P-3, P-4 and P-5 settled as planned (limited searches stay, for the slowest frame). NF-001 is met once warm (1.5 ms) and missed in the first 15 s (4.4 to 4.6 ms): see `docs/max-reference/v8_script_speed.md`.
 
 ## Phase 1: offline core
 
