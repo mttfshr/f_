@@ -57,6 +57,26 @@ _Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before t
   - **Drawing is likely the larger cost.** The Max line patch took 2.8 ms of script at 3,000 segments (`beyond_pix.md`), so about 6 ms at 6,500 (inferred). Merging straight runs into longer segments would cut it (not tried).
   - Not tested: Max itself, getting the 160 x 90 picture into the script, GPU cost.
 
+## Playing the branches (2026-12-22)
+
+_Claude, offline NumPy: `ideas/light_branches_play.py`; limits written before the first run. Clip: `scratch/experiments/look/branches_played.mp4` (66 s, labeled, local). Matt has not judged it._ Each move against a twin left alone, with frost's limits (seen within 0.5 s, 40% different within 3 s).
+
+| Move | Calm lights | Swept light |
+|---|---|---|
+| Drag the root (the tree follows like a rope) | 0.03 s, 208% | 0.07 s, 143% |
+| Cut near the root (the piece drops and fades, the stump regrows) | 0.03 s, 180% | 0.03 s, 151% |
+| Plant a root and uproot the old one | 0.03 s, 175% | 0.03 s, 155% |
+| Speed 2 to 0 | 0.03 s, 55% | 0.03 s, 99% |
+| Speed 2 to 6 | **0.03 s, 25%** | 0.03 s, 110% |
+| Linger (wait before pulling back) 0.15 to 2 s | **0.87 s, 41%** | 0.03 s, 117% |
+| Cut a twig | **0.03 s, 24%** | 0.03 s, 126% |
+| Plant a second root, keep the first | **never, 5%** | **1.17 s, 14%** |
+
+- Bold misses. Speed and Linger only show while the light is moving; a second root does nothing alone, because the grown tree is nearer to the light. The picture is mostly black, so the percentages run high.
+- Dragging keeps every segment at its set length. Reach falls to 56% at worst during a drag and is back to 100% a second after it stops. After a cut near the root, 70% is back in 1.9, 0.9 and 0.6 s at Speed 2, 4 and 6.
+- **Look (Claude, stills):** dragging smooths the twigs into long combed curves, and swinging the root coils the trunk. The coil stays until the light moves or a cut clears it; nothing straightens a slack trunk.
+- Dragging and cutting are not in `light_branches_speed.js`, so their cost is untested.
+
 ## What already overlaps
 
 Not checked individually against jit.fx; the survey's jit.fx check found no pattern-forming solver there. The survey's Vsynth check (2026-11-27) found no Vsynth module that is a PDE solver or a field-dynamics generator. Not checked individually against `docs/f-reference/module-inventory.md` beyond what the survey did. Related notes: `frost.md`, `f_ca.md`.
