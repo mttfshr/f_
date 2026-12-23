@@ -1,0 +1,14 @@
+// f_attractor probe: is the figure there? Largest red in each 10 x 10 block: R as drawn, G after the fade, B as shown.
+ma = 0;
+mb = 0;
+mc = 0;
+for (j = 0; j < 10; j += 1) {
+	for (i = 0; i < 10; i += 1) {
+		tu = norm.x + ((i + 0.5) / 10 - 0.5) / 128;
+		tv = norm.y + ((j + 0.5) / 10 - 0.5) / 72;
+		ma = max(ma, nearest(in1, vec(tu, tv)).x);
+		mb = max(mb, nearest(in2, vec(tu, tv)).x);
+		mc = max(mc, nearest(in3, vec(tu, tv)).x);
+	}
+}
+out1 = vec(ma, mb, mc, 1);

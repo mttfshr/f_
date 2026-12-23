@@ -1,7 +1,7 @@
 // Out: 0 vertices, 1 colors, 2 to the gen~, 3 to the glow pix, 4 to sfrecord~, 5 bang to the cpu object, 6 report
 const RESULT = "attractor_result.txt", ASK = 5, REPORT = 6; outlets = 7;
 let buf = null, hzNow = 220, count = 800, aud = null, got = 0, S = null, caught = 0, stop = false, rec = 0, restarts = 0, wild = 0;
-const clearStats = () => { S = { got: [], total: 0, draw: 0, n: 0, first: now() }; };
+const clearStats = () => { S = { eye: null, eyes: 0, got: [], total: 0, draw: 0, n: 0, first: now() }; };
 const set = (k, v) => outlet(2, k, v), hz = v => { hzNow = v; set("hz", v); };
 function begin() {
     buf = new Buffer("att_tab"); if (!testBuffer(buf)) return false; for (let c = 0; c < 4; c++) pokeAll(buf, c + 1, 0, new Float32Array(TABLE[c]));
@@ -11,16 +11,20 @@ function stopAll() { set("go", 0); outlet(4, 0); }
 const row = (name, secs, o) => ({ name, secs, start: () => { if (o.rec) { outlet(4, "samptype", "int16"); outlet(4, "open", folder() + "attractor_rec.wav", "wave"); outlet(4, 1); } if (o.norec) outlet(4, 0); set("mark", o.mark || 0); set("go", o.off ? 0 : 1); set("reps", o.reps || 1); hz(o.hz || 220); if (o.chaos !== undefined) set("chaos", o.chaos); count = o.count || 800; }, each: o.each });
 const TUNE = [220, 261.63, 329.63, 392, 440, 392, 329.63, 261.63], JUMP = [.15, .9, .42, .6];
 const PLAN = [
-    row("audio load with the circuit off", 8, { off: 1 }),
-    row("audio load, one circuit", 10, { chaos: .15 }),
-    row("audio load, the work of 16 circuits", 10, { chaos: .15, reps: 16 }),
+    row("warm-up, one circuit", 10, { chaos: .15 }),
     row("Chaos swept up and back, 220 Hz", 24, { rec: 1, mark: 1, chaos: 0, each: t => set("chaos", t < 12 ? t / 12 : 2 - t / 12) }),
     row("steady, .15", 6, { mark: 2, chaos: .15 }), row("doubled, .42", 6, { mark: 3, chaos: .42 }), row("rough, .60", 6, { mark: 4, chaos: .6 }), row("noise-like, .90", 6, { mark: 5, chaos: .9 }),
     row("low note, 55 Hz, steady", 6, { mark: 6, chaos: .15, hz: 55 }), row("high note, 880 Hz, steady", 6, { mark: 7, chaos: .15, hz: 880 }),
     row("a tune, doubled", 8, { mark: 8, chaos: .42, each: t => hz(TUNE[Math.floor(t * 2) % 8]) }), row("Chaos jumping twice a second", 8, { mark: 9, each: t => set("chaos", JUMP[Math.floor(t * 2) % 4]) }),
     row("1,600 lines", 6, { norec: 1, chaos: .6, count: 1600 }), row("3,200 lines", 6, { chaos: .6, count: 3200 }), row("6,400 lines", 6, { chaos: .6, count: 6400 }),
 ];
-const WANTS = "sound samples", arrived = () => S.total > 1000;
+let WANTS = "", eyeRaw = null;
+function arrived() {                                           // sound in, then the figure as drawn, after the fade and as shown
+    const e = S.eye || [0, 0, 0];
+    WANTS = S.total <= 1000 ? "no sound samples" : S.eyes < 10 ? "no figure readback" : !(e[0] > 0) ? "the figure is not being drawn (mesh or capture)" : !(e[1] > 0) ? "the figure is lost in the fade (glow)" : !(e[2] > .02) ? "the figure is too dark on screen (look)" : "";
+    return !WANTS;
+}
+function takeEye(m) { if (!S || m.planecount !== 4) return; const n = across(m) * m.dim[1]; if (!eyeRaw || eyeRaw.length !== n * 4) eyeRaw = new Float32Array(n * 4); m.copymatrixtoarray(eyeRaw); if (!S.eye) S.eye = [0, 0, 0]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) if (eyeRaw[i * 4 + 1 + k] > S.eye[k]) S.eye[k] = eyeRaw[i * 4 + 1 + k]; S.eyes++; }
 function sound(m) { if (m.planecount !== 2) return; got = across(m); const k = got * 2; if (!aud || aud.length !== k) aud = new Float32Array(k); m.copymatrixtoarray(aud); remember(aud, got); if (S) { S.got.push(got); S.total += got; } }
 const M = {}; function mat(k, planes, n) { if (!M[k] || M[k].n !== n) { if (M[k]) M[k].m.freepeer(); M[k] = { m: new JitterMatrix(planes, "float32", n), n, a: new Float32Array(planes * n) }; } return M[k]; }
 function frame(t, gap, p) {
@@ -31,9 +35,9 @@ function frame(t, gap, p) {
 const LIGHT = 5;
 function report(p) {
     const s = (now() - S.first) / 1000;
-    say(p.name + ": " + cpuText() + ", " + frameText() + ", figure " + count + " lines " + (S.draw / Math.max(1, S.n)).toFixed(2) + " ms, samples a frame median " + pick(S.got, .5) + " (up to " + pick(S.got, 1) + "), caught " + (100 * S.total / (s * sr)).toFixed(1) + "% of the sound, restarts " + restarts);
+    say(p.name + ": " + cpuText() + ", " + frameText() + ", figure " + count + " lines " + (S.draw / Math.max(1, S.n)).toFixed(2) + " ms, samples a frame median " + pick(S.got, .5) + " (up to " + pick(S.got, 1) + "), caught " + (100 * S.total / (s * sr)).toFixed(1) + "% of the sound, restarts " + restarts + ", brightest drawn " + (S.eye || [0])[0].toFixed(3) + ", after the fade " + (S.eye || [0, 0])[1].toFixed(3) + ", on screen " + (S.eye || [0, 0, 0])[2].toFixed(3));
 }
 function anything(...a) {
     const w = messagename;
-    if (w === "aud") sound(new JitterMatrix(a[a.length - 1])); else if (w === "dsp") dsp = a[0]; else if (w === "sr") sr = a[0]; else if (w === "cpu") gotCpu(a); else if (w === "bad") restarts = a[0];
+    if (w === "eye") takeEye(new JitterMatrix(a[a.length - 1])); else if (w === "aud") sound(new JitterMatrix(a[a.length - 1])); else if (w === "dsp") dsp = a[0]; else if (w === "sr") sr = a[0]; else if (w === "cpu") gotCpu(a); else if (w === "bad") restarts = a[0];
 }

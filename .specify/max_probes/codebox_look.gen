@@ -1,5 +1,7 @@
-// f_attractor probe: light to screen brightness
+// f_attractor probe: light to screen brightness. Read .x inline on sample(): from a stored variable it is silently black.
 Param gain(1);
 
-c = sample(in1, norm);
-out1 = vec(1 - exp(0 - c.x * gain), 1 - exp(0 - c.y * gain), 1 - exp(0 - c.z * gain), 1);
+lr = 1 - exp(0 - sample(in1, norm).x * gain);
+lg = 1 - exp(0 - sample(in1, norm).y * gain);
+lb = 1 - exp(0 - sample(in1, norm).z * gain);
+out1 = vec(lr, lg, lb, 1);

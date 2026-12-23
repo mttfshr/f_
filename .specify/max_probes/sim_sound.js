@@ -35,7 +35,7 @@ for (let f = 0; f < 60 * 400 && !(saved.at(-1) || "").startsWith("ALL DONE") && 
     if (orbit) {
         const s = new Float32Array(1024 * 2 * 4); for (let r = 0; r < 2; r++) for (let i = 0; i < 1024; i++) { const th = 2 * Math.PI * (i + .5) / 1024, q = (r * 1024 + i) * 4; s[q + 1] = lum(pic, .5 + r * .04 + .2 * Math.cos(th) / ring.aspect, .5 + r * .03 + .2 * Math.sin(th), T / 1000); s[q + 2] = ring.frame; s[q + 3] = r; }
         queue.push(s); if (queue.length > 1) { const a = queue.shift(); if (!(fault === "late" && f % 7 < 3)) { const m = new JitterMatrix(4, "float32", 1024, 2); m.a = a; give("strip", m); } }
-    } else { const m = new JitterMatrix(2, "float32", Math.max(1, cat.length / 2)); m.a = Float32Array.from(cat.length ? cat : [0, 0]); cat = []; give("aud", m); }
+    } else { const m = new JitterMatrix(2, "float32", Math.max(1, cat.length / 2)); m.a = Float32Array.from(cat.length ? cat : [0, 0]); cat = []; give("aud", m); const e = new JitterMatrix(4, "float32", 128, 72); e.a = new Float32Array(128 * 72 * 4).fill(fault === "nofigure" ? 0 : .5); give("eye", e); }
     busy = 0; busyOn = orbit; ctx.bang(); busyOn = 0; if (look[ctx.AT()] === undefined && ctx.AT() >= 0) look[ctx.AT()] = 0; if (ctx.AT() >= 0 && ++look[ctx.AT()] === 240 && !orbit && verts) fs.writeFileSync(path.join(OUTDIR, "veil_" + ctx.AT() + ".bin"), global.Buffer.concat([global.Buffer.from(verts.buffer), global.Buffer.from(cols.buffer)]));
     const before = T; T += Math.max(1000 / 60, busy); const n0 = Math.round(before * 48), n1 = Math.round(T * 48);
     for (let i = n0; i < n1; i++) {

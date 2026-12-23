@@ -1,6 +1,6 @@
 """Writes the two sound probes into scratch/probes/: orbit_probe (f_orbit T002, T003) and attractor_probe (f_attractor T007). Run: python3 .specify/max_probes/build_sound.py
 Each records itself to a .wav beside the patch; check_sound.py judges the recordings. chua_table.json is tables("chua") from ideas/chaos_audio_spike.py."""
-import json, os
+import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "../../scratch/probes"); os.makedirs(OUT, exist_ok=True)
 mine = lambda f: open(os.path.join(HERE, f)).read()
 VER = dict(major=9, minor=1, revision=4, architecture="x64", modernui=1)
@@ -41,6 +41,10 @@ class Patch:
         s.box("r24", "waiting for the render module", X, 36, 640, 2, 1, "message"); s.c("rep", 24, "r24")
         for i in range(24): s.box("r%d" % i, "", X, 68 + i * 26, 900, 2, 1, "message"); s.c("rep", i, "r%d" % i)
     def write(s):
+        for b in s.B:                                                        # jit-gen-codebox rule 2, checked: a component read from a stored variable is silently black
+            for q in b["box"].get("patcher", {}).get("boxes", []):
+                if q["box"]["maxclass"] == "codebox" and b["box"]["patcher"]["classnamespace"] == "jit.gen":
+                    bad = [m for m in re.findall(r"\b([A-Za-z_]\w*)\.[xyzwrgba]\b", re.sub(r"//.*", "", q["box"]["code"])) if m not in ("norm", "snorm", "dim", "cell")]; assert not bad, (b["box"]["id"], bad)
         ids = {b["box"]["id"]: b["box"] for b in s.B}; assert len(ids) == len(s.B)
         for l in s.L: (a, o), (b, i) = l["patchline"]["source"], l["patchline"]["destination"]; assert o < ids[a]["numoutlets"] and i < ids[b]["numinlets"], l
         f = os.path.join(OUT, s.name + ".maxpat"); open(f, "w").write(json.dumps({"patcher": dict(fileversion=1, appversion=VER, classnamespace="box", rect=[40., 80., 1700., 860.], boxes=s.B, lines=s.L)}, indent=1)); json.load(open(f)); print(s.name, len(s.B), "boxes", len(s.L), "cords ok")
@@ -57,7 +61,7 @@ p.box("rec", "sfrecord~ 4", 700, 580, 100, 4, 1, outlettype=["signal"]); [p.c("p
 p.bp("prev", "vs_preview.maxpat", 30, 500, 236., 249., 1, 1); p.c("sw", 0, "prev"); p.write()
 
 table = json.load(open(os.path.join(HERE, "chua_table.json")))
-p = Patch("attractor_probe", mine("sound_side.js") + mine("veil.js") + "const TABLE = " + json.dumps(table) + ";\n" + mine("attractor_side.js")); p.common("CHAOTIC CIRCUIT", "2 and a half")
+p = Patch("attractor_probe", mine("sound_side.js") + mine("veil.js") + "const TABLE = " + json.dumps(table) + ";\n" + mine("attractor_side.js")); p.common("CHAOTIC CIRCUIT", "2")
 p.box("buf", "buffer~ att_tab 100 4", 480, 245, 160, 1, 2); p.gen("circ", "gen~", "codebox_circuit.gen", 1, 4, 480, 280, 200, "dsp.gen"); p.c("js", 2, "circ"); p.c("circ", 0, "ml"); p.c("circ", 1, "mr")
 p.box("rec", "sfrecord~ 3", 700, 320, 100, 3, 1, outlettype=["signal"]); [p.c("circ", i, "rec", i) for i in range(3)]; p.c("js", 4, "rec")
 p.box("cat", "jit.catch~ 2 @mode 0", 480, 320, 130, 2, 2, outlettype=["jit_matrix", ""]); p.c("circ", 0, "cat"); p.c("circ", 1, "cat", 1); p.c("order", 1, "cat"); p.box("pa", "prepend aud", 480, 348, 80, 1, 1); p.c("cat", 0, "pa"); p.c("pa", 0, "js")
@@ -65,4 +69,5 @@ p.box("snap", "snapshot~", 620, 348, 65, 2, 1, outlettype=["float"]); p.c("circ"
 p.box("mesh", "jit.gl.mesh at_v @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @cull_face 0 @transform_reset 2 @depth_enable 0 @blend_enable 1 @blend_mode 1 1", 30, 410, 900, 9, 2); p.c("js", 1, "mesh", 3); p.c("js", 0, "mesh")
 p.box("node", "jit.gl.node vsynth @name at_v @capture 1 @type float32 @adapt 0 @dim 1280 720 @erase_color 0 0 0 0", 30, 438, 620, 1, 3, outlettype=["jit_gl_texture", "", ""])
 p.pix("glow", "at_glow", "codebox_glow.gen", 2, 30, 466); p.c("node", 0, "glow"); p.c("js", 3, "glow"); p.pix("hold", "at_hold", "codebox_hold.gen", 1, 480, 466); p.c("glow", 0, "hold"); p.c("hold", 0, "glow", 1)
-p.pix("look", "at_look", "codebox_look.gen", 1, 30, 494); p.c("glow", 0, "look"); p.bp("prev", "vs_preview.maxpat", 30, 525, 236., 249., 1, 1); p.c("look", 0, "prev"); p.write()
+p.pix("look", "at_look", "codebox_look.gen", 1, 30, 494); p.c("glow", 0, "look"); p.bp("prev", "vs_preview.maxpat", 30, 525, 236., 249., 1, 1); p.c("look", 0, "prev")
+p.pix("eye", "at_eye", "codebox_eye.gen", 3, 480, 494, "128 72"); p.c("look", 0, "eye", 2); p.c("glow", 0, "eye", 1); p.c("node", 0, "eye"); p.box("rd", "jit.gl.asyncread vsynth @enable 1", 480, 525, 220, 1, 2, outlettype=["jit_matrix", ""]); p.c("eye", 0, "rd"); p.box("pe", "prepend eye", 480, 553, 80, 1, 1); p.c("rd", 0, "pe"); p.c("pe", 0, "js"); p.write()

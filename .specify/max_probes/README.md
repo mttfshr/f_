@@ -19,7 +19,7 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 
 `draw_probe` answers `f_crack` T004, `f_meander` T001 and T002, `f_branch` T002 and T003, `f_rain` T005 and T006.
 
-## Sound patches (made 2026-12-23; first run live by Matt the same day, rerun owed)
+## Sound patches (made 2026-12-23; circle passes on Matt's second run the same day; the circuit's figure needs a third)
 
 `python3 .specify/max_probes/build_sound.py` writes both into `scratch/probes/`. Each runs about 2.5 minutes, waits for audio to be on, starts at a low volume and stops with "ALL DONE". Each writes `<name>_result.txt` and a recording, `<name>_rec.wav`, taken before the volume slider.
 
@@ -29,6 +29,8 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 - `node sim_sound.js orbit|attractor FOLDER [fault]` runs a patch's code in a stand-in Max and writes the same files; `check_sound.py FOLDER` judges a recording. Offline (Claude, 2026-12-23) all limits pass, and removing the crossfade raises the frame buzz from -94 and -85 dB to -52. The stand-in cannot check Max's own compiler, `buffer~`, wiring or timing.
 
 First run (`orbit_result_1.txt`, `attractor_result_1.txt`): the circuit's sound and audio load are good; the crossfaded circle was silent and the figure blank, both faults in the probe scripts (`docs/max-reference/v8_script_speed.md`, the two message traps). Fixed the same day, and the stand-in now follows Max on both points. A patch whose input never arrives stops after about 5 s with a FAIL line.
+
+Second run (`orbit_result_2.txt`, `attractor_result_2.txt`): the circle passes everywhere; the figure was blank again, because its codeboxes read `.x` from a stored sample. `build_sound.py` now refuses that, and the patch measures the figure at three stages (`codebox_eye.gen`). The load rows (circuit off, 16 circuits) are measured and were taken out, so it runs about two minutes. When a run goes wrong, read `~/Library/Application Support/Cycling '74/Max 9/Logs/Max.log`: it keeps the console.
 
 Not made yet: the `f_soap` cost bench (T007, T008).
 

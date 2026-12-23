@@ -1,0 +1,5 @@
+PASS writing a buffer from the script (typed arrays), 4800 samples, 4 channels
+sample rate 48000
+audio load with the circuit off: audio load 0.1 (highest 1), frame gap median 17, 99% 20, longest 40 ms, figure 800 lines 0.30 ms, samples a frame median 1024 (up to 2048), caught 100.0% of the sound, restarts 0
+audio load, one circuit: audio load 1.4 (highest 2), frame gap median 17, 99% 19, longest 31 ms, figure 800 lines 0.24 ms, samples a frame median 1024 (up to 1536), caught 100.1% of the sound, restarts 0
+audio load, the work of 16 circuits: audio load 14.6 (highest 20), frame gap median 17, 99% 50, longest 91 ms, figure 800 lines 0.28 ms, samples a frame median 896 (up to 4608), caught 100.0% of the sound, restarts 0

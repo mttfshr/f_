@@ -34,7 +34,7 @@ function bang() {
     gaps.push(gap); const t = (n - t0) / 1000, p = PLAN[at];
     if (t >= p.secs) { report(p); if (at + 1 >= PLAN.length) { finish(true); return; } next(n); return; }
     if (p.each) p.each(t);
-    if (at === 0 && t > 5 && !arrived()) { say("FAIL nothing is reaching the script: " + WANTS); finish(false); return; }
+    if (at === 0 && t > 5 && !arrived()) { say("FAIL " + WANTS); finish(false); return; }
     frame(t, gap, p);
 }
 function next(n) { at++; t0 = n; gaps = []; cpu = []; status((at + 1) + " of " + PLAN.length + ": " + PLAN[at].name); clearStats(); PLAN[at].start(); }

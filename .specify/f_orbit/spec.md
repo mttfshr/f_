@@ -55,7 +55,7 @@ the picture moves, the tone moves with it, so what you see and what you hear hav
 - **FR-008** Controls (first proposal): Pitch, Radius, Center X, Center Y, Width, Glide, Level. `note` (MIDI) and `hz` messages set the pitch.
 - **FR-009** Level starts low. Bypass fades to silence and passes the picture through.
 - **FR-010** Two instances in one patch do not affect each other.
-- **NF-001** Reading back and playing add no more than 1 ms per frame on the CPU. Not measured.
+- **NF-001** Reading back and playing add no more than 1 ms per frame on the CPU. Script part measured .4 to .8 ms on average (Matt live, 2026-12-23); the readback itself is not timed separately.
 - **NF-002** The sound is at least a frame behind the picture. The doc says so.
 
 ## Edge cases
