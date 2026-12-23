@@ -39,6 +39,16 @@ Shaking at audio rate is too fast for 60 frames a second, so the model follows o
 - **Open:** its own module, or `f_swift` played by pitch and loudness? The subagent and Claude leaned to the second; Matt decided on its own module, `f_faraday` (2026-12-22, D2).
 - Not tested: real audio or pitch tracking, GPU cost, any number for the picture input.
 
+## Offline test: one step, frame shapes, picture (2026-12-23)
+
+_Claude, `ideas/faraday_spike.py` (`table spec5 moves inscope shapes picture`, with FA_SUB=1); limits written first; numbers in `.specify/f_faraday/tasks.md`. Nothing in Max._
+
+- **One step a frame is enough,** at 60 and 30 fps, which halves the expected cost. It needed a cap on the slope term.
+- **Frame shapes:** waves are the same size across and down at 16:9 and 9:16.
+- **Neat types only at low pitch:** up to about 200 Hz. Higher notes stand but mix types.
+- **A picture places the waves,** 7 times stronger in bright parts than dark, once dark parts were damped harder.
+- **Sources read:** see `spec.md`. The hexagon dial is a choice, not physics, for a single tone.
+
 ## What already overlaps
 
 The survey's jit.fx check (2026-11-27, offline) found nothing in jit.fx for this kind of phenomenon. The survey's Vsynth check (2026-11-27) found no Vsynth module that is a PDE solver or a field-dynamics generator. Not checked individually against `docs/f-reference/module-inventory.md` beyond what the survey did. Related notes: `f_wave_field.md`, `f_cymascope.md`.
@@ -55,4 +65,4 @@ The survey's jit.fx check (2026-11-27, offline) found nothing in jit.fx for this
 ## Sources
 
 - `phenomena_survey.md` (2026-11-27, Claude offline, from memory), and the chat of 2026-12-15 that asked for per-idea notes.
-- Model memory, not checked: the phenomenon and its mechanism.
+- Model memory, not checked: the phenomenon and its mechanism. Checked in part 2026-12-23; the papers are listed in `.specify/f_faraday/spec.md`.

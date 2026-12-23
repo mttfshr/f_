@@ -43,6 +43,14 @@ _Claude (a subagent; `numbers` rerun and matched, six stills looked at): `ideas/
 
 Not checked individually against jit.fx; the survey's jit.fx check found no pattern-forming solver there. The survey's Vsynth check (2026-11-27) found no Vsynth module that is a PDE solver or a field-dynamics generator. Not checked individually against `docs/f-reference/module-inventory.md` beyond what the survey did. Related notes: `pendulum_lfo.md`, `f_lfo.md`, `ceyron_simulation_scripts_notes.md`.
 
+## Offline test: Bright, level jumps, switching (2026-12-23)
+
+_Claude, `ideas/chaos_audio_gaps.py`; clip `scratch/experiments/look/attractor_gaps.mp4` (local; Matt has not judged it). Limits written first; numbers in `.specify/f_attractor/tasks.md`._
+
+- **The circuits are dark:** almost no power above 2 kHz, so a filter mostly changes what nobody hears. Folding the signal adds overtones and folds the figure too.
+- **Level jumps:** a limiter or a short dip both fix them.
+- **Switching circuits** is clean if the new one starts from a stored settled state.
+
 ## Gates touched
 
 None directly. `G-menu` applies to any built module (it needs a family).

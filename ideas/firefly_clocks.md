@@ -101,5 +101,5 @@ None directly. `G-menu` applies to any built module.
 - Matt and Claude, chat 2026-12-21; the list and its reasoning are in `beyond_pix.md`.
 - Max 9.2.0 refpages (Cycling '74), installed `docs/refpages/` and bundled packages: `v8`, read 2026-12-21 (digest and description only). License: not checked. Took: idea.
 - `docs/f-reference/module-inventory.md`, `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, read 2026-12-21 for overlap. Took: nothing.
-- pulse-coupled oscillators: from model memory, not checked.
+- pulse-coupled oscillators: from model memory; checked 2026-12-23 against Mirollo and Strogatz 1990 (`.specify/f_firefly/spec.md`, Sources).
 - `docs/f-reference/f_wc.md` and `src/f_wc/codebox_nl.gen`, read in part 2026-12-22. Took: the comparison and idea 1's wiring (idea only; `f_wc` is a GPLv3 port, so no code or constants).

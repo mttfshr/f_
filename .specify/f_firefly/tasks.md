@@ -8,9 +8,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: the spike's limits print ok
 
-- [ ] T001 Read and credit a source for clocks that push each other when they fire (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T004.
-- [ ] T002 [US1, US2] `.specify/f_firefly/spike/nudge_guard.py`: Rate 4 at 60 fps; 30 fps with split steps (P-3); Spread 0 with pull and push. Limits first: the same grouped measure as story 1. If Rate 4 fails, find the highest Rate that passes.
-- [ ] T003 [US2] Same file: Balance from 0 to 1 breaks the lock within two seconds on 12 seeds, which the spec says is not measured.
+- [x] T001 Read and credit a source for clocks that push each other when they fire (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T004. 2026-12-23 (Claude, offline): Mirollo and Strogatz 1990 has our pull rule exactly; credit it.
+- [x] T002 [US1, US2] `.specify/f_firefly/spike/nudge_guard.py`: Rate 4 at 60 fps; 30 fps with split steps (P-3); Spread 0 with pull and push. Limits first: the same grouped measure as story 1. If Rate 4 fails, find the highest Rate that passes. 2026-12-23 (Claude, offline): Rate .25 to 4 passes (neighbors together 54 to 59%, against 10 to 20% with Coupling 0); 24, 30, 50, 120 and uneven 60 fps pass, within 2 points of 60. Spread 0 passes. Spread .02 and .1 miss one limit: groups form but trade members less than once in 10 s (0.4 and 0.7). Rate under .25 not run.
+- [x] T003 [US2] Same file: Balance from 0 to 1 breaks the lock within two seconds on 12 seeds, which the spec says is not measured. 2026-12-23 (Claude, offline): passes, 1.4 s at worst at Spread 0, .2 and .5. First run missed on 3 of 36 starts (up to 19.8 s): eight clocks firing on one step never push each other. New rule: then each starts its next cycle ahead by a fixed small share, at most .1 of a period.
 - [ ] CHECKPOINT: commit.
 
 ## Phase 1: engine

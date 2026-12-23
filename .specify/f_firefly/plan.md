@@ -20,7 +20,7 @@ r draw -> gate (closed by bypass) -> tick -> f_firefly.js (js)
 
 **P-1. Same engine shape as `f_lfo`.** One `js` file, measured time with a stall counted as at most 250 ms. `js` and not `v8`: eight clocks are very little work, and the two sister modules use it.
 
-**P-2. The rule is `rung()`** from `.specify/f_firefly/spike/nudge_guard.py`, with its near pull, far push, guard budget of 2 periods and nudge. The Python stays as the reference; the script must give the same firings from the same start (success criterion 1).
+**P-2. The rule is `rung()`** from `.specify/f_firefly/spike/nudge_guard.py`, with its near pull, far push, guard budget of 2 periods and nudge. The Python stays as the reference; the script must give the same firings from the same start (success criterion 1). Added 2026-12-23: `rungdt()` in the same file has split steps and the unlock rule (T003), but not the nudge; the port needs both.
 
 **P-3. Long frames are split.** The mirror ran at 60 ticks a second. A longer frame is cut into steps of at most 1/60 s, so a 30 fps patch keeps the same rhythm. A clock still sends at most one bang per frame (FR-005); a second firing in the same frame is counted once.
 
@@ -58,7 +58,7 @@ package/patchers/f_firefly.maxpat (built)   package/help/f_firefly.maxhelp   doc
 
 ## Risks
 
-- Rate 4 leaves 15 frames per cycle, and groups may blur into locking. Phase 0 checks it; Rate's top may come down.
+- Rate 4 leaves 15 frames per cycle, and groups may blur into locking. Phase 0 checked it: Rate 4 passes (T002).
 - Ten outlets on a small panel: the names must be readable in the patcher's hints.
 - A trigger is as late as the frame. If Matt finds that loose for drums, an audio-rate version is a different module.
 

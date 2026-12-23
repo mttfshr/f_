@@ -48,6 +48,13 @@ _Claude (a subagent; the numbers were rerun and matched, stills looked at): `ide
 - **Gestures:** gust 58%, rain up 60%, rain off 43%, picture sets grip 44%, picture sets landing 40% within 3 s; all seen within 0.3 s.
 - **Not tested:** anything in Max, drawing cost, the list in `v8`.
 
+## Offline test: a wider finger and an edge (2026-12-23)
+
+_Claude, `ideas/rain_glass_spike.py gaps`; clip `scratch/experiments/look/rain_gaps.mp4` (local; Matt has not judged it). Limits written first._
+
+- **Finger:** twice as wide (.09 of the height) changes 41% of the picture within 3 s, over the 40% limit the narrow one missed.
+- **Edge:** darkening where the water is steep makes drops show on plain white and on a plain door, 2.0 to 2.6 times as much at full, and hardly changes them over detail.
+
 ## What already overlaps
 
 See the chain-test line above, and the "What already overlaps" section of `gap_area_module_ideas.md` for what was checked in `jit_fx.md`, `jit_fx_vs_ideas.md` and `module-inventory.md`. Related notes: `f_lens.md`.

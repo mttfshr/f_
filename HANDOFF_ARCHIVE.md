@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-23: f_soap specced, gaps closed, order of work
+
+- **`f_soap`:** spec, plan and tasks; D1 to D6 "Agree with all six" (Matt). Offline numbers repeated and five gaps closed (T001 to T006), two after fixes: hole speed at 30 fps, feed in tall and square frames. All limits pass. The clip predates the fixes.
+- **`f_crack`:** `hit` stays, "Keep it as a dent" (Matt). The dent's own numbers: safer than the ring when repeated, just under the limit for running after `wet` (9 of 12).
+- **Matt, on Claude's proposals:** hand-written build scripts and drift exceptions for `f_orbit`, `f_attractor`, `f_firefly` (add the baseline entry when each patcher exists); `f_slip`'s script-filled texture is control data; `f_lc_panel`, `f_epaper`, `f_frost` on hold (`P-picture-materials`).
+- Offline only: nothing built, run in Max, benched or pushed.
+- **Waiting on Matt:** nothing until the two clips or the Max probe session.
+
 ## 2026-12-22 (night): eight plans, the hit test, soap film
 
 - `f_crack` spec, and plans and tasks for it, `f_branch`, `f_rain`, `f_firefly`, `f_slip`, `f_faraday`, `f_orbit`, `f_attractor` (`af4ed795`). Plan decisions are Claude's, not reviewed. Matt on the cracks questions: "Agree with all seven" (`d5fb9137`).

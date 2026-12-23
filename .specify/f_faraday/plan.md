@@ -22,7 +22,7 @@ ix -> enc (render size): height -> outlet 0; slope -> outlet 1; bypass black and
 
 **P-2. Cost, worked out and not measured.** `f_ks` takes 2.39 ms a frame with four passes of about 0.5 ms (`docs/f-reference/f_ks.md`). One step here is also four passes, so about 2.5 ms. The mirror's two steps are eight passes, so about 4.5 ms, close to the 5 ms limit.
 
-**P-3. Aim for one step a frame.** The linear part is exact at any step length, so only the nonlinear part limits it. Phase 0 runs the mirror at one step per frame against the same limits. If it fails, two steps stay and the bench decides.
+**P-3. Aim for one step a frame.** The linear part is exact at any step length, so only the nonlinear part limits it. Phase 0 runs the mirror at one step per frame against the same limits. If it fails, two steps stay and the bench decides. **Settled 2026-12-23 (Claude, offline): one step,** with the squared slope in the nonlinear step capped at 3, and a picture's dark parts damped 8 times harder (T002, T004).
 
 **P-4. Slope from the solver.** The two slopes are already made in `spec`, so outlet 1 needs no extra pass, only encoding as an `f_vecfield`.
 
@@ -63,7 +63,7 @@ package/patchers/f_faraday.maxpat (built)   package/help/f_faraday.maxhelp   doc
 
 - One step a frame may change which pattern wins, not only how fast it forms. The square and hexagon counts are part of the test.
 - 32-bit floats on the GPU against the mirror's own: patterns that start from noise will differ in place, so the bench compares single steps and pattern counts, not long runs.
-- The equation is from memory. If the source says otherwise, the mirror changes before the codeboxes exist.
+- The equation is a generic pattern model; the sources read 2026-12-23 do not contradict it for squares, and do not support Skew for a single tone (`spec.md`, Sources).
 
 ## Sources
 

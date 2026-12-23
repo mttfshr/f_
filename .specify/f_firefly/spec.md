@@ -67,7 +67,7 @@ _Claude, NumPy: `spike/nudge_guard.py`; clip with drums `scratch/experiments/loo
 **Verify**: test: togetherness at the corners of Coupling and Balance matches the mirror; manual: Matt sweeps both dials
 - **Given** Coupling 0, **then** the clocks run on their own.
 - **Given** Balance 0 and Coupling 0.3 at Spread 0.5 or less, **then** all eight lock.
-- **Given** Balance goes from 0 to 1, **then** the lock breaks into groups within two seconds (not measured yet).
+- **Given** Balance goes from 0 to 1, **then** the lock breaks into groups within two seconds (measured 2026-12-23: 1.4 s at worst).
 - **Given** any dial moves, **then** no clock jumps or restarts.
 
 ### 3. Throw it off (P2)
@@ -113,9 +113,9 @@ _Claude, NumPy: `spike/nudge_guard.py`; clip with drums `scratch/experiments/loo
 
 ## Edge cases
 
-- **High Rate:** at 4 Hz a clock has 15 frames per cycle, so groups are coarser. Not tested; Rate's top may come down.
+- **High Rate:** at 4 Hz a clock has 15 frames per cycle, so groups are coarser. Tested 2026-12-23: groups hold.
 - **Low frame rate:** checked at 30 ticks only for the version where everyone pulls everyone.
-- **Spread 0:** equal speeds, so pull alone locks and stays. Pull and push at Spread 0 is not tested (0.2 is).
+- **Spread 0:** equal speeds, so pull alone locks and stays. Pull and push at Spread 0 groups (2026-12-23); at .02 and .1 the groups hold but seldom trade members.
 - **Double firing:** the shortest gap seen at Balance 1 was 0.33 of a period, and 0.28 at Balance 1.25.
 - **Rate at 0 or rendering stopped:** use bypass; nothing is sent.
 
@@ -139,5 +139,6 @@ Matt, 2026-12-22, on Claude's six proposals: "Agree with all six".
 
 - Idea note: `ideas/firefly_clocks.md`, with its Sources. Tests: `ideas/firefly_clocks_spike.py`, `ideas/firefly_nearfar_spike.py`. Ours.
 - `docs/f-reference/f_lfo.md`, `ideas/dspless_control_modules.md`, `docs/f-reference/module-inventory.md` and `docs/vsynth-reference/module-inventory.md` (search), the vsynth-bpatcher skill's `references/signal-model.md`, read 2026-12-22. Took: conventions, overlap, trigger consumers.
-- Clocks that push each other when they fire: from model memory, not checked. To be read and credited before anything is built. Took: idea.
+- Synchronization of Pulse-Coupled Biological Oscillators (Renato E. Mirollo, Steven H. Strogatz, SIAM J. Appl. Math. 50, 1990), https://www.iasi.cnr.it/~vbonifaci/semcn/Mirollo1990.pdf, read in part 2026-12-23. License: SIAM copyright. Took: formula. Our curve is their equation 2.15, and the pull (add a fixed amount, or fire if that reaches the top) is their rule. They prove all-to-all pull ends locked; near pull with far push is ours. **To be credited in the module's docs.**
+- Pulse-coupled relaxation oscillators (Samuele Bottani, 1995), https://arxiv.org/abs/cond-mat/9503079, read 2026-12-23 (subagent). License: arXiv's assumed license. Took: nothing.
 - Near pull and far push: idea from `f_wc` (a GPLv3 port of Michael Rule's page). No code or constants.

@@ -8,10 +8,10 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: the script's own limits print ok
 
-- [ ] T001 [US2] `ideas/chaos_audio_spike.py`: three ways to do Bright (P-5) on all three circuits. Limits first: the share of power above 2 kHz moves by at least 12 dB over the dial; loudness within 3 dB; pitch unchanged; the figure's distance from the unfiltered one reported.
-- [ ] T002 [US2] Same script: the two fixes for level jumps (P-4) on Duffing and Lorenz: at most 3 dB of extra level and 1.5 times the settled edge.
-- [ ] T003 [US3] Same script: every switch between circuits at the four dial places, with a held note; same limits.
-- [ ] T004 **[Matt]** One short clip: Bright three ways, then switches. He picks Bright.
+- [x] T001 [US2] `ideas/chaos_audio_spike.py`: three ways to do Bright (P-5) on all three circuits. Limits first: the share of power above 2 kHz moves by at least 12 dB over the dial; loudness within 3 dB; pitch unchanged; the figure's distance from the unfiltered one reported. 2026-12-23 (Claude, offline), in `ideas/chaos_audio_gaps.py`: **no way passes all limits on all three circuits.** The circuits have almost nothing above 2 kHz (60 to 150 dB down at 110 and 220 Hz), so the 12 dB limit can pass on a change nobody hears. Low-pass: passes on Chua and Lorenz, misses the 12 dB on Duffing. Tilt: passes only on Chua. Blend between voltages: misses on all. Added a fourth, a fold (a sine of the signal, which makes overtones): loudness within 1.1 dB on all three, misses the 12 dB on some cases with Chua and Lorenz, and moves the power above 4 times the note most (11 to 34 dB, median). Pitch never moves.
+- [x] T002 [US2] Same script: the two fixes for level jumps (P-4) on Duffing and Lorenz: at most 3 dB of extra level and 1.5 times the settled edge. 2026-12-23 (Claude, offline): both pass. Dip: +0.4 dB Duffing, +0.7 Lorenz. Limiter with 2 ms look-ahead: +1.4 and +2.5 dB, edges at most 1.04. Claude's pick is the limiter: it does nothing until needed.
+- [x] T003 [US3] Same script: every switch between circuits at the four dial places, with a held note; same limits. 2026-12-23 (Claude, offline): 144 switches pass (+0.1 dB, edge 1.00, level right at once) if the new circuit starts from a stored settled state. From the fixed start point it misses (+9.1 dB).
+- [ ] T004 **[Matt]** One short clip: Bright three ways, then switches. He picks Bright. Clip made: `scratch/experiments/look/attractor_gaps.mp4` (65 s, sound, local); it has low-pass, tilt and fold. Claude leans to the fold.
 - [ ] CHECKPOINT: commit.
 
 ## Phase 1: probe in Max

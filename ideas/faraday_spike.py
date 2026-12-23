@@ -15,15 +15,30 @@ LIMITS, written before the first run and not changed (moderate loudness .6, 4 se
   L5 at least two clearly different types by dials, same count on all 4 seeds (ring power by angle, 2 deg bins, smoothed 4 deg, peaks over 30% of max 15 deg apart, both half turns: 2 stripes, 4 squares, 6 hexagons, 8+ quasi), read at 8 s and 20 s.
   L6 bounded (|u| < 10, finite) for 5 minutes at every dial corner.   L7 at most 4 spectral steps per frame.
   PLAYABLE per move: rms difference from an untouched twin reaches 10% of the twin picture's std within 0.5 s and 40% within 3 s.
+GAPS, 2026-12-23 (.specify/f_faraday T002 to T004). Limits written before the first run:
+  ONE STEP: FA_SUB=1 at FA_FPS=60 and 30, against L1 to L6 and PLAYABLE above; L5 as the spec has it (loudness .35, 165 Hz: Square 1 gives 4 and Skew .5 gives 6 on all 4 seeds at 20 s).
+  SHAPE: 16:9 and 9:16 on the same 256 grid, the short side's wave numbers scaled, the long side holding the 7 waves at 110 Hz that the clip showed. S1 wave size (power-weighted, within 30 degrees of each axis, 4 seeds) differs by at most 5% across against down.
+  TOP: the highest pitch where L5 as the spec has it still passes, at each shape.
+  PICTURE: P1 wave strength (rms) where the picture drives at .8 or more is at least 5 times that where it drives at .1 or less, after 8 s, on a disc, a real still and moving footage (worst of the last 4 s).
+  CHANGED after the first run (limits untouched): P1 had missed on real footage (2.8 to 4.0 times), waves leaking into the dark; dark parts now damped CALM (8) times harder; at 4 the lowest pitch still missed (4.6). FA_CALM=1 is the first run.
+  L6 had failed at one step: at 30 fps with Square 1 and Skew 1 at full loudness, and at either rate with Second as well; now the squared slope in the gradient cubic is capped (FA_CAP, 3; 4 also held, 6 did not). With Second it still runs away; Second is out of scope for the module. `inscope` is L6 again over more settings without Second.
 Run from the repo root: PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with numpy --with scipy --with pillow --with numba python3 ideas/faraday_spike.py [table types moves phrase quasi bounded clip]
 """
 import sys, os, subprocess, wave
 import numpy as np
 from scipy import fft
 
-N, SUB, FPS, R, C, TH, Q = 256, 2, 60, 12., 4., .2, np.sqrt(2 + np.sqrt(3))
+N, SUB, FPS, R, C, TH, Q = 256, int(os.environ.get("FA_SUB", 2)), int(os.environ.get("FA_FPS", 60)), 12., 4., .2, np.sqrt(2 + np.sqrt(3))
 O = "scratch/experiments/look"
 ky = (np.fft.fftfreq(N) * N).astype(np.float32)[:, None]; kx = (np.fft.rfftfreq(N) * N).astype(np.float32)[None, :]; kk = np.sqrt(kx ** 2 + ky ** 2)
+CAP = float(os.environ.get("FA_CAP", 3))                          # ceiling on the squared slope in the gradient cubic
+CALM = float(os.environ.get("FA_CALM", 8))
+SX = SY = 1.
+def shape(sx, sy):
+    """Frame shape: scale each side's wave numbers, so k counts waves per long side."""
+    global SX, SY, kx, ky, kk
+    SX, SY = sx, sy; ky = (np.fft.fftfreq(N) * N * sy).astype(np.float32)[:, None]; kx = (np.fft.rfftfreq(N) * N * sx).astype(np.float32)[None, :]; kk = np.sqrt(kx ** 2 + ky ** 2)
+SHAPES = {"1:1": (1., 1.), "16:9": (1., 16 / 9), "9:16": (16 / 9, 1.)}
 cycles = lambda hz: 7 * (hz / 110) ** (2 / 3)                      # waves across the sheet
 
 
@@ -33,6 +48,7 @@ class Sheet:
     def frame(s, hz, loud, square=0., skew=0., second=0.):
         k0 = np.float32(cycles(hz)); K2 = (kk / k0) ** 2; dt = 1 / FPS / SUB
         e = np.asarray(loud, np.float32) - TH; e = (e / .8).astype(np.float32)
+        if e.ndim: e = np.where(e < 0, CALM * e, e)                 # a picture's dark parts are held down harder than silence is
         eb = float(e.max())                                         # uniform part is exact; a picture's local shortfall goes with the nonlinearity
         W = 1 - second + second * ((K2 - Q * Q) / (Q * Q - 1)) ** 2
         L = R * (eb - C * (K2 - 1) ** 2 * W); E = np.exp(L * dt); P = np.where(np.abs(L) > 1e-4, (E - 1) / np.where(L == 0, 1, L), dt).astype(np.float32) * R
@@ -47,7 +63,7 @@ class Sheet:
             u = s.u; n = (e - eb) * u + al * np.minimum(u * u, 4) - (1 - g) * u * u * u
             F = fft.rfft2(n)
             if g > 0:
-                ux, uy = fft.irfft2(ikx * U, (N, N)), fft.irfft2(iky * U, (N, N)); m = g * (ux * ux + uy * uy); F += ikx * fft.rfft2(m * ux) + iky * fft.rfft2(m * uy)
+                ux, uy = fft.irfft2(ikx * U, (N, N)), fft.irfft2(iky * U, (N, N)); m = g * np.minimum(ux * ux + uy * uy, CAP); F += ikx * fft.rfft2(m * ux) + iky * fft.rfft2(m * uy)
             U = E * U + P * F; s.u = fft.irfft2(U, (N, N))
         return s.u
 
@@ -60,7 +76,7 @@ def ringpow(u, hz, w=.15):
 
 
 def peaks(u, hz, rings=(1.,)):
-    F = np.abs(fft.fft2(u)) ** 2; k = np.fft.fftfreq(N) * N; X, Y = np.meshgrid(k, k); r = np.hypot(X, Y) / cycles(hz); m = np.abs(r - 1) < .2
+    F = np.abs(fft.fft2(u)) ** 2; k = np.fft.fftfreq(N) * N; X, Y = np.meshgrid(k * SX, k * SY); r = np.hypot(X, Y) / cycles(hz); m = np.abs(r - 1) < .2
     h = np.bincount(((np.degrees(np.arctan2(Y[m], X[m])) % 180) // 2).astype(int), F[m], 90)[:90]
     g = np.exp(-.5 * (np.arange(-6, 7) / 2) ** 2); h = np.convolve(np.r_[h[-6:], h, h[:6]], g / g.sum(), "valid")
     got = []
@@ -122,9 +138,9 @@ def quasi():
 
 def phrase():
     notes = [(t, d, f, l) for b in (0, 4, 8) for t, d, f, l in ((b, .7, 147, .9), (b + 1, .35, 220, .7), (b + 1.5, .35, 220, .5), (b + 2, 1.4, 196, 1.), (b + 3.5, .4, 294, .8))]
-    s = Sheet(3); sd = []; H, A = np.full(720, 147.), np.zeros(720)
-    for t, d, f, l in notes: i, j = int(t * FPS), min(int((t + d) * FPS), 720); H[i:] = f; A[i:j] = l
-    for i in range(720): sd.append(pic(s.frame(H[i], A[i], square=1.)).std())
+    s = Sheet(3); sd = []; H, A = np.full(12 * FPS, 147.), np.zeros(12 * FPS)
+    for t, d, f, l in notes: i, j = int(t * FPS), min(int((t + d) * FPS), 12 * FPS); H[i:] = f; A[i:j] = l
+    for i in range(12 * FPS): sd.append(pic(s.frame(H[i], A[i], square=1.)).std())
     print("phrase: peak picture std during each note", [round(float(max(sd[int(t * FPS):int((t + d) * FPS)])), 2) for t, d, f, l in notes], "(.05 counts as visible; added after the first run)")
 
 
@@ -159,6 +175,60 @@ def bounded():
     for c, hi, sd in out:
         if c[1] > 0: print(f"  hz {c[0]:.0f} loud {c[1]} square {c[2]} skew {c[3]} second {c[4]}: max |u| {hi:.2f}, std at end {sd:.2f}")
     print(f"L6 over {len(out)} corners, 300 s each: largest |u| {max(h for _, h, _ in out):.2f}; largest std in the silent corners {max(sd for c, _, sd in out if c[1] == 0):.5f}")
+
+
+def l5(hz, secs=20):
+    a = [peaks(run(Sheet(k), secs, hz=hz, loud=.35, square=1.).u, hz)[0] for k in range(4)]; b = [peaks(run(Sheet(k), secs, hz=hz, loud=.35, skew=.5).u, hz)[0] for k in range(4)]
+    return a == [4] * 4 and b == [6] * 4, a, b
+
+
+def shapes():
+    ok = lambda b: "ok  " if b else "MISS"
+    for name, v in SHAPES.items():
+        shape(*v)
+        for hz in (110., 165., 330., 660.):
+            for dial, kw in (("Square 1", dict(square=1.)), ("Skew .5", dict(skew=.5))):
+                P = sum(np.abs(np.fft.fft2(run(Sheet(k), 8, hz=hz, loud=.6, **kw).u)) ** 2 for k in range(4)); f = np.fft.fftfreq(N) * N; X, Y = np.meshgrid(f * SX, f * SY); K = np.hypot(X, Y); an = np.degrees(np.arctan2(np.abs(Y), np.abs(X))); m = np.abs(K / cycles(hz) - 1) < .3
+                a, d = [(P * K)[m & w].sum() / P[m & w].sum() / cycles(hz) for w in (an < 30, an > 60)]; q = a / d
+                print(f"S1 {ok(abs(q - 1) <= .05)} {name} {hz:.0f} Hz {dial}: waves across {a:.3f}, down {d:.3f} of what pitch asks; ratio {q:.3f}", flush=True)
+        for hz in (82., 110., 147., 165., 196., 220., 262., 330., 440.): g, a, b = l5(hz); print(f"TOP {ok(g)} {name} {hz:.0f} Hz ({N / cycles(hz):.0f} points a wave): Square 1 {a}, Skew .5 {b}", flush=True)
+    shape(1., 1.)
+
+
+def picture():
+    sys.path.insert(0, O)
+    from real_clip import read
+    ok = lambda b: "ok  " if b else "MISS"; src = list(read(256, 144)); D = lambda p: np.pad(np.clip((p - .3) * 2.5, 0, 1), ((56, 56), (0, 0)), "edge"); y, x = np.mgrid[:N, :N] - 128
+    disc = (np.hypot(x, y) < 60).astype(np.float32); ratio = lambda u, d: float(np.sqrt((u[d >= .8] ** 2).mean() / (u[d <= .1] ** 2).mean()))
+    for hz in (110., 196., 330.):
+        for name, get in (("disc", lambda i: disc), ("still", lambda i: D(src[0])), ("moving", lambda i: D(src[(i * 30 // FPS) % len(src)]))):
+            q = []
+            for k in range(4):
+                s = Sheet(k)
+                for i in range(8 * FPS):
+                    d = get(i); s.frame(hz, d, 1.)
+                    if i == 8 * FPS - 1 or (name == "moving" and i >= 4 * FPS and i % 10 == 0): q.append(ratio(s.u, d))
+            print(f"P1 {ok(min(q) >= 5)} {hz:.0f} Hz {name}: bright {min(q):.1f} times the dark at worst, median {np.median(q):.1f}; bright {100 * (d >= .8).mean():.0f}%, dark {100 * (d <= .1).mean():.0f}% of the frame", flush=True)
+
+
+def spec5(): print(f"L5 {l5(165.)}  at 8 s {l5(165., 8)}")
+
+
+def corner2(c):
+    hz, loud, sq, sk, sh, pic_ = c; shape(*SHAPES[sh]); s = Sheet(1); hi = 0.; y, x = np.mgrid[:N, :N] - 128; d = loud * (np.hypot(x, y) < 60) if pic_ else loud
+    for i in range((60 if pic_ else 300) * FPS):
+        s.frame(hz, d, sq, sk)
+        if i % 30 == 29:
+            m = float(np.abs(s.u).max()); hi = max(hi, m) if np.isfinite(m) else 1e9
+            if hi > 100: break
+    return c, hi
+
+
+def inscope():
+    from itertools import product
+    from multiprocessing import Pool
+    with Pool(8) as p: out = p.map(corner2, list(product((55., 330., 1200.), (.6, 1.), (.5, .8, 1.), (0., .5, 1.), ("1:1",), (False,))) + list(product((55., 1200.), (1.,), (1.,), (0., 1.), ("16:9", "9:16"), (False, True))), 1)
+    w = max(out, key=lambda v: v[1]); print(f"L6 {'ok  ' if w[1] < 10 else 'MISS'} {FPS} fps, {SUB} step: {len(out)} settings, largest |u| {w[1]:.2f} at pitch, loudness, Square, Skew, shape, picture {w[0]}; over 10: {[c for c, h in out if h >= 10]}")
 
 
 def upsample(a, w, h):

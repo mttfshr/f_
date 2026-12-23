@@ -33,9 +33,9 @@ picture, its three small copies, water -> look (slope moves the lookup; edge sha
 
 **P-5. Small copies of the picture (FR-006).** Three passes, each half the size. `look` picks between two of them by how much the drop shrinks the picture. The exact rule is in the mirror.
 
-**P-6. The finger (D4).** Wider, and tested offline before the script is ported, since it changes `finger()`.
+**P-6. The finger (D4).** Wider, and tested offline before the script is ported, since it changes `finger()`. Tested 2026-12-23: radius .09 (T001).
 
-**P-7. The edge (D5)** is a faint darkening from the slope of the height, near the outline only, times the Edge dial. It is tried in the mirror on the white-sky clip first.
+**P-7. The edge (D5)** is a faint darkening from the slope of the height, near the outline only, times the Edge dial. It is tried in the mirror on the white-sky clip first. Tested 2026-12-23: a smooth step on the bend from .5 to 2, times .83 at full (`light()` in the mirror, T002).
 
 **P-8. Two versions of time.** The mirror runs at 60 steps a second. In Max a frame takes one step of its own length, up to 1/30 s; longer frames take two. Runs at 30 and 60 fps are compared by cover and running drops, not drop by drop.
 

@@ -23,13 +23,13 @@ picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness
 
 **P-1. Built by a script.** The builder has texture modules and audio modules, and says outright that the two kinds of cable do not mix (`build/spec.md`, "Audio archetypes"). This module has both. A hand-written builder in the manner of `src/f_lfo/build_lfo_patcher.py` carries it, and the module goes on the drift list as out of scope, as `f_lfo` did. A new archetype is worth it only if a third such module appears; `f_orbit` and `f_attractor` are the first two. Agreed by Matt 2026-12-23 (T006).
 
-**P-2. One `gen~`, three circuits.** All three share the four-step method, so one codebox with a branch per circuit runs only the chosen one. On a switch, the output fades out over 5 ms, the new circuit starts from its own fixed point, and it fades in. A true crossover would run two at once; tried only if the dip is audible.
+**P-2. One `gen~`, three circuits.** All three share the four-step method, so one codebox with a branch per circuit runs only the chosen one. On a switch, the output fades out over 5 ms, the new circuit starts from a settled state stored in a table over the dial, and it fades in over 10 ms (T003, 2026-12-23; the fixed start point missed). A true crossover would run two at once; tried only if the dip is audible.
 
 **P-3. Tables.** The dial's three tables per circuit (its number, its rate, its gain) are fixed numbers from the offline run, held in `Data` and written once at load. `peek` rounds down, so entries are blended by hand. Smoothing comes after the lookup, as the mirror found necessary.
 
-**P-4. Level jumps** (*after Phase 0*). Duffing adds up to 6.4 dB and Lorenz 9.1 dB on some moves, against a limit of 3. First try: a short dip in gain while the dial moves fast. Second: a fast limiter on the output only.
+**P-4. Level jumps** (*after Phase 0*). Duffing adds up to 6.4 dB and Lorenz 9.1 dB on some moves, against a limit of 3. First try: a short dip in gain while the dial moves fast. Second: a fast limiter on the output only. Both pass (T002, 2026-12-23); proposal: the limiter, 2 ms look-ahead, ceiling 1.15 times the settled peak from a table.
 
-**P-5. Bright** (*after Phase 0*). Candidates: a one-pole low-pass, a tilt, and a blend between the circuit's voltages. The one that keeps the figure honest wins: the figure is drawn before Bright only if the difference would show, and story 1 then needs rewording.
+**P-5. Bright** (*after Phase 0*). Candidates: a one-pole low-pass, a tilt, and a blend between the circuit's voltages. The one that keeps the figure honest wins: the figure is drawn before Bright only if the difference would show, and story 1 then needs rewording. Tested 2026-12-23 (T001): a filter has little to work on; a fold is the added candidate. Matt picks from the clip (T004).
 
 **P-6. The figure.** `jit.catch~` hands over every sample since the last frame. The script picks about 800 evenly spaced ones and writes 800 lines with a faint additive color. *Probe:* cost, and additive drawing into a float32 capture. If too dear: fewer lines, each brighter; then half the size, blended up.
 

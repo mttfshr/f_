@@ -94,4 +94,9 @@ Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`:
 
 - `ideas/faraday_waves.md`, `ideas/faraday_spike.py`, `ideas/f_swift.md`. Ours.
 - `docs/f-reference/f_wave_field.md` and `f_chladni.md` (in part), read 2026-12-22. Took: conventions, overlap.
-- The pattern equation, its square and hexagon terms, and the pitch-to-size law: from model memory, not checked. To be read and credited before anything is built.
+- Square Patterns and Quasi-patterns in Weakly Damped Faraday Waves (Wenbin Zhang, Jorge Viñals, Phys. Rev. E 53, 1996), https://arxiv.org/abs/patt-sol/9603005, read 2026-12-23 (subagent). License: arXiv's assumed license, no open one stated. Took: idea. Squares win for short waves on a thin liquid; its surface equation has a term shaped like our slope term. Its own model is different.
+- Two-frequency forced Faraday waves (Mary Silber, Chad M. Topaz, Anne C. Skeldon, Physica D, 2000), https://arxiv.org/abs/nlin/0002041, read in part 2026-12-23 (subagent). License: as above. Took: nothing. With a single tone the terms like Skew's drop out.
+- A Simple Model for Faraday Waves (John Bechhoefer, Brad Johnson, Am. J. Phys., 1996), https://arxiv.org/abs/patt-sol/9605002, read in part 2026-12-23 (subagent). License: as above. Took: formula (waves answer at half the drive's rate).
+- Capillary wave, https://en.wikipedia.org/wiki/Capillary_wave, and Swift-Hohenberg equation, https://en.wikipedia.org/wiki/Swift%E2%80%93Hohenberg_equation, read 2026-12-23 (subagent). License: CC BY-SA 4.0. Took: formula. Rate squared goes with wave number cubed, so size follows pitch to the 2/3.
+- Skew term giving hexagons: a search summary of Laurette Tuckerman's lecture notes, 2026-12-23; page not opened.
+- Slope term giving squares above Square .75: worked out here (two crossed waves damp each other 2/3 as much as each damps itself, against 2 for the plain cubic), and seen in the mirror. No source found that says it.

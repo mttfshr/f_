@@ -24,6 +24,11 @@ LIMITS, written before the first run
   T1 list step at 250 a second, compiled: median under 1 ms, 99% under 2 ms. (v8 will be slower; not timed.)
 CHANGED AFTER A RUN (the limits above are untouched): run 1 used the drops' own print as the film, and each frame's print showed, so trails looked like feathers; now a stroke along the path.
   The finger's edge in the film was a hard step and drew a thin line; now a ramp. Landing by picture used brightness cubed, too weak to see; now to the 6th; the clip uses the dark parts, as drops on plain white cannot be seen. Drops the finger leaves in the control are now round too. Added alongside: S1 for lone drops, F1 held for 2 s, P (picture against cover).
+GAPS, 2026-12-23 (.specify/f_rain T001, T002; run `gaps`). Limits written before the first run:
+  W1 a wider finger, same .7 s wipe: 10% of the picture changed within .5 s and 40% within 3 s, worst of 3 seeds (as G1, G2). W2 a wiped strip as wide as the finger is back to 70% of its cover within 20 s, 3 seeds (as F1). Radii .045 (the clip Matt saw), .07, .09, .12.
+  E1 edge shading at full: over plain parts of the garage door and the white sky, drops change the picture (rms against the bare picture) at least twice as much as at Edge 0. E2 elsewhere that change grows by at most 10%. Half is reported.
+     Plain: local spread under .04 within .03 of the height; elsewhere: over .08. Edge 0 is the version Matt saw, which already has a slight darkening on the steepest slopes.
+  CHANGED after the first `gaps` run (limits untouched): EDGE .45 to .83; E1 had missed at 1.45 (door) and 1.75 (sky), then at .8 by a hair (door 1.997).
 Run from the repo root: PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with numpy --with scipy --with pillow --with numba python3 ideas/rain_glass_spike.py numbers|clip
 """
 import os, subprocess, sys, time
@@ -36,6 +41,7 @@ LOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 WX, DT, CAP, RC, T0 = 16 / 9, 1 / 60, 6000, .024, .3          # width, step, list size, radius that runs on average glass, outline threshold
 X, Y, VX, VY, VOL, FEED, E1, E2, SEED, RUN, DIST, AGE = range(12)
 LANDED, OFF, DRIED = range(3)
+EDGE = .83                                                    # darkening at Edge 1 on the steepest slope
 GH, GW = 54, 96                                               # script's coarse grids: wet track, glass, picture
 
 
@@ -183,7 +189,7 @@ def tap(P, y, x, c):
 
 
 @njit(parallel=True)
-def light(h, P0, P1, P2, P3, P4, out):
+def light(h, P0, P1, P2, P3, P4, out, edge=0.):
     H, W = h.shape; F = .13; P = (P0, P1, P2, P3, P4); ox = np.zeros((H, W), np.float32); oy = np.zeros((H, W), np.float32)
     for y in prange(H):
         for x in range(W):
@@ -197,6 +203,7 @@ def light(h, P0, P1, P2, P3, P4, out):
             x1, x0, y1, y0 = min(x + 1, W - 1), max(x - 1, 0), min(y + 1, H - 1), max(y - 1, 0)
             j = 1 + F * H * .5 * max(np.hypot(ox[y, x1] - ox[y, x0], oy[y, x1] - oy[y, x0]), np.hypot(ox[y1, x] - ox[y0, x], oy[y1, x] - oy[y0, x])); lv = min(max(np.log2(j) - .7, 0.), 3.999); n = int(lv); f = lv - n
             sy, sx = y + F * H * oy[y, x], x + F * H * ox[y, x]; a = min(h[y, x] * H / 1.5, 1.); e = np.hypot(ox[y, x], oy[y, x]); dim = 1 - .3 * min(max((e - 1.2) / .8, 0.), 1.)
+            z = min(max((e - .5) / 1.5, 0.), 1.); dim *= 1 - edge * EDGE * z * z * (3 - 2 * z)              # Edge: darker where the water is steep, so near the outline
             for c in range(3):
                 v = 0.
                 for q in range(2):
@@ -214,7 +221,7 @@ def coarse(p): g = p.mean(2); return np.asarray(Image.fromarray(g).resize((GW, G
 
 class Pane:
     def __init__(s, seed=0, H=360, water=True):
-        s.D = np.zeros((CAP, 12)); s.m = 0; s.acc = np.zeros(3); s.wet = np.zeros((GH, GW)); s.grip = np.ones((GH, GW)); s.rng = np.random.default_rng(seed); s.water = water; s.rate, s.gx, s.gy = 250., 0., 1.; s.where = None; s.hold = np.array([0., 0., 1., .3]); s.at = None; s.tests = 0
+        s.D = np.zeros((CAP, 12)); s.m = 0; s.acc = np.zeros(3); s.wet = np.zeros((GH, GW)); s.grip = np.ones((GH, GW)); s.rng = np.random.default_rng(seed); s.water = water; s.rate, s.gx, s.gy = 250., 0., 1.; s.where = None; s.hold = np.array([0., 0., 1., .3]); s.at = None; s.tests = 0; s.edge = 0.
         W = H * 16 // 9; s.S, s.G, s.film, s.h = (np.zeros((H, W), np.float32) for _ in range(4)); s.rough = noise(H, W, .007 * H, 9).astype(np.float32); s.out = np.zeros((H, W, 3), np.float32)
     def step(s):
         u = s.rng.random((60, 5)); n = min(int(s.rate * DT + u[0, 4]), 60); u = u[:n]                       # the same random numbers whatever is played
@@ -226,9 +233,9 @@ class Pane:
         if x is None:
             if s.at: s.m = finger(s.D, s.m, *s.at, -1., -1., R, s.hold, s.acc)
             s.at = None; return
-        x0, y0 = s.at or (x, y); s.m = finger(s.D, s.m, x0, y0, x, y, R, s.hold, s.acc); s.at = (x, y); H, W = s.h.shape; yy, xx = np.ogrid[:H, :W]; yy, xx = yy / H, xx / H; dx, dy = x - x0, y - y0; t = np.clip(((xx - x0) * dx + (yy - y0) * dy) / (dx * dx + dy * dy + 1e-12), 0, 1); np.minimum(s.film, .02 * np.clip(np.hypot(xx - x0 - t * dx, yy - y0 - t * dy) / R - 1, 0, 1), out=s.film, casting='unsafe')
+        x0, y0 = s.at or (x, y); s.m = finger(s.D, s.m, x0, y0, x, y, R, s.hold, s.acc); s.at = (x, y); H, W = s.h.shape; yy, xx = np.ogrid[:H, :W]; yy, xx = yy / H, xx / H; dx, dy = x - x0, y - y0; t = np.clip(((xx - x0) * dx + (yy - y0) * dy) / (dx * dx + dy * dy + 1e-12), 0, 1); np.minimum(s.film, .02 * np.clip(np.hypot(xx - x0 - t * dx, yy - y0 - t * dy) - R, 0, .045) / .045, out=s.film, casting='unsafe')
     def draw(s): splat(s.D, s.m, s.S, s.G, s.gx, s.gy, s.water); strokes(s.D, s.m, s.film) if s.water else None; height(s.S, s.G, s.film, s.rough, s.water, s.h); return s.h
-    def view(s, pyr): s.draw(); light(s.h, *pyr, s.out); return s.out
+    def view(s, pyr): s.draw(); light(s.h, *pyr, s.out, s.edge); return s.out
     def cover(s, x0=0, x1=WX, y0=0, y1=1): d = s.D[:s.m]; k = (d[:, X] >= x0) & (d[:, X] < x1) & (d[:, Y] >= y0) & (d[:, Y] < y1); return float(np.pi * (d[k, VOL] ** (2 / 3)).sum() / (x1 - x0) / (y1 - y0))
     def water_error(s): d = s.D[:s.m]; return abs(s.acc[LANDED] - s.acc[OFF] - s.acc[DRIED] - d[:, VOL].sum() - d[:, FEED].sum() - s.hold[0]) / s.acc[LANDED]
 
@@ -332,6 +339,77 @@ def numbers():
     print(f"total {time.time() - t00:.0f} s")
 
 
+def gaps():
+    ok = lambda b: "ok  " if b else "MISS"; rms = lambda a, b: float(np.sqrt(((a - b) ** 2).mean()))
+    vid = [pyramid(p) for p in read("source", 640, 360, 0, 150)]; V = lambda s, i: s.view(vid[min(60 + i // 2, 149)]).copy()
+    for R in (.045, .07, .09, .12):
+        Q, B = [], []
+        for sd in range(3):
+            P = [Pane(sd), Pane(sd)]; d = []
+            for s in P:
+                for i in range(1500): s.step(); s.draw() if i > 1400 else None
+            for i in range(180):
+                P[1].touch(.2 + 1.4 * i / 41, .45 + .1 * np.sin(i / 6), R) if i < 42 else P[1].touch(None, None, R)
+                [s.step() for s in P]; a, b = V(P[0], i), V(P[1], i); d.append(rms(a, b) / a.std())
+            d = np.array(d); Q.append(((np.argmax(d > .1) + 1) / 60 if (d > .1).any() else 99, d.max(), P[1].water_error()))
+            s = Pane(sd); C = []; y0, y1 = .5 - R, .5 + R
+            for i in range(2400): s.step(); C.append(s.cover(.3, 1.5, y0, y1)) if i > 1200 else None
+            for i in range(40): s.step(); s.touch(.2 + 1.4 * i / 39, .5, R)
+            s.touch(None, None, R); back = 99; low = 9; Z = []
+            for i in range(2400):
+                s.step(); c = s.cover(.3, 1.5, y0, y1); low = min(low, c); Z.append(c)
+                if back == 99 and c >= .7 * np.mean(C): back = i / 60
+            z = np.convolve(Z, np.ones(120) / 120, 'valid') >= .7 * np.mean(C); B.append((back, (np.argmax(z) + 119) / 60 if z.any() else 99, low / np.mean(C)))
+        q, b = np.array(Q), np.array(B)
+        print(f"W1 {ok(q[:, 0].max() <= .5 and q[:, 1].min() >= .4)} radius {R}: 10% after {q[:, 0].max():.2f} s, most in 3 s {', '.join(f'{100 * v:.0f}%' for v in q[:, 1])}; water error {100 * q[:, 2].max():.2g}%\nW2 {ok(b[:, 0].max() <= 20)} back to 70% in {b[:, 0].max():.1f} s at worst, as a 2 s mean {b[:, 1].max():.1f} s; lowest {100 * b[:, 2].min():.0f}% of usual cover", flush=True)
+    for name, at in (("garage door", 12.6), ("white sky", 22.9)):
+        p = next(read("handheld", 1280, 720, at, 1)); L = pyramid(p); g = p.mean(2); sg = .03 * 720; sd_ = np.sqrt(np.maximum(gaussian_filter(g * g, sg) - gaussian_filter(g, sg) ** 2, 0)); flat, rest = sd_ < .04, sd_ > .08; T = {}
+        s = Pane(4, 720)
+        for i in range(1500): s.step(); s.draw() if i > 1300 else None
+        for e in (0., .5, 1.): s.edge = e; v = s.out; light(s.h, *L, v, e); T[e] = rms(v[flat], p[flat]), rms(v[rest], p[rest])
+        f, o = [T[1.][k] / T[0.][k] for k in (0, 1)]
+        print(f"E1 {ok(f >= 2)} {name}: plain part ({100 * flat.mean():.0f}% of the frame) changes {f:.2f} times as much at full, {T[.5][0] / T[0.][0]:.2f} at half (rms {T[0.][0]:.4f}, {T[.5][0]:.4f}, {T[1.][0]:.4f})\nE2 {ok(o <= 1.1)} elsewhere ({100 * rest.mean():.0f}%) {o:.2f} times at full, {T[.5][1] / T[0.][1]:.2f} at half", flush=True)
+
+
+def edges():
+    """Stills: Edge 0, half and full, side by side, over both plain pictures."""
+    for name, at in (("door", 12.6), ("sky", 22.9)):
+        L = pyramid(next(read("handheld", 1280, 720, at, 1))); s = Pane(4, 720)
+        for i in range(1500): s.step(); s.draw() if i > 1300 else None
+        v = []
+        for e in (0., .5, 1.): light(s.h, *L, s.out, e); v.append(s.out[60:560, 60:560] if name == "door" else s.out[200:700, 0:500]); v[-1] = v[-1].copy()
+        Image.fromarray((255 * np.hstack(v)).clip(0, 255).astype(np.uint8)).save(f"{LOOK}/_rain_edge_{name}.png")
+
+
+def gapclip():
+    """T003: four finger widths at once, then Edge at none, half and full."""
+    H, W = 720, 1280; font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 24)
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "60", "-i", "-", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "fast", f"{LOOK}/rain_gaps.mp4"], stdin=subprocess.PIPE)
+    def put(im, labels):
+        q = Image.fromarray((255 * im).clip(0, 255).astype(np.uint8)); dr = ImageDraw.Draw(q)
+        for x, y, t in labels: dr.rectangle((x, y, x + 20 + dr.textlength(t, font=font), y + 36), fill=(0, 0, 0)); dr.text((x + 10, y + 5), t, fill=(255, 255, 255), font=font)
+        ff.stdin.write(q.tobytes())
+    hand = lambda t0, n: (lambda L: lambda k: L[k % (2 * n - 2) if k % (2 * n - 2) < n else 2 * n - 2 - k % (2 * n - 2)])([pyramid(p) for p in read("handheld", W, H, t0, n)])
+    birds = [pyramid(p) for p in read("source", W, H, 0, 270)]; RR = (.045, .07, .09, .12); P = [Pane(4, H) for _ in RR]
+    for s in P: s.rate = 300; [s.step() for _ in range(1200)]
+    for i in range(14 * 60):
+        t = i / 60; f = (None, None)
+        if 1 <= t < 1.8: f = (.15 + 1.45 * (t - 1) / .8, .3)
+        elif 2.6 <= t < 5: f = (.2 + 1.4 * (t - 2.6) / 2.4, .62 + .2 * np.sin(9 * (t - 2.6)))
+        elif 9 <= t < 11: z = 6.8 * (t - 9) / 2; f = (.89 + .28 * np.sin(z), .5 - .28 * np.cos(z))
+        v = []
+        for s, R in zip(P, RR): s.step(); s.touch(*f, R); v.append(pyramid(s.view(birds[(i // 2) % 270]))[1].copy())
+        put(np.vstack([np.hstack(v[:2]), np.hstack(v[2:])]), [(640 * (k % 2), 360 * (k // 2), n) for k, n in enumerate(("Finger .045 (the clip you saw)", ".07", ".09 (passes)", ".12 (passes)"))])
+    for at, n, x0 in ((12.6, 95, 0), (22.9, 110, 0)):
+        pic_ = hand(at, n); s = Pane(4, H); s.rate = 300
+        for i in range(1200): s.step(); s.draw() if i > 1000 else None
+        for i in range(9 * 60):
+            s.step(); L = pic_(i // 2); s.edge = 0.; v = [s.view(L)[:, 427:853].copy()]
+            for e in (.5, 1.): light(s.h, *L, s.out, e); v.append(s.out[:, 427:853].copy())
+            im = np.hstack(v + [v[-1][:, :2]]); im[:, 425:427] = im[:, 851:853] = 1; put(im, [(0, 0, "Edge none (as you saw)"), (427, 0, "Edge half"), (853, 0, "Edge full")])
+    ff.stdin.close(); ff.wait()
+
+
 SECTIONS = [(0, "Steady rain on the glass"), (9, "Rain hard..."), (15, "...and stop"), (20, "Gusts: right, left, right"), (31, "A finger wipes the pane, and it fills again"), (45, "Left: old round drops, no trails.  Right: new"), (57, "The picture decides where drops land: dry pane, rain only on the crane"), (69, "The picture decides where drops let go: bright parts are slick"), (80, None)]
 def clip(only=None):
     """only: list of seconds; saves stills there and no video."""
@@ -363,4 +441,4 @@ def clip(only=None):
 
 
 if __name__ == "__main__":
-    for k in sys.argv[1:] or ["numbers"]: clip([float(v) for v in k[7:].split(",")]) if k.startswith("stills=") else {"numbers": numbers, "clip": clip}[k]()
+    for k in sys.argv[1:] or ["numbers"]: clip([float(v) for v in k[7:].split(",")]) if k.startswith("stills=") else {"numbers": numbers, "clip": clip, "gaps": gaps, "edges": edges, "gapclip": gapclip}[k]()
