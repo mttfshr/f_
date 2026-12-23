@@ -1,6 +1,6 @@
-# Spec: f_crack (a drying film that cracks and heals; working name)
+# Spec: f_crack (a drying film that cracks and heals)
 
-_Created: 2026-12-22 (Claude, on Matt's "write the spec, plan and tasks where those are missing"). **Status: draft. Works in a scratch patch in Max, where Matt's look passed; not built as a module. D1 to D7 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write the spec, plan and tasks where those are missing"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). Works in a scratch patch in Max, where Matt's look passed; not built as a module.**_
 _Idea note: `ideas/cracks_craquelure.md` (tests and numbers, not all repeated here). Code: `.specify/cracks/spike/`. Line drawing: `ideas/beyond_pix.md`._
 
 A thin film dries, shrinks and cracks. Cracks run, join and widen, and close again wherever the film is wetted. A picture can do
@@ -87,17 +87,17 @@ the wetting, so its light heals and its dark parts break.
 
 Filled plates or one color per plate (`P-foam` waits on that), curling edges, shading, mineral dendrites, sound.
 
-## Questions for Matt
+## Decided
 
-| | Question | Proposal |
-|---|---|---|
-| **D1** | Name | `f_crack`, panel name Crack |
-| **D2** | What heals it? | The picture, on by default, with the band as an extra that starts at 0 |
-| **D3** | Nothing patched | Two slow lights heal it, as `f_meander` and `f_branch` do |
-| **D4** | Second outlet | Wetness, so another module can tint the plates |
-| **D5** | Line cap | 6,000 pieces, if the drawing holds 60 fps; 4,000 if not |
-| **D6** | Defaults | The larger plates and thin lines you settled on (Spacing 40, Width 0.3) |
-| **D7** | `hit x y` | In v1, if an offline test shows it plays well |
+Matt, 2026-12-22, on Claude's seven proposals: "Agree with all seven".
+
+- **D1** The name is `f_crack`, panel name Crack.
+- **D2** The picture heals it, on by default. The wet band is an extra that starts at 0.
+- **D3** With nothing patched, two slow lights heal it, as in `f_meander` and `f_branch`.
+- **D4** The second outlet is wetness, so another module can tint the plates.
+- **D5** Up to 6,000 line pieces if the drawing holds 60 fps; 4,000 if not.
+- **D6** Defaults are the larger plates and thin lines Matt settled on (Spacing 40, Width 0.3).
+- **D7** `hit x y` is in v1 if an offline test shows it plays well.
 
 ## Gates touched
 

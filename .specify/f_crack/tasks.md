@@ -1,12 +1,12 @@
 # Tasks: f_crack
 
-Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Matt has not answered D1 to D7; the tasks assume the proposals.
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). D1 to D7 decided by Matt the same day.
 Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who
 observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
 
 ## Phase 0: answers and probes
 
-- [ ] T001 **[Matt]** D1 to D7 in `spec.md`. A changed name renames this folder and every path below.
+- [x] T001 **[Matt]** D1 to D7 in `spec.md`: "Agree with all seven" (Matt, chat, 2026-12-22).
 - [ ] T002 [US3] `.specify/cracks/spike/hit.js`: `hit x y` and `wet` offline in Node on the spike's own film, limits written first (seen within 0.5 s, 40% within 3 s; cracks at least twice as long as the hit's radius). A clip for Matt.
 - [ ] T003 Read the two papers named in `ideas/cracks_craquelure.md` and check `docs/max-reference/jit_fx.md` and `docs/vsynth-reference/module-inventory.md` for crack looks. Update Sources and Overlap in `spec.md`.
 - [ ] T004 Probe patch in `scratch/lines/`: a `v8` script that loads a second file with `require` from the package's `javascript` folder. **[Matt]** opens it once; Claude reads the result. Settles P-4.
@@ -54,4 +54,4 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 ## Order
 
-T001 blocks T012, not the offline work. T002 blocks the `hit` part of T005. T004 decides which file the drawing goes in, so before T005. T011 needs T009 and T010. T014 and T015 in any order.
+T002 blocks the `hit` part of T005. T004 decides which file the drawing goes in, so before T005. T011 needs T009 and T010. T014 and T015 in any order.

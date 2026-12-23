@@ -1,6 +1,6 @@
 # Plan: f_crack
 
-Spec: `spec.md`. Created 2026-12-22 (Claude, offline). Matt has not answered D1 to D7; the plan assumes the proposals. The decisions below are Claude's. *Probe* marks what is inferred until run in Max.
+Spec: `spec.md`. Created 2026-12-22 (Claude, offline). D1 to D7 decided by Matt the same day. The decisions below are Claude's and have not been reviewed. *Probe* marks what is inferred until run in Max.
 
 ## Summary
 
@@ -50,7 +50,7 @@ package/patchers/f_crack.maxpat (built)   package/help/f_crack.maxhelp   docs/f-
 
 | Block | Builds | Checkpoint |
 |---|---|---|
-| 0 Answers | D1 to D7, `hit` offline, the sharing probe | Matt answers; probe read |
+| 0 Probes | `hit` offline, the sharing probe | probe read |
 | 1 Offline core | the script, mirrors | tests pass |
 | 2 Codeboxes | pic, line, wet | bench against the mirrors, cost |
 | 3 Module | definition, scene, panel | Matt: loads, heals, plays |
