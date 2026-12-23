@@ -29,8 +29,8 @@
 		</method>
 		<method name="scale">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Central difference step size (normalized UV). Low=fine, High=coarse. Range -0.05 to 0.05. Default 0.004.</digest>
-			<description>Central difference step size (normalized UV). Low=fine, High=coarse. Range -0.05 to 0.05. Default 0.004.</description>
+			<digest>Central difference step size, as a fraction of the frame height. Low=fine, High=coarse. Range -0.05 to 0.05. Default 0.004.</digest>
+			<description>Central difference step size, as a fraction of the frame height. Low=fine, High=coarse. Range -0.05 to 0.05. Default 0.004.</description>
 		</method>
 		<method name="rotate">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>

@@ -1,5 +1,5 @@
 """NumPy mirror of the codebox in src/f_vf_fieldmap/definition.py, float32, in the codebox's order of operations.
-Written 2026-12-07 from the source; not yet benched against the GPU."""
+Written 2026-12-07 from the source. `width` and `height` are the render size (the source texture's own size if not given)."""
 import numpy as np
 import gpu_sim as g
 
@@ -12,17 +12,18 @@ def _read(tex):
     return x, y
 
 
-def vf_fieldmap(src, gain=4.0, scale=0.004, rotate=0.0, thresh=0.0, bypass_gate=0.0):
+def vf_fieldmap(src, gain=4.0, scale=0.004, rotate=0.0, thresh=0.0, bypass_gate=0.0, width=None, height=None):
     x, y = _read(src)
     s = F32(scale)
-    u = x * (F32(1) - F32(2) * s) + s
+    sx = s * F32(height or src.shape[0]) / F32(width or src.shape[1])
+    u = x * (F32(1) - F32(2) * sx) + sx
     v = y * (F32(1) - F32(2) * s) + s
 
     def lum(a, b):
         t = g.sample(src, a, b)
         return t[..., 0] * F32(0.299) + t[..., 1] * F32(0.587) + t[..., 2] * F32(0.114)
 
-    gx = (lum(u + s, v) - lum(u - s, v)) * F32(gain)
+    gx = (lum(u + sx, v) - lum(u - sx, v)) * F32(gain)
     gy = (lum(u, v + s) - lum(u, v - s)) * F32(gain)
     a = F32(rotate * np.pi / 180.0)
     rx, ry = gx * np.cos(a) - gy * np.sin(a), gx * np.sin(a) + gy * np.cos(a)

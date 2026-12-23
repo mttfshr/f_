@@ -140,7 +140,7 @@
 							},
 							{
 								"box": {
-									"code": "Param gain(4.0);\nParam scale(0.004);\nParam rotate(0.0);\nParam thresh(0.0);\nParam bypass_gate(0.0);\n\n// inset UV by scale to keep neighbor samples within bounds\nsuv_x = norm.x * (1.0 - 2.0 * scale) + scale;\nsuv_y = norm.y * (1.0 - 2.0 * scale) + scale;\n\nL_center = sample(in1, vec(suv_x, suv_y)).x * 0.299 + sample(in1, vec(suv_x, suv_y)).y * 0.587 + sample(in1, vec(suv_x, suv_y)).z * 0.114;\nL_right  = sample(in1, vec(suv_x + scale, suv_y)).x * 0.299 + sample(in1, vec(suv_x + scale, suv_y)).y * 0.587 + sample(in1, vec(suv_x + scale, suv_y)).z * 0.114;\nL_left   = sample(in1, vec(suv_x - scale, suv_y)).x * 0.299 + sample(in1, vec(suv_x - scale, suv_y)).y * 0.587 + sample(in1, vec(suv_x - scale, suv_y)).z * 0.114;\nL_down   = sample(in1, vec(suv_x, suv_y + scale)).x * 0.299 + sample(in1, vec(suv_x, suv_y + scale)).y * 0.587 + sample(in1, vec(suv_x, suv_y + scale)).z * 0.114;\nL_up     = sample(in1, vec(suv_x, suv_y - scale)).x * 0.299 + sample(in1, vec(suv_x, suv_y - scale)).y * 0.587 + sample(in1, vec(suv_x, suv_y - scale)).z * 0.114;\n\ngx = (L_right - L_left) * gain;\ngy = (L_down  - L_up)   * gain;\n\nangle = rotate * pi / 180.0;\ncos_r = cos(angle);\nsin_r = sin(angle);\ngx2 = gx * cos_r - gy * sin_r;\ngy2 = gx * sin_r + gy * cos_r;\n\n// Direction-preserving limit: when the larger component exceeds 1 the vector is scaled so it is exactly 1; a\n// per-channel clamp collapsed every direction to one of four diagonals at high gain. Output within +-1 is unchanged.\nkk = 1.0 / max(max(abs(gx2), abs(gy2)), 1.0);\nfield   = vec(gx2 * kk * 0.5 + 0.5, gy2 * kk * 0.5 + 0.5, 0.5, 1.0);\nneutral = vec(0.5, 0.5, 0.5, 1.0);\n\nthreshed = mix(field, neutral, step(L_center, thresh));\n\nout1 = mix(threshed, neutral, bypass_gate);",
+									"code": "Param gain(4.0);\nParam scale(0.004);\nParam rotate(0.0);\nParam thresh(0.0);\nParam bypass_gate(0.0);\nParam width(640);\nParam height(640);\n\n// the step across, in the same pixels as the step down\nsx = scale * height / max(width, 1.0);\n\n// inset UV by the step to keep neighbor samples within bounds\nsuv_x = norm.x * (1.0 - 2.0 * sx) + sx;\nsuv_y = norm.y * (1.0 - 2.0 * scale) + scale;\n\nL_center = sample(in1, vec(suv_x, suv_y)).x * 0.299 + sample(in1, vec(suv_x, suv_y)).y * 0.587 + sample(in1, vec(suv_x, suv_y)).z * 0.114;\nL_right  = sample(in1, vec(suv_x + sx, suv_y)).x * 0.299 + sample(in1, vec(suv_x + sx, suv_y)).y * 0.587 + sample(in1, vec(suv_x + sx, suv_y)).z * 0.114;\nL_left   = sample(in1, vec(suv_x - sx, suv_y)).x * 0.299 + sample(in1, vec(suv_x - sx, suv_y)).y * 0.587 + sample(in1, vec(suv_x - sx, suv_y)).z * 0.114;\nL_down   = sample(in1, vec(suv_x, suv_y + scale)).x * 0.299 + sample(in1, vec(suv_x, suv_y + scale)).y * 0.587 + sample(in1, vec(suv_x, suv_y + scale)).z * 0.114;\nL_up     = sample(in1, vec(suv_x, suv_y - scale)).x * 0.299 + sample(in1, vec(suv_x, suv_y - scale)).y * 0.587 + sample(in1, vec(suv_x, suv_y - scale)).z * 0.114;\n\ngx = (L_right - L_left) * gain;\ngy = (L_down  - L_up)   * gain;\n\nangle = rotate * pi / 180.0;\ncos_r = cos(angle);\nsin_r = sin(angle);\ngx2 = gx * cos_r - gy * sin_r;\ngy2 = gx * sin_r + gy * cos_r;\n\n// Direction-preserving limit: when the larger component exceeds 1 the vector is scaled so it is exactly 1; a\n// per-channel clamp collapsed every direction to one of four diagonals at high gain. Output within +-1 is unchanged.\nkk = 1.0 / max(max(abs(gx2), abs(gy2)), 1.0);\nfield   = vec(gx2 * kk * 0.5 + 0.5, gy2 * kk * 0.5 + 0.5, 0.5, 1.0);\nneutral = vec(0.5, 0.5, 0.5, 1.0);\n\nthreshed = mix(field, neutral, step(L_center, thresh));\n\nout1 = mix(threshed, neutral, bypass_gate);",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -591,7 +591,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Central difference step size (normalized UV). Low=fine, High=coarse.",
+					"hint": "Central difference step size, as a fraction of the frame height. Low=fine, High=coarse.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -940,6 +940,132 @@
 			},
 			{
 				"box": {
+					"id": "obj-rd-0",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						542.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						572.0,
+						70.0,
+						22.0
+					],
+					"text": "s trig_res",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						572.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						240.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-glyphs-0",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
@@ -975,7 +1101,7 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						30.0,
-						542.0,
+						922.0,
 						150.0,
 						12.0
 					],
@@ -1258,6 +1384,90 @@
 				"patchline": {
 					"source": [
 						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-5",
+						0
+					],
+					"destination": [
+						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
 						0
 					],
 					"destination": [

@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-22
-summary: Every core f_singularities finds becomes a vortex or source with dials for curl and convergence, following its core with no tracking. Offline 2026-12-22: Route 1 works from existing modules, except that f_vf_fieldmap stretches the field on wide frames.
+summary: Every core f_singularities finds becomes a vortex or source with dials for curl and convergence, following its core with no tracking. Offline 2026-12-22: Route 1 works from existing modules.
 axes: derived, signal-analyze, object
 ---
 
@@ -26,7 +26,7 @@ None. `P-cores-sibling-reader` was listed here until 2026-12-22, but that gate i
 
 _Claude, offline NumPy, 2026-12-22: `ideas/point_field_spike.py`; limits written before the first run. Nothing in Max._
 
-Route 1 (marks, blur, `f_vf_fieldmap` at `rotate` 90) gives each core a clean vortex, with opposite spin on opposite charges. It needs no new module, but `f_vf_fieldmap` makes the field about 1.7 times too strong sideways at 16:9. Table and limits: `point_readers_downstream.md`, "Tier 1 result".
+Route 1 (marks, blur, `f_vf_fieldmap` at `rotate` 90) gives each core a clean vortex, with opposite spin on opposite charges. It needs no new module. `f_vf_fieldmap` stretched the field on wide frames; fixed the same day. Table and limits: `point_readers_downstream.md`, "Tier 1 result".
 
 ## Open questions
 

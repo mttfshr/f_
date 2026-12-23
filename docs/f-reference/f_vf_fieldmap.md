@@ -22,6 +22,8 @@ in0 (source texture + control) → routepass jit_gl_texture jit_matrix
   jit_gl_texture → fieldmap_pix
   unmatched control → route gain scale rotate thresh → dials → fieldmap_pix
 
+r dim → route dim → unpack → prepend param width / height → fieldmap_pix
+
 bypass jsui → prepend param bypass_gate → fieldmap_pix
 
 fieldmap_pix (@type float32) → out0 (f_vecfield)
@@ -34,7 +36,7 @@ fieldmap_pix (@type float32) → out0 (f_vecfield)
 | Param | Range | Default | Description |
 |---|---|---|---|
 | `gain` | -10–10 | 4.0 | Scales gradient magnitude into f_vecfield range. Negative inverts field direction. Renamed from `strength`. |
-| `scale` | -0.05–0.05 | 0.004 | Central difference neighbor distance (normalized UV). Low = fine structure; High = coarse/smooth. ~2px at 480p. Negative inverts gradient axis. |
+| `scale` | -0.05–0.05 | 0.004 | Central difference neighbor distance, as a fraction of the frame height, the same number of pixels across and down. Low = fine structure; High = coarse/smooth. ~2px at 480p. Negative inverts gradient axis. |
 | `rotate` | -180–180 | 0.0 | Rotates the field vector in degrees, applied after gradient computation. |
 | `thresh` | −2–2 | 0.0 | Suppresses the field (outputs neutral 0.5) below this center-pixel luma threshold. Luma is 0–1, so values below 0 never suppress and values above 1 suppress everywhere. |
 | `bypass` | 0/1 | 0 | Panel toggle only: it drives the codebox Param `bypass_gate`, which mixes the output to the neutral field (0.5, 0.5, 0.5, 1). The route has no `bypass` selector, so a `bypass` message does nothing. Native `@bypass` is not used (migrated 2026-11-06). |
@@ -45,10 +47,10 @@ fieldmap_pix (@type float32) → out0 (f_vecfield)
 
 ## Field Computation
 
-UV is inset by `scale` before sampling (`suv = norm * (1 - 2*scale) + scale`) to keep all four neighbor samples within texture bounds. That holds for positive `scale` only: a negative `scale` pushes the samples outside 0–1, where they wrap (`G-edge-wrap`). Luminance (Rec. 601: `0.299R + 0.587G + 0.114B`) sampled at center and 4 neighbors via central difference:
+The step across is `sx = scale * height / width`, with the render size from `r dim`. UV is inset by the step on each axis before sampling (`suv.x = norm.x * (1 - 2*sx) + sx`, `suv.y` the same with `scale`) to keep all four neighbor samples within texture bounds. That holds for positive `scale` only: a negative `scale` pushes the samples outside 0–1, where they wrap (`G-edge-wrap`). Luminance (Rec. 601: `0.299R + 0.587G + 0.114B`) sampled at center and 4 neighbors via central difference:
 
 ```
-gx = (luma(suv.x + scale, suv.y) - luma(suv.x - scale, suv.y)) * gain
+gx = (luma(suv.x + sx, suv.y) - luma(suv.x - sx, suv.y)) * gain
 gy = (luma(suv.x, suv.y + scale) - luma(suv.x, suv.y - scale)) * gain
 ```
 
@@ -95,7 +97,7 @@ The fieldmap derives a vector field from the noise spatial structure. f_caustic 
 - No auto-normalization — gradient magnitude varies with input contrast; `gain` is the user calibration control
 - The inset also stretches the field against the source by up to ±`scale`. It matters only where the field must register with something else (`ideas/f_vf_glass.md`, NumPy only).
 - At `rotate` 0 the field is a pure gradient: curl-free, flowing uphill across the contours. At 90 it runs along the contours and is divergence-free. `f_caustic` and `f_vf_warp` are fine with either, but `f_vf_fluid` at its default `project` 1 removes a gradient force (its mirror: pure-gradient force gives velocity ≈ 0), so use `rotate` near 90 there. NumPy estimate 2026-11-06, offline by Claude, not run in Max: under 1% of the force energy survives a divergence-free projection on smooth noise at `rotate` 0, about 12% on hard edges, and 50% at 45.
-- **Stretched on wide frames (Claude, offline, 2026-12-22; source and mirror, not run in Max).** `scale` is a fraction of the width across and of the height down, so at 16:9 the horizontal part of the field is about 1.7 times too strong and a round bump gives an oval field. Square frames are right. Not fixed.
+- **2026-12-22, wide frames fixed:** `scale` used to be a fraction of the width across and of the height down, so at 16:9 the sideways part of the field was about 1.8 times too strong and a round bump gave an oval field. It is now a fraction of the height both ways. Square frames are unchanged; a wide-frame patch made before this now gets a weaker sideways push (divide by the aspect). Consumers that add the vector straight to a 0 to 1 coordinate, such as `f_vf_warp`, still move a wide picture further sideways than down; that is their convention (`f_vecfield_type.md`), not this module's.
 - Compatible with `vs_displacement` as a dumb two-channel texture (treats RG as independent scalars)
 - See `docs/f-reference/f_vecfield_type.md` for full type contract and consumer conventions
 

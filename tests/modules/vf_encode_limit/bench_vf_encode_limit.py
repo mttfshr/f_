@@ -140,7 +140,8 @@ def test_optical_flow_stage_d_accumulator():
     check("stage_d: some pixels saturate (not vacuous)", float(n == 0), 0.0)
 
 
-def test_fieldmap_high_gain():
+def _fieldmap_high_gain(H, W):
+    tag = f"fieldmap {W}x{H}"
     # TOL: taps are off-texel, so 8-bit interpolation weights apply, times gain 40; measured 3.6e-3 on the first run
     # (2026-11-16), so 8e-3. A per-channel clamp differs from the limit by far more (checked below).
     TOL = 8e-3
@@ -151,32 +152,42 @@ def test_fieldmap_high_gain():
     src[..., :3] = np.clip(lum, 0, 1)[..., None]
     src[..., 3] = 1.0
     gain, scale, rot = 40.0, 0.03, 30.0
-    params = {"gain": gain, "scale": scale, "rotate": rot, "thresh": 0.0, "bypass_gate": 0.0}
+    params = {"gain": gain, "scale": scale, "rotate": rot, "thresh": 0.0, "bypass_gate": 0.0, "width": W, "height": H}
     out, r = bc.run_pass(inline_code("f_vf_fieldmap"), [src], params=params)
-    check("fieldmap: status ok", 0 if r["status"] == "ok" else 1, 0)
+    check(f"{tag}: status ok", 0 if r["status"] == "ok" else 1, 0)
     nx, ny, _, _ = g.grid(H, W)
-    sx = (nx * (1.0 - 2.0 * scale) + scale).astype(F32)
+    across = scale * H / W                                # the same pixels as the step down (2026-12-22)
+    sx = (nx * (1.0 - 2.0 * across) + across).astype(F32)
     sy = (ny * (1.0 - 2.0 * scale) + scale).astype(F32)
 
     def luma(dx, dy):
         t = g.sample(src, (sx + F32(dx)).astype(F32), (sy + F32(dy)).astype(F32))
         return (t[..., 0] * F32(0.299) + t[..., 1] * F32(0.587) + t[..., 2] * F32(0.114)).astype(np.float64)
 
-    gx = (luma(scale, 0) - luma(-scale, 0)) * gain
+    gx = (luma(across, 0) - luma(-across, 0)) * gain
     gy = (luma(0, scale) - luma(0, -scale)) * gain
     a = rot * np.pi / 180.0
     gx2 = gx * np.cos(a) - gy * np.sin(a)
     gy2 = gx * np.sin(a) + gy * np.cos(a)
     kk = 1.0 / np.maximum(np.maximum(np.abs(gx2), np.abs(gy2)), 1.0)
     want = np.stack([gx2 * kk * 0.5 + 0.5, gy2 * kk * 0.5 + 0.5], axis=-1)
-    check("fieldmap: max |GPU - reference|", float(np.abs(out[..., :2] - want).max()), TOL)
+    check(f"{tag}: max |GPU - reference|", float(np.abs(out[..., :2] - want).max()), TOL)
     old = np.clip(np.stack([gx2, gy2], axis=-1) * 0.5 + 0.5, 0, 1)
     gap = float(np.abs(out[..., :2] - old).max())
-    note("fieldmap: GPU vs the old per-channel clamp (must be well above TOL)", gap)
-    check("fieldmap: the tolerance tells the old clamp from the limit", float(gap < 10 * TOL), 0.0)
+    note(f"{tag}: GPU vs the old per-channel clamp (must be well above TOL)", gap)
+    check(f"{tag}: the tolerance tells the old clamp from the limit", float(gap < 10 * TOL), 0.0)
     n = on_limit(out)
-    note("fieldmap: pixels on the limit", n)
-    check("fieldmap: some pixels saturate (not vacuous)", float(n == 0), 0.0)
+    note(f"{tag}: pixels on the limit", n)
+    check(f"{tag}: some pixels saturate (not vacuous)", float(n == 0), 0.0)
+
+
+def test_fieldmap_high_gain():
+    _fieldmap_high_gain(64, 64)
+
+
+def test_fieldmap_wide_and_tall():
+    _fieldmap_high_gain(72, 128)
+    _fieldmap_high_gain(128, 72)
 
 
 if __name__ == "__main__":
