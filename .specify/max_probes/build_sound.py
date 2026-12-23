@@ -71,3 +71,13 @@ p.box("node", "jit.gl.node vsynth @name at_v @capture 1 @type float32 @adapt 0 @
 p.pix("glow", "at_glow", "codebox_glow.gen", 2, 30, 466); p.c("node", 0, "glow"); p.c("js", 3, "glow"); p.pix("hold", "at_hold", "codebox_hold.gen", 1, 480, 466); p.c("glow", 0, "hold"); p.c("hold", 0, "glow", 1)
 p.pix("look", "at_look", "codebox_look.gen", 1, 30, 494); p.c("glow", 0, "look"); p.bp("prev", "vs_preview.maxpat", 30, 525, 236., 249., 1, 1); p.c("look", 0, "prev")
 p.pix("eye", "at_eye", "codebox_eye.gen", 3, 480, 494, "128 72"); p.c("look", 0, "eye", 2); p.c("glow", 0, "eye", 1); p.c("node", 0, "eye"); p.box("rd", "jit.gl.asyncread vsynth @enable 1", 480, 525, 220, 1, 2, outlettype=["jit_matrix", ""]); p.c("eye", 0, "rd"); p.box("pe", "prepend eye", 480, 553, 80, 1, 1); p.c("rd", 0, "pe"); p.c("pe", 0, "js"); p.write()
+
+# Drawing test, no sound: turns its own renderer on, writes bisect_result.txt, closes itself
+p = Patch("bisect_probe", mine("bisect_side.js"))
+p.bp("rnd", "vs_render.maxpat", 30, 40, 95., 147., 1, 1); p.box("lb", "loadmess enable 1", 150, 40, 110, 1, 1); p.box("dl", "delay 1500", 270, 40, 70, 2, 1, outlettype=["bang"]); p.box("lbb", "loadbang", 270, 12, 60, 1, 1, outlettype=["bang"]); p.box("en", "enable 1", 350, 40, 60, 2, 1, "message")
+p.c("lb", 0, "rnd"); p.c("lbb", 0, "dl"); p.c("dl", 0, "en"); p.c("en", 0, "rnd")
+p.box("draw", "r draw", 150, 140, 50, 0, 1); p.box("js", "v8 bisect_probe.js", 30, 200, 300, 1, 3); p.c("draw", 0, "js"); p.box("tp", "thispatcher", 400, 200, 80, 1, 2); p.c("js", 2, "tp")
+p.box("mesh", "jit.gl.mesh bi_v @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @cull_face 0 @transform_reset 2 @depth_enable 0 @blend_enable 1 @blend_mode 1 1", 30, 240, 900, 9, 2); p.c("js", 1, "mesh", 3); p.c("js", 0, "mesh")
+p.box("node", "jit.gl.node vsynth @name bi_v @capture 1 @type float32 @adapt 0 @dim 1280 720 @erase_color 0 0 0 0", 30, 270, 620, 1, 3, outlettype=["jit_gl_texture", "", ""])
+p.pix("eye", "bi_eye", "codebox_eye.gen", 3, 30, 300, "128 72"); p.c("node", 0, "eye", 2); p.c("node", 0, "eye", 1); p.c("node", 0, "eye"); p.box("rd", "jit.gl.asyncread vsynth @enable 1", 30, 330, 220, 1, 2, outlettype=["jit_matrix", ""]); p.c("eye", 0, "rd"); p.box("pe", "prepend eye", 30, 360, 80, 1, 1); p.c("rd", 0, "pe"); p.c("pe", 0, "js")
+p.bp("prev", "vs_preview.maxpat", 30, 400, 236., 249., 1, 1); p.c("node", 0, "prev"); p.write()

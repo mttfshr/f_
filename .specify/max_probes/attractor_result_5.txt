@@ -1,0 +1,14 @@
+PASS writing a buffer from the script (typed arrays), 4800 samples, 4 channels
+sample rate 48000
+sound matrix: type float32, 2 planes, size 1024, 1024 samples
+  copied straight from jit.catch~: GOOD from -0.233 to 0.227
+  through a matrix of our own: GOOD from -0.233 to 0.227
+  cell by cell: GOOD from -0.233 to 0.227
+  through a buffer~: GOOD from -0.233 to 0.227
+using: copied straight from jit.catch~
+BLANK  drawing test, a made-up circle, bright and wide: drawn 0.0000, after the fade 0.0000, on screen 0.0000, 90 readbacks; corners from -0.448 to 0.510; colors from 0.00 to 6.68
+BLANK  drawing test, a made-up circle: drawn 0.0000, after the fade 0.0000, on screen 0.0000, 90 readbacks; corners from -0.507 to 0.435; colors from 0.00 to 1.00
+BLANK  drawing test, the circuit, faint alpha: drawn 0.0000, after the fade 0.0000, on screen 0.0000, 90 readbacks; corners from -0.507 to 0.488; colors from 0.00 to 0.0147
+BLANK  drawing test, the circuit: drawn 0.0000, after the fade 0.0000, on screen 0.0000, 90 readbacks; corners from -0.507 to 0.488; colors from 0.00 to 1.00
+FAIL the figure is not being drawn (mesh or capture)
+stopped early
