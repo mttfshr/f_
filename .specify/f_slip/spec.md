@@ -1,6 +1,6 @@
 # Spec: f_slip (a picture that loses its lock and catches it again)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D6). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/sync_loss_state.md` (test and numbers)._
 
 Every row of the picture is placed by a loop that tries to stay in step. Hit it, detune it, or let the picture's own brightness
@@ -32,8 +32,14 @@ _Claude, NumPy: `spike/late_pull.py`; side-by-side clip `scratch/experiments/loo
 
 - Bold misses. **Feedback at 60 with the pull one frame late is within about 7% of the clip,** which already had one 30-a-second frame of delay. Later than that it is calmer, and Pull can be raised.
 - **The new Detune dial sets slips per second** instead of raw detuning: 0 to .15 re-centers, to .55 leans up to a quarter width, to .8 slips .1 to 1 a second, then up to 4. It was reshaped once after missing at high Grip; it still misses there, because a strong lock passes on more of the picture's shaking.
-- **Its cost:** with Detune held at .65, raising Grip no longer catches the picture. On the old dial it did (0 slips in 7 s against 10). Open for Matt.
+- **Its cost:** with Detune held at .65, raising Grip no longer catches the picture. On the old dial it did (0 slips in 7 s against 10). Matt chose catching (D6, next).
 - **A visible difference:** at 60 frames a second, tears and slants within a frame are about half as steep, since a frame lasts half as long. Timing is unchanged. Open for Matt.
+
+**Grip catches (D6), tested the same day** (`late_pull.py catch`, two videos, pull two frames late). The new dial is laid out for Grip .5 and stays put when Grip moves.
+
+- **It catches:** a picture slipping at Grip .5, at any Detune from .6 to 1, stops completely at Grip .75 and slips again when Grip returns to .5.
+- **The wide zone is now at middle Grip only:** 27 and 34% of the Detune dial at Grip .5. At .25 and below, slipping starts near Detune .2 and the zone is 2 to 5%.
+- **At Grip .75 and up, full Detune cannot break the lock.** Whether the top of the dial should reach far enough to do so is a plan question.
 
 ## Overlap check
 
@@ -75,7 +81,7 @@ _Claude, NumPy: `spike/late_pull.py`; side-by-side clip `scratch/experiments/loo
 - **FR-005** The loop runs over 540 rows whatever the render height, and rows between are interpolated.
 - **FR-006** Recovery times are in seconds and do not change with the frame rate.
 - **FR-007** Controls (first proposal): Grip, Damping, Pull, Detune, Roll, Feedback (toggle), Hit (button). `hit` takes an optional strength and direction.
-- **FR-008** Detune is shaped so the now-and-then zone covers at least 15% of its travel (D4). Method tested offline; it holds up to Grip .5 and falls short at the strongest settings.
+- **FR-008** Detune is shaped so the now-and-then zone covers at least 15% of its travel at Grip .5, the default (D4). The dial does not shift when Grip moves, so more Grip catches the picture and less lets it go (D6). Method tested offline.
 - **FR-009** The picture's brightness is read back from the GPU, so its pull arrives a frame or more late. Only the strip used is read.
 - **FR-010** Bypass passes the picture through untouched. Two instances do not affect each other.
 - **NF-001** The loop takes at most 1 ms per frame in Max's script engine. Not measured; it took about 0.02 ms compiled, offline.
@@ -103,6 +109,7 @@ Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`:
 - **D3** The second outlet is each row's shift, to drive other modules.
 - **D4** The now-and-then zone on Detune is widened (FR-008).
 - **D5** A hit knocks the picture sideways and vertically together; Roll has its own dial.
+- **D6** Turning up Grip catches a slipping picture (Matt, 2026-12-22, after `slip_compare.mp4`: "Let Grip catch it"). This limits D4: the wide zone holds around Grip .5, not at every Grip.
 
 ## Gates touched
 

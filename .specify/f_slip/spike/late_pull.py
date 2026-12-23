@@ -101,6 +101,24 @@ def detune():
                 r = np.array(r); z = (r >= .1) & (r <= 1.2); D = np.arange(0, 1.001, .025); print(f"S6 {n} {'new' if new else 'old'} dial, Grip {g}: now and then over {100 * z.mean():.0f}% ({D[z].min() if z.any() else 0:.2f} to {D[z].max() if z.any() else 0:.2f}), slips a second at .3 .4 .5 .6 .7 .8 1: {' '.join(f'{x:.2f}' for x in r[[12, 16, 20, 24, 28, 32, 40]])}", flush=True)
 
 
+def catch():
+    """Matt, 2026-12-22: "Let Grip catch it". The dial is laid out for Grip .5 and does not move with Grip.
+    LIMITS, before the run: C1 Detune .65: slipping at Grip .5, no slips in the last 8 s after Grip goes to 1, slipping again back at .5.   C2 now and then over at least 15% of the dial at Grip .5.   Other Grips reported."""
+    ref = 2 * .7 * 2.5e-4 * 12 ** .5 * .5
+    for n in ("source", "handheld"):
+        P = [Slip().strip(F(x)) for x in read(n)]
+        def run(g, d, secs=40, s=None, i0=0):
+            s = s or Slip(late=2, new=False); c = dial(d, ref, R * s.k, 60) / (DMAX * s.k); a = 0
+            for i in range(secs * 60):
+                if i == secs * 60 // 4: a = s.slips
+                s.frame(None, grip=g, pull=.3, detune=c, pre=P[((i + i0) // 2) % len(P)])
+            return (s.slips - a) / (secs * .75), s
+        for d in (.6, .65, .7, .8, .9, 1.):
+            x, s = run(.5, d); y, s = run(.75, d, 11, s); z, s = run(1., d, 11, s); w, s = run(.5, d, 20, s); print(f"C1 {n} Detune {d}: slips a second at Grip .5 {x:.2f}, then .75 {y:.2f}, then 1 {z:.2f}, back at .5 {w:.2f}", flush=True)
+        D = np.arange(0, 1.001, .025)
+        for g in (0, .25, .5, .75, 1): r = np.array([run(g, d)[0] for d in D]); k = (r >= .1) & (r <= 1.2); print(f"C2 {n} Grip {g}: now and then over {100 * k.mean():.0f}% ({D[k].min() if k.any() else 0:.2f} to {D[k].max() if k.any() else 0:.2f}), first slip at {D[r > 0].min() if (r > 0).any() else 9:.2f}", flush=True)
+
+
 def clip():
     """left: as in sync_played.mp4 (30 fps, no delay, old Detune dial); right: 60 fps, the pull two frames late, new Detune dial. Same moves on both."""
     from PIL import Image, ImageDraw, ImageFont
