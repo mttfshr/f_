@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-13
-summary: A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Not built; f_nematic takes no input.
+checked: 2026-12-22
+summary: A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Offline 2026-12-22: the Fringe reading (edges turn the layer) passes every limit and is not a filter; the Electrode reading is one. Not built.
 axes: derived, emergent, display, field
 ---
 
@@ -49,6 +49,23 @@ would not try.
 - jit.fx: a search of `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md` for liquid crystal,
   polarizer and director terms found nothing (searched, not reread in full).
 - Gate: `P-pattern-gen` (further generators) is the tripwire this would touch.
+
+## Offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/picture_materials_spike.py`, 320 x 180, one made-up clip (no real video); limits written before the first run. Clip, picture left and result right: `scratch/experiments/picture_materials/lc_fringe2.mp4` (local, gitignored). Equations from model memory. Nothing in Max; Matt has not judged the look._
+
+| Limit | Fringe, first settings | Fringe, retry | Electrode, retry |
+|---|---|---|---|
+| Simple filters explain under 80% of it | 42% | **8%** | 97%, fail |
+| Contrast never collapses (over 0.25) | 0.61 | 0.60 | 0.28 |
+| Still remembers a different past 2 s after a cut (over 0.10) | 0.01, fail | **0.15** | 0.24 |
+| Follows the picture (over 0.5) | 1.14 | 0.84 | 1.28 |
+
+- **Question 4, answered for Fringe:** yes, it is more than blur plus contour lines. A moving light leaves a comet tail split by dark brushes, and the last scene stays behind as knots that slowly untangle.
+- **Question 4, Electrode:** no. A lag, a blur and a square reproduce it, so a chain does it.
+- **Question 2:** two explicit steps per frame of 0.1 were stable at this size with the field on. Larger steps not tried.
+- **The dial that matters is the rest pull.** At 0.12 the past is gone in 2 s; at 0.02 it lingers. Field strength and step count also changed between the two, so this is inferred.
+- **Not tested:** cost on the GPU, render size, activity on, color.
 
 ## Open questions
 

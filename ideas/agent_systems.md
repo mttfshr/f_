@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: Agent systems beyond Physarum: boids, ant trails. They need scatter, which the survey calls awkward for the pix chain; f_particles is the nearest existing piece.
+checked: 2026-12-22
+summary: Agent systems beyond Physarum: boids, ant trails. Offline 2026-12-22: boids through blurred shared fields do not flock; they form one ball or an even fog. A pairwise list would be needed.
 axes: emergent, matter, object
 ---
 
@@ -23,6 +23,14 @@ Not checked individually against jit.fx; the survey's jit.fx check found no patt
 ## Gates touched
 
 None directly. `G-menu` applies to any built module (it needs a family).
+
+## Offline test: flocking without neighbor search (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/point_field_spike.py`; limits written before the first run. Nothing in Max._ 6,000 agents steer by three blurred maps of themselves (density wide, density narrow, average velocity), 10,000 steps, one seed.
+
+- **It does not make flocks.** With all three pulls equal, 90% of the agents end in the densest 1% of the frame (limit under 25%). More separation only makes the ball bigger (1.5x: 67%, 2x: 51%, 3x: 26%), and at 4x it dissolves into an even fog (6%, passes the limit but has no groups).
+- **Heading does work:** agents agree on a direction (0.80 to 0.99 of full agreement).
+- **Reading (inferred):** cohesion through a shared map has no upper size, so groups merge into one. A cap on density, or real neighbors in a list, might fix it; neither was tried.
 
 ## Open questions
 

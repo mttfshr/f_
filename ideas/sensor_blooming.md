@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: A stateful camera stage: full-well capacity with overflow bleed along the sensor (blooming) and lag. A chain approximates persistence and bloom; the conserved overflow is missing.
+checked: 2026-12-22
+summary: A stateful camera stage: full-well capacity with overflow bleed along the sensor (blooming) and lag. Offline 2026-12-22: a filter reproduces about 90% of it, so a chain is enough.
 axes: derived, camera, field
 ---
 
@@ -25,6 +25,13 @@ See the chain-test line above, and the "What already overlaps" section of `gap_a
 ## Gates touched
 
 None directly. `G-menu` applies to any built module (it needs a family).
+
+## Offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/picture_materials_spike.py`, 320 x 180, one made-up clip (no real video); limits written before the first run. Clip, picture left and result right: `scratch/experiments/picture_materials/sensor2.mp4` (local, gitignored). Equations from model memory. Nothing in Max; Matt has not judged the look._
+
+- **Fails twice.** Simple filters explain 91% and 90% (limit under 80%), and the past is gone 2 s after a cut. A lag, a threshold and a vertical blur get most of the look, even with 500 overflow passes per frame.
+- **Reading:** not worth a module. The conserved overflow is real but does not show.
 
 ## Open questions
 

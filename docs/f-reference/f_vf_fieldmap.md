@@ -95,6 +95,7 @@ The fieldmap derives a vector field from the noise spatial structure. f_caustic 
 - No auto-normalization — gradient magnitude varies with input contrast; `gain` is the user calibration control
 - The inset also stretches the field against the source by up to ±`scale`. It matters only where the field must register with something else (`ideas/f_vf_glass.md`, NumPy only).
 - At `rotate` 0 the field is a pure gradient: curl-free, flowing uphill across the contours. At 90 it runs along the contours and is divergence-free. `f_caustic` and `f_vf_warp` are fine with either, but `f_vf_fluid` at its default `project` 1 removes a gradient force (its mirror: pure-gradient force gives velocity ≈ 0), so use `rotate` near 90 there. NumPy estimate 2026-11-06, offline by Claude, not run in Max: under 1% of the force energy survives a divergence-free projection on smooth noise at `rotate` 0, about 12% on hard edges, and 50% at 45.
+- **Stretched on wide frames (Claude, offline, 2026-12-22; source and mirror, not run in Max).** `scale` is a fraction of the width across and of the height down, so at 16:9 the horizontal part of the field is about 1.7 times too strong and a round bump gives an oval field. Square frames are right. Not fixed.
 - Compatible with `vs_displacement` as a dumb two-channel texture (treats RG as independent scalars)
 - See `docs/f-reference/f_vecfield_type.md` for full type contract and consumer conventions
 

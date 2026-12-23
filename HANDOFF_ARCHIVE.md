@@ -3,6 +3,18 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-22: line drawing works in Max; f_meander planned; cracks works in Max
+
+- Question from `ideas/beyond_pix.md`: did `f_jam` build the shared point and line renderer? Points, yes. Lines, now also: segments drawn as tents and cones with a depth test, endpoints as the color. Self-check in Max exact, looks clean (Matt, live).
+- Neither half is packaged as a shared part. Pull it out when a second line idea is chosen; `f_meander` keeps drawing apart from growth (NF-003).
+- Growing line: offline tests, then a Max patch ("it's really great", follows his image well; Matt, live). It loses light that jumps away, hence D2.
+- Worth knowing for any `v8` work: script globals, `Math` included, read in a per-point loop made the step 12 times slower. Hold them in locals, and time the script as a top-level script, not as a Node module.
+- `constitution.md` has a fourth codebox-first exception (lines or networks kept as a list), Matt 2026-12-22.
+- `plan.md` Next 8, NumPy exploration: first round run offline on drift, mask, cracks and foam.
+- `test_gates.py` 5/5 (`tests/logs/20261222-101810-offline.log`). No bench run. Nothing pushed since the site work.
+- Matt: go on `f_meander` and cracks, hold foam. Plan and tasks written; cracks patch built; his look passed ("it's really great", live).
+- **Next:** the `f_meander` Phase 0 probe patch, and a spec for cracks. The showcase set comes back about 2026-12-24, and the class install (`packaging/T008` to `T010`) is still owed before about mid-January.
+
 ## 2026-12-22: f_jam built, closed, and live on mattfisher.io
 
 - Records are in `.specify/stable/f_jam/` (T001 to T021 all ticked). Preflight 9 ok, 0 RED; live looks passed (Matt).

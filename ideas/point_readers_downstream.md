@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-13
-summary: What a point reader like f_singularities can emit and ten downstream uses; first case is cores to a controllable force field. Nothing run.
+checked: 2026-12-22
+summary: What a point reader like f_singularities can emit and ten downstream uses. Offline 2026-12-22: cores to a smooth force field works and a closed loop stays bounded; flocking through blurred fields does not flock.
 axes: derived, signal-analyze, object
 ---
 
@@ -93,7 +93,7 @@ Positions are free. **Velocity is not**: nothing here says which way a core is m
 3. **A motion estimate on the marks.** `f_vf_lk` on the mark texture: marks are small and jump, so aperture and aliasing problems are likely.
 4. **Real tracking.** A CPU list, identity matching, a velocity per object. Unmeasured cost and latency; needed only if you want a per-object age, name, heading or trail.
 
-### Spike plan (NumPy first; nothing run)
+### Spike plan (tier 1 run 2026-12-22, results below)
 
 Tier 1, offline, no Max. Reuse `tests/modules/singularities/` mirrors and the saved `f_cgl` and `f_nematic` spike states.
 
@@ -106,6 +106,24 @@ Tier 1, offline, no Max. Reuse `tests/modules/singularities/` mirrors and the sa
 - **Stop rule 2:** if the sum-versus-average choice changes the field in a way that cannot be made exact at odd render sizes, treat it as a new module, not a chain.
 
 Tier 2, if tier 1 passes: build the chain in a scratch patch from existing modules and look (Matt). Tier 2 builds a module (`f_singularities_field` or similar) only if the chain needs more than three stages or the signed scalar cannot pass through them.
+
+### Tier 1 result: it works, with one module bug in the way
+
+_Claude, offline NumPy, 2026-12-22: `ideas/point_field_spike.py`; limits written before the first run. Nothing in Max._ Mirrors: `f_singularities`, `f_vf_fieldmap`, `f_nematic`, `f_cgl`.
+
+| Test | Limit | Result |
+|---|---|---|
+| T1.1 one vortex against the exact formula | 2% | square frame 1.1 to 1.6%, pass. **16:9: 72 to 76% too strong left to right, fail** |
+| T1.2 opposite charges, two marks | opposite spin, sum within 1% | pass |
+| T1.3 cores that read as their own vortex | 75% at a radius of 1.5% of height or more | pass; largest radius that passes: about 6%, 4% and 2.5% of height for 52, 100 and 164 cores |
+| T1.4 blur at quarter size, odd sizes too | 5% | discs pass (at most 2.9%). Single-texel marks fail badly with a plain resize, pass (4.7%) with an area sum |
+| T1.5 same spin on both charges | both weights +1 | pass |
+
+- **The 16:9 failure is in `f_vf_fieldmap`, not the idea.** Its `scale` is a fraction of the width across and of the height down, so on a wide frame it reads neighbors further apart sideways and the field comes out stretched. Read in the source and the mirror; not run in Max. It affects every use of that module on a wide frame.
+- **Use the discs from `f_singularities` outlet 1, not raw marks.** Then an ordinary cheap small blur is accurate enough.
+- **Radius rule of thumb:** up to about 40% of the average distance between cores before neighbors merge (inferred from the three cases; the densest passed only to about a third).
+- **Stop rules:** 1 not triggered at those radii. 2 not triggered for discs.
+- **Next:** tier 2, a scratch patch from existing modules, once the stretch is fixed or the patch is square.
 
 ## 4. Commonalities across readers, and what a second reader would test
 

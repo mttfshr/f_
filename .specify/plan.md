@@ -24,7 +24,7 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 5. **Demo wiring cleanup** for demos in the showcase set (`packaging/T024`, the 2026-12-11 audit).
 6. **Preflight** (T033, T040, T041), then the later items: print-styles `f_paper` (needs Matt's answers), `f_vf_erode` Live-style panel (`G-m4l`), `f_masonry` tagged textures (`G-masonry`), UI design skill from the confirmed rules.
 7. **Ideas beyond `jit.gl.pix`** (22 captured 2026-12-21, `ideas/beyond_pix.md`): two chosen: cracks (item 8) and the growing line, spec drafted 2026-12-22 (`.specify/f_meander/spec.md`, all questions answered; plan and tasks written the same day). Two are finished: the homeostat (closed, not built) and the physics spike (`f_jam`, stable).
-8. **NumPy exploration sessions** (Matt, 2026-12-22): first round run 2026-12-22 (Sonnet subagents, offline). **Growing line:** drift and inside mask work offline; `f_meander` plan and tasks written, Phase 0 probes next. **Cracks:** chosen by Matt, scratch patch holds 60 fps and his look passed (2026-12-22); a spec is the next step (`ideas/cracks_craquelure.md`). **Foam:** on hold (gate `P-foam`).
+8. **NumPy exploration sessions** (Matt, 2026-12-22): first round run 2026-12-22 (Sonnet subagents, offline). **Growing line:** drift and inside mask work offline; `f_meander` plan and tasks written, Phase 0 probes next. **Cracks:** chosen by Matt, scratch patch holds 60 fps and his look passed (2026-12-22); a spec is the next step (`ideas/cracks_craquelure.md`). **Foam:** on hold (gate `P-foam`). **Second round, 2026-12-22 (Claude, offline):** cores to a force field works; `f_lc_panel` is the strongest of the picture-driven materials; Matt has not watched the clips or chosen.
 
 ## Owed to Matt
 

@@ -8,6 +8,7 @@
 
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** Phase 0 (T001 to T003), one probe patch for Matt to run: the mask's additive blending, and why some stretches took about 6 ms per step. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
 - **Cracks** (a drying film that cracks and heals; no module name yet): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Code: `.specify/cracks/spike/`; notes: `ideas/cracks_craquelure.md`. **Next:** a spec, with name, healing by band or picture, the line cap, and whether it shares line drawing with `f_meander`. Foam is on hold (gate `P-foam`).
+- **Offline mirror round 2** (2026-12-22): done, waiting on Matt's look at the clips in `scratch/experiments/picture_materials/` (local). **Next, his pick:** a spec for `f_lc_panel`; or fix `f_vf_fieldmap`'s stretch on wide frames, then a scratch patch turning cores into vortices.
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **`f_util_profile`, suspected (2026-12-21, from reading code, not run):** `profile_rows.js`, `profile_cols.js` and `profile_compute.js` weight planes 0, 1, 2 as R, G, B, but a matrix read back from a texture is A, R, G, B, so its luminance would be off. Check on a pure red, green and blue frame before changing it.
@@ -39,14 +40,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-22: line drawing works in Max; f_meander planned; cracks works in Max
+## 2026-12-22 (later): offline mirror round 2, two questions across nine ideas
 
-- Question from `ideas/beyond_pix.md`: did `f_jam` build the shared point and line renderer? Points, yes. Lines, now also: segments drawn as tents and cones with a depth test, endpoints as the color. Self-check in Max exact, looks clean (Matt, live).
-- Neither half is packaged as a shared part. Pull it out when a second line idea is chosen; `f_meander` keeps drawing apart from growth (NF-003).
-- Growing line: offline tests, then a Max patch ("it's really great", follows his image well; Matt, live). It loses light that jumps away, hence D2.
-- Worth knowing for any `v8` work: script globals, `Math` included, read in a per-point loop made the step 12 times slower. Hold them in locals, and time the script as a top-level script, not as a Node module.
-- `constitution.md` has a fourth codebox-first exception (lines or networks kept as a list), Matt 2026-12-22.
-- `plan.md` Next 8, NumPy exploration: first round run offline on drift, mask, cracks and foam.
-- `test_gates.py` 5/5 (`tests/logs/20261222-101810-offline.log`). No bench run. Nothing pushed since the site work.
-- Matt: go on `f_meander` and cracks, hold foam. Plan and tasks written; cracks patch built; his look passed ("it's really great", live).
-- **Next:** the `f_meander` Phase 0 probe patch, and a spec for cracks. The showcase set comes back about 2026-12-24, and the class install (`packaging/T008` to `T010`) is still owed before about mid-January.
+- Matt asked which ideas an offline session could move; ran both proposed questions. Scripts: `ideas/point_field_spike.py`, `ideas/picture_materials_spike.py`. Limits were set before the first run; ideas that failed or misbehaved got one retry (not `f_swift`).
+- **Cores to a force field:** works. Fed back into `f_nematic` it stays bounded and adds curls. Flocking through blurred fields fails (one ball, or fog).
+- **Picture-driven materials:** `f_lc_panel` Fringe and `e_paper` pass; `frost` looks right but busy motion wipes it out; `f_swift` empties in the dark; plain developing and `sensor_blooming` are filters.
+- **Found on the way:** `f_vf_fieldmap` stretches its field on wide frames (about 1.7 times at 16:9). In its doc, not fixed, not seen in Max.
+- No bench, no Max, no test suite run. Nothing pushed.

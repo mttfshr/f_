@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-13
-summary: Swift-Hohenberg generator for stripes, hexagons and localized patches, maybe a mode of f_ks. Not built.
+checked: 2026-12-22
+summary: Swift-Hohenberg generator for stripes, hexagons and localized patches, maybe a mode of f_ks. Offline 2026-12-22: a picture does carve where the pattern exists, but dark pictures empty it. Not built.
 axes: emergent, matter, field
 ---
 
@@ -62,6 +62,14 @@ Spectral split-step, like `f_ks` (2.39 ms per frame) and `f_cgl` (about 3.47 ms,
 `docs/f-reference/f_cgl.md`). The linear operator `r - (1 - k^2)^2` is exact per Fourier bin; the
 nonlinearity is pointwise. If `f_ks` and `f_cgl` share a stepper, SH is a new kernel and a new dial set,
 not a new solver class. This was not checked against `src/f_ks/` or `src/f_cgl/`.
+
+## Offline test: a picture on `r` (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/picture_materials_spike.py`, 320 x 180, one made-up clip (no real video); limits written before the first run. Clip, picture left and result right: `scratch/experiments/picture_materials/swift.mp4` (local, gitignored). Equations from model memory. Nothing in Max; Matt has not judged the look._
+
+- **It works as described:** bright areas grow stripes, middle grays grow dots, dark areas are blank, and a moving light drags a patch of stripes with it. Filters explain 2%, which mostly says the fine pattern is its own.
+- **Fails the contrast limit** (0.11, limit 0.25) because a dark scene leaves it nearly empty. A floor on `r` would change that; not tried.
+- **Open:** how different it is from `f_gs` with a picture on its map inlet. Not compared.
 
 ## Open questions
 
