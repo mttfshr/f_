@@ -19,7 +19,7 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 `draw_probe` answers `f_crack` T004, `f_meander` T001 and T002, `f_branch` T002 and T003, `f_rain` T005 and T006.
 Not made yet: the sound patches (`f_orbit` T002 and T003, `f_attractor` T007) and the `f_soap` cost bench (T007, T008).
 
-`build_draw.py` also writes `package/javascript/f_probe_lib.js`, a temporary file for the loading test. Do not commit it; `python3 .specify/max_probes/build_draw.py --clean` removes it. Max only finds it if it was started after the file was written.
+`build_draw.py` also writes `package/javascript/f_probe_lib.js`, a temporary file for the loading test. Do not commit it; `python3 .specify/max_probes/build_draw.py --clean` removes it. Max found it without a restart.
 
 "fixed work" in the log is always the same sum. If it slows down together with a step, the machine slowed, not the script.
 
