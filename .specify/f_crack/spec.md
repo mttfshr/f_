@@ -16,6 +16,14 @@ the wetting, so its light heals and its dark parts break.
 - **Line limit reached** in two windows, at the strongest Shrink and Bond: past 4,000 pieces the rest went undrawn.
 - **Not tested:** GPU cost, other frame shapes, live video, two copies in one patch, long runs in Max.
 
+**Hits, offline 2026-12-22** (Claude; `.specify/cracks/spike/hit.js`; 12 hits a case; clip `scratch/experiments/look/crack_hit.mp4`, local, not seen by Matt yet):
+
+- **On a cracked film a hit shatters the spot and does not run.** It shows in under 0.2 s, but new cracks stop at the nearest old one: they reach twice the hit's radius in 2 of 12 (limit 10).
+- **Close the film with `wet`, hit it half a second later, and it does run:** 10 of 12 reach twice the radius, in at least 3 directions in 12 of 12. This case was added after the first run. By 1 s other cracks are back and the effect is mostly lost.
+- **Best way to hit:** a weakness that runs outward from the point in 0.25 s ("ring"). Pushing the surface outward ("dent") looks more like a star. Simply weakening a circle, the plan's first idea, is the weakest.
+- **`wet` works:** closed at once, back to 80% in 1.8 to 2.9 s.
+- A ring every half second for 30 s stays bounded, with cracks at 2.15 times normal (limit 2, a near miss). Hits under a light do little.
+
 ## Overlap check
 
 - `f_ca` has a river rule that makes branching networks on a grid; they do not widen, close or carry tension.

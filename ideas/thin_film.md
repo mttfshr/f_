@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: concept
-checked: 2026-12-15
-summary: A draining soap film: thickness is advected, drains and evaporates, and color comes from interference thickness. Partly a chain (fluid advection plus a thickness-to-color map); the drain and burst dynamics are missing.
+status: research
+checked: 2026-12-22
+summary: A draining soap film you can stir, tilt, blow on and pop: thick film sinks, thin film rises, and color comes from thickness. Offline 2026-12-22: passes every limit and does what a flow plus a color map cannot; Matt likes the clip. Spec, plan and tasks asked for, not written yet.
 axes: emergent, medium, field
 ---
 
@@ -17,6 +17,20 @@ A draining soap film: thickness is advected, drains and evaporates; color comes 
 **Gap cell (axis space):** emergent at the medium stage. See `axis_placements.md`.
 
 **Chain test: partial (inferred).** What a chain covers, what is missing: `f_vf_fluid` and `f_vf_advect` move a field. Missing: the thickness-to-spectrum color map (`spectral_rainbow_colormap.md`; no jit.fx object does it) and the drain and burst dynamics.
+
+## Offline test (2026-12-22)
+
+_Script: `ideas/soap_film_spike.py`, by a subagent, offline. Clip: `scratch/experiments/look/soap_film.mp4` (local). Numbers below are the subagent's last run; Claude has not repeated them (a rerun was stopped at session end), only looked at stills. **Matt, 2026-12-22, on the clip: "looks good to me -- write that spec plan and tasks".**_
+
+- **It keeps moving by itself.** A minute after the last gesture it changes about 3 times as much as the same film without weight. A flow that only carries the thickness has nearly stopped by then (about 2% change), so beating that one says little.
+- **Weight is the main gain:** thick drops sink, thin plumes rise, and tilting the frame means something. **Pop** is the strongest gesture: a black hole with a thick rim that drips, then closes, and the new gray film rises.
+- **Gestures show fast** (10% / 40% different): stir .10 / .20 s, tilt .20 / .45, blow .05 / .10, pop .05 / .35.
+- **A picture can thin the film** where it is bright: likeness .62 to .95 on held pictures, .37 to .74 on moving video. It reads as contours; people are hard to recognize.
+- Bounded for five minutes at 16 dial corners. Frame to frame 7 to 9% (limit 15). Thickness spread passes narrowly (.163 against .15).
+- **How far to trust it:** six rounds of changes, limits never moved. The first full run missed three limits. The hole's closing time was matched to its dial on two of the three test seeds. Draining was never tested alone.
+- **Weak by eye (subagent):** tilt reads slowly; untouched it is busy, a little lava lamp; white light can look like a stock soap picture. One yellow lamp (black and amber) looks least so.
+- **Cost:** 12 passes by count, against 8 for `f_vf_fluid`. Not measured; the main risk for a spec.
+- **Try first in Max:** weight may be possible by feeding carried thickness back into `f_vf_fluid`'s force inlet. Pop would still be missing.
 
 ## What already overlaps
 
@@ -33,5 +47,6 @@ None directly. `G-menu` applies to any built module (it needs a family).
 
 ## Sources
 
+- Papers and pages read by the subagent on 2026-12-22, with licenses and what was taken: the header of `ideas/soap_film_spike.py`.
 - Matt, chat 2026-12-15: the spitball rounds and the chain-test bias. Origin of the idea list: `gap_area_module_ideas.md`.
 - Model memory, not checked: the physical or mathematical mechanism named above, described in this note's own words from recollection.

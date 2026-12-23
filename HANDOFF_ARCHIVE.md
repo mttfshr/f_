@@ -3,6 +3,16 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-22 (evening): three specs, offline mirror round 3
+
+- Matt: "write the spec for all three, but i also want to do more mirrors". Read as the three clips: liquid crystal, e-paper, frost. Specs are drafts; every decision in them is Claude's proposal.
+- Scripts: `ideas/picture_materials_followup.py`, `ideas/spectral_spike.py`, `ideas/moving_dots_spike.py`. All offline by Claude; no Max, no bench.
+- **For the specs:** the ghost in `f_lc_panel` is one dial; no chain of ours matches `f_epaper`; `f_frost` survives busy motion once the picture is slowed, and its ferns stay open with self-fill off.
+- **Moving dots:** relaxed points follow a picture if some may jump; rain settles by itself; point morph pairs well enough; the one-line picture flickers on moving pictures; defect tracking works but gives too many events.
+- **Spectral:** propagate and speckle work; freeze is mostly an `f_phasemag` recipe; the frequency shifter looks much like a ring modulator (lean: park).
+- Nothing pushed.
+- **Plans (same evening, three subagents, checked by Claude):** citations spot-checked, main offline runs repeated with the same numbers. They corrected the specs: longer ghosts for `f_lc_panel`, weaker ones for `f_epaper`, and Fill, not Vapor, makes plates in `f_frost`. Cost at 1080p, inferred: about 4.4, 0.5 to 1, and 4 to 4.6 ms.
+
 ## 2026-12-22 (later): offline mirror round 2, two questions across nine ideas
 
 - Matt asked which ideas an offline session could move; ran both proposed questions. Scripts: `ideas/point_field_spike.py`, `ideas/picture_materials_spike.py`. Limits were set before the first run; ideas that failed or misbehaved got one retry (not `f_swift`).

@@ -1,13 +1,17 @@
-## START HERE (2026-12-22, three planned modules wait for Matt's look; f_meander has a plan and tasks; eight more have plans and tasks, nothing built)
+## START HERE (2026-12-22, soap film: spec, plan and tasks are asked for and come first; twelve modules have plans, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
+**Claude's, go given**
+
+- **Soap film** (no module name yet): Matt watched the clip and asked for the spec, plan and tasks (2026-12-22); **none written yet, first job next session.** Results: `ideas/thin_film.md`. First repeat the numbers (`ideas/soap_film_spike.py numbers`, about 6 minutes; the rerun was stopped at session end). Settle in the spec: name, defaults, white light or one lamp, 12 passes a frame against the 5 ms limit.
+
 **Claude's, waiting on a go**
 
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** Phase 0 (T001 to T003), one probe patch for Matt to run: the mask's additive blending, and why some stretches took about 6 ms per step. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
-- **`f_crack`** (a drying film that cracks and heals): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Spec, plan and tasks drafted the same day in `.specify/f_crack/`. D1 to D7 decided by Matt. **Next:** the offline test of `hit` (T002). Foam is on hold (gate `P-foam`).
+- **`f_crack`** (a drying film that cracks and heals): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Spec, plan and tasks drafted the same day in `.specify/f_crack/`. D1 to D7 decided by Matt. `hit` tested offline: it shatters the spot on a cracked film, and runs like a star half a second after `wet`. **Next:** Matt watches `scratch/experiments/look/crack_hit.mp4` (local) and says whether `hit` stays, as ring or dent (T002, D7). Foam is on hold (gate `P-foam`).
 - **`f_branch`** (branches that reach for light and let go): spec 2026-12-22, `.specify/f_branch/spec.md`, D1 to D6 decided by Matt; nothing built. Offline clips: "Feels expressive", "all these effects are great" (Matt). Growth script fast in Node, not run in Max. Plan and tasks written. **Next:** two probes in Max, in one patch (T002 to T004).
 - **`f_firefly`** (eight clocks that nudge each other into shifting groups; a trigger source): spec 2026-12-22, `.specify/f_firefly/spec.md`, D1 to D6 decided by Matt; nothing built. Clips: "yes it's useful", "Shifting groups" (Matt). The outside beat (`nudge` 0.1) and the silence guard pass offline; "Yes, with the drum" (Matt, clip). Plan and tasks written. **Next:** three small offline gaps (T002, T003), then the script.
 - **`f_orbit`, `f_faraday`, `f_slip`** (2026-12-22): specs in `.specify/`, D1 to D5 of each decided by Matt, asked for by Matt after three offline clips ("these are all outstanding"); nothing built. A circle through a picture played as sound; a shaken surface played by pitch and loudness; a picture that loses its lock and catches it. Plans and tasks written. **Next:** `f_orbit`, two scratch patches to hear and time (T002 to T004); `f_faraday`, an offline test of one step per frame, since cost is its risk (T002); `f_slip`, a source, then the script (T001, T003).
@@ -45,12 +49,8 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-22 (evening): three specs, offline mirror round 3
+## 2026-12-22 (night): eight plans, the hit test, soap film
 
-- Matt: "write the spec for all three, but i also want to do more mirrors". Read as the three clips: liquid crystal, e-paper, frost. Specs are drafts; every decision in them is Claude's proposal.
-- Scripts: `ideas/picture_materials_followup.py`, `ideas/spectral_spike.py`, `ideas/moving_dots_spike.py`. All offline by Claude; no Max, no bench.
-- **For the specs:** the ghost in `f_lc_panel` is one dial; no chain of ours matches `f_epaper`; `f_frost` survives busy motion once the picture is slowed, and its ferns stay open with self-fill off.
-- **Moving dots:** relaxed points follow a picture if some may jump; rain settles by itself; point morph pairs well enough; the one-line picture flickers on moving pictures; defect tracking works but gives too many events.
-- **Spectral:** propagate and speckle work; freeze is mostly an `f_phasemag` recipe; the frequency shifter looks much like a ring modulator (lean: park).
-- Nothing pushed.
-- **Plans (same evening, three subagents, checked by Claude):** citations spot-checked, main offline runs repeated with the same numbers. They corrected the specs: longer ghosts for `f_lc_panel`, weaker ones for `f_epaper`, and Fill, not Vapor, makes plates in `f_frost`. Cost at 1080p, inferred: about 4.4, 0.5 to 1, and 4 to 4.6 ms.
+- `f_crack` spec, and plans and tasks for it, `f_branch`, `f_rain`, `f_firefly`, `f_slip`, `f_faraday`, `f_orbit`, `f_attractor` (`af4ed795`). Plan decisions are Claude's, not reviewed. Matt on the cracks questions: "Agree with all seven" (`d5fb9137`).
+- Offline only: nothing built, run in Max, benched or pushed.
+- **Waiting on Matt, before those modules are built:** hand-written build scripts for `f_orbit`, `f_attractor` and `f_firefly`, listed as drift exceptions; `f_slip`'s script-filled texture counted as control data, with no new codebox-first exception.
