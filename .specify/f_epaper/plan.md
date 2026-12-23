@@ -138,7 +138,21 @@ attribute as far as we know; `floor`, `step`, `mix`, `t` and `norm` are avoided.
 | 0.10 | 38% | 1.3% | 0.036 | 0.243 |
 
 Raw noise does more than speckle: every false answer pushes the texel toward the right tone, so **it erases the ghost**. The mean fixes
-that for noise that differs from texel to texel. Enlarged or compressed video has coarser noise, which this does not test.
+that for noise that differs from texel to texel. Enlarged or compressed video has coarser noise; tested next.
+
+**Coarse and compressed noise** (2026-12-22, Claude, offline, 1080p, `spike/video_noise.py`; limits written first). Ghost kept 10 s after a cut to dark gray, against a clean cut / texels answering per update. Limits: at least 80%, under 0.5%.
+
+| Noise | 3 x 3 mean (P-8) | nine taps 4 px apart | nine taps 6 px apart | 4 px apart, and wait for two updates |
+|---|---|---|---|---|
+| 0.06, per texel | 100% / 0.06% | 100% / 0.06% | 100% / 0.06% | 100% / 0.04% |
+| 0.06, blurred 2 px | **36% / 12.6%** | 98% / **0.71%** | 100% / 0.11% | 100% / 0.08% |
+| 0.06, blurred 4 px | **27% / 14.9%** | **68% / 6.5%** | 91% / **2.4%** | 97% / **0.52%** |
+| 0.10, blurred 2 px | **10% / 36%** | **53% / 9.2%** | 88% / **2.9%** | 94% / **0.80%** |
+| 0.06 at 640 x 360, H.264, enlarged | 87% / **3.2%** | 100% / 0.04% | 100% / 0.04% | 100% / 0.03% |
+| 0.12 at 640 x 360, H.264, enlarged | **7% / 28%** | 98% / **0.73%** | 98% / **0.80%** | 100% / 0.08% |
+| 0.10 at 1080p, H.264 at 4 Mbit/s | 99% / 0.21% | 99% / 0.07% | 99% / 0.05% | 100% / 0.06% |
+
+Bold misses a limit. **The 3 x 3 mean is not enough for coarse noise.** Nine taps 6 px apart cost the same reads and keep at least 88% of the ghost in every case, though three of the seven still answer too often. Waiting for two updates holds ghosts best but fails the third limit: gray marks from real motion on the clean birds drop from 4.4% to 2.4%. Spread taps lose fine detail and leave a faint woven texture (stills). **Proposed:** P-8's `tap_px` becomes a visible control, default 6; not adopted until Matt has looked.
 The mean also changes the look: in the stills, moving hard edges leave thicker, brighter rings. For Matt to judge (T004).
 
 **Rings need fairly sharp edges.** With soft edges a texel passes Threshold in several small answers and lands clean.
