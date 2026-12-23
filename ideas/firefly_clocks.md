@@ -58,7 +58,7 @@ Two things this suggests; the first was tried the same day (next section), the s
 
 ## Near pull, far push (Claude, NumPy, 2026-12-22; nothing in Max)
 
-`ideas/firefly_nearfar_spike.py`; clip with sound `scratch/experiments/look/firefly_nearfar.mp4` (92 s, labeled, local). Matt has not judged it. The two neighbors pull; the five farther clocks push. **Balance** is the total push as a share of the total pull. Coupling 0 to 0.38, six seeds, limits written before the first run. "Grouped" means neighbors land together at least 35% of the time, all eight in under 20% of rounds, and links make or break at least once per 10 s.
+`ideas/firefly_nearfar_spike.py`; clip with sound `scratch/experiments/look/firefly_nearfar.mp4` (92 s, labeled, local). **Matt, 2026-12-22, asked whether pull and push sounds like shifting groups or just loose timing: "Shifting groups".** Balance as a dial to play, and switching it on the beat, were asked and not answered. The two neighbors pull; the five farther clocks push. **Balance** is the total push as a share of the total pull. Coupling 0 to 0.38, six seeds, limits written before the first run. "Grouped" means neighbors land together at least 35% of the time, all eight in under 20% of rounds, and links make or break at least once per 10 s.
 
 | At spread 0.2 / 0.5 / 1 | Pull only (Balance 0) | Pull and push (Balance 1) |
 |---|---|---|
