@@ -42,7 +42,7 @@ _History: 2026-12-21, Claude with Matt in chat. Matt asked what f_ is overlookin
 | 14 | Slow scan | `slow_scan` | new |
 | 15 | Solver as sound | `solver_sound` | new |
 | 16 | Chaotic circuits at audio rate | `chaotic_circuits` and `strange_attractor_density` | added |
-| 17 | Firefly clocks | `firefly_clocks` | new |
+| 17 | Firefly clocks | `firefly_clocks` | new; tested offline 2026-12-22 |
 | 18 | Defect tracker | `defect_events` | added |
 | 19 | Gesture loops | `gesture_loops` | new |
 | 20 | Homeostat | `homeostat` | new; closed, not built |

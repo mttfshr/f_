@@ -393,7 +393,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
   plumbing or duplicates core objects. Lean: scratch and precompute only, no dependency
   for shipped modules (Matt to decide). Nothing run in Max.
 - **[vsynth_lfo_expansion.md](vsynth_lfo_expansion.md)** 🟡 — Ways to grow vs_lfo. f_lfo is built and covers part of the list; the rest has not been checked off.
-- **[firefly_clocks.md](firefly_clocks.md)** ⚪ — A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Concept.
+- **[firefly_clocks.md](firefly_clocks.md)** 🔵 — A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: the edge is wide only when each clock hears just its neighbors. Nothing in Max.
 - **[gesture_loops.md](gesture_loops.md)** ⚪ — Record a dial move by hand, then loop, stretch or scatter it across other dials. Time that is performed, not generated. Concept.
 - **[homeostat.md](homeostat.md)** ⚫ — Closed 2026-12-21 (Matt), not built. Steering a solver dial toward a set level of activity, whole frame or per area, showed no look that needs it on f_cgl, f_gs, f_fn or f_wc. Kept: recipes for f_gs and f_wc with modules that exist.
 - **[slow_scan.md](slow_scan.md)** ⚪ — A picture read out as an audio signal, run through a gen~ resonator or filter, and written back, so each pixel depends on the ones before it. Concept.
