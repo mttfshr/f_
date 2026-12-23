@@ -29,7 +29,7 @@ Drawing uses the shared renderer described in `beyond_pix.md`. Leaf veins, liste
 
 ## Offline test: branches seeking light (2026-12-22)
 
-_Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before the first run. Growth method from model memory, not checked; the pulling back is ours. Nothing in Max; Matt has not judged the look. Clips in `scratch/experiments/look/` (local): `branches_light.mp4`, `branches_source.mp4`, `branches_handheld.mp4`._
+_Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before the first run. Growth method from model memory, not checked; the pulling back is ours. Nothing in Max. **Matt, 2026-12-22, on the offline clips: "Feels expressive"** (asked about the reaching and pulling back in `branches_light.mp4`; whether it is worth using on video is not answered). Clips in `scratch/experiments/look/` (local): `branches_light.mp4`, `branches_source.mp4`, `branches_handheld.mp4`._
 
 **Answer to the first question: old branches must be made to die back.** A tip that holds no lit point and is pulled by none is removed after 0.15 s, then the segment behind it, and so on.
 
