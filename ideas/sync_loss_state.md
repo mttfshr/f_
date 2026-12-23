@@ -2,7 +2,7 @@
 theme: simulation
 status: research
 checked: 2026-12-22
-summary: Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map. Offline 2026-12-22: a real lock works and plays, but its strong settings look like a stock TV fault. Matt has not judged it.
+summary: Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map. Offline 2026-12-22: a real lock works and plays, but its strong settings look like a stock TV fault. Matt: outstanding. Spec drafted: .specify/f_slip/.
 axes: derived, medium, field
 ---
 
@@ -29,7 +29,7 @@ Build the thing that fails, instead of drawing the failure. A `gen~` loop tries 
 
 ## Offline test (2026-12-22)
 
-_Sonnet subagent, offline Python, 2026-12-22; numbers rerun by Claude with the same results. `ideas/sync_loss_spike.py`; clip `scratch/experiments/look/sync_played.mp4` (84 s, labeled, silent, local). Matt has not judged it. Limits written before the first run. Nothing in Max. No audio engine is needed: 540 small steps per frame._
+_Sonnet subagent, offline Python, 2026-12-22; numbers rerun by Claude with the same results. `ideas/sync_loss_spike.py`; clip `scratch/experiments/look/sync_played.mp4` (84 s, labeled, silent, local). **Matt, 2026-12-22, on this clip and the two others sent with it: "these are all outstanding".** Claude had leaned toward dropping this one; his look decides. Limits written before the first run. Nothing in Max. No audio engine is needed: 540 small steps per frame._
 
 | | Limit | Result |
 |---|---|---|

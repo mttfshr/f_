@@ -2,7 +2,7 @@
 theme: simulation
 status: research
 checked: 2026-12-22
-summary: Standing-wave patterns (squares, hexagons, quasi-crystals) from a surface driven at audio rate; a bridge between f_chladni and the audio side. One of Matt's three first picks in the survey. Offline 2026-12-22: pitch and loudness can play stripes, squares and hexagons quickly; close to f_swift. Matt has not judged it.
+summary: Standing-wave patterns (squares, hexagons, quasi-crystals) from a surface driven at audio rate; a bridge between f_chladni and the audio side. One of Matt's three first picks in the survey. Offline 2026-12-22: pitch and loudness can play stripes, squares and hexagons quickly; close to f_swift. Matt: outstanding. Spec drafted: .specify/f_faraday/.
 axes: emergent, matter, field
 needs: P-pattern-gen
 ---
@@ -19,7 +19,7 @@ Fit with the GPU-pix chain was not assessed in the survey.
 
 ## Offline test (2026-12-22)
 
-_Sonnet subagent, offline Python, 2026-12-22; all but the five-minute bounds test rerun by Claude with the same results. `ideas/faraday_spike.py`; clip with a driving tone `scratch/experiments/look/faraday_played.mp4` (88 s, labeled, local). Matt has not judged it. Limits written before the first run. Nothing in Max._
+_Sonnet subagent, offline Python, 2026-12-22; all but the five-minute bounds test rerun by Claude with the same results. `ideas/faraday_spike.py`; clip with a driving tone `scratch/experiments/look/faraday_played.mp4` (88 s, labeled, local). **Matt, 2026-12-22, on this clip and the two others sent with it: "these are all outstanding".** Limits written before the first run. Nothing in Max._
 
 Shaking at audio rate is too fast for 60 frames a second, so the model follows only the slow growth of the standing wave. Pitch sets the wavelength, loudness how far above the threshold it is. The equation is close to Swift-Hohenberg (`f_swift.md`), from model memory, not checked.
 
@@ -36,7 +36,7 @@ Shaking at audio rate is too fast for 60 frames a second, so the model follows o
 - **Quasi-crystal:** 2 starts of 4, needs loudness near .22 and tens of seconds. Not for playing.
 - A picture can set the loudness from place to place, so waves stand only where it is bright.
 - Changed after the first run, limits untouched: faster growth, a small jolt on each attack, a slower decay, a cap on the hexagon term.
-- **Open:** its own module, or `f_swift` played by pitch and loudness? The subagent and Claude lean to the second.
+- **Open:** its own module, or `f_swift` played by pitch and loudness? The subagent and Claude leaned to the second; the draft spec proposes its own module (D2).
 - Not tested: real audio or pitch tracking, GPU cost, any number for the picture input.
 
 ## What already overlaps

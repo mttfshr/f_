@@ -2,7 +2,7 @@
 theme: audio
 status: research
 checked: 2026-12-22
-summary: Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt has not heard it.
+summary: Read a moving line of a running solver as an audio waveform, so f_ks, f_cgl or f_wave_field can be heard as well as seen. Concept. Offline 2026-12-22: a circle through f_ks or f_cgl gives a clear, shifting pitched tone, not noise. Matt: outstanding. Spec drafted: .specify/f_orbit/.
 axes: derived, signal-generate, field
 ---
 
@@ -22,7 +22,7 @@ A row or a circle of a solver's field is already a wave. Loop it at audio rate a
 
 ## Offline test (2026-12-22)
 
-_Sonnet subagent, offline Python, 2026-12-22; main numbers rerun by Claude with the same results. `ideas/solver_sound_spike.py`; clip with sound `scratch/experiments/look/solver_sound.mp4` (92 s, labeled, local). Matt has not judged it. Limits written before the first run. Nothing in Max._
+_Sonnet subagent, offline Python, 2026-12-22; main numbers rerun by Claude with the same results. `ideas/solver_sound_spike.py`; clip with sound `scratch/experiments/look/solver_sound.mp4` (92 s, labeled, local). **Matt, 2026-12-22, on this clip and the two others sent with it: "these are all outstanding".** Limits written before the first run. Nothing in Max._
 
 A circle through the field, read once per frame, is looped at a chosen pitch and crossfaded to the next frame's loop. Held note 98 Hz.
 
@@ -53,7 +53,7 @@ None directly. `P-chladni-audio` covers the opposite direction. The existing aud
 ## Open questions
 
 - Is it musical, or only noisy? A scratch patch would answer this.
-- Does it belong in f_, or is it a recipe with `vector_tex2audio`?
+- Does it belong in f_, or is it a recipe with `vector_tex2audio`? (It takes an X/Y signal, so the basic version should be a recipe; see the spec.)
 
 ## Sources
 
