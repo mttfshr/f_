@@ -18,7 +18,7 @@ five farther ones back. The result is a rhythm of small groups that form, trade 
 
 ## Offline tests of the nudge and the guard (2026-12-22)
 
-_Claude, NumPy: `spike/nudge_guard.py`; clip with drums `scratch/experiments/look/firefly_beat.mp4` (99 s, labeled, local), not judged by Matt yet. Limits written before the first run. Coupling 0.3, Balance 1, Spread 0.5 unless said._
+_Claude, NumPy: `spike/nudge_guard.py`; clip with drums `scratch/experiments/look/firefly_beat.mp4` (99 s, labeled, local). **Matt, 2026-12-22, asked whether the clocks start playing with the drum at 0.1: "Yes, with the drum".** The riff at 0.2 and 0.5, and the strong nudge every fourth beat, were asked and not answered. Limits written before the first run. Coupling 0.3, Balance 1, Spread 0.5 unless said._
 
 **Guard: passes.** Each clock tallies how far it has been pushed back since it last fired; pushes past a budget are ignored. With a budget of 2 of its own periods, silence can never exceed 3, by construction.
 
