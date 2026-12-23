@@ -1,6 +1,6 @@
-# Spec: f_rain (drops on glass in front of a picture; working name)
+# Spec: f_rain (drops on glass in front of a picture)
 
-_Created: 2026-12-22 (Claude, on Matt's "it looks really great -- write that spec"). **Status: draft. Nothing built or run in Max. Matt has judged an offline clip only. D1 to D7 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "it looks really great -- write that spec"). **Status: all questions answered by Matt (D1 to D7). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/rain_on_glass.md` (tests and numbers)._
 
 Drops land on a pane, grow, join when they touch, and run when they get heavy, leaving trails that break into beads. Each one is
@@ -59,7 +59,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **FR-004** Drops sag, stretch while running, and share one outline when close. They are not perfect circles.
 - **FR-005** The glass between drops stays sharp: no blur or fog.
 - **FR-006** Small drops do not sparkle as the picture moves behind them.
-- **FR-007** Controls (first proposal): Rain, Size, Grip, Dry, Wind, Lens (strength of the bending), Land and Slip (how much the steering picture sets landing and grip, each toward dark or bright), Clear (button).
+- **FR-007** Controls (first proposal): Rain, Size, Grip, Dry, Wind, Lens (strength of the bending), Edge (faint shading, down to none), Land and Slip (how much the steering picture sets landing and grip, each toward dark or bright), Clear (button).
 - **FR-008** Messages: `gust` with a strength and optional length; `finger x y` and `lift`; `drop x y size` to place one.
 - **FR-009** Speeds are in seconds and do not change with the frame rate. Drops are the same size across and down at any frame shape.
 - **FR-010** At most 2,000 drops. At the limit, new rain waits; nothing already there disappears.
@@ -69,7 +69,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 
 ## Edge cases
 
-- **Plain areas of a picture:** there is little to bend, so drops nearly vanish. True of real glass; a slight shading is D5.
+- **Plain areas of a picture:** there is little to bend, so drops nearly vanish. True of real glass; the shaded edge (D5) answers it.
 - **Steering picture read late:** landing and grip change slowly enough that a frame or two should not show (inferred).
 - **A long gust at high rain:** much of the water runs off, then the pane refills.
 - **Rendering stopped, then started:** carries on from the same drops.
@@ -79,21 +79,21 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 
 Fog and breath on the glass, splashes, blurred backgrounds, colored water, lightning or other scenery, sound, tilting in 3D.
 
-## Questions for Matt
+## Decided
 
-| | Question | Proposal |
-|---|---|---|
-| **D1** | Name | `f_rain`, panel name Rain |
-| **D2** | How does it first look? | Steady rain (250 a second), no wind, the picture not steering yet |
-| **D3** | Second outlet | The water's height, so other modules can use it |
-| **D4** | The weak finger | Keep it, wider, with Size of the finger set by a message. Tested offline first |
-| **D5** | Drops over plain areas | Add a faint shaded edge, with a dial that goes to none |
-| **D6** | One steering picture for landing and grip, or two? | One, with a dial for each |
-| **D7** | The codebox-first rule | Allow a script that keeps drops as a list and a mesh that draws them, everything after that in codeboxes. It widens the fourth exception (lines kept as a list) to drops |
+Matt, 2026-12-22, on Claude's proposals: "Agree with all seven".
+
+- **D1** The name is `f_rain`, panel name Rain.
+- **D2** First look: steady rain (250 a second), no wind, the picture not steering yet.
+- **D3** The second outlet is the water's height.
+- **D4** The finger stays, wider, its size set by a message. Tested offline first.
+- **D5** Drops over plain areas get a faint shaded edge, with a dial that goes to none.
+- **D6** One steering picture, with a dial for landing and a dial for grip.
+- **D7** The codebox-first rule's fourth exception is widened from lines to drops: a script keeps the list, a mesh draws it, everything after that stays in codeboxes. Recorded in `.specify/constitution.md`.
 
 ## Gates touched
 
-- The constitution's codebox-first rule (D7, Matt's decision).
+- The constitution's codebox-first rule (D7, decided by Matt).
 - `P-cost-over` is not touched unless NF-002 fails.
 
 ## For the plan (inferred, not decided)
