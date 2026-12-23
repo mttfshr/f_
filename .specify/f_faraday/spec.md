@@ -66,7 +66,7 @@ sets how strongly it stands. Below a threshold the surface is flat.
 
 ## Edge cases
 
-- **Highest pitches:** the grid is 256 across, so the finest waves have few points each. The top of Pitch is set by a test.
+- **Highest pitches:** the grid is 256 across, so the finest waves have few points each. The top of Pitch is 880 Hz; above about 200 Hz patterns stand but mix types (tested and accepted 2026-12-23).
 - **Loudness right at the threshold:** the pattern grows slowly. Accepted; it is the nature of a threshold.
 - **Fast notes:** no neat pattern, by design. The disordered state is part of the look.
 - **Wrapping edges:** the surface wraps, so a pattern leaving one side returns on the other.

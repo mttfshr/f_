@@ -29,7 +29,7 @@ picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness
 
 **P-4. Level jumps** (*after Phase 0*). Duffing adds up to 6.4 dB and Lorenz 9.1 dB on some moves, against a limit of 3. First try: a short dip in gain while the dial moves fast. Second: a fast limiter on the output only. Both pass (T002, 2026-12-23); proposal: the limiter, 2 ms look-ahead, ceiling 1.15 times the settled peak from a table.
 
-**P-5. Bright** (*after Phase 0*). Candidates: a one-pole low-pass, a tilt, and a blend between the circuit's voltages. The one that keeps the figure honest wins: the figure is drawn before Bright only if the difference would show, and story 1 then needs rewording. Tested 2026-12-23 (T001): a filter has little to work on; a fold is the added candidate. Matt picks from the clip (T004).
+**P-5. Bright** (*after Phase 0*). Candidates: a one-pole low-pass, a tilt, and a blend between the circuit's voltages. The one that keeps the figure honest wins: the figure is drawn before Bright only if the difference would show, and story 1 then needs rewording. Tested 2026-12-23 (T001): a filter has little to work on; a fold is the added candidate. **Decided 2026-12-23: the fold** (T004), `bright("fold")` in `ideas/chaos_audio_gaps.py`. Bright 0 is close to the plain sound. The figure is drawn after it, as in the clip, so story 1 stands.
 
 **P-6. The figure.** `jit.catch~` hands over every sample since the last frame. The script picks about 800 evenly spaced ones and writes 800 lines with a faint additive color. *Probe:* cost, and additive drawing into a float32 capture. If too dear: fewer lines, each brighter; then half the size, blended up.
 

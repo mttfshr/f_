@@ -1,15 +1,12 @@
-## START HERE (2026-12-23: offline tests for four modules done; two clips wait for Matt, then the Max probe session; ten modules active, three on hold, none built)
+## START HERE (2026-12-23: offline tests for four modules done; choices settled; the Max probe session is next; ten modules active, three on hold, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Waiting on Matt: two clips** (offline tests done 2026-12-23, all four modules)
+**First job next session**
 
-- **`f_rain` T003:** `scratch/experiments/look/rain_gaps.mp4`. Finger width (proposal .09) and Edge default (proposal half).
-- **`f_attractor` T004:** `scratch/experiments/look/attractor_gaps.mp4` (sound). Which Bright: low-pass, tilt or fold (Claude leans to the fold).
-- **`f_faraday`, a smaller one:** top of Pitch. Neat patterns only up to about 200 Hz; Claude proposes letting the dial go higher anyway.
-- **Then** one Max session with every probe: `f_meander` T001 to T003, `f_branch` T002 to T004, `f_rain` T005 to T007, `f_orbit` T002 to T004, `f_soap` T007 to T009, `f_attractor` T007, T008, and `f_crack` T004. Build order: `.specify/plan.md`, item 8 (Claude's proposal).
+- **One Max session** with every probe: `f_meander` T001 to T003, `f_branch` T002 to T004, `f_rain` T005 to T007, `f_orbit` T002 to T004, `f_soap` T007 to T009, `f_attractor` T007, T008, and `f_crack` T004. Build order: `.specify/plan.md`, item 8 (Claude's proposal).
 
 **Claude's, waiting on a go**
 
@@ -19,8 +16,8 @@
 - **`f_branch`** (branches that reach for light and let go): spec 2026-12-22, `.specify/f_branch/spec.md`, D1 to D6 decided by Matt; nothing built. Offline clips: "Feels expressive", "all these effects are great" (Matt). Growth script fast in Node, not run in Max. Plan and tasks written. **Next:** two probes in Max, in one patch (T002 to T004).
 - **`f_firefly`** (eight clocks that nudge each other into shifting groups; a trigger source): spec 2026-12-22, `.specify/f_firefly/spec.md`, D1 to D6 decided by Matt; nothing built. Clips: "yes it's useful", "Shifting groups" (Matt). The outside beat (`nudge` 0.1) and the silence guard pass offline; "Yes, with the drum" (Matt, clip). Plan and tasks written. Offline gaps closed 2026-12-23. **Next:** the script (T004).
 - **`f_orbit`, `f_faraday`, `f_slip`** (2026-12-22): specs in `.specify/`, D1 to D5 of each decided by Matt, asked for by Matt after three offline clips ("these are all outstanding"); nothing built. A circle through a picture played as sound; a shaken surface played by pitch and loudness; a picture that loses its lock and catches it. Plans and tasks written. **Next:** `f_orbit`, two scratch patches to hear and time (T002 to T004); `f_faraday`, Phase 0 done 2026-12-23 (one step a frame holds), so the mirror (T006); `f_slip`, a source, then the script (T001, T003).
-- **`f_rain`** (drops on glass that join, run and leave trails, in front of a picture): spec 2026-12-22, `.specify/f_rain/spec.md`, D1 to D7 decided by Matt, asked for by Matt after an offline clip ("it looks really great"); nothing built. Plan and tasks written. Finger and edges tested 2026-12-23. **Next:** Matt's look (T003).
-- **`f_attractor`** (three chaotic circuits heard and seen at once): spec 2026-12-22, D1 to D7 decided by Matt, `.specify/f_attractor/spec.md`, asked for by Matt; nothing built. Matt on the clip: "Keep both" (sound and figure). All three circuits, on a menu (D2, Matt). Plan and tasks written. Sound tests done 2026-12-23. **Next:** Matt's listen (T004). Results so far: `ideas/chaotic_circuits.md`.
+- **`f_rain`** (drops on glass that join, run and leave trails, in front of a picture): spec 2026-12-22, `.specify/f_rain/spec.md`, D1 to D7 decided by Matt, asked for by Matt after an offline clip ("it looks really great"); nothing built. Plan and tasks written. Finger and edges tested 2026-12-23. Finger .09, Edge half (Matt). **Next:** the probe in Max (T004 to T007).
+- **`f_attractor`** (three chaotic circuits heard and seen at once): spec 2026-12-22, D1 to D7 decided by Matt, `.specify/f_attractor/spec.md`, asked for by Matt; nothing built. Matt on the clip: "Keep both" (sound and figure). All three circuits, on a menu (D2, Matt). Plan and tasks written. Sound tests done 2026-12-23. Bright is the fold (Matt). **Next:** the probe in Max (T005, T007, T008). Results so far: `ideas/chaotic_circuits.md`.
 - **`f_lc_panel`, `f_epaper`, `f_frost`: on hold** (Matt, 2026-12-23; gate `P-picture-materials`): draft specs, plans and tasks in `.specify/`; nothing built, and every decision is Claude's proposal. Each opens with a look: `f_lc_panel` T001 to T003, `f_epaper` T001 to T005, `f_frost` T001 and T002. Real footage has been run through all three (clips in `scratch/experiments/look/`, local; results in each `tasks.md`): frost and e-paper hold up, liquid crystal tangles on detailed footage and wants a Smooth control. Two follow-up mirrors: frost can grow on a turned grid, but costs 1.7 to 1.9 times the cells and still looks engraved; e-paper needs wider picture reads (6 px) for coarse video noise. Matt, 2026-12-22: mirror work only this session, nothing built; frost's appeal is expressive, performable growth, not accurate frost (`f_frost/spec.md`, Aim and Playing it). On the offline clip at Slowness 0.2 s, Melt 0.12 he said "Feels connected"; T002's other questions are open. **Next:** Matt's look at the clips and his answers. Frost stills: `scratch/experiments/picture_materials/frost_plan/` (local).
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
@@ -60,4 +57,5 @@
 - **`f_firefly`** (T001 to T003): Rate 4, other frame rates and Spread 0 pass; a small rule now breaks full locks within 1.4 s. The pull rule is Mirollo and Strogatz 1990, to be credited.
 - **`f_attractor`** (T001 to T003): level jumps and switching fixed; no Bright passes everything, because the circuits have little treble. A fold was added as a fourth candidate.
 - Offline only: nothing built, run in Max, benched or pushed.
-- **Waiting on Matt:** the two clips and the top of Pitch for `f_faraday`.
+- **Matt: "Use your picks":** rain finger .09 and Edge half; attractor Bright is the fold; `f_faraday` Pitch goes past 200 Hz (top 880, Claude's number).
+- **Waiting on Matt:** a go for the Max probe session.

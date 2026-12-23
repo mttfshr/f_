@@ -102,6 +102,10 @@ Matt, 2026-12-22, on Claude's seven proposals. He changed D1 and D2; asked to ag
 - **D6** The picture push is in v1, off by default.
 - **D7** It does not switch audio on by itself, the same as `f_orbit`.
 
+Matt, 2026-12-23, on Claude's proposals: "Use your picks":
+
+- **D5 settled:** Bright is a fold that adds overtones, none at 0 (`tasks.md` T004). It misses the 12 dB limit on some cases with Chua and Lorenz; accepted with the pick.
+
 ## Gates touched
 
 - None reopened. The audio modules are still unheard in Max.

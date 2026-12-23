@@ -10,7 +10,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 - [x] T001 [US4] `ideas/rain_glass_spike.py`: a wider finger, and a size setting. Limits first: 40% of the picture changed within 3 s, 10% within 0.5 s, worst of 3 seeds; a wiped strip still refills within 20 s. 2026-12-23 (Claude, offline): radius .09 of the height passes (41 to 43% within 3 s, 10% after 0.28 s, strip back in 3.5 s); .12 also passes (40 to 44%); .07 misses (35%), .045, the clip's, 33%.
 - [x] T002 [US1] Same script: edge shading (P-7) at 0, half and full, over the garage door and the white sky. Limit first: drops change those areas at least twice as much as without it, and by no more than 10% elsewhere. 2026-12-23 (Claude, offline): at full, 2.05 times on the garage door and 2.60 on the white sky, elsewhere up 3 and 10%; at half, 1.40 and 1.68 times. First two strengths missed (.45, then .8 by a hair); .83 passes. Edge 0 keeps the slight darkening already in the clip Matt saw. Stills: half looks like water, full a little like metal beads (Claude).
-- [ ] T003 **[Matt]** A short clip of both, beside the version he saw. He picks the finger's width and the Edge default. Clip made: `scratch/experiments/look/rain_gaps.mp4` (32 s, silent, local). Claude's proposal: .09 and Edge at half.
+- [x] T003 **[Matt]** A short clip of both, beside the version he saw. He picks the finger's width and the Edge default. Clip made: `scratch/experiments/look/rain_gaps.mp4` (32 s, silent, local). **Decided: finger .09, Edge default half** (Matt, 2026-12-23, on Claude's proposals: "Use your picks"; he did not comment on the clip itself).
 - [ ] CHECKPOINT: commit.
 
 ## Phase 1: probe in Max

@@ -91,6 +91,10 @@ Matt, 2026-12-22, on Claude's proposals: "Agree with all seven".
 - **D6** One steering picture, with a dial for landing and a dial for grip.
 - **D7** The codebox-first rule's fourth exception is widened from lines to drops: a script keeps the list, a mesh draws it, everything after that stays in codeboxes. Recorded in `.specify/constitution.md`.
 
+Matt, 2026-12-23, on Claude's proposals: "Use your picks":
+
+- **D4, D5 settled:** the finger's radius is .09 of the frame height by default, and Edge starts at half (`tasks.md` T003).
+
 ## Gates touched
 
 - The constitution's codebox-first rule (D7, decided by Matt).

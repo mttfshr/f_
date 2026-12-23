@@ -26,7 +26,7 @@ ix -> enc (render size): height -> outlet 0; slope -> outlet 1; bypass black and
 
 **P-4. Slope from the solver.** The two slopes are already made in `spec`, so outlet 1 needs no extra pass, only encoding as an `f_vecfield`.
 
-**P-5. Frame shape.** The grid is always 256 x 256. The spectral step scales one direction by the frame's aspect, so waves are the same size across and down (FR-004). The top of Pitch is set by the shorter count of points per wave.
+**P-5. Frame shape.** The grid is always 256 x 256. The spectral step scales one direction by the frame's aspect, so waves are the same size across and down (FR-004). The top of Pitch is 880 Hz (T003): patterns mix types above about 200 Hz, accepted by Matt 2026-12-23.
 
 **P-6. Seconds.** Growth uses measured time, with a frame counted as at most 1/30 s. The two exponentials per bin are computed in the codebox from the step length.
 
