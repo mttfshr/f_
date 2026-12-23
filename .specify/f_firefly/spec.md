@@ -1,6 +1,6 @@
 # Spec: f_firefly (eight clocks that nudge each other into shifting groups)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). No plan yet; two offline tests come first (`nudge`, the silence guard). Nothing built or run in Max; Matt has judged offline clips only.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). No plan yet. The two offline tests that come first (`nudge`, the silence guard) passed the same day. Nothing built or run in Max; Matt has judged offline clips only.**_
 _Idea note: `ideas/firefly_clocks.md` (tests and numbers, not all repeated here). Form of a control module: `docs/f-reference/f_lfo.md`._
 
 Eight clocks each fill up and fire a trigger. Every firing pulls the two neighboring clocks closer to firing and pushes the
@@ -14,7 +14,34 @@ five farther ones back. The result is a rhythm of small groups that form, trade 
 - **Everyone pulling everyone** is a cliff: 4 to 15% between random and locked. Left out here.
 - **Lock and release are fast** with pull only: usually under a second to lock (2.0 s at worst, except at the widest Spread, which does not fully lock), under 2 s to come apart.
 - **Too much push silences clocks:** at Spread 1 one stopped for good at Balance 1.25 and Coupling 0.26 or more.
-- **Not tested:** other clock counts, Rates other than about 1 a second, an outside beat, a guard against silence, tick rates other than 60 with pull and push.
+- **Not tested:** other clock counts, Rates other than about 1 a second, tick rates other than 60 with pull and push.
+
+## Offline tests of the nudge and the guard (2026-12-22)
+
+_Claude, NumPy: `spike/nudge_guard.py`; clip with drums `scratch/experiments/look/firefly_beat.mp4` (99 s, labeled, local), not judged by Matt yet. Limits written before the first run. Coupling 0.3, Balance 1, Spread 0.5 unless said._
+
+**Guard: passes.** Each clock tallies how far it has been pushed back since it last fired; pushes past a budget are ignored. With a budget of 2 of its own periods, silence can never exceed 3, by construction.
+
+| | No guard | Budget 2 |
+|---|---|---|
+| Longest silence, in own periods, over the dials (limit 4) | a clock stops for good | 2.8 |
+| Dial share with groups, Balance 1, Spread 0.2 / 0.5 / 1 (limit 40%) | 80 / 80 / 75% | 80 / 80 / 75% |
+| Neighbors together at the defaults (limit: within 5 points) | 56% | 56% |
+
+**Nudge: passes at 0.1.** Beats at 0.8, 1 and 1.25 times the clocks' rate:
+
+| Nudge | Firings on the beat, against chance (limit 3 times) | All eight together (limit 20%) | Neighbors against far clocks (limit 2 times) | Shortest gap (limit 0.3) |
+|---|---|---|---|---|
+| 0 | 0.9 to 1.1 | 0% | 8 | 0.54 |
+| 0.05 | **2.3 to 3.2** | 1% | 5 to 7 | 0.38 |
+| **0.1** | 4.0 to 4.5 | 4 to 9% | 2.8 to 3.3 | 0.33 |
+| 0.2 | 5.0 to 5.9 | 14 to **28%** | **1.8** to 2.1 | **0.21** |
+| 0.5 | 6.6 to 7.0 | **53 to 81%** | **1.1 to 1.4** | **0.12** |
+
+- Bold misses. After the beat stops, firings are back near chance (0.9 to 1.3 times, from 5 s on, at 0.1).
+- At half and twice the rate, 0.1 also follows (4.2 and 3.1 times chance); at twice, the shortest gap is 0.29.
+- **Strength is the control:** 0.1 leans toward the beat, 0.5 marches. In the clip, 0.2 and 0.5 settle into a repeating figure with a few clocks landing just ahead of the beat (Claude, stills; one start only).
+- Not tested: an uneven or human beat, other Rates, nudging with Balance 0. A nudge of 0.5 on every fourth beat is in the clip but was not measured.
 
 ## Overlap check
 
@@ -46,7 +73,7 @@ five farther ones back. The result is a rhythm of small groups that form, trade 
 ### 3. Throw it off (P2)
 **Verify**: test: `scatter` leaves the clocks evenly spread at random; manual: Matt hits it on a beat
 - **Given** `scatter`, **then** every clock moves to a random place in its cycle and the groups form again.
-- **Given** `nudge`, **then** every clock is pulled closer to firing, as if a neighbor had fired (D5).
+- **Given** `nudge` on a beat, **then** every clock is pulled closer to firing and the groups lean toward the beat (D5). `nudge` alone uses 0.1; `nudge 0.5` sets the strength.
 
 ### 4. Drive pictures without triggers (P2)
 **Verify**: test: texture values equal the clocks' own; manual: Matt patches it into a module that reads a texture
@@ -72,7 +99,7 @@ five farther ones back. The result is a rhythm of small groups that form, trade 
 - **FR-007** The panel shows the ring: eight dots that flash, so groups can be seen as well as heard.
 - **FR-008** Speeds depend on elapsed time, not frame count, with a stall counted as at most 250 ms, as in `f_lfo`. After a stall there is no burst of triggers.
 - **FR-009** Which clock is fast and which is slow is fixed, so a saved preset has the same character each time. Starting positions are random.
-- **FR-010** **Guard:** no clock stays silent for more than 4 of its own periods, at any setting. How is a plan question, tested offline first; it must leave the grouped measure within its limits.
+- **FR-010** **Guard:** no clock stays silent for more than 4 of its own periods, at any setting. Method tested offline: a budget of 2 periods of push-back per cycle.
 - **FR-011** Bypass holds everything and sends no triggers, as `f_lfo` does; on release it carries on.
 - **FR-012** Two instances in one patch do not affect each other.
 - **NF-001** The script takes at most 0.2 ms per frame. Eight clocks are very little work; not measured.

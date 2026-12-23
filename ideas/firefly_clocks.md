@@ -10,7 +10,7 @@ axes: emergent, signal-control
 
 _History: 2026-12-21, Claude with Matt in chat, one of the 22 candidates in `beyond_pix.md` (Matt: "Capture all 22"). Written offline; nothing was built, run or seen in Max. Overlap grades are inferred from module descriptions._
 
-Spec: `.specify/f_firefly/spec.md` (draft, 2026-12-22).
+Spec: `.specify/f_firefly/spec.md` (2026-12-22, decided by Matt; also holds the outside-beat and silence-guard tests).
 
 ## Gist
 
