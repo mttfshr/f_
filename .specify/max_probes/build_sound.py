@@ -66,7 +66,7 @@ p.box("buf", "buffer~ att_tab 100 4", 480, 245, 160, 1, 2); p.box("rbuf", "buffe
 p.box("rec", "sfrecord~ 3", 700, 320, 100, 3, 1, outlettype=["signal"]); [p.c("circ", i, "rec", i) for i in range(3)]; p.c("js", 4, "rec")
 p.box("cat", "jit.catch~ 2 @mode 0", 480, 320, 130, 2, 2, outlettype=["jit_matrix", ""]); p.c("circ", 0, "cat"); p.c("circ", 1, "cat", 1); p.c("order", 1, "cat"); p.box("pa", "prepend aud", 480, 348, 80, 1, 1); p.c("cat", 0, "pa"); p.c("pa", 0, "js")
 p.box("snap", "snapshot~", 620, 348, 65, 2, 1, outlettype=["float"]); p.c("circ", 3, "snap"); p.c("js", 5, "snap"); p.box("pb", "prepend bad", 620, 376, 80, 1, 1); p.c("snap", 0, "pb"); p.c("pb", 0, "js")
-p.box("mesh", "jit.gl.mesh at_v @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @cull_face 0 @transform_reset 2 @depth_enable 0 @blend_enable 1 @blend_mode 1 1", 30, 410, 900, 9, 2); p.c("js", 1, "mesh", 3); p.c("js", 0, "mesh")
+p.box("mesh", "jit.gl.mesh at_v @smooth_shading 1 @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @cull_face 0 @transform_reset 2 @depth_enable 0 @blend_enable 1 @blend_mode 1 1", 30, 410, 900, 9, 2); p.c("js", 1, "mesh", 3); p.c("js", 0, "mesh")
 p.box("node", "jit.gl.node vsynth @name at_v @capture 1 @type float32 @adapt 0 @dim 1280 720 @erase_color 0 0 0 0", 30, 438, 620, 1, 3, outlettype=["jit_gl_texture", "", ""])
 p.pix("glow", "at_glow", "codebox_glow.gen", 2, 30, 466); p.c("node", 0, "glow"); p.c("js", 3, "glow"); p.pix("hold", "at_hold", "codebox_hold.gen", 1, 480, 466); p.c("glow", 0, "hold"); p.c("hold", 0, "glow", 1)
 p.pix("look", "at_look", "codebox_look.gen", 1, 30, 494); p.c("glow", 0, "look"); p.bp("prev", "vs_preview.maxpat", 30, 525, 236., 249., 1, 1); p.c("look", 0, "prev")

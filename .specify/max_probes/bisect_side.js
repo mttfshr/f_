@@ -13,7 +13,7 @@ function circle(v, c, o) {                                     // lines across a
         const t = (o.turn || 0) + j * 2.399, x = .2 * Math.cos(t), y = .2 * Math.sin(t), X = .2 * Math.cos(t + 2.09), Y = .2 * Math.sin(t + 2.09), dx = X - x, dy = Y - y, d = Math.sqrt(dx * dx + dy * dy), s = (o.half || 10) / 780 / d, nx = -dy * s, ny = dx * s, z = o.z || 0;
         const P = (a, b) => [a * 1.21875, b * 2.1666667, z];
         [[x, y, X, Y, X + nx, Y + ny], [x, y, X + nx, Y + ny, x + nx, y + ny], [x, y, X, Y, X - nx, Y - ny], [x, y, X - nx, Y - ny, x - nx, y - ny]].forEach((q, i) => {
-            const p = [P(q[0], q[1]), P(q[2], q[3]), P(q[4], q[5])], k = j * 4 + i; if (o.flip) p.reverse(); tri(v, k, p.flat()); if (o.fade) { const r = o.r; [r, i % 2 ? 0 : r, 0].forEach((g, m) => { const w = (k * 3 + m) * 4; c[w] = c[w + 1] = c[w + 2] = g; c[w + 3] = 1; }); } else paint(c, k, o.r === undefined ? 1 : o.r, 1);
+            const p = [P(q[0], q[1]), P(q[2], q[3]), P(q[4], q[5])], k = j * 4 + i; if (o.flip) p.reverse(); tri(v, k, p.flat()); if (o.fade) { const r = o.r; (o.last ? [0, i % 2 ? 0 : r, r] : [r, i % 2 ? 0 : r, 0]).forEach((g, m) => { const w = (k * 3 + m) * 4; c[w] = c[w + 1] = c[w + 2] = g; c[w + 3] = 1; }); } else paint(c, k, o.r === undefined ? 1 : o.r, 1);
         });
     }
 }
@@ -35,13 +35,17 @@ const CASES = [
     ["the same, fading to the edges", 1, moving({ fade: true, r: 1 })],
     ["the same, 1.5 px", 1, moving({ fade: true, r: 1, half: 1.5 })],
     ["the same, dim .01 (the figure)", 1, moving({ fade: true, r: .01, half: 1.5 })],
+    ["smooth shading: fading to the edges, 10 px", 1, moving({ fade: true, r: 1 }), 1],
+    ["smooth shading: 1.5 px", 1, moving({ fade: true, r: 1, half: 1.5 }), 1],
+    ["smooth shading: dim .01 (the figure)", 1, moving({ fade: true, r: .01, half: 1.5 }), 1],
+    ["flat, but the last corner lit (reversed)", 1, moving({ fade: true, r: 1, last: true }), 0],
     ["triangle again", 0, (v, c) => { tri(v, 0, BIG); paint(c, 0, 1, 1); }],
 ];
 const V = new Float32Array(N * LV * 3), C = new Float32Array(N * LV * 4), MV = new JitterMatrix(3, "float32", N * LV), MC = new JitterMatrix(4, "float32", N * LV);
 let at = 0, f = 0, top = 0, lit = 0, seen = 0, raw = null, done = false, warm = 0;
 function bang() {
     if (done || warm++ < 60) return; const k = CASES[at];
-    if (f === 0) { V.fill(0); C.fill(0); top = lit = seen = 0; outlet(0, "blend_enable", k[1]); }
+    if (f === 0) { V.fill(0); C.fill(0); top = lit = seen = 0; outlet(0, "blend_enable", k[1]); outlet(0, "smooth_shading", k[3] || 0); }
     k[2](V, C, f); MC.copyarraytomatrix(C); MV.copyarraytomatrix(V); outlet(1, "jit_matrix", MC.name); outlet(0, "jit_matrix", MV.name);
     if (++f < FRAMES) return;
     say((top > 0 ? "SHOWS " : "BLANK ") + k[0] + ": brightest " + top.toFixed(4) + ", lit blocks " + lit + " of 9216, " + seen + " readbacks"); f = 0;

@@ -38,6 +38,8 @@ Fourth run (`attractor_result_4.txt`): the large triangle showed, the figure did
 
 Fifth run (`attractor_result_5.txt`): the sound's values are right all four ways, and a made-up circle is blank too. `bisect_probe` (`bisect_side.js`) is the next step: it turns its own renderer on, steps from the triangle to the figure in 17 cases, writes `bisect_result.txt` and closes itself.
 
+The cause (`bisect_result_1.txt`, `_2.txt`, run by Claude): flat shading, fixed with `@smooth_shading 1` (`docs/max-reference/mesh_capture.md`).
+
 Not made yet: the `f_soap` cost bench (T007, T008).
 
 `build_draw.py` also writes `package/javascript/f_probe_lib.js`, a temporary file for the loading test. Do not commit it; `python3 .specify/max_probes/build_draw.py --clean` removes it. Max found it without a restart.

@@ -1,0 +1,22 @@
+SHOWS triangle, still: brightest 1.0000, lit blocks 1216 of 9216, 59 readbacks
+SHOWS triangle, adding on: brightest 1.0000, lit blocks 1216 of 9216, 59 readbacks
+SHOWS triangle, moving: brightest 1.0000, lit blocks 1216 of 9216, 59 readbacks
+SHOWS triangle, changing brightness: brightest 0.8998, lit blocks 1216 of 9216, 59 readbacks
+SHOWS triangle, dim .01: brightest 0.0100, lit blocks 1216 of 9216, 59 readbacks
+SHOWS one wide line, still: brightest 1.0000, lit blocks 91 of 9216, 59 readbacks
+SHOWS ten wide lines, still: brightest 1.0000, lit blocks 556 of 9216, 59 readbacks
+SHOWS 800 wide lines, still: brightest 1.0000, lit blocks 751 of 9216, 59 readbacks
+SHOWS 800 wide lines, still, adding: brightest 176.0000, lit blocks 751 of 9216, 59 readbacks
+SHOWS 800 wide lines, moving: brightest 1.0000, lit blocks 751 of 9216, 59 readbacks
+SHOWS 800 wide lines, moving, adding: brightest 177.0000, lit blocks 751 of 9216, 59 readbacks
+SHOWS the same, corners in the other order: brightest 177.0000, lit blocks 751 of 9216, 59 readbacks
+SHOWS the same, z .1: brightest 177.0000, lit blocks 751 of 9216, 59 readbacks
+BLANK the same, fading to the edges: brightest 0.0000, lit blocks 0 of 9216, 59 readbacks
+BLANK the same, 1.5 px: brightest 0.0000, lit blocks 0 of 9216, 59 readbacks
+BLANK the same, dim .01 (the figure): brightest 0.0000, lit blocks 0 of 9216, 59 readbacks
+SHOWS smooth shading: fading to the edges, 10 px: brightest 100.1493, lit blocks 751 of 9216, 59 readbacks
+SHOWS smooth shading: 1.5 px: brightest 38.9741, lit blocks 663 of 9216, 59 readbacks
+SHOWS smooth shading: dim .01 (the figure): brightest 0.3897, lit blocks 663 of 9216, 59 readbacks
+SHOWS flat, but the last corner lit (reversed): brightest 177.0000, lit blocks 751 of 9216, 59 readbacks
+SHOWS triangle again: brightest 1.0000, lit blocks 1216 of 9216, 59 readbacks
+ALL DONE
