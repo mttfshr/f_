@@ -36,7 +36,7 @@ Shaking at audio rate is too fast for 60 frames a second, so the model follows o
 - **Quasi-crystal:** 2 starts of 4, needs loudness near .22 and tens of seconds. Not for playing.
 - A picture can set the loudness from place to place, so waves stand only where it is bright.
 - Changed after the first run, limits untouched: faster growth, a small jolt on each attack, a slower decay, a cap on the hexagon term.
-- **Open:** its own module, or `f_swift` played by pitch and loudness? The subagent and Claude leaned to the second; the draft spec proposes its own module (D2).
+- **Open:** its own module, or `f_swift` played by pitch and loudness? The subagent and Claude leaned to the second; Matt decided on its own module, `f_faraday` (2026-12-22, D2).
 - Not tested: real audio or pitch tracking, GPU cost, any number for the picture input.
 
 ## What already overlaps

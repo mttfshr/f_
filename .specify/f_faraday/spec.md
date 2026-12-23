@@ -1,6 +1,6 @@
-# Spec: f_faraday (a shaken surface you play by pitch and loudness; working name)
+# Spec: f_faraday (a shaken surface you play by pitch and loudness)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: draft. Nothing built or run in Max. Matt has judged an offline clip only. D1 to D5 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/faraday_waves.md` (test and numbers). Relative: `ideas/f_swift.md`._
 
 Shake a liquid and standing waves appear: stripes, squares or hexagons. Here pitch sets how fine the pattern is and loudness
@@ -76,15 +76,15 @@ sets how strongly it stands. Below a threshold the surface is flat.
 Listening to audio directly, the two-tone quasi-crystal (it needs tens of seconds and formed on 2 starts of 4), color, 3D
 rendering, round or walled containers.
 
-## Questions for Matt
+## Decided
 
-| | Question | Proposal |
-|---|---|---|
-| **D1** | Name | `f_faraday`, panel name Faraday |
-| **D2** | Its own module, or a mode of `f_swift`? | Its own module. `f_swift` stays an idea, and only what this leaves out remains there |
-| **D3** | How does the surface move? | A gentle sway by default, with Sway reaching the full flip |
-| **D4** | Does it listen to audio? | Not in v1; it takes `note` and `amp` messages |
-| **D5** | Unpatched | A held low note, squares, gently swaying |
+Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`: "Agree with all".
+
+- **D1** The name is `f_faraday`, panel name Faraday.
+- **D2** Its own module. `f_swift` stays an idea, and only what this leaves out remains there.
+- **D3** A gentle sway by default, with Sway reaching the full flip.
+- **D4** v1 takes `note` and `amp` messages and does not listen to audio.
+- **D5** Unpatched: a held low note, squares, gently swaying.
 
 ## Gates touched
 

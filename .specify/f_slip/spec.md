@@ -1,6 +1,6 @@
-# Spec: f_slip (a picture that loses its lock and catches it again; working name)
+# Spec: f_slip (a picture that loses its lock and catches it again)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: draft. Nothing built or run in Max. Matt has judged an offline clip only. D1 to D5 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/sync_loss_state.md` (test and numbers)._
 
 Every row of the picture is placed by a loop that tries to stay in step. Hit it, detune it, or let the picture's own brightness
@@ -75,15 +75,15 @@ pull on it, and rows slide, hunt and settle. Nothing is drawn on: only the pictu
 Scanlines, noise, color effects, dropouts as a control (they only show with Detune), columns instead of rows, tearing within a
 single row, audio-rate loops.
 
-## Questions for Matt
+## Decided
 
-| | Question | Proposal |
-|---|---|---|
-| **D1** | Name | `f_slip`, panel name Slip |
-| **D2** | What it does when first patched | Pull at 0.3, so the picture bends gently by itself |
-| **D3** | Second outlet | Each row's shift, to drive other modules |
-| **D4** | Widen the now-and-then zone on Detune? | Yes; it is the most alive spot and is now easy to miss |
-| **D5** | Sideways and vertical together? | Yes. A hit knocks both, as in the clip; Roll has its own dial |
+Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`: "Agree with all".
+
+- **D1** The name is `f_slip`, panel name Slip.
+- **D2** When first patched, Pull is 0.3, so the picture bends gently by itself.
+- **D3** The second outlet is each row's shift, to drive other modules.
+- **D4** The now-and-then zone on Detune is widened (FR-008).
+- **D5** A hit knocks the picture sideways and vertically together; Roll has its own dial.
 
 ## Gates touched
 

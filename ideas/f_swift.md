@@ -47,7 +47,7 @@ parameter values of these were not tabulated here.
   natural faces, since the pattern has a clear local axis. A tensor from the state is `f_nematic`
   territory (`ideas/f_nematic.md`); only mention it, do not scope it here.
 
-_2026-12-22: `faraday_waves.md` tested a close relative played by pitch and loudness, with dials for squares and hexagons. It may be a mode of this._
+_2026-12-22: `faraday_waves.md` tested a close relative played by pitch and loudness, with dials for squares and hexagons. It is to be its own module, `f_faraday` (Matt, 2026-12-22; `.specify/f_faraday/spec.md`); what it leaves out stays here._
 
 ## Overlap
 

@@ -1,6 +1,6 @@
-# Spec: f_orbit (a circle through a moving picture, played as sound; working name)
+# Spec: f_orbit (a circle through a moving picture, played as sound)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: draft. Nothing built or run in Max. Matt has judged an offline clip only. D1 to D5 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/solver_sound.md` (test and numbers)._
 
 A circle is drawn through a picture. The brightness along it is one cycle of a sound wave, repeated at the pitch you choose. As
@@ -69,15 +69,15 @@ the picture moves, the tone moves with it, so what you see and what you hear hav
 
 Other paths (lines, spirals, drawn by hand), chords and polyphony, envelopes, MIDI, effects, audio into pictures.
 
-## Questions for Matt
+## Decided
 
-| | Question | Proposal |
-|---|---|---|
-| **D1** | Name | `f_orbit`, panel name Orbit. The `f_a_` prefix is for modules with no picture |
-| **D2** | Any picture, or only the four solvers? | Any picture; tuned on `f_ks` and `f_cgl` |
-| **D3** | Outlets | The picture with the circle, then left and right audio |
-| **D4** | One note at a time? | Yes. For a chord, use several copies |
-| **D5** | Should it switch audio on by itself? | No. The panel says when audio is off |
+Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`: "Agree with all".
+
+- **D1** The name is `f_orbit`, panel name Orbit.
+- **D2** It works on any picture; tuned on `f_ks` and `f_cgl`.
+- **D3** Outlets: the picture with the circle, then left and right audio.
+- **D4** One note at a time. For a chord, use several copies.
+- **D5** It does not switch audio on by itself. The panel says when audio is off.
 
 ## Gates touched
 
