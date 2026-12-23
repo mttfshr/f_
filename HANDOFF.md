@@ -1,4 +1,4 @@
-## START HERE (2026-12-23: offline tests for four modules done; choices settled; silent Max probes run, checks pass, script slowdown fix picked; circle sound probe passes, circuit figure needs a fourth run; ten modules active, three on hold, none built)
+## START HERE (2026-12-23: offline tests for four modules done; choices settled; silent Max probes run, checks pass, script slowdown fix picked; circle sound probe passes, circuit figure needs a fifth run; ten modules active, three on hold, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,7 @@
 
 **First job next session**
 
-- **Sound patches:** the circle passes (second run 2026-12-23), waiting for Matt's ear; the circuit's sound and cost pass, its figure was blank three times (alpha suspected, `f_attractor` T008), fourth run owed: `scratch/probes/orbit_probe.maxpat` (`f_orbit` T004) and `attractor_probe.maxpat` (`f_attractor` T008). Then `check_sound.py scratch/probes` and read both `_result.txt` files (`.specify/max_probes/README.md`).
+- **Sound patches:** the circle passes (second run 2026-12-23), waiting for Matt's ear; the circuit's sound and cost pass, its figure was blank four times (sound values as read by the script suspected, `f_attractor` T008), fifth run owed: `scratch/probes/orbit_probe.maxpat` (`f_orbit` T004) and `attractor_probe.maxpat` (`f_attractor` T008). Then `check_sound.py scratch/probes` and read both `_result.txt` files (`.specify/max_probes/README.md`).
 - **Still to make:** the `f_soap` cost bench (T007 to T009). Build order: `.specify/plan.md`, item 8 (Claude's proposal).
 
 **Claude's, waiting on a go**

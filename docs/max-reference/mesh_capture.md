@@ -29,7 +29,7 @@ _Created 2026-12-23 (Claude). For modules where a `v8` script keeps a list (poin
 
 ## Not tested
 
-- **Send alpha 1 in vertex colors (suspected, 2026-12-23).** A figure whose alpha was about .02 drew nothing at all, with no error; every mesh that worked had .17 or more. `attractor_probe` tests it directly. If it holds, it may also explain the .04 error above, since those patches faded in alpha too.
+- Whether very faint alpha in vertex colors draws. Suspected as the cause of a blank figure on 2026-12-23 and ruled out as the only one: it stayed blank with alpha 1. `attractor_probe` tests it.
 
 GPU cost of any of this, 1080p, other computers, and any of it inside a built module.
 

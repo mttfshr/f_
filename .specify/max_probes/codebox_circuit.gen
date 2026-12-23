@@ -10,6 +10,8 @@ cdz(y, z) {
 	return 0 - (14.79032 * y + 0.01607 * z);
 }
 Buffer tab("att_tab");
+Buffer ring("att_ring");
+History wat(0);
 Param chaos(0.15);
 Param hz(220);
 Param reps(1);
@@ -132,6 +134,16 @@ if (go > 0.5 && peek(tab, 0, 0) > 1) {
 	ol = clamp(l2 * (ml - d1) * uu, -0.9, 0.9);
 	or2 = clamp(g2 * (mr - d2) * uu, -0.9, 0.9);
 }
+// a second way to the script: the last 8192 samples in a ring, and how many were written so far
+wn = wat;
+poke(ring, ol, wn, 0);
+poke(ring, or2, wn, 1);
+wn = wn + 1;
+if (wn >= 8192) {
+	wn = 0;
+}
+wat = wn;
+poke(ring, wn, 0, 2);
 out1 = ol + in1 * 0;
 out2 = or2;
 out3 = mark / 100;

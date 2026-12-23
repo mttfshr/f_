@@ -1,0 +1,8 @@
+PASS writing a buffer from the script (typed arrays), 4800 samples, 4 channels
+sample rate 48000
+BLANK  drawing test, alpha 1, adding: drawn 0.0000, after the fade 0.0000, on screen 0.0000, 90 readbacks
+BLANK  drawing test, alpha as faint as the light, adding: drawn 0.0000, after the fade 0.0000, on screen 0.0000, 90 readbacks
+BLANK  drawing test, alpha 1, adding off: drawn 0.0000, after the fade 0.0000, on screen 0.0000, 90 readbacks
+SHOWS  drawing test, one large bright triangle: drawn 1.0000, after the fade 31.0932, on screen 1.0000, 90 readbacks
+FAIL the figure is not being drawn (mesh or capture)
+stopped early

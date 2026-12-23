@@ -1,6 +1,6 @@
 // The figure: lines from each moment of the sound to the one a third of a cycle earlier. Every line carries the same light, bright along its middle, dark at its edges.
-const VW = 1280, VH = 720, SCALE = 780, HALF = 1.5, LV = 12, KEEP = 8192;
-let solid = true;                                               // alpha 1: faint alpha drew nothing in Max (2026-12-23)
+const VW = 1280, VH = 720, SCALE = 780, LV = 12, KEEP = 8192;
+let HALF = 1.5, solid = true;                                               // alpha sent as 1, or as faint as the light
 const hx = new Float64Array(KEEP), hy = new Float64Array(KEEP); let head = 0;
 function remember(a, n) { for (let i = 0; i < n; i++) { hx[head & 8191] = a[i * 2]; hy[head & 8191] = a[i * 2 + 1]; head++; } }
 function readAt(h, t) { const i = Math.floor(t), f = t - i; return h[i & 8191] * (1 - f) + h[(i + 1) & 8191] * f; }

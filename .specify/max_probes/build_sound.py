@@ -62,7 +62,7 @@ p.bp("prev", "vs_preview.maxpat", 30, 500, 236., 249., 1, 1); p.c("sw", 0, "prev
 
 table = json.load(open(os.path.join(HERE, "chua_table.json")))
 p = Patch("attractor_probe", mine("sound_side.js") + mine("veil.js") + "const TABLE = " + json.dumps(table) + ";\n" + mine("attractor_side.js")); p.common("CHAOTIC CIRCUIT", "2")
-p.box("buf", "buffer~ att_tab 100 4", 480, 245, 160, 1, 2); p.gen("circ", "gen~", "codebox_circuit.gen", 1, 4, 480, 280, 200, "dsp.gen"); p.c("js", 2, "circ"); p.c("circ", 0, "ml"); p.c("circ", 1, "mr")
+p.box("buf", "buffer~ att_tab 100 4", 480, 245, 160, 1, 2); p.box("rbuf", "buffer~ att_ring 400 3", 660, 245, 160, 1, 2); p.gen("circ", "gen~", "codebox_circuit.gen", 1, 4, 480, 280, 200, "dsp.gen"); p.c("js", 2, "circ"); p.c("circ", 0, "ml"); p.c("circ", 1, "mr")
 p.box("rec", "sfrecord~ 3", 700, 320, 100, 3, 1, outlettype=["signal"]); [p.c("circ", i, "rec", i) for i in range(3)]; p.c("js", 4, "rec")
 p.box("cat", "jit.catch~ 2 @mode 0", 480, 320, 130, 2, 2, outlettype=["jit_matrix", ""]); p.c("circ", 0, "cat"); p.c("circ", 1, "cat", 1); p.c("order", 1, "cat"); p.box("pa", "prepend aud", 480, 348, 80, 1, 1); p.c("cat", 0, "pa"); p.c("pa", 0, "js")
 p.box("snap", "snapshot~", 620, 348, 65, 2, 1, outlettype=["float"]); p.c("circ", 3, "snap"); p.c("js", 5, "snap"); p.box("pb", "prepend bad", 620, 376, 80, 1, 1); p.c("snap", 0, "pb"); p.c("pb", 0, "js")

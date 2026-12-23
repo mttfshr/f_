@@ -34,6 +34,8 @@ Second run (`orbit_result_2.txt`, `attractor_result_2.txt`): the circle passes e
 
 Third run (`attractor_result_3.txt`): nothing was drawn into the capture. The patch now opens with four ways of drawing the figure (full alpha, faint alpha, adding off, one large triangle), logs which show, and uses the first that does.
 
+Fourth run (`attractor_result_4.txt`): the large triangle showed, the figure did not, at full alpha either. The self-test is now a made-up circle (bright and wide, then normal) and the circuit (faint alpha, then full), and the script checks the sound's values and picks one of four ways to read them. Stand-in faults `catch1` to `catch3` break the first one, two or three ways.
+
 Not made yet: the `f_soap` cost bench (T007, T008).
 
 `build_draw.py` also writes `package/javascript/f_probe_lib.js`, a temporary file for the loading test. Do not commit it; `python3 .specify/max_probes/build_draw.py --clean` removes it. Max found it without a restart.
