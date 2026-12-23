@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: Snowflakes (Reiter model), diffusion-limited aggregation, viscous fingering, lightning-style breakdown. DLA needs scatter, which the survey calls awkward; the Reiter model is a cellular automaton. Frost has its own note.
+checked: 2026-12-22
+summary: Snowflakes, diffusion-limited aggregation, viscous fingering, lightning. Offline 2026-12-22: branches that grow toward light follow moving pictures and respond fast if unlit tips pull back; without that they fill the frame. Frost has its own note.
 axes: emergent, matter, field
 needs: P-pattern-gen
 ---
@@ -27,6 +27,24 @@ Drawing uses the shared renderer described in `beyond_pix.md`. Leaf veins, liste
 
 **First question:** what happens when the picture moves: do old branches die back?
 
+## Offline test: branches seeking light (2026-12-22)
+
+_Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before the first run. Growth method from model memory, not checked; the pulling back is ours. Nothing in Max; Matt has not judged the look. Clips in `scratch/experiments/look/` (local): `branches_light.mp4`, `branches_source.mp4`, `branches_handheld.mp4`._
+
+**Answer to the first question: old branches must be made to die back.** A tip that holds no lit point and is pulled by none is removed after 0.15 s, then the segment behind it, and so on.
+
+| | Lit points reached (limit 70%) | Tips in the dark (15%) | Segments, most in each half (8,000; no growth) | Changed per frame (5%) |
+|---|---|---|---|---|
+| Swept light, 2 min, pulls back | 89% | 7% | 1,131 / 1,131 | **5.2%** |
+| Camera clips, pulls back | 100% | 1% | 4,016 / 3,732 | 0.4% |
+| Handheld, pulls back | 100% | 0% | 6,577 / 6,151 | 1.2% |
+| Swept light, never pulls back | 100% | **89%** | 5,589 / 5,615, frame full | 0% |
+
+- Bold misses its limit. "Tips in the dark" uses the smoothed picture that drives them. Against the picture on screen (added after the first run), tips on dark / by chance: light 11 / 90%, birds 3 / 35%, flower 5 / 21%, dust 0 / 42%, handheld 5 / 13%.
+- **Response:** a new light shows in 0.07 s. A light 0.9 of the frame height away is half filled in 2.9, 1.5 or 0.8 s at 1, 2 or 4 steps a frame. When it goes, 90% has pulled back in 1.2 s. The 40% playable limit passes easily (over 200%), but on a mostly black picture that figure is generous.
+- **Look (Claude, stills):** best with a few bright shapes on dark, where it reads as a plant reaching. A mostly bright picture fills the frame with even twigs and is hard to recognize. One root makes a fan, five make a row of plants.
+- **Not tested:** cost. Each step compares every waiting point with every segment; `v8` would need a lookup grid (inferred). The drawing route is the lines work in `beyond_pix.md`.
+
 ## What already overlaps
 
 Not checked individually against jit.fx; the survey's jit.fx check found no pattern-forming solver there. The survey's Vsynth check (2026-11-27) found no Vsynth module that is a PDE solver or a field-dynamics generator. Not checked individually against `docs/f-reference/module-inventory.md` beyond what the survey did. Related notes: `frost.md`, `f_ca.md`.
@@ -46,3 +64,4 @@ Not checked individually against jit.fx; the survey's jit.fx check found no patt
 - Model memory, not checked: the phenomenon and its mechanism.
 - Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.
 - space colonization growth: from model memory, not checked.
+- Space colonization growth as used in `light_branches_spike.py`: from model memory, not checked. Took: idea.
