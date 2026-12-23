@@ -1,6 +1,6 @@
-# Spec: f_firefly (eight clocks that nudge each other into shifting groups; working name)
+# Spec: f_firefly (eight clocks that nudge each other into shifting groups)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: draft. Nothing built or run in Max. Matt has judged offline clips only. D1 to D6 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). No plan yet; two offline tests come first (`nudge`, the silence guard). Nothing built or run in Max; Matt has judged offline clips only.**_
 _Idea note: `ideas/firefly_clocks.md` (tests and numbers, not all repeated here). Form of a control module: `docs/f-reference/f_lfo.md`._
 
 Eight clocks each fill up and fire a trigger. Every firing pulls the two neighboring clocks closer to firing and pushes the
@@ -97,16 +97,16 @@ five farther ones back. The result is a rhythm of small groups that form, trade 
 A choice of network, drawing the links by hand, other clock counts, BPM and note values, notes or MIDI, audio-rate timing, a
 picture made of clocks, chance or Euclidean triggers.
 
-## Questions for Matt
+## Decided
 
-| | Question | Proposal |
-|---|---|---|
-| **D1** | Name | `f_firefly`, panel name Firefly |
-| **D2** | How many clocks | Eight, fixed. It is the only count tested |
-| **D3** | Outlets | The texture, eight separate bangs and the group size: ten in all. The other choice is three outlets, with the clock's number sent as a message to `route` |
-| **D4** | Should Balance reach 0, so it can lock? | Yes; the change between locked and grouped is part of playing it |
-| **D5** | Can an outside beat nudge the clocks? | Yes, as a `nudge` message, tested offline before it goes in the plan |
-| **D6** | Everyone-hears-everyone wiring | Left out; it only snaps between scattered and locked |
+Matt, 2026-12-22, on Claude's six proposals: "Agree with all six".
+
+- **D1** The name is `f_firefly`, panel name Firefly.
+- **D2** Eight clocks, fixed.
+- **D3** Ten outlets: the texture, eight separate bangs, and the group size.
+- **D4** Balance reaches 0, so the clocks can lock.
+- **D5** An outside beat can nudge the clocks (`nudge`), if the offline test works. That test comes before the plan.
+- **D6** No everyone-hears-everyone wiring.
 
 ## Sources
 
