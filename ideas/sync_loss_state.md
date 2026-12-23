@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: concept
-checked: 2026-12-15
-summary: Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map.
+status: research
+checked: 2026-12-22
+summary: Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map. Offline 2026-12-22: a real lock works and plays, but its strong settings look like a stock TV fault. Matt has not judged it.
 axes: derived, medium, field
 ---
 
@@ -26,6 +26,22 @@ Build the thing that fails, instead of drawing the failure. A `gen~` loop tries 
 - It needs DSP on. A `js` or `v8` loop over 480 rows per frame is the version without it, and may be enough.
 
 **First question:** whether the recovery reads as a system losing its grip, or as the stock rolling-bar look this note wants to avoid.
+
+## Offline test (2026-12-22)
+
+_Sonnet subagent, offline Python, 2026-12-22; numbers rerun by Claude with the same results. `ideas/sync_loss_spike.py`; clip `scratch/experiments/look/sync_played.mp4` (84 s, labeled, silent, local). Matt has not judged it. Limits written before the first run. Nothing in Max. No audio engine is needed: 540 small steps per frame._
+
+| | Limit | Result |
+|---|---|---|
+| Undisturbed picture stays still | 0.1 px | 0.00 px |
+| Recovery after a hit, set by Grip | 10 to 1 range | 3.6 s to 0.17 s |
+| Detune range where it slips only now and then | 15% of the dial | **2%** at Grip .5 (22% at Grip .2) |
+| Different pictures bend differently | under .3 alike | .07 to .17 |
+| The same frame after different pasts | over 1 px apart | 10 to 28 px at first, mostly gone in 0.5 s |
+
+- **The first question, answered by Claude's look at stills:** weak-Grip hits, constant slipping and vertical roll look like an old TV losing its picture, the stock look this note wants to avoid. A strong-Grip hit is a quick S-shaped whip, and Pull (the picture's brightness disturbing itself) is a quiet bend. Neither looks stock, and neither clearly reads as following the picture.
+- Missing pulses do nothing on a clean signal: the loop coasts, as it should.
+- Not tested: faster loops that would tear within one frame, color.
 
 ## What already overlaps
 
