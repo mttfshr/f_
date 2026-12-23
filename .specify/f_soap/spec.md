@@ -11,11 +11,12 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 - **Matt, 2026-12-22, on this clip: "looks good to me".**
 - **Numbers repeated by Claude, 2026-12-23, offline:** every limit in the script passes, and the numbers match the subagent's run.
 - **It stays alive.** A minute after the last gesture it changes about 3 times as much over two seconds as the same film without weight. The existing chain has all but stopped by then.
-- **Gestures show fast:** stirring, tilting, blowing and popping each change 10% of the picture within 0.2 s and 40% within 0.45 s (slowest gesture, worst of three seeds).
+- **Gestures show fast:** stirring, tilting, blowing and popping each change 10% of the picture within 0.2 s and 40% within 0.4 s (slowest gesture, worst of three seeds).
 - **A picture can thin the film** where it is bright. It reads as contours; people are hard to recognize.
 - **Bounded** for five minutes at 16 dial corners.
 - **Weak by eye (a subagent's notes on its own stills):** tilt reads slowly; left alone it is busy, a little like a lava lamp; white light can look like a stock soap picture, and one yellow lamp looks least so.
-- **Not tested:** GPU cost, draining on its own, frame shapes other than 16:9, frame rates other than 60, Tilt or Weight moving all the time.
+- **Gaps closed 2026-12-23 (Claude, offline):** draining alone matches its law; 9:16 and square frames and 30 fps pass, after two fixes (`tasks.md` T003, T004). The clip was made before those fixes, which keep the hole's size and closing time.
+- **Not tested:** GPU cost, Tilt or Weight moving all the time.
 
 ## Overlap check
 

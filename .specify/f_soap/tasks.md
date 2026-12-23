@@ -10,12 +10,12 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `ideas/soap_film_spike.py numbers` still passes its limits, and the new ones below print ok
 
-- [x] T001 Repeat the script's numbers. Record in `spec.md` and `ideas/thin_film.md`. Done 2026-12-23 (Claude, offline): L1 to L8 pass, numbers as in the idea note; Heal closes within 9% of its dial on three seeds.
-- [ ] T002 [US1] `ideas/soap_film_spike.py`: draining by itself (Feed 0, Weight 0, no flow) against the law's exact solution. Limit first: mean thickness within 2% after 60 s, at three starting thicknesses.
-- [ ] T003 [US1, US2, US3] Same file: 30 against 60 fps from the same start. Limits first: hole closing time within 10%; mean thickness and mean speed over a minute within 15%.
-- [ ] T004 [US2, US4] Same file: 9:16 and 1:1 with P-4's grid. Limits first: a hole's width and height within 5%; L1 to L3 hold.
-- [ ] T005 [US2] Same file: Heal over ten seeds at 1, 3 and 8 s, against limit L4. If any miss, fix the closing rule before it is ported.
-- [ ] T006 [US1] Same file: the color table at 1024 steps with P-8's formula for the broad light, against the script's 4096 steps and nine angles. Limit first: largest error 0.02 per channel.
+- [x] T001 Repeat the script's numbers. Record in `spec.md` and `ideas/thin_film.md`. Done 2026-12-23 (Claude, offline): L1 to L8 pass, numbers as in the idea note; Heal closes within 9% of its dial on three seeds. Repeated after T003 and T004's fixes: all pass.
+- [x] T002 [US1] `ideas/soap_film_spike.py`: draining by itself (Feed 0, Weight 0, no flow) against the law's exact solution. Limit first: mean thickness within 2% after 60 s, at three starting thicknesses. **Done 2026-12-23: within 0.03%.**
+- [x] T003 [US1, US2, US3] Same file: 30 against 60 fps from the same start. Limits first: hole closing time within 10%; mean thickness and mean speed over a minute within 15%. **Done 2026-12-23. First run missed: holes opened 1.5 times larger in area at 30 fps and closed 26% off. Cause: opening speed was read inside the hole's own rim. Fixed (plan P-5a); closing time now within 6.2%, thickness 0.9%, speed 1.7%.**
+- [x] T004 [US2, US4] Same file: 9:16 and 1:1 with P-4's grid. Limits first: a hole's width and height within 5%; L1 to L3 hold. **Done 2026-12-23. First run missed one limit: thickness spread .12 to .14 against .15, since the edge that feeds the film is short for its height. Fixed (plan P-5b); spread now .19 to .23, holes 92 x 92 cells, L1 to L3 pass in both shapes.**
+- [x] T005 [US2] Same file: Heal over ten seeds at 1, 3 and 8 s, against limit L4. If any miss, fix the closing rule before it is ported. **Done 2026-12-23: all 30 pass, within 7% of the dial.**
+- [x] T006 [US1] Same file: the color table at 1024 steps with P-8's formula for the broad light, against the script's 4096 steps and nine angles. Limit first: largest error 0.02 per channel. **Done 2026-12-23. Lamp .0008. White missed against the nine angles (.033), because nine is too few: against 129 angles it is .0097. The formula is the better reference. The module uses 2048 steps (.004).**
 - [ ] CHECKPOINT: commit.
 
 ## Phase 1: cost probe

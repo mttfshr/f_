@@ -16,7 +16,7 @@ f_soap.js: pop and push messages, four hole clocks, time step -> numbers to the 
 flow (256 x 144)      carry (+ weight, inlet 1, push) -> fx -> fy -> spec -> iy -> ix -> vhold -> carry
 holes (512 x 288)     hole (four edge distances, one per channel) -> ohold -> hole
 thickness (512 x 288) film (carry, drain, feed, picture, rim, new film) -> fhold -> film, carry
-color (1024 x 1)      table (thickness to color)
+color (2048 x 1)      table (thickness to color)
 render size           look: thickness, holes, table -> outlet 0; thickness -> outlet 1; flow -> outlet 2; bypass
 ```
 
@@ -34,11 +34,15 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 
 **P-5. Hole edges.** Each hole is a distance to its edge, kept in one channel. While opening it takes the smallest value on a ring of 16 samples, while closing the largest. One read returns all four holes, but opening and closing need rings of different sizes, so two rings, 32 reads.
 
+**P-5a. Opening speed** is read from the film 0.035 ahead of the edge, past the rim (T003). Reading it at the edge made the hole's size depend on the frame rate.
+
+**P-5b. The feed band** widens with the film's height along gravity (T004), so tall frames and a film tilted on its side are fed as well as a wide one.
+
 **P-6. The script** counts each hole's time, gives a new pop the oldest channel, adds up pushes that arrive between frames, and sends the time step and the ring's random turn. It makes no textures. Without it, message timing would decide how hard a push is.
 
-**P-7. Seconds.** The step is the frame's measured time, at most 1/30 s. Damping uses exact exponentials. Phase 0 checks 30 against 60 fps.
+**P-7. Seconds.** The step is the frame's measured time, at most 1/30 s. Damping uses exact exponentials. 30 and 60 fps agree offline (T003).
 
-**P-8. Color table.** Thickness 0 to 4 microns in 1024 steps, one row, redrawn each frame. The spectrum is summed in the codebox. The broad light, nine angles in the script, becomes one formula, since the average of a cosine over a range is exact. The lamp is a formula too. Colors stay in linear light until `look`.
+**P-8. Color table.** Thickness 0 to 4 microns in 2048 steps, one row (T006), redrawn each frame. The spectrum is summed in the codebox. The broad light, nine angles in the script, becomes one formula, since the average of a cosine over a range is exact. The lamp is a formula too. Colors stay in linear light until `look`.
 
 **P-9. Smooth color at 1080p.** Color changes fast with thickness, so straight-line reading between cells would show as creases. `look` reads thickness with a smooth 16-point curve (FR-008).
 

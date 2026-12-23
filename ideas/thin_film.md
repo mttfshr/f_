@@ -24,10 +24,10 @@ _Script: `ideas/soap_film_spike.py`, by a subagent, offline. Clip: `scratch/expe
 
 - **It keeps moving by itself.** A minute after the last gesture it changes about 3 times as much as the same film without weight. A flow that only carries the thickness has nearly stopped by then (about 2% change), so beating that one says little.
 - **Weight is the main gain:** thick drops sink, thin plumes rise, and tilting the frame means something. **Pop** is the strongest gesture: a black hole with a thick rim that drips, then closes, and the new gray film rises.
-- **Gestures show fast** (10% / 40% different): stir .10 / .20 s, tilt .20 / .45, blow .05 / .10, pop .05 / .35.
+- **Gestures show fast** (10% / 40% different): stir .10 / .20 s, tilt .20 / .45, blow .05 / .10, pop .05 / .35 (tilt .15 / .40 and pop .05 / .40 after the fixes).
 - **A picture can thin the film** where it is bright: likeness .62 to .95 on held pictures, .37 to .74 on moving video. It reads as contours; people are hard to recognize.
 - Bounded for five minutes at 16 dial corners. Frame to frame 7 to 9% (limit 15). Thickness spread passes narrowly (.163 against .15).
-- **How far to trust it:** six rounds of changes, limits never moved. The first full run missed three limits. The hole's closing time was matched to its dial on two of the three test seeds. Draining was never tested alone.
+- **How far to trust it:** six rounds of changes, limits never moved. The first full run missed three limits. Five gaps were tested 2026-12-23 (Claude): draining alone, 30 fps, tall and square frames, ten starts for the hole, a smaller color table. Two needed fixes; all pass now (`.specify/f_soap/tasks.md` T002 to T006).
 - **Weak by eye (subagent):** tilt reads slowly; untouched it is busy, a little lava lamp; white light can look like a stock soap picture. One yellow lamp (black and amber) looks least so.
 - **Cost:** 12 passes by count, against 8 for `f_vf_fluid`. Not measured; the main risk for a spec.
 - **Try first in Max:** weight may be possible by feeding carried thickness back into `f_vf_fluid`'s force inlet. Pop would still be missing.
