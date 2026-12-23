@@ -1,6 +1,6 @@
 # Spec: f_faraday (a shaken surface you play by pitch and loudness)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D5). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/faraday_waves.md` (test and numbers). Relative: `ideas/f_swift.md`._
 
 Shake a liquid and standing waves appear: stripes, squares or hexagons. Here pitch sets how fine the pattern is and loudness

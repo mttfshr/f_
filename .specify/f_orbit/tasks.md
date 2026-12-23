@@ -1,0 +1,58 @@
+# Tasks: f_orbit
+
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). 
+Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who
+observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
+
+## Phase 0: probes in Max
+
+- [ ] T001 Read and credit a source on wavetable playback and limiting harmonics (`docs/provenance.md` first). Update Sources in `spec.md`.
+- [ ] T002 [US1] Scratch patch in `scratch/orbit/`, made by a script: `f_ks` into Vsynth's `vector_tex2audio`, with a `cycle~` pair drawing the circle, at a low level. The quickest way to hear the idea; nothing of it is kept.
+- [ ] T003 [US1] Probe patch in the same folder: a 1024 x 2 strip read back every frame for a minute, alone and beside `f_cgl`. It logs the gaps between arrivals (median, 99th percentile, longest), dropped and repeated strips, and script time with ten wave versions (P-5).
+- [ ] T004 **[Matt]** Turns audio on, volume low, runs both once and says whether the first is worth playing. Claude reads the log, records it here and settles P-3 to P-5 and P-9.
+- [ ] T005 **[Matt]** Yes to a hand-written builder and a drift list entry for `f_orbit` (plan P-1).
+
+## Phase 1: offline core
+
+**Verify**: test: `tests/run.sh -q tests/modules/orbit/test_orbit.py` -> all pass
+
+- [ ] T006 [US1, US2] `package/javascript/f_orbit.js`: average, wave versions, slots, fade length, no script globals inside loops.
+- [ ] T007 [US1, US2, US3] `tests/modules/orbit/orbit_mirror.py`: ring, show and the player, one sample at a time.
+- [ ] T008 [US1] `tests/modules/orbit/test_orbit.py` with `run_script.js`: 90% of power on the harmonics and 60 Hz buzz 40 dB down, with the arrival gaps recorded in T004; a frozen picture holds its tone; a flat one is silent.
+- [ ] T009 [US2] Same file: note, radius and center jumps give no step larger than the wave's own; a white flash stays under the ceiling; notes from 40 to 2000 Hz do not alias (60 dB down).
+- [ ] CHECKPOINT: commit.
+
+## Phase 2: codeboxes and player
+
+**Verify**: command: `tests/bench.sh -q tests/modules/orbit/bench_orbit.py` -> all pass
+
+- [ ] T010 [US1, US3] `src/f_orbit/codebox_ring.gen` and `codebox_show.gen` (`jit-gen-codebox` skill first).
+- [ ] T011 [US1, US2] `src/f_orbit/codebox_play.gen` for `gen~` (`gen-tilde-codebox` skill first; a trigger is never named `reset`).
+- [ ] T012 `tests/modules/orbit/bench_orbit.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): ring and show against T007 at a non-square size; GPU cost at 1080p.
+- [ ] T013 [US1, US2] A patch in `scratch/orbit/` that records ten seconds of the player to a file from a fixed wave and a moving one. **[Matt]** runs it once; T008's limits run on the file.
+- [ ] CHECKPOINT: commit.
+
+## Phase 3: module
+
+**Verify**: command: `tests/bench.sh -q tests/modules/orbit/bench_orbit_module.py` -> all pass
+
+- [ ] T014 [US1 to US3] `src/f_orbit/build_orbit_patcher.py`: picture inlet, picture outlet, two audio outlets, panel with the wave and the audio-off note, bypass (`vsynth-bpatcher` and `maxpat-json-authoring` skills first; `references/signal-model.md`). The `demo_orbit` stub row in `README.md` in the same change.
+- [ ] T015 `tests/modules/orbit/bench_orbit_module.py`: the picture passes with audio off; bypass is exact; two copies keep their own waves.
+- [ ] CHECKPOINT: commit.
+- [ ] T016 **[Matt]** [US1, US2] `f_ks` and `f_cgl`, a held note, then notes; move and resize the circle; freeze the picture.
+- [ ] T017 **[Matt]** [US3] The circle on the picture and the panel. Two copies as a chord. He sets the default Level and the rest.
+- [ ] T018 Tuning goes back into `src/f_orbit/` and the mirror; tests rerun. Commit.
+
+## Phase 4: close-out
+
+**Verify**: command: `build/py.sh build/preflight.py f_orbit` -> no RED
+
+- [ ] T019 `docs/f-reference/f_orbit.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001, and note Vsynth's `vector_tex2audio` as compared only.
+- [ ] T020 `package/help/f_orbit.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+- [ ] T021 README Patches row (110 characters) and `src/f_modules/menu.py` (Audio is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+- [ ] T022 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-chladni-audio`, not reopened), the root `.specify/plan.md` and this file.
+- [ ] T023 **[Matt]** Go for `.specify/stable/f_orbit/`.
+
+## Order
+
+T002 and T003 in one sitting for T004. T004 blocks T006: its gaps are the test's input. T005 blocks T014. T013 needs T011. T016 and T017 in one session.

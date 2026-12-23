@@ -1,0 +1,57 @@
+# Tasks: f_crack
+
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Matt has not answered D1 to D7; the tasks assume the proposals.
+Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who
+observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
+
+## Phase 0: answers and probes
+
+- [ ] T001 **[Matt]** D1 to D7 in `spec.md`. A changed name renames this folder and every path below.
+- [ ] T002 [US3] `.specify/cracks/spike/hit.js`: `hit x y` and `wet` offline in Node on the spike's own film, limits written first (seen within 0.5 s, 40% within 3 s; cracks at least twice as long as the hit's radius). A clip for Matt.
+- [ ] T003 Read the two papers named in `ideas/cracks_craquelure.md` and check `docs/max-reference/jit_fx.md` and `docs/vsynth-reference/module-inventory.md` for crack looks. Update Sources and Overlap in `spec.md`.
+- [ ] T004 Probe patch in `scratch/lines/`: a `v8` script that loads a second file with `require` from the package's `javascript` folder. **[Matt]** opens it once; Claude reads the result. Settles P-4.
+
+## Phase 1: offline core
+
+**Verify**: test: `tests/run.sh -q tests/modules/crack/test_crack.py` -> all pass
+
+- [ ] T005 [US1, US2, US3] `package/javascript/f_crack.js` from `.specify/cracks/spike/gl_cracks.js`: rates per second (P-2), any frame shape (P-3), cap by width (P-5), messages, restart. No script globals inside loops.
+- [ ] T006 [US1] `tests/modules/crack/test_crack.py` with `run_script.js`: connected share, directions against the net, still changing after five minutes, at 16:9, 1:1 and 9:16, and at 30 and 60 fps.
+- [ ] T007 [US2] Same file: dark against bright with Steer; cracks close under a moving light with Heal; a still picture settles.
+- [ ] T008 [US3] Same file: both ends of every control for five minutes, finite and under the cap; Dry gets its range here.
+- [ ] T009 `tests/modules/crack/crack_mirror.py`: the line and wet pictures from the script's own mesh, against the exact nearest segment.
+- [ ] CHECKPOINT: commit.
+
+## Phase 2: codeboxes
+
+**Verify**: command: `tests/bench.sh -q tests/modules/crack/bench_crack.py` -> all pass
+
+- [ ] T010 [US1, US2, US4] `src/f_crack/codebox_pic.gen`, `codebox_line.gen`, `codebox_wet.gen` (`jit-gen-codebox` skill first).
+- [ ] T011 `tests/modules/crack/bench_crack.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T009 at a non-square size; GPU cost at 1080p against 5 ms.
+- [ ] CHECKPOINT: commit.
+
+## Phase 3: module
+
+**Verify**: command: `build/py.sh build/drift.py -v f_crack` -> no drift; the contract bench passes
+
+- [ ] T012 [US1 to US4] `src/f_crack/definition.py`: scene, picture inlet with two default lights, two outlets, panel, bypass that stops the script (`vsynth-bpatcher` skill first). The `demo_crack` stub row in `README.md` in the same change.
+- [ ] T013 `tests/contracts/bench_modules.py` row and `tests/modules/crack/bench_crack_module.py`: unconnected it draws and changes; bypass is black and stops; a new frame shape starts over, a new size does not.
+- [ ] CHECKPOINT: commit.
+- [ ] T014 **[Matt]** [US1, US2] Unconnected for five minutes; a slow picture; live video; 9:16.
+- [ ] T015 **[Matt]** [US3, US4] Every control, `hit`, `wet`, panel layout; wetness tinting the plates. He sets defaults.
+- [ ] T016 Two copies in one patch. Claude reads script time and frame rate from the log against NF-001, and the restart time (P-7).
+- [ ] T017 Tuning goes back into `src/f_crack/` and the mirror; tests rerun. Commit.
+
+## Phase 4: close-out
+
+**Verify**: command: `build/py.sh build/preflight.py f_crack` -> no RED
+
+- [ ] T018 `docs/f-reference/f_crack.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit whatever T003 found.
+- [ ] T019 `package/help/f_crack.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+- [ ] T020 README Patches row (110 characters) and `src/f_modules/menu.py` (Patterns is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+- [ ] T021 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
+- [ ] T022 **[Matt]** Go for `.specify/stable/f_crack/`.
+
+## Order
+
+T001 blocks T012, not the offline work. T002 blocks the `hit` part of T005. T004 decides which file the drawing goes in, so before T005. T011 needs T009 and T010. T014 and T015 in any order.

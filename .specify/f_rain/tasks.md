@@ -1,0 +1,67 @@
+# Tasks: f_rain
+
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). 
+Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who
+observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
+
+## Phase 0: two offline tests
+
+**Verify**: command: the script's own limits print ok
+
+- [ ] T001 [US4] `ideas/rain_glass_spike.py`: a wider finger, and a size setting. Limits first: 40% of the picture changed within 3 s, 10% within 0.5 s, worst of 3 seeds; a wiped strip still refills within 20 s.
+- [ ] T002 [US1] Same script: edge shading (P-7) at 0, half and full, over the garage door and the white sky. Limit first: drops change those areas at least twice as much as without it, and by no more than 10% elsewhere.
+- [ ] T003 **[Matt]** A short clip of both, beside the version he saw. He picks the finger's width and the Edge default.
+- [ ] CHECKPOINT: commit.
+
+## Phase 1: probe in Max
+
+- [ ] T004 Look up the best-known rain-on-glass shaders and one source on drops running down glass. Record what was opened and that nothing was copied (`docs/provenance.md`). Update Sources in `spec.md`.
+- [ ] T005 [US1] Probe patch in `scratch/rain/`, made by a script: the list step at 1,000 and 2,000 drops in `v8`, all inside one function, timed per 5 s window.
+- [ ] T006 [US1] Same patch: 1,000 stretched quads with a bump texture, added into a float32 capture, checked against the exact sum; then strokes with a depth test. It reports the largest error.
+- [ ] T007 **[Matt]** Runs it once. Claude records the numbers here and settles P-2 and P-3 against NF-001.
+
+## Phase 2: offline core
+
+**Verify**: test: `tests/run.sh -q tests/modules/rain/test_rain.py` -> all pass
+
+- [ ] T008 [US1, US2, US4] `package/javascript/f_rain.js`: `step()` and `finger()` ported, own time step (P-8), 2,000 cap that holds new rain back, any frame shape. No script globals inside loops.
+- [ ] T009 [US2, US3, US4] Same file: `gust`, `finger x y`, `lift`, `drop x y size`, Clear, Land and Slip from the small picture.
+- [ ] T010 [US1] `tests/modules/rain/test_rain.py`: against the Python list from the same start; drops bounded and cover steady within 20% over five minutes at three rain rates; water accounted for within 0.1%; 30 against 60 fps within 15% in cover and running drops.
+- [ ] T011 [US2, US3, US4] Same file: gesture limits; bright against dark cover at least 2 to 1; a wiped strip refills.
+- [ ] T012 [US1, US5] `tests/modules/rain/rain_mirror.py`: film, water, small copies and look from the script's own meshes; every control at both ends, finite.
+- [ ] CHECKPOINT: commit.
+
+## Phase 3: codeboxes
+
+**Verify**: command: `tests/bench.sh -q tests/modules/rain/bench_rain.py` -> all pass
+
+- [ ] T013 [US1, US5] `src/f_rain/codebox_pic.gen`, `codebox_film.gen`, `codebox_water.gen`, `codebox_half.gen`, `codebox_look.gen` (`jit-gen-codebox` skill first).
+- [ ] T014 `tests/modules/rain/bench_rain.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T012 at a non-square size, the film over 100 frames, and GPU cost at 1080p against 5 ms.
+- [ ] CHECKPOINT: commit.
+
+## Phase 4: module
+
+**Verify**: command: `build/py.sh build/drift.py -v f_rain` -> no drift; the contract bench passes
+
+- [ ] T015 [US1 to US5] `src/f_rain/definition.py`: scene, both picture inlets with inlet 0 as the fallback for steering, two outlets, messages, panel, bypass that passes the picture and stops the script (`vsynth-bpatcher` skill first). The `demo_rain` stub row in `README.md` in the same change.
+- [ ] T016 `tests/contracts/bench_modules.py` row and `tests/modules/rain/bench_rain_module.py`: drops appear; bypass is exact; outlet 1 is black in bypass; with no picture outlet 1 still works.
+- [ ] CHECKPOINT: commit.
+- [ ] T017 **[Matt]** [US1] Live video behind it for five minutes; 9:16; a plain bright picture.
+- [ ] T018 **[Matt]** [US2, US4] Rain, Wind, gusts on a beat, the finger from a controller.
+- [ ] T019 **[Matt]** [US3, US5] A second picture steering it; outlet 1 through `f_vf_fieldmap` into `f_vf_warp`. Every control and the panel layout. He sets defaults.
+- [ ] T020 Two copies in one patch; script time and frame rate from the log against NF-001.
+- [ ] T021 Tuning goes back into `src/f_rain/` and the mirror; tests rerun. Commit.
+
+## Phase 5: close-out
+
+**Verify**: command: `build/py.sh build/preflight.py f_rain` -> no RED
+
+- [ ] T022 `docs/f-reference/f_rain.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit what T004 calls for.
+- [ ] T023 `package/help/f_rain.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+- [ ] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Optics or Discrete Items is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+- [ ] T025 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
+- [ ] T026 **[Matt]** Go for `.specify/stable/f_rain/`.
+
+## Order
+
+T001 and T002 before T003; T003 blocks T008, because the finger changes. T005 and T006 go in one patch, so T007 is one session, and it can happen before or after T003. T009 follows T008. T014 needs T012 and T013. T017 to T019 in any order.

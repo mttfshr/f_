@@ -1,0 +1,70 @@
+# Plan: f_slip
+
+Spec: `spec.md` (D1 to D7, Matt 2026-12-22). Created 2026-12-22 (Claude, offline). The decisions below are Claude's and have not been reviewed. *Probe* marks what is inferred until run in Max.
+
+## Summary
+
+A small codebox measures the brightness at the picture's right edge, one value per row. A script runs the locking loop down 540
+rows and writes a strip of shifts. A codebox slides each row of the picture by its shift.
+
+## Chain, per frame
+
+```
+picture (inlet 0), or the last output when Feedback is on -> edge (1 x 540, float32) -> jit.gl.asyncread -> f_slip.js
+r draw -> gate (closed by bypass) -> f_slip.js (v8): roll, loop over 540 rows
+       -> matrix 1 x 540 float32 -> jit.gl.texture (linear)
+picture + shift strip -> move -> outlet 0; bypass passes the picture
+shift strip           -> map  -> outlet 1 (0.5 is none); bypass 0.5
+```
+
+## Decisions
+
+**P-1. The loop is `Slip`** from `.specify/f_slip/spike/late_pull.py`, with gains per second (`rows2`) and the plain form of Pull. The whole loop sits in one function, since script globals in a loop cost 12 times as much in the cracks test.
+
+**P-2. Why a script.** Each row starts from the one above, 540 deep, which a codebox cannot do in one pass. It is a list computed in a script and passed as a small texture; nothing is drawn. **The codebox-first rule has no exception worded for this.** `f_util_profile` and `f_lfo` already send script values as textures, so the plan treats it as control data. Flagged for Matt in T002.
+
+**P-3. Reading the edge.** One pass averages the right eighth of each row into a 1 x 540 strip, so 540 values are read and not a frame. *Probe:* that a texture one pixel wide survives the readback; if not, 4 x 540.
+
+**P-4. Red is plane 1** in what the readback gives, and floats arrive exact (`docs/max-reference/jit_gl_asyncread_architecture.md`). `f_util_profile` may weight its channels wrongly for this reason, so its code is not copied.
+
+**P-5. The Detune dial** is `dial()` from the same spike, laid out for Grip .5 and Damping .5. It becomes a fixed table in the script.
+
+**P-6. Damping and strength stay linked.** Turning Damping down also loosens the hold, as D7's note records. Separating them would make low Damping ring without slipping, which is a duller failure. Matt can judge it live (T013).
+
+**P-7. Wrapping without a seam.** The strip holds shifts that may pass a whole width. Between two rows that sit a width apart, plain blending would smear one row across the frame. The script unwraps rows before writing, and `move` wraps after blending.
+
+**P-8. Feedback** uses the last output, held by the usual pass-and-hold pair. It adds a frame to the readback delay, which the test found calmer, not broken.
+
+## Constitution check
+
+- Codebox-first: see P-2. Judged, and flagged.
+- Cost, Constraint 7: 2 ms at 1080p. Three light passes; expected well under (inferred).
+
+## Files
+
+```
+src/f_slip/definition.py (script chain as raw boxes), codebox_{edge,move,map}.gen
+package/javascript/f_slip.js
+tests/modules/slip/: run_script.js, slip_mirror.py, test_slip.py, bench_slip.py, bench_slip_module.py
+package/patchers/f_slip.maxpat (built)   package/help/f_slip.maxhelp   docs/f-reference/f_slip.md
+```
+
+## Blocks
+
+| Block | Builds | Checkpoint |
+|---|---|---|
+| 0 Answers | source read, the rule question | Matt answers |
+| 1 Offline core | the script, mirrors | tests pass |
+| 2 Codeboxes | edge, move, map | bench, cost |
+| 3 Module | definition, readback, panel | Matt: hit, pull, lose, catch |
+| 4 Close-out | docs, helpfile, menu, README | preflight report |
+
+## Risks
+
+- Slants looked softer at 60 fps than at 30 in the offline stills. Judged by eye in T013.
+- At 1080p each loop row covers two picture rows, so steep bends are interpolated. Check for stair steps.
+- The look must stay a mechanism and not a retro filter: nothing is added to the picture (FR-003).
+
+## Sources
+
+- `spec.md`; `.specify/f_slip/spike/late_pull.py` (in part); `docs/max-reference/jit_gl_asyncread_architecture.md`; `.specify/cracks/spike/gl_cracks.js`, read 2026-12-22. Took: code, numbers, readback facts.

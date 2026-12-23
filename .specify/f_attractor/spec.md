@@ -1,6 +1,6 @@
 # Spec: f_attractor (three chaotic circuits you hear and see at once)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D7). No plan yet. Nothing built or run in Max. Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max. Matt has judged an offline clip only.**_
 _Idea note: `ideas/chaotic_circuits.md` (test and numbers). Relative: `ideas/strange_attractor_density.md`._
 
 One of three simulated circuits (Chua, Duffing, Lorenz) runs at audio rate. Its voltages are the sound, and the same voltages draw a glowing figure. One dial

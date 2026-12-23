@@ -1,6 +1,6 @@
 # Spec: f_firefly (eight clocks that nudge each other into shifting groups)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). No plan yet. The two offline tests that come first (`nudge`, the silence guard) passed the same day. Nothing built or run in Max; Matt has judged offline clips only.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). Plan and tasks written the same day (Claude's, not reviewed). The two offline tests that come first (`nudge`, the silence guard) passed the same day. Nothing built or run in Max; Matt has judged offline clips only.**_
 _Idea note: `ideas/firefly_clocks.md` (tests and numbers, not all repeated here). Form of a control module: `docs/f-reference/f_lfo.md`._
 
 Eight clocks each fill up and fire a trigger. Every firing pulls the two neighboring clocks closer to firing and pushes the

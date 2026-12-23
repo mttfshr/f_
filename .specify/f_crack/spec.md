@@ -1,0 +1,112 @@
+# Spec: f_crack (a drying film that cracks and heals; working name)
+
+_Created: 2026-12-22 (Claude, on Matt's "write the spec, plan and tasks where those are missing"). **Status: draft. Works in a scratch patch in Max, where Matt's look passed; not built as a module. D1 to D7 are Claude's proposals.**_
+_Idea note: `ideas/cracks_craquelure.md` (tests and numbers, not all repeated here). Code: `.specify/cracks/spike/`. Line drawing: `ideas/beyond_pix.md`._
+
+A thin film dries, shrinks and cracks. Cracks run, join and widen, and close again wherever the film is wetted. A picture can do
+the wetting, so its light heals and its dark parts break.
+
+## Seen so far
+
+- **Matt, live in Max, 2026-12-22: "the looks pass -- it's really great".** This is the only one of the day's new ideas without a spec that has already run in Max.
+- **Speed in his run** (read by Claude from the patch's log, ten 30 s averages): the film takes 0.2 to 1.0 ms a frame and the drawing script 0.4 to 2.8 ms, at about 60 fps throughout. One call took 22 ms, in the window that includes building the film.
+- **He mostly used** larger plates and thinner cracks than the patch's defaults (Spacing 40, Width 0.3), with the picture healing and no wet band.
+- **Offline:** dark areas crack 3.7 to 5.0 times as much as bright; about 95% of crack length is connected; crack directions do not follow the net underneath.
+- **The picture can do the healing:** cracks close under a slow light and form again behind it. A still picture freezes the pattern.
+- **Line limit reached** in two windows, at the strongest Shrink and Bond: past 4,000 pieces the rest went undrawn.
+- **Not tested:** GPU cost, other frame shapes, live video, two copies in one patch, long runs in Max.
+
+## Overlap check
+
+- `f_ca` has a river rule that makes branching networks on a grid; they do not widen, close or carry tension.
+- `f_meander` and `f_branch` (planned): lines that grow. These break. Same drawing.
+- `f_masonry`, and Voronoi-style cells: a fixed layout of joints, with no history.
+- `P-foam`: foam is on hold; this went ahead instead (Matt, 2026-12-22).
+- jit.fx and Vsynth: not checked entry by entry for cracks. **Do that before building.**
+
+## User stories
+
+### 1. A film that keeps cracking and healing (P1)
+**Why**: this is the look Matt passed.
+**Verify**: test: the limits of the offline test on the module's own script (at least 70% of crack length connected, directions independent of the net, still changing after five minutes); manual: Matt loads it unconnected
+- **Given** nothing patched, **then** cracks have formed within five seconds, and close and form again under two slowly moving lights, without end.
+- **Given** a crack opens, **then** it widens as the plates beside it pull away.
+
+### 2. Let a picture heal and break it (P1)
+**Verify**: test: dark areas crack at least 3 times as much as bright; manual: Matt patches live video
+- **Given** a picture on inlet 1 and Heal on, **then** cracks close where it is bright and form where it is dark.
+- **Given** Steer on, **then** dark parts of the film are weaker, so cracks follow them.
+- **Given** a still picture, **then** the pattern settles and holds.
+
+### 3. Play it (P1)
+**Verify**: test: each move seen within 0.5 s (10% different from an untouched twin) and 40% within 3 s, or reported as slow; manual: Matt rides Shrink and hits it
+- **Given** Shrink rises, **then** more cracks open and the open ones widen.
+- **Given** `hit x y`, **then** the film breaks around that point and cracks run out from it. Not tested yet.
+- **Given** `wet`, **then** the whole film closes and dries again from there.
+
+### 4. Drive other modules (P2)
+**Verify**: test: outlet 1 equals the wetness the script used; manual: Matt uses it to tint the plates
+- **Given** outlet 1, **then** it shows how wet the film is from place to place.
+
+## Requirements
+
+- **FR-001** Inlet 0: control messages. Inlet 1: picture (optional), read as brightness.
+- **FR-002** Outlets, at the render size: 0 the cracks, white over black with soft edges and varying width; 1 wetness as a soft gray picture (D4).
+- **FR-003** Sizes are shares of the frame height. A change of frame shape starts over; a change of render size does not.
+- **FR-004** Controls (first proposal; ranges from the patch):
+
+| Control | Range | Default | What it does |
+|---|---|---|---|
+| Shrink | 0 to 0.2 | 0.1 | How far the film pulls in as it dries |
+| Bond | 0.01 to 0.2 | 0.1 | How firmly it holds to the surface: more gives more, smaller plates |
+| Dry | dial | set in the plan | How quickly wet film dries and pulls again |
+| Run | 0.3 to 1 | 0.5 | How easily a crack goes on from its end: low runs far, 1 leaves scattered dashes |
+| Spacing | 16 to 60 | 40 | Size of the film's grain. Changing it starts over |
+| Width | 0.1 to 3 | 0.3 | Line width |
+| Level | 0 to 1 | 0.5 | Brightness where the picture changes from breaking to healing |
+| Heal, Steer | toggles | on, off | Story 2 |
+| Band | 0 to 60 a minute | 0 | A wet band that sweeps down |
+
+- **FR-005** Messages: `hit x y`, `wet`, `restart`. Positions run 0 to 1.
+- **FR-006** Drying, healing and the band are timed in seconds, not frames. The patch counts frames.
+- **FR-007** The number of line pieces is capped (D5). At the cap the thinnest cracks are left out first, and the panel says so.
+- **FR-008** The picture is read back from the GPU, so the film answers a frame or more late.
+- **FR-009** Bypass outputs black on both outlets and stops the film. Two instances do not affect each other.
+- **NF-001** Film and drawing scripts together: at most 4 ms a frame at the defaults, in Max. Met in the scratch patch.
+- **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured.
+- **NF-003** The line drawing is shared with `f_meander` and `f_branch`, whichever is built first.
+
+## Edge cases
+
+- **Restart:** building the film can take a visible moment (22 ms once). It must not drop the sound or other modules' frames for longer.
+- **A very bright picture:** heals everything, so the outlet goes black. A dark one cracks and then holds still. Level is the way out.
+- **Bond and Shrink both at the top:** reaches the line cap.
+- **Healed links** get a new random strength, so a crack does not always return to the same place.
+
+## Out of scope for v1
+
+Filled plates or one color per plate (`P-foam` waits on that), curling edges, shading, mineral dendrites, sound.
+
+## Questions for Matt
+
+| | Question | Proposal |
+|---|---|---|
+| **D1** | Name | `f_crack`, panel name Crack |
+| **D2** | What heals it? | The picture, on by default, with the band as an extra that starts at 0 |
+| **D3** | Nothing patched | Two slow lights heal it, as `f_meander` and `f_branch` do |
+| **D4** | Second outlet | Wetness, so another module can tint the plates |
+| **D5** | Line cap | 6,000 pieces, if the drawing holds 60 fps; 4,000 if not |
+| **D6** | Defaults | The larger plates and thin lines you settled on (Spacing 40, Width 0.3) |
+| **D7** | `hit x y` | In v1, if an offline test shows it plays well |
+
+## Gates touched
+
+- `P-pattern-gen` (Matt chose cracks, 2026-12-22). `P-foam` stays on hold.
+- The codebox-first rule: a network kept as a list and drawn as a mesh is its fourth exception. The film itself is computed in the same script; the exception's wording covers that.
+
+## Sources
+
+- `ideas/cracks_craquelure.md` and its Sources; `.specify/cracks/spike/`. Ours.
+- `.specify/f_meander/spec.md`, `ideas/beyond_pix.md`, `.specify/constitution.md` (in part), read 2026-12-22. Took: form, drawing route, conventions.
+- Breaking a net of springs, and building it from triangles: from model memory, not checked. The two papers in the idea note were seen as search summaries only; read before building.
+- "A link beside a break is weaker" (Run) is ours.

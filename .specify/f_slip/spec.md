@@ -1,6 +1,6 @@
 # Spec: f_slip (a picture that loses its lock and catches it again)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D7). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/sync_loss_state.md` (test and numbers)._
 
 Every row of the picture is placed by a loop that tries to stay in step. Hit it, detune it, or let the picture's own brightness

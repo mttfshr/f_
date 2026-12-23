@@ -1,0 +1,67 @@
+# Tasks: f_attractor
+
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). 
+Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who
+observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
+
+## Phase 0: offline sound tests
+
+**Verify**: command: the script's own limits print ok
+
+- [ ] T001 [US2] `ideas/chaos_audio_spike.py`: three ways to do Bright (P-5) on all three circuits. Limits first: the share of power above 2 kHz moves by at least 12 dB over the dial; loudness within 3 dB; pitch unchanged; the figure's distance from the unfiltered one reported.
+- [ ] T002 [US2] Same script: the two fixes for level jumps (P-4) on Duffing and Lorenz: at most 3 dB of extra level and 1.5 times the settled edge.
+- [ ] T003 [US3] Same script: every switch between circuits at the four dial places, with a held note; same limits.
+- [ ] T004 **[Matt]** One short clip: Bright three ways, then switches. He picks Bright.
+- [ ] CHECKPOINT: commit.
+
+## Phase 1: probe in Max
+
+- [ ] T005 Read the `jit.catch~` reference and `gen~`'s `Data` notes in Max's own documentation, and check the license of the Gaiko paper. Update Sources in `spec.md`.
+- [ ] T006 **[Matt]** Yes to a hand-written builder and a drift list entry for `f_attractor` (plan P-1).
+- [ ] T007 [US1] Probe patch in `scratch/attractor/`, made by a script: Chua in `gen~` at a low level with Pitch and Chaos, and the 800-line figure with its fade. It logs audio load, frame rate, samples caught per frame, and records ten seconds.
+- [ ] T008 **[Matt]** Turns audio on, volume low, runs it once. Claude reads the log and the recording, records them here and settles P-6 and NF-001.
+
+## Phase 2: offline core
+
+**Verify**: test: `tests/run.sh -q tests/modules/attractor/test_attractor.py` -> all pass
+
+- [ ] T009 [US1, US2, US3] `src/f_attractor/tables.py`: writes the dial tables for all three circuits from the mirror; a second run gives the same file.
+- [ ] T010 [US1 to US5] `tests/modules/attractor/attractor_mirror.py`: circuit, Bright, level fix, switching, restart, push, figure.
+- [ ] T011 [US1, US2, US3] `tests/modules/attractor/test_attractor.py`: the spec's limits on all three: kinds each at least 10% of the dial, steady part within 50 cents, no clicks, at most 3 dB, five minutes at the corners, back within 0.1 s after a bad number.
+- [ ] T012 [US4, US5] Same file: a picture against a steady push; the figure at 30 and 60 fps and at 1:1 and 16:9.
+- [ ] CHECKPOINT: commit.
+
+## Phase 3: circuit and figure
+
+**Verify**: command: `tests/bench.sh -q tests/modules/attractor/bench_attractor.py` -> all pass
+
+- [ ] T013 [US1, US2, US3, US4] `src/f_attractor/codebox_circuit.gen` for `gen~` (`gen-tilde-codebox` skill first).
+- [ ] T014 [US1, US5] `package/javascript/f_attractor.js`, `src/f_attractor/codebox_pic.gen`, `codebox_fade.gen`, `codebox_look.gen` (`jit-gen-codebox` skill first).
+- [ ] T015 `tests/modules/attractor/bench_attractor.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): fade and look against T010 at a non-square size; the figure's cost at 1080p against 2 ms.
+- [ ] T016 [US1, US2, US3] A patch in `scratch/attractor/` that records a fixed run of notes, dial moves and switches. **[Matt]** runs it once; T011's limits run on the file.
+- [ ] CHECKPOINT: commit.
+
+## Phase 4: module
+
+**Verify**: command: `tests/bench.sh -q tests/modules/attractor/bench_attractor_module.py` -> all pass
+
+- [ ] T017 [US1 to US5] `src/f_attractor/build_attractor_patcher.py`: picture inlet, figure outlet, two audio outlets, Circuit menu on top, panel with the audio-off note, bypass (`vsynth-bpatcher` and `maxpat-json-authoring` skills first; `references/signal-model.md`). The `demo_attractor` stub row in `README.md` in the same change.
+- [ ] T018 `tests/modules/attractor/bench_attractor_module.py`: black with audio off and in bypass; two copies do not affect each other.
+- [ ] CHECKPOINT: commit.
+- [ ] T019 **[Matt]** [US1, US2, US3] Sweep Chaos, play notes, jump Chaos on a beat, switch circuits on a held note.
+- [ ] T020 **[Matt]** [US4, US5] Push from live video; the figure into other modules; the panel. He sets the default Level and the rest.
+- [ ] T021 Tuning goes back into `src/f_attractor/` and the mirror; tests rerun. Commit.
+
+## Phase 5: close-out
+
+**Verify**: command: `build/py.sh build/preflight.py f_attractor` -> no RED
+
+- [ ] T022 `docs/f-reference/f_attractor.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the Rizzuti paper (CC BY 4.0) in the module's docs, `docs/provenance.md` and `package/credits.md`.
+- [ ] T023 `package/help/f_attractor.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+- [ ] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Audio is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+- [ ] T025 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
+- [ ] T026 **[Matt]** Go for `.specify/stable/f_attractor/`.
+
+## Order
+
+T001, T002 and T003 before T004; T004 blocks T009. T007 can run before or after T004, since it needs neither. T006 blocks T017. T016 needs T013. T019 and T020 in one session.

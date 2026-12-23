@@ -1,6 +1,6 @@
 # Spec: f_branch (branches that reach for light and let go when it leaves)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). No plan yet. Nothing built or run in Max; Matt has judged offline clips only.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged offline clips only.**_
 _Idea note: `ideas/dendrites_fractal_growth.md` (tests and numbers, not all repeated here). Line drawing: `ideas/beyond_pix.md`, "The shared point and line renderer". Sibling: `.specify/f_meander/spec.md`._
 
 A tree grows from a root into the bright parts of a picture. When the light leaves, the branches it held pull back along their
