@@ -43,7 +43,19 @@ _Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before t
 - Bold misses its limit. "Tips in the dark" uses the smoothed picture that drives them. Against the picture on screen (added after the first run), tips on dark / by chance: light 11 / 90%, birds 3 / 35%, flower 5 / 21%, dust 0 / 42%, handheld 5 / 13%.
 - **Response:** a new light shows in 0.07 s. A light 0.9 of the frame height away is half filled in 2.9, 1.5 or 0.8 s at 1, 2 or 4 steps a frame. When it goes, 90% has pulled back in 1.2 s. The 40% playable limit passes easily (over 200%), but on a mostly black picture that figure is generous.
 - **Look (Claude, stills):** best with a few bright shapes on dark, where it reads as a plant reaching. A mostly bright picture fills the frame with even twigs and is hard to recognize. One root makes a fan, five make a row of plants.
-- **Not tested:** cost. Each step compares every waiting point with every segment; `v8` would need a lookup grid (inferred). The drawing route is the lines work in `beyond_pix.md`.
+- **Speed (Claude, Node 24, offline, not Max; `ideas/light_branches_speed.js`): passes.** Limits written first: median 4 ms, 99th percentile 8 ms per frame, growth plus line list, at 4 steps a frame. The segment count equals the NumPy mirror's on every frame of all four clips.
+
+| Clip | Most segments | Median | 99th percentile | Worst frame |
+|---|---|---|---|---|
+| Swept light | 1,018 | 0.3 ms | 0.5 ms | 1.3 ms |
+| Camera clips | 3,945 | 0.4 ms | 0.5 ms | 3.8 ms |
+| Handheld | 6,560 | 0.6 ms | 1.4 ms | 10 ms |
+| Whole frame flashing (worst case) | 8,716 | 0.5 ms | 4.8 ms | 15 ms |
+
+  - Worst frames are sudden jumps to a bright picture, when many points wait at once. A cap on new points per frame would spread that out (not tried).
+  - **Keep the whole script inside one function.** Run with its names as globals in a sandboxed context, which imitates Max, the first version took 2.8 to 4.4 ms (median), with a worst frame of 209 ms. Wrapped, that cost is gone. Same trap as in `growing_line.md`.
+  - **Drawing is likely the larger cost.** The Max line patch took 2.8 ms of script at 3,000 segments (`beyond_pix.md`), so about 6 ms at 6,500 (inferred). Merging straight runs into longer segments would cut it (not tried).
+  - Not tested: Max itself, getting the 160 x 90 picture into the script, GPU cost.
 
 ## What already overlaps
 

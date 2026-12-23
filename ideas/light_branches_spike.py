@@ -135,6 +135,15 @@ def onscreen():
         r = np.mean(R, 0); print(f"{n:12} tips on dark {100 * r[0]:.0f}%, by chance {100 * r[1]:.0f}% | brightness under tips {r[2]:.2f}, whole frame {r[3]:.2f}", flush=True)
 
 
+def export():
+    """points, pictures and this mirror's segment counts, for light_branches_speed.js. flashes = the whole frame jumps between bright, dark and the lights, the worst case"""
+    d = f"{O}/speed/"; os.makedirs(d, exist_ok=True); s = Tree(); np.concatenate([s.tx, s.ty, s.lev]).tofile(d + "points.bin"); fl = [((0 * X + 1.) if (i // 45) % 3 == 0 else 0 * X if (i // 45) % 3 == 1 else sweep(i / 30)) for i in range(600)]
+    for n, c in (("light", [sweep(i / 30) for i in range(1200)]), ("camera", video("source", 90, 160) / 255.), ("handheld", video("handheld", 90, 160) / 255.), ("flashes", fl)):
+        c = np.asarray(c, np.float32); c.tofile(d + n + ".bin"); s = Tree(roots=FIVE, speed=4); k = []
+        for p in c: s.step(p); k.append(s.live.sum())
+        np.array(k, np.int32).tofile(d + n + "_n.bin"); print(n, len(c), "frames, most segments", max(k), flush=True)
+
+
 def touch():
     for speed in (1, 2, 4):
         a, b = Tree(speed=speed), Tree(speed=speed); D_ = []; hit = None; q = light(.45, .5)
