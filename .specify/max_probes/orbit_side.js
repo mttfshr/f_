@@ -19,7 +19,7 @@ const PLAN = [
     { name: "f_cgl, picture frozen, with the crossfade", secs: 8, start: () => { stage(7, 2, 1)(); frozen = true; } },
     { name: "f_cgl, frames made slow and uneven on purpose, with the crossfade", secs: 30, start: () => { stage(8, 2, 1)(); slow = true; block = 0; } },
 ];
-const WANTS = "no picture strips are reaching the script", arrived = () => S.gap.length > 10;
+const CHECK = 0, WANTS = "no picture strips are reaching the script", arrived = () => S.gap.length > 10;
 function takeStrip(m) {                                       // must not be called strip: Max sends the message "strip" to a function of that name
     const k = m.dim[0] * m.dim[1]; if (m.planecount !== 4 || m.dim[0] !== PTS || m.dim[1] !== 2) return;
     if (!raw) raw = new Float32Array(k * 4); m.copymatrixtoarray(raw);

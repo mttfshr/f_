@@ -1,0 +1,4 @@
+PASS writing a buffer from the script (typed arrays), 4800 samples, 4 channels
+sample rate 48000
+FAIL the figure is not being drawn (mesh or capture)
+stopped early

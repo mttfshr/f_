@@ -21,7 +21,7 @@ const put = (o, a) => {
     if (o === 4) { if (a[0] === "open") { rec = a[1]; pcm = []; } else if (a[0] === 1) rec = rec || "x"; else if (a[0] === 0 && rec) { writeWav(); rec = null; } return; }
     if (o === 5) { asks++; send("cpu", "set", 7); send("cpu", 7); send("dsp", fault === "noaudio" ? 0 : 1); send("sr", SR); return; }
     if (o === 6) return; if (orbit) { if (o === 0) ring[a[1]] = a[2]; if (o === 1) G.play.set(a[0], fault === "nofade" && a[0] === "fade_ms" ? .01 : a[1]); if (o === 2) G.circ.set(a[0], a[1]); if (o === 3) pic = a[0]; }
-    else { if (o === 0) verts = M[a[1]].a; if (o === 1) cols = M[a[1]].a; if (o === 2) G.circ.set(a[0], a[1]); }
+    else { if (o === 0 && a[0] !== "jit_matrix") return; if (o === 0) verts = M[a[1]].a; if (o === 1) cols = M[a[1]].a; if (o === 2) G.circ.set(a[0], a[1]); }
 };
 function writeWav() { const nc = orbit ? 4 : 3, n = pcm.length, b = global.Buffer.alloc(44 + n * 2); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(nc, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * nc * 2, 28); b.writeUInt16LE(nc * 2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(.99997, pcm[i])) * 32768), 44 + i * 2); fs.writeFileSync(path.join(OUTDIR, which + "_rec.wav"), b); }
 const DateS = { now: () => { return Math.round(T + spent()); } }; let t1 = 0; const spent = () => (busy += busyOn ? .2 : 0); let busy = 0, busyOn = 0;
@@ -35,7 +35,7 @@ for (let f = 0; f < 60 * 400 && !(saved.at(-1) || "").startsWith("ALL DONE") && 
     if (orbit) {
         const s = new Float32Array(1024 * 2 * 4); for (let r = 0; r < 2; r++) for (let i = 0; i < 1024; i++) { const th = 2 * Math.PI * (i + .5) / 1024, q = (r * 1024 + i) * 4; s[q + 1] = lum(pic, .5 + r * .04 + .2 * Math.cos(th) / ring.aspect, .5 + r * .03 + .2 * Math.sin(th), T / 1000); s[q + 2] = ring.frame; s[q + 3] = r; }
         queue.push(s); if (queue.length > 1) { const a = queue.shift(); if (!(fault === "late" && f % 7 < 3)) { const m = new JitterMatrix(4, "float32", 1024, 2); m.a = a; give("strip", m); } }
-    } else { const m = new JitterMatrix(2, "float32", Math.max(1, cat.length / 2)); m.a = Float32Array.from(cat.length ? cat : [0, 0]); cat = []; give("aud", m); const e = new JitterMatrix(4, "float32", 128, 72); e.a = new Float32Array(128 * 72 * 4).fill(fault === "nofigure" ? 0 : .5); give("eye", e); }
+    } else { const m = new JitterMatrix(2, "float32", Math.max(1, cat.length / 2)); m.a = Float32Array.from(cat.length ? cat : [0, 0]); cat = []; give("aud", m); const e = new JitterMatrix(4, "float32", 128, 72); e.a = new Float32Array(128 * 72 * 4).fill(fault === "nofigure" || cols && !(cols[3] === 1 || cols[3] === undefined) ? 0 : .5); give("eye", e); }
     busy = 0; busyOn = orbit; ctx.bang(); busyOn = 0; if (look[ctx.AT()] === undefined && ctx.AT() >= 0) look[ctx.AT()] = 0; if (ctx.AT() >= 0 && ++look[ctx.AT()] === 240 && !orbit && verts) fs.writeFileSync(path.join(OUTDIR, "veil_" + ctx.AT() + ".bin"), global.Buffer.concat([global.Buffer.from(verts.buffer), global.Buffer.from(cols.buffer)]));
     const before = T; T += Math.max(1000 / 60, busy); const n0 = Math.round(before * 48), n1 = Math.round(T * 48);
     for (let i = n0; i < n1; i++) {

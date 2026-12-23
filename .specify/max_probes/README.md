@@ -32,6 +32,8 @@ First run (`orbit_result_1.txt`, `attractor_result_1.txt`): the circuit's sound 
 
 Second run (`orbit_result_2.txt`, `attractor_result_2.txt`): the circle passes everywhere; the figure was blank again, because its codeboxes read `.x` from a stored sample. `build_sound.py` now refuses that, and the patch measures the figure at three stages (`codebox_eye.gen`). The load rows (circuit off, 16 circuits) are measured and were taken out, so it runs about two minutes. When a run goes wrong, read `~/Library/Application Support/Cycling '74/Max 9/Logs/Max.log`: it keeps the console.
 
+Third run (`attractor_result_3.txt`): nothing was drawn into the capture. The patch now opens with four ways of drawing the figure (full alpha, faint alpha, adding off, one large triangle), logs which show, and uses the first that does.
+
 Not made yet: the `f_soap` cost bench (T007, T008).
 
 `build_draw.py` also writes `package/javascript/f_probe_lib.js`, a temporary file for the loading test. Do not commit it; `python3 .specify/max_probes/build_draw.py --clean` removes it. Max found it without a restart.
