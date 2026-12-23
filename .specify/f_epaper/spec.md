@@ -1,6 +1,6 @@
 # Spec: f_epaper (a picture on a display that only redraws what changed; working name)
 
-_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft. Nothing built or run in Max; Matt has not judged the look. D1 to D5 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft, with a plan and tasks written the same day (`plan.md`, `tasks.md`). Nothing built or run in Max; Matt has not judged the look. D1 to D5 are Claude's proposals.**_
 _Idea note: `ideas/e_paper.md`. Offline tests: `ideas/picture_materials_spike.py`, `ideas/picture_materials_followup.py`._
 
 Pigment stays where it was last pushed. A few times a second the module looks for places that changed and pushes the pigment there
@@ -11,10 +11,11 @@ until something passes over it or the whole panel is refreshed.
 
 - **Not a filter:** simple filters explain 49% (limit 80%).
 - **Not a chain we have:** the closest rival, a threshold followed by separate attack and release as in `f_dynamics`, explains at most 49% at its best settings. Holding frames at five a second explains 30%.
-- **The ghost is unfinished driving.** Two seconds after a cut to black, the contrast left is about 0.34 at 1 to 3 pulses, 0.29 at 5, 0.14 at 8 and 0.02 at 12.
+- **The ghost is unfinished driving.** Two seconds after a cut to black, the contrast left is about 0.30 to 0.33 at Drive 1 to 3, 0.26 at 5, 0.09 at 8 and none at 12 (no grain, pushes timed in seconds; corrected 2026-12-22, `spike/time_and_noise.py`; the first figures had grain on).
 - **A full refresh removes all of it.**
 - **Grain is optional.** Without it the rivals above do no better (49% again), and it looks cleaner: thin rings and flat gray discs. Busy pictures still come out speckled (Claude, from stills).
-- **Cheap:** one step per frame and no neighbor reads.
+- **Cheap:** one step per frame. The panel reads no neighbors; the picture is read as a 3 x 3 mean.
+- **Video noise erases ghosts** if read raw: noise of 0.06 per texel takes the ghost from 0.26 to 0.06 in 10 s. The 3 x 3 mean stops that and thickens the rings (`plan.md` P-8).
 
 ## Overlap check
 
@@ -50,7 +51,7 @@ until something passes over it or the whole panel is refreshed.
 - **FR-001** Inlet 0: control messages. Inlet 1: picture (optional), read as brightness.
 - **FR-002** Outlet 0: the panel, gray, at the render size.
 - **FR-003** Each texel keeps four values in float32: pigment level, target, pushes left, and the brightness it last answered.
-- **FR-004** At each update, a texel whose brightness moved by more than Sensitivity since it last answered, and which is not being pushed, takes a new target (light or dark by Threshold) and a fresh set of pushes.
+- **FR-004** At each update, a texel whose brightness moved by more than a small amount since it last answered (a higher Sensitivity makes that amount smaller), and which is not being pushed, takes a new target (light or dark by Threshold) and a fresh set of pushes.
 - **FR-005** Each push moves the pigment toward its target, slowest near the ends, and stops at 0 and 1. With no pushes left it does not move at all.
 - **FR-006** Updates are timed in seconds, not frames, so the look does not change with frame rate.
 - **FR-007** Controls (first proposal): Drive (pushes per update, the main dial), Rate (updates per second), Threshold, Sensitivity, Grain (uneven pigment, default 0), Auto Refresh, Refresh.
@@ -78,13 +79,13 @@ Color pigment, gray targets (v1 aims only for light or dark), real waveform tabl
 
 - **D1** Name: `f_epaper`, panel name E-Paper. Or `f_pigment`, which promises less imitation of a device.
 - **D2** Grain off by default. Matt avoids stock retro looks, and the ghosts are the point.
-- **D3** With nothing patched, use the two slowly orbiting lights of `f_meander`.
+- **D3** With nothing patched, use two orbiting lights with sharper edges and a faster lap than `f_meander`'s; its own leave only about 3% of the panel gray.
 - **D4** Refresh goes straight to the picture. A black and white flash first, as real panels do, could be a switch later.
 - **D5** Threshold only, no dithering inside. A picture can be dithered before it arrives.
 
 ## Gates touched
 
-`G-menu` (needs a family). No row decided here.
+None. It needs a menu family (Matt's); Color / Tone is proposed.
 
 ## Sources
 

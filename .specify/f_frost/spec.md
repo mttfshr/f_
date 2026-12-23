@@ -1,6 +1,6 @@
 # Spec: f_frost (ice that grows in a picture's dark and melts in its light; working name)
 
-_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft. Nothing built or run in Max; Matt has not judged the look. D1 to D6 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft, with a plan and tasks written the same day (`plan.md`, `tasks.md`). Nothing built or run in Max; Matt has not judged the look. D1 to D6 are Claude's proposals.**_
 _Idea note: `ideas/frost.md`. Offline tests: `ideas/picture_materials_spike.py`, `ideas/picture_materials_followup.py`._
 
 Six-armed ferns grow across the frame by drinking vapor from the air around them. Where the picture is lighter than its surroundings
@@ -10,10 +10,10 @@ the ice melts, and when the light moves on, new ferns creep in from the edges.
 
 - **Not a filter:** simple filters explain 8 to 10% (limit 80%).
 - **A busy picture used to wipe it out. Slowing the picture first fixes it.** Lowest contrast against the median (limit 0.25): 0.07 raw, 0.56 with blur alone, 0.40 to 0.55 with blur and lag. The slower the picture, the more ice survives.
-- **On a still picture it freezes over** (95% ice) and barely changes.
+- **On a still picture it freezes over** and barely changes: 95% ice with Fill on, about half ice and half gaps with it off (corrected 2026-12-22).
 - **Ageing the ice is a dead end:** it keeps moving, but the ferns become a fine maze.
-- **Drifting warmth works better:** two slow warm spots kept it changing for five minutes at 65 to 87% ice, with ferns regrowing along each melted path.
-- **Ferns filled in to solid white within about a minute.** Turning off the small constant gain that every icy cell gets keeps the arms open: gaps hold at about 49% of the frozen area for five minutes, against 3 to 13% with it on. The ice is then an even gray, so brightness has to come from somewhere else (D6).
+- **Drifting warmth works better:** two slow warm spots kept it changing for five minutes at 65 to 87% ice (Fill on; 42 to 49% with it off), with ferns regrowing along each melted path.
+- **Ferns filled in to solid white within about a minute.** Turning off the small constant gain that every icy cell gets keeps the arms open: gaps hold at about 49% of the cold part of the frame for five minutes, against 3 to 13% with it on. The ice is then an even gray, so brightness has to come from somewhere else (D6).
 
 ## Overlap check
 
@@ -39,7 +39,8 @@ the ice melts, and when the light moves on, new ferns creep in from the edges.
 ### 3. Play it (P2)
 **Verify**: test: both ends of every control for five minutes, all finite; manual: Matt plays it
 - **Given** Slowness is high, **then** only what stays put melts the ice.
-- **Given** Vapor changes, **then** the crystals go from thin ferns to full plates.
+- **Given** Vapor changes, **then** growth speeds up or slows down, with spiky stars near the top.
+- **Given** Fill rises at low Vapor, **then** ferns close into full plates.
 - **Given** Seeds is 0, **then** no new crystals start and only existing ice spreads.
 - **Given** `clear`, **then** all the ice goes and new seeds start.
 
@@ -51,15 +52,15 @@ the ice melts, and when the light moves on, new ferns creep in from the edges.
 ## Requirements
 
 - **FR-001** Inlet 0: control messages. Inlet 1: picture (optional), read as brightness.
-- **FR-002** Outlets: 0 the ice, gray, thicker is brighter; 1 the ice mask.
+- **FR-002** Outlets: 0 the ice, gray, shaded as D6 says, and brighter where Fill has thickened it; 1 the ice mask, with an edge about one pixel soft.
 - **FR-003** State: water at each cell, on a grid where every cell has six equal neighbors, float32. Arms must come out six-fold in pixels at any frame shape.
 - **FR-004** Each step: vapor spreads between unfrozen cells; a cell that touches ice keeps what reaches it; a cell with enough water freezes; far vapor is slowly topped up.
 - **FR-005** The picture is blurred and slowed before it drives anything. Ice melts where it is lighter than its surroundings, not above a fixed level.
 - **FR-006** Rare new seeds start at random in the cold.
-- **FR-007** Controls (first proposal): Slowness (lag of the drive picture), Vapor, Growth (steps per second), Melt (how much lighter counts as warm), Seeds, Fill (how fast ice thickens and closes its gaps), Clear.
+- **FR-007** Controls (first proposal): Slowness (lag of the drive picture), Vapor, Growth (steps per second), Melt (how much lighter counts as warm), Seeds, Fill (how fast ice thickens and closes its gaps), Size (cells down the frame), Clear.
 - **FR-008** Growth is timed in seconds, not frames.
 - **FR-009** Bypass passes the picture through on outlet 0 and black on outlet 1.
-- **NF-001** At most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured. The grid is a fixed size, enlarged to the render size.
+- **NF-001** At most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured. The grid is separate from the render size and enlarged to it. Its size sets how fine the ferns are, so it is a control (plan P-6).
 
 ## Success criteria
 
@@ -89,10 +90,10 @@ Built-in refraction, color, wind direction, ice that ages.
 
 ## Gates touched
 
-`P-pattern-gen` (reopens when Matt wants another generator) and `G-menu` (needs a family). No row decided here.
+`P-pattern-gen` (reopens when Matt wants another generator). It also needs a menu family (Matt's); Cells is proposed.
 
 ## Sources
 
 - Idea note: `ideas/frost.md`, with its Sources list. Took: mechanism, measurements.
-- "A local cellular model for snow crystal growth" (C. Reiter), Chaos, Solitons and Fractals 23 (2005), 1111 to 1119; preprint https://webbox.lafayette.edu/~reiterc/mvp/sfn/sfn_pp.pdf. Not opened; a web search summary (2026-12-22) agrees with the version recalled from memory. License: not checked. Took: method (vapor spreading, cells that touch ice, a constant gain, six neighbors). Credit by name if built, and read the paper first.
+- "A local cellular model for snow crystal growth" (C. Reiter), Chaos, Solitons and Fractals 23 (2005), 1111 to 1119; preprint https://webbox.lafayette.edu/~reiterc/mvp/sfn/sfn_pp.pdf. Text of pages 1 to 10 read by Claude (a planning subagent) 2026-12-22, figures not seen; it agrees with the version recalled from memory. License: not checked. Took: method (vapor spreading, cells that touch ice, a constant gain, six neighbors). Credit by name if built.
 - The melting, seeding, slowed picture and all constants: ours, set by eye offline.

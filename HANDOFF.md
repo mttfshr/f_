@@ -1,4 +1,4 @@
-## START HERE (2026-12-22, three draft specs wait for Matt; f_meander has a plan and tasks; cracks needs a spec)
+## START HERE (2026-12-22, three planned modules wait for Matt's look; f_meander has a plan and tasks; cracks needs a spec)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -8,7 +8,7 @@
 
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** Phase 0 (T001 to T003), one probe patch for Matt to run: the mask's additive blending, and why some stretches took about 6 ms per step. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
 - **Cracks** (a drying film that cracks and heals; no module name yet): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Code: `.specify/cracks/spike/`; notes: `ideas/cracks_craquelure.md`. **Next:** a spec, with name, healing by band or picture, the line cap, and whether it shares line drawing with `f_meander`. Foam is on hold (gate `P-foam`).
-- **Three draft specs** (2026-12-22): `.specify/f_lc_panel/`, `f_epaper/` and `f_frost/`, each with proposals D1 onward for Matt. Nothing built. Clips are in `scratch/experiments/picture_materials/` (local). **Next:** his answers, then a plan for the one he picks first. Also possible: a scratch patch turning cores into vortices.
+- **`f_lc_panel`, `f_epaper`, `f_frost`** (2026-12-22): draft specs, plans and tasks in `.specify/`; nothing built, and every decision is Claude's proposal. Each opens with a look: `f_lc_panel` T001 to T003, `f_epaper` T001 to T005, `f_frost` T001 and T002. **Next:** one real video from Matt, run through all three mirrors, then his look and answers in one sitting. Frost stills: `scratch/experiments/picture_materials/frost_plan/` (local).
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **`f_util_profile`, suspected (2026-12-21, from reading code, not run):** `profile_rows.js`, `profile_cols.js` and `profile_compute.js` weight planes 0, 1, 2 as R, G, B, but a matrix read back from a texture is A, R, G, B, so its luminance would be off. Check on a pure red, green and blue frame before changing it.
@@ -48,3 +48,4 @@
 - **Moving dots:** relaxed points follow a picture if some may jump; rain settles by itself; point morph pairs well enough; the one-line picture flickers on moving pictures; defect tracking works but gives too many events.
 - **Spectral:** propagate and speckle work; freeze is mostly an `f_phasemag` recipe; the frequency shifter looks much like a ring modulator (lean: park).
 - Nothing pushed.
+- **Plans (same evening, three subagents, checked by Claude):** citations spot-checked, main offline runs repeated with the same numbers. They corrected the specs: longer ghosts for `f_lc_panel`, weaker ones for `f_epaper`, and Fill, not Vapor, makes plates in `f_frost`. Cost at 1080p, inferred: about 4.4, 0.5 to 1, and 4 to 4.6 ms.

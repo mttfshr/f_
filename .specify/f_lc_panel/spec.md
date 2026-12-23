@@ -1,6 +1,6 @@
 # Spec: f_lc_panel (a picture seen through a layer of liquid crystal; working name)
 
-_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft. Nothing built or run in Max; Matt has not judged the look. D1 to D6 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft, with a plan and tasks written the same day (`plan.md`, `tasks.md`). Nothing built or run in Max; Matt has not judged the look. D1 to D6 are Claude's proposals.**_
 _Idea note: `ideas/f_lc_panel.md`. Offline tests: `ideas/picture_materials_spike.py`, `ideas/picture_materials_followup.py`._
 
 The picture's edges turn a layer of rodlike molecules, and polarizers make the turn visible. The picture arrives as bright and
@@ -9,7 +9,7 @@ dark brushes, moving things leave tails, and an old scene stays as knots that sl
 ## Seen so far (Claude, offline NumPy, 320 x 180, one made-up clip)
 
 - **Not a filter:** the best mix of simple filters explains 8% of it (limit 80%). It never goes flat, and it still remembers a different past 2 s after a cut.
-- **One dial sets the ghost.** The pull back to rest moves the time for a ghost to fade to half from 0.3 s to 24 s, and at the weakest setting tried it never got there in 60 s.
+- **One dial sets the ghost.** The pull back to rest moves the time for a ghost to fade to half from about 0.6 s to 38 s, measured on the visible panel with the edge force of the clip (corrected 2026-12-22, `spike/plan_checks.log`; the first figures, 0.3 to 24 s, used brightness before clipping and a stronger edge force that fails the memory limit).
 - **Step limit.** Stable at a step of 0.1 with elasticity up to 2, and at 0.05 with 4. It blew up at step 0.2, and at 0.1 with 2.4. Two steps per frame are enough.
 - **Size:** at twice the grid with elasticity and steps scaled to match, contrast and mean agree within 1%.
 - **Picking the strength from brightness instead of edges is a filter** (97% explained), so it is out.
@@ -37,7 +37,7 @@ dark brushes, moving things leave tails, and an old scene stays as knots that sl
 
 ### 3. Play it (P2)
 **Verify**: test: both ends of every control for 3,000 frames on a moving picture, all finite; manual: Matt plays it
-- **Given** Ghost moves from low to high, **then** the fade time rises steadily, from under half a second to about 25 s.
+- **Given** Ghost moves from low to high, **then** the fade time rises steadily, from under half a second to about 40 s.
 - **Given** Polarizer turns, **then** the brushes sweep through the layer and the layer itself does not change.
 - **Given** `reset`, **then** the layer starts again from noise.
 
@@ -81,12 +81,12 @@ Color from layer thickness, flow and activity (`f_nematic` has them), twisted ce
 - **D2** A new module, not an inlet on `f_nematic`: it needs no flow solver and a finer grid.
 - **D3** With nothing patched, use two slowly orbiting lights, the same default as `f_meander`.
 - **D4** Gray in v1.
-- **D5** Default Ghost: half gone in about 12 s (rest pull 0.02), the setting in the clip.
+- **D5** Default Ghost: rest pull 0.02, the setting in the clip, half gone in about 19 s. A pull of 0.03 gives about 12 s.
 - **D6** Two outlets, panel and tensor.
 
 ## Gates touched
 
-`P-pattern-gen` (reopens when Matt wants another generator) and `G-menu` (needs a family). No row decided here.
+`P-pattern-gen` (reopens when Matt wants another generator). It also needs a menu family (Matt's); Solvers is proposed.
 
 ## Sources
 

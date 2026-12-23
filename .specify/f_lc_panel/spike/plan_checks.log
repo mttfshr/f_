@@ -1,0 +1,38 @@
+ghost: rest 0.01 at 30 fps: half in 38.06666666666667 s on the clipped panel, 29.266666666666666 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.01 at 60 fps: half in 38.15 s on the clipped panel, 29.216666666666665 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.02 at 30 fps: half in 19.1 s on the clipped panel, 14.033333333333333 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.02 at 60 fps: half in 19.133333333333333 s on the clipped panel, 14.0 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.03 at 30 fps: half in 12.666666666666666 s on the clipped panel, 9.233333333333333 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.03 at 60 fps: half in 12.616666666666667 s on the clipped panel, 9.233333333333333 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.05 at 30 fps: half in 6.833333333333333 s on the clipped panel, 5.266666666666667 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.05 at 60 fps: half in 6.866666666666666 s on the clipped panel, 5.283333333333333 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.12 at 30 fps: half in 2.3 s on the clipped panel, 1.6666666666666667 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.12 at 60 fps: half in 2.2666666666666666 s on the clipped panel, 1.65 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.3 at 30 fps: half in 0.6333333333333333 s on the clipped panel, 0.36666666666666664 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.3 at 60 fps: half in 0.6333333333333333 s on the clipped panel, 0.36666666666666664 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.45 at 30 fps: half in 0.3333333333333333 s on the clipped panel, 0.2 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.45 at 60 fps: half in 0.3333333333333333 s on the clipped panel, 0.2 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.6 at 30 fps: half in 0.23333333333333334 s on the clipped panel, 0.16666666666666666 s on the unclipped square (the follow-up's measure)
+ghost: rest 0.6 at 60 fps: half in 0.23333333333333334 s on the clipped panel, 0.15 s on the unclipped square (the follow-up's measure)
+grain 0.02 at 1080p, one tap: share of texels over Edge {0.005: 0.0, 0.01: 0.0, 0.02: 0.0, 0.04: 0.0}
+grain 0.02 at 1080p, 3 x 3 mean: share of texels over Edge {0.005: 0.0, 0.01: 0.0, 0.02: 0.0, 0.04: 0.0}
+grain 0.05 at 1080p, one tap: share of texels over Edge {0.005: 0.085, 0.01: 0.001, 0.02: 0.0, 0.04: 0.0}
+grain 0.05 at 1080p, 3 x 3 mean: share of texels over Edge {0.005: 0.0, 0.01: 0.0, 0.02: 0.0, 0.04: 0.0}
+grain 0.1 at 1080p, one tap: share of texels over Edge {0.005: 0.521, 0.01: 0.077, 0.02: 0.001, 0.04: 0.0}
+grain 0.1 at 1080p, 3 x 3 mean: share of texels over Edge {0.005: 0.006, 0.01: 0.0, 0.02: 0.0, 0.04: 0.0}
+lights, orbit 30 s: contrast min 0.35, mean 0.35, share brighter than .2 0.49, change per half second 0.163
+stable: K 1 field 4 frame 100 ms cap 1 steps 8: step 0.0750 step x K 0.075 real speed 1.00 finite True |q| max 1.80 flip 0.0252
+stable: K 4 field 2 frame 33 ms cap 1 steps 8: step 0.0250 step x K 0.100 real speed 1.00 finite True |q| max 1.52 flip 0.0031
+stable: K 4 field 4 frame 100 ms cap 1 steps 8: step 0.0415 step x K 0.166 real speed 0.55 finite True |q| max 1.80 flip 0.0114
+stable: K 16 field 4 frame 100 ms cap 1 steps 8: step 0.0124 step x K 0.199 real speed 0.17 finite True |q| max 1.78 flip 0.0021
+stable: K 16 field 2 frame 17 ms cap 1 steps 8: step 0.0124 step x K 0.199 real speed 0.99 finite True |q| max 1.50 flip 0.0009
+stable: K 4 field 4 frame 33 ms cap 0 steps 4: step 0.0500 step x K 0.200 real speed 1.00 finite True |q| max 1.80 flip 0.0365
+stable: K 4 field 2 frame 33 ms cap 0 steps 4: step 0.0500 step x K 0.200 real speed 1.00 finite True |q| max 1.52 flip 0.0129
+memory at the join, 1 s, 2 s, 4 s after; spike lc_fringe2 (ramp to 2 at .08): [np.float32(1.077), np.float32(0.481), np.float32(0.161), np.float32(0.1)]
+  320 grid, follow-up force (ramp to 2 at .04): [np.float32(1.113), np.float32(0.259), np.float32(0.067), np.float32(0.013)]
+  planned layer, ramp 25: [np.float64(1.106), np.float64(0.26), np.float64(0.068), np.float64(0.007)]
+  planned layer, ramp 12.5: [np.float64(1.072), np.float64(0.474), np.float64(0.156), np.float64(0.1)]
+  planned layer, ramp 12.5, wrapped edges: [np.float64(1.081), np.float64(0.483), np.float64(0.16), np.float64(0.101)]
+  planned layer, ramp 25, field 1: [np.float64(0.822), np.float64(0.598), np.float64(0.285), np.float64(0.123)]
+  planned layer, ramp 12.5, rest .01: [np.float64(1.241), np.float64(0.559), np.float64(0.19), np.float64(0.102)]
+limits, planned layer, ramp 12.5: FILTER 8.3% (<80) ALIVE 0.62 (>.25) MEMORY 0.14 (>.10) FOLLOWS 0.86 (>.5)
