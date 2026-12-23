@@ -1,6 +1,6 @@
-# Spec: f_branch (branches that reach for light and let go when it leaves; working name)
+# Spec: f_branch (branches that reach for light and let go when it leaves)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: draft. Nothing built or run in Max. Matt has judged offline clips only. D1 to D6 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). No plan yet. Nothing built or run in Max; Matt has judged offline clips only.**_
 _Idea note: `ideas/dendrites_fractal_growth.md` (tests and numbers, not all repeated here). Line drawing: `ideas/beyond_pix.md`, "The shared point and line renderer". Sibling: `.specify/f_meander/spec.md`._
 
 A tree grows from a root into the bright parts of a picture. When the light leaves, the branches it held pull back along their
@@ -13,7 +13,7 @@ own path. The tree is an object you can handle: drag it by the root, cut it, rep
 - **It follows pictures:** 89 to 100% of bright points reached, steady size over two minutes with a swept light. Tips on dark areas against chance: 11 against 90% for a light, 3 against 35% and 5 against 13% on two of the videos.
 - **It is quick:** a new light shows in 0.07 s; one 0.9 of the frame height away is half filled in 0.8 to 2.9 s, depending on speed; 90% has pulled back 1.2 s after it goes.
 - **Speed in Node, not Max:** growth takes 0.3 to 0.6 ms on a typical frame, 15 ms on the worst (a whole-frame flash), and matches the mirror's segment count on every frame. Dragging and cutting were not timed.
-- **Best on a few bright shapes over dark** (Claude, stills). A mostly bright picture fills with even twigs and is hard to recognize. Matt has not said whether it is worth using on video.
+- **Best on a few bright shapes over dark** (Claude, stills). A mostly bright picture fills with even twigs and is hard to recognize. Lights and simple shapes come first (D6).
 
 ## Overlap check
 
@@ -94,16 +94,16 @@ own path. The tree is an object you can handle: drag it by the root, cut it, rep
 Several roots at once (a second root did nothing on its own: the grown tree is always nearer), leaves or color, wind or a
 vecfield push, branches that avoid each other, sound, recorded gestures.
 
-## Questions for Matt
+## Decided
 
-| | Question | Proposal |
-|---|---|---|
-| **D1** | Name | `f_branch`, panel name Branch |
-| **D2** | Unpatched | Two slowly moving lights, as decided for `f_meander` |
-| **D3** | Second outlet | The tips, to drive other modules. The other choice is the bare lines at one width |
-| **D4** | Should a coiled trunk slowly straighten by itself? | No; it stays, as in the clip |
-| **D5** | Cap | 4,000 segments: enough for lights and the camera clips (3,945 at most); fast handheld video reached 6,560 and would thin out |
-| **D6** | Is video a main use, or lights and simple shapes? | Lights and simple shapes first; video works but is not what defaults are tuned for |
+Matt, 2026-12-22, on Claude's six proposals: "Agree with all six".
+
+- **D1** The name is `f_branch`, panel name Branch.
+- **D2** With nothing patched, the tree reaches for two slowly moving lights, as `f_meander` does.
+- **D3** The second outlet is the tips, as soft dots, to drive other modules.
+- **D4** A coiled trunk does not straighten by itself.
+- **D5** The cap is 4,000 segments. That covers lights and the camera clips (3,945 at most); fast handheld video reached 6,560 and would thin out.
+- **D6** Tuned for lights and simple shapes first. Video works but is not what the defaults are for.
 
 ## Gates touched
 
