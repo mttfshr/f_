@@ -24,6 +24,8 @@ Compute the attractor in `gen~`, collect the points with `jit.catch~`, and add t
 
 Adding points into a texture needs the mesh route that `f_caustic` and `f_particles` use. `vector_audio2tex` in Vsynth already collects a signal and draws it as a line, and is the quickest first look.
 
+_Offline test 2026-12-22 (Claude): a density with a slow fade, drawn from three chaotic circuits; see `chaotic_circuits.md`. Clifford and de Jong were not tried._
+
 ## What already overlaps
 
 Not checked individually against jit.fx; the survey's jit.fx check found no pattern-forming solver there. The survey's Vsynth check (2026-11-27) found no Vsynth module that is a PDE solver or a field-dynamics generator. Not checked individually against `docs/f-reference/module-inventory.md` beyond what the survey did. Related notes: `f_caustic.md`, `pendulum_lfo.md`.
