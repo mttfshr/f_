@@ -2,7 +2,7 @@
 theme: simulation
 status: research
 checked: 2026-12-22
-summary: A draining soap film you can stir, tilt, blow on and pop: thick film sinks, thin film rises, and color comes from thickness. Offline 2026-12-22: passes every limit and does what a flow plus a color map cannot; Matt likes the clip. Draft spec, plan and tasks in .specify/f_soap/ (2026-12-23); D1 to D6 wait on Matt.
+summary: A draining soap film you can stir, tilt, blow on and pop: thick film sinks, thin film rises, and color comes from thickness. Offline 2026-12-22: passes every limit and does what a flow plus a color map cannot; Matt likes the clip. Draft spec, plan and tasks in .specify/f_soap/ (2026-12-23); D1 to D6 decided by Matt; nothing built.
 axes: emergent, medium, field
 ---
 
@@ -42,7 +42,6 @@ None directly. `G-menu` applies to any built module (it needs a family).
 
 ## Open questions
 
-- D1 to D6 in `.specify/f_soap/spec.md`.
 - Is a chain really not enough? Offline the existing chain nearly stops when left alone; not tried in Max.
 
 ## Sources

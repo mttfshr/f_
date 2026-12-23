@@ -1,6 +1,6 @@
 # Spec: f_soap (a draining soap film you can stir, tilt, blow on and pop)
 
-_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: draft. D1 to D6 are Claude's proposals, waiting on Matt; the name `f_soap` is one of them.** Nothing built or run in Max; Matt has judged an offline clip only._
+_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: all questions answered by Matt (D1 to D6, 2026-12-23). Plan and tasks written (Claude's, not reviewed).** Nothing built or run in Max; Matt has judged an offline clip only._
 _Idea note: `ideas/thin_film.md`. Script: `ideas/soap_film_spike.py`._
 
 A film of soapy water stands in a frame. Thick parts sink, thin parts rise, and its color comes from how thick it is. It keeps
@@ -82,20 +82,20 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 
 Bubbles and curved films, several films meeting, reflections of a room, a chosen lamp color, listening to audio, sound.
 
-## Questions for Matt
+## Decided
 
-Each has a proposal. "Agree with all" is enough.
+Matt, 2026-12-23, on Claude's proposals: "Agree with all six".
 
-- **D1 Name.** Proposal: `f_soap`, panel name Soap. (`f_film` would read as film stock.)
-- **D2 Opening light.** Proposal: the one yellow lamp, black and amber, with white one menu step away. White is closer to the stock soap picture.
-- **D3 Outlets 1 and 2.** Proposal: thickness and flow, as above.
-- **D4 Gestures.** Proposal: `pop` and `push` messages, plus a vecfield inlet for everything else. A small script keeps the four holes' clocks and sends numbers only; it draws nothing.
-- **D5 Picture.** Proposal: Hold starts at 1.5, the clip's value, so a patched picture shows at once. It does nothing with no picture.
-- **D6 How busy.** Proposal: open with the clip's settings. If it is too much of a lava lamp in Max, lower Weight then.
+- **D1** The name is `f_soap`, panel name Soap.
+- **D2** It opens in the one yellow lamp, black and amber. White is one menu step away.
+- **D3** Outlet 1 is the thickness, outlet 2 the flow.
+- **D4** Gestures are `pop` and `push` messages, plus a vecfield inlet for everything else. A small script keeps the four holes' clocks and sends numbers only; it draws nothing.
+- **D5** Hold starts at 1.5, so a patched picture shows at once. It does nothing with no picture.
+- **D6** It opens with the clip's settings. If it is too busy in Max, Weight comes down then.
 
 ## Gates touched
 
-`P-pattern-gen` (Matt asked for this spec). `P-cost-over` only if NF-001 fails. D4's script is in the same position as `f_slip`'s, which is waiting on Matt.
+`P-pattern-gen` (Matt asked for this spec). `P-cost-over` only if NF-001 fails. D4's script sends numbers and makes no texture, so it does not settle `f_slip`'s question about a script-filled texture.
 
 ## Sources
 

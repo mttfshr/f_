@@ -4,7 +4,7 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-23 (Claude, offline).
 Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who
 observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
 
-- [ ] T000 **[Matt]** D1 to D6 in `spec.md`. D1 (the name) blocks T007, the first file under `src/`; D2 to D6 block T016.
+- [x] T000 **[Matt]** D1 to D6 in `spec.md`. Decided 2026-12-23: "Agree with all six".
 
 ## Phase 0: offline tests
 

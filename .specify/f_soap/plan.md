@@ -1,6 +1,6 @@
 # Plan: f_soap
 
-Spec: `spec.md` (D1 to D6 open). Created 2026-12-23 (Claude, offline). The decisions below are Claude's and have not been reviewed. *Probe* marks what is inferred until run in Max.
+Spec: `spec.md` (D1 to D6, Matt 2026-12-23). Created 2026-12-23 (Claude, offline). The decisions below are Claude's and have not been reviewed. *Probe* marks what is inferred until run in Max.
 
 ## Summary
 
@@ -48,7 +48,7 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 
 ## Constitution check
 
-- Codebox-first: every texture is made in a codebox. The script sends numbers, as `f_singularities` and `f_jam` have scripts beside their codeboxes. Whether that needs wording is D4.
+- Codebox-first: every texture is made in a codebox. The script sends numbers, as `f_singularities` and `f_jam` have scripts beside their codeboxes. Agreed by Matt (D4).
 - One concern: flow and film are one coupled system, so they cannot be two modules without a frame of delay between them.
 - Cost, Constraint 7 (heavy, 5 ms): P-2 and P-3.
 
