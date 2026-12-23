@@ -41,7 +41,7 @@ _History: 2026-12-21, Claude with Matt in chat. Matt asked what f_ is overlookin
 | 13 | Sync loss with a real lock | `sync_loss_state` | added |
 | 14 | Slow scan | `slow_scan` | new |
 | 15 | Solver as sound | `solver_sound` | new |
-| 16 | Chaotic circuits at audio rate | `chaotic_circuits` and `strange_attractor_density` | added; tested offline 2026-12-22; Matt keeps both sound and figure |
+| 16 | Chaotic circuits at audio rate | `chaotic_circuits` and `strange_attractor_density` | added; tested offline 2026-12-22; spec drafted (`.specify/f_chua/`) |
 | 17 | Firefly clocks | `firefly_clocks` | new; tested offline 2026-12-22, spec drafted (`.specify/f_firefly/`) |
 | 18 | Defect tracker | `defect_events` | added |
 | 19 | Gesture loops | `gesture_loops` | new |
