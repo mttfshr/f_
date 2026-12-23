@@ -13,6 +13,7 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 | `tier.js` | the same work at each compiler level: `node tier.js`, then with `--no-opt --no-maglev --no-sparkplug` |
 | `fix_side.js` | the slowdown patch (gate `G-v8-slow`): `build_draw.py --fix` writes `fix_probe.maxpat`; about 5 minutes, results in `fix_result.txt` |
 | `line_split.js`, `rain_split.js`, `check_fix.js` | the two steps in small functions, and the check that they give identical numbers |
+| `fix_result_1.txt` | Matt's run: small functions stay fast in the slow stretch, the others do not |
 
 `fix_probe` runs each step four ways on the same input every frame: as it was, one state reused, small functions, and a fresh copy swapped in when it turns slow. It also times a small WebAssembly loop beside the same machine's fixed sum. Offline with the compilers off (`node --no-opt --no-maglev --no-sparkplug sim_draw.js fix`) all four turn slow and WebAssembly does not: .19 ms, against 1.7 for the same kind of loop as a script.
 

@@ -15,7 +15,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: test: `tests/run.sh -q tests/modules/crack/test_crack.py` -> all pass
 
-- [ ] T005 [US1, US2, US3] `package/javascript/f_crack.js` from `.specify/cracks/spike/gl_cracks.js`: rates per second (P-2), any frame shape (P-3), cap by width (P-5), messages, restart. No script globals inside loops.
+- [ ] T005 [US1, US2, US3] `package/javascript/f_crack.js` from `.specify/cracks/spike/gl_cracks.js`: rates per second (P-2), any frame shape (P-3), cap by width (P-5), messages, restart. No script globals inside loops. Small functions, one item per call (`docs/max-reference/v8_script_speed.md`).
 - [ ] T006 [US1] `tests/modules/crack/test_crack.py` with `run_script.js`: connected share, directions against the net, still changing after five minutes, at 16:9, 1:1 and 9:16, and at 30 and 60 fps.
 - [ ] T007 [US2] Same file: dark against bright with Steer; cracks close under a moving light with Heal; a still picture settles.
 - [ ] T008 [US3] Same file: both ends of every control for five minutes, finite and under the cap; Dry gets its range here.

@@ -15,7 +15,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: test: `tests/run.sh -q tests/modules/branch/test_branch.py` -> all pass
 
-- [ ] T005 [US1, US3] `package/javascript/f_branch.js`: growth and pulling back tied to time (P-2), limited searches (P-3), any frame shape, cap with a message, default lights. No script globals inside loops.
+- [ ] T005 [US1, US3] `package/javascript/f_branch.js`: growth and pulling back tied to time (P-2), limited searches (P-3), any frame shape, cap with a message, default lights. No script globals inside loops. Small functions, one item per call (`docs/max-reference/v8_script_speed.md`).
 - [ ] T006 [US2] Same file: `root`, `cut x y`, `cut`, `replant`, falling pieces (P-7).
 - [ ] T007 [US1] `tests/modules/branch/test_branch.py`: at least 70% of bright points reached, at most 15% of tips in the dark, no growth in size over two minutes, on the three clips of `ideas/light_branches_spike.py`; the same at 30 and 60 fps.
 - [ ] T008 [US2] Same file: no segment over 1.5 times its length while dragged; each move seen within 0.5 s and 40% within 3 s; 70% of bright points reached again within 2 s of a cut near the root.

@@ -1,0 +1,64 @@
+clock Date.now, whole milliseconds
+WebAssembly works
+RAIN 5 s, 970: as it was 0.26 | one state reused 0.29 | small functions 0.22 | fresh copy when slow 0.23 | swaps 0, fixed work 0.30, WebAssembly 0.36, frame 16.7
+RAIN 10 s, 994: as it was 0.28 | one state reused 0.32 | small functions 0.41 | fresh copy when slow 0.32 | swaps 0, fixed work 0.19, WebAssembly 0.14, frame 16.7
+RAIN 15 s, 993: as it was 0.33 | one state reused 0.28 | small functions 0.46 | fresh copy when slow 0.38 | swaps 0, fixed work 0.04, WebAssembly 0.14, frame 16.7
+RAIN 20 s, 1768: as it was 0.57 | one state reused 0.56 | small functions 0.85 | fresh copy when slow 0.69 | swaps 0, fixed work 0.27, WebAssembly 0.12, frame 16.7 [started over, up to 1,900 drops]
+RAIN 25 s, 1789: as it was 0.98 | one state reused 0.83 | small functions 1.62 | fresh copy when slow 0.91 | swaps 0, fixed work 0.19, WebAssembly 0.17, frame 16.7
+RAIN 30 s, 1852: as it was 0.96 | one state reused 0.81 | small functions 1.54 | fresh copy when slow 0.88 | swaps 0, fixed work 0.15, WebAssembly 0.20, frame 16.7
+RAIN 35 s, 1849: as it was 0.99 | one state reused 0.84 | small functions 1.49 | fresh copy when slow 0.95 | swaps 0, fixed work 0.16, WebAssembly 0.21, frame 16.7
+RAIN 40 s, 1826: as it was 0.98 | one state reused 0.83 | small functions 1.52 | fresh copy when slow 0.94 | swaps 0, fixed work 0.19, WebAssembly 0.17, frame 16.7
+RAIN 45 s, 1847: as it was 0.95 | one state reused 0.83 | small functions 1.57 | fresh copy when slow 0.86 | swaps 0, fixed work 0.22, WebAssembly 0.19, frame 16.7
+RAIN 50 s, 1850: as it was 0.97 | one state reused 0.85 | small functions 1.59 | fresh copy when slow 0.82 | swaps 0, fixed work 0.17, WebAssembly 0.15, frame 16.7
+RAIN 55 s, 1856: as it was 1.00 | one state reused 0.81 | small functions 1.60 | fresh copy when slow 0.83 | swaps 0, fixed work 0.16, WebAssembly 0.19, frame 16.7
+RAIN 60 s, 1766: as it was 0.52 | one state reused 0.49 | small functions 0.82 | fresh copy when slow 1.32 | swaps 0, fixed work 0.19, WebAssembly 0.21, frame 16.7 [started over, up to 1,900 drops]
+RAIN 65 s, 1793: as it was 0.95 | one state reused 0.84 | small functions 1.55 | fresh copy when slow 0.96 | swaps 0, fixed work 0.18, WebAssembly 0.18, frame 16.7
+RAIN 70 s, 1855: as it was 0.98 | one state reused 0.78 | small functions 1.50 | fresh copy when slow 0.91 | swaps 0, fixed work 0.17, WebAssembly 0.22, frame 16.7
+RAIN 75 s, 1834: as it was 0.95 | one state reused 0.81 | small functions 1.44 | fresh copy when slow 0.88 | swaps 0, fixed work 0.19, WebAssembly 0.21, frame 16.7
+RAIN 80 s, 1849: as it was 0.95 | one state reused 0.79 | small functions 1.48 | fresh copy when slow 0.93 | swaps 0, fixed work 0.16, WebAssembly 0.17, frame 16.7
+RAIN 85 s, 1850: as it was 0.97 | one state reused 0.80 | small functions 1.58 | fresh copy when slow 0.91 | swaps 0, fixed work 0.20, WebAssembly 0.20, frame 16.7
+RAIN 90 s, 1855: as it was 0.99 | one state reused 0.85 | small functions 1.57 | fresh copy when slow 0.81 | swaps 0, fixed work 0.17, WebAssembly 0.21, frame 16.7
+RAIN 95 s, 1847: as it was 0.92 | one state reused 0.80 | small functions 1.50 | fresh copy when slow 0.81 | swaps 0, fixed work 0.16, WebAssembly 0.17, frame 16.7
+==== RAIN, 5 s windows over 3 ms, of 19: as it was 0 (mean 0.82, worst 4) | one state reused 0 (mean 0.71, worst 4) | small functions 0 (mean 1.28, worst 3) | fresh copy when slow 0 (mean 0.81, worst 4) | copies swapped in 0 | all four agree
+LINE 5 s, 126: as it was 0.02 | one state reused 0.04 | small functions 0.01 | fresh copy when slow 0.03 | swaps 0, fixed work 0.11, WebAssembly 0.59, frame 16.7
+LINE 10 s, 123: as it was 0.00 | one state reused 0.01 | small functions 0.00 | fresh copy when slow 0.00 | swaps 0, fixed work 0.05, WebAssembly 0.56, frame 16.7
+LINE 15 s, 297: as it was 0.13 | one state reused 0.08 | small functions 0.19 | fresh copy when slow 0.12 | swaps 0, fixed work 0.25, WebAssembly 0.21, frame 16.7
+LINE 20 s, 492: as it was 0.22 | one state reused 0.22 | small functions 0.40 | fresh copy when slow 0.27 | swaps 0, fixed work 0.15, WebAssembly 0.16, frame 16.7
+LINE 25 s, 433: as it was 0.18 | one state reused 0.16 | small functions 0.24 | fresh copy when slow 0.14 | swaps 0, fixed work 0.23, WebAssembly 0.30, frame 16.7
+LINE 30 s, 594: as it was 0.24 | one state reused 0.19 | small functions 0.39 | fresh copy when slow 0.23 | swaps 0, fixed work 0.19, WebAssembly 0.19, frame 16.7
+LINE 35 s, 956: as it was 0.36 | one state reused 0.43 | small functions 0.68 | fresh copy when slow 0.40 | swaps 0, fixed work 0.15, WebAssembly 0.20, frame 21.9
+LINE 40 s, 1076: as it was 0.44 | one state reused 0.46 | small functions 0.69 | fresh copy when slow 0.45 | swaps 0, fixed work 0.20, WebAssembly 0.23, frame 22.2
+LINE 45 s, 978: as it was 0.36 | one state reused 0.44 | small functions 0.56 | fresh copy when slow 0.44 | swaps 0, fixed work 0.15, WebAssembly 0.20, frame 16.7
+LINE 50 s, 1093: as it was 0.48 | one state reused 0.54 | small functions 0.66 | fresh copy when slow 0.58 | swaps 0, fixed work 0.12, WebAssembly 0.09, frame 16.7
+LINE 55 s, 165: as it was 0.76 | one state reused 0.74 | small functions 0.08 | fresh copy when slow 0.74 | swaps 0, fixed work 0.22, WebAssembly 0.21, frame 16.7 [restart]
+LINE 60 s, 92: as it was 0.33 | one state reused 0.33 | small functions 0.07 | fresh copy when slow 0.26 | swaps 0, fixed work 0.28, WebAssembly 0.31, frame 16.7
+LINE 65 s, 40: as it was 0.06 | one state reused 0.07 | small functions 0.00 | fresh copy when slow 0.08 | swaps 0, fixed work 0.41, WebAssembly 0.40, frame 16.7
+LINE 70 s, 199: as it was 0.97 | one state reused 1.01 | small functions 0.17 | fresh copy when slow 0.64 | swaps 1, fixed work 0.20, WebAssembly 0.24, frame 16.7
+LINE 75 s, 225: as it was 1.01 | one state reused 0.90 | small functions 0.15 | fresh copy when slow 0.20 | swaps 1, fixed work 0.25, WebAssembly 0.19, frame 16.7
+LINE 80 s, 248: as it was 0.11 | one state reused 0.10 | small functions 0.09 | fresh copy when slow 0.06 | swaps 1, fixed work 0.22, WebAssembly 0.25, frame 16.7
+LINE 85 s, 646: as it was 0.24 | one state reused 0.25 | small functions 0.37 | fresh copy when slow 0.24 | swaps 1, fixed work 0.09, WebAssembly 0.45, frame 16.7
+LINE 90 s, 738: as it was 0.23 | one state reused 0.25 | small functions 0.39 | fresh copy when slow 0.26 | swaps 1, fixed work 0.10, WebAssembly 0.65, frame 16.7
+LINE 95 s, 929: as it was 0.29 | one state reused 0.39 | small functions 0.45 | fresh copy when slow 0.37 | swaps 1, fixed work 0.29, WebAssembly 0.24, frame 16.7
+LINE 100 s, 1297: as it was 0.56 | one state reused 0.52 | small functions 0.66 | fresh copy when slow 0.62 | swaps 1, fixed work 0.05, WebAssembly 0.31, frame 16.7
+LINE 105 s, 51: as it was 0.02 | one state reused 0.02 | small functions 0.01 | fresh copy when slow 0.18 | swaps 1, fixed work 0.06, WebAssembly 0.16, frame 16.7 [restart]
+LINE 110 s, 40: as it was 0.01 | one state reused 0.00 | small functions 0.02 | fresh copy when slow 0.13 | swaps 1, fixed work 0.12, WebAssembly 0.08, frame 16.7
+LINE 115 s, 90: as it was 0.03 | one state reused 0.03 | small functions 0.02 | fresh copy when slow 0.09 | swaps 1, fixed work 0.17, WebAssembly 0.15, frame 16.7
+LINE 120 s, 398: as it was 0.21 | one state reused 0.24 | small functions 0.21 | fresh copy when slow 1.63 SLOW | swaps 3, fixed work 0.17, WebAssembly 0.12, frame 16.7
+LINE 125 s, 394: as it was 0.16 | one state reused 0.14 | small functions 0.07 | fresh copy when slow 0.67 | swaps 3, fixed work 0.11, WebAssembly 0.25, frame 16.7
+LINE 130 s, 621: as it was 0.22 | one state reused 0.19 | small functions 0.57 | fresh copy when slow 0.85 | swaps 3, fixed work 0.17, WebAssembly 0.01, frame 16.7
+LINE 135 s, 727: as it was 0.26 | one state reused 0.13 | small functions 0.65 | fresh copy when slow 0.94 | swaps 3, fixed work 0.03, WebAssembly 0.06, frame 16.7
+LINE 140 s, 880: as it was 0.25 | one state reused 0.37 | small functions 0.54 | fresh copy when slow 1.18 | swaps 4, fixed work 0.21, WebAssembly 0.15, frame 16.7
+LINE 145 s, 1188: as it was 0.51 | one state reused 0.66 | small functions 0.70 | fresh copy when slow 1.65 SLOW | swaps 6, fixed work 0.01, WebAssembly 0.00, frame 16.7
+LINE 150 s, 1093: as it was 0.31 | one state reused 0.58 | small functions 0.63 | fresh copy when slow 1.48 | swaps 7, fixed work 0.26, WebAssembly 0.01, frame 16.7
+LINE 155 s, 122: as it was 0.03 | one state reused 0.03 | small functions 0.01 | fresh copy when slow 0.60 | swaps 7, fixed work 0.12, WebAssembly 0.24, frame 16.7 [restart]
+LINE 160 s, 254: as it was 0.11 | one state reused 0.09 | small functions 0.10 | fresh copy when slow 1.28 | swaps 8, fixed work 0.25, WebAssembly 0.16, frame 16.7
+LINE 165 s, 337: as it was 0.18 | one state reused 0.08 | small functions 0.07 | fresh copy when slow 1.01 | swaps 9, fixed work 0.14, WebAssembly 0.15, frame 16.7
+LINE 170 s, 447: as it was 0.16 | one state reused 0.01 | small functions 0.17 | fresh copy when slow 0.68 | swaps 9, fixed work 0.36, WebAssembly 0.48, frame 16.7
+LINE 175 s, 474: as it was 0.17 | one state reused 0.08 | small functions 0.24 | fresh copy when slow 0.69 | swaps 9, fixed work 0.32, WebAssembly 0.53, frame 16.7
+LINE 180 s, 503: as it was 0.12 | one state reused 0.04 | small functions 0.26 | fresh copy when slow 0.69 | swaps 9, fixed work 0.44, WebAssembly 0.41, frame 16.7
+LINE 185 s, 791: as it was 0.21 | one state reused 0.21 | small functions 0.57 | fresh copy when slow 1.42 | swaps 10, fixed work 0.10, WebAssembly 0.22, frame 16.7
+LINE 190 s, 1112: as it was 0.14 | one state reused 0.31 | small functions 0.52 | fresh copy when slow 1.53 SLOW | swaps 11, fixed work 0.55, WebAssembly 0.17, frame 16.7
+LINE 195 s, 978: as it was 0.27 | one state reused 0.19 | small functions 0.39 | fresh copy when slow 4.23 SLOW | swaps 13, fixed work 0.30, WebAssembly 0.32, frame 16.7
+LINE 200 s, 1168: as it was 0.35 | one state reused 0.24 | small functions 0.58 | fresh copy when slow 2.66 SLOW | swaps 15, fixed work 0.16, WebAssembly 0.20, frame 16.7
+==== LINE, 5 s windows over 1.5 ms, of 40: as it was 0 (mean 0.27, worst 5) | one state reused 0 (mean 0.27, worst 5) | small functions 0 (mean 0.31, worst 2) | fresh copy when slow 5 (mean 0.75, worst 6) | copies swapped in 15 | all four agree
+ALL DONE: you can close the patch
