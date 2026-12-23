@@ -28,7 +28,7 @@ pic + band position                                                      -> wet 
 
 **P-5. The cap.** Sorting all lines by width each frame costs time, so pieces go into a few width classes and are written widest first.
 
-**P-6. `hit x y`.** Links within a radius lose their strength for one frame, and the normal rule does the rest. Tested offline before the module exists; dropped if it only makes a hole. **Tested 2026-12-22: the plain weakening is the weakest of three; use the outward ring or the dent (`spec.md`, "Hits").**
+**P-6. `hit x y`.** Links within a radius lose their strength for one frame, and the normal rule does the rest. Tested offline before the module exists; dropped if it only makes a hole. **Tested 2026-12-22: the plain weakening is the weakest of three; Matt chose the dent, 2026-12-23 (`spec.md`, "Hits").** The weakening is not built.
 
 **P-7. Restart cost.** Building the film took up to 22 ms once, with other work in the same window. Measure it alone. If it is over 10 ms, build over several frames while the old film stays up.
 

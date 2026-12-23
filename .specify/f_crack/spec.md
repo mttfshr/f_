@@ -16,7 +16,7 @@ the wetting, so its light heals and its dark parts break.
 - **Line limit reached** in two windows, at the strongest Shrink and Bond: past 4,000 pieces the rest went undrawn.
 - **Not tested:** GPU cost, other frame shapes, live video, two copies in one patch, long runs in Max.
 
-**Hits, offline 2026-12-22** (Claude; `.specify/cracks/spike/hit.js`; 12 hits a case; clip `scratch/experiments/look/crack_hit.mp4`, local, not seen by Matt yet):
+**Hits, offline 2026-12-22** (Claude; `.specify/cracks/spike/hit.js`; 12 hits a case; clip `scratch/experiments/look/crack_hit.mp4`, local). **Matt, 2026-12-23, on the clip: "Keep it as a dent".**
 
 - **On a cracked film a hit shatters the spot and does not run.** It shows in under 0.2 s, but new cracks stop at the nearest old one: they reach twice the hit's radius in 2 of 12 (limit 10).
 - **Close the film with `wet`, hit it half a second later, and it does run:** 10 of 12 reach twice the radius, in at least 3 directions in 12 of 12. This case was added after the first run. By 1 s other cracks are back and the effect is mostly lost.
@@ -49,7 +49,7 @@ the wetting, so its light heals and its dark parts break.
 ### 3. Play it (P1)
 **Verify**: test: each move seen within 0.5 s (10% different from an untouched twin) and 40% within 3 s, or reported as slow; manual: Matt rides Shrink and hits it
 - **Given** Shrink rises, **then** more cracks open and the open ones widen.
-- **Given** `hit x y`, **then** the film breaks around that point and cracks run out from it. Not tested yet.
+- **Given** `hit x y`, **then** the film breaks around that point and cracks run out from it, best on a film just closed with `wet` ("Hits", above).
 - **Given** `wet`, **then** the whole film closes and dries again from there.
 
 ### 4. Drive other modules (P2)
@@ -105,7 +105,7 @@ Matt, 2026-12-22, on Claude's seven proposals: "Agree with all seven".
 - **D4** The second outlet is wetness, so another module can tint the plates.
 - **D5** Up to 6,000 line pieces if the drawing holds 60 fps; 4,000 if not.
 - **D6** Defaults are the larger plates and thin lines Matt settled on (Spacing 40, Width 0.3).
-- **D7** `hit x y` is in v1 if an offline test shows it plays well.
+- **D7** `hit x y` is in v1 if an offline test shows it plays well. Settled 2026-12-23 (Matt): it stays, as a dent: the surface is pushed outward from the point and springs back within 0.25 s.
 
 ## Gates touched
 
