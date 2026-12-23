@@ -2,7 +2,7 @@
 theme: utilities
 status: research
 checked: 2026-12-22
-summary: A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: the edge is wide only when each clock hears just its neighbors. Nothing in Max.
+summary: A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: when neighbors pull and farther clocks push, groups form over most of the dial and never lock. Matt: useful. Nothing in Max.
 axes: emergent, signal-control
 ---
 
@@ -51,10 +51,32 @@ _Claude's reading of `docs/f-reference/f_wc.md` and `codebox_nl.gen`; nothing ru
 - **Difference:** each clock has its own rhythm. `f_wc` needs an outside pulse to stay alive.
 - **Not a reason to build a field of clocks:** `f_cgl` (a field of oscillators) and `f_fn` (cells that fire past a threshold) are the nearer picture modules, and `f_pendulum_field` has `sync`.
 
-Two things this suggests, neither tried:
+Two things this suggests; the first was tried the same day (next section), the second not:
 
 1. **`f_wc`'s wiring for the clocks:** near neighbors pull together while farther ones push apart. It might hold groups that never fully lock.
 2. **Clocks as `f_wc`'s pulse:** eight flashing spots into its pulse inlet, so the web beats in groups. Its own pulse is slow (147 frames, about 2.5 s) and the field dies under about 100 frames, so the clocks would have to run slowly too, or be blended in with P.Mix.
+
+## Near pull, far push (Claude, NumPy, 2026-12-22; nothing in Max)
+
+`ideas/firefly_nearfar_spike.py`; clip with sound `scratch/experiments/look/firefly_nearfar.mp4` (92 s, labeled, local). Matt has not judged it. The two neighbors pull; the five farther clocks push. **Balance** is the total push as a share of the total pull. Coupling 0 to 0.38, six seeds, limits written before the first run. "Grouped" means neighbors land together at least 35% of the time, all eight in under 20% of rounds, and links make or break at least once per 10 s.
+
+| At spread 0.2 / 0.5 / 1 | Pull only (Balance 0) | Pull and push (Balance 1) |
+|---|---|---|
+| Share of the Coupling dial that is grouped (limit 40%) | **20** / 45 / 60% | 80 / 80 / 75% |
+| Neighbors together against far clocks (limit 3 times) | **2.8** / **2.9** / **2.6** | 20 / 12 / 10 |
+| Most rounds with all eight together (limit 5%) | **100** / **100** / **27%** | 0 / 0 / 0% |
+| Longest silence of a clock, in its own periods (limit 4) | 1.0 | 1.4 / 2.0 / **4.01** |
+| Rate at Coupling 0.3 | 1.11 / 1.29 / 1.47 times | 0.94 / 0.96 / 0.99 times |
+
+Bold misses. The one at Balance 1 is at Coupling 0.36 and up.
+
+- **It does what was hoped:** groups form over most of the dial, keep trading members, and never lock, even when the clocks have nearly the same speed.
+- **The average speed holds.** The push cancels the speeding up that pull alone causes.
+- **Balance is a second playing dial:** 0 locks, 0.5 is in between (all eight together in up to 67% of rounds at spread 0.2), 1 keeps groups.
+- **Too much push silences clocks.** At spread 0.5 the longest silence is 3.3 periods at Balance 1.5 and 10.6 at 2; at spread 1 a clock stops for good at 1.25 and high Coupling. A dial of 0 to 1.25 is reasonable, with a guard at wide spreads.
+- **"Together" is measured differently here:** by pairs, where unrelated clocks score 11%. The earlier test counted any notes close in time, which scored about 56% with no Coupling, so its landing-together figures overstate grouping.
+- One shortest gap at Balance 1.25 was 0.28 of a period (limit 0.3).
+- Not tested: other clock counts, a different reach, draw rates other than 60.
 
 ## What already overlaps
 
@@ -69,7 +91,7 @@ None directly. `G-menu` applies to any built module.
 ## Open questions
 
 - How many clocks: 4, 8, or a list? (8 tested.)
-- Ring or everyone: a switch, or ring only? (Groups form in the ring; see the test.)
+- Controls: is Coupling plus Balance enough, with everyone-to-everyone left out?
 - A module, or a mode of a general trigger generator?
 
 ## Sources
