@@ -1,0 +1,2 @@
+// f_attractor probe: keeps a picture for the next frame
+out1 = sample(in1, norm);

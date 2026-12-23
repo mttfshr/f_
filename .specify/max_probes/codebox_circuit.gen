@@ -1,0 +1,138 @@
+// f_attractor probe: Chua's circuit, as in ideas/chaos_audio_spike.py. Table channels over the dial: its number, its rate, left gain, right gain.
+// out 1 left, 2 right, 3 the section's number / 100, 4 restarts so far
+cdx(x, y, p) {
+	return p * (y - x + 0.72245 * x + 0.20798 * (abs(x + 1) - abs(x - 1)));
+}
+cdy(x, y, z) {
+	return x - y + z;
+}
+cdz(y, z) {
+	return 0 - (14.79032 * y + 0.01607 * z);
+}
+Buffer tab("att_tab");
+Param chaos(0.15);
+Param hz(220);
+Param reps(1);
+Param go(0);
+Param mark(0);
+History vx(0.1);
+History vy(0.1);
+History vz(0.1);
+History pa(0);
+History pb(0);
+History ra(0);
+History rb(0);
+History la(0);
+History lb(0);
+History ga(0);
+History gb(0);
+History dl(0);
+History dr(0);
+History up(0);
+History bad(0);
+
+ol = 0;
+or2 = 0;
+if (go > 0.5 && peek(tab, 0, 0) > 1) {
+	pos = clamp(chaos, 0, 1) * 400;
+	ia = min(floor(pos), 399);
+	fr = pos - ia;
+	tp = peek(tab, ia, 0) * (1 - fr) + peek(tab, ia + 1, 0) * fr;
+	tr = peek(tab, ia, 1) * (1 - fr) + peek(tab, ia + 1, 1) * fr;
+	tl = peek(tab, ia, 2) * (1 - fr) + peek(tab, ia + 1, 2) * fr;
+	tg = peek(tab, ia, 3) * (1 - fr) + peek(tab, ia + 1, 3) * fr;
+	kk = 1 - exp(-1 / (0.004 * samplerate));
+	if (pa == 0) {
+		pa = tp;
+		pb = tp;
+		ra = tr;
+		rb = tr;
+		la = tl;
+		lb = tl;
+		ga = tg;
+		gb = tg;
+	}
+	p1 = pa + kk * (tp - pa);
+	p2 = pb + kk * (p1 - pb);
+	r1 = ra + kk * (tr - ra);
+	r2 = rb + kk * (r1 - rb);
+	l1 = la + kk * (tl - la);
+	l2 = lb + kk * (l1 - lb);
+	g1 = ga + kk * (tg - ga);
+	g2 = gb + kk * (g1 - gb);
+	pa = p1;
+	pb = p2;
+	ra = r1;
+	rb = r2;
+	la = l1;
+	lb = l2;
+	ga = g1;
+	gb = g2;
+
+	n = 4 * reps;
+	hh = hz / (r2 * samplerate * n);
+	x = vx;
+	y = vy;
+	z = vz;
+	ml = 0;
+	mr = 0;
+	a1 = 0;
+	b1 = 0;
+	c1 = 0;
+	a2 = 0;
+	b2 = 0;
+	c2 = 0;
+	a3 = 0;
+	b3 = 0;
+	c3 = 0;
+	a4 = 0;
+	b4 = 0;
+	c4 = 0;
+	for (i = 0; i < n; i += 1) {
+		a1 = cdx(x, y, p2);
+		b1 = cdy(x, y, z);
+		c1 = cdz(y, z);
+		a2 = cdx(x + hh / 2 * a1, y + hh / 2 * b1, p2);
+		b2 = cdy(x + hh / 2 * a1, y + hh / 2 * b1, z + hh / 2 * c1);
+		c2 = cdz(y + hh / 2 * b1, z + hh / 2 * c1);
+		a3 = cdx(x + hh / 2 * a2, y + hh / 2 * b2, p2);
+		b3 = cdy(x + hh / 2 * a2, y + hh / 2 * b2, z + hh / 2 * c2);
+		c3 = cdz(y + hh / 2 * b2, z + hh / 2 * c2);
+		a4 = cdx(x + hh * a3, y + hh * b3, p2);
+		b4 = cdy(x + hh * a3, y + hh * b3, z + hh * c3);
+		c4 = cdz(y + hh * b3, z + hh * c3);
+		x = x + hh / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
+		y = y + hh / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+		z = z + hh / 6 * (c1 + 2 * c2 + 2 * c3 + c4);
+		ml = ml + x / n;
+		mr = mr + y / n;
+	}
+	fine = abs(x) < 20.8 && abs(y) < 5.6 && abs(z) < 32;
+	uu = min(1, up + 1 / 480);
+	if (fine == 0) {
+		x = 0.1;
+		y = 0.1;
+		z = 0.1;
+		ml = 0.1;
+		mr = 0.1;
+		uu = 0;
+		dl = 0.1;
+		dr = 0.1;
+		bad = bad + 1;
+	}
+	vx = x;
+	vy = y;
+	vz = z;
+	up = uu;
+	kd = 1 - exp(-twopi * 8 / samplerate);
+	d1 = dl + kd * (ml - dl);
+	d2 = dr + kd * (mr - dr);
+	dl = d1;
+	dr = d2;
+	ol = clamp(l2 * (ml - d1) * uu, -0.9, 0.9);
+	or2 = clamp(g2 * (mr - d2) * uu, -0.9, 0.9);
+}
+out1 = ol + in1 * 0;
+out2 = or2;
+out3 = mark / 100;
+out4 = bad;

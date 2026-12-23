@@ -1,0 +1,8 @@
+// f_attractor probe: last picture dimmed, plus the new light. Blue goes first, so old light turns warm.
+Param kr(0.97);
+Param kg(0.95);
+Param kb(0.92);
+
+old = sample(in2, norm);
+add = sample(in1, norm);
+out1 = vec(old.x * kr + add.x, old.y * kg + add.y, old.z * kb + add.z, 1);

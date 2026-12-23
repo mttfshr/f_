@@ -7,8 +7,8 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 ## Phase 0: probes in Max
 
 - [ ] T001 Read and credit a source on wavetable playback and limiting harmonics (`docs/provenance.md` first). Update Sources in `spec.md`.
-- [ ] T002 [US1] Scratch patch in `scratch/orbit/`, made by a script: `f_ks` into Vsynth's `vector_tex2audio`, with a `cycle~` pair drawing the circle, at a low level. The quickest way to hear the idea; nothing of it is kept.
-- [ ] T003 [US1] Probe patch in the same folder: a 1024 x 2 strip read back every frame for a minute, alone and beside `f_cgl`. It logs the gaps between arrivals (median, 99th percentile, longest), dropped and repeated strips, and script time with ten wave versions (P-5).
+- [ ] T002 [US1] Scratch patch in `scratch/orbit/`, made by a script: `f_ks` into Vsynth's `vector_tex2audio`, with a `cycle~` pair drawing the circle, at a low level. The quickest way to hear the idea; nothing of it is kept. Made 2026-12-23 (Claude), checked offline only: `scratch/probes/orbit_probe.maxpat`, from `.specify/max_probes/build_sound.py`. Waits for Matt's run (T004). One patch covers T002 and T003, and also plays our crossfade beside Vsynth's reader.
+- [ ] T003 [US1] Probe patch in the same folder: a 1024 x 2 strip read back every frame for a minute, alone and beside `f_cgl`. It logs the gaps between arrivals (median, 99th percentile, longest), dropped and repeated strips, and script time with ten wave versions (P-5). In the same patch. `f_ks` and `f_cgl` run throughout, so there is no run of the strip alone; frames slowed on purpose were added.
 - [ ] T004 **[Matt]** Turns audio on, volume low, runs both once and says whether the first is worth playing. Claude reads the log, records it here and settles P-3 to P-5 and P-9.
 - [x] T005 **[Matt]** 2026-12-23: yes to a hand-written builder and a drift list entry for `f_orbit` (plan P-1).
 

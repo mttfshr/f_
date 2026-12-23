@@ -1,0 +1,11 @@
+// f_orbit probe: two circles read from the picture into a strip 1024 x 2. R brightness, G the frame's number, B which row.
+Param frame(0);
+Param aspect(1.7778);
+
+row = floor(norm.y * 2);
+th = twopi * norm.x;
+px = 0.5 + row * 0.04 + 0.2 * cos(th) / aspect;
+py = 0.5 + row * 0.03 + 0.2 * sin(th);
+col = sample(in1, vec(px, py));
+lum = dot(col, vec(0.2126, 0.7152, 0.0722, 0));
+out1 = vec(lum, frame, row, 1);

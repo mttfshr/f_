@@ -1,0 +1,65 @@
+// f_orbit probe: plays the script's waves, fading from each to the next. in2 is Vsynth's reader, for comparison.
+// out 1 Vsynth's reader, 2 left, 3 right, 4 the section's number / 100, 5 and 6 what is heard
+Buffer wave("orb_wave");
+Param hz(98);
+Param slot(0);
+Param fade_ms(20);
+Param reader(0);
+Param sound_on(0);
+Param mark(0);
+History turn(0);
+History cur(0);
+History old(0);
+History xf(1);
+History low(0);
+History which(0);
+History gate_h(0);
+
+cc = cur;
+oo = old;
+xx = xf;
+if (xx >= 1 && slot != cc) {
+	oo = cc;
+	cc = slot;
+	xx = 0;
+}
+xx = min(1, xx + 1000 / (max(fade_ms, 1) * samplerate));
+cur = cc;
+old = oo;
+xf = xx;
+
+tn = turn + hz / samplerate;
+tn = tn - floor(tn);
+turn = tn;
+ver = clamp(ceil(log2(512 * hz / (0.45 * samplerate))), 0, 9);
+pos = tn * 2048;
+ia = floor(pos);
+fr = pos - ia;
+ib = ia + 1;
+if (ib >= 2048) {
+	ib = 0;
+}
+bn = (cc * 10 + ver) * 2048;
+bo = (oo * 10 + ver) * 2048;
+nl = peek(wave, bn + ia, 0) * (1 - fr) + peek(wave, bn + ib, 0) * fr;
+nr = peek(wave, bn + ia, 1) * (1 - fr) + peek(wave, bn + ib, 1) * fr;
+ol = peek(wave, bo + ia, 0) * (1 - fr) + peek(wave, bo + ib, 0) * fr;
+or2 = peek(wave, bo + ia, 1) * (1 - fr) + peek(wave, bo + ib, 1) * fr;
+pl = ol + (nl - ol) * xx;
+pr = or2 + (nr - or2) * xx;
+
+lw = low + (in2 - low) * (1 - exp(-twopi * 8 / samplerate));
+low = lw;
+vs = (in2 - lw) * 2;
+
+kk = 1 - exp(-1 / (0.01 * samplerate));
+wh = which + (reader - which) * kk;
+which = wh;
+gg = gate_h + (sound_on - gate_h) * kk;
+gate_h = gg;
+out1 = vs;
+out2 = pl;
+out3 = pr;
+out4 = mark / 100 + in1 * 0;
+out5 = (vs + (pl - vs) * wh) * gg;
+out6 = (vs + (pr - vs) * wh) * gg;

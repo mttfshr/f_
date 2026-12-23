@@ -18,7 +18,16 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 `fix_probe` runs each step four ways on the same input every frame: as it was, one state reused, small functions, and a fresh copy swapped in when it turns slow. It also times a small WebAssembly loop beside the same machine's fixed sum. Offline with the compilers off (`node --no-opt --no-maglev --no-sparkplug sim_draw.js fix`) all four turn slow and WebAssembly does not: .19 ms, against 1.7 for the same kind of loop as a script.
 
 `draw_probe` answers `f_crack` T004, `f_meander` T001 and T002, `f_branch` T002 and T003, `f_rain` T005 and T006.
-Not made yet: the sound patches (`f_orbit` T002 and T003, `f_attractor` T007) and the `f_soap` cost bench (T007, T008).
+## Sound patches (made 2026-12-23, not yet run in Max)
+
+`python3 .specify/max_probes/build_sound.py` writes both into `scratch/probes/`. Each runs about 2.5 minutes, waits for audio to be on, starts at a low volume and stops with "ALL DONE". Each writes `<name>_result.txt` and a recording, `<name>_rec.wav`, taken before the volume slider.
+
+- `orbit_probe` (`f_orbit` T002, T003): the same circle through Vsynth's `vector_tex2audio` and through our crossfaded waves, on `f_ks` and `f_cgl`; readback gaps, missed and repeated strips, script time for ten wave versions, a frozen picture, and frames made slow on purpose. The slow frames are a busy script, not a busy graphics card.
+- `attractor_probe` (`f_attractor` T007): Chua in `gen~`, the figure at 800 to 6,400 lines, audio load off, at 1 and at 16 circuits' work, samples caught per frame.
+- Parts: `sound_side.js` (shared), `orbit_side.js`, `waves.js`, `attractor_side.js`, `veil.js`, the `codebox_*.gen` files, `chua_table.json` (`tables("chua")` from `ideas/chaos_audio_spike.py`).
+- `node sim_sound.js orbit|attractor FOLDER [fault]` runs a patch's code in a stand-in Max and writes the same files; `check_sound.py FOLDER` judges a recording. Offline (Claude, 2026-12-23) all limits pass, and removing the crossfade raises the frame buzz from -94 and -85 dB to -52. The stand-in cannot check Max's own compiler, `buffer~`, wiring or timing.
+
+Not made yet: the `f_soap` cost bench (T007, T008).
 
 `build_draw.py` also writes `package/javascript/f_probe_lib.js`, a temporary file for the loading test. Do not commit it; `python3 .specify/max_probes/build_draw.py --clean` removes it. Max found it without a restart.
 
