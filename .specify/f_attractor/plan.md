@@ -39,7 +39,7 @@ picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness
 
 **P-9. Push** reads the small picture at the pen's place, once a frame, and smooths it over that frame. Its strength is a table by circuit.
 
-**P-10. Cost of the sound (NF-001).** The proposed number is at most 5% of one core per copy at 48 kHz. 16 evaluations of the circuit a sample is light work for `gen~` (inferred).
+**P-10. Cost of the sound (NF-001).** The proposed number is at most 5% of one core per copy at 48 kHz. Measured 2026-12-23 (Matt live, 48 kHz): about .9% audio load a circuit, so it holds.
 
 ## Constitution check
 

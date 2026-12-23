@@ -12,12 +12,14 @@ function gen(file) {
         return {set(k,v){switch(k){${Object.keys(P).map(n => `case "${n}":${n}=v;break;`).join("")}default:throw new Error("no Param "+k);}},tick(in1,in2,o){${s};${Array.from({ length: nout }, (_, i) => `o[${i}]=out${i + 1};`).join("")}}};`)(bufs, SR);
 }
 const M = {}; let id = 0, T = 0, saved = [], rec = null, pcm = [], js = {};
-class JitterMatrix { constructor(a, type, ...d) { if (typeof a === "string") return M[a]; this.planecount = a; this.type = type; this.dim = d.flat(); if (this.dim.length === 1) this.dim.push(1); this.name = "m" + id++; M[this.name] = this; } copyarraytomatrix(a) { if (a.length !== this.planecount * this.dim[0] * this.dim[1]) throw new Error("size"); this.a = a; } copymatrixtoarray(o) { o.set(this.a); } freepeer() { delete M[this.name]; } }
+class JitterMatrix { constructor(a, type, ...d) { if (typeof a === "string") return M[a]; this.planecount = a; this.type = type; this.dim = d.flat(); this.cells = this.dim.reduce((x, y) => x * y, 1); if (this.dim.length === 1) this.dim = this.dim[0]; this.name = "m" + id++; M[this.name] = this; } copyarraytomatrix(a) { if (a.length !== this.planecount * this.cells) throw new Error("size"); this.a = a; } copymatrixtoarray(o) { o.set(this.a); } freepeer() { delete M[this.name]; } }
 class Buffer { constructor(n) { this.b = bufs[n]; } poke(c, at, a) { if (fault === "nobuffer") return; if (fault === "typed" && !Array.isArray(a)) return; if (at + a.length > this.b[c - 1].length) throw new Error("past the end"); this.b[c - 1].set(a, at); } peek(c, at, n) { return Array.from(this.b[c - 1].slice(at, at + n)); } framecount() { return this.b[0].length; } channelcount() { return this.b.length; } }
 const orbit = which === "orbit", G = orbit ? { play: gen("codebox_player.gen"), circ: gen("codebox_circle.gen") } : { circ: gen("codebox_circuit.gen") }, ring = { frame: 0, aspect: 1.778 }; let pic = 1, asks = 0, verts = null, cols = null;
+// As Max does: a message goes to the function of that name if the script has one, else to anything()
+const send = (n, ...a) => { ctx.messagename = n; return typeof ctx[n] === "function" ? ctx[n](...a) : ctx.anything(...a); };
 const put = (o, a) => {
     if (o === 4) { if (a[0] === "open") { rec = a[1]; pcm = []; } else if (a[0] === 1) rec = rec || "x"; else if (a[0] === 0 && rec) { writeWav(); rec = null; } return; }
-    if (o === 5) { asks++; ctx.messagename = "cpu"; ctx.anything("set", 7); ctx.anything(7); ctx.messagename = "dsp"; ctx.anything(fault === "noaudio" ? 0 : 1); ctx.messagename = "sr"; ctx.anything(SR); return; }
+    if (o === 5) { asks++; send("cpu", "set", 7); send("cpu", 7); send("dsp", fault === "noaudio" ? 0 : 1); send("sr", SR); return; }
     if (o === 6) return; if (orbit) { if (o === 0) ring[a[1]] = a[2]; if (o === 1) G.play.set(a[0], fault === "nofade" && a[0] === "fade_ms" ? .01 : a[1]); if (o === 2) G.circ.set(a[0], a[1]); if (o === 3) pic = a[0]; }
     else { if (o === 0) verts = M[a[1]].a; if (o === 1) cols = M[a[1]].a; if (o === 2) G.circ.set(a[0], a[1]); }
 };
@@ -27,7 +29,7 @@ const ctx = { JitterMatrix, Buffer, Date: DateS, console, messagename: "", patch
 vm.createContext(ctx); vm.runInContext(fs.readFileSync(SRC + which + "_probe.js", "utf8") + "\nthis.SLOW = () => typeof slow !== 'undefined' && slow; this.AT = () => at; this.STATE = () => state;", ctx);
 // made-up moving picture: a few drifting waves (1), finer ones (2)
 const lum = (p, x, y, t) => p === 1 ? .5 + .2 * Math.sin(19 * x + 2 * t) * Math.cos(23 * y - 1.3 * t) + .15 * Math.sin(31 * (x + y) + 3 * t) : .5 + .2 * Math.sin(45 * x + 14 * Math.sin(3 * y + t)) + .15 * Math.cos(52 * y - 2.2 * t);
-const give = (n, m) => { ctx.messagename = n; ctx.anything("jit_matrix", m.name); m.freepeer(); };
+const give = (n, m) => { try { send(n, "jit_matrix", m.name); } catch (e) { if (!threw++) console.log("SCRIPT ERROR on " + n + ": " + e.message); } m.freepeer(); }; let threw = 0;
 const o = new Float64Array(6), o2 = new Float64Array(6); let queue = [], cat = [], done = 0, heard = [], look = {};
 for (let f = 0; f < 60 * 400 && !(saved.at(-1) || "").startsWith("ALL DONE") && !(fault === "noaudio" && f > 600) && !(saved.at(-1) || "").startsWith("stopped"); f++) {
     if (orbit) {

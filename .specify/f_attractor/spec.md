@@ -74,7 +74,7 @@ takes it from a steady tone, through a doubled one, to chaos, and you hear and s
 - **FR-009** Controls (first proposal): Circuit, Pitch, Chaos, Bright (D5), Fade, Size, Push, Level. `note` (MIDI) and `hz` messages set the pitch.
 - **FR-010** Level starts low. Bypass fades the sound out and gives a black picture. Two instances do not affect each other.
 - **FR-011** The figure's fade is in seconds and its look does not change with the frame rate or the frame shape.
-- **NF-001** The circuit takes little enough CPU to run several at once. Not measured; set the number in the plan.
+- **NF-001** The circuit takes little enough CPU to run several at once. At most 5% audio load a copy at 48 kHz (plan P-10); measured about .9% (Matt live, 2026-12-23).
 - **NF-002** GPU cost of the figure at most 2 ms at 1080p (constitution, Constraint 7). **Not measured, and the main risk:** the veil spreads light along 800 lines a frame.
 
 ## Edge cases

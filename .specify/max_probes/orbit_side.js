@@ -19,7 +19,8 @@ const PLAN = [
     { name: "f_cgl, picture frozen, with the crossfade", secs: 8, start: () => { stage(7, 2, 1)(); frozen = true; } },
     { name: "f_cgl, frames made slow and uneven on purpose, with the crossfade", secs: 30, start: () => { stage(8, 2, 1)(); slow = true; block = 0; } },
 ];
-function strip(m) {
+const WANTS = "picture strips", arrived = () => S.gap.length > 10;
+function takeStrip(m) {                                       // must not be called strip: Max sends the message "strip" to a function of that name
     const k = m.dim[0] * m.dim[1]; if (m.planecount !== 4 || m.dim[0] !== PTS || m.dim[1] !== 2) return;
     if (!raw) raw = new Float32Array(k * 4); m.copymatrixtoarray(raw);
     const n = now(), l = raw[2], upside = raw[3] > .5 ? 1 : 0; if (!S) return; flips = upside;
@@ -42,5 +43,5 @@ function report(p) {
 }
 function anything(...a) {
     const w = messagename;
-    if (w === "strip") strip(new JitterMatrix(a[a.length - 1])); else if (w === "dim" && a[1] > 0) aspect = a[0] / a[1]; else if (w === "dsp") dsp = a[0]; else if (w === "sr") sr = a[0]; else if (w === "cpu") gotCpu(a);
+    if (w === "strip") takeStrip(new JitterMatrix(a[a.length - 1])); else if (w === "dim" && a[1] > 0) aspect = a[0] / a[1]; else if (w === "dsp") dsp = a[0]; else if (w === "sr") sr = a[0]; else if (w === "cpu") gotCpu(a);
 }

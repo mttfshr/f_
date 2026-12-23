@@ -1,0 +1,21 @@
+PASS writing a buffer from the script (typed arrays), 240000 samples, 2 channels
+sample rate 48000, picture shape 1.000
+silent, pictures developing: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 18, 99% 33, longest 43 ms, audio load 0.2 (highest 1)
+f_ks, Vsynth's own reader: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 18, 99% 31, longest 39 ms, audio load 0.3 (highest 1)
+f_ks, with the crossfade: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 17, 99% 28, longest 32 ms, audio load 0.4 (highest 1)
+f_cgl, Vsynth's own reader: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 17, 99% 26, longest 31 ms, audio load 0.2 (highest 1)
+f_cgl, with the crossfade: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 17, 99% 27, longest 38 ms, audio load 0.4 (highest 1)
+f_cgl, a tune, Vsynth's own reader: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 18, 99% 29, longest 32 ms, audio load 0.3 (highest 1)
+f_cgl, a tune, with the crossfade: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 18, 99% 27, longest 38 ms, audio load 0.4 (highest 1)
+f_cgl, picture frozen, with the crossfade: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 17, 99% 30, longest 31 ms, audio load 0.2 (highest 1)
+f_cgl, frames made slow and uneven on purpose, with the crossfade: strips every -1 ms (99% -1, longest -1), 0 came, 0 missed, 0 twice, -1 frames late (up to -1)
+     waves 0.00 ms, writing 0.00 ms, fade 20 ms, frame gap median 22, 99% 124, longest 141 ms, audio load 0.6 (highest 1)
+ALL DONE: you can close the patch

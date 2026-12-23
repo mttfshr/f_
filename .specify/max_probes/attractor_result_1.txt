@@ -1,0 +1,18 @@
+PASS writing a buffer from the script (typed arrays), 4800 samples, 4 channels
+sample rate 48000
+audio load with the circuit off: audio load 0.0 (highest 0), frame gap median 19, 99% 34, longest 43 ms, figure 800 lines 0.08 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+audio load, one circuit: audio load 1.1 (highest 2), frame gap median 17, 99% 33, longest 48 ms, figure 800 lines 0.07 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+audio load, the work of 16 circuits: audio load 15.2 (highest 21), frame gap median 17, 99% 32, longest 36 ms, figure 800 lines 0.06 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+Chaos swept up and back, 220 Hz: audio load 1.1 (highest 2), frame gap median 17, 99% 31, longest 47 ms, figure 800 lines 0.07 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+steady, .15: audio load 1.1 (highest 2), frame gap median 15, 99% 31, longest 36 ms, figure 800 lines 0.06 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+doubled, .42: audio load 1.1 (highest 2), frame gap median 17, 99% 31, longest 32 ms, figure 800 lines 0.06 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+rough, .60: audio load 1.3 (highest 2), frame gap median 19, 99% 35, longest 56 ms, figure 800 lines 0.06 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+noise-like, .90: audio load 1.1 (highest 2), frame gap median 18, 99% 33, longest 35 ms, figure 800 lines 0.05 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+low note, 55 Hz, steady: audio load 1.0 (highest 1), frame gap median 19, 99% 32, longest 33 ms, figure 800 lines 0.06 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+high note, 880 Hz, steady: audio load 1.2 (highest 2), frame gap median 21, 99% 32, longest 37 ms, figure 800 lines 0.03 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+a tune, doubled: audio load 1.0 (highest 2), frame gap median 19, 99% 33, longest 34 ms, figure 800 lines 0.05 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+Chaos jumping twice a second: audio load 1.1 (highest 2), frame gap median 18, 99% 32, longest 34 ms, figure 800 lines 0.05 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+1,600 lines: audio load 1.1 (highest 2), frame gap median 18, 99% 33, longest 47 ms, figure 1600 lines 0.10 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+3,200 lines: audio load 1.1 (highest 2), frame gap median 19, 99% 33, longest 35 ms, figure 3200 lines 0.18 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+6,400 lines: audio load 1.5 (highest 2), frame gap median 14, 99% 34, longest 36 ms, figure 6400 lines 0.37 ms, samples a frame median undefined (up to undefined), caught NaN% of the sound, restarts 0
+ALL DONE: you can close the patch

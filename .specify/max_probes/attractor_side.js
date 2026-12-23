@@ -20,7 +20,8 @@ const PLAN = [
     row("a tune, doubled", 8, { mark: 8, chaos: .42, each: t => hz(TUNE[Math.floor(t * 2) % 8]) }), row("Chaos jumping twice a second", 8, { mark: 9, each: t => set("chaos", JUMP[Math.floor(t * 2) % 4]) }),
     row("1,600 lines", 6, { norec: 1, chaos: .6, count: 1600 }), row("3,200 lines", 6, { chaos: .6, count: 3200 }), row("6,400 lines", 6, { chaos: .6, count: 6400 }),
 ];
-function sound(m) { if (m.planecount !== 2) return; got = m.dim[0]; const k = got * 2; if (!aud || aud.length !== k) aud = new Float32Array(k); m.copymatrixtoarray(aud); remember(aud, got); if (S) { S.got.push(got); S.total += got; } }
+const WANTS = "sound samples", arrived = () => S.total > 1000;
+function sound(m) { if (m.planecount !== 2) return; got = across(m); const k = got * 2; if (!aud || aud.length !== k) aud = new Float32Array(k); m.copymatrixtoarray(aud); remember(aud, got); if (S) { S.got.push(got); S.total += got; } }
 const M = {}; function mat(k, planes, n) { if (!M[k] || M[k].n !== n) { if (M[k]) M[k].m.freepeer(); M[k] = { m: new JitterMatrix(planes, "float32", n), n, a: new Float32Array(planes * n) }; } return M[k]; }
 function frame(t, gap, p) {
     const a = now(), g = Math.min(gap, 200) / 1000; outlet(3, "param", "kr", Math.exp(-g / .55)); outlet(3, "param", "kg", Math.exp(-g / .35)); outlet(3, "param", "kb", Math.exp(-g / .2));

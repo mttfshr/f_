@@ -18,7 +18,8 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 `fix_probe` runs each step four ways on the same input every frame: as it was, one state reused, small functions, and a fresh copy swapped in when it turns slow. It also times a small WebAssembly loop beside the same machine's fixed sum. Offline with the compilers off (`node --no-opt --no-maglev --no-sparkplug sim_draw.js fix`) all four turn slow and WebAssembly does not: .19 ms, against 1.7 for the same kind of loop as a script.
 
 `draw_probe` answers `f_crack` T004, `f_meander` T001 and T002, `f_branch` T002 and T003, `f_rain` T005 and T006.
-## Sound patches (made 2026-12-23, not yet run in Max)
+
+## Sound patches (made 2026-12-23; first run live by Matt the same day, rerun owed)
 
 `python3 .specify/max_probes/build_sound.py` writes both into `scratch/probes/`. Each runs about 2.5 minutes, waits for audio to be on, starts at a low volume and stops with "ALL DONE". Each writes `<name>_result.txt` and a recording, `<name>_rec.wav`, taken before the volume slider.
 
@@ -26,6 +27,8 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 - `attractor_probe` (`f_attractor` T007): Chua in `gen~`, the figure at 800 to 6,400 lines, audio load off, at 1 and at 16 circuits' work, samples caught per frame.
 - Parts: `sound_side.js` (shared), `orbit_side.js`, `waves.js`, `attractor_side.js`, `veil.js`, the `codebox_*.gen` files, `chua_table.json` (`tables("chua")` from `ideas/chaos_audio_spike.py`).
 - `node sim_sound.js orbit|attractor FOLDER [fault]` runs a patch's code in a stand-in Max and writes the same files; `check_sound.py FOLDER` judges a recording. Offline (Claude, 2026-12-23) all limits pass, and removing the crossfade raises the frame buzz from -94 and -85 dB to -52. The stand-in cannot check Max's own compiler, `buffer~`, wiring or timing.
+
+First run (`orbit_result_1.txt`, `attractor_result_1.txt`): the circuit's sound and audio load are good; the crossfaded circle was silent and the figure blank, both faults in the probe scripts (`docs/max-reference/v8_script_speed.md`, the two message traps). Fixed the same day, and the stand-in now follows Max on both points. A patch whose input never arrives stops after about 5 s with a FAIL line.
 
 Not made yet: the `f_soap` cost bench (T007, T008).
 
