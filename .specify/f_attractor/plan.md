@@ -31,7 +31,7 @@ picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness
 
 **P-5. Bright** (*after Phase 0*). Candidates: a one-pole low-pass, a tilt, and a blend between the circuit's voltages. The one that keeps the figure honest wins: the figure is drawn before Bright only if the difference would show, and story 1 then needs rewording. Tested 2026-12-23 (T001): a filter has little to work on; a fold is the added candidate. **Decided 2026-12-23: the fold** (T004), `bright("fold")` in `ideas/chaos_audio_gaps.py`. Bright 0 is close to the plain sound. The figure is drawn after it, as in the clip, so story 1 stands.
 
-**P-6. The figure.** `jit.catch~` hands over every sample since the last frame. The script picks about 800 evenly spaced ones and writes 800 lines with a faint additive color. *Probe:* cost, and additive drawing into a float32 capture. If too dear: fewer lines, each brighter; then half the size, blended up.
+**P-6. The figure.** `jit.catch~` hands over every sample since the last frame. The script picks about 800 evenly spaced ones and writes 800 lines with a faint additive color. *Probe:* cost, and additive drawing into a float32 capture. If too dear: fewer lines, each brighter; then half the size, blended up. **Settled 2026-12-23 (T008):** 1,600 lines cost .5 ms of script. The mesh needs `@smooth_shading 1`; the light must be scaled by the fade or it burns to white.
 
 **P-7. Length and light.** A long line would add more light than a short one, since it covers more pixels. Each line's brightness is divided by its length, as in the mirror. A frame with fewer samples adds less in total, so the fade works in seconds (FR-011).
 

@@ -19,7 +19,7 @@ One patch per kind of question, made by a script, so Matt runs each once. The pa
 
 `draw_probe` answers `f_crack` T004, `f_meander` T001 and T002, `f_branch` T002 and T003, `f_rain` T005 and T006.
 
-## Sound patches (made 2026-12-23; circle passes on Matt's second run the same day; the circuit's figure needs a third)
+## Sound patches (made 2026-12-23; circle passes on Matt's second run the same day; the circuit's figure on the sixth)
 
 `python3 .specify/max_probes/build_sound.py` writes both into `scratch/probes/`. Each runs about 2.5 minutes, waits for audio to be on, starts at a low volume and stops with "ALL DONE". Each writes `<name>_result.txt` and a recording, `<name>_rec.wav`, taken before the volume slider.
 
@@ -39,6 +39,8 @@ Fourth run (`attractor_result_4.txt`): the large triangle showed, the figure did
 Fifth run (`attractor_result_5.txt`): the sound's values are right all four ways, and a made-up circle is blank too. `bisect_probe` (`bisect_side.js`) is the next step: it turns its own renderer on, steps from the triangle to the figure in 17 cases, writes `bisect_result.txt` and closes itself.
 
 The cause (`bisect_result_1.txt`, `_2.txt`, run by Claude): flat shading, fixed with `@smooth_shading 1` (`docs/max-reference/mesh_capture.md`).
+
+Sixth run (`attractor_result_6.txt`): everything passes, the figure draws, overexposed. Both sound patches are finished with.
 
 Not made yet: the `f_soap` cost bench (T007, T008).
 
