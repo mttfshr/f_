@@ -2,7 +2,7 @@
 theme: simulation
 status: research
 checked: 2026-12-22
-summary: A draining soap film you can stir, tilt, blow on and pop: thick film sinks, thin film rises, and color comes from thickness. Offline 2026-12-22: passes every limit and does what a flow plus a color map cannot; Matt likes the clip. Spec, plan and tasks asked for, not written yet.
+summary: A draining soap film you can stir, tilt, blow on and pop: thick film sinks, thin film rises, and color comes from thickness. Offline 2026-12-22: passes every limit and does what a flow plus a color map cannot; Matt likes the clip. Draft spec, plan and tasks in .specify/f_soap/ (2026-12-23); D1 to D6 wait on Matt.
 axes: emergent, medium, field
 ---
 
@@ -20,7 +20,7 @@ A draining soap film: thickness is advected, drains and evaporates; color comes 
 
 ## Offline test (2026-12-22)
 
-_Script: `ideas/soap_film_spike.py`, by a subagent, offline. Clip: `scratch/experiments/look/soap_film.mp4` (local). Numbers below are the subagent's last run; Claude has not repeated them (a rerun was stopped at session end), only looked at stills. **Matt, 2026-12-22, on the clip: "looks good to me -- write that spec plan and tasks".**_
+_Script: `ideas/soap_film_spike.py`, by a subagent, offline. Clip: `scratch/experiments/look/soap_film.mp4` (local). Numbers below are the subagent's last run; Claude repeated them 2026-12-23, offline: all limits pass and the numbers match. **Matt, 2026-12-22, on the clip: "looks good to me -- write that spec plan and tasks".**_
 
 - **It keeps moving by itself.** A minute after the last gesture it changes about 3 times as much as the same film without weight. A flow that only carries the thickness has nearly stopped by then (about 2% change), so beating that one says little.
 - **Weight is the main gain:** thick drops sink, thin plumes rise, and tilting the frame means something. **Pop** is the strongest gesture: a black hole with a thick rim that drips, then closes, and the new gray film rises.
@@ -42,8 +42,8 @@ None directly. `G-menu` applies to any built module (it needs a family).
 
 ## Open questions
 
-- Keep as its own idea, merge into a sibling, or drop? (Matt keeps everything for now.)
-- Is a chain really not enough? The grade is inferred, not tried in Max.
+- D1 to D6 in `.specify/f_soap/spec.md`.
+- Is a chain really not enough? Offline the existing chain nearly stops when left alone; not tried in Max.
 
 ## Sources
 

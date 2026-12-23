@@ -3,6 +3,12 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-22 (night): eight plans, the hit test, soap film
+
+- `f_crack` spec, and plans and tasks for it, `f_branch`, `f_rain`, `f_firefly`, `f_slip`, `f_faraday`, `f_orbit`, `f_attractor` (`af4ed795`). Plan decisions are Claude's, not reviewed. Matt on the cracks questions: "Agree with all seven" (`d5fb9137`).
+- Offline only: nothing built, run in Max, benched or pushed.
+- **Waiting on Matt, before those modules are built:** hand-written build scripts for `f_orbit`, `f_attractor` and `f_firefly`, listed as drift exceptions; `f_slip`'s script-filled texture counted as control data, with no new codebox-first exception.
+
 ## 2026-12-22 (evening): three specs, offline mirror round 3
 
 - Matt: "write the spec for all three, but i also want to do more mirrors". Read as the three clips: liquid crystal, e-paper, frost. Specs are drafts; every decision in them is Claude's proposal.

@@ -1,15 +1,12 @@
-## START HERE (2026-12-22, soap film: spec, plan and tasks are asked for and come first; twelve modules have plans, none built)
+## START HERE (2026-12-23, soap film spec, plan and tasks drafted; thirteen modules have plans, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Claude's, go given**
-
-- **Soap film** (no module name yet): Matt watched the clip and asked for the spec, plan and tasks (2026-12-22); **none written yet, first job next session.** Results: `ideas/thin_film.md`. First repeat the numbers (`ideas/soap_film_spike.py numbers`, about 6 minutes; the rerun was stopped at session end). Settle in the spec: name, defaults, white light or one lamp, 12 passes a frame against the 5 ms limit.
-
 **Claude's, waiting on a go**
 
+- **`f_soap`** (a draining soap film you stir, tilt, blow on and pop): draft spec, plan and tasks 2026-12-23, `.specify/f_soap/`; nothing built. Numbers repeated offline, all limits pass. D1 to D6 are Claude's proposals. **Next:** Matt answers D1 to D6; then five offline gaps (T002 to T006) and a cost probe in Max (T007 to T009), which can go in either order.
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** Phase 0 (T001 to T003), one probe patch for Matt to run: the mask's additive blending, and why some stretches took about 6 ms per step. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
 - **`f_crack`** (a drying film that cracks and heals): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Spec, plan and tasks drafted the same day in `.specify/f_crack/`. D1 to D7 decided by Matt. `hit` tested offline: it shatters the spot on a cracked film, and runs like a star half a second after `wet`. **Next:** Matt watches `scratch/experiments/look/crack_hit.mp4` (local) and says whether `hit` stays, as ring or dent (T002, D7). Foam is on hold (gate `P-foam`).
 - **`f_branch`** (branches that reach for light and let go): spec 2026-12-22, `.specify/f_branch/spec.md`, D1 to D6 decided by Matt; nothing built. Offline clips: "Feels expressive", "all these effects are great" (Matt). Growth script fast in Node, not run in Max. Plan and tasks written. **Next:** two probes in Max, in one patch (T002 to T004).
@@ -49,8 +46,9 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-22 (night): eight plans, the hit test, soap film
+## 2026-12-23: f_soap drafted
 
-- `f_crack` spec, and plans and tasks for it, `f_branch`, `f_rain`, `f_firefly`, `f_slip`, `f_faraday`, `f_orbit`, `f_attractor` (`af4ed795`). Plan decisions are Claude's, not reviewed. Matt on the cracks questions: "Agree with all seven" (`d5fb9137`).
-- Offline only: nothing built, run in Max, benched or pushed.
-- **Waiting on Matt, before those modules are built:** hand-written build scripts for `f_orbit`, `f_attractor` and `f_firefly`, listed as drift exceptions; `f_slip`'s script-filled texture counted as control data, with no new codebox-first exception.
+- `.specify/f_soap/` spec, plan and tasks. The soap film's numbers repeated offline (Claude): all limits pass, same as the subagent's run.
+- **Cost:** walls can come from sine and cosine sums in `f_vf_fluid`'s own transform, on a smaller grid, for 0.44 times its reads. Estimate 2 to 3.5 ms at 1080p, inferred; measured first in Max (T008).
+- Offline only: nothing built, run in Max, benched or pushed. `test_gates.py` not run.
+- **Waiting on Matt:** D1 to D6 of `f_soap`. Still open from 2026-12-22, before those modules are built: hand-written build scripts for `f_orbit`, `f_attractor` and `f_firefly`, listed as drift exceptions; `f_slip`'s script-filled texture counted as control data (`f_soap`'s D4 asks nearly the same).

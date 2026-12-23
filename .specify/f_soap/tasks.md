@@ -1,0 +1,72 @@
+# Tasks: f_soap
+
+Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-23 (Claude, offline).
+Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who
+observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
+
+- [ ] T000 **[Matt]** D1 to D6 in `spec.md`. D1 (the name) blocks T007, the first file under `src/`; D2 to D6 block T016.
+
+## Phase 0: offline tests
+
+**Verify**: command: `ideas/soap_film_spike.py numbers` still passes its limits, and the new ones below print ok
+
+- [x] T001 Repeat the script's numbers. Record in `spec.md` and `ideas/thin_film.md`. Done 2026-12-23 (Claude, offline): L1 to L8 pass, numbers as in the idea note; Heal closes within 9% of its dial on three seeds.
+- [ ] T002 [US1] `ideas/soap_film_spike.py`: draining by itself (Feed 0, Weight 0, no flow) against the law's exact solution. Limit first: mean thickness within 2% after 60 s, at three starting thicknesses.
+- [ ] T003 [US1, US2, US3] Same file: 30 against 60 fps from the same start. Limits first: hole closing time within 10%; mean thickness and mean speed over a minute within 15%.
+- [ ] T004 [US2, US4] Same file: 9:16 and 1:1 with P-4's grid. Limits first: a hole's width and height within 5%; L1 to L3 hold.
+- [ ] T005 [US2] Same file: Heal over ten seeds at 1, 3 and 8 s, against limit L4. If any miss, fix the closing rule before it is ported.
+- [ ] T006 [US1] Same file: the color table at 1024 steps with P-8's formula for the broad light, against the script's 4096 steps and nine angles. Limit first: largest error 0.02 per channel.
+- [ ] CHECKPOINT: commit.
+
+## Phase 1: cost probe
+
+**Verify**: manual: a cost per stage at 1080p is recorded here
+
+- [ ] T007 `src/f_soap/gen_dst.py`, from `src/f_vf_fluid/gen_dft.py`: the four sine and cosine passes, with the length as a Param (P-1, P-4). (`jit-gen-codebox` skill first.)
+- [ ] T008 `tests/modules/soap/bench_soap.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): forward then inverse returns the input within 1e-4 at 256 x 144 and 144 x 256; one pass against SciPy; cost of the four passes, and of a stand-in for `hole` and `film` with the same reads.
+- [ ] T009 Settle P-2 and P-3 from T008. **If the sum is over 5 ms, stop: Matt decides** between a smaller grid and a `gates.md` row.
+- [ ] CHECKPOINT: commit.
+
+## Phase 2: mirror and script
+
+**Verify**: test: `tests/run.sh -q tests/modules/soap/test_soap.py` -> all pass
+
+- [ ] T010 [US1 to US6] `tests/modules/soap/soap_mirror.py`: the module's stages in plan order, one function per codebox, with T002 to T006's results in.
+- [ ] T011 [US1, US3, US4, US5] `tests/modules/soap/test_soap.py`: limits L1, L2, L3 and L7 on the mirror; no flow through a wall; film pushed against one side does not show up at the other.
+- [ ] T012 [US2, US3] `package/javascript/f_soap.js`: hole clocks, oldest channel reused, pushes added up between frames, time step capped at 1/30 s. `tests/modules/soap/run_script.js` runs it outside Max; the test compares its numbers with the mirror's, and closing times with L4.
+- [ ] CHECKPOINT: commit.
+
+## Phase 3: codeboxes
+
+**Verify**: command: `tests/bench.sh -q tests/modules/soap/bench_soap.py` -> all pass
+
+- [ ] T013 [US1, US3, US4] `src/f_soap/codebox_carry.gen` and `codebox_spec.gen`.
+- [ ] T014 [US1, US2, US5, US6] `src/f_soap/codebox_hole.gen`, `codebox_film.gen`, `codebox_table.gen`, `codebox_look.gen`.
+- [ ] T015 `tests/modules/soap/bench_soap.py`: each stage and one whole step against T010; 600 frames with a pop every 5 s, bounded; cost of the whole chain at 1080p against 5 ms.
+- [ ] CHECKPOINT: commit.
+
+## Phase 4: module
+
+**Verify**: command: `build/py.sh build/drift.py -v f_soap` -> no drift; the contract bench passes
+
+- [ ] T016 [US1 to US6] `src/f_soap/definition.py`: chain, three inlets, three outlets, messages, panel, bypass (`vsynth-bpatcher` skill first; panel order: menus, dials, number boxes). The `demo_soap` stub row in `README.md` in the same change.
+- [ ] T017 `tests/contracts/bench_modules.py` row and `tests/modules/soap/bench_soap_module.py`: moving within two seconds unconnected; `pop 0.5 0.5` leaves black at the center half a second later; bypass is right on all three outlets.
+- [ ] CHECKPOINT: commit.
+- [ ] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
+- [ ] T019 **[Matt]** [US2, US3, US4] Pops on a beat; `f_vf_vortex` and `f_vf_lk` into inlet 1; `push` from a controller; Tilt by hand and from an LFO.
+- [ ] T020 **[Matt]** [US5, US6] Live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.
+- [ ] T021 Two copies in one patch; 9:16. Tuning goes back into `src/f_soap/` and the mirror; tests rerun. Commit.
+
+## Phase 5: close-out
+
+**Verify**: command: `build/py.sh build/preflight.py f_soap` -> no RED
+
+- [ ] T022 `docs/f-reference/f_soap.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit from the script's header: Monier et al. (both papers), Petit et al., Wyman et al., and Stam through `f_vf_fluid`. Check the Wyman paper's no-derivatives license against using its constants before release.
+- [ ] T023 `package/help/f_soap.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+- [ ] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Solvers is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+- [ ] T025 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
+- [ ] T026 **[Matt]** Go for `.specify/stable/f_soap/`.
+
+## Order
+
+Phases 0 and 1 are independent of each other; both come before T010. T007 before T008. T010 before T012 to T015. T018 to T020 in one session.
