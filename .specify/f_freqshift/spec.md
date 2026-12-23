@@ -8,6 +8,14 @@ In audio a frequency shifter moves every partial by a constant number of Hz, not
 
 The two-sideband version, a ring modulator (`vs_op2` mult against `vs_wfg_3`), already exists in Vsynth per `audio_inspired_visual.md`; the new thing here is the single sideband. The note ranks this idea lowest: the idea is a stretch from audio, 2D has no unique analytic signal, and the cheap version exists.
 
+## Phase 0 spike (2026-12-22)
+
+_Claude, offline NumPy: `ideas/spectral_spike.py`; limits written before the first run. Matt has not looked. Stills: `scratch/experiments/spectral/freqshift_*.png` (local)._
+
+- **The math works:** stripes at 20 and 40 shifted by 7 land at 27 and 47 only; the ring modulator gives 13, 27, 33 and 47.
+- **It differs from the ring modulator by the numbers** (0.34 to 0.67 of contrast is unexplained by it, limit 0.20), **but not much to the eye:** both read as stripes laid over the picture. The single sideband bends its stripes around edges where the ring modulator cuts them.
+- **Lean (Claude):** park it. `vs_op2` with `vs_wfg_3` gets most of the look. Matt's call, from the stills.
+
 ---
 
 ## Clarifications

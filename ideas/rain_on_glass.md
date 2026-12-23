@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: Drops nucleate, grow, coalesce and run down a pane, each refracting the scene as a small lens. Needs object state with merging, which no module has. Concept.
+checked: 2026-12-22
+summary: Drops nucleate, grow, coalesce and run down a pane, each refracting the scene as a small lens. Offline 2026-12-22: a list of 1,000 to 1,600 drops settles into a steady rhythm and checks contacts cheaply. Concept.
 axes: emergent, camera, object
 ---
 
@@ -27,6 +27,15 @@ Keep the drops as a list in `v8`: position, size, speed. Each frame they grow, a
 Drawing uses the shared renderer described in `beyond_pix.md`. Draw each drop as a small height bump, take the gradient with `f_vf_fieldmap`, and let `f_vf_warp` do the refraction, so only the list is new.
 
 **First question:** how many drops `v8` can check for contact per frame.
+
+## Offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/moving_dots_spike.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ Ten minutes at three rain rates. Still: `scratch/experiments/moving_dots/rain.png` (local).
+
+- **It settles by itself:** 60 new drops a second gives 418 to 676 drops, 250 gives 1,028 to 1,606. Cover varies 12 to 15% around its mean (limit 20%), and 3 to 4 drops are running at any moment, so there is always something happening.
+- **800 a second goes over the 2,000-drop limit** (up to 2,808).
+- **The first question is answered in part:** about 94,000 contact tests a frame at 250 a second take 0.18 ms compiled. `v8` should be slower; not timed.
+- **Refraction** as a height bump and its gradient reads as drops in a still. No trails, and drops are perfect circles, which looks a little like bubbles (Claude's reading).
 
 ## What already overlaps
 

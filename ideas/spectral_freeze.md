@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: Hold a moment's magnitude spectrum while the phase advances or smears, so the image freezes into its own texture and drifts. State in the DFT domain, which no module has.
+checked: 2026-12-22
+summary: Hold a moment's magnitude spectrum while the phase moves. Offline 2026-12-22: random phases look like noise, which f_phasemag should already give from a held picture and noise; a wave-like phase makes shapes spread as rings.
 axes: derived, signal-time, field
 ---
 
@@ -25,6 +25,16 @@ See the chain-test line above, and the "What already overlaps" section of `gap_a
 ## Gates touched
 
 None directly. `G-menu` applies to any built module (it needs a family).
+
+## Offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/spectral_spike.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ Stills: `scratch/experiments/spectral/` (local).
+
+- **Contrast holds exactly**, as it must when only phases change. The picture is gone within a few seconds and does not return.
+- **Each phase at its own random rate** ends as cloudy texture. It matches a held picture's magnitude with noise for phase, by construction the same spectrum and near the same histogram. So the chain is a frozen frame and noise into `f_phasemag` (not tried in Max).
+- **Phase rate tied to size** is the interesting one: shapes keep hard edges while they swell into arcs. That is a one-way wave, close to what `f_wave_field` does (inferred; not compared).
+- **The frame edge matters:** a picture with a strong bar puts 65% of its energy on the two axes, which shows as streaks; a Hann window brings that to 44%.
+- **Reading (Claude):** a recipe, not a module.
 
 ## Open questions
 

@@ -88,9 +88,9 @@ substantially move a file.
   Vector field family above (cross-listed; resolved 2026-10-13).
 - **[f_dither_grain.md](f_dither_grain.md)** ⚫ — Dithering as per-cell hue choice over a grain field. Folded into f_vf_seeds as Evolution 3; never scratch-tested on its own.
 - **[f_grain_size_mod.md](f_grain_size_mod.md)** ⚪ — A mod-texture inlet blending into f_grain cell_size. Designed and small; not built.
-- **[seed_distribution_beyond_grid.md](seed_distribution_beyond_grid.md)** ⚪ — Breaking grid-plus-jitter seed placement: candidate methods, none chosen. One side step, multiple seeds per cell, shipped in f_vf_seeds.
+- **[seed_distribution_beyond_grid.md](seed_distribution_beyond_grid.md)** ⚪ — Breaking grid-plus-jitter seed placement: candidate methods. Offline 2026-12-22: relaxed points follow a moving picture if 40 of 1,500 may jump each frame; relaxing alone fails. Multiple seeds per cell shipped in f_vf_seeds.
 - **[voronoi_vs_texture_bombing.md](voronoi_vs_texture_bombing.md)** 🔵 — Hard Voronoi clipping versus overlapping marks. Tabled as a design question; f_vf_seeds has since gained two-owner overlap.
-- **[one_line_picture.md](one_line_picture.md)** ⚪ — A picture drawn as one continuous route through its dots, rerouting as the picture changes. Could also feed a plotter. Concept.
+- **[one_line_picture.md](one_line_picture.md)** ⚪ — A picture drawn as one continuous route through its dots, rerouting as the picture changes. Offline 2026-12-22: the route stays short and nearly free of crossings, but a line that follows the picture changes 8 to 11% of its links each frame.
 
 ## Optics, lens, color
 
@@ -175,7 +175,7 @@ there, then the chapter-specific files for depth.
   above (cross-listed).
 - **[f_cymascope.md](f_cymascope.md)** — see Conformal geometry above
   (cross-listed).
-- **[f_lc_panel.md](f_lc_panel.md)** ⚪ — A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Offline 2026-12-22: the Fringe reading (edges turn the layer) passes every limit and is not a filter; the Electrode reading is one. Not built.
+- **[f_lc_panel.md](f_lc_panel.md)** ⚪ — A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. The Fringe reading passes offline and is not a filter. Spec drafted 2026-12-22. Not built.
 - **[f_wave_field.md](f_wave_field.md)** 🟢 — Spectral wave, resonator and plate field, built as f_wave_field and looked at live; the f_cymascope audio front end is not started.
 - **[f_ca.md](f_ca.md)** 🟢 — Discrete cellular automata generator with a rule menu (Life, Ising, forest fire, river network), plus one-row automata as a second thread. The one-row thread is built as f_rulerow; the grid module is built as f_ca (no river rule).
 - **[f_cgl.md](f_cgl.md)** 🟢 — Complex Ginzburg-Landau generator, built as f_cgl, benched and looked at live; phase to hue, amplitude to luma, with a vecfield outlet.
@@ -204,23 +204,23 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[gap_area_module_ideas.md](gap_area_module_ideas.md)** ⚪ — Spitballed module ideas aimed at empty cells of the axis space, each graded by whether a chain of existing modules could do it. The hub for the per-idea notes split from it.
 - **[afterimage_opponent.md](afterimage_opponent.md)** ⚪ — Opponent-channel adaptation: Troxler fading of static content and complementary afterimages after a cut. Habituation is covered elsewhere; the opponent-color part is the missing piece.
 - **[beat_heterodyne.md](beat_heterodyne.md)** ⚪ — Two spatial frequencies multiplied give a visible difference pattern. Probably a recipe: two stripe generators through a multiply blend. Worth a quick test before building anything.
-- **[defect_events.md](defect_events.md)** ⚪ — Compare frames of an f_cgl or f_nematic field and send a message on each defect birth and death, to drive audio or control. Needs defect matching between frames and a CPU readback path.
+- **[defect_events.md](defect_events.md)** ⚪ — Compare frames of an f_cgl or f_nematic field and send a message on each defect birth and death, to drive audio or control. Offline 2026-12-22: tracking works, but events come 37 to 162 a second. Needs a list of positions from f_singularities.
 - **[developer_latent_image.md](developer_latent_image.md)** ⚪ — A picture sets an initial concentration that develops with its own kinetics: solarization, the Eberhard effect, and with a precipitation term Liesegang banding. Offline 2026-12-22: development alone is a filter; precipitation is not, but made outlines, not bands.
-- **[e_paper.md](e_paper.md)** ⚪ — A bistable-pigment display stage with partial updates, so ghosts of earlier frames remain; a drive-time dial is the regime control. Offline 2026-12-22: passes every limit; ghosts of a scene stay after a cut until something moves over them.
+- **[e_paper.md](e_paper.md)** ⚪ — A bistable-pigment display stage with partial updates, so ghosts of earlier frames remain; a drive-time dial is the regime control. Passes offline, and no chain of ours matches it. Spec drafted 2026-12-22. Not built.
 - **[excitable_motion.md](excitable_motion.md)** ⚪ — Excitable-media kinetics (FitzHugh-Nagumo or Barkley) with motion energy as the stimulus: moving things trigger waves that annihilate and leave refractory tails. Gives f_excitable a distinct reason to exist.
-- **[frost.md](frost.md)** ⚪ — Dendritic frost growth on glass, seen through, with a luminance-derived temperature map steering nucleation. Offline 2026-12-22: clear ferns that a light melts and that grow back, but a busy moving picture wipes it out. Fits slow or still pictures.
+- **[frost.md](frost.md)** ⚪ — Dendritic frost growth on glass, with a luminance-derived temperature map steering nucleation. Offline 2026-12-22: slowing the picture first lets the ferns survive busy motion. Spec drafted. Not built.
 - **[heightfield_view.md](heightfield_view.md)** ⚪ — Render a solver's scalar field as a lit 3D landscape. Max can do this natively; the f_ value would be a wrapper that follows the texture type. Feasibility in the pix chain is unknown.
 - **[ising_halftone.md](ising_halftone.md)** ⚪ — The image is the external field of a spin model; a temperature dial runs from noise through critical domains at every scale to a frozen binary. A regime dial in a processor. Concept.
 - **[pendulum_field.md](pendulum_field.md)** ⚪ — A double pendulum in every pixel (angles and velocities in one RGBA ping-pong); neighbors start together and drift apart. With a coupling dial it is a lattice of chaotic oscillators. Fills the self-sustaining by pointwise cell.
 - **[pendulum_lfo.md](pendulum_lfo.md)** ⚪ — An f_lfo-style 1x1 control source whose 0 to 1 value comes from a double pendulum, so the modulation is deterministic but never repeats. Two copies started a hair apart diverge. Concept.
 - **[physarum.md](physarum.md)** 🔵 — Agents deposit and follow their own trail, forming networks. Tried as a recipe in Max (Matt, live, 2026-12-15): f_particles Ascend, a feedback trail and a blur in a loop works roughly. Tuning and a closer look owed.
-- **[propagate.md](propagate.md)** ⚪ — Treat the image as an aperture and propagate it by an angular-spectrum phase: Talbot self-images near, diffraction spikes far. Includes a speckle mode. Concept, from memory.
-- **[rain_on_glass.md](rain_on_glass.md)** ⚪ — Drops nucleate, grow, coalesce and run down a pane, each refracting the scene as a small lens. Needs object state with merging, which no module has. Concept.
+- **[propagate.md](propagate.md)** ⚪ — Treat the image as an aperture and propagate it by an angular-spectrum phase: Talbot self-images near, diffraction spikes far. Includes a speckle mode. Works at 256 offline 2026-12-22; on simple pictures it is mostly soft ringing.
+- **[rain_on_glass.md](rain_on_glass.md)** ⚪ — Drops nucleate, grow, coalesce and run down a pane, each refracting the scene as a small lens. Offline 2026-12-22: a list of 1,000 to 1,600 drops settles into a steady rhythm and checks contacts cheaply. Concept.
 - **[relight.md](relight.md)** ⚪ — Treat luma as a height map and add a movable authored light. A gradient plus a shading blend does most of it; the risk is that it reads as an emboss filter unless the light motion carries it.
 - **[rivalry.md](rivalry.md)** 🟢 — Two pictures compete per point with mutual inhibition and slow adaptation: flipping patches and dominance waves, a regime dial from blend to stuck. Built as f_rivalry.
 - **[sandpile.md](sandpile.md)** 🟢 — Abelian sandpile with rain, lump, mask and wind inputs, built as f_sandpile and tuned live with Matt.
 - **[sensor_blooming.md](sensor_blooming.md)** ⚪ — A stateful camera stage: full-well capacity with overflow bleed along the sensor (blooming) and lag. Offline 2026-12-22: a filter reproduces about 90% of it, so a chain is enough.
-- **[spectral_freeze.md](spectral_freeze.md)** ⚪ — Hold a moment's magnitude spectrum while the phase advances or smears, so the image freezes into its own texture and drifts. State in the DFT domain, which no module has.
+- **[spectral_freeze.md](spectral_freeze.md)** ⚪ — Hold a moment's magnitude spectrum while the phase moves. Offline 2026-12-22: random phases look like noise, which f_phasemag should already give from a held picture and noise; a wave-like phase makes shapes spread as rings.
 - **[thin_film.md](thin_film.md)** ⚪ — A draining soap film: thickness is advected, drains and evaporates, and color comes from interference thickness. Partly a chain (fluid advection plus a thickness-to-color map); the drain and burst dynamics are missing.
 - **[twin_run.md](twin_run.md)** ⚪ — Run two copies of a chaotic solver (f_ks) from a tiny perturbation and show where they diverge. Two instances and a difference blend get most of it; a perturb message is missing.
 - **[axis_placements.md](axis_placements.md)** 🔵 — Claude's inferred placement of 66 texture modules on axes 1 to 5, 7 and 9, with the empty cells and blind spots. Read by build/axis_coverage.py. Not tried in Max.
@@ -256,7 +256,7 @@ Many of these came from michaelerule/webgpgpu. Eight themes mined from michaeler
 - **[grammar_growth.md](grammar_growth.md)** ⚪ — Rewrite rules (L-systems) drawn as strokes: branching forms from a short rule string. A line-drawing cousin of f_substitution. Concept.
 - **[growing_line.md](growing_line.md)** 🔵 — One closed curve that keeps lengthening while avoiding itself, so it folds into coral or brain-like shapes. Differential growth. Offline 2026-12-22: fast and stable, and with shrinking in the dark it keeps moving. A scratch patch in Max follows his image well and Matt likes it (live). Spec drafted: .specify/f_meander/.
 - **[jammed_grains.md](jammed_grains.md)** 🟢 — Colliding discs that jam, pile and avalanche in flat 2D, pushed by a vecfield and drawn to a texture. First spike of the non-pix set; about 3,000 discs hold 60 fps under gravity (Matt, live).
-- **[point_morph.md](point_morph.md)** ⚪ — Every dot of picture A is assigned a dot of picture B and travels there, so a transition moves matter instead of fading. Concept.
+- **[point_morph.md](point_morph.md)** ⚪ — Every dot of picture A is assigned a dot of picture B and travels there, so a transition moves matter instead of fading. Offline 2026-12-22: a cheap pairing gets within 2 to 15% of the best one. Concept.
 
 ## Build process, architecture & conventions
 

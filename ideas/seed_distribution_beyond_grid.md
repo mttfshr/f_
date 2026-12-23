@@ -1,8 +1,8 @@
 ---
 theme: placement
 status: concept
-checked: 2026-12-13
-summary: Breaking grid-plus-jitter seed placement: candidate methods, none chosen. One side step, multiple seeds per cell, shipped in f_vf_seeds.
+checked: 2026-12-22
+summary: Breaking grid-plus-jitter seed placement: candidate methods. Offline 2026-12-22: relaxed points follow a moving picture if 40 of 1,500 may jump each frame; relaxing alone fails. Multiple seeds per cell shipped in f_vf_seeds.
 axes: derived, signal-marks, object
 ---
 
@@ -250,6 +250,15 @@ The second is more useful, because every mark module could then share one arrang
 _2026-12-21: `f_jam` (`.specify/stable/f_jam/`) outputs such a center map from colliding discs, and `f_vf_seeds` reads it on inlet 4 (built 2026-12-21)._
 
 **First question:** how many seeds settle at 60 fps, and whether the settling motion is itself worth seeing.
+
+## Offline test: relaxed points on a moving picture (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/moving_dots_spike.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ 1,500 dots, one relaxing pass per frame.
+
+- **Relaxing alone fails:** density never follows the picture (correlation 0.2 to 0.4, limit 0.7). Dots move too little per pass.
+- **Letting the emptiest dots jump beside the most crowded ones fixes it:** 40 a frame follows in 99% of frames and recovers from a cut in 1 to 6 frames. Ten a frame gives 76%, just under the limit.
+- **Rock steady on a still picture:** no jumps, no motion. The jumping dots need a fade out and in; not tried.
+- **Time:** one pass takes 0.8 ms for 1,500 dots and 0.9 ms for 3,000 at a 160 x 90 picture, 1.8 to 2.0 ms at 240 x 135 (Node, median, a similar engine to Max's `v8`; not run in Max).
 
 ## Sources
 

@@ -1,8 +1,8 @@
 ---
 theme: placement
 status: concept
-checked: 2026-12-21
-summary: A picture drawn as one continuous route through its dots, rerouting as the picture changes. Could also feed a plotter. Concept.
+checked: 2026-12-22
+summary: A picture drawn as one continuous route through its dots, rerouting as the picture changes. Offline 2026-12-22: the route stays short and nearly free of crossings, but a line that follows the picture changes 8 to 11% of its links each frame.
 axes: derived, signal-marks, object
 ---
 
@@ -28,6 +28,15 @@ Scatter dots by darkness, then join them all with one line that tries to avoid c
 ## Gates touched
 
 The constitution's codebox-first rule has exceptions for scatter and for reads a pix cannot do. A finished module here may need another; Matt's call. `G-menu` applies to any built module.
+
+## Offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/moving_dots_spike.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ Stills: `scratch/experiments/moving_dots/line_*.png` (local).
+
+- **The route is easy to keep.** It stays within 4% of a freshly repaired one, with a median of no crossings and at most 6 in 1,500 dots.
+- **It does not fall behind** at 200 repairs a frame, and 20 were enough when no dots jumped.
+- **It flickers (limit 2% of links changed per frame, missed).** With dots that follow the picture, 8 to 11% change every frame while it moves; on a still picture none do. Dots that cannot jump change 0.2 to 3%, but then the line does not show the picture.
+- **Reading (Claude):** good for a still or slowly changing picture, or a plotter. For live video, `f_meander` already gives a line that follows light.
 
 ## Open questions
 

@@ -1,4 +1,4 @@
-## START HERE (2026-12-22, f_meander has a plan and tasks; cracks look passed, needs a spec)
+## START HERE (2026-12-22, three draft specs wait for Matt; f_meander has a plan and tasks; cracks needs a spec)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -8,7 +8,7 @@
 
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** Phase 0 (T001 to T003), one probe patch for Matt to run: the mask's additive blending, and why some stretches took about 6 ms per step. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
 - **Cracks** (a drying film that cracks and heals; no module name yet): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Code: `.specify/cracks/spike/`; notes: `ideas/cracks_craquelure.md`. **Next:** a spec, with name, healing by band or picture, the line cap, and whether it shares line drawing with `f_meander`. Foam is on hold (gate `P-foam`).
-- **Offline mirror round 2** (2026-12-22): done, waiting on Matt's look at the clips in `scratch/experiments/picture_materials/` (local). **Next, his pick:** a spec for `f_lc_panel`; or a scratch patch turning cores into vortices (`f_vf_fieldmap`'s stretch is fixed).
+- **Three draft specs** (2026-12-22): `.specify/f_lc_panel/`, `f_epaper/` and `f_frost/`, each with proposals D1 onward for Matt. Nothing built. Clips are in `scratch/experiments/picture_materials/` (local). **Next:** his answers, then a plan for the one he picks first. Also possible: a scratch patch turning cores into vortices.
 - **`f_rt` Finger mode** (Saffman-Taylor; picture's dark areas as sources, Cut, Invert), render-size density grid, Weight Invert, Bend: built, codebox bench 14/14, Matt's live look passes (2026-12-21). Docs and helpfile updated and looked at, preflight 9 ok 0 RED. **Open:** 1080p cost with only the bench patch open (T045). Looks pass for now (Matt, 2026-12-21, T034).
 - **`f_talbot`: parked** (Matt, 2026-12-21; `gates.md` P-talbot; `.specify/paused/f_talbot/`). Its source, patcher and test changes are committed as a checkpoint (`2809acb5`); tests and benches not rerun.
 - **`f_util_profile`, suspected (2026-12-21, from reading code, not run):** `profile_rows.js`, `profile_cols.js` and `profile_compute.js` weight planes 0, 1, 2 as R, G, B, but a matrix read back from a texture is A, R, G, B, so its luminance would be off. Check on a pure red, green and blue frame before changing it.
@@ -40,10 +40,11 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-22 (later): offline mirror round 2, two questions across nine ideas
+## 2026-12-22 (evening): three specs, offline mirror round 3
 
-- Matt asked which ideas an offline session could move; ran both proposed questions. Scripts: `ideas/point_field_spike.py`, `ideas/picture_materials_spike.py`. Limits were set before the first run; ideas that failed or misbehaved got one retry (not `f_swift`).
-- **Cores to a force field:** works. Fed back into `f_nematic` it stays bounded and adds curls. Flocking through blurred fields fails (one ball, or fog).
-- **Picture-driven materials:** `f_lc_panel` Fringe and `e_paper` pass; `frost` looks right but busy motion wipes it out; `f_swift` empties in the dark; plain developing and `sensor_blooming` are filters.
-- **Found on the way:** `f_vf_fieldmap` stretches its field on wide frames (about 1.7 times at 16:9). **Fixed the same day on Matt's go:** the step is now a fraction of the height both ways, with the size from `r dim`. Codebox bench 6/6 (square, wide and tall), contract bench 2/2, offline build tests pass (Claude). **Owed:** Matt's look at a wide patch; demos that use it will push less sideways.
+- Matt: "write the spec for all three, but i also want to do more mirrors". Read as the three clips: liquid crystal, e-paper, frost. Specs are drafts; every decision in them is Claude's proposal.
+- Scripts: `ideas/picture_materials_followup.py`, `ideas/spectral_spike.py`, `ideas/moving_dots_spike.py`. All offline by Claude; no Max, no bench.
+- **For the specs:** the ghost in `f_lc_panel` is one dial; no chain of ours matches `f_epaper`; `f_frost` survives busy motion once the picture is slowed, and its ferns stay open with self-fill off.
+- **Moving dots:** relaxed points follow a picture if some may jump; rain settles by itself; point morph pairs well enough; the one-line picture flickers on moving pictures; defect tracking works but gives too many events.
+- **Spectral:** propagate and speckle work; freeze is mostly an `f_phasemag` recipe; the frequency shifter looks much like a ring modulator (lean: park).
 - Nothing pushed.

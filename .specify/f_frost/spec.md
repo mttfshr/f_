@@ -1,0 +1,98 @@
+# Spec: f_frost (ice that grows in a picture's dark and melts in its light; working name)
+
+_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft. Nothing built or run in Max; Matt has not judged the look. D1 to D6 are Claude's proposals.**_
+_Idea note: `ideas/frost.md`. Offline tests: `ideas/picture_materials_spike.py`, `ideas/picture_materials_followup.py`._
+
+Six-armed ferns grow across the frame by drinking vapor from the air around them. Where the picture is lighter than its surroundings
+the ice melts, and when the light moves on, new ferns creep in from the edges.
+
+## Seen so far (Claude, offline NumPy, 320 x 180, one made-up clip)
+
+- **Not a filter:** simple filters explain 8 to 10% (limit 80%).
+- **A busy picture used to wipe it out. Slowing the picture first fixes it.** Lowest contrast against the median (limit 0.25): 0.07 raw, 0.56 with blur alone, 0.40 to 0.55 with blur and lag. The slower the picture, the more ice survives.
+- **On a still picture it freezes over** (95% ice) and barely changes.
+- **Ageing the ice is a dead end:** it keeps moving, but the ferns become a fine maze.
+- **Drifting warmth works better:** two slow warm spots kept it changing for five minutes at 65 to 87% ice, with ferns regrowing along each melted path.
+- **Ferns filled in to solid white within about a minute.** Turning off the small constant gain that every icy cell gets keeps the arms open: gaps hold at about 49% of the frozen area for five minutes, against 3 to 13% with it on. The ice is then an even gray, so brightness has to come from somewhere else (D6).
+
+## Overlap check
+
+- `f_gs`, `f_ks`, `f_wc`: patterns with a set spacing. None grows arms from a point.
+- `f_ca`: has growth rules, no vapor to compete for, so no ferns (per the idea note; not compared side by side).
+- `ideas/dendrites_fractal_growth.md`, `ideas/bismuth.md`: ideas in the same family, not built.
+- jit.fx: no pattern-forming solver found (per `ideas/phenomena_survey.md`).
+
+## User stories
+
+### 1. Ice grows in the dark and melts in the light (P1)
+**Why**: this is the effect.
+**Verify**: test: mirror, the contrast limit on the spike's clip; manual: Matt, with a slow live picture
+- **Given** a light that moves slowly, **then** it melts a path and ferns grow back into it within several seconds.
+- **Given** a busy moving picture, **then** ice survives: contrast stays over 25% of its median.
+- **Given** a flat picture, **then** ferns cover the frame.
+
+### 2. It stays alive with nothing patched (P1)
+**Verify**: test: ice between 30 and 95% through a five-minute run; manual: Matt loads it unconnected
+- **Given** no input, **then** two slow warm spots melt it and it keeps regrowing.
+- **Given** five minutes, **then** ferns are still visible as ferns, with dark gaps between their arms.
+
+### 3. Play it (P2)
+**Verify**: test: both ends of every control for five minutes, all finite; manual: Matt plays it
+- **Given** Slowness is high, **then** only what stays put melts the ice.
+- **Given** Vapor changes, **then** the crystals go from thin ferns to full plates.
+- **Given** Seeds is 0, **then** no new crystals start and only existing ice spreads.
+- **Given** `clear`, **then** all the ice goes and new seeds start.
+
+### 4. See through it (P2)
+**Verify**: test: outlet 1 is 1 on ice and 0 off it; manual: Matt uses it to mix or bend a picture
+- **Given** outlet 1 into a mixer, **then** ice masks one picture over another.
+- **Given** outlet 0 into `f_vf_fieldmap` and `f_vf_warp`, **then** the picture bends through the ice, with no refraction built in.
+
+## Requirements
+
+- **FR-001** Inlet 0: control messages. Inlet 1: picture (optional), read as brightness.
+- **FR-002** Outlets: 0 the ice, gray, thicker is brighter; 1 the ice mask.
+- **FR-003** State: water at each cell, on a grid where every cell has six equal neighbors, float32. Arms must come out six-fold in pixels at any frame shape.
+- **FR-004** Each step: vapor spreads between unfrozen cells; a cell that touches ice keeps what reaches it; a cell with enough water freezes; far vapor is slowly topped up.
+- **FR-005** The picture is blurred and slowed before it drives anything. Ice melts where it is lighter than its surroundings, not above a fixed level.
+- **FR-006** Rare new seeds start at random in the cold.
+- **FR-007** Controls (first proposal): Slowness (lag of the drive picture), Vapor, Growth (steps per second), Melt (how much lighter counts as warm), Seeds, Fill (how fast ice thickens and closes its gaps), Clear.
+- **FR-008** Growth is timed in seconds, not frames.
+- **FR-009** Bypass passes the picture through on outlet 0 and black on outlet 1.
+- **NF-001** At most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured. The grid is a fixed size, enlarged to the render size.
+
+## Success criteria
+
+1. Mirror passes stories 1 and 2 at the shipped defaults.
+2. Codebox bench matches the mirror from the same start and seeds.
+3. Matt watches five minutes unconnected and a slow clip, and wants to keep it.
+
+## Edge cases
+
+- Fast cuts: with high Slowness the ice ignores them.
+- Very wide blur needs a cheap method on the GPU (a small copy of the picture); a plan question.
+- Enlarging a fixed grid could soften the arms. Not tested.
+- A change of frame shape starts over.
+
+## Out of scope for v1
+
+Built-in refraction, color, wind direction, ice that ages.
+
+## Proposed, for Matt
+
+- **D1** Name: `f_frost`, panel name Frost.
+- **D2** With nothing patched, two slow warm spots, as in `f_meander`.
+- **D3** On a still picture it freezes over and rests. Something slow has to be patched in to keep it moving.
+- **D4** Refraction is left to `f_vf_fieldmap` and `f_vf_warp`.
+- **D5** Two outlets, ice and mask.
+- **D6** Fill is a control, off by default, so ferns stay ferns. With Fill off, shade the ice by age or by distance from the arm's edge; Matt picks by eye.
+
+## Gates touched
+
+`P-pattern-gen` (reopens when Matt wants another generator) and `G-menu` (needs a family). No row decided here.
+
+## Sources
+
+- Idea note: `ideas/frost.md`, with its Sources list. Took: mechanism, measurements.
+- "A local cellular model for snow crystal growth" (C. Reiter), Chaos, Solitons and Fractals 23 (2005), 1111 to 1119; preprint https://webbox.lafayette.edu/~reiterc/mvp/sfn/sfn_pp.pdf. Not opened; a web search summary (2026-12-22) agrees with the version recalled from memory. License: not checked. Took: method (vapor spreading, cells that touch ice, a constant gain, six neighbors). Credit by name if built, and read the paper first.
+- The melting, seeding, slowed picture and all constants: ours, set by eye offline.

@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-22 (later): offline mirror round 2, two questions across nine ideas
+
+- Matt asked which ideas an offline session could move; ran both proposed questions. Scripts: `ideas/point_field_spike.py`, `ideas/picture_materials_spike.py`. Limits were set before the first run; ideas that failed or misbehaved got one retry (not `f_swift`).
+- **Cores to a force field:** works. Fed back into `f_nematic` it stays bounded and adds curls. Flocking through blurred fields fails (one ball, or fog).
+- **Picture-driven materials:** `f_lc_panel` Fringe and `e_paper` pass; `frost` looks right but busy motion wipes it out; `f_swift` empties in the dark; plain developing and `sensor_blooming` are filters.
+- **Found on the way:** `f_vf_fieldmap` stretches its field on wide frames (about 1.7 times at 16:9). **Fixed the same day on Matt's go:** the step is now a fraction of the height both ways, with the size from `r dim`. Codebox bench 6/6 (square, wide and tall), contract bench 2/2, offline build tests pass (Claude). **Owed:** Matt's look at a wide patch; demos that use it will push less sideways.
+- Nothing pushed.
+
 ## 2026-12-22: line drawing works in Max; f_meander planned; cracks works in Max
 
 - Question from `ideas/beyond_pix.md`: did `f_jam` build the shared point and line renderer? Points, yes. Lines, now also: segments drawn as tents and cones with a depth test, endpoints as the color. Self-check in Max exact, looks clean (Matt, live).

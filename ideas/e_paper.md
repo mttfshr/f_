@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-22
-summary: A bistable-pigment display stage with partial updates, so ghosts of earlier frames remain; a drive-time dial is the regime control. Offline 2026-12-22: passes every limit; ghosts of a scene stay after a cut until something moves over them.
+summary: A bistable-pigment display stage with partial updates, so ghosts of earlier frames remain; a drive-time dial is the regime control. Passes offline, and no chain of ours matches it. Spec drafted 2026-12-22. Not built.
 axes: derived, display, field
 ---
 
@@ -34,6 +34,14 @@ _Claude, offline NumPy, 2026-12-22: `ideas/picture_materials_spike.py`, 320 x 18
 - **What it looks like:** two tones with grain. A moving disc leaves rings, and after a cut to dark the old scene stays as a gray ghost until something passes over it.
 - **Cheapest of the set:** no neighbor reads, one step per frame, five refreshes a second.
 - **Risk (Claude's reading):** the hard grain may read as a retro display filter. A chain of `f_dynamics` and a threshold was not compared directly, only a mix of linear filters.
+
+## Second offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/picture_materials_followup.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ Spec: `.specify/f_epaper/spec.md`.
+
+- **A chain does not do it.** A threshold followed by attack and release, at its best settings, explains 49% of the result; slew then threshold 36%; holding five frames a second 30%.
+- **Drive sets the ghost:** contrast left 2 s after a cut to black is about 0.34 at 1 to 3 pulses, 0.14 at 8 and 0.02 at 12. A full refresh clears it all.
+- **Grain can go:** without it the result keeps its ghosts and rings and looks less like a filter (Claude's reading of stills).
 
 ## Open questions
 

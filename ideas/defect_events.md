@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: Compare frames of an f_cgl or f_nematic field and send a message on each defect birth and death, to drive audio or control. Needs defect matching between frames and a CPU readback path.
+checked: 2026-12-22
+summary: Compare frames of an f_cgl or f_nematic field and send a message on each defect birth and death, to drive audio or control. Offline 2026-12-22: tracking works, but events come 37 to 162 a second. Needs a list of positions from f_singularities.
 axes: derived, signal-analyze, object
 needs: P-cores-sibling-reader
 ---
@@ -28,6 +28,15 @@ Matching defects between frames is a list problem, which suits `v8`. Take this f
 **What is missing:** `f_singularities` draws marks and sends a count, but not positions. Either its marks are read back and located on the CPU (`cv.jit.label` with `cv.jit.blobs.centroids` is one route; its 8-bit coordinates may be too coarse, see `docs/max-reference/cv_jit.md`), or it gains a list outlet.
 
 **Tracking question:** `field_object_bridge.md` question 3 records that identity has not been needed so far. The cheap test is births and deaths only, since the count's up and down bangs already give part of that.
+
+## Offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/moving_dots_spike.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ `f_nematic`'s mirror on its 128 grid, 1,200 steps, activity 1, 2 and 4.
+
+- **Tracking works with a wide enough search.** Births and deaths must come in opposite pairs, so unpaired ones are errors. Looking every step with a search radius of 10 cells, 88, 97 and 99% pair up (limit 90%, just missed at the lowest activity). A radius of 3 was too small: defects sometimes jump.
+- **Matches are safe:** at most 0.1% could be confused at that setting, 2.6% when looking every 6 steps.
+- **Too many events to play as they are:** 37, 102 and 162 a second. A minimum lifetime, or only events in a chosen region, would thin them; not tried.
+- **Still missing:** a way to get positions out of `f_singularities`.
 
 ## What already overlaps
 

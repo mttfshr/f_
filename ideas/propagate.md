@@ -1,8 +1,8 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: Treat the image as an aperture and propagate it by an angular-spectrum phase: Talbot self-images near, diffraction spikes far. Includes a speckle mode. Concept, from memory.
+checked: 2026-12-22
+summary: Treat the image as an aperture and propagate it by an angular-spectrum phase: Talbot self-images near, diffraction spikes far. Includes a speckle mode. Works at 256 offline 2026-12-22; on simple pictures it is mostly soft ringing.
 axes: derived, light, field
 ---
 
@@ -29,6 +29,15 @@ See the chain-test line above, and the "What already overlaps" section of `gap_a
 ## Gates touched
 
 None directly. `G-menu` applies to any built module (it needs a family).
+
+## Offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/spectral_spike.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ Stills: `scratch/experiments/spectral/` (local).
+
+- **The math holds:** a grating images itself exactly at the expected distance, and is shifted half a period halfway there. The 256 grid agrees with 512 (correlation 0.996 or better).
+- **More than a filter only once the picture has dissolved.** Filters explain over 87% at short distances; under 80% from distance 1 on gravel, but only from 10 on a simple scene and 30 on a small light. By then gravel is unreadable texture.
+- **Speckle works:** contrast 0.99 to 1.01 (textbook 1), and it boils smoothly as the phase drifts.
+- **Seam:** a bright bar throws ringing across the whole frame and round its edges.
 
 ## Open questions
 

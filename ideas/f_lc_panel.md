@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-22
-summary: A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. Offline 2026-12-22: the Fringe reading (edges turn the layer) passes every limit and is not a filter; the Electrode reading is one. Not built.
+summary: A picture drives a simulated liquid crystal layer seen through polarizers, so it smears, grows defects and relaxes. The Fringe reading passes offline and is not a filter. Spec drafted 2026-12-22. Not built.
 axes: derived, emergent, display, field
 ---
 
@@ -66,6 +66,14 @@ _Claude, offline NumPy, 2026-12-22: `ideas/picture_materials_spike.py`, 320 x 18
 - **Question 2:** two explicit steps per frame of 0.1 were stable at this size with the field on. Larger steps not tried.
 - **The dial that matters is the rest pull.** At 0.12 the past is gone in 2 s; at 0.02 it lingers. Field strength and step count also changed between the two, so this is inferred.
 - **Not tested:** cost on the GPU, render size, activity on, color.
+
+## Second offline test (2026-12-22)
+
+_Claude, offline NumPy, 2026-12-22: `ideas/picture_materials_followup.py`; limits written before the first run. Method from model memory. Nothing in Max; Matt has not judged the look._ Spec: `.specify/f_lc_panel/spec.md`.
+
+- **Ghost dial confirmed:** the rest pull alone moves the time to half contrast from 0.3 s (0.3) to 24 s (0.01), steadily; at 0.003 it never got there in 60 s.
+- **Steps:** stable at step times elasticity up to 0.20 with a step of 0.1 or less; it blew up at step 0.2, and at 0.24 for the product.
+- **Size:** twice the grid with elasticity scaled gives the same contrast and mean within 1%.
 
 ## Open questions
 
