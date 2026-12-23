@@ -9,7 +9,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [x] T001 **[Matt]** D1 to D7 in `spec.md`: "Agree with all seven" (Matt, chat, 2026-12-22).
 - [x] T002 [US3] `.specify/cracks/spike/hit.js`: `hit x y` and `wet` offline in Node on the spike's own film, limits written first (seen within 0.5 s, 40% within 3 s; cracks at least twice as long as the hit's radius). A clip for Matt. **Run 2026-12-22 (Claude, offline): results in `spec.md`, "Hits". Two limits missed on a cracked film; passes half a second after `wet`. Matt, 2026-12-23, on the clip: "Keep it as a dent".**
 - [ ] T003 Read the two papers named in `ideas/cracks_craquelure.md` and check `docs/max-reference/jit_fx.md` and `docs/vsynth-reference/module-inventory.md` for crack looks. Update Sources and Overlap in `spec.md`.
-- [ ] T004 Probe patch in `scratch/lines/`: a `v8` script that loads a second file with `require` from the package's `javascript` folder. **[Matt]** opens it once; Claude reads the result. Settles P-4.
+- [ ] T004 Probe patch in `scratch/lines/`: a `v8` script that loads a second file with `require` from the package's `javascript` folder. **[Matt]** opens it once; Claude reads the result. Settles P-4. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
 
 ## Phase 1: offline core
 

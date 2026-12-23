@@ -16,8 +16,8 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 ## Phase 1: probe in Max
 
 - [ ] T004 Look up the best-known rain-on-glass shaders and one source on drops running down glass. Record what was opened and that nothing was copied (`docs/provenance.md`). Update Sources in `spec.md`.
-- [ ] T005 [US1] Probe patch in `scratch/rain/`, made by a script: the list step at 1,000 and 2,000 drops in `v8`, all inside one function, timed per 5 s window.
-- [ ] T006 [US1] Same patch: 1,000 stretched quads with a bump texture, added into a float32 capture, checked against the exact sum; then strokes with a depth test. It reports the largest error.
+- [ ] T005 [US1] Probe patch in `scratch/rain/`, made by a script: the list step at 1,000 and 2,000 drops in `v8`, all inside one function, timed per 5 s window. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
+- [ ] T006 [US1] Same patch: 1,000 stretched quads with a bump texture, added into a float32 capture, checked against the exact sum; then strokes with a depth test. It reports the largest error. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
 - [ ] T007 **[Matt]** Runs it once. Claude records the numbers here and settles P-2 and P-3 against NF-001.
 
 ## Phase 2: offline core

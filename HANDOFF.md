@@ -1,4 +1,4 @@
-## START HERE (2026-12-23: offline tests for four modules done; choices settled; the Max probe session is next; ten modules active, three on hold, none built)
+## START HERE (2026-12-23: offline tests for four modules done; choices settled; the silent Max probe patch is made and waits for Matt's run; ten modules active, three on hold, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,8 @@
 
 **First job next session**
 
-- **One Max session** with every probe: `f_meander` T001 to T003, `f_branch` T002 to T004, `f_rain` T005 to T007, `f_orbit` T002 to T004, `f_soap` T007 to T009, `f_attractor` T007, T008, and `f_crack` T004. Build order: `.specify/plan.md`, item 8 (Claude's proposal).
+- **Silent probes:** Matt runs `scratch/probes/draw_probe.maxpat` once (about 8 minutes; start Max after `package/javascript/f_probe_lib.js` exists). Claude reads `scratch/probes/draw_result.txt`, then settles `f_meander` T003, `f_branch` T004, `f_rain` T007, `f_crack` T004, and removes the temporary file (`python3 .specify/max_probes/build_draw.py --clean`). How it is made: `.specify/max_probes/README.md`.
+- **Still to make:** the sound patches (`f_orbit` T002 to T004, `f_attractor` T007 and T008) and the `f_soap` cost bench (T007 to T009). Build order: `.specify/plan.md`, item 8 (Claude's proposal).
 
 **Claude's, waiting on a go**
 
@@ -58,4 +59,5 @@
 - **`f_attractor`** (T001 to T003): level jumps and switching fixed; no Bright passes everything, because the circuits have little treble. A fold was added as a fourth candidate.
 - Offline only: nothing built, run in Max, benched or pushed.
 - **Matt: "Use your picks":** rain finger .09 and Edge half; attractor Bright is the fold; `f_faraday` Pitch goes past 200 Hz (top 880, Claude's number).
-- **Waiting on Matt:** a go for the Max probe session.
+- **Silent probe patch made** (`.specify/max_probes/`): seven tasks of four modules in one patch; checked offline, including with faults put in on purpose. Found on the way: `f_rain`'s pear-shaped bumps need about 8 slices each.
+- **Waiting on Matt:** one run of that patch.

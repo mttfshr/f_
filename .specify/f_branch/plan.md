@@ -26,7 +26,7 @@ r draw -> gate (closed by bypass) -> f_branch.js (v8): growth steps, pull back, 
 
 **P-4. Width and brightness.** The capture's four channels hold the segment's two ends. Cracks already packs a radius beside a coordinate (`.specify/cracks/spike/codebox_cracks.gen`); brightness goes beside the other coordinate the same way. *Probe:* that both survive the capture bit-exact.
 
-**P-5. Which segment is on top.** The depth test keeps the nearest center line, so a thin twig over a thick trunk could cut into it. Depth is scaled by width, so the thicker one wins inside its own body. Check in the mirror first.
+**P-5. Which segment is on top.** The depth test keeps the nearest center line, so a thin twig over a thick trunk could cut into it. Depth is scaled by width, so the thicker one wins inside its own body. Checked offline 2026-12-23 (`.specify/max_probes/`): with depth as the distance inside each line's own outline, on one scale for all, the picture is right at all but 2 of 62,000 line pixels at 4,000 segments.
 
 **P-6. Shared drawing (NF-003).** The mesh builder takes segments with a radius and a brightness at each end and knows nothing of growth. Whichever of `f_branch`, `f_crack` and `f_meander` is built first makes `package/javascript/f_lines.js` (`f_crack` plan P-4 has the probe).
 

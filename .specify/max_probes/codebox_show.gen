@@ -1,0 +1,25 @@
+// Shows whichever capture is being tested. show 0 = the packed lines (width and brightness), 1 = the bumps as gray.
+Param fw(1280);
+Param fh(720);
+Param show(0);
+
+ka = nearest(in1, norm).x * 256;
+kb = nearest(in1, norm).y * 256;
+rad = floor(ka) / 8;
+lum = floor(kb) / 200;
+ax = (fract(ka) * 1.5 - 0.25) * fw;
+ay = (fract(kb) * 1.5 - 0.25) * fh;
+bx = (nearest(in1, norm).z * 1.5 - 0.25) * fw;
+by = (nearest(in1, norm).w * 1.5 - 0.25) * fh;
+px = norm.x * fw;
+py = norm.y * fh;
+dx = bx - ax;
+dy = by - ay;
+along = clamp(((px - ax) * dx + (py - ay) * dy) / max(dx * dx + dy * dy, 0.000001), 0, 1);
+ex = px - ax - along * dx;
+ey = py - ay - along * dy;
+d = sqrt(ex * ex + ey * ey);
+drawn = switch(ka > 0, 1, 0);
+v = clamp(0.5 - (d - rad), 0, 1) * drawn * lum;
+w = nearest(in2, norm).x;
+out1 = vec(switch(show > 0.5, w, v), switch(show > 0.5, w, v), switch(show > 0.5, w, v), 1);

@@ -25,7 +25,7 @@ picture, its three small copies, water -> look (slope moves the lookup; edge sha
 
 **P-1. The list from the mirror.** `step()` and `finger()` in `ideas/rain_glass_spike.py` are plain loops over a flat array, so they port line by line. The Python version stays as the test's reference.
 
-**P-2. A bump is a picture on four corners.** Each drop is one quad that carries a small smooth bump texture, stretched into a pear by moving its corners. That needs no shader of our own. The color holds two sums: height, and height times radius. *Probe:* additive blending into a float32 capture. `f_caustic` already does this with points.
+**P-2. A bump is a picture on four corners.** Each drop is one quad that carries a small smooth bump texture, stretched into a pear by moving its corners. That needs no shader of our own. The color holds two sums: height, and height times radius. *Probe:* additive blending into a float32 capture. `f_caustic` already does this with points. **Changed 2026-12-23 (Claude, offline, `.specify/max_probes/`):** four corners are not enough for a pear, because flat triangles bend the texture. Split along the middle, the largest error in the summed height (highest sum 3.2) is .20 with 4 slices, .11 with 8, .05 with 16; plain ovals .001. The probe uses 8 (96 corners a drop). Whether .11 shows is not judged yet.
 
 **P-3. If additive fails,** draw the bumps in codeboxes from a list texture over a coarse grid of cells. Slower and more work; only if the probe fails.
 

@@ -7,8 +7,8 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 ## Phase 0: probes in Max
 
 - [ ] T001 Read a source for growth by space colonization, with its license (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T005.
-- [ ] T002 [US1] Probe patch in `scratch/branch/`, made by a script: 1,500 and 4,000 segments of varying width and brightness, packed as plan P-4 and drawn with P-5's depth. It reports values that do not match the exact answer, by pixel.
-- [ ] T003 [US1] Same patch: `ideas/light_branches_speed.js` wrapped for `v8`, growing under a moving light and under a whole-frame flash. It logs script time per 5 s window with segment count.
+- [ ] T002 [US1] Probe patch in `scratch/branch/`, made by a script: 1,500 and 4,000 segments of varying width and brightness, packed as plan P-4 and drawn with P-5's depth. It reports values that do not match the exact answer, by pixel. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
+- [ ] T003 [US1] Same patch: `ideas/light_branches_speed.js` wrapped for `v8`, growing under a moving light and under a whole-frame flash. It logs script time per 5 s window with segment count. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
 - [ ] T004 **[Matt]** Runs it once. Claude reads the results, records them here and settles P-3 to P-5 against NF-001.
 
 ## Phase 1: offline core

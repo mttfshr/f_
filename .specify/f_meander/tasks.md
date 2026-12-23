@@ -4,8 +4,8 @@ Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). Commit a
 
 ## Phase 0: probes in Max (Block 0)
 
-- [ ] T001 [US5] Probe patch in `scratch/lines/`: the triangle fan with additive blending into a float32 capture, checked against the script's own exact inside test at 500 and 3,000 points. It reports wrong pixels, gray edge pixels (multisampling) and which way is up.
-- [ ] T002 [US1] Same patch: log step time per 5 s window with point count, control changes and slowest step, over five minutes. Find what the 6 ms windows have in common.
+- [ ] T001 [US5] Probe patch in `scratch/lines/`: the triangle fan with additive blending into a float32 capture, checked against the script's own exact inside test at 500 and 3,000 points. It reports wrong pixels, gray edge pixels (multisampling) and which way is up. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
+- [ ] T002 [US1] Same patch: log step time per 5 s window with point count, control changes and slowest step, over five minutes. Find what the 6 ms windows have in common. Patch made 2026-12-23 (`.specify/max_probes/`, `draw_probe`), tested offline in a stand-in Max; waits for Matt's run.
 - [ ] T003 Matt runs it once; Claude reads the saved results. Record the answers here and settle plan D-3 and D-4.
 
 ## Phase 1: offline core (Block 1)
