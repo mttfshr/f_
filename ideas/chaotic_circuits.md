@@ -28,7 +28,7 @@ Run the circuit in `gen~`. One signal then serves twice: slowed down, it is a mo
 
 ## Offline test: heard and seen at audio rate (2026-12-22)
 
-_Claude (a subagent; `numbers` rerun and matched, six stills looked at): `ideas/chaos_audio_spike.py`; clip with sound `scratch/experiments/look/chaos_audio.mp4` (81 s, local). Limits written before the first run. Nothing in Max. **Matt, 2026-12-22, asked whether to keep the sound, only the figure, or neither: "Keep both".** He has not picked a circuit. Spec: `.specify/f_chua/spec.md`. Claude cannot hear it._
+_Claude (a subagent; `numbers` rerun and matched, six stills looked at): `ideas/chaos_audio_spike.py`; clip with sound `scratch/experiments/look/chaos_audio.mp4` (81 s, local). Limits written before the first run. Nothing in Max. **Matt, 2026-12-22, asked whether to keep the sound, only the figure, or neither: "Keep both".** He wants all three circuits. Spec: `.specify/f_chua/spec.md`. Claude cannot hear it._
 
 - **First question answered: stable.** No restarts in 25 minutes of audio per circuit (Chua, Duffing, Lorenz) under dial and pitch jumps and sweeps. Four small steps per sample.
 - **Wide dial, once reshaped:** 30% steady, 16 to 19% doubled, 43 to 50% chaotic. The steady note is in tune.

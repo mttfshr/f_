@@ -1,21 +1,29 @@
-# Spec: f_chua (a chaotic circuit you hear and see at once; working name)
+# Spec: f_chua (three chaotic circuits you hear and see at once; the name is changing, D1)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: draft. Nothing built or run in Max. Matt has judged an offline clip only. D1 to D7 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: D2 to D7 decided; the name (D1) is open. Nothing built or run in Max. Matt has judged an offline clip only.**_
 _Idea note: `ideas/chaotic_circuits.md` (test and numbers). Relative: `ideas/strange_attractor_density.md`._
 
-A small simulated circuit runs at audio rate. Its voltages are the sound, and the same voltages draw a glowing figure. One dial
+One of three simulated circuits (Chua, Duffing, Lorenz) runs at audio rate. Its voltages are the sound, and the same voltages draw a glowing figure. One dial
 takes it from a steady tone, through a doubled one, to chaos, and you hear and see the change together.
 
 ## Seen so far (offline; `scratch/experiments/look/chaos_audio.mp4`, local, with sound)
 
 - **Matt, 2026-12-22, asked whether to keep the sound, only the figure, or neither: "Keep both".**
-- **Stable:** no restarts in 25 minutes of audio with the dial and pitch jumping and sweeping.
-- **A wide dial:** 30% steady, 19% doubled, 43% chaotic, and the rest small islands of other repeating patterns.
-- **In tune while steady.** In rough chaos the note drifts by up to 27 cents, and at the far end by up to 260, where hardly any of the sound is on the note.
-- **No clicks** on dial jumps, and at most 1.7 dB of extra level.
-- **Pitch range:** clean up to 4 kHz. At 8 kHz it is stable, but false tones appear.
-- **Missed limits:** 14% of dial jumps took longer than half a second to hear clearly, mostly moves into the rough part, which sounds close to the doubled tone. The rough and noise-like figures are not different enough (.51 apart, .58 needed).
-- **Chaos is a low, unsteady rumble, not noise.** At the far end about 40% of the power is under half the note, so small speakers will lose some of it (inferred).
+- **Stable:** no restarts in 25 minutes of audio per circuit, with the dial and pitch jumping and sweeping.
+
+| | Chua | Duffing | Lorenz |
+|---|---|---|---|
+| Dial: steady / doubled / chaotic | 30 / 19 / 43% | 30 / 16 / 50% | 30 / 19 / 48% |
+| Worst note drift in chaos | 260 cents | none | 612 cents |
+| Extra level on dial jumps (limit 3 dB) | 1.7 dB | **6.4 dB** | **9.1 dB** |
+| Click on dial jumps (limit 1.5 times) | 1.00 | 1.04 | **2.10** |
+| Jumps heard within 0.5 s (limit 95%) | **86%** | **81%** | **83%** |
+| Highest pitch tested with false tones 50 dB down | 4 kHz | 4 kHz | 2 kHz |
+
+- Bold is a missed limit. All three also have one pair of neighboring figures that are too alike, and Duffing's recovery after a fault peaked just over its limit (.72 against .70).
+- **Each has its own character:** Chua goes from a ring to a two-lobed cloud and jumps most smoothly. Duffing holds its note even in chaos. Lorenz has the richest tone, the most wandering pitch and the familiar butterfly.
+- **Chaos is a low, unsteady rumble, not noise,** most of all with Chua and Duffing.
+- **A picture's push** adds something with Chua. With Duffing the result was mixed, and Lorenz was mostly just knocked over at the strength tried.
 - **Not tested:** Max, CPU cost, drawing the figure on the GPU, notes under 40 Hz.
 
 ## Overlap check
@@ -30,8 +38,8 @@ takes it from a steady tone, through a doubled one, to chaos, and you hear and s
 ### 1. Hear and see one thing (P1)
 **Why**: Matt kept both halves; the link between them is the module.
 **Verify**: test: the figure is drawn from the very samples sent to the audio outlets; manual: Matt sweeps Chaos and watches
-- **Given** Chaos at 0, **then** a steady tone and a single ring.
-- **Given** Chaos rises, **then** the ring folds in two as the tone doubles, then opens into a two-lobed cloud as the sound breaks up.
+- **Given** any circuit with Chaos at 0, **then** a steady tone and a single closed loop.
+- **Given** Chaos rises, **then** the loop folds in two as the tone doubles, then opens into a cloud as the sound breaks up.
 
 ### 2. Play it (P1)
 **Verify**: test: `ideas/chaos_audio_spike.py` limits on sound recorded from Max (steady part within 50 cents, no clicks, no restarts); manual: Matt plays notes
@@ -39,13 +47,17 @@ takes it from a steady tone, through a doubled one, to chaos, and you hear and s
 - **Given** Chaos jumps on a beat, **then** the sound and figure change with no click, and the old figure fades as a warm ghost.
 - **Given** any setting, **then** it never stops, sticks or gets suddenly loud.
 
-### 3. Push it with a picture (P2)
+### 3. Change circuit (P1)
+**Verify**: test: every switch at every dial place, no click and at most 3 dB of extra level; manual: Matt switches while a note is held
+- **Given** a held note, **when** the circuit changes, **then** the note and dial position stay, the sound crosses over without a click, and the figure melts from one shape to the other.
+
+### 4. Push it with a picture (P2)
 **Why**: in the test a picture changed the sound in ways a steady push did not.
 **Verify**: test: a picture against a steady push of the same average size, sound difference larger; manual: Matt patches live video
 - **Given** a picture on inlet 1 and Push above 0, **then** the brightness under the drawing point nudges the circuit.
 - **Given** a hard push, **then** the level stays under the ceiling.
 
-### 4. Use the figure (P2)
+### 5. Use the figure (P2)
 **Verify**: manual: Matt feeds outlet 0 to other modules
 - **Given** outlet 0, **then** it is a soft, moving picture that works as a source, not an oscilloscope display.
 
@@ -54,12 +66,12 @@ takes it from a steady tone, through a doubled one, to chaos, and you hear and s
 - **FR-001** Inlet 0: control messages. Inlet 1: picture that pushes the circuit (optional).
 - **FR-002** Outlets (D3): 0 the figure at the render size; 1 left audio; 2 right audio.
 - **FR-003** The circuit runs at the audio rate in fixed small steps. Pitch sets the size of the step.
-- **FR-004** Chaos is one dial, laid out so that steady, doubled and chaotic each keep at least 10% of its travel, at any pitch.
+- **FR-004** A Circuit menu: Chua, Duffing, Lorenz. Chaos is one dial that runs from steady to chaotic on all three, each with its own layout, so that steady, doubled and chaotic each keep at least 10% of its travel, at any pitch.
 - **FR-005** Loudness is evened over the dial by fixed gain, within 3 dB.
-- **FR-006** Dial and pitch changes are smoothed enough not to click.
+- **FR-006** Dial, pitch and circuit changes do not click and add at most 3 dB. **Duffing and Lorenz miss this now;** a fix is part of the D5 offline test.
 - **FR-007** If the circuit runs away, it restarts by itself with a short fade. A ceiling on the output holds whatever happens inside. In the test a hard push reached 5 times full scale without one.
 - **FR-008** The figure is density with a slow fade, drawn as a veil: light along lines from each sample to the one a third of a cycle earlier. New light is cool and old light is warm. No grid, beam or screen look.
-- **FR-009** Controls (first proposal): Pitch, Chaos, Bright (D5), Fade, Size, Push, Level. `note` (MIDI) and `hz` messages set the pitch.
+- **FR-009** Controls (first proposal): Circuit, Pitch, Chaos, Bright (D5), Fade, Size, Push, Level. `note` (MIDI) and `hz` messages set the pitch.
 - **FR-010** Level starts low. Bypass fades the sound out and gives a black picture. Two instances do not affect each other.
 - **FR-011** The figure's fade is in seconds and its look does not change with the frame rate or the frame shape.
 - **NF-001** The circuit takes little enough CPU to run several at once. Not measured; set the number in the plan.
@@ -69,25 +81,31 @@ takes it from a steady tone, through a doubled one, to chaos, and you hear and s
 
 - **Audio off:** nothing runs, since the circuit lives in the audio. The figure fades to black and the panel says audio is off.
 - **Low notes:** at 40 Hz a frame holds less than one cycle, so the figure fills in over several frames.
-- **Islands in chaos:** about 7% of the dial snaps to other repeating patterns. Left in; it is part of the circuit.
+- **Push by circuit:** its strength is set separately for each, so Lorenz is nudged and not knocked over.
+- **Islands in chaos:** 2 to 7% of the dial snaps to other repeating patterns. Left in; it is part of the circuit.
 - **The picture's push arrives late:** it is read back a frame or more behind. The test used the last finished frame.
 - **Dropped frames:** samples missed by the drawing leave a gap in the figure, never in the sound.
 
 ## Out of scope for v1
 
-Duffing and Lorenz (D2), chords, envelopes, effects, a separate slow control output, 3D rotation.
+More circuits, two circuits at once, chords, envelopes, effects, a separate slow control output, 3D rotation.
 
-## Questions for Matt
+## Decided
+
+Matt, 2026-12-22, on Claude's seven proposals. He changed D1 and D2; asked to agree or name changes, he named no others, so D3 to D7 are taken as agreed.
+
+- **D2** All three circuits ("I want all 3"), on a menu.
+- **D3** Outlets: the figure, then left and right audio.
+- **D4** The clip's cool-to-warm light, with a gray setting for coloring downstream.
+- **D5** A Bright dial. Ways to do it are tested offline before the plan, with a clip to listen to.
+- **D6** The picture push is in v1, off by default.
+- **D7** It does not switch audio on by itself, the same as `f_orbit`.
+
+## Question for Matt
 
 | | Question | Proposal |
 |---|---|---|
-| **D1** | Name | `f_chua`, panel name Chua, after the circuit |
-| **D2** | Which circuit? | Chua alone. Duffing holds its note in chaos and Lorenz has the richest tone, so either could follow |
-| **D3** | Outlets | The figure, then left and right audio |
-| **D4** | Color | Keep the clip's cool-to-warm light, with a gray setting for coloring downstream |
-| **D5** | Chaos sounds low and dull | Add a Bright dial. Test ways to do it offline before the plan, with a clip to listen to |
-| **D6** | Picture push in v1? | Yes, off by default |
-| **D7** | Should it switch audio on by itself? | No, the same as `f_orbit` |
+| **D1** | A name that covers several circuits ("we'll need a name that reflects multiple circuits") | `f_attractor`, panel name Attractor: the word for the figure each circuit settles onto. Others: `f_chaos`, `f_strange` |
 
 ## Gates touched
 
@@ -98,5 +116,6 @@ Duffing and Lorenz (D2), chords, envelopes, effects, a separate slow control out
 
 - `ideas/chaotic_circuits.md`, `ideas/chaos_audio_spike.py`. Ours.
 - Compositional application of a chaotic dynamical system for the synthesis of sounds (Costantino Rizzuti, DAFx25 paper 46), https://dafx25.dii.univpm.it/wp-content/uploads/2025/09/DAFx25_paper_46.pdf, read 2026-12-22 (subagent). License: CC BY 4.0. Took: formula, constants, idea (pitch by step size). **To be credited in the module's docs.**
-- The script's own source list has the pages for Duffing and Lorenz, not used here.
+- Duffing equation, https://en.wikipedia.org/wiki/Duffing_equation, and Lorenz system, https://en.wikipedia.org/wiki/Lorenz_system, read 2026-12-22 (subagent). License: CC BY-SA 4.0. Took: formula, constants.
+- A bifurcational geometric approach to the problem of chaos transition in the classical Lorenz system (Valery A. Gaiko), https://arxiv.org/pdf/1307.8315, read 2026-12-22 (subagent). License: not checked. Took: idea (a steady loop at high settings).
 - Stepping method, filters, drawing by lines: from model memory, not checked.
