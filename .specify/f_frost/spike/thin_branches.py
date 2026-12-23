@@ -48,7 +48,7 @@ class F:
         s.s = z() + s.p[0]; s.s[s.r.random((s.gh, s.gw)) < .0006 * (180 / HI) ** 2 * seeds] = 1; s.age, s.grow, s.o, s.f, s.a2, s.g2 = z(), z(), z(), z(), z(), z(); s.d = Drive(1.1)
         y, x = np.mgrid[0:HP, 0:960].astype(np.float32); s.cx, s.cy = (x + .5) / HP * HI, (y + .5) / HP * HI; s.c = centers(s.gw, s.gh)
     def step(s, small, k=3):
-        s.d.step(small, 1 / 30); s.w = s.d.at(s.gw, s.gh, A); hot = s.w > .06
+        s.d.step(small, 1 / 30); s.w = s.d.at(s.gw, s.gh, A); hot = s.w > getattr(s, "thr", .06)
         for _ in range(k): step(s.s, s.age, s.grow, hot, s.r.random(s.s.shape, np.float32), *s.p, s.sd, s.y, s.o, s.f, s.a2, s.g2, np.float32(1 / 90)); s.s, s.o, s.age, s.a2, s.grow, s.g2 = s.o, s.s, s.a2, s.age, s.g2, s.grow
     def view(s):
         from bent_growth import draw

@@ -39,7 +39,20 @@ One move at a time against an untouched twin. Playable, set before the run: firs
 - Vapor, top-up and Seeds only shape ice that has not grown yet. They show once a strike, a light or Clear opens space.
 - **Vapor top-up is the strongest character control found:** from packed ferns (.02) to separate six-armed stars (.001). Five minutes unpatched: ice 42 to 49% at .02, 38 to 47% at .005, 30 to 44% at .002, 27 to 40% at .001. Half the ice is back 4.1, 7.0, 10.8 and 16.0 s after a light leaves.
 - **Thinning the side branches** (limit: hatching at most two thirds of the plan's 0.294): no usable setting passes; best are top-up .005 (0.216) and that with Vapor .35 (0.205). Letting only new ice sprout stops growth; blurring side branches in the drawing makes the stripes stronger.
-- **Proposed by Claude, not decided:** add a Top-up control (name open) and a Strike message with a position; default Slowness 0.2 to 0.4 s instead of 1.1. Low Slowness on busy footage has not been rechecked: the first tests found that slowing the picture is what lets ice survive it.
+- **Proposed by Claude, not decided:** add a Top-up control (name open) and a Strike message with a position; default Slowness 0.2 s with Melt 0.12, instead of 1.1 s with 0.06 (below).
+
+**Low Slowness on busy video** (same day, `spike/busy.py`; limits written first: lowest contrast at least 25% of median, never under 15% ice). Lowest ice, top-up .02 / .005; bold misses the limit:
+
+| Video | Slowness 1.1 s, Melt .06 | 0.4 s, .06 | 0.2 s, .06 | 0 s, .06 | **0.2 s, Melt .12** |
+|---|---|---|---|---|---|
+| Camera clips, hard cuts | 41 / 38% | 32 / 29% | 28 / 25% | 21 / 19% | 44 / 42% |
+| The same, recut every half second | 41 / 39% | 35 / 29% | 28 / 23% | 19 / 16% | 42 / 40% |
+| Handheld, fast motion | 31 / 26% | 19 / **14%** | **5 / 3%** | **0 / 0%** | 32 / 26% |
+| The first tests' made-up clip | 32 / 24% | 16 / **9%** | **9 / 4%** | **3 / 1%** | 31 / 23% |
+
+- Large, fast movement wipes the ice out, not cuts. Raising Melt to .12 fixes it on all four; doubling Growth instead does not (9 and 11% at top-up .005).
+- Cost of Melt .12 at Slowness 0.2 s: a bright light is still first seen in 0.10 s (0.07 at .06) but opens a smaller hole (34% difference, was 42%), so it misses the 40% set for "playable". A light under half as bright: 0.37 s and 22% (was 0.17 s and 32%). At Melt .2 the dim light barely registers.
+- Runs start from 15 s of grown ice; the first try measured while ice was still growing in and was thrown out.
 
 ## Overlap check
 
