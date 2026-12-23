@@ -6,6 +6,12 @@ _Idea note: `ideas/frost.md`. Offline tests: `ideas/picture_materials_spike.py`,
 Six-armed ferns grow across the frame by drinking vapor from the air around them. Where the picture is lighter than its surroundings
 the ice melts, and when the light moves on, new ferns creep in from the edges.
 
+## Aim (Matt, 2026-12-22)
+
+"the appeal of the frost module isn't perfect looking frost per se, it's frostlike growth that hopefully feels expressive or performable"
+
+So looking like real window frost is not a test. Claude's reading: what counts is whether moving a control or the light visibly changes the growth, soon enough to play. Story 3 moves from P2 to P1 for that reason.
+
 ## Seen so far (Claude, offline NumPy, 320 x 180, one made-up clip)
 
 - **Not a filter:** simple filters explain 8 to 10% (limit 80%).
@@ -14,6 +20,26 @@ the ice melts, and when the light moves on, new ferns creep in from the edges.
 - **Ageing the ice is a dead end:** it keeps moving, but the ferns become a fine maze.
 - **Drifting warmth works better:** two slow warm spots kept it changing for five minutes at 65 to 87% ice (Fill on; 42 to 49% with it off), with ferns regrowing along each melted path.
 - **Ferns filled in to solid white within about a minute.** Turning off the small constant gain that every icy cell gets keeps the arms open: gaps hold at about 49% of the cold part of the frame for five minutes, against 3 to 13% with it on. The ice is then an even gray, so brightness has to come from somewhere else (D6).
+
+## Playing it (2026-12-22, Claude, offline, `spike/play.py`, `spike/thin_branches.py`)
+
+One move at a time against an untouched twin. Playable, set before the run: first seen within 0.5 s and 40% different within 3 s.
+
+| Move | First seen | Difference at 3 s | |
+|---|---|---|---|
+| Clear | 0.03 s | 146% | playable |
+| Strike: melt a disc, seed its middle (new) | 0.03 s | 41% | playable |
+| Light, Slowness 0 / 0.2 s | 0.03 / 0.07 s | 42% | playable |
+| Growth 1 to 4 / to 2 / to 0 | 0.10 / 0.27 / 0.13 s | 58 / 48 / 69% | playable |
+| Light, Slowness 1.1 s (planned default) | 0.37 s | just under 40% | just misses |
+| Vapor top-up .02 to .002 (new) | 0.70 s | 39% | slow alone |
+| Vapor to .65 / to .35 | 0.80 / 1.20 s | 49 / 31% | slow alone |
+| Seeds x 20 | 2.03 s | 21% | slow alone |
+
+- Vapor, top-up and Seeds only shape ice that has not grown yet. They show once a strike, a light or Clear opens space.
+- **Vapor top-up is the strongest character control found:** from packed ferns (.02) to separate six-armed stars (.001). Five minutes unpatched: ice 42 to 49% at .02, 38 to 47% at .005, 30 to 44% at .002, 27 to 40% at .001. Half the ice is back 4.1, 7.0, 10.8 and 16.0 s after a light leaves.
+- **Thinning the side branches** (limit: hatching at most two thirds of the plan's 0.294): no usable setting passes; best are top-up .005 (0.216) and that with Vapor .35 (0.205). Letting only new ice sprout stops growth; blurring side branches in the drawing makes the stripes stronger.
+- **Proposed by Claude, not decided:** add a Top-up control (name open) and a Strike message with a position; default Slowness 0.2 to 0.4 s instead of 1.1. Low Slowness on busy footage has not been rechecked: the first tests found that slowing the picture is what lets ice survive it.
 
 ## Overlap check
 
@@ -36,7 +62,8 @@ the ice melts, and when the light moves on, new ferns creep in from the edges.
 - **Given** no input, **then** two slow warm spots melt it and it keeps regrowing.
 - **Given** five minutes, **then** ferns are still visible as ferns, with dark gaps between their arms.
 
-### 3. Play it (P2)
+### 3. Play it (P1; was P2 until Matt's aim above)
+**Why**: growth that can be performed is the appeal.
 **Verify**: test: both ends of every control for five minutes, all finite; manual: Matt plays it
 - **Given** Slowness is high, **then** only what stays put melts the ice.
 - **Given** Vapor changes, **then** growth speeds up or slows down, with spiky stars near the top.
