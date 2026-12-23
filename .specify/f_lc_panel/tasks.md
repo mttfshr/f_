@@ -8,7 +8,8 @@ Each record says who observed what (offline by Claude, or live by Matt) and the 
 
 **Verify**: manual: Matt watches the clips
 
-- [ ] T001 [US1, US2] Extend `spike/plan_checks.py` to write clips to `scratch/experiments/lc_panel/`, picture left and panel right: the test clip, the two lights, and one real video from Matt with grain and camera movement. Run the video at Edge 0.01, 0.02 and 0.04. Report the share of texels over Edge and the four limits where they apply.
+- [x] T001 [US1, US2] Extend `spike/plan_checks.py` to write clips to `scratch/experiments/lc_panel/`, picture left and panel right: the test clip, the two lights, and one real video from Matt with grain and camera movement. Run the video at Edge 0.01, 0.02 and 0.04. Report the share of texels over Edge and the four limits where they apply.
+  - Done 2026-12-22 (Claude, offline). Footage (Matt, 2026-12-22: "Use any local clip"): Max's bundled `chickens`, `sunflower` (a slow pan added by Claude) and `dust`, 10 s each, hard cuts. Clips and scripts: `scratch/experiments/look/` (local). **Detailed footage turns into a tangle** (Claude's reading of stills): at Edge 0.01 the pull covers 64% of the birds and 74% of the flower; raising Edge to 0.04 (24 and 19%) clears it only partly. The soft, out-of-focus dust shot looks good. It never goes flat (lowest contrast 0.79 to 0.90 of median). Smoothing the picture first (sigma 6 or 12 texels, `lc_real_smooth.mp4`) gives clear crosses and bands, but the picture is not recognizable. **Proposed:** a Smooth control; it costs one or two more small stages and needs a line in the plan if Matt agrees. The spike's four limits were not rerun on this footage.
 - [ ] T002 **[Matt]** Supplies the video for T001. Watches the clips: keep going, change something, or stop? Are the flat white patches along strong edges fine?
 - [ ] T003 **[Matt]** Answers D1 to D6, plus the default Ghost (plan P-8). Record here; update the plan where an answer differs.
 

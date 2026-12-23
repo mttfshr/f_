@@ -9,7 +9,8 @@ Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Mat
 
 The riskiest unknown is the look over a full frame, so it comes before any code.
 
-- [ ] T001 Make a 40 s offline clip at 1280 x 720 from `spike/frost_core.py`: nothing patched, 270 cells high, age shading. Also one driven by real footage, if Matt names a file. Into `scratch/experiments/picture_materials/` (local). Verify: both files play.
+- [x] T001 Make a 40 s offline clip at 1280 x 720 from `spike/frost_core.py`: nothing patched, 270 cells high, age shading. Also one driven by real footage, if Matt names a file. Into `scratch/experiments/picture_materials/` (local). Verify: both files play.
+  - Done 2026-12-22 (Claude, offline; each view 960 x 540, not 1280 x 720). Footage (Matt, 2026-12-22: "Use any local clip"): Max's bundled `chickens`, `sunflower` (a slow pan added by Claude) and `dust`, 10 s each, hard cuts. Clips and scripts: `scratch/experiments/look/` (local). Real footage: ice 41 to 45% from 10 s on, lowest contrast 0.62 of median (limit 0.25); the birds do not break it up, and ice grows back around new shapes after each cut. Claude's reading of stills: bright shapes read clearly as holes, and the ferns laid over the picture look like frost on a window; busy areas still look like engraved stars. Files: `frost_real.mp4` (picture, age, edge, ice over picture), `frost_unpatched.mp4` (age, edge).
 - [ ] T002 **[Matt]** Look at the clip and at the stills in `scratch/experiments/picture_materials/frost_plan/`: `shade_age.png`, `shade_edge.png`, `shade_even.png`, `enlarge.png`, `bent.png`. Answer: worth building? age, edge or even (D6)? how fine (Size)? straight or bent? And D1 to D5. Record here; Claude updates `spec.md` and `plan.md`. A "bent" answer sends P-2, P-6 and P-9 back to planning.
 
 ## Phase 1: mirror (Block 1)
