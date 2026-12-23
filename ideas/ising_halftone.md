@@ -1,12 +1,14 @@
 ---
 theme: simulation
 status: concept
-checked: 2026-12-15
-summary: The image is the external field of a spin model; a temperature dial runs from noise through critical domains at every scale to a frozen binary. A regime dial in a processor. Concept.
+checked: 2026-12-22
+summary: The image is the external field of a spin model, with temperature as the regime dial. Mostly covered: f_ca has an Ising rule whose texture inlet sets the field. Open: whether a picture-first version adds anything.
 axes: derived, emergent, medium, field
 ---
 
 # Ising halftone
+
+_**Mostly covered by `f_ca`** (built 2026-12-17, after this note): its Ising rule adds `2 x luma - 1` of the texture inlet to the field, with a temperature dial (`docs/f-reference/f_ca.md`). The chain test below, "new", is out of date (2026-12-22, Claude, from the docs)._
 
 _History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried._
 

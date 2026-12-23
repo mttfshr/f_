@@ -1,13 +1,14 @@
 ---
 theme: simulation
-status: research
-checked: 2026-12-17
-summary: Excitable-media generator (FitzHugh-Nagumo, Barkley) with a stimulus inlet. NumPy spike done 2026-12-17 (f_excitable_spike): build only as the stimulus-driven module. Not built.
+status: built
+checked: 2026-12-22
+summary: Excitable-media generator (FitzHugh-Nagumo) with a stimulus inlet. Built as f_fn, renamed from f_excitable 2026-12-18.
 axes: emergent, matter, field
-needs: P-pattern-gen
 ---
 
 # f_excitable — excitable-media generator (working name)
+
+_**Built as `f_fn`** (named `f_excitable` until 2026-12-18): `docs/f-reference/f_fn.md`, seen live by Matt 2026-12-18, `.specify/stable/f_fn/`. "Not built" below is out of date (corrected 2026-12-22, Claude)._
 
 _History: 🔵 NumPy spike run 2026-12-17: see `ideas/f_excitable_spike.md` (recommendation: build only as the stimulus-driven module; not specced). ⚪ concept only before that. Captured 2026-11-28 (Claude offline, docs only) from `ideas/visualpde_survey.md`.
 Equations are **observed** in VisualPDE's `presets.js`; behavior in Max is **inferred**. Nothing tried.

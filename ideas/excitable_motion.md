@@ -1,13 +1,14 @@
 ---
 theme: simulation
-status: concept
-checked: 2026-12-15
-summary: Excitable-media kinetics (FitzHugh-Nagumo or Barkley) with motion energy as the stimulus: moving things trigger waves that annihilate and leave refractory tails. Gives f_excitable a distinct reason to exist.
+status: built
+checked: 2026-12-22
+summary: Moving things in a picture trigger waves that annihilate and leave refractory tails. Built as f_fn (Stimulus: Difference) and looked at live by Matt.
 axes: emergent, matter, field
-needs: P-pattern-gen
 ---
 
 # Excitable media, motion-driven
+
+_**Built as `f_fn`** (named `f_excitable` until 2026-12-18): `docs/f-reference/f_fn.md`, seen live by Matt 2026-12-18, `.specify/stable/f_fn/`. "Not built" below is out of date (corrected 2026-12-22, Claude)._
 
 _History: 2026-12-15, Claude with Matt in chat. Split out of `gap_area_module_ideas.md` the same day so each idea shows on the idea map (Matt). Written offline from model memory; nothing was built, run or seen in Max. The grade below is inferred from module descriptions, not tried. 2026-12-17: the NumPy spike in `ideas/f_excitable_spike.md` tried a synthetic moving disc as the stimulus (rings when slower than the front, a V-shaped wake when faster); plain frame difference was enough there; real video not tried._
 
