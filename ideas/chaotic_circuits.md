@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-15
-summary: Chua's double scroll, Lorenz and Duffing as modulation sources, a bridge between analog video synthesis and dynamical systems. Not a field; the ceyron notes called Lorenz a stretch. Sibling of the pendulum LFO. Offline 2026-12-22: stable at audio rate with a wide dial from tone to chaos; the figure is strong, the sound may be plain. Matt has not judged it.
+summary: Chua's double scroll, Lorenz and Duffing as modulation sources, a bridge between analog video synthesis and dynamical systems. Not a field; the ceyron notes called Lorenz a stretch. Sibling of the pendulum LFO. Offline 2026-12-22: stable at audio rate with a wide dial from tone to chaos; the figure and the sound both stay (Matt).
 axes: emergent, signal-control
 ---
 
@@ -28,7 +28,7 @@ Run the circuit in `gen~`. One signal then serves twice: slowed down, it is a mo
 
 ## Offline test: heard and seen at audio rate (2026-12-22)
 
-_Claude (a subagent; `numbers` rerun and matched, six stills looked at): `ideas/chaos_audio_spike.py`; clip with sound `scratch/experiments/look/chaos_audio.mp4` (81 s, local). Limits written before the first run. Nothing in Max. **Matt has not seen or heard it, and Claude cannot hear it.**_
+_Claude (a subagent; `numbers` rerun and matched, six stills looked at): `ideas/chaos_audio_spike.py`; clip with sound `scratch/experiments/look/chaos_audio.mp4` (81 s, local). Limits written before the first run. Nothing in Max. **Matt, 2026-12-22, asked whether to keep the sound, only the figure, or neither: "Keep both".** He has not picked a circuit. Claude cannot hear it._
 
 - **First question answered: stable.** No restarts in 25 minutes of audio per circuit (Chua, Duffing, Lorenz) under dial and pitch jumps and sweeps. Four small steps per sample.
 - **Wide dial, once reshaped:** 30% steady, 16 to 19% doubled, 43 to 50% chaotic. The steady note is in tune.
