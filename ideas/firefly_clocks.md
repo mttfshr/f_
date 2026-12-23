@@ -22,7 +22,7 @@ Each clock fills up and fires a bang. Each firing pushes the others a little clo
 
 ## Offline test (Claude, NumPy, 2026-12-22; nothing in Max)
 
-`ideas/firefly_clocks_spike.py`; clip with sound `scratch/experiments/look/firefly_clocks.mp4` (97 s, labeled, local). Matt has not judged it. Eight clocks at about one firing a second, worked at 60 ticks a second. Coupling is the total push a firing gives, 0 to 0.5. Spread 0.2, 0.5 and 1 make the fastest clock about 1.2, 1.6 and 2.7 times the slowest. Limits were written before the first run; six seeds.
+`ideas/firefly_clocks_spike.py`; clip with sound `scratch/experiments/look/firefly_clocks.mp4` (97 s, labeled, local). **Matt, 2026-12-22, on the clip: "yes it's useful"** (the separate questions, ring against everyone and the playing moves, were not answered one by one). Eight clocks at about one firing a second, worked at 60 ticks a second. Coupling is the total push a firing gives, 0 to 0.5. Spread 0.2, 0.5 and 1 make the fastest clock about 1.2, 1.6 and 2.7 times the slowest. Limits were written before the first run; six seeds.
 
 | | Everyone hears everyone (spread 0.2 / 0.5 / 1) | Each hears two neighbors (0.2 / 0.5 / 1) |
 |---|---|---|
@@ -40,6 +40,21 @@ Bold misses.
 - Positive Coupling speeds them up: locked clocks run at the fastest one's rate.
 - **Correction during the test:** lock time was first read from togetherness, which dips between firings even when locked, and gave about 20 s. It is now read from the firings.
 - Not tested: 4 or 16 clocks, other networks, an outside pulse as one of the clocks.
+
+## Relation to `f_wc` (raised by Matt, 2026-12-22)
+
+_Claude's reading of `docs/f-reference/f_wc.md` and `codebox_nl.gen`; nothing run. The link between the two models is from model memory, not checked._
+
+- **Same subject, two scales.** The clocks are close to a simple model of single nerve cells: fill, fire, nudge the others. `f_wc` (Wilson-Cowan) models how active whole patches of such cells are. It keeps the average and drops who fired when, which is exactly what the clocks add.
+- **Same two forces.** `f_wc` has exciting and calming cells; here they are positive and negative Coupling. `f_wc` runs both at once, with calming reaching farther (blur widths 2 and 1). The clocks have used one at a time.
+- **Same lesson about reach.** Both couple mainly to what is near, and that is where the clocks' groups came from.
+- **Difference:** each clock has its own rhythm. `f_wc` needs an outside pulse to stay alive.
+- **Not a reason to build a field of clocks:** `f_cgl` (a field of oscillators) and `f_fn` (cells that fire past a threshold) are the nearer picture modules, and `f_pendulum_field` has `sync`.
+
+Two things this suggests, neither tried:
+
+1. **`f_wc`'s wiring for the clocks:** near neighbors pull together while farther ones push apart. It might hold groups that never fully lock.
+2. **Clocks as `f_wc`'s pulse:** eight flashing spots into its pulse inlet, so the web beats in groups. Its own pulse is slow (147 frames, about 2.5 s) and the field dies under about 100 frames, so the clocks would have to run slowly too, or be blended in with P.Mix.
 
 ## What already overlaps
 
@@ -63,3 +78,4 @@ None directly. `G-menu` applies to any built module.
 - Max 9.2.0 refpages (Cycling '74), installed `docs/refpages/` and bundled packages: `v8`, read 2026-12-21 (digest and description only). License: not checked. Took: idea.
 - `docs/f-reference/module-inventory.md`, `docs/max-reference/jit_fx.md` and `jit_fx_vs_ideas.md`, read 2026-12-21 for overlap. Took: nothing.
 - pulse-coupled oscillators: from model memory, not checked.
+- `docs/f-reference/f_wc.md` and `src/f_wc/codebox_nl.gen`, read in part 2026-12-22. Took: the comparison and idea 1's wiring (idea only; `f_wc` is a GPLv3 port, so no code or constants).
