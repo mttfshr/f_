@@ -59,7 +59,7 @@ _Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before t
 
 ## Playing the branches (2026-12-22)
 
-_Claude, offline NumPy: `ideas/light_branches_play.py`; limits written before the first run. Clip: `scratch/experiments/look/branches_played.mp4` (66 s, labeled, local). Matt has not judged it._ Each move against a twin left alone, with frost's limits (seen within 0.5 s, 40% different within 3 s).
+_Claude, offline NumPy: `ideas/light_branches_play.py`; limits written before the first run. Clip: `scratch/experiments/look/branches_played.mp4` (66 s, labeled, local). **Matt, 2026-12-22, on the clip: "all these effects are great"** (dragging, swinging, cuts with falling pieces, lights trading places with and without Linger, bursts, replanting). Whether a coiled trunk should straighten by itself was asked and not answered separately._ Each move against a twin left alone, with frost's limits (seen within 0.5 s, 40% different within 3 s).
 
 | Move | Calm lights | Swept light |
 |---|---|---|
