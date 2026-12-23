@@ -31,7 +31,7 @@ _History: 2026-12-21, Claude with Matt in chat. Matt asked what f_ is overlookin
 | 3 | Breakable sheet | `cracks_craquelure` | added; works in a scratch patch |
 | 4 | Foam as a graph | `foam_coarsening` | added; on hold (`P-foam`) |
 | 5 | Growing line | `growing_line` | new |
-| 6 | Branches seeking light | `dendrites_fractal_growth` | added |
+| 6 | Branches seeking light | `dendrites_fractal_growth` | added; tested offline, spec drafted (`.specify/f_branch/`) |
 | 7 | Grammar growth | `grammar_growth` | new |
 | 8 | Field lines | `streamline_pathline_streakline` | added |
 | 9 | One-line picture | `one_line_picture` | new |

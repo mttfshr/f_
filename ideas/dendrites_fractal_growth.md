@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: concept
+status: research
 checked: 2026-12-22
-summary: Snowflakes, diffusion-limited aggregation, viscous fingering, lightning. Offline 2026-12-22: branches that grow toward light follow moving pictures and respond fast if unlit tips pull back; without that they fill the frame. Frost has its own note.
+summary: Snowflakes, diffusion-limited aggregation, viscous fingering, lightning. Offline 2026-12-22: branches that grow toward light follow moving pictures and respond fast if unlit tips pull back; without that they fill the frame; Matt likes how they play (clips). Spec drafted: .specify/f_branch/. Frost has its own note.
 axes: emergent, matter, field
 needs: P-pattern-gen
 ---
@@ -58,6 +58,8 @@ _Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before t
   - Not tested: Max itself, getting the 160 x 90 picture into the script, GPU cost.
 
 ## Playing the branches (2026-12-22)
+
+Spec: `.specify/f_branch/spec.md` (draft, 2026-12-22).
 
 _Claude, offline NumPy: `ideas/light_branches_play.py`; limits written before the first run. Clip: `scratch/experiments/look/branches_played.mp4` (66 s, labeled, local). **Matt, 2026-12-22, on the clip: "all these effects are great"** (dragging, swinging, cuts with falling pieces, lights trading places with and without Linger, bursts, replanting). Whether a coiled trunk should straighten by itself was asked and not answered separately._ Each move against a twin left alone, with frost's limits (seen within 0.5 s, 40% different within 3 s).
 
