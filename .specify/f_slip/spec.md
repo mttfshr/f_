@@ -1,6 +1,6 @@
 # Spec: f_slip (a picture that loses its lock and catches it again)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D6). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D7). No plan yet. Nothing built or run in Max; Matt has judged an offline clip only.**_
 _Idea note: `ideas/sync_loss_state.md` (test and numbers)._
 
 Every row of the picture is placed by a loop that tries to stay in step. Hit it, detune it, or let the picture's own brightness
@@ -39,7 +39,14 @@ _Claude, NumPy: `spike/late_pull.py`; side-by-side clip `scratch/experiments/loo
 
 - **It catches:** a picture slipping at Grip .5, at any Detune from .6 to 1, stops completely at Grip .75 and slips again when Grip returns to .5.
 - **The wide zone is now at middle Grip only:** 27 and 34% of the Detune dial at Grip .5. At .25 and below, slipping starts near Detune .2 and the zone is 2 to 5%.
-- **At Grip .75 and up, full Detune cannot break the lock.** Whether the top of the dial should reach far enough to do so is a plan question.
+- **At Grip .75 and up, full Detune could not break the lock.** Changed next (D7).
+
+**Detune breaks a strong Grip (D7), tested the same day** (`late_pull.py breaks`, same two videos and delay; limits written first, all four met). Only the last fifth of the dial changed: it now ends at about 6 slips a second at Grip .5, not 4.
+
+- **Grip .75:** full Detune slips about 4 times a second. It lets go only at the very top (from .98), and at once, not now and then. Detune .65 is still caught.
+- **Grip 1:** no slips at any Detune, at Damping .5.
+- **Grip .5:** the now-and-then zone is unchanged (27 and 34%).
+- **Damping changes the lock's strength too.** At full Detune, Grip 1 slips about 4 times a second at Damping .25 and 10 at Damping 0. At Damping 1, Grip .75 holds again. So "Grip 1 always holds" is true only from about middle Damping up. Whether Damping should be separated from strength is a plan question.
 
 ## Overlap check
 
@@ -81,7 +88,7 @@ _Claude, NumPy: `spike/late_pull.py`; side-by-side clip `scratch/experiments/loo
 - **FR-005** The loop runs over 540 rows whatever the render height, and rows between are interpolated.
 - **FR-006** Recovery times are in seconds and do not change with the frame rate.
 - **FR-007** Controls (first proposal): Grip, Damping, Pull, Detune, Roll, Feedback (toggle), Hit (button). `hit` takes an optional strength and direction.
-- **FR-008** Detune is shaped so the now-and-then zone covers at least 15% of its travel at Grip .5, the default (D4). The dial does not shift when Grip moves, so more Grip catches the picture and less lets it go (D6). Method tested offline.
+- **FR-008** Detune is shaped so the now-and-then zone covers at least 15% of its travel at Grip .5, the default (D4). The dial does not shift when Grip moves, so more Grip catches the picture and less lets it go (D6). At the default Damping, its top breaks Grip .75 but not Grip 1 (D7). Method tested offline.
 - **FR-009** The picture's brightness is read back from the GPU, so its pull arrives a frame or more late. Only the strip used is read.
 - **FR-010** Bypass passes the picture through untouched. Two instances do not affect each other.
 - **NF-001** The loop takes at most 1 ms per frame in Max's script engine. Not measured; it took about 0.02 ms compiled, offline.
@@ -110,6 +117,7 @@ Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`:
 - **D4** The now-and-then zone on Detune is widened (FR-008).
 - **D5** A hit knocks the picture sideways and vertically together; Roll has its own dial.
 - **D6** Turning up Grip catches a slipping picture (Matt, 2026-12-22, after `slip_compare.mp4`: "Let Grip catch it"). This limits D4: the wide zone holds around Grip .5, not at every Grip.
+- **D7** Full Detune can break a strong Grip (Matt, 2026-12-22: "Let Detune break it"). Claude's proposal that he answered: it breaks Grip .75, and Grip 1 holds. Tested true at Damping .5, not at low Damping.
 
 ## Gates touched
 

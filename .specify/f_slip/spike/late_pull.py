@@ -27,13 +27,13 @@ def rows2(E, v, slow, b, off, delta, kp, ki, kpull, pull, rl, k):
     return E, v, slow, slips
 
 
-def dial(d, kp, rl, fps):
+def dial(d, kp, rl, fps, top=4):
     """Detune 0..1 to lines per row"""
     h = kp / (2 * np.pi); per = 1 / (540 * fps)
     if d <= .15: return rl * d / .15
     if d <= .25: return rl + h * .8 * (d - .15) / .1
     if d <= .55: return rl + h * (.8 + .2 * (d - .25) / .3)
-    r = .1 * 10 ** ((d - .55) / .25) if d <= .8 else 4 ** ((d - .8) / .2)
+    r = .1 * 10 ** ((d - .55) / .25) if d <= .8 else top ** ((d - .8) / .2)
     return rl + np.hypot(h, r * per)
 
 
@@ -117,6 +117,24 @@ def catch():
             x, s = run(.5, d); y, s = run(.75, d, 11, s); z, s = run(1., d, 11, s); w, s = run(.5, d, 20, s); print(f"C1 {n} Detune {d}: slips a second at Grip .5 {x:.2f}, then .75 {y:.2f}, then 1 {z:.2f}, back at .5 {w:.2f}", flush=True)
         D = np.arange(0, 1.001, .025)
         for g in (0, .25, .5, .75, 1): r = np.array([run(g, d)[0] for d in D]); k = (r >= .1) & (r <= 1.2); print(f"C2 {n} Grip {g}: now and then over {100 * k.mean():.0f}% ({D[k].min() if k.any() else 0:.2f} to {D[k].max() if k.any() else 0:.2f}), first slip at {D[r > 0].min() if (r > 0).any() else 9:.2f}", flush=True)
+
+
+def breaks():
+    """Matt, 2026-12-22: "Let Detune break it". The last fifth of the dial now ends at 6 slips a second at Grip .5, not 4; the rest is unchanged. Dial laid out for Grip .5, Damping .5, as in catch().
+    LIMITS, before the run (both videos, Pull .3, 2 frames late, Damping .5): B1 full Detune slips at least once a second at Grip .75.   B2 no slips at Grip 1 at any Detune.   B3 Detune .65 is still caught at Grip .75.   B4 now and then over at least 15% of the dial at Grip .5.   Damping 0, .25 and 1 reported at full Detune."""
+    ref = 2 * .7 * 2.5e-4 * 12 ** .5 * .5; D = np.arange(0, 1.001, .025)
+    for n in ("source", "handheld"):
+        P = [Slip().strip(F(x)) for x in read(n)]
+        def run(g, d, damp=.5):
+            s = Slip(late=2, new=False); c = dial(d, ref, R * s.k, 60, 6) / (DMAX * s.k); a = 0
+            for i in range(2400):
+                if i == 600: a = s.slips
+                s.frame(None, grip=g, damp=damp, pull=.3, detune=c, pre=P[(i // 2) % len(P)])
+            return (s.slips - a) / 30
+        for g in (.5, .75, 1.):
+            r = np.array([run(g, d) for d in D]); k = (r >= .1) & (r <= 1.2)
+            print(f"{n} Grip {g}: first slip at {D[r > 0].min() if (r > 0).any() else 9:.2f}, now and then over {100 * k.mean():.0f}%, slips a second at .65 .8 .85 .9 .95 1: {' '.join(f'{x:.2f}' for x in r[[26, 32, 34, 36, 38, 40]])}", flush=True)
+        for z in (0, .25, 1.): print(f"{n} Damping {z}, full Detune, slips a second at Grip .5 .75 .9 1: {' '.join(f'{run(g, 1., z):.2f}' for g in (.5, .75, .9, 1.))}", flush=True)
 
 
 def clip():
