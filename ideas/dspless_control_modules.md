@@ -67,7 +67,8 @@ a clock bang), Poisson (random bangs at a mean rate), hold-off (`onebang` plus `
 `upshot_1bitprobability` and `upshot_7bitprobability` exist as Max objects (per
 `CV_TRIGGER_INVENTORY.md`); `rtt.*` is RNBO-based and probably needs DSP *(inferred)*. The
 `f_util_envelope` gating items 6 to 9 overlap hold-off. Open: one module with a mode menu,
-a module of its own, or a section of the envelope.
+a module of its own, or a section of the envelope. (2026-12-22: clocks that affect each other have
+their own draft spec, `.specify/f_firefly/spec.md`; it does not cover these.)
 
 ### 4. One-shot envelope with sustain
 `vs_envelope` already gives a one-shot A-R. The gap is a gate input (sustain while held),

@@ -1,0 +1,116 @@
+# Spec: f_firefly (eight clocks that nudge each other into shifting groups; working name)
+
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: draft. Nothing built or run in Max. Matt has judged offline clips only. D1 to D6 are Claude's proposals.**_
+_Idea note: `ideas/firefly_clocks.md` (tests and numbers, not all repeated here). Form of a control module: `docs/f-reference/f_lfo.md`._
+
+Eight clocks each fill up and fire a trigger. Every firing pulls the two neighboring clocks closer to firing and pushes the
+five farther ones back. The result is a rhythm of small groups that form, trade members and never settle.
+
+## Seen so far (offline, NumPy, 60 ticks a second; clips with sound in `scratch/experiments/look/`, local)
+
+- **Matt, 2026-12-22:** "yes it's useful" (`firefly_clocks.mp4`, pull only); "Shifting groups" (`firefly_nearfar.mp4`, asked whether pull and push sounds like shifting groups or loose timing).
+- **Pull and push** (Balance 1) gives groups over 75 to 80% of the Coupling dial at every Spread tested, and never locks. The average speed stays within 6% of normal at Coupling 0.3.
+- **Pull alone** (Balance 0) gives groups over 20 to 60% of it, then locks, except when speeds differ most.
+- **Everyone pulling everyone** is a cliff: 4 to 15% between random and locked. Left out here.
+- **Lock and release are fast** with pull only: usually under a second to lock (2.0 s at worst, except at the widest Spread, which does not fully lock), under 2 s to come apart.
+- **Too much push silences clocks:** at Spread 1 one stopped for good at Balance 1.25 and Coupling 0.26 or more.
+- **Not tested:** other clock counts, Rates other than about 1 a second, an outside beat, a guard against silence, tick rates other than 60 with pull and push.
+
+## Overlap check
+
+- `f_lfo`: one oscillator, no triggers. Same form: a script ticked once per drawn frame, no audio engine.
+- `ideas/dspless_control_modules.md`, trigger generators (chance, Euclidean, Poisson): not built, and in none do the triggers affect each other.
+- `f_wc`: the same two forces, as a picture of average activity; no single firings (raised by Matt; see the idea note). `f_cgl`, `f_fn` and `f_pendulum_field` are pictures too.
+- `f_singularities` sends bangs, but from a picture's defects.
+- Vsynth has no clock or trigger generator (its inventory, "Control signals in Vsynth"). jit.fx: nothing found.
+
+**What can take the triggers today** (per the docs, not tried): `vs_s&h`, `vs_envelope`, `f_vf_stamp` (`stamp`), `f_wave_field` (`strike`), `f_util_vary` (`roll`). Planned: `f_branch` (`cut`).
+
+## User stories
+
+### 1. A rhythm of shifting groups (P1)
+**Why**: this is what Matt heard and called useful.
+**Verify**: test: the grouped measure of `ideas/firefly_nearfar_spike.py`, run on the module's own script (neighbors together at least 35% of the time, all eight in under 5% of rounds, links changing at least once per 10 s); manual: Matt patches eight sounds or pictures
+- **Given** the defaults, **then** triggers come in small groups whose members change, starting within two seconds of loading.
+- **Given** it runs for ten minutes, **then** it neither locks nor falls silent.
+- **Given** a clock fires, **then** its own trigger goes out once, on that frame.
+
+### 2. Play it between loose, grouped and locked (P1)
+**Why**: the change between them is the instrument.
+**Verify**: test: togetherness at the corners of Coupling and Balance matches the mirror; manual: Matt sweeps both dials
+- **Given** Coupling 0, **then** the clocks run on their own.
+- **Given** Balance 0 and Coupling 0.3 at Spread 0.5 or less, **then** all eight lock.
+- **Given** Balance goes from 0 to 1, **then** the lock breaks into groups within two seconds (not measured yet).
+- **Given** any dial moves, **then** no clock jumps or restarts.
+
+### 3. Throw it off (P2)
+**Verify**: test: `scatter` leaves the clocks evenly spread at random; manual: Matt hits it on a beat
+- **Given** `scatter`, **then** every clock moves to a random place in its cycle and the groups form again.
+- **Given** `nudge`, **then** every clock is pulled closer to firing, as if a neighbor had fired (D5).
+
+### 4. Drive pictures without triggers (P2)
+**Verify**: test: texture values equal the clocks' own; manual: Matt patches it into a module that reads a texture
+- **Given** the texture outlet, **then** each of its eight pixels holds how full one clock is, and a flash that fades after it fires.
+
+## Requirements
+
+- **FR-001** Inlet 0: control messages and the frame tick. No other inlet.
+- **FR-002** Outlets (D3): 0 an 8x1 float32 texture (R fill 0 to 1, G flash 1 fading to 0, B 0, A 1); 1 to 8 a bang per clock; 9 how many clocks fired on this frame, sent only when at least one did.
+- **FR-003** On each frame the count goes out first, then the bangs, then the texture, so a patch can use the group size to decide what a bang does.
+- **FR-004** Clocks sit in a ring: 0 and 7 are neighbors.
+- **FR-005** A firing can set off its neighbors in the same frame. A clock fires at most once per frame.
+- **FR-006** Controls (first proposal; roles by the panel rules at plan time):
+
+| Control | Range | Default | What it does |
+|---|---|---|---|
+| Rate | 0.05 to 4 Hz | 1 | Average speed of a clock |
+| Spread | 0 to 1 | 0.5 | How different the speeds are: at 0.5 the fastest runs about 1.6 times the slowest, at 1 about 2.7 |
+| Coupling | 0 to 0.38 | 0.3 | How hard a firing pulls the neighbors |
+| Balance | 0 to 1.25 | 1 | How hard it pushes the rest, as a share of the pull |
+| Scatter | button | | Story 3 |
+
+- **FR-007** The panel shows the ring: eight dots that flash, so groups can be seen as well as heard.
+- **FR-008** Speeds depend on elapsed time, not frame count, with a stall counted as at most 250 ms, as in `f_lfo`. After a stall there is no burst of triggers.
+- **FR-009** Which clock is fast and which is slow is fixed, so a saved preset has the same character each time. Starting positions are random.
+- **FR-010** **Guard:** no clock stays silent for more than 4 of its own periods, at any setting. How is a plan question, tested offline first; it must leave the grouped measure within its limits.
+- **FR-011** Bypass holds everything and sends no triggers, as `f_lfo` does; on release it carries on.
+- **FR-012** Two instances in one patch do not affect each other.
+- **NF-001** The script takes at most 0.2 ms per frame. Eight clocks are very little work; not measured.
+- **NF-002** No audio engine needed. A trigger lands on a drawn frame, so it can be up to 17 ms late at 60 fps. The doc says so.
+
+## Success criteria
+
+1. The Max script gives the same firings as the mirror from the same start and settings.
+2. Stories 1 and 2 pass at the shipped defaults.
+3. Matt uses it to trigger something in a real patch and wants to keep it.
+
+## Edge cases
+
+- **High Rate:** at 4 Hz a clock has 15 frames per cycle, so groups are coarser. Not tested; Rate's top may come down.
+- **Low frame rate:** checked at 30 ticks only for the version where everyone pulls everyone.
+- **Spread 0:** equal speeds, so pull alone locks and stays. Pull and push at Spread 0 is not tested (0.2 is).
+- **Double firing:** the shortest gap seen at Balance 1 was 0.33 of a period, and 0.28 at Balance 1.25.
+- **Rate at 0 or rendering stopped:** use bypass; nothing is sent.
+
+## Out of scope for v1
+
+A choice of network, drawing the links by hand, other clock counts, BPM and note values, notes or MIDI, audio-rate timing, a
+picture made of clocks, chance or Euclidean triggers.
+
+## Questions for Matt
+
+| | Question | Proposal |
+|---|---|---|
+| **D1** | Name | `f_firefly`, panel name Firefly |
+| **D2** | How many clocks | Eight, fixed. It is the only count tested |
+| **D3** | Outlets | The texture, eight separate bangs and the group size: ten in all. The other choice is three outlets, with the clock's number sent as a message to `route` |
+| **D4** | Should Balance reach 0, so it can lock? | Yes; the change between locked and grouped is part of playing it |
+| **D5** | Can an outside beat nudge the clocks? | Yes, as a `nudge` message, tested offline before it goes in the plan |
+| **D6** | Everyone-hears-everyone wiring | Left out; it only snaps between scattered and locked |
+
+## Sources
+
+- Idea note: `ideas/firefly_clocks.md`, with its Sources. Tests: `ideas/firefly_clocks_spike.py`, `ideas/firefly_nearfar_spike.py`. Ours.
+- `docs/f-reference/f_lfo.md`, `ideas/dspless_control_modules.md`, `docs/f-reference/module-inventory.md` and `docs/vsynth-reference/module-inventory.md` (search), the vsynth-bpatcher skill's `references/signal-model.md`, read 2026-12-22. Took: conventions, overlap, trigger consumers.
+- Clocks that push each other when they fire: from model memory, not checked. To be read and credited before anything is built. Took: idea.
+- Near pull and far push: idea from `f_wc` (a GPLv3 port of Michael Rule's page). No code or constants.

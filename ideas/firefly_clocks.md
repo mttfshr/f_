@@ -2,13 +2,15 @@
 theme: utilities
 status: research
 checked: 2026-12-22
-summary: A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: when neighbors pull and farther clocks push, groups form over most of the dial and never lock. Matt: useful. Nothing in Max.
+summary: A handful of clocks that nudge each other when they fire, drifting in and out of sync. A trigger source with a regime dial. Offline 2026-12-22: when neighbors pull and farther clocks push, groups form over most of the dial and never lock. Matt: useful, hears shifting groups. Spec drafted: .specify/f_firefly/. Nothing in Max.
 axes: emergent, signal-control
 ---
 
 # Firefly clocks
 
 _History: 2026-12-21, Claude with Matt in chat, one of the 22 candidates in `beyond_pix.md` (Matt: "Capture all 22"). Written offline; nothing was built, run or seen in Max. Overlap grades are inferred from module descriptions._
+
+Spec: `.specify/f_firefly/spec.md` (draft, 2026-12-22).
 
 ## Gist
 
@@ -92,7 +94,7 @@ None directly. `G-menu` applies to any built module.
 
 - How many clocks: 4, 8, or a list? (8 tested.)
 - Controls: is Coupling plus Balance enough, with everyone-to-everyone left out?
-- A module, or a mode of a general trigger generator?
+- A module, or a mode of a general trigger generator? (The draft spec makes it a module.)
 
 ## Sources
 
