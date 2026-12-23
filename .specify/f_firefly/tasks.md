@@ -19,7 +19,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 - [ ] T004 [US1, US2, US3] `package/javascript/f_firefly.js`: `rung()` ported, split steps, guard, `scatter`, `nudge`, bypass that holds, output order (P-4).
 - [ ] T005 [US1, US2] `tests/modules/f_firefly/firefly_check.js`, `firefly_mirror.py` and `test_firefly_engine.py`: same firings as the mirror from the same start at six settings; the grouped measure at the defaults; ten minutes with no lock and no silence over 4 periods.
-- [ ] T006 **[Matt]** Yes to listing `f_firefly` as out of scope in `tests/build/drift_baseline.json`, as `f_lfo` is.
+- [x] T006 **[Matt]** 2026-12-23: yes to listing `f_firefly` as out of scope in `tests/build/drift_baseline.json`, as `f_lfo` is.
 - [ ] T007 [US3, US4] Same tests: `scatter` spreads evenly; `nudge` pulls; a 2 s stall gives no burst; count, bangs, texture in that order; texture values equal the clocks'.
 - [ ] CHECKPOINT: commit.
 

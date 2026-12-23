@@ -1,6 +1,6 @@
 # Tasks: f_frost
 
-Spec: `spec.md`. Plan: `plan.md` (P-1 to P-14). Created 2026-12-22 (Claude, offline). Matt has not answered D1 to D6; the tasks follow the plan's assumptions.
+**On hold (Matt, 2026-12-23; gate `P-picture-materials`).** Spec: `spec.md`. Plan: `plan.md` (P-1 to P-14). Created 2026-12-22 (Claude, offline). Matt has not answered D1 to D6; the tasks follow the plan's assumptions.
 Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine. Each record line says who observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a task that needs him.
 
 **Verification tiers:** 1 (mirror), 2 (bench, correctness and cost) and 3 (live look) all apply: the rule has exact numbers, a cost limit, and a look only Matt can judge.

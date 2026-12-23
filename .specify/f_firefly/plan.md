@@ -35,7 +35,7 @@ r draw -> gate (closed by bypass) -> tick -> f_firefly.js (js)
 ## Constitution check
 
 - Codebox-first: does not apply; there is no picture. Same standing as `f_lfo`.
-- `definition.py` as source: the builder script is the source, and the module goes on the drift list as out of scope, as `f_lfo` did. **That entry needs Matt's yes** (T006).
+- `definition.py` as source: the builder script is the source, and the module goes on the drift list as out of scope, as `f_lfo` did. Agreed by Matt 2026-12-23 (T006).
 - Cost: no GPU work beyond one 8 x 1 texture.
 
 ## Files

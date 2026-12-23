@@ -21,7 +21,7 @@ picture (inlet 1) -> vs_inState -> pic (small) -> jit.gl.asyncread -> brightness
 
 ## Decisions
 
-**P-1. Built by a script.** The builder has texture modules and audio modules, and says outright that the two kinds of cable do not mix (`build/spec.md`, "Audio archetypes"). This module has both. A hand-written builder in the manner of `src/f_lfo/build_lfo_patcher.py` carries it, and the module goes on the drift list as out of scope, as `f_lfo` did. A new archetype is worth it only if a third such module appears; `f_orbit` and `f_attractor` are the first two. **Needs Matt's yes** (T006).
+**P-1. Built by a script.** The builder has texture modules and audio modules, and says outright that the two kinds of cable do not mix (`build/spec.md`, "Audio archetypes"). This module has both. A hand-written builder in the manner of `src/f_lfo/build_lfo_patcher.py` carries it, and the module goes on the drift list as out of scope, as `f_lfo` did. A new archetype is worth it only if a third such module appears; `f_orbit` and `f_attractor` are the first two. Agreed by Matt 2026-12-23 (T006).
 
 **P-2. One `gen~`, three circuits.** All three share the four-step method, so one codebox with a branch per circuit runs only the chosen one. On a switch, the output fades out over 5 ms, the new circuit starts from its own fixed point, and it fades in. A true crossover would run two at once; tried only if the dip is audible.
 

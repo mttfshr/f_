@@ -17,7 +17,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 ## Phase 1: probe in Max
 
 - [ ] T005 Read the `jit.catch~` reference and `gen~`'s `Data` notes in Max's own documentation, and check the license of the Gaiko paper. Update Sources in `spec.md`.
-- [ ] T006 **[Matt]** Yes to a hand-written builder and a drift list entry for `f_attractor` (plan P-1).
+- [x] T006 **[Matt]** 2026-12-23: yes to a hand-written builder and a drift list entry for `f_attractor` (plan P-1).
 - [ ] T007 [US1] Probe patch in `scratch/attractor/`, made by a script: Chua in `gen~` at a low level with Pitch and Chaos, and the 800-line figure with its fade. It logs audio load, frame rate, samples caught per frame, and records ten seconds.
 - [ ] T008 **[Matt]** Turns audio on, volume low, runs it once. Claude reads the log and the recording, records them here and settles P-6 and NF-001.
 

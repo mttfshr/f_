@@ -21,7 +21,7 @@ shift strip           -> map  -> outlet 1 (0.5 is none); bypass 0.5
 
 **P-1. The loop is `Slip`** from `.specify/f_slip/spike/late_pull.py`, with gains per second (`rows2`) and the plain form of Pull. The whole loop sits in one function, since script globals in a loop cost 12 times as much in the cracks test.
 
-**P-2. Why a script.** Each row starts from the one above, 540 deep, which a codebox cannot do in one pass. It is a list computed in a script and passed as a small texture; nothing is drawn. **The codebox-first rule has no exception worded for this.** `f_util_profile` and `f_lfo` already send script values as textures, so the plan treats it as control data. Flagged for Matt in T002.
+**P-2. Why a script.** Each row starts from the one above, 540 deep, which a codebox cannot do in one pass. It is a list computed in a script and passed as a small texture; nothing is drawn. **The codebox-first rule has no exception worded for this.** `f_util_profile` and `f_lfo` already send script values as textures, so it counts as control data and needs no new exception (Matt, 2026-12-23, T002).
 
 **P-3. Reading the edge.** One pass averages the right eighth of each row into a 1 x 540 strip, so 540 values are read and not a frame. *Probe:* that a texture one pixel wide survives the readback; if not, 4 x 540.
 
@@ -37,7 +37,7 @@ shift strip           -> map  -> outlet 1 (0.5 is none); bypass 0.5
 
 ## Constitution check
 
-- Codebox-first: see P-2. Judged, and flagged.
+- Codebox-first: see P-2. Agreed by Matt 2026-12-23.
 - Cost, Constraint 7: 2 ms at 1080p. Three light passes; expected well under (inferred).
 
 ## Files

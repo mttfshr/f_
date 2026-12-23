@@ -10,7 +10,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [ ] T002 [US1] Scratch patch in `scratch/orbit/`, made by a script: `f_ks` into Vsynth's `vector_tex2audio`, with a `cycle~` pair drawing the circle, at a low level. The quickest way to hear the idea; nothing of it is kept.
 - [ ] T003 [US1] Probe patch in the same folder: a 1024 x 2 strip read back every frame for a minute, alone and beside `f_cgl`. It logs the gaps between arrivals (median, 99th percentile, longest), dropped and repeated strips, and script time with ten wave versions (P-5).
 - [ ] T004 **[Matt]** Turns audio on, volume low, runs both once and says whether the first is worth playing. Claude reads the log, records it here and settles P-3 to P-5 and P-9.
-- [ ] T005 **[Matt]** Yes to a hand-written builder and a drift list entry for `f_orbit` (plan P-1).
+- [x] T005 **[Matt]** 2026-12-23: yes to a hand-written builder and a drift list entry for `f_orbit` (plan P-1).
 
 ## Phase 1: offline core
 

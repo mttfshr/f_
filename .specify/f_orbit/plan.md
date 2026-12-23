@@ -18,7 +18,7 @@ per sample: gen~: phase from pitch; read old and new slot, left and right; cross
 
 ## Decisions
 
-**P-1. Built by a script.** The builder has texture modules and audio modules, and says outright that the two kinds of cable do not mix (`build/spec.md`, "Audio archetypes"). This module has both. A hand-written builder in the manner of `src/f_lfo/build_lfo_patcher.py` carries it, and the module goes on the drift list as out of scope, as `f_lfo` did. A new archetype is worth it only if a third such module appears; `f_orbit` and `f_attractor` are the first two. **Needs Matt's yes** (T005).
+**P-1. Built by a script.** The builder has texture modules and audio modules, and says outright that the two kinds of cable do not mix (`build/spec.md`, "Audio archetypes"). This module has both. A hand-written builder in the manner of `src/f_lfo/build_lfo_patcher.py` carries it, and the module goes on the drift list as out of scope, as `f_lfo` did. A new archetype is worth it only if a third such module appears; `f_orbit` and `f_attractor` are the first two. Agreed by Matt 2026-12-23 (T005).
 
 **P-2. Two circles, one read.** Row 0 is the left circle, row 1 the right. Luma only. The codebox uses the frame's aspect, so the circle is round, and holds the edge value outside (FR-003).
 

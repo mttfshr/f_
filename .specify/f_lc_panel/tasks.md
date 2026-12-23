@@ -1,6 +1,6 @@
 # Tasks: f_lc_panel
 
-Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). D1 to D6 are assumed, not answered (plan, "Working assumptions").
+**On hold (Matt, 2026-12-23; gate `P-picture-materials`).** Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). D1 to D6 are assumed, not answered (plan, "Working assumptions").
 Commit at each checkpoint. **[Matt]** marks tasks that need him. Announce bench runs first; Max must be in front, so hold if he is using the machine.
 Each record says who observed what (offline by Claude, or live by Matt) and the date.
 

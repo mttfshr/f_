@@ -1,6 +1,6 @@
 # Tasks: f_epaper
 
-Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). D1 to D5 are Claude's proposals and unanswered; the tasks
+**On hold (Matt, 2026-12-23; gate `P-picture-materials`).** Spec: `spec.md`. Plan: `plan.md`. Created 2026-12-22 (Claude, offline). D1 to D5 are Claude's proposals and unanswered; the tasks
 assume them. **[MATT]** needs Matt. Commit at each checkpoint. Bench runs: announce first, Max in front, hold if Matt is using the machine.
 Each record line says who observed what: offline by Claude, or live by Matt, with the date. Tasks run in order unless marked [P].
 
