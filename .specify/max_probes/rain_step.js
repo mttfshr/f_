@@ -1,8 +1,8 @@
 // step() of ideas/rain_glass_spike.py, line for line (float64, same order), for timing in Max. Checked against the Python by check_rain.py.
 // D: 12 numbers a drop. Returns the new count. land: x, y, radius, seed per new drop.
-function makeRain(cap, glass, GW, GH) {
+function makeRain(cap, glass, GW, GH, old) {           // old: take over this one's drops and wetness
     const Math = globalThis.Math, WX = 16 / 9, DT = 1 / 60, RC = 0.024, X = 0, Y = 1, VX = 2, VY = 3, VOL = 4, FEED = 5, E1 = 6, E2 = 7, SEED = 8, RUN = 9, DIST = 10, AGE = 11;
-    const D = new Float64Array(cap * 12), wet = new Float64Array(GW * GH), R = new Float64Array(cap), al = new Uint8Array(cap), nxt = new Int32Array(cap), cx = new Int32Array(cap), cy = new Int32Array(cap);
+    const D = old ? old.D : new Float64Array(cap * 12), wet = old ? old.wet : new Float64Array(GW * GH), R = new Float64Array(cap), al = new Uint8Array(cap), nxt = new Int32Array(cap), cx = new Int32Array(cap), cy = new Int32Array(cap);
     let head = new Int32Array(1024);
     const cell = (x, y) => { let a = Math.trunc(y * GH), b = Math.trunc(x / WX * GW); a = a < 0 ? 0 : a > GH - 1 ? GH - 1 : a; b = b < 0 ? 0 : b > GW - 1 ? GW - 1 : b; return a * GW + b; };
     const rnd = d => { D[d + SEED] = (D[d + SEED] * 997.13 + 0.61803) % 1; return D[d + SEED]; };
@@ -50,6 +50,6 @@ function makeRain(cap, glass, GW, GH) {
         for (let i = 0; i < m; i++) { if (!al[i]) continue; const d = i * 12, r = R[i]; if (D[d + Y] - r > 1 || D[d + Y] + r < -0.02 || D[d + X] - r > WX || D[d + X] + r < 0 || (D[d + VOL] < 1e-9 && D[d + FEED] < 1e-9)) continue; if (c !== i) D.copyWithin(c * 12, d, d + 12); c++; }
         return c;
     }
-    return { D, step };
+    return { D, wet, step };
 }
 if (typeof module !== "undefined") module.exports = { makeRain };

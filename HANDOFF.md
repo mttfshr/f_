@@ -1,4 +1,4 @@
-## START HERE (2026-12-23: offline tests for four modules done; choices settled; silent Max probes run, checks pass, a script slowdown to fix; ten modules active, three on hold, none built)
+## START HERE (2026-12-23: offline tests for four modules done; choices settled; silent Max probes run, checks pass, a patch testing fixes for a script slowdown waits for Matt's run; ten modules active, three on hold, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,7 +6,7 @@
 
 **First job next session**
 
-- **Script slowdown (`G-v8-slow`):** find a fix with one more short silent patch, because it holds `f_meander` T003 and `f_rain` T007. The silent probes ran 2026-12-23 (Matt live): all 11 checks pass, but scripts sometimes run 10 to 20 times slower for a minute or more. Read `docs/max-reference/v8_script_speed.md`; parts in `.specify/max_probes/`.
+- **Script slowdown (`G-v8-slow`):** Matt runs `scratch/probes/fix_probe.maxpat` once (about 5 minutes, silent). Claude reads `scratch/probes/fix_result.txt` and picks a fix, which settles `f_meander` T003 and `f_rain` T007. Read `docs/max-reference/v8_script_speed.md` first; how the patch is made: `.specify/max_probes/README.md`.
 - **Still to make:** the sound patches (`f_orbit` T002 to T004, `f_attractor` T007 and T008) and the `f_soap` cost bench (T007 to T009). Build order: `.specify/plan.md`, item 8 (Claude's proposal).
 
 **Claude's, waiting on a go**

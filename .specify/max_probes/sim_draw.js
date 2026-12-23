@@ -1,13 +1,14 @@
 // Runs draw_probe.js against a stand-in Max: its own software rasterizer does blending, depth and the bump texture. node sim_draw.js [fault] [short]
+// fix runs the slowdown patch (build_draw.py --fix first)
 // faults: clamp (sums stop at 1), nodepth, 8bit, half (16-bit floats), flip
 const fs = require("fs"), vm = require("vm"), path = require("path"), W = 1280, H = 720, fault = process.argv[2] || "", DIR = path.join(__dirname, "../../scratch/probes/");
 const M = {}; let id = 0, saved = [], node = {}, blend = 0, depth = 1, on = 0, which = 0, lap = 0, A = {}, B = {}, tex = null;
 class JitterMatrix { constructor(a, type, ...d) { if (typeof a === "string") return M[a]; this.planecount = a; this.type = type; this.dim = d.flat(); if (this.dim.length === 1) this.dim.push(1); this.name = "m" + id++; M[this.name] = this; }
     copyarraytomatrix(a) { if (a.length !== this.planecount * this.dim[0] * this.dim[1]) throw new Error("matrix size " + a.length); this.a = a; } copymatrixtoarray(o) { o.set(this.a); } freepeer() { delete M[this.name]; } }
 const put = (o, a) => { if (o === 0) A.v = M[a[1]].a; if (o === 1) A.c = M[a[1]].a; if (o === 2) a[0] === "blend_enable" ? blend = a[1] : depth = a[1]; if (o === 4) B.v = M[a[1]].a; if (o === 5) B.t = M[a[1]].a; if (o === 6) B.c = M[a[1]].a; if (o === 7) tex = M[a[1]]; if (o === 8) on = a[1]; if (o === 9) lap = a[2]; if (o === 10) which = a[0]; };
-const ctx = { JitterMatrix, performance, messagename: "", patcher: { filepath: "/x/y.maxpat" }, File: class { constructor() { saved = []; } writeline(l) { saved.push(l); } close() {} }, outlet: (o, ...a) => put(o, a),
+let frames = 0; const ctx = { JitterMatrix, performance: { now: () => performance.now() + frames * 16.7 }, messagename: "", patcher: { filepath: "/x/y.maxpat" }, File: class { constructor() { saved = []; } writeline(l) { saved.push(l); } close() {} }, outlet: (o, ...a) => put(o, a),
     require: n => { if (n.startsWith("f_probe_lib")) return require(path.join(__dirname, "../../package/javascript/f_probe_lib.js")); if (n === "probe_lib_local") return require(DIR + n + ".js"); throw new Error("not found"); } };
-vm.createContext(ctx); let src = fs.readFileSync(DIR + "draw_probe.js", "utf8"); if (process.argv[3] === "short") src = src.replace("meanderTimer(300)", "meanderTimer(20)").replace(/Timer\((\d+|false|true), (20|40)\)/g, (m, a) => "Timer(" + a + ", 5)"); vm.runInContext(src + "\nthis.AT = () => at; this.JOBS = PLAN.length;", ctx);
+vm.createContext(ctx); let src = fs.readFileSync(DIR + (fault === "fix" ? "fix_probe.js" : "draw_probe.js"), "utf8"); if (process.argv[3] === "short") src = src.replace("meanderTimer(300)", "meanderTimer(20)").replace(/Timer\((\d+|false|true), (20|40)\)/g, (m, a) => "Timer(" + a + ", 5)"); vm.runInContext(src + "\nthis.AT = () => at; this.JOBS = PLAN.length;", ctx);
 const cap = new Float32Array(W * H * 4), Z = new Float32Array(W * H), q8 = fault === "8bit" ? v => Math.round(Math.min(1, v) * 255) / 255 : fault === "half" ? v => { if (!v) return 0; const e = Math.floor(Math.log2(Math.abs(v))), s = 2 ** (e - 10); return Math.round(v / s) * s; } : v => v;
 const snap = (v, size) => Math.round((Math.fround(v) + 1) * size / 2 * 256), T = [0, 0, 0, 0];
 function raster(V, C, U, add, dep) {
@@ -27,9 +28,9 @@ function raster(V, C, U, add, dep) {
 }
 const give = (n, a, w, h) => { const m = new JitterMatrix(4, "float32", w, h); m.a = a; ctx.messagename = n; ctx.anything("jit_matrix", m.name); m.freepeer(); };
 const soft = (x, y, cx, cy, r) => { const q = Math.max(0, Math.min(1, (r + 50 - Math.hypot(x - cx, y - cy)) / 100)); return q * q * (3 - 2 * q); }, F = new Float32Array(64 * 36 * 4);
-let since = 0, stop = fault ? 9 : 99;
+let since = 0, stop = fault && fault !== "fix" ? 9 : 99;
 for (let f = 0; f < 60000 && !(saved.at(-1) || "").startsWith("ALL DONE") && ctx.AT() < stop; f++) {
-    const cx = 330 * Math.cos(2 * Math.PI * lap), cy = 150 * Math.sin(2 * Math.PI * lap); if (ctx.AT() >= 13 || !f) { for (let j = 0; j < 36; j++) for (let i = 0; i < 64; i++) { const x = i * 20 + 10, y = j * 20 + 10; F[(j * 64 + i) * 4 + 1] = Math.max(soft(x, y, 640 + cx, 360 + cy, 190), soft(x, y, 640 - cx, 360 - cy, 150)); } give("pic", F, 64, 36); }
-    ctx.bang(); since = on ? since + 1 : 0; if (since === 28) { which ? raster(B.v, B.c, B.t, true, false) : raster(A.v, A.c, null, !!blend, !!depth); give("cap", cap, W, H); }
+    const cx = 330 * Math.cos(2 * Math.PI * lap), cy = 150 * Math.sin(2 * Math.PI * lap); if (ctx.AT() >= 13 || fault === "fix" || !f) { for (let j = 0; j < 36; j++) for (let i = 0; i < 64; i++) { const x = i * 20 + 10, y = j * 20 + 10; F[(j * 64 + i) * 4 + 1] = Math.max(soft(x, y, 640 + cx, 360 + cy, 190), soft(x, y, 640 - cx, 360 - cy, 150)); } give("pic", F, 64, 36); }
+    frames++; ctx.bang(); since = on ? since + 1 : 0; if (since === 28) { which ? raster(B.v, B.c, B.t, true, false) : raster(A.v, A.c, null, !!blend, !!depth); give("cap", cap, W, H); }
 }
 console.log("== " + (fault || "all well") + "\n" + saved.join("\n"));

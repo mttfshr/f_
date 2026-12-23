@@ -1,0 +1,8 @@
+// The small-functions versions against the originals: every number must be equal at every step. node check_fix.js
+const { makeRain } = require("./rain_step.js"), split = require("./rain_split.js").makeRain, { makeSplitStep } = require("./line_split.js"), G = require("../f_meander/spike/grow.js");
+let s = 5; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, glass = Float64Array.from({ length: 5184 }, () => rnd() * 2 - 1), A = makeRain(6000, glass, 96, 54), B = split(6000, glass, 96, 54); let a = 0, b = 0, bad = -1, most = 0, ran = 0;
+for (let i = 0; i < 1500 && bad < 0; i++) { const n = Math.max(0, Math.min(60, 1900 - a)), land = Float64Array.from({ length: n * 4 }, (_, k) => k % 4 === 0 ? rnd() * 16 / 9 : k % 4 === 2 ? 0.004 * (1 + 2.2 * rnd() ** 5) : rnd()); a = A.step(a, land, n, 0.003, 1.2e-6, 0, 1); b = B.step(b, land, n, 0.003, 1.2e-6, 0, 1); most = Math.max(most, a); for (let k = 0; k < a * 12; k++) { if (A.D[k] !== B.D[k]) bad = i; if (k % 12 === 9) ran += A.D[k]; } if (a !== b) bad = i; }
+console.log(bad < 0 ? `rain: identical over 1500 steps, up to ${most} drops, ${ran} running-drop steps` : `rain: DIFFERS at step ${bad}`);
+const o = () => ({ R: 30, L: 10, stiff: 0.5, push: 0.25, full: 4, rate: 0.05, shrink: 0.02, cap: 3000, seed: 5, map: (x, y, t) => 0.5 + 0.5 * Math.sin(x / 150 + t / 200) * Math.cos(y / 140) }), g = G.make(o()), h = G.make(o()), st = makeSplitStep(); bad = -1; most = 0;
+for (let i = 0; i < 4000 && bad < 0; i++) { G.step(g); st(h); most = Math.max(most, g.n); if (g.n !== h.n) bad = i; for (let k = 0; k < g.n; k++) if (g.X[k] !== h.X[k] || g.Y[k] !== h.Y[k]) bad = i; }
+console.log(bad < 0 ? `line: identical over 4000 steps, up to ${most} points` : `line: DIFFERS at step ${bad}`);
