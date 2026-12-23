@@ -2,7 +2,7 @@
 theme: simulation
 status: concept
 checked: 2026-12-22
-summary: Drops nucleate, grow, coalesce and run down a pane, each refracting the scene as a small lens. Offline 2026-12-22: a list of 1,000 to 1,600 drops settles into a steady rhythm and checks contacts cheaply. Concept.
+summary: Drops nucleate, grow, coalesce and run down a pane, each refracting the scene as a small lens. Offline 2026-12-22: with trails and joined outlines it reads as water and plays well (rain, gusts, picture). Matt: "really great". Spec drafted: .specify/f_rain/.
 axes: emergent, camera, object
 ---
 
@@ -36,6 +36,17 @@ _Claude, offline NumPy, 2026-12-22: `ideas/moving_dots_spike.py`; limits written
 - **800 a second goes over the 2,000-drop limit** (up to 2,808).
 - **The first question is answered in part:** about 94,000 contact tests a frame at 250 a second take 0.18 ms compiled. `v8` should be slower; not timed.
 - **Refraction** as a height bump and its gradient reads as drops in a still. No trails, and drops are perfect circles, which looks a little like bubbles (Claude's reading).
+
+## Offline test: trails, shapes and playing it (2026-12-22)
+
+_Claude (a subagent; the numbers were rerun and matched, stills looked at): `ideas/rain_glass_spike.py`; clip `scratch/experiments/look/rain_glass.mp4` (80 s, silent, local). Limits written before the first run. Method from model memory. **Matt on the clip: "it looks really great".** Spec: `.specify/f_rain/spec.md`._
+
+- **Model:** the list from the test above, plus grip that varies by drop and place, stretch, wandering, beads left behind, and one fading film texture for the trails. Drops are summed bumps cut at a threshold, so close ones share an outline.
+- **All limits passed but one:** a finger wipe changes 33% of the picture within 3 s (limit 40%). It touches a small strip, and two unrelated panes differ by only 58%.
+- **Steady:** 700 to 1,065 drops at 60, 250 and 600 a second, cover varying 7 to 9%. List step 0.18 ms compiled.
+- **Outlines:** misfit to a circle .195 against .005 for round drops. A lone resting drop is still nearly round (.055).
+- **Gestures:** gust 58%, rain up 60%, rain off 43%, picture sets grip 44%, picture sets landing 40% within 3 s; all seen within 0.3 s.
+- **Not tested:** anything in Max, drawing cost, the list in `v8`.
 
 ## What already overlaps
 
