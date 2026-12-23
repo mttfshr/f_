@@ -1,6 +1,6 @@
 # Spec: f_frost (ice that grows in a picture's dark and melts in its light; working name)
 
-_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft, with a plan and tasks written the same day (`plan.md`, `tasks.md`). Nothing built or run in Max; Matt has not judged the look. D1 to D6 are Claude's proposals.**_
+_Created: 2026-12-22 (Claude, on Matt's "write the spec for all three"). **Status: draft, with a plan and tasks written the same day (`plan.md`, `tasks.md`). Nothing built or run in Max; Matt has judged one offline clip (Playing it). D1 to D6 are Claude's proposals.**_
 _Idea note: `ideas/frost.md`. Offline tests: `ideas/picture_materials_spike.py`, `ideas/picture_materials_followup.py`._
 
 Six-armed ferns grow across the frame by drinking vapor from the air around them. Where the picture is lighter than its surroundings
@@ -50,6 +50,7 @@ One move at a time against an untouched twin. Playable, set before the run: firs
 | Handheld, fast motion | 31 / 26% | 19 / **14%** | **5 / 3%** | **0 / 0%** | 32 / 26% |
 | The first tests' made-up clip | 32 / 24% | 16 / **9%** | **9 / 4%** | **3 / 1%** | 31 / 23% |
 
+- **Matt, 2026-12-22, watching `frost_busy.mp4` (offline clip, not in Max):** "Feels connected", asked about Slowness 0.2 s with Melt 0.12 on handheld video.
 - Large, fast movement wipes the ice out, not cuts. Raising Melt to .12 fixes it on all four; doubling Growth instead does not (9 and 11% at top-up .005).
 - Cost of Melt .12 at Slowness 0.2 s: a bright light is still first seen in 0.10 s (0.07 at .06) but opens a smaller hole (34% difference, was 42%), so it misses the 40% set for "playable". A light under half as bright: 0.37 s and 22% (was 0.17 s and 32%). At Melt .2 the dim light barely registers.
 - Runs start from 15 s of grown ice; the first try measured while ice was still growing in and was thrown out.
