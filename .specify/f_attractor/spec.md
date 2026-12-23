@@ -1,6 +1,6 @@
-# Spec: f_chua (three chaotic circuits you hear and see at once; the name is changing, D1)
+# Spec: f_attractor (three chaotic circuits you hear and see at once)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: D2 to D7 decided; the name (D1) is open. Nothing built or run in Max. Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D7). No plan yet. Nothing built or run in Max. Matt has judged an offline clip only.**_
 _Idea note: `ideas/chaotic_circuits.md` (test and numbers). Relative: `ideas/strange_attractor_density.md`._
 
 One of three simulated circuits (Chua, Duffing, Lorenz) runs at audio rate. Its voltages are the sound, and the same voltages draw a glowing figure. One dial
@@ -94,18 +94,13 @@ More circuits, two circuits at once, chords, envelopes, effects, a separate slow
 
 Matt, 2026-12-22, on Claude's seven proposals. He changed D1 and D2; asked to agree or name changes, he named no others, so D3 to D7 are taken as agreed.
 
+- **D1** The name is `f_attractor`, panel name Attractor ("Use f_attractor"; first proposed as `f_chua`, which named only one circuit).
 - **D2** All three circuits ("I want all 3"), on a menu.
 - **D3** Outlets: the figure, then left and right audio.
 - **D4** The clip's cool-to-warm light, with a gray setting for coloring downstream.
 - **D5** A Bright dial. Ways to do it are tested offline before the plan, with a clip to listen to.
 - **D6** The picture push is in v1, off by default.
 - **D7** It does not switch audio on by itself, the same as `f_orbit`.
-
-## Question for Matt
-
-| | Question | Proposal |
-|---|---|---|
-| **D1** | A name that covers several circuits ("we'll need a name that reflects multiple circuits") | `f_attractor`, panel name Attractor: the word for the figure each circuit settles onto. Others: `f_chaos`, `f_strange` |
 
 ## Gates touched
 
