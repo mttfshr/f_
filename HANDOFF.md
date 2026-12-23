@@ -1,8 +1,13 @@
-## START HERE (2026-12-23, soap film spec, plan and tasks drafted; thirteen modules have plans, none built)
+## START HERE (2026-12-23: offline tests for `f_rain`, `f_faraday`, `f_firefly`, `f_attractor` come first; ten modules active, three on hold, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
+
+**First job next session (Matt chose a fresh session for it, 2026-12-23)**
+
+- **Offline tests, no Max:** `f_rain` T001, T002; `f_faraday` T001 to T005; `f_firefly` T001 to T003; `f_attractor` T001 to T003. Write limits before the first run. They end in two clips for Matt to watch together: `f_rain` T003 (finger, drop edges) and `f_attractor` T004 (Bright, switching; has sound).
+- **Then** one Max session with every probe: `f_meander` T001 to T003, `f_branch` T002 to T004, `f_rain` T005 to T007, `f_orbit` T002 to T004, `f_soap` T007 to T009, and `f_crack` T004. Build order: `.specify/plan.md`, item 8 (Claude's proposal).
 
 **Claude's, waiting on a go**
 
@@ -46,11 +51,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-23: f_soap drafted
+## 2026-12-23: f_soap specced, gaps closed, order of work
 
-- `.specify/f_soap/` spec, plan and tasks. The soap film's numbers repeated offline (Claude): all limits pass, same as the subagent's run.
-- **Cost:** walls can come from sine and cosine sums in `f_vf_fluid`'s own transform, on a smaller grid, for 0.44 times its reads. Estimate 2 to 3.5 ms at 1080p, inferred; measured first in Max (T008).
-- Offline only: nothing built, run in Max, benched or pushed. `test_gates.py` not run.
-- Matt on `f_soap`'s D1 to D6: "Agree with all six".
-- Matt, 2026-12-23: hand-written build scripts and drift exceptions agreed for `f_orbit`, `f_attractor`, `f_firefly` (add the baseline entry when each patcher exists); `f_slip`'s script-filled texture is control data. Order of work: `.specify/plan.md`, item 8.
-- **Waiting on Matt:** nothing in the ten active modules until the next clips or the Max probe session.
+- **`f_soap`:** spec, plan and tasks; D1 to D6 "Agree with all six" (Matt). Offline numbers repeated and five gaps closed (T001 to T006), two after fixes: hole speed at 30 fps, feed in tall and square frames. All limits pass. The clip predates the fixes.
+- **`f_crack`:** `hit` stays, "Keep it as a dent" (Matt). The dent's own numbers: safer than the ring when repeated, just under the limit for running after `wet` (9 of 12).
+- **Matt, on Claude's proposals:** hand-written build scripts and drift exceptions for `f_orbit`, `f_attractor`, `f_firefly` (add the baseline entry when each patcher exists); `f_slip`'s script-filled texture is control data; `f_lc_panel`, `f_epaper`, `f_frost` on hold (`P-picture-materials`).
+- Offline only: nothing built, run in Max, benched or pushed.
+- **Waiting on Matt:** nothing until the two clips or the Max probe session.
