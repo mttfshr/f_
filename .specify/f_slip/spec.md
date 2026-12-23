@@ -14,7 +14,26 @@ pull on it, and rows slide, hunt and settle. Nothing is drawn on: only the pictu
 - **The picture matters:** two clips bend differently (alikeness .07 to .17), and the same frame bends differently after different pasts, for about half a second.
 - **Slipping now and then is a narrow spot:** 2% of the Detune dial at Grip .5, 22% at Grip .2 (limit 15%).
 - **Missing pulses** do nothing unless it is also detuned.
-- **Not tested:** color, other row counts, 60 frames a second (the test ran at 30), a one-frame delay in the picture's pull.
+- **Not tested:** color, other row counts. (60 frames a second and a late pull were tested next, below.)
+
+## Offline test: 60 frames a second, a late pull, a wider Detune (2026-12-22)
+
+_Claude, NumPy: `spike/late_pull.py`; side-by-side clip `scratch/experiments/look/slip_compare.mp4` (67 s, labeled, silent, local), not judged by Matt yet. Limits written before the first run. "The clip" is the one Matt liked: 30 frames a second, no delay._
+
+| | Limit | Result |
+|---|---|---|
+| Recovery after a hit, 60 against 30 frames a second | within 15% | the same at five Grip settings |
+| Bend size from Pull | within 25% | within 5%, no correction needed |
+| Pull 1 to 3 frames late, Feedback off | the same bends | identical, only later |
+| Feedback, pull late, against no delay at 60 | within 30% | 1 frame -3 to -15%; 2 frames up to **-39%**; 3 frames up to **-44%** |
+| Two videos still bend differently at 2 frames late | under .3 alike | .17 |
+| Now-and-then slipping (.1 to 1.2 a second), share of the new Detune dial | 15% at every Grip | 27 to 54% at Grip 0 to .5; 24 and **10%** at .75; **2** and **12%** at 1 (two videos) |
+| The same on the old dial | | 0 to 5% |
+
+- Bold misses. **Feedback at 60 with the pull one frame late is within about 7% of the clip,** which already had one 30-a-second frame of delay. Later than that it is calmer, and Pull can be raised.
+- **The new Detune dial sets slips per second** instead of raw detuning: 0 to .15 re-centers, to .55 leans up to a quarter width, to .8 slips .1 to 1 a second, then up to 4. It was reshaped once after missing at high Grip; it still misses there, because a strong lock passes on more of the picture's shaking.
+- **Its cost:** with Detune held at .65, raising Grip no longer catches the picture. On the old dial it did (0 slips in 7 s against 10). Open for Matt.
+- **A visible difference:** at 60 frames a second, tears and slants within a frame are about half as steep, since a frame lasts half as long. Timing is unchanged. Open for Matt.
 
 ## Overlap check
 
@@ -56,7 +75,7 @@ pull on it, and rows slide, hunt and settle. Nothing is drawn on: only the pictu
 - **FR-005** The loop runs over 540 rows whatever the render height, and rows between are interpolated.
 - **FR-006** Recovery times are in seconds and do not change with the frame rate.
 - **FR-007** Controls (first proposal): Grip, Damping, Pull, Detune, Roll, Feedback (toggle), Hit (button). `hit` takes an optional strength and direction.
-- **FR-008** Detune is shaped so the now-and-then zone covers at least 15% of its travel at any Grip (D4). How is a plan question, tested offline first.
+- **FR-008** Detune is shaped so the now-and-then zone covers at least 15% of its travel (D4). Method tested offline; it holds up to Grip .5 and falls short at the strongest settings.
 - **FR-009** The picture's brightness is read back from the GPU, so its pull arrives a frame or more late. Only the strip used is read.
 - **FR-010** Bypass passes the picture through untouched. Two instances do not affect each other.
 - **NF-001** The loop takes at most 1 ms per frame in Max's script engine. Not measured; it took about 0.02 ms compiled, offline.
@@ -64,7 +83,7 @@ pull on it, and rows slide, hunt and settle. Nothing is drawn on: only the pictu
 
 ## Edge cases
 
-- **The delay in FR-009** could change how Pull and Feedback feel. Test it offline before the plan.
+- **The delay in FR-009** is harmless to Pull; with Feedback, more than one frame makes the bending calmer.
 - **A black or flat picture:** no pull; hits and Detune still work.
 - **Wide frames:** the shift is a share of the width.
 - **Hits faster than recovery:** they add up, and the picture may slip a whole width before catching. Accepted.
