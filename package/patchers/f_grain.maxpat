@@ -1246,7 +1246,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "Grain aspect ratio (-1=portrait 0=square 1=landscape)",
+					"hint": "Grain shape: 0=Voronoi cell outline 1=circle",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [

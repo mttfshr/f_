@@ -62,8 +62,8 @@
 		</method>
 		<method name="shape">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Grain aspect ratio (-1=portrait 0=square 1=landscape). Range 0 to 1. Default 0.5.</digest>
-			<description>Grain aspect ratio (-1=portrait 0=square 1=landscape). Range 0 to 1. Default 0.5.</description>
+			<digest>Grain shape: 0=Voronoi cell outline 1=circle. Range 0 to 1. Default 0.5.</digest>
+			<description>Grain shape: 0=Voronoi cell outline 1=circle. Range 0 to 1. Default 0.5.</description>
 		</method>
 		<method name="softness">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>

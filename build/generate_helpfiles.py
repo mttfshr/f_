@@ -29,7 +29,8 @@ REPO_ROOT = Path(__file__).parent.parent
 HELP_DIR = REPO_ROOT / "package" / "help"
 STATE_FILE = REPO_ROOT / "build" / "helpfile_queue.json"
 TEMPLATE_PATH = REPO_ROOT / "package" / "help" / "f_droste.maxhelp"
-SKILL_PATH = REPO_ROOT / "skills" / "f-helpfile" / "SKILL.md"
+# The skill lives in the agent-skills repo and is linked into ~/.claude/skills (CLAUDE.md, "Skills").
+SKILL_PATH = Path.home() / ".claude" / "skills" / "f-helpfile" / "SKILL.md"
 
 # ---------------------------------------------------------------------------
 # Prompt construction
@@ -151,6 +152,8 @@ def main():
             filter_names.add(a if a.startswith("f_") else f"f_{a}")
 
     # Load supporting files
+    if not SKILL_PATH.exists():
+        sys.exit(f"f-helpfile skill not found at {SKILL_PATH}: install it from agent-skills (scripts/link-skills.sh)")
     skill_text = SKILL_PATH.read_text()
     template_json = TEMPLATE_PATH.read_text()
 

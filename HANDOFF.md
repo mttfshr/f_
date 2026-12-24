@@ -58,5 +58,5 @@
 - **Done** (`docs_refresh` D15, commits `53af7f96` to `c5d57d3f` and the one with this entry): README and general docs read against the repo and corrected, offline.
 - **Moved:** the demo table is now `.specify/demos/status.md`. **Cut:** the constitution (identity, tiers, constraints), `library-characteristics.md` (family overview only). `module-inventory.md` follows the README's categories.
 - **`f_talbot`'s patcher is out of `package/`** while parked; it rebuilds from `src/`. `test_bench_expect` exempts it.
-- **Tests run:** `test_bench_expect` 10/10, `test_launch` 10/10, `test_refpages` 3/3. Not run: the rest of the offline suite, `test_gates`.
-- **Found, not fixed:** `build/generate_helpfiles.py` reads `skills/f-helpfile/SKILL.md`, which moved to agent-skills, so it will fail when run (from reading it, not run). `f_grain`'s Shape hint describes an aspect ratio; the control blends Voronoi cell (0) to circle (1).
+- **Tests run:** `test_bench_expect` 10/10, `test_launch` 10/10, `test_refpages` 3/3. `test_gates` 5/5 (`tests/logs/20261224-094203-offline.log`). Not run: the rest of the offline suite.
+- **Found and fixed:** `build/generate_helpfiles.py` reads the `f-helpfile` skill from `~/.claude/skills`; `f_grain`'s Shape hint now says Voronoi cell (0) to circle (1), in the definition, patcher and reference page (drift ok; not opened in Max).
