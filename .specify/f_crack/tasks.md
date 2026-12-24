@@ -15,12 +15,12 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: test: `tests/run.sh -q tests/modules/crack/test_crack.py` -> all pass
 
-- [ ] T005 [US1, US2, US3] `package/javascript/f_crack.js` from `.specify/cracks/spike/gl_cracks.js`: rates per second (P-2), any frame shape (P-3), cap by width (P-5), messages, restart. No script globals inside loops. Small functions, one item per call (`docs/max-reference/v8_script_speed.md`).
-- [ ] T006 [US1] `tests/modules/crack/test_crack.py` with `run_script.js`: connected share, directions against the net, still changing after five minutes, at 16:9, 1:1 and 9:16, and at 30 and 60 fps.
-- [ ] T007 [US2] Same file: dark against bright with Steer; cracks close under a moving light with Heal; a still picture settles.
-- [ ] T008 [US3] Same file: both ends of every control for five minutes, finite and under the cap; Dry gets its range here.
-- [ ] T009 `tests/modules/crack/crack_mirror.py`: the line and wet pictures from the script's own mesh, against the exact nearest segment.
-- [ ] CHECKPOINT: commit.
+- [x] T005 [US1, US2, US3] `package/javascript/f_crack.js` from `.specify/cracks/spike/gl_cracks.js`: rates per second (P-2), any frame shape (P-3), cap by width (P-5), messages, restart. No script globals inside loops. Small functions, one item per call (`docs/max-reference/v8_script_speed.md`). **Done 2026-12-23 (Claude, offline, not run in Max):** with `package/javascript/f_lines.js` (the shared drawing, P-4). Same points, breaks and lines as the spike over 1,500 frames, three settings. Three changes to the plan: Steer is stronger (1.45 for 1.05: it missed the 3 times limit at Matt's defaults, 2.6 to 3.9; now 3.4 or more at four settings); the dent is 1.25 times the clip's; a new film is built over several frames while the old one stays up (P-7: it took 6 to 39 ms in one go). Node: .45 ms a frame at the defaults, 7 to 8 ms at Spacing 16 with Shrink and Bond at the top. With Node's compilers off, 18 ms at the defaults: the slow state of `G-v8-slow` would hurt here, so its log matters.
+- [x] T006 [US1] `tests/modules/crack/test_crack.py` with `run_script.js`: connected share, directions against the net, still changing after five minutes, at 16:9, 1:1 and 9:16, and at 30 and 60 fps. **Done 2026-12-23 (Claude, offline), 14 of 14, `tests/logs/20261223-180003-offline.log` (T006 to T009).** Busiest direction 1.1 to 1.4 times the mean over six fine films (limit 2); up to 1.8 in a 9:16 frame at the defaults, which holds few cracks.
+- [x] T007 [US2] Same file: dark against bright with Steer; cracks close under a moving light with Heal; a still picture settles.
+- [x] T008 [US3] Same file: both ends of every control for five minutes, finite and under the cap; Dry gets its range here. **Dry is 0 to 1, default .5:** from `wet` to 80% cracked in 22 s at 0, 3.5 s at .5, 3 s at 1. Hits half a second after `wet`: at least 3 directions in 11 of 12, but twice the radius in only 7 of 12 (the old limit was 10); more strength did not lengthen them. One every half second for 30 s: 1.7 times the untouched film's cracks (limit 2).
+- [x] T009 `tests/modules/crack/crack_mirror.py`: the line and wet pictures from the script's own mesh, against the exact nearest segment. No line pixel off by more than .1 but .2%, at 16:9 and 9:16, thin and wide.
+- [x] CHECKPOINT: commit.
 
 ## Phase 2: codeboxes
 

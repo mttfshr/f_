@@ -22,6 +22,7 @@ the wetting, so its light heals and its dark parts break.
 - **Close the film with `wet`, hit it half a second later, and it does run:** 10 of 12 reach twice the radius, in at least 3 directions in 12 of 12. This case was added after the first run. By 1 s other cracks are back and the effect is mostly lost.
 - **Best way to hit:** a weakness that runs outward from the point in 0.25 s ("ring"). Pushing the surface outward ("dent") looks more like a star. Simply weakening a circle, the plan's first idea, is the weakest.
 - **The dent by itself (numbers rerun 2026-12-23, Claude, offline).** The two lines above are the ring's. Half a second after `wet` the dent reaches twice the radius in 9 of 12 and 3 directions in 9 of 12, just under the limit of 10. One every half second stays within the limit (1.89, where the ring missed). It shows as fast, and also shatters the spot on a cracked film (2 of 12). A little more strength is the first thing to try in Phase 1 (inferred).
+- **In the module's script (2026-12-23, Claude, offline)** the dent is 1.25 times as strong: 3 directions in 11 of 12, twice the radius in 7 of 12, 1.7 times normal with one every half second. At 1.5 times the star is no longer and the last figure passes 2 in one film of three.
 - **`wet` works:** closed at once, back to 80% in 1.8 to 2.9 s.
 - A ring every half second for 30 s stays bounded, with cracks at 2.15 times normal (limit 2, a near miss). Hits under a light do little.
 
@@ -68,7 +69,7 @@ the wetting, so its light heals and its dark parts break.
 |---|---|---|---|
 | Shrink | 0 to 0.2 | 0.1 | How far the film pulls in as it dries |
 | Bond | 0.01 to 0.2 | 0.1 | How firmly it holds to the surface: more gives more, smaller plates |
-| Dry | dial | set in the plan | How quickly wet film dries and pulls again |
+| Dry | 0 to 1 | 0.5 | How quickly wet film dries and pulls again |
 | Run | 0.3 to 1 | 0.5 | How easily a crack goes on from its end: low runs far, 1 leaves scattered dashes |
 | Spacing | 16 to 60 | 40 | Size of the film's grain. Changing it starts over |
 | Width | 0.1 to 3 | 0.3 | Line width |

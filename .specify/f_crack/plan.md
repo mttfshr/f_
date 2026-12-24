@@ -24,13 +24,13 @@ pic + band position                                                      -> wet 
 
 **P-3. Any frame shape.** The film is built at 1280 x 720 today. It becomes 720 high and 720 x aspect wide, as in `f_meander`.
 
-**P-4. Drawing shared (NF-003).** The mesh builder and line codebox take a list of segments with a radius at each end. `f_meander` needs one radius and `f_branch` needs brightness as well, so this module's packed version (radius beside the coordinate) is the general one. The first of the three to be built puts it in its own file, `package/javascript/f_lines.js`; the others include it. *Probe:* `require` from a `v8` script inside an installed package.
+**P-4. Drawing shared (NF-003).** The mesh builder and line codebox take a list of segments with a radius at each end. `f_meander` needs one radius and `f_branch` needs brightness as well, so this module's packed version (radius beside the coordinate) is the general one. The first of the three to be built puts it in its own file, `package/javascript/f_lines.js`; the others include it. *Probe:* `require` from a `v8` script inside an installed package. **Built 2026-12-23:** a radius and a brightness at each end, and thicker lines win where two cross (`f_branch` P-5).
 
 **P-5. The cap.** Sorting all lines by width each frame costs time, so pieces go into a few width classes and are written widest first.
 
 **P-6. `hit x y`.** Links within a radius lose their strength for one frame, and the normal rule does the rest. Tested offline before the module exists; dropped if it only makes a hole. **Tested 2026-12-22: the plain weakening is the weakest of three; Matt chose the dent, 2026-12-23 (`spec.md`, "Hits").** The weakening is not built.
 
-**P-7. Restart cost.** Building the film took up to 22 ms once, with other work in the same window. Measure it alone. If it is over 10 ms, build over several frames while the old film stays up.
+**P-7. Restart cost.** Building the film took up to 22 ms once, with other work in the same window. Measure it alone. If it is over 10 ms, build over several frames while the old film stays up. **Built that way 2026-12-23** (6 to 39 ms in one go in Node): 3 ms a frame, each stretch at most 1.7 ms at the defaults and 7 at Spacing 16.
 
 ## Constitution check
 

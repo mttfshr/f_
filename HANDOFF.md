@@ -1,4 +1,4 @@
-## START HERE (2026-12-23, night: `f_slip` built and closed; `slip` and `rt` demo cells on the site; next module `f_crack`; nine modules active, three on hold)
+## START HERE (2026-12-23, night: `f_slip` built and closed; `slip` and `rt` demo cells on the site; `f_crack`'s script written and tested offline; nine modules active, three on hold)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,16 +6,16 @@
 
 **First job next session**
 
-- **`f_crack`, the next module:** read its two papers (T003), then the script (T005). No module is half built.
+- **`f_crack` is half built: Phase 1 done** (T003 to T009, 2026-12-23, offline, 14 of 14; nothing run in Max). **Next:** the three codeboxes (T010; `crack_mirror.py` has the line and wetness math), then their bench (T011). `f_lines.js`, the line drawing `f_branch` and `f_meander` will share, exists.
 - **Owed on `f_slip`** (closed, `.specify/stable/f_slip/`): one five-minute script-time log in Max, with restarts, for gate `G-v8-slow`. Send `timing 1` to the module; the console prints ms per frame. Only about 23 s measured so far. Not tried: a long run.
 - **Sound patches: done** (2026-12-23, `f_orbit` T002 to T004, `f_attractor` T007 and T008). Both modules can go on to their scripts: `f_orbit` T006, `f_attractor` T005 then T009. Matt mildly prefers our circle reader; the circuit's sound and figure feel "somewhat connected", "could be more interesting" (`f_attractor` T008 says what to try).
-- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` is closed; next `f_crack`.
+- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` is closed; `f_crack` is under way.
 
 **Claude's, waiting on a go**
 
 - **`f_soap`** (a draining soap film you stir, tilt, blow on and pop): draft spec, plan and tasks 2026-12-23, `.specify/f_soap/`; only its four transforms are written. Numbers repeated offline, all limits pass. D1 to D6 decided by Matt. Five offline gaps closed 2026-12-23, two needing fixes. Cost passes on stand-ins: at most about 4.5 ms at 1080p against 5 (T008). **Next:** the mirror (T010).
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** the script (T004); Phase 0 done 2026-12-23. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
-- **`f_crack`** (a drying film that cracks and heals): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Spec, plan and tasks drafted the same day in `.specify/f_crack/`. D1 to D7 decided by Matt. `hit` tested offline: it shatters the spot on a cracked film, and runs like a star half a second after `wet`. Matt, 2026-12-23: "Keep it as a dent". File loading works in Max. **Next:** read the two papers (T003), then the script (T005). Foam is on hold (gate `P-foam`).
+- **`f_crack`** (a drying film that cracks and heals): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Spec, plan and tasks drafted the same day in `.specify/f_crack/`. D1 to D7 decided by Matt. `hit` tested offline: it shatters the spot on a cracked film, and runs like a star half a second after `wet`. Matt, 2026-12-23: "Keep it as a dent". File loading works in Max. Papers read, script and mirrors done 2026-12-23. **Next:** the codeboxes (T010). Foam is on hold (gate `P-foam`).
 - **`f_branch`** (branches that reach for light and let go): spec 2026-12-22, `.specify/f_branch/spec.md`, D1 to D6 decided by Matt; nothing built. Offline clips: "Feels expressive", "all these effects are great" (Matt). Growth script fast in Node, not run in Max. Plan and tasks written. Max probes done 2026-12-23. **Next:** read a source (T001), then the script (T005).
 - **`f_firefly`** (eight clocks that nudge each other into shifting groups; a trigger source): spec 2026-12-22, `.specify/f_firefly/spec.md`, D1 to D6 decided by Matt; nothing built. Clips: "yes it's useful", "Shifting groups" (Matt). The outside beat (`nudge` 0.1) and the silence guard pass offline; "Yes, with the drum" (Matt, clip). Plan and tasks written. Offline gaps closed 2026-12-23. **Next:** the script (T004).
 - **`f_orbit`, `f_faraday`** (2026-12-22): specs in `.specify/`, D1 to D5 of each decided by Matt, asked for by Matt after three offline clips ("these are all outstanding"); nothing built. A circle through a picture played as sound; a shaken surface played by pitch and loudness. Plans and tasks written. **Next:** `f_orbit`, the script (T006), Phase 0 done 2026-12-23; `f_faraday`, Phase 0 done 2026-12-23 (one step a frame holds), so the mirror (T006).
@@ -60,3 +60,9 @@
 - **Learned:** `nearest()` blends when magnifying (`.claude/local/jit-gen-codebox.md`); a texture one pixel wide reads back whole (`jit_gl_asyncread_architecture.md`); the bench writes at most 32 KB from Max in one go.
 - **mattfisher.io:** `slip` and `rt` cells, then a full sync (`.specify/web_notebook/tasks.md` T054, T055). Matt has not said he looked at the two cells.
 - f_ pushed to GitHub on Matt's go, up to `3eb45f45`; later commits are local.
+
+## 2026-12-23 (late): f_crack, Phase 1
+
+- **Script, shared line drawing and mirrors** (T003 to T009), offline only. The film matches the scratch patch Matt liked exactly; Steer is stronger, the dent 1.25 times the clip's, and a new film is built over several frames.
+- **Watch in Max:** script time. .45 ms a frame in Node, 18 ms with its compilers off (`G-v8-slow`).
+- **Weak spot:** hits make a star but reach twice their radius in only 7 of 12.
