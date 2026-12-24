@@ -62,7 +62,11 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [ ] T021 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
   - 2026-12-23: `build/py.sh build/preflight.py f_crack`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed. Two owed lines are looks in Max: the module (T014, T015) and the helpfile (T019). The third, sources without a link, was checked by eye: our own notes and model memory, nothing missing from the doc.
   - Panel checked by Claude from the definition, 2026-12-23: Shrink, Bond, Dry, Run, Level are dials (they set the character; rule 1, five is within the limit); Spacing, Width, Reach, Fade are number boxes (they scale or are set once; rule 1); Gain is one (companion amount; rule 2b); Heal and Steer are two-way buttons; Hit, Wet and Restart are actions. The dials come first (rule 3), and every dial and number box has a glyph. No mismatch found. Which controls are played live is assumed.
-  - Left: the fresh-context review (needs Matt's go).
+  - Reviewed offline by Claude (fresh context), 2026-12-23, on Matt's go: R1 pass, R2 pass, R3 fail, R4 fail, R5 concern; advisory, Matt decides. Nothing fixed yet. Checked against the files:
+    - R4 holds: the doc's Provenance says the irregular net came from a summary of Tarasevich and others, while the helpfile, credits and spec say the papers were only compared afterward. The history shows the doc is wrong: "An irregular net would help" was in the idea note on 2026-12-21 (`6ac0cac7`), and the papers first appear on 2026-12-22 (`cb2d4015`). The spec's "which is why ours is irregular" (Leung and Neda) has the same fault.
+    - R3 is the looks still owed (T014, T015, T019), which the README row and helpfile do not mention. Matt's call.
+    - R5 does not hold: the helpfile's button sends `hit 0.5 0.5`, the middle. The note could name it.
+    - Not covered: Max behavior, patcher contents.
 - [ ] T022 **[Matt]** Go for `.specify/stable/f_crack/`.
   - 2026-12-23: "close out f_crack" (Matt). The move follows the review in T021.
 
