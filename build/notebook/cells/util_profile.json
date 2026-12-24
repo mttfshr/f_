@@ -1,0 +1,34 @@
+{
+  "id": "util_profile",
+  "title": "f_util_profile: how bright a picture is, row by row and column by column (NumPy mirror)",
+  "module": "f_util_profile",
+  "class": "P",
+  "adapter": "util_profile.py",
+  "size": 256,
+  "params": {
+    "res_rows": {"label": "res rows", "default": 64, "min": 1, "max": 128, "step": 1},
+    "res_cols": {"label": "res cols", "default": 64, "min": 1, "max": 128, "step": 1},
+    "row_op": {"label": "rows", "type": "choice", "options": ["avg", "max", "min"], "default": "max"},
+    "col_op": {"label": "columns", "type": "choice", "options": ["avg", "max", "min"], "default": "max"},
+    "freq": {"label": "freq", "default": 8, "min": 1, "max": 32, "step": 1}
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": ["moving", "noise", "rings", "gradient", "bars"],
+    "default": "moving"
+  },
+  "reseed": false,
+  "note": "f_util_analysis",
+  "reference": "f_util_profile",
+  "blurb": "Measures how bright each row and each column of a picture is and sends the two results out as thin textures, so that a pattern's bands can follow the picture.",
+  "controls": [
+    "`res rows` is how many places down the picture are measured; the values between them are blended.",
+    "`res cols` is the same across the picture.",
+    "`rows` picks what a row counts as: its average, its brightest or its darkest. The module starts on average.",
+    "`columns` picks the same for the columns.",
+    "`freq` is the number of bands in the module you feed. The dots show where those bands would read the profile; the profile itself does not change.",
+    "The input menu picks the picture. The gray strips are the two textures the module sends, and the curves are the same values drawn out, brighter further from the strip."
+  ],
+  "status": "checked"
+}

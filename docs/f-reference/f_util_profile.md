@@ -121,6 +121,21 @@ saved/restored via autopattr. It is not wired to any processing object.
 
 ---
 
+## Known problem: the color weights are one plane off (not checked in Max)
+
+Found 2026-12-24 (Claude, offline, from the code). `profile_rows.js` and `profile_cols.js` weigh planes 0, 1
+and 2 by 0.299, 0.587 and 0.114, as red, green and blue. A matrix from `jit.gl.asyncread` is alpha first
+(`docs/max-reference/jit_gl_asyncread_architecture.md`, seen live 2026-12-21), so the weights would fall on
+alpha, red and green: an opaque picture never reads below 0.299, and blue counts for nothing. The fix is
+planes 1, 2 and 3 in both scripts. Quick check in Max: an opaque black picture should give 0, not 0.3.
+
+Also from the patcher: `jit.dimop` steps by a fixed 640 pixels, and the scripts read only the first cell, so
+in a wider or taller picture only the first 640 pixels of each row or column count (inferred).
+
+`tests/modules/f_util_profile/profile_mirror.py` holds the scripts' math, with red, green and blue given to it.
+
+---
+
 ## Archetype
 
 `f_util_` — infrastructure/analysis tool. No codebox, no visual output.

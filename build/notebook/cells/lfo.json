@@ -1,0 +1,38 @@
+{
+  "id": "lfo",
+  "title": "f_lfo: a slow oscillator for driving other controls (NumPy mirror)",
+  "module": "f_lfo",
+  "class": "S",
+  "adapter": "lfo.py",
+  "size": 256,
+  "params": {
+    "waveform": {"label": "shape", "type": "choice", "options": ["Sine", "Triangle", "Pulse", "Wobble", "Drunk"], "default": "Sine"},
+    "freq": {"label": "freq (Hz)", "default": 0.5, "min": 0, "max": 4, "step": 0.05},
+    "pw": {"label": "skew (%)", "default": 50, "min": 0, "max": 100, "step": 1},
+    "steps": {"label": "steps", "default": 0, "min": 0, "max": 16, "step": 1},
+    "curve": {"label": "curve", "default": 0, "min": -1, "max": 1, "step": 0.02},
+    "shape": {"label": "bend", "default": 0, "min": -1, "max": 1, "step": 0.02},
+    "ripple": {"label": "ripple", "default": 0, "min": 0, "max": 1, "step": 0.02},
+    "depth": {"label": "depth", "default": 1, "min": 0, "max": 1, "step": 0.02}
+  },
+  "fixed": {"ripple_rate": 4},
+  "inputs": null,
+  "buttons": [{"id": "restart", "label": "Restart"}],
+  "reseed": true,
+  "note": "vsynth_lfo_expansion",
+  "reference": "f_lfo",
+  "blurb": "One slowly changing number, made to drive other modules' controls. Top: the number as a gray. Middle: the module's display, one period with a marker. Bottom: the last four seconds.",
+  "controls": [
+    "`shape` picks the wave. Wobble glides between random points; Drunk does too, but each point is a short step from the last.",
+    "`freq` is the rate in cycles a second (the module goes up to 10).",
+    "`skew` is how much of the cycle is spent rising: at 100 the triangle is a saw, at 0 a ramp. For the pulse it is the time spent high. Wobble and Drunk ignore it.",
+    "`steps` cuts the cycle into flat steps with rounded moves between them; 0 is off.",
+    "`curve` pushes the whole wave down (above 0) or up (below 0), leaving its ends in place.",
+    "`bend` pushes values out toward the ends (above 0) or in toward the middle (below 0). The module calls this one shape.",
+    "`ripple` adds a small fast wave on its own clock, 4 a second here.",
+    "`depth` is how much of the range from 0 to 1 the wave uses, around the middle.",
+    "`Restart` goes back to the start of the period.",
+    "Reseed gives Wobble and Drunk new random points."
+  ],
+  "status": "checked"
+}
