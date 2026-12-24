@@ -1,6 +1,6 @@
 # Spec: f_tf_mix (blend two tensor fields)
 
-_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D5 accepted by Matt, 2026-12-24 ("Accept all four"). Nothing built or run in Max.**_
+_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D5 accepted by Matt, 2026-12-24 ("Accept all four"). Shader written and tested offline; no module, nothing run in Max. Stopped at success criterion 3 for Matt: `tasks.md` T006.**_
 _Backlog entry: `f_tf_mix` in `ideas/f_tf_backlog.md`. Hub: `ideas/f_tensorfield.md`._
 
 Two tensors in, one out. Fade from a hand-set grain to a live picture's edges and the marks turn from one to the other.

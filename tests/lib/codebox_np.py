@@ -41,7 +41,7 @@ def execute(path, ins, size=None, **params):
     """Outputs of the codebox at `path`, float32. `ins`: textures for inlets 1.., None for a bang; size (h, w) if all are None."""
     h, w = size or next(t for t in ins if t is not None).shape[:2]
     nx, ny, _, _ = g.grid(h, w)
-    read = lambda fn: lambda t, p: V(*np.moveaxis(fn(t, p.x, p.y), -1, 0))
+    read = lambda fn: lambda t, p, boundmode="clamp": V(*np.moveaxis(fn(t, p.x, p.y), -1, 0))
     env = dict(F=F, vec=V, norm=V(nx, ny), mix=lambda a, b, k: a * (F(1) - k) + b * k, twopi=F(2 * np.pi),
                sample=read(lambda t, u, v: g.sample(t, u, v, oob="clamp")), nearest=read(g.nearest),
                step=lambda e, x: np.where(np.asarray(x) >= e, F(1), F(0)), clamp=np.clip, max=np.maximum, min=np.minimum,
