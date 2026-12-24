@@ -7,6 +7,7 @@
 //   - both upsamples are manual periodic 4-taps
 //   - finger 1: the velocity input is only u', so the radial source is added to outlet 1; an Image look is the
 //     carried colors, the thin fluid in the color it brought from its source; Image adds no source to outlet 1
+//   - the velocity is in frame heights; outlet 1's x is a fraction of the frame width, so it is divided by aspect
 //   - flow_gain clips by rescaling the whole vector, so the direction is kept
 Param gray_on(0);
 Param shape_mode(0);
@@ -76,7 +77,7 @@ if (finger >= 0.5) {
 	u = u + k * ax;
 	v = v + k * ay;
 }
-gu = flow_gain * u;
+gu = flow_gain * u / aspect;
 gv = flow_gain * v;
 kk = 1 / max(max(abs(gu), abs(gv)), 1);
 

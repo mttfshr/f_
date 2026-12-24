@@ -8,9 +8,11 @@
 //   - SPEED BLEND: the velocity shown is mix(previous, current, phase / nsteps). The frame gate sends phase = 1..N
 //     (the frame within the current solver step) and nsteps = N, so at Speed 1/N the output moves smoothly
 //     between solver steps (about N frames behind). Defaults phase 1, nsteps 1: the current velocity only.
-//   - FR-008: R = clamp(0.5 + gain * ux, 0, 1), G likewise with uy. The velocity is in lattice units
-//     (inflow up to 0.1), so the default gain of 3 puts the free stream near 0.74 and keeps the faster flow
-//     around the obstacle inside the range (gain 1 would sit within 0.05 of the centre).
+//   - FR-008: R = clamp(0.5 + gain * ux * 108 / 192, 0, 1), G = clamp(0.5 + gain * uy, 0, 1). The velocity is in lattice units
+//     (inflow up to 0.1), one lattice cell being 1 / 192 of the frame width or 1 / 108 of its height at any render size, so ux is
+//     divided by 192 / 108 (a vecfield counts x in frame widths, y in frame heights). The default gain of 3 puts
+//     the free stream near 0.635 and keeps the faster flow
+//     around the obstacle inside the range (gain 1 would sit within 0.03 of the centre).
 //   - the upsample is a manual 4-tap bilinear on texel-centre nearest() taps: y periodic (the solver's y is
 //     periodic), x clamped to the end columns (the channel is not periodic in x). An edge feather (outer 3
 //     columns copied from the inner neighbour) was tried 2026-10-21 and REMOVED the same day: it smeared the
@@ -51,7 +53,7 @@ av = switch(abs(av) < 1e30, av, 0);
 
 // Direction-preserving limit: the encode range is +-0.5, so the larger gained component is capped at 0.5 and the vector
 // scaled with it (a per-channel clamp collapsed directions to diagonals). Output within +-0.5 is unchanged.
-gu = gain * au;
+gu = gain * au / (W / H);
 gv = gain * av;
 kk = 0.5 / max(max(abs(gu), abs(gv)), 0.5);
 r = 0.5 + gu * kk;

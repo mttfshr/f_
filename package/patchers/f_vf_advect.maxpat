@@ -333,7 +333,7 @@
 							},
 							{
 								"box": {
-									"code": "// dt/decay/injection literals fixed 2026-10-15 to match definition.py's declared\n// defaults (0.01/0.97/0.02) -- they'd drifted to 0.02/0.95/0.05. jit.gl.pix drops\n// a param sent before its gen's first-render compile (bench-verified, jit-gen-codebox\n// skill), so a freshly-loaded instance can silently boot at the codebox's own stale\n// literal instead of the dial's intended value; see f_vf_vorticity's confinement bug\n// for the full mechanism, and tests/module_contract.py's default_mismatch check.\nParam dt(0.01);\nParam decay(0.97);\nParam injection(0.02);\nParam trail(0.0);\nParam gain(1.0);\nParam mix_pct(100.0);\nParam bypass_gate(0.0);\nParam src_vecfield(0.0);\n\nuv = norm;\n\n// Vecfield: sample inline (no stored variable component access)\nfx = (sample(in2, uv).x - 0.5) * 2.0;\nfy = (sample(in2, uv).y - 0.5) * 2.0;\n\n// Suppress displacement when vecfield unconnected (src_vecfield = 0)\nconnected = step(0.5, src_vecfield);\nfx = fx * connected;\nfy = fy * connected;\n\n// Backward-displaced UV, clamped to edge. Bounds are 0.001 / 0.999, NOT 0 / 1: on the GPU a\n// coordinate of exactly x = 1.0 or y = 0.0 sits on the wrap seam and reads the OPPOSITE edge\n// (probe P9, 2026-10-20), and here the wrong edge would be re-injected every frame of the loop.\nsrc_uv = vec(clamp(uv.x - fx * dt, 0.001, 0.999), clamp(uv.y - fy * dt, 0.001, 0.999));\n\n// Trail (2026-10-31, replaces the 2026-10-28 half-life form): a PERSISTENCE MULTIPLIER on the classic loop.\n// tr_m = 1 + trail and decay_eff = decay^(1/tr_m), so the half-life is the classic one (ln 0.5 / ln decay) times\n// tr_m: trail = 0 is the classic loop bit for bit, trail = 1 doubles how long trails last, 3 quadruples it, and the\n// result is continuous in trail everywhere (the half-life form jumped at trail = 1: from the classic ~23 frames to a\n// 1-frame half-life). It works for decay > 1 too: the growth rate is divided by tr_m.\n// Injection is rescaled by (1 - decay_eff) / (1 - decay), so the level a still source settles at is the classic\n// injection / (1 - decay) whatever the trail: longer trails do not wash to white. Within 0.001 of decay = 1 the\n// ratio is replaced by its limit 1 / tr_m (and the divisor is kept off zero, so the unused branch cannot make a NaN).\n// Decay = 1.0 exactly means \"never fades\" in the classic loop, so Trail has nothing to lengthen there.\ntr_on = step(0.000001, trail);\ntr_m = 1.0 + trail;\ntr_pow = pow(decay, 1.0 / tr_m);\ntr_dd = 1.0 - decay;\ntr_far = step(0.001, abs(tr_dd));\ntr_dd_safe = mix(1.0, tr_dd, tr_far);\ntr_ratio = mix(1.0 / tr_m, (1.0 - tr_pow) / tr_dd_safe, tr_far);\ndecay_eff = mix(decay, tr_pow, tr_on);\ninj_eff = mix(injection, injection * tr_ratio, tr_on);\n\n// Advect previous frame, add source injection\nadvected = sample(in3, src_uv) * decay_eff;\nresult = clamp(advected + sample(in1, uv) * inj_eff, 0.0, 1.0);\n\n// Wet/dry, then bypass (bypass_mode \"param\"): passthrough on every outlet (Matt, 2026-10-05).\n// out1 feeds the pass stage, so the feedback loop carries the source while bypassed.\ndriven = clamp(result * gain, 0.0, 1.0);\nmixed = mix(sample(in1, uv), driven, mix_pct / 100.0);\nout1 = mix(mixed, sample(in1, uv), bypass_gate);\nout2 = mix(result, sample(in1, uv), bypass_gate);\n\n// --- 3rd outlet: gradient of accumulated flow (luma-reduced central\n// difference on the feedback texture in3, per ADR 6 / spec.md's\n// 2026-07-11 reframe -- result itself is a per-pixel value, not a\n// resamplable texture within this pass, so in3 (the previous frame's\n// accumulation, the same signal result derives from) stands in as the\n// best available proxy for \"shape of the accumulated flow\" ) ---\ngrad_scale = 0.004;\ngrad_gain  = 4.0;\n\nL_right = sample(in3, vec(uv.x + grad_scale, uv.y)).x * 0.299 + sample(in3, vec(uv.x + grad_scale, uv.y)).y * 0.587 + sample(in3, vec(uv.x + grad_scale, uv.y)).z * 0.114;\nL_left  = sample(in3, vec(uv.x - grad_scale, uv.y)).x * 0.299 + sample(in3, vec(uv.x - grad_scale, uv.y)).y * 0.587 + sample(in3, vec(uv.x - grad_scale, uv.y)).z * 0.114;\nL_down  = sample(in3, vec(uv.x, uv.y + grad_scale)).x * 0.299 + sample(in3, vec(uv.x, uv.y + grad_scale)).y * 0.587 + sample(in3, vec(uv.x, uv.y + grad_scale)).z * 0.114;\nL_up    = sample(in3, vec(uv.x, uv.y - grad_scale)).x * 0.299 + sample(in3, vec(uv.x, uv.y - grad_scale)).y * 0.587 + sample(in3, vec(uv.x, uv.y - grad_scale)).z * 0.114;\n\ngx = (L_right - L_left) * grad_gain;\ngy = (L_down  - L_up)   * grad_gain;\n\nfield   = vec(clamp(gx * 0.5 + 0.5, 0.0, 1.0), clamp(gy * 0.5 + 0.5, 0.0, 1.0), 0.5, 1.0);\n\n// bypassed: the vecfield input passed through (neutral 0.5 when it is unconnected)\nout3 = mix(field, vec(mix(0.5, sample(in2, uv).x, connected), mix(0.5, sample(in2, uv).y, connected), 0.5, 1.0), bypass_gate);\n",
+									"code": "// dt/decay/injection literals fixed 2026-10-15 to match definition.py's declared\n// defaults (0.01/0.97/0.02) -- they'd drifted to 0.02/0.95/0.05. jit.gl.pix drops\n// a param sent before its gen's first-render compile (bench-verified, jit-gen-codebox\n// skill), so a freshly-loaded instance can silently boot at the codebox's own stale\n// literal instead of the dial's intended value; see f_vf_vorticity's confinement bug\n// for the full mechanism, and tests/module_contract.py's default_mismatch check.\nParam dt(0.01);\nParam decay(0.97);\nParam injection(0.02);\nParam trail(0.0);\nParam gain(1.0);\nParam mix_pct(100.0);\nParam bypass_gate(0.0);\nParam src_vecfield(0.0);\nParam width(640);      // render size (render_dim drives them), for the gradient outlet only\nParam height(640);\n\nuv = norm;\n\n// Vecfield: sample inline (no stored variable component access)\nfx = (sample(in2, uv).x - 0.5) * 2.0;\nfy = (sample(in2, uv).y - 0.5) * 2.0;\n\n// Suppress displacement when vecfield unconnected (src_vecfield = 0)\nconnected = step(0.5, src_vecfield);\nfx = fx * connected;\nfy = fy * connected;\n\n// Backward-displaced UV, clamped to edge. Bounds are 0.001 / 0.999, NOT 0 / 1: on the GPU a\n// coordinate of exactly x = 1.0 or y = 0.0 sits on the wrap seam and reads the OPPOSITE edge\n// (probe P9, 2026-10-20), and here the wrong edge would be re-injected every frame of the loop.\nsrc_uv = vec(clamp(uv.x - fx * dt, 0.001, 0.999), clamp(uv.y - fy * dt, 0.001, 0.999));\n\n// Trail (2026-10-31, replaces the 2026-10-28 half-life form): a PERSISTENCE MULTIPLIER on the classic loop.\n// tr_m = 1 + trail and decay_eff = decay^(1/tr_m), so the half-life is the classic one (ln 0.5 / ln decay) times\n// tr_m: trail = 0 is the classic loop bit for bit, trail = 1 doubles how long trails last, 3 quadruples it, and the\n// result is continuous in trail everywhere (the half-life form jumped at trail = 1: from the classic ~23 frames to a\n// 1-frame half-life). It works for decay > 1 too: the growth rate is divided by tr_m.\n// Injection is rescaled by (1 - decay_eff) / (1 - decay), so the level a still source settles at is the classic\n// injection / (1 - decay) whatever the trail: longer trails do not wash to white. Within 0.001 of decay = 1 the\n// ratio is replaced by its limit 1 / tr_m (and the divisor is kept off zero, so the unused branch cannot make a NaN).\n// Decay = 1.0 exactly means \"never fades\" in the classic loop, so Trail has nothing to lengthen there.\ntr_on = step(0.000001, trail);\ntr_m = 1.0 + trail;\ntr_pow = pow(decay, 1.0 / tr_m);\ntr_dd = 1.0 - decay;\ntr_far = step(0.001, abs(tr_dd));\ntr_dd_safe = mix(1.0, tr_dd, tr_far);\ntr_ratio = mix(1.0 / tr_m, (1.0 - tr_pow) / tr_dd_safe, tr_far);\ndecay_eff = mix(decay, tr_pow, tr_on);\ninj_eff = mix(injection, injection * tr_ratio, tr_on);\n\n// Advect previous frame, add source injection\nadvected = sample(in3, src_uv) * decay_eff;\nresult = clamp(advected + sample(in1, uv) * inj_eff, 0.0, 1.0);\n\n// Wet/dry, then bypass (bypass_mode \"param\"): passthrough on every outlet (Matt, 2026-10-05).\n// out1 feeds the pass stage, so the feedback loop carries the source while bypassed.\ndriven = clamp(result * gain, 0.0, 1.0);\nmixed = mix(sample(in1, uv), driven, mix_pct / 100.0);\nout1 = mix(mixed, sample(in1, uv), bypass_gate);\nout2 = mix(result, sample(in1, uv), bypass_gate);\n\n// --- 3rd outlet: gradient of accumulated flow (luma-reduced central\n// difference on the feedback texture in3, per ADR 6 / spec.md's\n// 2026-07-11 reframe -- result itself is a per-pixel value, not a\n// resamplable texture within this pass, so in3 (the previous frame's\n// accumulation, the same signal result derives from) stands in as the\n// best available proxy for \"shape of the accumulated flow\" ) ---\n// The step is 0.004 of the frame height both ways (as f_vf_fieldmap's), and x is divided by the aspect: a vecfield's x\n// is a fraction of the frame width.\ngrad_scale = 0.004;\nasp = width / max(height, 1.0);\ngrad_sx = grad_scale / asp;\ngrad_gain  = 4.0;\n\nL_right = sample(in3, vec(uv.x + grad_sx, uv.y)).x * 0.299 + sample(in3, vec(uv.x + grad_sx, uv.y)).y * 0.587 + sample(in3, vec(uv.x + grad_sx, uv.y)).z * 0.114;\nL_left  = sample(in3, vec(uv.x - grad_sx, uv.y)).x * 0.299 + sample(in3, vec(uv.x - grad_sx, uv.y)).y * 0.587 + sample(in3, vec(uv.x - grad_sx, uv.y)).z * 0.114;\nL_down  = sample(in3, vec(uv.x, uv.y + grad_scale)).x * 0.299 + sample(in3, vec(uv.x, uv.y + grad_scale)).y * 0.587 + sample(in3, vec(uv.x, uv.y + grad_scale)).z * 0.114;\nL_up    = sample(in3, vec(uv.x, uv.y - grad_scale)).x * 0.299 + sample(in3, vec(uv.x, uv.y - grad_scale)).y * 0.587 + sample(in3, vec(uv.x, uv.y - grad_scale)).z * 0.114;\n\ngx = (L_right - L_left) * grad_gain / asp;\ngy = (L_down  - L_up)   * grad_gain;\n\nfield   = vec(clamp(gx * 0.5 + 0.5, 0.0, 1.0), clamp(gy * 0.5 + 0.5, 0.0, 1.0), 0.5, 1.0);\n\n// bypassed: the vecfield input passed through (neutral 0.5 when it is unconnected)\nout3 = mix(field, vec(mix(0.5, sample(in2, uv).x, connected), mix(0.5, sample(in2, uv).y, connected), 0.5, 1.0), bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1673,6 +1673,132 @@
 			},
 			{
 				"box": {
+					"id": "obj-rd-0",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						592.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						592.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						622.0,
+						70.0,
+						22.0
+					],
+					"text": "s trig_res",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						592.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						622.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						652.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						240.0,
+						652.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-glyphs-0",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
@@ -1696,7 +1822,7 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						30.0,
-						592.0,
+						972.0,
 						190.0,
 						12.0
 					],
@@ -1746,7 +1872,7 @@
 					"varname": "glyphs_1",
 					"patching_rect": [
 						30.0,
-						612.0,
+						992.0,
 						190.0,
 						12.0
 					],
@@ -1778,7 +1904,7 @@
 					"varname": "glyphs_2",
 					"patching_rect": [
 						30.0,
-						632.0,
+						1012.0,
 						190.0,
 						12.0
 					],
@@ -2301,6 +2427,90 @@
 				"patchline": {
 					"source": [
 						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-5",
+						0
+					],
+					"destination": [
+						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
 						0
 					],
 					"destination": [

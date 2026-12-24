@@ -26,7 +26,7 @@ Overlap: no other module is a two-chemical reaction-diffusion medium (`module-in
 | inlet 0 | Messages and the draw bang |
 | inlet 1 | Parameter map (optional): R sets feed = 0.1 R, G sets kill = 0.04 + 0.06 G, per point |
 | outlet 0 | The pattern: `u` times `gain`, gray |
-| outlet 1 | The slope of `u` as an `f_vecfield` (R = X, right; G = Y, down; B = 0.5) |
+| outlet 1 | The slope of `u` as an `f_vecfield` (R = X, right; G = Y, down; B = 0.5), in fractions of the frame's width and height |
 
 ## Controls
 

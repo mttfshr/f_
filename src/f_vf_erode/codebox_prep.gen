@@ -12,7 +12,8 @@
 //   replicated, so the static part of an edge face is the one-sided terrain slope plus the edge field.
 // Inlets (outer order): first = the frame bang and `dim W 2H` (hot), second = the terrain (cold), third = the vecfield (cold).
 // Unconnected inlets are known from the connected flags (src_terrain, src_field), never from the value (FR-109).
-// Terrain luma (0.2126, 0.7152, 0.0722) times RELIEF; the field is decoded (v - 0.5) * 2 and scaled by push * FIELD_SCALE.
+// Terrain luma (0.2126, 0.7152, 0.0722) times RELIEF; the field is decoded (v - 0.5) * 2 and scaled by push * FIELD_SCALE,
+// its x also by W / H: a vecfield's x is a fraction of the frame width, a velocity here is in cells, which are square.
 // RELIEF and FIELD_SCALE are INFERRED starting values, the mirror's (tuned live). Non-finite texels read as 0 (FR-110).
 hgt(xi, yi, W, H, on) {
   uu = (clamp(xi, 0, W - 1) + 0.5) / W;
@@ -60,6 +61,7 @@ kr = H / 1920;
 kc = min(kr, 1.25);
 fe = flow * kr * kc;
 fs = push * 0.1 * kc;
+fsx = fs * (W / H);
 
 tc = hgt(px, py, W, H, src_terrain);
 tl = switch(px > 0.5, hgt(px - 1, py, W, H, src_terrain), 2 * tc - hgt(px + 1, py, W, H, src_terrain));
@@ -67,9 +69,9 @@ tr = switch(px < W - 1.5, hgt(px + 1, py, W, H, src_terrain), 2 * tc - hgt(px - 
 tu = switch(py > 0.5, hgt(px, py - 1, W, H, src_terrain), 2 * tc - hgt(px, py + 1, W, H, src_terrain));
 td = switch(py < H - 1.5, hgt(px, py + 1, W, H, src_terrain), 2 * tc - hgt(px, py - 1, W, H, src_terrain));
 
-fxc = fdx(px, py, W, H, src_field, fs);
-fxl = fdx(px - 1, py, W, H, src_field, fs);
-fxr = fdx(px + 1, py, W, H, src_field, fs);
+fxc = fdx(px, py, W, H, src_field, fsx);
+fxl = fdx(px - 1, py, W, H, src_field, fsx);
+fxr = fdx(px + 1, py, W, H, src_field, fsx);
 fyc = fdy(px, py, W, H, src_field, fs);
 fyu = fdy(px, py - 1, W, H, src_field, fs);
 fyd = fdy(px, py + 1, W, H, src_field, fs);

@@ -6,6 +6,7 @@
 // read; the aspect comes from the width / height Params (the render size, driven by the builder's render_dim: `dim` reads 1 in a live jit.gl.pix).
 //   first outlet:  banded look of P: squared triangle fold of frac((P / 2 + 1 / 2) * bands)
 //   second outlet: the exact analytic gradient divided by the weighted total frequency, so |v| <= 1 (gate G2 proposal),
+//                  its x divided by the aspect (a vecfield's x is a fraction of the frame width),
 //                  encoded v * gain * 0.5 + 0.5 with B = 0.5, A = 1 (the f_vecfield contract)
 //   third outlet:  the potential P mapped to 0..1 (P / 2 + 0.5)
 // Settled by Phase 0 (.specify/stable/f_quasi/tasks.md): units are frame HEIGHT (x is scaled by the aspect only); the five
@@ -112,7 +113,7 @@ vxn = (0 - gxa) / (nw * wssum);
 vyn = (0 - gya) / (nw * wssum);
 // Direction-preserving limit: when the larger component exceeds the cap the whole vector is scaled so it equals the cap
 // (a per-channel clamp collapsed directions to diagonals). Output within the range is unchanged.
-gu = gain * vxn;
+gu = gain * vxn / asp;
 gv = gain * vyn;
 kk = 1 / max(max(abs(gu), abs(gv)), 1);
 vr = 0.5 + 0.5 * gu * kk;

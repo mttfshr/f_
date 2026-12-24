@@ -34,14 +34,15 @@ def test_limit_and_threshold():
 
 
 def test_round_bump_gives_round_field():
-    """The same bump, in pixels, points and pushes the same way across and down, on square, wide and tall frames."""
+    """The same bump, in pixels, pushes the same distance on screen across and down, on square, wide and tall frames
+    (the outlet's x is a fraction of the frame width, its y of the height)."""
     for h, w in ((180, 180), (180, 320), (320, 180)):
         yy, xx = np.mgrid[0:h, 0:w]
         cy, cx, r = h // 2, w // 2, np.arange(4, 40)
         t = np.ones((h, w, 4), np.float32)
         t[..., :3] = (0.5 * np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / (2 * 15.0 ** 2)))[..., None]
         out = m.vf_fieldmap(t, scale=2.0 / h, thresh=-1.0)
-        across, down = out[cy, cx + r, 0] - 0.5, out[cy + r, cx, 1] - 0.5
+        across, down = (out[cy, cx + r, 0] - 0.5) * w / h, out[cy + r, cx, 1] - 0.5
         ok(f"{w}x{h}: across matches down", np.abs(across - down).max() < 0.03 * np.abs(down).max())
         ok(f"{w}x{h}: not vacuous", np.abs(down).max() > 0.01)
 

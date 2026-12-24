@@ -231,6 +231,25 @@ def test_non_square():
     check("right rim points right", float(rx[24, 48:].max() > 0.01) - 1, 0)
 
 
+def test_push_is_even_on_a_wide_frame():
+    """A round stamp in pixels on a 2:1 frame: its own push is as long across as down in pixels, for Radial and Swirl.
+    A connected field is in frame fractions already, so it comes out as it went in."""
+    h, w = 64, 128
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.hypot(yy + 0.5 - 32, xx + 0.5 - 64)
+    t = np.ones((h, w, 4), F32)
+    t[..., :3] = np.clip((18 - d) / 8, 0, 1)[..., None]
+    for swirl in (0, 1):
+        vx, vy = decode(stamp_stage(t, impulse=swirl)[1])
+        across, down = (vx, vy)[swirl][32, 64:] * (h if swirl else w), (vy, vx)[swirl][32:, 64] * (w if swirl else h)
+        check(f"impulse {swirl}: not vacuous", float(np.abs(down).max() < 1.0), 0)
+        check(f"impulse {swirl}: the same push in pixels at the right rim and the bottom rim",
+              float(np.abs(np.abs(across[:32]) - np.abs(down)).max() / np.abs(down).max()), 1e-4)
+    field = np.ones((h, w, 4), F32) * np.array([0.7, 0.4, 0.5, 1.0], F32)
+    o = stamp_stage(np.ones((h, w, 4), F32), in1=field, src_vec=1)[1]
+    check("a connected field passes unchanged on a wide frame", float(np.abs(o - field).max()), 1e-6)
+
+
 def test_default_threshold_keeps_saturated_colours():
     """T006: at the default threshold pure red, green and blue all stamp; black does not. Blue's luma
     0.0722 sits inside the 0-0.1 band: t = 0.722, smoothstep 0.8111, so it stamps at 81%."""

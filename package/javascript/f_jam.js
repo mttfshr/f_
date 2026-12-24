@@ -55,6 +55,7 @@ function walls(aspect) {
 }
 
 // Fills F with push * field at each disc (V: w x h texels, planes A R G B, row 0 at the top).  Returns the summed strength.
+// The field's x is a fraction of the frame width: times the aspect, the push is on screen, in frame heights.
 // Everything is passed in because reading script globals in the loop was about 40 times slower (Node, 2026-12-21).
 function forces(P, F, V, n, w, h, push, aspect) {
     const floor = Math.floor, sqrt = Math.sqrt, HW = HALF_H * aspect, HH = HALF_H, bmin = FIELD_B_MIN;
@@ -72,7 +73,7 @@ function forces(P, F, V, n, w, h, push, aspect) {
         // a matrix read back from a texture holds A, R, G, B in planes 0 to 3
         // B is 0.5 in a real vecfield and 0 in vs_black (nothing connected): then there is no push
         if (V[a + 3] * wa + V[b + 3] * wb + V[c + 3] * wc + V[d + 3] * wd >= bmin) {
-            ox = (V[a + 1] * wa + V[b + 1] * wb + V[c + 1] * wc + V[d + 1] * wd - 0.5) * 2;
+            ox = (V[a + 1] * wa + V[b + 1] * wb + V[c + 1] * wc + V[d + 1] * wd - 0.5) * 2 * aspect;
             oy = (V[a + 2] * wa + V[b + 2] * wb + V[c + 2] * wc + V[d + 2] * wd - 0.5) * 2;
         }
         F[j] = ox * push;

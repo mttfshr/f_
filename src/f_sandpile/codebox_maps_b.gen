@@ -27,8 +27,11 @@ field_x = nearest(in3, vec(u, v)).x;
 field_y = nearest(in3, vec(u, v)).y;
 field_b = nearest(in3, vec(u, v)).z;
 real = src_wind > 0.5 && abs(field_b - 0.5) < 0.25;    // vs_black has B = 0 and would read as full -1
-wind_x = switch(real, wind_amt * (field_x - 0.5) * 2, 0);
+// a vecfield's x is a fraction of the frame width: times the aspect it is on screen, where the cells are square
+wind_x = switch(real, wind_amt * (field_x - 0.5) * 2 * (w / h), 0);
 wind_y = switch(real, wind_amt * (field_y - 0.5) * 2, 0);
-wind_x = floor(clamp(wind_x, -1, 1) * 1024 + 0.5) / 1024;
-wind_y = floor(clamp(wind_y, -1, 1) * 1024 + 0.5) / 1024;
+// a wind past 1 is shortened, not turned: the larger part is cut to 1 and the other scaled with it
+kk = 1 / max(max(abs(wind_x), abs(wind_y)), 1);
+wind_x = floor(clamp(wind_x * kk, -1, 1) * 1024 + 0.5) / 1024;
+wind_y = floor(clamp(wind_y * kk, -1, 1) * 1024 + 0.5) / 1024;
 out1 = vec(weight, lump + 8 * inside, wind_x, wind_y);

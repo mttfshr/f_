@@ -37,8 +37,9 @@ dx = sample(in1, vec(norm.x, norm.y)).z;
 dy = sample(in1, vec(norm.x, norm.y)).w;
 
 // ── Vecfield sampled at this rank's seed position ─────────────────────────────
+// Its x is a fraction of the frame width: times the aspect, it is the direction and length on screen, in frame heights
 
-vx = (sample(in3, vec(gx, gy)).x - 0.5) * 2.0;
+vx = (sample(in3, vec(gx, gy)).x - 0.5) * 2.0 * aspect;
 vy = (sample(in3, vec(gx, gy)).y - 0.5) * 2.0;
 field_mag = sqrt(max(vx*vx + vy*vy, 0.0));
 

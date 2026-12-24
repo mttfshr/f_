@@ -95,9 +95,11 @@ def maps_b(a, mask=None, wind=None, **params):
     real = (p["src_wind"] > 0.5) & (np.abs(t[..., 2] - F(0.5)) < 0.25)    # vs_black has B = 0
     out = a.copy()
     out[..., 1] = a[..., 1] + 8 * inside
-    for i in range(2):
-        v = np.where(real, F(p["wind_amt"]) * (t[..., i] - F(0.5)) * F(2), F(0))
-        out[..., 2 + i] = np.floor(np.clip(v, -1, 1) * F(1024) + F(0.5)) / F(1024)
+    wx = np.where(real, F(p["wind_amt"]) * (t[..., 0] - F(0.5)) * F(2) * (F(n) / F(rows)), F(0))      # on screen: the cells are square
+    wy = np.where(real, F(p["wind_amt"]) * (t[..., 1] - F(0.5)) * F(2), F(0))
+    kk = F(1) / np.maximum(np.maximum(np.abs(wx), np.abs(wy)), F(1))                                 # past 1: shortened, not turned
+    for i, v in enumerate((wx, wy)):
+        out[..., 2 + i] = np.floor(np.clip(v * kk, -1, 1) * F(1024) + F(0.5)) / F(1024)
     return out
 
 

@@ -236,6 +236,20 @@ def test_gradient_outlet_on_ramps():
     check("outlet 3 on a y luma ramp", ey, 2e-6)
 
 
+def test_gradient_outlet_pushes_evenly_on_a_wide_frame():
+    """A round bump in pixels: the outlet's push, in pixels, is as long across as down."""
+    h, w = 180, 320
+    yy, xx = np.mgrid[0:h, 0:w]
+    prev = g.texture(h, w)
+    prev[..., :3] = (0.8 * np.exp(-((yy - 90) ** 2 + (xx - 160) ** 2) / (2 * 15.0 ** 2)))[..., None]
+    still = np.full((h, w, 4), 0.5, F32)
+    o3 = advect_stage(g.texture(h, w), still, prev)[2].astype(np.float64)
+    r = np.arange(4, 40)
+    across, down = (o3[90, 160 + r, 0] - 0.5) * w, (o3[90 + r, 160, 1] - 0.5) * h
+    check("not vacuous", float(np.abs(down).max() < 1.0), 0.0)
+    check("across matches down", float(np.abs(across - down).max() / np.abs(down).max()), 0.03)
+
+
 # --- mutations ------------------------------------------------------------------------
 
 # --- trail (2026-10-31): a persistence MULTIPLIER on the classic loop -----------------------------------

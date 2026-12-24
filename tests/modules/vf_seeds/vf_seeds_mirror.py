@@ -210,7 +210,7 @@ def search_stage(field, salts, density=0.5, jitter=0.5, field_priority=0.0, fiel
             sx = (cx + F32(0.5) + jx * F32(jitter)) / (scale * aspect)
             sy = (cy + F32(0.5) + jy * F32(jitter)) / scale
             dx, dy = x - sx, y - sy
-            v = (g.sample(field, sx, sy)[..., :2] - F32(0.5)) * F32(2)
+            v = (g.sample(field, sx, sy)[..., :2] - F32(0.5)) * np.array([2 * aspect, 2], F32)      # on screen, in frame heights
             mag = np.sqrt(v[..., 0] ** 2 + v[..., 1] ** 2)
             pri = _mix(dx * dx + dy * dy, -mag * F32(field_gain), F32(field_priority))
             pri = _mix(F32(sentinel), pri, F32(active_blend)).astype(F32)
@@ -236,7 +236,7 @@ def render_stage(coord, shape_tex, field, mod=None, drive=None, size=0.2, stretc
     h, w = coord.shape[:2]
     aspect = F32(w) / F32(h)
     gx, gy, dx, dy = (coord[..., i] for i in range(4))
-    v = (g.sample(field, gx, gy)[..., :2] - F32(0.5)) * F32(2)
+    v = (g.sample(field, gx, gy)[..., :2] - F32(0.5)) * np.array([2 * aspect, 2], F32)      # on screen, in frame heights
     fmag = np.sqrt(v[..., 0] ** 2 + v[..., 1] ** 2)
     mag = np.maximum(fmag, F32(0.0001))
     cs = _mix(F32(1), v[..., 0] / mag, F32(strength))

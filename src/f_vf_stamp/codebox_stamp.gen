@@ -14,7 +14,9 @@
 //   - impulse, vecfield connected (FR-005): (field - 0.5) * 2 * cov * env * force. The flag src_vec decides, never the
 //     value: an unconnected inlet is black, which decodes to a full -1 vector
 //   - impulse, nothing connected (FR-006, plan ADR-4): the plain wide central difference of cov, negated, no divide;
-//     reach = max(1, round(rim * width)) texels on both axes. `impulse` 1 rotates it: (x, y) -> (-y, x)
+//     reach = max(1, round(rim * width)) texels on both axes. `impulse` 1 rotates it: (x, y) -> (-y, x).
+//     Then x is divided by width / height: the push is on screen, a vecfield's x is a fraction of the frame width. A
+//     connected vecfield is in frame fractions already and is not touched
 //   - encode: v * 0.5 + 0.5 clamped to 0..1, B = 0.5, A = 1 (f_vecfield_type); exact neutral when cov * env = 0
 //   - neighbours (FR-010): integer texel index with wrap(), read at the texel centre, so never an out-of-range sample
 //   - render size: Params width and height from render_dim (`dim` reads 1 live)
@@ -84,7 +86,7 @@ yp = cov_at(ix, wrap(iy + reach, 0, height), width, height, lo, hi, invert, stam
 ym = cov_at(ix, wrap(iy - reach, 0, height), width, height, lo, hi, invert, stamped);
 rad_x = xm - xp;
 rad_y = ym - yp;
-fld_x = mix(rad_x, 0 - rad_y, swirl) * env * force;
+fld_x = mix(rad_x, 0 - rad_y, swirl) * env * force / (width / max(height, 1));
 fld_y = mix(rad_y, rad_x, swirl) * env * force;
 
 vx = mix(fld_x, pat_x, conn);

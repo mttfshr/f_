@@ -27,6 +27,13 @@ patcher = {
     # and would send the raw input texture downstream as a vecfield (G-bypass-native, Matt 2026-11-06).
     "bypass_mode":        "param",
 
+    # the aspect for the outlet's x (a fraction of the frame width); `dim` reads 1 in a live pix. The output follows the input.
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["primary"],
+    },
+
     "presentation_width":  150,
     "presentation_height": 100,
 
@@ -47,6 +54,8 @@ patcher = {
             "hint": "How much the texture perturbs direction (0=uniform, 1=full rotation)",
             "label": "Spread",
         },
+        {"name": "width",  "type": "internal"},
+        {"name": "height", "type": "internal"},
         {
             "name": "bypass", "type": "bypass",
         },

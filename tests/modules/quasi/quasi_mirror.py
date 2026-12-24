@@ -196,4 +196,5 @@ def render(h, w, *, bands=3.0, gain=1.0, fade=None, bug=None, **params):
     tex = np.stack([look, look, look, one], axis=-1).astype(np.float32)
     sc = f["P"] * np.float32(0.5) + np.float32(0.5)
     scal = np.stack([sc, sc, sc, one], axis=-1).astype(np.float32)
-    return tex, encode_vec(f["vx"], f["vy"], gain), scal
+    vx = f["vx"] / (np.float32(w) / np.float32(h))         # the outlet's x is a fraction of the frame width
+    return tex, encode_vec(vx, f["vy"], gain), scal

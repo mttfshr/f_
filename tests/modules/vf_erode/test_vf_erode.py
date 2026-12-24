@@ -356,6 +356,12 @@ def test_lift_and_settle_dials():
     check("settle 0 puts none down in water that is moving", float(lo["p"].mean()), 1e-9)
 
 
+def test_field_pushes_evenly_on_a_wide_frame():
+    """45 degrees on screen on the 1.5 : 1 test frame: x is a fraction of the width, so it is encoded smaller; the two pushes come out equal."""
+    fx, fy = const_field(0.4 * H / W, 0.4)
+    check("x and y push alike in cells", err(fx, fy), 1e-6)
+
+
 def test_mutations():
     """Each bug the plan guards against must be caught by a test above."""
     img = picture(seed=11)

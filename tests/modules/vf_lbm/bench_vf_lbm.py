@@ -47,7 +47,9 @@ TOL_EXACT = 0.0         # pure gathers and copies
 
 
 def enc_ref(gu, gv):
-    """The encode's direction-preserving limit (cap 0.5, the encode range is +-0.5): R, G from the gained velocity."""
+    """The encode's direction-preserving limit (cap 0.5, the encode range is +-0.5): R, G from the gained velocity, x
+    counted in frame widths (192 lattice cells) and y in frame heights (108)."""
+    gu = gu * 108 / 192
     kk = 0.5 / np.maximum(np.maximum(np.abs(gu), np.abs(gv)), 0.5)
     return 0.5 + gu * kk, 0.5 + gv * kk
 

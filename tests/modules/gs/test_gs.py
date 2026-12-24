@@ -243,6 +243,9 @@ def test_US4_gradient_encode():
     check("flat field neutral", float(np.abs(flat[..., :3] - 0.5).max()), 0.0)
     down = gs.grad_encode(gs.state_tex(u.T.copy(), np.ones_like(u)), n, n, k=5.0)
     check("y is down", float(np.abs(down[:, 0, 1] - (0.5 + 2.5 * d)).max()), 1e-5)
+    wide = gs.grad_encode(gs.state_tex(np.tile(u, (1, 2)), np.ones((n, 2 * n), F32)), n, 2 * n, k=5.0)
+    check("a grid twice as wide: x is half, a fraction of the frame width",
+          float(np.abs(wide[0, :n, 0] - (0.5 + 1.25 * d)).max()), 1e-5)
 
 
 # ------------------------------------------------------------------ T008 stability of the interpolated step

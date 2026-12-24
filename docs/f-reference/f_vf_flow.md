@@ -54,6 +54,7 @@ vfflow_pix (@type float32) out0 → out0 (f_vecfield)
 
 - No `.specify/stable/f_vf_flow/spec.md` exists — this doc is derived from `definition.py`'s header comment and param list, `codebox_flow.gen` and the shipped patcher.
 - The codebox comment says luminance; the code reads `.x`, the red channel.
+- The angle is an angle on screen: x is divided by width / height, so a wide frame does not flatten it (2026-12-24). On a frame taller than wide the vector is shortened to fit the range, direction kept.
 - `spread` 1 is a full turn, so black and white input point the same way.
 - See `docs/f-reference/f_vecfield_type.md` for the f_vecfield type contract. Until 2026-11-01 `f_vf_flow` was one of the few f_vecfield producers with a `"dual"` archetype; it is now a plain processor.
 

@@ -58,7 +58,7 @@ The line at the bottom right of the panel shows the count, and says when the dis
 ## How it works
 
 Max's physics engine moves the discs and keeps them apart, two steps per frame, in a flat box the shape of the frame. A script
-reads the vecfield at each disc's center and turns it into a push. Every disc is then drawn in a color that holds its own
+reads the vecfield at each disc's center and turns it into a push, as strong sideways as down for the same distance on screen. Every disc is then drawn in a color that holds its own
 center and size, and the gaps are filled with the nearest disc's values: that is the center map. The picture and the density
 are both made from it.
 

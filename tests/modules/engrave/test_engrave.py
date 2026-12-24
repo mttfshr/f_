@@ -120,6 +120,11 @@ def test_vecfield_steers_the_lines_where_it_has_strength():
     up = np.full((N, N), np.pi / 2)
     check("along the vectors", mt.angle_error(m.render(flat(0.5), vec=vec, **PLAIN)[1], up, P)[0], 7.0)
     none = m.render(flat(0.5), **PLAIN)[1]
+    lum, masks = np.full((90, 160, 4), 0.5, F32), np.zeros((90, 160, 4), F32)
+    vec45 = flat(0.5)
+    vec45[..., 0], vec45[..., 1] = 0.5 + 0.2 * 9 / 16, 0.7                        # 45 degrees on a 16:9 screen
+    ax = m.field_stage(lum, masks, 16 / 9, 4, 0.0, 0.0, vec=vec45)[..., 0]
+    check("45 degrees on screen on a wide frame", float(np.abs(ax - np.pi / 4).max()), 1e-3)
     ok("zero vectors change nothing", np.array_equal(none, m.render(flat(0.5), vec=flat(0.5), **PLAIN)[1]))
     ok("amount 0 changes nothing", np.array_equal(none, m.render(flat(0.5), vec=vec, field_amt=0.0, **PLAIN)[1]))
 

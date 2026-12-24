@@ -366,6 +366,10 @@ def test_velocity_outlet_encoding():
     check("clipped values stay inside [0, 1]", bad(e[..., :2].min() >= 0 and e[..., :2].max() <= 1), 0)
     check("direction kept when Flow clips (cross product / length^2)",
           np.max(np.abs(u * big[..., 2] - v * big[..., 0]) / (u * u + v * v)), 1e-5)
+    wide = m.enc(vel_small := big * F32(0.1), s.dye, s.p.with_(aspect=2.0), (32, 32))[1]
+    square = m.enc(vel_small, s.dye, s.p.with_(aspect=1.0), (32, 32))[1]
+    check("aspect 2: x is halved, a fraction of the frame width", np.abs((wide - square / 2)[..., 0] - 0.25).max(), 1e-6)
+    check("aspect 2: y is unchanged", np.abs((wide - square)[..., 1]).max(), 0.0)
     same = fluid_enc(None, big, 8.0, 0.0, 0.0, size=(32, 32))
     check("same encoding as f_vf_fluid's enc", np.abs(e - same).max(), 1e-6)
 

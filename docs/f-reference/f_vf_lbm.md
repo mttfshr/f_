@@ -73,7 +73,7 @@ The `Wind` label is the user-facing name of the `inflow` param; the routed messa
 - **y is periodic** (decided 2026-10-21): the top and bottom rows are ordinary rows.
 - **Mask.** Luma `0.299 R + 0.587 G + 0.114 B` averaged over a 4 × 4 grid of nearest taps across the cell's footprint (exact at 1:1, a box filter when the mask is larger). Obstacle where above 0.5; no soft weight (a fractional value is a full obstacle). The **first and last columns are never obstacle** (a covered outflow column drained mass and drove a jet ten times the inflow). An unconnected mask reads black = no obstacle.
 - **Seed and self-heal.** A cell whose populations are non-finite, whose density is outside (0.2, 5) or whose rest population is not above 0.05 restarts at equilibrium with `rho = 1`, `u = inflow`, plus a tiny sideways ripple `0.02·inflow·sin(0.3x)`. Selection uses `switch()`, never `mix()` (`mix(NaN, x, 1)` is still NaN).
-- **Encode.** `R = 0.5 + gain·ux·k`, `G = 0.5 + gain·uy·k`, with `k = 0.5 / max(|gain·ux|, |gain·uy|, 0.5)` (the larger gained component is capped at 0.5 and the vector scaled with it; direction kept), `B = 0.5`, `A = 1`. The upsample is a manual 4-tap bilinear: y periodic, x clamped to the end columns. A non-finite sample encodes as zero velocity.
+- **Encode.** `ux` is first divided by 192 / 108: a cell is 1/192 of the width and 1/108 of the height, whatever the frame's shape (2026-12-24). Then `R = 0.5 + gain·ux·k`, `G = 0.5 + gain·uy·k`, with `k = 0.5 / max(|gain·ux|, |gain·uy|, 0.5)` (the larger gained component is capped at 0.5 and the vector scaled with it; direction kept), `B = 0.5`, `A = 1`. The upsample is a manual 4-tap bilinear: y periodic, x clamped to the end columns. A non-finite sample encodes as zero velocity.
 
 ---
 
@@ -86,7 +86,7 @@ The `Wind` label is the user-facing name of the `inflow` param; the routed messa
 - **Tilt is slow to show.** The across-stream part travels downstream at about the flow speed (~0.075 cells/frame): the front reaches column ~60 by frame 1000 and the whole channel by about 2500 frames (about 40 s at Speed Full and 60 fps). A tilt change shows first at the left and sweeps right. A tilted inflow is rougher (peak speed about 0.088 at Wind 0.08; density 0.97 to 1.01).
 - **Bypass** outputs a neutral vecfield with the solver running (decided 2026-10-21, T011), so releasing bypass resumes the developed wake. The module has no passthrough, because its one inlet is a mask, not a field.
 - **Panel width is 197 px** (five controls: Omega, Wind, Tilt, Gain, Speed). The Speed menu's object id is wired by hand in the frame gate (`obj-32`); adding a param before it shifts that id and the contract test reports `unrouted speed`.
-- **Output is a velocity field in lattice units.** Gain 3 puts the free stream near 0.74 encoded; gain 1 would sit within 0.05 of the centre.
+- **Output is a velocity field in lattice units.** Gain 3 puts the free stream near 0.64 encoded (0.74 before 2026-12-24, when x began to be divided by 192 / 108; for the old sideways strength raise Gain by 1.8, which raises the up and down part as well).
 
 ## Known issues / open
 

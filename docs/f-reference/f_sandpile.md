@@ -62,7 +62,7 @@ dark and avalanches paint it in.
 
 ## Things to try
 
-- A vortex or other vecfield into inlet 3: avalanches streak along it.
+- A vortex or other vecfield into inlet 3: avalanches streak along it, in its direction on screen.
 - Start on Level 3, then `reset` from a slow `metro`: straight branching, renewed before rain roughens it.
 - Spread 0 with Start on Empty: the symmetric fractal grows from the middle.
 - A video in inlet 1 with Depth up; a shape in inlet 2 to fence the pile in.

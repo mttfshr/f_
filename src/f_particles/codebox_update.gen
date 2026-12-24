@@ -8,7 +8,8 @@
 //   in3 = the seed (package/media/f_particles_seed512.jxf, 512 x 512, the same size as the state): R, G = a position, B = u in [0, 1), A = 1.
 // Output: R, G = the new position in [0, 1), B, A = the particle's velocity in field texels per frame (vx, vy; 0 after a respawn or a reset).
 //
-// Velocity, in field texels per frame: speed_tex = speed_pct / 100 * fh (so a step is isotropic in pixels). Field: (decoded F) * speed_tex.
+// Velocity, in field texels per frame: speed_tex = speed_pct / 100 * fh (so a step is isotropic in pixels). Field: (decoded F) * speed_tex, x times fw / fh as well:
+// a vecfield's x is a fraction of the frame width, so F = 1 crosses speed_pct percent of the width, or of the height, each frame.
 // Descend: minus the unit gradient of the scalar (toward darker), speed_tex long; Ascend (Matt, 2026-11-29: "flowing toward the brighter areas"): plus the unit gradient (toward brighter); the gradient is a central difference at each of the four texels around the particle,
 // normalized there (floor gfloor: a flat or clamped scalar gives no push), then blended bilinearly (what tests/records/spike_particles.py did).
 // The field is read by nearest() taps at texel centers, never sample(): a particle position is a jumpy, data-dependent coordinate (jit-gen-codebox rule 9).
@@ -94,7 +95,7 @@ if (push_mode > 0.5) {
 } else {
     fr = (nearest(in1, vec(ua, va)).x * (1 - tx) + nearest(in1, vec(ub, va)).x * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).x * (1 - tx) + nearest(in1, vec(ub, vb)).x * tx) * ty;
     fg = (nearest(in1, vec(ua, va)).y * (1 - tx) + nearest(in1, vec(ub, va)).y * tx) * (1 - ty) + (nearest(in1, vec(ua, vb)).y * (1 - tx) + nearest(in1, vec(ub, vb)).y * tx) * ty;
-    vx = (fr - 0.5) * 2.0 * spd;
+    vx = (fr - 0.5) * 2.0 * spd * (fw / max(fh, 1.0));
     vy = (fg - 0.5) * 2.0 * spd;
 }
 vx = vx * present;
