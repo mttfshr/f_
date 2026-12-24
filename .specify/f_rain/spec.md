@@ -65,7 +65,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **FR-010** At most 2,000 drops. At the limit, new rain waits; nothing already there disappears.
 - **FR-011** Bypass passes the picture through and stops the script. Outlet 3 is then the picture too, outlet 1 black, outlets 2 and 4 the zero field. Two instances do not affect each other.
 - **NF-001** The list step takes at most 3 ms per frame in Max's script engine. **Not measured, and the main risk with drawing:** compiled offline it took 0.18 ms (0.75 at worst 1%).
-- **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured.
+- **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). About 5.4 by subtraction, not measured by itself (T029); one copy holds 60.
 
 ## Edge cases
 
