@@ -112,7 +112,7 @@ def test_a_picture_of_nothing():
 
 # ---- playing it: T008 --------------------------------------------------------------------------------------------
 
-ENDS = dict(shrink=(0, .2), bond=(.01, .2), dry=(0, 1), run=(.3, 1), spacing=(16, 60), width=(.1, 3), level=(0, 1), heal=(0, 1), steer=(0, 1))
+ENDS = dict(shrink=(0, .2), bond=(.01, .2), dry=(0, 1), run=(.3, 1), spacing=(16, 60), width=(.1, 3), level=(0, 1), heal=(0, 1), steer=(0, 1), reach=(2, 60), fade=(.05, 5))
 
 
 def test_both_ends_of_every_control():
@@ -197,6 +197,41 @@ def test_line_picture():
         note(f"{name}: pieces, covered share", (len(S), round(float(want.mean()), 4)))
         check(f"{name}: share of line pixels off by more than .1", (e > .1).sum() / (want > 0).sum(), .002)
         check(f"{name}: mean error over line pixels", e.sum() / (want > 0).sum(), size[1] / m.H / 32)       # radii are kept to 1/8 pixel: off by 1/32 on average
+
+
+def test_flow_and_flash_picture():
+    """Both against every piece tried at 4,000 pixels."""
+    rng = np.random.default_rng(2)
+    for name, a, (w, h), sets, reach in (("defaults", WIDE, (640, 360), {}, 20), ("far, wide", WIDE, (640, 360), dict(width=3, reach=60, fade=5), 60), ("tall", TALL, (405, 720), dict(reach=30, fade=5), 30)):
+        r, S, V, C, *_ = saved(aspect=a, secs=6, pic="black", set=sets)
+        v, f = m.flow(m.capture(V, C, w, h), reach)
+        y, x = rng.integers(0, h, 4000), rng.integers(0, w, 4000)
+        ev, ef = m.flow_error(S, w, h, reach, y, x, v[y, x], f[y, x])
+        note(f"{name}: share of the frame with flow, with flash", [round(float(q), 3) for q in ((np.hypot(v[..., 0], v[..., 1]) > .05).mean(), (f > .05).mean())])
+        check(f"{name}: flow off by more than .05, share", (ev > .05).mean(), .02)
+        check(f"{name}: flash off by more than .05, share", (ef > .05).mean(), .02)
+
+
+def test_the_flow_runs_on_along_a_crack():
+    for r in node([play(secs=s, pic=p, aspect=a, seed=n) for s, p, a, n in ((20, "black", WIDE, 1), (20, "black", TALL, 2), (60, "lights", WIDE, 3))]):
+        on, later = r["through"]
+        note("where two cracked links meet: runs through, share", round(on, 3))
+        check("does not run through, share", 1 - on, .3)
+        check("runs from newer to older, share (a crack that meets an older one flows on along it)", 1 - later, .1)
+
+
+def test_flash():
+    """A flash when the film breaks, none when it has settled, and one where it is hit."""
+    marks = [2, 24.9, 25.6, 45]
+    r, = node([play(secs=45, pic="black", marks=marks, at={25: [["wet"]], 25.4: [["hit", .25, .5]]})])
+    early, still, struck, after = r["fresh"]
+    note("brightest piece at 2 s, settled, .2 s after a hit, settled", [round(q[0], 4) for q in r["fresh"]])
+    check("breaking: brightest", 1 - early[0], .1)
+    check("settled: brightest", max(still[0], after[0]), .01)
+    check("hit: brightest", 1 - struck[0], .1)
+    n, x, y = struck[2]
+    note("new breaks after the hit, and their middle", (n, round(x), round(y)))
+    check("their distance from the hit, hit radii", np.hypot(x - .25 * r["W"], y - 360) / 90, 1)
 
 
 def torn(**k):

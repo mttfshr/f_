@@ -1,23 +1,25 @@
 // f_lines.js -- soft lines of any width as a mesh, for scripts that keep a list of line pieces (f_crack; planned f_branch, f_meander).
 // Loaded with require("f_lines").  No Max calls.  .specify/f_crack/plan.md P-4
 //
-// const lines = require("f_lines").maker();  lines.size(W, H);  lines.build(S, n, V, C);
+// const lines = require("f_lines").maker();  lines.size(W, H);  lines.pad(p);  lines.build(S, n, V, C);
 //   S  8 numbers a piece: x0 y0 x1 y1 (pixels of a W x H frame, y down), radius at each end (pixels), brightness at each end (0 to 1)
 //   V  VERTS x 3 floats a piece: triangles in -1..1, y up.  Drawn with a depth test.  Depth is the distance inside the line's own outline, on
 //      one scale for all, so where lines cross the thicker one wins inside its own body.
 //   C  VERTS x 4 floats a piece, the same at every corner, so they survive the capture unblended:
 //      R = (round(8 r0) + (x0 / W + .25) / 1.5) / 256     G = (round(200 b0) + (y0 / H + .25) / 1.5) / 256     B, A = the same for the other end
+//      pad: how far past its radius a line is drawn, in pixels (1 to 100): room for the soft edge, or for a glow the codebox adds.
 //      All zero = nothing drawn there.  The codebox works out each pixel's distance to the piece from these.
 const FAN = 12, VERTS = 12 + 2 * FAN * 3;       // two slopes along the piece, half a cone at each end
-const PAD = 1, RADIUS_MAX = 31;                 // PAD: room for the soft edge; RADIUS_MAX: what the color can carry
+const RADIUS_MAX = 31;                          // what the color can carry
 
 exports.VERTS = VERTS;
 exports.RADIUS_MAX = RADIUS_MAX;
 
 exports.maker = function () {
-    const Math = globalThis.Math, round = Math.round, sqrt = Math.sqrt, fan = FAN, verts = VERTS, pad = PAD, rmax = RADIUS_MAX;
-    const wide = 1 / Math.cos(Math.PI / (2 * FAN)), k0 = 0.9 / ((RADIUS_MAX + PAD) * wide), cs = [], sn = [];
+    const Math = globalThis.Math, round = Math.round, sqrt = Math.sqrt, fan = FAN, verts = VERTS, rmax = RADIUS_MAX;
+    const wide = 1 / Math.cos(Math.PI / (2 * FAN)), cs = [], sn = [];
     for (let k = 0; k <= FAN; k++) { cs.push(Math.cos(Math.PI * k / FAN)); sn.push(Math.sin(Math.PI * k / FAN)); }
+    let pad = 1, k0 = 0.9 / ((RADIUS_MAX + 1) * wide);
     let W = 1280, H = 720, sx = 2 / W, sy = 2 / H, V = null, C = null, p = 0, q = 0;
 
     function corner(x, y, z) { V[p++] = x * sx - 1; V[p++] = 1 - y * sy; V[p++] = z; }
@@ -54,6 +56,7 @@ exports.maker = function () {
 
     return {
         size(w, h) { W = w; H = h; sx = 2 / w; sy = 2 / h; },
+        pad(p) { pad = p > 1 ? (p < 100 ? p : 100) : 1; k0 = 0.9 / ((RADIUS_MAX + pad) * wide); },
         build(S, n, verticesOut, colorsOut) { V = verticesOut; C = colorsOut; p = q = 0; for (let i = 0; i < n; i++) piece(S, i * 8); }
     };
 };

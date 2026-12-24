@@ -1,6 +1,6 @@
 """
 crack_mirror.py -- NumPy mirror of f_crack's picture stages (.specify/f_crack/plan.md): the mesh as the GPU draws it (nearest triangle on top),
-the line and field codeboxes that read the captures, and the picture codebox.  exact() is the answer the line picture is judged against.
+the line, flow and field codeboxes that read the captures, and the picture codebox.  exact() is the answer the line picture is judged against.
 """
 import numpy as np
 
@@ -33,8 +33,8 @@ def capture(V, C, w, h, smooth=False):
     return out
 
 
-def line(cap):
-    """codebox_line: distance to the piece named by the pixel's color, as a soft-edged line with a radius at each end"""
+def nearest(cap):
+    """What both line codeboxes read from the capture: is a piece there, its direction in pixels, how far past its edge the pixel is, its brightness"""
     h, w = cap.shape[:2]
     nx, ny, _, _ = grid(h, w)
     s, fw, fh = F32(h / H), F32(w), F32(h)
@@ -47,7 +47,45 @@ def line(cap):
     along = np.clip(((px - ax) * dx + (py - ay) * dy) / np.maximum(dx * dx + dy * dy, F32(1e-6)), 0, 1)
     d = np.hypot(px - ax - along * dx, py - ay - along * dy)
     bright = (whole[..., 1] + (whole[..., 3] - whole[..., 1]) * along) / F32(200)
-    return np.where(k[..., 0] + k[..., 2] > 0, np.clip(F32(.5) - (d - (ra + (rb - ra) * along)), 0, 1) * bright, 0)
+    return k[..., 0] + k[..., 2] > 0, dx, dy, d - (ra + (rb - ra) * along), bright
+
+
+def line(cap):
+    """codebox_line: distance to the piece named by the pixel's color, as a soft-edged line with a radius at each end"""
+    there, _, _, past, _ = nearest(cap)
+    return np.where(there, np.clip(F32(.5) - past, 0, 1), 0)
+
+
+def glow(past, reach, h):
+    q = np.clip(1 - np.maximum(0, past) / max(reach * h / H, 1e-4), 0, 1)
+    return q * q * (3 - 2 * q)
+
+
+def flow(cap, reach=20., gain=1.):
+    """codebox_flow: the field along the cracks, decoded (h x w x 2), and the flash"""
+    h, w = cap.shape[:2]
+    there, dx, dy, past, bright = nearest(cap)
+    near, L = np.where(there, glow(past, reach, h), 0), np.maximum(np.hypot(dx, dy), 1e-4)
+    v = np.stack([dx / L * min(w, h) / w, dy / L * min(w, h) / h], 2) * near[..., None] * gain
+    return v / np.maximum(1, np.hypot(v[..., :1], v[..., 1:])), near * bright
+
+
+def flow_error(S, w, h, reach, y, x, v, f):
+    """How far flow() is, at pixels y, x, from the answer of the nearest piece, every piece tried.  Outside a bend two pieces are equally near,
+    and radii are packed to 1/8 pixel, so any piece within 1/8 pixel of the nearest counts: the closest answer is taken, one piece for both."""
+    s, all_ = h / H, []
+    for x0, y0, x1, y1, r0, r1, b0, b1 in S.astype(float) * [s, s, s, s, s, s, 1, 1]:
+        dx, dy = x1 - x0, y1 - y0
+        L = max(np.hypot(dx, dy), 1e-4)
+        t = np.clip(((x + .5 - x0) * dx + (y + .5 - y0) * dy) / L ** 2, 0, 1)
+        past = np.hypot(x + .5 - x0 - t * dx, y + .5 - y0 - t * dy) - (r0 + (r1 - r0) * t)
+        near = glow(past, reach, h)
+        ev = np.hypot(dx / L * min(w, h) / w * near - v[:, 0], dy / L * min(w, h) / h * near - v[:, 1])
+        all_.append((past, ev, np.abs((b0 + (b1 - b0) * t) * near - f)))
+    past, ev, ef = np.moveaxis(np.array(all_), 1, 0)
+    far = past > past.min(0) + .125
+    k = np.argmin(np.maximum(ev, ef) + far * 1e9, 0), np.arange(len(x))
+    return ev[k], ef[k]
 
 
 def exact(S, w, h):
@@ -60,7 +98,7 @@ def exact(S, w, h):
         if i0 >= i1 or j0 >= j1: continue
         px, py, dx, dy = np.arange(i0, i1) + .5, np.arange(j0, j1)[:, None] + .5, x1 - x0, y1 - y0
         t = np.clip(((px - x0) * dx + (py - y0) * dy) / max(dx * dx + dy * dy, 1e-9), 0, 1)
-        v = np.clip(.5 - (np.hypot(px - x0 - t * dx, py - y0 - t * dy) - (r0 + (r1 - r0) * t)), 0, 1) * (b0 + (b1 - b0) * t)
+        v = np.clip(.5 - (np.hypot(px - x0 - t * dx, py - y0 - t * dy) - (r0 + (r1 - r0) * t)), 0, 1)
         out[j0:j1, i0:i1] = np.maximum(out[j0:j1, i0:i1], v)
     return out
 

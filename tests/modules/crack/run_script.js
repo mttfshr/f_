@@ -45,6 +45,12 @@ function connected(g) {                              // share of crack length, i
     return b ? a / b : 0;
 }
 function directions(g) { const h = new Array(12).fill(0); for (let e = 0; e < g.m; e++) if (!g.alive[e] && inFrame(g, e)) { const [p, q] = centers(g, e), dx = p[0] - q[0], dy = p[1] - q[1]; h[Math.floor((Math.atan2(dy, dx) / Math.PI + 2) * 12) % 12] += Math.hypot(dx, dy); } return h; }
+function through(g) {                                // where exactly two cracked links meet: the share where one runs in and one out, and of those, where the one going out broke later
+    const ends = new Map(); for (let e = 0; e < g.m; e++) if (!g.alive[e]) for (const [v, d] of [[g.T0[e], g.ran[e]], [g.T1[e], -g.ran[e]]]) if (v >= 0) ends.set(v, [...(ends.get(v) || []), [d, g.BORN[e]]]);
+    let n = 0, on = 0, later = 0; for (const q of ends.values()) if (q.length === 2) { n++; if (q[0][0] !== q[1][0]) { on++; const [out, into] = q[0][0] > 0 ? q : [q[1], q[0]]; later += out[1] >= into[1]; } }
+    return [on / n, later / on];
+}
+function freshAt(g) { let n = 0, x = 0, y = 0; for (let e = 0; e < g.m; e++) if (!g.alive[e] && g.now - g.BORN[e] < .3) { n++; x += g.MX[e]; y += g.MY[e]; } return n ? [n, x / n, y / n] : [0, 0, 0]; }
 function apart(a, b) { let i = 0, u = 0; for (let e = 0; e < a.length; e++) { i += !a[e] && !b[e]; u += !a[e] || !b[e]; } return u ? 1 - i / u : 0; }
 
 function same(q) {
@@ -62,7 +68,9 @@ function same(q) {
             for (let i = 0; i < a.n; i++) res.points = Math.max(res.points, Math.abs(a.X[i] - b.X[i]), Math.abs(a.Y[i] - b.Y[i]));
             for (let e = 0; e < a.m; e++) res.links += a.alive[e] !== b.alive[e];
             const n = old.K.trace(a, .7, A, 8000), m = trace(.7, B, 8000); res.n = Math.max(res.n, n); res.broken = Math.max(res.broken, a.broken); res.pieces = Math.max(res.pieces, Math.abs(n - m));
-            for (let i = 0; i < Math.min(n, m); i++) for (let k = 0; k < 6; k++) res.pieces = Math.max(res.pieces, Math.abs(A[6 * i + k] - B[8 * i + k]));
+            for (let i = 0; i < Math.min(n, m); i++) {       // a piece may run the other way here
+                const off = o => Math.max(...[0, 1, 2, 3, 4, 5].map(k => Math.abs(A[6 * i + k] - B[8 * i + o[k]]))); res.pieces = Math.max(res.pieces, Math.min(off([0, 1, 2, 3, 4, 5]), off([2, 3, 0, 1, 5, 4])));
+            }
         }
     }
     return res;
@@ -71,7 +79,7 @@ function same(q) {
 function play(q) {
     const clock = { t: 5000, tick: q.tick }, w = load(clock), { box, out, reg } = w, W = Math.round(H * q.aspect), pw = Math.round(48 * Math.sqrt(q.aspect)), ph = Math.round(48 / Math.sqrt(q.aspect)), pic = new w.JitterMatrix(4, "float32", pw, ph);
     box.Math; vm.runInContext("Math", box).random = seeded(q.seed || 7);
-    const res = { shares: [], bad: 0, most: 0, widest: 0, lit: 0, dark: 0, texts: [], times: {} }, frames = Math.round(q.secs * q.fps), marks = (q.marks || []).map(s => Math.round(s * q.fps)), at = {}; for (const s in q.at || {}) at[Math.round(s * q.fps)] = q.at[s];
+    const res = { shares: [], fresh: [], bad: 0, most: 0, widest: 0, lit: 0, dark: 0, texts: [], times: {} }, frames = Math.round(q.secs * q.fps), marks = (q.marks || []).map(s => Math.round(s * q.fps)), at = {}; for (const s in q.at || {}) at[Math.round(s * q.fps)] = q.at[s];
     let l1 = 0, l0 = 0, d1 = 0, d0 = 0, keep = null, ms = 0, build = 0, timed = 0; const all = [];
     for (const k in q.set || {}) box[k](q.set[k]);
     box.dim(Math.round(1080 * q.aspect), 1080);
@@ -98,9 +106,9 @@ function play(q) {
             for (let i = 0; i < nf * 4; i++) if (!(fc.data[i] >= .3 && fc.data[i] <= 1)) { res.bad++; break; }
             if (q.pic && f > frames / 3) for (let e = 0; e < g.m; e++) if (inFrame(g, e)) { const v = q.pic === "lights" ? g.LIT[e] > .5 : g.MX[e] > W / 2, L = g.L0[e]; if (v) { l1 += L; if (!g.alive[e]) l0 += L; } else { d1 += L; if (!g.alive[e]) d0 += L; } }
         }
-        if (marks.includes(f)) res.shares.push(g.broken / g.m);
+        if (marks.includes(f)) { res.shares.push(g.broken / g.m); let b = 0; for (let i = 0; i < segs; i++) b = Math.max(b, S[8 * i + 6], S[8 * i + 7]); res.fresh.push([b, g.now, freshAt(g)]); }
         if (f === frames - Math.round(q.secs / 3 * q.fps)) keep = g.alive.slice();
-        if (f === frames) { res.connected = connected(g); res.directions = directions(g); res.changed = keep && keep.length === g.m ? apart(keep, g.alive) : 1; res.share = g.broken / g.m; res.n = g.n; res.m = g.m; res.W = g.W; res.h = g.h; }
+        if (f === frames) { res.connected = connected(g); res.directions = directions(g); res.changed = keep && keep.length === g.m ? apart(keep, g.alive) : 1; res.share = g.broken / g.m; res.through = through(g); res.n = g.n; res.m = g.m; res.W = g.W; res.h = g.h; }
     }
     all.sort((a, b) => a - b); res.ms = all[all.length >> 1]; res.ms99 = all[all.length * .99 | 0]; res.build = build; res.lit = l1 ? l0 / l1 : 0; res.dark = d1 ? d0 / d1 : 0;
     if (q.field) {

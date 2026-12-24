@@ -3,8 +3,9 @@
 //
 // In:  bang (once per frame); jit_matrix (readback of the picture, any size, 4-plane float32, planes A R G B, row 0 at the top: red =
 //      brightness); dim W H (the render size: only its shape counts); the controls shrink, bond, dry, run, spacing, width, level,
-//      heal, steer; hit x y (0 to 1, from the top left; without a place: anywhere); wet; restart; timing 0|1
-// Out: 0 jit_matrix, vertices of the lines; 1 jit_matrix, their colors, sent first (both: see f_lines.js)
+//      heal, steer, reach, fade; hit x y (0 to 1, from the top left; without a place: anywhere); wet; restart; timing 0|1
+// Out: 0 jit_matrix, vertices of the lines; 1 jit_matrix, their colors, sent first (both: see f_lines.js).  A piece runs the way
+//      its crack ran, and its brightness is 1 when the crack opens, falling to 1/e in Fade seconds
 //      2 and 3 the same for the pull field (see makeTearer)
 //      4 set <text>: a note when the line limit is reached, empty otherwise
 //      5 timing: ms <film> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
@@ -106,6 +107,7 @@ function* makeNet(W, h, seed) {
         A: I(e => e.a), B: I(e => e.b), T0: I(e => e.t0), T1: I(e => e.t1), L0: Float64Array.from(L, e => len(e.a, e.b)),
         R: F(m), S: F(m), MX: F(m), MY: F(m), LIT: F(m), alive: new Uint8Array(m).fill(1),
         TA: Int32Array.from(T, t => t.a), TB: Int32Array.from(T, t => t.b), TC: Int32Array.from(T, t => t.c), gone: new Uint8Array(T.length),
+        now: 0, BORN: F(m), ran: new Int8Array(m), first: F(T.length),        // seconds; when a link broke; 1 if the crack ran from T0 to T1, -1 back; when a triangle first cracked
         wide: Int32Array.from(wide.flatMap(t => [t.a, t.b, t.c])) };
     yield;
     for (let e = 0; e < m; e++) {
@@ -119,7 +121,7 @@ function* makeNet(W, h, seed) {
 // One film, from a net.  step(o, pic, k): o holds bond, shrink, creep, run, heal, steer, level;
 // pic is null or { a, w, h }, brightness by row.
 function makeFilm(g) {
-    const Math = globalThis.Math, sqrt = Math.sqrt, { W, n, m, nt, rnd, X0, Y0, X, Y, HX, HY, VX, VY, FX, FY, deg, A, B, T0, T1, L0, R, S, MX, MY, LIT, alive, TA, TB, TC, gone } = g;
+    const Math = globalThis.Math, sqrt = Math.sqrt, { W, n, m, nt, rnd, X0, Y0, X, Y, HX, HY, VX, VY, FX, FY, deg, A, B, T0, T1, L0, R, S, MX, MY, LIT, alive, TA, TB, TC, gone, BORN, ran, first } = g;
     const OE = new Int32Array(m), OP = new Float64Array(m), used = new Uint8Array(n);
     let over = 0, soaked = 0, dented = false, hits = [];
     // of the frame being worked on
@@ -129,6 +131,14 @@ function makeFilm(g) {
         const d = on ? 1 : -1;
         alive[e] = on; deg[A[e]] += d; deg[B[e]] += d; g.broken -= d; gone[T0[e]] -= d;
         if (T1[e] >= 0) gone[T1[e]] -= d;
+    }
+    function open(e) {                                                       // break a link, noting when and which way the crack ran: from what was cracked already
+        const u = T0[e], v = T1[e], a = gone[u] > 0, b = v >= 0 && gone[v] > 0;
+        ran[e] = a === b ? (a && first[u] < first[v] ? -1 : 1) : a ? 1 : -1;      // two cracks meeting: toward the older one
+        BORN[e] = g.now;
+        if (!a) first[u] = g.now;
+        if (v >= 0 && !b) first[v] = g.now;
+        flip(e, 0);
     }
     function look(e) {                                                       // the picture at a link, blended: .5 where it is as bright as Level
         let fx = MX[e] * sx - 0.5, fy = MY[e] * sy - 0.5;
@@ -176,7 +186,7 @@ function makeFilm(g) {
             const e = OE[i];
             OP[i] = 0;
             if (used[A[e]] || used[B[e]]) continue;
-            used[A[e]] = used[B[e]] = 1; flip(e, 0); c++;
+            used[A[e]] = used[B[e]] = 1; open(e); c++;
         }
         for (let i = 0; i < over; i++) used[A[OE[i]]] = used[B[OE[i]]] = 0;
     }
@@ -204,6 +214,7 @@ function makeFilm(g) {
         hit(x, y, size) { if (hits.length >= HITS) hits.shift(); hits.push({ x, y, size, t: 0 }); },
         step(o, pic, k) {
             bond = o.bond; run = o.run; level = o.level;
+            g.now += k / 60;
             g.dry = Math.min(1, g.dry + k / (60 * DRYING));
             goal = 1 - o.shrink * g.dry; creep = g.dry < 1 ? 1 : k === 1 ? o.creep : 1 - Math.pow(1 - o.creep, k);
             const see = pic !== null && pic.w > 1 && pic.h > 1;
@@ -220,13 +231,13 @@ function makeFilm(g) {
     };
 }
 
-// Broken links -> smooth lines through the gaps.  trace(width, out, room) writes 8 numbers a piece, as f_lines.js reads them, and returns how many.
+// Broken links -> smooth lines through the gaps.  trace(width, out, room, fade, reach) writes 8 numbers a piece, as f_lines.js reads them, and returns how many.
 // A line runs between triangle centers (nodes 0 to nt - 1) and, at the film's edge, link middles (nt + e).
 function makeTracer(g) {
-    const Math = globalThis.Math, sqrt = Math.sqrt, { W, h, m, nt, A, B, X, Y, R, T0, T1, TA, TB, TC, alive } = g, N = nt + m;
-    const cnt = new Uint8Array(N), to = new Int32Array(3 * N), wide = new Float64Array(3 * N), px = new Float64Array(N), py = new Float64Array(N), qx = new Float64Array(N), qy = new Float64Array(N), rad = new Float64Array(N);
-    const list = new Int32Array(N), EU = new Int32Array(m), EV = new Int32Array(m);
-    let nodes = 0, links = 0, out = null, room = 0, made = 0, width = 1;
+    const Math = globalThis.Math, sqrt = Math.sqrt, { W, h, m, nt, A, B, X, Y, R, T0, T1, TA, TB, TC, alive, BORN, ran } = g, N = nt + m;
+    const cnt = new Uint8Array(N), to = new Int32Array(3 * N), wide = new Float64Array(3 * N), px = new Float64Array(N), py = new Float64Array(N), qx = new Float64Array(N), qy = new Float64Array(N), rad = new Float64Array(N), lit = new Float64Array(3 * N), way = new Int8Array(3 * N);      // way: 1 the crack ran out of the node here, -1 into it
+    const list = new Int32Array(N), EU = new Int32Array(m), EV = new Int32Array(m), EE = new Int32Array(m);
+    let nodes = 0, links = 0, out = null, room = 0, made = 0, width = 1, fade = 1, margin = 40;
 
     function visit(v, a, b) {
         if (cnt[v]) return;
@@ -234,13 +245,15 @@ function makeTracer(g) {
         if (v < nt) { px[v] = (X[TA[v]] + X[TB[v]] + X[TC[v]]) / 3; py[v] = (Y[TA[v]] + Y[TB[v]] + Y[TC[v]]) / 3; }
         else { px[v] = (X[a] + X[b]) / 2; py[v] = (Y[a] + Y[b]) / 2; }
     }
-    function join(v, w, r) { const i = 3 * v + cnt[v]++; to[i] = w; wide[i] = r; }
+    function join(v, w, r, f, d) { const i = 3 * v + cnt[v]++; to[i] = w; wide[i] = r; lit[i] = f; way[i] = d; }
+    function fresh(e) { return Math.exp((BORN[e] - g.now) / fade); }
     function gap(e) {
         if (alive[e]) return;
         const a = A[e], b = B[e], u = T0[e], v = T1[e] >= 0 ? T1[e] : nt + e, dx = X[b] - X[a], dy = Y[b] - Y[a];
         visit(u, a, b); visit(v, a, b);
         const open = Math.max(0, Math.min(1, (sqrt(dx * dx + dy * dy) - R[e]) / (0.35 * h))), r = Math.max(0.5, Math.min(lines.RADIUS_MAX, width * h * (0.05 + 0.175 * open)));
-        join(u, v, r); join(v, u, r); EU[links] = u; EV[links++] = v;
+        f = fresh(e);
+        join(u, v, r, f, ran[e]); join(v, u, r, f, -ran[e]); EE[links] = e; EU[links] = u; EV[links++] = v;
     }
     function thickness(v) {                                                  // the mean of what meets here; a loose end is thin
         const i = 3 * v, c = cnt[v];
@@ -259,24 +272,29 @@ function makeTracer(g) {
     }
     function keep(v) { px[v] = qx[v]; py[v] = qy[v]; }
     // The piece from share a to share b of the way from node u to node v; ru, rv: radii at the nodes
-    function put(u, v, a, b) {
+    function put(u, v, a, b, f) {
         const x = px[u], y = py[u], dx = px[v] - x, dy = py[v] - y, x0 = x + dx * a, y0 = y + dy * a, x1 = x + dx * b, y1 = y + dy * b, r = rad[u], d = rad[v] - r;
-        write(x0, y0, x1, y1, r + d * a, r + d * b);
+        write(x0, y0, x1, y1, r + d * a, r + d * b, f, f);
     }
-    function write(x0, y0, x1, y1, r0, r1) {
-        if (made >= room || (x0 < -40 && x1 < -40) || (x0 > W + 40 && x1 > W + 40) || (y0 < -40 && y1 < -40) || (y0 > H + 40 && y1 > H + 40)) return;
+    function write(x0, y0, x1, y1, r0, r1, b0, b1) {
+        if (made >= room || (x0 < -margin && x1 < -margin) || (x0 > W + margin && x1 > W + margin) || (y0 < -margin && y1 < -margin) || (y0 > H + margin && y1 > H + margin)) return;
         const i = 8 * made++;
-        out[i] = x0; out[i + 1] = y0; out[i + 2] = x1; out[i + 3] = y1; out[i + 4] = r0; out[i + 5] = r1; out[i + 6] = 1; out[i + 7] = 1;
+        out[i] = x0; out[i + 1] = y0; out[i + 2] = x1; out[i + 3] = y1; out[i + 4] = r0; out[i + 5] = r1; out[i + 6] = b0; out[i + 7] = b1;
     }
-    function straight(i) { const u = EU[i], v = EV[i]; put(u, v, cnt[u] === 2 ? 0.25 : 0, cnt[v] === 2 ? 0.75 : 1); }
+    function straight(i) {
+        const e = EE[i], back = ran[e] < 0, u = back ? EV[i] : EU[i], v = back ? EU[i] : EV[i];
+        put(u, v, cnt[u] === 2 ? 0.25 : 0, cnt[v] === 2 ? 0.75 : 1, fresh(e));
+    }
     function bend(v) {                                                       // corners between two links are cut at the quarter points
         if (cnt[v] !== 2) return;
-        const a = to[3 * v], b = to[3 * v + 1], x = px[v], y = py[v], r = rad[v];
-        write(x + (px[a] - x) * 0.25, y + (py[a] - y) * 0.25, x + (px[b] - x) * 0.25, y + (py[b] - y) * 0.25, r + (rad[a] - r) * 0.25, r + (rad[b] - r) * 0.25);
+        const j = 3 * v, second = way[j] !== way[j + 1] || lit[j + 1] >= lit[j] ? j + 1 : j;           // where two start or end here, the newer decides
+        const other = second === j ? j + 1 : j, i = way[second] > 0 ? other : second, o = way[second] > 0 ? second : other;      // from i to o
+        const a = to[i], b = to[o], x = px[v], y = py[v], r = rad[v];
+        write(x + (px[a] - x) * 0.25, y + (py[a] - y) * 0.25, x + (px[b] - x) * 0.25, y + (py[b] - y) * 0.25, r + (rad[a] - r) * 0.25, r + (rad[b] - r) * 0.25, lit[i], lit[o]);
     }
-    return function (widthNow, S, most) {
+    return function (widthNow, S, most, fadeNow, reach) {
         for (let i = 0; i < nodes; i++) cnt[list[i]] = 0;
-        width = widthNow; out = S; room = most; nodes = links = made = 0;
+        width = widthNow; fade = fadeNow || 1; margin = Math.max(40, (reach || 0) + 10); out = S; room = most; nodes = links = made = 0;
         for (let e = 0; e < m; e++) gap(e);
         for (let i = 0; i < nodes; i++) thickness(list[i]);
         for (let pass = 0; pass < 2; pass++) { for (let i = 0; i < nodes; i++) ease(list[i]); for (let i = 0; i < nodes; i++) keep(list[i]); }
@@ -345,7 +363,7 @@ function makeTearer(g) {
 // ---- Max side ----
 
 const BUILD_MS = 3;                                  // BUILD_MS: a frame's share of building a film
-const p = { shrink: 0.1, bond: 0.1, dry: 0.5, run: 0.5, spacing: 40, width: 0.3, level: 0.5, heal: 1, steer: 0 };
+const p = { shrink: 0.1, bond: 0.1, dry: 0.5, run: 0.5, spacing: 40, width: 0.3, level: 0.5, heal: 1, steer: 0, reach: 20, fade: 0.5 };
 const S = new Float64Array(ROOM * 8), mesh = lines.maker(), lineSheet = makeSheet(0, 1, 500 * lines.VERTS), fieldSheet = makeSheet(2, 3, 6000);
 const o = { bond: 0, shrink: 0, creep: 0, run: 0, heal: 0, steer: 0, level: 0 };
 let W = 0, film = null, trace = null, tear = null, coming = null, segs = 0;
@@ -359,6 +377,8 @@ function dry(v) { limit("dry", v, 0, 1); }
 function run(v) { limit("run", v, 0.3, 1); }
 function width(v) { limit("width", v, 0.1, 3); }
 function level(v) { limit("level", v, 0, 1); }
+function reach(v) { limit("reach", v, 2, 60); }
+function fade(v) { limit("fade", v, 0.05, 5); }
 function heal(v) { limit("heal", v ? 1 : 0, 0, 1); }
 function steer(v) { limit("steer", v ? 1 : 0, 0, 1); }
 function spacing(v) { const was = p.spacing; limit("spacing", Math.round(v), 16, 60); if (p.spacing !== was) restart(); }
@@ -417,10 +437,11 @@ function makeSheet(positions, colors, step) {
 }
 
 function draw() {
-    const all = trace(p.width, S, ROOM), full = all > CAP;
+    const all = trace(p.width, S, ROOM, p.fade, p.reach), full = all > CAP;
     segs = thin(S, all, CAP);
     const nv = segs * lines.VERTS;
     lineSheet.fit(nv);
+    mesh.pad(p.reach);
     mesh.build(S, segs, lineSheet.V, lineSheet.C);
     lineSheet.send(nv);
     const nf = tear.count();

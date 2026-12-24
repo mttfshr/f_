@@ -24,8 +24,7 @@ along = clamp(((px - ax) * dx + (py - ay) * dy) / max(dx * dx + dy * dy, 0.00000
 ex = px - ax - along * dx;
 ey = py - ay - along * dy;
 d = sqrt(ex * ex + ey * ey);
-bright = (floor(kb) + (floor(kd) - floor(kb)) * along) / 200;
-v = clamp(0.5 - (d - (ra + (rb - ra) * along)), 0, 1) * bright;
+v = clamp(0.5 - (d - (ra + (rb - ra) * along)), 0, 1);
 v = switch(ka + kc > 0, v, 0) * switch(bypass_gate >= 0.5, 0, 1);
 
 out1 = vec(v, v, v, 1);

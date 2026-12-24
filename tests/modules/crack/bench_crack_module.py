@@ -3,7 +3,7 @@ bench_crack_module.py -- the built f_crack in the live module bench (tasks.md T0
 together, which neither the codebox bench nor the offline tests can see.  640 x 640 render.
 
 Checked: with nothing patched it cracks and holds, with outlet 1 pointing away from the lines of outlet 0, across and down (so neither
-its places nor its directions are flipped); a picture bright in one corner closes that corner and no other (so nothing is flipped on the way round); the lines are as thick and as gray as the exact
+its places nor its directions are flipped); outlet 2 running along the lines; outlet 3 dark when settled and lit after Wet; a picture bright in one corner closes that corner and no other (so nothing is flipped on the way round); the lines are as thick and as gray as the exact
 drawing's; bypass stops the script; wet and restart; two copies do not
 affect each other; the script's time in Max.  Bypass pictures are in tests/contracts/bench_modules.py; a new
 frame size or shape is offline only (test_crack.py).
@@ -67,7 +67,7 @@ def play(segments, picture=None, wrapper=None):
     for name, im in zip(q["inputs"], images):
         jxf.write_rgba(d / name, np.asarray(im, F32))
     path = bc.BENCH_DIR / q["wrapper"]
-    path.write_text(json.dumps(wrapper or mb.make_wrapper("f_crack.maxpat", 2, 2)))
+    path.write_text(json.dumps(wrapper or mb.make_wrapper("f_crack.maxpat", 2, 4)))
     r = bc.run_job(q, d, ports=bc.MODULE_PORTS)
     for old in bc.BENCH_DIR.glob("mjob_*.maxpat"):
         if old != path:
@@ -96,8 +96,8 @@ def test_unconnected():
     check("it holds: change in 7 s, share of what is drawn", np.abs(drawn(out["a"]) - drawn(out["b"])).mean() / drawn(out["a"]).mean(), .3)
 
 
-def vec(shot):
-    return (shot[2][..., :2] - .5) * 2
+def vec(shot, k=2):
+    return (shot[k][..., :2] - .5) * 2
 
 
 def test_field_points_away_from_the_lines():
@@ -115,6 +115,37 @@ def test_field_points_away_from_the_lines():
         check(f"{name}, off by", abs(got[k] / np.mean([q[k] for q in want]) - 1), .35)
     check("B .5, A 1", max(np.abs(out[2][..., 2] - .5).max(), np.abs(out[2][..., 3] - 1).max()), 0)
     check("it holds: most change in 7 s", np.abs(vec(main_run()["b"]) - vec(out)).max(), .05)
+
+
+def staying(v, lines, d=8):
+    """Share of line pixels from which a step of d pixels along the field, and one across it, still lands on a line (within a pixel)"""
+    fat = lines.copy()
+    for a in (0, 1):
+        fat = fat | np.roll(fat, 1, a) | np.roll(fat, -1, a)
+    y, x = np.nonzero(lines[d:-d, d:-d])
+    y, x = y + d, x + d
+    u = v[y, x] / np.maximum(np.hypot(*v[y, x].T), 1e-6)[:, None]
+    return [fat[np.round(y + d * q).astype(int), np.round(x + d * p).astype(int)].mean() for p, q in ((u[:, 0], u[:, 1]), (-u[:, 1], u[:, 0]))]
+
+
+def test_flow_runs_along_the_lines():
+    """A flip of either axis would send slanted lines off themselves.  Offline, from the mirror on three films, the same numbers."""
+    want = []
+    for s in (1, 2, 3):
+        _, S, V, C, *_ = saved(aspect=1, secs=15, pic="black", seed=s)
+        want.append(staying(m.flow(m.capture(V, C, N, N))[0], m.exact(S, N, N) > .5))
+    got = staying(vec(main_run()["a"], 3), drawn(main_run()["a"]) > .5)
+    note("still on a line after 8 pixels, along and across: offline", np.round(want, 3).tolist())
+    note("in Max", np.round(got, 3).tolist())
+    check("along, off by", abs(got[0] - np.mean([q[0] for q in want])), .1)
+    check("across, off by", abs(got[1] - np.mean([q[1] for q in want])), .1)
+
+
+def test_flash():
+    out = play([([["fade", 1]], 900, "still"), ([["wet"]], 90, "new"), ([], 600, "old")])
+    note("brightest on outlet 3: settled, 1.5 s after Wet, 11 s after", [round(float(drawn(out[s], 4).max()), 3) for s in ("still", "new", "old")])
+    check("settled", max(drawn(out["still"], 4).max(), drawn(out["old"], 4).max()), .01)
+    check("just broken: brightest, short of .5", max(0, .5 - drawn(out["new"], 4).max()), 0)
 
 
 def test_field_is_smooth_inside_a_plate():

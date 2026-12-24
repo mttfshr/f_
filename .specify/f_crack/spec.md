@@ -61,7 +61,7 @@ the wetting, so its light heals and its dark parts break.
 ## Requirements
 
 - **FR-001** Inlet 0: control messages. Inlet 1: picture (optional), read as brightness.
-- **FR-002** Outlets, at the render size: 0 the cracks, white over black with soft edges and varying width; 1 the pull as an f_vecfield (D8).
+- **FR-002** Outlets, at the render size: 0 the cracks, white over black with soft edges and varying width; 1 the pull as an f_vecfield (D8); 2 the flow along the cracks, an f_vecfield; 3 a flash where a crack has just opened.
 - **FR-003** Sizes are shares of the frame height. A change of frame shape starts over; a change of render size does not.
 - **FR-004** Controls (first proposal; ranges from the patch):
 
@@ -75,13 +75,15 @@ the wetting, so its light heals and its dark parts break.
 | Width | 0.1 to 3 | 0.3 | Line width |
 | Level | 0 to 1 | 0.5 | Brightness where the picture changes from breaking to healing |
 | Gain | -4 to 4 | 1 | Strength of the field on outlet 1; below 0 it points toward the cracks |
+| Reach | 2 to 60 | 20 | How far from a crack the flow and the flash are felt, in 720ths of the frame height |
+| Fade | 0.05 to 5 s | 0.5 | How long the flash lasts |
 | Heal, Steer | toggles | on, off | Story 2 |
 
 - **FR-005** Messages: `hit x y`, `wet`, `restart`. Positions run 0 to 1.
 - **FR-006** Drying and healing are timed in seconds, not frames. The patch counts frames.
 - **FR-007** The number of line pieces is capped (D5). At the cap the thinnest cracks are left out first, and the panel says so.
 - **FR-008** The picture is read back from the GPU, so the film answers a frame or more late.
-- **FR-009** Bypass outputs black and the zero field, and stops the film. Two instances do not affect each other.
+- **FR-009** Bypass outputs black (0, 3) and the zero field (1, 2), and stops the film. Two instances do not affect each other.
 - **NF-001** Film and drawing scripts together: at most 4 ms a frame at the defaults, in Max. Met in the scratch patch.
 - **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured.
 - **NF-003** The line drawing is shared with `f_meander` and `f_branch`, whichever is built first.
@@ -120,13 +122,15 @@ Measured 2026-12-23 (Claude, offline, settled films, 6 runs at 3 settings; not i
 - **As built (2026-12-23, Claude; checked in Max the same day, T024):** outlet 1 is the pull in shares of the frame, times 24, times Gain (-4 to 4, default 1), cut at full strength. Below 0 it points toward the cracks. It covers the whole frame and flips at each crack. A few cracks have shut again in the film itself, and there the field does not flip.
 - The net leaves out triangles in its sparsest spots (up to about 40 in a frame at Spacing 20). The film is unchanged, since Matt passed its look; the field is carried across them.
 
-## Open: something is missing
+## Flow and flash (Matt, 2026-12-23)
 
-Matt, 2026-12-23, after the pull field was built: "let's call this good for now, but something feels missing". He has not said what. Guesses (Claude's, none tried):
+After the pull field: "let's call this good for now, but something feels missing". Of Claude's three guesses (it stops; nothing runs along the lines; the moment of breaking is lost) Matt answered "it's 2 and 3". Built the same day (Claude, offline; not run in Max):
 
-- **It stops.** Unpatched, the film and its field hold still, so there is nothing ongoing to drive another module.
-- **Nothing runs along the lines.** The pull only points across them. A field along the cracks would let things flow through the network.
-- **The moment of breaking is lost.** A crack opening is an event, and no outlet says where or when it happened.
+- **Outlet 2, flow:** an f_vecfield along the cracks, the way each one ran when it opened: out of what was cracked already, into new film; where two meet, into the older one. So it needs no arbitrary sign. Where two cracked links meet it runs through in 75 to 84% of places (3 films). It stays on in a settled film.
+- **Outlet 3, flash:** white around a crack that has just opened, falling to 1/e in Fade seconds. Dark in a settled film.
+- Both fade to nothing Reach away from the line. They come from the line mesh already drawn, so there is no third mesh.
+- Gain sets both fields; below 0 the flow runs backward.
+- The first guess (it stops) was not chosen: an unpatched film still settles and holds.
 
 ## Gates touched
 
