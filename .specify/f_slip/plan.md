@@ -23,11 +23,11 @@ shift strip           -> map  -> outlet 1 (0.5 is none); bypass 0.5
 
 **P-2. Why a script.** Each row starts from the one above, 540 deep, which a codebox cannot do in one pass. It is a list computed in a script and passed as a small texture; nothing is drawn. **The codebox-first rule has no exception worded for this.** `f_util_profile` and `f_lfo` already send script values as textures, so it counts as control data and needs no new exception (Matt, 2026-12-23, T002).
 
-**P-3. Reading the edge.** One pass averages the right eighth of each row into a 1 x 540 strip, so 540 values are read and not a frame. *Probe:* that a texture one pixel wide survives the readback; if not, 4 x 540.
+**P-3. Reading the edge.** One pass averages the right eighth of each row into a 1 x 540 strip, so 540 values are read and not a frame. **Green carries the whole row's brightness** (added with T003, 2026-12-23): in the clip, the pull on Roll came from the full width of the picture's lowest eighth, which the right edge alone does not give. It comes in the same readback at no extra read. *Probe:* that a texture one pixel wide survives the readback; if not, 4 x 540.
 
 **P-4. Red is plane 1** in what the readback gives, and floats arrive exact (`docs/max-reference/jit_gl_asyncread_architecture.md`). `f_util_profile` may weight its channels wrongly for this reason, so its code is not copied.
 
-**P-5. The Detune dial** is `dial()` from the same spike, laid out for Grip .5 and Damping .5. It becomes a fixed table in the script.
+**P-5. The Detune dial** is `dial()` from the same spike, laid out for Grip .5 and Damping .5. In the script it is a function, `detuning()`, with those two settings fixed; it runs only when the dial moves.
 
 **P-6. Damping and strength stay linked.** Turning Damping down also loosens the hold, as D7's note records. Separating them would make low Damping ring without slipping, which is a duller failure. Matt can judge it live (T013).
 

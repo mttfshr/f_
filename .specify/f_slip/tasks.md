@@ -13,17 +13,22 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: test: `tests/run.sh -q tests/modules/slip/test_slip.py` -> all pass
 
-- [ ] T003 [US1, US2, US3] `package/javascript/f_slip.js`: `Slip` ported (P-1), Detune table (P-5), `hit`, Roll, unwrapped rows (P-7), measured time. No script globals inside loops.
-- [ ] T004 [US1, US3] `tests/modules/slip/test_slip.py` with `run_script.js`: same shifts as the Python; exactly still when locked; recovery range at least 10 to 1; 30 and 60 fps agree; the now-and-then zone at least 15% of Detune at Grip .5; D6 and D7 at Damping .5.
-- [ ] T005 [US2] Same file: two pictures bend less than 30% alike; a black picture gives no pull; five minutes at every corner, finite.
-- [ ] T006 [US1, US4] `tests/modules/slip/slip_mirror.py`: edge, move and map, including rows that pass a whole width.
-- [ ] CHECKPOINT: commit.
+- [x] T003 [US1, US2, US3] `package/javascript/f_slip.js`: `Slip` ported (P-1), Detune table (P-5), `hit`, Roll, unwrapped rows (P-7), measured time. No script globals inside loops.
+  - 2026-12-23, offline by Claude (Node, not run in Max): 16 settings at 30 and 60 fps, 400 frames each with hits and slips, match `late_pull.py` to 3e-8 of a width; still when locked; recovery 3.58, .455 and .170 s at Grip 0, .5 and 1, the same at 24 to 120 fps; 32 corners with an uneven clock and bad numbers stay finite, no seam. The checks were throwaway; T004 and T005 are the tests.
+  - Same day, two faults found while writing the tests and fixed: every readback restarted the slow brightness average (it cut Pull's bends to well under their size), and a loop read `Math` from the script's globals, which made a frame about 8 times slower in Node (.19 ms, now about .02).
+  - Reads **red and green** from the strip (plan P-3). `timing 1` sends the average ms every 5 s from outlet 2, for T011.
+- [x] T004 [US1, US3] `tests/modules/slip/test_slip.py` with `run_script.js`: same shifts as the Python; exactly still when locked; recovery range at least 10 to 1; 30 and 60 fps agree; the now-and-then zone at least 15% of Detune at Grip .5; D6 and D7 at Damping .5.
+- [x] T005 [US2] Same file: two pictures bend less than 30% alike; a black picture gives no pull; five minutes at every corner, finite.
+- [x] T006 [US1, US4] `tests/modules/slip/slip_mirror.py`: edge, move and map, including rows that pass a whole width.
+  - T004 to T006, 2026-12-23, offline by Claude: 15 of 15 pass (`tests/logs/20261223-163931-offline.log`, local). Rows match the Python to 3e-8 of a width. The two videos in the tests are made up, since real footage is not in the repo; they give a zone of 32 and 27%. The real two, run once through the shipped script (2 frames of delay left out), give 27 and 34% at Grip .5, as in the spec, and full Detune slips about 4 times a second at Grip .75 and never at Grip 1.
+  - For T007: `slip_mirror.py` places the edge taps off texel borders, reads with `nearest()`, and moves with four `nearest()` taps, so no shift is an exact copy (`sample()` is not exact there, `jit-gen-codebox` sampling notes).
+- [x] CHECKPOINT: commit. 2026-12-23.
 
 ## Phase 2: codeboxes
 
 **Verify**: command: `tests/bench.sh -q tests/modules/slip/bench_slip.py` -> all pass
 
-- [ ] T007 [US1, US2, US4] `src/f_slip/codebox_edge.gen`, `codebox_move.gen`, `codebox_map.gen` (`jit-gen-codebox` skill first).
+- [ ] T007 [US1, US2, US4] `src/f_slip/codebox_edge.gen`, `codebox_move.gen`, `codebox_map.gen` (`jit-gen-codebox` skill first). The edge stage writes red and green (P-3).
 - [ ] T008 `tests/modules/slip/bench_slip.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T006 at a non-square size; GPU cost at 1080p against 2 ms.
 - [ ] CHECKPOINT: commit.
 
