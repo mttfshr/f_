@@ -98,6 +98,7 @@ The `f_tf_` family, in pipeline order: make a structure tensor, condition it, th
 |---|---|---|
 | `f_tf_tensormap` | tex (scalar-dominant) → raw tensor + packed tensor | Structure tensor of any scalar texture (Sobel, box-smoothed outer products, closed-form eigen): raw Jxx/Jxy/Jyy and packed cos2θ/sin2θ/trace/coherence. Outlet 1 is angle-doubled, NOT a vecfield. Cost scales with fixed R_MAX 16, not `radius` |
 | `f_tf_strain` | vecfield → raw tensor + packed tensor + tex (spreading) + tex (spin) | Where a flow stretches or squeezes, as a tensor for `f_tf_hatch`, `f_tf_glyph` and the rest. `average` lets directions disagree (most fluids are fully directional without it); `axis` picks stretch or squeeze. Instant stretch, not accumulated. Stateless |
+| `f_tf_author` | (params) + optional mask tex → raw tensor + packed tensor | A line field set by hand: `angle` plus up to four points (Loop, Delta, Whorl, Cross) dragged on a pad. Loop and Delta are half turns, which no vecfield can hold. Strength 1, scaled by the mask. Stateless |
 | `f_tf_smooth` | raw tensor → raw tensor, **temporal** | One-pole tensor-space smoother ("inertia"): feedback average per component, so opposite axes reinforce instead of canceling and confidence rides along. `release` is the performable knob; bypass is exact passthrough (not a freeze). Chain A's stabilizer stage |
 | `f_tf_sharpen` | raw tensor → raw tensor | Eigengap operator: scales the eigenvalue gap at fixed trace and untouched axis — commits or relaxes anisotropy with one dial. Not image sharpening |
 | `f_tf_axisflow` | packed tensor → vecfield | Bridge from `f_tf_tensormap` outlet 1: projects a reference direction (the `angle` dial, or an optional per-pixel vecfield) onto the edge line (or its normal), so flow follows image structure with no sign seam. Feeds `f_vf_advect`, warp, caustic... Follows the render size (no width/height dials) |
@@ -279,6 +280,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 |---|---|---|---|---|
 | `f_tf_tensormap` | 1: tex (scalar-dominant) + ctrl | 2: tensor-raw; tensor-packed | Required (unconnected = neutral tensor on both) | Neutral tensor on both outlets |
 | `f_tf_strain` | 1: vecfield + ctrl | 4: tensor-raw; tensor-packed; tex (spreading, 0.5 = none); tex (spin, 0.5 = none) | Required (unconnected = neutral on all four) | Neutral on all four outlets |
+| `f_tf_author` | 2: ctrl only; mask tex | 2: tensor-raw; tensor-packed | Mask Optional (unconnected = full strength) | Neutral on both outlets |
 | `f_tf_smooth` | 1: tensor-raw + ctrl | 1: tensor-raw. **temporal** | Required (unconnected = field decays to all-zeros) | Exact passthrough of the inlet tensor (not a freeze) |
 | `f_tf_sharpen` | 1: tensor-raw + ctrl | 1: tensor-raw | Required (unconnected reads all-zeros) | Exact passthrough of the inlet tensor |
 | `f_tf_axisflow` | 2: tensor-packed (tensormap outlet 1) + ctrl; optional reference vecfield | 1: vecfield | Tensor Required (unconnected / isotropic = neutral vecfield); vecfield Optional (else constant `angle`) | Neutral vecfield |

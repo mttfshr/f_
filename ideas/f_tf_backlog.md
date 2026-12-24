@@ -2,7 +2,7 @@
 theme: vector-field
 status: concept
 checked: 2026-12-24
-summary: Tensor family candidates that are not built. Strain, author and mix have draft specs; the rest keep their entry conditions.
+summary: Tensor family candidates that are not built. Strain and author are built, mix has a draft spec; the rest keep their entry conditions.
 axes: derived, signal-filter, field
 ---
 
@@ -15,7 +15,7 @@ remove an entry when it ships or is killed. Live status and open questions:
 
 **2026-12-24: three entries have draft specs**, on Matt's ask, which sets aside their entry conditions below:
 `f_tf_jacobian` and `f_tf_motion` are now `f_tf_strain` (built, `.specify/stable/f_tf_strain/`), `f_tf_authored` is
-`.specify/f_tf_author/spec.md` (started, codebox benched), and `f_tf_mix` is `.specify/f_tf_mix/spec.md` (not built).
+`.specify/f_tf_author/spec.md` (built), and `f_tf_mix` is `.specify/f_tf_mix/spec.md` (not built).
 Decisions on both were accepted by Matt the same day.
 
 **Nothing in the confirmed build order remains (2026-10-17).** Smooth, glyph, sharpen, aniso_blur and hatch
@@ -117,7 +117,7 @@ view, a useful contrast for its spec's tensor-native paragraph.
 
 ### `f_tf_authored` — defer behind the UI-density gate
 
-_Draft spec 2026-12-24: `.specify/f_tf_author/spec.md`. The text below is the older record._
+_Built 2026-12-24 as `f_tf_author`: `.specify/f_tf_author/spec.md`. The text below is the older record._
 
 A hand- or LFO-controlled analytic tensor with no image input (angle, aspect, optional falloff):
 the tensor analogue of `f_vf_vortex`. Cheapest instrument-like source, the natural "known-good"

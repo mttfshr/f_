@@ -1,6 +1,6 @@
 # Spec: f_tf_author (a tensor field you set by hand)
 
-_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D6 accepted by Matt, 2026-12-24 ("Accept all four"). Codebox benched and module built and benched the same day; not looked at by Matt. State: `tasks.md`.**_
+_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D6 accepted by Matt, 2026-12-24 ("Accept all four"). Codebox benched and module built, benched and passed by Matt live the same day. State: `tasks.md`.**_
 _Backlog entry: `f_tf_authored` in `ideas/f_tf_backlog.md`. Hub: `ideas/f_tensorfield.md`._
 
 Fingerprints are made of three things: a lean, loops, and places where three sets of ridges meet. This module makes that

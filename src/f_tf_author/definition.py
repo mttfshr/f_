@@ -93,7 +93,7 @@ patcher["overrides"] = {
     "angle.ctl":     {"presentation_rect": [8.0, 74.0, 27.0, 43.0]},
     "stretch.label": {"presentation_rect": [41.5, 58.0, 50.0, 18.0]},
     "stretch.ctl":   {"presentation_rect": [53.0, 74.0, 27.0, 43.0]},
-    "core.label":    {"presentation_rect": [86.5, 58.0, 50.0, 18.0]},
+    "core.label":    {"presentation_rect": [90.0, 58.0, 43.0, 18.0]},
     "core.ctl":      {"presentation_rect": [98.0, 74.0, 27.0, 43.0]},
     **{f"{a}_{k}.{part}": {"presentation": 0} for a in "xy" for k in _KEYS for part in ("label", "ctl")},
 }

@@ -1349,9 +1349,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						86.5,
+						90.0,
 						58.0,
-						50.0,
+						43.0,
 						18.0
 					],
 					"text": "Core",

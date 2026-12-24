@@ -27,12 +27,18 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
   unexpected errors, both outlets draw, every message reads back, bypass is neutral on both. Dragging on the pad is not covered (T014).
 
 ## Phase 3: records
-- [ ] T012 Reference doc, inventory, tensor contract, README row, menu, launcher, reference pages, credits, provenance, demo row (the `unbuilt` stub is owed; held on Matt's "no records yet", 2026-12-24).
-- [ ] T013 Helpfile (skill: f-helpfile). Say that a Whorl goes from star to rings over 90 degrees of Angle.
+- [x] T012 Reference doc, inventory, tensor contract, README row, menu, launcher, reference pages, credits, provenance, demo row.
+  2026-12-24 (Claude, offline): menu 15/15, launcher 10/10, reference pages 3/3, layout 12/12, drift 16/16, contracts 9/9, `tests/logs/20261224-153328-offline.log`.
+  Core's label box trimmed by 7 px: it reached 3.5 px past the panel, which the menu test refuses. The module bench was not rerun for that.
+- [x] T013 Helpfile (skill: f-helpfile): Author into Hatch; says how a Whorl changes with Angle. Opened in Max 2026-12-24 (Claude): draws, nothing clipped;
+  the only new console lines are the known `getattr` ones (gate `P-console`). Not looked at by Matt.
 
 ## Phase 4: Matt, live
-- [ ] T014 Drag points and swap types through hatch and glyph; Angle on an LFO; a gradient on the mask (user stories 1 to 3).
+- [x] T014 Drag points and swap types through hatch and glyph; Angle on an LFO; a gradient on the mask (user stories 1 to 3).
   Patch: `package/examples/f_demo_tf_author.maxpat` (Author into Hatch and Glyph, a gradient on a switch, Angle turning on a switch). Tried in Max
   2026-12-24 (Claude): draws at about 59 fps, 640 x 640; dragging point 1 moves the field; the mask goes on and off; Angle turns. Point types, points 3
   and 4, fine drag, and the restart of the Angle turn were not tried. Hatch and Glyph cut off at Floor and Gate instead of fading with the mask.
+  **Passes (Matt, live, 2026-12-24: "It passes"); ranges and defaults kept.**
 - [ ] T015 Preflight, then move to `stable/`.
+  Part 1: 10 ok, 0 RED, 3 owed (`build/preflight.py f_tf_author`, 2026-12-24, Claude). The owed ones: the module look passed (T014); the helpfile was opened by
+  Claude, not Matt (T013); the sources without a link are our own docs and model memory (read by Claude). Left: the text review (part 2a), and Matt's go to close.
