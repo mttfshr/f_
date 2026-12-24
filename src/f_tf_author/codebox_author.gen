@@ -1,0 +1,93 @@
+// codebox_author.gen -- f_tf_author: a tensor field set by hand. One overall angle plus up to four points that bend the lines.
+// Mirror: tests/modules/tf_author/tf_author_mirror.py. Encodings: docs/f-reference/f_tensor_type.md.
+//
+// Inlets: first = `r draw` bang (not referenced; it triggers every frame), second = the mask picture (optional).
+// Outlets, float32: raw tensor (Jxx, Jxy * 0.5 + 0.5, Jyy, 1); packed tensor.
+//   Coordinates are frame heights, y down, so a Whorl is round on any frame. Angle turns clockwise on screen.
+//   (mx, my) is the DOUBLED angle of the marks. A point multiplies it, as a complex number, by the unit vector u from the
+//   point to the pixel: Loop u, Delta conj(u), Whorl u * u, Cross conj(u * u). So there is no atan2 and no seam.
+//   Each point softens directionality by r^2 / (r^2 + core^2), which is 0 on the point itself.
+//   The tensor's strongest axis lies ACROSS the marks (the f_tf_tensormap convention): minus (mx, my).
+//   src_mask 0 (nothing patched) means full strength. Bypass and a black mask give the neutral tensor, not black.
+point_x(kind, offx, offy) {
+	r = max(sqrt(offx * offx + offy * offy), 0.000001);
+	ux = offx / r;
+	uy = offy / r;
+	return mix(1, mix(ux, ux * ux - uy * uy, step(2.5, kind)), step(0.5, kind));
+}
+point_y(kind, offx, offy) {
+	r = max(sqrt(offx * offx + offy * offy), 0.000001);
+	ux = offx / r;
+	uy = offy / r;
+	flip = 1 - 2 * max(step(1.5, kind) * (1 - step(2.5, kind)), step(3.5, kind));
+	return mix(uy, 2 * ux * uy, step(2.5, kind)) * flip * step(0.5, kind);
+}
+point_soft(kind, offx, offy, soft) {
+	rr = offx * offx + offy * offy;
+	return mix(1, rr / (rr + soft * soft), step(0.5, kind));
+}
+
+Param angle(0);
+Param stretch(1);
+Param core(0.04);
+Param type_a(1);
+Param type_b(2);
+Param type_c(0);
+Param type_d(0);
+Param x_a(0.5);
+Param y_a(0.35);
+Param x_b(0.5);
+Param y_b(0.7);
+Param x_c(0.25);
+Param y_c(0.5);
+Param x_d(0.75);
+Param y_d(0.5);
+Param src_mask(0);
+Param bypass_gate(0);
+Param width(640);
+Param height(480);
+
+aspect = width / height;
+soft_r = max(core, 0.5 / height);
+kind_a = floor(type_a + 0.5);
+kind_b = floor(type_b + 0.5);
+kind_c = floor(type_c + 0.5);
+kind_d = floor(type_d + 0.5);
+rel_ax = (norm.x - x_a) * aspect;
+rel_ay = norm.y - y_a;
+rel_bx = (norm.x - x_b) * aspect;
+rel_by = norm.y - y_b;
+rel_cx = (norm.x - x_c) * aspect;
+rel_cy = norm.y - y_c;
+rel_dx = (norm.x - x_d) * aspect;
+rel_dy = norm.y - y_d;
+
+m0x = cos(twopi * angle / 180);
+m0y = sin(twopi * angle / 180);
+fax = point_x(kind_a, rel_ax, rel_ay);
+fay = point_y(kind_a, rel_ax, rel_ay);
+m1x = m0x * fax - m0y * fay;
+m1y = m0x * fay + m0y * fax;
+fbx = point_x(kind_b, rel_bx, rel_by);
+fby = point_y(kind_b, rel_bx, rel_by);
+m2x = m1x * fbx - m1y * fby;
+m2y = m1x * fby + m1y * fbx;
+fcx = point_x(kind_c, rel_cx, rel_cy);
+fcy = point_y(kind_c, rel_cx, rel_cy);
+m3x = m2x * fcx - m2y * fcy;
+m3y = m2x * fcy + m2y * fcx;
+fdx = point_x(kind_d, rel_dx, rel_dy);
+fdy = point_y(kind_d, rel_dx, rel_dy);
+mx = m3x * fdx - m3y * fdy;
+my = m3x * fdy + m3y * fdx;
+
+coh = clamp(stretch, 0, 1) * point_soft(kind_a, rel_ax, rel_ay, soft_r) * point_soft(kind_b, rel_bx, rel_by, soft_r);
+coh = coh * point_soft(kind_c, rel_cx, rel_cy, soft_r) * point_soft(kind_d, rel_dx, rel_dy, soft_r);
+
+luma = sample(in2, norm).x * 0.299 + sample(in2, norm).y * 0.587 + sample(in2, norm).z * 0.114;
+amount = mix(1, clamp(luma, 0, 1), step(0.5, src_mask)) * (1 - step(0.5, bypass_gate));
+shown = step(0.000001, amount);
+has_axis = shown * step(0.000001, coh);
+
+out1 = vec(0.5 * amount * (1 - coh * mx), 0.5 - 0.25 * amount * coh * my, 0.5 * amount * (1 + coh * mx), 1);
+out2 = vec(0.5 - 0.5 * mx * has_axis, 0.5 - 0.5 * my * has_axis, amount, coh * shown);

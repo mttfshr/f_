@@ -1,6 +1,6 @@
 # Spec: f_tf_author (a tensor field you set by hand)
 
-_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D6 accepted by Matt, 2026-12-24 ("Accept all four"). Nothing built or run in Max.**_
+_Created: 2026-12-24 (Claude, offline, on Matt's "let's do all 4 suggestions"). **Status: D1 to D6 accepted by Matt, 2026-12-24 ("Accept all four"). Codebox and mirror written the same day; nothing run in Max. State: `tasks.md`.**_
 _Backlog entry: `f_tf_authored` in `ideas/f_tf_backlog.md`. Hub: `ideas/f_tensorfield.md`._
 
 Fingerprints are made of three things: a lean, loops, and places where three sets of ridges meet. This module makes that
@@ -113,4 +113,6 @@ The backlog held this module behind the panel-density question. That gate closed
 
 - Idea notes: `ideas/f_tf_backlog.md`, `ideas/f_tensorfield.md`, `ideas/singularity_index_control.md`. Ours. Took: idea.
 - `docs/f-reference/f_nematic.md`, `f_tensor_type.md`, `f_vf_vortex_multi.md`, read 2026-12-24. Ours. Took: conventions, overlap.
-- Building a line field from points of half and whole turns, and the fingerprint terms loop, delta and whorl: from model memory, not checked. A published fingerprint model of this kind exists (Sherlock and Monro, 1993, as recalled); look it up and record it before building.
+- A Model for Interpreting Fingerprint Topology (Sherlock and Monro), Pattern Recognition 26(7), 1993, https://doi.org/10.1016/0031-3203(93)90006-I, not read (paper not opened). Its form as later papers quote it, from a web search summary, 2026-12-24: a constant, plus half the bearing to each core, minus half the bearing to each delta. License: not checked. Took: formula.
+- The search summary's source for that formula: A Robust Approach (Qi), CVPR Workshops 2014, https://openaccess.thecvf.com/content_cvpr_workshops_2014/W01/papers/Qi_A_Robust_Approach_2014_CVPR_paper.pdf, not opened. License: not checked. Took: formula.
+- Whole turns (Whorl, Cross), the complex-number form and the terms loop, delta and whorl: from model memory, not checked.
