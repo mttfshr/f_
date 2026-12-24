@@ -65,7 +65,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **FR-010** At most 2,000 drops. At the limit, new rain waits; nothing already there disappears.
 - **FR-011** Bypass passes the picture through and stops the script. Outlet 3 is then the picture too, outlet 1 black, outlets 2 and 4 the zero field. Two instances do not affect each other.
 - **NF-001** The list step takes at most 3 ms per frame in Max's script engine. **Not measured, and the main risk with drawing:** compiled offline it took 0.18 ms (0.75 at worst 1%).
-- **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). About 5.4 by subtraction, not measured by itself (T029); one copy holds 60.
+- **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). About 5.4 by subtraction, not measured by itself (T029); one copy holds 60. Accepted by Matt, 2026-12-24, and logged in `P-cost-over`.
 
 ## Edge cases
 
@@ -103,7 +103,7 @@ Matt, 2026-12-23, on Claude's proposals: "Use your picks":
 ## Gates touched
 
 - The constitution's codebox-first rule (D7, decided by Matt).
-- `P-cost-over` is not touched unless NF-002 fails.
+- `P-cost-over`: `f_rain` is listed there as an accepted overage (Matt, 2026-12-24).
 
 ## For the plan (inferred, not decided)
 
