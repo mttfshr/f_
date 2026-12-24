@@ -121,12 +121,12 @@ saved/restored via autopattr. It is not wired to any processing object.
 
 ---
 
-## Color weights corrected 2026-12-24 (not yet checked in Max)
+## Color weights corrected 2026-12-24
 
 Until then `profile_rows.js` and `profile_cols.js` read planes 0 to 2 as red, green and blue. A matrix from
 `jit.gl.asyncread` is alpha first (`docs/max-reference/jit_gl_asyncread_architecture.md`), so they weighed
 alpha, red and green. They now read planes 1 to 3 (Claude, offline). The profile of an opaque picture comes
-out darker than before, and blue counts. Check in Max: opaque black gives 0, where it used to give 0.3.
+out darker than before, and blue counts. Opaque black reads 0 in Max (Matt, live, 2026-12-24).
 
 Also from the patcher: `jit.dimop` steps by a fixed 640 pixels, and the scripts read only the first cell, so
 in a wider or taller picture only the first 640 pixels of each row or column count (inferred).
