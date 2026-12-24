@@ -89,7 +89,7 @@ two controls: hatching along the picture's edges, and hatching along the flow it
 - **FR-007** Outlets 0 and 1 agree with each other. Outlet 0 is not clipped at 1.
 - **FR-008** Unconnected gives neutral on every outlet, with no phantom tensor (`f_tensor_type.md`, rule 5).
 - **FR-009** Bypass gives neutral on every outlet.
-- **NF-001** At most 2 ms at 1080p (constitution, Constraint 7, typical).
+- **NF-001** At most 2 ms at 1080p (constitution, Constraint 7, typical). Not measured; accepted without timing (Matt, 2026-12-24; `tasks.md` T006).
 
 ## Success criteria
 

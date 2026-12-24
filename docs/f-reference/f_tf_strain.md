@@ -1,7 +1,7 @@
 # f_tf_strain
 
 **Type:** Processor (f_tensor producer)
-**Status:** Built 2026-12-24; NumPy mirror 10/10 (offline). GPU bench 5/5 and module bench pass, 2026-12-24 (Claude). Cost at 1080p is at most 3.2 ms summed over four stages; the 2 ms target is unsettled because the bench only gives upper bounds. Not judged live.
+**Status:** Built 2026-12-24; NumPy mirror 10/10 (offline). GPU bench 5/5 and module bench pass, 2026-12-24 (Claude). Cost at 1080p is not measured: the bench only gives an upper bound, 3.2 ms summed over four stages, which is its own overhead. Accepted without timing (Matt, 2026-12-24). Not judged live.
 
 ---
 

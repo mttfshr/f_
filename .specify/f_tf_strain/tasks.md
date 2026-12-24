@@ -11,11 +11,11 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
 - [x] T004 Mirror and tests, `tests/modules/tf_strain/`: known flows, validity, frame shape, edges, solver grid, mutations.
   Done offline 2026-12-24 (Claude): 10/10, `tests/logs/20261224-120314-offline.log`. `spike/run_codebox.py` also ran the shipped shader text in NumPy: all four stages match the mirror (worst 1.1e-5). It says nothing about compiling or reserved names.
 - [x] T005 Bench file written and registered in `tests/lib/benchdeps.py` (skill: bench-test-authoring).
-- [ ] T006 Bench run: every stage against the mirror; NF-001 cost at 1080p.
-  Run 2026-12-24 (Claude, in Max), after `units` was removed: 5/5, `tests/logs/20261224-122712-bench.log`; every stage matches the mirror and every setting takes effect. **Open: cost.** Upper bounds only, at most about 0.8 ms a stage, 3.2 ms summed, so NF-001 (2 ms) is neither met nor failed.
+- [x] T006 Bench run: every stage against the mirror; NF-001 cost at 1080p.
+  Run 2026-12-24 (Claude, in Max), after `units` was removed: 5/5, `tests/logs/20261224-122712-bench.log`; every stage matches the mirror and every setting takes effect. **Cost not measured; accepted without timing (Matt, 2026-12-24).** Upper bounds only, at most about 0.8 ms a stage, 3.2 ms summed, so NF-001 (2 ms) is neither met nor failed.
   Why (Claude, 2026-12-24, from the log and `benchclient.measure`): all four stages read 0.79 to 0.82 ms, light and heavy alike, because that is the bench's own
-  frame overhead divided by its 8 passes, not the module's cost. The bench can't chain more than 8; its own advice is a higher resolution. Proposed to Matt: time
-  the stages at 3840 x 2160 and divide by 4 (assumes cost follows pixel count). Waiting for his decision.
+  frame overhead divided by its 8 passes, not the module's cost. The bench can't chain more than 8; its own advice is a higher resolution. If it ever matters:
+  time the stages at 3840 x 2160 and divide by 4 (assumes cost follows pixel count).
 
 ## Phase 2: module
 - [x] T007 `definition.py`, built patcher (skill: vsynth-bpatcher).
