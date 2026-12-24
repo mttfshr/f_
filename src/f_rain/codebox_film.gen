@@ -1,0 +1,52 @@
+// codebox_film.gen -- f_rain: the thin film running drops leave behind. Mirror: tests/modules/rain/rain_mirror.film().
+//
+// First input: the capture (blue: this frame's strokes). Second: this stage's own last frame. Third: the unevenness of the glass, 256 x 256,
+// one tile a frame height. The film keeps the larger of the old and the new, then thins, faster where the glass says so, which breaks it up.
+// Everything is in frame heights. The script sends frame_dt (seconds), drop_size, film_clear and the finger's stroke: from wipe_ax, wipe_ay to
+// wipe_bx, wipe_by, wipe_r wide each way, 0 = no finger. In bypass the film holds still. fw, fh = the render size.
+rough(x, y) {
+	tx = x * 256 - 0.5;
+	ty = y * 256 - 0.5;
+	ix = floor(tx);
+	iy = floor(ty);
+	ax = tx - ix;
+	ay = ty - iy;
+	ua = (mod(ix, 256) + 0.5) / 256;
+	ub = (mod(ix + 1, 256) + 0.5) / 256;
+	va = (mod(iy + 256, 256) + 0.5) / 256;
+	vb = (mod(iy + 1, 256) + 0.5) / 256;
+	top = nearest(in3, vec(ua, va)).x * (1 - ax) + nearest(in3, vec(ub, va)).x * ax;
+	low = nearest(in3, vec(ua, vb)).x * (1 - ax) + nearest(in3, vec(ub, vb)).x * ax;
+	return top * (1 - ay) + low * ay;
+}
+
+Param fw(640);
+Param fh(640);
+Param frame_dt(0.016667);
+Param drop_size(1);
+Param film_clear(0);
+Param wipe_ax(0);
+Param wipe_ay(0);
+Param wipe_bx(0);
+Param wipe_by(0);
+Param wipe_r(0);
+Param bypass_gate(0);
+
+px = norm.x * fw / fh;
+py = norm.y;
+old = nearest(in2, norm).x;
+f = old * switch(film_clear >= 0.5, 0, 1);
+
+dx = wipe_bx - wipe_ax;
+dy = wipe_by - wipe_ay;
+along = clamp(((px - wipe_ax) * dx + (py - wipe_ay) * dy) / (dx * dx + dy * dy + 0.000000001), 0, 1);
+ex = px - wipe_ax - along * dx;
+ey = py - wipe_ay - along * dy;
+rim = 0.02 * clamp((sqrt(ex * ex + ey * ey) - wipe_r) / 0.045, 0, 1);
+f = switch(wipe_r > 0, min(f, rim), f);
+
+f = max(f, nearest(in1, norm).z);
+f = max(f * (1 - 1.2 * frame_dt) - frame_dt * 0.004 * drop_size * (1 + 0.45 * rough(px, py)), 0);
+f = switch(bypass_gate >= 0.5, old, f);
+
+out1 = vec(f, f, f, 1);

@@ -112,7 +112,7 @@ function play(q) {
     const A = Math.round(720 * q.aspect) / 720, clock = { t: 5000 }, frames = Math.round(q.secs * q.fps), at = {}, H = q.h || 360, W = Math.round(H * A), gw = Math.round(54 * A);
     for (const s in q.at || {}) at[Math.round(s * q.fps)] = q.at[s];
     const film = q.frames ? new Uint8Array(fs.readFileSync(q.frames)) : null, still = k => Float32Array.from(film.subarray(k * W * H, (k + 1) * W * H), v => v / 255), pic = film ? still(0) : PICTURES[q.picture || "scene"](W, H), small = shrink(pic, W, H, gw, 54), draws = q.twin !== undefined || q.save;
-    const make = () => { const m = load(clock, q.seed || 7), b = m.box; for (const k in q.set || {}) if (typeof b[k] === "function") b[k](q.set[k]); b.dim(Math.round(1080 * A), 1080); m.pic = new m.JitterMatrix(4, "float32", gw, 54); for (let i = 0; i < small.length; i++) m.pic.data[i * 4 + 1] = small[i]; if (draws) m.water = new Water(W, H, m.reg[m.out.find(z => z[0] === 4)[2]].data, pic); return m; };
+    const make = () => { const m = load(clock, q.seed || 7), b = m.box; for (const k in q.set || {}) if (typeof b[k] === "function") b[k](q.set[k]); b.dim(Math.round(1080 * A), 1080); m.pic = new m.JitterMatrix(4, "float32", gw, 54); for (let i = 0; i < small.length; i++) m.pic.data[i * 4 + 1] = small[i]; if (draws) m.water = new Water(W, H, m.reg[m.out.find(z => z[0] === 4)[2]].data.filter((_, i) => i % 4 === 1), pic); return m; };
     const me = make(), twin = q.twin !== undefined ? make() : null, res = { rows: [], diff: [], bad: 0, most: 0, ms: 0, corners: 0 }, times = [], from = q.save ? frames - 6 * q.fps : q.twin * q.fps - 2.5 * q.fps;
     const look1 = { lens: 1, edge: .5, ...q.look };
     for (let f = 1; f <= frames; f++) {
@@ -122,7 +122,7 @@ function play(q) {
         for (const m of twin ? [me, twin] : [me]) {
             m.box.jit_matrix(m.pic.name); m.out.length = 0;
             const t0 = process.hrtime.bigint(); m.box.bang(); if (m === me) times.push(Number(process.hrtime.bigint() - t0) / 1e6);
-            if (draws && f > from) { const say = (n, i = 3) => { const z = m.out.find(y => y[0] === 5 && y[2] === n); return z ? z.slice(i) : null; }, p = say("wipe"), S = m.box.K.state(); m.water.step(S.pane.D, S.pane.count, S.o, say("dt")[0], p && { x0: p[0], y0: p[1], x1: p[2], y1: p[3], r: say("wipe_r")[0] }, say("clear")[0]); m.last = { dt: say("dt")[0] }; }
+            if (draws && f > from) { const say = n => { const z = m.out.find(y => y[0] === 5 && y[2] === n); return z && z[3]; }, S = m.box.K.state(); m.water.step(S.pane.D, S.pane.count, S.o, say("frame_dt"), say("wipe_r") && { x0: say("wipe_ax"), y0: say("wipe_ay"), x1: say("wipe_bx"), y1: say("wipe_by"), r: say("wipe_r") }, say("film_clear")); m.last = { dt: say("frame_dt") }; }
         }
         const S = me.box.K.state(), P = S.pane;
         res.most = Math.max(res.most, P.count); res.corners = Math.max(res.corners, S.corners);
@@ -144,8 +144,9 @@ function play(q) {
     times.sort((a, b) => a - b); res.ms = times[times.length >> 1]; res.worst = times[Math.floor(.99 * times.length)];
     if (q.save) {
         const S = me.box.K.state(), g = me.water, n = S.corners, F = a => Buffer.from(Float32Array.from(a).buffer);
+        const sent = o => { me.out.length = 0; me.box.sendPictures(); return me.reg[me.out.find(z => z[0] === o)[2]].data; };
         g.view(look1.lens, look1.edge);
-        fs.writeFileSync(q.save, Buffer.concat([F(S.V.subarray(0, n * 3)), F(S.T.subarray(0, n * 2)), F(S.C.subarray(0, n * 4)), F(me.reg[(() => { me.out.length = 0; me.box.sendPictures(); return me.out[1][2]; })()].data), F(pic), F(me.before), F(g.S), F(g.G), F(g.B), F(g.film), F(g.z), F(g.out)]));
+        fs.writeFileSync(q.save, Buffer.concat([F(S.V.subarray(0, n * 3)), F(S.T.subarray(0, n * 2)), F(S.C.subarray(0, n * 4)), F(sent(3)), F(sent(4).filter((_, i) => i % 4 === 1)), F(pic), F(me.before), F(g.S), F(g.G), F(g.B), F(g.film), F(g.z), F(g.out)]));
         res.sizes = [n, W, H]; res.dt = me.last.dt; res.size = S.o.size; res.drops = Array.from(S.pane.D.subarray(0, S.pane.count * 12));
     }
     return res;

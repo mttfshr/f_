@@ -1,0 +1,20 @@
+// codebox_pic.gen -- f_rain: the steering picture as brightness on the coarse grid the script reads back.
+// Mirror: tests/modules/rain/rain_mirror.pic().
+//
+// The grid is 54 high and gw wide (54 times the frame's shape, 96 at 16:9), averaged over each texel by 8 x 8 reads. First input: only a
+// bang each frame. Second: the picture. fw, fh = the render size.
+Param fw(640);
+Param fh(640);
+Param gw(54);
+
+acc = 0;
+for (j = 0; j < 8; j += 1) {
+	for (i = 0; i < 8; i += 1) {
+		tu = (floor((norm.x + ((i + 0.47) / 8 - 0.5) / gw) * fw) + 0.5) / fw;
+		tv = (floor((norm.y + ((j + 0.47) / 8 - 0.5) / 54) * fh) + 0.5) / fh;
+		acc += nearest(in2, vec(tu, tv)).x * 0.299 + nearest(in2, vec(tu, tv)).y * 0.587 + nearest(in2, vec(tu, tv)).z * 0.114;
+	}
+}
+v = acc / 64 + nearest(in1, norm).x * 0;
+
+out1 = vec(v, v, v, 1);

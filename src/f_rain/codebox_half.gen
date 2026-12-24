@@ -1,0 +1,25 @@
+// codebox_half.gen -- f_rain: the picture at half the size of its input, each pixel the mean of four. Mirror: rain_mirror.half().
+//
+// Three of these in a row make the small copies codebox_look.gen reads. The definition writes cut into each copy of this file: how many times
+// smaller than the render its input already is (1, 2, 4). fw, fh = the render size. The four reads are blended by hand: sample() between texels
+// returns one of them here.
+Param fw(640);
+Param fh(640);
+
+cut = 1;
+sw = floor(fw / cut);
+sh = floor(fh / cut);
+tx = norm.x * sw - 0.5;
+ty = norm.y * sh - 0.5;
+ix = floor(tx);
+iy = floor(ty);
+ax = tx - ix;
+ay = ty - iy;
+ua = (ix + 0.5) / sw;
+ub = (min(ix + 1, sw - 1) + 0.5) / sw;
+va = (iy + 0.5) / sh;
+vb = (min(iy + 1, sh - 1) + 0.5) / sh;
+top = nearest(in1, vec(ua, va)) * (1 - ax) + nearest(in1, vec(ub, va)) * ax;
+low = nearest(in1, vec(ua, vb)) * (1 - ax) + nearest(in1, vec(ub, vb)) * ax;
+
+out1 = top * (1 - ay) + low * ay;

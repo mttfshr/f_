@@ -9,9 +9,10 @@
 // Out: 0 jit_matrix, vertices; 1 jit_matrix, texture places; 2 jit_matrix, colors.  One mesh, all of it added up (blend 1 1, no depth test).
 //      With the texture of outlet 3 the capture holds: R the sum of the bumps, G the same times each drop's radius, B the strokes that feed
 //      the film.  Vertices are sent last
-//      3 jit_matrix, the bump, 128 x 128: R G = (1 - k)^2, B = 1 - k, k the squared distance from the middle.  On every new shape
-//      4 jit_matrix, the unevenness of the glass, 256 x 256, one tile a frame height, wraps, -2 to 2.  On every new shape
-//      5 to the film stage, every frame: param dt; param wipe x0 y0 x1 y1 (frame heights) and param wipe_r (0: no finger); param clear 0|1
+//      3 jit_matrix, the bump, 128 x 128, planes A R G B: R G = (1 - k)^2, B = 1 - k, k the squared distance from the middle.  On every new shape
+//      4 jit_matrix, the unevenness of the glass, 256 x 256, one tile a frame height, wraps, -2 to 2, the same in all 4 planes.  On every new shape
+//      5 to the film stage, every frame: param frame_dt, drop_size, film_clear (0|1), and the finger's stroke, wipe_ax wipe_ay wipe_bx wipe_by (frame
+//      heights) and wipe_r (0: no finger)
 //      6 timing: ms <list step> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
 //      7 to the stage that shrinks the picture: its size, 54 high and as wide as the frame's shape asks, on every new shape
 //
@@ -299,9 +300,9 @@ function dim(w, h) {                                 // a new shape starts with 
     outlet(7, "dim", gw, ROWS);
 }
 function sendPictures() {
-    const b = new Float32Array(BUMP * BUMP * 4), n = unevenness(TILE, TILE, 0.007 * TILE, randomizer(9)), mb = new JitterMatrix(4, "float32", BUMP, BUMP), mn = new JitterMatrix(1, "float32", TILE, TILE);
-    for (let i = 0; i < BUMP * BUMP; i++) { const u = (i % BUMP + 0.5) / BUMP * 2 - 1, v = (((i / BUMP) | 0) + 0.5) / BUMP * 2 - 1, k = Math.max(0, 1 - u * u - v * v); b[i * 4] = b[i * 4 + 1] = k * k; b[i * 4 + 2] = k; b[i * 4 + 3] = 1; }
-    mb.copyarraytomatrix(b); mn.copyarraytomatrix(Float32Array.from(n));
+    const b = new Float32Array(BUMP * BUMP * 4), n = unevenness(TILE, TILE, 0.007 * TILE, randomizer(9)), mb = new JitterMatrix(4, "float32", BUMP, BUMP), mn = new JitterMatrix(4, "float32", TILE, TILE);
+    for (let i = 0; i < BUMP * BUMP; i++) { const u = (i % BUMP + 0.5) / BUMP * 2 - 1, v = (((i / BUMP) | 0) + 0.5) / BUMP * 2 - 1, k = Math.max(0, 1 - u * u - v * v); b[i * 4] = 1; b[i * 4 + 1] = b[i * 4 + 2] = k * k; b[i * 4 + 3] = k; }
+    mb.copyarraytomatrix(b); mn.copyarraytomatrix(Float32Array.from({ length: 4 * n.length }, (_, i) => n[i >> 2]));
     outlet(3, "jit_matrix", mb.name);
     outlet(4, "jit_matrix", mn.name);
 }
@@ -379,11 +380,12 @@ function draw(dt) {
     outlet(2, "jit_matrix", MC.name);
     outlet(0, "jit_matrix", MV.name);
 }
+function tell(name, v) { outlet(5, "param", name, v); }
 function tellFilm(dt) {
-    outlet(5, "param", "dt", dt);
-    if (wipe.r || !wiped) { outlet(5, "param", "wipe", wipe.x0, wipe.y0, wipe.x1, wipe.y1); outlet(5, "param", "wipe_r", wipe.r); }
+    tell("frame_dt", dt); tell("drop_size", p.size);
+    if (wipe.r || !wiped) { tell("wipe_ax", wipe.x0); tell("wipe_ay", wipe.y0); tell("wipe_bx", wipe.x1); tell("wipe_by", wipe.y1); tell("wipe_r", wipe.r); }
     wiped = !wipe.r;
-    outlet(5, "param", "clear", cleared ? 1 : 0);
+    tell("film_clear", cleared ? 1 : 0);
     cleared = false;
 }
 

@@ -1,0 +1,69 @@
+// codebox_look.gen -- f_rain: the picture seen through the water. Mirror: tests/modules/rain/rain_mirror.look().
+//
+// First input: the picture. Second, third, fourth: its copies at a half, a quarter and an eighth of the size. Fifth: the water's height.
+// The slope of the water moves the lookup, so a drop is a small lens. Where that squeezes the picture, a smaller copy is read, or drops would
+// sparkle as the picture moves. Steep water is darker, by edge_dark. Dry glass, and all of it in bypass, is the picture untouched.
+// Reads are blended by hand: the lookup jumps from pixel to pixel, where sample() falls back to one texel. fw, fh = the render size.
+slope(u, v, sw, sh) {
+	cu = clamp(u, 0.5 / sw, 1 - 0.5 / sw);
+	cv = clamp(v, 0.5 / sh, 1 - 0.5 / sh);
+	ul = max(cu - 1 / sw, 0.5 / sw);
+	ur = min(cu + 1 / sw, 1 - 0.5 / sw);
+	vt = max(cv - 1 / sh, 0.5 / sh);
+	vl = min(cv + 1 / sh, 1 - 0.5 / sh);
+	gx = (nearest(in5, vec(ur, cv)).x - nearest(in5, vec(ul, cv)).x) * sh * 0.5;
+	gy = (nearest(in5, vec(cu, vl)).x - nearest(in5, vec(cu, vt)).x) * sh * 0.5;
+	k = switch(nearest(in5, vec(cu, cv)).x > 0, 1.3 / (1 + 0.3 * sqrt(gx * gx + gy * gy)), 0);
+	return gx * k, gy * k;
+}
+texels(u, v, sw, sh) {
+	tx = clamp(u * sw - 0.5, 0, sw - 1);
+	ty = clamp(v * sh - 0.5, 0, sh - 1);
+	ix = floor(tx);
+	iy = floor(ty);
+	return (ix + 0.5) / sw, (min(ix + 1, sw - 1) + 0.5) / sw, (iy + 0.5) / sh, (min(iy + 1, sh - 1) + 0.5) / sh, tx - ix, ty - iy;
+}
+
+Param fw(640);
+Param fh(640);
+Param lens(1);
+Param edge_dark(0.5);
+Param bypass_gate(0);
+
+bend = 0.13 * lens;
+ox, oy = slope(norm.x, norm.y, fw, fh);
+lx, ly = slope(norm.x - 1 / fw, norm.y, fw, fh);
+rx, ry = slope(norm.x + 1 / fw, norm.y, fw, fh);
+tx, ty = slope(norm.x, norm.y - 1 / fh, fw, fh);
+bx, by = slope(norm.x, norm.y + 1 / fh, fw, fh);
+da = sqrt((rx - lx) * (rx - lx) + (ry - ly) * (ry - ly));
+db = sqrt((bx - tx) * (bx - tx) + (by - ty) * (by - ty));
+level = clamp(log(1 + bend * fh * 0.5 * max(da, db)) / log(2) - 0.7, 0, 2.999);
+
+u = norm.x + bend * ox * fh / fw;
+v = norm.y + bend * oy;
+u = clamp(1 - abs(1 - abs(u)), 0, 1);
+v = clamp(1 - abs(1 - abs(v)), 0, 1);
+ua, ub, va, vb, ax, ay = texels(u, v, fw, fh);
+top = nearest(in1, vec(ua, va)) * (1 - ax) + nearest(in1, vec(ub, va)) * ax;
+low = nearest(in1, vec(ua, vb)) * (1 - ax) + nearest(in1, vec(ub, vb)) * ax;
+seen = (top * (1 - ay) + low * ay) * max(1 - level, 0);
+ua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 2), floor(fh / 2));
+top = nearest(in2, vec(ua, va)) * (1 - ax) + nearest(in2, vec(ub, va)) * ax;
+low = nearest(in2, vec(ua, vb)) * (1 - ax) + nearest(in2, vec(ub, vb)) * ax;
+seen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 1), 0);
+ua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 4), floor(fh / 4));
+top = nearest(in3, vec(ua, va)) * (1 - ax) + nearest(in3, vec(ub, va)) * ax;
+low = nearest(in3, vec(ua, vb)) * (1 - ax) + nearest(in3, vec(ub, vb)) * ax;
+seen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 2), 0);
+ua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 8), floor(fh / 8));
+top = nearest(in4, vec(ua, va)) * (1 - ax) + nearest(in4, vec(ub, va)) * ax;
+low = nearest(in4, vec(ua, vb)) * (1 - ax) + nearest(in4, vec(ub, vb)) * ax;
+seen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 3), 0);
+
+steep = sqrt(ox * ox + oy * oy);
+q = clamp((steep - 0.5) / 1.5, 0, 1);
+light = (1 - 0.3 * clamp((steep - 1.2) / 0.8, 0, 1)) * (1 - edge_dark * 0.83 * q * q * (3 - 2 * q));
+wet = clamp(nearest(in5, norm).x * fh / 1.5, 0, 1) * switch(bypass_gate >= 0.5, 0, 1);
+
+out1 = nearest(in1, norm) * (1 - wet) + seen * vec(light, light, light, 1) * wet;

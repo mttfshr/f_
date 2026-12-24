@@ -21,6 +21,7 @@ from harness import check, note, run, skip  # noqa: E402
 sys.path.insert(0, str(Path(__file__).parent))
 import rain_mirror as m
 import shower
+from gen_numpy import run_gen
 
 SCRIPT = Path(__file__).with_name("run_script.js")
 WIDE, SQUARE, TALL = 16 / 9, 1., 9 / 16
@@ -193,7 +194,7 @@ def saved(h=360, **k):
         os.unlink(f.name)
     n, w, h = r["sizes"]
     out = dict(dt=r["dt"], size=r["size"], drops=np.array(r["drops"]).reshape(-1, 12))
-    for name, shape in [("V", (n, 3)), ("T", (n, 2)), ("C", (n, 4)), ("tile", (256, 256))] + [(q, (h, w)) for q in ("pic", "before", "S", "G", "B", "film", "z", "out")]:
+    for name, shape in [("V", (n, 3)), ("T", (n, 2)), ("C", (n, 4)), ("bump", (128, 128, 4)), ("tile", (256, 256))] + [(q, (h, w)) for q in ("pic", "before", "S", "G", "B", "film", "z", "out")]:
         k_ = int(np.prod(shape))
         out[name] = d[:k_].reshape(shape).astype(float); d = d[k_:]
     assert not len(d)
@@ -246,6 +247,55 @@ def test_plain_places_show_with_edge():
         a, b, c = (np.sqrt(((m.look(p, s["z"], edge=e) - p) ** 2).mean()) for e in (0, .5, 1))
         note(f"flat {v}: change at Edge 0, half, full", (a, b, c))
         check(f"flat {v}: full over none, short of 2", max(0, 2 - c / a), 0)
+
+
+# ---- the codeboxes' own text: T013 -------------------------------------------------------------------------------
+
+GEN = Path(__file__).resolve().parents[3] / "src/f_rain"
+
+
+def gen(name, w, h, *inputs, cut=None, **k):
+    code = (GEN / f"codebox_{name}.gen").read_text()
+    if cut: code = code.replace("cut = 1;", f"cut = {cut};")
+    return run_gen(code, w, h, *inputs, **k)[0]
+
+
+def gray(a):
+    return np.stack([a, a, a, np.ones_like(a)], -1).astype(np.float32)
+
+
+def test_codeboxes_match_the_mirror():
+    """The five .gen files, run in NumPy (tests/lib/gen_numpy.py), against rain_mirror.py.  Not a compile check: that is the bench's (T014)."""
+    for name, k in (("wide", dict(h=360)), ("tall, odd sizes", dict(h=721, aspect=TALL))):
+        s = saved(secs=20, **k)
+        h, w = s["pic"].shape
+        size = dict(fw=w, fh=h)
+        cap = np.dstack([s["S"], s["G"], s["B"], np.ones((h, w))])
+        near = lambda what, got, want, tol: check(f"{name}: {what}, worst", np.abs(got - want).max(), tol)
+        for what, a, b in (("film", {}, {}), ("film, finger", dict(wipe_ax=.2, wipe_ay=.4, wipe_bx=.4, wipe_by=.6, wipe_r=.09), dict(wipe=(.2, .4, .4, .6, .09))), ("film, clear", dict(film_clear=1), dict(clear=True)), ("film, size", dict(drop_size=2.5), dict(size=2.5))):
+            near(what, gen("film", w, h, cap, gray(s["before"]), gray(s["tile"]), frame_dt=1 / 30, **size, **a)[..., 0], m.film(s["before"], cap, s["tile"], 1 / 30, **b), 1e-5)
+        near("film in bypass", gen("film", w, h, cap, gray(s["before"]), gray(s["tile"]), bypass_gate=1, **size)[..., 0], s["before"], 1e-7)
+        z = m.water(cap, s["film"], s["tile"])
+        near("water", gen("water", w, h, cap, gray(s["film"]), gray(s["tile"]), **size)[..., 0], z, 1e-5)
+        near("water in bypass", gen("water", w, h, cap, gray(s["film"]), gray(s["tile"]), bypass_gate=1, **size)[..., 0], 0, 0)
+        rgba = np.stack([s["pic"], 1 - s["pic"], s["pic"] ** 2, .5 + .5 * s["pic"]], -1)
+        copies = [rgba]
+        for cut in (1, 2, 4):
+            a = copies[-1]
+            copies.append(gen("half", a.shape[1] // 2, a.shape[0] // 2, a, cut=cut, **size))
+            near(f"copy {2 * cut} times smaller", copies[-1], m.half(a), 1e-4)
+        for lens, edge in ((1, .5), (3, 1), (0, 0)):
+            off = np.abs(gen("look", w, h, *copies, gray(z), lens=lens, edge_dark=edge, **size) - m.look(rgba, z, lens, edge))
+            note(f"{name}: look at Lens {lens}, Edge {edge}, worst", float(off.max()))
+            check(f"{name}: look at Lens {lens}, Edge {edge}: off by more than .005, share", (off > .005).mean(), 1e-3)
+        near("look in bypass", gen("look", w, h, *copies, gray(z), bypass_gate=1, **size), rgba.astype(np.float32), 0)
+        gw = int(54 * w / h + .5)
+        near("steering grid", gen("pic", gw, 54, gray(s["pic"]), rgba, gw=gw, **size)[..., 0], m.pic(rgba), 1e-4)
+
+
+def test_bump_texture():
+    s = saved(secs=7)
+    check("red, green, blue against the mirror's table (planes A R G B), worst", np.abs(s["bump"][..., 1:] - m._table()).max(), 1e-6)
 
 
 if __name__ == "__main__":

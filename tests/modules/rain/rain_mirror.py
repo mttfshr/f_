@@ -86,6 +86,14 @@ def half(a):
     return linear(a, x / w, y / h)
 
 
+def pic(im):
+    """codebox_pic: the picture (h x w x 4) as brightness on a grid 54 high"""
+    h, w = im.shape[:2]
+    gw = int(54 * w / h + .5)
+    at = lambda cells, n: np.floor(((np.arange(cells) + .5)[:, None] / cells + ((np.arange(8) + .47) / 8 - .5) / cells) * n).astype(int).ravel()
+    return (im[..., :3] @ [.299, .587, .114])[np.ix_(at(54, h), at(gw, w))].reshape(54, 8, gw, 8).mean((1, 3))
+
+
 def _shift(a, dx, dy):
     h, w = a.shape
     return a[np.clip(np.arange(h) + dy, 0, h - 1)][:, np.clip(np.arange(w) + dx, 0, w - 1)]
@@ -114,5 +122,5 @@ def look(pic, z, lens=1., edge=.5):
     q = np.clip((s - .5) / 1.5, 0, 1)
     dim = (1 - .3 * np.clip((s - 1.2) / .8, 0, 1)) * (1 - edge * EDGE * q * q * (3 - 2 * q))
     a = np.clip(z * h / 1.5, 0, 1)
-    if pic.ndim == 3: f, dim, a = f[..., None], dim[..., None], a[..., None]
+    if pic.ndim == 3: f, a, dim = f[..., None], a[..., None], np.stack([dim, dim, dim, np.ones_like(dim)], -1)      # alpha is not darkened
     return pic * (1 - a) + a * dim * (pick(n) * (1 - f) + pick(n + 1) * f)

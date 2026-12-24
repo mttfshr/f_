@@ -35,7 +35,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/rain/bench_rain.py` -> all pass
 
-- [ ] T013 [US1, US5] `src/f_rain/codebox_pic.gen`, `codebox_film.gen`, `codebox_water.gen`, `codebox_half.gen`, `codebox_look.gen` (as `rain_mirror.py` has them; `half` runs three times) (`jit-gen-codebox` skill first).
+- [x] T013 [US1, US5] `src/f_rain/codebox_pic.gen`, `codebox_film.gen`, `codebox_water.gen`, `codebox_half.gen`, `codebox_look.gen` (as `rain_mirror.py` has them; `half` runs three times) (`jit-gen-codebox` skill first). 2026-12-23 (Claude, offline): written, and each file's own text run in NumPy (`tests/lib/gen_numpy.py`, new) matches the mirror to 3e-5 at a wide and an odd tall size; bypass exact. **Not compiled in Max**; that is T014. `half` runs three times, the definition writing `cut` = 1, 2, 4. The film holds still in bypass. The script's params for the film stage are now `frame_dt`, `drop_size`, `film_clear`, `wipe_ax` to `wipe_by`, `wipe_r`, and its bump texture is in A R G B plane order (from our notes on readbacks; whether a texture made from a matrix agrees is for T014 to show).
 - [ ] T014 `tests/modules/rain/bench_rain.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T012 at a non-square size, the film over 100 frames, and GPU cost at 1080p against 5 ms.
 - [ ] CHECKPOINT: commit.
 
