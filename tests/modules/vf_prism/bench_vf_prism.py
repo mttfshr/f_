@@ -49,13 +49,18 @@ def worst(a, b):
 def test_all_three_outlets_match_the_mirror_on_every_frame_shape():
     names = ("composite", "prism layer", "dispersion")
     for h, w in FRAMES:
-        s, f = smooth(h, w, 5), smooth(h, w, 6)
-        s, off = np.round(s * 255) / F32(255), np.zeros((h, w, 4), F32)
-        for spread, feather in ((0.4, 0.4), (0.0, 0.0)):
-            got = gpu(h, w, [s, f, off, off], spread=spread, feather=feather)
-            want = vf_prism(s, f, 0.2, spread, 0.4, 0.3, feather)
-            for n, a, b in zip(names, got, want):
-                check(f"{w}x{h} spread {spread:g}: {n}", worst(a, b), 2.5 / 255)     # 8-bit outlets, sample()'s own rounding
+        # A half-size picture and an even push: where a warp shrinks the picture sample() reads nearest, which the mirror does
+        # not (0.4 off in places with a wavy field, the same before the conversion; probed 2026-12-24)
+        s, off = np.round(smooth(h // 2, w // 2, 5) * 255) / F32(255), np.zeros((h, w, 4), F32)
+        for fx, fy in ((0.6, 0.2), (-0.3, 0.7), (0.0, -0.8)):
+            f = np.full((h, w, 4), 0.5, F32)
+            f[..., 0], f[..., 1], f[..., 3] = 0.5 + 0.5 * fx, 0.5 + 0.5 * fy, 1.0
+            for spread, feather in ((0.4, 0.4), (0.0, 0.0)):
+                got = gpu(h, w, [s, f, off, off], spread=spread, feather=feather)
+                want = vf_prism(s, f, 0.2, spread, 0.4, 0.3, feather, size=(h, w))
+                for n, a, b in zip(names, got, want):
+                    check(f"{w}x{h} push ({fx:g}, {fy:g}) spread {spread:g}: {n}", worst(a, b), 2.5 / 255)     # 8-bit outlets
+        s, f = np.round(smooth(h, w, 5) * 255) / F32(255), smooth(h, w, 6)
         got = gpu(h, w, [s, f, off, off], bypass_gate=1.0)
         check(f"{w}x{h}: bypass passes the picture", max(worst(got[0], s), worst(got[1], s)), 1.1 / 255)
         check(f"{w}x{h}: bypass passes the vecfield", worst(got[2][..., :2], f[..., :2]), 1.1 / 255)

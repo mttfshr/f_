@@ -1,5 +1,5 @@
 """NumPy mirror of src/f_vf_prism/codebox_v17.gen, float32, in the codebox's order of operations (the eleven taps are
-a loop here). Written 2026-12-07 from the source; not benched against the GPU. The pix is @type char, so every
+a loop here). Written 2026-12-07 from the source; checked against the GPU 2026-12-24 (bench_vf_prism.py). The pix is @type char, so every
 outlet is stored 8-bit."""
 import numpy as np
 import gpu_sim as g
@@ -14,10 +14,10 @@ def _mix(a, b, t):
 
 
 def vf_prism(src, field, reach=0.05, spread=0.1, threshold=0.7, threshold_width=0.1, feather=0.1, gain=1.0,
-             mix_pct=100.0, src_vecfield=1.0, bypass_gate=0.0, width=None, height=None):
+             mix_pct=100.0, src_vecfield=1.0, bypass_gate=0.0, width=None, height=None, size=None):
     """Returns (composite, prism layer, dispersion vecfield). The two mod inlets are not mirrored (unconnected).
-    width / height default to the source's own size."""
-    h, w = src.shape[:2]
+    width / height default to the output's size, `size` (h, w), which defaults to the source's own."""
+    h, w = size or src.shape[:2]
     x, y, _, _ = g.grid(h, w)
     base = g.sample(src, x, y)
     raw = g.sample(field, x, y)

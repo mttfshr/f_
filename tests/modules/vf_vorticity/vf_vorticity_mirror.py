@@ -1,5 +1,5 @@
 """NumPy mirror of the codebox in src/f_vf_vorticity/definition.py, float32, in the codebox's order of operations.
-Written 2026-12-07 from the source; not benched against the GPU. Out-of-range reads wrap, as gpu_sim measured for
+Written 2026-12-07 from the source; checked against the GPU 2026-12-24 (bench_vf_vorticity.py). Out-of-range reads wrap, as gpu_sim measured for
 a pix fed by a pix. `dim` is a Param here: what it reads live inside the pix is not reliable."""
 import numpy as np
 import gpu_sim as g

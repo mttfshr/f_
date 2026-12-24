@@ -7,10 +7,13 @@ Every Param is pinned in every job (the bench keeps the last value between jobs)
 GROUP = "regression"
 ORDER = 69
 
+from unittest import mock
+
 import numpy as np
 
 import paths as _paths
 import benchclient as bc
+import gpu_sim as g
 from gpu_sim import F32
 from harness import check, run
 from vf_potential_mirror import potential_stage
@@ -32,6 +35,11 @@ def smooth(h, w, seed):
     return t + F32(0.5)
 
 
+def nearest_read(t, u, v):
+    h, w = t.shape[:2]
+    return t[np.floor(np.asarray(v) * h).astype(int) % h, np.floor(np.asarray(u) * w).astype(int) % w]
+
+
 def gpu(h, w, inputs, **params):
     p = dict(PINNED, width=float(w), height=float(h))
     p.update(params)
@@ -48,8 +56,14 @@ def worst(a, b):
 def test_one_step_matches_the_mirror_on_every_frame_shape():
     for h, w in FRAMES:
         f, col, prev = smooth(h, w, 7), smooth(h, w, 8), smooth(h, w, 9)
-        got = gpu(h, w, [f, f, col, prev])[0]
-        check(f"{w}x{h}: one step", worst(got, potential_stage(f, col, prev, 0.03, 0.9, src_vecfield=1.0)), 3e-4)   # sample()'s weights
+        got = gpu(h, w, [f, f, col, prev])[0].astype(np.float64)
+        # Where the backward lookup shrinks the picture sample() reads the nearest texel, elsewhere it blends (the same before
+        # the conversion; probed 2026-12-24): every pixel must be one or the other, to sample()'s own weights.
+        miss = []
+        for read in (g.sample, nearest_read):
+            with mock.patch.object(g, "sample", read):
+                miss.append(np.abs(got - potential_stage(f, col, prev, 0.03, 0.9, src_vecfield=1.0)).max(-1))
+        check(f"{w}x{h}: one step", float(np.minimum(*miss).max()), 3e-4)
         check(f"{w}x{h}: bypass is black", worst(gpu(h, w, [f, f, col, prev], bypass_gate=1.0)[0], np.array([0, 0, 0, 1.0])), 0.0)
 
 

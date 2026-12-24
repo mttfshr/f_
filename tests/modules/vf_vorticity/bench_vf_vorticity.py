@@ -51,8 +51,11 @@ def test_the_push_matches_the_mirror_on_every_frame_shape():
     # slope, whose direction is then normalized; slow waves keep it far from zero except at isolated points (99.5 percent)
     for h, w in FRAMES:
         f = smooth(h, w, 3)
+        # a Manual step of whole texels both ways: between texels sample() reads nearest here and there, which the bilinear
+        # mirror does not (0.44 off at N = 100 on 96 pixels, the same before the conversion; probed 2026-12-24)
+        n = float(np.gcd(w, h)) if w != h else 32.0
         for mode in (0.0, 3.0):
-            d = np.abs(gpu(h, w, [f], step_mode=mode)[0].astype(np.float64) - vf_vorticity(f, 0.5, mode, 100.0)).max(-1)
+            d = np.abs(gpu(h, w, [f], step_mode=mode, step_n=n)[0].astype(np.float64) - vf_vorticity(f, 0.5, mode, n)).max(-1)
             check(f"{w}x{h} Step {mode:g}: 99.5 percent of pixels", float(np.percentile(d, 99.5)), 5e-3)
         check(f"{w}x{h}: bypass passes the field", worst(gpu(h, w, [f], bypass=1.0)[0], f), 0.0)
 

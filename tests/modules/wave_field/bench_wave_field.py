@@ -390,7 +390,8 @@ def test_enc_matches_mirror_on_both_outlets():
     for (h, w) in ((90, 160), (160, 90)):               # the vecfield on a frame that is not square (2026-12-24)
         luma, vec = gpu("enc", [BANG, st], dim=(w, h), all_outputs=True, gain=3.0, width=float(w), height=float(h))[:2]
         ref = wfm.encode_vec(st, 3.0, w / h)
-        check(f"enc {w}x{h} with its own aspect: vecfield", max(mx(vec[..., c], up_periodic(ref[..., c], h, w)) for c in (0, 1)), 5e-6)
+        check(f"enc {w}x{h} with its own aspect: vecfield", max(mx(vec[..., c], up_periodic(ref[..., c], h, w)) for c in (0, 1)),
+              5e-6 * max(1.0, (h / w) ** 2))                # x is divided by the aspect twice, and its rounding with it
         check(f"enc {w}x{h}: the aspect leaves the luma alone", mx(luma[..., 0], up_periodic(wfm.encode_luma(st, 3.0)[..., 0], h, w)), 5e-6)
     flat = hold_tex(np.zeros((N, N), F32), np.zeros((N, N), F32))
     flat[..., 3] = 1.0
