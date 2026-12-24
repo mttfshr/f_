@@ -1,5 +1,5 @@
 # f_tf_strain patcher definition
-# Input to build/build_patcher.py.  Spec, plan, tasks: .specify/f_tf_strain/.  Created 2026-12-24.
+# Input to build/build_patcher.py.  Spec, plan, tasks: .specify/stable/f_tf_strain/.  Created 2026-12-24.
 #
 # A vecfield in, a tensor out: where the flow stretches and squeezes.  Four stages (plan "Shape"):
 #   vecfield -> vs_inState -> a (in 2);  r draw -> a (in 1)

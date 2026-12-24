@@ -1,6 +1,6 @@
 """Offline math check behind four specs: f_tf_strain, f_tf_author, f_tf_mix, f_stipple spec_tensor.
 2026-12-24, Claude. Prints numbers; not a test, and not a mirror of any codebox. Run:
-  uv run --no-project --with numpy python .specify/f_tf_strain/spike/spec_math_check.py
+  uv run --no-project --with numpy python .specify/stable/f_tf_strain/spike/spec_math_check.py
 """
 import numpy as np
 rng=np.random.default_rng(0)

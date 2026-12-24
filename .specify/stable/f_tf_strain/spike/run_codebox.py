@@ -1,6 +1,6 @@
 """Runs the shipped codebox text of f_tf_strain and f_tf_sharpen in NumPy (line-by-line translation) against their mirrors.
 Catches wrong order, names and signs in the file itself. Not a GPU check: says nothing about compiling, reserved names or cost.
-  PYTHONPATH=tests/lib:tests/modules/tf_strain:tests/modules/tf_sharpen uv run --no-project --with numpy python .specify/f_tf_strain/spike/run_codebox.py
+  PYTHONPATH=tests/lib:tests/modules/tf_strain:tests/modules/tf_sharpen uv run --no-project --with numpy python .specify/stable/f_tf_strain/spike/run_codebox.py
 Sources: ours only."""
 import re
 from pathlib import Path
@@ -8,7 +8,7 @@ import numpy as np
 import gpu_sim as g
 import tf_strain_mirror as m
 F = np.float32
-R = Path(__file__).resolve().parents[3]
+R = Path(__file__).resolve().parents[4]
 
 
 class V:

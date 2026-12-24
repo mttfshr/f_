@@ -6765,7 +6765,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
+									"text": "Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,

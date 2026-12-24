@@ -1,7 +1,7 @@
 # f_tf_strain
 
 **Type:** Processor (f_tensor producer)
-**Status:** Built 2026-12-24; NumPy mirror 10/10 (offline). GPU bench 5/5 and module bench pass, 2026-12-24 (Claude). Cost at 1080p is at most 3.2 ms summed over four stages; the 2 ms target is unsettled because the bench only gives upper bounds. Not judged live.
+**Status:** Built 2026-12-24; NumPy mirror 10/10 (offline). GPU bench 5/5 and module bench pass, 2026-12-24 (Claude). Cost at 1080p is not measured: the bench only gives an upper bound, 3.2 ms summed over four stages, which is its own overhead. Accepted without timing (Matt, 2026-12-24). The fluid demo passes Matt's live look, 2026-12-24; `f_rt` and a camera were not looked at (skipped, Matt, same day).
 
 ---
 
@@ -36,7 +36,7 @@ Stateless, at the render size.
 | `floor` | 0-1 | 0.1 | Hides stretch weaker than this, fading in up to twice this. Measured after Gain. |
 | `bypass` | 0/1 | 0 | Neutral on every outlet. |
 
-**Prefix:** `strain` - **Type:** `@type float32`. Ranges and defaults haven't been judged live.
+**Prefix:** `strain` - **Type:** `@type float32`. Ranges and defaults passed a live look on a fluid (Matt, 2026-12-24).
 
 ### Average
 
@@ -89,7 +89,7 @@ camera -> f_vf_lk (outlet 0) -> f_tf_strain (outlet 0) -> f_tf_smooth -> f_tf_ha
 - **Limited vectors:** a source that caps long vectors leaves false stretch around the capped area. Turn that source's Gain down.
 - **Flows that flip,** such as `f_crack` outlet 1 across a crack, read as strong stretch there.
 - May run one frame behind its source (inferred from the wiring, not measured).
-- Spec, plan, tasks: `.specify/f_tf_strain/`. Tests: `tests/modules/tf_strain/`.
+- Spec, plan, tasks: `.specify/stable/f_tf_strain/`. Tests: `tests/modules/tf_strain/`.
 
 ---
 
@@ -105,5 +105,5 @@ camera -> f_vf_lk (outlet 0) -> f_tf_strain (outlet 0) -> f_tf_smooth -> f_tf_ha
 - **Used:** strain rate as the symmetric part of a velocity gradient, from model memory, not checked against a source (2026-12-24). This library's own `f_tf_tensormap`, `f_vf_fluid` and `f_nematic` for the tensor formats, the unconnected gate and the drawing convention.
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** the encoding of stretch as a tensor, the averaging, the Floor fade and the codeboxes; no source consulted that we know of.
-- **How known:** recorded at the time (2026-12-24), in `.specify/f_tf_strain/spec.md`.
+- **How known:** recorded at the time (2026-12-24), in `.specify/stable/f_tf_strain/spec.md`.
 - **Listed in the tensor family's shared idea notes, nothing taken for this module:** http://people.cs.uchicago.edu/~glk/pubs/pdf/Kindlmann-Superquad1-Table2-VisSym-2004.pdf, https://arxiv.org/pdf/1503.00992, https://collaborate.princeton.edu/en/publications/real-time-hatching-2, https://courses.cs.duke.edu/spring03/cps296.8/papers/cabralLineIntegralConvolutions.pdf, https://cycling74.com/releases/max/9.0.0, https://datalearner.com/academic/journal-papers/0920-5691/volumes-and-issues/31/paper-detail/12739, https://diglib.eg.org/items/9865e5fe-3d23-470e-8cf6-e571bebafb9b/full, https://dl.acm.org/doi/abs/10.1145/1572614.1572622, https://docs.cycling74.com/max8/refpages/jit.convolve, https://docs.cycling74.com/max8/refpages/jit.gl.mesh, https://docs.cycling74.com/max8/refpages/jit.gl.pass, https://docs.cycling74.com/max8/refpages/jit.sobel, https://docs.cycling74.com/userguide/max_define, https://github.com/Cycling74/cv.jit, https://github.com/papadanku/CShade/blob/main/shaders/cFlow.fx, https://gmic.eu/oldtutorial/_structuretensors.html, https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/MORDOHAI/tensorvoting.html, https://kyprianidis.com/p/pg2009/jkyprian-pg2009.pdf, https://map-projections.net/tissot.php, https://mitra.stanford.edu/kundaje/marinovg/oak/various/programs/skimage/filters/ridges.py, https://perso.liris.cnrs.fr/victor.ostromoukhov/publications/pdf/SIGGRAPH95_ArtisticScreening.pdf, https://plugins.qgis.org/plugins/tiss, https://pmc.ncbi.nlm.nih.gov/articles/PMC2169197, https://tschumperle.users.greyc.fr/slides/slides_icip2011.pdf, https://umsl.edu/~kangh/Papers/kang_cgf09.pdf, https://umsl.edu/~kangh/Papers/kang_gm2011.pdf, https://unstats.un.org/unsd/geoinfo/ungegn/docs/_data_ICAcourses/_pdf/selfstudy/s06/S06_02b.pdf, https://vtk.org/doc/nightly/html/classvtkLineIntegralConvolution2D.html, https://www.cs.princeton.edu/courses/archive/spring16/cos426/papers/Kang09.pdf, https://www.cs.ubc.ca/labs/imager/tr/2002/secord2002b/secord.2002b.pdf, https://www.doi.org/10.1007/BFB0056195, https://www.mia.uni-saarland.de/weickert/Abstracts/ced-col.html, https://www.mia.uni-saarland.de/weickert/Papers/book.pdf, https://www.shadertoy.com/view/Md23DV, https://www2.cs.sfu.ca/~hamarneh/ecopy/spiemi2007c.pdf.

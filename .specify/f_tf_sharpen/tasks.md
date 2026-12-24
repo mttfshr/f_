@@ -186,7 +186,7 @@ gates stay open; shipped provisional values recorded in their task rows.*
   coherence reaches 1, so trace and axis are kept at every `sharpen`. That goes past the "likely fix" below, which would still
   have bent strong tensors at high `sharpen`. Mirror 17/17 (`tests/logs/20261224-103730-offline.log`); the codebox was corrected
   by hand after that run (statement order); the shipped text was then run in NumPy and matches
-  (`.specify/f_tf_strain/spike/run_codebox.py`). GPU bench 7/7 on 2026-12-24, with the strong-tensor test (`tests/logs/20261224-122143-bench.log`). Patcher rebuilt; its
+  (`.specify/stable/f_tf_strain/spike/run_codebox.py`). GPU bench 7/7 on 2026-12-24, with the strong-tensor test (`tests/logs/20261224-122143-bench.log`). Patcher rebuilt; its
   module bench passes (`tests/logs/20261224-122727-bench.log`). Original report: **Clipping bug, found 2026-12-24 (Claude, offline, from the codeboxes and arithmetic; not run in Max).** The
   codebox clips its output to 0 to 1, but `f_tf_tensormap` outlet 0 is not clipped and goes above 1 on strong edges at the
   default `strength` 100. So `sharpen` 1 is not an exact passthrough there: at trace 22 an axis-aligned edge loses its
