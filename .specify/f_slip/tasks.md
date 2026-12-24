@@ -51,9 +51,11 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [x] T011 Two copies in one patch; script time from the log against 1 ms.
   - 2026-12-23, same run: a copy that gets no messages stays exactly still while the other leans and is hit. Script .28 to .36 ms a frame in 5 s averages over about 23 s, slipping with Pull, Detune and Roll up. Not in that number: unpacking the readback. Not tried: minutes at a time, where `v8` can slow down (`docs/max-reference/v8_script_speed.md`).
 - [x] CHECKPOINT: commit. 2026-12-23.
-- [ ] T012 **[Matt]** [US1, US2] Hit it on a beat at low and high Grip; Pull and Feedback on live video.
-- [ ] T013 **[Matt]** [US3, US4] Ride Detune and Roll; low Damping (P-6); the softness of slants at 60 fps; outlet 1 in another module; the panel. He sets defaults.
-- [ ] T014 Tuning goes back into `src/f_slip/` and the mirror; tests rerun. Commit.
+- [x] T012 **[Matt]** [US1, US2] Hit it on a beat at low and high Grip; Pull and Feedback on live video.
+- [x] T013 **[Matt]** [US3, US4] Ride Detune and Roll; low Damping (P-6); the softness of slants at 60 fps; outlet 1 in another module; the panel. He sets defaults.
+  - 2026-12-23, Matt, live, on T012 and T013 together: "live looks pass -- it works great". No changes asked for, so the defaults, the panel and the link between Damping and strength (P-6) stay as built. He gave no separate notes per item.
+- [x] T014 Tuning goes back into `src/f_slip/` and the mirror; tests rerun. Commit.
+  - 2026-12-23: nothing to put back, no tuning asked for.
 
 ## Phase 4: close-out
 
