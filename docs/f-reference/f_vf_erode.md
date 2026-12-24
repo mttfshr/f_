@@ -25,12 +25,12 @@ Until the first wetting (and with Feed 0) the module returns its input, so an un
 
 ## Signal Flow
 
-Inlet 0: picture plus control messages. Inlets 1-3: terrain, vecfield, background. Outlet 1: ink. Outlet 2: thickness.
+Inlet 0: picture plus control messages. Inlets 1-3: terrain, vecfield, background. Outlet 0: ink. Outlet 1: thickness.
 
 ```
 hold -> load -> transport -> react -> hold        (react -> hold is the feedback, cold)
 prep -> transport, react                          (static face velocities and drive, cold)
-react -> enc                                      outlets 1, 2
+react -> enc                                      outlets 0, 1
 r draw -> hold, prep, enc        r dim -> enc, and `dim W 2H` -> hold, prep, load, transport, react
 inlet 0 -> load (picture), enc    inlet 1 -> prep    inlet 2 -> prep    inlet 3 -> enc
 ```
@@ -69,11 +69,11 @@ Internal, never set by hand: `wet_gate`, `src_terrain`, `src_field`, `src_bg`, `
 
 Per frame, in order. Every length and rate is in **texels at one size**: scaling to the render size is not done yet (see Known issues).
 
-1. **prep.** Terrain luma (0.2126, 0.7152, 0.0722) times 6 gives a height. The vecfield is decoded `(v - 0.5) * 2` and scaled by `push * 0.1`. For each cell's four faces it stores the static face velocity `speed * (-flow * (T_B - T_A) + 0.5 * (F_A + F_B))`, with A the left or up cell and B the right or down one; a face is stored by both of its cells from the same operands, so what leaves one arrives in the next, bit for bit. A second plane stores the lift and settle drive: the field minus `flow` times the terrain gradient.
+1. **prep.** Terrain luma (0.2126, 0.7152, 0.0722) times 6 gives a height. The vecfield is decoded `(v - 0.5) * 2`, its x multiplied by width / height (it is a fraction of the width; the cells are square; 2026-12-24), and scaled by `push * 0.1`. For each cell's four faces it stores the static face velocity `speed * (-flow * (T_B - T_A) + 0.5 * (F_A + F_B))`, with A the left or up cell and B the right or down one; a face is stored by both of its cells from the same operands, so what leaves one arrives in the next, bit for bit. A second plane stores the lift and settle drive: the field minus `flow` times the terrain gradient.
 2. **load.** On a Wet press edge: paper pigment = the picture in linear light (display ^ 2.2), as absorbance `-log(clamp(lin, 0.001, 1))` under Darker or as `lin` under Lighter; suspension emptied; `flood` added to the water. A state that was never loaded carries no pigment. Then Feed: `p += feed * max(pigment - p, 0) - fade * max(p - pigment, 0)` and `w += feed * max(flood - w, 0)`; feeding counts as loaded.
 3. **transport.** For each face: `v = clamp(static - speed * flow * (w_B - w_A), -0.2, 0.2)`, the flux `q = v * min(w_up, 0.5) * clamp(w_up / 0.15, 0, 1)` from the upwind cell, and the suspended pigment `c_up * q + 0.04 * min(w_A, w_B, 1) * (c_A - c_B)` per channel (no channel ever mixes with another). Water and suspension then gain and lose through the four faces, and the water loses `dry * speed`. At the **frame edge** water and pigment leave (the cell beyond the frame has the terrain continued linearly and depth 0 as a donor), so nothing re-enters.
 4. **react.** From the water's surface slope and the field, a speed measure `min(|drive| * speed, 0.2) * clamp(w / 0.15, 0, 1)`. Lift: paper to suspension by `clamp(lift * speed measure * min(w, 1), 0, 0.5)`, with `lift` the control's curve and the speed measured in 1920-height texels. Settle: suspension to paper by `max(settle * speed * (1 - speed measure / 0.1), clamp(1 - w / 0.08, 0, 1))`, `settle` the control's curve (the threshold was 0.03 before 2026-11-10; at that value the dial was nearly inert). It also clears non-finite and negative values from the state it writes back.
-5. **enc.** Darker: `background * exp(-(p + s))`; Lighter: `background + p + s`; then display = linear ^ (1 / 2.2). Alpha from the picture. Outlet 2 is the luma of the pigment on the paper only (no water outlet). Before the first wetting, and with Feed 0, the picture is shown as if loaded. Bypass passes the picture on both outlets.
+5. **enc.** Darker: `background * exp(-(p + s))`; Lighter: `background + p + s`; then display = linear ^ (1 / 2.2). Alpha from the picture. Outlet 1 is the luma of the pigment on the paper only (no water outlet). Before the first wetting, and with Feed 0, the picture is shown as if loaded. Bypass passes the picture on both outlets.
 
 The constants (6, 0.1, 0.2, 0.5, 0.15, 0.04, 0.1, 0.08, 2.2, 0.001) are the NumPy mirror's, marked INFERRED there: starting values from the mocks, not tuned.
 

@@ -5,10 +5,10 @@ codebox-by-codebox.
 
 Asserted:
   - after load the output is a finite f_vecfield: R, G inside [0, 1], B = 0.5, A = 1
-  - empty (black) mask: uniform channel flow at the inflow, so R is 0.5 + gain * inflow = 0.74 everywhere
+  - empty (black) mask: uniform channel flow at the inflow, so R is 0.5 + gain * inflow * 108 / 192 = 0.635 everywhere
     (the seeded state IS the uniform-flow fixed point, so this holds from the first frames)
   - a white disc as the mask: the free stream near the
-    inflow edge is still 0.74, and the field has real cross-stream motion (G moves away from 0.5)
+    inflow edge is still 0.635, and the field has real cross-stream motion (G moves away from 0.5)
   - the solver runs: the disc case evolves between two times
 
 The wake SHEDDING itself needs thousands of frames (spec success criterion 7, tier 3, Matt's judgment) and is not
@@ -29,7 +29,7 @@ import modulebench as mb
 from harness import check, note, run
 
 N = 128
-FREE_STREAM = 0.5 + 3.0 * 0.08        # default gain 3, default inflow 0.08
+FREE_STREAM = 0.5 + 3.0 * 0.08 * 108 / 192        # default gain 3, default inflow 0.08, x in frame widths: 0.635
 
 
 def mask_image(disc):
@@ -57,7 +57,7 @@ def test_empty_mask_is_uniform_channel_flow():
         check(f"frame {w}: R, G inside [0, 1]", float(a[..., :2].min() < -1e-6 or a[..., :2].max() > 1 + 1e-6), 0.0)
         check(f"frame {w}: B = 0.5 and A = 1", max(float(np.abs(a[..., 2] - 0.5).max()), float(np.abs(a[..., 3] - 1).max())), 1e-6)
         note(f"frame {w}: R mean / min / max", f"{a[..., 0].mean():.4f} / {a[..., 0].min():.4f} / {a[..., 0].max():.4f}")
-        check(f"frame {w}: R is the free stream {FREE_STREAM:.2f} everywhere (within 0.02)",
+        check(f"frame {w}: R is the free stream {FREE_STREAM:.3f} everywhere (within 0.02)",
               float(np.abs(a[..., 0] - FREE_STREAM).max()), 0.02)
         check(f"frame {w}: G is neutral (within 0.02; the seed ripple is about 0.005)",
               float(np.abs(a[..., 1] - 0.5).max()), 0.02)
@@ -74,7 +74,7 @@ def test_disc_obstacle_stops_the_flow_and_deflects_it():
     # are); live 2026-11-15 R inside the disc was 0.26 = 0.5 - gain * inflow. Dropped by Matt 2026-11-16.
     left = a[:, : max(a.shape[1] // 12, 2), 0]
     note("R near the inflow edge (mean)", float(left.mean()))
-    check("the free stream at the inflow edge is intact (R within 0.04 of 0.74)", float(abs(left.mean() - FREE_STREAM)), 0.04)
+    check("the free stream at the inflow edge is intact (R within 0.04 of 0.635)", float(abs(left.mean() - FREE_STREAM)), 0.04)
     dev = float(np.abs(a[..., 1] - 0.5).mean())
     note("mean |G - 0.5| with the disc", dev)
     check("the obstacle deflects the flow: cross-stream motion well above the seed ripple (mean |G - 0.5| > 0.01)",

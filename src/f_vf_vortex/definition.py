@@ -11,7 +11,7 @@ patcher = {
     "presentation_height": 198,
 
     "outlets": [
-        {"type": "vec", "comment": "vecfield"},
+        {"type": "vec", "comment": "vecfield: the vortex"},
     ],
 
     # Optional modulation inlets — each adds an inlet with vs_inState + vs_black fallback

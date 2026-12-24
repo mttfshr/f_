@@ -62,6 +62,14 @@ def test_field_mode_constant_vecfield_is_analytic():
     check("Field: y moves by -0.4 * spd / fh", circ(out[..., 1], (s[..., 1].astype(np.float64) - 0.4 * spd / FH) % 1.0), 2e-6)
 
 
+def test_a_vecfield_is_in_frame_fractions_on_a_wide_frame():
+    s, f = state(), np.ones((FH // 2, FW, 4), F32)
+    f[..., 0], f[..., 1] = 0.5 + 0.5 * 0.6, 0.5 + 0.5 * 0.6
+    out = pm.step(s, f, seed_tex(), **kw(fh=FH // 2, speed_pct=1.0))
+    for k, name in enumerate(("width", "height")):
+        check(f"Field: moves by 0.6 percent of the {name}", circ(out[..., k], (s[..., k].astype(np.float64) + 0.006) % 1.0), 2e-6)
+
+
 def test_unconnected_field_gives_no_push():
     s = state()
     f = np.zeros((FH, FW, 4), F32)

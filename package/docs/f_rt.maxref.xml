@@ -21,8 +21,8 @@
 			<description>look</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>flow velocity (vecfield)</digest>
-			<description>flow velocity (vecfield)</description>
+			<digest>vecfield: the flow velocity</digest>
+			<description>vecfield: the flow velocity</description>
 		</outlet>
 		<outlet id="2" type="">
 			<digest>density</digest>

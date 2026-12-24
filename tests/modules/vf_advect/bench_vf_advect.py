@@ -22,7 +22,7 @@ SRC = _paths.REPO / "src" / "f_vf_advect"
 N = 64
 CODE = (SRC / "codebox_advect.gen").read_text()
 PINNED = {"dt": 0.01, "decay": 0.97, "injection": 0.02, "trail": 0.0, "gain": 1.0, "mix_pct": 100.0,
-          "bypass_gate": 0.0, "src_vecfield": 1.0}
+          "bypass_gate": 0.0, "src_vecfield": 1.0, "width": float(N), "height": float(N)}
 
 
 def gpu(src, vec, prev, **params):

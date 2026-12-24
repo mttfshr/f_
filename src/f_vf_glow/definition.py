@@ -26,7 +26,7 @@ patcher = {
 
     # Inlet 1: vecfield; Inlet 2: radius mod
     "mod_inlets": [
-        {"type": "vec", "label": "vecfield", "state_param": "src_vecfield"},
+        {"type": "vec", "label": "vecfield: the direction the glow spreads", "state_param": "src_vecfield"},
         {"label": "radius mod"},
     ],
 

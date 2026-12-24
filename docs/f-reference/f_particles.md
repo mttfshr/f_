@@ -52,7 +52,7 @@ Panel: dials Speed, Respawn, Inertia and the Reset button on the top row; the Pu
 
 | Name | Type | Range | Default | Description |
 |---|---|---|---|---|
-| `speed_pct` (Speed) | dial | 0 to 2 | 0.15 | Step per frame as a percent of the frame height. Field: the vecfield's strength times this. Descend and Ascend: always this far. |
+| `speed_pct` (Speed) | dial | 0 to 2 | 0.15 | Step per frame as a percent of the frame height. Field: the vecfield's strength times this, x as a percent of the frame width (2026-12-24). Descend and Ascend: always this far. |
 | `respawn_pct` (Respawn) | dial | 0 to 20 | 0 | Percent of particles moved to a random position each frame. 0 is as sharp as the field allows; 1 percent leaves about two thirds of the sand on the lines (tier 1). |
 | `inertia` (Inertia) | dial | 0 to 0.99 | 0.85 | Each particle's velocity relaxes toward the push: `v = inertia * v + (1 - inertia) * target`. Time constant `1 / (1 - Inertia)` frames. Soft starts and turns; values above about 0.95 overshoot a line and take longer to settle. |
 | `ease` (Ease) | numbox | 0 to 1 | 0.1 | Descend and Ascend: the push shrinks to zero as the scalar nears the attractor level (0 for Descend, 1 for Ascend), within this distance in scalar units. Lowers the residual speed by 2 to 5 times; delays arrival. Field ignores it. |

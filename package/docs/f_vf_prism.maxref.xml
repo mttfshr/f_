@@ -15,8 +15,8 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the direction the colors split</digest>
+			<description>vecfield: the direction the colors split</description>
 		</inlet>
 		<inlet id="2" type="">
 			<digest>reach mod</digest>
@@ -37,8 +37,8 @@
 			<description>prism</description>
 		</outlet>
 		<outlet id="2" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the dispersion, where the gates are open</digest>
+			<description>vecfield: the dispersion, where the gates are open</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

@@ -23,8 +23,8 @@
 			<description>mask texture (dark is outside the pile)</description>
 		</inlet>
 		<inlet id="3" type="">
-			<digest>wind vecfield</digest>
-			<description>wind vecfield</description>
+			<digest>vecfield: the wind</digest>
+			<description>vecfield: the wind</description>
 		</inlet>
 	</inletlist>
 	<outletlist>

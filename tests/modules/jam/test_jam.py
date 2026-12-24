@@ -82,7 +82,7 @@ def test_forces_follow_the_field():
     u, v = (p[:, 0] / (10 * asp) + 1) / 2, (1 - p[:, 1] / 10) / 2
     # the lookup holds the edge texel's value past the last texel center
     uu, vv = np.clip(u, 0.5 / 128, 1 - 0.5 / 128), np.clip(v, 0.5 / 72, 1 - 0.5 / 72)
-    want = np.stack([30 * (0.75 - uu), -30 * (0.25 - vv), 0 * u], 1)      # sink right of center and near the top
+    want = np.stack([30 * asp * (0.75 - uu), -30 * (0.25 - vv), 0 * u], 1)      # sink right of center and near the top
     check("force against the exact field", np.abs(f - want).max(), 2e-5)
     up = p[:, 1] < 4.5
     check("discs below the sink pushed away from it", (f[up, 1] <= 0).sum(), 0)

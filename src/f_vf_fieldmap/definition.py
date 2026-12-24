@@ -23,7 +23,7 @@ patcher = {
     "presentation_height": 93,
 
     "outlets": [
-        {"type": "vec", "comment": "vecfield"},
+        {"type": "vec", "comment": "vecfield: the gradient of the picture's brightness"},
     ],
 
     "params": [
@@ -66,6 +66,9 @@ cos_r = cos(angle);
 sin_r = sin(angle);
 gx2 = gx * cos_r - gy * sin_r;
 gy2 = gx * sin_r + gy * cos_r;
+
+// the outlet's x is a fraction of the frame width, so a slope of one length on screen is a smaller x on a wide frame
+gx2 = gx2 / (width / max(height, 1.0));
 
 // Direction-preserving limit: when the larger component exceeds 1 the vector is scaled so it is exactly 1; a
 // per-channel clamp collapsed every direction to one of four diagonals at high gain. Output within +-1 is unchanged.

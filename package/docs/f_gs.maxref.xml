@@ -25,8 +25,8 @@
 			<description>pattern (u)</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>gradient of u (vecfield)</digest>
-			<description>gradient of u (vecfield)</description>
+			<digest>vecfield: the gradient of u, toward more u</digest>
+			<description>vecfield: the gradient of u, toward more u</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

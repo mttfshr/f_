@@ -31,7 +31,7 @@ back on the flow (`module-inventory.md`). No other module couples the two.
 |---|---|
 | inlet 0 | Messages, and an optional picture or video |
 | outlet 0 | The look: a color ramp, the picture's carried colors (Image), or gray |
-| outlet 1 | The flow velocity as an `f_vecfield` (R = X, right; G = Y, down; B = 0.5) |
+| outlet 1 | The flow velocity as an `f_vecfield` (R = X, right; G = Y, down; B = 0.5), in fractions of the frame's width and height |
 | outlet 2 | The density (Weight) or the thin fluid's share (Finger), gray |
 
 ## Controls

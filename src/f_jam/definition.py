@@ -64,7 +64,7 @@ patcher = {
 
     "inlet_comment": "control",
     "mod_inlets": [
-        {"label": "vecfield that pushes the discs", "fanout": [["small", 0]]},
+        {"type": "vec", "label": "vecfield: pushes the discs", "fanout": [["small", 0]]},
     ],
     "draw_triggers": ["small"],         # keeps the readback going after the field is unplugged
 

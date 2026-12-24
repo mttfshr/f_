@@ -21,8 +21,8 @@
 			<description>luma</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the slope of the plate's figure</digest>
+			<description>vecfield: the slope of the plate's figure</description>
 		</outlet>
 		<outlet id="2" type="">
 			<digest>magnitude</digest>

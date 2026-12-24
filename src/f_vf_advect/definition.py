@@ -76,11 +76,19 @@ patcher = {
         ["pass",  0, "state", 2],   # pass out0  → state in2 (previous frame)
     ],
 
+    # The render size, for the vecfield outlet's x (a fraction of the frame width) and its even sampling step.
+    # `dim` reads 1 in a live pix. The stages still follow the source texture (@adapt 1): no size_stages.
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["state"],
+    },
+
     # Vecfield inlet — vs_inState gates src_vecfield (suppresses vs_black displacement)
     "mod_inlets": [
         {
             "type": "vec",
-            "label":       "vecfield",
+            "label":       "vecfield: carries the picture",
             "vs_instate":  True,
             "state_param": "src_vecfield",
         },
@@ -90,7 +98,7 @@ patcher = {
     "outlets": [
         {"comment": "composite"},
         {"comment": "advected"},
-        {"type": "vec", "comment": "vecfield"},
+        {"type": "vec", "comment": "vecfield: the gradient of the accumulated picture"},
     ],
 
     # Params.  `"hint": None` = the shipped control has no hint key at all (build/spec.md).
@@ -118,6 +126,8 @@ patcher = {
          "exponent": 3.0,
          "hint": "How many times longer trails last than Decay alone makes them: 0 = off (exactly the classic loop), 1 = twice as long, 3 = four times, 9 = ten times. The settled brightness stays the same, so longer trails do not wash out. Has no effect at Decay 1.0 (nothing fades there)"},
         {"name": "src_vecfield", "type": "internal"},
+        {"name": "width",        "type": "internal"},
+        {"name": "height",       "type": "internal"},
         {"name": "bypass",       "type": "bypass"},
     ],
 }

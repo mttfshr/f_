@@ -33,8 +33,8 @@
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the vortex</digest>
+			<description>vecfield: the vortex</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

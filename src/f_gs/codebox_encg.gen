@@ -1,5 +1,6 @@
 // codebox_encg.gen -- f_gs: the gradient outlet, an f_vecfield of the slope of u. Central differences on the
-// grid_w x grid_h state, upsampled to the render size (periodic bilinear), times GRAD_K = 10, clamped to [-1, 1],
+// grid_w x grid_h state (square texels), x divided by the grid's aspect (a vecfield's x is a fraction of the frame
+// width), upsampled to the render size (periodic bilinear), times GRAD_K = 10, clamped to [-1, 1],
 // encoded 0.5 + 0.5 g (X right, Y down), B = 0.5, A = 1. Mirror: tests/modules/gs/gs_mirror.grad_encode().
 //
 // Inputs: in1 = `r draw` bang (not referenced; it triggers every frame), in2 = the state (R = u).
@@ -40,7 +41,7 @@ gy11 = (nearest(in2, vec(xb, yp)).x - u10) * 0.5;
 gx = mix(mix(gx00, gx10, tx), mix(gx01, gx11, tx), ty);
 gy = mix(mix(gy00, gy10, tx), mix(gy01, gy11, tx), ty);
 live = 1 - bypass_gate;
-ex = 0.5 + 0.5 * clamp(gx * 10, -1, 1) * live;
+ex = 0.5 + 0.5 * clamp(gx / (grid_w / grid_h) * 10, -1, 1) * live;
 ey = 0.5 + 0.5 * clamp(gy * 10, -1, 1) * live;
 
 out1 = vec(ex, ey, 0.5, 1);

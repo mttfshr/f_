@@ -96,7 +96,10 @@ def advect_stage(src, vec, prev, dt=0.01, decay=0.97, injection=0.02, gain=1.0, 
         c = g.sample(prev, x, y)
         return c[..., 0] * F32(0.299) + c[..., 1] * F32(0.587) + c[..., 2] * F32(0.114)
 
-    gx = (luma(u + GRAD_SCALE, v) - luma(u - GRAD_SCALE, v)) * GRAD_GAIN
+    # the same step on screen both ways; the outlet's x is a fraction of the frame width
+    asp = F32(w) / F32(h)
+    sx = GRAD_SCALE / asp
+    gx = (luma(u + sx, v) - luma(u - sx, v)) * GRAD_GAIN / asp
     gy = (luma(u, v + GRAD_SCALE) - luma(u, v - GRAD_SCALE)) * GRAD_GAIN
     half = np.full_like(gx, F32(0.5))
     one = np.ones_like(gx)

@@ -22,13 +22,13 @@ With nothing on inlet 0 it stamps nothing: black ink, a neutral impulse.
 
 ## Signal Flow
 
-Inlet 0: stamp texture plus the control messages. Inlet 1: vecfield. Outlet 1: ink. Outlet 2: impulse vecfield.
+Inlet 0: stamp texture plus the control messages. Inlet 1: vecfield. Outlet 0: ink. Outlet 1: impulse vecfield.
 
 ```
 r draw -> stamp (first input, a trigger the codebox does not read)
 inlet 0 -> vs_inState -> stamp (second input)      inlet 1 -> vs_inState -> stamp (third input)
 Stamp button / `stamp` message -> gate -> stamp_gate -> envelope -> `param env` -> stamp
-stamp -> outlets 1, 2                              r dim -> stamp (render size)
+stamp -> outlets 0, 1                              r dim -> stamp (render size)
 ```
 
 One `jit.gl.pix` stage, float32, at the render size. It renders once per draw, connected or not, because `r draw` is its trigger and the textures sit on cold inputs (plan ADR-9, the `f_wave_field` `enc` pattern). The connected flags `src_stamp` and `src_vec` come from each inlet's `vs_inState`.
@@ -49,7 +49,7 @@ One `jit.gl.pix` stage, float32, at the render size. It renders once per draw, c
 | `invert` | text button | Norm / Inv | Norm | Inv stamps where the texture is dark |
 | `impulse` | text button | Radial / Swirl | Radial | The push with nothing on inlet 1. Inert with a field connected |
 | `stamp` | ubutton / message | — | — | A **held press**. The button is gate 1 on mouse-down and 0 on mouse-up. The `stamp` message is a tap; `stamp 1` / `stamp 0` press and release |
-| `bypass` | toggle | 0/1 | 0 | Outlet 1 passes inlet 0, outlet 2 passes inlet 1 (neutral if empty). The gate and envelope are ignored, so **a bypassed stamp hands the whole texture downstream as ink** |
+| `bypass` | toggle | 0/1 | 0 | Outlet 0 passes inlet 0, outlet 1 passes inlet 1 (neutral if empty). The gate and envelope are ignored, so **a bypassed stamp hands the whole texture downstream as ink** |
 
 Internal, never set by hand: `env`, `stamp_gate`, `src_stamp`, `src_vec`, `bypass_gate`, `width`, `height`.
 
@@ -68,7 +68,7 @@ Per pixel, once per draw:
 1. **Coverage.** `cov = smoothstep(max(threshold - softness/2, 0), threshold + softness/2, luma)`, Rec.709 luma, flipped by `invert`, forced to 0 with nothing on inlet 0. The clamp at 0 means black never stamps at any `softness`.
 2. **Ink.** `(rgb * cov * amount * env, 1)`. RGB carries the mask and A stays 1, because `f_vf_advect` adds all four channels with no alpha gating.
 3. **Impulse, field connected.** `(field - 0.5) * 2 * cov * env * force`. The flag decides, never the value: an unconnected inlet is black, which would decode to a full -1 vector.
-4. **Impulse, nothing connected.** The plain wide central difference of `cov`, negated, no divide: `v = -(cov(x+s) - cov(x-s), cov(y+s) - cov(y-s))`, `s = max(1, round(rim * width))` texels on both axes, then `* env * force`. Swirl is `(-v.y, v.x)`. Neighbours are integer texel indices with a periodic wrap, read at texel centres.
+4. **Impulse, nothing connected.** The plain wide central difference of `cov`, negated, no divide: `v = -(cov(x+s) - cov(x-s), cov(y+s) - cov(y-s))`, `s = max(1, round(rim * width))` texels on both axes, then `* env * force`. Swirl is `(-v.y, v.x)`. The x of the result is divided by width / height, so the push is even on screen on a wide frame (2026-12-24); a connected field is in frame fractions already and is not converted. Neighbours are integer texel indices with a periodic wrap, read at texel centres.
 5. **Encode.** `v * 0.5 + 0.5`, B = 0.5, A = 1. Past the range at high `force` the vector is scaled so its larger component is exactly 1 (direction kept, not a per-channel clamp).
 6. **Containment.** Non-finite texels are zapped on read (stamp to 0, field to 0.5), also under bypass.
 

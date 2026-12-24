@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "vecfield out",
+					"comment": "vecfield: the direction set by the picture",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -138,7 +138,7 @@
 							},
 							{
 								"box": {
-									"code": "Param angle(0.0);\nParam spread(0.5);\nParam bypass_gate(0.0);\n\n// Base direction from angle param (0-1 maps to full circle)\ntheta = angle * twopi;\n\n// Texture perturbation: luminance of in1 offsets direction (processor: the texture is always there)\nperturb = (sample(in1, norm).x - 0.5) * spread * twopi;\ntheta = theta + perturb;\n\n// Encode as unit vecfield: cos/sin mapped from [-1,1] to [0,1]\nfx = cos(theta) * 0.5 + 0.5;\nfy = sin(theta) * 0.5 + 0.5;\n\nresult = vec(fx, fy, 0.5, 1.0);\nneutral = vec(0.5, 0.5, 0.5, 1.0);\nout1 = mix(result, neutral, bypass_gate);\n",
+									"code": "Param angle(0.0);\nParam spread(0.5);\nParam bypass_gate(0.0);\nParam width(640);         // render size (render_dim drives them); the direction is on screen, the outlet in frame fractions\nParam height(640);\n\n// Base direction from angle param (0-1 maps to full circle)\ntheta = angle * twopi;\n\n// Texture perturbation: luminance of in1 offsets direction (processor: the texture is always there)\nperturb = (sample(in1, norm).x - 0.5) * spread * twopi;\ntheta = theta + perturb;\n\n// One frame height long whatever its direction: x is a fraction of the frame width, so it is divided by the aspect.\n// The limit keeps the direction on a frame taller than wide, where x can pass 1.\nvx = cos(theta) / (width / max(height, 1.0));\nvy = sin(theta);\nkk = 1.0 / max(max(abs(vx), abs(vy)), 1.0);\nfx = vx * kk * 0.5 + 0.5;\nfy = vy * kk * 0.5 + 0.5;\n\nresult = vec(fx, fy, 0.5, 1.0);\nneutral = vec(0.5, 0.5, 0.5, 1.0);\nout1 = mix(result, neutral, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -730,6 +730,132 @@
 			},
 			{
 				"box": {
+					"id": "obj-rd-0",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						542.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						572.0,
+						70.0,
+						22.0
+					],
+					"text": "s trig_res",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						572.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						240.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-graph",
 					"maxclass": "jsui",
 					"filename": "f_panel_graph.js",
@@ -745,7 +871,7 @@
 					"varname": "graph",
 					"patching_rect": [
 						30.0,
-						542.0,
+						982.0,
 						150.0,
 						74.0
 					],
@@ -956,6 +1082,90 @@
 				"patchline": {
 					"source": [
 						"obj-24",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-5",
+						0
+					],
+					"destination": [
+						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
 						0
 					],
 					"destination": [

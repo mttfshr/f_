@@ -56,7 +56,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "blended velocity vecfield",
+					"comment": "vecfield: the blended velocity",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1898,7 +1898,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "velocity A (phase A)",
+					"comment": "vecfield: velocity A (phase A)",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -1936,7 +1936,7 @@
 				"box": {
 					"id": "obj-103",
 					"maxclass": "inlet",
-					"comment": "velocity B (phase B)",
+					"comment": "vecfield: velocity B (phase B)",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

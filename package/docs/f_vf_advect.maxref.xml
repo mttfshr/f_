@@ -15,8 +15,8 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: carries the picture</digest>
+			<description>vecfield: carries the picture</description>
 		</inlet>
 	</inletlist>
 	<outletlist>
@@ -29,8 +29,8 @@
 			<description>advected</description>
 		</outlet>
 		<outlet id="2" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the gradient of the accumulated picture</digest>
+			<description>vecfield: the gradient of the accumulated picture</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

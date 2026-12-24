@@ -15,8 +15,8 @@
 			<description>stamp texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the push inside the stamp</digest>
+			<description>vecfield: the push inside the stamp</description>
 		</inlet>
 	</inletlist>
 	<outletlist>
@@ -25,8 +25,8 @@
 			<description>ink</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>impulse (vecfield)</digest>
-			<description>impulse (vecfield)</description>
+			<digest>vecfield: the impulse</digest>
+			<description>vecfield: the impulse</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

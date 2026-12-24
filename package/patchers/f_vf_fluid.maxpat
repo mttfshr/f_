@@ -21,7 +21,7 @@
 				"box": {
 					"id": "obj-1",
 					"maxclass": "inlet",
-					"comment": "force vecfield / control",
+					"comment": "vecfield: the force / control",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "velocity vecfield",
+					"comment": "vecfield: the flow velocity",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

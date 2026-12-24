@@ -98,9 +98,9 @@ patcher = {
 
     "outlets": [{"comment": "the picture seen through the water"},
                 {"comment": "where drops land: a soft white dot flashes there and fades (gray on black)"},
-                {"comment": "vecfield: which way and how fast the drops run"},
+                {"type": "vec", "comment": "vecfield: which way and how fast the drops run"},
                 {"comment": "the rain alone, black and transparent between the drops; Mix brings the picture in"},
-                {"comment": "vecfield: how each drop bends what is behind it, zero on dry glass"}],
+                {"type": "vec", "comment": "vecfield: how each drop bends what is behind it, zero on dry glass"}],
     "outlet_source": {1: ["motion", 1], 2: ["motion", 0], 3: ["look", 1], 4: ["look", 2]},
 
     "pix_chain": [

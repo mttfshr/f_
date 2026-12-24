@@ -17,8 +17,8 @@
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the push away from bright parts</digest>
+			<description>vecfield: the push away from bright parts</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

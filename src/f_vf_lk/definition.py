@@ -159,7 +159,7 @@ patcher = {
     ],
 
     "outlets": [
-        {"type": "vec", "comment": "vecfield (u,v)"},
+        {"type": "vec", "comment": "vecfield: the motion between frames"},
         {"comment": "confidence"},
     ],
 

@@ -133,7 +133,7 @@ def field_stage(lum_tex, mask_tex, aspect, areas, angle, bend, vec=None, field_a
     c2, s2 = np.cos(2 * theta), np.sin(2 * theta)
     if vec is not None:  # lines run along the vectors, as strongly as the vector is long
         s = finite(_clamped(vec, u, v))
-        vx, vy = (s[..., 0] - F32(0.5)) * 2, (s[..., 1] - F32(0.5)) * 2
+        vx, vy = (s[..., 0] - F32(0.5)) * 2 * F32(aspect), (s[..., 1] - F32(0.5)) * 2      # on screen, in frame heights
         wt = F32(field_amt) * np.clip(np.sqrt(vx * vx + vy * vy) * 4, 0, 1)
         phi = np.arctan2(vy, vx + F32(1e-7)) + F32(np.radians(angle))
         c2, s2 = c2 + (np.cos(2 * phi) - c2) * wt, s2 + (np.sin(2 * phi) - s2) * wt

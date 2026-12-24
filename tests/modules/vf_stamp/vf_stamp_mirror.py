@@ -132,7 +132,7 @@ def stamp_stage(in0, in1=None, threshold=0.05, softness=0.1, invert=0.0, amount=
     in_x = (vin[..., 0] - F32(0.5)) * F32(2) * gain_in
     in_y = (vin[..., 1] - F32(0.5)) * F32(2) * gain_in
     fx, fy = impulse_field(cov_at, c0, ix, iy, w, h, field, reach, impulse, bug)
-    fx = fx * F32(env) * F32(force)
+    fx = fx * F32(env) * F32(force) / (F32(w) / F32(h))       # on screen to a fraction of the frame width; a field is one already
     fy = fy * F32(env) * F32(force)
     vx = _mix(fx, in_x, conn)
     vy = _mix(fy, in_y, conn)

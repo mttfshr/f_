@@ -48,7 +48,7 @@ patcher = {
     "archetype": "source",
     "pix_type":  "float32",
 
-    "outlets": [{"comment": "pattern (u)"}, {"comment": "gradient of u (vecfield)"}],
+    "outlets": [{"comment": "pattern (u)"}, {"type": "vec", "comment": "vecfield: the gradient of u, toward more u"}],
     "outlet_source": {1: ["encg", 0]},
 
     "params": [

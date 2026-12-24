@@ -80,7 +80,7 @@ def step(state, field, seed, *, fw, fh, nstate, push_mode, speed_pct, respawn_pc
     else:
         fr = blend(R[ja, ia], R[ja, ib], R[jb, ia], R[jb, ib])
         fg = blend(G[ja, ia], G[ja, ib], G[jb, ia], G[jb, ib])
-        vx, vy = ((fr - F32(0.5)) * F32(2.0) * spd).astype(F32), ((fg - F32(0.5)) * F32(2.0) * spd).astype(F32)
+        vx, vy = ((fr - F32(0.5)) * F32(2.0) * spd * (fw / fh)).astype(F32), ((fg - F32(0.5)) * F32(2.0) * spd).astype(F32)
     vx, vy = (vx * present).astype(F32), (vy * present).astype(F32)
 
     # inertia: the push is the target velocity; the particle's velocity (state B, A, field texels per frame) relaxes toward it

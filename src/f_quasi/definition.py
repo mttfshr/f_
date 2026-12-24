@@ -88,7 +88,7 @@ patcher = {
 
     "outlets": [
         {"comment": "pattern (banded look)"},
-        {"type": "vec", "comment": "gradient (vecfield)", "signal_type": "float32"},
+        {"type": "vec", "comment": "vecfield: the gradient of the potential", "signal_type": "float32"},
         {"comment": "potential"},
     ],
 

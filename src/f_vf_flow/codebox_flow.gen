@@ -1,6 +1,8 @@
 Param angle(0.0);
 Param spread(0.5);
 Param bypass_gate(0.0);
+Param width(640);         // render size (render_dim drives them); the direction is on screen, the outlet in frame fractions
+Param height(640);
 
 // Base direction from angle param (0-1 maps to full circle)
 theta = angle * twopi;
@@ -9,9 +11,13 @@ theta = angle * twopi;
 perturb = (sample(in1, norm).x - 0.5) * spread * twopi;
 theta = theta + perturb;
 
-// Encode as unit vecfield: cos/sin mapped from [-1,1] to [0,1]
-fx = cos(theta) * 0.5 + 0.5;
-fy = sin(theta) * 0.5 + 0.5;
+// One frame height long whatever its direction: x is a fraction of the frame width, so it is divided by the aspect.
+// The limit keeps the direction on a frame taller than wide, where x can pass 1.
+vx = cos(theta) / (width / max(height, 1.0));
+vy = sin(theta);
+kk = 1.0 / max(max(abs(vx), abs(vy)), 1.0);
+fx = vx * kk * 0.5 + 0.5;
+fy = vy * kk * 0.5 + 0.5;
 
 result = vec(fx, fy, 0.5, 1.0);
 neutral = vec(0.5, 0.5, 0.5, 1.0);

@@ -15,8 +15,8 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>field (Field: a vecfield; Descend: a scalar in R)</digest>
-			<description>field (Field: a vecfield; Descend: a scalar in R)</description>
+			<digest>vecfield: the flow the particles ride (Push = Field), or a scalar in R (Descend, Ascend)</digest>
+			<description>vecfield: the flow the particles ride (Push = Field), or a scalar in R (Descend, Ascend)</description>
 		</inlet>
 	</inletlist>
 	<outletlist>

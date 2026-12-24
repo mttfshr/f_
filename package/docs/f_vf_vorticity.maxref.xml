@@ -11,14 +11,14 @@
 	</metadatalist>
 	<inletlist>
 		<inlet id="0" type="">
-			<digest>texture / control</digest>
-			<description>texture / control</description>
+			<digest>vecfield: the field to sharpen / control</digest>
+			<description>vecfield: the field to sharpen / control</description>
 		</inlet>
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the input with its fine swirl added back</digest>
+			<description>vecfield: the input with its fine swirl added back</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

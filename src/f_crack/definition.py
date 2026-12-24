@@ -86,8 +86,8 @@ patcher = {
     ],
 
     "outlets": [{"comment": "cracks"},
-                {"comment": "vecfield: the pull, away from the cracks"},
-                {"comment": "vecfield: the flow, along the cracks"},
+                {"type": "vec", "comment": "vecfield: the pull, away from the cracks"},
+                {"type": "vec", "comment": "vecfield: the flow, along the cracks"},
                 {"comment": "flash where a crack has just opened"}],
     "outlet_source": {1: ["field", 0], 2: ["flow", 0], 3: ["flow", 1]},
 

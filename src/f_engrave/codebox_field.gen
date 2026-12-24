@@ -59,9 +59,10 @@ theta = atan2(ny, nx + 0.0000001) - halfpi;
 c2 = cos(2.0 * theta);
 s2 = sin(2.0 * theta);
 
-// vecfield: lines run along the vectors, as strongly as the vector is long (nothing when unconnected)
+// vecfield: lines run along the vectors, as strongly as the vector is long (nothing when unconnected);
+// x is a fraction of the frame width, so times the aspect it is on screen, in frame heights
 uv = vec(clamp(norm.x, 0.0016, 0.9984), clamp(norm.y, 0.0028, 0.9972));
-vx = (finite(sample(in4, uv).x) - 0.5) * 2.0;
+vx = (finite(sample(in4, uv).x) - 0.5) * 2.0 * aspect;
 vy = (finite(sample(in4, uv).y) - 0.5) * 2.0;
 wt = field_amt * step(0.5, src_vec) * clamp(sqrt(vx * vx + vy * vy) * 4.0, 0.0, 1.0);
 vdir = atan2(vy, vx + 0.0000001) + line_angle * DEGTORAD;

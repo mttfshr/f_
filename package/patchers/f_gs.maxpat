@@ -56,7 +56,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "gradient of u (vecfield)",
+					"comment": "vecfield: the gradient of u, toward more u",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -5329,7 +5329,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_encg.gen -- f_gs: the gradient outlet, an f_vecfield of the slope of u. Central differences on the\n// grid_w x grid_h state, upsampled to the render size (periodic bilinear), times GRAD_K = 10, clamped to [-1, 1],\n// encoded 0.5 + 0.5 g (X right, Y down), B = 0.5, A = 1. Mirror: tests/modules/gs/gs_mirror.grad_encode().\n//\n// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame), in2 = the state (R = u).\n// bypass_gate = 1 outputs the zero vector (0.5, 0.5, 0.5, 1).\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxm = (wrap(x0 - 1, 0, grid_w) + 0.5) / grid_w;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nxp = (wrap(x0 + 2, 0, grid_w) + 0.5) / grid_w;\nym = (wrap(y0 - 1, 0, grid_h) + 0.5) / grid_h;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\nyp = (wrap(y0 + 2, 0, grid_h) + 0.5) / grid_h;\n\nu00 = nearest(in2, vec(xa, ya)).x;\nu10 = nearest(in2, vec(xb, ya)).x;\nu01 = nearest(in2, vec(xa, yb)).x;\nu11 = nearest(in2, vec(xb, yb)).x;\n\ngx00 = (u10 - nearest(in2, vec(xm, ya)).x) * 0.5;\ngx10 = (nearest(in2, vec(xp, ya)).x - u00) * 0.5;\ngx01 = (u11 - nearest(in2, vec(xm, yb)).x) * 0.5;\ngx11 = (nearest(in2, vec(xp, yb)).x - u01) * 0.5;\ngy00 = (u01 - nearest(in2, vec(xa, ym)).x) * 0.5;\ngy10 = (u11 - nearest(in2, vec(xb, ym)).x) * 0.5;\ngy01 = (nearest(in2, vec(xa, yp)).x - u00) * 0.5;\ngy11 = (nearest(in2, vec(xb, yp)).x - u10) * 0.5;\n\ngx = mix(mix(gx00, gx10, tx), mix(gx01, gx11, tx), ty);\ngy = mix(mix(gy00, gy10, tx), mix(gy01, gy11, tx), ty);\nlive = 1 - bypass_gate;\nex = 0.5 + 0.5 * clamp(gx * 10, -1, 1) * live;\ney = 0.5 + 0.5 * clamp(gy * 10, -1, 1) * live;\n\nout1 = vec(ex, ey, 0.5, 1);\n",
+									"code": "// codebox_encg.gen -- f_gs: the gradient outlet, an f_vecfield of the slope of u. Central differences on the\n// grid_w x grid_h state (square texels), x divided by the grid's aspect (a vecfield's x is a fraction of the frame\n// width), upsampled to the render size (periodic bilinear), times GRAD_K = 10, clamped to [-1, 1],\n// encoded 0.5 + 0.5 g (X right, Y down), B = 0.5, A = 1. Mirror: tests/modules/gs/gs_mirror.grad_encode().\n//\n// Inputs: in1 = `r draw` bang (not referenced; it triggers every frame), in2 = the state (R = u).\n// bypass_gate = 1 outputs the zero vector (0.5, 0.5, 0.5, 1).\nParam bypass_gate(0);\nParam grid_w(640);\nParam grid_h(360);\n\nfx = norm.x * grid_w - 0.5;\nfy = norm.y * grid_h - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxm = (wrap(x0 - 1, 0, grid_w) + 0.5) / grid_w;\nxa = (wrap(x0, 0, grid_w) + 0.5) / grid_w;\nxb = (wrap(x0 + 1, 0, grid_w) + 0.5) / grid_w;\nxp = (wrap(x0 + 2, 0, grid_w) + 0.5) / grid_w;\nym = (wrap(y0 - 1, 0, grid_h) + 0.5) / grid_h;\nya = (wrap(y0, 0, grid_h) + 0.5) / grid_h;\nyb = (wrap(y0 + 1, 0, grid_h) + 0.5) / grid_h;\nyp = (wrap(y0 + 2, 0, grid_h) + 0.5) / grid_h;\n\nu00 = nearest(in2, vec(xa, ya)).x;\nu10 = nearest(in2, vec(xb, ya)).x;\nu01 = nearest(in2, vec(xa, yb)).x;\nu11 = nearest(in2, vec(xb, yb)).x;\n\ngx00 = (u10 - nearest(in2, vec(xm, ya)).x) * 0.5;\ngx10 = (nearest(in2, vec(xp, ya)).x - u00) * 0.5;\ngx01 = (u11 - nearest(in2, vec(xm, yb)).x) * 0.5;\ngx11 = (nearest(in2, vec(xp, yb)).x - u01) * 0.5;\ngy00 = (u01 - nearest(in2, vec(xa, ym)).x) * 0.5;\ngy10 = (u11 - nearest(in2, vec(xb, ym)).x) * 0.5;\ngy01 = (nearest(in2, vec(xa, yp)).x - u00) * 0.5;\ngy11 = (nearest(in2, vec(xb, yp)).x - u10) * 0.5;\n\ngx = mix(mix(gx00, gx10, tx), mix(gx01, gx11, tx), ty);\ngy = mix(mix(gy00, gy10, tx), mix(gy01, gy11, tx), ty);\nlive = 1 - bypass_gate;\nex = 0.5 + 0.5 * clamp(gx / (grid_w / grid_h) * 10, -1, 1) * live;\ney = 0.5 + 0.5 * clamp(gy * 10, -1, 1) * live;\n\nout1 = vec(ex, ey, 0.5, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -5489,7 +5489,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.5,
+						17.0,
 						0.0,
 						92.0,
 						21.0
@@ -5554,6 +5554,38 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
+						12.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19i",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.35,
+						0.75,
+						0.95,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Outputs vecfield",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						992.0,
+						244.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						10.5,
 						12.0,
 						5.0,
 						5.0

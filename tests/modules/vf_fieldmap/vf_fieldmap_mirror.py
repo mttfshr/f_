@@ -27,6 +27,7 @@ def vf_fieldmap(src, gain=4.0, scale=0.004, rotate=0.0, thresh=0.0, bypass_gate=
     gy = (lum(u, v + s) - lum(u, v - s)) * F32(gain)
     a = F32(rotate * np.pi / 180.0)
     rx, ry = gx * np.cos(a) - gy * np.sin(a), gx * np.sin(a) + gy * np.cos(a)
+    rx = rx / (F32(width or src.shape[1]) / F32(height or src.shape[0]))      # x is a fraction of the frame width
     k = F32(1) / np.maximum(np.maximum(np.abs(rx), np.abs(ry)), F32(1))
     out = np.empty(src.shape[:2] + (4,), F32)
     out[..., 0] = rx * k * F32(0.5) + F32(0.5)

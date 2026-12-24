@@ -57,6 +57,12 @@ Vector components are expressed in **normalized screen coordinates**: the frame 
 
 Coordinate axes follow jit.gl convention: X increases right, Y increases down.
 
+So on a frame that is not square, equal X and Y are not 45 degrees on screen. With A = width / height (2026-12-24; from the code and the NumPy mirrors, not benched yet):
+
+- **A producer that works out a direction or slope on screen divides X by A on the way out**, before any limit that keeps the direction: `f_vf_fieldmap`, `f_vf_flow`, `f_rt`, `f_gs`, `f_quasi`, `f_vf_stamp` (only the push it makes from the stamp's shape; a connected vecfield passes as it is), `f_vf_advect` (the gradient outlet) and `f_vf_lbm` (always 192 / 108, its fixed grid, so a square frame changes too). `f_vf_lk` already did.
+- **A consumer that uses the vector as a direction or push on screen multiplies X by A on the way in**: `f_vf_seeds`, `f_engrave`, `f_particles` (Push = Field), `f_jam`, `f_vf_erode`, `f_sandpile`.
+- **A consumer that adds the vector to a 0 to 1 coordinate needs no change**: `f_vf_warp`, `f_vf_advect`, `f_caustic`.
+
 ---
 
 ## Magnitude semantics
@@ -96,7 +102,7 @@ Any patch in the f_vecfield family must:
 Any patch with a vector field inlet must:
 
 1. Accept a float32 texture on the vector field inlet
-2. Label the inlet clearly as accepting a vector field (e.g. `vec field` or `f_vecfield`)
+2. Start the inlet's comment with `vecfield:` and give it `"type": "vec"` in the definition; the same for a producer's outlet (`tests/contracts/test_vecfield_ports.py`)
 3. Decode via `(sample - 0.5) * 2.0` before any field computation
 4. Apply its own amount/strength parameter to scale the decoded field — do not assume producer magnitude is calibrated to the consumer's needs
 5. `vs_black` (all 0.0, decoding to −1) is the fallback for an unconnected vector field inlet — gate it with `src_vecfield` (see the producer note above) so it produces zero field effect

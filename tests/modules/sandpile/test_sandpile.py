@@ -353,6 +353,12 @@ def test_maps():
         b_ = maps_b(a, wind=field, src_wind=1, wind_amt=amt, **G)
         check(f"wind {amt}: the field's strength",
               float(np.abs(b_[..., 2]).sum() + np.abs(b_[..., 3] - amt).sum()), 0)
+    field[..., 0], field[..., 1] = 0.5 + 0.2 * 48 / 64, 0.7                       # 45 degrees on screen
+    b_ = maps_b(a, wind=field, src_wind=1, wind_amt=1.0, **G)
+    check("45 degrees on screen: as much wind across as down", float(np.abs(b_[..., 2] - b_[..., 3]).max()), 1 / 1024)
+    field[..., 0], field[..., 1] = 1.0, 0.75                                     # x is 64 / 48 on screen, y 0.5
+    b_ = maps_b(a, wind=field, src_wind=1, wind_amt=1.0, **G)
+    check("a wind past 1 keeps its direction", float(np.abs(b_[..., 2] - 1).max() + np.abs(b_[..., 3] - 0.5 * 48 / 64).max()), 1 / 1024)
     check("no field: no wind", float(np.abs(maps_b(a, wind_amt=1.0, **G)[..., 2:]).sum()), 0)
     black = maps_b(a, wind=np.zeros((48, 64, 4), F), src_wind=1, **G)
     check("vs_black on the wind inlet is no wind", float(np.abs(black[..., 2:]).sum()), 0)

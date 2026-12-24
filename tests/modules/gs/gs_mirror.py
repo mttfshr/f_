@@ -169,8 +169,9 @@ def look_encode(state, oh, ow, gain=GAIN, bypass_gate=0):
 
 
 def grad_encode(state, oh, ow, k=GRAD_K, bypass_gate=0):
-    """codebox_encg.gen: central differences of u on the state grid, upsampled, scaled, clamped."""
+    """codebox_encg.gen: central differences of u on the state grid, upsampled, x over the grid's aspect, scaled, clamped."""
     u = state[..., 0]
+    asp = F32(F32(u.shape[1]) / F32(u.shape[0]))
     g = texture(*u.shape)
     g[..., 0] = (np.roll(u, -1, 1) - np.roll(u, 1, 1)) * F32(0.5)
     g[..., 1] = (np.roll(u, -1, 0) - np.roll(u, 1, 0)) * F32(0.5)
@@ -179,5 +180,6 @@ def grad_encode(state, oh, ow, k=GRAD_K, bypass_gate=0):
     out[..., 3] = 1.0
     if bypass_gate < 0.5:
         s = upsample_periodic_rg(g, oh, ow)
+        s[..., 0] /= asp
         out[..., :2] = F32(0.5) + F32(0.5) * np.clip(s[..., :2] * F32(k), -1, 1)
     return out

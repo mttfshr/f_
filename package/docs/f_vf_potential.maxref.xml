@@ -15,8 +15,8 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: its length is added up</digest>
+			<description>vecfield: its length is added up</description>
 		</inlet>
 		<inlet id="2" type="">
 			<digest>color</digest>

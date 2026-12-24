@@ -17,8 +17,8 @@
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>vecfield out</digest>
-			<description>vecfield out</description>
+			<digest>vecfield: the direction set by the picture</digest>
+			<description>vecfield: the direction set by the picture</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

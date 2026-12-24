@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "vecfield (u,v)",
+					"comment": "vecfield: the motion between frames",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

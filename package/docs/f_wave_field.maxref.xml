@@ -25,8 +25,8 @@
 			<description>field (luma)</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>gradient (vecfield)</digest>
-			<description>gradient (vecfield)</description>
+			<digest>vecfield: the gradient of the wave</digest>
+			<description>vecfield: the gradient of the wave</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

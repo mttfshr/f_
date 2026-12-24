@@ -51,6 +51,18 @@ def test_marks_are_squares_of_half_width_size():
     ok("no shape, nothing", m.render_stage(c1, _flat(1, 1, 1), _flat(1, 0.5, 0.5), src_shape=0.0).max() == 0)
 
 
+def test_a_mark_points_along_the_vector_on_a_wide_frame():
+    """A bar along a vector at 45 degrees on a 2:1 screen: the farthest pixels of the mark lie at 45 degrees in pixels."""
+    h, w = 64, 128
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    x, y = x / w, y / h
+    c = np.stack([np.full_like(x, 0.5), np.full_like(x, 0.5), x - 0.5, y - 0.5], -1)
+    out = m.render_stage(c, _flat(1, 1, 1), _flat(0.5 + 0.2 / 2, 0.7, 0.5), size=0.1, stretch=2.0)[..., 3] > 0.5
+    px, py = ((x - 0.5) * w)[out], ((y - 0.5) * h)[out]
+    angle = 0.5 * np.arctan2(2 * (px * py).mean(), (px * px).mean() - (py * py).mean())
+    check("mark angle, degrees off 45", abs(np.degrees(angle) - 45), 1.0)
+
+
 def test_color_drive_replaces_the_shape_color():
     c1 = m.search_stage(_flat(0.5, 0.5, 0.5), m.SALTS_A, density=D, jitter=0.0)[0]
     out = m.render_stage(c1, _flat(1, 1, 1), _flat(1, 0.5, 0.5), drive=_flat(1, 0, 0), color_mode=1.0, size=0.03)

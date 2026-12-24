@@ -128,11 +128,11 @@ def terrain_height(tex):
 
 
 def field_uv(field):
-    """Decoded (Fx, Fy) in -1..1; None (unconnected, from the flag, not the value) is zero."""
+    """Decoded (Fx, Fy), x times the frame's width / height (the field is at frame size): on screen, in frame heights. None (unconnected, from the flag, not the value) is zero."""
     if field is None:
         return None
     f = zap(field[..., :2])
-    return ((f[..., 0] - F32(0.5)) * 2).astype(F32), ((f[..., 1] - F32(0.5)) * 2).astype(F32)
+    return ((f[..., 0] - F32(0.5)) * 2 * F32(field.shape[1] / field.shape[0])).astype(F32), ((f[..., 1] - F32(0.5)) * 2).astype(F32)
 
 
 def step(st, terrain=None, field=None, bug=None, only=None, **kw):

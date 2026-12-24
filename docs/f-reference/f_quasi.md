@@ -25,11 +25,11 @@ Related, not replaced: `f_chladni` (a fixed modal figure, audio-driven, no zoom)
 
 | # | Type | Content |
 |---|---|---|
-| 1 | tex (float32, A = 1) | Banded look: `abs(fract((P/2 + 1/2) * bands) * 2 - 1)^2`, a squared triangle-folded contour map of the potential |
-| 2 | f_vecfield (float32) | `grad P` divided by the weighted total frequency, so `|v| <= 1`; encoded `v * gain * 0.5 + 0.5`, B = 0.5, A = 1 |
-| 3 | tex (float32, A = 1) | The potential `P` in [-1, 1] mapped to `P/2 + 0.5`, as gray |
+| 0 | tex (float32, A = 1) | Banded look: `abs(fract((P/2 + 1/2) * bands) * 2 - 1)^2`, a squared triangle-folded contour map of the potential |
+| 1 | f_vecfield (float32) | `grad P` divided by the weighted total frequency, so `|v| <= 1`; encoded `v * gain * 0.5 + 0.5` with x also divided by width / height (a fraction of the frame width, 2026-12-24), B = 0.5, A = 1 |
+| 2 | tex (float32, A = 1) | The potential `P` in [-1, 1] mapped to `P/2 + 0.5`, as gray |
 
-Bypass (`bypass_gate`, never the native `@bypass`): outlets 1 and 3 black with A = 1, outlet 2 the neutral vecfield (0.5 / 0.5 / 0.5 / 1). The pass still runs underneath.
+Bypass (`bypass_gate`, never the native `@bypass`): outlets 0 and 2 black with A = 1, outlet 1 the neutral vecfield (0.5 / 0.5 / 0.5 / 1). The pass still runs underneath.
 
 ---
 
@@ -62,7 +62,7 @@ Panel 227 × 164, ten controls. Control tokens are the route names and the codeb
 | D.rate | `drift_rate` | float | -0.02–0.02 | 0.001 | Drift clock, turns per frame, either direction (0.001 = one turn in about 17 s at 60 fps). 0 freezes the phase exactly |
 | Dens | `density` | float | 1.0–12.0 | 2.0 | Cycles per frame height at the base scale: finer or coarser texture |
 | Env | `envelope` | float | 0.25–0.7 | 0.6 | Sigma of the octave envelope: low = one scale dominates, high = a wider mix. The top of the range keeps the zoom loop seamless (Notes) |
-| Bands | `bands` | float | 1.0–12.0 | 3.0 | Contour count in outlet 1 |
+| Bands | `bands` | float | 1.0–12.0 | 3.0 | Contour count in outlet 0 |
 | Angle | `angle` | float | 0.0–180.0 | 0.0 | Rotates the five wave directions together, degrees |
 | Waves | `waves` | float | 1.0–7.0 | 5.0 | Number of plane waves. Continuous: the newest wave fades in (weight `clamp(n - k, 0, 1)`) as the others turn to make room |
 | Gain | `gain` | float | 0.0–8.0 | 1.0 | Strength of the vecfield outlet. At 1 the bounded field fills only part of the range (Notes); 0 is the neutral field |

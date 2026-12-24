@@ -240,6 +240,15 @@ def test_gain_zero_gives_the_neutral_field():
     assert vec1[..., :2].min() > 0.0 and vec1[..., :2].max() < 1.0, "gain 1 must encode without clipping"
 
 
+def test_vecfield_x_is_a_fraction_of_the_frame_width():
+    """The same point of the pattern on a square and on a wide frame: the decoded x is over the aspect, y is the same."""
+    x, y = q.coords(18, 32)
+    f = q.field(x, y, dtype=np.float32, **DEF)
+    vec = q.render(18, 32, **DEF)[1].astype(np.float64)
+    check("x times the aspect is the on-screen gradient", _worst((vec[..., 0] * 2 - 1) * 32 / 18, f["vx"]), 1e-6)
+    check("y is the on-screen gradient", _worst(vec[..., 1] * 2 - 1, f["vy"]), 1e-6)
+
+
 # --- look ----------------------------------------------------------------------------------
 
 def test_banded_look_closed_form():

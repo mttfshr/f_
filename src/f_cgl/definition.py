@@ -45,7 +45,7 @@ patcher = {
 
     "outlets": [
         {"comment": "pattern (hue + luma)"},
-        {"comment": "complex field A (vecfield)"},
+        {"type": "vec", "comment": "vecfield: the complex field A, real part across, imaginary part down"},
     ],
     "outlet_source": {1: ["encv", 0]},          # outlet 1 comes from the vecfield encode stage
 

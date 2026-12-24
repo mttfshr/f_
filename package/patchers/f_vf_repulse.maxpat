@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the push away from bright parts",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

@@ -504,6 +504,7 @@ def enc(vel, dye, p, size):
     if p.finger and not p.image:
         su, sv = source(nx, ny, p)
         uv = (uv + np.stack([su, sv], -1)).astype(F32)
+    uv[..., 0] /= F32(p.aspect)          # frame heights to fractions of the frame width
     flow = encode_velocity(uv, p.flow)
     if p.bypass_gate >= 0.5:
         black = gray_tex(np.zeros_like(d))
