@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-23 (evening): f_soap cost test
+
+- **Transforms** (T007): sine and cosine passes, right to 2.3e-6 in Max at three frame shapes (Claude).
+- **Cost** (T008): the eight heavy stages in one frame take 4.15 ms at 1080p, the bench's own work included; with the light ones at most about 4.5 (inferred sum). Only the transforms are real code, the rest are stand-ins.
+- **A first method said 5.71 ms.** It counted the bench's own frame time in every stage. Put stages in one frame instead: `.specify/max_probes/soap_frame.py`.
+- **Settled** (T009, Claude): grids stay. Each hole gets its own opening ring (plan P-5), since the script's holes open at their own speeds.
+- `test_gates.py` 5/5 (Matt's go). Not pushed.
+
 ## 2026-12-23 (later): offline tests for four modules
 
 - **`f_rain`** (T001, T002): a finger of .09 passes; Edge makes drops show on plain white.

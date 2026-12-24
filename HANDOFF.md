@@ -1,4 +1,4 @@
-## START HERE (2026-12-23: offline tests for four modules done; choices settled; silent Max probes run, checks pass, script slowdown fix picked; sound patches done; soap cost test done; ten modules active, three on hold, none built)
+## START HERE (2026-12-23, night: `f_slip` built and closed; `slip` and `rt` demo cells on the site; next module `f_crack`; nine modules active, three on hold)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,8 +6,10 @@
 
 **First job next session**
 
+- **`f_crack`, the next module:** read its two papers (T003), then the script (T005). No module is half built.
+- **Owed on `f_slip`** (closed, `.specify/stable/f_slip/`): one five-minute script-time log in Max, with restarts, for gate `G-v8-slow`. Send `timing 1` to the module; the console prints ms per frame. Only about 23 s measured so far. Not tried: a long run.
 - **Sound patches: done** (2026-12-23, `f_orbit` T002 to T004, `f_attractor` T007 and T008). Both modules can go on to their scripts: `f_orbit` T006, `f_attractor` T005 then T009. Matt mildly prefers our circle reader; the circuit's sound and figure feel "somewhat connected", "could be more interesting" (`f_attractor` T008 says what to try).
-- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` closed the same day (`.specify/stable/f_slip/`); next `f_crack`.
+- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` is closed; next `f_crack`.
 
 **Claude's, waiting on a go**
 
@@ -51,10 +53,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-23 (evening): f_soap cost test
+## 2026-12-23 (night): f_slip built and closed, demo cells
 
-- **Transforms** (T007): sine and cosine passes, right to 2.3e-6 in Max at three frame shapes (Claude).
-- **Cost** (T008): the eight heavy stages in one frame take 4.15 ms at 1080p, the bench's own work included; with the light ones at most about 4.5 (inferred sum). Only the transforms are real code, the rest are stand-ins.
-- **A first method said 5.71 ms.** It counted the bench's own frame time in every stage. Put stages in one frame instead: `.specify/max_probes/soap_frame.py`.
-- **Settled** (T009, Claude): grids stay. Each hole gets its own opening ring (plan P-5), since the script's holes open at their own speeds.
-- `test_gates.py` 5/5 (Matt's go). Not pushed.
+- **`f_slip`** (T003 to T019): a picture whose rows lose their lock and catch it. Script, three codeboxes, module, docs, helpfile, menu (Space & Optics). Module bench 7 of 7, contract bench 2 of 2 (Claude, in Max); "live looks pass -- it works great", "helpfile looks right" (Matt).
+- **Two changes to its plan:** the picture's arrival runs the script, not `r draw`, so both outlets show the same frame; Feedback needs no hold pair.
+- **Learned:** `nearest()` blends when magnifying (`.claude/local/jit-gen-codebox.md`); a texture one pixel wide reads back whole (`jit_gl_asyncread_architecture.md`); the bench writes at most 32 KB from Max in one go.
+- **mattfisher.io:** `slip` and `rt` cells, then a full sync (`.specify/web_notebook/tasks.md` T054, T055). Matt has not said he looked at the two cells.
+- f_ pushed to GitHub on Matt's go, up to `3eb45f45`; later commits are local.
