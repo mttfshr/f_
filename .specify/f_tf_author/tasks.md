@@ -16,13 +16,17 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
   points and a mask: at most 0.76 ms (an upper bound, not a resolved cost), so NF-001 (2 ms) is met by the shader.
 
 ## Phase 2: module
-- [ ] T008 Position pad: check `nodes` for four points, y down, in step with messages (plan ADR-6); else number boxes.
-- [ ] T009 `definition.py`, built patcher (skill: vsynth-bpatcher). Panel per spec D5.
-- [ ] T010 `BYPASS_EXPECT` row (neutral on both outlets); offline contract, drift and render-size tests.
-- [ ] T011 Module contract bench in Max.
+- [x] T008 Position pad: `nodes` rejected, own script written, `package/javascript/f_points_pad.js` (plan ADR-6).
+  2026-12-24 (Claude, offline): its logic run in Node with stubbed Max objects (drag, clamp, Off, fine drag). Not loaded in Max.
+- [x] T009 `definition.py`, built patcher (skill: vsynth-bpatcher). Panel per spec D5: Type menus, dials with glyphs, pad. Not opened in Max.
+  The builder makes a source's `r draw` but leaves it unwired when `inlet_fanout` is set; `draw_triggers` wires it. No offline test caught it.
+- [x] T010 `BYPASS_EXPECT` row (neutral on both outlets); offline contract, drift and render-size tests.
+  2026-12-24 (Claude): contracts 9/9, bench expectations 10/10, render size 15/15, layout 12/12, drift 16/16, `tests/logs/20261224-151209-offline.log`;
+  after the `r draw` fix and a taller panel, contracts 9/9 again (`20261224-151232-offline.log`) and drift ok.
+- [ ] T011 Module contract bench in Max. Relaunch Max first: it has not seen the new script or patcher.
 
 ## Phase 3: records
-- [ ] T012 Reference doc, inventory, tensor contract, README row, menu, launcher, reference pages, credits, provenance, demo row.
+- [ ] T012 Reference doc, inventory, tensor contract, README row, menu, launcher, reference pages, credits, provenance, demo row (the `unbuilt` stub is owed; held on Matt's "no records yet", 2026-12-24).
 - [ ] T013 Helpfile (skill: f-helpfile). Say that a Whorl goes from star to rings over 90 degrees of Angle.
 
 ## Phase 4: Matt, live

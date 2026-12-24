@@ -22,8 +22,10 @@ author -> outlet 0 raw tensor, outlet 1 packed tensor
 - **ADR-4 Mask is brightness (Rec. 601)** and scales strength only. Unconnected is read from the `vs_inState` flag, since a black mask
   and an empty inlet look the same. The flag lags at load, so a brief wrong frame is possible; the module holds no state.
 - **ADR-5 Param names:** `type_a` to `type_d`, `x_a`, `y_a` and so on. `dx` and `dy` were dropped: they shadowed function arguments.
-- **ADR-6 Position pad: open until Phase 2.** `f_vf_vortex_multi` ships Max's `nodes` object as a three-point pad. Whether it can carry four
-  points, y down, and stay in step with messages (FR-005) hasn't been checked. If not, number boxes (spec D5).
+- **ADR-6 The pad is our own script,** `f_points_pad.js`. Max's `nodes` object reports slider weights, and a node's position only when asked
+  (its reference page, read 2026-12-24), so drags and messages would need polling and extra cords. The script polls the controls by
+  scripting name and sends drags to them, as `f_panel_graph.js` does. The eight positions stay as number boxes left off the panel, so
+  messages (`x1`, `y1`, `type1` and so on), presets and drags meet in the same controls. They reach -0.5 to 1.5; the pad covers 0 to 1.
 
 ## Checks
 

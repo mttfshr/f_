@@ -127,6 +127,10 @@ BYPASS_EXPECT = {
         1: ("const", (0.0, 0.5, 0.0, 1.0), 1e-6),      # raw tensor: zero tensor
         2: ("const", (0.5, 0.5, 0.0, 0.0), 1e-6),      # packed: neutral direction, no trace, no coherence
     },
+    "f_tf_author": {                                    # producer: bypass = neutral on both outlets, not a passthrough
+        1: ("const", (0.0, 0.5, 0.0, 1.0), 1e-6),      # raw tensor: zero tensor
+        2: ("const", (0.5, 0.5, 0.0, 0.0), 1e-6),      # packed: neutral
+    },
     "f_tf_strain": {                                    # producer: bypass = neutral on every outlet, not a passthrough
         1: ("const", (0.0, 0.5, 0.0, 1.0), 1e-6),      # raw tensor: zero tensor
         2: ("const", (0.5, 0.5, 0.0, 0.0), 1e-6),      # packed: neutral
