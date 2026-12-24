@@ -1,6 +1,6 @@
 # Spec: f_branch (branches that reach for light and let go when it leaves)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged offline clips only.**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). Plan and tasks written the same day (Claude's, not reviewed). The script and its mirror are written and pass offline (2026-12-23, `tasks.md` Phase 1); no codebox, no module, not run in Max. Matt has judged offline clips only.**_
 _Idea note: `ideas/dendrites_fractal_growth.md` (tests and numbers, not all repeated here). Line drawing: `ideas/beyond_pix.md`, "The shared point and line renderer". Sibling: `.specify/f_meander/spec.md`._
 
 A tree grows from a root into the bright parts of a picture. When the light leaves, the branches it held pull back along their
@@ -60,15 +60,15 @@ own path. The tree is an object you can handle: drag it by the root, cut it, rep
 ## Requirements
 
 - **FR-001** Inlet 0: control messages. Inlet 1: picture (optional), read as brightness.
-- **FR-002** Outlets, at the render size: 0 the branches, white over black with soft edges, new growth brighter and thicker toward the root; 1 the tips (D3).
+- **FR-002** Outlets, at the render size: 0 the branches, white over black with soft edges, new growth brighter and thicker toward the root; 1 the tips (D3); 2 a vecfield along the branches, from the root outward; 3 a flash where a branch has just grown (D7).
 - **FR-003** Positions run 0 to 1 across and down. Widths and lengths are shares of the frame height, so the look does not change with the render size. A change of frame shape starts over.
 - **FR-004** Messages: `root x y`, `cut x y`, `cut`, `replant x y`, `restart`.
-- **FR-005** Controls (first proposal; roles by the panel rules at plan time): Speed, Linger, Level, Density (how closely branches fill the light), Width, Restart.
+- **FR-005** Controls (first proposal; roles by the panel rules at plan time): Speed, Linger, Level, Density (how closely branches fill the light), Width, Restart. For outlets 2 and 3 (D7): Reach, Gain, Fade, as in `f_crack`.
 - **FR-006** Cut pieces fall, turn slightly and fade over about a second. They count toward the cap (FR-007).
 - **FR-007** The number of segments is capped (D5). At the cap growth waits, pulling back goes on, and the panel says so.
 - **FR-008** Growth is timed in seconds, not frames. After a pause it carries on with no burst of catch-up steps.
 - **FR-009** The picture is read back from the GPU, so the tree answers a frame or more late.
-- **FR-010** Bypass outputs black on both outlets and stops the growth.
+- **FR-010** Bypass outputs black (no flow on outlet 2) on every outlet and stops the growth.
 - **FR-011** Two instances in one patch do not affect each other.
 - **NF-001** Growth and drawing scripts together: at most 4 ms per frame at 1,500 segments, and 60 fps held at the cap, in Max. **Not measured.** The line patch's drawing script took 2.8 ms at 3,000 segments, so about 1.4 ms at 1,500 (inferred).
 - **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured.
@@ -99,10 +99,11 @@ vecfield push, branches that avoid each other, sound, recorded gestures.
 Matt, 2026-12-22, on Claude's six proposals: "Agree with all six".
 
 - **D1** The name is `f_branch`, panel name Branch.
-- **D2** With nothing patched, the tree reaches for two slowly moving lights, as `f_meander` does.
+- **D2** With nothing patched, the tree reaches for two slowly moving lights, as `f_meander` does. **Kept 2026-12-23** (Matt, asked again after the lights of `f_crack` were removed: "Keep the lights").
 - **D3** The second outlet is the tips, as soft dots, to drive other modules.
 - **D4** A coiled trunk does not straighten by itself.
 - **D5** The cap is 4,000 segments. That covers lights and the camera clips (3,945 at most); fast handheld video reached 6,560 and would thin out.
+- **D7** (Matt, 2026-12-23) Two more outlets, as `f_crack` gained: flow along the branches and a flash on new growth. A flash on letting go was offered and not chosen.
 - **D6** Tuned for lights and simple shapes first. Video works but is not what the defaults are for.
 
 ## Gates touched
@@ -113,5 +114,8 @@ Matt, 2026-12-22, on Claude's six proposals: "Agree with all six".
 
 - Idea note: `ideas/dendrites_fractal_growth.md`. Tests: `ideas/light_branches_spike.py`, `ideas/light_branches_speed.js`, `ideas/light_branches_play.py`. Ours.
 - `.specify/f_meander/spec.md`, `ideas/beyond_pix.md`, `docs/f-reference/f_jam.md`, `docs/f-reference/module-inventory.md` (search), `.specify/constitution.md` (in part), read 2026-12-22. Took: form, drawing route, conventions, overlap.
-- Space colonization growth: from model memory, not checked. To be read and credited before anything is built. Took: idea.
-- Pulling back, the brightness-to-density rule, dragging as a rope, and cutting: ours; not checked for earlier work.
+- "Modeling Trees with a Space Colonization Algorithm" (Adam Runions, Brendan Lane, Przemyslaw Prusinkiewicz; Eurographics Workshop on Natural Phenomena 2007, pp. 63-70), https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf, sections 1 to 4 read 2026-12-23 (Claude, extracted text; figures not looked at). License: "(c) The Eurographics Association 2007" on each page, no reuse terms stated; it is a paper, and no code was read. Took: idea, formula (each point pulls its nearest node; a new node one set length away along the normalized sum of unit vectors; a point is taken when a node comes within a kill distance). It credits its method to their 2005 leaf-vein paper (Runions et al., not read).
+  - **Same in ours, from memory before the paper was read:** those three rules. Our kill distance is 1.47 segment lengths; the paper shows 2 and 20. Our width, a constant plus the square root of the tips carried, is close to its pipe model with exponent 2 (`r^n = r1^n + r2^n`).
+  - **Not used:** the radius of influence (ours is unlimited, one of the paper's own cases), the bias for weight and tropism, node decimation, moving nodes toward the base, subdivision.
+  - **Not in the paper as a method:** points that come and go with a picture, pulling back. It names branch shedding from competition for light as earlier work by others (Takenaka 1994; Mech and Prusinkiewicz 1996; neither read), so pulling back is not claimed as new. No patent search was made.
+- Pulling back, the brightness-to-density rule, dragging as a rope, and cutting: worked out here; earlier work not searched for beyond the paper above.

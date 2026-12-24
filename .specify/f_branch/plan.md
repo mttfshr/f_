@@ -5,7 +5,7 @@ Spec: `spec.md` (D1 to D6, Matt 2026-12-22). Created 2026-12-22 (Claude, offline
 ## Summary
 
 One script grows the tree, pulls it back and handles root, cuts and falling pieces. It writes two meshes: the branches, with a
-width and a brightness per segment, and a dot per tip. One codebox per outlet turns each capture into a picture.
+width and a brightness per segment, and a dot per tip. One codebox per outlet turns a capture into a picture; the flow and the flash (spec D7) read the same capture as the branches.
 
 ## Chain, per frame
 
@@ -14,6 +14,7 @@ inlet 1 (picture) -> vs_inState -> pic (160 x 90 at 16:9, float32) -> jit.gl.asy
 r draw -> gate (closed by bypass) -> f_branch.js (v8): growth steps, pull back, rope, falling pieces, both meshes
        -> jit.gl.mesh (depth test) -> jit.gl.node (float32, render size) -> line -> outlet 0; bypass
        -> jit.gl.mesh (depth test) -> jit.gl.node (float32, render size) -> tips -> outlet 1; bypass
+       the first capture again -> flow (Reach, Gain) -> outlet 2; -> flash (Reach) -> outlet 3; bypass
 ```
 
 ## Decisions
@@ -34,6 +35,18 @@ r draw -> gate (closed by bypass) -> f_branch.js (v8): growth steps, pull back, 
 
 **P-8. Two costs.** The bench sees only the GPU. NF-001 is read from the script's own log in Max.
 
+**P-9. What building the script settled (Claude, 2026-12-23, offline).**
+- **Two brightnesses, two meanings.** A segment is only 6 pixels long at 720, so the second brightness of each piece carries how new it is (the flash) and the first is the branch's own. `f_lines.js` is unchanged. A cut piece never flashes.
+- **Tips** are pieces of no length, drawn by the same mesh builder in their own mesh, radius 9 at 720.
+- **Lights live in the script.** `patched 0` (the default) draws them; `patched 1` listens to the picture. The module must send this message from its input state.
+- **Density** picks how many of 9,216 points (at 16:9) are used, in an order that is even at any length, so moving it adds or removes points and leaves the rest alone. The default .5 gives the 4,600 the clips had.
+- **Speed** is frame heights per second (1 is about 118 steps, the clips' 4 steps at 30 fps). Below .5 pulling back slows with it; at 0 everything holds, pulling back included. Falling pieces and dragging go on.
+- **Level** is the lowest brightness that counts; each point needs between Level and .95. Black never counts.
+- **Width** also widens a twig a little where it leaves its parent (1.25 times its own radius at most).
+- **Searches** are limited to 600 a frame. After a drag, points keep their old nearest segment until their turn comes.
+- **`replant`** moves the one root and drops the whole tree. There is always exactly one.
+- **When dark** the root shows as one dot on outlets 0 and 1.
+
 ## Constitution check
 
 - Codebox-first: fourth exception (a network kept as a list), which Matt worded to cover this module. Judged.
@@ -42,8 +55,8 @@ r draw -> gate (closed by bypass) -> f_branch.js (v8): growth steps, pull back, 
 ## Files
 
 ```
-src/f_branch/definition.py (scene inline, as f_jam), codebox_{pic,line,tips}.gen
-package/javascript/f_branch.js, f_lines.js (if this module is built first)
+src/f_branch/definition.py (scene inline, as f_jam), codebox_{pic,line,tips,flow,flash}.gen
+package/javascript/f_branch.js; f_lines.js (exists, unchanged)
 tests/modules/branch/: run_script.js, branch_mirror.py, test_branch.py, bench_branch.py, bench_branch_module.py
 package/patchers/f_branch.maxpat (built)   package/help/f_branch.maxhelp   docs/f-reference/f_branch.md
 ```
@@ -54,7 +67,7 @@ package/patchers/f_branch.maxpat (built)   package/help/f_branch.maxhelp   docs/
 |---|---|---|
 | 0 Probes | thickness and brightness in one capture; growth speed in Max | Matt runs one patch |
 | 1 Offline core | the script, mirrors | tests pass |
-| 2 Codeboxes | pic, line, tips | bench, cost |
+| 2 Codeboxes | pic, line, tips, flow, flash | bench, cost |
 | 3 Module | definition, scene, panel, messages | Matt: reaches, drags, cuts |
 | 4 Close-out | docs, helpfile, menu, README | preflight report |
 

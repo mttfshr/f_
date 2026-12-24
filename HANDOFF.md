@@ -1,4 +1,4 @@
-## START HERE (2026-12-23, night: `f_slip` built and closed; `slip` and `rt` demo cells on the site; `f_crack` closed, Matt's looks owed; eight modules active, three on hold)
+## START HERE (2026-12-23, late night: `f_branch` script and mirror pass offline, its codeboxes are next; `f_slip` and `f_crack` closed, Matt's looks at `f_crack` owed; eight modules active, three on hold)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,17 +6,17 @@
 
 **First job next session**
 
+- **`f_branch`** (branches that reach for light and let go): **in progress; stopped at the Phase 1 checkpoint** (T001, T005 to T010, 2026-12-23, `.specify/f_branch/tasks.md`). Script, runner and mirror pass offline, 21 of 21 (`tests/logs/20261223-210205-offline.log`); nothing run in Max. D1 to D7 decided by Matt: the default lights stay, and it has four outlets (branches, tips, flow, flash on new growth). **Next:** the codeboxes (T011), then their bench (T012), which needs Max.
 - **`f_crack` is built and benched** (T003 to T013, 2026-12-23; then changed the same day on Matt's word: no wet band, no built-in lights, outlet 1 is the film's pull as a vecfield with Gain, in place of wetness; T023 to T026). All benches rerun in Max and passing (T024: 4 of 4, 10 of 10, 2 of 2); script .9 to 1.8 ms at the defaults. Matt then asked for a field along the lines (outlet 2) and a flash where a crack opens (outlet 3): built and benched (T028, T029: 5 of 5, 12 of 12, 2 of 2; script at most 2.0 ms over five minutes). **Closed 2026-12-23 on Matt's go** (`.specify/stable/f_crack/`): doc, helpfile, README row, menu (Solvers), preflight 0 RED, text review done and its one credits error fixed. **Owed by Matt:** a look at the finished module (T014, T015), two copies and frame rate (T016), the helpfile (T019). `f_lines.js`, the line drawing `f_branch` and `f_meander` will share, exists.
 - **Owed on `f_slip`** (closed, `.specify/stable/f_slip/`): one five-minute script-time log in Max, with restarts, for gate `G-v8-slow`. Send `timing 1` to the module; the console prints ms per frame. Only about 23 s measured so far. Not tried: a long run.
 - **Sound patches: done** (2026-12-23, `f_orbit` T002 to T004, `f_attractor` T007 and T008). Both modules can go on to their scripts: `f_orbit` T006, `f_attractor` T005 then T009. Matt mildly prefers our circle reader; the circuit's sound and figure feel "somewhat connected", "could be more interesting" (`f_attractor` T008 says what to try).
-- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` and `f_crack` are closed; `f_branch` is next.
+- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` and `f_crack` are closed; `f_branch` is in progress.
 
 **Claude's, waiting on a go**
 
 - **`f_soap`** (a draining soap film you stir, tilt, blow on and pop): draft spec, plan and tasks 2026-12-23, `.specify/f_soap/`; only its four transforms are written. Numbers repeated offline, all limits pass. D1 to D6 decided by Matt. Five offline gaps closed 2026-12-23, two needing fixes. Cost passes on stand-ins: at most about 4.5 ms at 1080p against 5 (T008). **Next:** the mirror (T010).
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** the script (T004); Phase 0 done 2026-12-23. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
 - **`f_crack`** (a drying film that cracks and heals): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Spec, plan and tasks drafted the same day in `.specify/stable/f_crack/`. D1 to D7 decided by Matt. `hit` tested offline: it shatters the spot on a cracked film, and runs like a star half a second after `wet`. Matt, 2026-12-23: "Keep it as a dent". File loading works in Max. Built 2026-12-23; pull, flow and flash outlets benched (T029). Closed the same day. Foam is on hold (gate `P-foam`).
-- **`f_branch`** (branches that reach for light and let go): spec 2026-12-22, `.specify/f_branch/spec.md`, D1 to D6 decided by Matt; nothing built. Offline clips: "Feels expressive", "all these effects are great" (Matt). Growth script fast in Node, not run in Max. Plan and tasks written. Max probes done 2026-12-23. **Next:** read a source (T001), then the script (T005).
 - **`f_firefly`** (eight clocks that nudge each other into shifting groups; a trigger source): spec 2026-12-22, `.specify/f_firefly/spec.md`, D1 to D6 decided by Matt; nothing built. Clips: "yes it's useful", "Shifting groups" (Matt). The outside beat (`nudge` 0.1) and the silence guard pass offline; "Yes, with the drum" (Matt, clip). Plan and tasks written. Offline gaps closed 2026-12-23. **Next:** the script (T004).
 - **`f_orbit`, `f_faraday`** (2026-12-22): specs in `.specify/`, D1 to D5 of each decided by Matt, asked for by Matt after three offline clips ("these are all outstanding"); nothing built. A circle through a picture played as sound; a shaken surface played by pitch and loudness. Plans and tasks written. **Next:** `f_orbit`, the script (T006), Phase 0 done 2026-12-23; `f_faraday`, Phase 0 done 2026-12-23 (one step a frame holds), so the mirror (T006).
 - **`f_rain`** (drops on glass that join, run and leave trails, in front of a picture): spec 2026-12-22, `.specify/f_rain/spec.md`, D1 to D7 decided by Matt, asked for by Matt after an offline clip ("it looks really great"); nothing built. Plan and tasks written. Finger and edges tested 2026-12-23. Finger .09, Edge half (Matt). Max probes done 2026-12-23. **Next:** read sources (T004), then the script (T008).
@@ -53,18 +53,11 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-23 (night): f_slip built and closed, demo cells
+## 2026-12-23 (late night): f_branch, Phase 1
 
-- **`f_slip`** (T003 to T019): a picture whose rows lose their lock and catch it. Script, three codeboxes, module, docs, helpfile, menu (Space & Optics). Module bench 7 of 7, contract bench 2 of 2 (Claude, in Max); "live looks pass -- it works great", "helpfile looks right" (Matt).
-- **Two changes to its plan:** the picture's arrival runs the script, not `r draw`, so both outlets show the same frame; Feedback needs no hold pair.
-- **Learned:** `nearest()` blends when magnifying (`.claude/local/jit-gen-codebox.md`); a texture one pixel wide reads back whole (`jit_gl_asyncread_architecture.md`); the bench writes at most 32 KB from Max in one go.
-- **mattfisher.io:** `slip` and `rt` cells, then a full sync (`.specify/web_notebook/tasks.md` T054, T055). Matt has not said he looked at the two cells.
-- f_ pushed to GitHub on Matt's go, up to `3eb45f45`; later commits are local.
-
-## 2026-12-23 (late): f_crack, Phases 1 to 3
-
-- **Script, shared line drawing and mirrors** (T003 to T009), offline only. The film matches the scratch patch Matt liked exactly; Steer is stronger, the dent 1.25 times the clip's, and a new film is built over several frames.
-- **Codeboxes** (T010, T011): match the mirrors on the bench; at most 1.8 ms at 1080p, without the mesh draw.
-- **Module** (T012, T013): built, benched; script time in Max .4 to 1.4 ms over five minutes with restarts.
-- **Builder:** a control-only first inlet is now possible; `f_jam` still lets a texture there draw over its picture (inferred from its cords, not tried).
-- **Weak spot:** hits make a star but reach twice their radius in only 7 of 12.
+- **Source read** (T001): Runions, Lane and Prusinkiewicz 2007. Our growth rules, written from memory, match it; the paper is cited in the spec.
+- **Asked and answered (Matt):** the two built-in lights stay (D2); flow and a flash on new growth are added as outlets 2 and 3 (D7).
+- **Script, runner, mirror, tests** (T005 to T010), offline only. The tree matches the tested clips' version segment for segment.
+- **Known miss:** the handheld clip reaches 66% of its bright points at the default Density (limit 70%), because of the 4,000 cap (D5); 75% at Density .35.
+- **Not known:** script time in Max; how it looks to Matt, now that a twig widens slightly where it leaves its parent.
+- `test_gates.py` not run (needs Matt's go). Not pushed.

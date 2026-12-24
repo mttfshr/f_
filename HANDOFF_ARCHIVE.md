@@ -3,6 +3,22 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-23 (night): f_slip built and closed, demo cells
+
+- **`f_slip`** (T003 to T019): a picture whose rows lose their lock and catch it. Script, three codeboxes, module, docs, helpfile, menu (Space & Optics). Module bench 7 of 7, contract bench 2 of 2 (Claude, in Max); "live looks pass -- it works great", "helpfile looks right" (Matt).
+- **Two changes to its plan:** the picture's arrival runs the script, not `r draw`, so both outlets show the same frame; Feedback needs no hold pair.
+- **Learned:** `nearest()` blends when magnifying (`.claude/local/jit-gen-codebox.md`); a texture one pixel wide reads back whole (`jit_gl_asyncread_architecture.md`); the bench writes at most 32 KB from Max in one go.
+- **mattfisher.io:** `slip` and `rt` cells, then a full sync (`.specify/web_notebook/tasks.md` T054, T055). Matt has not said he looked at the two cells.
+- f_ pushed to GitHub on Matt's go, up to `3eb45f45`; later commits are local.
+
+## 2026-12-23 (late): f_crack, Phases 1 to 3
+
+- **Script, shared line drawing and mirrors** (T003 to T009), offline only. The film matches the scratch patch Matt liked exactly; Steer is stronger, the dent 1.25 times the clip's, and a new film is built over several frames.
+- **Codeboxes** (T010, T011): match the mirrors on the bench; at most 1.8 ms at 1080p, without the mesh draw.
+- **Module** (T012, T013): built, benched; script time in Max .4 to 1.4 ms over five minutes with restarts.
+- **Builder:** a control-only first inlet is now possible; `f_jam` still lets a texture there draw over its picture (inferred from its cords, not tried).
+- **Weak spot:** hits make a star but reach twice their radius in only 7 of 12.
+
 ## 2026-12-23 (evening): f_soap cost test
 
 - **Transforms** (T007): sine and cosine passes, right to 2.3e-6 in Max at three frame shapes (Claude).
