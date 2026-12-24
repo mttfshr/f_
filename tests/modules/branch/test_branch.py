@@ -293,6 +293,15 @@ def test_the_flow_runs_outward():
     check("longest", L.max(), 1.0001)
 
 
+def test_the_flow_keeps_its_direction_on_a_wide_frame():
+    """On the line of a piece at 45 degrees in pixels the vector, taken as shares of the width and height, is 45 degrees in pixels too."""
+    for w, h in ((640, 360), (360, 640), (360, 360)):
+        one = np.ones(1)
+        v = m.STAGES["flow"](0 * one, one, one, 30 * one, 30 * one, w, h, 20., 1.).reshape(-1)
+        check(f"{w} x {h}: pixels across less pixels down", abs(v[0] * w - v[1] * h) / min(w, h), 1e-6)
+        check(f"{w} x {h}: the vector is there", bad(v[0] > .1), 0)
+
+
 def test_no_whiskers_at_the_joints():
     """Without mesh.tuck() in f_branch.js: .021 and .029, with it .002 and .003."""
     for secs in (5, 9):
