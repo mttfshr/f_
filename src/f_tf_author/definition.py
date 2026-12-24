@@ -1,5 +1,5 @@
 # f_tf_author patcher definition
-# Input to build/build_patcher.py.  Spec, plan, tasks: .specify/f_tf_author/.  Created 2026-12-24.
+# Input to build/build_patcher.py.  Spec, plan, tasks: .specify/stable/f_tf_author/.  Created 2026-12-24.
 #
 # A tensor field set by hand: one angle plus up to four points that bend the lines.  One stage:
 #   r draw -> author (in 1);  inlet 1, mask -> vs_inState -> author (in 2), its flag -> src_mask;  author -> the two outlets

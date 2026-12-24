@@ -1,12 +1,12 @@
 """Stills for f_tf_author. Offline, 2026-12-24, Claude. The mirror's tensor drawn with the shipped f_tf_hatch and f_tf_glyph
 mirrors. Output: scratch/experiments/tf_author/ (gitignored). Not a test.
-  PYTHONPATH=tests/lib uv run --no-project --with numpy --with pillow python .specify/f_tf_author/spike/author_stills.py
+  PYTHONPATH=tests/lib uv run --no-project --with numpy --with pillow python .specify/stable/f_tf_author/spike/author_stills.py
 Sources: this library's mirrors only."""
 import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-R = Path(__file__).resolve().parents[3]
+R = Path(__file__).resolve().parents[4]
 for d in ("tf_hatch", "tf_glyph", "tf_author"):
     sys.path.insert(0, str(R / "tests/modules" / d))
 import tf_author_mirror as m   # noqa: E402

@@ -78,7 +78,7 @@ A line at angle t is the same line at t + 180 degrees, so the field stores the d
 
 - Loop: u. Delta: the conjugate of u. Whorl: u squared. Cross: the conjugate of u squared.
 
-Multiplying never needs an angle read back, so there is no seam. Distances are in frame heights, so a Whorl is round on any frame. Each point also lowers directionality by r^2 / (r^2 + core^2), which is 0 on the point itself.
+Multiplying never needs an angle read back, so there is no seam. Distances are in frame heights, so a Whorl is round on any frame. Each point also multiplies directionality by r^2 / (r^2 + core^2), which is 0 on the point itself and close to 1 far away. The soft spot is never smaller than half a pixel, so Core 0 is safe.
 
 With strength A (the mask) and directionality C: Jxx = A (1 - C mx) / 2, Jxy = -A C my / 2, Jyy = A (1 + C mx) / 2. The minus signs put the strongest axis across the marks, because the tensor modules draw at 90 degrees to it.
 
@@ -102,6 +102,7 @@ Send `angle` from an LFO for a steady turn; going from 180 back to 0 is not a ju
 - **Two points in the same place add up:** two Loops make a Whorl.
 - **A soft mask gives a clean edge in Hatch and Glyph.** They draw full marks above their Floor and Gate and none below. Those two controls move the edge.
 - **Points can sit outside the frame.** Their bend still shows.
+- Tried live into Hatch and Glyph only, not into `f_tf_aniso_blur`.
 - For points that move by themselves, use `f_nematic`.
 
 ---
@@ -118,11 +119,11 @@ The angle of the lines is a constant plus half the bearing to each loop, minus h
 
 ## Source Files
 
-`src/f_tf_author/{definition.py,codebox_author.gen}`, `package/javascript/f_points_pad.js`, `package/patchers/f_tf_author.maxpat`. Spec, plan, tasks: `.specify/f_tf_author/`. Tests: `tests/modules/tf_author/`. Demo: `package/examples/f_demo_tf_author.maxpat`.
+`src/f_tf_author/{definition.py,codebox_author.gen}`, `package/javascript/f_points_pad.js`, `package/patchers/f_tf_author.maxpat`. Spec, plan, tasks: `.specify/stable/f_tf_author/`. Tests: `tests/modules/tf_author/`. Demo: `package/examples/f_demo_tf_author.maxpat`.
 
 ## Provenance
 
 - **Used:** the fingerprint orientation formula of Sherlock and Monro (1993, https://doi.org/10.1016/0031-3203(93)90006-I), known through a web search summary of later papers (Qi, CVPR Workshops 2014, https://openaccess.thecvf.com/content_cvpr_workshops_2014/W01/papers/Qi_A_Robust_Approach_2014_CVPR_paper.pdf, not opened). Whole turns: model memory. This library's own `f_nematic` and `f_tf_tensormap` for the tensor formats and drawing convention.
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** the complex-number form, the Core softening, the mask, the codebox and the drag pad script; no source consulted that we know of.
-- **How known:** recorded at the time (2026-12-24), in `.specify/f_tf_author/spec.md`.
+- **How known:** recorded at the time (2026-12-24), in `.specify/stable/f_tf_author/spec.md`.

@@ -54,7 +54,7 @@ stage at 1080p (M3 Max upper bounds, M1 unmeasured). Some `tasks.md` checkboxes 
 reference docs' Status lines still say "bench pending" after the 10-17 sweep; the benches did
 pass.
 
-**Specs, 2026-12-24 (Claude, on Matt's ask; decisions accepted by Matt the same day; `f_tf_strain` built, benched and closed the same day, `f_tf_author` built, benched and looked at, the rest not started):** `f_tf_strain` (a tensor from any
+**Specs, 2026-12-24 (Claude, on Matt's ask; decisions accepted by Matt the same day; `f_tf_strain` and `f_tf_author` built, benched and closed the same day, the rest not started):** `f_tf_strain` (a tensor from any
 flow), `f_tf_author` (a tensor set by hand), `f_tf_mix` (blend two), each in `.specify/<name>/spec.md`, and a tensor inlet for
 `f_stipple` (Q13), `.specify/stable/f_stipple/spec_tensor.md`. Each of strain and stipple opens with offline stills that can stop it.
 

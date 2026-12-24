@@ -39,6 +39,14 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
   2026-12-24 (Claude): draws at about 59 fps, 640 x 640; dragging point 1 moves the field; the mask goes on and off; Angle turns. Point types, points 3
   and 4, fine drag, and the restart of the Angle turn were not tried. Hatch and Glyph cut off at Floor and Gate instead of fading with the mask.
   **Passes (Matt, live, 2026-12-24: "It passes"); ranges and defaults kept.**
-- [ ] T015 Preflight, then move to `stable/`.
+- [x] T015 Preflight, then move to `stable/`.
   Part 1: 10 ok, 0 RED, 3 owed (`build/preflight.py f_tf_author`, 2026-12-24, Claude). The owed ones: the module look passed (T014); the helpfile was opened by
-  Claude, not Matt (T013); the sources without a link are our own docs and model memory (read by Claude). Left: the text review (part 2a), and Matt's go to close.
+  Claude, not Matt (T013); the sources without a link are our own docs and model memory (read by Claude).
+  Part 2c, panel checked by Claude from the definition, 2026-12-24: no mismatch. Types are menus on top (discrete choice); Angle (circular), Stretch and Core
+  are dials with glyphs, positions sit on the pad (spec D5); that Stretch and Core are ridden live is assumed.
+  Part 2a: reviewed offline by Claude (fresh context), 2026-12-24: R1 pass, R2 pass, R3 pass, R4 concern, R5 concern; advisory, Matt decides. R4: the
+  helpfile leaves out the paper the formula was seen through (Qi 2014); kept, it says "as later papers quote it". R5: the doc said each point lowers
+  directionality "by" a factor that is 0 on the point; it multiplies by it. Fixed, with a line on Core 0 (the shader stops at half a pixel). Not covered: Max
+  behavior, patcher contents. The review predates these fixes.
+  **Closed 2026-12-24 (Matt: "Review, then close").** Never tried: Author into `f_tf_aniso_blur` (spec success criterion 2). Not rerun: the module bench after
+  Core's label box was trimmed (T012). Helpfile not looked at by Matt.
