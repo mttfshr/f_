@@ -30,5 +30,5 @@
     "`freq` is the number of bands in the module you feed. The dots show where those bands would read the profile; the profile itself does not change.",
     "The input menu picks the picture. The gray strips are the two textures the module sends, and the curves are the same values drawn out, brighter further from the strip."
   ],
-  "status": "checked"
+  "status": "seen"
 }

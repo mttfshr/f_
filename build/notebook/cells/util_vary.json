@@ -32,5 +32,5 @@
     "`Roll` makes a new draw. This page also rolls every two seconds; the module rolls only when told to.",
     "Reseed starts from another seed. The same seed always gives the same draws."
   ],
-  "status": "checked"
+  "status": "seen"
 }
