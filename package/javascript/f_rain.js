@@ -1,5 +1,5 @@
 // f_rain.js (v8) -- the drops of f_rain: they land on a pane, grow, join when they touch, and run when they get heavy, leaving a film that
-// breaks into beads.  .specify/f_rain/plan.md
+// breaks into beads.  .specify/stable/f_rain/plan.md
 //
 // In:  bang (once per frame); jit_matrix (readback of the steering picture, any size, 4-plane float32, planes A R G B, row 0 at the top: red
 //      = brightness); dim W H (the render size: only its shape counts); the controls rain (drops landing a second on a 16:9 pane), size,

@@ -50,21 +50,31 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [x] T030 Outlet 1 as landings instead of height (D10; `plan.md` P-14). 2026-12-24 (Claude): offline 19 of 19, contracts 9 and 10 (`tests/logs/20261224-083651-offline.log`). In Max (`tests/logs/20261224-084041-bench-rain-part.log`): motion stage with its second out; a placed drop's dot at the drop, 3.0 of its radii, gone later, no motion under it; rain lights 2.6% of the frame (3.0% offline); the script at most 1.3 ms at the defaults; module contract 2 of 2 (`tests/logs/20261224-084242-bench.log`). One snapshot in the first run showed the dot again 40 frames on, at the very same brightness: taken as a stale picture in the bench (inferred), 9 of 9 repeats and the rerun clear. The module bench now reads the height from a copy built with that one wire changed; its other tests were not rerun after this.
 - [x] T016 `tests/contracts/bench_modules.py` row and `tests/modules/rain/bench_rain_module.py`: drops appear; bypass is exact; outlet 1 is black in bypass; with no picture outlet 1 still works. 2026-12-23 (Claude, in Max, on Matt's go): module contract 2 of 2 (`tests/logs/20261223-235009-bench.log`), bypass exact on all three outlets. Module bench 12 of 13 (`tests/logs/20261223-235117-bench.log`); the 13th, the finger, was a wrong test (a drop let go at the strip's edge ran back through it) and passes alone since (.7% of the water left; no log, the full file not rerun, Matt). Seen: a placed drop within 1% of its height and area, so the bump's planes are in the right order; outlet 0 equals the mirror through outlet 1's water of the same frame; steering from both inlets; two copies apart. **Script:** at most 1.2 ms a frame at the defaults (NF-001, 3 ms), 1.3 at Rain 1000. **Whole module at 1080p:** adds 5.2 ms a frame, script included, and holds 60; NF-002 (5 ms of GPU) is about met, not separated from the script. Not tested: no cord at all in inlet 0 (the bench feeds black).
 - [x] CHECKPOINT: commit.
-- [ ] T017 **[Matt]** [US1] Live video behind it for five minutes; 9:16; a plain bright picture.
-- [ ] T018 **[Matt]** [US2, US4] Rain, Wind, gusts on a beat, the finger from a controller.
-- [ ] T019 **[Matt]** [US3, US5] A second picture steering it; outlet 1 into `f_vf_stamp`; outlet 2 into `f_vf_advect` or `f_vf_fluid`; outlet 4 into `f_vf_warp`. Every control and the panel layout. He sets defaults.
-- [ ] T020 Two copies in one patch; script time and frame rate from the log against NF-001.
-- [ ] T021 Tuning goes back into `src/f_rain/` and the mirror; tests rerun. Commit.
+- [x] T017 **[Matt]** [US1] Live video behind it for five minutes; 9:16; a plain bright picture.
+  - 2026-12-24, live (Matt): "live looks pass".
+- [x] T018 **[Matt]** [US2, US4] Rain, Wind, gusts on a beat, the finger from a controller.
+  - 2026-12-24, live (Matt): passes. The finger keeps its radius of .09; the 40% offline limit (39% on average, T011) is not a fault he saw, and the offline check stays at 28%.
+- [x] T019 **[Matt]** [US3, US5] A second picture steering it; outlet 1 into `f_vf_stamp`; outlet 2 into `f_vf_advect` or `f_vf_fluid`; outlet 4 into `f_vf_warp`. Every control and the panel layout. He sets defaults.
+  - 2026-12-24, live (Matt): passes; panel and defaults kept, seven dials included.
+- [x] T020 Two copies in one patch; script time and frame rate from the log against NF-001.
+  - 2026-12-24 (Claude, in Max, 1080p, mains power; `tests/logs/20261224-085133-bench-rain-part.log`): two copies hold 60 (59.9) at the defaults; script of one of them at most 1.6 ms a frame (NF-001, 3 ms).
+- [x] T021 Tuning goes back into `src/f_rain/` and the mirror; tests rerun. Commit.
+  - 2026-12-24: nothing to put back.
 
 ## Phase 5: close-out
 
 **Verify**: command: `build/py.sh build/preflight.py f_rain` -> no RED
 
-- [ ] T022 `docs/f-reference/f_rain.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit what T004 calls for.
-- [ ] T023 `package/help/f_rain.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-- [ ] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Optics or Discrete Items is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
-- [ ] T025 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
-- [ ] T026 **[Matt]** Go for `.specify/stable/f_rain/`.
+- [x] T022 `docs/f-reference/f_rain.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit what T004 calls for.
+  - 2026-12-24 (Claude, offline): doc, two inventory rows, two outlets in one row of `f_vecfield_type.md`, provenance row, credits line. Nothing was taken from the shaders T004 found.
+- [x] T023 `package/help/f_rain.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+  - 2026-12-24: written by Claude, offline, **not opened in Max yet**. Shows outlet 0 and outlet 3, with buttons for a gust, the finger and a drop.
+- [x] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Optics or Discrete Items is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+  - 2026-12-24 (Claude): in the menu under **Space & Optics**, beside Lens and Slip, because its main output is a bent picture. The family is still Matt's to change.
+- [x] T025 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
+  - 2026-12-24: `build/py.sh build/preflight.py f_rain`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed: the module look (done live, T017 to T019), the helpfile look (T023), and sources without a link, checked by eye: our own notes and model memory, nothing missing from the doc. Panel checked by Claude from the definition, 2026-12-24: Rain, Size, Grip, Wind, Lens, Land, Slip are dials (ridden; rule 1); Dry and Edge number boxes (set once; rule 1); Gain and Mix number boxes (companion amounts; rule 2b); Clear is an action; each dial and number box has a glyph. Seven dials against a guideline of six, kept by Matt (T019). The fresh-context text review (2a) was not run: it needs his go.
+- [x] T026 **[Matt]** Go for `.specify/stable/f_rain/`.
+  - 2026-12-24: "let's do the docs and close out" (Matt). Moved the same day.
 
 ## Order
 

@@ -24,7 +24,7 @@ LIMITS, written before the first run
   T1 list step at 250 a second, compiled: median under 1 ms, 99% under 2 ms. (v8 will be slower; not timed.)
 CHANGED AFTER A RUN (the limits above are untouched): run 1 used the drops' own print as the film, and each frame's print showed, so trails looked like feathers; now a stroke along the path.
   The finger's edge in the film was a hard step and drew a thin line; now a ramp. Landing by picture used brightness cubed, too weak to see; now to the 6th; the clip uses the dark parts, as drops on plain white cannot be seen. Drops the finger leaves in the control are now round too. Added alongside: S1 for lone drops, F1 held for 2 s, P (picture against cover).
-GAPS, 2026-12-23 (.specify/f_rain T001, T002; run `gaps`). Limits written before the first run:
+GAPS, 2026-12-23 (.specify/stable/f_rain T001, T002; run `gaps`). Limits written before the first run:
   W1 a wider finger, same .7 s wipe: 10% of the picture changed within .5 s and 40% within 3 s, worst of 3 seeds (as G1, G2). W2 a wiped strip as wide as the finger is back to 70% of its cover within 20 s, 3 seeds (as F1). Radii .045 (the clip Matt saw), .07, .09, .12.
   E1 edge shading at full: over plain parts of the garage door and the white sky, drops change the picture (rms against the bare picture) at least twice as much as at Edge 0. E2 elsewhere that change grows by at most 10%. Half is reported.
      Plain: local spread under .04 within .03 of the height; elsewhere: over .08. Edge 0 is the version Matt saw, which already has a slight darkening on the steepest slopes.

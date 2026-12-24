@@ -3,6 +3,17 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-23 (late night): f_branch, Phases 1 to 4
+
+- **Source read** (T001): Runions, Lane and Prusinkiewicz 2007. Our growth rules, written from memory, match it; the paper is cited in the spec.
+- **Asked and answered (Matt):** the two built-in lights stay (D2); flow and a flash on new growth are added as outlets 2 and 3 (D7).
+- **Script, runner, mirror, tests** (T005 to T010), offline only. The tree matches the tested clips' version segment for segment.
+- **Codeboxes and bench** (T011, T012): four, the flow and flash in one; 5 of 5 in Max.
+- **Known miss:** the handheld clip reaches 66% of its bright points at the default Density (limit 70%), because of the 4,000 cap (D5); 75% at Density .35.
+- **Module** (T013, T014): built, no drift, both benches pass. Whiskers in the flow at the joints: fixed the same night (`tuck` in `f_lines.js`, off by default; `f_crack` could use it too).
+- **Close-out** (T020 to T024): text review done, helpfile opened by Matt, moved to stable on his go.
+- `test_gates.py` 5 of 5 on Matt's go (`tests/logs/20261223-215725-offline.log`). Not pushed.
+
 ## 2026-12-23 (night): f_slip built and closed, demo cells
 
 - **`f_slip`** (T003 to T019): a picture whose rows lose their lock and catch it. Script, three codeboxes, module, docs, helpfile, menu (Space & Optics). Module bench 7 of 7, contract bench 2 of 2 (Claude, in Max); "live looks pass -- it works great", "helpfile looks right" (Matt).

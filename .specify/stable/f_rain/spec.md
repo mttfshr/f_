@@ -1,6 +1,6 @@
 # Spec: f_rain (drops on glass in front of a picture)
 
-_Created: 2026-12-22 (Claude, on Matt's "it looks really great -- write that spec"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). Nothing built or run in Max; Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "it looks really great -- write that spec"). **Status: built, benched, looked at live by Matt and closed 2026-12-24. D1 to D10 decided by Matt.**_
 _Idea note: `ideas/rain_on_glass.md` (tests and numbers)._
 
 Drops land on a pane, grow, join when they touch, and run when they get heavy, leaving trails that break into beads. Each one is

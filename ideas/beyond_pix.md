@@ -27,7 +27,7 @@ _History: 2026-12-21, Claude with Matt in chat. Matt asked what f_ is overlookin
 | # | Idea | Note | |
 |---|---|---|---|
 | 1 | Jammed grains | `jammed_grains` | new; built as `f_jam` |
-| 2 | Merging drops | `rain_on_glass` | added; tested offline, spec drafted (`.specify/f_rain/`) |
+| 2 | Merging drops | `rain_on_glass` | added; tested offline, spec drafted (`.specify/stable/f_rain/`) |
 | 3 | Breakable sheet | `cracks_craquelure` | added; works in a scratch patch; spec drafted (`.specify/stable/f_crack/`) |
 | 4 | Foam as a graph | `foam_coarsening` | added; on hold (`P-foam`) |
 | 5 | Growing line | `growing_line` | new |

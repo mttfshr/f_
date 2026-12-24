@@ -321,5 +321,15 @@ def test_cost_at_1080p():
     check("one, asked for 60: frames a second, short of 58", max(0, 58 - 1000 / np.mean(ms["one, asked for 60"])), 0)
 
 
+def test_two_copies_at_1080p():
+    """T020: frame rate with two copies at the defaults, and the first one's script time.  A record: no limit was set for two."""
+    segments = [dict(vsctl=[["dim", 1920, 1080], ["fps", 60]], params=[["timing", 1]], wait=600)] + [dict(mark=f"t{k}", wait=240) for k in range(6)]
+    (r, _), ms = log_during(lambda: play(segments, scene(1080, 1920), copies=2, restore=[["fps", 60], ["dim", N, N]], raw=True))
+    frames = [(r[f"t{k + 1}"]["ms"] - r[f"t{k}"]["ms"]) / (r[f"t{k + 1}"]["frame"] - r[f"t{k}"]["frame"]) for k in range(5)]
+    note("two copies, asked for 60: ms a frame, mean and worst window; frames a second", (round(np.mean(frames), 2), round(max(frames), 2), round(1000 / np.mean(frames), 1)))
+    note("script of one of them, ms per frame: moving, drawing, slowest call", ms)
+    check("script, slowest window, ms (NF-001)", max((a + b for a, b, _ in ms), default=99), 3)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

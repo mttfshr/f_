@@ -189,6 +189,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_branch` | Green | Space colonization (Runions, Lane, Prusinkiewicz 2007) from memory, checked against the paper afterward; our own script, codeboxes and constants. Added 2026-12-23. |
 | `f_crack` | Green | A net of breakable springs from memory, compared with two papers afterward; our own script, codeboxes and constants. Added 2026-12-23. |
 | `f_jam` | Green | Contact is Max's own `jit.phys`; jump flooding from model memory; our own script and codeboxes. |
+| `f_rain` | Green | Drops that hold, slip and join, summed bumps and bending by slope from memory; three rain shaders and one paper read before the script, nothing taken; our own script, codeboxes and constants. Added 2026-12-24. |
 | `f_sandpile` | Green | The Abelian sandpile from memory; our own codeboxes. |
 | `f_slip` | Green | Standard lock-loop equations from memory, checked against papers afterward; our own script, codeboxes and constants. Added 2026-12-23. |
 | `f_splitscreen` | Green | Partition math from our own idea note; the polar ramp is a common technique from memory. Added 2026-12-19. |

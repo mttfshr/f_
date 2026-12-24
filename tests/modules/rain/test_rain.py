@@ -1,6 +1,6 @@
 """
 test_rain.py -- f_rain offline (tasks T008 to T012): the shipped script (package/javascript/f_rain.js, run in Node) against the Python it came from,
-its limits from .specify/f_rain/spec.md, and its mesh and picture stages against the formulas they stand for.  Nothing here runs Max.
+its limits from .specify/stable/f_rain/spec.md, and its mesh and picture stages against the formulas they stand for.  Nothing here runs Max.
 
 Run:  tests/run.sh -q tests/modules/rain/test_rain.py
 """

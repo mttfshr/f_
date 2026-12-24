@@ -1,5 +1,5 @@
 """
-rain_mirror.py -- NumPy mirror of f_rain's picture stages (.specify/f_rain/plan.md): the mesh added up in the capture as the GPU does it, and the
+rain_mirror.py -- NumPy mirror of f_rain's picture stages (.specify/stable/f_rain/plan.md): the mesh added up in the capture as the GPU does it, and the
 codeboxes after it: film, water, half (three times), look and motion.  Pictures are h x w or h x w x channels, row 0 at the top.
 """
 import numpy as np

@@ -1341,6 +1341,7 @@
                                 "Ngon",
                                 "Phase Mag",
                                 "Poincare",
+                                "Rain \u2207",
                                 "SIRDS",
                                 "Slip",
                                 "Stereo",
@@ -1351,7 +1352,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_disp",
-                            "parameter_mmax": 10,
+                            "parameter_mmax": 11,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1389,6 +1390,7 @@
                                 "ngon",
                                 "phasemag",
                                 "poincare",
+                                "rain",
                                 "sirds",
                                 "slip",
                                 "stereo",
@@ -1399,7 +1401,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_file",
-                            "parameter_mmax": 10,
+                            "parameter_mmax": 11,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

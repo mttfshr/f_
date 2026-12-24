@@ -124,6 +124,7 @@ Any patch with a vector field inlet must:
 | `f_tf_axisflow` | **Built** | Bridge from the tensor family: `f_tf_tensormap` outlet 1 -> seam-free vecfield along or across image edges. See `f_tensor_type.md` |
 | `f_branch` | **Built** | Outlet 2: runs along the branches of a growing tree, from the root outward; negative `gain` runs toward the root |
 | `f_crack` | **Built** | Outlet 1: how far a cracking film has been pulled. Points away from the cracks and flips across them; negative `gain` points toward them. Outlet 2: runs along the cracks, the way each one ran when it opened |
+| `f_rain` | **Built** | Outlet 2: which way and how fast drops run down the glass, zero elsewhere; negative `gain` points back. Outlet 4: how each drop bends what is behind it, zero on dry glass; `f_vf_warp` at Gain 0.5 bends as the module's Lens 1 |
 | `f_vf_chladni` | Planned | Modal superposition, audio-driven; vecfield outlet to be added to existing f_chladni |
 | `f_vf_cymascope` | Planned | FDTD wave propagation, audio-driven |
 

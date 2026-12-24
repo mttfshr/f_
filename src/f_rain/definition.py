@@ -1,5 +1,5 @@
 """
-f_rain -- definition.py   (spec, plan, tasks: .specify/f_rain/)
+f_rain -- definition.py   (spec, plan, tasks: .specify/stable/f_rain/)
 
 A processor: rain on a pane of glass in front of a picture. Drops land, grow, join when they touch and run when they get heavy, leaving trails
 that break into beads; each one bends the picture behind it. Outlet 0 is the picture seen through the water, outlet 1 a dot that
