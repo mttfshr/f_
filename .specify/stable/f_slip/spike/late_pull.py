@@ -8,7 +8,7 @@ LIMITS, written before the first run:
   S1 at 60 fps, recovery after a hit within 15% of the clip at Grip 0, .25, .5, .75, 1.   S2 with one Pull candidate, bend size (rms) within 25% of the clip at Pull .3 and .7, on both videos.
   S3 pull 1, 2 or 3 frames late at 60 fps: bend size within 20% of no delay, and the same bends (alike at least .8 once shifted by the delay).   S4 the same with Feedback on: size within 30%, finite for 5 minutes at Grip 0 and 1.
   S5 the two videos still bend differently (alike under .3) at 2 frames late.   S6 slips .1 to 1.2 times a second over at least 15% of the Detune dial at Grip 0, .25, .5, .75, 1, Pull .3, both videos, with no slips below it and more above.   S7 undisturbed: under .1 px.
-Run from the repo root: uv run --no-project --with numpy --with scipy --with pillow --with numba python3 .specify/f_slip/spike/late_pull.py [numbers detune clip]
+Run from the repo root: uv run --no-project --with numpy --with scipy --with pillow --with numba python3 .specify/stable/f_slip/spike/late_pull.py [numbers detune clip]
 """
 import sys, subprocess
 sys.path.insert(0, "ideas"); sys.path.insert(0, "scratch/experiments/look")

@@ -61,4 +61,4 @@ None directly. `G-menu` applies to any built module (it needs a family).
 - `media_artifacts_map.md` (the parent note), and the chat of 2026-12-15 that asked for per-idea notes.
 - Model memory, not checked: the mechanism named above, from memory.
 - Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.
-- Phase-locked loops and TV sync: written from model memory, checked against sources 2026-12-23; the list and the comparison are in `.specify/f_slip/spec.md`.
+- Phase-locked loops and TV sync: written from model memory, checked against sources 2026-12-23; the list and the comparison are in `.specify/stable/f_slip/spec.md`.

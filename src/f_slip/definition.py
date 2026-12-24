@@ -1,5 +1,5 @@
 """
-f_slip -- definition.py   (spec, plan, tasks: .specify/f_slip/)
+f_slip -- definition.py   (spec, plan, tasks: .specify/stable/f_slip/)
 
 A processor: a loop tries to keep every row of the picture in step, and hits, detuning or the picture's own brightness knock it out.
 Outlet 0 is the picture with its rows moved, outlet 1 each row's shift as gray (0.5 = none).

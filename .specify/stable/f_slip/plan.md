@@ -21,7 +21,7 @@ _Changed in T009 (2026-12-23, Claude): the first version ran the script on `r dr
 
 ## Decisions
 
-**P-1. The loop is `Slip`** from `.specify/f_slip/spike/late_pull.py`, with gains per second (`rows2`) and the plain form of Pull. The whole loop sits in one function, since script globals in a loop cost 12 times as much in the cracks test.
+**P-1. The loop is `Slip`** from `.specify/stable/f_slip/spike/late_pull.py`, with gains per second (`rows2`) and the plain form of Pull. The whole loop sits in one function, since script globals in a loop cost 12 times as much in the cracks test.
 
 **P-2. Why a script.** Each row starts from the one above, 540 deep, which a codebox cannot do in one pass. It is a list computed in a script and passed as a small texture; nothing is drawn. **The codebox-first rule has no exception worded for this.** `f_util_profile` and `f_lfo` already send script values as textures, so it counts as control data and needs no new exception (Matt, 2026-12-23, T002).
 
@@ -69,4 +69,4 @@ package/patchers/f_slip.maxpat (built)   package/help/f_slip.maxhelp   docs/f-re
 
 ## Sources
 
-- `spec.md`; `.specify/f_slip/spike/late_pull.py` (in part); `docs/max-reference/jit_gl_asyncread_architecture.md`; `.specify/cracks/spike/gl_cracks.js`, read 2026-12-22. Took: code, numbers, readback facts.
+- `spec.md`; `.specify/stable/f_slip/spike/late_pull.py` (in part); `docs/max-reference/jit_gl_asyncread_architecture.md`; `.specify/cracks/spike/gl_cracks.js`, read 2026-12-22. Took: code, numbers, readback facts.

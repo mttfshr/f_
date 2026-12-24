@@ -1,7 +1,7 @@
 # f_slip
 
 **Type:** Processor with memory (two outlets): one picture in
-**Status:** Built 2026-12-23. Benches pass (`.specify/f_slip/tasks.md` T008, T010, T011); Matt's live looks passed the same
+**Status:** Built 2026-12-23. Benches pass (`.specify/stable/f_slip/tasks.md` T008, T010, T011); Matt's live looks passed the same
 day (T012, T013). Panel name: Slip.
 
 _Written 2026-12-23 from `src/f_slip/`, `package/javascript/f_slip.js` and the bench runs._
@@ -104,4 +104,4 @@ were written from memory and checked afterward against these; no code was taken.
   (expired).
 - **Ours:** the form of Pull, the layout of the Detune dial, the learned part's limit, the second loop for Roll, the 540 rows,
   every constant, the script and the codeboxes.
-- **How known:** recorded at the time (2026-12-22 and 23), in `.specify/f_slip/spec.md`.
+- **How known:** recorded at the time (2026-12-22 and 23), in `.specify/stable/f_slip/spec.md`.

@@ -1,6 +1,6 @@
 """
-slip_mirror.py -- NumPy mirror of f_slip (.specify/f_slip/plan.md): the lock (what package/javascript/f_slip.js computes, written
-from the spike, .specify/f_slip/spike/late_pull.py) and the three picture stages, edge, move and map.
+slip_mirror.py -- NumPy mirror of f_slip (.specify/stable/f_slip/plan.md): the lock (what package/javascript/f_slip.js computes, written
+from the spike, .specify/stable/f_slip/spike/late_pull.py) and the three picture stages, edge, move and map.
 
 The strip of shifts is 540 rows, in picture widths, 0 = in place, and may pass a whole width: move blends first and wraps after.
 """

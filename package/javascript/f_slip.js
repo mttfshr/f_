@@ -1,5 +1,5 @@
 // f_slip.js (v8) -- the lock of f_slip: a loop that tries to keep every row of the picture in step, run down 540 rows each
-// frame, and a slower one that holds the frame against rolling.  .specify/f_slip/plan.md (P-1, P-5, P-7)
+// frame, and a slower one that holds the frame against rolling.  .specify/stable/f_slip/plan.md (P-1, P-5, P-7)
 //
 // In:  bang (once per frame, before the picture is moved); jit_matrix (readback of the picture's edge, 540 rows, 4-plane float32, planes A R G B, row 0 at
 //      the top: red = brightness of the row's right eighth, green = brightness of the whole row); the controls grip, damping,
@@ -9,7 +9,7 @@
 //      1 the roll in frame heights (the module sends it on as `param roll_amt`): row y shows picture row y + roll
 //      2 timing: ms <average per frame>, every 5 s while timing is on
 //
-// The model is Slip in .specify/f_slip/spike/late_pull.py.  Its rates were set at 30 frames a second; k is this frame's length
+// The model is Slip in .specify/stable/f_slip/spike/late_pull.py.  Its rates were set at 30 frames a second; k is this frame's length
 // in units of 1/30 s, and the learned rates are stored per 1/30 s, so a changing frame rate does not disturb a held lock.
 autowatch = 1;
 inlets = 1;

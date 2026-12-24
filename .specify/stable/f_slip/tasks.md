@@ -63,15 +63,15 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 - [x] T015 `docs/f-reference/f_slip.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
   - 2026-12-23, offline by Claude. Credits also in `package/credits.md`; level Green.
-- [ ] T016 `package/help/f_slip.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-  - 2026-12-23: written by Claude, offline, **not opened in Max yet**. Four messages to try (hit both ways, detune .7 and 0) and a second preview for outlet 1.
+- [x] T016 `package/help/f_slip.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+  - 2026-12-23: written by Claude, offline, **not opened in Max yet**. Opened by Matt the same day: "helpfile looks right". Four messages to try (hit both ways, detune .7 and 0) and a second preview for outlet 1.
 - [x] T017 README Patches row (110 characters) and `src/f_modules/menu.py` (Warp is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
   - 2026-12-23: menu group Space & Optics (Matt: "Yes, start it", to Claude's proposal). Launch 10 of 10, reference pages 3 of 3 (`tests/logs/20261223-171608-offline.log`, local); menu up to date.
-- [ ] T018 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
+- [x] T018 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
   - 2026-12-23: `build/py.sh build/preflight.py f_slip`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed. Two owed lines are looks in Max: the module at its defaults (played live by Matt, T012) and the helpfile (T016). The third, sources without a link, was checked by eye: our own notes and model memory, nothing missing from the doc.
   - Panel checked by Claude from the definition, same day: five dials, each with a glyph, all assumed ridden live; Feedback a button that names its state; Hit a button. No number boxes or menus. No mismatch found.
   - Reviewed offline by Claude (fresh context), 2026-12-23, on Matt's go: R1 pass, R2 pass, R3 pass, R4 pass, R5 concern; advisory, Matt decides. Checked against the files, all four hold, and all were fixed the same day on Matt's go, with the credits line; the review predates the fixes: (1) the helpfile says outlet 1 is "gray where nothing moves", but Roll is not in it; (2) the helpfile does not say Pull imitates a fault, which `spec.md` asks for; (3) the doc says settling times hold "down to 15 frames a second", which is the script's limit; the test covers 24 to 120; (4) the doc lists no defaults. Small: `package/credits.md` leaves out the patent the doc cites. Not covered: Max behavior, patcher contents.
-- [ ] T019 **[Matt]** Go for `.specify/stable/f_slip/`.
+- [x] T019 **[Matt]** Go for `.specify/stable/f_slip/`. 2026-12-23: "move it to stable".
 
 ## Order
 
