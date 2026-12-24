@@ -7,7 +7,7 @@
 **First job next session**
 
 - **Sound patches: done** (2026-12-23, `f_orbit` T002 to T004, `f_attractor` T007 and T008). Both modules can go on to their scripts: `f_orbit` T006, `f_attractor` T005 then T009. Matt mildly prefers our circle reader; the circuit's sound and figure feel "somewhat connected", "could be more interesting" (`f_attractor` T008 says what to try).
-- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (Claude's proposal, not confirmed by Matt).
+- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` first.
 
 **Claude's, waiting on a go**
 
