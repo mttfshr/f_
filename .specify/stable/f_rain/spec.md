@@ -21,7 +21,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 
 - `f_jam`: discs with contact, kept as a list and drawn into a float texture. They never merge, leave trails or bend a picture. Its drawing route is the starting point.
 - `f_vf_ch`: droplets that join inside a field, with no gravity or list. `f_particles`: a crowd with no merging. `f_lens`: no drops.
-- `f_vf_fieldmap` into `f_vf_warp`: the same bending of a picture by a height. Outlet 1 lets you patch it that way.
+- `f_vf_fieldmap` into `f_vf_warp`: the same bending of a picture by a height. Outlet 4 lets you patch the bend into `f_vf_warp` directly (D9).
 - jit.fx and Vsynth: no drops that land, join and run found in our notes (text search, not run).
 
 ## User stories
@@ -44,7 +44,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **Given** Grip follows the picture, **then** drops let go in the bright parts, and the movement of the picture sets them running.
 
 ### 4. Wipe the glass (P2)
-**Verify**: test: the wipe reaches 40% within 3 s with the wider finger (D4), and a wiped strip refills within 20 s; manual: Matt draws on it
+**Verify**: test: the wipe reaches 28% within 3 s with the wider finger (D4; first written as 40%, see T018), and a wiped strip refills within 20 s; manual: Matt draws on it
 - **Given** a finger position, **then** the drops under it are swept aside, bead along the edges and drip from where it lifts.
 
 ### 5. Feed other modules (P2)
@@ -64,7 +64,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **FR-009** Speeds are in seconds and do not change with the frame rate. Drops are the same size across and down at any frame shape.
 - **FR-010** At most 2,000 drops. At the limit, new rain waits; nothing already there disappears.
 - **FR-011** Bypass passes the picture through and stops the script. Outlet 3 is then the picture too, outlet 1 black, outlets 2 and 4 the zero field. Two instances do not affect each other.
-- **NF-001** The list step takes at most 3 ms per frame in Max's script engine. **Not measured, and the main risk with drawing:** compiled offline it took 0.18 ms (0.75 at worst 1%).
+- **NF-001** The list step takes at most 3 ms per frame in Max's script engine. Measured in Max, moving and drawing together: at most 1.6 ms a frame with two copies at 1080p (T020).
 - **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). About 5.4 by subtraction, not measured by itself (T029); one copy holds 60. Accepted by Matt, 2026-12-24, and logged in `P-cost-over`.
 
 ## Edge cases
@@ -97,7 +97,7 @@ Matt, 2026-12-22, on Claude's proposals: "Agree with all seven".
 
 Matt, 2026-12-23, on Claude's proposals: "Use your picks":
 
-- **Found 2026-12-23 (T011):** the finger at .09 averages 39% within 3 s over 12 seeds, so it misses the 40% limit more often than not; the limit or the width is Matt's call at T018.
+- **Found 2026-12-23 (T011):** the finger at .09 averages 39% within 3 s over 12 seeds, so it misses the 40% limit more often than not. Settled 2026-12-24 (T018): Matt passed the finger live as it is; the offline check stays at 28%.
 - **D4, D5 settled:** the finger's radius is .09 of the frame height by default, and Edge starts at half (`tasks.md` T003).
 
 ## Gates touched

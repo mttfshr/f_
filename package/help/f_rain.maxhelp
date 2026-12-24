@@ -434,11 +434,11 @@
 					"numoutlets": 0,
 					"patching_rect": [
 						510.0,
-						284.0,
+						280.0,
 						340.0,
-						135.0
+						150.0
 					],
-					"text": "Outlets\n\n0  the picture through the water (left preview)\n1  a dot where each drop lands, a stamp for f_vf_stamp\n2  vecfield: how the drops run, for f_vf_advect\n3  the rain alone (right preview); Mix brings the picture in\n4  vecfield: the bend of each drop, for f_vf_warp on another picture",
+					"text": "Outlets\n\n0  the picture through the water (left preview)\n1  a dot where each drop lands, a stamp for f_vf_stamp\n2  vecfield: how the drops run, for f_vf_advect or f_vf_fluid\n3  the rain alone (right preview); Mix brings the picture in\n4  vecfield: the bend of each drop, for f_vf_warp on another picture (Gain 0.5 there matches Lens 1)",
 					"fontsize": 12.0,
 					"bubble": 1
 				}
