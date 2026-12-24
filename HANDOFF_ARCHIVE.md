@@ -3,6 +3,15 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-24: f_rain, outlets and close-out
+
+- **Motion field, rain alone, lens field, landings** (T027, T028, T030; D8 to D10, Matt): outlet 1 is now where drops land, no longer the water's height.
+- **Cost** (T029): 6.7 ms a frame at 1080p on mains power, 60 held; accepted by Matt (`P-cost-over`). On battery the same check reads 16 to 19 ms with nothing loaded: always bench plugged in.
+- **Two copies** hold 60 at 1080p (T020).
+- **Live looks pass** (T017 to T019, Matt). Doc, helpfile, README, menu, reference page and credits written; preflight 0 RED; moved to stable.
+- Registration, drift, contract and gate tests pass (`tests/logs/20261224-085246-offline.log`). Pushed to GitHub on Matt's go.
+- **mattfisher.io:** `rain` cell and full sync, `353bbc3` (`.specify/web_notebook/tasks.md` T056). Every module but `f_search` (no reference doc) now has a page. `branch` and `crack` cells followed, `319638a` (T057). Pushed to GitHub on Matt's go. `lfo`, `util_vary` and `util_profile` cells, `49fa1cb` (T058), f_ commits local. New gate `G-profile-planes`.
+
 ## 2026-12-23 (late night): f_branch, Phases 1 to 4
 
 - **Source read** (T001): Runions, Lane and Prusinkiewicz 2007. Our growth rules, written from memory, match it; the paper is cited in the spec.
