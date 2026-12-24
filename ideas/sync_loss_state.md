@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: research
-checked: 2026-12-22
-summary: Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map. Offline 2026-12-22: a real lock works and plays, but its strong settings look like a stock TV fault. Matt: outstanding. Spec drafted: .specify/f_slip/.
+status: built
+checked: 2026-12-23
+summary: Vertical roll and horizontal tearing driven by a lock that is lost and regained, with state, not a fixed overlay. Needs a frame clock. Concept from the media map. Offline 2026-12-22: a real lock works and plays, but its strong settings look like a stock TV fault. Matt: outstanding. Built 2026-12-23 as f_slip.
 axes: derived, medium, field
 ---
 

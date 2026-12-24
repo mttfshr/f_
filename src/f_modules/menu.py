@@ -124,6 +124,7 @@ CATEGORIES = [
         ("Phase Mag", "phasemag", N),
         ("Poincare", "poincare", N),
         ("SIRDS", "sirds", N),
+        ("Slip", "slip", N),
         ("Stereo", "stereo", N),
         ("Timemap", "timemap", N),
     ]),

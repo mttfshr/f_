@@ -8544,7 +8544,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_stereo",
+									"text": "f_slip",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -8569,7 +8569,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_stereo.maxhelp"
+									"text": "loadunique f_slip.maxhelp"
 								}
 							},
 							{
@@ -8584,7 +8584,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Stereographic projection display layer",
+									"text": "A picture whose rows lose their lock and catch it again: hit it, detune it, or let it bend itself",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -8597,60 +8597,6 @@
 							{
 								"box": {
 									"id": "obj-40",
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_stereo_thumb.png",
-									"patching_rect": [
-										800.0,
-										500.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										590.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-41",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										500.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										590.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-42",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -8667,7 +8613,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_timemap",
+									"text": "f_stereo",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -8679,7 +8625,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-43",
+									"id": "obj-41",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -8692,12 +8638,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_timemap.maxhelp"
+									"text": "loadunique f_stereo.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-44",
+									"id": "obj-42",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -8707,7 +8653,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Per-pixel frame delay: slit scan and time displacement up to 120 frames back",
+									"text": "Stereographic projection display layer",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -8719,7 +8665,130 @@
 							},
 							{
 								"box": {
+									"id": "obj-43",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_stereo_thumb.png",
+									"patching_rect": [
+										800.0,
+										560.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										658.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-44",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"patching_rect": [
+										880.0,
+										560.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										658.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
 									"id": "obj-45",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										620.0,
+										150.0,
+										22.0
+									],
+									"text": "f_timemap",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										747.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-46",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										648.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_timemap.maxhelp"
+								}
+							},
+							{
+								"box": {
+									"id": "obj-47",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										620.0,
+										150.0,
+										20.0
+									],
+									"text": "Per-pixel frame delay: slit scan and time displacement up to 120 frames back",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										749.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-48",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -8748,7 +8817,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-46",
+									"id": "obj-49",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -8766,7 +8835,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-47",
+									"id": "obj-50",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -9051,35 +9120,35 @@
 							{
 								"patchline": {
 									"source": [
+										"obj-40",
+										0
+									],
+									"destination": [
+										"obj-41",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-41",
 										0
 									],
 									"destination": [
-										"obj-38",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-42",
-										0
-									],
-									"destination": [
-										"obj-43",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-43",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-44",
+										0
+									],
+									"destination": [
+										"obj-41",
 										0
 									]
 								}
@@ -9103,7 +9172,31 @@
 										0
 									],
 									"destination": [
-										"obj-47",
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-48",
+										0
+									],
+									"destination": [
+										"obj-49",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-49",
+										0
+									],
+									"destination": [
+										"obj-50",
 										0
 									]
 								}

@@ -1338,6 +1338,7 @@
                                 "Phase Mag",
                                 "Poincare",
                                 "SIRDS",
+                                "Slip",
                                 "Stereo",
                                 "Timemap"
                             ],
@@ -1346,7 +1347,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_disp",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1385,6 +1386,7 @@
                                 "phasemag",
                                 "poincare",
                                 "sirds",
+                                "slip",
                                 "stereo",
                                 "timemap"
                             ],
@@ -1393,7 +1395,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_7_file",
-                            "parameter_mmax": 9,
+                            "parameter_mmax": 10,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

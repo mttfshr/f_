@@ -138,6 +138,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 | `f_phasemag` | Magnitude of A with phase of B: B's layout, A's grain (gray, soft 256 grid) |
 | `f_poincare` | Poincare disk tiling: folds a texture into a hyperbolic {p,q} tiling, Whole or Sliver, with a camera |
 | `f_sirds` | Single Image Random Dot Stereogram -- real-time strips; a depth texture displaces a repeating pattern |
+| `f_slip` | A picture whose rows lose their lock and catch it again: hit it, detune it, or let it bend itself |
 | `f_stereo` | Stereographic projection display layer |
 | `f_timemap` | Per-pixel frame delay: slit scan and time displacement up to 120 frames back |
 

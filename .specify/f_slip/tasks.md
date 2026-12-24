@@ -61,10 +61,16 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `build/py.sh build/preflight.py f_slip` -> no RED
 
-- [ ] T015 `docs/f-reference/f_slip.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
+- [x] T015 `docs/f-reference/f_slip.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
+  - 2026-12-23, offline by Claude. Credits also in `package/credits.md`; level Green.
 - [ ] T016 `package/help/f_slip.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-- [ ] T017 README Patches row (110 characters) and `src/f_modules/menu.py` (Warp is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+  - 2026-12-23: written by Claude, offline, **not opened in Max yet**. Four messages to try (hit both ways, detune .7 and 0) and a second preview for outlet 1.
+- [x] T017 README Patches row (110 characters) and `src/f_modules/menu.py` (Warp is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+  - 2026-12-23: menu group Space & Optics (Matt: "Yes, start it", to Claude's proposal). Launch 10 of 10, reference pages 3 of 3 (`tests/logs/20261223-171608-offline.log`, local); menu up to date.
 - [ ] T018 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
+  - 2026-12-23: `build/py.sh build/preflight.py f_slip`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed. Two owed lines are looks in Max: the module at its defaults (played live by Matt, T012) and the helpfile (T016). The third, sources without a link, was checked by eye: our own notes and model memory, nothing missing from the doc.
+  - Panel checked by Claude from the definition, same day: five dials, each with a glyph, all assumed ridden live; Feedback a button that names its state; Hit a button. No number boxes or menus. No mismatch found.
+  - **Open:** the fresh-context text review (part 2a), which needs Matt's go since it starts another agent.
 - [ ] T019 **[Matt]** Go for `.specify/stable/f_slip/`.
 
 ## Order
