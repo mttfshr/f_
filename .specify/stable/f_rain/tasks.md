@@ -69,6 +69,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - 2026-12-24 (Claude, offline): doc, two inventory rows, two outlets in one row of `f_vecfield_type.md`, provenance row, credits line. Nothing was taken from the shaders T004 found.
 - [x] T023 `package/help/f_rain.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
   - 2026-12-24: written by Claude, offline, **not opened in Max yet**. Shows outlet 0 and outlet 3, with buttons for a gust, the finger and a drop.
+  - 2026-12-24, live (Matt), after the review's fixes: "helpfile looks right".
 - [x] T024 README Patches row (110 characters) and `src/f_modules/menu.py` (Optics or Discrete Items is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
   - 2026-12-24 (Claude): in the menu under **Space & Optics**, beside Lens and Slip, because its main output is a bent picture. The family is still Matt's to change.
 - [x] T025 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.

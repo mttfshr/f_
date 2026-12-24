@@ -28,7 +28,6 @@ _Goals and Next list rewritten 2026-12-11 (Matt: class within a month, conceptua
 
 ## Owed to Matt
 
-- **`f_rain` (moved to stable 2026-12-24, on Matt's go):** open its helpfile once (`.specify/stable/f_rain/tasks.md` T023).
 - **`f_crack` (moved to stable 2026-12-23, on Matt's go):** play the finished module, with Reach, Fade and the new panel, and set defaults (`.specify/stable/f_crack/tasks.md` T014, T015); two copies in one patch and the frame rate (T016); open its helpfile (T019).
 - **Class first modules (2026-12-11, reframed 2026-12-15):** the class teaches core Vsynth first and `f_` second, a continuation. Which one or two `f_` modules open the second half; Matt is still thinking (not decided; `ideas/territory_map.md` section 9).
 - **Doc refresh:** queued by Matt 2026-12-11, `.specify/docs_refresh/tasks.md` (D01 to D14, all unverified digest claims); no go given to start.
