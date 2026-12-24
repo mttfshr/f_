@@ -57,4 +57,4 @@
 - **Cost** (T008): the eight heavy stages in one frame take 4.15 ms at 1080p, the bench's own work included; with the light ones at most about 4.5 (inferred sum). Only the transforms are real code, the rest are stand-ins.
 - **A first method said 5.71 ms.** It counted the bench's own frame time in every stage. Put stages in one frame instead: `.specify/max_probes/soap_frame.py`.
 - **Settled** (T009, Claude): grids stay. Each hole gets its own opening ring (plan P-5), since the script's holes open at their own speeds.
-- Not run: `test_gates.py` (needs Matt's go). Not pushed.
+- `test_gates.py` 5/5 (Matt's go). Not pushed.
