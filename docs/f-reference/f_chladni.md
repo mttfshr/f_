@@ -41,7 +41,7 @@ where `env = sqrt(2/(π*r))`.
 | Outlet | Content | Bypass behavior |
 |---|---|---|
 | `out1` | luma — nodal line pattern (`1 - clamp(sqrt(abs(total))*linesharpness, 0, 1)`) | black |
-| `out2` | float32 f_vecfield — central-difference gradient of `total`, unit-normalized (0.5=zero vector), blue 0.5 (it was 0 until 2026-12-24, so modules that check blue, such as `f_vf_fluid` and `f_jam`, took it for an empty inlet); raw gradient of total, pointing toward antinodes | neutral (0.5, 0.5, 0.5, 1) |
+| `out2` | float32 f_vecfield — central-difference gradient of `total`, unit-normalized (0.5=zero vector), blue 0.5 (it was 0 until 2026-12-24, so modules that check blue, such as `f_vf_fluid` and `f_jam`, took it for an empty inlet; contract bench passed, Claude, 2026-12-24, `tests/logs/20261224-133705-bench.log`); raw gradient of total, pointing toward antinodes | neutral (0.5, 0.5, 0.5, 1) |
 | `out3` | unsigned magnitude scalar — `clamp(abs(total) * gain, 0, 1)`; raw modal interference energy, distinct from both other outlets (out1 is lossily compressed via `sqrt`, out2 discards magnitude entirely) | black |
 
 `out3` was added 2026-07-12 per `.specify/f_chladni/plan.md` Decision 7 —
