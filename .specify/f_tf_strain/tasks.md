@@ -19,8 +19,8 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
 
 ## Phase 2: module
 - [x] T007 `definition.py`, built patcher (skill: vsynth-bpatcher).
-- [ ] T008 `BYPASS_EXPECT` row; offline contract, drift and render-size tests.
-  Contract and drift checked by `build/preflight.py f_tf_strain`, 2026-12-24: 10 ok, 0 RED, 3 owed (two live looks, sources by eye). `test_render_dim.py` and `test_bench_expect.py` not run.
+- [x] T008 `BYPASS_EXPECT` row; offline contract, drift and render-size tests.
+  Contract and drift checked by `build/preflight.py f_tf_strain`, 2026-12-24: 10 ok, 0 RED, 3 owed (two live looks, sources by eye). `test_bench_expect.py` 10/10 and `test_render_dim.py` 15/15, 2026-12-24 (Claude, offline), `tests/logs/20261224-145603-offline.log`.
 - [x] T009 Module contract bench in Max. 2/2 with `f_tf_sharpen`, 2026-12-24 (Claude), `tests/logs/20261224-122727-bench.log`.
 
 ## Phase 3: records
