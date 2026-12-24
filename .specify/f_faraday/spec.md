@@ -62,7 +62,7 @@ sets how strongly it stands. Below a threshold the surface is flat.
 - **FR-007** The flip rate is chosen, not the sound's true rate, which is far too fast to show.
 - **FR-008** Growth is timed in seconds, not frames.
 - **FR-009** Bypass outputs black and a neutral vecfield. Two instances do not affect each other.
-- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **Not measured, and the main risk:** two steps per frame, each with several transforms. `f_ks` takes 2.39 ms per frame (from the `f_swift` note).
+- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **At most 3.8 ms, summed from single stages (Claude, in Max, 2026-12-24, T011);** the whole module is not measured yet. Written before that: two steps per frame, each with several transforms. `f_ks` takes 2.39 ms per frame (from the `f_swift` note).
 
 ## Edge cases
 
