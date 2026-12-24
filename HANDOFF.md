@@ -60,4 +60,4 @@
 - **Two copies** hold 60 at 1080p (T020).
 - **Live looks pass** (T017 to T019, Matt). Doc, helpfile, README, menu, reference page and credits written; preflight 0 RED; moved to stable.
 - Registration, drift, contract and gate tests pass (`tests/logs/20261224-085246-offline.log`). Pushed to GitHub on Matt's go.
-- **mattfisher.io:** `rain` cell and full sync, `353bbc3` (`.specify/web_notebook/tasks.md` T056). Every module but `f_search` (no reference doc) now has a page. `crack` and `branch` cells could follow. The f_ commits for this are local.
+- **mattfisher.io:** `rain` cell and full sync, `353bbc3` (`.specify/web_notebook/tasks.md` T056). Every module but `f_search` (no reference doc) now has a page. `branch` and `crack` cells followed, `319638a` (T057). The f_ commits for these are local.
