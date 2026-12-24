@@ -44,7 +44,7 @@ A flow that neither spreads nor gathers, which is most fluid solvers, always str
 
 ### Which vectors it expects
 
-A vector's x is a fraction of the frame's width and its y a fraction of the height, as [`f_vecfield_type.md`](f_vecfield_type.md) says. A source that breaks the rule makes plain turning read as stretch on a wide frame. Several sources do until the units cleanup lands (approved 2026-12-24, its own branch): `f_vf_fieldmap`, `f_rt`, `f_gs`, `f_quasi`, `f_vf_flow`, `f_vf_lbm`, `f_vf_stamp` and `f_vf_advect` outlet 2. Square frames are fine. From reading code, not seen.
+A vector's x is a fraction of the frame's width and its y a fraction of the height, as [`f_vecfield_type.md`](f_vecfield_type.md) says. A source that breaks the rule would make plain turning read as stretch on a wide frame. The library's vecfield producers were brought in line with it on 2026-12-24.
 
 ---
 

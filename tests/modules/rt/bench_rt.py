@@ -214,7 +214,7 @@ def test_image_shape_matches_mirror():
           mx(g_dye(dye, vel, black(D, D), q, picture=pic), m.dye_step(dye, vel, None, q, picture=pic)), 5e-3)
     check("dye image load 1: takes all four channels", mx(g_dye(black(D, D), vel, dye, p, load=True), dye), 0.0)
     for (w, h), tol in (((512, 512), 1e-5), ((320, 180), 1e-4)):
-        got = gpu("enc", [BANG, vel, dye], dim=(w, h), all_outputs=True, shape_mode=2)
+        got = gpu("enc", [BANG, vel, dye], dim=(w, h), all_outputs=True, shape_mode=2, aspect=p.aspect)
         want = m.enc(vel, dye, p, (h, w))
         for i, label in enumerate(("look", "velocity", "density")):
             check(f"enc image {w}x{h}: {label}", mx(got[i], want[i]), tol)

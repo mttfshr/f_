@@ -53,11 +53,9 @@ This is the same encoding convention used by Vsynth's displacement modulation in
 
 Vector components are expressed in **normalized screen coordinates**: the frame width and height are both 1.0. A vector of (R=1.0, G=0.5) decodes to (X=+1.0, Y=0.0) — a full-frame-width displacement to the right.
 
-**Not every producer follows this (read from the code, 2026-12-24):** `f_vf_fieldmap`, `f_rt`, `f_gs`, `f_quasi`, `f_vf_flow`, `f_vf_lbm`, `f_vf_stamp` and `f_vf_advect` outlet 2 use the same length both ways, so on a wide frame their vectors differ from this rule in x. Being changed to follow it (Matt, 2026-12-24).
-
 Coordinate axes follow jit.gl convention: X increases right, Y increases down.
 
-So on a frame that is not square, equal X and Y are not 45 degrees on screen. With A = width / height (2026-12-24; from the code and the NumPy mirrors, not benched yet):
+So on a frame that is not square, equal X and Y are not 45 degrees on screen. With A = width / height (2026-12-24; benched the same day, not yet judged live):
 
 - **A producer that works out a direction or slope on screen divides X by A on the way out**, before any limit that keeps the direction: `f_vf_fieldmap`, `f_vf_flow`, `f_rt`, `f_gs`, `f_quasi`, `f_vf_stamp` (only the push it makes from the stamp's shape; a connected vecfield passes as it is), `f_vf_advect` (the gradient outlet) and `f_vf_lbm` (always 192 / 108, its fixed grid, so a square frame changes too). `f_vf_lk` already did.
 - **A consumer that uses the vector as a direction or push on screen multiplies X by A on the way in**: `f_vf_seeds`, `f_engrave`, `f_particles` (Push = Field), `f_jam`, `f_vf_erode`, `f_sandpile`.
