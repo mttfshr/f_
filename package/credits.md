@@ -1,6 +1,6 @@
 # Credits and influences
 
-_2026-12-11. Drafted by Claude from the project's own reference docs, helpfile References blocks, spec "Origin" lines and code comments, for Matt Fisher to review. Every module in `package/patchers/` is covered below, either with a recorded source, as developed in this project, or as unknown. Nothing here was checked against the original works, and no code was compared with anyone else's; it reports what the project's own records say._
+_2026-12-11, last updated 2026-12-24. Drafted by Claude from the project's own reference docs, helpfile References blocks, spec "Origin" lines and code comments, for Matt Fisher to review. Every module in `package/patchers/` is covered below, either with a recorded source, as developed in this project, or as unknown. Nothing here was checked against the original works, and no code was compared with anyone else's; it reports what the project's own records say._
 
 ## How `f_` was made
 
@@ -73,7 +73,7 @@ These are the cases a reader would most want to know about: the module follows a
 
 ## Third-party code
 
-- **`f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice matches the header on the Shadertoy page (pasted by Matt, 2026-12-12).
+- **`f_cgl`, `f_gs`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch`, `f_wc`**: the arithmetic noise hash is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License ([notice](licenses/hash-without-sine-MIT.txt)). The notice matches the header on the Shadertoy page (pasted by Matt, 2026-12-12).
 
 ## Published sources, by module
 
@@ -98,9 +98,15 @@ Techniques follow these works; no code taken unless stated above.
 - **`f_nematic`**: Landau-de Gennes theory and active nematic hydrodynamics. The doc says the physics and sign conventions are **from memory and not checked against a source**.
 - **`f_stereo`, `f_mobius`, `f_singularities`**: classical complex analysis, projection geometry and winding-number facts. No specific source. `f_singularities`' detector is the winding-number test described by Dan Sunday, with the point at the origin; its code was written here.
 
+- **`f_bitfield`**: bytebeat, short integer formulas of a counter (Ville-Matias Heikkilä, "viznut", and others), and "munching squares" (HAKMEM), an XOR pattern over a moving counter. Read through summaries and from the model's memory. The formulas, examples and code are this project's own; they were not compared with the sources formula by formula.
+- **`f_gs`**: the Gray-Scott equations, two feed and kill pairs, the slider ranges and the idea of a parameter map follow VisualPDE (`sim/scripts/RD/presets.js`, MIT). Pearson (1993), "Complex Patterns in a Simple System", from memory, for where to look for the chaos pair. The code is this project's own apart from the hash named under "Third-party code".
+- **`f_jam`**: contact between discs is Max's own `jit.phys` objects. Jump flooding, which fills the gaps between discs, is from the model's memory and was not checked. No code taken.
+- **`f_rt`**: the flow solver follows Jos Stam (2001), through `f_vf_fluid`. The Rayleigh-Taylor formula was read in a summary of the Wikipedia article; Saffman and Taylor (1958) and Tan and Homsy (1988), for the branching fingers, are from memory and were not reread. No code taken.
+- **`f_substitution`**: the Thue-Morse and Sierpinski figures and Gray code, standard mathematics from the model's memory, not checked. No code taken.
+
 ## Developed in this project (no outside source or code recorded)
 
-`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_stipple`, `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
+`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_pendulum_field` and `f_pendulum_lfo` (textbook mechanics, equations derived here), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_splitscreen` (its polar ramp is a common technique, from memory), `f_stipple`, `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
 
 ## No source recorded either way
 

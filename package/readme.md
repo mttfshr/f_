@@ -22,7 +22,7 @@ These patches are developed alongside personal Vsynth performance work and relea
 
 Built for Vsynth by Kevin Kripper.
 
-`f_` was developed by Matt Fisher with Claude, an AI assistant made by Anthropic, which wrote much of the code and documentation. [credits.md](credits.md) records where ideas, techniques and formulas came from; it is a first pass and does not yet cover every module.
+`f_` was developed by Matt Fisher with Claude, an AI assistant made by Anthropic, which wrote much of the code and documentation. [credits.md](credits.md) records where ideas, techniques and formulas came from; it reports what the project's own notes say, and some sources are unknown.
 
 ## License
 

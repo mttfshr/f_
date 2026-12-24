@@ -28,7 +28,7 @@ This is a provisional arrangement while the author decides how to handle the por
 
 ## Third-party code: Hash without Sine (MIT)
 
-The arithmetic noise hash in `f_cgl`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch` and `f_wc` is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License. His copyright and permission notice is in [licenses/hash-without-sine-MIT.txt](licenses/hash-without-sine-MIT.txt) and applies to that code.
+The arithmetic noise hash in `f_cgl`, `f_gs`, `f_ks`, `f_nematic`, `f_tf_hatch`, `f_vf_ch` and `f_wc` is Dave Hoskins' "Hash without Sine" (https://www.shadertoy.com/view/4djSRW), used under the MIT License. His copyright and permission notice is in [licenses/hash-without-sine-MIT.txt](licenses/hash-without-sine-MIT.txt) and applies to that code.
 
 ## Third-party code: lattice Boltzmann script (MIT)
 

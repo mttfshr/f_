@@ -29,7 +29,9 @@ ROOT = _paths.REPO
 
 # Modules with `bypass_mode: "param"` whose bypass the module bench does not check outlet by outlet,
 # with the reason.  A reason is required; an empty dict is the goal.
-COVERAGE_EXEMPT = {}
+COVERAGE_EXEMPT = {
+    "f_talbot": "parked (gate P-talbot); its patcher was taken out of package/ on 2026-12-24, so there is nothing to bench",
+}
 
 
 def io(name):

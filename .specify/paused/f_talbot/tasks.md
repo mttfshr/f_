@@ -83,6 +83,8 @@ docs/f-reference/f_talbot.md   (+ rows in docs/f-reference/module-inventory.md)
       _Live, Matt, 2026-12-20: "hmm no, not really. let's pause here while I think about and do some research." Paused. Open: what parallax should mean here, and whether Depth and Tilt stay or come out. Benches, commit and close-out (T018 to T023) wait on that._
 **Checkpoint**: looks recorded. Owed before close-out: codebox and contract benches rerun (stale since T015a), Matt's go.
 
+**Patcher taken out of the package 2026-12-24 (Matt's go, docs revision):** `package/patchers/f_talbot.maxpat` was shipping with no README row while the module is parked. It reproduced exactly from its definition that day (`build/drift.py`, Claude, offline). To resume: `build/py.sh build/build_patcher.py src/f_talbot/definition.py`, delete its `COVERAGE_EXEMPT` line in `tests/contracts/test_bench_expect.py`, and put back the `f_talbot` entry of `BYPASS_EXPECT` in `tests/contracts/bench_modules.py` (look: black, A = 1; flux vecfield: neutral 0.5, 0.5, 0.5, 1 within 1e-6; brightness: black, A = 1).
+
 ## Phase 4: close-out
 
 **Verify**: command: `build/py.sh build/preflight.py f_talbot` -> counts of ok, RED, exempt, owed
