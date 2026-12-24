@@ -46,6 +46,10 @@ what some Vsynth source comments imply (verified by observation, 2026-06-06).
   run), and the first job after `cr.ensure_bench()` reopens is unreliable: take
   3+ samples and use the median.
 
+- **`nearest()` blends when it magnifies** (2026-12-23, `f_slip` edge stage): reads off a texel's center came back interpolated on
+  pictures of 540 rows or fewer read at 540 rows, and exact at 1280 x 720. Snap the coordinate, `(floor(u * w) + 0.5) / w`. Probably
+  the "observed once" case in the skill's `references/sampling.md` (inferred).
+
 ## Conventions
 
 - Bypass on multi-outlet modules: `param bypass_gate 1`, native attribute off.

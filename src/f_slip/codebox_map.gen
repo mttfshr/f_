@@ -1,0 +1,14 @@
+// codebox_map.gen -- f_slip 3 of 3: each row's shift as gray, for other modules. 0.5 = none, 0 and 1 = half a width left and right.
+// Mirror: tests/modules/slip/slip_mirror.shiftmap().
+//
+// Reads the script's strip, 1 x 540. Neighbors are blended first and wrapped after, as in the move stage, so the map is the shift
+// that was used. Bypass gives 0.5.
+Param bypass_gate(0);
+
+y = clamp(norm.y * 540 - 0.5, 0, 539);
+row = min(floor(y), 538);
+f = y - row;
+shift = nearest(in1, vec(0.5, (row + 0.5) / 540)).x * (1 - f) + nearest(in1, vec(0.5, (row + 1.5) / 540)).x * f;
+g = switch(bypass_gate >= 0.5, 0.5, 0.5 + shift - floor(shift + 0.5));
+
+out1 = vec(g, g, g, 1);

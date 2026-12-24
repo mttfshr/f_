@@ -129,6 +129,7 @@ DATA = {
     "bench_pendulum_lfo_module": _MODULE_BENCH + ["package/patchers/f_pendulum_lfo.maxpat", "package/javascript/f_pendulum_lfo.js"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
     "bench_jam": _MACHINERY + ["src/f_jam/codebox_*.gen", "tests/modules/jam/jam_mirror.py", "tests/modules/jam/run_script.js", "package/javascript/f_jam.js"],
+    "bench_slip": _MACHINERY + ["src/f_slip/codebox_*.gen", "tests/modules/slip/slip_mirror.py"],
     "bench_jam_module": _MODULE_BENCH + ["package/patchers/f_jam.maxpat"],
     "bench_vf_seeds": _MACHINERY + ["src/f_vf_seeds/codebox_seeds_merge.gen", "tests/modules/vf_seeds/vf_seeds_mirror.py"],
     "bench_vf_seeds_module": _MODULE_BENCH + ["package/patchers/f_vf_seeds.maxpat"],

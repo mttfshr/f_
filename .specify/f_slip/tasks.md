@@ -28,9 +28,13 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/slip/bench_slip.py` -> all pass
 
-- [ ] T007 [US1, US2, US4] `src/f_slip/codebox_edge.gen`, `codebox_move.gen`, `codebox_map.gen` (`jit-gen-codebox` skill first). The edge stage writes red and green (P-3).
-- [ ] T008 `tests/modules/slip/bench_slip.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T006 at a non-square size; GPU cost at 1080p against 2 ms.
-- [ ] CHECKPOINT: commit.
+- [x] T007 [US1, US2, US4] `src/f_slip/codebox_edge.gen`, `codebox_move.gen`, `codebox_map.gen` (`jit-gen-codebox` skill first). The edge stage writes red and green (P-3).
+  - 2026-12-23, offline by Claude: written; compiled and benched in T008. Their text, run as JavaScript on a 64 x 45 picture, matches the mirror: edge 6e-8, move 2e-5, map 3e-7; no shift and bypass are exact copies.
+  - For T009: `move` and `map` render at the render size (`map` reads only the 1 x 540 strip, so its size must be set), `edge` at 1 x 540; `move` and `edge` need `fw` and `fh`. The script's message for the roll is now `param roll_amt`.
+- [x] T008 `tests/modules/slip/bench_slip.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T006 at a non-square size; GPU cost at 1080p against 2 ms.
+  - 2026-12-23, bench run by Claude in Max, Matt's go: 5 of 5 (`tests/logs/20261223-164534-bench.log`, local). At 320 x 180 and 180 x 320: edge 1e-7 (also at 1280 x 720), move 5e-4 on white noise and exact when locked, map 1.4e-6. Cost at 1080p at most 1.58 ms for the three stages; each reading is an upper bound, the bench's own overhead.
+  - The first run failed on edge (up to .08 off on pictures of 540 rows or fewer): `nearest()` blends when a read is off a texel's center and the picture is being enlarged. The reads now snap to centers, so `edge` needs `fw` and `fh` too. The map's limit was also raised, 1e-6 to 4e-6, for float32 row numbers near 540 (the reason is in the test).
+- [x] CHECKPOINT: commit. 2026-12-23.
 
 ## Phase 3: module
 

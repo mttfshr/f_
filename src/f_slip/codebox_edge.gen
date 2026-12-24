@@ -1,0 +1,33 @@
+// codebox_edge.gen -- f_slip 1 of 3: the picture's brightness per row, for the script (plan P-3). Runs at 1 x 540.
+// Mirror: tests/modules/slip/slip_mirror.edge().
+//
+// R = mean brightness of the row's right eighth, which pulls on the rows. G = mean of the whole row; the script uses the
+// lowest eighth of these to pull on the roll. Two reads down each row times 16 and 32 across. The offsets .47, .26 and .74
+// keep the reads off texel borders at common picture sizes, where a read can return either neighbor. Each read is then moved to its
+// texel's center: on a picture under 540 rows high, nearest() anywhere else gives a blend (bench, 2026-12-23).
+// fw, fh = the render size (`dim` reads 1 inside a live module).
+bright(ru, rv, w, h) {
+	tu = (floor(ru * w) + 0.5) / w;
+	tv = (floor(rv * h) + 0.5) / h;
+	return 0.299 * nearest(in1, vec(tu, tv)).x + 0.587 * nearest(in1, vec(tu, tv)).y + 0.114 * nearest(in1, vec(tu, tv)).z;
+}
+
+Param fw(640);
+Param fh(640);
+
+rows_n = 540;
+row = floor(norm.y * rows_n);
+va = (row + 0.26) / rows_n;
+vb = (row + 0.74) / rows_n;
+right = 0;
+whole = 0;
+for (i = 0; i < 16; i += 1) {
+	ru = 0.875 + (i + 0.47) / 128;
+	right += bright(ru, va, fw, fh) + bright(ru, vb, fw, fh);
+}
+for (j = 0; j < 32; j += 1) {
+	su = (j + 0.47) / 32;
+	whole += bright(su, va, fw, fh) + bright(su, vb, fw, fh);
+}
+
+out1 = vec(right / 32, whole / 64, 0, 1);

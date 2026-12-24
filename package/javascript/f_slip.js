@@ -6,7 +6,7 @@
 //      pull, detune (0 to 1) and roll (-1 to 1); hit [strength 1] [direction 1]; timing 0|1
 // Out: 0 jit_matrix, 1 x 540, 1-plane float32: each row's shift in picture widths, 0 = in place.  Neighbors are never a whole
 //        width apart, so values can pass 1: blend first, wrap after.
-//      1 param roll <frame heights>: row y shows picture row y + roll
+//      1 param roll_amt <frame heights>: row y shows picture row y + roll
 //      2 timing: ms <average per frame>, every 5 s while timing is on
 //
 // The model is Slip in .specify/f_slip/spike/late_pull.py.  Its rates were set at 30 frames a second; k is this frame's length
@@ -142,7 +142,7 @@ function bang() {
     lockstep(lock, c, edge, low, shifts, clamp(frame * 30, K_MIN, K_MAX));
     if (!strip) strip = new JitterMatrix(1, "float32", 1, ROWS);
     strip.copyarraytomatrix(shifts);
-    outlet(1, "param", "roll", -lock.y);
+    outlet(1, "param", "roll_amt", -lock.y);
     outlet(0, "jit_matrix", strip.name);
     if (clocked) {
         const end = Date.now();
