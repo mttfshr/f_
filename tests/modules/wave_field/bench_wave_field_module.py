@@ -23,6 +23,7 @@ import modulebench as mb
 from harness import check, note, run
 
 N = 64
+RENDER = (640, 640)      # vs_render's own size in bench_module.maxpat, whatever N is
 
 
 def frames(warmup):
@@ -48,6 +49,15 @@ def test_live_field_after_load():
              f"{lum.mean():.4f} / {lum.std():.4f}; {np.abs(v[..., :2] - 0.5).max():.4f}")
     check("load strike fired: real contrast at some frame (std > 0.005)", float(best_std < 0.005), 0.0)
     check("vecfield leaves neutral at some frame (deviation > 1e-3)", float(best_dev < 1e-3), 0.0)
+
+
+def test_outlets_follow_the_render_size():
+    """Both came out 512 x 512 at any render size until 2026-12-24 (Matt saw it at 16:9): the last stage had no size to follow."""
+    r, plan, info = mb.run_module("f_wave_field", n=N, warmup=30, settle=6)
+    arrs = (r.get("arrays") or {}).get("base", {})
+    for k in (1, 2):
+        note(f"outlet {k - 1} size", arrs[k].shape[:2])
+        check(f"outlet {k - 1} is the render size", float(arrs[k].shape[:2] != RENDER), 0.0)
 
 
 def test_pattern_evolves():

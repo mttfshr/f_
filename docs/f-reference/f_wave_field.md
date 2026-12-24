@@ -20,7 +20,7 @@ The module has no internal oscillator. With nothing connected it **rings once fr
 
 Outlets: **luma** (the height `u`) and a **gradient vecfield** (∇u, for `f_caustic`, `f_vf_warp`, `f_vf_advect`).
 
-The solver is a fixed 256 × 256 float32 grid. Only the last stage follows the render size, so both outlets are normal render-size textures.
+The solver is a fixed 256 × 256 float32 grid. Only the last stage follows the render size, so both outlets are normal render-size textures. (Until 2026-12-24 they were square at every render size: the last stage was set to follow its first inlet, which only gets the draw bang. Seen by Matt at 16:9; fixed with `size_stages`, `bench_wave_field_module.py` 3/3, `tests/logs/20261224-144015-bench.log`; wide in `f_demo_wave_field` at 1280 x 720, Claude, in Max.)
 
 ---
 

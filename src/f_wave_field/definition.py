@@ -119,6 +119,7 @@ patcher = {
         "width_param":  "width",
         "height_param": "height",
         "param_stages": ["spec", "real", "enc"],
+        "size_stages": ["enc"],         # its first inlet only gets the draw bang, so @adapt had no size to follow (square until 2026-12-24)
     },
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc (the primary)
 
@@ -140,7 +141,7 @@ patcher = {
         {"id": "real", "name": "#0_wf_real", "gen": "codebox_real.gen",   "n_inlets": 4, "n_outlets": 1,
          "pix_attrs": "@adapt 0 @dim 256 256 @type float32", "primary": False},
         {"id": "enc",  "name": "#0_wf_enc",  "gen": "codebox_enc.gen",    "n_inlets": 2, "n_outlets": 2,
-         "pix_attrs": "@adapt 1 @type float32", "primary": True},
+         "pix_attrs": "@adapt 0 @type float32", "primary": True},
     ],
     "pix_wires": [
         ["hold", 0, "pass", 1],     # previous state (cold)

@@ -1329,7 +1329,7 @@
 						200.0,
 						22.0
 					],
-					"text": "jit.gl.pix vsynth @name #0_wf_enc @adapt 1 @type float32",
+					"text": "jit.gl.pix vsynth @name #0_wf_enc @adapt 0 @type float32",
 					"varname": "#0_wf_enc"
 				}
 			},
@@ -4267,6 +4267,18 @@
 					],
 					"destination": [
 						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
