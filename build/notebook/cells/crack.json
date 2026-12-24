@@ -5,6 +5,7 @@
   "class": "S",
   "adapter": "crack.py",
   "size": 256,
+  "fps": 60,
   "params": {
     "shrink": {"label": "shrink", "default": 0.1, "min": 0, "max": 0.2, "step": 0.005},
     "bond": {"label": "bond", "default": 0.1, "min": 0.01, "max": 0.2, "step": 0.005},

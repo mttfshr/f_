@@ -5,6 +5,7 @@
   "class": "S",
   "adapter": "branch.py",
   "size": 256,
+  "fps": 60,
   "params": {
     "speed": {"label": "speed", "default": 1, "min": 0, "max": 3, "step": 0.05},
     "linger": {"label": "linger", "default": 0.15, "min": 0, "max": 5, "step": 0.05},

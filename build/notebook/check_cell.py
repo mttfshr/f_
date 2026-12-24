@@ -86,6 +86,8 @@ def check_schema(cell, rep, cid):
         fail(f"status must be one of {ex.CELL_STATUSES}")
     if cell["adapter"] != cid + ".py":
         fail("adapter must be <id>.py")
+    if "fps" in cell and not (isinstance(cell["fps"], int) and 1 <= cell["fps"] <= 60):
+        fail("fps must be a whole number from 1 to 60")
     params = cell["params"]
     if len(params) > 8:
         fail(f"{len(params)} params (at most 8)")

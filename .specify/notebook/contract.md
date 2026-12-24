@@ -61,6 +61,7 @@ Frame contract: the runtime calls `step` (if defined) then `render` once per dis
   "class": "S",                       // S sim | F feedback processor | P stateless processor | G stateless generator
   "adapter": "ks.py",
   "size": 256,                        // square; 128, 192 or 256 (non-square: later)
+  "fps": 60,                          // optional: the most frames a second, for a cell whose step is a fixed time (without it frames run back to back)
   "params": {                         // at most 8 (the panel's primary controls; pick the most expressive, say why in notes)
     "rate": {"label": "rate", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01, "scale": "linear"},
     "view": {"label": "view", "type": "choice", "options": ["luma", "vec", "mag"], "default": "luma"}
