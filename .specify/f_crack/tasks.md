@@ -53,11 +53,18 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `build/py.sh build/preflight.py f_crack` -> no RED
 
-- [ ] T018 `docs/f-reference/f_crack.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit whatever T003 found.
+- [x] T018 `docs/f-reference/f_crack.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit whatever T003 found.
+  - 2026-12-23 (Claude, offline): doc, inventory rows, provenance row, credits line. The two papers are credited as read afterward.
 - [ ] T019 `package/help/f_crack.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-- [ ] T020 README Patches row (110 characters) and `src/f_modules/menu.py` (Patterns is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+  - 2026-12-23: written by Claude, offline, **not opened in Max yet**. Shows the lines, and a picture carried along the cracks by `f_vf_advect` (outlet 2); that pairing has not been run.
+- [x] T020 README Patches row (110 characters) and `src/f_modules/menu.py` (Patterns is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+  - 2026-12-23 (Claude): in the menu under **Solvers**, not Patterns: since the 2026-12-22 split Patterns holds closed formulas and tables, and Solvers states stepped from an equation. The family is still Matt's to change. Launcher, menu and reference page tests pass (`tests/logs/20261223-202224-offline.log`).
 - [ ] T021 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
+  - 2026-12-23: `build/py.sh build/preflight.py f_crack`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed. Two owed lines are looks in Max: the module (T014, T015) and the helpfile (T019). The third, sources without a link, was checked by eye: our own notes and model memory, nothing missing from the doc.
+  - Panel checked by Claude from the definition, 2026-12-23: Shrink, Bond, Dry, Run, Level are dials (they set the character; rule 1, five is within the limit); Spacing, Width, Reach, Fade are number boxes (they scale or are set once; rule 1); Gain is one (companion amount; rule 2b); Heal and Steer are two-way buttons; Hit, Wet and Restart are actions. The dials come first (rule 3), and every dial and number box has a glyph. No mismatch found. Which controls are played live is assumed.
+  - Left: the fresh-context review (needs Matt's go).
 - [ ] T022 **[Matt]** Go for `.specify/stable/f_crack/`.
+  - 2026-12-23: "close out f_crack" (Matt). The move follows the review in T021.
 
 ## Order
 

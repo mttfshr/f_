@@ -186,6 +186,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_particles` | Yellow | Built on `f_caustic`'s scene. |
 | `f_substitution` | Green | Classical substitution figures and Gray code from memory; our own codebox. |
 | `f_ca` | Yellow | Rule list and trail idea from webgpgpu; code written here, compared (forest page not). |
+| `f_crack` | Green | A net of breakable springs from memory, compared with two papers afterward; our own script, codeboxes and constants. Added 2026-12-23. |
 | `f_jam` | Green | Contact is Max's own `jit.phys`; jump flooding from model memory; our own script and codeboxes. |
 | `f_sandpile` | Green | The Abelian sandpile from memory; our own codeboxes. |
 | `f_slip` | Green | Standard lock-loop equations from memory, checked against papers afterward; our own script, codeboxes and constants. Added 2026-12-23. |

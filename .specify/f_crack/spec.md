@@ -1,6 +1,6 @@
 # Spec: f_crack (a drying film that cracks and heals)
 
-_Created: 2026-12-22 (Claude, on Matt's "write the spec, plan and tasks where those are missing"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). Works in a scratch patch in Max, where Matt's look passed; not built as a module.**_
+_Created: 2026-12-22 (Claude, on Matt's "write the spec, plan and tasks where those are missing"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). Built as a module and benched in Max 2026-12-23 (`tasks.md`); Matt's look at the finished module is owed (T014, T015).**_
 _Idea note: `ideas/cracks_craquelure.md` (tests and numbers, not all repeated here). Code: `.specify/cracks/spike/`. Line drawing: `ideas/beyond_pix.md`._
 
 A thin film dries, shrinks and cracks. Cracks run, join and widen, and close again wherever the film is wetted. A picture can do

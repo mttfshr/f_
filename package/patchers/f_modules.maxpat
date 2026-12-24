@@ -236,6 +236,7 @@
                             "parameter_enum": [
                                 "Cahn-Hilliard \u2207",
                                 "Complex Ginzburg-Landau \u2207",
+                                "Crack \u2207",
                                 "FitzHugh-Nagumo",
                                 "Fluid \u2207",
                                 "Gray-Scott \u2207",
@@ -253,7 +254,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_disp",
-                            "parameter_mmax": 12,
+                            "parameter_mmax": 13,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -286,6 +287,7 @@
                             "parameter_enum": [
                                 "vf_ch",
                                 "cgl",
+                                "crack",
                                 "fn",
                                 "vf_fluid",
                                 "gs",
@@ -303,7 +305,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_0_file",
-                            "parameter_mmax": 12,
+                            "parameter_mmax": 13,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

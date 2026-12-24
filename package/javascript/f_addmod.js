@@ -11,6 +11,7 @@
 var SIZES = {
     "vf_ch":          [190, 199],
     "cgl":            [190, 140],
+    "crack":          [196, 208],
     "fn":             [190, 252],
     "vf_fluid":       [190, 148],
     "gs":             [155, 142],
@@ -107,6 +108,7 @@ var RECIPES = {
 var NAMES = [
     ["Cahn-Hilliard \u2207", "vf_ch", "cahn-hilliard", "Solvers"],
     ["Complex Ginzburg-Landau \u2207", "cgl", "complex ginzburg-landau", "Solvers"],
+    ["Crack \u2207", "crack", "crack", "Solvers"],
     ["FitzHugh-Nagumo", "fn", "fitzhugh-nagumo", "Solvers"],
     ["Fluid \u2207", "vf_fluid", "fluid", "Solvers"],
     ["Gray-Scott \u2207", "gs", "gray-scott", "Solvers"],

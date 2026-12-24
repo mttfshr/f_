@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: research
-checked: 2026-12-22
-summary: Crack networks, craquelure and mineral dendrites: network shapes that f_ca's river rule only partly covers. Offline 2026-12-22: a shrinking film bonded to a surface reads as dried mud at 3,000 points, with one invented rule. A scratch patch in Max holds 60 fps and Matt likes it (live). Spec, plan and tasks written (f_crack).
+status: built
+checked: 2026-12-23
+summary: Crack networks, craquelure and mineral dendrites: network shapes that f_ca's river rule only partly covers. Offline 2026-12-22: a shrinking film bonded to a surface reads as dried mud at 3,000 points, with one invented rule. A scratch patch in Max holds 60 fps and Matt likes it (live). Built 2026-12-23 as f_crack.
 axes: emergent, matter, field
 needs: P-pattern-gen
 ---
