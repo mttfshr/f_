@@ -1,5 +1,5 @@
 // f_crack.js (v8) -- the film of f_crack: points held to a surface by springs and to each other by links.  Drying shortens the
-// links, and a link stretched past its strength breaks; the broken ones are traced into lines.  .specify/f_crack/plan.md
+// links, and a link stretched past its strength breaks; the broken ones are traced into lines.  .specify/stable/f_crack/plan.md
 //
 // In:  bang (once per frame); jit_matrix (readback of the picture, any size, 4-plane float32, planes A R G B, row 0 at the top: red =
 //      brightness); dim W H (the render size: only its shape counts); the controls shrink, bond, dry, run, spacing, width, level,

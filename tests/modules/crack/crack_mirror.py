@@ -1,5 +1,5 @@
 """
-crack_mirror.py -- NumPy mirror of f_crack's picture stages (.specify/f_crack/plan.md): the mesh as the GPU draws it (nearest triangle on top),
+crack_mirror.py -- NumPy mirror of f_crack's picture stages (.specify/stable/f_crack/plan.md): the mesh as the GPU draws it (nearest triangle on top),
 the line, flow and field codeboxes that read the captures, and the picture codebox.  exact() is the answer the line picture is judged against.
 """
 import numpy as np

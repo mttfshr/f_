@@ -406,7 +406,7 @@
       210.0,
       110.0
      ],
-     "text": "Press wet, then hit half a second later: cracks run out from the middle.\nTo let a picture heal the film where it is bright, patch it into inlet 1.",
+     "text": "Press wet, then hit 0.5 0.5 half a second later: cracks run out from the middle.\nTo let a picture heal the film where it is bright, patch it into inlet 1.",
      "fontsize": 12.0,
      "bubble": 1
     }

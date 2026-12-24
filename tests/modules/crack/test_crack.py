@@ -1,6 +1,6 @@
 """
 test_crack.py -- f_crack offline (tasks T005 to T009): the shipped script (package/javascript/f_crack.js and f_lines.js, run in Node) against the
-spike it came from, its limits from .specify/f_crack/spec.md, and its mesh against the NumPy mirror.  Nothing here runs Max.
+spike it came from, its limits from .specify/stable/f_crack/spec.md, and its mesh against the NumPy mirror.  Nothing here runs Max.
 
 Run:  tests/run.sh -q tests/modules/crack/test_crack.py
 """

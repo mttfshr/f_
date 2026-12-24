@@ -1,7 +1,7 @@
 # f_crack
 
 **Type:** Generator with memory (four outlets); a picture is optional
-**Status:** Built 2026-12-23. Benches pass (`.specify/f_crack/tasks.md` T024, T029). Matt played it live while it was being built
+**Status:** Built 2026-12-23. Benches pass (`.specify/stable/f_crack/tasks.md` T024, T029). Matt played it live while it was being built
 and asked for the changes that made it what it is; the finished module, with its flow and flash outlets, he has not looked at yet
 (T014, T015). Panel name: Crack.
 
@@ -106,10 +106,12 @@ compared with these papers afterward; nothing was taken from them, and no code.
 
 ## Provenance
 
-- **Used:** breaking a net of springs, and joining scattered points into triangles, from model memory (2026-12-22). From a summary of
-  Tarasevich and others (https://arxiv.org/pdf/2603.24171), read before building: the idea that the pattern depends on the net's shape,
-  so ours is irregular. Finding the nearest line by drawing sloped shapes with a depth test, also from model memory. Both papers above were read on 2026-12-23, after the film was written (the second without its appendix); nothing was changed because of them.
+- **Used:** breaking a net of springs, joining scattered points into triangles, and finding the nearest line by drawing sloped
+  shapes with a depth test, all from model memory (2026-12-22). The irregular net was our own idea, noted on 2026-12-21 before either
+  paper was found. Search summaries of both papers were seen on 2026-12-22, the day the film was first written; the one for Tarasevich and
+  others (https://arxiv.org/pdf/2603.24171) agreed that the pattern depends on the net's shape. The papers themselves were read on
+  2026-12-23, after the film was written (the second without its appendix), and nothing was changed because of them.
 - **License and notices:** none needed; no code or constants taken.
 - **Ours:** the weaker tie beside a break (Run), healing by a picture, the wetting and the hit, how the lines are smoothed and
   drawn, the pull, flow and flash outlets, every constant, the script and the codeboxes.
-- **How known:** recorded at the time (2026-12-22 and 23), in `.specify/f_crack/spec.md` and `ideas/cracks_craquelure.md`.
+- **How known:** recorded at the time (2026-12-22 and 23), in `.specify/stable/f_crack/spec.md` and `ideas/cracks_craquelure.md`.

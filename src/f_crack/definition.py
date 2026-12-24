@@ -1,5 +1,5 @@
 """
-f_crack -- definition.py   (spec, plan, tasks: .specify/f_crack/)
+f_crack -- definition.py   (spec, plan, tasks: .specify/stable/f_crack/)
 
 A generator: a drying film that shrinks, cracks, and closes again wherever it is wet. A picture's light can do the wetting.
 Outlet 0 is the cracks, white over black; outlet 1 how far each place has been pulled, an f_vecfield that points away from the cracks and
