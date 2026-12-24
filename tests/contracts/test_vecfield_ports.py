@@ -44,6 +44,7 @@ UNITS = {
     ("f_crack", "outlet 1"): ("frame", "the script draws the pull in shares of the frame's width and height"),
     ("f_crack", "outlet 2"): ("converts", "crack/test_crack.py:test_flow_and_flash_picture"),
     ("f_engrave", "inlet 1"): ("converts", "engrave/test_engrave.py:test_vecfield_steers_the_lines_where_it_has_strength"),
+    ("f_faraday", "outlet 1"): ("converts", "faraday/test_faraday.py:test_outlets"),
     ("f_gs", "outlet 1"): ("converts", "gs/test_gs.py:test_US4_gradient_encode"),
     ("f_jam", "inlet 1"): ("converts", "jam/test_jam.py:test_forces_follow_the_field"),
     ("f_particles", "inlet 1"): ("converts", "particles/test_particles.py:test_a_vecfield_is_in_frame_fractions_on_a_wide_frame"),

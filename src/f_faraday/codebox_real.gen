@@ -19,7 +19,7 @@ white_at(ix, iy, seed) {
 }
 
 Param loud(0.6);
-Param square(0);
+Param square(1);
 Param skew(0);
 Param dt(0.016666667);
 Param salt(0);

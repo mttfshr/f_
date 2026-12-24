@@ -74,6 +74,7 @@ Concepts and intent: [spec.md](spec.md).
 | demo_jam | unbuilt | | | f_jam | stub 2026-12-21: no demo uses this patcher |
 | demo_sandpile | unbuilt | | | f_sandpile | stub 2026-12-17: no demo uses this patcher |
 | demo_rivalry | unbuilt | | | f_rivalry | stub 2026-12-17: no demo uses this patcher; Seamless and Frequency modes added 2026-12-18, still no demo |
+| demo_faraday | unbuilt | | | f_faraday | stub 2026-12-24: no demo uses this patcher |
 | demo_rt | unbuilt | | | f_rt | stub 2026-12-20: no demo uses this patcher; the module passed a live look (Matt, 2026-12-20) |
 | demo_slip | unbuilt | | | f_slip | stub 2026-12-23: no demo uses this patcher |
 | demo_crack | unbuilt | | | f_crack | stub 2026-12-23: no demo uses this patcher |

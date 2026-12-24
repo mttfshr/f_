@@ -109,6 +109,8 @@ BYPASS_EXPECT = {
     "f_jam": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: discs, center map and density black, A = 1
     "f_rivalry": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: picture and dominance map black, A = 1
                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
+    "f_faraday": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: height black, A = 1; the solver keeps running
+                  2: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},      # neutral vecfield
     "f_rt": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),              # generator: look black, A = 1
              2: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),             # neutral vecfield
              3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},             # density black, A = 1
@@ -296,6 +298,7 @@ RENDER_DIM_SIZE = 640
 TEXTURE_OUTLETS = {"f_singularities": 2}
 
 INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
+              "f_faraday": RENDER_DIM_SIZE,
               "f_rt": RENDER_DIM_SIZE,   # the enc stage follows render_dim
               "f_substitution": RENDER_DIM_SIZE,
               "f_rulerow": RENDER_DIM_SIZE,
