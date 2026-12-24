@@ -122,7 +122,7 @@ Any patch with a vector field inlet must:
 | `f_vf_lk` | **Built** | Lucas-Kanade motion between frames → vecfield + confidence outlet |
 | `f_vf_lbm` | **Built** | Lattice Boltzmann channel flow around a mask obstacle; temporal |
 | `f_tf_axisflow` | **Built** | Bridge from the tensor family: `f_tf_tensormap` outlet 1 -> seam-free vecfield along or across image edges. See `f_tensor_type.md` |
-| `f_crack` | **Built** | Outlet 1: how far a cracking film has been pulled. Points away from the cracks and flips across them; negative `gain` points toward them. Not yet run in Max |
+| `f_crack` | **Built** | Outlet 1: how far a cracking film has been pulled. Points away from the cracks and flips across them; negative `gain` points toward them |
 | `f_vf_chladni` | Planned | Modal superposition, audio-driven; vecfield outlet to be added to existing f_chladni |
 | `f_vf_cymascope` | Planned | FDTD wave propagation, audio-driven |
 

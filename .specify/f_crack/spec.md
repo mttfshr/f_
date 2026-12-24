@@ -117,7 +117,7 @@ Measured 2026-12-23 (Claude, offline, settled films, 6 runs at 3 settings; not i
 - **Pull** (how far each point has moved), as an f_vecfield: beside a crack it points away from it at 89 to 94% of points; elsewhere it is 55 to 60% as strong. Median 6 px of 720 at the defaults, so it needs a gain. **Recommended first,** as outlet 1 in place of wetness.
 - **Tension,** as a raw tensor: runs along the nearest crack at 65 to 73% of points (chance 50%). Fewer consumers. A field along the lines would be better built from the crack directions.
 - A settled film does not move at all, so neither does its field.
-- **As built (2026-12-23, Claude, offline; not run in Max):** outlet 1 is the pull in shares of the frame, times 24, times Gain (-4 to 4, default 1), cut at full strength. Below 0 it points toward the cracks. It covers the whole frame and flips at each crack. A few cracks have shut again in the film itself, and there the field does not flip.
+- **As built (2026-12-23, Claude; checked in Max the same day, T024):** outlet 1 is the pull in shares of the frame, times 24, times Gain (-4 to 4, default 1), cut at full strength. Below 0 it points toward the cracks. It covers the whole frame and flips at each crack. A few cracks have shut again in the film itself, and there the field does not flip.
 - The net leaves out triangles in its sparsest spots (up to about 40 in a frame at Spacing 20). The film is unchanged, since Matt passed its look; the field is carried across them.
 
 ## Gates touched
