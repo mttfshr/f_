@@ -37,7 +37,7 @@ inlet; unconnected reads as no obstacle. The solver size is a literal in each co
 
 Defaults taken without a Matt decision (flagged in HANDOFF, revisit at tier 3): name f_vf_lbm (T010); bypass =
 a neutral vecfield with the solver running underneath (T011); `omega` is the user-facing control, 1.0 to 1.98,
-default 1.97, the codebox clamps it to 1.98 (T013, FR-007); `inflow` 0 to 0.1, default 0.08; the first and last
+default 1.8 (1.97 until 2026-12-24: it breaks up under a busy mask), the codebox clamps it to 1.98 (T013, FR-007); `inflow` 0 to 0.1, default 0.08; the first and last
 columns are never obstacle (T014); a mask value counts as obstacle above 0.5 luma (T016, no soft weight).
 """
 
@@ -57,9 +57,9 @@ patcher = {
     ],
 
     "params": [
-        {"name": "omega", "type": "float", "min": 1.0, "max": 1.98, "default": 1.97,
+        {"name": "omega", "type": "float", "min": 1.0, "max": 1.98, "default": 1.8,
          "label": "Omega", "pix_target": "collide",
-         "hint": "BGK relaxation rate: low = thick and smooth, high = thin and turbulent. The top of the range is the stability limit"},
+         "hint": "BGK relaxation rate: low = thick and smooth, high = thin and turbulent. Swirling wakes need about 1.97, which can break up into speckle when the mask fills much of the frame"},
         {"name": "inflow", "type": "float", "min": 0.0, "max": 0.1, "default": 0.08,
          "label": "Wind", "pix_target": "collide",
          "hint": "Inflow speed in lattice units. Shedding is clean from about 0.06 up and needs a few thousand frames to start. Wind 0 stops the inflow but not the flow already moving (lower Omega to calm it). The top of the range (0.1) with Omega near 1.98 pushes local speeds past Mach 0.3"},

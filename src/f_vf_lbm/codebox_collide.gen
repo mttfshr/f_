@@ -46,7 +46,7 @@ vv(j, y) {
   return (j * 108 + y + 0.5) / 324;
 }
 
-Param omega(1.97);
+Param omega(1.8);
 Param inflow(0.08);
 Param tilt(0);
 

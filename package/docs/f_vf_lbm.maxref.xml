@@ -24,8 +24,8 @@
 	<methodlist>
 		<method name="omega">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>BGK relaxation rate: low = thick and smooth, high = thin and turbulent. The top of the range is the stability limit. Range 1 to 1.98. Default 1.97.</digest>
-			<description>BGK relaxation rate: low = thick and smooth, high = thin and turbulent. The top of the range is the stability limit. Range 1 to 1.98. Default 1.97.</description>
+			<digest>BGK relaxation rate: low = thick and smooth, high = thin and turbulent. Swirling wakes need about 1.97, which can break up into speckle when the mask fills much of the frame. Range 1 to 1.98. Default 1.8.</digest>
+			<description>BGK relaxation rate: low = thick and smooth, high = thin and turbulent. Swirling wakes need about 1.97, which can break up into speckle when the mask fills much of the frame. Range 1 to 1.98. Default 1.8.</description>
 		</method>
 		<method name="inflow">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
