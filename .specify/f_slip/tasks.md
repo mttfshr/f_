@@ -6,7 +6,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 ## Phase 0: answers
 
-- [ ] T001 Read and credit a source on lock loops and on how a TV finds its rows (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T003.
+- [x] T001 Read and credit a source on lock loops and on how a TV finds its rows (`docs/provenance.md` first). Update Sources in `spec.md`. Blocks T003. **Done 2026-12-23 (Claude, offline):** five sources credited; the loop and the slip-rate formula hold up, Pull's form and the vertical loop are ours (`spec.md`, "Checked against sources").
 - [x] T002 **[Matt]** Yes, 2026-12-23. The rule question in plan P-2: a script that fills a small texture counts as control data and needs no new exception.
 
 ## Phase 1: offline core

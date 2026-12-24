@@ -119,6 +119,35 @@ Matt, 2026-12-22, on Claude's proposals for `f_orbit`, `f_faraday` and `f_slip`:
 - **D6** Turning up Grip catches a slipping picture (Matt, 2026-12-22, after `slip_compare.mp4`: "Let Grip catch it"). This limits D4: the wide zone holds around Grip .5, not at every Grip.
 - **D7** Full Detune can break a strong Grip (Matt, 2026-12-22: "Let Detune break it"). Claude's proposal that he answered: it breaks Grip .75, and Grip 1 holds. Tested true at Damping .5, not at low Damping.
 
+## Checked against sources (T001)
+
+_Claude, offline, 2026-12-23. Passages read, not whole works; numbers in brackets point to Sources. Nothing in the model or in D1 to D7 was changed._
+
+**Supported**
+
+- **The loop.** A phase error passed through a sine, corrected by a direct part and a learned (integrating) part, is the standard lock loop with a proportional-integral filter [1, eq. 31; 2, eq. 2 and 3].
+- **The slip rate behind the Detune dial (P-5).** With the learned part held at its limit, the rate is the square root of detuning squared minus hold squared [2, eq. 4]. Stepping the loop directly (no picture, 60 fps, Damping .5) agreed within about 3%; with the learned part free to move, real slips came out 4 to 10% more often than the formula.
+- **Damping also changes the hold (D7, P-6).** The hold is the direct gain, which Damping scales. Inferred from [2] and our own gains.
+- **Overshoot and ringing.** Sets do this: the book calls it hunting, and cures it with a damping resistor [3].
+- **Slow sliding, then tearing.** Slightly off frequency, the picture slides sideways whole; about 60 Hz off, it breaks into diagonal bars, one bar per 60 Hz [3].
+- **The picture can disturb the sync.** White scenes are the hard case for a sync separator and can shift the vertical trigger [4]. On a weakened signal, a step in brightness at the right edge, just before the pulse, can start the next row early [5]. That backs reading the right edge.
+
+**Ours, or simplified**
+
+- **Pull's form:** a smooth shift in proportion to brightness against its slow average. Sources describe a threshold tripped early or late, not this. No source gives a size.
+- **The sine.** A set compares the pulse with a sawtooth [3], so its correction curve has a different shape.
+- **Hit, the Grip range, the learned part's limit, its slow leak when pulses are missing, 540 rows, wrap-around.** No black blanking bars are drawn, by FR-003.
+
+**Contradicted, or unlike a real set**
+
+- **Vertical.** Sets generally had no such loop there: each pulse triggers the oscillator directly, and it catches when rolling upward [3]. Ours is a second, slower lock loop that catches from either side.
+- **A healthy set ignores the picture:** its separator passes only sync [3]. Pull imitates a fault or a weak signal, so describe it that way in the docs and helpfile.
+- **Losing lock.** With an ideal learned part, a loop pulls in from any detuning [1]. Ours can be broken only because the learned part is limited to 0.03% of the row rate (at 30 fps). A set's was roughly 2 to 4% (inferred from the book's control voltage and tube sensitivity).
+- **Full Detune is mild by TV standards:** about 6 slips a second at Grip .5, against 60 for the first diagonal bar. It slides and leans; it does not shred.
+- **Low Grip is slower than a set,** which should catch within a fraction of a second [3]; ours takes up to 3.6 s.
+
+**Still unsourced:** the word "flywheel", how a set coasts through missing pulses, and the size of any brightness effect.
+
 ## Gates touched
 
 None found. The loop is a script that fills a small texture, and the picture is moved in a codebox. The plan checks this against the codebox-first rule.
@@ -127,4 +156,10 @@ None found. The loop is a script that fills a small texture, and the picture is 
 
 - `ideas/sync_loss_state.md`, `ideas/media_artifacts_map.md`, `ideas/sync_loss_spike.py`. Ours.
 - `docs/f-reference/module-inventory.md`, `docs/vsynth-reference/module-inventory.md` (search), read 2026-12-22. Took: overlap.
-- Lock loops and how a TV finds its rows: from model memory, not checked. To be read and credited before anything is built.
+- [1] Hold-in, pull-in, and lock-in ranges of PLL circuits (Leonov, Kuznetsov, Yuldashev, Yuldashev), https://arxiv.org/abs/1505.04262 (text read at ar5iv), read 2026-12-23. License: arXiv non-exclusive distribution. Took: nothing new; confirms the loop equations and the pull-in result.
+- [2] Huyghens, Bohr, Riemann and Galois: Phase-Locking (Planat), https://arxiv.org/abs/math-ph/0510044 (text read at ar5iv), read 2026-12-23, section on Adler's equation. License: arXiv's assumed license for early papers. Took: nothing new; confirms the slip-rate formula.
+- [3] Sync Circuits, chapter 16 of "Basic Television: Principles / Servicing" (author not named on the page; probably Bernard Grob's textbook, inferred from the title), https://www.gammaelectronics.xyz/basic_tv_1975_16.html, read 2026-12-23. License: none stated; a web copy of a book. Took: nothing in the model; facts for the comparison.
+- [4] Notes on the Troubleshooting and Repair of Television Sets (Samuel M. Goldwasser; the passage used is credited there to Jack Schidt), https://www.repairfaq.org/sam/tvfaq.htm, read 2026-12-23. License: all rights reserved; free copying allowed with its notice. Took: nothing in the model; one fact.
+- [5] US patent 7706533 B2, copy protection using narrowed horizontal sync, https://patents.google.com/patent/US7706533B2/en, read 2026-12-23. License: patent text; Google lists it as expired, not checked further. Took: nothing in the model; one fact. Its method is not used.
+- US patent 4317133 A, two-loop horizontal AFPC (Fernsler, Willis; RCA), https://patents.google.com/patent/US4317133A/en, read 2026-12-23. License: patent text; listed as expired. Took: nothing.
+- The model's equations were first written from model memory (2026-12-22) and checked afterward against [1] and [2].
