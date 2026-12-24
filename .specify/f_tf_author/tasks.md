@@ -11,7 +11,9 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
 - [x] T005 Stills through the hatch and glyph mirrors (`spike/author_stills.py`, output `scratch/experiments/tf_author/sheet.png`, gitignored).
   Seen by Claude, offline; not yet by Matt.
 - [x] T006 Bench file written and registered in `tests/lib/benchdeps.py`.
-- [ ] T007 Bench run: GPU against the mirror; NF-001 cost at 1080p. Needs Max in front.
+- [x] T007 Bench run: GPU against the mirror; NF-001 cost at 1080p.
+  2026-12-24 (Claude, in Max): 5/5, `tests/logs/20261224-150929-bench.log`. Worst difference 5.0e-6 (tolerance 2e-5). Cost at 1080p with four
+  points and a mask: at most 0.76 ms (an upper bound, not a resolved cost), so NF-001 (2 ms) is met by the shader.
 
 ## Phase 2: module
 - [ ] T008 Position pad: check `nodes` for four points, y down, in step with messages (plan ADR-6); else number boxes.
