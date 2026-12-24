@@ -70,7 +70,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [ ] T018 `module-preflight` skill; counts recorded here. Reconcile the root `.specify/plan.md` and this file.
   - 2026-12-23: `build/py.sh build/preflight.py f_slip`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed. Two owed lines are looks in Max: the module at its defaults (played live by Matt, T012) and the helpfile (T016). The third, sources without a link, was checked by eye: our own notes and model memory, nothing missing from the doc.
   - Panel checked by Claude from the definition, same day: five dials, each with a glyph, all assumed ridden live; Feedback a button that names its state; Hit a button. No number boxes or menus. No mismatch found.
-  - **Open:** the fresh-context text review (part 2a), which needs Matt's go since it starts another agent.
+  - Reviewed offline by Claude (fresh context), 2026-12-23, on Matt's go: R1 pass, R2 pass, R3 pass, R4 pass, R5 concern; advisory, Matt decides. Checked against the files, all four hold, none fixed yet: (1) the helpfile says outlet 1 is "gray where nothing moves", but Roll is not in it; (2) the helpfile does not say Pull imitates a fault, which `spec.md` asks for; (3) the doc says settling times hold "down to 15 frames a second", which is the script's limit; the test covers 24 to 120; (4) the doc lists no defaults. Small: `package/credits.md` leaves out the patent the doc cites. Not covered: Max behavior, patcher contents.
 - [ ] T019 **[Matt]** Go for `.specify/stable/f_slip/`.
 
 ## Order
