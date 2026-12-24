@@ -1,0 +1,33 @@
+// codebox_pic.gen -- f_crack: what heals the film, as brightness on a 64 x 64 grid for any frame shape. The script reads it back.
+// Mirror: tests/modules/crack/crack_mirror.pic().
+//
+// own 0 = two slow lights going round (lap 0 to 1, from the script), 1 = the picture, averaged over each texel by 8 x 8 reads.
+// fw, fh = the picture's size.
+soft(x, y, cx, cy, r) {
+	q = clamp((r + 50 - sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy))) / 100, 0, 1);
+	return q * q * (3 - 2 * q);
+}
+
+Param own(0);
+Param lap(0);
+Param fw(640);
+Param fh(640);
+
+wide = 720 * fw / fh;
+s = min(wide, 720) / 720;
+gx = 0.258 * wide * cos(twopi * lap);
+gy = 0.208 * 720 * sin(twopi * lap);
+px = norm.x * wide;
+py = norm.y * 720;
+lights = max(soft(px / s, py / s, (wide / 2 + gx) / s, (360 + gy) / s, 190), soft(px / s, py / s, (wide / 2 - gx) / s, (360 - gy) / s, 150));
+acc = 0;
+for (j = 0; j < 8; j += 1) {
+	for (i = 0; i < 8; i += 1) {
+		tu = (floor((norm.x + ((i + 0.47) / 8 - 0.5) / 64) * fw) + 0.5) / fw;
+		tv = (floor((norm.y + ((j + 0.47) / 8 - 0.5) / 64) * fh) + 0.5) / fh;
+		acc += nearest(in1, vec(tu, tv)).x * 0.299 + nearest(in1, vec(tu, tv)).y * 0.587 + nearest(in1, vec(tu, tv)).z * 0.114;
+	}
+}
+v = switch(own > 0.5, acc / 64, lights);
+
+out1 = vec(v, v, v, 1);

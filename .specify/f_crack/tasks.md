@@ -26,9 +26,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/crack/bench_crack.py` -> all pass
 
-- [ ] T010 [US1, US2, US4] `src/f_crack/codebox_pic.gen`, `codebox_line.gen`, `codebox_wet.gen` (`jit-gen-codebox` skill first).
-- [ ] T011 `tests/modules/crack/bench_crack.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T009 at a non-square size; GPU cost at 1080p against 5 ms.
-- [ ] CHECKPOINT: commit.
+- [x] T010 [US1, US2, US4] `src/f_crack/codebox_pic.gen`, `codebox_line.gen`, `codebox_wet.gen` (`jit-gen-codebox` skill first).
+- [x] T011 `tests/modules/crack/bench_crack.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T009 at a non-square size; GPU cost at 1080p against 5 ms. **T010 and T011 done 2026-12-23 (Claude, in Max, codebox bench 4 of 4, `tests/logs/20261223-180618-bench.log`):** at 320 x 180 and 180 x 320 the picture, line and wetness stages match the mirrors within 7e-7, 5e-5 and 2e-5. Cost at 1080p at most 1.8 ms together, an upper bound; drawing the mesh is not in it, so NF-002 waits for the module. The picture grid is 64 x 64 for any frame shape, and the lights shrink in a narrow frame.
+- [x] CHECKPOINT: commit.
 
 ## Phase 3: module
 

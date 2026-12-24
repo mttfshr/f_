@@ -74,3 +74,24 @@ def wetness(pic, nx, ny, level, heal=1, band_y=-1., soak=0):
     light = np.clip(.5 + 2 * (v - level), 0, 1) * heal
     band = np.clip(.5 + (BAND_HALF - np.abs(ny - band_y)) / BAND_SOFT, 0, 1) * (band_y > -.5)
     return np.maximum(np.maximum(light, band), soak)
+
+
+PIC, TAPS, LUMA = 64, 8, np.array([.299, .587, .114])
+
+
+def pic(im, own=1, lap=0., size=None):
+    """codebox_pic: the picture (h x w x 4) or the two lights, as brightness on a 64 x 64 grid"""
+    h, w = size or im.shape[:2]
+    c = (np.arange(PIC) + .5) / PIC
+    if own:
+        at = lambda n: np.floor((c[:, None] + ((np.arange(TAPS) + .47) / TAPS - .5) / PIC) * n).astype(int).ravel()
+        L = im[..., :3].astype(float) @ LUMA
+        return L[np.ix_(at(h), at(w))].reshape(PIC, TAPS, PIC, TAPS).mean((1, 3))
+    wide = H * w / h
+    s, gx, gy = min(wide, H) / H, .258 * wide * np.cos(2 * np.pi * lap), .208 * H * np.sin(2 * np.pi * lap)
+    x, y = np.meshgrid(c * wide, c * H)
+
+    def soft(cx, cy, r):
+        q = np.clip((r + 50 - np.hypot(x - cx, y - cy) / s) / 100, 0, 1)
+        return q * q * (3 - 2 * q)
+    return np.maximum(soft(wide / 2 + gx, H / 2 + gy, 190), soft(wide / 2 - gx, H / 2 - gy, 150))
