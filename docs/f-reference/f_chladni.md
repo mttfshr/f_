@@ -32,6 +32,7 @@ between two mode-selection behaviors:
 
 **Round on any frame (2026-12-24, Matt).** The plate fits the frame's shorter side, so on a wide frame it is as tall as
 the frame, with nothing beside it (black on the magnitude outlet). Before, it was stretched to the frame. The strip view fills the frame.
+Checked in the live module at 640 x 360 against the mirror (Claude, bench, 2026-12-24, `tests/logs/20261224-142152-bench.log`).
 A square frame is unchanged.
 
 Per-mode contribution:
