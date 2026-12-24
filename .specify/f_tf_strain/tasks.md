@@ -33,7 +33,7 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
 
 ## Phase 4: Matt, live
 - [ ] T012 Fluid and `f_rt` through hatch and glyph: does it hold up moving; are Gain, Size, Average and Floor in useful ranges?
-  Patch: `package/examples/f_demo_tf_strain.maxpat` (fluid only, no `f_rt`). Opened in Max 2026-12-24 (Claude): draws in Hatch and Glyph at about 56 fps, 640 x 640. Not yet judged by Matt.
+  Patch: `package/examples/f_demo_tf_strain.maxpat` (fluid only, no `f_rt`). Opened in Max 2026-12-24 (Claude): draws in Hatch and Glyph at about 56 fps, 640 x 640. **Fluid part passes (Matt, live, 2026-12-24: "the tf_strain demo look passes");** ranges and defaults kept. Open: the `f_rt` part.
   For `f_rt`: open its helpfile and patch outlet 1 into Strain, then Glyph, then the second preview.
 - [ ] T013 Camera into `f_vf_lk`, this, `f_tf_smooth`, `f_tf_hatch` (user story 2).
   No patch has this chain: open the `f_vf_lk` helpfile, pick the camera, and add Strain, Tensor Smooth and Hatch between it and the preview. Not yet looked at.

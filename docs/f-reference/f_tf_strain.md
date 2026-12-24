@@ -1,7 +1,7 @@
 # f_tf_strain
 
 **Type:** Processor (f_tensor producer)
-**Status:** Built 2026-12-24; NumPy mirror 10/10 (offline). GPU bench 5/5 and module bench pass, 2026-12-24 (Claude). Cost at 1080p is not measured: the bench only gives an upper bound, 3.2 ms summed over four stages, which is its own overhead. Accepted without timing (Matt, 2026-12-24). Not judged live.
+**Status:** Built 2026-12-24; NumPy mirror 10/10 (offline). GPU bench 5/5 and module bench pass, 2026-12-24 (Claude). Cost at 1080p is not measured: the bench only gives an upper bound, 3.2 ms summed over four stages, which is its own overhead. Accepted without timing (Matt, 2026-12-24). The fluid demo passes Matt's live look, 2026-12-24; `f_rt` and a camera not looked at yet.
 
 ---
 
@@ -36,7 +36,7 @@ Stateless, at the render size.
 | `floor` | 0-1 | 0.1 | Hides stretch weaker than this, fading in up to twice this. Measured after Gain. |
 | `bypass` | 0/1 | 0 | Neutral on every outlet. |
 
-**Prefix:** `strain` - **Type:** `@type float32`. Ranges and defaults haven't been judged live.
+**Prefix:** `strain` - **Type:** `@type float32`. Ranges and defaults passed a live look on a fluid (Matt, 2026-12-24).
 
 ### Average
 
