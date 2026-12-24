@@ -47,20 +47,24 @@ def yes(cond):
     return 0.0 if cond else 1.0
 
 
-def wrapper(copies):
-    """Copy 1 gets the messages; copy 2 only the picture, and its water is captured as outlet 4.  With none, a plain cord keeps the first outlet fed"""
-    w = mb.make_wrapper("f_rain.maxpat", 2, 3)["patcher"]
+def wrapper(copies, taps):
+    """The bench catches four outlets; taps names the module's, from 0.  Copy 1 gets the messages; copy 2 only the picture, and its water is captured as outlet 4.  With none, a plain cord keeps the first outlet fed"""
+    w = mb.make_wrapper("f_rain.maxpat", 2, 5)["patcher"]
+    for k, outlet in enumerate(taps):
+        next(l for l in w["lines"] if l["patchline"]["destination"][0] == f"sout{k + 1}")["patchline"]["source"] = ["mod", outlet]
     if copies == 0:
         w["boxes"] = [b for b in w["boxes"] if b["box"]["id"] in ("rin1", "sout1")]
         w["lines"] = [{"patchline": {"source": ["rin1", 0], "destination": ["sout1", 0]}}]
     if copies == 2:
-        w["boxes"] += [{"box": {"id": "mod2", "maxclass": "bpatcher", "name": "f_rain.maxpat", "numinlets": 2, "numoutlets": 3, "varname": "bench_module2", "patching_rect": [500.0, 60.0, 300.0, 200.0]}},
+        w["boxes"] = [b for b in w["boxes"] if b["box"]["id"] != "sout4"]
+        w["lines"] = [l for l in w["lines"] if l["patchline"]["destination"][0] != "sout4"]
+        w["boxes"] += [{"box": {"id": "mod2", "maxclass": "bpatcher", "name": "f_rain.maxpat", "numinlets": 2, "numoutlets": 5, "varname": "bench_module2", "patching_rect": [500.0, 60.0, 300.0, 200.0]}},
                        {"box": {"id": "sout4", "maxclass": "newobj", "text": "s bench_mout4", "numinlets": 1, "numoutlets": 0, "patching_rect": [420.0, 280.0, 95.0, 22.0]}}]
         w["lines"].append({"patchline": {"source": ["mod2", 1], "destination": ["sout4", 0]}})
     return {"patcher": w}
 
 
-def play(segments, picture=None, steering=None, copies=1, restore=(), raw=False):
+def play(segments, picture=None, steering=None, copies=1, restore=(), raw=False, taps=(0, 1, 2, 3)):
     """Segments: (messages, frames to wait, snapshot name or None[, messages to vs_render]), or the bench's own dicts.  Returns the bench's result if raw, else {snapshot: {outlet number from 1: array}}."""
     cr.ensure_bench()
     cr.refresh_file_db(1.0)
@@ -72,16 +76,15 @@ def play(segments, picture=None, steering=None, copies=1, restore=(), raw=False)
     for name, im in zip(q["inputs"], images):
         jxf.write_rgba(d / name, np.asarray(im, F32))
     path = bc.BENCH_DIR / q["wrapper"]
-    path.write_text(json.dumps(wrapper(copies)))
+    path.write_text(json.dumps(wrapper(copies, taps)))
     r = bc.run_job(q, d, ports=bc.MODULE_PORTS)
     for old in bc.BENCH_DIR.glob("mjob_*.maxpat"):
         if old != path:
             old.unlink()
     errs = [e for e in r.get("errors") or [] if "getattr" not in e]
     assert not errs and r["status"] in ("ok", "error"), f"{r['status']}: {errs[:4]}"
-    if raw:
-        return r
-    return {s: {k: jxf.read_rgba(d / f"{s}_out{k}.jxf").astype(np.float64) for k in ks} for s, ks in (r.get("outputs") or {}).items()}
+    shots = {s: {k: jxf.read_rgba(d / f"{s}_out{k}.jxf").astype(np.float64) for k in ks} for s, ks in (r.get("outputs") or {}).items()}
+    return (r, shots) if raw else shots
 
 
 def water(shot):
@@ -268,15 +271,21 @@ def test_bypass_stops_the_script():
 
 
 def test_cost_at_1080p():
-    """Frame time of the whole patch with nothing holding it back, with no copy and with one, then whether one holds 60.  A record but for the last."""
+    """Frame time of the whole patch with nothing holding it back, with no copy and with one, then whether one holds 60.  A record but for the last.
+    Outlets 0, 1, 3 and 4 are taken off, and the last run ends with a picture of each: 3 and 4 against the mirror, given that frame's water."""
     windows, im, ms = 5, scene(1080, 1920), {}
-    for name, copies, fps, set_ in (("no copy, unheld", 0, 1000, []), ("one, unheld", 1, 1000, []), ("one, Rain 1000 and wind, unheld", 1, 1000, [["rain", 1000], ["wind", 1.5]]), ("one, asked for 60", 1, 60, [])):
-        segments = [dict(vsctl=[["dim", 1920, 1080], ["fps", fps]], params=set_, wait=600)] + [dict(mark=f"t{k}", wait=120) for k in range(windows + 1)]
-        r = play(segments, im, copies=copies, restore=[["fps", 60], ["dim", N, N]], raw=True)
+    for name, copies, fps, set_ in (("no copy, unheld", 0, 1000, []), ("one, unheld", 1, 1000, []), ("one, Rain 1000 and wind, unheld", 1, 1000, [["rain", 1000], ["wind", 1.5]]), ("one, asked for 60", 1, 60, [["mix", 40]])):
+        segments = [dict(vsctl=[["dim", 1920, 1080], ["fps", fps]], params=set_, wait=600)] + [dict(mark=f"t{k}", wait=120) for k in range(windows + 1)] + ([([], 6, "end")] if fps == 60 else [])
+        r, shots = play(segments, im, copies=copies, restore=[["fps", 60], ["dim", N, N]], raw=True, taps=(0, 1, 3, 4))
         ms[name] = [(r[f"t{k + 1}"]["ms"] - r[f"t{k}"]["ms"]) / (r[f"t{k + 1}"]["frame"] - r[f"t{k}"]["frame"]) for k in range(windows)]
         note(f"{name}: ms a frame, mean and worst window", (round(np.mean(ms[name]), 2), round(max(ms[name]), 2)))
     base = np.mean(ms["no copy, unheld"])
     note("what a copy adds, ms a frame: defaults, Rain 1000 and wind", [round(float(np.mean(ms[k]) - base), 2) for k in ("one, unheld", "one, Rain 1000 and wind, unheld")])
+    end = shots["end"]
+    want = m.look3(im, water(end), mix=40)
+    note("share of the frame under water", round(float((water(end) > 0).mean()), 3))
+    for name, tap, w in (("outlet 0", 1, want[0]), ("outlet 3 at Mix 40", 3, want[1]), ("outlet 4", 4, want[2])):
+        check(f"{name} against the mirror: off by more than .01, share", (np.abs(end[tap] - w).max(-1) > .01).mean(), 2e-3)
     check("one, asked for 60: frames a second, short of 58", max(0, 58 - 1000 / np.mean(ms["one, asked for 60"])), 0)
 
 

@@ -3,6 +3,9 @@
 // First input: the picture. Second, third, fourth: its copies at a half, a quarter and an eighth of the size. Fifth: the water's height.
 // The slope of the water moves the lookup, so a drop is a small lens. Where that squeezes the picture, a smaller copy is read, or drops would
 // sparkle as the picture moves. Steep water is darker, by edge_dark. Dry glass, and all of it in bypass, is the picture untouched.
+// Second out: the drops alone, cut out of the picture (nothing between them, alpha too), with mix_pct percent of the dry picture behind them; at
+// 100 it is the first out, and in bypass the picture. Third: the bend itself, an f_vecfield (0.5 = zero): where each pixel looks, of the frame
+// across and down, over 0.5, held to length 1. So f_vf_warp at Gain 0.5 bends as Lens 1 does. Lens does not change it. Zero on dry glass.
 // Reads are blended by hand: the lookup jumps from pixel to pixel, where sample() falls back to one texel. fw, fh = the render size.
 slope(u, v, sw, sh) {
 	cu = clamp(u, 0.5 / sw, 1 - 0.5 / sw);
@@ -28,6 +31,7 @@ Param fw(640);
 Param fh(640);
 Param lens(1);
 Param edge_dark(0.5);
+Param mix_pct(0);
 Param bypass_gate(0);
 
 bend = 0.13 * lens;
@@ -64,6 +68,15 @@ seen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 3), 0);
 steep = sqrt(ox * ox + oy * oy);
 q = clamp((steep - 0.5) / 1.5, 0, 1);
 light = (1 - 0.3 * clamp((steep - 1.2) / 0.8, 0, 1)) * (1 - edge_dark * 0.83 * q * q * (3 - 2 * q));
-wet = clamp(nearest(in5, norm).x * fh / 1.5, 0, 1) * switch(bypass_gate >= 0.5, 0, 1);
+on = switch(bypass_gate >= 0.5, 0, 1);
+wet = clamp(nearest(in5, norm).x * fh / 1.5, 0, 1) * on;
+behind = switch(bypass_gate >= 0.5, 1, mix_pct * 0.01);
+dry = nearest(in1, norm) * (1 - wet);
+drops = seen * vec(light, light, light, 1) * wet;
+wx = ox * fh / fw * 0.26 * on;
+wy = oy * 0.26 * on;
+far = max(1, sqrt(wx * wx + wy * wy));
 
-out1 = nearest(in1, norm) * (1 - wet) + seen * vec(light, light, light, 1) * wet;
+out1 = dry + drops;
+out2 = dry * behind + drops;
+out3 = vec(wx / far * 0.5 + 0.5, wy / far * 0.5 + 0.5, 0.5, 1);

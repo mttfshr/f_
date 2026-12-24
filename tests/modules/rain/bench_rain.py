@@ -36,7 +36,7 @@ SRC = _paths.REPO / "src" / "f_rain"
 SHAPES = ((180, 320), (320, 180))            # h, w
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 SIZE = {"fw": 640, "fh": 640}
-PINNED = {"motion": {**SIZE, "gain": 1.0, "bypass_gate": 0}, "pic": {**SIZE, "gw": 54}, "water": {**SIZE, "bypass_gate": 0}, "half": SIZE, "look": {**SIZE, "lens": 1.0, "edge_dark": .5, "bypass_gate": 0},
+PINNED = {"motion": {**SIZE, "gain": 1.0, "bypass_gate": 0}, "pic": {**SIZE, "gw": 54}, "water": {**SIZE, "bypass_gate": 0}, "half": SIZE, "look": {**SIZE, "lens": 1.0, "edge_dark": .5, "mix_pct": 0.0, "bypass_gate": 0},
           "film": {**SIZE, "frame_dt": 1 / 60, "drop_size": 1.0, "film_clear": 0, "wipe_ax": 0.0, "wipe_ay": 0.0, "wipe_bx": 0.0, "wipe_by": 0.0, "wipe_r": 0.0, "bypass_gate": 0}}
 
 
@@ -53,6 +53,13 @@ def gpu(stage, images, dim, cut=1, **deltas):
     out, r = bc.run_pass(code(stage, cut), [np.asarray(i, F32) for i in images], dim=dim, params={**PINNED[stage], **deltas}, timeout_ms=30000)
     ok(stage, out is not None, r)
     return out
+
+
+def gpu3(stage, images, dim, **deltas):
+    """The first three outs"""
+    out, r = bc.run_pass(code(stage), [np.asarray(i, F32) for i in images], dim=dim, params={**PINNED[stage], **deltas}, timeout_ms=30000, all_outputs=True)
+    ok(stage, out and all(o is not None for o in out[:3]), r)
+    return out[:3]
 
 
 def picture(h, w, seed=3):
@@ -142,7 +149,7 @@ def test_half():
 
 
 def test_look():
-    """2e-3 on white noise, the worst picture there is: a lookup off by 1/1000 of a pixel changes it by up to that."""
+    """2e-3 on white noise, the worst picture there is: a lookup off by 1/1000 of a pixel changes it by up to that.  The field: 1e-5, arithmetic."""
     for h, w in SHAPES:
         s, im = rain(h, w), picture(h, w)
         z = m.water(s["cap"], s["film"], s["tile"]).astype(F32)
@@ -151,7 +158,13 @@ def test_look():
             g, want = gpu("look", images, (w, h), fw=w, fh=h, lens=lens, edge_dark=edge), m.look(im, z, lens, edge)
             note(f"Lens {lens}, Edge {edge}: share of the frame changed by the water", round(float((np.abs(want - im).max(-1) > .01).mean()), 3))
             check(f"{w} x {h}, Lens {lens}, Edge {edge}", np.abs(g - want).max(), 2e-3)
-        check(f"{w} x {h}: bypass is the picture", np.abs(gpu("look", images, (w, h), fw=w, fh=h, bypass_gate=1) - im).max(), 0)
+        for mix in (0, 40, 100):
+            g, want = gpu3("look", images, (w, h), fw=w, fh=h, mix_pct=mix), m.look3(im, z, mix=mix)
+            for what, a, b, tol in zip(("picture", "rain alone", "lens field"), g, want, (2e-3, 2e-3, 1e-5)):
+                check(f"{w} x {h}, Mix {mix}: {what}", np.abs(a - b).max(), tol)
+        check(f"{w} x {h}: nothing between the drops at Mix 0", np.abs(gpu3("look", images, (w, h), fw=w, fh=h)[1][z == 0]).max(), 0)
+        for what, a, b in zip(("picture", "rain alone", "lens field"), gpu3("look", images, (w, h), fw=w, fh=h, bypass_gate=1), (im, im, F32([.5, .5, .5, 1]))):
+            check(f"{w} x {h}: bypass, {what}", np.abs(a - b).max(), 0)
 
 
 @slow

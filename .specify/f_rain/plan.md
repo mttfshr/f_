@@ -54,6 +54,8 @@ picture, its three small copies, water -> look (slope moves the lookup; edge sha
 
 **P-12. The motion field (D8, 2026-12-23, Claude).** A second mesh, one comet of 12 corners a moving drop: head on the drop, 1.6 radii wide, fading over the way it came in the last .3 s. Added up in its own capture: strength, and strength times speed (stored as speed / 4 + .5, so nothing drawn is negative). `codebox_motion.gen` divides the two, so overlapping comets average. At Gain 1 one frame height a second is a full-length arrow; faster is held at that length.
 
+**P-13. Rain alone and the lens field (D9, 2026-12-24, Claude).** Two more outs of the look stage, no new pass. Outlet 3 is dry picture times Mix plus the drops, alpha included, so it is premultiplied. Outlet 4 is the lookup offset over .5, held to length 1: `f_vf_warp` at Gain .5 bends as Lens 1 does. Lens does not change it. Clear moved up beside Slip to make room for Mix.
+
 ## Constitution check
 
 - Codebox-first: fourth exception, widened to drops (Matt, D7). Everything after the two draws is in codeboxes.

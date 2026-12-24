@@ -271,6 +271,29 @@ def test_every_control_at_both_ends():
     check("film after clear", m.film(s["film"], np.zeros(s["pic"].shape + (3,)), s["tile"], 1 / 60, clear=True).max(), 0)
 
 
+def test_rain_alone_and_lens_field():
+    """Outlets 3 and 4: nothing between the drops at Mix 0, outlet 0 at 100; and the field, sent through f_vf_warp's own sum at Gain .5, looks where Lens 1 does."""
+    for name, k in (("wide", dict(h=720)), ("tall", dict(h=1024, aspect=TALL))):
+        s = saved(secs=30, **k)
+        z, (h, w) = s["z"], s["z"].shape
+        rgba = np.stack([s["pic"], 1 - s["pic"], s["pic"] ** 2, np.ones_like(z)], -1)
+        out, alone, f = m.look3(rgba, z, edge=0)
+        check(f"{name}: anything between the drops, alpha too", np.abs(alone[z == 0]).max(), 0)
+        check(f"{name}: under the drops it is not outlet 0", np.abs(alone - out)[z * h >= 1.5].max(), 1e-9)
+        check(f"{name}: Mix 100 is not outlet 0", np.abs(m.look3(rgba, z, edge=0, mix=100)[1] - out).max(), 1e-9)
+        v = (f[..., :2] - .5) * 2
+        size = np.hypot(*np.moveaxis(v, -1, 0))
+        note(f"{name}: field under water, median and 99%; share held at 1", (round(float(np.median(size[z > 0])), 3), round(float(np.percentile(size[z > 0], 99)), 3), float((size > 1 - 1e-9).mean())))
+        check(f"{name}: not still on dry glass", size[z == 0].max(), 0)
+        x, y = m.places(h, w)
+        warped = m.linear(s["pic"], np.clip(x * h / w + v[..., 0] * .5, .001, .999), np.clip(y + v[..., 1] * .5, .001, .999))
+        inside = (z * h >= 1.5) & (np.abs(x * h / w + v[..., 0] * .5 - .5) < .49) & (np.abs(y + v[..., 1] * .5 - .5) < .49)
+        off = np.abs(warped - m.look(s["pic"], z, edge=0))[inside]
+        plain = np.abs(s["pic"] - m.look(s["pic"], z, edge=0))[inside]
+        note(f"{name}: under the drops, mean difference from outlet 0: warped by the field, and not warped", (float(off.mean()), float(plain.mean())))
+        check(f"{name}: warped by the field, of the unwarped difference", off.mean() / plain.mean(), .5)
+
+
 def test_plain_places_show_with_edge():
     """Spec D5 at full, over flat gray and over white: the drops change them at least twice as much as with no Edge."""
     s = saved(secs=30, h=720)
@@ -286,10 +309,14 @@ def test_plain_places_show_with_edge():
 GEN = Path(__file__).resolve().parents[3] / "src/f_rain"
 
 
-def gen(name, w, h, *inputs, cut=None, **k):
+def gen(name, *a, **k):
+    return gens(name, *a, **k)[0]
+
+
+def gens(name, w, h, *inputs, cut=None, **k):
     code = (GEN / f"codebox_{name}.gen").read_text()
     if cut: code = code.replace("cut = 1;", f"cut = {cut};")
-    return run_gen(code, w, h, *inputs, **k)[0]
+    return run_gen(code, w, h, *inputs, **k)
 
 
 def gray(a):
@@ -320,7 +347,12 @@ def test_codeboxes_match_the_mirror():
             off = np.abs(gen("look", w, h, *copies, gray(z), lens=lens, edge_dark=edge, **size) - m.look(rgba, z, lens, edge))
             note(f"{name}: look at Lens {lens}, Edge {edge}, worst", float(off.max()))
             check(f"{name}: look at Lens {lens}, Edge {edge}: off by more than .005, share", (off > .005).mean(), 1e-3)
-        near("look in bypass", gen("look", w, h, *copies, gray(z), bypass_gate=1, **size), rgba.astype(np.float32), 0)
+        for mix in (0, 40, 100):
+            g, want = gens("look", w, h, *copies, gray(z), mix_pct=mix, **size), m.look3(rgba, z, mix=mix)
+            check(f"{name}: rain alone at Mix {mix}: off by more than .005, share", (np.abs(g[1] - want[1]) > .005).mean(), 1e-3)
+            near(f"lens field at Mix {mix}", g[2], want[2], 1e-3)
+        for what, got, want in zip(("look", "rain alone", "lens field"), gens("look", w, h, *copies, gray(z), bypass_gate=1, **size), (rgba.astype(np.float32),) * 2 + (np.float32([.5, .5, .5, 1]),)):
+            near(f"{what} in bypass", got, want, 0)
         c2 = np.dstack([comet_capture(s), np.ones((h, w))])
         for g in (1, -4, 0):
             near(f"motion, Gain {g}", gen("motion", w, h, c2, gain=g, **size), m.motion(c2, g), 1e-5)

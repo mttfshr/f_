@@ -54,7 +54,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 ## Requirements
 
 - **FR-001** Inlet 0: picture behind the glass, and control messages. Inlet 1: steering picture (optional); when unconnected, the picture behind is used.
-- **FR-002** Outlets at the render size: 0 the picture seen through the water; 1 the water's height, float32; 2 an `f_vecfield` of how the drops move (D8).
+- **FR-002** Outlets at the render size: 0 the picture seen through the water; 1 the water's height, float32; 2 an `f_vecfield` of how the drops move (D8); 3 the drops alone, with Mix percent of the picture between them (D9); 4 an `f_vecfield` of how each drop bends (D9).
 - **FR-003** Drops keep their place, size, speed and stretch from frame to frame. Joining adds their water; nothing is lost except what dries or runs off.
 - **FR-004** Drops sag, stretch while running, and share one outline when close. They are not perfect circles.
 - **FR-005** The glass between drops stays sharp: no blur or fog.
@@ -63,7 +63,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **FR-008** Messages: `gust` with a strength and optional length; `finger x y` and `lift`; `drop x y size` to place one.
 - **FR-009** Speeds are in seconds and do not change with the frame rate. Drops are the same size across and down at any frame shape.
 - **FR-010** At most 2,000 drops. At the limit, new rain waits; nothing already there disappears.
-- **FR-011** Bypass passes the picture through and stops the script. Outlet 1 is then black, outlet 2 the zero field. Two instances do not affect each other.
+- **FR-011** Bypass passes the picture through and stops the script. Outlet 3 is then the picture too, outlet 1 black, outlets 2 and 4 the zero field. Two instances do not affect each other.
 - **NF-001** The list step takes at most 3 ms per frame in Max's script engine. **Not measured, and the main risk with drawing:** compiled offline it took 0.18 ms (0.75 at worst 1%).
 - **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured.
 
@@ -92,6 +92,8 @@ Matt, 2026-12-22, on Claude's proposals: "Agree with all seven".
 - **D7** The codebox-first rule's fourth exception is widened from lines to drops: a script keeps the list, a mesh draws it, everything after that stays in codeboxes. Recorded in `.specify/constitution.md`.
 
 - **D8** (Matt, 2026-12-23: "we need a vecfield out I think", then "Add motion field") Outlet 2 carries the motion of the drops, not the slope of the water, with a Gain number box. The slope can be had from outlet 1 through `f_vf_fieldmap`.
+- **D9** (Matt, 2026-12-24, "Build both") Outlet 3: the drops cut out of the picture, black and transparent between them, with a Mix number box that brings the picture in (0 rain alone, 100 outlet 0). Outlet 4: the bend as an `f_vecfield`, in place of drops lit on their own.
+- **D10, open** (Matt, 2026-12-24) Outlet 1 should show where drops are falling, like `f_singularities`, instead of the water's height. Not settled: a dot where each drop lands, or one that follows each running drop. The height stays inside the module.
 
 Matt, 2026-12-23, on Claude's proposals: "Use your picks":
 

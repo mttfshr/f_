@@ -131,7 +131,11 @@ def _shift(a, dx, dy):
 
 
 def look(pic, z, lens=1., edge=.5):
-    """codebox_look: the picture through the water.  The slope moves the lookup, the more it squeezes the picture the smaller the copy it reads,
+    return look3(pic, z, lens, edge)[0]
+
+
+def look3(pic, z, lens=1., edge=.5, mix=0.):
+    """codebox_look: the picture through the water; the drops alone, over mix percent of the picture; the bend as an f_vecfield.  The slope moves the lookup, the more it squeezes the picture the smaller the copy it reads,
     and steep water is darker"""
     h, w = z.shape
     copies = [pic]
@@ -154,4 +158,7 @@ def look(pic, z, lens=1., edge=.5):
     dim = (1 - .3 * np.clip((s - 1.2) / .8, 0, 1)) * (1 - edge * EDGE * q * q * (3 - 2 * q))
     a = np.clip(z * h / 1.5, 0, 1)
     if pic.ndim == 3: f, a, dim = f[..., None], a[..., None], np.stack([dim, dim, dim, np.ones_like(dim)], -1)      # alpha is not darkened
-    return pic * (1 - a) + a * dim * (pick(n) * (1 - f) + pick(n + 1) * f)
+    dry, drops = pic * (1 - a), a * dim * (pick(n) * (1 - f) + pick(n + 1) * f)
+    vx, vy = ox * h / w * BEND / .5, oy * BEND / .5
+    far = np.maximum(1, np.hypot(vx, vy))
+    return dry + drops, dry * mix / 100 + drops, np.stack([vx / far * .5 + .5, vy / far * .5 + .5, np.full((h, w), .5), np.ones((h, w))], -1)

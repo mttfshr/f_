@@ -104,7 +104,8 @@ BYPASS_EXPECT = {
                 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: cracks and flash black, A = 1; two zero vecfields
     "f_branch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),
                  3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: branches, tips and flash black, A = 1; a zero vecfield
-    "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0)},   # the picture; no water; a zero vecfield
+    "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),   # the picture; no water; a zero vecfield;
+               4: IN1, 5: ("const", (0.5, 0.5, 0.5, 1.0), 0.0)},   # the picture; a zero vecfield (out5 is past the bench's four slots: bench_rain.py has it)
     "f_jam": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: discs, center map and density black, A = 1
     "f_rivalry": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: picture and dominance map black, A = 1
                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
@@ -235,6 +236,9 @@ def bypass_issues(name, info, n, bypassed):
         ins[k] = mb.neutral(n)              # what run_module feeds every inlet after the first
     for k, spec in sorted(expect.items()):
         got = bypassed.get(k)
+        if got is None and k > 4:           # modulebench.make_wrapper catches four outlets; a fifth is the module's own bench's to check
+            print(f"      note  bypass_out{k} is past the bench's four slots, not checked here")
+            continue
         if got is None:
             if k not in implicit:
                 issues.append((f"bypass_out{k}", "", "no bypassed frame captured"))

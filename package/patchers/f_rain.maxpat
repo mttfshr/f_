@@ -86,6 +86,38 @@
 			},
 			{
 				"box": {
+					"id": "obj-203",
+					"maxclass": "outlet",
+					"comment": "the rain alone, black and transparent between the drops; Mix brings the picture in",
+					"index": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						240.0,
+						602.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-204",
+					"maxclass": "outlet",
+					"comment": "vecfield: how each drop bends what is behind it, zero on dry glass",
+					"index": 0,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						310.0,
+						602.0,
+						30.0,
+						30.0
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-3",
 					"maxclass": "newobj",
 					"numinlets": 3,
@@ -109,8 +141,9 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 17,
+					"numoutlets": 18,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -132,15 +165,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1231.0,
+						1303.0,
 						22.0
 					],
-					"text": "route rain size grip wind lens land slip dry edge gain clear gust finger lift fingersize drop timing"
+					"text": "route rain size grip wind lens land slip dry edge gain mix clear gust finger lift fingersize drop timing"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -289,7 +322,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -468,7 +501,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -554,7 +587,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 3,
 					"numoutlets": 2,
@@ -733,7 +766,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -852,7 +885,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -971,7 +1004,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1090,7 +1123,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1212,8 +1245,10 @@
 					"id": "obj-5",
 					"maxclass": "newobj",
 					"numinlets": 5,
-					"numoutlets": 2,
+					"numoutlets": 4,
 					"outlettype": [
+						"jit_gl_texture",
+						"jit_gl_texture",
 						"jit_gl_texture",
 						""
 					],
@@ -1326,15 +1361,17 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_look.gen -- f_rain: the picture seen through the water. Mirror: tests/modules/rain/rain_mirror.look().\n//\n// First input: the picture. Second, third, fourth: its copies at a half, a quarter and an eighth of the size. Fifth: the water's height.\n// The slope of the water moves the lookup, so a drop is a small lens. Where that squeezes the picture, a smaller copy is read, or drops would\n// sparkle as the picture moves. Steep water is darker, by edge_dark. Dry glass, and all of it in bypass, is the picture untouched.\n// Reads are blended by hand: the lookup jumps from pixel to pixel, where sample() falls back to one texel. fw, fh = the render size.\nslope(u, v, sw, sh) {\n\tcu = clamp(u, 0.5 / sw, 1 - 0.5 / sw);\n\tcv = clamp(v, 0.5 / sh, 1 - 0.5 / sh);\n\tul = max(cu - 1 / sw, 0.5 / sw);\n\tur = min(cu + 1 / sw, 1 - 0.5 / sw);\n\tvt = max(cv - 1 / sh, 0.5 / sh);\n\tvl = min(cv + 1 / sh, 1 - 0.5 / sh);\n\tgx = (nearest(in5, vec(ur, cv)).x - nearest(in5, vec(ul, cv)).x) * sh * 0.5;\n\tgy = (nearest(in5, vec(cu, vl)).x - nearest(in5, vec(cu, vt)).x) * sh * 0.5;\n\tk = switch(nearest(in5, vec(cu, cv)).x > 0, 1.3 / (1 + 0.3 * sqrt(gx * gx + gy * gy)), 0);\n\treturn gx * k, gy * k;\n}\ntexels(u, v, sw, sh) {\n\ttx = clamp(u * sw - 0.5, 0, sw - 1);\n\tty = clamp(v * sh - 0.5, 0, sh - 1);\n\tix = floor(tx);\n\tiy = floor(ty);\n\treturn (ix + 0.5) / sw, (min(ix + 1, sw - 1) + 0.5) / sw, (iy + 0.5) / sh, (min(iy + 1, sh - 1) + 0.5) / sh, tx - ix, ty - iy;\n}\n\nParam fw(640);\nParam fh(640);\nParam lens(1);\nParam edge_dark(0.5);\nParam bypass_gate(0);\n\nbend = 0.13 * lens;\nox, oy = slope(norm.x, norm.y, fw, fh);\nlx, ly = slope(norm.x - 1 / fw, norm.y, fw, fh);\nrx, ry = slope(norm.x + 1 / fw, norm.y, fw, fh);\ntx, ty = slope(norm.x, norm.y - 1 / fh, fw, fh);\nbx, by = slope(norm.x, norm.y + 1 / fh, fw, fh);\nda = sqrt((rx - lx) * (rx - lx) + (ry - ly) * (ry - ly));\ndb = sqrt((bx - tx) * (bx - tx) + (by - ty) * (by - ty));\nlevel = clamp(log(1 + bend * fh * 0.5 * max(da, db)) / log(2) - 0.7, 0, 2.999);\n\nu = norm.x + bend * ox * fh / fw;\nv = norm.y + bend * oy;\nu = clamp(1 - abs(1 - abs(u)), 0, 1);\nv = clamp(1 - abs(1 - abs(v)), 0, 1);\nua, ub, va, vb, ax, ay = texels(u, v, fw, fh);\ntop = nearest(in1, vec(ua, va)) * (1 - ax) + nearest(in1, vec(ub, va)) * ax;\nlow = nearest(in1, vec(ua, vb)) * (1 - ax) + nearest(in1, vec(ub, vb)) * ax;\nseen = (top * (1 - ay) + low * ay) * max(1 - level, 0);\nua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 2), floor(fh / 2));\ntop = nearest(in2, vec(ua, va)) * (1 - ax) + nearest(in2, vec(ub, va)) * ax;\nlow = nearest(in2, vec(ua, vb)) * (1 - ax) + nearest(in2, vec(ub, vb)) * ax;\nseen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 1), 0);\nua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 4), floor(fh / 4));\ntop = nearest(in3, vec(ua, va)) * (1 - ax) + nearest(in3, vec(ub, va)) * ax;\nlow = nearest(in3, vec(ua, vb)) * (1 - ax) + nearest(in3, vec(ub, vb)) * ax;\nseen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 2), 0);\nua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 8), floor(fh / 8));\ntop = nearest(in4, vec(ua, va)) * (1 - ax) + nearest(in4, vec(ub, va)) * ax;\nlow = nearest(in4, vec(ua, vb)) * (1 - ax) + nearest(in4, vec(ub, vb)) * ax;\nseen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 3), 0);\n\nsteep = sqrt(ox * ox + oy * oy);\nq = clamp((steep - 0.5) / 1.5, 0, 1);\nlight = (1 - 0.3 * clamp((steep - 1.2) / 0.8, 0, 1)) * (1 - edge_dark * 0.83 * q * q * (3 - 2 * q));\nwet = clamp(nearest(in5, norm).x * fh / 1.5, 0, 1) * switch(bypass_gate >= 0.5, 0, 1);\n\nout1 = nearest(in1, norm) * (1 - wet) + seen * vec(light, light, light, 1) * wet;\n",
+									"code": "// codebox_look.gen -- f_rain: the picture seen through the water. Mirror: tests/modules/rain/rain_mirror.look().\n//\n// First input: the picture. Second, third, fourth: its copies at a half, a quarter and an eighth of the size. Fifth: the water's height.\n// The slope of the water moves the lookup, so a drop is a small lens. Where that squeezes the picture, a smaller copy is read, or drops would\n// sparkle as the picture moves. Steep water is darker, by edge_dark. Dry glass, and all of it in bypass, is the picture untouched.\n// Second out: the drops alone, cut out of the picture (nothing between them, alpha too), with mix_pct percent of the dry picture behind them; at\n// 100 it is the first out, and in bypass the picture. Third: the bend itself, an f_vecfield (0.5 = zero): where each pixel looks, of the frame\n// across and down, over 0.5, held to length 1. So f_vf_warp at Gain 0.5 bends as Lens 1 does. Lens does not change it. Zero on dry glass.\n// Reads are blended by hand: the lookup jumps from pixel to pixel, where sample() falls back to one texel. fw, fh = the render size.\nslope(u, v, sw, sh) {\n\tcu = clamp(u, 0.5 / sw, 1 - 0.5 / sw);\n\tcv = clamp(v, 0.5 / sh, 1 - 0.5 / sh);\n\tul = max(cu - 1 / sw, 0.5 / sw);\n\tur = min(cu + 1 / sw, 1 - 0.5 / sw);\n\tvt = max(cv - 1 / sh, 0.5 / sh);\n\tvl = min(cv + 1 / sh, 1 - 0.5 / sh);\n\tgx = (nearest(in5, vec(ur, cv)).x - nearest(in5, vec(ul, cv)).x) * sh * 0.5;\n\tgy = (nearest(in5, vec(cu, vl)).x - nearest(in5, vec(cu, vt)).x) * sh * 0.5;\n\tk = switch(nearest(in5, vec(cu, cv)).x > 0, 1.3 / (1 + 0.3 * sqrt(gx * gx + gy * gy)), 0);\n\treturn gx * k, gy * k;\n}\ntexels(u, v, sw, sh) {\n\ttx = clamp(u * sw - 0.5, 0, sw - 1);\n\tty = clamp(v * sh - 0.5, 0, sh - 1);\n\tix = floor(tx);\n\tiy = floor(ty);\n\treturn (ix + 0.5) / sw, (min(ix + 1, sw - 1) + 0.5) / sw, (iy + 0.5) / sh, (min(iy + 1, sh - 1) + 0.5) / sh, tx - ix, ty - iy;\n}\n\nParam fw(640);\nParam fh(640);\nParam lens(1);\nParam edge_dark(0.5);\nParam mix_pct(0);\nParam bypass_gate(0);\n\nbend = 0.13 * lens;\nox, oy = slope(norm.x, norm.y, fw, fh);\nlx, ly = slope(norm.x - 1 / fw, norm.y, fw, fh);\nrx, ry = slope(norm.x + 1 / fw, norm.y, fw, fh);\ntx, ty = slope(norm.x, norm.y - 1 / fh, fw, fh);\nbx, by = slope(norm.x, norm.y + 1 / fh, fw, fh);\nda = sqrt((rx - lx) * (rx - lx) + (ry - ly) * (ry - ly));\ndb = sqrt((bx - tx) * (bx - tx) + (by - ty) * (by - ty));\nlevel = clamp(log(1 + bend * fh * 0.5 * max(da, db)) / log(2) - 0.7, 0, 2.999);\n\nu = norm.x + bend * ox * fh / fw;\nv = norm.y + bend * oy;\nu = clamp(1 - abs(1 - abs(u)), 0, 1);\nv = clamp(1 - abs(1 - abs(v)), 0, 1);\nua, ub, va, vb, ax, ay = texels(u, v, fw, fh);\ntop = nearest(in1, vec(ua, va)) * (1 - ax) + nearest(in1, vec(ub, va)) * ax;\nlow = nearest(in1, vec(ua, vb)) * (1 - ax) + nearest(in1, vec(ub, vb)) * ax;\nseen = (top * (1 - ay) + low * ay) * max(1 - level, 0);\nua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 2), floor(fh / 2));\ntop = nearest(in2, vec(ua, va)) * (1 - ax) + nearest(in2, vec(ub, va)) * ax;\nlow = nearest(in2, vec(ua, vb)) * (1 - ax) + nearest(in2, vec(ub, vb)) * ax;\nseen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 1), 0);\nua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 4), floor(fh / 4));\ntop = nearest(in3, vec(ua, va)) * (1 - ax) + nearest(in3, vec(ub, va)) * ax;\nlow = nearest(in3, vec(ua, vb)) * (1 - ax) + nearest(in3, vec(ub, vb)) * ax;\nseen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 2), 0);\nua, ub, va, vb, ax, ay = texels(u, v, floor(fw / 8), floor(fh / 8));\ntop = nearest(in4, vec(ua, va)) * (1 - ax) + nearest(in4, vec(ub, va)) * ax;\nlow = nearest(in4, vec(ua, vb)) * (1 - ax) + nearest(in4, vec(ub, vb)) * ax;\nseen = seen + (top * (1 - ay) + low * ay) * max(1 - abs(level - 3), 0);\n\nsteep = sqrt(ox * ox + oy * oy);\nq = clamp((steep - 0.5) / 1.5, 0, 1);\nlight = (1 - 0.3 * clamp((steep - 1.2) / 0.8, 0, 1)) * (1 - edge_dark * 0.83 * q * q * (3 - 2 * q));\non = switch(bypass_gate >= 0.5, 0, 1);\nwet = clamp(nearest(in5, norm).x * fh / 1.5, 0, 1) * on;\nbehind = switch(bypass_gate >= 0.5, 1, mix_pct * 0.01);\ndry = nearest(in1, norm) * (1 - wet);\ndrops = seen * vec(light, light, light, 1) * wet;\nwx = ox * fh / fw * 0.26 * on;\nwy = oy * 0.26 * on;\nfar = max(1, sqrt(wx * wx + wy * wy));\n\nout1 = dry + drops;\nout2 = dry * behind + drops;\nout3 = vec(wx / far * 0.5 + 0.5, wy / far * 0.5 + 0.5, 0.5, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
 									"numinlets": 5,
-									"numoutlets": 1,
+									"numoutlets": 3,
 									"outlettype": [
+										"",
+										"",
 										""
 									],
 									"patching_rect": [
@@ -1358,6 +1395,36 @@
 										22.0
 									],
 									"text": "out 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-4",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										82.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 2"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-5",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										142.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 3"
 								}
 							}
 						],
@@ -1433,6 +1500,30 @@
 										0
 									]
 								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-4",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										1
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-5",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										2
+									]
+								}
 							}
 						]
 					},
@@ -1459,7 +1550,7 @@
 						""
 					],
 					"patching_rect": [
-						1567.5,
+						1639.5,
 						100.0,
 						56.0,
 						22.0
@@ -1491,7 +1582,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1347.5,
+						1419.5,
 						260.0,
 						156.0,
 						225.0
@@ -1515,7 +1606,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1567.5,
+						1639.5,
 						200.0,
 						80.0,
 						21.0
@@ -1547,7 +1638,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1567.5,
+						1639.5,
 						232.0,
 						5.0,
 						5.0
@@ -1579,7 +1670,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1567.5,
+						1639.5,
 						244.0,
 						5.0,
 						5.0
@@ -1604,7 +1695,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1419.5,
 						20.0,
 						60.0,
 						22.0
@@ -1622,7 +1713,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1419.5,
 						50.0,
 						180.0,
 						22.0
@@ -1643,7 +1734,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1419.5,
 						110.0,
 						80.0,
 						22.0
@@ -1662,7 +1753,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1419.5,
 						140.0,
 						60.0,
 						22.0
@@ -1680,7 +1771,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1419.5,
 						170.0,
 						80.0,
 						22.0
@@ -1698,7 +1789,7 @@
 						""
 					],
 					"patching_rect": [
-						1347.5,
+						1419.5,
 						200.0,
 						100.0,
 						22.0
@@ -2638,6 +2729,97 @@
 			{
 				"box": {
 					"id": "obj-50",
+					"maxclass": "live.numbox",
+					"fontname": "Ableton Sans Light",
+					"hint": "Outlet 3 only: how much of the picture shows between the drops. 0 is the rain alone, 100 is the same as outlet 0",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"param_connect": "#0_rain_look::mix_pct",
+					"parameter_enable": 1,
+					"patching_rect": [
+						758.0,
+						250.0,
+						44.0,
+						15.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						115.0,
+						201.0,
+						34.0,
+						15.0
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_initial": [
+								0.0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 1,
+							"parameter_longname": "mix_pct",
+							"parameter_mmax": 100.0,
+							"parameter_mmin": 0.0,
+							"parameter_modmode": 3,
+							"parameter_shortname": "mix_pct",
+							"parameter_type": 0,
+							"parameter_unitstyle": 1
+						}
+					},
+					"varname": "mix_pct"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-51",
+					"maxclass": "attrui",
+					"attr": "mix_pct",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						746.0,
+						310.0,
+						68.0,
+						22.0
+					],
+					"style": ""
+				}
+			},
+			{
+				"box": {
+					"id": "obj-52",
+					"maxclass": "comment",
+					"fontname": "Ableton Sans Light",
+					"fontsize": 9.5,
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						755.0,
+						180.0,
+						50.0,
+						18.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						107.0,
+						170.0,
+						50.0,
+						18.0
+					],
+					"text": "Mix",
+					"textjustification": 1,
+					"varname": "lbl_mix_pct"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-53",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -2648,7 +2830,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1567.5,
+						1639.5,
 						130.0,
 						18.0,
 						12.0
@@ -2665,7 +2847,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2673,7 +2855,7 @@
 						""
 					],
 					"patching_rect": [
-						1567.5,
+						1639.5,
 						160.0,
 						131.0,
 						22.0
@@ -3715,7 +3897,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						120.0,
-						189.0,
+						116.0,
 						24.0,
 						24.0
 					],
@@ -3740,7 +3922,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						107.0,
-						170.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -3868,6 +4050,12 @@
 						-4,
 						4,
 						81.0,
+						0.0,
+						"mix_pct",
+						"a_to_b",
+						0,
+						100,
+						118.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -3877,14 +4065,14 @@
 					"patching_rect": [
 						30.0,
 						1282.0,
-						117.0,
+						156.0,
 						12.0
 					],
 					"presentation": 1,
 					"presentation_rect": [
 						0.0,
 						188.0,
-						117.0,
+						156.0,
 						12.0
 					]
 				}
@@ -3966,7 +4154,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-58",
 						0
 					],
 					"destination": [
@@ -3978,11 +4166,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-59",
+						"obj-62",
 						0
 					],
 					"destination": [
 						"obj-202",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-5",
+						1
+					],
+					"destination": [
+						"obj-203",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-5",
+						2
+					],
+					"destination": [
+						"obj-204",
 						0
 					]
 				}
@@ -4014,35 +4226,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
 						"obj-53",
 						0
+					],
+					"destination": [
+						"obj-54",
+						0
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-54",
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-56",
 						0
 					]
 				}
@@ -4050,11 +4250,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-54",
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-58",
 						0
 					]
 				}
@@ -4062,7 +4262,19 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-51",
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
 						0
 					],
 					"destination": [
@@ -4074,11 +4286,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-53",
+						"obj-56",
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						1
 					]
 				}
@@ -4086,11 +4298,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-53",
+						"obj-56",
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-57",
 						0
 					]
 				}
@@ -4098,11 +4310,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
+						"obj-57",
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-56",
 						1
 					]
 				}
@@ -4110,7 +4322,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-58",
 						0
 					],
 					"destination": [
@@ -4122,7 +4334,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-56",
+						"obj-59",
 						0
 					],
 					"destination": [
@@ -4134,7 +4346,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-60",
 						0
 					],
 					"destination": [
@@ -4146,7 +4358,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-58",
+						"obj-61",
 						0
 					],
 					"destination": [
@@ -4158,11 +4370,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-56",
+						"obj-59",
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-60",
 						0
 					]
 				}
@@ -4170,11 +4382,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-60",
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-61",
 						0
 					]
 				}
@@ -4426,7 +4638,43 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						10
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
@@ -4450,7 +4698,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-56",
 						0
 					]
 				}
@@ -4462,7 +4710,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						0
 					]
 				}
@@ -4474,7 +4722,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-62",
 						0
 					]
 				}
@@ -4546,30 +4794,6 @@
 						0
 					],
 					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
 						"obj-55",
 						0
 					]
@@ -4594,18 +4818,6 @@
 						0
 					],
 					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-3",
-						0
-					],
-					"destination": [
 						"obj-58",
 						0
 					]
@@ -4619,6 +4831,42 @@
 					],
 					"destination": [
 						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-62",
 						0
 					]
 				}
@@ -4642,30 +4890,6 @@
 						0
 					],
 					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
 						"obj-55",
 						0
 					]
@@ -4690,18 +4914,6 @@
 						0
 					],
 					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-rd-4",
-						0
-					],
-					"destination": [
 						"obj-58",
 						0
 					]
@@ -4715,6 +4927,42 @@
 					],
 					"destination": [
 						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-62",
 						0
 					]
 				}
@@ -4746,7 +4994,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-53",
 						0
 					],
 					"destination": [
@@ -4798,7 +5046,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						0
 					]
 				}
@@ -4834,7 +5082,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						1
 					]
 				}
@@ -4842,7 +5090,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-52",
+						"obj-55",
 						0
 					],
 					"destination": [
@@ -4930,7 +5178,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-56",
 						2
 					]
 				}
@@ -4942,7 +5190,7 @@
 						0
 					],
 					"destination": [
-						"obj-55",
+						"obj-58",
 						2
 					]
 				}
@@ -4954,7 +5202,7 @@
 						5
 					],
 					"destination": [
-						"obj-53",
+						"obj-56",
 						0
 					]
 				}
@@ -4978,7 +5226,7 @@
 						7
 					],
 					"destination": [
-						"obj-52",
+						"obj-55",
 						0
 					]
 				}
@@ -5002,55 +5250,55 @@
 						2
 					],
 					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-5",
-						1
-					],
-					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-5",
-						0
-					],
-					"destination": [
-						"obj-raw-20",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-20",
-						0
-					],
-					"destination": [
-						"obj-raw-6",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-6",
-						1
-					],
-					"destination": [
 						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-5",
+						1
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-5",
+						0
+					],
+					"destination": [
+						"obj-raw-20",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-20",
+						0
+					],
+					"destination": [
+						"obj-raw-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-6",
+						1
+					],
+					"destination": [
+						"obj-59",
 						0
 					]
 				}
@@ -5122,7 +5370,7 @@
 						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-62",
 						0
 					]
 				}
@@ -5254,7 +5502,7 @@
 						0
 					],
 					"destination": [
-						"obj-56",
+						"obj-59",
 						0
 					]
 				}
@@ -5326,7 +5574,7 @@
 						0
 					],
 					"destination": [
-						"obj-57",
+						"obj-60",
 						0
 					]
 				}
@@ -5398,7 +5646,7 @@
 						0
 					],
 					"destination": [
-						"obj-58",
+						"obj-61",
 						0
 					]
 				}
@@ -5575,34 +5823,10 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						10
-					],
-					"destination": [
-						"obj-raw-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-60",
-						0
-					],
-					"destination": [
-						"obj-raw-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-4",
 						11
 					],
 					"destination": [
-						"obj-raw-61",
+						"obj-raw-60",
 						0
 					]
 				}
@@ -5610,7 +5834,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-61",
+						"obj-raw-60",
 						0
 					],
 					"destination": [
@@ -5626,7 +5850,7 @@
 						12
 					],
 					"destination": [
-						"obj-raw-62",
+						"obj-raw-61",
 						0
 					]
 				}
@@ -5634,7 +5858,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-62",
+						"obj-raw-61",
 						0
 					],
 					"destination": [
@@ -5650,7 +5874,7 @@
 						13
 					],
 					"destination": [
-						"obj-raw-63",
+						"obj-raw-62",
 						0
 					]
 				}
@@ -5658,7 +5882,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-63",
+						"obj-raw-62",
 						0
 					],
 					"destination": [
@@ -5674,7 +5898,7 @@
 						14
 					],
 					"destination": [
-						"obj-raw-64",
+						"obj-raw-63",
 						0
 					]
 				}
@@ -5682,7 +5906,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-raw-64",
+						"obj-raw-63",
 						0
 					],
 					"destination": [
@@ -5698,6 +5922,30 @@
 						15
 					],
 					"destination": [
+						"obj-raw-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-raw-64",
+						0
+					],
+					"destination": [
+						"obj-raw-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						16
+					],
+					"destination": [
 						"obj-raw-65",
 						0
 					]
@@ -5719,7 +5967,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						16
+						17
 					],
 					"destination": [
 						"obj-raw-66",
@@ -5801,6 +6049,11 @@
 			"obj-47": [
 				"gain",
 				"gain",
+				0
+			],
+			"obj-50": [
+				"mix_pct",
+				"mix_pct",
 				0
 			],
 			"parameterbanks": {

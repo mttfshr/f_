@@ -3,21 +3,22 @@ f_rain -- definition.py   (spec, plan, tasks: .specify/f_rain/)
 
 A processor: rain on a pane of glass in front of a picture. Drops land, grow, join when they touch and run when they get heavy, leaving trails
 that break into beads; each one bends the picture behind it. Outlet 0 is the picture seen through the water, outlet 1 the water's height
-(float32, in frame heights), outlet 2 an f_vecfield of how the drops move. With no picture outlet 0 is black and the others still work.
+(float32, in frame heights), outlet 2 an f_vecfield of how the drops move, outlet 3 the drops alone with Mix percent of the picture between them,
+outlet 4 an f_vecfield of how each drop bends. With no picture outlets 0 and 3 are black and the others still work.
 
 One frame, set off by `r draw`, in this order:
     1  through a gate that bypass closes: pic (54 high, as wide as the frame's shape asks; the script sets it): the steering picture ->
        readback -> the script, next frame;  then package/javascript/f_rain.js moves the drops, writes two meshes and tells film the step,
        the finger's stroke and Clear
     2  when the context renders: the mesh, all of it added up, -> capture (float32), which sets off, in order:
-       film (its last frame comes back through hold) -> water -> outlet 1;  then the picture held in [zl reg] -> half, quarter, eighth, -> look -> outlet 0;
+       film (its last frame comes back through hold) -> water -> outlet 1;  then the picture held in [zl reg] -> half, quarter, eighth, -> look -> outlets 0, 3, 4;
        the second mesh, a comet on each moving drop, added up too, -> its own capture -> motion -> outlet 2
 The picture is held until the water is ready, so look runs once a frame and never joins a picture with the frame before's water.
 
 The capture holds R the sum of the bumps, G the same times each drop's radius, B the strokes that feed the film. The meshes' bumps and the
 unevenness of the glass are three small pictures the script sends on every new frame shape.
 The steering picture is inlet 1's, or inlet 0's when nothing is patched there: inlet 1's vs_inState turns the switch in front of pic.
-Bypass passes the picture through, makes outlet 1 black and outlet 2 the zero field, holds the film and closes the gate, which stops the drops.
+Bypass passes the picture through on outlets 0 and 3, makes outlet 1 black and outlets 2 and 4 the zero field, holds the film and closes the gate, which stops the drops.
 
 Messages with no control, places 0 to 1 from the top left: `gust <strength> [seconds]`, `finger <x> <y>` and `lift`, `fingersize <radius>` (in
 frame heights, .09), `drop <x> <y> [size]`, `timing 1` prints ms per frame, moving the drops, drawing and slowest, every 5 s.
@@ -37,8 +38,8 @@ def _half(cut):
     return src.replace("cut = 1;", f"cut = {cut};")
 
 
-def _stage(i, attrs, n_in=1, **gen):
-    return {"id": i, "name": f"#0_rain_{i}", "n_inlets": n_in, "n_outlets": 1, "pix_attrs": f"{attrs} @type float32",
+def _stage(i, attrs, n_in=1, n_out=1, **gen):
+    return {"id": i, "name": f"#0_rain_{i}", "n_inlets": n_in, "n_outlets": n_out, "pix_attrs": f"{attrs} @type float32",
             "primary": i == "look", **(gen or {"gen": f"codebox_{i}.gen"})}
 
 
@@ -87,6 +88,7 @@ patcher = {
         _dial("dry", 0, 20, 1, "Dry", "How fast standing drops dry up", widget="numbox", pix_wire=False),
         _dial("edge_dark", 0, 1, 0.5, "Edge", "Darkens the rim of each drop, so it shows over plain parts of the picture", widget="numbox", route_name="edge"),
         _dial("gain", -4, 4, 1, "Gain", "Strength of outlet 2, how the drops move. Below 0 it points back the way they came", widget="numbox", pix_target="motion"),
+        _dial("mix_pct", 0, 100, 0, "Mix", "Outlet 3 only: how much of the picture shows between the drops. 0 is the rain alone, 100 is the same as outlet 0", widget="numbox", route_name="mix"),
         *[{"name": n, "type": "raw_ui"} for n in ("clear", "gust", "finger", "lift", "fingersize", "drop", "timing")],
         {"name": "bypass", "type": "bypass"},
 
@@ -96,8 +98,10 @@ patcher = {
 
     "outlets": [{"comment": "the picture seen through the water"},
                 {"comment": "the water's height, trails included (gray, float32, in frame heights)"},
-                {"comment": "vecfield: which way and how fast the drops run"}],
-    "outlet_source": {1: ["water", 0], 2: ["motion", 0]},
+                {"comment": "vecfield: which way and how fast the drops run"},
+                {"comment": "the rain alone, black and transparent between the drops; Mix brings the picture in"},
+                {"comment": "vecfield: how each drop bends what is behind it, zero on dry glass"}],
+    "outlet_source": {1: ["water", 0], 2: ["motion", 0], 3: ["look", 1], 4: ["look", 2]},
 
     "pix_chain": [
         _stage("pic", "@adapt 0 @dim 54 54", n_in=2),
@@ -106,7 +110,7 @@ patcher = {
         _stage("water", _RENDER, n_in=3),
         *[_stage(s, f"@adapt 0 @dim {320 // cut} {320 // cut}", gen_code=_half(cut)) for s, cut in zip(_COPIES, (1, 2, 4))],
         _stage("motion", _RENDER),
-        _stage("look", _RENDER, n_in=5),
+        _stage("look", _RENDER, n_in=5, n_out=3),
     ],
     "pix_wires": [
         ["film", 0, "water", 1],
@@ -152,7 +156,7 @@ def _column(k):
 
 
 _JS, _MESH, _CAPTURE, _READ, _ORDER, _AFTER = 1, 2, 3, 4, 5, 6
-_SENT = [n for n in _UI if n not in ("lens", "edge_dark", "gain")]      # the controls the script takes
+_SENT = [n for n in _UI if n not in ("lens", "edge_dark", "gain", "mix_pct")]      # the controls the script takes
 _BARE = ("clear", "lift")                                       # messages with nothing after the name
 _HINT = "Wipe all the water off the glass"
 _DRAW = ("@draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @cull_face 0 @transform_reset 2 @depth_enable 0 "
@@ -196,9 +200,9 @@ patcher["raw_boxes"] = [
     *[_obj(50 + i, f"prepend {n}", 1, 1, [500 + 100 * i, 220, 95, 22]) for i, n in enumerate(_SENT)],
     *[_obj(60 + i, *((n, 2, 1) if n in _BARE else (f"prepend {n}", 1, 1)), [500 + 110 * i, 190, 105, 22], cls="message" if n in _BARE else "newobj")
       for i, n in enumerate(_MESSAGES)],
-    _box(70, "button", 1, 1, [500, 150, 24, 24], ["bang"], presentation=1, presentation_rect=[_column(3) - 12, 189.0, 24.0, 24.0],
+    _box(70, "button", 1, 1, [500, 150, 24, 24], ["bang"], presentation=1, presentation_rect=[_column(3) - 12, 116.0, 24.0, 24.0],
          varname="clear_button", hint=_HINT, annotation=_HINT),
-    _box(71, "comment", 1, 0, [530, 150, 50, 18], presentation=1, presentation_rect=[_column(3) - 25, 170.0, 50.0, 18.0], text="Clear",
+    _box(71, "comment", 1, 0, [530, 150, 50, 18], presentation=1, presentation_rect=[_column(3) - 25, 95.0, 50.0, 18.0], text="Clear",
          fontname="Ableton Sans Light", fontsize=9.5, textjustification=1, varname="lbl_clear"),
 ]
 patcher["raw_lines"] = [
@@ -221,9 +225,9 @@ patcher["raw_lines"] = [
 ]
 
 
-# ---- panel: dials for the weather, dials for the picture, then number boxes and Clear -----------------------------------
+# ---- panel: dials for the weather, dials for the picture and Clear, then number boxes -----------------------------------
 _ROWS = (("rain", "size", "grip", "wind"), ("lens", "land", "slip"))
-_BOXES = ("dry", "edge_dark", "gain")
+_BOXES = ("dry", "edge_dark", "gain", "mix_pct")
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
@@ -242,5 +246,5 @@ def _strip(y, names, glyphs, **kw):
 patcher["glyph_strips"] = [
     _strip(81.0, _ROWS[0], ("fall", "mark_radius", "grip", "signed_rate")),
     _strip(156.0, _ROWS[1], ("bend", "tone_pick", "tone_pick")),
-    _strip(188.0, _BOXES, ("fade_tail", "outline", "push_sign"), w=117.0),
+    _strip(188.0, _BOXES, ("fade_tail", "outline", "push_sign", "a_to_b")),
 ]
