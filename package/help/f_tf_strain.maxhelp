@@ -59,7 +59,7 @@
 						15.0,
 						75.0,
 						270.0,
-						40.0
+						60.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -74,7 +74,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "Draws where any flow stretches or squeezes. Feeds Hatch and Glyph",
+					"text": "Lets Hatch and Glyph draw marks along the stretch of any flow, instead of along a picture's edges",
 					"fontsize": 14.0,
 					"varname": "autohelp_top_digest[3]"
 				}
@@ -104,7 +104,7 @@
 							"expression": "themecolor.live_control_fg"
 						}
 					},
-					"text": "External Control Messages\n\naxis [0 / 1]\ngain [0 – 4]\nsize [0.002 – 0.05]\naverage [0 – 0.08]\nfloor [0 – 1]",
+					"text": "External Control Messages\n\naxis [0 = Stretch, 1 = Squeeze]\ngain [0 – 4]\nsize [0.002 – 0.05]\naverage [0 – 0.08]\nfloor [0 – 1]",
 					"fontsize": 12.0
 				}
 			},
