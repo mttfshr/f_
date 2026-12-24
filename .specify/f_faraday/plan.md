@@ -30,7 +30,7 @@ ix -> enc (render size): height -> outlet 0; slope -> outlet 1; bypass black and
 
 **P-6. Seconds.** Growth uses measured time, with a frame counted as at most 1/30 s. The two exponentials per bin are computed in the codebox from the step length.
 
-**P-7. The jolt** is noise on the pitch's own ring in the mirror, made in the spectrum. In the codebox it is a hash per bin, weighted by the ring, added in `spec`. Real pictures need matching pairs of bins; ~~the transform keeps only the real part, which does that (inferred)~~. **Corrected 2026-12-24 (T006):** `ix` keeps both parts (P-1), so `spec` makes the pairs itself, averaging each bin's hash with its opposite's. In the mirror the slopes then match the height to 1e-5. The jolt follows the Loudness control only: a shader cannot know a picture's mean, so a picture getting brighter does not jolt. The patcher sends the rise for one frame. *Probe* on the bench.
+**P-7. The jolt** is noise on the pitch's own ring in the mirror, made in the spectrum. In the codebox it is a hash per bin, weighted by the ring, added in `spec`. Real pictures need matching pairs of bins; ~~the transform keeps only the real part, which does that (inferred)~~. **Corrected 2026-12-24 (T006):** `ix` keeps both parts (P-1), so `spec` makes the pairs itself, averaging each bin's hash with its opposite's. In the mirror the slopes then match the height to 1e-5. The jolt follows the Loudness control only: a shader cannot know a picture's mean, so a picture getting brighter does not jolt. The patcher sends the rise for one frame. Probed in Max 2026-12-24: passes (T011).
 
 **P-8. Sway** is a multiplier on the way out, in `enc`, so it never touches the solver.
 

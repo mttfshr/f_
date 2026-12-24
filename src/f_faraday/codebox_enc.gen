@@ -1,0 +1,61 @@
+// codebox_enc.gen -- f_faraday stage 7: the two outlets at the render size.
+// Mirror: tests/modules/faraday/faraday_mirror.upsample(), then encode_height() and encode_slope().
+//
+// First inlet: the `r draw` bang (not referenced; it triggers every frame). Second: the inverse transform (cold; R = u, G = slope
+// across, B = slope down).
+// First outlet: height, .5 + .4 u. Second: the slope as a vecfield, tanh on its length with the direction kept, x divided by
+// the frame's aspect (a vecfield's x is a fraction of the frame width), then shortened if a component passes 1.
+//   - enlarged with a periodic cubic (Catmull-Rom) on 16 reads at texel centers: the finest waves have 9 points each, and
+//     straight-line blending shows them as facets
+//   - Sway multiplies both on the way out and never touches the solver; `turn` is its phase in turns
+//   - bypass_gate 1: black with alpha 1, and the neutral vecfield; the solver keeps running
+// weight of the read at distance a (0 or more) from the sample point
+cubic_w(a) {
+    near_w = (1.5 * a - 2.5) * a * a + 1;
+    far_w = ((2.5 - 0.5 * a) * a - 4) * a + 2;
+    return switch(a < 1, near_w, switch(a < 2, far_w, 0));
+}
+
+Param sway(0.1);
+Param turn(0);
+Param bypass_gate(0);
+Param width(640);      // render size (render_dim drives them)
+Param height(640);
+
+px = norm.x * 256 - 0.5;
+py = norm.y * 256 - 0.5;
+x0 = floor(px);
+y0 = floor(py);
+uu = 0;
+gx = 0;
+gy = 0;
+for (j = 0; j < 4; j += 1) {
+    yj = y0 + j - 1;
+    wy = cubic_w(abs(py - yj));
+    cy = (mod(yj + 256, 256) + 0.5) / 256;
+    for (i = 0; i < 4; i += 1) {
+        xi = x0 + i - 1;
+        ww = wy * cubic_w(abs(px - xi));
+        uv = vec((mod(xi + 256, 256) + 0.5) / 256, cy);
+        uu += ww * nearest(in2, uv).x;
+        gx += ww * nearest(in2, uv).y;
+        gy += ww * nearest(in2, uv).z;
+    }
+}
+uu = switch(abs(uu) < 1e30, uu, 0);
+gx = switch(abs(gx) < 1e30, gx, 0);
+gy = switch(abs(gy) < 1e30, gy, 0);
+
+sw = 1 - sway + sway * cos(twopi * turn);
+hh = clamp(0.5 + 0.4 * uu * sw, 0, 1) * (1 - bypass_gate);
+
+gx = gx * sw;
+gy = gy * sw;
+slen = sqrt(gx * gx + gy * gy);
+kk = switch(slen > 0.000001, tanh(slen) / max(slen, 0.000001), 1);
+vx = kk * gx * height / max(width, 1);
+vy = kk * gy;
+lim = max(max(abs(vx), abs(vy)), 1);
+
+out1 = vec(hh, hh, hh, 1);
+out2 = vec(mix(0.5 + 0.5 * vx / lim, 0.5, bypass_gate), mix(0.5 + 0.5 * vy / lim, 0.5, bypass_gate), 0.5, 1);

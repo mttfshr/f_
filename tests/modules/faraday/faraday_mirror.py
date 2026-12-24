@@ -8,7 +8,7 @@ The equation, constants and limits come from ideas/faraday_spike.py; that file i
 Chain, one step a frame (P-3), the state kept in the spectrum (P-1):
 
   hold -> pass_stage -> spec_stage -> iy -> ix -> real_stage -> fx -> fy -> hold
-                                            ix -> encode_height, encode_slope
+                                            ix -> upsample -> encode_height, encode_slope
 
 Texture packing (float32 RGBA), two complex fields per pass, FOUR real fields each way:
   after ix     R = u, G = ux, B = uy, A = 0          so ix must KEEP its imaginary parts (R + iG = u + i ux)
@@ -187,6 +187,21 @@ def real_stage(lin, p, pic=None, salt=0):
     out = np.empty_like(lin)
     out[..., 0], out[..., 1], out[..., 2], out[..., 3] = u, n, m * ux, m * uy
     return store_float32(out)
+
+
+def upsample(lin, h, w):
+    """What the enc stage does first: a periodic cubic (Catmull-Rom) enlargement, 16 reads at texel centers. At 1:1 it is exact.
+    Cubic because the finest waves have 9 points each and straight-line blending shows them as facets."""
+    def weights(n_out, n_in):
+        q = (np.arange(n_out) + 0.5) / n_out * n_in - 0.5
+        i = np.floor(q)[:, None] + np.arange(-1, 3)
+        a = np.abs(q[:, None] - i)
+        wgt = np.where(a < 1, (1.5 * a - 2.5) * a * a + 1, np.where(a < 2, ((2.5 - 0.5 * a) * a - 4) * a + 2, 0))
+        m = np.zeros((n_out, n_in))
+        np.add.at(m, (np.repeat(np.arange(n_out), 4), (i % n_in).astype(int).ravel()), wgt.ravel())
+        return m
+    return np.einsum("yj,jic,xi->yxc", weights(h, lin.shape[0]), lin.astype(np.float64), weights(w, lin.shape[1]),
+                     optimize=True).astype(F32)
 
 
 def sway_factor(p, phase):

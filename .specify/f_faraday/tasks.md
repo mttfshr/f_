@@ -28,9 +28,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/faraday/bench_faraday.py` -> all pass
 
-- [ ] T009 `src/f_faraday/gen_dft.py`, from `src/f_ks/gen_dft.py`: the shared transform, unchanged except `ix`, which keeps its imaginary parts (plan P-1, corrected 2026-12-24).
-- [ ] T010 [US1, US3, US4, US5] `src/f_faraday/codebox_pass.gen`, `codebox_spec.gen`, `codebox_real.gen`, `codebox_enc.gen` (`jit-gen-codebox` skill first).
-- [ ] T011 `tests/modules/faraday/bench_faraday.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage and one whole step against T006; the jolt gives a real picture (P-7); 600 frames bounded; cost of the whole chain at 1080p against 5 ms.
+- [x] T009 `src/f_faraday/gen_dft.py`, from `src/f_ks/gen_dft.py`: the shared transform, unchanged except `ix`, which keeps its imaginary parts (plan P-1, corrected 2026-12-24).
+- [x] T010 [US1, US3, US4, US5] `src/f_faraday/codebox_pass.gen`, `codebox_spec.gen`, `codebox_real.gen`, `codebox_enc.gen` (`jit-gen-codebox` skill first). 2026-12-24 (Claude): written from the mirror. `enc` enlarges the grid with a periodic cubic on 16 reads, since the finest waves have only 9 points each (Claude's choice, not looked at); `upsample` in the mirror is the same.
+- [ ] T011 `tests/modules/faraday/bench_faraday.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage and one whole step against T006; the jolt gives a real picture (P-7); 600 frames bounded; cost of the whole chain at 1080p against 5 ms. **Partly done** 2026-12-24 (Claude, in Max, `tests/logs/20261224-151307-bench.log`): 7 of 9. Every stage, one whole step on a wide frame with a picture (2.4e-6), the jolt (P-7's probe: height and slope do not mix) and one second grown from nothing (height .726, the same as the mirror) pass. **Not run:** 600 frames (about 10 minutes) and the cost; Max was restarted during them. Run: `tests/bench.sh -q --slow tests/modules/faraday/bench_faraday.py`.
 - [ ] CHECKPOINT: commit.
 
 ## Phase 3: module

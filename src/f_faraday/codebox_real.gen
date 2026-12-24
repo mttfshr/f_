@@ -1,0 +1,48 @@
+// codebox_real.gen -- f_faraday stage 4: the nonlinear terms, a picture's local loudness, and the noise floor.
+// 256x256 float32. Mirror: tests/modules/faraday/faraday_mirror.real_stage().
+//
+// First inlet: the inverse transform (R = u, G = slope across, B = slope down, both divided by the pitch's wave number).
+// Second inlet: the picture (cold). src_pic is 1 when it is connected; unconnected it must not be read as black.
+// Output: R = u, G = the pointwise terms, B and A = the two fluxes.
+//   n = al min(u^2, 4) - (1 - g) u^3 + (here - level) u       flux = g min(|slope|^2, 3) slope
+//   - brightness .3 to .7 is local loudness 0 to 1; parts below the threshold are damped 8 times harder
+//   - the noise floor is 3e-4 (standard deviation) per 1/60 s, and follows the square root of the step
+//   - hash: "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT; package/licenses/hash-without-sine-MIT.txt
+white_at(ix, iy, seed) {
+    px = ix + seed * 61;
+    py = iy + seed * 17;
+    ha = fract(px * 0.1031);
+    hb = fract(py * 0.1031);
+    hd = ha * (hb + 33.33) + hb * (ha + 33.33) + ha * (ha + 33.33);
+    hn = fract((ha + hd + hb + hd) * (ha + hd));
+    return (hn - 0.5) * 3.4641016;
+}
+
+Param loud(0.6);
+Param square(0);
+Param skew(0);
+Param dt(0.016666667);
+Param salt(0);
+Param src_pic(0);
+
+uu = nearest(in1, norm).x;
+gx = nearest(in1, norm).y;
+gy = nearest(in1, norm).z;
+uu = switch(abs(uu) < 1e30, uu, 0);
+gx = switch(abs(gx) < 1e30, gx, 0);
+gy = switch(abs(gy) < 1e30, gy, 0);
+
+uu = uu + 0.0003 * sqrt(min(dt, 0.033333333) * 60) * white_at(floor(norm.x * 256), floor(norm.y * 256), salt);
+uu = clamp(uu, -10, 10);
+
+gg = 0.95 * square;
+nn = 1.2 * skew * min(uu * uu, 4) - (1 - gg) * uu * uu * uu;
+
+level = (loud - 0.2) / 0.8;
+lum = 0.2126 * nearest(in2, norm).x + 0.7152 * nearest(in2, norm).y + 0.0722 * nearest(in2, norm).z;
+here = (loud * clamp((lum - 0.3) * 2.5, 0, 1) - 0.2) / 0.8;
+here = switch(here < 0, 8 * here, here);
+nn = nn + switch(src_pic > 0.5, (here - level) * uu, 0);
+
+mm = gg * min(gx * gx + gy * gy, 3);
+out1 = vec(uu, nn, mm * gx, mm * gy);

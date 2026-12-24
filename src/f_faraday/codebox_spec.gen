@@ -1,0 +1,83 @@
+// codebox_spec.gen -- f_faraday stage 1: the exact linear step per bin, the nonlinear terms, the jolt, and the slopes.
+// 256x256 float32. Mirror: tests/modules/faraday/faraday_mirror.spec_stage().
+//
+// Input: the transform of (u + i n, fx + i fy), four real fields. Each pair is separated with the opposite bin.
+//   U' = grow U + push (N + i Kx Fx + i Ky Fy) + jolt       grow = exp(x)       push = R dt (exp(x) - 1) / x
+//   x = R dt (level - 4 (K^2 - 1)^2)       K = wave number / the pitch's own       level = (loud - .2) / .8
+// Output: (U' + i (i Kx U'), i Ky U') = ((1 - Kx) U', i Ky U'), so the inverse gives u + i ux and uy.
+//   - the long side holds 7 waves at 110 Hz, as pitch to the 2/3; the short side's wave numbers are scaled up
+//   - near x = 0 a series replaces (exp(x) - 1) / x, which float32 cannot subtract
+//   - the unpaired bin (index 128) has no real slope: Kx or Ky is 0 there
+//   - the jolt is noise on the pitch's ring. The hash of each bin is averaged with its opposite's, sign flipped on the
+//     imaginary part, so it is the transform of a real picture. `rise` is the rise in loudness, set for one frame
+//   - hash: "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT; package/licenses/hash-without-sine-MIT.txt
+white_at(ix, iy, seed) {
+    px = ix + seed * 61;
+    py = iy + seed * 17;
+    ha = fract(px * 0.1031);
+    hb = fract(py * 0.1031);
+    hd = ha * (hb + 33.33) + hb * (ha + 33.33) + ha * (ha + 33.33);
+    hn = fract((ha + hd + hb + hd) * (ha + hd));
+    return (hn - 0.5) * 3.4641016;
+}
+
+Param pitch(165);
+Param loud(0.6);
+Param dt(0.016666667);
+Param rise(0);
+Param salt(0);
+Param width(640);      // render size (render_dim drives them)
+Param height(640);
+
+N = 256;
+bx = floor(norm.x * N);
+by = floor(norm.y * N);
+ox = mod(N - bx, N);
+oy = mod(N - by, N);
+opp = vec((ox + 0.5) / N, (oy + 0.5) / N);
+
+wv = 7 * pow(max(pitch, 1) / 110, 0.66666667);
+asp = width / max(height, 1);
+sx = max(1 / asp, 1);
+sy = max(asp, 1);
+kx = switch(bx < N * 0.5, bx, bx - N) * sx / wv;
+ky = switch(by < N * 0.5, by, by - N) * sy / wv;
+k2 = kx * kx + ky * ky;
+kx = switch(abs(bx - N * 0.5) < 0.5, 0, kx);
+ky = switch(abs(by - N * 0.5) < 0.5, 0, ky);
+
+rdt = 12 * min(dt, 0.033333333);
+off = k2 - 1;
+xx = rdt * ((loud - 0.2) / 0.8 - 4 * off * off);
+grow = exp(xx);
+small = abs(xx) < 0.01;
+push = rdt * switch(small, 1 + xx * 0.5 + xx * xx * 0.16666667, (grow - 1) / switch(small, 1, xx));
+
+zr = nearest(in1, norm).x;
+zi = nearest(in1, norm).y;
+yr = nearest(in1, norm).z;
+yi = nearest(in1, norm).w;
+zro = nearest(in1, opp).x;
+zio = nearest(in1, opp).y;
+yro = nearest(in1, opp).z;
+yio = nearest(in1, opp).w;
+
+ur = 0.5 * (zr + zro);
+ui = 0.5 * (zi - zio);
+nr = 0.5 * (zi + zio);
+ni = 0.5 * (zro - zr);
+ar = 0.5 * (yr + yro);
+ai = 0.5 * (yi - yio);
+br = 0.5 * (yi + yio);
+bi = 0.5 * (yro - yr);
+
+vr = grow * ur + push * (nr - kx * ai - ky * bi);
+vi = grow * ui + push * (ni + kx * ar + ky * br);
+
+// jolt: ring width .2; 1.5749610 = 2 pi sqrt(pi / 2) .2, the ring's expected power for one bin per unit area
+rr = (sqrt(k2) - 1) / 0.2;
+amp = 0.08 * max(rise, 0) * N * N / sqrt(1.5749610 * wv * wv / (sx * sy)) * exp(0 - rr * rr);
+vr = vr + amp * 0.5 * (white_at(bx, by, salt + 101) + white_at(ox, oy, salt + 101));
+vi = vi + amp * 0.5 * (white_at(bx, by, salt + 211) - white_at(ox, oy, salt + 211));
+
+out1 = vec(vr - kx * vr, vi - kx * vi, 0 - ky * vi, ky * vr);
