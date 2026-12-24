@@ -149,7 +149,7 @@ the menu and README table. That list is what separates "it runs" from "it's fini
 | Reference doc | `docs/f-reference/f_invertfade.md` |
 | Where the technique came from | [docs/provenance.md](../provenance.md) |
 
-The repository also expects a demo stub row in the README's Demos table for every new patcher.
+The repository also expects a demo stub row in [the demo status table](../../.specify/demos/status.md) for every new patcher.
 
 Once the README row and the reference doc exist, run `build/py.sh build/generate_refpages.py`: it writes the
 module's page for Max's documentation window (`package/docs/f_invertfade.maxref.xml`). Preflight does not

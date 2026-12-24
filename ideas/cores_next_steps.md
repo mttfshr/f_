@@ -38,7 +38,7 @@ What is left after the commit:
 
 **Goal:** test whether the loop is *performable*, not just correct: a field's own cores drive a second field. Chain (from Matt's T031 look, details not recorded): `f_cgl` or `f_nematic` → `f_singularities` out 0 → `f_vf_stamp` (the stamp texture) → `f_vf_advect` and/or `f_vf_fluid` → a look. Fills the README `demo_singularities` stub.
 
-- **Read first (CLAUDE.md):** `.specify/demos/spec.md` (concepts and intent), the README Demos table and one or two existing demos in `package/examples/` for the file shape (`.maxpat` plus a `.json` preset), `docs/f-reference/f_vf_stamp.md` (it needs a *held press*, so a continuous demo needs a decision), `f_vf_advect.md`, `f_vf_fluid.md`.
+- **Read first (CLAUDE.md):** `.specify/demos/spec.md` (concepts and intent), the demo table (`.specify/demos/status.md`) and one or two existing demos in `package/examples/` for the file shape (`.maxpat` plus a `.json` preset), `docs/f-reference/f_vf_stamp.md` (it needs a *held press*, so a continuous demo needs a decision), `f_vf_advect.md`, `f_vf_fluid.md`.
 - **Questions for Matt:** which source (`f_cgl` or `f_nematic`; nematic Plus marks are the comets that move); which look; what he used in T031; whether Charge = Plus only; mark size for stamping (wider discs than the default?).
 - **Verification:** tier 3 only (Matt's look; demos have no bench). Update the Demos row stage (stub, built, looked) and run `tests/build/test_launch.py`; check whether a demo-coverage test exists before adding the patcher.
 - **Risk:** the held press; the marks at the render size are small for stamping.

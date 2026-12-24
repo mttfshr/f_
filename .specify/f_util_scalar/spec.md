@@ -163,7 +163,7 @@ related values as a list, without a separate field module. Useful but not needed
 - **FR-009**: It MUST follow the library's render-trigger convention for CPU-side modules (the gated `r draw` pattern used by `f_stipple`), and not read back when disabled.
 - **FR-012**: It MUST be built from a `definition.py` through `build_patcher.py`. If the builder's archetypes cannot express a texture-in, float-out module, that gap goes in the plan (see `ideas/build_patcher_schema_gaps.md`), not a hand-built exception.
 - **FR-010**: Settings MUST persist with the patch and presets.
-- **FR-011**: It MUST be registered the way every new patcher is: the `f_modules` menu, the README Patches row, an `unbuilt` demo stub row in the README Demos table, a reference doc in `docs/f-reference/` and a helpfile (per `CLAUDE.md`).
+- **FR-011**: It MUST be registered the way every new patcher is: the `f_modules` menu, the README Patches row, an `unbuilt` demo stub row in `.specify/demos/status.md`, a reference doc in `docs/f-reference/` and a helpfile (per `CLAUDE.md`).
 
 ### Non-Functional Requirements
 

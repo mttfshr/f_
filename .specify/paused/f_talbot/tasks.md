@@ -91,7 +91,7 @@ docs/f-reference/f_talbot.md   (+ rows in docs/f-reference/module-inventory.md)
 
 - [ ] T018 Reference doc `docs/f-reference/f_talbot.md` (what it draws, controls, outlets, the cap, the float32 rule, comparison with `propagate.md` and `f_quasi`, provenance) and two rows in `docs/f-reference/module-inventory.md`. Add the doc's line to `docs/INDEX.md`.
 - [ ] T019 Helpfile `package/help/f_talbot.maxhelp` (read the `f-helpfile` skill first; the helpfile is written in a session, never by a script); panel visuals explain controls (glyphs under dials).
-- [ ] T020 README Patches row (110 characters at most, then `build/py.sh build/generate_launch.py`), the `demo_talbot` stub row in the Demos table, `package/credits.md`, `docs/provenance.md` levels row if one is kept for new modules.
+- [ ] T020 README Patches row (110 characters at most, then `build/py.sh build/generate_launch.py`), the `demo_talbot` stub row in `.specify/demos/status.md`, `package/credits.md`, `docs/provenance.md` levels row if one is kept for new modules.
 - [ ] T021 Menu entry under Patterns beside `f_quasi` in `src/f_modules/menu.py`; run `build/py.sh build/generate_menu.py`; run `build/py.sh build/generate_refpages.py`; `tests/run.sh -q` on the launch, refpage and menu tests.
 - [ ] T022 Preflight (`module-preflight` skill): cite the `build/py.sh build/preflight.py f_talbot` counts and the `owed` lines; module contract bench result from T014.
 - [ ] T023 Reconcile `.specify/gates.md` (`P-pattern-gen` row, `P-cost-over` if over), `.specify/plan.md` Active item 3, and this file; `tests/run.sh -q tests/build/test_gates.py` with Matt's go. Promote to `.specify/stable/f_talbot/` on Matt's go.

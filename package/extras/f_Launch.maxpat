@@ -12286,7 +12286,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Module search -- type a name, click a match (or press Return) to add it as a bpatcher; not yet seen in Max",
+									"text": "⚠ Unverified. Module search: type a name, click a match (or press Return) to add it; not yet seen in Max",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -12398,7 +12398,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Modulation routing matrix (2-source MVP) -- textures in, scalar per-param routing messages out; draft status",
+									"text": "⚠ Draft. Modulation routing matrix (2 sources): textures in, scalar per-param routing messages out",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
