@@ -18,7 +18,7 @@ ix -> enc (render size): height -> outlet 0; slope -> outlet 1; bypass black and
 
 ## Decisions
 
-**P-1. The state stays in the spectrum,** so a step needs one inverse and one forward transform. Each transform pass carries two complex fields. Going back: height and two slopes. Going forward: one scalar and two fluxes. Three real fields fit in two complex ones, so each direction is one pair of passes.
+**P-1. The state stays in the spectrum,** so a step needs one inverse and one forward transform. Each transform pass carries two complex fields. Going back: height and two slopes. Going forward: one scalar and two fluxes. Three real fields fit in two complex ones, so each direction is one pair of passes. **Corrected 2026-12-24 (Claude, offline, T006):** going forward there are four real fields, because the height has to travel with the scalar and the two fluxes (it gets a different factor in `spec`). `spec` separates each pair by also reading the opposite bin. Going back, height and its slope across share one complex field, so `ix` must keep its imaginary parts; the shared `ix` in `f_ks` and `f_wave_field` drops them.
 
 **P-2. Cost, worked out and not measured.** `f_ks` takes 2.39 ms a frame with four passes of about 0.5 ms (`docs/f-reference/f_ks.md`). One step here is also four passes, so about 2.5 ms. The mirror's two steps are eight passes, so about 4.5 ms, close to the 5 ms limit.
 
@@ -30,7 +30,7 @@ ix -> enc (render size): height -> outlet 0; slope -> outlet 1; bypass black and
 
 **P-6. Seconds.** Growth uses measured time, with a frame counted as at most 1/30 s. The two exponentials per bin are computed in the codebox from the step length.
 
-**P-7. The jolt** is noise on the pitch's own ring in the mirror, made in the spectrum. In the codebox it is a hash per bin, weighted by the ring, added in `spec`. Real pictures need matching pairs of bins; the transform keeps only the real part, which does that (inferred). *Probe* on the bench.
+**P-7. The jolt** is noise on the pitch's own ring in the mirror, made in the spectrum. In the codebox it is a hash per bin, weighted by the ring, added in `spec`. Real pictures need matching pairs of bins; ~~the transform keeps only the real part, which does that (inferred)~~. **Corrected 2026-12-24 (T006):** `ix` keeps both parts (P-1), so `spec` makes the pairs itself, averaging each bin's hash with its opposite's. In the mirror the slopes then match the height to 1e-5. The jolt follows the Loudness control only: a shader cannot know a picture's mean, so a picture getting brighter does not jolt. The patcher sends the rise for one frame. *Probe* on the bench.
 
 **P-8. Sway** is a multiplier on the way out, in `enc`, so it never touches the solver.
 

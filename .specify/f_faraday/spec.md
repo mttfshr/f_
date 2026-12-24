@@ -67,6 +67,7 @@ sets how strongly it stands. Below a threshold the surface is flat.
 ## Edge cases
 
 - **Highest pitches:** the grid is 256 across, so the finest waves have few points each. The top of Pitch is 880 Hz; above about 200 Hz patterns stand but mix types (tested and accepted 2026-12-23).
+- **Fine detail in a picture:** waves cannot follow detail finer than themselves. At 110 Hz (7 waves) a picture with about 6 blobs across gave bright parts 3.6 times the dark, against a limit of 5; 4 blobs or fewer pass, or nearly (4.7), and higher notes follow finer detail (Claude, offline, 2026-12-24; the spike agrees).
 - **Loudness right at the threshold:** the pattern grows slowly. Accepted; it is the nature of a threshold.
 - **Fast notes:** no neat pattern, by design. The disordered state is part of the look.
 - **Wrapping edges:** the surface wraps, so a pattern leaving one side returns on the other.

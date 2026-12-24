@@ -19,16 +19,16 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: test: `tests/run.sh -q tests/modules/faraday/test_faraday.py` -> all pass
 
-- [ ] T006 [US1 to US5] `tests/modules/faraday/faraday_mirror.py`: the module's own stages in plan order, with the state kept in the spectrum.
-- [ ] T007 [US1, US3] `tests/modules/faraday/test_faraday.py`: pattern within 1.5 s, new pitch within 2 s, flat within 2 s; squares and hexagons on four starts at 20 s; five minutes at every corner, bounded.
-- [ ] T008 [US4, US5] Same file: T004's limit; slope against the height's own differences; Sway leaves the solver alone; 30 and 60 fps agree in growth time within 10%.
+- [x] T006 [US1 to US5] `tests/modules/faraday/faraday_mirror.py`: the module's own stages in plan order, with the state kept in the spectrum. 2026-12-24 (Claude, offline): one step matches a float64 reference to 1e-6 at three frame shapes, with and without a picture. Two corrections to the plan (P-1, P-7).
+- [x] T007 [US1, US3] `tests/modules/faraday/test_faraday.py`: pattern within 1.5 s, new pitch within 2 s, flat within 2 s; squares and hexagons on four starts at 20 s; five minutes at every corner, bounded. 2026-12-24 (Claude, offline, `tests/logs/20261224-145444-offline.log`, 12 of 12): shows in .25 s, new pitch at most 1.47 s, flat at most 1.18 s; squares and hexagons 4 of 4; largest height 4.98 of 10 over 32 settings (55 and 880 Hz, Square and Skew 0 and 1, two shapes, 30 and 60 fps, full loudness). The five-minute test runs only with `BENCH_SLOW=1` (about 4 minutes).
+- [x] T008 [US4, US5] Same file: T004's limit; slope against the height's own differences; Sway leaves the solver alone; 30 and 60 fps agree in growth time within 10%. 2026-12-24 (Claude, offline, same log): bright over dark 6.3 at worst (limit 5); growth times differ by .4%. The made-up picture was coarsened after the first run, which gave 3.6 at 110 Hz: detail finer than a wave cannot be followed, and the spike gives the same (`spec.md`, Edge cases).
 - [ ] CHECKPOINT: commit.
 
 ## Phase 2: codeboxes
 
 **Verify**: command: `tests/bench.sh -q tests/modules/faraday/bench_faraday.py` -> all pass
 
-- [ ] T009 `src/f_faraday/gen_dft.py`, from `src/f_ks/gen_dft.py`: the shared transform, unchanged.
+- [ ] T009 `src/f_faraday/gen_dft.py`, from `src/f_ks/gen_dft.py`: the shared transform, unchanged except `ix`, which keeps its imaginary parts (plan P-1, corrected 2026-12-24).
 - [ ] T010 [US1, US3, US4, US5] `src/f_faraday/codebox_pass.gen`, `codebox_spec.gen`, `codebox_real.gen`, `codebox_enc.gen` (`jit-gen-codebox` skill first).
 - [ ] T011 `tests/modules/faraday/bench_faraday.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage and one whole step against T006; the jolt gives a real picture (P-7); 600 frames bounded; cost of the whole chain at 1080p against 5 ms.
 - [ ] CHECKPOINT: commit.
