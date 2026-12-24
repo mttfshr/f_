@@ -195,7 +195,8 @@ patcher = {
 #   for the texture; the default feed of the primary pix is replaced), vs_inState out 0 -> each listed
 #   (node, inlet), and vs_inState out 1 (connected flag) -> `prepend param <state_param>` (default
 #   src_mode) -> inlet 0 of each node in "state".  Without "state" no prepend box is built.  Works with
-#   any archetype.
+#   any archetype.  {"texture": []} alone (2026-12-23, f_crack) makes inlet 0 control-only: a texture sent there
+#   goes nowhere, where a source otherwise feeds it to the primary pix, over whatever that pix is showing.
 #
 #   Top-level "draw_triggers": node | [node, ...] -- one `r draw` box (obj-20a) feeding inlet 0 of each
 #   stage, so it advances once per frame; shared with the source archetype's own render trigger (a cord

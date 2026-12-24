@@ -275,6 +275,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_rivalry | unbuilt | | | f_rivalry | stub 2026-12-17: no demo uses this patcher; Seamless and Frequency modes added 2026-12-18, still no demo |
 | demo_rt | unbuilt | | | f_rt | stub 2026-12-20: no demo uses this patcher; the module passed a live look (Matt, 2026-12-20) |
 | demo_slip | unbuilt | | | f_slip | stub 2026-12-23: no demo uses this patcher |
+| demo_crack | unbuilt | | | f_crack | stub 2026-12-23: no demo uses this patcher |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |

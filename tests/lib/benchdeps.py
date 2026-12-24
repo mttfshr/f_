@@ -130,6 +130,7 @@ DATA = {
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
     "bench_jam": _MACHINERY + ["src/f_jam/codebox_*.gen", "tests/modules/jam/jam_mirror.py", "tests/modules/jam/run_script.js", "package/javascript/f_jam.js"],
     "bench_crack": _MACHINERY + ["src/f_crack/codebox_*.gen", "tests/modules/crack/crack_mirror.py", "tests/modules/crack/run_script.js", "package/javascript/f_crack.js", "package/javascript/f_lines.js"],
+    "bench_crack_module": _MODULE_BENCH + ["package/patchers/f_crack.maxpat", "package/javascript/f_crack.js", "package/javascript/f_lines.js", "tests/modules/crack/*.py"],
     "bench_slip": _MACHINERY + ["src/f_slip/codebox_*.gen", "tests/modules/slip/slip_mirror.py"],
     "bench_slip_module": _MODULE_BENCH + ["package/patchers/f_slip.maxpat", "package/javascript/f_slip.js", "tests/modules/slip/*.py", "tests/modules/slip/run_script.js"],
     "bench_jam_module": _MODULE_BENCH + ["package/patchers/f_jam.maxpat"],

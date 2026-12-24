@@ -141,7 +141,7 @@ def test_hit():
 
 
 def test_moves_together():
-    at = {5: [["shrink", .2]], 8: [["spacing", 17]], 8.1: [["spacing", 60]], 10: [["dim", 500, 500]], 12: [["dim", 1000, 1000]], 13: [["hit", .5, .5], ["wet"], ["hit", "x", 2]],
+    at = {5: [["shrink", .2]], 8: [["spacing", 17]], 8.1: [["spacing", 60]], 10: [["dim", 500, 500]], 12: [["dim", 1000, 1000]], 13: [["hit", .5, .5], ["wet"], ["hit", "x", 2], ["hit"], ["hit", "bang"]],
           15: [["restart"], ["restart"]], 15.05: [["dim", 1080, 1920], ["width", 3]], 18: [["shrink", "x"], ["shrink", 0]]}
     r, = node([play(secs=25, at=at, tick=.4)])
     check("faults", r["bad"], 0)
@@ -155,6 +155,14 @@ def test_restart_keeps_the_old_film_until_the_new_one_is_ready():
     note("frames before the first film", r.get("waited"))
     check("gone at once", bad(s[1] > .5 * s[0] and s[2] > .5 * s[0]), 0)
     check("new one not cracked after 5 s", bad(s[3] > .05), 0)
+
+
+def test_a_new_shape_starts_over_and_a_new_size_does_not():
+    marks = [9.9, 10.1, 11.9, 12.1]
+    r, = node([play(secs=13, at={10: [["dim", 960, 540]], 12: [["dim", 720, 720]]}, marks=marks)])
+    s = r["shares"]
+    check("same shape, half the size: change of the cracked share", abs(s[1] / s[0] - 1), .1)
+    check("another shape: cracked share left", s[3] / s[2], .2)
 
 
 def test_band_sweeps_in_seconds():

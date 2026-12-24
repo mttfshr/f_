@@ -3,7 +3,7 @@ bench_crack.py -- f_crack Phase 2 (tasks.md T011): the three codeboxes under src
 diffed against crack_mirror.py, at a wide and a tall frame, then the cost of each stage at 1080p.
 
 Stage jobs:
-    pic    in1 = the picture, rendered at 64 x 64
+    pic    in1 = black (a bang in the module), in2 = the picture, rendered at 64 x 64
     line   in1 = the capture (here: the mirror's own drawing of the script's mesh)
     wet    in1 = the 64 x 64 picture, rendered at the frame size
 
@@ -41,8 +41,13 @@ def code(stage):
     return (SRC / f"codebox_{stage}.gen").read_text()
 
 
+def inputs(stage, image):
+    image = np.asarray(image, F32)
+    return [np.zeros((4, 4, 4), F32), image] if stage == "pic" else [image]
+
+
 def gpu(stage, image, dim=None, **deltas):
-    out, r = bc.run_pass(code(stage), [np.asarray(image, F32)], dim=dim, params={**PINNED[stage], **deltas}, timeout_ms=30000)
+    out, r = bc.run_pass(code(stage), inputs(stage, image), dim=dim, params={**PINNED[stage], **deltas}, timeout_ms=30000)
     if r["status"] != "ok" or out is None:
         raise AssertionError(f"{stage}: bench job failed: {r['status']} {r['errors']} ({r['job_dir']})")
     return out
@@ -110,7 +115,7 @@ def test_cost_at_1080p():
     small = np.kron(m.capture(V, C, 480, 270), np.ones((4, 4, 1), F32))
     total = 0.0
     for stage, image, dim, p in (("pic", picture(1080, 1920), (64, 64), dict(own=1, fw=1920, fh=1080)), ("line", small, (1920, 1080), dict(fw=1920, fh=1080)), ("wet", picture(64, 64), (1920, 1080), {})):
-        r = bc.measure(code(stage), [np.asarray(image, F32)], dim=dim, chain=8, params={**PINNED[stage], **p})
+        r = bc.measure(code(stage), inputs(stage, image), dim=dim, chain=8, params={**PINNED[stage], **p})
         bound = r.get("gpu_bound")
         ms = r["ms_per_pass"] if bound else r.get("ms_per_pass_upper_bound", float("nan"))
         note(f"{stage}: ms per pass ({'GPU bound' if bound else 'UPPER BOUND, not resolved'})", round(ms, 3))

@@ -2156,7 +2156,7 @@ def build(defn, debug=None, side_files=None):
             raise ValueError("inlet_fanout must be {'texture': [[node, inlet], ...], 'state': [node, ...], "
                              f"'state_param': name}}, not {inlet_fanout!r}")
         tex = inlet_fanout.get("texture")
-        if (not isinstance(tex, list) or not tex
+        if (not isinstance(tex, list) or (not tex and inlet_fanout != {"texture": []})      # [] alone: a texture here goes nowhere
                 or not all(isinstance(t, (list, tuple)) and len(t) == 2 and isinstance(t[1], int) for t in tex)):
             raise ValueError("inlet_fanout.texture must be a non-empty list of [node, inlet] pairs")
         fan_texture = [(node_ref(n_, "inlet_fanout.texture"), i_) for n_, i_ in tex]
@@ -2239,7 +2239,7 @@ def build(defn, debug=None, side_files=None):
         js_path = Path(__file__).parent.parent / "package" / "javascript" / pt["js_filename"]
         side_files[js_path] = js_content
 
-    if archetype == "dual" or inlet_fanout is not None:
+    if archetype == "dual" or fan_texture:
         boxes.extend(instate_boxes(fan_param, with_pre=(inlet_fanout is None or bool(fan_state))))
 
     # r draw — the source archetype's render trigger, and/or per-stage draw_triggers
@@ -2346,7 +2346,9 @@ def build(defn, debug=None, side_files=None):
     # inlet → routepass (route_first: inlet → route)
     lines.append(wire(OBJ_INLET, 0, OBJ_ROUTE if route_first else OBJ_ROUTEPASS, 0))
 
-    if inlet_fanout is not None:
+    if inlet_fanout is not None and not fan_texture:
+        pass                                      # a control-only inlet (f_crack): no cord from routepass out0
+    elif inlet_fanout is not None:
         # routepass out0 → vs_inState → the stages in inlet_fanout.texture (cold inlets); vs_inState's
         # connected flag → prepend param <state_param> → inlet 0 of each stage in inlet_fanout.state
         lines.append(wire(OBJ_ROUTEPASS, 0, OBJ_INSTATE, 0))

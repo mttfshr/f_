@@ -86,7 +86,7 @@ function play(q) {
         const t = process.hrtime.bigint(); box.bang(); const d = Number(process.hrtime.bigint() - t) / 1e6;
         if (f === 1) build = d; else if (f > frames / 2) { all.push(d); }
         const { film, segs, S, room } = box.K.state(); if (!film) { res.waited = f; continue; } const g = film.g; res.most = Math.max(res.most, segs);
-        for (const [o, m, n, v] of out) { if (o === 2 && n === "lap") lap = v; if (o === 2 && n === "band_y" && v !== -1) res.band.push(v); if (o === 3) res.texts.push(n || ""); if (o === 4) res.timing = [m, n, v]; }
+        for (const [o, m, n, v] of out) { if (o === 2) lap = m; if (o === 3 && m !== -1) res.band.push(m); if (o === 5) res.texts.push(n || ""); if (o === 6) res.timing = [m, n, v]; }
         const mv = reg[out.find(x => x[0] === 0)[2]]; if (mv.data.length !== room * 84 * 3) res.bad++;
         if (f % 30 === 0) {
             let far = 0; for (let i = 0; i < g.n; i++) { const m = Math.hypot(g.X[i] - g.X0[i], g.Y[i] - g.Y0[i]); if (!(m <= far)) far = m; } if (!Number.isFinite(far)) res.bad++; res.widest = Math.max(res.widest, far / g.h);
