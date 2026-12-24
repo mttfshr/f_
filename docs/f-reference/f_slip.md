@@ -44,6 +44,9 @@ Bypass passes the picture through, sets outlet 1 to 0.5 and stops the loop where
 | Feedback | `feedback 0/1` | On: Pull follows the bent picture instead of the one coming in |
 | Hit | `hit [strength] [direction]` | Knocks the picture sideways and vertically together. Strength 0 to 2 (1 if left out). Direction 1 goes left and down, -1 right and up |
 
+Defaults: Grip .5, Damping .5, Pull .3, Detune 0, Roll 0, Feedback off. So when first patched the picture bends gently by
+itself; turn Pull to 0 to see it hold still.
+
 `timing 1` prints the script's time per frame to the Max console every 5 seconds; `timing 0` stops it.
 
 ## How it works
@@ -67,7 +70,8 @@ The shifts go back to the graphics card as a strip one pixel wide, and each row 
 - **Pull arrives a frame or more late,** because the brightness is read back. It does not change the bends, only when they
   come. With Feedback on, a longer delay makes the bending calmer.
 - **A black or flat picture has no pull;** Hit, Detune and Roll still work.
-- Settling times are in seconds and do not change with the frame rate, down to 15 frames a second. At 60, slants within a
+- Settling times are in seconds and do not change with the frame rate (tested from 24 to 120 frames a second; below 15
+  the loop runs slow). At 60, slants within a
   frame are about half as steep as at 30.
 - Just after loading it needs a few seconds to come to rest completely.
 - **Unlike a real set:** a healthy television ignores the picture's brightness, so Pull imitates a fault or a weak signal. The

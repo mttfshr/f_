@@ -123,11 +123,11 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        324.0,
+                        320.0,
                         270.0,
-                        176.0
+                        192.0
                     ],
-                    "text": "Inlets and outlets\n\nIn 0: the picture, and messages.\nOut 0: the picture with its rows moved.\nOut 1: each row's shift as gray, 0.5 = none. Use it to make another module move with the slip.\nPull bends the picture by its own brightness. Raise Detune until it slips, then Grip to catch it.",
+                    "text": "Inlets and outlets\n\nIn 0: the picture, and messages.\nOut 0: the picture with its rows moved.\nOut 1: each row's shift as gray, 0.5 = none. Use it to make another module move with the slip.\nPull lets the picture's own brightness bend it, like a TV with a fault or a weak signal. Raise Detune until it slips, then Grip to catch it.",
                     "saved_attribute_attributes": {
                         "textcolor": {
                             "expression": "themecolor.live_control_fg"
@@ -151,7 +151,7 @@
                     "numoutlets": 0,
                     "patching_rect": [
                         15.0,
-                        512.0,
+                        522.0,
                         270.0,
                         205.0
                     ],
@@ -447,7 +447,7 @@
                         388.0,
                         40.0
                     ],
-                    "text": "Left: the picture (outlet 0). Right: each row's shift (outlet 1), gray where nothing moves.",
+                    "text": "Left: the picture (outlet 0). Right: each row's sideways shift (outlet 1), mid gray where there is none. Roll is not in it.",
                     "fontsize": 12.0,
                     "bubble": 1
                 }
