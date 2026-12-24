@@ -120,6 +120,14 @@ Measured 2026-12-23 (Claude, offline, settled films, 6 runs at 3 settings; not i
 - **As built (2026-12-23, Claude; checked in Max the same day, T024):** outlet 1 is the pull in shares of the frame, times 24, times Gain (-4 to 4, default 1), cut at full strength. Below 0 it points toward the cracks. It covers the whole frame and flips at each crack. A few cracks have shut again in the film itself, and there the field does not flip.
 - The net leaves out triangles in its sparsest spots (up to about 40 in a frame at Spacing 20). The film is unchanged, since Matt passed its look; the field is carried across them.
 
+## Open: something is missing
+
+Matt, 2026-12-23, after the pull field was built: "let's call this good for now, but something feels missing". He has not said what. Guesses (Claude's, none tried):
+
+- **It stops.** Unpatched, the film and its field hold still, so there is nothing ongoing to drive another module.
+- **Nothing runs along the lines.** The pull only points across them. A field along the cracks would let things flow through the network.
+- **The moment of breaking is lost.** A crack opening is an event, and no outlet says where or when it happened.
+
 ## Gates touched
 
 - `P-pattern-gen` (Matt chose cracks, 2026-12-22). `P-foam` stays on hold.
