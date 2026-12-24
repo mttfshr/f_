@@ -70,7 +70,7 @@ own path. The tree is an object you can handle: drag it by the root, cut it, rep
 - **FR-009** The picture is read back from the GPU, so the tree answers a frame or more late.
 - **FR-010** Bypass outputs black (no flow on outlet 2) on every outlet and stops the growth.
 - **FR-011** Two instances in one patch do not affect each other.
-- **NF-001** Growth and drawing scripts together: at most 4 ms per frame at 1,500 segments, and 60 fps held at the cap, in Max. **Not measured.** The line patch's drawing script took 2.8 ms at 3,000 segments, so about 1.4 ms at 1,500 (inferred).
+- **NF-001** Growth and drawing scripts together: at most 4 ms per frame at 1,500 segments, and 60 fps held at the cap, in Max. **Met 2026-12-23** (tasks.md T018): 1.0 to 1.5 ms at the defaults (about 840 segments), 60 fps with one copy at the cap; two copies at the cap run at 43. Before that: the line patch's drawing script took 2.8 ms at 3,000 segments, so about 1.4 ms at 1,500 (inferred).
 - **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured.
 - **NF-003** The line drawing is shared with `f_meander`, whichever is built first, not written twice.
 

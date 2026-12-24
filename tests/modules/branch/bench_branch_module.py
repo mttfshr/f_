@@ -58,14 +58,14 @@ def two_copies():
     return {"patcher": w}
 
 
-def play(segments, picture=None, wrapper=None, restore=()):
-    """Segments: (messages, frames to wait, snapshot name or None[, messages to vs_render]).  Returns {snapshot: {outlet number from 1: array}}."""
+def play(segments, picture=None, wrapper=None, restore=(), raw=False):
+    """Segments: (messages, frames to wait, snapshot name or None[, messages to vs_render]), or the bench's own dicts.  Returns the bench's result if raw, else {snapshot: {outlet number from 1: array}}."""
     cr.ensure_bench()
     cr.refresh_file_db(1.0)
     q, d = bc.new_job("module", warmup=30, settle=6, timeout_ms=120000)
     images = [BLACK] + ([] if picture is None else [picture])
     q["wrapper"], q["inputs"] = f"mjob_{q['id']}.maxpat", [f"in{i + 1}.jxf" for i in range(len(images))]
-    q["segments"] = [dict(params=s[0], wait=s[1], **({"snap": s[2]} if s[2] else {}), **({"vsctl": s[3]} if len(s) > 3 else {})) for s in segments]
+    q["segments"] = [s if isinstance(s, dict) else dict(params=s[0], wait=s[1], **({"snap": s[2]} if s[2] else {}), **({"vsctl": s[3]} if len(s) > 3 else {})) for s in segments]
     q["restore"] = list(restore)
     for name, im in zip(q["inputs"], images):
         jxf.write_rgba(d / name, np.asarray(im, F32))
@@ -77,6 +77,8 @@ def play(segments, picture=None, wrapper=None, restore=()):
             old.unlink()
     errs = [e for e in r.get("errors") or [] if "getattr" not in e]
     assert not errs and r["status"] in ("ok", "error"), f"{r['status']}: {errs[:4]}"
+    if raw:
+        return r
     return {s: {k: jxf.read_rgba(d / f"{s}_out{k}.jxf").astype(np.float64) for k in ks} for s, ks in (r.get("outputs") or {}).items()}
 
 

@@ -132,6 +132,7 @@ DATA = {
     "bench_crack": _MACHINERY + ["src/f_crack/codebox_*.gen", "tests/modules/crack/crack_mirror.py", "tests/modules/crack/run_script.js", "package/javascript/f_crack.js", "package/javascript/f_lines.js"],
     "bench_crack_module": _MODULE_BENCH + ["package/patchers/f_crack.maxpat", "package/javascript/f_crack.js", "package/javascript/f_lines.js", "tests/modules/crack/*.py"],
     "bench_branch": _MACHINERY + ["src/f_branch/codebox_*.gen", "tests/modules/branch/branch_mirror.py", "tests/modules/crack/crack_mirror.py", "tests/modules/branch/run_script.js", "package/javascript/f_branch.js", "package/javascript/f_lines.js"],
+    "bench_branch_module_cost": _MODULE_BENCH + ["package/patchers/f_branch.maxpat", "package/javascript/f_branch.js", "package/javascript/f_lines.js", "tests/modules/branch/bench_branch_module.py"],
     "bench_branch_module": _MODULE_BENCH + ["package/patchers/f_branch.maxpat", "package/javascript/f_branch.js", "package/javascript/f_lines.js", "tests/modules/branch/*.py", "tests/modules/branch/run_script.js", "tests/modules/crack/crack_mirror.py"],
     "bench_slip": _MACHINERY + ["src/f_slip/codebox_*.gen", "tests/modules/slip/slip_mirror.py"],
     "bench_slip_module": _MODULE_BENCH + ["package/patchers/f_slip.maxpat", "package/javascript/f_slip.js", "tests/modules/slip/*.py", "tests/modules/slip/run_script.js"],

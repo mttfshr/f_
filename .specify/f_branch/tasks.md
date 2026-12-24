@@ -43,7 +43,16 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [ ] T015 **[Matt]** [US1, US3] Unconnected; a light swept by hand; live video; 9:16.
 - [ ] T016 **[Matt]** [US2] Drag, cut and replant from a controller, and a cut on a beat.
 - [ ] T017 **[Matt]** [US4, US5] Every control, panel layout, the tips, the flow and the flash in another module. He sets defaults.
-- [ ] T018 Two copies in one patch; script time and frame rate from the log against NF-001.
+- [x] T018 Two copies in one patch; script time and frame rate from the log against NF-001. **Done 2026-12-23 (Claude, in Max at 1920 x 1080, `tests/modules/branch/bench_branch_module_cost.py`, 2 of 2, `tests/logs/20261223-230025-bench.log`). NF-001 is met.**
+
+  | | Segments | Script, ms a copy | One copy | Two copies |
+  |---|---|---|---|---|
+  | Defaults, own lights | about 840 | 1.0 to 1.5 | 60 fps; adds 2.4 ms a frame | 59 to 60 fps; the second adds 4.0 ms |
+  | White picture, Density 1, Level 0 | 4,000, the cap | 5.0 to 5.7 | 60 fps; adds 12.9 ms a frame | **43 fps**; the second adds 9.1 ms |
+
+  - Ms a frame: the bench at 1000 fps asked for, against the same without the module (1.9 to 2.0 ms). One copy at the cap takes 14.8 ms of the 16.7 there are at 60 fps (20.9 in the worst 2 s when uncapped), so little is left for other modules.
+  - Segment counts are offline, from the same script at the same settings. 1,500 segments was not measured by itself: about 2 ms (inferred, between the two rows; limit 4).
+  - No frame time with other modules in the patch.
 - [ ] T019 Tuning goes back into `src/f_branch/` and the mirror; tests rerun. Commit.
 
 ## Phase 4: close-out
