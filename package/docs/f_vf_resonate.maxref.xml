@@ -15,8 +15,8 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the direction the filter runs</digest>
+			<description>vecfield: the direction the filter runs</description>
 		</inlet>
 		<inlet id="2" type="">
 			<digest>radius mod</digest>

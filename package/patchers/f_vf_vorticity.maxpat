@@ -21,7 +21,7 @@
 				"box": {
 					"id": "obj-1",
 					"maxclass": "inlet",
-					"comment": "texture / control",
+					"comment": "vecfield: the field to sharpen / control",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the input with its fine swirl added back",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

@@ -17,8 +17,8 @@
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: the gradient of the picture's brightness</digest>
+			<description>vecfield: the gradient of the picture's brightness</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

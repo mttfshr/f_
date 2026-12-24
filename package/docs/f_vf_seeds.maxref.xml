@@ -15,8 +15,8 @@
 			<description>shape tex / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: turns each mark</digest>
+			<description>vecfield: turns each mark</description>
 		</inlet>
 		<inlet id="2" type="">
 			<digest>mod tex</digest>

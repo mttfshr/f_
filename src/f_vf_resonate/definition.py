@@ -49,7 +49,7 @@ patcher = {
     # Inlet 1: vecfield (optional; with nothing on it the `angle` dial sets the direction)
     # Inlet 2: radius mod (red channel, additive and scaled by radius); inlet 3: frequency mod (red, multiplicative)
     "mod_inlets": [
-        {"type": "vec", "label": "vecfield", "state_param": "src_vecfield"},
+        {"type": "vec", "label": "vecfield: the direction the filter runs", "state_param": "src_vecfield"},
         {"label": "radius mod", "state_param": "src_radius_mod"},
         {"label": "freq mod", "state_param": "src_freq_mod"},
     ],

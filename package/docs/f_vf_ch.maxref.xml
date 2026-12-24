@@ -15,12 +15,12 @@
 			<description>control / phi source texture</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>velocity A (phase A)</digest>
-			<description>velocity A (phase A)</description>
+			<digest>vecfield: velocity A (phase A)</digest>
+			<description>vecfield: velocity A (phase A)</description>
 		</inlet>
 		<inlet id="2" type="">
-			<digest>velocity B (phase B)</digest>
-			<description>velocity B (phase B)</description>
+			<digest>vecfield: velocity B (phase B)</digest>
+			<description>vecfield: velocity B (phase B)</description>
 		</inlet>
 	</inletlist>
 	<outletlist>
@@ -29,8 +29,8 @@
 			<description>phi (grey scalar)</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>blended velocity vecfield</digest>
-			<description>blended velocity vecfield</description>
+			<digest>vecfield: the blended velocity</digest>
+			<description>vecfield: the blended velocity</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

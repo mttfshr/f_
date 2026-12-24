@@ -2543,14 +2543,14 @@
 					"maxclass": "panel",
 					"background": 0,
 					"bgcolor": [
-						0.28,
-						0.28,
-						0.28,
+						0.35,
+						0.75,
+						0.95,
 						1.0
 					],
 					"border": 0,
 					"mode": 0,
-					"hint": "Takes texture",
+					"hint": "Takes vecfield",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -2739,7 +2739,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield that pushes the discs",
+					"comment": "vecfield: pushes the discs",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

@@ -58,7 +58,7 @@ patcher = {
          "fanout": [["maps_a", 2]], "state_nodes": ["maps_a", "view"]},
         {"label": "mask texture (dark is outside the pile)", "state_param": "src_mask",
          "fanout": [["maps_b", 1]], "state_nodes": ["maps_b"]},
-        {"label": "wind vecfield", "state_param": "src_wind", "fanout": [["maps_b", 2]], "state_nodes": ["maps_b"]},
+        {"type": "vec", "label": "vecfield: the wind", "state_param": "src_wind", "fanout": [["maps_b", 2]], "state_nodes": ["maps_b"]},
     ],
 
     "presentation_width":  190,

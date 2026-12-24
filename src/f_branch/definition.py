@@ -83,7 +83,7 @@ patcher = {
 
     "outlets": [{"comment": "branches"},
                 {"comment": "tips: a soft dot at each, brighter when new"},
-                {"comment": "vecfield: the flow, along the branches from the root"},
+                {"type": "vec", "comment": "vecfield: the flow, along the branches from the root"},
                 {"comment": "flash where a branch has just grown"}],
     "outlet_source": {1: ["tips", 0], 2: ["flow", 0], 3: ["flow", 1]},
 

@@ -56,7 +56,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "gradient (vecfield)",
+					"comment": "vecfield: the gradient of the potential",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

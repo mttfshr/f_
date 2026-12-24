@@ -19,8 +19,8 @@
 			<description>terrain (luma = height; water runs downhill)</description>
 		</inlet>
 		<inlet id="2" type="">
-			<digest>vecfield (pushes the water)</digest>
-			<description>vecfield (pushes the water)</description>
+			<digest>vecfield: pushes the water</digest>
+			<description>vecfield: pushes the water</description>
 		</inlet>
 		<inlet id="3" type="">
 			<digest>background (the paper the pigment sits on)</digest>

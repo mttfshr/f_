@@ -58,7 +58,7 @@ patcher = {
     "mod_inlets": [
         {
             "type": "vec",
-            "label":       "vecfield",
+            "label":       "vecfield: its length is added up",
             "vs_instate":  True,
             "state_param": "src_vecfield",
         },

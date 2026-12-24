@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "vecfield",
+					"comment": "vecfield: along or across the tensor's axis",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -543,7 +543,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "reference vecfield (optional)",
+					"comment": "vecfield: the side each arrow takes (optional)",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

@@ -21,8 +21,8 @@
 			<description>pattern (hue + luma)</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>complex field A (vecfield)</digest>
-			<description>complex field A (vecfield)</description>
+			<digest>vecfield: the complex field A, real part across, imaginary part down</digest>
+			<description>vecfield: the complex field A, real part across, imaginary part down</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

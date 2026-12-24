@@ -17,8 +17,8 @@
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>vecfield (u,v)</digest>
-			<description>vecfield (u,v)</description>
+			<digest>vecfield: the motion between frames</digest>
+			<description>vecfield: the motion between frames</description>
 		</outlet>
 		<outlet id="1" type="">
 			<digest>confidence</digest>

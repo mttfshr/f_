@@ -585,7 +585,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield",
+					"comment": "vecfield: how far each pixel moves",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

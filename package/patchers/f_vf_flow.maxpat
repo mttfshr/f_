@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "vecfield out",
+					"comment": "vecfield: the direction set by the picture",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

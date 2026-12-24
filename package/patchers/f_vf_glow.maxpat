@@ -625,7 +625,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the direction the glow spreads",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

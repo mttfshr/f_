@@ -11,7 +11,7 @@ patcher = {
     "presentation_height": 283,
 
     "outlets": [
-        {"type": "vec", "comment": "vecfield"},
+        {"type": "vec", "comment": "vecfield: the three vortices added up"},
     ],
 
     # Mod inlets

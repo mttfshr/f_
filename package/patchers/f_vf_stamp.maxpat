@@ -56,7 +56,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "impulse (vecfield)",
+					"comment": "vecfield: the impulse",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -710,7 +710,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the push inside the stamp",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

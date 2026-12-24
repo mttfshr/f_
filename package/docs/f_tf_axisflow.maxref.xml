@@ -15,14 +15,14 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>reference vecfield (optional)</digest>
-			<description>reference vecfield (optional)</description>
+			<digest>vecfield: the side each arrow takes (optional)</digest>
+			<description>vecfield: the side each arrow takes (optional)</description>
 		</inlet>
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: along or across the tensor's axis</digest>
+			<description>vecfield: along or across the tensor's axis</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

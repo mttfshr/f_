@@ -23,7 +23,7 @@ patcher = {
     "presentation_height": 93,
 
     "outlets": [
-        {"type": "vec", "comment": "vecfield"},
+        {"type": "vec", "comment": "vecfield: the gradient of the picture's brightness"},
     ],
 
     "params": [

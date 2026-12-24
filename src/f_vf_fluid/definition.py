@@ -42,7 +42,7 @@ patcher = {
     "in_type": "vec",
 
     "outlets": [
-        {"type": "vec", "comment": "velocity vecfield"},
+        {"type": "vec", "comment": "vecfield: the flow velocity"},
     ],
 
     "params": [
@@ -92,7 +92,7 @@ patcher = {
     # Solver stages are @adapt 0 @dim 256 256 float32; only `enc` follows the render size (the
     # primary, and the one outlet), sized by render_dim below.  Plan ADR-2 assumed the `r draw`
     # bang on `enc` gave it the render-context size; it did not (superseded 2026-11-09).
-    "inlet_comment": "force vecfield / control",
+    "inlet_comment": "vecfield: the force / control",
     "inlet_fanout": {"texture": [["adv", 1], ["enc", 1]],
                      "state": ["adv", "enc"], "state_param": "src_vecfield"},
     "draw_triggers": ["adv", "enc"],

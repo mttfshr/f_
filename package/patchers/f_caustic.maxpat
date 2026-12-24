@@ -643,7 +643,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield",
+					"comment": "vecfield: how far the light is thrown",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

@@ -56,7 +56,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the slope of the plate's figure",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

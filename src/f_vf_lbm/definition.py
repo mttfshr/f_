@@ -53,7 +53,7 @@ patcher = {
     "archetype": "processor",
 
     "outlets": [
-        {"type": "vec", "comment": "velocity vecfield"},
+        {"type": "vec", "comment": "vecfield: the flow velocity"},
     ],
 
     "params": [

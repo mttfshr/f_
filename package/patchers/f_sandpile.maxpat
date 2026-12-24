@@ -1560,7 +1560,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						10.5,
+						17.0,
 						0.0,
 						92.0,
 						21.0
@@ -1593,6 +1593,38 @@
 					"presentation": 1,
 					"presentation_rect": [
 						4.0,
+						5.0,
+						5.0,
+						5.0
+					],
+					"rounded": 6
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19h",
+					"maxclass": "panel",
+					"background": 0,
+					"bgcolor": [
+						0.35,
+						0.75,
+						0.95,
+						1.0
+					],
+					"border": 0,
+					"mode": 0,
+					"hint": "Takes vecfield",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1147.5,
+						232.0,
+						5.0,
+						5.0
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						10.5,
 						5.0,
 						5.0,
 						5.0
@@ -1865,7 +1897,7 @@
 				"box": {
 					"id": "obj-106",
 					"maxclass": "inlet",
-					"comment": "wind vecfield",
+					"comment": "vecfield: the wind",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

@@ -11,8 +11,8 @@
 	</metadatalist>
 	<inletlist>
 		<inlet id="0" type="">
-			<digest>texture / control</digest>
-			<description>texture / control</description>
+			<digest>vecfield: the field to split / control</digest>
+			<description>vecfield: the field to split / control</description>
 		</inlet>
 	</inletlist>
 	<outletlist>

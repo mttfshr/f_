@@ -78,7 +78,7 @@
 				"box": {
 					"id": "obj-202",
 					"maxclass": "outlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the dispersion, where the gates are open",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -733,7 +733,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the direction the colors split",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

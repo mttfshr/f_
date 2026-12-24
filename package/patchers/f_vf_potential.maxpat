@@ -687,7 +687,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield",
+					"comment": "vecfield: its length is added up",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

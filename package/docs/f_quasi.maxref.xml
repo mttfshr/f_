@@ -21,8 +21,8 @@
 			<description>pattern (banded look)</description>
 		</outlet>
 		<outlet id="1" type="">
-			<digest>gradient (vecfield)</digest>
-			<description>gradient (vecfield)</description>
+			<digest>vecfield: the gradient of the potential</digest>
+			<description>vecfield: the gradient of the potential</description>
 		</outlet>
 		<outlet id="2" type="">
 			<digest>potential</digest>

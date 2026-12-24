@@ -15,8 +15,8 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: how far the light is thrown</digest>
+			<description>vecfield: how far the light is thrown</description>
 		</inlet>
 	</inletlist>
 	<outletlist>

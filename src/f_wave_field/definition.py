@@ -54,7 +54,7 @@ patcher = {
 
     "outlets": [
         {"comment": "field (luma)"},
-        {"type": "vec", "comment": "gradient (vecfield)"},
+        {"type": "vec", "comment": "vecfield: the gradient of the wave"},
     ],
 
     "params": [

@@ -984,7 +984,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "field (Field: a vecfield; Descend: a scalar in R)",
+					"comment": "vecfield: the flow the particles ride (Push = Field), or a scalar in R (Descend, Ascend)",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

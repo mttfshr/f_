@@ -29,7 +29,7 @@ patcher = {
 
     "outlets": [
         {"comment": "ink"},
-        {"type": "vec", "comment": "impulse (vecfield)"},
+        {"type": "vec", "comment": "vecfield: the impulse"},
     ],
 
     "params": [
@@ -80,7 +80,7 @@ patcher = {
     "inlet_comment": "stamp texture / control",
     "inlet_fanout": {"texture": [["stamp", 1]], "state": ["stamp"], "state_param": "src_stamp"},
     "mod_inlets": [
-        {"type": "vec", "label": "vecfield", "vs_instate": True, "state_param": "src_vec",
+        {"type": "vec", "label": "vecfield: the push inside the stamp", "vs_instate": True, "state_param": "src_vec",
          "fanout": [["stamp", 2]], "state_nodes": ["stamp"]},
     ],
     "draw_triggers": ["stamp"],

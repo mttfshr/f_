@@ -15,8 +15,8 @@
 			<description>control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield that pushes the discs</digest>
-			<description>vecfield that pushes the discs</description>
+			<digest>vecfield: pushes the discs</digest>
+			<description>vecfield: pushes the discs</description>
 		</inlet>
 	</inletlist>
 	<outletlist>

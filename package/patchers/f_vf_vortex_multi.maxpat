@@ -40,7 +40,7 @@
 				"box": {
 					"id": "obj-2",
 					"maxclass": "outlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the three vortices added up",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

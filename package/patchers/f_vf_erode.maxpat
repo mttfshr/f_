@@ -1504,7 +1504,7 @@
 				"box": {
 					"id": "obj-103",
 					"maxclass": "inlet",
-					"comment": "vecfield (pushes the water)",
+					"comment": "vecfield: pushes the water",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

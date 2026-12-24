@@ -480,7 +480,7 @@ def test_f_vf_advect_builds_from_its_definition_as_it_ships():
     _eq("route tokens, `mix` for the mix_pct numbox",
         tokens, ["dt", "decay", "injection", "gain", "mix", "separate", "mode", "trail"])
     outs = sorted((b["comment"] for b in top.values() if b["maxclass"] == "outlet"))
-    _eq("three outlets", outs, ["advected", "composite", "vecfield"])
+    _eq("three outlets", outs, ["advected", "composite", "vecfield: the gradient of the accumulated picture"])
     pix = [b for b in top.values() if str(b.get("text", "")).startswith("jit.gl.pix")]
     _eq("both pix are float32 @adapt 1", sorted(b["text"] for b in pix),
         ["jit.gl.pix vsynth @name #0_advect_pass @type float32 @adapt 1",

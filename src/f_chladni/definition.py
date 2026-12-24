@@ -218,7 +218,7 @@ patcher = {
 
     "outlets": [
         {"comment": "luma"},
-        {"type": "vec", "comment": "vecfield", "signal_type": "float32"},
+        {"type": "vec", "comment": "vecfield: the slope of the plate's figure", "signal_type": "float32"},
         {"comment": "magnitude"},
     ],
 

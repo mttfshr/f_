@@ -80,7 +80,7 @@ patcher = {
     "mod_inlets": [
         {
             "type": "vec",
-            "label":       "vecfield",
+            "label":       "vecfield: carries the picture",
             "vs_instate":  True,
             "state_param": "src_vecfield",
         },
@@ -90,7 +90,7 @@ patcher = {
     "outlets": [
         {"comment": "composite"},
         {"comment": "advected"},
-        {"type": "vec", "comment": "vecfield"},
+        {"type": "vec", "comment": "vecfield: the gradient of the accumulated picture"},
     ],
 
     # Params.  `"hint": None` = the shipped control has no hint key at all (build/spec.md).

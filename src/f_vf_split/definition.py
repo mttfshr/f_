@@ -5,6 +5,7 @@ patcher = {
     "title":              "VF Split",
     "archetype":          "processor",
     "in_type": "vec",
+    "inlet_comment": "vecfield: the field to split / control",
     "pix_type":           "float32",
 
     # Bypass drives the codebox Param `bypass_gate` (jsui -> `prepend param bypass_gate` -> pix),

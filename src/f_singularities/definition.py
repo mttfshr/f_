@@ -33,6 +33,7 @@ patcher = {
     "title":       "Singularities",
     "archetype":   "processor",
     "in_type":     "vec",
+    "inlet_comment": "vecfield: the field to search / control",
     "bypass_mode": "param",
     "bypass_target": "shade",
 

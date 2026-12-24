@@ -10,7 +10,7 @@ patcher = {
     "presentation_height": 148,
 
     "outlets": [
-        {"type": "vec", "comment": "vecfield"},
+        {"type": "vec", "comment": "vecfield: the push away from bright parts"},
     ],
 
     "params": [

@@ -17,8 +17,8 @@
 	</inletlist>
 	<outletlist>
 		<outlet id="0" type="">
-			<digest>velocity vecfield</digest>
-			<description>velocity vecfield</description>
+			<digest>vecfield: the flow velocity</digest>
+			<description>vecfield: the flow velocity</description>
 		</outlet>
 	</outletlist>
 	<methodlist>

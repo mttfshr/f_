@@ -31,7 +31,7 @@ patcher = {
     "presentation_height": 100,
 
     "outlets": [
-        {"type": "vec", "comment": "vecfield out"},
+        {"type": "vec", "comment": "vecfield: the direction set by the picture"},
     ],
 
     "params": [

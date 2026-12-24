@@ -67,7 +67,7 @@ patcher = {
 
     "outlets": [
         {"comment": "look"},
-        {"type": "vec", "comment": "flow velocity (vecfield)", "signal_type": "float32"},
+        {"type": "vec", "comment": "vecfield: the flow velocity", "signal_type": "float32"},
         {"comment": "density"},
     ],
 

@@ -72,7 +72,7 @@
 				"box": {
 					"id": "obj-202",
 					"maxclass": "outlet",
-					"comment": "vecfield",
+					"comment": "vecfield: the gradient of the accumulated picture",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -817,7 +817,7 @@
 				"box": {
 					"id": "obj-100",
 					"maxclass": "inlet",
-					"comment": "vecfield",
+					"comment": "vecfield: carries the picture",
 					"index": 0,
 					"numinlets": 0,
 					"numoutlets": 1,

@@ -56,7 +56,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "flow velocity (vecfield)",
+					"comment": "vecfield: the flow velocity",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,

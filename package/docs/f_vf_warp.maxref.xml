@@ -15,8 +15,8 @@
 			<description>texture / control</description>
 		</inlet>
 		<inlet id="1" type="">
-			<digest>vecfield</digest>
-			<description>vecfield</description>
+			<digest>vecfield: how far each pixel moves</digest>
+			<description>vecfield: how far each pixel moves</description>
 		</inlet>
 	</inletlist>
 	<outletlist>
