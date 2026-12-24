@@ -1,0 +1,44 @@
+{
+  "id": "crack",
+  "title": "f_crack: a drying film that cracks and heals (NumPy mirror, film ported from the script)",
+  "module": "f_crack",
+  "class": "S",
+  "adapter": "crack.py",
+  "size": 256,
+  "params": {
+    "shrink": {"label": "shrink", "default": 0.1, "min": 0, "max": 0.2, "step": 0.005},
+    "bond": {"label": "bond", "default": 0.1, "min": 0.01, "max": 0.2, "step": 0.005},
+    "dry": {"label": "dry", "default": 0.5, "min": 0, "max": 1, "step": 0.01},
+    "run": {"label": "run", "default": 0.5, "min": 0.3, "max": 1, "step": 0.01},
+    "width": {"label": "width", "default": 0.5, "min": 0.1, "max": 3, "step": 0.05},
+    "spacing": {"label": "spacing", "default": 40, "min": 28, "max": 60, "step": 1},
+    "light": {"label": "light", "type": "choice", "options": ["two lights", "input picture", "none"], "default": "two lights"},
+    "show": {"label": "show", "type": "choice", "options": ["cracks over the light", "cracks", "pull", "flow", "flash"], "default": "cracks over the light"}
+  },
+  "fixed": {"reach": 20, "fade": 0.5},
+  "inputs": {
+    "kind": "image",
+    "sources": ["moving", "noise", "rings", "gradient", "bars"],
+    "default": "moving"
+  },
+  "buttons": [{"id": "hit", "label": "Hit"}, {"id": "wet", "label": "Wet"}],
+  "reseed": true,
+  "note": "cracks_craquelure",
+  "reference": "f_crack",
+  "blurb": "A film dries, shrinks and cracks, and heals wherever light falls on it. The four outlets are the module's tested math; the film follows its script, rewritten for this page.",
+  "controls": [
+    "`shrink` is how far the film pulls in as it dries. More opens more cracks, and wider ones.",
+    "`bond` is how firmly the film holds to the surface. More makes more, smaller plates.",
+    "`dry` is how quickly wet film dries and pulls again.",
+    "`run` is how easily a crack goes on from its end. Low runs far, 1 leaves scattered dashes.",
+    "`width` is how wide the cracks are drawn (the module starts at 0.3; this small picture needs a little more).",
+    "`spacing` is the size of the film's grain (the module goes down to 16). A change starts over.",
+    "`light` heals the film: two lights slowly going round (this page's own), the picture from the input menu, or none, and then the cracks stay.",
+    "`show`: the cracks over a dim view of the light (this page only), or one of the outlets: the cracks, how far the film has been pulled, the way each crack ran (color is direction in these two), or a flash where one opens.",
+    "`Hit` strikes the film somewhere.",
+    "`Wet` closes every crack, and the film dries again.",
+    "The input menu picks the picture, used when light is set to it.",
+    "Reseed makes a new film."
+  ],
+  "status": "seen"
+}

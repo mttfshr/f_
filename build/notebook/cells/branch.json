@@ -1,0 +1,43 @@
+{
+  "id": "branch",
+  "title": "f_branch: a tree that grows toward light (NumPy mirror, growth ported from the script)",
+  "module": "f_branch",
+  "class": "S",
+  "adapter": "branch.py",
+  "size": 256,
+  "params": {
+    "speed": {"label": "speed", "default": 1, "min": 0, "max": 3, "step": 0.05},
+    "linger": {"label": "linger", "default": 0.15, "min": 0, "max": 5, "step": 0.05},
+    "level": {"label": "level", "default": 0.3, "min": 0, "max": 0.9, "step": 0.01},
+    "density": {"label": "density", "default": 0.5, "min": 0.05, "max": 1, "step": 0.01},
+    "width": {"label": "width", "default": 1.5, "min": 0.3, "max": 5, "step": 0.1},
+    "root": {"label": "root", "default": 0.5, "min": 0, "max": 1, "step": 0.01},
+    "light": {"label": "light", "type": "choice", "options": ["two lights", "input picture"], "default": "two lights"},
+    "show": {"label": "show", "type": "choice", "options": ["branches over the light", "branches", "tips", "flow", "flash"], "default": "branches over the light"}
+  },
+  "fixed": {"reach": 20, "fade": 0.5},
+  "inputs": {
+    "kind": "image",
+    "sources": ["moving", "noise", "rings", "gradient", "bars"],
+    "default": "moving"
+  },
+  "buttons": [{"id": "cut", "label": "Cut"}],
+  "reseed": true,
+  "note": "dendrites_fractal_growth",
+  "reference": "f_branch",
+  "blurb": "A tree grows from its root toward the bright parts of a picture and pulls back when the light goes. The four outlets are the module's tested math; the growth follows its script, rewritten for this page.",
+  "controls": [
+    "`speed` is how fast branches grow. 0 holds the tree still.",
+    "`linger` is how long a branch stays after its light has gone, in seconds.",
+    "`level` is the brightness where the picture starts to attract branches.",
+    "`density` is how closely the branches fill the light. More is finer, and slower.",
+    "`width` is how thick the branches are drawn (the module starts at 1; this small picture needs a little more).",
+    "`root` drags the tree along the ground by its root.",
+    "`light`: the module's own two lights, slowly going round, or the picture from the input menu.",
+    "`show`: the branches over a dim view of the light (this page only), or one of the outlets: the branches, their tips, the way they run (color is direction), or a flash where they grow.",
+    "`Cut` cuts the trunk, and what is beyond the cut falls.",
+    "The input menu picks the picture, used when light is set to it.",
+    "Reseed plants a new tree."
+  ],
+  "status": "seen"
+}
