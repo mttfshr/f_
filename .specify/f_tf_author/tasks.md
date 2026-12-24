@@ -32,4 +32,7 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
 
 ## Phase 4: Matt, live
 - [ ] T014 Drag points and swap types through hatch and glyph; Angle on an LFO; a gradient on the mask (user stories 1 to 3).
+  Patch: `package/examples/f_demo_tf_author.maxpat` (Author into Hatch and Glyph, a gradient on a switch, Angle turning on a switch). Tried in Max
+  2026-12-24 (Claude): draws at about 59 fps, 640 x 640; dragging point 1 moves the field; the mask goes on and off; Angle turns. Point types, points 3
+  and 4, fine drag, and the restart of the Angle turn were not tried. Hatch and Glyph cut off at Floor and Gate instead of fading with the mask.
 - [ ] T015 Preflight, then move to `stable/`.

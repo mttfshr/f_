@@ -4,7 +4,7 @@
 
 ### In progress (open items only; finished work is in each `tasks.md`, the full earlier block is in the archive)
 
-**Unfinished: `f_tf_author`** (tensor module), module built and benched, not looked at; next T012 records, T013 helpfile, T014 Matt's look; details in the Tensor family item below.
+**Unfinished: `f_tf_author`** (tensor module), module built and benched; next Matt's look (T014, `package/examples/f_demo_tf_author.maxpat`), then T012 records and T013 helpfile; details in the Tensor family item below.
 
 **First job next session**
 
