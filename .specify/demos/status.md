@@ -29,7 +29,7 @@ Concepts and intent: [spec.md](spec.md).
 | demo_ink | untriaged | |  | f_grain, f_ks, f_lens, f_stipple, f_vf_advect, f_vf_erode, f_vf_lbm | |
 | demo_ks | untriaged | | yes | f_ks, f_vf_fieldmap, f_vf_fluid, f_vf_lbm, f_vf_split, f_weave | |
 | demo_lb | untriaged | |  | f_ink, f_ks, f_lens, f_stipple, f_vf_advect, f_vf_lbm | `f_ink` has no patcher in `package/patchers/` (found 2026-11-30, Claude, from the patcher text: it references `f_ink.maxpat`); the demo needs repointing or retiring |
-| demo_lbm | untriaged | | yes | f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_lbm | |
+| demo_lbm | untriaged | 2026-12-24 | yes | f_ks, f_lens, f_separate, f_stipple, f_vf_advect, f_vf_lbm | First preset at 1280 x 720: no speckle, sideways drift strong enough |
 | demo_lens | untriaged | | yes | f_caustic, f_lens, f_vf_prism, f_vf_repulse | |
 | demo_ngon | untriaged | |  | f_ngon, f_vf_advect, f_vf_flow, f_vf_prism | |
 | demo_poincare | untriaged | | yes | f_poincare, f_quasi, f_separate, f_vf_advect, f_wave_field | |
