@@ -82,5 +82,5 @@ Not checked individually against jit.fx; the survey's jit.fx check found no patt
 - Model memory, not checked: the phenomenon and its mechanism.
 - Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.
 - spring-network fracture: from model memory, not checked.
-- Crack networks in film drying, https://arxiv.org/pdf/2603.24171, search summary only, 2026-12-22. License: not checked. Took: idea (patterns depend on the net's geometry).
-- Leung and Néda (2000), quasi-static fracture, https://arxiv.org/abs/cond-mat/0006061, search summary only, 2026-12-22. License: not checked. Took: nothing.
+- Crack networks in film drying, https://arxiv.org/pdf/2603.24171, search summary 2026-12-22, main text read 2026-12-23 (subagent). License: arXiv non-exclusive. Took: idea (patterns depend on the net's geometry).
+- Leung and Néda (2000), quasi-static fracture, https://arxiv.org/abs/cond-mat/0006061, search summary 2026-12-22, full text read 2026-12-23 (subagent; comparison in `.specify/f_crack/spec.md`, Sources). License: arXiv non-exclusive, assumed. Took: nothing.

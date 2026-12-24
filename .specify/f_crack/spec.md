@@ -31,7 +31,7 @@ the wetting, so its light heals and its dark parts break.
 - `f_meander` and `f_branch` (planned): lines that grow. These break. Same drawing.
 - `f_masonry`, and Voronoi-style cells: a fixed layout of joints, with no history.
 - `P-foam`: foam is on hold; this went ahead instead (Matt, 2026-12-22).
-- jit.fx and Vsynth: not checked entry by entry for cracks. **Do that before building.**
+- jit.fx and Vsynth, checked 2026-12-23 (Claude, a word search of `jit_fx.md`, `jit_fx_vs_ideas.md` and the Vsynth `module-inventory.md` for crack, craquelure, fracture, shatter and voronoi): no crack module. The nearest is jit.fx `ge.pattern`, whose Voronoi and Delaunay modes draw a fixed layout with no history.
 
 ## User stories
 
@@ -117,5 +117,8 @@ Matt, 2026-12-22, on Claude's seven proposals: "Agree with all seven".
 
 - `ideas/cracks_craquelure.md` and its Sources; `.specify/cracks/spike/`. Ours.
 - `.specify/f_meander/spec.md`, `ideas/beyond_pix.md`, `.specify/constitution.md` (in part), read 2026-12-22. Took: form, drawing route, conventions.
-- Breaking a net of springs, and building it from triangles: from model memory, not checked. The two papers in the idea note were seen as search summaries only; read before building.
+- Breaking a net of springs, and building it from triangles: from model memory. Checked afterward against the next paper.
+- Pattern formation and selection in quasi-static fracture (Kwan-tai Leung, Zoltan Neda; Phys. Rev. Lett. 85, 662, 2000), https://arxiv.org/abs/cond-mat/0006061, full text read 2026-12-23 by a subagent. License: arXiv non-exclusive, assumed. Took: nothing (read after the film was written). Same family as ours: blocks joined by springs on a surface that holds them, pulled tight, breaking past a limit. Differences: theirs slip on the surface where ours are held by springs; their limits are the same everywhere and fall over time where ours are random; their net is regular, and they say it limits the crack angles, which is why ours is irregular. Plate size there grows with film thickness times the ratio of the breaking limit to the slipping limit; a firmer hold giving smaller plates agrees with our Bond.
+- Algorithms for generating planar networks simulating hierarchical patterns of cracks formed during film drying (Tarasevich, Eserkepov, Burmistrov; Phys. Rev. E 114, 014314, 2026), https://arxiv.org/abs/2603.24171, main text read 2026-12-23 by a subagent, appendix not. License: arXiv non-exclusive. Took: nothing. Three ways to draw such networks by geometry, with no forces; its introduction notes that spring nets take on the shape of their grid.
+- Neither paper has healing, or a rule that weakens the link beside a break: Leung and Neda get that from the pull itself.
 - "A link beside a break is weaker" (Run) is ours.
