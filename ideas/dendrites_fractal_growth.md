@@ -1,8 +1,8 @@
 ---
 theme: simulation
-status: research
+status: built
 checked: 2026-12-22
-summary: Snowflakes, diffusion-limited aggregation, viscous fingering, lightning. Offline 2026-12-22: branches that grow toward light follow moving pictures and respond fast if unlit tips pull back; without that they fill the frame; Matt likes how they play (clips). Spec drafted: .specify/f_branch/. Frost has its own note.
+summary: Snowflakes, diffusion-limited aggregation, viscous fingering, lightning. Offline 2026-12-22: branches that grow toward light follow moving pictures and respond fast if unlit tips pull back; without that they fill the frame; Matt likes how they play (clips). Built 2026-12-23 as f_branch. Frost has its own note.
 axes: emergent, matter, field
 needs: P-pattern-gen
 ---

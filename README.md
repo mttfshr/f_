@@ -43,6 +43,7 @@ This table is also the source for the package's launcher patcher (`package/extra
 
 | Patch | Description |
 |---|---|
+| `f_branch` | A tree that grows toward light and lets go; drag or cut it; tips, flow and flash drive other modules |
 | `f_cgl` | Complex Ginzburg-Landau generator: self-sustaining color spirals and defects, vecfield outlet |
 | `f_crack` | A drying film that cracks and heals; two fields and a flash from its cracks drive other modules |
 | `f_fn` | FitzHugh-Nagumo excitable medium: motion or brightness in a picture launches waves that collide and curl |

@@ -74,6 +74,7 @@ Output a coherent f_vecfield (or, for f_chladni, an f_vecfield alongside other o
 | `f_bitfield` | (params; typed text) → pattern | Small integer formulas per cell, low 8 bits kept (bytebeat idea): menu, examples or typed; modulus, threshold, bit plane, color |
 | `f_substitution` | (params) → pattern | Substitution tiles: one byte is the rule, expanding at every level; levels can differ and drift over time |
 | `f_ca` | (params, tex) → cells + trail | Grid automata: Life family, Ising (a texture sets the field) and forest fire, with a fading trail |
+| `f_branch` | (params; optional picture) → branches + tips + vecfield + flash, **temporal** | A tree that grows from a root toward light and pulls back when it goes (a script, space colonization). Drag, cut or replant it. Outlet 1 dots its tips, outlet 2 runs along the branches from the root, outlet 3 flashes on new growth |
 | `f_crack` | (params; optional picture) → cracks + two vecfields + flash, **temporal** | A drying film that cracks and heals (a script, a net of breakable ties). Made to drive other modules: outlet 1 pushes away from the cracks, outlet 2 runs along them, outlet 3 flashes where one has just opened. A picture heals it where bright |
 | `f_jam` | (params; optional vecfield) → discs + center map + density | Discs with real contact (`jit.phys`) that crowd, jam and slip under a vecfield and gravity. Outlet 1 holds the position of each pixel's disc, for placing marks or colors per disc |
 | `f_sandpile` | (params; optional rain, threshold, mask tex and vecfield) → heights + topplings | Abelian sandpile: dropped grains topple in avalanches; textures shape where they fall and pile, a vecfield pushes them |
@@ -213,6 +214,7 @@ Added 2026-10-22 from the per-module docs in this folder. This is a wiring cheat
 | `f_bitfield` | 1: tex (optional; adds time cell by cell) + ctrl | 1: tex (char) | None: draws on its own | Black, A = 1 |
 | `f_substitution` | 1: ctrl (texture not read) | 1: tex (char) | None: draws on its own | Black, A = 1 |
 | `f_ca` | 1: tex (seed or Ising field, optional) / ctrl | 2: cells; trail (char) | Falls back to a random seed and no field | Black, A = 1 |
+| `f_branch` | 2: ctrl; picture (optional) | 4: branches; tips (gray); flow (vecfield); flash (gray). **temporal** | Draws on its own with nothing patched, reaching for two lights of its own | out0, out1 and out3 black, A = 1; out2 neutral vecfield; tree stopped |
 | `f_crack` | 2: ctrl; picture (optional) | 4: cracks; pull (vecfield); flow (vecfield); flash (gray). **temporal** | Draws on its own with nothing patched, then settles and holds | out0 and out3 black, A = 1; out1 and out2 neutral vecfield; film stopped |
 | `f_jam` | 2: ctrl; vecfield (optional) | 3: discs; center map (float32: R, G = center, B = radius); density | Draws on its own with nothing patched | Black, A = 1; physics stopped |
 | `f_sandpile` | 4: rain map tex / ctrl; threshold tex; mask tex; vecfield (all optional) | 2: heights; topplings (char) | Draws on its own with nothing patched | Black, A = 1 |

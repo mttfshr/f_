@@ -40,9 +40,12 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - Script time in Max, 640 x 640, one copy: 1.1 ms at the defaults (slowest 5 s window 1.2 in this run, 1.9 over all four; limit 4). **A white picture at Density 1: 5.1 to 5.3 ms, steady.** NF-001 gives no ms limit there, it asks for 60 fps; frame rate not measured (T018).
   - **Whiskers in the flow, found and fixed 2026-12-23 (Claude; Matt asked for it before his look).** Thin lines fanned out at the joints. Cause: where pieces join, their round ends are equally near, and being 12 flat sides each they took turns pixel by pixel. `f_lines.js` has a new option, `tuck`, that draws a piece's starting end 1% smaller, so the parent has the outside of the joint; off by default, and `f_crack`'s drawing is the same byte for byte. Flow pixels unlike both neighbors: .021 to .029 before, .002 after, offline and in Max. Offline 22 of 22, `f_crack` 21 of 21 (`tests/logs/20261223-215313-offline.log`); module bench 10 of 10 (`tests/logs/20261223-220252-bench.log`); contract bench 2 of 2 for both modules (`tests/logs/20261223-215810-bench.log`). One run before it was 8 of 10: Max lost its `vsynth` context midway (`tests/logs/20261223-215850-bench.log`; cause unknown). `f_crack` draws its joints the same way and does not use the option.
 - [x] CHECKPOINT: commit. 2026-12-23.
-- [ ] T015 **[Matt]** [US1, US3] Unconnected; a light swept by hand; live video; 9:16.
-- [ ] T016 **[Matt]** [US2] Drag, cut and replant from a controller, and a cut on a beat.
-- [ ] T017 **[Matt]** [US4, US5] Every control, panel layout, the tips, the flow and the flash in another module. He sets defaults.
+- [x] T015 **[Matt]** [US1, US3] Unconnected; a light swept by hand; live video; 9:16.
+  - 2026-12-23, live (Matt): "looks are done, keep the defaults". No findings given for the separate points.
+- [x] T016 **[Matt]** [US2] Drag, cut and replant from a controller, and a cut on a beat.
+  - 2026-12-23, live (Matt): "looks are done, keep the defaults". No findings given for the separate points.
+- [x] T017 **[Matt]** [US4, US5] Every control, panel layout, the tips, the flow and the flash in another module. He sets defaults.
+  - 2026-12-23, live (Matt): "looks are done, keep the defaults". No findings given for the separate points.
 - [x] T018 Two copies in one patch; script time and frame rate from the log against NF-001. **Done 2026-12-23 (Claude, in Max at 1920 x 1080, `tests/modules/branch/bench_branch_module_cost.py`, 2 of 2, `tests/logs/20261223-230025-bench.log`). NF-001 is met.**
 
   | | Segments | Script, ms a copy | One copy | Two copies |
@@ -53,16 +56,23 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - Ms a frame: the bench at 1000 fps asked for, against the same without the module (1.9 to 2.0 ms). One copy at the cap takes 14.8 ms of the 16.7 there are at 60 fps (20.9 in the worst 2 s when uncapped), so little is left for other modules.
   - Segment counts are offline, from the same script at the same settings. 1,500 segments was not measured by itself: about 2 ms (inferred, between the two rows; limit 4).
   - No frame time with other modules in the patch.
-- [ ] T019 Tuning goes back into `src/f_branch/` and the mirror; tests rerun. Commit.
+- [x] T019 Tuning goes back into `src/f_branch/` and the mirror; tests rerun. Commit.
+  - 2026-12-23: nothing to put back; Matt kept the defaults. The whiskers were fixed before his look (T014).
 
 ## Phase 4: close-out
 
 **Verify**: command: `build/py.sh build/preflight.py f_branch` -> no RED
 
-- [ ] T020 `docs/f-reference/f_branch.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
+- [x] T020 `docs/f-reference/f_branch.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
+  - 2026-12-23 (Claude, offline): doc, inventory rows, a line in `f_vecfield_type.md`, provenance row, credits line. The paper is credited as read after the growth was written.
 - [ ] T021 `package/help/f_branch.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
-- [ ] T022 README Patches row (110 characters) and `src/f_modules/menu.py` (Patterns is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+  - 2026-12-23: written by Claude, offline, **not opened in Max yet**. Shows the branches, and a picture carried along them by `f_vf_advect` (outlet 2); that pairing has not been run from the helpfile.
+- [x] T022 README Patches row (110 characters) and `src/f_modules/menu.py` (Patterns is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
+  - 2026-12-23 (Claude): in the menu under **Solvers**, beside `f_crack`, not Patterns, which since 2026-12-22 holds closed formulas and tables. The family is still Matt's to change. Launcher, menu, reference page and drift tests pass (`tests/logs/20261223-230749-offline.log`).
 - [ ] T023 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
+  - 2026-12-23: `build/py.sh build/preflight.py f_branch`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed. Owed: the module look (Matt has done it, T015 to T017), the helpfile look (T021), and sources without a link, checked by eye: our own notes and model memory, nothing missing from the doc.
+  - Panel checked by Claude from the definition, 2026-12-23: Speed, Linger, Level, Density are dials (they set the character; rule 1); Width, Reach, Fade are number boxes (they scale or are set once; rule 1); Gain is one (companion amount; rule 2b); Cut and Restart are actions. The dials come first (rule 3), and every dial and number box has a glyph. No mismatch found. Which controls are played live is assumed.
+  - Left: the fresh-context text review (needs Matt's go).
 - [ ] T024 **[Matt]** Go for `.specify/stable/f_branch/`.
 
 ## Order
