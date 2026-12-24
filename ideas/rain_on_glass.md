@@ -52,7 +52,7 @@ _Claude (a subagent; the numbers were rerun and matched, stills looked at): `ide
 
 _Claude, `ideas/rain_glass_spike.py gaps`; clip `scratch/experiments/look/rain_gaps.mp4` (local; Matt has not judged it). Limits written first._
 
-- **Finger:** twice as wide (.09 of the height) changes 41% of the picture within 3 s, over the 40% limit the narrow one missed.
+- **Finger:** twice as wide (.09 of the height) changes 41% of the picture within 3 s, over the 40% limit the narrow one missed. _Corrected the same day: that was 3 seeds; over 12 it averages 39% (`.specify/f_rain/tasks.md` T011)._
 - **Edge:** darkening where the water is steep makes drops show on plain white and on a plain door, 2.0 to 2.6 times as much at full, and hardly changes them over detail.
 
 ## What already overlaps

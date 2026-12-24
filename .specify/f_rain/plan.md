@@ -43,6 +43,15 @@ picture, its three small copies, water -> look (slope moves the lookup; edge sha
 
 **P-10. Two costs.** The bench sees only the GPU. NF-001 is read from the script's own log.
 
+**P-11. As built in Phase 2 (2026-12-23, Claude, offline; not run in Max).**
+
+- **One mesh and one capture, not two.** The strokes go into the same added-up mesh as the bumps, in the capture's third channel, with their own profile in the third channel of the bump texture. This replaces the second mesh and capture in the chain above and the depth test in P-4: few drops run at once, so strokes seldom overlap.
+- **Slices by need (P-2):** 1 for a drop that does not sag, 4 or 8 for one that does. About 39,000 corners at 780 drops instead of 75,000.
+- **The unevenness of the glass** is a small wrapping texture the script sends once. The film and water stages read it.
+- **The script tells the film stage** the step, the finger's stroke and Clear, as params.
+- **Size scales every length:** drops, growth, the size at which they run. Cover grows with it (14% at .7, 31% at 2.5).
+- **Rain is per 16:9 frame,** scaled by the frame's width, so any shape is equally wet. At 4:1 and Size 1 about 1,850 drops stand, near the limit.
+
 ## Constitution check
 
 - Codebox-first: fourth exception, widened to drops (Matt, D7). Everything after the two draws is in codeboxes.

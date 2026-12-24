@@ -93,6 +93,7 @@ Matt, 2026-12-22, on Claude's proposals: "Agree with all seven".
 
 Matt, 2026-12-23, on Claude's proposals: "Use your picks":
 
+- **Found 2026-12-23 (T011):** the finger at .09 averages 39% within 3 s over 12 seeds, so it misses the 40% limit more often than not; the limit or the width is Matt's call at T018.
 - **D4, D5 settled:** the finger's radius is .09 of the frame height by default, and Edge starts at half (`tasks.md` T003).
 
 ## Gates touched
@@ -111,4 +112,9 @@ Matt, 2026-12-23, on Claude's proposals: "Use your picks":
 
 - `ideas/rain_on_glass.md`, `ideas/rain_glass_spike.py`, `ideas/moving_dots_spike.py`, `ideas/beyond_pix.md`. Ours.
 - `docs/f-reference/f_jam.md` (in part), `docs/f-reference/module-inventory.md` (search), `.specify/constitution.md` (in part), read 2026-12-22. Took: conventions, overlap, limits.
-- How drops hold, slip, join and leave beads; outlines from summed bumps; bending by slope: from model memory, not checked. No shader or page was opened. Rain-on-glass shaders are common, so before building, look for the closest ones and record that nothing was copied.
+- How drops hold, slip, join and leave beads; outlines from summed bumps; bending by slope: from model memory, not checked. No shader or page was opened. Rain-on-glass shaders are common, so the closest ones were looked for on 2026-12-23, before the script was written (T004). The pages below were read by a reading agent that reported in words; no code or numbers came across.
+- Rain & Water Effect Experiments (Lucas Bebber, Codrops), https://tympanus.net/codrops/2015/11/04/rain-water-effect-experiments/, read 2026-12-23. License: the repository, https://github.com/codrops/RainEffect, says "Integrate or build upon it for free in your personal or commercial projects. Don't republish, redistribute or sell "as-is"." Took: nothing. Alike in idea: large drops kept as a list, drops joined by a threshold, a picture bent by an offset. Unlike: its trails are small drops wiped away, ours a film that thins.
+- Rain drops on screen (eliemichel, Shadertoy ldSBWW), as explained at https://greentec.github.io/rain-drops-en, read 2026-12-23. License: none stated. Took: nothing (drops made per grid cell, no list).
+- Raindrops on glass (Godot4me), https://godotshaders.com/shader/raindrops-on-glass/, read 2026-12-23. License: CC0, as the page states. Took: nothing (per cell too).
+- Heartfelt (Martijn Steinrucken / BigWings), https://www.shadertoy.com/view/ltffzl: did not open (403), so not read. License: not checked. Took: nothing.
+- Furmidge equation paper (Stern, Tadmor, Miron, Vinod, Langmuir 2025), https://pmc.ncbi.nlm.nih.gov/articles/PMC12080332/, read 2026-12-23. License: CC BY 4.0. Took: nothing new; it supports the rule we had: a drop slides when its weight along the glass beats a hold that grows with its width. That the test is then radius squared (weight as radius cubed over width) is our step.
