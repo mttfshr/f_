@@ -72,8 +72,10 @@ for n, d in nodes.items():
     words = " ".join((d["gist"], stem))
     d["tags"] = sorted(dash.rule_tags(rules, name=stem, text=words) | set(head["tags"] if head else ()))
 # ---- reference docs
-SECTION = {"Color": "Optics & color", "Geometry": "Geometry", "Vecfield": "Vector & tensor fields",
-           "Discrete": "Placement & texture", "Routing": "Utilities", "Audio": "Audio"}
+SECTION = {"Color": "Optics & color", "Print": "Optics & color", "Space": "Geometry", "Vecfield": "Vector & tensor fields",
+           "Tensor": "Vector & tensor fields", "Solvers": "Placement & texture", "Cells": "Placement & texture",
+           "Patterns": "Placement & texture", "Discrete": "Placement & texture", "Adapters": "Utilities",
+           "Utility": "Utilities", "Audio": "Audio"}
 listed, heading = {}, None
 for line in (ROOT / "docs/f-reference/module-inventory.md").read_text().splitlines():
     if line.startswith("## "):

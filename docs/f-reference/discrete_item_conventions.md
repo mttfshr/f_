@@ -5,45 +5,27 @@ See `ideas/discrete_item_family.md` for the full architectural framework.
 
 ---
 
-## OPEN: this doc's f_weave description is stale relative to the shipped module (found 2026-07-05)
-
-_Update 2026-11-01: f_weave has had `softness` since its 2026-11-01 rework and no longer has `shape` (removed 2026-11-01); `regularity` became `offset`, inverted (see the `regularity` section). The rest of this note is the 2026-07-05 finding and is otherwise unchecked._
-
-**This doc's `softness` and `shape` sections both describe f_weave params that
-do not exist in `.specify/f_weave/definition.py`'s shipped param list**
-(`density`, `angle`, `weight`, `marklen`, `regularity`, `phase`,
-`src_potential`, `bypass` — no `softness`, no `shape`). Either f_weave
-shipped without these params (deferred, same as `swing`/`continuity`/
-`beats` per `f_weave/spec.md`'s "What Was Dropped and Why"), or they were
-removed after this doc was written, or this doc describes a planned-but-
-unbuilt design rather than the current build. Whichever it is, the
-`softness`/`shape` sections below should not be trusted as descriptions of
-the current `f_weave.maxpat` without checking `docs/f-reference/f_weave.md`
-and the codebox directly first. Not corrected inline below (would require
-knowing which explanation is true) — flagged here so it isn't silently
-trusted.
+_Checked 2026-12-24 (Claude, offline) against the four definitions: the `f_weave` and `f_masonry` entries were corrected, and the old note saying the `f_weave` entries could not be trusted is resolved. Not looked at in Max._
 
 ---
 
-## OPEN: cross-module semantic audit needed for `density` / `size`
+## OPEN: `density` and `size` mean different things per module
 
-**Flagged 2026-06-29, not yet resolved.** `density` and `size` (and possibly
-other shared names) likely mean different things across modules in ways that
-haven't been reconciled:
+**Flagged 2026-06-29; compared in the code 2026-12-24.** `density` and `size`
+mean different things across the modules:
 
-- f_vf_seeds `density`: log-mapped seed grid spacing (this doc, below).
-- f_weave `density`: not yet compared — may be closer in spirit to seeds'
-  since weave is also line/grid-based, but needs verification.
-- f_grain `size` and `density`: grain's underlying model (Voronoi cell-based,
-  era-clock driven) is structurally different from seeds' grid+jitter search,
-  so even where param names match, the felt behavior may not.
+- f_vf_seeds `density`: log-mapped seed grid spacing.
+- f_weave `density`: log-mapped line spacing and mark frequency. Close to
+  seeds' in kind, but not in scale: weave reaches 64 cells at 1.0, and seeds'
+  grid scale is `2^(density * 9 - 1)`.
+- f_grain `density`: the share of cells that show a grain (a hash gate), not a
+  spacing. A different quantity from the other two.
+- f_grain `size`: zooms into a fixed grid of cells, `2^(size * 12)`. f_vf_seeds
+  `size` scales the mark on an unchanged grid.
 
-This is the same kind of naming collision already documented below for
-`regularity` and `shape` — sometimes the shared name is intentional (same
+Whether any of these should be renamed or matched is still open. Sometimes the shared name is intentional (same
 concept, different mechanism) and sometimes it's accidental drift that should
-be reconciled. Needs a deliberate side-by-side pass across all four modules
-before drawing conclusions. Not blocking current work; noting so it doesn't
-get lost.
+be reconciled. Not blocking current work.
 
 ---
 
@@ -63,16 +45,16 @@ Implementation: `line_hash = fract(sin(line_idx * 127.1) * 43758.5453) * offset`
 The hash is stable per line index, so the stagger pattern is consistent across frames.
 
 **f_masonry `regularity` (0–1):**
-Controls whether brick presence follows a regular repeating pattern or a
-per-brick hash gate.
-- `regularity = 1.0` — regular bond: each brick position uses a deterministic
-  mark distance (symmetric half-brick rhythm).
-- `regularity = 0.0` — random bond: each brick's presence is gated by a per-slot
-  hash, breaking the regular course structure.
+Controls which brick wins contested ground along a course. Each pixel compares
+three candidate bricks; a per-brick random priority biases the comparison by
+`(1 - regularity) * 0.6`.
+- `regularity = 1.0` — the nearest brick always wins: an even grid.
+- `regularity = 0.0` — a high-priority brick takes ground from its neighbors:
+  uneven spacing and visibly wider bricks. Density is not preserved, by design.
 
-The two params share a name because both represent the same conceptual axis
-(order ↔ disorder in the arrangement), but they operate on different geometric
-quantities: mark phase offset in weave, brick presence in masonry.
+Both controls sit on the same axis (order ↔ disorder in the arrangement), but
+they act on different quantities: mark phase offset in weave, brick width in
+masonry. Leaving out whole courses is masonry's `skip`.
 
 ---
 
@@ -182,7 +164,7 @@ an external shape tex; it is purely a placement/orientation engine.
 **Consequences for other params:**
 - `taper`, `shape` (profile blend) params become unnecessary — that
   character moves upstream into whatever generates the shape tex.
-- `softness` narrows to a footprint-boundary feather only (see above);
+- `softness` narrows to a footprint-boundary feather only (see below);
   f_vf_seeds dropped it because the narrow effect didn't justify a dial,
   but the option remains available if a future module wants it.
 - Color is preserved through to a dedicated color outlet (mark color);
@@ -192,8 +174,7 @@ an external shape tex; it is purely a placement/orientation engine.
 **When this applies:** modules whose primary creative content is "what does
 one item look like" rather than "where are items and how are they arranged"
 are good candidates — the shape-tex-inlet pattern cleanly separates those
-two concerns. f_grain and f_weave are plausible future candidates per
-HANDOFF notes (adding shape/identity tex inlets is already on the radar).
+two concerns.
 
 
 ---
@@ -207,17 +188,18 @@ of the item's size param (`weight`, `width`, etc.).
 - `softness > 0` — symmetric feather zone around the edge; mark appears to glow
   or bleed into surrounding space.
 
-**f_weave:** `softness` feathers both the across-line edge (`dist_to_line`) and
-the along-line mark endpoint (`dist_to_mark`) simultaneously. Clamped to 0.49
-to prevent negative inner radius. The smoothstep is:
-`smoothstep(weight + softness, max(weight - softness, 0), dist_to_line)`
+**f_weave:** `softness` (0–2) feathers both the across-line edge and the
+along-line mark end, in proportion to the mark's own size. At 0 the edge is
+crisp, with an antialiasing floor; at 1 the feather starts at the line's center
+and ends at twice `weight`; above 1 it keeps widening:
+`inner = weight * max(1 - softness, 0)`, `outer = weight * (1 + softness)`.
 
 **f_grain:** `softness` feathers the Voronoi/circle shape blend coordinate.
 Unified control for both shape transition and edge falloff.
 
 **f_vf_seeds — exception:** has no `softness` param. The mark footprint gate
 is a hard clip; any edge character (soft or hard) comes from the external
-shape tex via the shape-tex-inlet architecture (see below). This was a
+shape tex via the shape-tex-inlet architecture (see above). This was a
 deliberate removal, not an oversight — softness only makes sense as a
 footprint-boundary feather once shape geometry moves upstream, and that
 narrow effect wasn't judged worth a dedicated dial.
@@ -228,17 +210,11 @@ not truly hard; the floor prevents aliasing at high brick counts.
 
 ---
 
-## `shape` — item profile blend
+## `shape` — grain only
 
-`shape` blends the brightness profile across the item cross-section:
-- `shape = 0` — flat-top: uniform brightness inside the mark boundary.
-- `shape = 1` — raised cosine: brightness peaks at center, smoothly tapers to
-  zero at the edge. Calligraphic, ink-on-paper character.
+`f_grain` is the only module of the four with a `shape` param. It blends a
+grain's outline from its Voronoi cell to a circle. `f_weave` had a `shape` that
+blended the brightness profile across a line; it was removed 2026-11-01, when
+`softness` was reworked.
 
-Currently implemented in f_weave only. The raised cosine is:
-`cos(clamp(dist_to_line / max(weight, 0.0001), 0, 1) * pi * 0.5)`
-
-f_grain has an analogous concept via the `shape` param (voronoi↔circle blend)
-but this controls topology, not brightness profile. The naming collision is
-acceptable given the different module characters; f_grain's `shape` is documented
-as a topology control, f_weave's as a profile control.
+If a new module needs a brightness-profile control, give it another name.
