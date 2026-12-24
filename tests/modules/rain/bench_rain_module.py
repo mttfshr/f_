@@ -3,9 +3,10 @@ bench_rain_module.py -- the built f_rain in the live module bench (tasks.md T016
 the order of a frame together, which neither the codebox bench nor the offline tests can see.  640 x 640 render, and once 1280 x 720.
 
 Checked: one placed drop has the place, height and size the formulas give (so the bump texture's planes are in the right order and nothing is
-flipped); outlet 0 is the mirror's picture through outlet 1's water; steady rain covers what it does offline; a running drop and a wind show in
+flipped); outlet 0 is the mirror's picture through the water's height; steady rain covers what it does offline; a running drop and a wind show in
 the field, on the drop and the right way; Gain; the steering picture, from inlet 0 and from inlet 1 over it; finger; Clear; a new frame shape;
 bypass stops the script; two copies do not affect each other; the script's time in Max; the whole module's cost at 1080p.
+The height has no outlet (D10): these run a copy built from the same definition with the height on outlet 1.  The landings run the shipped module.
 Bypass pictures are in tests/contracts/bench_modules.py.
 
 Needs Max with tests/bench/bench_module.maxpat able to open and Vsynth performance patches closed.
@@ -31,15 +32,17 @@ import paths as _paths
 import rain_mirror as m
 from gpu_sim import F32
 from harness import check, note, run
-from test_rain import saved
+from test_rain import comet_capture, saved
 
 sys.path.insert(0, str(_paths.REPO / "tests" / "modules" / "caustic"))
 import caustic_runner as cr                 # noqa: E402
+sys.path.insert(0, str(_paths.REPO / "build"))
+import build_patcher                        # noqa: E402
 
 N, RC = 640, .024
 MAXLOG = Path.home() / "Library/Application Support/Cycling '74/Max 9/Logs/Max.log"
 BLACK = np.zeros((4, 4, 4), F32)
-SEEN, WATER, MOTION = 1, 2, 3                  # the bench counts outlets from 1
+SEEN, WATER, LANDINGS, MOTION = 1, 2, 2, 3                  # the bench counts outlets from 1
 STILL = [["rain", 0], ["dry", 0], ["clear"]]   # an empty pane that stays empty
 
 
@@ -47,9 +50,16 @@ def yes(cond):
     return 0.0 if cond else 1.0
 
 
-def wrapper(copies, taps):
+def with_height(name):
+    """f_rain as its definition builds it, but for one wire: the water's height goes to outlet 1"""
+    d = build_patcher.load_definition(_paths.REPO / "src/f_rain/definition.py")
+    d["outlet_source"][1] = ["water", 0]
+    (bc.BENCH_DIR / name).write_text(json.dumps(build_patcher.build(d, side_files={})))
+
+
+def wrapper(copies, taps, module):
     """The bench catches four outlets; taps names the module's, from 0.  Copy 1 gets the messages; copy 2 only the picture, and its water is captured as outlet 4.  With none, a plain cord keeps the first outlet fed"""
-    w = mb.make_wrapper("f_rain.maxpat", 2, 5)["patcher"]
+    w = mb.make_wrapper(module, 2, 5)["patcher"]
     for k, outlet in enumerate(taps):
         next(l for l in w["lines"] if l["patchline"]["destination"][0] == f"sout{k + 1}")["patchline"]["source"] = ["mod", outlet]
     if copies == 0:
@@ -58,13 +68,13 @@ def wrapper(copies, taps):
     if copies == 2:
         w["boxes"] = [b for b in w["boxes"] if b["box"]["id"] != "sout4"]
         w["lines"] = [l for l in w["lines"] if l["patchline"]["destination"][0] != "sout4"]
-        w["boxes"] += [{"box": {"id": "mod2", "maxclass": "bpatcher", "name": "f_rain.maxpat", "numinlets": 2, "numoutlets": 5, "varname": "bench_module2", "patching_rect": [500.0, 60.0, 300.0, 200.0]}},
+        w["boxes"] += [{"box": {"id": "mod2", "maxclass": "bpatcher", "name": module, "numinlets": 2, "numoutlets": 5, "varname": "bench_module2", "patching_rect": [500.0, 60.0, 300.0, 200.0]}},
                        {"box": {"id": "sout4", "maxclass": "newobj", "text": "s bench_mout4", "numinlets": 1, "numoutlets": 0, "patching_rect": [420.0, 280.0, 95.0, 22.0]}}]
         w["lines"].append({"patchline": {"source": ["mod2", 1], "destination": ["sout4", 0]}})
     return {"patcher": w}
 
 
-def play(segments, picture=None, steering=None, copies=1, restore=(), raw=False, taps=(0, 1, 2, 3)):
+def play(segments, picture=None, steering=None, copies=1, restore=(), raw=False, taps=(0, 1, 2, 3), shipped=False):
     """Segments: (messages, frames to wait, snapshot name or None[, messages to vs_render]), or the bench's own dicts.  Returns the bench's result if raw, else {snapshot: {outlet number from 1: array}}."""
     cr.ensure_bench()
     cr.refresh_file_db(1.0)
@@ -76,10 +86,14 @@ def play(segments, picture=None, steering=None, copies=1, restore=(), raw=False,
     for name, im in zip(q["inputs"], images):
         jxf.write_rgba(d / name, np.asarray(im, F32))
     path = bc.BENCH_DIR / q["wrapper"]
-    path.write_text(json.dumps(wrapper(copies, taps)))
+    module = "f_rain.maxpat" if shipped else f"mjob_{q['id']}_height.maxpat"
+    if not shipped:
+        with_height(module)
+        cr.refresh_file_db(1.0)          # or Max does not find it
+    path.write_text(json.dumps(wrapper(copies, taps, module)))
     r = bc.run_job(q, d, ports=bc.MODULE_PORTS)
     for old in bc.BENCH_DIR.glob("mjob_*.maxpat"):
-        if old != path:
+        if old.name not in (path.name, module):
             old.unlink()
     errs = [e for e in r.get("errors") or [] if "getattr" not in e]
     assert not errs and r["status"] in ("ok", "error"), f"{r['status']}: {errs[:4]}"
@@ -164,6 +178,24 @@ def test_field_and_gain():
     check("Gain -1 points up (0 = yes)", yes(f["minus"][..., 1].mean() < -.001), 0)
     check("Gain 0", np.abs(f["none"]).max(), 0)
     check("blue .5, alpha 1", max(np.abs(out["a"][MOTION][..., 2] - .5).max(), np.abs(out["a"][MOTION][..., 3] - 1).max()), 0)
+
+
+def test_landings():
+    """Outlet 1 of the shipped module: a dot where a drop is placed, 3 of its radii wide, gone within .25 s, and no motion under it; then the rain's."""
+    out = play([(STILL + [["grip", 4]], 10, "empty"), ([["drop", .3, .2, .8]], 3, "new"), ([], 40, "old"), ([["rain", 250]], 120, "rain")], shipped=True)
+    dot = {s: out[s][LANDINGS][..., 0] for s in out}
+    check("an empty pane shows none", dot["empty"].max(), 0)
+    j, i = np.nonzero(dot["new"] > 0)
+    check("no dot (0 = there is)", yes(len(i) > 0), 0)
+    note("middle, brightest, radius over the drop's", (round(i.mean() / N, 4), round(j.mean() / N, 4), round(dot["new"].max(), 3), round(np.sqrt(len(i) / np.pi) / N / (RC * .8), 3)))
+    check("its middle, off by, pixels", np.hypot(i.mean() + .5 - .3 * N, j.mean() + .5 - .2 * N), 2)
+    check("its radius over the drop's, off 3 by", abs(np.sqrt(len(i) / np.pi) / N / (RC * .8) - 3), .1)
+    check("brightness, short of .4", max(0, .4 - dot["new"].max()), 0)
+    check("a landing is not motion", np.abs(field(out["new"])).max(), 0)
+    check("gone 40 frames later", dot["old"].max(), 0)
+    want = (m.landings(comet_capture(saved(h=N, aspect=1, secs=15.5)))[..., 0] > .01).mean()
+    note("share of the frame lit by the rain: offline, in Max", (float(want), float((dot["rain"] > .01).mean())))
+    check("off by, of the offline share", abs((dot["rain"] > .01).mean() / want - 1), .5)
 
 
 def test_clear():

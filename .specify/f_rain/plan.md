@@ -56,6 +56,8 @@ picture, its three small copies, water -> look (slope moves the lookup; edge sha
 
 **P-13. Rain alone and the lens field (D9, 2026-12-24, Claude).** Two more outs of the look stage, no new pass. Outlet 3 is dry picture times Mix plus the drops, alpha included, so it is premultiplied. Outlet 4 is the lookup offset over .5, held to length 1: `f_vf_warp` at Gain .5 bends as Lens 1 does. Lens does not change it. Clear moved up beside Slip to make room for Mix.
 
+**P-14. Landings (D10, 2026-12-24, Claude).** The script keeps the last 1,000 landings (the rain and `drop`; not beads or the finger) and draws each in the second mesh as a square in alpha only: a disc of 3 drop radii, fading over .25 s. The comets have alpha 0, so neither touches the other. `codebox_motion.gen` puts alpha out as gray. No new pass or capture.
+
 ## Constitution check
 
 - Codebox-first: fourth exception, widened to drops (Matt, D7). Everything after the two draws is in codeboxes.

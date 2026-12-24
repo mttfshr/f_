@@ -48,13 +48,13 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **Given** a finger position, **then** the drops under it are swept aside, bead along the edges and drip from where it lifts.
 
 ### 5. Feed other modules (P2)
-**Verify**: test: outlet 1 equals the height used for the bending; manual: Matt patches it into `f_vf_fieldmap`
-- **Given** outlet 1, **then** it carries the water's height, with trails.
+**Verify**: test: outlet 4 through `f_vf_warp`'s sum bends as Lens does, and a placed drop's dot is where it landed; manual: Matt patches outlets 1, 2 and 4 on
+- **Given** outlets 1, 2 and 4, **then** they carry the landings, the drops' motion and their bend.
 
 ## Requirements
 
 - **FR-001** Inlet 0: picture behind the glass, and control messages. Inlet 1: steering picture (optional); when unconnected, the picture behind is used.
-- **FR-002** Outlets at the render size: 0 the picture seen through the water; 1 the water's height, float32; 2 an `f_vecfield` of how the drops move (D8); 3 the drops alone, with Mix percent of the picture between them (D9); 4 an `f_vecfield` of how each drop bends (D9).
+- **FR-002** Outlets at the render size: 0 the picture seen through the water; 1 a dot where each drop lands (D10); 2 an `f_vecfield` of how the drops move (D8); 3 the drops alone, with Mix percent of the picture between them (D9); 4 an `f_vecfield` of how each drop bends (D9).
 - **FR-003** Drops keep their place, size, speed and stretch from frame to frame. Joining adds their water; nothing is lost except what dries or runs off.
 - **FR-004** Drops sag, stretch while running, and share one outline when close. They are not perfect circles.
 - **FR-005** The glass between drops stays sharp: no blur or fog.
@@ -73,7 +73,7 @@ a small lens on the picture behind. You play the rain, the wind and a finger on 
 - **Steering picture read late:** landing and grip change slowly enough that a frame or two should not show (inferred).
 - **A long gust at high rain:** much of the water runs off, then the pane refills.
 - **Rendering stopped, then started:** carries on from the same drops.
-- **No picture:** black out of outlet 0; outlet 1 still works.
+- **No picture:** black out of outlet 0; outlets 1, 2 and 4 still work.
 
 ## Out of scope for v1
 
@@ -91,9 +91,9 @@ Matt, 2026-12-22, on Claude's proposals: "Agree with all seven".
 - **D6** One steering picture, with a dial for landing and a dial for grip.
 - **D7** The codebox-first rule's fourth exception is widened from lines to drops: a script keeps the list, a mesh draws it, everything after that stays in codeboxes. Recorded in `.specify/constitution.md`.
 
-- **D8** (Matt, 2026-12-23: "we need a vecfield out I think", then "Add motion field") Outlet 2 carries the motion of the drops, not the slope of the water, with a Gain number box. The slope can be had from outlet 1 through `f_vf_fieldmap`.
+- **D8** (Matt, 2026-12-23: "we need a vecfield out I think", then "Add motion field") Outlet 2 carries the motion of the drops, not the slope of the water, with a Gain number box. The slope is outlet 4 (D9).
 - **D9** (Matt, 2026-12-24, "Build both") Outlet 3: the drops cut out of the picture, black and transparent between them, with a Mix number box that brings the picture in (0 rain alone, 100 outlet 0). Outlet 4: the bend as an `f_vecfield`, in place of drops lit on their own.
-- **D10, open** (Matt, 2026-12-24) Outlet 1 should show where drops are falling, like `f_singularities`, instead of the water's height. Not settled: a dot where each drop lands, or one that follows each running drop. The height stays inside the module.
+- **D10** (Matt, 2026-12-24: "show locations where drops are falling, like singularities, rather than water height", then "i mean where it lands") Outlet 1: a soft white dot flashes where each drop lands and fades. It replaces the water's height, which stays inside the module (D3, FR-002, story 5 as first written).
 
 Matt, 2026-12-23, on Claude's proposals: "Use your picks":
 

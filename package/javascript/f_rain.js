@@ -17,8 +17,9 @@
 //      7 to the stage that shrinks the picture: its size, 54 high and as wide as the frame's shape asks, on every new shape
 //      8 9 10 the same three as 0 1 2 for a second mesh, how the drops move: a comet on each running one, its head on the drop, fading over the way
 //      it came in the last TAIL seconds.  Added up with the texture of outlet 11, blue holds the comets' strengths, red and green the same times
-//      the speed across and down, as speed / 4 + 0.5.  For codebox_motion.gen
-//      11 jit_matrix, the comet's profile, 128 x 128, planes A R G B: 1, then 1 - k three times.  On every new shape
+//      the speed across and down, as speed / 4 + 0.5.  In alpha, by itself: a disc where each drop landed (the rain's and `drop`'s, not beads or what
+//      a finger pushes aside), 3 of its radii wide, fading over FLASH seconds.  For codebox_motion.gen
+//      11 jit_matrix, the comet's profile, 128 x 128, 1 - k in all 4 planes.  On every new shape
 //
 // The model is step() and finger() of ideas/rain_glass_spike.py.  Lengths are shares of the frame height, so x runs 0 to the frame's shape,
 // A, and y down.  Per-frame work is in small functions, one drop a call (docs/max-reference/v8_script_speed.md).
@@ -31,6 +32,7 @@ const WIDE = 16 / 9, ROWS = 54, RC = 0.024;          // rows of the coarse grids
 const X = 0, Y = 1, VX = 2, VY = 3, VOL = 4, FEED = 5, E1 = 6, E2 = 7, SEED = 8, RUN = 9, DIST = 10, AGE = 11, N = 12;       // a drop's numbers
 const LANDED = 0, OFF = 1, DRIED = 2;
 const SLOWEST = 1 / 30, GUST = 2.2, TRAIL = 3 / 60;  // longest step; a gust's usual length; seconds of path a stroke covers
+const FLASH = 0.25, MARKS = 1000;                    // seconds a landing shows; at most this many at once, the oldest go first
 const TILE = 256, BUMP = 128, TAIL = 0.3;            // seconds of path behind a moving drop that still count as moving
 
 // ---- math: no Max calls below this line until "Max side" ----
@@ -259,7 +261,7 @@ function makeMesh() {
         bar(x0 - a, y0 - b, x0, y0, -b, a, -1, 0); bar(x0, y0, x1, y1, -b, a, 0, 0); bar(x1, y1, x1 + a, y1 + b, -b, a, 0, 1);
         paint(BAR, 0, 0, 0.35 * r);
     }
-    function shade(w, a, b) { C[q++] = w * a; C[q++] = w * b; C[q++] = w; C[q++] = 1; }
+    function shade(w, a, b) { C[q++] = w * a; C[q++] = w * b; C[q++] = w; C[q++] = 0; }
     function comet(D, d) {
         const vx = D[d + VX], vy = D[d + VY], sp = sqrt(vx * vx + vy * vy);
         if (sp < 0.03) return;
@@ -269,11 +271,18 @@ function makeMesh() {
         bar(x1, y1, x1 + a, y1 + b, -b, a, 0, 1);
         for (let k = 0; k < 6; k++) shade(1, cx, cy);
     }
+    function flash(M, d) {                                               // x, y, radius, age
+        const s = 1 - M[d + 3] / FLASH, r = 3 * M[d + 2], x0 = M[d] - r, x1 = M[d] + r, y0 = M[d + 1] - r, y1 = M[d + 1] + r;
+        if (!(s > 0)) return;
+        corner(x0, y0, -1, -1); corner(x1, y0, 1, -1); corner(x0, y1, -1, 1); corner(x0, y1, -1, 1); corner(x1, y0, 1, -1); corner(x1, y1, 1, 1);
+        for (let k = 0; k < 6; k++) { C[q++] = 0; C[q++] = 0; C[q++] = 0; C[q++] = s; }
+    }
     return {
         most(n) { return n * (96 + BAR); },
-        comets(pane, v, tt, c) {                                         // the second mesh; returns the number of corners, at most 12 a drop
+        comets(pane, marks, v, tt, c) {                                  // the second mesh; returns the number of corners, at most 12 a drop and 6 a landing
             V = v; T = tt; C = c; p = t = q = 0; sx = 2 / pane.A;
             for (let i = 0; i < pane.count; i++) comet(pane.D, i * N);
+            for (let i = 0; i < MARKS; i++) flash(marks, i * 4);
             return p / 3;
         },
         build(pane, o, dt, v, tt, c) {                                   // returns the number of corners
@@ -291,6 +300,8 @@ function makeMesh() {
 const p = { rain: 250, size: 1, grip: 1, dry: 1, wind: 0, land: 0, slip: 0, fingersize: 0.09 };
 const o = { mist: 0, dry: 0, gx: 0, gy: 1, grip: 1, size: 1 };
 const mesh = makeMesh(), gusts = { strength: 0, at: 0, secs: 0 }, wipe = { x0: 0, y0: 0, x1: 0, y1: 0, r: 0 };
+const marks = new Float64Array(MARKS * 4).fill(FLASH);                // the last landings: x, y, radius, age
+let marked = 0;
 let A = 0, pane = null, steering = null, raw = null, steered = false;
 let touching = null, at = null, wiped = true, cleared = false;           // where the finger is asked to be, where it last was
 let last = 0, frame = 1 / 60, clocked = 0, since = 0, frames = 0, stepMs = 0, drawMs = 0, slowest = 0;
@@ -312,7 +323,7 @@ function dim(w, h) {                                 // a new shape starts with 
     const gw = Math.round(ROWS * A);
     pane = makePane(A, gw, unevenness(gw, ROWS, 1.2, randomizer(5)));
     steering = makeSteering(pane);
-    touching = at = null; cleared = true;
+    touching = at = null; cleared = true; marks.fill(FLASH);
     sendPictures();
     outlet(7, "param", "gw", gw);
     outlet(7, "dim", gw, ROWS);
@@ -324,7 +335,7 @@ function sendPictures() {
     outlet(3, "jit_matrix", mb.name);
     outlet(4, "jit_matrix", mn.name);
     const mc = new JitterMatrix(4, "float32", BUMP, BUMP);
-    for (let i = 0; i < BUMP * BUMP; i++) b[i * 4 + 1] = b[i * 4 + 2] = b[i * 4 + 3];
+    for (let i = 0; i < BUMP * BUMP; i++) b[i * 4] = b[i * 4 + 1] = b[i * 4 + 2] = b[i * 4 + 3];
     mc.copyarraytomatrix(b);
     outlet(11, "jit_matrix", mc.name);
 }
@@ -337,11 +348,17 @@ function gust(strength, secs) {
 function held(v) { return Math.max(0, Math.min(1, v)); }
 function finger(x, y) { x = Number(x); y = Number(y); if (isFinite(x) && isFinite(y)) touching = [held(x), held(y)]; }       // only the last one before a frame counts
 function lift() { touching = null; }
+function landAt(x, y, r) {
+    if (pane.count >= CAP) return;
+    pane.land(x, y, r, Math.random());
+    const d = 4 * marked; marked = (marked + 1) % MARKS;
+    marks[d] = x; marks[d + 1] = y; marks[d + 2] = r; marks[d + 3] = 0;
+}
 function drop(x, y, s) {
     x = Number(x); y = Number(y); s = s === undefined ? 1.2 : Number(s);
-    if (pane && isFinite(x) && isFinite(y) && isFinite(s)) pane.land(held(x) * A, held(y), RC * p.size * Math.max(0.1, Math.min(3, s)), Math.random());
+    if (pane && isFinite(x) && isFinite(y) && isFinite(s)) landAt(held(x) * A, held(y), RC * p.size * Math.max(0.1, Math.min(3, s)));
 }
-function clear() { if (pane) { pane.clear(); cleared = true; } }
+function clear() { if (pane) { pane.clear(); cleared = true; marks.fill(FLASH); } }
 function timing(v) { clocked = Number(v) ? 1 : 0; frames = stepMs = drawMs = slowest = 0; since = Date.now(); }
 
 function jit_matrix(name) {
@@ -364,7 +381,7 @@ function landOne() {
     let x = Math.random() * A, y = Math.random();
     const u = Math.random(), r = 0.004 * p.size * (1 + 2.2 * u * u * u * u * u), k = Math.random() < Math.abs(p.land) ? steering.cell(Math.random()) : -1;
     if (k >= 0) { x = (k % pane.GW + x / A) / pane.GW * A; y = (Math.floor(k / pane.GW) + y) / ROWS; }
-    pane.land(x, y, r, Math.random());
+    landAt(x, y, r);
 }
 function weather(dt) {                               // Size scales every length: drops, how fast they grow, how large they get before they run
     const s = p.size;
@@ -410,9 +427,10 @@ function makeSheet(at, step, most) {
 }
 let drops = null, comets = null;
 function draw(dt) {
-    if (!drops) { drops = makeSheet(0, 6000, mesh.most(CAP)); comets = makeSheet(8, 600, 12 * CAP); }
+    if (!drops) { drops = makeSheet(0, 6000, mesh.most(CAP)); comets = makeSheet(8, 600, 12 * CAP + 6 * MARKS); }
     drops.send(mesh.build(pane, o, dt, drops.v, drops.t, drops.c));
-    comets.send(mesh.comets(pane, comets.v, comets.t, comets.c));
+    comets.send(mesh.comets(pane, marks, comets.v, comets.t, comets.c));
+    for (let i = 3; i < marks.length; i += 4) marks[i] += dt;
 }
 function tell(name, v) { outlet(5, "param", name, v); }
 function tellFilm(dt) {

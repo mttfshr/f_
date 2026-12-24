@@ -55,11 +55,11 @@ def gpu(stage, images, dim, cut=1, **deltas):
     return out
 
 
-def gpu3(stage, images, dim, **deltas):
-    """The first three outs"""
+def gpu3(stage, images, dim, n=3, **deltas):
+    """The first n outs"""
     out, r = bc.run_pass(code(stage), [np.asarray(i, F32) for i in images], dim=dim, params={**PINNED[stage], **deltas}, timeout_ms=30000, all_outputs=True)
-    ok(stage, out and all(o is not None for o in out[:3]), r)
-    return out[:3]
+    ok(stage, out and all(o is not None for o in out[:n]), r)
+    return out[:n]
 
 
 def picture(h, w, seed=3):
@@ -71,7 +71,7 @@ def rain(h, w):
     """A pane after 20 s: its capture, the film before and after, the glass and the scene behind"""
     s = saved(secs=20, h=h, aspect=w / h)
     assert s["pic"].shape == (h, w)
-    return dict(cap=np.dstack([s["S"], s["G"], s["B"], np.ones((h, w))]), before=s["before"], film=s["film"], tile=s["tile"], pic=s["pic"], moves=np.dstack([comet_capture(s), np.ones((h, w))]))
+    return dict(cap=np.dstack([s["S"], s["G"], s["B"], np.ones((h, w))]), before=s["before"], film=s["film"], tile=s["tile"], pic=s["pic"], moves=comet_capture(s))
 
 
 def test_pic():
@@ -124,13 +124,15 @@ def test_water():
 
 
 def test_motion():
-    """1e-5: two divisions in float32, on a field of length up to 1."""
+    """1e-5: two divisions in float32, on a field of length up to 1.  The landings are a copy of alpha."""
     for h, w in SHAPES:
         s, size = rain(h, w), dict(fw=w, fh=h)
         note(f"{w} x {h}: share of the frame moving", round(float((s["moves"][..., 2] > .01).mean()), 3))
         for g in (1, -4, 0):
             check(f"{w} x {h}, Gain {g}", np.abs(gpu("motion", [s["moves"]], (w, h), gain=g, **size) - m.motion(s["moves"], g)).max(), 1e-5)
         check(f"{w} x {h}: bypass is the zero field", np.abs(gpu("motion", [s["moves"]], (w, h), gain=4, bypass_gate=1, **size) - (.5, .5, .5, 1)).max(), 0)
+        for on in (1, 0):
+            check(f"{w} x {h}: landings{'' if on else ' in bypass'}", np.abs(gpu3("motion", [s["moves"]], (w, h), n=2, bypass_gate=1 - on, **size)[1] - m.landings(s["moves"], on)).max(), 1e-6)
 
 
 def copies(im):

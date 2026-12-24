@@ -104,7 +104,7 @@ BYPASS_EXPECT = {
                 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: cracks and flash black, A = 1; two zero vecfields
     "f_branch": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),
                  3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0), 4: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: branches, tips and flash black, A = 1; a zero vecfield
-    "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),   # the picture; no water; a zero vecfield;
+    "f_rain": {1: IN1, 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),   # the picture; no landings; a zero vecfield;
                4: IN1, 5: ("const", (0.5, 0.5, 0.5, 1.0), 0.0)},   # the picture; a zero vecfield (out5 is past the bench's four slots: bench_rain.py has it)
     "f_jam": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: discs, center map and density black, A = 1
     "f_rivalry": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: picture and dominance map black, A = 1

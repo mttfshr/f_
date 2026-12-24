@@ -56,7 +56,7 @@
 				"box": {
 					"id": "obj-201",
 					"maxclass": "outlet",
-					"comment": "the water's height, trails included (gray, float32, in frame heights)",
+					"comment": "where drops land: a soft white dot flashes there and fades (gray on black)",
 					"index": 0,
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1126,8 +1126,9 @@
 					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"outlettype": [
+						"jit_gl_texture",
 						"jit_gl_texture",
 						""
 					],
@@ -1168,15 +1169,16 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_motion.gen -- f_rain: how the drops move, an f_vecfield (0.5 = zero, x right, y down). Mirror: tests/modules/rain/rain_mirror.motion().\n//\n// First input: the second capture, one comet a running drop, head on the drop, fading along the way it came. Blue is the sum of the comets'\n// strengths, red and green the same times the drop's speed across and down, stored as speed / 4 + 0.5 so that nothing is below zero. Where\n// comets overlap their speeds are averaged. At Gain 1 a drop running one frame height a second is a full-length arrow. Zero in bypass.\n// fw, fh = the render size.\nParam fw(640);\nParam fh(640);\nParam gain(1);\nParam bypass_gate(0);\n\ns = nearest(in1, norm).z;\nk = min(s, 1) * 4 * gain * switch(bypass_gate >= 0.5, 0, 1) * switch(s > 0.0001, 1, 0);\nsmall = min(fw, fh);\nvx = (nearest(in1, norm).x / max(s, 0.0001) - 0.5) * k * small / fw;\nvy = (nearest(in1, norm).y / max(s, 0.0001) - 0.5) * k * small / fh;\nfar = max(1, sqrt(vx * vx + vy * vy));\n\nout1 = vec(vx / far * 0.5 + 0.5, vy / far * 0.5 + 0.5, 0.5, 1);\n",
+									"code": "// codebox_motion.gen -- f_rain: how the drops move, an f_vecfield (0.5 = zero, x right, y down), and where they land. Mirror: tests/modules/rain/rain_mirror.motion().\n//\n// First input: the second capture, one comet a running drop, head on the drop, fading along the way it came. Blue is the sum of the comets'\n// strengths, red and green the same times the drop's speed across and down, stored as speed / 4 + 0.5 so that nothing is below zero. Where\n// comets overlap their speeds are averaged. At Gain 1 a drop running one frame height a second is a full-length arrow. Zero in bypass.\n// Second out: alpha of the same capture, a soft disc where each drop landed, fading; gray, held to 1, black in bypass.\n// fw, fh = the render size.\nParam fw(640);\nParam fh(640);\nParam gain(1);\nParam bypass_gate(0);\n\ns = nearest(in1, norm).z;\nland = min(nearest(in1, norm).w, 1) * switch(bypass_gate >= 0.5, 0, 1);\nk = min(s, 1) * 4 * gain * switch(bypass_gate >= 0.5, 0, 1) * switch(s > 0.0001, 1, 0);\nsmall = min(fw, fh);\nvx = (nearest(in1, norm).x / max(s, 0.0001) - 0.5) * k * small / fw;\nvy = (nearest(in1, norm).y / max(s, 0.0001) - 0.5) * k * small / fh;\nfar = max(1, sqrt(vx * vx + vy * vy));\n\nout1 = vec(vx / far * 0.5 + 0.5, vy / far * 0.5 + 0.5, 0.5, 1);\nout2 = vec(land, land, land, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
 									"id": "gen-obj-2",
 									"maxclass": "codebox",
 									"numinlets": 1,
-									"numoutlets": 1,
+									"numoutlets": 2,
 									"outlettype": [
+										"",
 										""
 									],
 									"patching_rect": [
@@ -1200,6 +1202,21 @@
 										22.0
 									],
 									"text": "out 1"
+								}
+							},
+							{
+								"box": {
+									"id": "gen-obj-4",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										82.0,
+										490.0,
+										35.0,
+										22.0
+									],
+									"text": "out 2"
 								}
 							}
 						],
@@ -1225,6 +1242,18 @@
 									"source": [
 										"gen-obj-2",
 										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"gen-obj-4",
+										0
+									],
+									"source": [
+										"gen-obj-2",
+										1
 									]
 								}
 							}
@@ -4154,8 +4183,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-58",
-						0
+						"obj-62",
+						1
 					],
 					"destination": [
 						"obj-201",

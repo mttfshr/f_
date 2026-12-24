@@ -1,8 +1,9 @@
-// codebox_motion.gen -- f_rain: how the drops move, an f_vecfield (0.5 = zero, x right, y down). Mirror: tests/modules/rain/rain_mirror.motion().
+// codebox_motion.gen -- f_rain: how the drops move, an f_vecfield (0.5 = zero, x right, y down), and where they land. Mirror: tests/modules/rain/rain_mirror.motion().
 //
 // First input: the second capture, one comet a running drop, head on the drop, fading along the way it came. Blue is the sum of the comets'
 // strengths, red and green the same times the drop's speed across and down, stored as speed / 4 + 0.5 so that nothing is below zero. Where
 // comets overlap their speeds are averaged. At Gain 1 a drop running one frame height a second is a full-length arrow. Zero in bypass.
+// Second out: alpha of the same capture, a soft disc where each drop landed, fading; gray, held to 1, black in bypass.
 // fw, fh = the render size.
 Param fw(640);
 Param fh(640);
@@ -10,6 +11,7 @@ Param gain(1);
 Param bypass_gate(0);
 
 s = nearest(in1, norm).z;
+land = min(nearest(in1, norm).w, 1) * switch(bypass_gate >= 0.5, 0, 1);
 k = min(s, 1) * 4 * gain * switch(bypass_gate >= 0.5, 0, 1) * switch(s > 0.0001, 1, 0);
 small = min(fw, fh);
 vx = (nearest(in1, norm).x / max(s, 0.0001) - 0.5) * k * small / fw;
@@ -17,3 +19,4 @@ vy = (nearest(in1, norm).y / max(s, 0.0001) - 0.5) * k * small / fh;
 far = max(1, sqrt(vx * vx + vy * vy));
 
 out1 = vec(vx / far * 0.5 + 0.5, vy / far * 0.5 + 0.5, 0.5, 1);
+out2 = vec(land, land, land, 1);

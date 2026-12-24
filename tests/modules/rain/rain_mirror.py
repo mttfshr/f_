@@ -26,10 +26,11 @@ def linear(a, x, y, wrap=False):
 
 
 def capture(V, T, C, w, h, table=None):
-    """A mesh, every triangle added: color times the bump texture (or another table).  V corners x 3 (-1..1, y up), T x 2, C x 4.  h x w x 3: sum, sum times radius, strokes"""
-    out, table = np.zeros((h, w, 3)), _table() if table is None else table
+    """A mesh, every triangle added: color times the bump texture (or another table).  V corners x 3 (-1..1, y up), T x 2, C x 4.  h x w x as many as the table has (R G B A)"""
+    out, table = None, _table() if table is None else table
+    out = np.zeros((h, w, table.shape[-1]))
     X, Y = (V[:, 0].reshape(-1, 3).astype(float) + 1) / 2 * w, (1 - V[:, 1].reshape(-1, 3).astype(float)) / 2 * h
-    T, color = T.reshape(-1, 3, 2).astype(float), C.reshape(-1, 3, 4)[..., :3].astype(float)
+    T, color = T.reshape(-1, 3, 2).astype(float), C.reshape(-1, 3, 4)[..., :table.shape[-1]].astype(float)
     area = (X[:, 1] - X[:, 0]) * (Y[:, 2] - Y[:, 0]) - (X[:, 2] - X[:, 0]) * (Y[:, 1] - Y[:, 0])
     for t in np.flatnonzero(np.abs(area) > 1e-9):
         x, y = X[t], Y[t]
@@ -53,8 +54,8 @@ def capture(V, T, C, w, h, table=None):
 
 
 def comet_table():
-    """The texture of the second mesh: one minus the squared distance from the middle, three times"""
-    return np.repeat(_table()[..., 2:], 3, -1)
+    """The texture of the second mesh: one minus the squared distance from the middle, in R G B A"""
+    return np.repeat(_table()[..., 2:], 4, -1)
 
 
 def comets(drops, h, w):
@@ -70,6 +71,12 @@ def comets(drops, h, w):
         k = np.where(np.abs(side) < W, np.maximum(k, 0), 0)
         s += k; sx += k * np.clip(d[2], -2, 2); sy += k * np.clip(d[3], -2, 2)
     return s, sx, sy
+
+
+def landings(cap, on=1):
+    """codebox_motion, second out"""
+    a = np.minimum(cap[..., 3], 1) * on
+    return np.stack([a, a, a, np.ones_like(a)], -1)
 
 
 def motion(cap, gain=1.):

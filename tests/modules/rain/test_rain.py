@@ -254,6 +254,25 @@ def test_motion():
         check(f"{name}: longest arrow over 1", max(0, np.hypot(f[..., 0], f[..., 1]).max() - 1), 1e-6)
 
 
+def test_landings():
+    """Outlet 1: a disc of 3 radii at each landing, down to nothing in .25 s; none for beads, or after Clear."""
+    put = {3: (.2, .3, 1.), 2.9: (.7, .6, .5), 2.8: (.5, .9, 2.), 2.7: (.8, .1, 1.)}          # the last one is .3 s old
+    s = saved(secs=3, h=720, set=dict(rain=0), at={t: [["drop", *q]] for t, q in put.items()})
+    h, w = s["pic"].shape
+    x, y = m.places(h, w)
+    want = sum(np.maximum(1 - ((x - a * w / h) ** 2 + (y - b) ** 2) / (3 * .024 * q) ** 2, 0) * max(0, 1 - (3 - t) / .25) for t, (a, b, q) in put.items())
+    got = m.landings(comet_capture(s))
+    check("discs against the formula, worst", np.abs(got[..., 0] - np.minimum(want, 1)).max(), .02)
+    check("gray, alpha 1", max(np.abs(got[..., 0] - got[..., 2]).max(), np.abs(got[..., 3] - 1).max()), 0)
+    s = saved(secs=20)
+    n = int((s["C2"][:, 3] > 0).sum()) // 6
+    a = m.landings(comet_capture(s))[..., 0]
+    note("at the defaults: dots, share of the frame lit, mean brightness", (n, round(float((a > .01).mean()), 3), round(float(a.mean()), 4)))
+    check("dots, off by, of 250 a second for .25 s", abs(n / 62.5 - 1), .3)
+    for name, k in (("no rain, beads falling", dict(secs=4, set=dict(rain=0), at={1: [["drop", .5, .1, 1.5]]})), ("just cleared", dict(secs=5, at={4.95: [["rain", 0]], 5: [["clear"]]}))):
+        check(f"{name}: dots", (saved(**k)["C2"][:, 3] > 0).sum(), 0)
+
+
 def test_every_control_at_both_ends():
     ends = dict(rain=(0, 1000), size=(.7, 2.5), grip=(.25, 4), dry=(0, 20), wind=(-3, 3), land=(-1, 1), slip=(-1, 1))
     names = [(k, v) for k in ends for v in ends[k]]
@@ -353,7 +372,9 @@ def test_codeboxes_match_the_mirror():
             near(f"lens field at Mix {mix}", g[2], want[2], 1e-3)
         for what, got, want in zip(("look", "rain alone", "lens field"), gens("look", w, h, *copies, gray(z), bypass_gate=1, **size), (rgba.astype(np.float32),) * 2 + (np.float32([.5, .5, .5, 1]),)):
             near(f"{what} in bypass", got, want, 0)
-        c2 = np.dstack([comet_capture(s), np.ones((h, w))])
+        c2 = comet_capture(s)
+        near("landings", gens("motion", w, h, c2, **size)[1], m.landings(c2), 1e-6)
+        near("landings in bypass", gens("motion", w, h, c2, bypass_gate=1, **size)[1], m.landings(c2, 0), 0)
         for g in (1, -4, 0):
             near(f"motion, Gain {g}", gen("motion", w, h, c2, gain=g, **size), m.motion(c2, g), 1e-5)
         near("motion in bypass", gen("motion", w, h, c2, gain=4, bypass_gate=1, **size), np.float32([.5, .5, .5, 1]), 0)
@@ -364,7 +385,7 @@ def test_codeboxes_match_the_mirror():
 def test_bump_texture():
     s = saved(secs=7)
     check("red, green, blue against the mirror's table (planes A R G B), worst", np.abs(s["bump"][..., 1:] - m._table()).max(), 1e-6)
-    check("the comets' texture, worst", np.abs(s["bump2"][..., 1:] - m.comet_table()).max(), 1e-6)
+    check("the comets' texture, worst", np.abs(s["bump2"] - m.comet_table()).max(), 1e-6)
 
 
 if __name__ == "__main__":

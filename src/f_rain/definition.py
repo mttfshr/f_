@@ -2,8 +2,8 @@
 f_rain -- definition.py   (spec, plan, tasks: .specify/f_rain/)
 
 A processor: rain on a pane of glass in front of a picture. Drops land, grow, join when they touch and run when they get heavy, leaving trails
-that break into beads; each one bends the picture behind it. Outlet 0 is the picture seen through the water, outlet 1 the water's height
-(float32, in frame heights), outlet 2 an f_vecfield of how the drops move, outlet 3 the drops alone with Mix percent of the picture between them,
+that break into beads; each one bends the picture behind it. Outlet 0 is the picture seen through the water, outlet 1 a dot that
+flashes where each drop lands, outlet 2 an f_vecfield of how the drops move, outlet 3 the drops alone with Mix percent of the picture between them,
 outlet 4 an f_vecfield of how each drop bends. With no picture outlets 0 and 3 are black and the others still work.
 
 One frame, set off by `r draw`, in this order:
@@ -11,8 +11,8 @@ One frame, set off by `r draw`, in this order:
        readback -> the script, next frame;  then package/javascript/f_rain.js moves the drops, writes two meshes and tells film the step,
        the finger's stroke and Clear
     2  when the context renders: the mesh, all of it added up, -> capture (float32), which sets off, in order:
-       film (its last frame comes back through hold) -> water -> outlet 1;  then the picture held in [zl reg] -> half, quarter, eighth, -> look -> outlets 0, 3, 4;
-       the second mesh, a comet on each moving drop, added up too, -> its own capture -> motion -> outlet 2
+       film (its last frame comes back through hold) -> water;  then the picture held in [zl reg] -> half, quarter, eighth, -> look -> outlets 0, 3, 4;
+       the second mesh, a comet on each moving drop and a disc at each landing, added up too, -> its own capture -> motion -> outlets 2, 1
 The picture is held until the water is ready, so look runs once a frame and never joins a picture with the frame before's water.
 
 The capture holds R the sum of the bumps, G the same times each drop's radius, B the strokes that feed the film. The meshes' bumps and the
@@ -97,11 +97,11 @@ patcher = {
     ],
 
     "outlets": [{"comment": "the picture seen through the water"},
-                {"comment": "the water's height, trails included (gray, float32, in frame heights)"},
+                {"comment": "where drops land: a soft white dot flashes there and fades (gray on black)"},
                 {"comment": "vecfield: which way and how fast the drops run"},
                 {"comment": "the rain alone, black and transparent between the drops; Mix brings the picture in"},
                 {"comment": "vecfield: how each drop bends what is behind it, zero on dry glass"}],
-    "outlet_source": {1: ["water", 0], 2: ["motion", 0], 3: ["look", 1], 4: ["look", 2]},
+    "outlet_source": {1: ["motion", 1], 2: ["motion", 0], 3: ["look", 1], 4: ["look", 2]},
 
     "pix_chain": [
         _stage("pic", "@adapt 0 @dim 54 54", n_in=2),
@@ -109,7 +109,7 @@ patcher = {
         _stage("hold", "@adapt 1", gen="pass"),
         _stage("water", _RENDER, n_in=3),
         *[_stage(s, f"@adapt 0 @dim {320 // cut} {320 // cut}", gen_code=_half(cut)) for s, cut in zip(_COPIES, (1, 2, 4))],
-        _stage("motion", _RENDER),
+        _stage("motion", _RENDER, n_out=2),
         _stage("look", _RENDER, n_in=5, n_out=3),
     ],
     "pix_wires": [
