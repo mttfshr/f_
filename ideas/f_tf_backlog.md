@@ -14,8 +14,8 @@ remove an entry when it ships or is killed. Live status and open questions:
 `ideas/f_tensorfield.md`. Evidence and prior art: `ideas/f_tf_research.md`._
 
 **2026-12-24: three entries have draft specs**, on Matt's ask, which sets aside their entry conditions below:
-`f_tf_jacobian` and `f_tf_motion` are now `f_tf_strain` (built, `.specify/f_tf_strain/`), `f_tf_authored` is
-`.specify/f_tf_author/spec.md`, and `f_tf_mix` is `.specify/f_tf_mix/spec.md`. Nothing is built; their
+`f_tf_jacobian` and `f_tf_motion` are now `f_tf_strain` (built, `.specify/stable/f_tf_strain/`), `f_tf_authored` is
+`.specify/f_tf_author/spec.md`, and `f_tf_mix` is `.specify/f_tf_mix/spec.md`. The other two are not built; their
 decisions were accepted by Matt the same day.
 
 **Nothing in the confirmed build order remains (2026-10-17).** Smooth, glyph, sharpen, aniso_blur and hatch
@@ -88,7 +88,7 @@ their output against, so each waits for the chain that needs it.
 
 ### `f_tf_jacobian` — spike-only until chain C is assembled
 
-_Built 2026-12-24 as `f_tf_strain` (offline checks only so far): `.specify/f_tf_strain/`. The text below is the older record._
+_Built 2026-12-24 as `f_tf_strain` (benched; fluid demo passes Matt's live look): `.specify/stable/f_tf_strain/`. The text below is the older record._
 
 Symmetric strain tensor (plus a separate scalar curl for the antisymmetric part) from any
 `f_vecfield`'s Jacobian. Bridges `f_vf_fluid`, `f_vf_vortex(_multi)` to the tensor consumers:
@@ -98,7 +98,7 @@ Keep the curl-scalar split in the spike scope so the decision has full informati
 
 ### `f_tf_motion` — joins the jacobian spike
 
-_Built 2026-12-24 as `f_tf_strain` (offline checks only so far): `.specify/f_tf_strain/`. The text below is the older record._
+_Built 2026-12-24 as `f_tf_strain` (benched; fluid demo passes Matt's live look): `.specify/stable/f_tf_strain/`. The text below is the older record._
 
 The same strain math applied to `f_vf_lk`. Its contract is confirmed (not assumed):
 out0 is a standard 0.5-centered vecfield, so no range adapter is needed; out1 carries a raw

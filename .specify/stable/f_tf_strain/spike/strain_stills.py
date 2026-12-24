@@ -3,7 +3,7 @@ Runs the f_vf_fluid and f_rt mirrors, takes strain from their encoded vecfields,
 f_tf_glyph mirrors, and draws two controls the same way: hatching along the picture's edges (f_tf_tensormap) and hatching
 along the flow itself. Not a mirror of any codebox. Output: scratch/experiments/tf_strain/ (gitignored).
 
-  PYTHONPATH=tests/lib uv run --no-project --with numpy --with pillow python .specify/f_tf_strain/spike/strain_stills.py
+  PYTHONPATH=tests/lib uv run --no-project --with numpy --with pillow python .specify/stable/f_tf_strain/spike/strain_stills.py
 
 Sources: this library's mirrors only. The strain encoding is spec.md, "Outlet format".
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-R = Path(__file__).resolve().parents[3]
+R = Path(__file__).resolve().parents[4]
 for d in ("fluid", "rt", "tf_hatch", "tf_glyph", "tf_tensormap"):
     sys.path.insert(0, str(R / "tests/modules" / d))
 import fluid_mirror as fm          # noqa: E402

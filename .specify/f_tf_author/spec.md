@@ -23,7 +23,7 @@ picture, and every tensor renderer can draw it.
 | Whorl | +1 | rings, a star or a spiral, depending on Angle |
 | Cross | -1 | four sets of lines meet, like a saddle |
 
-## Checked so far (offline NumPy, Claude, 2026-12-24, `.specify/f_tf_strain/spike/spec_math_check.py`)
+## Checked so far (offline NumPy, Claude, 2026-12-24, `.specify/stable/f_tf_strain/spike/spec_math_check.py`)
 
 - Walking a circle around each type turns the lines by exactly the turn listed, with no jump, so there is no seam.
 - A Loop and a Delta cancel: far from the pair, the lines have no net turn.

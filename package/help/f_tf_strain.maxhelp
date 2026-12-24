@@ -297,7 +297,7 @@
 						0.0
 					],
 					"bubble": 1,
-					"text": "In 0: any vecfield.\nToo busy: raise Floor.",
+					"text": "In 0: any vecfield, such as Fluid out 0.\nToo busy: raise Floor.\nTried live on a fluid; not on a camera.",
 					"fontsize": 12.0
 				}
 			},
@@ -311,7 +311,7 @@
 						490.0,
 						367.0,
 						250.0,
-						52.0
+						82.0
 					],
 					"fontface": 0,
 					"fontname": "Ableton Sans Light",
@@ -322,7 +322,7 @@
 						0.0
 					],
 					"bubble": 1,
-					"text": "Needs a running Vsynth render.\nOut 0, 1: tensor, raw and packed.\nOut 2: spreading. Out 3: spin.",
+					"text": "Needs a running Vsynth render.\nOut 0: tensor, for Hatch or Glyph.\nOut 1: packed tensor, for Axis Flow. Not a vecfield.\nOut 2: spreading. Out 3: spin.",
 					"fontsize": 12.0
 				}
 			},

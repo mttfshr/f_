@@ -12,7 +12,7 @@ Or let the hand-set grain fill only the places where the picture has no directio
 - **Fill is the reason for a module.** A plain fade could be done with a stock crossfade. Letting each side win where it is sure of its direction can't: that needs both eigenvalues.
 - **Chain B needs it** (`ideas/f_tf_backlog.md`): `f_tf_tensormap` and `f_tf_author` into this, then `f_tf_smooth` and `f_tf_hatch`.
 
-## Checked so far (offline NumPy, Claude, 2026-12-24, `.specify/f_tf_strain/spike/spec_math_check.py`)
+## Checked so far (offline NumPy, Claude, 2026-12-24, `.specify/stable/f_tf_strain/spike/spec_math_check.py`)
 
 **A plain fade fails on real sources.** Tensor strengths differ a lot: `f_tf_author` and `f_nematic` put out 1, while
 `f_tf_tensormap` at its default goes far above 1 on strong edges. With side B turned 60 degrees from side A, at an equal mix:

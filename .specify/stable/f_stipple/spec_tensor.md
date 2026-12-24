@@ -12,7 +12,7 @@ direction.
 Claude told Matt on 2026-12-24 that these two dials "already mean what a tensor stores". That is true of the meaning and
 not of the code. Feeding a per-pixel angle into today's formula does not work:
 
-- **Wrong direction.** The formula turns one ruler for the whole frame. Turn it differently at each pixel and the lines no longer follow the angle asked for. With the angle turning 90 degrees across the frame, they are off by 23 degrees on average and up to 61 (offline NumPy, `.specify/f_tf_strain/spike/spec_math_check.py`).
+- **Wrong direction.** The formula turns one ruler for the whole frame. Turn it differently at each pixel and the lines no longer follow the angle asked for. With the angle turning 90 degrees across the frame, they are off by 23 degrees on average and up to 61 (offline NumPy, `.specify/stable/f_tf_strain/spike/spec_math_check.py`).
 - **A seam.** A line at 0 and at 180 degrees is the same line, but today's formula gives two different patterns (read from the codebox).
 - **Averaging patterns changes the density.** Mixing two grain patterns half and half leaves 8% of points below 0.2, where one pattern has 20%. The dots would thin out wherever directions blend. Picking one of the two patterns at each point keeps it at 20%.
 
