@@ -38,3 +38,9 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
 - [x] T013 Camera into `f_vf_lk`, this, `f_tf_smooth`, `f_tf_hatch` (user story 2).
   No patch has this chain: open the `f_vf_lk` helpfile, pick the camera, and add Strain, Tensor Smooth and Hatch between it and the preview. **Skipped, not looked at (Matt, 2026-12-24)**, so user story 2 is unverified.
 - [ ] T014 Preflight, then move to `stable/`.
+  Part 1: 10 ok, 0 RED, 3 owed (`build/preflight.py f_tf_strain`, 2026-12-24, Claude). The owed ones: the module look passed on the fluid demo (T012); opening
+  the helpfile in Max was skipped, not looked at (Matt, 2026-12-24); the four sources without a link are our own docs, model memory and two list headings, and
+  the credits say so (read by Claude).
+  Part 2c, panel checked by Claude from the definition, 2026-12-24: no mismatch. Axis is a menu on top (discrete choice); Gain, Size and Average are dials with
+  glyphs (Gain as a dial is Matt's D5, an exception to "gain is a number box"); Floor is a number box.
+  Part 2a, the fresh-context text review: not run, needs Matt's go. Then: README mark, launcher, reference pages, the move and its path references.
