@@ -57,10 +57,11 @@ Coordinate axes follow jit.gl convention: X increases right, Y increases down.
 
 So on a frame that is not square, equal X and Y are not 45 degrees on screen. With A = width / height (2026-12-24; benched the same day; judged live by Matt in `f_demo_lbm` only):
 
-- **A producer that works out a direction or slope on screen divides X by A on the way out**, before any limit that keeps the direction: `f_vf_fieldmap`, `f_vf_flow`, `f_rt`, `f_gs`, `f_quasi`, `f_vf_stamp` (only the push it makes from the stamp's shape; a connected vecfield passes as it is), `f_vf_advect` (the gradient outlet) and `f_vf_lbm` (always 192 / 108, its fixed grid, so a square frame changes too). `f_vf_lk` already did.
-- **A consumer that uses the vector as a direction or push on screen multiplies X by A on the way in**: `f_vf_seeds`, `f_engrave`, `f_particles` (Push = Field), `f_jam`, `f_vf_erode`, `f_sandpile`.
+- **A producer that works out a direction or slope on screen divides X by A on the way out**, before any limit that keeps the direction: `f_vf_fieldmap`, `f_vf_flow`, `f_rt`, `f_gs`, `f_quasi`, `f_vf_stamp` (only the push it makes from the stamp's shape; a connected vecfield passes as it is), `f_vf_advect` (the gradient outlet), `f_chladni` and `f_wave_field` (the slope only; both patterns stay stretched to the frame) and `f_vf_lbm` (always 192 / 108, its fixed grid, so a square frame changes too). `f_vf_lk` already did.
+- **A consumer that uses the vector as a direction or push on screen multiplies X by A on the way in**: `f_vf_seeds`, `f_engrave`, `f_particles` (Push = Field), `f_jam`, `f_vf_erode`, `f_sandpile`, `f_vf_potential` (only the length it adds up).
+- **A module that does both** multiplies X by A, works on screen, and divides again: `f_vf_vorticity` (the swirl and the push it adds) and `f_vf_prism` (Spread's turn and Feather's direction; without them its lookup is in frame fractions already).
 - **A consumer that adds the vector to a 0 to 1 coordinate needs no change**: `f_vf_warp`, `f_vf_advect`, `f_caustic`.
-- **Every vecfield port states which of these it is** in the `UNITS` table of `tests/contracts/test_vecfield_ports.py`; a port without a line fails. Ports marked `open` there are known to be off on a wide frame.
+- **Every vecfield port states which of these it is** in the `UNITS` table of `tests/contracts/test_vecfield_ports.py`; a port without a line fails. A port marked `open` there is known to be off on a wide frame; none is since 2026-12-24.
 
 ---
 

@@ -84,7 +84,7 @@ be the reason it didn't hit the same wall.
 field_x(u,v) / field_y(u,v)  — sample + remap one field component at an
                                 arbitrary UV (single-return functions,
                                 confirmed GPU-safe pattern)
-curl_at(u,v,sx,sy)           — 4-sample central-difference curl, calls
+curl_at(u,v,sx,sy,asp)       — 4-sample central-difference curl, calls
                                 field_x/field_y
 main body                     — curl_at at center + 4 neighbors →
                                 central-difference the vorticity itself →
@@ -101,6 +101,11 @@ pix is `@adapt 0`, and the internal `width` / `height` Params (the texel step;
 `dim` reads 1 inside a live `jit.gl.pix`, so the codebox used to read `dim.x` /
 `dim.y`) are driven by it through the builder's `render_dim`, so there is
 nothing to set. The input vecfield is assumed render-sized.
+
+**On screen (2026-12-24).** The curl, its slope and the push are worked out in frame heights, and the push's x is
+divided by width / height on the way out, since a vecfield's x is a fraction of the frame width. Before, a flow that
+was only stretched by a wide frame read as swirl, and a round swirl was pushed unevenly. Step still sets where the
+neighbors are read, as before; `dim`, `256` and Manual use the frame's shape too. A square frame is unchanged.
 
 **Zero-force on unconnected/uniform input, with no explicit suppression
 code.** Unlike `f_vf_glow` (which needs an explicit raw-value threshold

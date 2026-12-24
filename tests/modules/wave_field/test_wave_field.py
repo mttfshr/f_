@@ -868,5 +868,33 @@ def test_one_held_frame_on_a_field_at_rest_is_the_old_impulse():
     check("... and the point press = STRIKE_AMP * the Gaussian", float(np.abs(pt - wfm.STRIKE_AMP * _gauss(n, n, wfm.STRIKE_X, wfm.STRIKE_Y, wfm.EX_SIGMA)).max()), 1e-6)
 
 
+def test_vecfield_crosses_the_waves_squarely_on_a_wide_frame():
+    """A slanted wave, 3 across and 2 down the frame. Its crests in pixels run along (2 w, -3 h), so the vecfield, put
+    in pixels, must have no part along them; its length in frame heights is tanh(c |slope per frame height|)."""
+    n, kx, ky, gain = 256, 3, 2, 2.0
+    x = (np.arange(n) + 0.5) / n
+    ph = 2 * np.pi * (kx * x[None, :] + ky * x[:, None])
+    t = new_state(n, n)
+    t[..., 0] = np.sin(ph)
+    for w, h in ((256, 256), (320, 180), (180, 320)):
+        a = w / h
+        crest = np.array([ky * w, -kx * h]) / np.hypot(ky * w, kx * h)     # k . (dx / w, dy / h) = 0 along a crest
+        slope = 2 * np.pi * np.cos(ph) * np.hypot(kx / a, ky)              # per frame height, across the crests
+
+        def look(aspect):
+            v = encode_vec(t, gain, aspect).astype(np.float64)
+            px, py = (v[..., 0] * 2 - 1) * w, (v[..., 1] * 2 - 1) * h
+            ln = np.hypot(px, py)
+            on = np.abs(slope) > 1.0
+            return float((np.abs(px * crest[0] + py * crest[1]) / np.maximum(ln, 1e-9))[on].max()), ln / h, v
+        along, length, v = look(a)
+        check(f"{w}x{h}: part of the vector along a crest", along, 2e-3)
+        if w >= h:
+            check(f"{w}x{h}: length on screen", float(np.abs(length - np.tanh(gain * 0.05 * np.abs(slope))).max()), 2e-3)
+        check(f"{w}x{h}: inside 0 to 1", float(v.min() < 0 or v.max() > 1), 0.0)
+        if w != h:
+            check(f"{w}x{h}: in 0 to 1 coordinates it misses", 0.0 if look(1.0)[0] > 0.2 else 1.0, 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

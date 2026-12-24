@@ -55,6 +55,13 @@ patcher = {
         ["pass",  0, "state", 3],   # pass out0  → state in3 (previous frame)
     ],
 
+    # The aspect, for the vecfield's length on screen; `dim` reads 1 in a live pix. The stages still follow inlet 0 (@adapt 1).
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["state"],
+    },
+
     "mod_inlets": [
         {
             "type": "vec",
@@ -98,6 +105,8 @@ patcher = {
         {
             "name": "src_color", "type": "internal",
         },
+        {"name": "width",  "type": "internal"},
+        {"name": "height", "type": "internal"},
         {
             "name": "bypass", "type": "bypass",
         },

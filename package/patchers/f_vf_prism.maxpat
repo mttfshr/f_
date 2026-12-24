@@ -237,7 +237,7 @@
 							},
 							{
 								"box": {
-									"code": "// f_vf_prism codebox v17 \u2014 v15 baseline + out3 gate-weighted dispersion\n// direction (ADR1). `strength` renamed to `gain` 2026-07-12 to match\n// the library-wide gain/mix naming convention (vsynth-bpatcher skill) --\n// no change to the underlying math, name only.\n// in1 = source texture (char)\n// in2 = f_vecfield (float32, RG=XY, 0.5=zero vector)\n// in3 = reach mod\n// in4 = spread mod\n\n// NOTE (2026-10-20): the three helpers clamp the displaced coordinate to 0.001 / 0.999, NOT\n// 0 / 1. On the GPU a coordinate of exactly x = 1.0 or y = 0.0 sits on the wrap seam and reads\n// the OPPOSITE edge (probe P9), so an exact clamp pulled far-edge content into the gate taps.\n\n// helper: displaced R channel\ndisplaced_r(tux, tuy, fx, fy, cx, sx, reach) {\n    dux = clamp(tux - (fx*cx - fy*sx)*reach, 0.001, 0.999);\n    duy = clamp(tuy - (fx*sx + fy*cx)*reach, 0.001, 0.999);\n    return sample(in1, vec(dux, duy)).x;\n}\n\n// helper: displaced G channel\ndisplaced_g(tux, tuy, fx, fy, cx, sx, reach) {\n    dux = clamp(tux - (fx*cx - fy*sx)*reach, 0.001, 0.999);\n    duy = clamp(tuy - (fx*sx + fy*cx)*reach, 0.001, 0.999);\n    return sample(in1, vec(dux, duy)).y;\n}\n\n// helper: displaced B channel\ndisplaced_b(tux, tuy, fx, fy, cx, sx, reach) {\n    dux = clamp(tux - (fx*cx - fy*sx)*reach, 0.001, 0.999);\n    duy = clamp(tuy - (fx*sx + fy*cx)*reach, 0.001, 0.999);\n    return sample(in1, vec(dux, duy)).z;\n}\n\n// gate value for R channel at one tap position\nchannel_gate_r(tux, tuy, fx, fy, cx, sx, reach, thresh, twidth) {\n    val = displaced_r(tux, tuy, fx, fy, cx, sx, reach);\n    return smoothstep(thresh, thresh + twidth, val);\n}\n\n// gate value for G channel at one tap position\nchannel_gate_g(tux, tuy, fx, fy, cx, sx, reach, thresh, twidth) {\n    val = displaced_g(tux, tuy, fx, fy, cx, sx, reach);\n    return smoothstep(thresh, thresh + twidth, val);\n}\n\n// gate value for B channel at one tap position\nchannel_gate_b(tux, tuy, fx, fy, cx, sx, reach, thresh, twidth) {\n    val = displaced_b(tux, tuy, fx, fy, cx, sx, reach);\n    return smoothstep(thresh, thresh + twidth, val);\n}\n\nParam reach(0.05);\nParam spread(0.1);\nParam threshold(0.7);\nParam threshold_width(0.1);\nParam feather(0.1);\nParam gain(1.0);\nParam mix_pct(100.0);\nParam src_vecfield(0.0);\nParam src_length_mod(0.0);\nParam src_width_mod(0.0);\nParam bypass_gate(0.0);\n\nuv = norm;\n\n// source pixel\nsrc_r = sample(in1, uv).x;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\nsrc_a = sample(in1, uv).w;\n\n// field vector\nconnected = step(0.5, src_vecfield);\nraw_x = sample(in2, uv).x;\nraw_y = sample(in2, uv).y;\nfield_suppress = step(0.02, raw_x + raw_y);\nfx = (raw_x - 0.5) * 2.0 * connected * field_suppress;\nfy = (raw_y - 0.5) * 2.0 * connected * field_suppress;\n\n// mod inlets\nreach_eff  = clamp(reach  + (sample(in3, uv).x - 0.5) * src_length_mod, 0.0, 0.3);\nspread_eff = clamp(spread + (sample(in4, uv).x - 0.5) * src_width_mod,  0.0, 0.5);\n\n// per-channel rotation scalars\ncos_r = cos(spread_eff);  sin_r = sin(spread_eff);\ncos_b = cos(-spread_eff); sin_b = sin(-spread_eff);\ncos_g = 1.0; sin_g = 0.0;\n\n// perpendicular direction (normalized)\nfield_mag = max(sqrt(fx * fx + fy * fy), 0.0001);\npx = -fy / field_mag;\npy =  fx / field_mag;\n\n// feather step size\nseparation = sin(spread_eff) * reach_eff * field_mag;\nstep_size = feather * separation;\n\n// 11-tap gaussian weights (symmetric, sum=1)\nw0 = 0.0093;\nw1 = 0.0280;\nw2 = 0.0660;\nw3 = 0.1220;\nw4 = 0.1747;\nw5 = 0.2000;\n\n// tap UVs\nt5x = uv.x + px * (-5.0) * step_size; t5y = uv.y + py * (-5.0) * step_size;\nt4x = uv.x + px * (-4.0) * step_size; t4y = uv.y + py * (-4.0) * step_size;\nt3x = uv.x + px * (-3.0) * step_size; t3y = uv.y + py * (-3.0) * step_size;\nt2x = uv.x + px * (-2.0) * step_size; t2y = uv.y + py * (-2.0) * step_size;\nt1x = uv.x + px * (-1.0) * step_size; t1y = uv.y + py * (-1.0) * step_size;\nt0x = uv.x;                            t0y = uv.y;\np1x = uv.x + px *   1.0  * step_size; p1y = uv.y + py *   1.0  * step_size;\np2x = uv.x + px *   2.0  * step_size; p2y = uv.y + py *   2.0  * step_size;\np3x = uv.x + px *   3.0  * step_size; p3y = uv.y + py *   3.0  * step_size;\np4x = uv.x + px *   4.0  * step_size; p4y = uv.y + py *   4.0  * step_size;\np5x = uv.x + px *   5.0  * step_size; p5y = uv.y + py *   5.0  * step_size;\n\n// R channel gates (samples .x)\ngr_t5 = channel_gate_r(t5x, t5y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_t4 = channel_gate_r(t4x, t4y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_t3 = channel_gate_r(t3x, t3y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_t2 = channel_gate_r(t2x, t2y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_t1 = channel_gate_r(t1x, t1y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_t0 = channel_gate_r(t0x, t0y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_p1 = channel_gate_r(p1x, p1y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_p2 = channel_gate_r(p2x, p2y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_p3 = channel_gate_r(p3x, p3y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_p4 = channel_gate_r(p4x, p4y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\ngr_p5 = channel_gate_r(p5x, p5y, fx, fy, cos_r, sin_r, reach_eff, threshold, threshold_width);\n\n// G channel gates (samples .y)\ngg_t5 = channel_gate_g(t5x, t5y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_t4 = channel_gate_g(t4x, t4y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_t3 = channel_gate_g(t3x, t3y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_t2 = channel_gate_g(t2x, t2y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_t1 = channel_gate_g(t1x, t1y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_t0 = channel_gate_g(t0x, t0y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_p1 = channel_gate_g(p1x, p1y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_p2 = channel_gate_g(p2x, p2y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_p3 = channel_gate_g(p3x, p3y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_p4 = channel_gate_g(p4x, p4y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\ngg_p5 = channel_gate_g(p5x, p5y, fx, fy, cos_g, sin_g, reach_eff, threshold, threshold_width);\n\n// B channel gates (samples .z)\ngb_t5 = channel_gate_b(t5x, t5y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_t4 = channel_gate_b(t4x, t4y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_t3 = channel_gate_b(t3x, t3y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_t2 = channel_gate_b(t2x, t2y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_t1 = channel_gate_b(t1x, t1y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_t0 = channel_gate_b(t0x, t0y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_p1 = channel_gate_b(p1x, p1y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_p2 = channel_gate_b(p2x, p2y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_p3 = channel_gate_b(p3x, p3y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_p4 = channel_gate_b(p4x, p4y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\ngb_p5 = channel_gate_b(p5x, p5y, fx, fy, cos_b, sin_b, reach_eff, threshold, threshold_width);\n\n// weighted sum\nprism_r = gr_t5*w0 + gr_t4*w1 + gr_t3*w2 + gr_t2*w3 + gr_t1*w4 + gr_t0*w5;\nprism_r = prism_r + gr_p1*w4 + gr_p2*w3 + gr_p3*w2 + gr_p4*w1 + gr_p5*w0;\n\nprism_g = gg_t5*w0 + gg_t4*w1 + gg_t3*w2 + gg_t2*w3 + gg_t1*w4 + gg_t0*w5;\nprism_g = prism_g + gg_p1*w4 + gg_p2*w3 + gg_p3*w2 + gg_p4*w1 + gg_p5*w0;\n\nprism_b = gb_t5*w0 + gb_t4*w1 + gb_t3*w2 + gb_t2*w3 + gb_t1*w4 + gb_t0*w5;\nprism_b = prism_b + gb_p1*w4 + gb_p2*w3 + gb_p3*w2 + gb_p4*w1 + gb_p5*w0;\n\n// composite: driven = pure effect standing alone at \"what it would be\n// at 100%\" (strength-scaled); mix is a plain continuous blend ratio\n// toward that state -- NOT spatial masking, NOT coverage/opacity. At\n// mix=30%, every pixel is exactly 30% of the way from source toward\n// that same pixel's 100%-effect value. Matt: \"an effect applied 30%\n// isn't the same as an effect applied to 30% of a masked shape... it\n// bends 30% of the way toward what it would be at 100%.\"\ndriven_r = clamp(src_r + prism_r * gain, 0.0, 1.0);\ndriven_g = clamp(src_g + prism_g * gain, 0.0, 1.0);\ndriven_b = clamp(src_b + prism_b * gain, 0.0, 1.0);\ncomp_r = mix(src_r, driven_r, mix_pct / 100.0);\ncomp_g = mix(src_g, driven_g, mix_pct / 100.0);\ncomp_b = mix(src_b, driven_b, mix_pct / 100.0);\n\n// bypass (bypass_mode \"param\"): passthrough on every outlet (Matt, 2026-10-05).\nout1 = mix(vec(comp_r, comp_g, comp_b, src_a), vec(src_r, src_g, src_b, src_a), bypass_gate);\nout2 = mix(vec(prism_r, prism_g, prism_b, 1.0), vec(src_r, src_g, src_b, src_a), bypass_gate);\n\n// --- out3: gate-weighted dispersion direction (ADR1) ---\n// Each channel's own displacement vector (the rotation of the field\n// actually used to compute its sample position), weighted by that\n// channel's own post-blur gate strength (prism_r/g/b, already computed\n// above for out1/out2 -- reused, no new sampling passes). Where gates\n// agree the three (nearly-aligned) vectors reinforce; where they\n// disagree the result leans toward whichever channel is actually gated\n// \"on\" -- information the input field alone doesn't carry.\nrvx = (fx*cos_r - fy*sin_r) * reach_eff;  rvy = (fx*sin_r + fy*cos_r) * reach_eff;\ngvx = fx * reach_eff;                      gvy = fy * reach_eff;\nbvx = (fx*cos_b - fy*sin_b) * reach_eff;  bvy = (fx*sin_b + fy*cos_b) * reach_eff;\n\ncombined_x = prism_r*rvx + prism_g*gvx + prism_b*bvx;\ncombined_y = prism_r*rvy + prism_g*gvy + prism_b*bvy;\n\n// internal scale constant (not a user param, per spec -- tune empirically\n// like f_vf_advect's grad_gain; starting guess, watch in Max)\nout3_scale = 8.0;\n\nout3_x = clamp(combined_x * out3_scale * 0.5 + 0.5, 0.0, 1.0);\nout3_y = clamp(combined_y * out3_scale * 0.5 + 0.5, 0.0, 1.0);\n\n// bypassed: the vecfield input passed through (neutral 0.5 when it is unconnected)\nout3 = mix(vec(out3_x, out3_y, 0.5, 1.0), vec(mix(0.5, raw_x, connected), mix(0.5, raw_y, connected), 0.5, 1.0), bypass_gate);\n",
+									"code": "// f_vf_prism codebox v17 \u2014 v15 baseline + out3 gate-weighted dispersion\n// direction (ADR1). `strength` renamed to `gain` 2026-07-12 to match\n// the library-wide gain/mix naming convention (vsynth-bpatcher skill) --\n// no change to the underlying math, name only.\n// in1 = source texture (char)\n// in2 = f_vecfield (float32, RG=XY, 0.5=zero vector)\n// in3 = reach mod\n// in4 = spread mod\n\n// NOTE (2026-10-20): the three helpers clamp the displaced coordinate to 0.001 / 0.999, NOT\n// 0 / 1. On the GPU a coordinate of exactly x = 1.0 or y = 0.0 sits on the wrap seam and reads\n// the OPPOSITE edge (probe P9), so an exact clamp pulled far-edge content into the gate taps.\n\n// helper: displaced R channel\ndisplaced_r(tux, tuy, ox, oy) {\n    dux = clamp(tux - ox, 0.001, 0.999);\n    duy = clamp(tuy - oy, 0.001, 0.999);\n    return sample(in1, vec(dux, duy)).x;\n}\n\n// helper: displaced G channel\ndisplaced_g(tux, tuy, ox, oy) {\n    dux = clamp(tux - ox, 0.001, 0.999);\n    duy = clamp(tuy - oy, 0.001, 0.999);\n    return sample(in1, vec(dux, duy)).y;\n}\n\n// helper: displaced B channel\ndisplaced_b(tux, tuy, ox, oy) {\n    dux = clamp(tux - ox, 0.001, 0.999);\n    duy = clamp(tuy - oy, 0.001, 0.999);\n    return sample(in1, vec(dux, duy)).z;\n}\n\n// gate value for R channel at one tap position\nchannel_gate_r(tux, tuy, ox, oy, thresh, twidth) {\n    val = displaced_r(tux, tuy, ox, oy);\n    return smoothstep(thresh, thresh + twidth, val);\n}\n\n// gate value for G channel at one tap position\nchannel_gate_g(tux, tuy, ox, oy, thresh, twidth) {\n    val = displaced_g(tux, tuy, ox, oy);\n    return smoothstep(thresh, thresh + twidth, val);\n}\n\n// gate value for B channel at one tap position\nchannel_gate_b(tux, tuy, ox, oy, thresh, twidth) {\n    val = displaced_b(tux, tuy, ox, oy);\n    return smoothstep(thresh, thresh + twidth, val);\n}\n\nParam reach(0.05);\nParam spread(0.1);\nParam threshold(0.7);\nParam threshold_width(0.1);\nParam feather(0.1);\nParam gain(1.0);\nParam mix_pct(100.0);\nParam src_vecfield(0.0);\nParam src_length_mod(0.0);\nParam src_width_mod(0.0);\nParam bypass_gate(0.0);\nParam width(640);      // render size (render_dim drives them)\nParam height(640);\n\nuv = norm;\n\n// source pixel\nsrc_r = sample(in1, uv).x;\nsrc_g = sample(in1, uv).y;\nsrc_b = sample(in1, uv).z;\nsrc_a = sample(in1, uv).w;\n\n// field vector\nconnected = step(0.5, src_vecfield);\nraw_x = sample(in2, uv).x;\nraw_y = sample(in2, uv).y;\nfield_suppress = step(0.02, raw_x + raw_y);\nfx = (raw_x - 0.5) * 2.0 * connected * field_suppress;\nfy = (raw_y - 0.5) * 2.0 * connected * field_suppress;\n\n// mod inlets\nreach_eff  = clamp(reach  + (sample(in3, uv).x - 0.5) * src_length_mod, 0.0, 0.3);\nspread_eff = clamp(spread + (sample(in4, uv).x - 0.5) * src_width_mod,  0.0, 0.5);\n\n// per-channel rotation scalars\ncos_r = cos(spread_eff);  sin_r = sin(spread_eff);\ncos_b = cos(-spread_eff); sin_b = sin(-spread_eff);\n\n// Each channel's displacement, in frame fractions (x of the width, y of the height). The turn is made on screen: with\n// asp = width / height, x is multiplied by asp, turned, and divided by asp again. Spread 0 leaves the field as it is.\nasp = width / max(height, 1.0);\nrvx = (fx*cos_r - fy*sin_r/asp) * reach_eff;  rvy = (fx*asp*sin_r + fy*cos_r) * reach_eff;\ngvx = fx * reach_eff;                         gvy = fy * reach_eff;\nbvx = (fx*cos_b - fy*sin_b/asp) * reach_eff;  bvy = (fx*asp*sin_b + fy*cos_b) * reach_eff;\n\n// perpendicular on screen, one frame height long, its x back in fractions of the width\nfxs = fx * asp;\nfield_mag = max(sqrt(fxs * fxs + fy * fy), 0.0001);\npx = -fy / field_mag / asp;\npy =  fxs / field_mag;\n\n// feather step size, in frame heights\nseparation = sin(spread_eff) * reach_eff * field_mag;\nstep_size = feather * separation;\n\n// 11-tap gaussian weights (symmetric, sum=1)\nw0 = 0.0093;\nw1 = 0.0280;\nw2 = 0.0660;\nw3 = 0.1220;\nw4 = 0.1747;\nw5 = 0.2000;\n\n// tap UVs\nt5x = uv.x + px * (-5.0) * step_size; t5y = uv.y + py * (-5.0) * step_size;\nt4x = uv.x + px * (-4.0) * step_size; t4y = uv.y + py * (-4.0) * step_size;\nt3x = uv.x + px * (-3.0) * step_size; t3y = uv.y + py * (-3.0) * step_size;\nt2x = uv.x + px * (-2.0) * step_size; t2y = uv.y + py * (-2.0) * step_size;\nt1x = uv.x + px * (-1.0) * step_size; t1y = uv.y + py * (-1.0) * step_size;\nt0x = uv.x;                            t0y = uv.y;\np1x = uv.x + px *   1.0  * step_size; p1y = uv.y + py *   1.0  * step_size;\np2x = uv.x + px *   2.0  * step_size; p2y = uv.y + py *   2.0  * step_size;\np3x = uv.x + px *   3.0  * step_size; p3y = uv.y + py *   3.0  * step_size;\np4x = uv.x + px *   4.0  * step_size; p4y = uv.y + py *   4.0  * step_size;\np5x = uv.x + px *   5.0  * step_size; p5y = uv.y + py *   5.0  * step_size;\n\n// R channel gates (samples .x)\ngr_t5 = channel_gate_r(t5x, t5y, rvx, rvy, threshold, threshold_width);\ngr_t4 = channel_gate_r(t4x, t4y, rvx, rvy, threshold, threshold_width);\ngr_t3 = channel_gate_r(t3x, t3y, rvx, rvy, threshold, threshold_width);\ngr_t2 = channel_gate_r(t2x, t2y, rvx, rvy, threshold, threshold_width);\ngr_t1 = channel_gate_r(t1x, t1y, rvx, rvy, threshold, threshold_width);\ngr_t0 = channel_gate_r(t0x, t0y, rvx, rvy, threshold, threshold_width);\ngr_p1 = channel_gate_r(p1x, p1y, rvx, rvy, threshold, threshold_width);\ngr_p2 = channel_gate_r(p2x, p2y, rvx, rvy, threshold, threshold_width);\ngr_p3 = channel_gate_r(p3x, p3y, rvx, rvy, threshold, threshold_width);\ngr_p4 = channel_gate_r(p4x, p4y, rvx, rvy, threshold, threshold_width);\ngr_p5 = channel_gate_r(p5x, p5y, rvx, rvy, threshold, threshold_width);\n\n// G channel gates (samples .y)\ngg_t5 = channel_gate_g(t5x, t5y, gvx, gvy, threshold, threshold_width);\ngg_t4 = channel_gate_g(t4x, t4y, gvx, gvy, threshold, threshold_width);\ngg_t3 = channel_gate_g(t3x, t3y, gvx, gvy, threshold, threshold_width);\ngg_t2 = channel_gate_g(t2x, t2y, gvx, gvy, threshold, threshold_width);\ngg_t1 = channel_gate_g(t1x, t1y, gvx, gvy, threshold, threshold_width);\ngg_t0 = channel_gate_g(t0x, t0y, gvx, gvy, threshold, threshold_width);\ngg_p1 = channel_gate_g(p1x, p1y, gvx, gvy, threshold, threshold_width);\ngg_p2 = channel_gate_g(p2x, p2y, gvx, gvy, threshold, threshold_width);\ngg_p3 = channel_gate_g(p3x, p3y, gvx, gvy, threshold, threshold_width);\ngg_p4 = channel_gate_g(p4x, p4y, gvx, gvy, threshold, threshold_width);\ngg_p5 = channel_gate_g(p5x, p5y, gvx, gvy, threshold, threshold_width);\n\n// B channel gates (samples .z)\ngb_t5 = channel_gate_b(t5x, t5y, bvx, bvy, threshold, threshold_width);\ngb_t4 = channel_gate_b(t4x, t4y, bvx, bvy, threshold, threshold_width);\ngb_t3 = channel_gate_b(t3x, t3y, bvx, bvy, threshold, threshold_width);\ngb_t2 = channel_gate_b(t2x, t2y, bvx, bvy, threshold, threshold_width);\ngb_t1 = channel_gate_b(t1x, t1y, bvx, bvy, threshold, threshold_width);\ngb_t0 = channel_gate_b(t0x, t0y, bvx, bvy, threshold, threshold_width);\ngb_p1 = channel_gate_b(p1x, p1y, bvx, bvy, threshold, threshold_width);\ngb_p2 = channel_gate_b(p2x, p2y, bvx, bvy, threshold, threshold_width);\ngb_p3 = channel_gate_b(p3x, p3y, bvx, bvy, threshold, threshold_width);\ngb_p4 = channel_gate_b(p4x, p4y, bvx, bvy, threshold, threshold_width);\ngb_p5 = channel_gate_b(p5x, p5y, bvx, bvy, threshold, threshold_width);\n\n// weighted sum\nprism_r = gr_t5*w0 + gr_t4*w1 + gr_t3*w2 + gr_t2*w3 + gr_t1*w4 + gr_t0*w5;\nprism_r = prism_r + gr_p1*w4 + gr_p2*w3 + gr_p3*w2 + gr_p4*w1 + gr_p5*w0;\n\nprism_g = gg_t5*w0 + gg_t4*w1 + gg_t3*w2 + gg_t2*w3 + gg_t1*w4 + gg_t0*w5;\nprism_g = prism_g + gg_p1*w4 + gg_p2*w3 + gg_p3*w2 + gg_p4*w1 + gg_p5*w0;\n\nprism_b = gb_t5*w0 + gb_t4*w1 + gb_t3*w2 + gb_t2*w3 + gb_t1*w4 + gb_t0*w5;\nprism_b = prism_b + gb_p1*w4 + gb_p2*w3 + gb_p3*w2 + gb_p4*w1 + gb_p5*w0;\n\n// composite: driven = pure effect standing alone at \"what it would be\n// at 100%\" (strength-scaled); mix is a plain continuous blend ratio\n// toward that state -- NOT spatial masking, NOT coverage/opacity. At\n// mix=30%, every pixel is exactly 30% of the way from source toward\n// that same pixel's 100%-effect value. Matt: \"an effect applied 30%\n// isn't the same as an effect applied to 30% of a masked shape... it\n// bends 30% of the way toward what it would be at 100%.\"\ndriven_r = clamp(src_r + prism_r * gain, 0.0, 1.0);\ndriven_g = clamp(src_g + prism_g * gain, 0.0, 1.0);\ndriven_b = clamp(src_b + prism_b * gain, 0.0, 1.0);\ncomp_r = mix(src_r, driven_r, mix_pct / 100.0);\ncomp_g = mix(src_g, driven_g, mix_pct / 100.0);\ncomp_b = mix(src_b, driven_b, mix_pct / 100.0);\n\n// bypass (bypass_mode \"param\"): passthrough on every outlet (Matt, 2026-10-05).\nout1 = mix(vec(comp_r, comp_g, comp_b, src_a), vec(src_r, src_g, src_b, src_a), bypass_gate);\nout2 = mix(vec(prism_r, prism_g, prism_b, 1.0), vec(src_r, src_g, src_b, src_a), bypass_gate);\n\n// --- out3: gate-weighted dispersion direction (ADR1) ---\n// Each channel's own displacement vector (rvx .. bvy above, the one\n// actually used to compute its sample position), weighted by that\n// channel's own post-blur gate strength (prism_r/g/b, already computed\n// above for out1/out2 -- reused, no new sampling passes). Where gates\n// agree the three (nearly-aligned) vectors reinforce; where they\n// disagree the result leans toward whichever channel is actually gated\n// \"on\" -- information the input field alone doesn't carry.\ncombined_x = prism_r*rvx + prism_g*gvx + prism_b*bvx;\ncombined_y = prism_r*rvy + prism_g*gvy + prism_b*bvy;\n\n// internal scale constant (not a user param, per spec -- tune empirically\n// like f_vf_advect's grad_gain; starting guess, watch in Max)\nout3_scale = 8.0;\n\nout3_x = clamp(combined_x * out3_scale * 0.5 + 0.5, 0.0, 1.0);\nout3_y = clamp(combined_y * out3_scale * 0.5 + 0.5, 0.0, 1.0);\n\n// bypassed: the vecfield input passed through (neutral 0.5 when it is unconnected)\nout3 = mix(vec(out3_x, out3_y, 0.5, 1.0), vec(mix(0.5, raw_x, connected), mix(0.5, raw_y, connected), 0.5, 1.0), bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1621,6 +1621,132 @@
 			},
 			{
 				"box": {
+					"id": "obj-rd-0",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						542.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						572.0,
+						70.0,
+						22.0
+					],
+					"text": "s trig_res",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						542.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						572.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						240.0,
+						602.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-glyphs-0",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
@@ -1650,7 +1776,7 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						30.0,
-						542.0,
+						922.0,
 						190.0,
 						12.0
 					],
@@ -1688,7 +1814,7 @@
 					"varname": "glyphs_1",
 					"patching_rect": [
 						30.0,
-						562.0,
+						942.0,
 						190.0,
 						12.0
 					],
@@ -2247,6 +2373,90 @@
 				"patchline": {
 					"source": [
 						"obj-39",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-5",
+						0
+					],
+					"destination": [
+						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
 						0
 					],
 					"destination": [

@@ -279,7 +279,7 @@
 							},
 							{
 								"box": {
-									"code": "Param dt(0.01);\nParam decay(0.98);\nParam strength(1.0);\nParam src_vecfield(0.0);\nParam src_color(0.0);\nParam bypass_gate(0.0);\n\nuv = norm;\n\n// Vecfield: remap from [0,1] to [-1,1]\nfx = (sample(in2, uv).x - 0.5) * 2.0;\nfy = (sample(in2, uv).y - 0.5) * 2.0;\n\n// Suppress displacement when vecfield unconnected\nconnected = step(0.5, src_vecfield);\nfx = fx * connected;\nfy = fy * connected;\n\n// Field magnitude \u2014 the quantity being accumulated\nfield_mag = sqrt(fx * fx + fy * fy);\n\n// Backward-advect previous frame along field\nsrc_uv = vec(clamp(uv.x - fx * dt, 0.001, 0.999), clamp(uv.y - fy * dt, 0.001, 0.999));\nprev = sample(in4, src_uv).x;\n\n// Accumulate: advected prev + field contribution, decayed\npotential = clamp(prev * decay + field_mag * dt, 0.0, 1.0);\npotential_scaled = potential * strength;\n\n// Color source: sample in3 if connected, else white\ncolor = sample(in3, uv);\nr = mix(1.0, color.x, src_color);\ng = mix(1.0, color.y, src_color);\nb = mix(1.0, color.z, src_color);\n\n// Modulate color by potential\nresult = vec(r * potential_scaled, g * potential_scaled, b * potential_scaled, 1.0);\nneutral = vec(0.0, 0.0, 0.0, 1.0);\nout1 = mix(result, neutral, bypass_gate);\n",
+									"code": "Param dt(0.01);\nParam decay(0.98);\nParam strength(1.0);\nParam src_vecfield(0.0);\nParam src_color(0.0);\nParam bypass_gate(0.0);\nParam width(640);      // render size (render_dim drives them)\nParam height(640);\n\nuv = norm;\n\n// Vecfield: remap from [0,1] to [-1,1]\nfx = (sample(in2, uv).x - 0.5) * 2.0;\nfy = (sample(in2, uv).y - 0.5) * 2.0;\n\n// Suppress displacement when vecfield unconnected\nconnected = step(0.5, src_vecfield);\nfx = fx * connected;\nfy = fy * connected;\n\n// Field magnitude on screen, in frame heights \u2014 the quantity being accumulated (x is a fraction of the frame width)\nfxs = fx * width / max(height, 1.0);\nfield_mag = sqrt(fxs * fxs + fy * fy);\n\n// Backward-advect previous frame along field\nsrc_uv = vec(clamp(uv.x - fx * dt, 0.001, 0.999), clamp(uv.y - fy * dt, 0.001, 0.999));\nprev = sample(in4, src_uv).x;\n\n// Accumulate: advected prev + field contribution, decayed\npotential = clamp(prev * decay + field_mag * dt, 0.0, 1.0);\npotential_scaled = potential * strength;\n\n// Color source: sample in3 if connected, else white\ncolor = sample(in3, uv);\nr = mix(1.0, color.x, src_color);\ng = mix(1.0, color.y, src_color);\nb = mix(1.0, color.z, src_color);\n\n// Modulate color by potential\nresult = vec(r * potential_scaled, g * potential_scaled, b * potential_scaled, 1.0);\nneutral = vec(0.0, 0.0, 0.0, 1.0);\nout1 = mix(result, neutral, bypass_gate);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -1142,6 +1142,132 @@
 			},
 			{
 				"box": {
+					"id": "obj-rd-0",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						592.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						592.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						250.0,
+						622.0,
+						70.0,
+						22.0
+					],
+					"text": "s trig_res",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						592.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						160.0,
+						622.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						110.0,
+						652.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						240.0,
+						652.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-glyphs-0",
 					"maxclass": "jsui",
 					"filename": "f_dial_glyphs.js",
@@ -1165,7 +1291,7 @@
 					"varname": "glyphs_0",
 					"patching_rect": [
 						30.0,
-						592.0,
+						972.0,
 						190.0,
 						12.0
 					],
@@ -1532,6 +1658,90 @@
 				"patchline": {
 					"source": [
 						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-5",
+						0
+					],
+					"destination": [
+						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
 						0
 					],
 					"destination": [

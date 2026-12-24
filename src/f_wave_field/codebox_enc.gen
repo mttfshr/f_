@@ -6,44 +6,52 @@
 // size), second = the state (R = u, from the real stage; cold).
 // Outlets: the first is the luma map, the second is the gradient vecfield.
 //   - G2 (Matt, 2026-10-25): tanh compression, no clamp. luma = 0.5 + 0.5 tanh(gain * 0.5 * u) (LUMA_SCALE 0.5);
-//     vecfield R,G = 0.5 + 0.5 * grad u * tanh(c |grad u|) / |grad u|, c = gain * 0.05 (GRAD_SCALE 0.05): tanh on the
+//     vecfield R,G = 0.5 + 0.5 * v, v = grad u * tanh(c |grad u|) / |grad u|, c = gain * 0.05 (GRAD_SCALE 0.05): tanh on the
 //     MAGNITUDE, direction kept (Matt, 2026-11-15; was per-channel tanh, which quadrantized at high gain), B = 0.5, A = 1
-//   - grad u = central difference over one texel either side with integer wrap, times N / 2 (L = 1 frame
-//     width); the mapped values at the four surrounding solver texels are blended bilinearly (a manual periodic
-//     4-tap on nearest(): hardware sample() would snap when the output is smaller than 256)
+//   - grad u = central difference over one texel either side with integer wrap, times N / 2, then its x divided by
+//     asp = width / height: the slope on screen, per frame height (the sheet is stretched to the frame). v's x is divided
+//     by asp again, since a vecfield's x is a fraction of the frame width (2026-12-24); the mapped values at the four surrounding solver texels are blended
+//     bilinearly (a manual periodic 4-tap on nearest(): hardware sample() would snap when the output is smaller than 256)
 //   - bypass_gate = 1 (module bypass, never the native @bypass): the first outlet is black with alpha 1, the
 //     second is the neutral vecfield 0.5 / 0.5 / 0.5 / 1; the solver keeps running upstream
 //   - non-finite u maps to 0 (abs(x) < 1e30 guard: NaN == NaN is TRUE on this GPU)
-// Functions come before the Params and do not see them: gain is an argument.
+// Functions come before the Params and do not see them: gain and the aspect are arguments.
 lum_at(xi, yi, g) {
     uv = nearest(in2, vec((xi + 0.5) / 256, (yi + 0.5) / 256)).x;
     uv = switch(abs(uv) < 1e30, uv, 0);
     return 0.5 + 0.5 * tanh(g * 0.5 * uv);
 }
 
-// vec_at(xi, yi, g, ax): one component of the gradient vecfield at solver texel (xi, yi); ax 0 = x, 1 = y.
+// vec_at(xi, yi, g, ax, asp): one component of the gradient vecfield at solver texel (xi, yi); ax 0 = x, 1 = y.
 // The tanh acts on the gradient's MAGNITUDE and keeps its direction: v = grad * tanh(c |grad|) / |grad|,
 // c = g * 0.05 (a per-channel tanh saturates each component alone and collapses every direction to one of four
 // diagonals at high gain, the "quadrant" look; Matt, 2026-11-15). As |grad| -> 0 the factor tends to c.
-vec_at(xi, yi, g, ax) {
+vec_at(xi, yi, g, ax, asp) {
     xp = (wrap(xi + 1, 0, 256) + 0.5) / 256;
     xm = (wrap(xi - 1, 0, 256) + 0.5) / 256;
     yp = (wrap(yi + 1, 0, 256) + 0.5) / 256;
     ym = (wrap(yi - 1, 0, 256) + 0.5) / 256;
     xc = (xi + 0.5) / 256;
     yc = (yi + 0.5) / 256;
-    ga = (nearest(in2, vec(xp, yc)).x - nearest(in2, vec(xm, yc)).x) * 128;
+    ga = (nearest(in2, vec(xp, yc)).x - nearest(in2, vec(xm, yc)).x) * 128 / asp;
     gb = (nearest(in2, vec(xc, yp)).x - nearest(in2, vec(xc, ym)).x) * 128;
     ga = switch(abs(ga) < 1e30, ga, 0);
     gb = switch(abs(gb) < 1e30, gb, 0);
     c = g * 0.05;
     m = sqrt(ga * ga + gb * gb);
     k = switch(m > 0.000001, tanh(c * m) / max(m, 0.000001), c);
-    return 0.5 + 0.5 * k * switch(ax < 0.5, ga, gb);
+    // on a frame taller than wide x can pass 1: shorten the vector, keep its direction
+    va = k * ga / asp;
+    vb = k * gb;
+    return 0.5 + 0.5 * switch(ax < 0.5, va, vb) / max(max(abs(va), abs(vb)), 1);
 }
 
 Param gain(1);
 Param bypass_gate(0);
+Param width(640);      // render size (render_dim drives them), for the vecfield only
+Param height(640);
+
+asp = width / max(height, 1);
 
 fx = norm.x * 256 - 0.5;
 fy = norm.y * 256 - 0.5;
@@ -57,8 +65,8 @@ ya = wrap(y0, 0, 256);
 yb = wrap(y0 + 1, 0, 256);
 
 lum = mix(mix(lum_at(xa, ya, gain), lum_at(xb, ya, gain), tx), mix(lum_at(xa, yb, gain), lum_at(xb, yb, gain), tx), ty);
-vxo = mix(mix(vec_at(xa, ya, gain, 0), vec_at(xb, ya, gain, 0), tx), mix(vec_at(xa, yb, gain, 0), vec_at(xb, yb, gain, 0), tx), ty);
-vyo = mix(mix(vec_at(xa, ya, gain, 1), vec_at(xb, ya, gain, 1), tx), mix(vec_at(xa, yb, gain, 1), vec_at(xb, yb, gain, 1), tx), ty);
+vxo = mix(mix(vec_at(xa, ya, gain, 0, asp), vec_at(xb, ya, gain, 0, asp), tx), mix(vec_at(xa, yb, gain, 0, asp), vec_at(xb, yb, gain, 0, asp), tx), ty);
+vyo = mix(mix(vec_at(xa, ya, gain, 1, asp), vec_at(xb, ya, gain, 1, asp), tx), mix(vec_at(xa, yb, gain, 1, asp), vec_at(xb, yb, gain, 1, asp), tx), ty);
 
 keep = 1 - bypass_gate;
 out1 = vec(lum * keep, lum * keep, lum * keep, 1);

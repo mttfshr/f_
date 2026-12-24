@@ -100,6 +100,8 @@ Param mode(0.0);
 Param view_mode(0.0);
 Param gain(1.0);
 Param bypass_gate(0.0);
+Param width(640);      // render size (render_dim drives them), for the vecfield only
+Param height(640);
 
 // --- Bessel zeros ---
 z0 = 2.4048; z1 = 3.8317; z2 = 5.1356; z3 = 6.3802;
@@ -171,8 +173,15 @@ t_yn = mix(modal_A(norm.x,     norm.y-eps, z_pos, dishradius, reflectamt, ph0, v
 
 gx = (t_xp - t_xn) / (2.0 * eps);
 gy = (t_yp - t_yn) / (2.0 * eps);
-gmag = max(sqrt(gx*gx + gy*gy), 0.0001);
-vf_out = vec(gx/gmag * 0.5 + 0.5, gy/gmag * 0.5 + 0.5, 0.5, 1.0);
+// The slope on screen (the figure is stretched to the frame, so x is divided by the aspect), one frame height long; then x is
+// divided again, as a vecfield's x is a fraction of the frame width. The limit keeps the direction on a frame taller than wide.
+asp  = width / max(height, 1.0);
+gxs  = gx / asp;
+gmag = max(sqrt(gxs*gxs + gy*gy), 0.0001);
+vx   = gxs / gmag / asp;
+vy   = gy / gmag;
+vk   = 0.5 / max(max(abs(vx), abs(vy)), 1.0);
+vf_out = vec(vx * vk + 0.5, vy * vk + 0.5, 0.5, 1.0);
 
 // --- Out 3: unsigned magnitude of raw modal interference ---
 mag_out = clamp(abs(total) * gain, 0.0, 1.0);
@@ -200,6 +209,13 @@ patcher = {
     # mixes to its passthrough, so a bypassed module is a passthrough (Matt, 2026-10-05; plan.md item 10).
     "bypass_mode":        "param",
 
+    # the aspect, for the vecfield outlet only; `dim` reads 1 in a live pix. The figure itself stays stretched to the frame.
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["primary"],
+    },
+
     "presentation_width":  227,
     "presentation_height": 160,
 
@@ -214,6 +230,8 @@ patcher = {
         {"name": "mode",          "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "mode",    "hint": "0=linear interp between modes  1=Gaussian resonance snap"},
         {"name": "view_mode",     "type": "float", "widget": "numbox", "min": 0.0,     "max": 1.0,    "default": 0.0,   "label": "view",    "hint": "0=circular plate  1=unwrapped strip"},
         {"name": "gain",          "type": "float", "widget": "numbox", "min": 0.0,     "max": 20.0,   "default": 1.0,   "label": "gain",    "hint": "Scales out3 (raw modal magnitude) — no hard ceiling on effective range"},
+        {"name": "width",         "type": "internal"},
+        {"name": "height",        "type": "internal"},
         {"name": "bypass",        "type": "bypass"},
     ],
 

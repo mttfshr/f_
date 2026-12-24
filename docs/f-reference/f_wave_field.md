@@ -65,7 +65,7 @@ The `r draw` bang goes to `pass` and `enc`; the feedback arrives on cold inlets,
 | `reset` | button / message | — | — | Clears the field. Fires once on load (after 200 ms) |
 | `bypass` | toggle | 0/1 | 0 | Luma black alpha 1, vecfield 0.5 / 0.5; the solver keeps running underneath |
 
-Internal, never set by hand: `reset_gate`, `strike_gate`, `src_force`, `src_lfo`, `bypass_gate`. `dt` is a fixed codebox constant (1/60 s per draw, gate G3), not a dial. `X`, `Y`, `Freq`, `Amp` no longer exist.
+Internal, never set by hand: `width`, `height` (the render size), `reset_gate`, `strike_gate`, `src_force`, `src_lfo`, `bypass_gate`. `dt` is a fixed codebox constant (1/60 s per draw, gate G3), not a dial. `X`, `Y`, `Freq`, `Amp` no longer exist.
 
 ### Strike and reset logic
 
@@ -84,7 +84,7 @@ Per frame, on `u` (position) and `v = du/dt`:
 3. **The pin (Strike).** While `strike_gate` is 1 and no reset is running: `u += pw (target − u)` and `v *= 1 − pw`, with `target = strength · amp · T`. With inlet 0 connected `pw` is the **outline mask** (`|I(x+1) − I(x−1), I(y+1) − I(y−1)|` of the R channel, one solver texel either side, clamped 0..1) and `amp` = 1; with nothing connected `pw` is a Gaussian at the frame centre (σ = 0.02) and `amp` = 4. So the envelope's attack and decay are the luma of `T` over the held frames, the sustain is how long the button is held, and the release is the solver ringing out at its own Speed and Damp. No gain constant: the amplitude is in field units.
 4. **Edge sponge.** `exp(−rate·dt)` on `u` and `v`, rate = `edge`·20 × a smoothstep profile over a 0.12-wide border band.
 5. **Containment.** Non-finite or huge values become 0, then ±100.
-6. **Encode.** Luma `0.5 + 0.5·tanh(gain · 0.5 · u)`; vecfield R,G `0.5 + 0.5·∇u·tanh(c|∇u|)/|∇u|` with c = gain · 0.05 (tanh on the gradient's magnitude, so high gain keeps the direction instead of collapsing to four quadrant colors; changed 2026-11-15), B = 0.5, A = 1 (gate G2; the scales are placeholders that Matt's look accepted: T030, T037).
+6. **Encode.** Luma `0.5 + 0.5·tanh(gain · 0.5 · u)`; vecfield R,G `0.5 + 0.5·∇u·tanh(c|∇u|)/|∇u|` with c = gain · 0.05 (tanh on the gradient's magnitude, so high gain keeps the direction instead of collapsing to four quadrant colors; changed 2026-11-15), B = 0.5, A = 1. `∇u` is the slope on screen, per frame height, and the vector's x is divided by width / height as a fraction of the frame width (2026-12-24), so it crosses the waves squarely on a wide frame; the sheet itself is still stretched to the frame. Shortened to fit the range on a frame taller than wide (gate G2; the scales are placeholders that Matt's look accepted: T030, T037).
 
 ---
 

@@ -366,5 +366,22 @@ def test_flow_entering_at_an_edge_reads_that_edge_not_the_opposite_one():
     note("exact-clamp mutation error", max(bx, by))
 
 
+def test_the_same_push_on_screen_counts_the_same_in_any_direction_on_a_wide_frame():
+    """A push half a frame height long, turned through eight directions on a 64 x 36 and a 36 x 64 frame: after 5 frames
+    each has added up L dt (1 - decay^5) / (1 - decay). A length in frame fractions misses."""
+    L, dt, d = 0.5, 0.02, 0.9
+    want = L * dt * (1 - d ** 5) / (1 - d)
+    for h, w in ((36, 64), (64, 36)):
+        def worst(bug=None):
+            e = 0.0
+            for a in np.arange(8) * np.pi / 4 + 0.2:
+                vf = g.texture(h, w)
+                vf[...] = np.array((0.5 + 0.5 * L * np.cos(a) * h / w, 0.5 + 0.5 * L * np.sin(a), 0.5, 1.0), F32)
+                e = max(e, _err_scalar(run_frames(vf, vf, 5, dt=dt, decay=d, src_vecfield=1.0, bug=bug), want))
+            return e
+        check(f"{w}x{h}: every direction", worst(), 1e-6)
+        assert worst("no_aspect") > 0.1 * want, "a length in frame fractions must miss"
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

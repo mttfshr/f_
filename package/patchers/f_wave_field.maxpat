@@ -1221,7 +1221,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_enc.gen -- f_wave_field stage 7: encode the 256x256 state at the RENDER resolution, two outlets.\n// Mirror: tests/modules/wave_field/wave_field_mirror.encode_luma() / encode_vec() at the solver resolution, then\n// a periodic bilinear upsample (exact at 1:1).\n//\n// Inputs: first = the `r draw` bang (not referenced; it triggers every frame and gives this pix the render\n// size), second = the state (R = u, from the real stage; cold).\n// Outlets: the first is the luma map, the second is the gradient vecfield.\n//   - G2 (Matt, 2026-10-25): tanh compression, no clamp. luma = 0.5 + 0.5 tanh(gain * 0.5 * u) (LUMA_SCALE 0.5);\n//     vecfield R,G = 0.5 + 0.5 * grad u * tanh(c |grad u|) / |grad u|, c = gain * 0.05 (GRAD_SCALE 0.05): tanh on the\n//     MAGNITUDE, direction kept (Matt, 2026-11-15; was per-channel tanh, which quadrantized at high gain), B = 0.5, A = 1\n//   - grad u = central difference over one texel either side with integer wrap, times N / 2 (L = 1 frame\n//     width); the mapped values at the four surrounding solver texels are blended bilinearly (a manual periodic\n//     4-tap on nearest(): hardware sample() would snap when the output is smaller than 256)\n//   - bypass_gate = 1 (module bypass, never the native @bypass): the first outlet is black with alpha 1, the\n//     second is the neutral vecfield 0.5 / 0.5 / 0.5 / 1; the solver keeps running upstream\n//   - non-finite u maps to 0 (abs(x) < 1e30 guard: NaN == NaN is TRUE on this GPU)\n// Functions come before the Params and do not see them: gain is an argument.\nlum_at(xi, yi, g) {\n    uv = nearest(in2, vec((xi + 0.5) / 256, (yi + 0.5) / 256)).x;\n    uv = switch(abs(uv) < 1e30, uv, 0);\n    return 0.5 + 0.5 * tanh(g * 0.5 * uv);\n}\n\n// vec_at(xi, yi, g, ax): one component of the gradient vecfield at solver texel (xi, yi); ax 0 = x, 1 = y.\n// The tanh acts on the gradient's MAGNITUDE and keeps its direction: v = grad * tanh(c |grad|) / |grad|,\n// c = g * 0.05 (a per-channel tanh saturates each component alone and collapses every direction to one of four\n// diagonals at high gain, the \"quadrant\" look; Matt, 2026-11-15). As |grad| -> 0 the factor tends to c.\nvec_at(xi, yi, g, ax) {\n    xp = (wrap(xi + 1, 0, 256) + 0.5) / 256;\n    xm = (wrap(xi - 1, 0, 256) + 0.5) / 256;\n    yp = (wrap(yi + 1, 0, 256) + 0.5) / 256;\n    ym = (wrap(yi - 1, 0, 256) + 0.5) / 256;\n    xc = (xi + 0.5) / 256;\n    yc = (yi + 0.5) / 256;\n    ga = (nearest(in2, vec(xp, yc)).x - nearest(in2, vec(xm, yc)).x) * 128;\n    gb = (nearest(in2, vec(xc, yp)).x - nearest(in2, vec(xc, ym)).x) * 128;\n    ga = switch(abs(ga) < 1e30, ga, 0);\n    gb = switch(abs(gb) < 1e30, gb, 0);\n    c = g * 0.05;\n    m = sqrt(ga * ga + gb * gb);\n    k = switch(m > 0.000001, tanh(c * m) / max(m, 0.000001), c);\n    return 0.5 + 0.5 * k * switch(ax < 0.5, ga, gb);\n}\n\nParam gain(1);\nParam bypass_gate(0);\n\nfx = norm.x * 256 - 0.5;\nfy = norm.y * 256 - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = wrap(x0, 0, 256);\nxb = wrap(x0 + 1, 0, 256);\nya = wrap(y0, 0, 256);\nyb = wrap(y0 + 1, 0, 256);\n\nlum = mix(mix(lum_at(xa, ya, gain), lum_at(xb, ya, gain), tx), mix(lum_at(xa, yb, gain), lum_at(xb, yb, gain), tx), ty);\nvxo = mix(mix(vec_at(xa, ya, gain, 0), vec_at(xb, ya, gain, 0), tx), mix(vec_at(xa, yb, gain, 0), vec_at(xb, yb, gain, 0), tx), ty);\nvyo = mix(mix(vec_at(xa, ya, gain, 1), vec_at(xb, ya, gain, 1), tx), mix(vec_at(xa, yb, gain, 1), vec_at(xb, yb, gain, 1), tx), ty);\n\nkeep = 1 - bypass_gate;\nout1 = vec(lum * keep, lum * keep, lum * keep, 1);\nout2 = vec(mix(vxo, 0.5, bypass_gate), mix(vyo, 0.5, bypass_gate), 0.5, 1);\n",
+									"code": "// codebox_enc.gen -- f_wave_field stage 7: encode the 256x256 state at the RENDER resolution, two outlets.\n// Mirror: tests/modules/wave_field/wave_field_mirror.encode_luma() / encode_vec() at the solver resolution, then\n// a periodic bilinear upsample (exact at 1:1).\n//\n// Inputs: first = the `r draw` bang (not referenced; it triggers every frame and gives this pix the render\n// size), second = the state (R = u, from the real stage; cold).\n// Outlets: the first is the luma map, the second is the gradient vecfield.\n//   - G2 (Matt, 2026-10-25): tanh compression, no clamp. luma = 0.5 + 0.5 tanh(gain * 0.5 * u) (LUMA_SCALE 0.5);\n//     vecfield R,G = 0.5 + 0.5 * v, v = grad u * tanh(c |grad u|) / |grad u|, c = gain * 0.05 (GRAD_SCALE 0.05): tanh on the\n//     MAGNITUDE, direction kept (Matt, 2026-11-15; was per-channel tanh, which quadrantized at high gain), B = 0.5, A = 1\n//   - grad u = central difference over one texel either side with integer wrap, times N / 2, then its x divided by\n//     asp = width / height: the slope on screen, per frame height (the sheet is stretched to the frame). v's x is divided\n//     by asp again, since a vecfield's x is a fraction of the frame width (2026-12-24); the mapped values at the four surrounding solver texels are blended\n//     bilinearly (a manual periodic 4-tap on nearest(): hardware sample() would snap when the output is smaller than 256)\n//   - bypass_gate = 1 (module bypass, never the native @bypass): the first outlet is black with alpha 1, the\n//     second is the neutral vecfield 0.5 / 0.5 / 0.5 / 1; the solver keeps running upstream\n//   - non-finite u maps to 0 (abs(x) < 1e30 guard: NaN == NaN is TRUE on this GPU)\n// Functions come before the Params and do not see them: gain and the aspect are arguments.\nlum_at(xi, yi, g) {\n    uv = nearest(in2, vec((xi + 0.5) / 256, (yi + 0.5) / 256)).x;\n    uv = switch(abs(uv) < 1e30, uv, 0);\n    return 0.5 + 0.5 * tanh(g * 0.5 * uv);\n}\n\n// vec_at(xi, yi, g, ax, asp): one component of the gradient vecfield at solver texel (xi, yi); ax 0 = x, 1 = y.\n// The tanh acts on the gradient's MAGNITUDE and keeps its direction: v = grad * tanh(c |grad|) / |grad|,\n// c = g * 0.05 (a per-channel tanh saturates each component alone and collapses every direction to one of four\n// diagonals at high gain, the \"quadrant\" look; Matt, 2026-11-15). As |grad| -> 0 the factor tends to c.\nvec_at(xi, yi, g, ax, asp) {\n    xp = (wrap(xi + 1, 0, 256) + 0.5) / 256;\n    xm = (wrap(xi - 1, 0, 256) + 0.5) / 256;\n    yp = (wrap(yi + 1, 0, 256) + 0.5) / 256;\n    ym = (wrap(yi - 1, 0, 256) + 0.5) / 256;\n    xc = (xi + 0.5) / 256;\n    yc = (yi + 0.5) / 256;\n    ga = (nearest(in2, vec(xp, yc)).x - nearest(in2, vec(xm, yc)).x) * 128 / asp;\n    gb = (nearest(in2, vec(xc, yp)).x - nearest(in2, vec(xc, ym)).x) * 128;\n    ga = switch(abs(ga) < 1e30, ga, 0);\n    gb = switch(abs(gb) < 1e30, gb, 0);\n    c = g * 0.05;\n    m = sqrt(ga * ga + gb * gb);\n    k = switch(m > 0.000001, tanh(c * m) / max(m, 0.000001), c);\n    // on a frame taller than wide x can pass 1: shorten the vector, keep its direction\n    va = k * ga / asp;\n    vb = k * gb;\n    return 0.5 + 0.5 * switch(ax < 0.5, va, vb) / max(max(abs(va), abs(vb)), 1);\n}\n\nParam gain(1);\nParam bypass_gate(0);\nParam width(640);      // render size (render_dim drives them), for the vecfield only\nParam height(640);\n\nasp = width / max(height, 1);\n\nfx = norm.x * 256 - 0.5;\nfy = norm.y * 256 - 0.5;\nx0 = floor(fx);\ny0 = floor(fy);\ntx = fx - x0;\nty = fy - y0;\nxa = wrap(x0, 0, 256);\nxb = wrap(x0 + 1, 0, 256);\nya = wrap(y0, 0, 256);\nyb = wrap(y0 + 1, 0, 256);\n\nlum = mix(mix(lum_at(xa, ya, gain), lum_at(xb, ya, gain), tx), mix(lum_at(xa, yb, gain), lum_at(xb, yb, gain), tx), ty);\nvxo = mix(mix(vec_at(xa, ya, gain, 0, asp), vec_at(xb, ya, gain, 0, asp), tx), mix(vec_at(xa, yb, gain, 0, asp), vec_at(xb, yb, gain, 0, asp), tx), ty);\nvyo = mix(mix(vec_at(xa, ya, gain, 1, asp), vec_at(xb, ya, gain, 1, asp), tx), mix(vec_at(xa, yb, gain, 1, asp), vec_at(xb, yb, gain, 1, asp), tx), ty);\n\nkeep = 1 - bypass_gate;\nout1 = vec(lum * keep, lum * keep, lum * keep, 1);\nout2 = vec(mix(vxo, 0.5, bypass_gate), mix(vyo, 0.5, bypass_gate), 0.5, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -2707,6 +2707,132 @@
 			},
 			{
 				"box": {
+					"id": "obj-rd-0",
+					"maxclass": "newobj",
+					"patching_rect": [
+						480.0,
+						942.0,
+						40.0,
+						22.0
+					],
+					"text": "r dim",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-5",
+					"maxclass": "newobj",
+					"patching_rect": [
+						620.0,
+						942.0,
+						60.0,
+						22.0
+					],
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-6",
+					"maxclass": "newobj",
+					"patching_rect": [
+						620.0,
+						972.0,
+						70.0,
+						22.0
+					],
+					"text": "s trig_res",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"outlettype": []
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-1",
+					"maxclass": "newobj",
+					"patching_rect": [
+						530.0,
+						942.0,
+						60.0,
+						22.0
+					],
+					"text": "route dim",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-2",
+					"maxclass": "newobj",
+					"patching_rect": [
+						530.0,
+						972.0,
+						60.0,
+						22.0
+					],
+					"text": "unpack i i",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						480.0,
+						1002.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param width",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-rd-4",
+					"maxclass": "newobj",
+					"patching_rect": [
+						610.0,
+						1002.0,
+						120.0,
+						22.0
+					],
+					"text": "prepend param height",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-gate-strike-face",
 					"maxclass": "panel",
 					"patching_rect": [
@@ -4129,6 +4255,90 @@
 					],
 					"destination": [
 						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-5",
+						0
+					],
+					"destination": [
+						"obj-rd-6",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-0",
+						0
+					],
+					"destination": [
+						"obj-rd-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-1",
+						0
+					],
+					"destination": [
+						"obj-rd-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						0
+					],
+					"destination": [
+						"obj-rd-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-2",
+						1
+					],
+					"destination": [
+						"obj-rd-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-3",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-rd-4",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}

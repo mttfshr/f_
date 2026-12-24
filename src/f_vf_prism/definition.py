@@ -15,6 +15,13 @@ patcher = {
     # mixes to its passthrough, so a bypassed module is a passthrough (Matt, 2026-10-05; plan.md item 10).
     "bypass_mode":        "param",
 
+    # the aspect, for turning the vecfield on screen; `dim` reads 1 in a live pix. The output follows the input.
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["primary"],
+    },
+
     "presentation_width":  190,
     "presentation_height": 148,
 
@@ -48,6 +55,8 @@ patcher = {
         {"name": "src_vecfield",    "type": "internal"},
         {"name": "src_length_mod",  "type": "internal"},
         {"name": "src_width_mod",   "type": "internal"},
+        {"name": "width",           "type": "internal"},
+        {"name": "height",          "type": "internal"},
         {"name": "bypass",          "type": "bypass"},
     ],
 

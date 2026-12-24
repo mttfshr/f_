@@ -4,6 +4,8 @@ Param strength(1.0);
 Param src_vecfield(0.0);
 Param src_color(0.0);
 Param bypass_gate(0.0);
+Param width(640);      // render size (render_dim drives them)
+Param height(640);
 
 uv = norm;
 
@@ -16,8 +18,9 @@ connected = step(0.5, src_vecfield);
 fx = fx * connected;
 fy = fy * connected;
 
-// Field magnitude — the quantity being accumulated
-field_mag = sqrt(fx * fx + fy * fy);
+// Field magnitude on screen, in frame heights — the quantity being accumulated (x is a fraction of the frame width)
+fxs = fx * width / max(height, 1.0);
+field_mag = sqrt(fxs * fxs + fy * fy);
 
 // Backward-advect previous frame along field
 src_uv = vec(clamp(uv.x - fx * dt, 0.001, 0.999), clamp(uv.y - fy * dt, 0.001, 0.999));

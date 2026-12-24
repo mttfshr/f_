@@ -85,12 +85,14 @@ field_y(u, v) {
     return (sample(in1, vec(u, v)).y - 0.5) * 2.0;
 }
 
-curl_at(u, v, sx, sy) {
+// The curl on screen, in frame heights: a vecfield's x is a fraction of the frame width, so with asp = width / height
+// the x part is asp times longer on screen, and so is the distance it is measured over.
+curl_at(u, v, sx, sy, asp) {
     fy_r = field_y(u + sx, v);
     fy_l = field_y(u - sx, v);
     fx_t = field_x(u, v + sy);
     fx_b = field_x(u, v - sy);
-    return (fy_r - fy_l) / (2.0 * sx) - (fx_t - fx_b) / (2.0 * sy);
+    return (fy_r - fy_l) / (2.0 * sx * asp) - (fx_t - fx_b) * asp / (2.0 * sy);
 }
 
 Param confinement(0.1);
@@ -108,24 +110,25 @@ nx = is0 * width  + is1 * dim.x + is2 * 256.0 + is3 * step_n;
 ny = is0 * height + is1 * dim.y + is2 * 256.0 + is3 * step_n;
 sx = 1.0 / nx;
 sy = 1.0 / ny;
+asp = width / max(height, 1.0);   // of the frame, whatever the step
 
 u = norm.x;
 v = norm.y;
 
-w_c = curl_at(u, v, sx, sy);
-w_r = curl_at(u + sx, v, sx, sy);
-w_l = curl_at(u - sx, v, sx, sy);
-w_t = curl_at(u, v + sy, sx, sy);
-w_b = curl_at(u, v - sy, sx, sy);
+w_c = curl_at(u, v, sx, sy, asp);
+w_r = curl_at(u + sx, v, sx, sy, asp);
+w_l = curl_at(u - sx, v, sx, sy, asp);
+w_t = curl_at(u, v + sy, sx, sy, asp);
+w_b = curl_at(u, v - sy, sx, sy, asp);
 
-dwdx = (w_r - w_l) / (2.0 * sx);
+dwdx = (w_r - w_l) / (2.0 * sx * asp);
 dwdy = (w_t - w_b) / (2.0 * sy);
 
 grad_mag = max(sqrt(dwdx * dwdx + dwdy * dwdy), 0.00001);
 nx = dwdx / grad_mag;
 ny = dwdy / grad_mag;
 
-force_x = confinement * ny * w_c;
+force_x = confinement * ny * w_c / asp;   // back to a fraction of the frame width
 force_y = confinement * (-nx) * w_c;
 
 out_x = field_x(u, v) + force_x;

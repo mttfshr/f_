@@ -20,7 +20,7 @@ Faithfulness notes (all read off the shipped codebox):
     step window, and mode 0's total vanished identically at note 127 (in this float32
     NumPy mirror; the old codebox was not blank on the GPU, probe P3, so the clamp is hardening).
   - out2 is a central difference (eps=0.004 in uv) of the unscaled modal total,
-    unit-normalized and encoded 0.5 +- 0.5; the gradient floor is 1e-4.
+    one frame height long on screen (its x a fraction of the width) and encoded 0.5 +- 0.5; the gradient floor is 1e-4.
   - out3 = clamp(abs(total)*gain, 0, 1); out1 = 1 - clamp(sqrt(abs(total))*
     linesharpness, 0, 1); bypass mixes each outlet to black / neutral (0.5,0.5).
 
@@ -126,9 +126,9 @@ def modal_B(ux, uy, zp, radius, reflect, phase, sprd, bug=None):
 
 def chladni(h=64, w=64, note=60.0, amp=1.0, dishradius=1.0, reflectamt=0.0,
             linesharpness=10.0, ph0=0.0, spread=0.3, mode=0.0, view_mode=0.0,
-            gain=1.0, bypass_gate=0.0, bug=None):
+            gain=1.0, bypass_gate=0.0, bug=None, width=None, height=None):
     """Whole module. Returns (out1 luma, out2 vecfield, out3 magnitude), each
-    (h, w, 4) float32, in the codebox's own order of operations."""
+    (h, w, 4) float32, in the codebox's own order of operations. width / height default to w / h."""
     nx, ny, _, _ = g.grid(h, w)
     dx = (nx - F32(0.5)).astype(F32)
     dy = (ny - F32(0.5)).astype(F32)
@@ -190,13 +190,17 @@ def chladni(h=64, w=64, note=60.0, amp=1.0, dishradius=1.0, reflectamt=0.0,
 
     gx = ((t_xp - t_xn) / (F32(2.0) * eps)).astype(F32)
     gy = ((t_yp - t_yn) / (F32(2.0) * eps)).astype(F32)
-    gmag = np.maximum(np.sqrt(gx * gx + gy * gy), F32(0.0001)).astype(F32)
+    asp = F32(width or w) / np.maximum(F32(height or h), F32(1))
+    gxs = (gx / asp).astype(F32)                         # the slope on screen
+    gmag = np.maximum(np.sqrt(gxs * gxs + gy * gy), F32(0.0001)).astype(F32)
     if bug == "swap_rg_vecfield":
         ex, ey = gy, gx
     elif bug == "no_vecfield_normalize":
         ex, ey = gx, gy
     else:
-        ex, ey = (gx / gmag).astype(F32), (gy / gmag).astype(F32)
+        ex, ey = (gxs / gmag / asp).astype(F32), (gy / gmag).astype(F32)   # x back in fractions of the width
+        lim = np.maximum(np.maximum(np.abs(ex), np.abs(ey)), F32(1))
+        ex, ey = ex / lim, ey / lim
     out2 = np.stack([ex * F32(0.5) + F32(0.5), ey * F32(0.5) + F32(0.5),
                      np.full_like(ex, 0.5), np.ones_like(ex)], axis=-1).astype(F32)
     out2 = _mix(out2, np.broadcast_to(F32(np.array([0.5, 0.5, 0.5, 1.0], F32)), (h, w, 4)).copy(),

@@ -10,7 +10,7 @@ Codebox (verbatim order):
   uv = norm
   fx = (sample(in2, uv).x - 0.5) * 2.0;  fy = (sample(in2, uv).y - 0.5) * 2.0
   connected = step(0.5, src_vecfield);   fx *= connected; fy *= connected
-  field_mag = sqrt(fx*fx + fy*fy)
+  field_mag = sqrt(fxs*fxs + fy*fy), fxs = fx * width / height (its length on screen, in frame heights)
   src_uv = vec(clamp(uv.x - fx*dt, 0.001, 0.999), clamp(uv.y - fy*dt, 0.001, 0.999))
   prev = sample(in4, src_uv).x            (bilinear, clamp-to-edge)
   potential = clamp(prev * decay + field_mag * dt, 0, 1)
@@ -24,6 +24,7 @@ Codebox (verbatim order):
   "no_decay"    (prev added undecayed: prev + field_mag*dt),
   "swap_rg"     (decode the field from .y/.x instead of .x/.y),
   "advect_forward" (sample at uv + f*dt instead of uv - f*dt),
+  "no_aspect"   (the length in frame fractions, as until 2026-12-24),
   "exact_clamp" (the pre-2026-10-20 clamp of src_uv to exactly [0, 1]: a read at x = 1.0 returns
                  the FIRST column on the GPU and y = 0.0 the LAST row).
 """
@@ -41,8 +42,8 @@ def _mix(a, b, t):
 
 
 def potential_stage(vf, color, prev, dt=0.01, decay=0.98, strength=1.0,
-                    src_vecfield=0.0, src_color=0.0, bypass=0.0, bug=None):
-    """One frame. vf, color, prev: (H, W, 4) float32; prev is the previous frame (zeros on frame 1).
+                    src_vecfield=0.0, src_color=0.0, bypass=0.0, bug=None, width=None, height=None):
+    """One frame. width / height default to the field's own size. vf, color, prev: (H, W, 4) float32; prev is the previous frame (zeros on frame 1).
     Returns (H, W, 4) float32, the module's out0 (which the patcher feeds back into in4)."""
     h, w = vf.shape[:2]
     u, v, _, _ = g.grid(h, w)
@@ -51,7 +52,10 @@ def potential_stage(vf, color, prev, dt=0.01, decay=0.98, strength=1.0,
     fy = ((vf[..., 1] - F32(0.5)) * F32(2.0) * connected).astype(F32)
     if bug == "swap_rg":
         fx, fy = fy, fx
-    field_mag = np.sqrt(fx * fx + fy * fy).astype(F32)
+    fxs = fx * (F32(width or w) / np.maximum(F32(height or h), F32(1)))
+    if bug == "no_aspect":
+        fxs = fx
+    field_mag = np.sqrt(fxs * fxs + fy * fy).astype(F32)
     if bug == "advect_forward":
         sx, sy = (u + fx * F32(dt)).astype(F32), (v + fy * F32(dt)).astype(F32)
     else:

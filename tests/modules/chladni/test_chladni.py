@@ -732,5 +732,33 @@ def test_mutations_are_caught():
           "a 128-note span and an unnormalized vecfield are each caught")
 
 
+def test_vecfield_crosses_the_lines_squarely_on_a_wide_frame():
+    """The slope of the picture itself, taken pixel by pixel from the magnitude outlet: outlet 1, put in pixels, runs along it
+    (either way round, as the outlet is unsigned) and is one frame height long unless the range cuts it (tall frames only)."""
+    for h, w in ((240, 240), (180, 320), (320, 180)):
+        kw = dict(note=90.0, reflectamt=0.4, ph0=0.6)
+        pic = chladni(h, w, gain=0.3, **kw)[2][..., 0].astype(np.float64)
+        sy, sx = np.gradient(pic)
+        mag = np.hypot(sx, sy)
+        ny, nx = np.mgrid[0:h, 0:w]
+        r = np.hypot((nx + 0.5) / w - 0.5, (ny + 0.5) / h - 0.5) * 2
+        ring = (r > 0.2) & (r < 0.75) & (pic > 0.1) & (pic < 0.97)      # off the bright centre, the rim's fade and the folds
+        use = ring & (mag > 0.3 * mag[ring].max())
+
+        def off(**dims):
+            v = chladni(h, w, **kw, **dims)[1].astype(np.float64)
+            px, py = (v[..., 0] * 2 - 1) * w, (v[..., 1] * 2 - 1) * h
+            sine = np.abs(px * sy - py * sx) / np.maximum(np.hypot(px, py) * mag, 1e-12)
+            return float(np.degrees(np.arcsin(np.clip(sine[use], 0, 1))).max()), np.hypot(px, py)[use], v
+        angle, length, v = off()
+        check(f"{w}x{h}: not vacuous", 0.0 if use.sum() > 200 else 1.0, 0.0)
+        check(f"{w}x{h}: off the picture's own slope (degrees)", angle, 0.5)
+        if w >= h:
+            check(f"{w}x{h}: one frame height long", float(np.abs(length / h - 1).max()), 1e-3)
+        check(f"{w}x{h}: inside 0 to 1", float(v.min() < 0 or v.max() > 1), 0.0)
+        if w != h:
+            check(f"{w}x{h}: in 0 to 1 coordinates it misses", 0.0 if off(width=h, height=h)[0] > 15 else 1.0, 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

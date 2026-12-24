@@ -101,6 +101,9 @@ patcher = {
         {"name": "src_lfo", "type": "internal"},
         # Driven by the bypass jsui (`prepend param bypass_gate`), never by the route
         {"name": "bypass_gate", "type": "internal"},
+        # The render size (render_dim)
+        {"name": "width", "type": "internal"},
+        {"name": "height", "type": "internal"},
     ],
 
     "inlet_comment": "force texture (where) / control",
@@ -111,6 +114,12 @@ patcher = {
          "fanout": [["real", 3]], "state_nodes": ["real"]},
     ],
     "draw_triggers": ["pass", "enc"],
+    # the aspect, for the vecfield outlet only; `dim` reads 1 in a live pix. The sheet itself stays stretched to the frame.
+    "render_dim": {
+        "width_param":  "width",
+        "height_param": "height",
+        "param_stages": ["enc"],
+    },
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc (the primary)
 
     "pix_chain": [
