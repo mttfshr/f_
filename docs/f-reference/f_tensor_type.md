@@ -1,7 +1,7 @@
 # f_tensor - Tensor Field Type Contract
 
 _Created: 2026-10-16_
-_Status: one producer (`f_tf_tensormap`), one bridge (`f_tf_axisflow`), and the raw-tensor modules in Family members below_
+_Status: producers `f_tf_tensormap`, `f_tf_strain` and `f_nematic`, one bridge (`f_tf_axisflow`), and the raw-tensor modules in Family members below_
 
 ---
 
@@ -19,7 +19,7 @@ A structure tensor describes an *unoriented line field*: the orientation of loca
 
 ## Textures
 
-Both `float32`, both from `f_tf_tensormap`.
+Both `float32`, from every producer below. Formulas are written for `f_tf_tensormap`.
 
 ### Raw tensor (outlet 0)
 
@@ -80,6 +80,7 @@ Storing (cos θ, sin θ) of an unoriented axis forces an arbitrary sign, and the
 | Patch | Role | Notes |
 |---|---|---|
 | `f_tf_tensormap` | Producer | Image/scalar texture -> raw tensor + packed |
+| `f_tf_strain` | Producer | Vecfield -> raw tensor + packed, from where the flow stretches; marks lie along the stretch. Plus spreading and spin (gray, outlets 2 and 3) |
 | `f_nematic` | Producer (generator) | No texture input: active-nematic Q-tensor generator -> raw tensor (outlet 0) + packed tensor (outlet 1) + schlieren look (outlet 2). Temporal. See `f_nematic.md` |
 | `f_tf_axisflow` | Bridge | Packed tensor -> vecfield (projection of a reference direction onto the edge line) |
 | `f_tf_smooth` | Processor | Raw tensor -> raw tensor, smoothed over time |

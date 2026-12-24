@@ -1,7 +1,7 @@
 # f_tf_sharpen
 
 **Type:** Processor (f_tensor stage — raw in, raw out)
-**Status:** Draft — tier-3 live judgment pending (owner-gated; tier-1 mirror green 15/15 and tier-2 bench green 6/6, 2026-10-17).
+**Status:** Draft — tier-3 live judgment pending (owner-gated; tier-1 mirror green 17/17, 2026-12-24; tier-2 bench green 7/7, 2026-12-24, after the clipping fix).
 
 ---
 
@@ -39,8 +39,8 @@ sharpen_pix out0 -> outlet 0
 ```
 
 Single pass, stateless, per-pixel, no neighborhood reads. One `@type float32` codebox:
-decode → component-space gap scale (`g = max(γ,0)` mix) → floor gate → re-encode
-(clamps only in the final stage). **No `atan2` anywhere** — the decode idiom
+decode → component-space gap scale (`g = max(γ,0)` mix, limited at coherence 1) → floor gate → re-encode
+(no clamp). **No `atan2` anywhere** — the decode idiom
 (`.specify/f_tf_glyph/plan.md` ADR-2, copied into the codebox with a citation) works on
 the raw components in closed form and the axis rides through in component space, which
 sidesteps the ±π branch-cut class entirely.
@@ -74,15 +74,17 @@ outlet 0): consumers downstream need no special handling when `f_tf_sharpen` is 
 or removed mid-chain at γ = 1. Unconnected inlet (`vs_black`, all zeros) is a **fixed
 point**: trace 0 hits the floor at every γ, so output = input exactly.
 
-## Linear range and clamping
+## The gap limit
 
-The operator is linear in the components; the outlet-0 encoding clamps R/B to [0,1].
-Where γ·coherence > 1 the linear result pushes λ1′ above 1 or λ2′ below 0 and the encode
-clamp saturates (mirror `tests/modules/tf_sharpen/test_tf_sharpen.py::test_encode_clamp_beyond_linear_range`).
-Inside the linear range the trace is preserved to float32 tolerance
-(measured: worst 1.2e-7 over γ ∈ {0, 0.25, 0.5, 1, 2, 4}) and the axis (cos 2θ, sin 2θ)
-is unchanged (worst 1.2e-6 pre-clamp). Whether extreme-γ saturation matters is a
-tier-3 judgment item.
+The output is **not clamped**, like `f_tf_tensormap` outlet 0, whose strong edges go far above 1.
+
+The gap grows with γ until coherence reaches 1 and then stops: `g = min(γ, max(1/coherence, 1))`. So at any γ the trace
+and the axis are kept, coherence comes out as `min(γ · coherence, 1)`, and no eigenvalue goes negative. Checked in the mirror on weak
+and strong tensors (`test_gap_limit`, `test_strong_tensor_gamma_one_is_identity`).
+
+**Until 2026-12-24** the output was clamped to 0 to 1. Strong edges lost or swung their direction, even at γ = 1, and past
+coherence 1 an eigenvalue went negative, which `f_tf_aniso_blur` treats as no direction (`tasks.md` T030). Patches made before
+then will look different on strong edges. The fix passes the GPU bench (2026-12-24, Claude); not judged live.
 
 ## The strength/floor caveat
 
@@ -115,7 +117,7 @@ live confirmation pending). Insert/remove-at-γ=1 is free: raw in, raw out.
 
 ## Notes
 
-- Tier-1 NumPy mirror: `tests/modules/tf_sharpen/test_tf_sharpen.py` (15/15 pass, 2026-10-17; ground truth
+- Tier-1 NumPy mirror: `tests/modules/tf_sharpen/test_tf_sharpen.py` (17/17 pass, 2026-12-24; ground truth
   `np.linalg.eigh`, labeled-Rayleigh no-swap check, two mutation checks — dropped
   `max(γ,0)` and swapped gap sign — both caught). Spec/plan/tasks: `.specify/f_tf_sharpen/`.
 - Spec prose sign slip (caught by the mirror's trace invariance test, 2026-10-17): the
@@ -124,7 +126,7 @@ live confirmation pending). Insert/remove-at-γ=1 is free: raw in, raw out.
   eigenvalues (as above). Corrected in the codebox/mirror/docs; spec text fixed via
   `.specify/f_tf_sharpen/REGISTRATION_NOTES.md`.
 - Tier-2 bench file exists (`tests/modules/tf_sharpen/bench_tf_sharpen.py`, registered in benchdeps per
-  T014) — **not yet executed**; needs the live bench (owner-gated, ask before running).
+  T014) — passed 6/6 on 2026-10-17; it has a new strong-tensor test (T030) that has not run yet.
 - The obvious no-swap test is vacuous: `np.linalg.eigh` sorts, so it can never see a
   swap. The mirror checks labeled Rayleigh quotients along the input's major axis —
   note for anyone extending the tests.

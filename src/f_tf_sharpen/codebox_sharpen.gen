@@ -30,12 +30,12 @@
 // fixed point: vs_black and tensormap's zero-tensor neutral both qualify).
 // "Flat regions pass through unchanged by design."
 //
-// Encode contract: final stage clamps R/B to [0,1] (diagonals unipolar) and G
-// to [0,1] around its 0.5 zero. Beyond the linear range (gamma*coherence > 1
-// can drive lambda2' below 0 / lambda1' above 1) the clamp saturates and trace
-// is no longer preserved there -- recorded in tests/test_tf_sharpen.py
-// (test_encode_clamp_beyond_linear_range); tier-3 judgment decides whether
-// extreme-gamma users care. bypass_gate (module bypass, bypass_mode "param";
+// NO clamp (T030, 2026-12-24): tensormap outlet 0 is not clipped and goes well
+// above 1 on strong edges, so a [0,1] clamp here lost the direction of exactly
+// those edges, even at gamma 1. Instead the gap stops growing where lambda2'
+// reaches 0 (coherence 1): g <= max(trace/root, 1). Trace and axis are kept at
+// every gamma, and the output is always a valid tensor when the input is.
+// The max(.., 1) keeps gamma 1 an identity for any input. bypass_gate (module bypass, bypass_mode "param";
 // NOT the native @bypass): exact passthrough.
 // pix_type float32 required (tensormap ADR-2 convention).
 Param sharpen(1.0);
@@ -62,11 +62,15 @@ Jyy = t.z;
 
 // --- gap scale in component space (identical algebra, no eigen solve) ---
 trace = Jxx + Jyy;
-iso_part = (1.0 - sharpen) * 0.5 * trace;   // sharpen < 0 never occurs (max below)
 g = max(sharpen, 0.0);                       // relax branch: identity-mix, never a
                                              // negative gap (spec OQ2; drop this max
                                              // and gamma < 0 swaps the eigenvalues --
                                              // caught by mirror T006/T009a)
+// --- the gap can grow only until coherence is 1 (T030) ---
+diff = Jxx - Jyy;
+root = sqrt(diff*diff + 4.0*Jxy*Jxy);
+g = min(g, max(trace / max(root, 0.000001), 1.0));
+iso_part = (1.0 - g) * 0.5 * trace;
 ox = g * Jxx + iso_part;                     // == trace/2 + g*(Jxx - trace/2)
 oy = g * Jxy * 0.5 + 0.5;                    // cross term scales with the gap
 oz = g * Jyy + iso_part;                     // == trace/2 + g*(Jyy - trace/2)
@@ -78,7 +82,7 @@ ox = mix(ox, Jxx, below_floor);              // exact passthrough below the floo
 oy = mix(oy, t.y, below_floor);
 oz = mix(oz, Jyy, below_floor);
 
-// --- re-encode: outlet-0 contract; ONLY the final stage clamps ---
-out1 = mix(vec(clamp(ox, 0.0, 1.0), clamp(oy, 0.0, 1.0), clamp(oz, 0.0, 1.0), 1.0),
+// --- re-encode: outlet-0 contract, unclipped like tensormap's ---
+out1 = mix(vec(ox, oy, oz, 1.0),
            in1,                              // bypass: exact passthrough
            bypass_gate);

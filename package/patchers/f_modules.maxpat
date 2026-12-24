@@ -1179,6 +1179,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "Tensormap \u24c9",
+                                "Strain \u2207 \u24c9",
                                 "Smooth \u24c9",
                                 "Sharpen \u24c9",
                                 "Axis Flow \u2207 \u24c9",
@@ -1191,7 +1192,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_disp",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2
@@ -1223,6 +1224,7 @@
                         "valueof": {
                             "parameter_enum": [
                                 "tf_tensormap",
+                                "tf_strain",
                                 "tf_smooth",
                                 "tf_sharpen",
                                 "tf_axisflow",
@@ -1235,7 +1237,7 @@
                             ],
                             "parameter_invisible": 2,
                             "parameter_longname": "f_module_6_file",
-                            "parameter_mmax": 6,
+                            "parameter_mmax": 7,
                             "parameter_modmode": 0,
                             "parameter_shortname": "live.menu",
                             "parameter_type": 2

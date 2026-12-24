@@ -1,0 +1,45 @@
+// codebox_c.gen -- f_tf_strain: the averaged tensor -> Axis, Gain, Floor, and the four outlets.
+// Mirror: tests/modules/tf_strain/tf_strain_mirror.stage_c(). Encodings: docs/f-reference/f_tensor_type.md.
+//
+// Inlets: first = the averaged tensor (Jxx, Jxy, Jyy), second = (spreading, spin), not averaged.
+// Outlets: raw tensor (not clipped); packed tensor; spreading; spin (the last two gray, 0.5 = zero).
+//   Squeeze is the same tensor turned 90 degrees: swap xx and yy, negate xy.
+//   Floor scales the whole tensor, from hidden at `floor_amt` to full at twice that, so direction and coherence stay.
+//   No atan2: cos and sin of the doubled angle come straight from the tensor. No direction or no strength: neutral.
+Param gain(0.2);
+Param floor_amt(0.1);
+Param axis(0);
+Param bypass_gate(0);
+
+turn = step(0.5, axis);
+axx = nearest(in1, norm).x;
+axy = nearest(in1, norm).y;
+ayy = nearest(in1, norm).z;
+amount = max(gain, 0);
+total = (axx + ayy) * amount;
+floor_lo = max(floor_amt, 0.000001);
+shown = clamp((total - floor_lo) / floor_lo, 0, 1);
+shown = mix(1, shown, step(0.000001, floor_amt)) * amount * (1 - bypass_gate);
+
+jxx = mix(axx, ayy, turn) * shown;
+jyy = mix(ayy, axx, turn) * shown;
+jxy = axy * (1 - 2 * turn) * shown;
+
+trace = jxx + jyy;
+diff = jxx - jyy;
+root = sqrt(diff * diff + 4 * jxy * jxy);
+has_trace = step(0.000001, trace);
+has_axis = has_trace * step(0.000001, root);
+safe_root = max(root, 0.000001);
+c2 = diff / safe_root * has_axis;
+s2 = 2 * jxy / safe_root * has_axis;
+coh = clamp(root / max(trace, 0.000001), 0, 1) * has_trace;
+
+lift = amount * (1 - bypass_gate);
+spread = clamp(nearest(in2, norm).x * lift * 0.5 + 0.5, 0, 1);
+spin = clamp(nearest(in2, norm).y * lift * 0.5 + 0.5, 0, 1);
+
+out1 = vec(jxx, jxy * 0.5 + 0.5, jyy, 1);
+out2 = vec(c2 * 0.5 + 0.5, s2 * 0.5 + 0.5, clamp(trace, 0, 1) * has_trace, coh);
+out3 = vec(spread, spread, spread, 1);
+out4 = vec(spin, spin, spin, 1);

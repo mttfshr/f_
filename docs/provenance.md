@@ -232,6 +232,7 @@ Red 0, orange 5, yellow 21, green 41, unknown 14 (`f_pendulum_field` added 2026-
 | `f_tf_glyph` | Green | Standard method or precedent, cited. |
 | `f_tf_sharpen` | Green | Standard method or precedent, cited. |
 | `f_tf_smooth` | Green | Standard method or precedent, cited. |
+| `f_tf_strain` | Green | Standard strain rate, from memory; encoding is ours. Nothing consulted. |
 | `f_tf_tensormap` | Green | Published method, cited. |
 | `f_tone_curve` | Green | Nothing found. |
 | `f_util_vary` | Green | Idea borrowed from Ableton Live's Random, credited in notes, not in `credits.md`. |

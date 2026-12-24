@@ -53,6 +53,8 @@ This is the same encoding convention used by Vsynth's displacement modulation in
 
 Vector components are expressed in **normalized screen coordinates**: the frame width and height are both 1.0. A vector of (R=1.0, G=0.5) decodes to (X=+1.0, Y=0.0) — a full-frame-width displacement to the right.
 
+**Not every producer follows this (read from the code, 2026-12-24):** `f_vf_fieldmap`, `f_rt`, `f_gs`, `f_quasi`, `f_vf_flow`, `f_vf_lbm`, `f_vf_stamp` and `f_vf_advect` outlet 2 use the same length both ways, so on a wide frame their vectors differ from this rule in x. Being changed to follow it (Matt, 2026-12-24).
+
 Coordinate axes follow jit.gl convention: X increases right, Y increases down.
 
 ---
@@ -134,6 +136,7 @@ Any patch with a vector field inlet must:
 |---|---|---|
 | `f_vf_seeds` | **Built** | Required vecfield orients each seed's mark |
 | `f_vf_erode` | **Built** | Vecfield pushes ink across the terrain; temporal |
+| `f_tf_strain` | **Built** | Reads the field's slopes and puts out its stretch as a tensor, plus spreading and spin |
 | `f_caustic` | **Complete** | Streamline accumulation — requires coherent field; divergence-sensitive |
 | `f_lens` | Partial | Field inlet planned for spatial aberration modulation |
 | `vs_displacement` | Existing | Compatible encoding; treats as scalar pair, not coherent field |

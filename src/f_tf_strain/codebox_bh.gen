@@ -1,0 +1,22 @@
+// codebox_bh.gen -- f_tf_strain: averages the tensor across, then codebox_bv.gen does it down.
+// Mirror: tests/modules/tf_strain/tf_strain_mirror.stage_b(). 17 tent-weighted readings spread over `average` (a fraction
+// of the frame height each way), so the cost doesn't change with it; 0 reads one place 17 times and changes nothing.
+// Readings stop at the first and last column. Weights are 9 - |i|, which add up to 81.
+Param average(0.03);
+Param width(640);
+Param height(480);
+
+gap = average / 8 * height / width;
+rim = 0.5 / width;
+acc_xx = 0;
+acc_xy = 0;
+acc_yy = 0;
+for (i = -8; i <= 8; i += 1) {
+	wt = 9 - abs(i);
+	spot = clamp(norm.x + i * gap, rim, 1 - rim);
+	acc_xx = acc_xx + wt * sample(in1, vec(spot, norm.y)).x;
+	acc_xy = acc_xy + wt * sample(in1, vec(spot, norm.y)).y;
+	acc_yy = acc_yy + wt * sample(in1, vec(spot, norm.y)).z;
+}
+
+out1 = vec(acc_xx / 81, acc_xy / 81, acc_yy / 81, 1);

@@ -95,5 +95,6 @@ Concepts and intent: [spec.md](spec.md).
 | demo_hue_processor | unbuilt | | | f_hue_processor | stub 2026-11-21: only examples use this patcher, which don't count |
 | demo_tone_curve | unbuilt | | | f_tone_curve | stub 2026-11-21: only examples use this patcher, which don't count |
 | demo_f_wc | unbuilt | | | f_wc | stub 2026-11-21: only examples use this patcher; named demo_f_wc because demo_wc exists and lists no f_wc |
+| demo_tf_strain | untriaged | | no | f_tf_glyph, f_tf_hatch, f_tf_strain, f_vf_fieldmap, f_vf_fluid | built offline 2026-12-24 (Claude) for the live look (`f_tf_strain` T012); noise turned 90 degrees stirs the fluid |
 
 Stub scan 2026-11-21 (offline): a patcher counts as covered if some demo or example other than `demo_sampleplatter` (a catch-all) and the `f_example_*` patchers (neither counts) lists it in Modules. Skipped: `f_a_decorrelate_inner` (internal), `f_modules` (menu), `f_cmap` and `f_vf_chroma` (paused).

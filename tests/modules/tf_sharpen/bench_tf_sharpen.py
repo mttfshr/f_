@@ -95,6 +95,16 @@ def test_gamma_one_round_trip():
     check("gamma 1 alpha = 1 everywhere", err_a, 1e-6)
 
 
+def test_strong_tensors():
+    """T030: tensormap outlet 0 goes far above 1, so nothing may clip. Errors are relative."""
+    k = 40.0
+    t = random_case(seed=7, strength=k)
+    for gamma in (0.5, 1.0, 4.0):
+        out, ref = run_case(t, sharpen=gamma)
+        check(f"strength {k:g}, gamma {gamma} vs mirror (relative)",
+              float(np.abs(out - ref).max()) / k, TOL)
+
+
 def test_no_axis_flip_anywhere():
     """T006's core invariant on the GPU: no eigenvalue swap for any gamma in
     the dial range (lambda1 >= lambda2), including gamma = 0."""

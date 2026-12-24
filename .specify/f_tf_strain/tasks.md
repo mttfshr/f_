@@ -1,0 +1,33 @@
+# Tasks: f_tf_strain
+
+_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
+
+## Phase 0: does it look new
+- [x] T001 Stills next to two controls (`spike/strain_stills.py`). Matt, 2026-12-24: "Build it with Average".
+
+## Phase 1: numbers
+- [x] T002 **Tiers decided:** mirror yes (exact answers exist), bench yes (four stages, edges, cost), live yes (look and ranges).
+- [x] T003 Codeboxes `src/f_tf_strain/codebox_{a,bh,bv,c}.gen` (skill: jit-gen-codebox).
+- [x] T004 Mirror and tests, `tests/modules/tf_strain/`: known flows, validity, frame shape, edges, solver grid, mutations.
+  Done offline 2026-12-24 (Claude): 10/10, `tests/logs/20261224-120314-offline.log`. `spike/run_codebox.py` also ran the shipped shader text in NumPy: all four stages match the mirror (worst 1.1e-5). It says nothing about compiling or reserved names.
+- [x] T005 Bench file written and registered in `tests/lib/benchdeps.py` (skill: bench-test-authoring).
+- [ ] T006 Bench run: every stage against the mirror; NF-001 cost at 1080p.
+  Run 2026-12-24 (Claude, in Max), after `units` was removed: 5/5, `tests/logs/20261224-122712-bench.log`; every stage matches the mirror and every setting takes effect. **Open: cost.** Upper bounds only, at most about 0.8 ms a stage, 3.2 ms summed, so NF-001 (2 ms) is neither met nor failed.
+
+## Phase 2: module
+- [x] T007 `definition.py`, built patcher (skill: vsynth-bpatcher).
+- [ ] T008 `BYPASS_EXPECT` row; offline contract, drift and render-size tests.
+  Contract and drift checked by `build/preflight.py f_tf_strain`, 2026-12-24: 10 ok, 0 RED, 3 owed (two live looks, sources by eye). `test_render_dim.py` and `test_bench_expect.py` not run.
+- [x] T009 Module contract bench in Max. 2/2 with `f_tf_sharpen`, 2026-12-24 (Claude), `tests/logs/20261224-122727-bench.log`.
+
+## Phase 3: records
+- [x] T010 Reference doc, inventory, tensor contract, README row, menu, launcher, reference pages, credits, provenance, demo row, axis placement.
+  Menu: first in Tensor, before Tensormap (Claude's pick).
+- [x] T011 Helpfile (skill: f-helpfile).
+  Written, not opened in Max. Chain: sources, Field Map, Strain, Hatch, preview.
+
+## Phase 4: Matt, live
+- [ ] T012 Fluid and `f_rt` through hatch and glyph: does it hold up moving; are Gain, Size, Average and Floor in useful ranges?
+  Patch: `package/examples/f_demo_tf_strain.maxpat` (fluid only, no `f_rt`). Opened in Max 2026-12-24 (Claude): draws in Hatch and Glyph at about 56 fps, 640 x 640. Not yet judged by Matt.
+- [ ] T013 Camera into `f_vf_lk`, this, `f_tf_smooth`, `f_tf_hatch` (user story 2).
+- [ ] T014 Preflight, then move to `stable/`.

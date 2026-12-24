@@ -1,0 +1,47 @@
+// codebox_a.gen -- f_tf_strain: a vecfield -> how it stretches (a tensor), and how it spreads and spins.
+// Mirror: tests/modules/tf_strain/tf_strain_mirror.stage_a().
+//
+// Inlets: first = `r draw` bang (not referenced; it triggers every frame), second = the vecfield (R, G = x, y, 0.5 = zero).
+// First outlet, float32, unbounded: (Jxx, Jxy, Jyy, 1), xy signed with no offset. Second: (spreading, spin, 0, 1), signed.
+// All in vector units per frame height.
+//   S is the symmetric part of the gradient; p = |Sxx + Syy| / 2, d = hypot((Sxx - Syy) / 2, Sxy), strength = p + d.
+//   The tensor's strongest axis is the greatest SQUEEZE, so marks drawn at 90 degrees to it lie along the STRETCH.
+//   The vector's x is a fraction of the frame's width and its y of the height (f_vecfield_type.md), so x is scaled by aspect here.
+//   Readings stop at the first and last texel, and the difference is divided by the distance really used.
+//   Neutral when nothing is connected: the flag lags at load, so B is tested too (a vecfield has 0.5, vs_black 0).
+vx(u, v) {
+	return (sample(in2, vec(u, v)).x - 0.5) * 2;
+}
+vy(u, v) {
+	return (sample(in2, vec(u, v)).y - 0.5) * 2;
+}
+
+Param size(0.008);
+Param width(640);
+Param height(480);
+Param src_vecfield(0);
+
+aspect = width / height;
+hx = 0.5 / width;
+hy = 0.5 / height;
+reach = max(size, 1 / height);
+xl = max(norm.x - reach / aspect, hx);
+xr = min(norm.x + reach / aspect, 1 - hx);
+yt = max(norm.y - reach, hy);
+yb = min(norm.y + reach, 1 - hy);
+wide = (xr - xl) * aspect;
+tall = yb - yt;
+
+uxd = aspect * (vx(xr, norm.y) - vx(xl, norm.y)) / wide;
+uyd = aspect * (vx(norm.x, yb) - vx(norm.x, yt)) / tall;
+vxd = (vy(xr, norm.y) - vy(xl, norm.y)) / wide;
+vyd = (vy(norm.x, yb) - vy(norm.x, yt)) / tall;
+
+live = step(0.5, src_vecfield) * step(abs(sample(in2, norm).z - 0.5), 0.25);
+half_sum = (uxd + vyd) * 0.5;
+half_diff = (uxd - vyd) * 0.5;
+sxy = (uyd + vxd) * 0.5;
+strength = abs(half_sum) + sqrt(half_diff * half_diff + sxy * sxy);
+
+out1 = vec((strength - half_diff) * 0.5 * live, sxy * -0.5 * live, (strength + half_diff) * 0.5 * live, 1);
+out2 = vec((uxd + vyd) * live, (vxd - uyd) * live, 0, 1);

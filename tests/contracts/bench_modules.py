@@ -127,6 +127,12 @@ BYPASS_EXPECT = {
         1: ("const", (0.0, 0.5, 0.0, 1.0), 1e-6),      # raw tensor: zero tensor
         2: ("const", (0.5, 0.5, 0.0, 0.0), 1e-6),      # packed: neutral direction, no trace, no coherence
     },
+    "f_tf_strain": {                                    # producer: bypass = neutral on every outlet, not a passthrough
+        1: ("const", (0.0, 0.5, 0.0, 1.0), 1e-6),      # raw tensor: zero tensor
+        2: ("const", (0.5, 0.5, 0.0, 0.0), 1e-6),      # packed: neutral
+        3: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),      # spreading: none
+        4: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),      # spin: none
+    },
     "f_tf_smooth": {1: IN1},                            # bypass = exact passthrough of the inlet tensor (ADR-4), not a freeze
     "f_tf_glyph": {1: ("in_a1", 2)},                    # bypass_gate = source passthrough of inlet 2; outlet alpha is the contractual A=1 (mix has no alpha arm)
     "f_tf_aniso_blur": {1: ("in", 2)},                  # bypass = passthrough of the module's in2 — rgb AND alpha (the bypass mix has an alpha arm; the harness neutral's alpha 0.502 passes through exactly)

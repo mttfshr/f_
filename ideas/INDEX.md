@@ -40,7 +40,7 @@ substantially move a file.
 - **[vector_field_math_concepts.md](vector_field_math_concepts.md)** 🔵 — Formal vector and tensor field concepts, each paired with where it might apply in f_. Research notes, not specs.
 - **[f_vecfield.md](f_vecfield.md)** 🟢 — Vecfield family hub and type contract (float32, RG is XY, 0.5 is zero). Core producers and consumers are built.
 - **[f_tensorfield.md](f_tensorfield.md)** 🟡 — Tensor family hub. Seven f_tf_ modules built and benched; live-feel gates and open questions remain.
-- **[f_tf_backlog.md](f_tf_backlog.md)** ⚪ — Tensor family candidates that are not built, each with its entry condition.
+- **[f_tf_backlog.md](f_tf_backlog.md)** ⚪ — Tensor family candidates that are not built. Strain, author and mix have draft specs; the rest keep their entry conditions.
 - **[f_tf_research.md](f_tf_research.md)** 🔵 — Evidence base for the tensor family: tensor-native test, prior art, platform audit and GPU decode facts.
 - **[shared_tensor_vecfield_operators.md](shared_tensor_vecfield_operators.md)** ⏸ — Analysis of one module taking a tensor or a vecfield. No decision; nothing built.
 - **[f_vf_seeds.md](f_vf_seeds.md)** 🟢 — Discrete marks at stable seed points, oriented by a vecfield. Built as f_vf_seeds.

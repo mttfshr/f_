@@ -182,6 +182,19 @@ gates stay open; shipped provisional values recorded in their task rows.*
 - [ ] T028 *[PENDING PARENT — rows' content supplied in REGISTRATION_NOTES (menu.py, README, module-inventory, HANDOFF are shared)]* module-inventory row, README row, HANDOFF.
 - [ ] T029 *[PENDING — no commits by constraint]* Commit. Suggested split: triad; tests + codebox; patcher + registration; docs.
 
+- [x] T030 **FIXED 2026-12-24 (Claude), benched the same day.** No clamp now; the gap stops growing where
+  coherence reaches 1, so trace and axis are kept at every `sharpen`. That goes past the "likely fix" below, which would still
+  have bent strong tensors at high `sharpen`. Mirror 17/17 (`tests/logs/20261224-103730-offline.log`); the codebox was corrected
+  by hand after that run (statement order); the shipped text was then run in NumPy and matches
+  (`.specify/f_tf_strain/spike/run_codebox.py`). GPU bench 7/7 on 2026-12-24, with the strong-tensor test (`tests/logs/20261224-122143-bench.log`). Patcher rebuilt; its
+  module bench passes (`tests/logs/20261224-122727-bench.log`). Original report: **Clipping bug, found 2026-12-24 (Claude, offline, from the codeboxes and arithmetic; not run in Max).** The
+  codebox clips its output to 0 to 1, but `f_tf_tensormap` outlet 0 is not clipped and goes above 1 on strong edges at the
+  default `strength` 100. So `sharpen` 1 is not an exact passthrough there: at trace 22 an axis-aligned edge loses its
+  direction (coherence 0.82 to 0) and an edge at 30 degrees turns toward 45. `f_tensor_type.md` has no upper limit on R and
+  B. Likely fix: drop the upper limit and keep R and B at 0 or more; add a mirror case with trace above 1; update
+  `test_encode_clamp_beyond_linear_range` and "Linear range and clamping" in `docs/f-reference/f_tf_sharpen.md`. Do this before
+  Matt's looks (T015 to T018).
+
 ---
 
 ## Dependencies & Execution Order
@@ -199,4 +212,4 @@ gates stay open; shipped provisional values recorded in their task rows.*
   eigenvalues only. The axis rides through in component space. Verify at T011 rather than
   discovering an accidental atan2 at review.
 - Hard constraint: no script in this task list calls the Anthropic API.
-- Total tasks: 29.
+- Total tasks: 30.

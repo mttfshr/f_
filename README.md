@@ -127,6 +127,7 @@ This table is also the source for the launcher, `package/extras/f_Launch.maxpat`
 | Patch | Description |
 |---|---|
 | `f_tf_tensormap` | Structure tensor: raw tensor (outlet 0), packed direction/trace/coherence (outlet 1) |
+| `f_tf_strain` | ⚠ Unverified. Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets |
 | `f_tf_smooth` | ⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames |
 | `f_tf_sharpen` | ⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed |
 | `f_tf_axisflow` | Tensor map axis to a seam-free vecfield: flow along or across image edges |

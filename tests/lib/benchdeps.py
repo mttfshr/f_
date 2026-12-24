@@ -171,6 +171,7 @@ DATA = {
     "bench_tf_sharpen": _MACHINERY + ["src/f_tf_sharpen/codebox_sharpen.gen"],
     "bench_tf_aniso_blur": _MACHINERY + ["src/f_tf_aniso_blur/codebox_aniso.gen"],
     "bench_tf_hatch": _MACHINERY + ["src/f_tf_hatch/codebox_*.gen"],
+    "bench_tf_strain": _MACHINERY + ["src/f_tf_strain/codebox_*.gen"],
 }
 PER_MODULE = {"bench_modules"}                 # also tracked per patcher in package/patchers/
 

@@ -125,7 +125,7 @@ def test_eigen_ground_truth():
     for lam1, lam2, th in cases:
         tex = tensor_tex(lam1, lam2, th)
         for gam in (0.7, 1.9):
-            out = sharpen(tex, sharpen=gam, clip=False)   # pre-encode-clamp math
+            out = sharpen(tex, sharpen=gam, limit=False)   # the bare gap math
             xx, xy, yy = components(out)
             lo, hi = eigen_lo_hi(xx, xy, yy)
             tr = lam1 + lam2
@@ -150,7 +150,7 @@ def test_trace_invariance():
         tex = tensor_tex(lam1, lam2, th)
         tr0 = float((components(tex)[0] + components(tex)[2]).max())
         for gam in (F32(0), F32(0.25), F32(0.5), F32(1), F32(2), F32(4)):
-            xx, xy, yy = components(sharpen(tex, sharpen=gam, clip=False))
+            xx, xy, yy = components(sharpen(tex, sharpen=gam, limit=False))
             worst = max(worst, float(np.abs(xx + yy - tr0).max()))
     check("trace(gamma) == trace, gamma 0..4", worst, 1e-5)
 
@@ -163,15 +163,15 @@ def test_axis_invariance():
         tex = tensor_tex(lam1, lam2, th)
         c_in, s_in = axis_cs(*components(tex))
         for gam in (F32(0.25), F32(0.5), F32(1), F32(2), F32(4)):
-            c_out, s_out = axis_cs(*components(sharpen(tex, sharpen=gam, clip=False)))
+            c_out, s_out = axis_cs(*components(sharpen(tex, sharpen=gam, limit=False)))
             worst = max(worst, float(np.abs(c_out - c_in).max()),
                         float(np.abs(s_out - s_in).max()))
-    check("axis (cos2t, sin2t) unchanged pre-clamp, gamma > 0", worst, 1e-4)
+    check("axis (cos2t, sin2t) unchanged by the bare gap math, gamma > 0", worst, 1e-4)
 
 
 def test_gamma_zero_is_isotropic_with_trace_kept():
     tex = tensor_tex(0.9, 0.1, 0.8)
-    xx, xy, yy = components(sharpen(tex, sharpen=0, clip=False))
+    xx, xy, yy = components(sharpen(tex, sharpen=0, limit=False))
     tr = float((components(tex)[0] + components(tex)[2]).max())
     check("gamma 0: both eigenvalues == trace/2",
           float(np.abs(xx + yy - tr).max()) + float(np.abs(xx - tr / 2).max()), 2e-6)
@@ -206,7 +206,7 @@ def test_no_swap_for_any_gamma():
         tex = tensor_tex(lam1, lam2, th)
         c2_in, s2_in = axis_cs(*components(tex))
         for gam in (0.0, 0.25, 0.5, 0.75, 1.0, 2.0, 4.0):
-            xx, xy, yy = components(sharpen(tex, sharpen=gam, clip=False))
+            xx, xy, yy = components(sharpen(tex, sharpen=gam, limit=False))
             a, b = rayleigh_along_input_axes(xx, xy, yy, c2_in, s2_in)
             worst = min(worst, float((a - b).min()))  # must stay >= 0 (no swap)
     check("input-major-axis eigenvalue never drops below its perpendicular", -worst, 0.0)
@@ -218,8 +218,8 @@ def test_scale_commutation():
     worst = 0.0
     tex = tensor_tex(0.6, 0.2, 0.9)
     for k in (1.0, 10.0, 1000.0):
-        out_scaled = sharpen(scale_tex(tex, k), sharpen=1.7, clip=False)
-        ref = scale_tex(sharpen(tex, sharpen=1.7, clip=False), k)
+        out_scaled = sharpen(scale_tex(tex, k), sharpen=1.7, limit=False)
+        ref = scale_tex(sharpen(tex, sharpen=1.7, limit=False), k)
         xx_a, xy_a, yy_a = components(out_scaled)
         xx_b, xy_b, yy_b = components(ref)
         worst = max(worst,
@@ -239,8 +239,8 @@ def test_floor_gate_breaks_commutation_by_design():
     sub = tensor_tex(4e-9, 0.0, 0.0)           # trace 4e-9 < eps
     gamma = 2.0
     k = 1000.0
-    out_sub = sharpen(sub, sharpen=gamma, clip=False)
-    out_up = sharpen(scale_tex(sub, k), sharpen=gamma, clip=False)
+    out_sub = sharpen(sub, sharpen=gamma, limit=False)
+    out_up = sharpen(scale_tex(sub, k), sharpen=gamma, limit=False)
     d = float(np.abs(out_up[..., 0] - scale_tex(out_sub, k)[..., 0]).max())
     note("commutation delta through the floor gate (expect 2.0e-6)", d)
     if not 1.9e-6 <= d <= 2.1e-6:
@@ -292,17 +292,45 @@ def test_neutral_gamma_one_bit_exact():
     check("gamma 1 is bit-exact passthrough", float(np.abs(out - tex).max()), 0.0)
 
 
-# --- encoding clamp (outlet-0 contract) -------------------------------------
+# --- T030: strong tensors and the gap limit ---------------------------------
 
-def test_encode_clamp_beyond_linear_range():
-    # gamma > 1/coherence drives lambda2' negative; the outlet-0 contract clamps
-    # R/B >= 0 (tensormap encode). gamma=4 on a coherence-1/3 tensor: lambda1'=+0.5
-    # (clamped to 1), lambda2'<0 -> B=0, trace lost. Recorded behavior + a note
-    # that coherence cannot be trusted to land in [0,1] downstream at extreme gamma.
-    tex = tensor_tex(0.9, 0.3, 0.0)            # diagonal, coherence 1/2
-    out = sharpen(tex, sharpen=4.0)
-    check("clamp: R at 1.0 (lambda1' 0.9 clamped up)", float(np.abs(out[..., 0] - 1).max()), 0.0)
-    check("clamp: B at 0.0 (lambda2' negative)", float(np.abs(out[..., 2] - 0).max()), 0.0)
+def test_strong_tensor_gamma_one_is_identity():
+    # tensormap outlet 0 is unclipped; trace 22 is an ordinary strong edge at strength 100.
+    for th in (0.0, np.pi / 6, np.pi / 4, 1.9):
+        tex = tensor_tex(20.0, 2.0, th)
+        check(f"trace 22, theta {th:.2f}: gamma 1 is a passthrough (relative)",
+              float(np.abs(sharpen(tex, sharpen=1.0) - tex).max()) / 22.0, 1e-6)
+
+
+def test_gap_limit():
+    # Past gamma = 1/coherence the gap stops growing: coherence 1, trace and axis kept.
+    worst = [0.0, 0.0, 0.0, 0.0]
+    for lam1, lam2, th in random_valid_tensors(12, seed=5):
+        for k in (1.0, 30.0):
+            tex = tensor_tex(lam1 * k, lam2 * k, th)
+            tr0 = (lam1 + lam2) * k
+            c0, s0 = axis_cs(*components(tex))
+            want = min(4.0 * (lam1 - lam2) / (lam1 + lam2), 1.0)
+            xx, xy, yy = components(sharpen(tex, sharpen=4.0))
+            c1, s1 = axis_cs(xx, xy, yy)
+            lo, _ = eigen_lo_hi(xx, xy, yy)
+            for n, v in enumerate((np.abs(xx + yy - tr0).max() / tr0,
+                                   max(np.abs(c1 - c0).max(), np.abs(s1 - s0).max()),
+                                   np.abs(coh(xx, xy, yy) - want).max(),
+                                   np.maximum(-lo, 0).max() / tr0)):
+                worst[n] = max(worst[n], float(v))
+    check("gamma 4, weak and strong: trace kept (relative)", worst[0], 1e-5)
+    check("gamma 4: axis kept", worst[1], 1e-3)
+    check("gamma 4: coherence = min(4 * coherence, 1)", worst[2], 1e-3)
+    check("gamma 4: no negative eigenvalue (relative)", worst[3], 1e-5)
+
+
+def test_mutation_old_clamp_is_caught():
+    tex = tensor_tex(20.0, 2.0, 0.0)            # the reported bug: coherence 0.82 became 0
+    got = float(coh(*components(sharpen(tex, sharpen=1.0, mutate="clamp"))).max())
+    note("old clamp: coherence of a strong axis-aligned edge at gamma 1 (was 0.82)", got)
+    if not got < 0.01:
+        raise AssertionError("the old clamp did not show the reported bug")
 
 
 # --- T009: mutation checks ---------------------------------------------------
@@ -313,13 +341,13 @@ def test_mutation_dropped_max_is_caught():
     # T006's labeled no-swap invariant fails.
     tex = tensor_tex(0.8, 0.2, 0.7)
     c2_in, s2_in = axis_cs(*components(tex))
-    xx, xy, yy = components(sharpen(tex, sharpen=-0.5, mutate="drop_max", clip=False))
+    xx, xy, yy = components(sharpen(tex, sharpen=-0.5, mutate="drop_max", limit=False))
     a, b = rayleigh_along_input_axes(xx, xy, yy, c2_in, s2_in)
     bad = float((b - a).max())          # minor-axis energy exceeds major: swapped
     note("drop_max mutation: b - a along the input major axis (must be > 0)", bad)
     if not bad > 0.1:
         raise AssertionError(f"drop_max mutation NOT caught: {bad:.3e}")
-    good = sharpen(tex, sharpen=-0.5, clip=False)
+    good = sharpen(tex, sharpen=-0.5, limit=False)
     xx2, xy2, yy2 = components(good)
     lo2, hi2 = eigen_lo_hi(xx2, xy2, yy2)
     check("real mirror clamps negative gamma to the isotropic endpoint",

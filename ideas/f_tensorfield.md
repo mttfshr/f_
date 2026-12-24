@@ -1,7 +1,7 @@
 ---
 theme: vector-field
 status: building
-checked: 2026-12-13
+checked: 2026-12-24
 summary: Tensor family hub. Seven f_tf_ modules built and benched; live-feel gates and open questions remain.
 axes: derived, signal-analyze, field
 needs: G-tensor-t3
@@ -53,6 +53,10 @@ whether the five benches join `bench.sh DEFAULT`. Cost: hatch measures about 0.2
 stage at 1080p (M3 Max upper bounds, M1 unmeasured). Some `tasks.md` checkboxes and the
 reference docs' Status lines still say "bench pending" after the 10-17 sweep; the benches did
 pass.
+
+**Specs, 2026-12-24 (Claude, on Matt's ask; decisions accepted by Matt the same day; `f_tf_strain` built the same day, offline checks only, the rest not started):** `f_tf_strain` (a tensor from any
+flow), `f_tf_author` (a tensor set by hand), `f_tf_mix` (blend two), each in `.specify/<name>/spec.md`, and a tensor inlet for
+`f_stipple` (Q13), `.specify/stable/f_stipple/spec_tensor.md`. Each of strain and stipple opens with offline stills that can stop it.
 
 ## Decisions
 
@@ -177,6 +181,8 @@ in `.specify/stable/f_vf_glow/tasks.md` are all unticked. Design, grounded in `c
 match in the library (they already mean what the tensor's anisotropy and axis mean, just as global
 dials), but it has no mod-inlet machinery for them, so wiring means new base+depth dials: it
 inherits the UI-density blocker. Needs two inlets or one packed one, and its own design pass.
+**2026-12-24:** draft spec `.specify/stable/f_stipple/spec_tensor.md` (one raw tensor inlet, one control). Wiring a per-pixel
+angle into today's formula does not work: the lines miss the angle asked for, and there is a seam.
 
 **Q14. `f_grain`'s `jitter` / `size_var` as tensor-driven sites.** `f_grain.md` says grains are
 already driven by input luminance, but that is unconfirmed against the actual codebox. Read it

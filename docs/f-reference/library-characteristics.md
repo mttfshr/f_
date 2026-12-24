@@ -81,6 +81,7 @@ Characteristic: the whole `f_tf_` family treats image **structure as a first-cla
 Data flow (structure-tensor chain):
 
 - Scalar texture (e.g. `vs_wfg_3` or bfg noise) → `f_tf_tensormap` (raw tensor + packed).
+- any vecfield → `f_tf_strain` (raw tensor + packed, from where the flow stretches).
 - raw tensor → `f_tf_smooth` (temporal one-pole smoothing for stability, opposite axes reinforce).
 - smoothed raw tensor → `f_tf_sharpen` (eigengap exaggeration; axis untouched, trace fixed).
 - result → `f_tf_glyph`: one oriented ellipse per grid cell, sized by eigenvalue ratio, gated on trace; doubles as the family's debug view.

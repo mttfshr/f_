@@ -1,0 +1,19 @@
+// codebox_bv.gen -- f_tf_strain: averages the tensor down, after codebox_bh.gen did it across. See that file.
+// Mirror: tests/modules/tf_strain/tf_strain_mirror.stage_b().
+Param average(0.03);
+Param height(480);
+
+gap = average / 8;
+rim = 0.5 / height;
+acc_xx = 0;
+acc_xy = 0;
+acc_yy = 0;
+for (i = -8; i <= 8; i += 1) {
+	wt = 9 - abs(i);
+	spot = clamp(norm.y + i * gap, rim, 1 - rim);
+	acc_xx = acc_xx + wt * sample(in1, vec(norm.x, spot)).x;
+	acc_xy = acc_xy + wt * sample(in1, vec(norm.x, spot)).y;
+	acc_yy = acc_yy + wt * sample(in1, vec(norm.x, spot)).z;
+}
+
+out1 = vec(acc_xx / 81, acc_xy / 81, acc_yy / 81, 1);

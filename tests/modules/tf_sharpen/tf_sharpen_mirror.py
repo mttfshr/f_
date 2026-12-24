@@ -15,11 +15,14 @@ nx, ny, _, _ = g.grid(H, W)
 
 # --- mirror -------------------------------------------------------------
 
-def sharpen(t, sharpen=1.0, eps=EPS_TRACE, clip=True, mutate=None, bypass=False):
+def sharpen(t, sharpen=1.0, eps=EPS_TRACE, limit=True, mutate=None, bypass=False):
     """One pass of the planned codebox. t: outlet-0-format RGBA texture.
 
+    limit: the codebox's gap limit (T030): gamma stops where lambda2' reaches 0. False gives the
+            bare linear operator, for checks of the gap math alone.
     mutate: None | "drop_max" (T009a: gamma used without max(gamma, 0))
-            | "swap"    (T009b: gap sign error == swapped diagonals).
+            | "swap"    (T009b: gap sign error == swapped diagonals)
+            | "clamp"   (T030: the old [0, 1] output clamp in place of the limit).
     bypass: module bypass -> exact passthrough (spec acceptance row).
     Floor gate: trace < eps -> exact passthrough of the sampled input.
     """
@@ -29,6 +32,9 @@ def sharpen(t, sharpen=1.0, eps=EPS_TRACE, clip=True, mutate=None, bypass=False)
     yy = s[..., 2]
     tr = xx + yy
     gam = F32(sharpen) if mutate == "drop_max" else np.maximum(F32(sharpen), F32(0))
+    if limit and mutate != "clamp":
+        root = np.sqrt((xx - yy) ** 2 + F32(4) * xy * xy)
+        gam = np.minimum(gam, np.maximum(tr / np.maximum(root, F32(1e-6)), F32(1)))
     iso_part = (F32(1) - gam) * F32(0.5) * tr
     if mutate == "swap":
         ox = gam * yy + iso_part
@@ -38,7 +44,7 @@ def sharpen(t, sharpen=1.0, eps=EPS_TRACE, clip=True, mutate=None, bypass=False)
         oz = gam * yy + iso_part
     oy = gam * xy * F32(0.5) + F32(0.5)
     out = g.texture(H, W)
-    if clip:
+    if mutate == "clamp":
         out[..., 0] = np.clip(ox, 0, 1)
         out[..., 1] = np.clip(oy, 0, 1)
         out[..., 2] = np.clip(oz, 0, 1)

@@ -6725,7 +6725,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tf_smooth",
+									"text": "f_tf_strain",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -6750,7 +6750,7 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tf_smooth.maxhelp"
+									"text": "loadunique f_tf_strain.maxhelp"
 								}
 							},
 							{
@@ -6765,7 +6765,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
+									"text": "⚠ Unverified. Vecfield to tensor: draw where a flow stretches or squeezes; spreading and spin outlets",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -6778,60 +6778,6 @@
 							{
 								"box": {
 									"id": "obj-10",
-									"maxclass": "fpic",
-									"numinlets": 1,
-									"numoutlets": 1,
-									"outlettype": [
-										"jit_matrix"
-									],
-									"autofit": 1,
-									"pic": "f_tf_smooth_thumb.png",
-									"patching_rect": [
-										800.0,
-										80.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										114.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-11",
-									"maxclass": "ubutton",
-									"numinlets": 1,
-									"numoutlets": 4,
-									"outlettype": [
-										"bang",
-										"bang",
-										"",
-										"int"
-									],
-									"parameter_enable": 0,
-									"patching_rect": [
-										880.0,
-										80.0,
-										64.0,
-										64.0
-									],
-									"presentation": 1,
-									"presentation_rect": [
-										10.0,
-										114.0,
-										64.0,
-										64.0
-									]
-								}
-							},
-							{
-								"box": {
-									"id": "obj-12",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -6848,7 +6794,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tf_sharpen",
+									"text": "f_tf_smooth",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -6860,7 +6806,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-13",
+									"id": "obj-11",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -6873,12 +6819,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tf_sharpen.maxhelp"
+									"text": "loadunique f_tf_smooth.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-14",
+									"id": "obj-12",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -6888,7 +6834,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
+									"text": "⚠ Unverified. One-pole temporal tensor smoother (inertia) — stabilizes structure-tensor fields across frames",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -6900,7 +6846,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-15",
+									"id": "obj-13",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -6908,7 +6854,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_tf_sharpen_thumb.png",
+									"pic": "f_tf_smooth_thumb.png",
 									"patching_rect": [
 										800.0,
 										140.0,
@@ -6926,7 +6872,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-16",
+									"id": "obj-14",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -6954,7 +6900,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-17",
+									"id": "obj-15",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -6971,7 +6917,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tf_axisflow",
+									"text": "f_tf_sharpen",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -6983,7 +6929,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-18",
+									"id": "obj-16",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -6996,12 +6942,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tf_axisflow.maxhelp"
+									"text": "loadunique f_tf_sharpen.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-19",
+									"id": "obj-17",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -7011,7 +6957,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Tensor map axis to a seam-free vecfield: flow along or across image edges",
+									"text": "⚠ Unverified. Eigengap exaggerator/relaxer: contrast dial on anisotropy; axis untouched, trace fixed",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7023,7 +6969,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-20",
+									"id": "obj-18",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7031,7 +6977,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_tf_axisflow_thumb.png",
+									"pic": "f_tf_sharpen_thumb.png",
 									"patching_rect": [
 										800.0,
 										200.0,
@@ -7049,7 +6995,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-21",
+									"id": "obj-19",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -7077,7 +7023,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-22",
+									"id": "obj-20",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7094,7 +7040,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tf_aniso_blur",
+									"text": "f_tf_axisflow",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -7106,7 +7052,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-23",
+									"id": "obj-21",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7119,12 +7065,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tf_aniso_blur.maxhelp"
+									"text": "loadunique f_tf_axisflow.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-24",
+									"id": "obj-22",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -7134,7 +7080,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
+									"text": "Tensor map axis to a seam-free vecfield: flow along or across image edges",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7146,7 +7092,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-25",
+									"id": "obj-23",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7154,7 +7100,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_tf_aniso_blur_thumb.png",
+									"pic": "f_tf_axisflow_thumb.png",
 									"patching_rect": [
 										800.0,
 										260.0,
@@ -7172,7 +7118,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-26",
+									"id": "obj-24",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -7200,7 +7146,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-27",
+									"id": "obj-25",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7217,7 +7163,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tf_glyph",
+									"text": "f_tf_aniso_blur",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -7229,7 +7175,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-28",
+									"id": "obj-26",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7242,12 +7188,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tf_glyph.maxhelp"
+									"text": "loadunique f_tf_aniso_blur.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-29",
+									"id": "obj-27",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -7257,7 +7203,7 @@
 										150.0,
 										20.0
 									],
-									"text": "⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
+									"text": "⚠ Unverified. Structure-aligned smoother: blurs along the tensor axis, isotropic fallback where no direction",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7269,7 +7215,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-30",
+									"id": "obj-28",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7277,7 +7223,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_tf_glyph_thumb.png",
+									"pic": "f_tf_aniso_blur_thumb.png",
 									"patching_rect": [
 										800.0,
 										320.0,
@@ -7295,7 +7241,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-31",
+									"id": "obj-29",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -7323,7 +7269,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-32",
+									"id": "obj-30",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7340,7 +7286,7 @@
 										150.0,
 										22.0
 									],
-									"text": "f_tf_hatch",
+									"text": "f_tf_glyph",
 									"presentation": 1,
 									"presentation_rect": [
 										84.0,
@@ -7352,7 +7298,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-33",
+									"id": "obj-31",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7365,12 +7311,12 @@
 										230.0,
 										22.0
 									],
-									"text": "loadunique f_tf_hatch.maxhelp"
+									"text": "loadunique f_tf_glyph.maxhelp"
 								}
 							},
 							{
 								"box": {
-									"id": "obj-34",
+									"id": "obj-32",
 									"maxclass": "comment",
 									"numinlets": 1,
 									"numoutlets": 0,
@@ -7380,7 +7326,7 @@
 										150.0,
 										20.0
 									],
-									"text": "Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks",
+									"text": "⚠ Unverified. Tensor glyph view: one oriented ellipse per cell from the raw tensor (also the debug tool)",
 									"presentation": 1,
 									"presentation_rect": [
 										304.0,
@@ -7392,7 +7338,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-35",
+									"id": "obj-33",
 									"maxclass": "fpic",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7400,7 +7346,7 @@
 										"jit_matrix"
 									],
 									"autofit": 1,
-									"pic": "f_tf_hatch_thumb.png",
+									"pic": "f_tf_glyph_thumb.png",
 									"patching_rect": [
 										800.0,
 										380.0,
@@ -7418,7 +7364,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-36",
+									"id": "obj-34",
 									"maxclass": "ubutton",
 									"numinlets": 1,
 									"numoutlets": 4,
@@ -7446,7 +7392,130 @@
 							},
 							{
 								"box": {
+									"id": "obj-35",
+									"maxclass": "textbutton",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"fontsize": 12.0,
+									"patching_rect": [
+										20.0,
+										440.0,
+										150.0,
+										22.0
+									],
+									"text": "f_tf_hatch",
+									"presentation": 1,
+									"presentation_rect": [
+										84.0,
+										543.0,
+										210.0,
+										22.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-36",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										468.0,
+										230.0,
+										22.0
+									],
+									"text": "loadunique f_tf_hatch.maxhelp"
+								}
+							},
+							{
+								"box": {
 									"id": "obj-37",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										260.0,
+										440.0,
+										150.0,
+										20.0
+									],
+									"text": "Streamline (LIC) renderer: strokes follow the tensor axis; optional texture inlet for the marks",
+									"presentation": 1,
+									"presentation_rect": [
+										304.0,
+										545.0,
+										720.0,
+										20.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-38",
+									"maxclass": "fpic",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										"jit_matrix"
+									],
+									"autofit": 1,
+									"pic": "f_tf_hatch_thumb.png",
+									"patching_rect": [
+										800.0,
+										440.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										522.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-39",
+									"maxclass": "ubutton",
+									"numinlets": 1,
+									"numoutlets": 4,
+									"outlettype": [
+										"bang",
+										"bang",
+										"",
+										"int"
+									],
+									"parameter_enable": 0,
+									"patching_rect": [
+										880.0,
+										440.0,
+										64.0,
+										64.0
+									],
+									"presentation": 1,
+									"presentation_rect": [
+										10.0,
+										522.0,
+										64.0,
+										64.0
+									]
+								}
+							},
+							{
+								"box": {
+									"id": "obj-40",
 									"maxclass": "textbutton",
 									"numinlets": 1,
 									"numoutlets": 3,
@@ -7475,7 +7544,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-38",
+									"id": "obj-41",
 									"maxclass": "message",
 									"numinlets": 2,
 									"numoutlets": 1,
@@ -7493,7 +7562,7 @@
 							},
 							{
 								"box": {
-									"id": "obj-39",
+									"id": "obj-42",
 									"maxclass": "newobj",
 									"numinlets": 1,
 									"numoutlets": 1,
@@ -7574,35 +7643,47 @@
 							{
 								"patchline": {
 									"source": [
+										"obj-10",
+										0
+									],
+									"destination": [
+										"obj-11",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
 										"obj-11",
 										0
 									],
 									"destination": [
-										"obj-8",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-12",
-										0
-									],
-									"destination": [
-										"obj-13",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-13",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-14",
+										0
+									],
+									"destination": [
+										"obj-11",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-15",
+										0
+									],
+									"destination": [
+										"obj-16",
 										0
 									]
 								}
@@ -7614,31 +7695,31 @@
 										0
 									],
 									"destination": [
-										"obj-13",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-17",
-										0
-									],
-									"destination": [
-										"obj-18",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-18",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-19",
+										0
+									],
+									"destination": [
+										"obj-16",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-20",
+										0
+									],
+									"destination": [
+										"obj-21",
 										0
 									]
 								}
@@ -7650,31 +7731,31 @@
 										0
 									],
 									"destination": [
-										"obj-18",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-22",
-										0
-									],
-									"destination": [
-										"obj-23",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-23",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-24",
+										0
+									],
+									"destination": [
+										"obj-21",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-25",
+										0
+									],
+									"destination": [
+										"obj-26",
 										0
 									]
 								}
@@ -7686,31 +7767,31 @@
 										0
 									],
 									"destination": [
-										"obj-23",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-27",
-										0
-									],
-									"destination": [
-										"obj-28",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-28",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-29",
+										0
+									],
+									"destination": [
+										"obj-26",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-30",
+										0
+									],
+									"destination": [
+										"obj-31",
 										0
 									]
 								}
@@ -7722,31 +7803,31 @@
 										0
 									],
 									"destination": [
-										"obj-28",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-32",
-										0
-									],
-									"destination": [
-										"obj-33",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-33",
-										0
-									],
-									"destination": [
 										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-34",
+										0
+									],
+									"destination": [
+										"obj-31",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-35",
+										0
+									],
+									"destination": [
+										"obj-36",
 										0
 									]
 								}
@@ -7758,7 +7839,7 @@
 										0
 									],
 									"destination": [
-										"obj-33",
+										"obj-1",
 										0
 									]
 								}
@@ -7766,23 +7847,35 @@
 							{
 								"patchline": {
 									"source": [
-										"obj-37",
-										0
-									],
-									"destination": [
-										"obj-38",
-										0
-									]
-								}
-							},
-							{
-								"patchline": {
-									"source": [
-										"obj-38",
-										0
-									],
-									"destination": [
 										"obj-39",
+										0
+									],
+									"destination": [
+										"obj-36",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-40",
+										0
+									],
+									"destination": [
+										"obj-41",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"source": [
+										"obj-41",
+										0
+									],
+									"destination": [
+										"obj-42",
 										0
 									]
 								}

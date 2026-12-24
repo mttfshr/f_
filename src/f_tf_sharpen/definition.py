@@ -40,7 +40,7 @@ patcher = {
     "outlets": [
         {"type": "tensor", "comment": "tensor (raw Jxx, Jxy, Jyy)",
          "color": [0.85, 0.55, 0.2, 1.0],
-         "hint": "Raw structure tensor, gap-scaled: R = Jxx'*strength, G = Jxy'*strength*0.5 + 0.5, B = Jyy'*strength, A = 1. Gap = 1 is exact passthrough; relax (<1) eases toward isotropy, exaggerate (>1) commits edges. Axis never changes; trace preserved inside the linear range. Neutral (zero tensor) = (0, 0.5, 0, 1)."},
+         "hint": "Raw structure tensor, gap-scaled: R = Jxx'*strength, G = Jxy'*strength*0.5 + 0.5, B = Jyy'*strength, A = 1. Gap = 1 is exact passthrough; relax (<1) eases toward isotropy, exaggerate (>1) commits edges. Axis and trace never change. Neutral (zero tensor) = (0, 0.5, 0, 1)."},
     ],
 
     "params": [
