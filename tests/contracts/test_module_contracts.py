@@ -121,6 +121,13 @@ for _n in ("shrink", "bond", "dry", "run", "spacing", "width", "level", "heal", 
     KNOWN_ISSUES[("f_crack", "unrouted", _n)] = (
         "drives the script (v8 f_crack.js), not a pix (src/f_crack/definition.py); "
         "the script is tested in tests/modules/crack/test_crack.py")
+for _n in ("speed", "linger", "level", "density", "width", "fade", "cut", "restart", "root", "replant", "timing"):
+    KNOWN_ISSUES[("f_branch", "unrouted", _n)] = (
+        "drives the script (v8 f_branch.js), not a pix (src/f_branch/definition.py); "
+        "the script is tested in tests/modules/branch/test_branch.py")
+KNOWN_ISSUES[("f_branch", "undriven", "#0_branch_pic.gw")] = (
+    "set by the script (`param gw` from its outlet 6, with the stage's size) on every new frame shape, not by a control; "
+    "bench_branch_module.py checks it at 1280 x 720")
 for _n in ("wall", "0", "1", "2", "3"):
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "not a control: an inner route that hands the script's wall positions to the four jit.phys.body walls")

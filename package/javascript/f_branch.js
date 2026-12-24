@@ -10,6 +10,7 @@
 //      2 and 3 the same for the tips: a piece of no length at each, both brightnesses alike, 1 when new, falling to TIP_HELD
 //      4 set <text>: a note when the segment limit is reached, empty otherwise
 //      5 timing: ms <growth> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
+//      6 to the stage that shrinks the picture: its size, 90 high and as wide as the frame's shape asks, on every new shape
 //
 // Growth is space colonization (Runions, Lane and Prusinkiewicz 2007), from ideas/light_branches_speed.js; dragging, cutting and falling are
 // from ideas/light_branches_play.py.  Lengths are shares of the frame height, so x runs 0 to the frame's shape, A.  Per-frame work is in
@@ -17,7 +18,7 @@
 // (docs/max-reference/v8_script_speed.md).
 autowatch = 1;
 inlets = 1;
-outlets = 6;
+outlets = 7;
 
 const lines = require("f_lines");
 const H = 720, CAP = 4000;                          // CAP: segments, falling ones included
@@ -335,6 +336,8 @@ function dim(w, h) {                                 // a new shape starts over,
     const pw = Math.round(90 * A);
     own = { a: new Float32Array(pw * 90), w: pw, h: 90 };
     pic = null;
+    outlet(6, "param", "gw", pw);
+    outlet(6, "dim", pw, 90);
     restart();
 }
 function restart() { if (A) { tree = makeTree(A, makePoints(A, randomizer(Math.floor(Math.random() * 1e9) + 1)), [[place.x * A, place.y]], CAP); dragged = false; } }
