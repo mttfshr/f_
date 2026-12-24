@@ -1,0 +1,20 @@
+// codebox_pic.gen -- f_branch: the picture the tree reaches for, as brightness on a small grid the script reads back.
+// Mirror: tests/modules/branch/branch_mirror.pic().
+//
+// The grid is 90 high and gw wide (90 times the frame's shape, 160 at 16:9), averaged over each texel by 8 x 8 reads. First input: only a
+// bang each frame. Second: the picture. fw, fh = the render size.
+Param fw(640);
+Param fh(640);
+Param gw(90);
+
+acc = 0;
+for (j = 0; j < 8; j += 1) {
+	for (i = 0; i < 8; i += 1) {
+		tu = (floor((norm.x + ((i + 0.47) / 8 - 0.5) / gw) * fw) + 0.5) / fw;
+		tv = (floor((norm.y + ((j + 0.47) / 8 - 0.5) / 90) * fh) + 0.5) / fh;
+		acc += nearest(in2, vec(tu, tv)).x * 0.299 + nearest(in2, vec(tu, tv)).y * 0.587 + nearest(in2, vec(tu, tv)).z * 0.114;
+	}
+}
+v = acc / 64 + nearest(in1, norm).x * 0;
+
+out1 = vec(v, v, v, 1);

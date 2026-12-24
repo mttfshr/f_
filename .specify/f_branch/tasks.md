@@ -27,9 +27,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `tests/bench.sh -q tests/modules/branch/bench_branch.py` -> all pass
 
-- [ ] T011 [US1, US5] `src/f_branch/codebox_pic.gen`, `codebox_line.gen`, `codebox_tips.gen`, `codebox_flow.gen`, `codebox_flash.gen` (mirrors: `branch_mirror.stage()`; the last two start from `f_crack`'s flow codebox) (`jit-gen-codebox` skill first).
-- [ ] T012 `tests/modules/branch/bench_branch.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T010 at a non-square size; GPU cost at 1080p against 5 ms.
-- [ ] CHECKPOINT: commit.
+- [x] T011 [US1, US5] `src/f_branch/codebox_pic.gen`, `codebox_line.gen`, `codebox_tips.gen`, `codebox_flow.gen` (mirrors: `branch_mirror.stage()`; the flow starts from `f_crack`'s) (`jit-gen-codebox` skill first). **Written 2026-12-23 (Claude).** Four files, not five: the flow and the flash are two outputs of `codebox_flow.gen`, as in `f_crack`. The picture grid is 90 high and as wide as the frame's shape asks (`gw`).
+- [x] T012 `tests/modules/branch/bench_branch.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): each stage against T010 at a non-square size; GPU cost at 1080p against 5 ms. **Done 2026-12-23 (Claude, in Max, `tests/logs/20261223-211358-bench.log`): 5 of 5.** Every stage matches the mirror at 320 x 180 and 180 x 320, bypass included. Cost at 1080p at most 2.4 ms for all four together (upper bounds: pic .2, line .7, flow .7, tips .7), without the two mesh draws, which this bench cannot see. A first run failed on the test's own mistake (it expected two outputs, the bench returns four).
+- [x] CHECKPOINT: commit. 2026-12-23.
 
 ## Phase 3: module
 

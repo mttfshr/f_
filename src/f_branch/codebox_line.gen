@@ -1,0 +1,31 @@
+// codebox_line.gen -- f_branch: the captured mesh -> the branches over black, soft at the edge, with a radius at each end of a piece.
+// Mirror: tests/modules/branch/branch_mirror.stage("line"). How the color is packed: package/javascript/f_lines.js.
+//
+// The first brightness of a piece is the branch's own; the second, how new it is, is for codebox_flow.gen. All zero in the capture =
+// nothing drawn there. Radii are in pixels of a frame 720 high. fw, fh = the render size.
+Param fw(640);
+Param fh(640);
+Param bypass_gate(0);
+
+ka = nearest(in1, norm).x * 256;
+kb = nearest(in1, norm).y * 256;
+kc = nearest(in1, norm).z * 256;
+kd = nearest(in1, norm).w * 256;
+ax = ((ka - floor(ka)) * 1.5 - 0.25) * fw;
+ay = ((kb - floor(kb)) * 1.5 - 0.25) * fh;
+bx = ((kc - floor(kc)) * 1.5 - 0.25) * fw;
+by = ((kd - floor(kd)) * 1.5 - 0.25) * fh;
+ra = floor(ka) / 8 * fh / 720;
+rb = floor(kc) / 8 * fh / 720;
+px = norm.x * fw;
+py = norm.y * fh;
+dx = bx - ax;
+dy = by - ay;
+along = clamp(((px - ax) * dx + (py - ay) * dy) / max(dx * dx + dy * dy, 0.000001), 0, 1);
+ex = px - ax - along * dx;
+ey = py - ay - along * dy;
+d = sqrt(ex * ex + ey * ey);
+v = clamp(0.5 - (d - (ra + (rb - ra) * along)), 0, 1);
+v = v * floor(kb) / 200 * switch(ka + kc > 0, 1, 0) * switch(bypass_gate >= 0.5, 0, 1);
+
+out1 = vec(v, v, v, 1);

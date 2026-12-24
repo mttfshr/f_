@@ -68,3 +68,23 @@ def error(name, S, w, h, y, x, got, reach=20., gain=1.):
     for past, e in answers:
         out = np.where(past <= best + .125, np.minimum(out, e), out)
     return out
+
+
+ROWS, TAPS, LUMA = 90, 8, np.array([.299, .587, .114])
+
+
+def columns(h, w):
+    """How wide the grid is that the script reads: 90 times the frame's shape"""
+    return int(ROWS * w / h + .5)
+
+
+def pic(im):
+    """codebox_pic: the picture (h x w x 4) as brightness on a grid 90 high"""
+    h, w = im.shape[:2]
+    gw = columns(h, w)
+
+    def at(cells, n):
+        c = (np.arange(cells) + .5) / cells
+        return np.floor((c[:, None] + ((np.arange(TAPS) + .47) / TAPS - .5) / cells) * n).astype(int).ravel()
+    L = im[..., :3].astype(float) @ LUMA
+    return L[np.ix_(at(ROWS, h), at(gw, w))].reshape(ROWS, TAPS, gw, TAPS).mean((1, 3))

@@ -14,7 +14,7 @@ inlet 1 (picture) -> vs_inState -> pic (160 x 90 at 16:9, float32) -> jit.gl.asy
 r draw -> gate (closed by bypass) -> f_branch.js (v8): growth steps, pull back, rope, falling pieces, both meshes
        -> jit.gl.mesh (depth test) -> jit.gl.node (float32, render size) -> line -> outlet 0; bypass
        -> jit.gl.mesh (depth test) -> jit.gl.node (float32, render size) -> tips -> outlet 1; bypass
-       the first capture again -> flow (Reach, Gain) -> outlet 2; -> flash (Reach) -> outlet 3; bypass
+       the first capture again -> flow (Reach, Gain; two outputs) -> outlets 2 and 3; bypass
 ```
 
 ## Decisions
@@ -50,12 +50,12 @@ r draw -> gate (closed by bypass) -> f_branch.js (v8): growth steps, pull back, 
 ## Constitution check
 
 - Codebox-first: fourth exception (a network kept as a list), which Matt worded to cover this module. Judged.
-- Cost, Constraint 7: GPU not measured. Phase 2 measures it.
+- Cost, Constraint 7: the four codeboxes take at most 2.4 ms at 1080p (T012); the two mesh draws are not measured.
 
 ## Files
 
 ```
-src/f_branch/definition.py (scene inline, as f_jam), codebox_{pic,line,tips,flow,flash}.gen
+src/f_branch/definition.py (scene inline, as f_jam), codebox_{pic,line,tips,flow}.gen
 package/javascript/f_branch.js; f_lines.js (exists, unchanged)
 tests/modules/branch/: run_script.js, branch_mirror.py, test_branch.py, bench_branch.py, bench_branch_module.py
 package/patchers/f_branch.maxpat (built)   package/help/f_branch.maxhelp   docs/f-reference/f_branch.md
@@ -67,7 +67,7 @@ package/patchers/f_branch.maxpat (built)   package/help/f_branch.maxhelp   docs/
 |---|---|---|
 | 0 Probes | thickness and brightness in one capture; growth speed in Max | Matt runs one patch |
 | 1 Offline core | the script, mirrors | tests pass |
-| 2 Codeboxes | pic, line, tips, flow, flash | bench, cost |
+| 2 Codeboxes | pic, line, tips, flow (with the flash) | bench, cost |
 | 3 Module | definition, scene, panel, messages | Matt: reaches, drags, cuts |
 | 4 Close-out | docs, helpfile, menu, README | preflight report |
 

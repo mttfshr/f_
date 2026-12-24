@@ -1,0 +1,17 @@
+// codebox_tips.gen -- f_branch: the captured mesh of the tips -> a soft dot at each, brighter where the tip is new.
+// Mirror: tests/modules/branch/branch_mirror.stage("tips"). Each dot is a piece of no length, packed as package/javascript/f_lines.js says.
+//
+// 1 in the middle of a dot, times its brightness, falling to 0 at its radius. fw, fh = the render size.
+Param fw(640);
+Param fh(640);
+Param bypass_gate(0);
+
+ka = nearest(in1, norm).x * 256;
+kb = nearest(in1, norm).y * 256;
+ex = (norm.x - ((ka - floor(ka)) * 1.5 - 0.25)) * fw;
+ey = (norm.y - ((kb - floor(kb)) * 1.5 - 0.25)) * fh;
+r = max(floor(ka) / 8 * fh / 720, 0.0001);
+q = clamp(1 - sqrt(ex * ex + ey * ey) / r, 0, 1);
+v = q * q * (3 - 2 * q) * floor(kb) / 200 * switch(bypass_gate >= 0.5, 0, 1);
+
+out1 = vec(v, v, v, 1);
