@@ -198,8 +198,8 @@ def chladni(h=64, w=64, note=60.0, amp=1.0, dishradius=1.0, reflectamt=0.0,
     else:
         ex, ey = (gx / gmag).astype(F32), (gy / gmag).astype(F32)
     out2 = np.stack([ex * F32(0.5) + F32(0.5), ey * F32(0.5) + F32(0.5),
-                     np.zeros_like(ex), np.ones_like(ex)], axis=-1).astype(F32)
-    out2 = _mix(out2, np.broadcast_to(F32(np.array([0.5, 0.5, 0.0, 1.0], F32)), (h, w, 4)).copy(),
+                     np.full_like(ex, 0.5), np.ones_like(ex)], axis=-1).astype(F32)
+    out2 = _mix(out2, np.broadcast_to(F32(np.array([0.5, 0.5, 0.5, 1.0], F32)), (h, w, 4)).copy(),
                 F32(bypass_gate)).astype(F32)
 
     mag = np.clip(np.abs(total) * F32(gain), F32(0.0), F32(1.0)).astype(F32)

@@ -233,7 +233,7 @@ def test_comparator_vecfield_passthrough_and_constants():
           0 if _kinds(bm.bypass_issues("f_vf_advect", _info("processor", 2), N, adv)) == ["bypass_out3"] else 1, 0)
     gen = {1: np.zeros((N, N, 4), np.float32), 2: np.zeros((N, N, 4), np.float32), 3: np.zeros((N, N, 4), np.float32)}
     gen[1][..., 3] = 1.0
-    gen[2][..., 0] = gen[2][..., 1] = 0.5
+    gen[2][..., :3] = 0.5
     gen[2][..., 3] = 1.0
     gen[3][..., 3] = 1.0
     check("f_chladni: black / zero-vector / black with alpha 1 -> clean",
@@ -244,7 +244,7 @@ def test_comparator_vecfield_passthrough_and_constants():
     big = {k: np.zeros((16, 16, 4), np.float32) for k in (1, 2, 3)}
     for k in big:
         big[k][..., 3] = 1.0
-    big[2][..., 0] = big[2][..., 1] = 0.5
+    big[2][..., :3] = 0.5
     check("f_chladni: constants are compared at the outlet's own size (the context, not the input's)",
           len(bm.bypass_issues("f_chladni", _info("generator", 1), N, big)), 0)
 

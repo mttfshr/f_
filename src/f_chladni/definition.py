@@ -157,6 +157,7 @@ line     = 1.0 - clamp(sqrt(abs(total)) * linesharpness, 0.0, 1.0);
 luma_out = vec(line, line, line, 1.0);
 
 // --- Vecfield: central difference gradient, mode-aware ---
+// blue is 0.5, as in every vecfield: f_vf_fluid, f_jam and others take a field with blue 0 for an empty inlet
 eps  = 0.004;
 md   = step(0.5, mode);
 t_xp = mix(modal_A(norm.x+eps, norm.y,     z_pos, dishradius, reflectamt, ph0, view_mode),
@@ -171,7 +172,7 @@ t_yn = mix(modal_A(norm.x,     norm.y-eps, z_pos, dishradius, reflectamt, ph0, v
 gx = (t_xp - t_xn) / (2.0 * eps);
 gy = (t_yp - t_yn) / (2.0 * eps);
 gmag = max(sqrt(gx*gx + gy*gy), 0.0001);
-vf_out = vec(gx/gmag * 0.5 + 0.5, gy/gmag * 0.5 + 0.5, 0.0, 1.0);
+vf_out = vec(gx/gmag * 0.5 + 0.5, gy/gmag * 0.5 + 0.5, 0.5, 1.0);
 
 // --- Out 3: unsigned magnitude of raw modal interference ---
 mag_out = clamp(abs(total) * gain, 0.0, 1.0);
@@ -181,7 +182,7 @@ mag_out = clamp(abs(total) * gain, 0.0, 1.0);
 // A pure generator (no texture input), so its passthrough is the neutral value of each outlet:
 // black for the textures, 0.5/0.5 for the vecfield.
 out1 = mix(luma_out, vec(0.0, 0.0, 0.0, 1.0), bypass_gate);
-out2 = mix(vf_out,   vec(0.5, 0.5, 0.0, 1.0), bypass_gate);
+out2 = mix(vf_out,   vec(0.5, 0.5, 0.5, 1.0), bypass_gate);
 out3 = mix(vec(mag_out, mag_out, mag_out, 1.0), vec(0.0, 0.0, 0.0, 1.0), bypass_gate);
 """
 
