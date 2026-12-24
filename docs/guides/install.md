@@ -5,7 +5,7 @@ synthesis package for Max. You install Vsynth first, then `f_` beside it.
 
 ## What you need
 
-- **Max 9.** `f_` is developed on 9.1.4; 9.0.x is untested.
+- **Max 9.** `f_` was developed on 9.1.4 and now on 9.2.0; 9.0.x is untested.
 - **A Mac.** `f_` has only been run on macOS. The Windows steps are not written or tested.
 - **Vsynth.** `f_` was developed against 1.7.0.
 

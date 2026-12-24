@@ -39,7 +39,7 @@ it, which is why the ground truth in question 1 must be independent.
 `jit.gl.pix` with probe codeboxes, not assumed: `norm`, the row orientation, and the fact that
 GenExpr's `cell` is `norm * (dim - 1)`, not an integer index (bench-verified 2026-09-22, probe
 exact to float32). Findings like this are pinned in `gpu_sim.py`'s docstring and in
-`skills/jit-gen-codebox`, so the mirror follows what the GPU does rather than what the docs imply.
+the `jit-gen-codebox` skill, so the mirror follows what the GPU does rather than what the docs imply.
 
 **Fidelity: what has been measured.** Agreement depends on the operation, so there is no single
 number; the tolerance for each check is printed beside its measured error (`harness.check`).
@@ -78,8 +78,7 @@ exists.
   texture (how Vsynth modules chain, and how the bench feeds its probes, through an identity pix), a bare `sample()` WRAPS
   the coordinate modulo 1 and then interpolates with edge-clamped taps: uv = 1.3 reads 0.3, uv = -0.2 reads 0.8, and
   exactly u = 1.0 or u = 0.0 reads the first texel with no seam blend (probes P2 and P6, and the scratch patch's pix-to-pix
-  path, `scratch/boundmode_probe.maxpat`). `skills/jit-gen-codebox/SKILL.md` line 151 says CLAMP (a 2026-06-21 test, probably
-  with a matrix-fed texture; the scratch patch's matrix-fed path did not populate, so that is untested). `gpu_sim.sample` now models the x axis as measured (`OOB_DEFAULT`; `oob=` overrides per call); y wraps
+  path, `scratch/boundmode_probe.maxpat`). The `jit-gen-codebox` skill says the same. (A matrix-fed texture may differ: untested.) `gpu_sim.sample` now models the x axis as measured (`OOB_DEFAULT`; `oob=` overrides per call); y wraps
   with the seam flipped (probe P7: -0.2 reads 0.8, 1.3 reads 0.3, exactly 0.0 and exactly 1.0 both read the LAST row).
   An explicit clamp protects only TWO of the four edges (probe P9): a coordinate clamped to exactly x = 1.0 reads the FIRST
   column and one clamped to y = 0.0 reads the LAST row, while x = 0.0 and y = 1.0 read the edge the clamp intends. `gpu_sim`
@@ -228,7 +227,7 @@ hit a save prompt. After regenerating, call `benchclient.reopen()`.
   `to_in` (2 or 3). Returns `{step: [out1..out4]}`.
 - **A codebox compile failure can wedge the bench** (seen 2026-10-06 with the
   parser's "stack overflow (too many captures)" on a program over ~450
-  statements, see `skills/jit-gen-codebox`): every later job then returns the
+  statements, see the `jit-gen-codebox` skill): every later job then returns the
   SAME stale image, whatever the code, with no error, until
   `benchclient.reopen()`. A long session that may compile something large
   should probe with a known-good codebox before trusting a result
@@ -304,7 +303,10 @@ stem. The old-path to new-path table for the 2026-10-18 move is `.specify/test_b
 - `contracts/` -- cross-module checks of every shipped bpatcher: `test_module_contracts` (offline route -> attrui ->
   Param wiring from the patch JSON, plus per-pix checks), `test_bench_expect` (the bypass-expectation table), and
   `bench_modules` (live, on the module bench; `--changed` runs only the modules whose patcher changed).
-- `modules/<m>/` -- one directory per module with its own verification, moved as-is (mirror extraction is Phase C):
+- `modules/<m>/` -- one directory per module or experiment with its own verification, about 90 of them. Most hold
+  `<m>_mirror.py` (the NumPy mirror), `test_<m>.py` (tier 1), `bench_<m>.py` (tier 2) and sometimes
+  `bench_<m>_module.py` (the built module in Vsynth's render context) or `bench_<m>_cost.py`. `ls tests/modules` is the
+  list. Three that do not follow the pattern, or set it:
   - `fluid/` -- `fluid_mirror.py` (NumPy mirror of every `f_vf_fluid` stage) + `test_fluid_mirror.py`;
     `bench_fluid.py` (stage codeboxes on the GPU vs the mirror, 100-frame chain, cost) and `bench_fluid_module.py`
     (inside Vsynth's render context: once-per-frame update, two instances, fresh load, tap grid)
@@ -314,6 +316,7 @@ stem. The old-path to new-path table for the 2026-10-18 move is `.specify/test_b
     `tf_<m>_mirror.py` (the NumPy mirror of the shader, which the bench imports), `test_tf_<m>.py` (tier-1 tests) and
     `bench_tf_<m>.py` (tier-2 bench). Mirror names carry the module name because every test directory shares one
     import path, so a bare `mirror.py` would collide
+- `rigs/` -- Max patches for hearing or measuring a module by hand; no test runs them (`rigs/README.md`).
 - `math/` -- standalone NumPy math tests with no module of their own: `test_conservative_field.py`.
 - `records/` -- evidence that `.specify/` and `ideas/` docs cite, not regression gates, matching no default runner
   (a bench among them has `GROUP = "record"` and runs under `--all`):

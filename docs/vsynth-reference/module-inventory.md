@@ -122,9 +122,9 @@
 | `vs_mixer_fdbk` | 3 | Feedback mixer — mixes current input with fed-back output |
 | `vs_mixer_spat` | 1 | Spatial mixer — position-modulated mix |
 | `vs_mixer_spat2` | 1 | Spatial mixer variant |
-| `vs_blendmode_mixer` | 1 | 2-input with 13 selectable blend modes. Gen file swapped at runtime via `@gen filename`. |
+| `vs_blendmode_mixer` | 1 | 2-input with 12 selectable blend modes. Gen file swapped at runtime via `@gen filename`. |
 
-*13 blend modes via `code/vs_bm_*.genjit`: absdiff, add, alpha, avg, exclude, max, min, mod, mult, negate, screen, sub. Selected by swapping `@gen` filename at runtime.*
+*12 blend modes via `code/vs_bm_*.genjit`: absdiff, add, alpha, avg, exclude, max, min, mod, mult, negate, screen, sub. Selected by swapping `@gen` filename at runtime.*
 
 ---
 

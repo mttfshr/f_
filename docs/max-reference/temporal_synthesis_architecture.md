@@ -59,7 +59,7 @@ slide_pix (2 in, 1 out) — computes new state from current input + previous sta
 - `slide_pix` does the actual computation. It receives:
   - `in1` — the current frame's input (upstream texture or control signal)
   - `in2` — the previous frame's `slide_pix` output (fed back from `pass_pix`)
-- The GL pipeline's one-frame latency means `in2` is always one frame behind — exactly what temporal synthesis needs.
+- Closing the loop makes `in2` always one frame behind — exactly what temporal synthesis needs.
 
 **The slide codebox (from vs_chemical_osc / vs_filter_temp):**
 ```
@@ -162,7 +162,7 @@ A phase-coherent Hz oscillator needs frame-to-frame phase accumulation: `phase[t
 - **Multiple jit.gl.pix inside one bpatcher is fine** — Kevin does this in every temporal patch. They share the `vsynth` context by virtue of being in the same render context.
 - **The `@name` attribute must be unique per pix** — use `{prefix}_pass` and `{prefix}_state` or similar. Collisions between bpatcher instances would be a problem. This is the same constraint as the existing single-pix modules.
 - **The pass_pix doesn't need UI wiring** — it's purely internal plumbing. No `route` outlet, no `param_connect`. Just a wire.
-- **build_patcher.py will need extension** for multi-pix bpatchers. The current schema assumes one jit.gl.pix per bpatcher. For temporal synthesis modules, the definition will need to express multiple pix objects with their wiring. This is a build system question to resolve when speccing the first temporal module — probably f_vf_advect.
+- **Multi-pix bpatchers are built from `pix_chain` and `pix_wires`** in the definition (`build/spec.md`). `f_vf_advect` was the first.
 
 ---
 

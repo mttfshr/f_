@@ -1,25 +1,21 @@
 # jit.gl.asyncread — Architecture Reference
 
-_Created: 2026-07-01, reviewed 2026-07-05 — no fit surfaced since (f_sirds
-and f_vf_seeds' Evolution 2 both shipped without any need for CPU-side
-matrix readback). Status below unchanged._
-_Status: Sourced from Cycling '74 documentation (Max 8 object reference —
-the Max 9 refpage on disk has several `TEXT_HERE` placeholder gaps C74
-never filled in, so the Max 8 docs page fills those in), the "GL Texture
-Output" vignette, the "Best Practices in Jitter Part 1" tutorial, and
-several C74 forum threads including a Rob Ramirez reply and a 2026 Max
-9.1.4-specific bug thread. Not yet tested empirically in this Max 9
-environment — see "Open questions" at the bottom, in particular a live
-compatibility issue that may affect Matt's setup directly._
+_Created 2026-07-01; status and fit rewritten 2026-12-24 (Claude, offline)._
+_Status: **in use.** Seven f_ modules read a texture back this way (see "Where
+f_ uses it"). The mechanism notes come from Cycling '74's documentation (the Max
+8 refpage, since the Max 9 one has unfilled placeholders), the "GL Texture
+Output" vignette, the "Best Practices in Jitter Part 1" tutorial and forum
+threads, including a Rob Ramirez reply. What has been seen in Max is marked as
+such; the rest has not been tested here._
 
 ## What it is
 
 `jit.gl.asyncread` reads a GPU framebuffer or texture **back into a Jitter
 matrix** (CPU-side) using Pixel Buffer Objects (PBOs), so the read doesn't
 block the render pipeline the way a naive readback would. It is the
-opposite direction of everything else in the f_ library's signal chain:
-every f_ module stays in the GPU texture domain end-to-end
-(`jit.gl.pix`/`jit.gl.slab`, texture in, texture out). `jit.gl.asyncread`
+opposite direction of the rest of the f_ library's signal chain, which
+stays in the GPU texture domain (`jit.gl.pix`/`jit.gl.slab`, texture in,
+texture out). `jit.gl.asyncread`
 exists specifically for the case where you need **CPU-side matrix data**
 extracted from something that's currently a GPU texture — because some
 Jitter operations (color tracking via `jit.findbounds`, color analysis via
@@ -82,7 +78,7 @@ is actually needed (e.g. blob/color tracking doesn't need full-res input).
   built around staying GPU-resident (which is exactly what f_'s existing
   design principles already do), any use of this object is an intentional
   exception, not a routine pattern.
-- **UNVERIFIED, high relevance to this environment:** a 2026 C74 forum
+- **Unverified, worth knowing if a readback goes silent:** a 2026 C74 forum
   thread ("jit.gl.asyncread not working in Max 9.1.4") reports the object
   silently produces no output under Max's newer **Global Context**
   feature — even its own help patch breaks, because `jit.world` can't
@@ -91,53 +87,32 @@ is actually needed (e.g. blob/color tracking doesn't need full-res input).
   preferences, or using `@output_texture` on the upstream object (the
   thread doesn't fully spell out whether that's `@output_texture` on
   `jit.gl.asyncread` itself or on whatever feeds it — worth confirming
-  directly before relying on this). **If this is ever tried in this Max 9
-  install, check Global Context preference status first** — this is
-  exactly the kind of silent-failure-that-looks-like-a-different-bug
-  this project has been burned by before (cf. the `.maxpat` stale-reload
-  issue in HANDOFF.md).
+  directly before relying on this). Readback works on the
+  dev machine in the modules below, and whether Global Context is on there was
+  not recorded. If a readback produces nothing on another machine, check that
+  preference first.
 
-## Update 2026-11-24: the "no module needs this" finding below is stale
+## Where f_ uses it
 
-Offline reads, by Claude, 2026-11-24: `docs/f-reference/f_util_profile.md` documents `jit.gl.asyncread` feeding two `jit.dimop` averages and a `js` in `f_util_profile`, so at least one f_ module reads a texture back. Vsynth itself uses the same readback idiom in `vs_envelope` and `vs_s&h` (inside their `p bang`: `asyncread`, `jit.3m` mean, `> 0.5`, `onebang`) and in `vs_b2b`. Which came first, and whether the Global Context caveat below was ever checked against `f_util_profile`, is not recorded in these docs. The section below is kept as written.
+| Module | Reads back | For |
+|---|---|---|
+| `f_util_profile` | the picture | row and column brightness means (`profile_compute.js`) |
+| `f_singularities` | a packed block sum | the defect count and its bangs |
+| `f_jam` | the vecfield | pushing the physics bodies |
+| `f_slip` | a 1 x 540 strip | the brightness at the right of each row, for the lock loop (Pull) |
+| `f_rain`, `f_branch`, `f_crack` | the picture on their optional inlet | steering a script |
 
-## Fit assessment for f_ — no established use case yet
+Vsynth uses the same idiom in `vs_envelope` and `vs_s&h` (`asyncread`,
+`jit.3m` mean, `> 0.5`, `onebang`) and in `vs_b2b` (offline read, 2026-11-24).
 
-Unlike `jit.gl.pass` (researched same session, see
-`jit_gl_pass_architecture.md`), which was investigated against a specific
-named problem (f_stereogram's multipass need), **`jit.gl.asyncread` doesn't
-map onto any existing gap in the f_ library.** Every current module — the
-vecfield family, the discrete-item generators, the color/tone processors —
-operates entirely in the GPU texture domain, consuming and producing
-`jit.gl.texture`s through `jit.gl.pix`/`jit.gl.slab`. There's no module
-today that needs CPU-side matrix analysis of a rendered frame.
-
-Plausible future reasons this could become relevant (speculative, not
-scoped or requested):
-- Computer-vision-style analysis feeding back into a module's parameters
-  (e.g. blob/color tracking driving a mod inlet) — this is the canonical
-  use case in all the sources above, and it's the kind of thing a live
-  performance system could conceivably want, but nothing in the current
-  module inventory or HANDOFF backlog points at this.
-- Exporting frame data out of the GPU pipeline for logging, OSC output, or
-  external tooling that only understands Jitter matrices.
-- Bridging into any future CPU-matrix-only Jitter object (comparable to
-  `jit.findbounds`/`jit.3m`) that has no GPU equivalent.
-
-**Recommendation:** hold this as a reference doc only. It answers "how does
-this work" precisely, but there's no module or feature request this maps
-onto right now, so there's nothing to build or to fold into
-`vsynth-bpatcher`/`jit-gen-codebox` skill guidance yet. Worth asking what
-prompted interest in it — if there's a concrete use case in mind (e.g.
-audio/video-reactive tracking, external data export), that would change
-this from "reference only" to something worth scoping properly.
+**When to reach for it:** a script or a CPU-only object needs numbers from a
+texture. Shrink the texture on the GPU first, read the small one, and expect
+the numbers a frame late. If a pix can do the job, stay on the GPU.
 
 ## Open questions
 
-- **Global Context compatibility in this Max 9 install** — untested here,
-  but the forum thread above is specific enough (Max 9.1.4, the exact
-  failure mode) to be worth checking preferences before ever patching this
-  in, rather than debugging it as a mystery later.
+- **Global Context:** whether it breaks readback in this Max, as the forum
+  thread reports for 9.1.4. Not checked.
 - **`interleaved` vs `split` mode trade-off** — the one-frame-delay-vs-not
   distinction is documented, but what `split` costs in exchange isn't
   spelled out anywhere found. Untested.
@@ -145,5 +120,3 @@ this from "reference only" to something worth scoping properly.
   — attached to `jit.gl.asyncread` itself, or to whatever feeds it (e.g.
   `jit.movie`/`jit.grab`, which do have their own `@output_texture`
   attribute for a different purpose)? Ambiguous in the source thread.
-- **No concrete f_ use case identified** — this whole doc is "how it
-  works," not "here's why we need it." See fit assessment above.

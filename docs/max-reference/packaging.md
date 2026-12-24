@@ -25,11 +25,11 @@ Reference layouts on the dev machine (verified): Vsynth, ease, Polish Your Pixel
 | No readme inside the package | `package/readme.md` |
 | `demos/` (not a recognized folder name) with generic file names on the global search path | `examples/`, every demo and preset prefixed `f_demo_` |
 | `javascript/moduleSize.js`, a byte-identical copy of Vsynth's own file | Removed (2026-10-01); Max resolves Vsynth's copy |
-| No `icon.png`, no license | License added 2026-10-04 (see License research); `icon.png` **still missing** (see Open items) |
+| No `icon.png`, no license | License added 2026-10-04 (see License research); `icon.png` added and approved by Matt 2026-12-11 (packaging T013) |
 
-`max_version_min` is `9.0.0` to match the README's long-standing claim. **Unverified:** all 76 patches were saved in Max 9.1.4, and nobody has tested them on 9.0.x. `9.1.4` is the only version known to work.
+`max_version_min` is `9.0.0` to match the README's long-standing claim. **Unverified:** nobody has tested `f_` on 9.0.x. Of the 222 patch files counted 2026-12-24, 183 were last saved in 9.1.4 and 39 in 9.2.0, the version now on the dev machine.
 
-I deliberately left out `os` (the package has no binaries and has only been run on macOS) and `homepatcher` (the only candidate, `f_modules.maxpat`, is the module-menu bpatcher, not a sensible landing page).
+`os` is left out on purpose: the package has no binaries, and has only been run on macOS. `homepatcher` was left out at first for want of a sensible landing page; it is now `f_Launch.maxpat`, the generated launcher.
 
 ## Layout decision
 
@@ -82,8 +82,7 @@ Sources: av-toolbox's `docs/av.pix.delay.maxref.xml` (installed package), read f
 
 Tracked as tasks in `.specify/packaging/tasks.md`.
 
-- License: decided 2026-10-04 (see above), awaiting Matt's review of the wording (packaging/T012); not committed; `ideas/`, `docs/`, `.specify/` and `src/` still to be skimmed for third-party text.
-- `package/icon.png` (500x500): not made; needs a design decision.
+- License: decided 2026-10-04, committed, and the wording confirmed by Matt 2026-12-11. What is left of the third-party-text check is in packaging/T012 and T012a.
 - Confirm how it was installed, the Max and Vsynth versions, and the first console error line when a patch fails.
 - First tag and GitHub release; read the submission form before building the release process around the registry.
 - Separate, parked: the console error `patcher: doesn't understand "getattr"` appears with or without `moduleSize.js`; Vsynth's `vs_displacement` contains the same `getattr presentation_rect` message; cause unknown (see HANDOFF).

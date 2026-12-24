@@ -56,7 +56,7 @@ Latency note (help comment on `hands`): "for lowest latency tracking set `smooth
 
 - **jit.fx** (`docs/max-reference/jit_fx.md`): `chromakey` and `lumakey` key on color or luma. `bgsubtract` keys on "person", which neither does. No jit.fx object does pose, depth, detection or OCR (grep of `jit_fx.md` for depth, segment, track, face, hand, vision found nothing relevant).
 - **cv.jit** (`docs/max-reference/cv_jit.md`): classic OpenCV-style CPU tools (`label`, `blobs.centroids`, `track`, optical flow). Vision is learned-model recognition, so it answers "where is a hand", not "what are the blobs in this threshold". It does **not** replace `cv.jit.label` for the `f_singularities` / `f_peaks` blob route.
-- **f_ library**: `f_vf_lk` and `f_vf_optical_flow` estimate motion; Vision supplies semantics. No f_ module takes a landmark list or a per-person mask (module-inventory was grepped, not read in full).
+- **f_ library**: `f_vf_lk` estimates motion; Vision supplies semantics. No f_ module takes a landmark list or a per-person mask (module-inventory was grepped, not read in full).
 
 ## What a chain module would have to deal with
 

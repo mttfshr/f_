@@ -12,7 +12,7 @@
 
 **Where used:** Any module that behaves differently depending on whether an upstream texture is connected. `vs_displacement` uses **five** `vs_inState` instances — one per modulation inlet — confirming this is a standard pattern for optional inlets, not just for source/processor switching.
 
-**Mechanism:** `vs_inState` wraps the inlet, detects connection state via draw-callback timing (not luma/alpha — avoids false negatives with black textures). Outlet 0 = upstream texture or `vs_black` fallback. Outlet 1 = 0/1 state-change int. `vs_black` is a 1x1 black texture (`vs_render.maxpat`); it does not by itself make the pix render (f_ modules wire `r draw` → pix; see `skills/vsynth-bpatcher/SKILL.md`, Dual-Mode Generator), and a pix that adapts to it renders 1x1.
+**Mechanism:** `vs_inState` wraps the inlet, detects connection state via draw-callback timing (not luma/alpha — avoids false negatives with black textures). Outlet 0 = upstream texture or `vs_black` fallback. Outlet 1 = 0/1 state-change int. `vs_black` is a 1x1 black texture (`vs_render.maxpat`); it does not by itself make the pix render (f_ modules wire `r draw` → pix; see the `vsynth-bpatcher` skill, Dual-Mode Generator), and a pix that adapts to it renders 1x1.
 
 **Wiring pattern:**
 ```
@@ -141,13 +141,13 @@ pix_mixing out → pix_passthrough in (current output → next frame's feedback)
 pix_mixing out → bpatcher outlet
 ```
 
-**The mechanism:** Within one Vsynth GL render pass, `jit.gl.pix` objects draw sequentially into the named context. `pix_passthrough` drew first (last cycle); `pix_mixing` samples it this cycle. No explicit frame store — draw order is the temporal mechanism.
+**The mechanism:** Within one Vsynth GL render pass, `jit.gl.pix` objects draw sequentially into the named context. `pix_passthrough` drew first (last cycle); `pix_mixing` samples it this cycle. No explicit frame store. _Corrected 2026-12-24: the one-frame delay comes from closing the loop, since each pix copies its incoming texture, and not from draw order as such (`docs/max-reference/temporal_synthesis_architecture.md`)._
 
 **`@type char`:** 8-bit integer output on the feedback path. Quantization is intentional — part of the feedback aesthetic.
 
 **`vs_bline` on amt:** Parameter smoothing on the feedback amount control — prevents stepping on automation.
 
-**Implication for f_cymascope:** This exact pattern enables FDTD wave propagation within Vsynth. Two-pix draw order = frame memory. Feasibility confirmed.
+**Implication for f_cymascope:** This exact pattern enables FDTD wave propagation within Vsynth. A two-pix loop = frame memory. Feasibility confirmed.
 
 ---
 
@@ -181,7 +181,7 @@ Kevin's comment in the patcher: *"Avoid [render] to keep triggering [bline] afte
 
 **vs_mixer_3:** 3-input weighted mix. Params: `in1`, `in2`, `in3` (level per channel, 0–1), `master` (overall). Gen: `jit.gl.pix vsynth @adapt 0 @type char` with 4 inlets (3 textures + control). `@adapt 0` — does not auto-adapt to input dimensions (fixed output size). 
 
-**vs_blendmode_mixer:** 2-input with selectable blend mode. Params: `in1`, `in2`, `master`, `blend_mode`. Uses `jit.gl.pix vsynth @gen vs_bm_add.genjit @type char` — gen file swapped at runtime to change blend mode. Routes to one of 13 blend mode gens (absdiff, add, alpha, avg, exclude, max, min, mod, mult, negate, screen, sub).
+**vs_blendmode_mixer:** 2-input with selectable blend mode. Params: `in1`, `in2`, `master`, `blend_mode`. Uses `jit.gl.pix vsynth @gen vs_bm_add.genjit @type char` — gen file swapped at runtime to change blend mode. Routes to one of 12 blend mode gens (absdiff, add, alpha, avg, exclude, max, min, mod, mult, negate, screen, sub).
 
 **vs_alpha_blend:** 3 inlets — "Replace Blacks In", "Replace Whites In", "Alpha Texture In". The alpha texture drives the mix between the two content textures. Uses the alpha channel of the third texture as the blend key.
 
@@ -201,19 +201,19 @@ Kevin's comment in the patcher: *"Avoid [render] to keep triggering [bline] afte
 
 **f_ current approach:** Manual `aspect = dim.x / dim.y; px = norm.x * aspect;` in codebox. Functionally equivalent. Kevin's subpatcher is reusable across node-based gens; f_'s codebox approach is fine for codebox-based patches.
 
-## Pattern: Two Tier 3 Mechanisms — Draw Order vs. Texture Set
+## Pattern: Two Tier 3 Mechanisms — Feedback Loop vs. Texture Set
 
 **Source: `vs_feedback.maxpat`, `vs_filter_temp.maxpat`, `vs_frame_delay.maxpat`, `vs_chemical_osc.maxpat`**
 
 Vsynth uses two distinct Tier 3 mechanisms depending on how many frames of delay are needed:
 
-**Mechanism 1: Draw-order frame memory (most common)**
-Multiple `jit.gl.pix vsynth` instances in the same named context. Sequential draw order means pix_A's output from the prior cycle is readable by pix_B in the current cycle. Minimum delay: exactly 1 frame. Used by: `vs_feedback`, `vs_filter_temp`, likely `vs_differentiator`. `vs_chemical_osc` extends this to 8 pix instances for a full multi-pass pipeline within one GL context — slide, color, blur ×2, rotation, and additional processing, all chained by draw order.
+**Mechanism 1: Feedback-loop frame memory (most common)**
+Two or more `jit.gl.pix vsynth` instances wired in a loop, so a pix reads its own previous output. The loop adds exactly 1 frame; the forward part of a chain adds none. Used by: `vs_feedback`, `vs_filter_temp`, likely `vs_differentiator`. `vs_chemical_osc` extends this to 8 pix instances for a full multi-pass pipeline within one GL context — slide, color, blur ×2, rotation, and additional processing.
 
 **Mechanism 2: jit.gl.textureset.js (explicit buffer)**
-A JavaScript object that manages a named set of GL textures explicitly. Enables arbitrary delay depth (not just 1 frame). Used by `vs_frame_delay` which needs user-configurable delay times. Higher overhead than draw-order method but more flexible.
+A JavaScript object that manages a named set of GL textures explicitly. Enables arbitrary delay depth (not just 1 frame). Used by `vs_frame_delay` which needs user-configurable delay times. Higher overhead than a loop but more flexible.
 
-**Implication for f_cymascope (FDTD):** Draw-order mechanism is the right choice — FDTD needs exactly 1-frame delay (previous wave state → current computation). The chemical oscillator's 8-pix pipeline confirms that complex multi-pass algorithms are viable within a single named context.
+**Implication for f_cymascope (FDTD):** The feedback loop is the right choice — FDTD needs exactly 1-frame delay (previous wave state → current computation). The chemical oscillator's 8-pix pipeline confirms that complex multi-pass algorithms are viable within a single named context.
 
 ---
 
@@ -248,7 +248,7 @@ The WFG patcher's inlet/outlet contract, confirmed:
 ---
 
 *Populated: 2026-05-31 (analysis complete)*
-*Last updated: 2026-06-30 (a later section was added 2026-11-24, below)*
+*Last updated: 2026-12-24 (frame delay, node binding and the blend mode count corrected; sections added 2026-11-24 are below)*
 
 ---
 
@@ -271,16 +271,17 @@ jit.gl.node vsynth @capture 1 @erase_color 0 0 0 0 @fsaa 1 @adapt 0
 - `@adapt 0` / `@adapt 1` = fixed vs. input-matched output dimensions
 
 The captured texture outlet feeds directly into `vs_op2` or any other Vsynth
-module inlet. `jit.gl.pix` and 3D objects inside the node use the node's name
-as their `drawto` attribute.
+module inlet. 3D objects bind to the node by using its name as their `drawto`
+attribute. A `jit.gl.pix` does not: it is a texture operator, never a member of
+the node's scene, and takes the captured texture at its inlet (tested,
+`docs/max-reference/intraframe_multipass_architecture.md`).
 
 **Intra-frame ordering:** Multiple nodes at different `@layer` values draw in
 layer order *within a single frame* with no inter-frame delay. Confirmed by
-C74 staff (Rob Ramirez) and empirically verified. This enables multi-pass
-intra-frame algorithms (e.g. autostereogram strip generation) that are
-impossible with draw-order chaining between `jit.gl.pix vsynth` instances
-(which always have a 1-frame delay). See
-`docs/max-reference/intraframe_multipass_architecture.md` for full pattern.
+C74 staff (Rob Ramirez) and empirically verified. This is for 3D content. 2D
+passes don't need it: a forward chain of `jit.gl.pix` objects has no frame delay
+(`f_sirds` is 13 of them); only closing a feedback loop adds one. See
+`docs/max-reference/intraframe_multipass_architecture.md`.
 
 ---
 
