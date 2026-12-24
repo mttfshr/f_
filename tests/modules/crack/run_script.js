@@ -3,8 +3,8 @@
 // job.do:
 //   same   seed, frames: the film and its lines against the spike's (.specify/cracks/spike/gl_cracks.js) at the same settings; Steer is
 //          stronger here than in the spike (1.45 for 1.05), so the spike is given a brighter picture to match
-//   play   the whole script.  aspect, fps, secs, set {control: value}, at {seconds: [[message, ...args], ...]}, pic: "lights" (two, following
-//          the script's own lap), "halves" (left dark, right bright), "nan", or null; marks [seconds]: when to record the cracked share; mesh: a
+//   play   the whole script.  aspect, fps, secs, set {control: value}, at {seconds: [[message, ...args], ...]}, pic: "lights" (two, going
+//          round in 30 s), "halves" (left dark, right bright), "black" (what the module sends when nothing is patched), "nan", or null; marks [seconds]: when to record the cracked share; mesh: a
 //          path to save the last frame's mesh to
 //          tick: ms the clock gains each time it is read, so that building takes several frames, as in Max
 //   hits   seed, size, wait: three hits, wait seconds after wet, each against the same film left alone
@@ -32,7 +32,7 @@ function load(clock) {
 }
 const seeded = s => { s = s >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
 const soft = (x, y, cx, cy, r) => { const q = Math.max(0, Math.min(1, (r + 50 - Math.hypot(x - cx, y - cy)) / 100)); return q * q * (3 - 2 * q); };
-// The two lights as codebox_pic.gen will draw them: smaller in a narrow frame
+// A moving picture: two lights going round, smaller in a narrow frame
 function lights(lap, W) { const a = 2 * Math.PI * lap, s = Math.min(W, H) / H, cx = .258 * W * Math.cos(a), cy = .208 * H * Math.sin(a); return (x, y) => Math.max(soft(x / s, y / s, (W / 2 + cx) / s, (H / 2 + cy) / s, 190), soft(x / s, y / s, (W / 2 - cx) / s, (H / 2 - cy) / s, 150)); }
 
 function inFrame(g, e) { return g.MX[e] > 0 && g.MX[e] < g.W && g.MY[e] > 0 && g.MY[e] < H; }
@@ -71,13 +71,13 @@ function same(q) {
 function play(q) {
     const clock = { t: 5000, tick: q.tick }, w = load(clock), { box, out, reg } = w, W = Math.round(H * q.aspect), pw = Math.round(48 * Math.sqrt(q.aspect)), ph = Math.round(48 / Math.sqrt(q.aspect)), pic = new w.JitterMatrix(4, "float32", pw, ph);
     box.Math; vm.runInContext("Math", box).random = seeded(q.seed || 7);
-    const res = { shares: [], bad: 0, most: 0, widest: 0, lit: 0, dark: 0, texts: [], laps: [], times: {} }, frames = Math.round(q.secs * q.fps), marks = (q.marks || []).map(s => Math.round(s * q.fps)), at = {}; for (const s in q.at || {}) at[Math.round(s * q.fps)] = q.at[s];
-    let lap = 0, l1 = 0, l0 = 0, d1 = 0, d0 = 0, keep = null, ms = 0, build = 0, timed = 0; const all = [];
+    const res = { shares: [], bad: 0, most: 0, widest: 0, lit: 0, dark: 0, texts: [], times: {} }, frames = Math.round(q.secs * q.fps), marks = (q.marks || []).map(s => Math.round(s * q.fps)), at = {}; for (const s in q.at || {}) at[Math.round(s * q.fps)] = q.at[s];
+    let l1 = 0, l0 = 0, d1 = 0, d0 = 0, keep = null, ms = 0, build = 0, timed = 0; const all = [];
     for (const k in q.set || {}) box[k](q.set[k]);
     box.dim(Math.round(1080 * q.aspect), 1080);
     for (let f = 1; f <= frames; f++) {
         if (q.pic) {
-            const L = q.pic === "lights" ? lights(lap, W) : q.pic === "halves" ? x => x < W / 2 ? 0 : 1 : () => NaN;
+            const L = q.pic === "lights" ? lights(f / q.fps / 30, W) : q.pic === "halves" ? x => x < W / 2 ? 0 : 1 : q.pic === "black" ? () => 0 : () => NaN;
             for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) pic.data[(j * pw + i) * 4 + 1] = L((i + .5) * W / pw, (j + .5) * H / ph);
             box.jit_matrix(pic.name);
         }
@@ -86,7 +86,7 @@ function play(q) {
         const t = process.hrtime.bigint(); box.bang(); const d = Number(process.hrtime.bigint() - t) / 1e6;
         if (f === 1) build = d; else if (f > frames / 2) { all.push(d); }
         const { film, segs, S, room } = box.K.state(); if (!film) { res.waited = f; continue; } const g = film.g; res.most = Math.max(res.most, segs);
-        for (const [o, m, n, v] of out) { if (o === 2) res.laps.push(lap = m); if (o === 4) res.texts.push(n || ""); if (o === 5) res.timing = [m, n, v]; }
+        for (const [o, m, n, v] of out) { if (o === 3) res.texts.push(n || ""); if (o === 4) res.timing = [m, n, v]; }
         const mv = reg[out.find(x => x[0] === 0)[2]]; if (mv.data.length !== room * 84 * 3) res.bad++;
         if (f % 30 === 0) {
             let far = 0; for (let i = 0; i < g.n; i++) { const m = Math.hypot(g.X[i] - g.X0[i], g.Y[i] - g.Y0[i]); if (!(m <= far)) far = m; } if (!Number.isFinite(far)) res.bad++; res.widest = Math.max(res.widest, far / g.h);
@@ -99,7 +99,7 @@ function play(q) {
         if (f === frames - Math.round(q.secs / 3 * q.fps)) keep = g.alive.slice();
         if (f === frames) { res.connected = connected(g); res.directions = directions(g); res.changed = keep && keep.length === g.m ? apart(keep, g.alive) : 1; res.share = g.broken / g.m; res.n = g.n; res.m = g.m; res.W = g.W; res.h = g.h; }
     }
-    all.sort((a, b) => a - b); res.ms = all[all.length >> 1]; res.ms99 = all[all.length * .99 | 0]; res.build = build; res.lit = l1 ? l0 / l1 : 0; res.dark = d1 ? d0 / d1 : 0; res.laps = [res.laps[res.laps.length - 1 - 10 * q.fps], res.laps[res.laps.length - 1]];
+    all.sort((a, b) => a - b); res.ms = all[all.length >> 1]; res.ms99 = all[all.length * .99 | 0]; res.build = build; res.lit = l1 ? l0 / l1 : 0; res.dark = d1 ? d0 / d1 : 0;
     if (q.mesh) { const { segs, S, V, C, film } = box.K.state(), g = film.g, F = a => Buffer.from(Float32Array.from(a).buffer), n = segs; fs.writeFileSync(q.mesh, Buffer.concat([F(S.subarray(0, n * 8)), F(V.subarray(0, n * 84 * 3)), F(C.subarray(0, n * 84 * 4)), F(g.MX), F(g.MY), F(g.LIT), F(Array.from({ length: pw * ph }, (_, i) => pic.data[i * 4 + 1]))])); res.pic = [pw, ph]; res.segs = n; }
     return res;
 }

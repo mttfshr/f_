@@ -41,7 +41,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 - [ ] T015 **[Matt]** [US3, US4] Every control, `hit`, `wet`, panel layout; wetness tinting the plates. He sets defaults.
 - [ ] T016 Two copies in one patch. Claude reads script time and frame rate from the log against NF-001, and the restart time (P-7). **Script time done 2026-12-23 (Claude, in Max at 640 x 640, `script_time_1.txt`):** 61 windows of 5 s with four restarts, a `wet` and a change of Spacing: film and drawing .4 to .9 ms at Spacing 40, up to 1.4 at 30, limit 4; slowest call 6 ms, at a restart. Two copies do not affect each other (module bench). Left: frame rate, and two copies in Matt's own patch.
 - [x] T023 Band removed (Matt, 2026-12-23: "we don't need the band"): control, script, wetness stage, glyph, tests. Hit, Wet and Restart now sit in one row beside Spacing and Width. Offline 15 of 15 (Claude, `tests/logs/20261223-183212-offline.log`).
-- [ ] T024 Rerun in Max after T023: `bench_crack.py`, `bench_crack_module.py`, `bench_modules.py` (the T011 and T013 results are from before it).
+- [x] T025 The two built-in lights removed (Matt, 2026-12-23), spec D3 reversed. Unpatched it cracks once and holds. Offline 15 of 15 (Claude, `tests/logs/20261223-183900-offline.log`). `test_dry` now times recovery on a still film: about 15 s, 1.5 s and 1 s at Dry 0, .5 and 1, so the top half of the dial does little (for T017).
+- [ ] T026 **[Matt]** Field output: which, and which outlet (spec, "Field output").
+- [ ] T024 Rerun in Max after T023 and T025 (on hold, Matt 2026-12-23: "Not now"): `bench_crack.py`, `bench_crack_module.py`, `bench_modules.py` (the T011 and T013 results are from before it).
 - [ ] T017 Tuning goes back into `src/f_crack/` and the mirror; tests rerun. Commit.
 
 ## Phase 4: close-out

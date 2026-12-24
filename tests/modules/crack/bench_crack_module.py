@@ -2,7 +2,7 @@
 bench_crack_module.py -- the built f_crack in the live module bench (tasks.md T013): the script, the mesh, its capture and the readback
 together, which neither the codebox bench nor the offline tests can see.  640 x 640 render.
 
-Checked: with nothing patched it cracks, keeps changing, and leaves the lit parts closed; outlet 1 is the two lights; a picture bright in
+Checked: with nothing patched it cracks and holds, with outlet 1 black; a picture bright in
 one corner closes that corner and no other (so nothing is flipped on the way round); the lines are as thick and as gray as the exact
 drawing's; bypass stops the script; wet and restart; two copies do not
 affect each other; the script's time in Max.  Bypass pictures are in tests/contracts/bench_modules.py; a new
@@ -79,7 +79,7 @@ def play(segments, picture=None, wrapper=None):
 
 @functools.lru_cache(None)
 def main_run():
-    return play([([], 400, "a"), ([], 420, "b"), ([["wet"]], 6, "wet"), ([], 400, "again"), ([["restart"]], 400, "restarted")])
+    return play([([], 900, "a"), ([], 420, "b"), ([["wet"]], 6, "wet"), ([], 400, "again"), ([["restart"]], 400, "restarted")])
 
 
 def drawn(shot, k=1):
@@ -89,23 +89,12 @@ def drawn(shot, k=1):
 def test_unconnected():
     out = main_run()
     for s in ("a", "b"):
-        w, v = drawn(out[s], 2), drawn(out[s])
+        v = drawn(out[s])
         note(f"{s}: share of the frame drawn, brightest", (round(float(v.mean()), 4), round(float(v.max()), 3)))
         check(f"{s}: it has cracked (0 = yes)", yes(v.mean() > .005), 0)
         check(f"{s}: brightest", abs(v.max() - 1), .02)
-        lit, dark = w > .95, w < .05
-        note(f"{s}: share of the frame lit", round(float(lit.mean()), 3))
-        check(f"{s}: lit parts are closed, share of the dark parts' lines", v[lit].mean() / v[dark].mean(), .15)
-    check("it keeps changing (0 = yes)", yes(np.abs(drawn(out["a"]) - drawn(out["b"])).mean() > .3 * drawn(out["a"]).mean()), 0)
-
-
-def test_outlet_1_is_the_lights():
-    """Where in the lap the snapshot falls is not known, so the nearest of 720 places is taken."""
-    w = drawn(main_run()["a"], 2)
-    y, x = (np.mgrid[:N, :N] + .5) / N
-    err = [np.abs(m.wetness(m.pic(None, 0, q / 720, (N, N)), x[::8, ::8], y[::8, ::8], .5) - w[::8, ::8]).max() for q in range(720)]
-    note("lap", int(np.argmin(err)) / 720)
-    check("wetness, worst pixel", min(err), .02)
+        check(f"{s}: outlet 1 is black", drawn(out[s], 2).max(), 0)
+    check("it holds: change in 7 s, share of what is drawn", np.abs(drawn(out["a"]) - drawn(out["b"])).mean() / drawn(out["a"]).mean(), .3)
 
 
 def test_wet_and_restart():

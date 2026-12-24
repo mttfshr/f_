@@ -5,17 +5,16 @@
 //      brightness); dim W H (the render size: only its shape counts); the controls shrink, bond, dry, run, spacing, width, level,
 //      heal, steer; hit x y (0 to 1, from the top left; without a place: anywhere); wet; restart; timing 0|1
 // Out: 0 jit_matrix, vertices; 1 jit_matrix, colors, sent first (both: see f_lines.js)
-//      2 lap, where the two lights are, 0 to 1
-//      3 soak, 1 while `wet` closes everything, sent when it changes
-//      4 set <text>: a note when the line limit is reached, empty otherwise
-//      5 timing: ms <film> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
+//      2 soak, 1 while `wet` closes everything, sent when it changes
+//      3 set <text>: a note when the line limit is reached, empty otherwise
+//      4 timing: ms <film> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
 //
 // The film is .specify/cracks/spike/gl_cracks.js.  Lengths are pixels of a frame 720 high, whatever the render size.  k is this
 // frame's length in units of 1/60 s, at which the rates were set.  Per-frame work is in small functions, one link or point a call, with
 // what they use kept in the closure: Max runs these fast more dependably (docs/max-reference/v8_script_speed.md).
 autowatch = 1;
 inlets = 1;
-outlets = 6;
+outlets = 5;
 
 const lines = require("f_lines");
 const H = 720, CAP = 6000, ROOM = 20000;            // ROOM: pieces traced before the thinnest are left out
@@ -306,12 +305,12 @@ function thin(S, n, most) {
 
 // ---- Max side ----
 
-const LAP = 30, BUCKET = 500, BUILD_MS = 3;          // LAP: seconds for the two lights to go round; BUILD_MS: a frame's share of building a film
+const BUCKET = 500, BUILD_MS = 3;                    // BUILD_MS: a frame's share of building a film
 const p = { shrink: 0.1, bond: 0.1, dry: 0.5, run: 0.5, spacing: 40, width: 0.3, level: 0.5, heal: 1, steer: 0 };
 const S = new Float64Array(ROOM * 8), mesh = lines.maker();
 const o = { bond: 0, shrink: 0, creep: 0, run: 0, heal: 0, steer: 0, level: 0 };
 let W = 0, film = null, trace = null, coming = null, V = null, C = null, MV = null, MC = null, room = 0, shown = 0, segs = 0;
-let raw = null, pic = null, lap = 0, last = 0, frame = 1 / 60, wasSoak = null, wasFull = null;
+let raw = null, pic = null, last = 0, frame = 1 / 60, wasSoak = null, wasFull = null;
 let clocked = 0, since = 0, frames = 0, filmMs = 0, drawMs = 0, slowest = 0;
 
 function limit(name, v, lo, hi) { v = Number(v); if (isFinite(v)) p[name] = Math.max(lo, Math.min(hi, v)); }
@@ -372,14 +371,12 @@ function draw() {
     MC.copyarraytomatrix(C); MV.copyarraytomatrix(V);
     outlet(1, "jit_matrix", MC.name);
     outlet(0, "jit_matrix", MV.name);
-    if (full !== wasFull) { wasFull = full; outlet(4, "set", full ? "line limit: raise Spacing" : ""); }
+    if (full !== wasFull) { wasFull = full; outlet(3, "set", full ? "line limit: raise Spacing" : ""); }
 }
 
-function stages(k) {                                 // the lights, moved in seconds
-    lap = (lap + k / 60 / LAP) % 1;
-    outlet(2, lap);
+function tellSoak() {
     const soak = film !== null && film.soaking() ? 1 : 0;
-    if (soak !== wasSoak) { wasSoak = soak; outlet(3, soak); }
+    if (soak !== wasSoak) { wasSoak = soak; outlet(2, soak); }
 }
 
 function bang() {
@@ -389,7 +386,7 @@ function bang() {
     if (dt > 0 && dt < 0.25) frame += (dt - frame) * 0.1;                    // smoothed: the clock counts whole milliseconds
     const k = Math.min(K_MAX, frame * 60);
     if (coming) buildSome();
-    stages(k);
+    tellSoak();
     if (!film) return;
     o.bond = p.bond; o.shrink = p.shrink; o.creep = dryness(p.dry); o.run = p.run; o.heal = p.heal; o.steer = p.steer; o.level = p.level;
     film.step(o, pic, k);
@@ -400,6 +397,6 @@ function bang() {
 function clock(a, b, c) {
     frames++; filmMs += b - a; drawMs += c - b; slowest = Math.max(slowest, c - a);
     if (c - since < 5000) return;
-    outlet(5, "ms", filmMs / frames, drawMs / frames, slowest);
+    outlet(4, "ms", filmMs / frames, drawMs / frames, slowest);
     frames = filmMs = drawMs = slowest = 0; since = c;
 }

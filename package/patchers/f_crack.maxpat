@@ -183,7 +183,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_pic.gen -- f_crack: what heals the film, as brightness on a 64 x 64 grid for any frame shape. The script reads it back.\n// Mirror: tests/modules/crack/crack_mirror.pic().\n//\n// own 0 = two slow lights going round (lap 0 to 1, from the script), 1 = the picture, averaged over each texel by 8 x 8 reads.\n// First input: only a bang each frame. Second: the picture. fw, fh = the render size.\nsoft(x, y, cx, cy, r) {\n\tq = clamp((r + 50 - sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy))) / 100, 0, 1);\n\treturn q * q * (3 - 2 * q);\n}\n\nParam own(0);\nParam lap(0);\nParam fw(640);\nParam fh(640);\n\nwide = 720 * fw / fh;\ns = min(wide, 720) / 720;\ngx = 0.258 * wide * cos(twopi * lap);\ngy = 0.208 * 720 * sin(twopi * lap);\npx = norm.x * wide;\npy = norm.y * 720;\nlights = max(soft(px / s, py / s, (wide / 2 + gx) / s, (360 + gy) / s, 190), soft(px / s, py / s, (wide / 2 - gx) / s, (360 - gy) / s, 150));\nacc = 0;\nfor (j = 0; j < 8; j += 1) {\n\tfor (i = 0; i < 8; i += 1) {\n\t\ttu = (floor((norm.x + ((i + 0.47) / 8 - 0.5) / 64) * fw) + 0.5) / fw;\n\t\ttv = (floor((norm.y + ((j + 0.47) / 8 - 0.5) / 64) * fh) + 0.5) / fh;\n\t\tacc += nearest(in2, vec(tu, tv)).x * 0.299 + nearest(in2, vec(tu, tv)).y * 0.587 + nearest(in2, vec(tu, tv)).z * 0.114;\n\t}\n}\nv = switch(own > 0.5, acc / 64, lights) + nearest(in1, norm).x * 0;\n\nout1 = vec(v, v, v, 1);\n",
+									"code": "// codebox_pic.gen -- f_crack: what heals the film, as brightness on a 64 x 64 grid for any frame shape. The script reads it back.\n// Mirror: tests/modules/crack/crack_mirror.pic().\n//\n// Averaged over each texel by 8 x 8 reads. First input: only a bang each frame. Second: the picture, black when nothing is patched.\n// fw, fh = the render size.\nParam fw(640);\nParam fh(640);\n\nacc = 0;\nfor (j = 0; j < 8; j += 1) {\n\tfor (i = 0; i < 8; i += 1) {\n\t\ttu = (floor((norm.x + ((i + 0.47) / 8 - 0.5) / 64) * fw) + 0.5) / fw;\n\t\ttv = (floor((norm.y + ((j + 0.47) / 8 - 0.5) / 64) * fh) + 0.5) / fh;\n\t\tacc += nearest(in2, vec(tu, tv)).x * 0.299 + nearest(in2, vec(tu, tv)).y * 0.587 + nearest(in2, vec(tu, tv)).z * 0.114;\n\t}\n}\nv = acc / 64 + nearest(in1, norm).x * 0;\n\nout1 = vec(v, v, v, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -809,24 +809,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-102",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						260.0,
-						120.0,
-						160.0,
-						22.0
-					],
-					"text": "prepend param own"
-				}
-			},
-			{
-				"box": {
 					"id": "obj-20",
 					"maxclass": "live.dial",
 					"activedialcolor": [
@@ -1006,7 +988,7 @@
 						1.0
 					],
 					"fontname": "Ableton Sans Light",
-					"hint": "How quickly wet film dries and pulls again: from about 20 seconds down to 3",
+					"hint": "How quickly wet film dries and pulls again: from about 15 seconds down to 1",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1419,7 +1401,7 @@
 					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
-					"hint": "On: cracks close where the picture is brighter than Level. With nothing patched, two slow lights do it",
+					"hint": "On: cracks close where the picture is brighter than Level.",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -1745,9 +1727,8 @@
 					"id": "obj-raw-1",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 6,
+					"numoutlets": 5,
 					"outlettype": [
-						"",
 						"",
 						"",
 						"",
@@ -1950,24 +1931,6 @@
 					],
 					"patching_rect": [
 						250.0,
-						857.0,
-						125.0,
-						22.0
-					],
-					"text": "prepend param lap"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-17",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						380.0,
 						857.0,
 						125.0,
 						22.0
@@ -2558,30 +2521,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
-						1
-					],
-					"destination": [
-						"obj-102",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-102",
-						0
-					],
-					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-47",
 						0
 					],
@@ -3099,7 +3038,7 @@
 				"patchline": {
 					"source": [
 						"obj-raw-1",
-						4
+						3
 					],
 					"destination": [
 						"obj-raw-5",
@@ -3111,7 +3050,7 @@
 				"patchline": {
 					"source": [
 						"obj-raw-1",
-						5
+						4
 					],
 					"destination": [
 						"obj-raw-15",
@@ -3135,30 +3074,6 @@
 				"patchline": {
 					"source": [
 						"obj-raw-16",
-						0
-					],
-					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-1",
-						3
-					],
-					"destination": [
-						"obj-raw-17",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-17",
 						0
 					],
 					"destination": [

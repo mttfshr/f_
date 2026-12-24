@@ -6,12 +6,13 @@ Outlet 0 is the cracks, white over black; outlet 1 how wet the film is, as soft 
 
 One frame, set off by `r draw`, in this order:
     1  through a gate that bypass closes: package/javascript/f_crack.js moves the film, breaks it, and writes its lines as a mesh
-       (package/javascript/f_lines.js); it also moves the two lights, which pic draws
-    2  pic (64 x 64): the picture, or the two lights when nothing is patched -> readback -> the script, next frame
+       (package/javascript/f_lines.js)
+    2  pic (64 x 64): the picture, black when nothing is patched -> readback -> the script, next frame
                                                                               -> wet -> outlet 1
     3  when the context renders: mesh -> capture (float32) -> line -> outlet 0
 
 The picture waits at pic's second inlet, so pic runs once a frame whether or not one is patched.
+With nothing patched the film cracks once, settles and holds until it is played.
 Bypass blacks both outlets and closes the gate, which stops the film.
 
 Messages with no control: `hit <x> <y>` (0 to 1 from the top left; the Hit button picks a place), `timing 1` (prints ms per frame,
@@ -49,7 +50,7 @@ patcher = {
     "inlet_comment": "control",
     "inlet_fanout":  {"texture": []},      # a texture patched here by mistake must not reach the line stage, where it would draw over the cracks
     "mod_inlets": [
-        {"label": "picture: its light heals the film", "state_param": "own", "state_nodes": ["pic"], "fanout": [["pic", 1]]},
+        {"label": "picture: its light heals the film", "fanout": [["pic", 1]]},
     ],
 
     "presentation_width":  196,
@@ -58,14 +59,14 @@ patcher = {
     "params": [
         _dial("shrink", 0, 0.2, 0.1, "Shrink", "How far the film pulls in as it dries. More opens more cracks, and wider ones"),
         _dial("bond", 0.01, 0.2, 0.1, "Bond", "How firmly the film holds to the surface. More makes more, smaller plates"),
-        _dial("dry", 0, 1, 0.5, "Dry", "How quickly wet film dries and pulls again: from about 20 seconds down to 3"),
+        _dial("dry", 0, 1, 0.5, "Dry", "How quickly wet film dries and pulls again: from about 15 seconds down to 1"),
         _dial("run", 0.3, 1, 0.5, "Run", "How easily a crack goes on from its end. Low runs far, 1 leaves scattered dashes"),
         {"name": "level", "type": "float", "min": 0, "max": 1, "default": 0.5, "label": "Level", "pix_target": "wet",
          "hint": "The brightness where the picture changes from breaking the film to healing it"},
         _dial("spacing", 16, 60, 40, "Spacing", "Size of the film's grain. Small is finer and slower. A change starts over", widget="numbox"),
         _dial("width", 0.1, 3, 0.3, "Width", "How wide the cracks are drawn", widget="numbox"),
         {"name": "heal_on", "type": "text_button", "route_name": "heal", "options": ["Heal off", "Heal on"], "default": 1, "pix_target": "wet",
-         "hint": "On: cracks close where the picture is brighter than Level. With nothing patched, two slow lights do it"},
+         "hint": "On: cracks close where the picture is brighter than Level."},
         {"name": "steer", "type": "text_button", "options": ["Steer off", "Steer on"], "default": 0, "pix_wire": False,
          "hint": "On: dark parts of the picture are weaker, so cracks follow them"},
         {"name": "hit", "type": "raw_ui"},
@@ -76,8 +77,6 @@ patcher = {
 
         {"name": "fw",          "type": "internal"},
         {"name": "fh",          "type": "internal"},
-        {"name": "lap",         "type": "internal"},
-        {"name": "own",         "type": "internal"},
         {"name": "soak",        "type": "internal"},
         {"name": "bypass_gate", "type": "internal"},
     ],
@@ -137,7 +136,7 @@ _JS, _MESH, _CAPTURE, _READ, _INFO = 1, 2, 3, 4, 5
 _SENT = [(n, "heal" if n == "heal_on" else n) for n in _UI]              # control, and the script's name for it
 
 patcher["raw_boxes"] = [
-    _obj(_JS, "v8 f_crack.js", 1, 6, [500, 400, 400, 22]),
+    _obj(_JS, "v8 f_crack.js", 1, 5, [500, 400, 400, 22]),
     _obj(_MESH, f"jit.gl.mesh {_NODE} @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @depth_enable 1 "
                 "@blend_enable 0 @cull_face 0 @transform_reset 2", 9, 2, [500, 450, 900, 22]),
     _obj(_CAPTURE, f"jit.gl.node vsynth @name {_NODE} @capture 1 @type float32 @adapt 0 @dim 640 640 @erase_color 0 0 0 0",
@@ -151,7 +150,7 @@ patcher["raw_boxes"] = [
     _obj(12, "gate 1 1", 2, 1, [580, 330, 60, 22]),
     _obj(13, "== 0", 2, 1, [580, 290, 40, 22], ["int"]),
     _obj(14, "r dim", 0, 1, [680, 290, 40, 22]),
-    *[_obj(16 + i, f"prepend param {n}", 1, 1, [620 + 130 * i, 425, 125, 22]) for i, n in enumerate(("lap", "soak"))],
+    _obj(16, "prepend param soak", 1, 1, [620, 425, 125, 22]),
     _obj(15, "print f_crack", 1, 0, [960, 470, 90, 22]),
     # controls
     *[_obj(20 + i, f"prepend {to}", 1, 1, [500 + 100 * i, 220, 95, 22]) for i, (_, to) in enumerate(_SENT)],
@@ -165,8 +164,8 @@ patcher["raw_lines"] = [
     _line(10, 0, 11, 0), _line(11, 1, 12, 1), _line(11, 0, _PIC, 0),
     _line(_BYPASS, 0, 13, 0), _line(13, 0, 12, 0), _line(12, 0, _JS, 0),
     _line(14, 0, _JS, 0), _line(14, 0, _CAPTURE, 0),
-    _line(_JS, 0, _MESH, 0), _line(_JS, 1, _MESH, 3), _line(_JS, 4, _INFO, 0), _line(_JS, 5, 15, 0),
-    *[x for i, to in enumerate((_PIC, _WET)) for x in (_line(_JS, 2 + i, 16 + i, 0), _line(16 + i, 0, to, 0))],
+    _line(_JS, 0, _MESH, 0), _line(_JS, 1, _MESH, 3), _line(_JS, 3, _INFO, 0), _line(_JS, 4, 15, 0),
+    _line(_JS, 2, 16, 0), _line(16, 0, _WET, 0),
     _line(_CAPTURE, 0, _LINE, 0),
     _line(_PIC, 0, _READ, 0), _line(_READ, 0, _JS, 0),
     *[x for i, (n, _) in enumerate(_SENT) for x in (_line(_widget(n), 0, 20 + i, 0), _line(20 + i, 0, _JS, 0))],

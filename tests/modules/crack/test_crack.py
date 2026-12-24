@@ -98,6 +98,13 @@ def test_picture():
     check("no picture yet: it still cracks", bad(none["share"] > .05 and not none["bad"]), 0)
 
 
+def test_nothing_patched_cracks_once_and_holds():
+    for r in node([play(aspect=a, fps=f, pic="black", marks=[5], seed=s) for a, f, s in ((WIDE, 60, 1), (TALL, 30, 2))]):
+        check("faults", r["bad"], 0)
+        check("cracked at 5 s, share short of .05", max(0, .05 - r["shares"][0]), 0)
+        check("change over the last third", r["changed"], .02)
+
+
 def test_a_picture_of_nothing():
     r, = node([play(secs=5, pic="nan")])
     check("faults", r["bad"], 0)
@@ -119,11 +126,11 @@ def test_both_ends_of_every_control():
 
 
 def test_dry():
-    marks = [39.9] + [40 + .5 * i for i in range(1, 81)]
+    marks = [39.9] + [40 + .25 * i for i in range(1, 161)]                   # on a still film: moving lights change the answer with where they are
     back = []
-    for r in node([play(secs=80, set=dict(dry=d), at={40: [["wet"]]}, marks=marks) for d in (0, .5, 1)]):
+    for r in node([play(secs=80, pic="black", set=dict(dry=d), at={40: [["wet"]]}, marks=marks) for d in (0, .5, 1)]):
         s = r["shares"]
-        back.append(next((.5 * i for i in range(2, len(s)) if s[i] >= .8 * s[0]), 99))
+        back.append(next((.25 * i for i in range(3, len(s)) if s[i] >= .8 * s[0]), 99))
     note("seconds from wet to 80% cracked, Dry 0, .5, 1", back)
     check("the middle, seconds", back[1], 5)
     check("not in order", bad(back[0] > back[1] > back[2]), 0)
@@ -163,12 +170,6 @@ def test_a_new_shape_starts_over_and_a_new_size_does_not():
     s = r["shares"]
     check("same shape, half the size: change of the cracked share", abs(s[1] / s[0] - 1), .1)
     check("another shape: cracked share left", s[3] / s[2], .2)
-
-
-def test_lights_go_round_in_seconds():
-    for f, r in zip((30, 60), node([play(fps=f, secs=22.5, pic=None) for f in (30, 60)])):      # one lap is 30 s
-        a, b = r["laps"]
-        check(f"ten seconds of the lights at {f} frames a second, laps off", abs((b - a - 1 / 3 + .5) % 1 - .5), .005)
 
 
 # ---- the pictures: T009 ------------------------------------------------------------------------------------------

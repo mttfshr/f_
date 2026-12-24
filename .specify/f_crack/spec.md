@@ -38,8 +38,8 @@ the wetting, so its light heals and its dark parts break.
 
 ### 1. A film that keeps cracking and healing (P1)
 **Why**: this is the look Matt passed.
-**Verify**: test: the limits of the offline test on the module's own script (at least 70% of crack length connected, directions independent of the net, still changing after five minutes); manual: Matt loads it unconnected
-- **Given** nothing patched, **then** cracks have formed within five seconds, and close and form again under two slowly moving lights, without end.
+**Verify**: test: the limits of the offline test on the module's own script (at least 70% of crack length connected, directions independent of the net; under a moving picture still changing after five minutes); manual: Matt loads it unconnected
+- **Given** nothing patched, **then** cracks have formed within five seconds, then the film settles and holds until it is played (Hit, Wet, Restart, a control) or a picture is patched.
 - **Given** a crack opens, **then** it widens as the plates beside it pull away.
 
 ### 2. Let a picture heal and break it (P1)
@@ -77,7 +77,7 @@ the wetting, so its light heals and its dark parts break.
 | Heal, Steer | toggles | on, off | Story 2 |
 
 - **FR-005** Messages: `hit x y`, `wet`, `restart`. Positions run 0 to 1.
-- **FR-006** Drying, healing and the two lights are timed in seconds, not frames. The patch counts frames.
+- **FR-006** Drying and healing are timed in seconds, not frames. The patch counts frames.
 - **FR-007** The number of line pieces is capped (D5). At the cap the thinnest cracks are left out first, and the panel says so.
 - **FR-008** The picture is read back from the GPU, so the film answers a frame or more late.
 - **FR-009** Bypass outputs black on both outlets and stops the film. Two instances do not affect each other.
@@ -102,11 +102,20 @@ Matt, 2026-12-22, on Claude's seven proposals: "Agree with all seven".
 
 - **D1** The name is `f_crack`, panel name Crack.
 - **D2** The picture heals it, on by default. The wet band was an extra that started at 0; **removed 2026-12-23 (Matt: "we don't need the band").**
-- **D3** With nothing patched, two slow lights heal it, as in `f_meander` and `f_branch`.
+- **D3** With nothing patched, two slow lights healed it, as in `f_meander` and `f_branch`. **Reversed 2026-12-23 (Matt, after seeing it: "Remove the lights"): it cracks once and holds.**
+- **D8** What it is for (Matt, 2026-12-23, live): the look is "too -- plastic or something"; the point is not to look like cracks but to "drive other phenomena with these lines", so it needs a vecfield or tensor field output. Which one is open: see "Field output".
 - **D4** The second outlet is wetness, so another module can tint the plates.
 - **D5** Up to 6,000 line pieces if the drawing holds 60 fps; 4,000 if not.
 - **D6** Defaults are the larger plates and thin lines Matt settled on (Spacing 40, Width 0.3).
 - **D7** `hit x y` is in v1 if an offline test shows it plays well. Settled 2026-12-23 (Matt): it stays, as a dent: the surface is pushed outward from the point and springs back within 0.25 s.
+
+## Field output (proposal, waiting for Matt)
+
+Measured 2026-12-23 (Claude, offline, settled films, 6 runs at 3 settings; not in Max):
+
+- **Pull** (how far each point has moved), as an f_vecfield: beside a crack it points away from it at 89 to 94% of points; elsewhere it is 55 to 60% as strong. Median 6 px of 720 at the defaults, so it needs a gain. **Recommended first,** as outlet 1 in place of wetness.
+- **Tension,** as a raw tensor: runs along the nearest crack at 65 to 73% of points (chance 50%). Fewer consumers. A field along the lines would be better built from the crack directions.
+- A settled film does not move at all, so neither does its field.
 
 ## Gates touched
 

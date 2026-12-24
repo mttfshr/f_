@@ -33,7 +33,7 @@ from harness import check, note, run, slow
 SRC = _paths.REPO / "src" / "f_crack"
 SHAPES = ((180, 320), (320, 180))            # h, w
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
-PINNED = {"pic": {"own": 0, "lap": 0.0, "fw": 640, "fh": 640}, "line": {"fw": 640, "fh": 640, "bypass_gate": 0},
+PINNED = {"pic": {"fw": 640, "fh": 640}, "line": {"fw": 640, "fh": 640, "bypass_gate": 0},
           "wet": {"level": 0.5, "heal_on": 1, "soak": 0, "bypass_gate": 0}}
 
 
@@ -72,14 +72,13 @@ def mesh(aspect, width):
 
 
 def test_pic():
-    """White noise: a read of the wrong texel shows at once.  Lights 2e-5: distances of hundreds of pixels in float32, over a 100-pixel edge."""
+    """White noise: a read of the wrong texel shows at once."""
     for h, w in SHAPES + ((720, 1280),):
         im = picture(h, w)
-        g = gpu("pic", im, dim=(64, 64), own=1, fw=w, fh=h)
+        g = gpu("pic", im, dim=(64, 64), fw=w, fh=h)
         check(f"{w} x {h}: output is 64 x 64 (0 = yes)", 0.0 if g.shape[:2] == (64, 64) else 1.0, 0)
         check(f"{w} x {h}: picture", np.abs(g[..., 0] - m.pic(im)).max(), 2e-6)
-        for lap in (0., .13, .7):
-            check(f"{w} x {h}: lights at {lap}", np.abs(gpu("pic", im, dim=(64, 64), lap=lap, fw=w, fh=h)[..., 0] - m.pic(im, 0, lap)).max(), 2e-5)
+    check("nothing patched (1 x 1 black): black", np.abs(gpu("pic", np.zeros((1, 1, 4)), dim=(64, 64))[..., :3]).max(), 0)
 
 
 def test_line():
@@ -114,7 +113,7 @@ def test_cost_at_1080p():
     V, C, _ = mesh(16 / 9, 3)
     small = np.kron(m.capture(V, C, 480, 270), np.ones((4, 4, 1), F32))
     total = 0.0
-    for stage, image, dim, p in (("pic", picture(1080, 1920), (64, 64), dict(own=1, fw=1920, fh=1080)), ("line", small, (1920, 1080), dict(fw=1920, fh=1080)), ("wet", picture(64, 64), (1920, 1080), {})):
+    for stage, image, dim, p in (("pic", picture(1080, 1920), (64, 64), dict(fw=1920, fh=1080)), ("line", small, (1920, 1080), dict(fw=1920, fh=1080)), ("wet", picture(64, 64), (1920, 1080), {})):
         r = bc.measure(code(stage), inputs(stage, image), dim=dim, chain=8, params={**PINNED[stage], **p})
         bound = r.get("gpu_bound")
         ms = r["ms_per_pass"] if bound else r.get("ms_per_pass_upper_bound", float("nan"))
