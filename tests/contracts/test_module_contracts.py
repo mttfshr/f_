@@ -128,6 +128,15 @@ for _n in ("speed", "linger", "level", "density", "width", "fade", "cut", "resta
 KNOWN_ISSUES[("f_branch", "undriven", "#0_branch_pic.gw")] = (
     "set by the script (`param gw` from its outlet 6, with the stage's size) on every new frame shape, not by a control; "
     "bench_branch_module.py checks it at 1280 x 720")
+for _n in ("rain", "size", "grip", "wind", "land", "slip", "dry", "clear", "gust", "finger", "lift", "fingersize", "drop", "timing"):
+    KNOWN_ISSUES[("f_rain", "unrouted", _n)] = (
+        "drives the script (v8 f_rain.js), not a pix (src/f_rain/definition.py); "
+        "the script is tested in tests/modules/rain/test_rain.py")
+KNOWN_ISSUES[("f_rain", "undriven", "#0_rain_pic.gw")] = (
+    "set by the script (`param gw` from its outlet 7, with the stage's size) on every new frame shape, not by a control")
+for _n in ("frame_dt", "drop_size", "film_clear", "wipe_ax", "wipe_ay", "wipe_bx", "wipe_by", "wipe_r"):
+    KNOWN_ISSUES[("f_rain", "undriven", f"#0_rain_film.{_n}")] = (
+        "set by the script every frame (`param ...` from outlet 5 of v8 f_rain.js), not by a control; the stage is benched in bench_rain.py")
 for _n in ("wall", "0", "1", "2", "3"):
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "not a control: an inner route that hands the script's wall positions to the four jit.phys.body walls")

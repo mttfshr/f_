@@ -43,7 +43,7 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `build/py.sh build/drift.py -v f_rain` -> no drift; the contract bench passes
 
-- [ ] T015 [US1 to US5] `src/f_rain/definition.py`: scene, both picture inlets with inlet 0 as the fallback for steering, two outlets, messages, panel, bypass that passes the picture and stops the script (`vsynth-bpatcher` skill first). The `demo_rain` stub row in `README.md` in the same change.
+- [x] T015 [US1 to US5] `src/f_rain/definition.py`: scene, both picture inlets with inlet 0 as the fallback for steering, two outlets, messages, panel, bypass that passes the picture and stops the script (`vsynth-bpatcher` skill first). The `demo_rain` stub row in `README.md` in the same change. 2026-12-23 (Claude, offline): built, reproduces from its definition, contract test 9 of 9 (`tests/logs/20261223-233957-offline.log`). **Not opened in Max.** Panel: dials Rain, Size, Grip, Wind; dials Lens, Land, Slip; number boxes Dry, Edge, and Clear. New glyph `tone_pick` for Land and Slip. The picture waits in a `[zl reg]` until the water is ready, so `look` runs once a frame.
 - [ ] T016 `tests/contracts/bench_modules.py` row and `tests/modules/rain/bench_rain_module.py`: drops appear; bypass is exact; outlet 1 is black in bypass; with no picture outlet 1 still works.
 - [ ] CHECKPOINT: commit.
 - [ ] T017 **[Matt]** [US1] Live video behind it for five minutes; 9:16; a plain bright picture.

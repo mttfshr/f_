@@ -270,6 +270,8 @@ var GLYPHS = {
     pos_x: function (v, n) { grey(0.45); seg(2, 6, 26, 6, 1); ink(); dot(2 + n * 24, 6, 3); },
     pos_y: function (v, n) { grey(0.45); seg(14, 0, 14, H, 1); ink(); dot(14, 10 - n * 8, 2.5); },
     inversion: function (v, n) { var t = clamp(v, 0, 1); grey(0.45); ring(14, 6, 4, 1); ink(); dot(14 + 1.5 + t * 7, 6, 1.8); ink(1 - 0.7 * t); dot(14 - 1.5 - (1 - t) * 7, 6, 1.8); },
+    // f_rain: dark to bright, marked where the control points; dim at the middle, where it does nothing
+    tone_pick: function (v, n) { for (var x = 0; x < W; x++) { grey(x / (W - 1) * 0.6); rect(x, 7, 1.05, 4); } ink(0.3 + 0.7 * Math.abs(n * 2 - 1)); dot(2.5 + n * 23, 3.2, 2.4); },
     // f_splitscreen
     gap_split: function (v, n) { var d = 1 + Math.sqrt(n) * 14; rect(2, 2, 12 - d / 2, 8); rect(14 + d / 2, 2, 12 - d / 2, 8); },
     // f_slip

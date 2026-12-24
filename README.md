@@ -279,6 +279,7 @@ Concepts and intent: `.specify/demos/spec.md`.
 | demo_slip | unbuilt | | | f_slip | stub 2026-12-23: no demo uses this patcher |
 | demo_crack | unbuilt | | | f_crack | stub 2026-12-23: no demo uses this patcher |
 | demo_branch | unbuilt | | | f_branch | stub 2026-12-23: no demo uses this patcher |
+| demo_rain | unbuilt | | | f_rain | stub 2026-12-23: no demo uses this patcher |
 | demo_wavetable | unbuilt | | | f_wavetable | stub 2026-11-25: no demo uses this patcher |
 | demo_luma_processor | unbuilt | | | f_luma_processor | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
 | demo_mobius | unbuilt | | | f_mobius | stub 2026-11-21: only demo_sampleplatter uses this patcher, which doesn't count |
