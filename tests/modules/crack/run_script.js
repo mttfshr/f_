@@ -5,7 +5,7 @@
 //          stronger here than in the spike (1.45 for 1.05), so the spike is given a brighter picture to match
 //   play   the whole script.  aspect, fps, secs, set {control: value}, at {seconds: [[message, ...args], ...]}, pic: "lights" (two, going
 //          round in 30 s), "halves" (left dark, right bright), "black" (what the module sends when nothing is patched), "nan", or null; marks [seconds]: when to record the cracked share; mesh: a
-//          path to save the last frame's mesh to
+//          path to save the last frame's line mesh to; field: the same for the film's mesh, its points and links
 //          tick: ms the clock gains each time it is read, so that building takes several frames, as in Max
 //   hits   seed, size, wait: three hits, wait seconds after wet, each against the same film left alone
 const fs = require("fs"), vm = require("vm"), path = require("path");
@@ -27,7 +27,7 @@ function load(clock) {
     }
     const box = { JitterMatrix, require: lib, Date: { now: () => Math.floor(clock.t += clock.tick || 0) }, outlet: (o, ...a) => out.push([o, ...a]) };
     vm.createContext(box);
-    vm.runInContext(fs.readFileSync(path.join(JS, "f_crack.js"), "utf8") + "\nthis.K = { makeFilm: (W, h, seed) => { const it = makeNet(W, h, seed); let r = it.next(), n = 1; while (!r.done) { r = it.next(); n++; } return makeFilm(r.value); }, makeTracer, dryness, state: () => ({ film, segs, S, V, C, W, room }) };", box, { filename: "f_crack.js" });
+    vm.runInContext(fs.readFileSync(path.join(JS, "f_crack.js"), "utf8") + "\nthis.K = { makeFilm: (W, h, seed) => { const it = makeNet(W, h, seed); let r = it.next(), n = 1; while (!r.done) { r = it.next(); n++; } return makeFilm(r.value); }, makeTracer, dryness, state: () => ({ film, segs, S, V: lineSheet.V, C: lineSheet.C, W, lineSheet, fieldSheet, tear }) };", box, { filename: "f_crack.js" });
     return { box, reg, out, JitterMatrix };
 }
 const seeded = s => { s = s >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
@@ -85,14 +85,17 @@ function play(q) {
         clock.t += 1000 / q.fps; out.length = 0;
         const t = process.hrtime.bigint(); box.bang(); const d = Number(process.hrtime.bigint() - t) / 1e6;
         if (f === 1) build = d; else if (f > frames / 2) { all.push(d); }
-        const { film, segs, S, room } = box.K.state(); if (!film) { res.waited = f; continue; } const g = film.g; res.most = Math.max(res.most, segs);
-        for (const [o, m, n, v] of out) { if (o === 3) res.texts.push(n || ""); if (o === 4) res.timing = [m, n, v]; }
-        const mv = reg[out.find(x => x[0] === 0)[2]]; if (mv.data.length !== room * 84 * 3) res.bad++;
+        const { film, segs, S, lineSheet, fieldSheet, tear } = box.K.state(); if (!film) { res.waited = f; continue; } const g = film.g; res.most = Math.max(res.most, segs);
+        for (const [o, m, n, v] of out) { if (o === 4) res.texts.push(n || ""); if (o === 5) res.timing = [m, n, v]; }
+        const mv = reg[out.find(x => x[0] === 0)[2]]; if (mv.data.length !== lineSheet.room * 3) res.bad++;
+        const fv = reg[out.find(x => x[0] === 2)[2]], fc = reg[out.find(x => x[0] === 3)[2]], nf = tear.count(); if (fv.data.length !== fieldSheet.room * 3 || fc.data.length !== fieldSheet.room * 4) res.bad++;
         if (f % 30 === 0) {
             let far = 0; for (let i = 0; i < g.n; i++) { const m = Math.hypot(g.X[i] - g.X0[i], g.Y[i] - g.Y0[i]); if (!(m <= far)) far = m; } if (!Number.isFinite(far)) res.bad++; res.widest = Math.max(res.widest, far / g.h);
             let b = 0; for (let e = 0; e < g.m; e++) b += !g.alive[e]; if (b !== g.broken) res.bad++;
             for (let i = 0; i < segs * 8; i++) if (!Number.isFinite(S[i])) { res.bad++; break; }
             for (let i = 0; i < mv.data.length; i++) if (!Number.isFinite(mv.data[i]) || (i >= segs * 84 * 3 && mv.data[i])) { res.bad++; break; }
+            for (let i = 0; i < fv.data.length; i++) if (!Number.isFinite(fv.data[i]) || (i >= nf * 3 && fv.data[i])) { res.bad++; break; }
+            for (let i = 0; i < nf * 4; i++) if (!(fc.data[i] >= .3 && fc.data[i] <= 1)) { res.bad++; break; }
             if (q.pic && f > frames / 3) for (let e = 0; e < g.m; e++) if (inFrame(g, e)) { const v = q.pic === "lights" ? g.LIT[e] > .5 : g.MX[e] > W / 2, L = g.L0[e]; if (v) { l1 += L; if (!g.alive[e]) l0 += L; } else { d1 += L; if (!g.alive[e]) d0 += L; } }
         }
         if (marks.includes(f)) res.shares.push(g.broken / g.m);
@@ -100,6 +103,10 @@ function play(q) {
         if (f === frames) { res.connected = connected(g); res.directions = directions(g); res.changed = keep && keep.length === g.m ? apart(keep, g.alive) : 1; res.share = g.broken / g.m; res.n = g.n; res.m = g.m; res.W = g.W; res.h = g.h; }
     }
     all.sort((a, b) => a - b); res.ms = all[all.length >> 1]; res.ms99 = all[all.length * .99 | 0]; res.build = build; res.lit = l1 ? l0 / l1 : 0; res.dark = d1 ? d0 / d1 : 0;
+    if (q.field) {
+        const { film, fieldSheet, tear } = box.K.state(), g = film.g, F = a => Buffer.from(Float32Array.from(a).buffer), n = tear.count();
+        fs.writeFileSync(q.field, Buffer.concat([F(fieldSheet.V.subarray(0, n * 3)), F(fieldSheet.C.subarray(0, n * 4)), F(g.X), F(g.Y), F(g.X0), F(g.Y0), F(g.A), F(g.B), F(g.alive)])); res.corners = n;
+    }
     if (q.mesh) { const { segs, S, V, C, film } = box.K.state(), g = film.g, F = a => Buffer.from(Float32Array.from(a).buffer), n = segs; fs.writeFileSync(q.mesh, Buffer.concat([F(S.subarray(0, n * 8)), F(V.subarray(0, n * 84 * 3)), F(C.subarray(0, n * 84 * 4)), F(g.MX), F(g.MY), F(g.LIT), F(Array.from({ length: pw * ph }, (_, i) => pic.data[i * 4 + 1]))])); res.pic = [pw, ph]; res.segs = n; }
     return res;
 }

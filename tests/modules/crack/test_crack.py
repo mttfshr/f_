@@ -199,10 +199,70 @@ def test_line_picture():
         check(f"{name}: mean error over line pixels", e.sum() / (want > 0).sum(), size[1] / m.H / 32)       # radii are kept to 1/8 pixel: off by 1/32 on average
 
 
-def test_wetness_is_what_the_script_used():
+def torn(**k):
+    """The film's mesh at the end of a run, with its points and links"""
+    with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as f:
+        pass
+    try:
+        r, = node([play(field=f.name, **k)])
+        d = np.fromfile(f.name, np.float32)
+    finally:
+        os.unlink(f.name)
+    out = []
+    for size in (r["corners"] * 3, r["corners"] * 4, r["n"], r["n"], r["n"], r["n"], r["m"], r["m"], r["m"]):
+        out.append(d[:size]); d = d[size:]
+    V, C, X, Y, X0, Y0, A, B, alive = out
+    return r, V.reshape(-1, 3), C.reshape(-1, 4), X, Y, X0, Y0, A.astype(int), B.astype(int), alive > 0
+
+
+def test_pull_field():
+    for name, a, size, sets in (("defaults", WIDE, (1280, 720), {}), ("coarse, strong", WIDE, (640, 360), dict(spacing=60, shrink=.2, bond=.01)), ("tall, fine", TALL, (405, 720), dict(spacing=20))):
+        w, h = size
+        r, V, C, X, Y, X0, Y0, A, B, alive = torn(aspect=a, secs=20, pic="black", set=sets)
+        cap = m.capture(V, C, w, h, smooth=True)
+        check(f"{name}: share of the frame without film", 1 - cap[..., 3].mean(), 0)
+        i, j = np.floor(X / r["W"] * w).astype(int), np.floor(Y / m.H * h).astype(int)
+        on = (i >= 0) & (i < w) & (j >= 0) & (j < h)
+        got = (cap[j[on], i[on], :2] - .5) * (r["W"], m.H)
+        e = np.hypot(got[:, 0] - (X - X0)[on], got[:, 1] - (Y - Y0)[on])
+        note(f"{name}: at the film's points, error in pixels, median and most; pull, median", [round(float(q), 2) for q in (np.median(e), e.max(), np.median(np.hypot(X - X0, Y - Y0)[on]))])
+        check(f"{name}: at the film's points, median error, pixels", np.median(e), .5)
+        ux, uy = X0[B] - X0[A], Y0[B] - Y0[A]
+        L, mx, my = np.hypot(ux, uy), (X[A] + X[B]) / 2, (Y[A] + Y[B]) / 2
+        ux, uy = ux / L, uy / L
+        v, d = m.field(cap, .3), 4                    # a low Gain, so nothing is cut to full strength
+        note(f"{name}: share of the frame at full strength, Gain 1", round(float((np.hypot(*np.moveaxis(m.field(cap), 2, 0)) > .999).mean()), 3))
+        def across(sel):
+            p = [(np.floor((my + s * d * uy)[sel] / m.H * h).astype(int), np.floor((mx + s * d * ux)[sel] / r["W"] * w).astype(int)) for s in (-1, 1)]
+            ok = np.all([(y >= 0) & (y < h) & (x >= 0) & (x < w) for y, x in p], 0)
+            q = [v[y[ok], x[ok]] for y, x in p]
+            return ((q[1] - q[0]) * np.stack([ux[sel][ok], uy[sel][ok]], 1)).sum(1)
+        wide = ((X - X0)[B] - (X - X0)[A]) * ux + ((Y - Y0)[B] - (Y - Y0)[A]) * uy > 2         # some cracks have shut again in the film itself
+        cracks, held = across(~alive & wide), across(alive)
+        note(f"{name}: field spreading over 8 pixels, median: at cracks, at whole links", [round(float(np.median(q)), 3) for q in (cracks, held)])
+        check(f"{name}: cracks open by over 2 pixels that the field does not point away from, share", (cracks <= 0).mean(), .1)
+        check(f"{name}: spreading at whole links, share of that at cracks", abs(np.median(held)) / np.median(cracks), .2)
+        flip = m.field(cap, -.3)
+        check(f"{name}: a negative Gain is the opposite", np.abs(flip + v).max(), 1e-6)
+
+
+def test_no_pull_no_field():
+    r, V, C, *_ = torn(secs=10, pic="black", set=dict(shrink=0))
+    check("strongest", np.abs(m.field(m.capture(V, C, 320, 180, smooth=True))).max(), 1e-3)
+
+
+def test_healed_half_is_still():
+    """The bright half of a still picture closes and its pull goes; a strip beside the dark half is still dragged by it."""
+    r, V, C, *_ = torn(secs=30, pic="halves")
+    v = np.hypot(*np.moveaxis(m.field(m.capture(V, C, 640, 360, smooth=True)), 2, 0))
+    note("field strength, dark and bright quarters", (round(float(v[:, :160].mean()), 3), round(float(v[:, 480:].mean()), 4)))
+    check("bright quarter against the dark one", v[:, 480:].mean() / v[:, :160].mean(), .1)
+
+
+def test_the_script_reads_the_picture():
     r, *_, MX, MY, LIT, pic = saved(secs=20, set=dict(level=.4))
-    w = m.wetness(pic, MX / r["W"], MY / m.H, .4)
-    check("wetness at the links", np.abs(w - LIT).max(), 1e-3)
+    w = m.looked(pic, MX / r["W"], MY / m.H, .4)
+    check("brightness at the links", np.abs(w - LIT).max(), 1e-3)
 
 
 if __name__ == "__main__":

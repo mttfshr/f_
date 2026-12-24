@@ -4,17 +4,17 @@
 // In:  bang (once per frame); jit_matrix (readback of the picture, any size, 4-plane float32, planes A R G B, row 0 at the top: red =
 //      brightness); dim W H (the render size: only its shape counts); the controls shrink, bond, dry, run, spacing, width, level,
 //      heal, steer; hit x y (0 to 1, from the top left; without a place: anywhere); wet; restart; timing 0|1
-// Out: 0 jit_matrix, vertices; 1 jit_matrix, colors, sent first (both: see f_lines.js)
-//      2 soak, 1 while `wet` closes everything, sent when it changes
-//      3 set <text>: a note when the line limit is reached, empty otherwise
-//      4 timing: ms <film> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
+// Out: 0 jit_matrix, vertices of the lines; 1 jit_matrix, their colors, sent first (both: see f_lines.js)
+//      2 and 3 the same for the pull field (see makeTearer)
+//      4 set <text>: a note when the line limit is reached, empty otherwise
+//      5 timing: ms <film> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
 //
 // The film is .specify/cracks/spike/gl_cracks.js.  Lengths are pixels of a frame 720 high, whatever the render size.  k is this
 // frame's length in units of 1/60 s, at which the rates were set.  Per-frame work is in small functions, one link or point a call, with
 // what they use kept in the closure: Max runs these fast more dependably (docs/max-reference/v8_script_speed.md).
 autowatch = 1;
 inlets = 1;
-outlets = 5;
+outlets = 6;
 
 const lines = require("f_lines");
 const H = 720, CAP = 6000, ROOM = 20000;            // ROOM: pieces traced before the thinnest are left out
@@ -91,7 +91,8 @@ function weibull(rnd) { return STRENGTH * Math.pow(-Math.log(1 - rnd()), 1 / 12)
 function* makeNet(W, h, seed) {
     const rnd = randomizer(seed * 7919 + 13), P = yield* scatter(W, h, rnd), n = P.n, len = (a, b) => Math.hypot(P.X[a] - P.X[b], P.Y[a] - P.Y[b]);
     for (let i = 0; i < 20; i++) rnd();
-    const T = (yield* triangles(P)).filter(t => Math.max(len(t.a, t.b), len(t.b, t.c), len(t.c, t.a)) < 2.2 * h), E = new Map();
+    const all = yield* triangles(P), short = t => Math.max(len(t.a, t.b), len(t.b, t.c), len(t.c, t.a)) < 2.2 * h;
+    const T = all.filter(short), wide = all.filter(t => !short(t)), E = new Map();      // wide: no part of the film, only covered in the pull field
     yield;
     for (let i = 0; i < T.length; i++) {
         const t = T[i];
@@ -104,7 +105,8 @@ function* makeNet(W, h, seed) {
         X0: P.X, Y0: P.Y, X: P.X.slice(), Y: P.Y.slice(), HX: P.X.slice(), HY: P.Y.slice(), VX: F(n), VY: F(n), FX: F(n), FY: F(n), deg: new Int32Array(n),
         A: I(e => e.a), B: I(e => e.b), T0: I(e => e.t0), T1: I(e => e.t1), L0: Float64Array.from(L, e => len(e.a, e.b)),
         R: F(m), S: F(m), MX: F(m), MY: F(m), LIT: F(m), alive: new Uint8Array(m).fill(1),
-        TA: Int32Array.from(T, t => t.a), TB: Int32Array.from(T, t => t.b), TC: Int32Array.from(T, t => t.c), gone: new Uint8Array(T.length) };
+        TA: Int32Array.from(T, t => t.a), TB: Int32Array.from(T, t => t.b), TC: Int32Array.from(T, t => t.c), gone: new Uint8Array(T.length),
+        wide: Int32Array.from(wide.flatMap(t => [t.a, t.b, t.c])) };
     yield;
     for (let e = 0; e < m; e++) {
         const a = g.A[e], b = g.B[e];
@@ -199,7 +201,6 @@ function makeFilm(g) {
     return {
         g,
         wet() { soaked = 2; },
-        soaking() { return soaked > 0; },
         hit(x, y, size) { if (hits.length >= HITS) hits.shift(); hits.push({ x, y, size, t: 0 }); },
         step(o, pic, k) {
             bond = o.bond; run = o.run; level = o.level;
@@ -303,14 +304,52 @@ function thin(S, n, most) {
     return kept;
 }
 
+// The film as triangles, each corner colored with how far it has been pulled, so the graphics card fills in between.  A triangle with a
+// broken link is drawn again in front, cut along its cracks, so the pull flips there at once instead of turning over a whole triangle.
+// Where the net has a hole (g.wide) the pull is carried straight across.
+// Color: 0.5 + pull / frame width, 0.5 + pull / frame height, 0.5, 1.  Positions run -1 to 1, y up.
+function makeTearer(g) {
+    const Math = globalThis.Math, { W, nt, m, A, B, T0, T1, TA, TB, TC, X, Y, X0, Y0, alive, gone, wide } = g;
+    const EA = new Int32Array(nt), EB = new Int32Array(nt), EC = new Int32Array(nt), sx = 2 / W, sy = 2 / H;      // the link facing each corner
+    let V = null, C = null, p = 0, q = 0;
+    function face(t, e) {
+        if (t < 0) return;
+        const a = A[e], b = B[e];
+        if (TA[t] !== a && TA[t] !== b) EA[t] = e; else if (TB[t] !== a && TB[t] !== b) EB[t] = e; else EC[t] = e;
+    }
+    for (let e = 0; e < m; e++) { face(T0[e], e); face(T1[e], e); }
+
+    function put(x, y, z, u, v) { V[p++] = x * sx - 1; V[p++] = 1 - y * sy; V[p++] = z; C[q++] = 0.5 + u / W; C[q++] = 0.5 + v / H; C[q++] = 0.5; C[q++] = 1; }
+    function point(i, z) { put(X[i], Y[i], z, X[i] - X0[i], Y[i] - Y0[i]); }
+    function whole(t) { point(TA[t], 0.2); point(TB[t], 0.2); point(TC[t], 0.2); }
+
+    // The part of a triangle nearest corner i; j, k the others; ij, ik whether those links hold, jk the one facing it; cx, cy its center
+    function part(i, j, k, ij, ik, jk, cx, cy) {
+        const ui = X[i] - X0[i], vi = Y[i] - Y0[i], uj = X[j] - X0[j], vj = Y[j] - Y0[j], uk = X[k] - X0[k], vk = Y[k] - Y0[k];
+        const J = ij || (ik && jk), K = ik || (ij && jk), c = 1 + J + K;     // which corners still hang together with i
+        const uc = (ui + J * uj + K * uk) / c, vc = (vi + J * vj + K * vk) / c;
+        half(i, ui, vi, j, ij ? (ui + uj) / 2 : ui, ij ? (vi + vj) / 2 : vi, cx, cy, uc, vc);
+        half(i, ui, vi, k, ik ? (ui + uk) / 2 : ui, ik ? (vi + vk) / 2 : vi, cx, cy, uc, vc);
+    }
+    function half(i, ui, vi, j, um, vm, cx, cy, uc, vc) { put(X[i], Y[i], 0.6, ui, vi); put((X[i] + X[j]) / 2, (Y[i] + Y[j]) / 2, 0.6, um, vm); put(cx, cy, 0.6, uc, vc); }
+    function cut(t) {
+        const a = TA[t], b = TB[t], c = TC[t], bc = alive[EA[t]], ca = alive[EB[t]], ab = alive[EC[t]], cx = (X[a] + X[b] + X[c]) / 3, cy = (Y[a] + Y[b] + Y[c]) / 3;
+        part(a, b, c, ab, ca, bc, cx, cy); part(b, a, c, ab, bc, ca, cx, cy); part(c, a, b, ca, bc, ab, cx, cy);
+    }
+    return {
+        count() { let n = wide.length; for (let t = 0; t < nt; t++) n += gone[t] ? 21 : 3; return n; },
+        build(verticesOut, colorsOut) { V = verticesOut; C = colorsOut; p = q = 0; for (let t = 0; t < nt; t++) { whole(t); if (gone[t]) cut(t); } for (let i = 0; i < wide.length; i++) point(wide[i], 0.2); }
+    };
+}
+
 // ---- Max side ----
 
-const BUCKET = 500, BUILD_MS = 3;                    // BUILD_MS: a frame's share of building a film
+const BUILD_MS = 3;                                  // BUILD_MS: a frame's share of building a film
 const p = { shrink: 0.1, bond: 0.1, dry: 0.5, run: 0.5, spacing: 40, width: 0.3, level: 0.5, heal: 1, steer: 0 };
-const S = new Float64Array(ROOM * 8), mesh = lines.maker();
+const S = new Float64Array(ROOM * 8), mesh = lines.maker(), lineSheet = makeSheet(0, 1, 500 * lines.VERTS), fieldSheet = makeSheet(2, 3, 6000);
 const o = { bond: 0, shrink: 0, creep: 0, run: 0, heal: 0, steer: 0, level: 0 };
-let W = 0, film = null, trace = null, coming = null, V = null, C = null, MV = null, MC = null, room = 0, shown = 0, segs = 0;
-let raw = null, pic = null, last = 0, frame = 1 / 60, wasSoak = null, wasFull = null;
+let W = 0, film = null, trace = null, tear = null, coming = null, segs = 0;
+let raw = null, pic = null, last = 0, frame = 1 / 60, wasFull = null;
 let clocked = 0, since = 0, frames = 0, filmMs = 0, drawMs = 0, slowest = 0;
 
 function limit(name, v, lo, hi) { v = Number(v); if (isFinite(v)) p[name] = Math.max(lo, Math.min(hi, v)); }
@@ -352,31 +391,43 @@ function buildSome() {
     let r = coming.next();
     while (!r.done && Date.now() - t < BUILD_MS) r = coming.next();
     if (!r.done) return;
-    film = makeFilm(r.value); trace = makeTracer(film.g); coming = null;
+    film = makeFilm(r.value); trace = makeTracer(film.g); tear = makeTearer(film.g); coming = null;
+}
+
+// The matrices of one mesh.  Its size changes in steps, not every frame; unused triangles collapse to nothing.
+function makeSheet(positions, colors, step) {
+    const q = { V: null, C: null, room: 0 };
+    let shown = 0, MV = null, MC = null;
+    q.fit = function (n) {
+        const need = Math.max(step, Math.ceil(n / step) * step);
+        if (need <= q.room && need >= q.room - step) return;
+        q.room = need; shown = 0;
+        q.V = new Float32Array(need * 3); q.C = new Float32Array(need * 4);
+        if (MV) { MV.freepeer(); MC.freepeer(); }
+        MV = new JitterMatrix(3, "float32", need); MC = new JitterMatrix(4, "float32", need);
+    };
+    q.send = function (n) {
+        if (shown > n) q.V.fill(0, n * 3, shown * 3);
+        shown = n;
+        MC.copyarraytomatrix(q.C); MV.copyarraytomatrix(q.V);
+        outlet(colors, "jit_matrix", MC.name);
+        outlet(positions, "jit_matrix", MV.name);
+    };
+    return q;
 }
 
 function draw() {
     const all = trace(p.width, S, ROOM), full = all > CAP;
     segs = thin(S, all, CAP);
-    const need = Math.max(BUCKET, Math.ceil(segs / BUCKET) * BUCKET), nv = lines.VERTS;
-    if (need > room || need < room - BUCKET) {       // sizes change in steps, not every frame
-        room = need; shown = 0;
-        V = new Float32Array(room * nv * 3); C = new Float32Array(room * nv * 4);
-        if (MV) { MV.freepeer(); MC.freepeer(); }
-        MV = new JitterMatrix(3, "float32", room * nv); MC = new JitterMatrix(4, "float32", room * nv);
-    }
-    mesh.build(S, segs, V, C);
-    if (shown > segs) V.fill(0, segs * nv * 3, shown * nv * 3);              // unused triangles collapse to nothing
-    shown = segs;
-    MC.copyarraytomatrix(C); MV.copyarraytomatrix(V);
-    outlet(1, "jit_matrix", MC.name);
-    outlet(0, "jit_matrix", MV.name);
-    if (full !== wasFull) { wasFull = full; outlet(3, "set", full ? "line limit: raise Spacing" : ""); }
-}
-
-function tellSoak() {
-    const soak = film !== null && film.soaking() ? 1 : 0;
-    if (soak !== wasSoak) { wasSoak = soak; outlet(2, soak); }
+    const nv = segs * lines.VERTS;
+    lineSheet.fit(nv);
+    mesh.build(S, segs, lineSheet.V, lineSheet.C);
+    lineSheet.send(nv);
+    const nf = tear.count();
+    fieldSheet.fit(nf);
+    tear.build(fieldSheet.V, fieldSheet.C);
+    fieldSheet.send(nf);
+    if (full !== wasFull) { wasFull = full; outlet(4, "set", full ? "line limit: raise Spacing" : ""); }
 }
 
 function bang() {
@@ -386,7 +437,6 @@ function bang() {
     if (dt > 0 && dt < 0.25) frame += (dt - frame) * 0.1;                    // smoothed: the clock counts whole milliseconds
     const k = Math.min(K_MAX, frame * 60);
     if (coming) buildSome();
-    tellSoak();
     if (!film) return;
     o.bond = p.bond; o.shrink = p.shrink; o.creep = dryness(p.dry); o.run = p.run; o.heal = p.heal; o.steer = p.steer; o.level = p.level;
     film.step(o, pic, k);
@@ -397,6 +447,6 @@ function bang() {
 function clock(a, b, c) {
     frames++; filmMs += b - a; drawMs += c - b; slowest = Math.max(slowest, c - a);
     if (c - since < 5000) return;
-    outlet(4, "ms", filmMs / frames, drawMs / frames, slowest);
+    outlet(5, "ms", filmMs / frames, drawMs / frames, slowest);
     frames = filmMs = drawMs = slowest = 0; since = c;
 }

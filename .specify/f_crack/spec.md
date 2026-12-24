@@ -55,13 +55,13 @@ the wetting, so its light heals and its dark parts break.
 - **Given** `wet`, **then** the whole film closes and dries again from there.
 
 ### 4. Drive other modules (P2)
-**Verify**: test: outlet 1 equals the wetness the script used; manual: Matt uses it to tint the plates
-- **Given** outlet 1, **then** it shows how wet the film is from place to place.
+**Verify**: test: outlet 1 points away from open cracks and matches the film's own points; manual: Matt drives another module with it
+- **Given** outlet 1 into a vecfield module, **then** the cracks tear, push or gather what that module works on.
 
 ## Requirements
 
 - **FR-001** Inlet 0: control messages. Inlet 1: picture (optional), read as brightness.
-- **FR-002** Outlets, at the render size: 0 the cracks, white over black with soft edges and varying width; 1 wetness as a soft gray picture (D4).
+- **FR-002** Outlets, at the render size: 0 the cracks, white over black with soft edges and varying width; 1 the pull as an f_vecfield (D8).
 - **FR-003** Sizes are shares of the frame height. A change of frame shape starts over; a change of render size does not.
 - **FR-004** Controls (first proposal; ranges from the patch):
 
@@ -74,13 +74,14 @@ the wetting, so its light heals and its dark parts break.
 | Spacing | 16 to 60 | 40 | Size of the film's grain. Changing it starts over |
 | Width | 0.1 to 3 | 0.3 | Line width |
 | Level | 0 to 1 | 0.5 | Brightness where the picture changes from breaking to healing |
+| Gain | -4 to 4 | 1 | Strength of the field on outlet 1; below 0 it points toward the cracks |
 | Heal, Steer | toggles | on, off | Story 2 |
 
 - **FR-005** Messages: `hit x y`, `wet`, `restart`. Positions run 0 to 1.
 - **FR-006** Drying and healing are timed in seconds, not frames. The patch counts frames.
 - **FR-007** The number of line pieces is capped (D5). At the cap the thinnest cracks are left out first, and the panel says so.
 - **FR-008** The picture is read back from the GPU, so the film answers a frame or more late.
-- **FR-009** Bypass outputs black on both outlets and stops the film. Two instances do not affect each other.
+- **FR-009** Bypass outputs black and the zero field, and stops the film. Two instances do not affect each other.
 - **NF-001** Film and drawing scripts together: at most 4 ms a frame at the defaults, in Max. Met in the scratch patch.
 - **NF-002** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). Not measured.
 - **NF-003** The line drawing is shared with `f_meander` and `f_branch`, whichever is built first.
@@ -104,18 +105,20 @@ Matt, 2026-12-22, on Claude's seven proposals: "Agree with all seven".
 - **D2** The picture heals it, on by default. The wet band was an extra that started at 0; **removed 2026-12-23 (Matt: "we don't need the band").**
 - **D3** With nothing patched, two slow lights healed it, as in `f_meander` and `f_branch`. **Reversed 2026-12-23 (Matt, after seeing it: "Remove the lights"): it cracks once and holds.**
 - **D8** What it is for (Matt, 2026-12-23, live): the look is "too -- plastic or something"; the point is not to look like cracks but to "drive other phenomena with these lines", so it needs a vecfield or tensor field output. Which one is open: see "Field output".
-- **D4** The second outlet is wetness, so another module can tint the plates.
+- **D4** The second outlet is wetness, so another module can tint the plates. **Replaced 2026-12-23 by the pull vecfield (D8).**
 - **D5** Up to 6,000 line pieces if the drawing holds 60 fps; 4,000 if not.
 - **D6** Defaults are the larger plates and thin lines Matt settled on (Spacing 40, Width 0.3).
 - **D7** `hit x y` is in v1 if an offline test shows it plays well. Settled 2026-12-23 (Matt): it stays, as a dent: the surface is pushed outward from the point and springs back within 0.25 s.
 
-## Field output (proposal, waiting for Matt)
+## Field output (Matt, 2026-12-23: "Build it")
 
 Measured 2026-12-23 (Claude, offline, settled films, 6 runs at 3 settings; not in Max):
 
 - **Pull** (how far each point has moved), as an f_vecfield: beside a crack it points away from it at 89 to 94% of points; elsewhere it is 55 to 60% as strong. Median 6 px of 720 at the defaults, so it needs a gain. **Recommended first,** as outlet 1 in place of wetness.
 - **Tension,** as a raw tensor: runs along the nearest crack at 65 to 73% of points (chance 50%). Fewer consumers. A field along the lines would be better built from the crack directions.
 - A settled film does not move at all, so neither does its field.
+- **As built (2026-12-23, Claude, offline; not run in Max):** outlet 1 is the pull in shares of the frame, times 24, times Gain (-4 to 4, default 1), cut at full strength. Below 0 it points toward the cracks. It covers the whole frame and flips at each crack. A few cracks have shut again in the film itself, and there the field does not flip.
+- The net leaves out triangles in its sparsest spots (up to about 40 in a frame at Spacing 20). The film is unchanged, since Matt passed its look; the field is carried across them.
 
 ## Gates touched
 

@@ -1,6 +1,6 @@
 """
 crack_mirror.py -- NumPy mirror of f_crack's picture stages (.specify/f_crack/plan.md): the mesh as the GPU draws it (nearest triangle on top),
-the line codebox that reads the capture, and the wetness codebox.  exact() is the answer the line picture is judged against.
+the line and field codeboxes that read the captures, and the picture codebox.  exact() is the answer the line picture is judged against.
 """
 import numpy as np
 
@@ -10,8 +10,9 @@ H = 720                             # the script's frame height; W = 720 x aspec
 VERTS = 84
 
 
-def capture(V, C, w, h):
-    """The depth-tested mesh, flat colors, no antialiasing, all zero where nothing is drawn.  V: corners x 3 (-1..1, y up), C: corners x 4."""
+def capture(V, C, w, h, smooth=False):
+    """The depth-tested mesh, flat colors, no antialiasing, all zero where nothing is drawn.  V: corners x 3 (-1..1, y up), C: corners x 4.
+    smooth: colors blended between the corners, as with @smooth_shading 1"""
     out, depth = np.zeros((h, w, 4), F32), np.zeros((h, w))
     T = V.reshape(-1, 3, 3).astype(float)
     X, Y, Z = (T[:, :, 0] + 1) / 2 * w, (1 - T[:, :, 1]) / 2 * h, T[:, :, 2]
@@ -28,7 +29,7 @@ def capture(V, C, w, h):
         d = a * z[0] + b * z[1] + c * z[2]
         on = (a >= -1e-9) & (b >= -1e-9) & (c >= -1e-9) & (d > depth[y0:y1, x0:x1])
         depth[y0:y1, x0:x1][on] = d[on]
-        out[y0:y1, x0:x1][on] = C[t * 3]
+        out[y0:y1, x0:x1][on] = (a[..., None] * C[t * 3] + b[..., None] * C[t * 3 + 1] + c[..., None] * C[t * 3 + 2])[on] if smooth else C[t * 3]
     return out
 
 
@@ -64,15 +65,27 @@ def exact(S, w, h):
     return out
 
 
-def wetness(pic, nx, ny, level, heal=1, soak=0):
-    """codebox_wet at places nx, ny (0..1): over .5 exactly where the script wets the film.  pic: h x w brightness"""
+def field(cap, gain=1.):
+    """codebox_field, decoded: h x w x 2, x right and y down, no longer than 1"""
+    v = (cap[..., :2] - F32(.5)) * F32(24 * gain) * (cap[..., 3:] > .5)
+    return v / np.maximum(1, np.hypot(v[..., :1], v[..., 1:]))
+
+
+def opening(v, at, d):
+    """Across and down: how much the field v spreads over d pixels each way from the pixels in the mask"""
+    y, x = np.nonzero(at[d:-d, d:-d])
+    y, x = y + d, x + d
+    return v[y, x + d, 0] - v[y, x - d, 0], v[y + d, x, 1] - v[y - d, x, 1]
+
+
+def looked(pic, nx, ny, level):
+    """What the script reads from the picture at places nx, ny (0..1): over .5 heals.  pic: h x w brightness"""
     h, w = pic.shape
     fx, fy = np.clip(nx * w - .5, 0, w - 1.001), np.clip(ny * h - .5, 0, h - 1.001)
     i, j = fx.astype(int), fy.astype(int)
     a, b = fx - i, fy - j
     v = (pic[j, i] * (1 - a) + pic[j, i + 1] * a) * (1 - b) + (pic[j + 1, i] * (1 - a) + pic[j + 1, i + 1] * a) * b
-    light = np.clip(.5 + 2 * (v - level), 0, 1) * heal
-    return np.maximum(light, soak)
+    return np.clip(.5 + 2 * (v - level), 0, 1)
 
 
 PIC, TAPS, LUMA = 64, 8, np.array([.299, .587, .114])

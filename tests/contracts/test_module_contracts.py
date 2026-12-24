@@ -117,7 +117,7 @@ for _n in ("grip", "damping", "pull", "detune", "roll", "feedback", "hit", "timi
     KNOWN_ISSUES[("f_slip", "unrouted", _n)] = (
         "drives the script (v8 f_slip.js) or picks what the edge stage measures, not a pix (src/f_slip/definition.py); "
         "the script is tested in tests/modules/slip/test_slip.py")
-for _n in ("shrink", "bond", "dry", "run", "spacing", "width", "steer", "hit", "wet", "restart", "timing"):
+for _n in ("shrink", "bond", "dry", "run", "spacing", "width", "level", "heal", "steer", "hit", "wet", "restart", "timing"):
     KNOWN_ISSUES[("f_crack", "unrouted", _n)] = (
         "drives the script (v8 f_crack.js), not a pix (src/f_crack/definition.py); "
         "the script is tested in tests/modules/crack/test_crack.py")

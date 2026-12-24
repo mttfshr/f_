@@ -5,7 +5,7 @@ diffed against crack_mirror.py, at a wide and a tall frame, then the cost of eac
 Stage jobs:
     pic    in1 = black (a bang in the module), in2 = the picture, rendered at 64 x 64
     line   in1 = the capture (here: the mirror's own drawing of the script's mesh)
-    wet    in1 = the 64 x 64 picture, rendered at the frame size
+    field  in1 = a capture (random pulls, some of it empty)
 
 Not covered: the script (test_crack.py), the mesh drawn by the GPU, the readback and the shipped patcher (T013).
 Needs Max with tests/bench/bench.maxpat open.
@@ -34,7 +34,7 @@ SRC = _paths.REPO / "src" / "f_crack"
 SHAPES = ((180, 320), (320, 180))            # h, w
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 PINNED = {"pic": {"fw": 640, "fh": 640}, "line": {"fw": 640, "fh": 640, "bypass_gate": 0},
-          "wet": {"level": 0.5, "heal_on": 1, "soak": 0, "bypass_gate": 0}}
+          "field": {"gain": 1.0, "bypass_gate": 0}}
 
 
 def code(stage):
@@ -95,17 +95,16 @@ def test_line():
             check("bypass is black", np.abs(gpu("line", cap, fw=w, fh=h, bypass_gate=1)[..., :3]).max(), 0)
 
 
-def test_wet():
-    """3e-5: blend weights from coordinates up to 64 in float32, times the slope of white noise and 2.  The .001 at the last texel is in both."""
-    p = np.repeat(np.random.default_rng(5).random((64, 64, 1)), 4, 2).astype(F32)
+def test_field():
+    """2e-6: a few float32 operations on a value near .5, times 24 / 2 at Gain 1.  Pulls from none to past full strength; a tenth of it has no film."""
+    rng = np.random.default_rng(5)
     for h, w in SHAPES:
-        nx, ny, _, _ = grid(h, w)
-        for k in (dict(), dict(level=.2), dict(heal=0), dict(soak=1)):
-            sent = {**k, **({"heal_on": k["heal"]} if "heal" in k else {})}
-            sent.pop("heal", None)
-            want = m.wetness(p[..., 0], nx.astype(float), ny.astype(float), k.get("level", .5), k.get("heal", 1), k.get("soak", 0))
-            check(f"{w} x {h}, {k}", np.abs(gpu("wet", p, dim=(w, h), **sent)[..., 0] - want).max(), 3e-5)
-        check("bypass is black", np.abs(gpu("wet", p, dim=(w, h), soak=1, bypass_gate=1)[..., :3]).max(), 0)
+        cap = np.concatenate([.5 + rng.uniform(-.06, .06, (h, w, 2)), np.full((h, w, 1), .5), rng.random((h, w, 1)) > .1], 2).astype(F32)
+        for gain in (1, .3, -2.5):
+            g = gpu("field", cap, dim=(w, h), gain=gain)
+            check(f"{w} x {h}, Gain {gain}", np.abs(g[..., :2] - (m.field(cap, gain) * .5 + .5)).max(), 2e-6 * max(1, abs(gain)))
+            check("B .5, A 1", max(np.abs(g[..., 2] - .5).max(), np.abs(g[..., 3] - 1).max()), 0)
+        check("bypass is the zero field", np.abs(gpu("field", cap, dim=(w, h), bypass_gate=1) - (.5, .5, .5, 1)).max(), 0)
 
 
 @slow
@@ -113,7 +112,7 @@ def test_cost_at_1080p():
     V, C, _ = mesh(16 / 9, 3)
     small = np.kron(m.capture(V, C, 480, 270), np.ones((4, 4, 1), F32))
     total = 0.0
-    for stage, image, dim, p in (("pic", picture(1080, 1920), (64, 64), dict(fw=1920, fh=1080)), ("line", small, (1920, 1080), dict(fw=1920, fh=1080)), ("wet", picture(64, 64), (1920, 1080), {})):
+    for stage, image, dim, p in (("pic", picture(1080, 1920), (64, 64), dict(fw=1920, fh=1080)), ("line", small, (1920, 1080), dict(fw=1920, fh=1080)), ("field", picture(1080, 1920), (1920, 1080), {})):
         r = bc.measure(code(stage), inputs(stage, image), dim=dim, chain=8, params={**PINNED[stage], **p})
         bound = r.get("gpu_bound")
         ms = r["ms_per_pass"] if bound else r.get("ms_per_pass_upper_bound", float("nan"))

@@ -1,0 +1,15 @@
+// codebox_field.gen -- f_crack: the captured film -> how far each place has been pulled, as an f_vecfield (0.5 = zero, x right, y down).
+// Mirror: tests/modules/crack/crack_mirror.field(). What the capture holds: makeTearer() in package/javascript/f_crack.js.
+//
+// The capture's first two channels are 0.5 + the pull in shares of the frame's width and height; the fourth is 0 where there is no film.
+// Times 24, so a pull of a thirtieth of the frame height is full strength at Gain 1. Longer pulls are cut to full strength, keeping
+// their direction. A negative Gain points toward the cracks.
+Param gain(1);
+Param bypass_gate(0);
+
+on = switch(nearest(in1, norm).w > 0.5, 1, 0) * switch(bypass_gate >= 0.5, 0, 1);
+vx = (nearest(in1, norm).x - 0.5) * 24 * gain * on;
+vy = (nearest(in1, norm).y - 0.5) * 24 * gain * on;
+far = max(1, sqrt(vx * vx + vy * vy));
+
+out1 = vec(vx / far * 0.5 + 0.5, vy / far * 0.5 + 0.5, 0.5, 1);

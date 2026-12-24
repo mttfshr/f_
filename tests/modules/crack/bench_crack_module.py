@@ -2,8 +2,8 @@
 bench_crack_module.py -- the built f_crack in the live module bench (tasks.md T013): the script, the mesh, its capture and the readback
 together, which neither the codebox bench nor the offline tests can see.  640 x 640 render.
 
-Checked: with nothing patched it cracks and holds, with outlet 1 black; a picture bright in
-one corner closes that corner and no other (so nothing is flipped on the way round); the lines are as thick and as gray as the exact
+Checked: with nothing patched it cracks and holds, with outlet 1 pointing away from the lines of outlet 0, across and down (so neither
+its places nor its directions are flipped); a picture bright in one corner closes that corner and no other (so nothing is flipped on the way round); the lines are as thick and as gray as the exact
 drawing's; bypass stops the script; wet and restart; two copies do not
 affect each other; the script's time in Max.  Bypass pictures are in tests/contracts/bench_modules.py; a new
 frame size or shape is offline only (test_crack.py).
@@ -30,7 +30,7 @@ import modulebench as mb
 import paths as _paths
 from gpu_sim import F32
 from harness import check, note, run
-from test_crack import saved
+from test_crack import saved, torn
 
 sys.path.insert(0, str(_paths.REPO / "tests" / "modules" / "caustic"))
 import caustic_runner as cr                 # noqa: E402
@@ -93,8 +93,41 @@ def test_unconnected():
         note(f"{s}: share of the frame drawn, brightest", (round(float(v.mean()), 4), round(float(v.max()), 3)))
         check(f"{s}: it has cracked (0 = yes)", yes(v.mean() > .005), 0)
         check(f"{s}: brightest", abs(v.max() - 1), .02)
-        check(f"{s}: outlet 1 is black", drawn(out[s], 2).max(), 0)
     check("it holds: change in 7 s, share of what is drawn", np.abs(drawn(out["a"]) - drawn(out["b"])).mean() / drawn(out["a"]).mean(), .3)
+
+
+def vec(shot):
+    return (shot[2][..., :2] - .5) * 2
+
+
+def test_field_points_away_from_the_lines():
+    """The two outlets against each other.  Offline, from the mirrors on three films, the same number gives the spread."""
+    want = []
+    for s in (1, 2, 3):
+        _, V, C, *_ = torn(aspect=1, secs=15, pic="black", seed=s)
+        lines = m.exact(saved(aspect=1, secs=15, pic="black", seed=s)[1], N, N) > .5
+        want.append([q.mean() for q in m.opening(m.field(m.capture(V, C, N, N, smooth=True)), lines, 5)])
+    out = main_run()["a"]
+    got = [q.mean() for q in m.opening(vec(out), drawn(out) > .5, 5)]
+    note("spreading over 10 pixels at the lines, across and down: offline", np.round(want, 3).tolist())
+    note("in Max", np.round(got, 3).tolist())
+    for k, name in enumerate(("across", "down")):
+        check(f"{name}, off by", abs(got[k] / np.mean([q[k] for q in want]) - 1), .35)
+    check("B .5, A 1", max(np.abs(out[2][..., 2] - .5).max(), np.abs(out[2][..., 3] - 1).max()), 0)
+    check("it holds: most change in 7 s", np.abs(vec(main_run()["b"]) - vec(out)).max(), .05)
+
+
+def test_field_is_smooth_inside_a_plate():
+    """Flat triangles (no smooth_shading) would leave most neighboring pixels exactly equal; the mirror gives .13 to .15."""
+    v = vec(main_run()["a"])
+    check("neighbors exactly equal, share", (np.abs(np.diff(v[..., 0], axis=1)) == 0).mean(), .4)
+
+
+def test_gain():
+    out = play([([["gain", 0.5]], 900, "half"), ([["gain", -0.5]], 30, "minus"), ([["gain", 0]], 30, "none")])
+    check("Gain -.5 is the opposite of .5", np.abs(vec(out["half"]) + vec(out["minus"])).max(), .02)
+    check("Gain .5 is not nothing (0 = yes)", yes(np.abs(vec(out["half"])).max() > .1), 0)
+    check("Gain 0", np.abs(vec(out["none"])).max(), 0)
 
 
 def test_wet_and_restart():
@@ -108,16 +141,15 @@ def test_a_picture_heals_where_it_is_bright():
     """Bright at the top left only: a flip on either axis, anywhere on the way round, would close another corner."""
     im = np.zeros((N, N, 4), F32); im[..., 3] = 1; im[:N // 2, :N // 2, :3] = 1
     out = play([([], 700, "corner"), ([["heal", 0], ["steer", 0]], 400, "off")], im)
-    v, w, h, e = drawn(out["corner"]), drawn(out["corner"], 2), N // 2, 40
+    v, w, h, e = drawn(out["corner"]), np.hypot(*np.moveaxis(vec(out["corner"]), 2, 0)), N // 2, 40
     parts = {n: v[a, b].mean() for n, a, b in (("top left", slice(0, h - e), slice(0, h - e)), ("top right", slice(0, h - e), slice(h + e, N)),
                                                ("bottom left", slice(h + e, N), slice(0, h - e)), ("bottom right", slice(h + e, N), slice(h + e, N)))}
     note("lines drawn", {k: round(float(q), 4) for k, q in parts.items()})
     least = min(q for k, q in parts.items() if k != "top left")
     check("the other corners are cracked (0 = yes)", yes(least > .005), 0)
     check("top left, share of the least of the others", parts["top left"] / least, .02)
-    check("outlet 1: top left 1, bottom right 0", abs(w[:h - e, :h - e].min() - 1) + w[h + e:, h + e:].max(), 0)
+    check("outlet 1: strength at the top left, share of the bottom right", w[:h - 2 * e, :h - 2 * e].mean() / w[h + e:, h + e:].mean(), .2)
     check("Heal off: it cracks there too (0 = yes)", yes(drawn(out["off"])[:h - e, :h - e].mean() > .005), 0)
-    check("Heal off: outlet 1 black", drawn(out["off"], 2).max(), 0)
 
 
 def test_lines_as_the_exact_drawing():
