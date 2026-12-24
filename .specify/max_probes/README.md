@@ -42,7 +42,11 @@ The cause (`bisect_result_1.txt`, `_2.txt`, run by Claude): flat shading, fixed 
 
 Sixth run (`attractor_result_6.txt`): everything passes, the figure draws, overexposed. Both sound patches are finished with.
 
-Not made yet: the `f_soap` cost bench (T007, T008).
+## Soap cost (made and run by Claude 2026-12-23)
+
+`soap_frame.py` puts `f_soap`'s eight heavy stages in one frame and times it: a scratch copy of the codebox bench with a different codebox in each slot. It first checks that every stage's picture is there, and stops on a FAIL. Silent, about 5 minutes; the command is in its header. Result: `soap_frame_result_1.txt`, 4.15 ms at 1080p with the bench's own work included. The transforms are the module's; the other stages are stand-ins (`tests/modules/soap/standins/`).
+
+Why not `benchclient.measure` per stage: it shares the bench's own frame time (about 1.8 ms) out over the copies, so adding up many small stages came to 5.71 ms. The sign was a pass that read cheaper at twice the size.
 
 `build_draw.py` also writes `package/javascript/f_probe_lib.js`, a temporary file for the loading test. Do not commit it; `python3 .specify/max_probes/build_draw.py --clean` removes it. Max found it without a restart.
 

@@ -1,0 +1,13 @@
+// COST STAND-IN for f_soap's spectral stage (T008). One read: projection and damping per wavenumber.
+Param grid_w(256);
+Param grid_h(144);
+Param dt(0.0166667);
+
+kx = pi * floor(norm.x * grid_w);
+ky = pi * floor(norm.y * grid_h) * grid_w / grid_h;
+k2 = kx * kx + ky * ky;
+p = nearest(in1, norm).x;
+q = nearest(in1, norm).y;
+dv = (kx * p + ky * q) / max(k2, 1);
+g = exp(0 - dt * (1 + 0.0005 * k2));
+out1 = vec((p - kx * dv) * g, (q - ky * dv) * g, 0, 0);

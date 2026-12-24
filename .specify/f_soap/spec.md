@@ -1,6 +1,6 @@
 # Spec: f_soap (a draining soap film you can stir, tilt, blow on and pop)
 
-_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: all questions answered by Matt (D1 to D6, 2026-12-23). Plan and tasks written (Claude's, not reviewed).** Nothing built or run in Max; Matt has judged an offline clip only._
+_Created: 2026-12-23 (Claude, on Matt's "looks good to me -- write that spec plan and tasks", 2026-12-22). **Status: all questions answered by Matt (D1 to D6, 2026-12-23). Plan and tasks written (Claude's, not reviewed).** The four transforms are written and run in Max, with a cost test (Claude, 2026-12-23); the module is not built; Matt has judged an offline clip only._
 _Idea note: `ideas/thin_film.md`. Script: `ideas/soap_film_spike.py`._
 
 A film of soapy water stands in a frame. Thick parts sink, thin parts rise, and its color comes from how thick it is. It keeps
@@ -16,7 +16,7 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 - **Bounded** for five minutes at 16 dial corners.
 - **Weak by eye (a subagent's notes on its own stills):** tilt reads slowly; left alone it is busy, a little like a lava lamp; white light can look like a stock soap picture, and one yellow lamp looks least so.
 - **Gaps closed 2026-12-23 (Claude, offline):** draining alone matches its law; 9:16 and square frames and 30 fps pass, after two fixes (`tasks.md` T003, T004). The clip was made before those fixes, which keep the hole's size and closing time.
-- **Not tested:** GPU cost, Tilt or Weight moving all the time.
+- **Not tested:** Tilt or Weight moving all the time.
 
 ## Overlap check
 
@@ -69,7 +69,7 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 - **FR-007** Speeds are in seconds and do not change with the frame rate. A round hole is round at any frame shape.
 - **FR-008** Hole edges and color bands are smooth at 1080p, with no visible grid.
 - **FR-009** Bypass gives black, black and a neutral vecfield. Two instances do not affect each other.
-- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **Not measured.** The plan's estimate is under it (inferred).
+- **NF-001** GPU cost at most 5 ms at 1080p (constitution, Constraint 7, heavy). **Holds on stand-ins: at most about 4.5 ms** (Claude, in Max, 2026-12-23, `tasks.md` T008). The real chain is T015.
 
 ## Edge cases
 

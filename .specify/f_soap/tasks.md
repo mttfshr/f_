@@ -22,10 +22,13 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: manual: a cost per stage at 1080p is recorded here
 
-- [ ] T007 `src/f_soap/gen_dst.py`, from `src/f_vf_fluid/gen_dft.py`: the four sine and cosine passes, with the length as a Param (P-1, P-4). (`jit-gen-codebox` skill first.)
-- [ ] T008 `tests/modules/soap/bench_soap.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): forward then inverse returns the input within 1e-4 at 256 x 144 and 144 x 256; one pass against SciPy; cost of the four passes, and of a stand-in for `hole` and `film` with the same reads.
-- [ ] T009 Settle P-2 and P-3 from T008. **If the sum is over 5 ms, stop: Matt decides** between a smaller grid and a `gates.md` row.
-- [ ] CHECKPOINT: commit.
+- [x] T007 `src/f_soap/gen_dst.py`, from `src/f_vf_fluid/gen_dft.py`: the four sine and cosine passes, with the length as a Param (P-1, P-4). (`jit-gen-codebox` skill first.) **Done 2026-12-23 (Claude).** A texel's index is its wavenumber for sine and cosine alike, so the spectral stage reads one texel; the sine's top wavenumber has no texel and is dropped, as in the script. A loop bound from a Param works at 256 and 144.
+- [x] T008 `tests/modules/soap/bench_soap.py`, registered in `tests/lib/benchdeps.py` (`bench-test-authoring` skill first): forward then inverse returns the input within 1e-4 at 256 x 144 and 144 x 256; one pass against SciPy; cost of the four passes, and of a stand-in for `hole` and `film` with the same reads. **Done 2026-12-23 (Claude, in Max, M3 Max).** Every pass is within 2.3e-6 of the exact answer at 16:9, 9:16 and 1:1; there and back within 2.2e-6 (`tests/logs/20261223-154349-bench.log`). The exact answers are NumPy (`dst_mirror.py`), matching SciPy to 1e-12. The other stages have stand-ins too, `look` included, since P-2 needs the whole frame.
+  - **Firm: the eight heavy stages in one frame, each once, at their own sizes, take 4.15 ms at 1920 x 1080 and 3.77 at 1080 x 1080,** the bench's own work included (1.8 ms with nothing drawn). The five light stages (spectral step, three holds, table) add up to about .3. So **at most about 4.5 ms** (inferred: the two added up). `.specify/max_probes/soap_frame_result_1.txt`.
+  - Rough, per stage at 1080p (fits that miss by up to 45%, `tests/logs/20261223-154925-bench.log`): four transforms 1.15 ms, `look` 1.1, `film` .13, `hole` .11, `carry` .06, the rest under .1 each; sum 2.7 (square frame 3.1).
+  - The first way of measuring gave 5.71 and 5.12 ms, over the limit. It counted the bench's own frame time in every stage; the one-frame test replaced it.
+- [x] T009 Settle P-2 and P-3 from T008. **If the sum is over 5 ms, stop: Matt decides** between a smaller grid and a `gates.md` row. **Done 2026-12-23 (Claude): under 5 ms, so the grids stay (256 and 512 on the long side) and P-3 is not needed.** The room left is about .5 ms at worst, and stand-ins are not the module: T015 measures the real chain.
+- [x] CHECKPOINT: commit.
 
 ## Phase 2: mirror and script
 

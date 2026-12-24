@@ -1,0 +1,129 @@
+"""
+soap_frame.py -- f_soap T008, second opinion: the eight heavy stages together in one frame, each once, at their own sizes.
+
+Makes a scratch copy of the codebox bench (scratch/probes/soap_bench/, same ports) whose eight slots each hold a different
+stage, runs it at an unlocked frame rate, then closes it and opens the normal bench again. Nothing is extrapolated: the
+frame time, the bench's own work included, is a ceiling for these eight stages. About 2 minutes, silent, Max in front.
+Run from the repo root (Max open):
+    . tests/_log.sh; uv run --no-project --with numpy python3 .specify/max_probes/soap_frame.py
+"""
+import json
+import shutil
+import sys
+
+import numpy as np
+
+import benchclient as bc
+import jxf
+import paths
+from bench_soap import code, flow, noise, flt
+from genjit import write_genjit
+
+NORMAL = bc.BENCH_DIR
+HERE = paths.REPO / "scratch" / "probes" / "soap_bench"
+OUT = paths.REPO / "scratch" / "probes" / "soap_frame_result.txt"
+lines = []
+
+
+def say(s):
+    print(s, flush=True)
+    lines.append(s)
+    OUT.write_text("\n".join(lines) + "\n")
+
+
+def make_copy():
+    shutil.rmtree(HERE, ignore_errors=True)
+    HERE.mkdir(parents=True)
+    js = (NORMAL / "bench.js").read_text()
+    for old, new in (('p.message("dim", job.dim[0], job.dim[1]);', 'p.message("dim", job.slots[s - 1].dim[0], job.slots[s - 1].dim[1]);'),
+                     ('p.message("gen", job.gen);', 'p.message("gen", job.slots[s - 1].gen);'),
+                     ("    var params = job.params || {};\n    for (var s = 1; s <= activeSlots; s++) {\n",
+                      "    for (var s = 1; s <= activeSlots; s++) {\n        var params = job.slots[s - 1].params;\n")):
+        assert js.count(old) == 1, old
+        js = js.replace(old, new)
+    js = js.replace("    setupSlots(1);\n    loadInputs();\n    startWatchdog();", "    setupSlots(job.slots.length);\n    loadInputs();\n    startWatchdog();")
+    (HERE / "soap_frame_bench.js").write_text(js)
+    pat = json.loads((NORMAL / "bench.maxpat").read_text())
+    box = {b["box"].get("varname"): b["box"] for b in pat["patcher"]["boxes"]}
+    script = [b["box"] for b in pat["patcher"]["boxes"] if b["box"].get("text") == "js bench.js"]
+    assert len(script) == 1
+    script[0]["text"] = "js soap_frame_bench.js"
+    gates = {box[n]["id"] for n in ("bench_gate", "bench_gate2", "bench_gate3", "bench_gate4")}
+    moved = 0
+    for ln in pat["patcher"]["lines"]:                       # pictures are taken from the last slot (plain copies fill the slots after the one looked at)
+        ln = ln["patchline"]
+        if ln["source"][0] == box["bench_p1"]["id"] and ln["destination"][0] in gates:
+            ln["source"][0] = box["bench_p8"]["id"]
+            moved += 1
+    assert moved == 4, moved
+    (HERE / "soap_frame_bench.maxpat").write_text(json.dumps(pat))
+    shutil.copy(NORMAL / "bench_default.genjit", HERE)
+
+
+def frame(slots, inputs, tag, mode="performance"):
+    job, d = bc.new_job(mode, dim=[256, 256], type="float32", warmup=40, chain=len(slots), measure_ms=1500,
+                        target_fps=1000, timeout_ms=40000)
+    job["slots"], job["inputs"] = [], []
+    for i, (box, dim, params) in enumerate(slots):
+        g = f"soapframe_{tag}_{i}"
+        write_genjit(HERE / f"{g}.genjit", code(box), min_inputs=6, min_outputs=4)
+        job["slots"].append({"gen": g, "dim": list(dim), "params": flt(params)})
+    for i, a in enumerate(inputs):
+        jxf.write_rgba(d / f"in{i + 1}.jxf", a)
+        job["inputs"].append(f"in{i + 1}.jxf")
+    r = bc.run_job(job, d)
+    pic = bc._read_settled(jxf.read_rgba, d / "out.jxf") if mode == "correctness" and r["status"] == "ok" else None
+    shutil.rmtree(d, ignore_errors=True)
+    if r["status"] != "ok" or r["errors"]:
+        say(f"FAIL {tag}: {r['status']} {r['errors'][:4]}")
+        sys.exit(1)
+    if mode == "correctness":
+        return pic
+    return 1000 / r["fps"], 1000 / r["fps_baseline_k0"]
+
+
+def scene(w, h, rw, rh):
+    tw, th = 2 * w, 2 * h
+    f, t = {"grid_w": w, "grid_h": h}, {"grid_w": tw, "grid_h": th}
+    # inlet 0 comes from the slot before; inlets 1 to 5 are shared, so some stages read a larger texture than they will (never smaller)
+    ins = [flow(h, w, 1), noise(th, tw, 2, 0, .8), noise(rh, rw, 3), noise(rh, rw, 4), flow(h, w, 5), flow(h, w, 6)]
+    hole = lambda n: ("hole", (tw, th), {**t, "ring_sets": n})
+    heavy = [("carry", (w, h), {**f, "taps": 8}), ("fx", (w, h), {"axis_cells": w}), ("fy", (w, h), {"axis_cells": h}),
+             ("iy", (w, h), {"axis_cells": h}), ("ix", (w, h), {"axis_cells": w}), hole(2),
+             ("film", (tw, th), {**t, "pic_taps": 4}), ("look", (rw, rh), t)]
+    light = [("spec", (w, h), f), ("hold", (w, h), {}), ("hold", (tw, th), {}), ("hold", (tw, th), {}), ("table", (2048, 1), {})]
+    return ins, {"8 heavy stages": heavy, "same, 5 ring sets": heavy[:5] + [hole(5)] + heavy[6:], "7 without look": heavy[:7],
+                 "8, look first": heavy[7:] + heavy[:7], "look alone": heavy[7:], "2 looks": heavy[7:] * 2,
+                 "4 looks": heavy[7:] * 4,
+                 "5 light stages": light}
+
+
+def main():
+    make_copy()
+    try:
+        bc.BENCH_DIR = HERE
+        bc.reopen(patch="soap_frame_bench.maxpat")            # closes the open bench first; the copy takes its ports
+        for name, size in (("1920 x 1080", (256, 144, 1920, 1080)), ("1080 x 1080", (256, 256, 1080, 1080))):
+            ins, sets = scene(*size)
+            all8 = sets["8 heavy stages"]
+            for n in range(1, 9):                            # is every stage's picture really there?
+                pic = frame(all8[:n] + [("hold", all8[n - 1][1], {})] * (8 - n), ins, f"{size[1]}_pic{n}", "correctness")
+                ok = pic is not None and pic.shape[:2] == tuple(all8[n - 1][1][::-1]) and np.isfinite(pic).all() and pic[..., :3].std() > 1e-4
+                say(f"{'ok  ' if ok else 'FAIL'} {name} picture after {all8[n - 1][0]:5s}: {pic.shape[1]} x {pic.shape[0]}, spread {pic[..., :3].std():.4f}")
+                if not ok:
+                    sys.exit(1)
+            got = {k: [] for k in sets}
+            for rep in range(5):
+                for i, (k, slots) in enumerate(sets.items()):
+                    got[k].append(frame(slots, ins, f"{size[1]}_{i}"))
+            for k, v in got.items():
+                a, z = np.array(v).T
+                say(f"{name}  {k:18s} frame {np.median(a):5.2f} ms ({a.min():.2f} to {a.max():.2f}), empty bench {np.median(z):.2f} ({z.min():.2f} to {z.max():.2f})")
+        say("ALL DONE")
+    finally:
+        bc.BENCH_DIR = NORMAL
+        bc.reopen()
+
+
+if __name__ == "__main__":
+    main()

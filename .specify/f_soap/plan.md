@@ -26,13 +26,13 @@ render size           look: thickness, holes, table -> outlet 0; thickness -> ou
 
 **P-1. Walls from sines and cosines.** The transform in `f_vf_fluid` is a plain sum over a row or column. Swapping its kernel for sine and cosine sums gives slip walls, exactly as the offline script does, at the same cost per term. Across: sine for the sideways speed, cosine for the vertical one. Down: the other way round. The two speeds are real, so a texel carries two numbers, not four.
 
-**P-2. Cost, worked out and not measured.** The four transforms read 29 million texels a frame at 256 x 144, against 67 million for `f_vf_fluid` at 256 x 256 (0.44 times). `f_vf_fluid` measured 2.49 ms in all (its reference doc), so the flow should take less than that. The hole and thickness stages do a few dozen reads per texel on 147,000 texels, and `look` about 20 at the render size. **Estimate: 2 to 3.5 ms at 1080p, inferred.** The 12 passes are not the problem by themselves; the limit is reads.
+**P-2. Cost. Measured with stand-ins 2026-12-23 (T008, Claude, in Max, M3 Max): at most about 4.5 ms at 1080p;** a square frame costs a little less. `look` and the four transforms are most of it. The estimate it replaces: The four transforms read 29 million texels a frame at 256 x 144, against 67 million for `f_vf_fluid` at 256 x 256 (0.44 times). `f_vf_fluid` measured 2.49 ms in all (its reference doc), so the flow should take less than that. The hole and thickness stages do a few dozen reads per texel on 147,000 texels, and `look` about 20 at the render size. **Estimate: 2 to 3.5 ms at 1080p, inferred.** The 12 passes are not the problem by themselves; the limit is reads.
 
-**P-3. If it is over 5 ms,** in this order: the thickness grid down to 384 x 216, then the flow grid to 192 x 108. Both change the look, so Matt sees them.
+**P-3. Not needed (T009, 2026-12-23).** If T015's real chain is over 5 ms, in this order: the thickness grid down to 384 x 216, then the flow grid to 192 x 108. Both change the look, so Matt sees them.
 
-**P-4. Grid follows the frame.** The long side has 256 flow cells and the other follows the frame's shape, so cells are square and holes round. All lengths are in long sides. The sum's length is a Param. *Probe:* a loop bound from a Param at this size; `f_vf_fluid`'s `taps` already does it at 16.
+**P-4. Grid follows the frame.** The long side has 256 flow cells and the other follows the frame's shape, so cells are square and holes round. All lengths are in long sides. The sum's length is a Param. A loop bound from a Param works at this size (T007, in Max).
 
-**P-5. Hole edges.** Each hole is a distance to its edge, kept in one channel. While opening it takes the smallest value on a ring of 16 samples, while closing the largest. One read returns all four holes, but opening and closing need rings of different sizes, so two rings, 32 reads.
+**P-5. Hole edges.** Each hole is a distance to its edge, kept in one channel. While opening it takes the smallest value on a ring of 16 samples, while closing the largest. One read returns all four holes, but opening and closing need rings of different sizes, so two rings, 32 reads. **Changed 2026-12-23 (Claude):** the script gives each hole its own opening speed, so one shared opening ring would not match it. Use four opening rings and one closing ring, 80 reads: .1 to .25 ms more (T008).
 
 **P-5a. Opening speed** is read from the film 0.035 ahead of the edge, past the rim (T003). Reading it at the edge made the hole's size depend on the frame rate.
 
@@ -78,7 +78,7 @@ package/patchers/f_soap.maxpat (built)   package/help/f_soap.maxhelp   docs/f-re
 
 ## Risks
 
-- **Cost** is an estimate until Phase 1. That is why the probe comes before the mirror.
+- **Cost** was measured on stand-ins (P-2). The real `hole`, `film` and `look` may read more; T015 checks.
 - **The film is chaotic,** so the GPU and the mirror drift apart. The bench compares single steps and averages, not long runs.
 - **Six rounds of tuning** went into the script. A change of grid or time step may need more.
 - **Two feedback loops that feed each other.** The five-minute corner test runs on the mirror and again on the bench.
@@ -87,3 +87,4 @@ package/patchers/f_soap.maxpat (built)   package/help/f_soap.maxhelp   docs/f-re
 
 - `spec.md`; `ideas/soap_film_spike.py`; `src/f_vf_fluid/` (definition, `carry`, `spec`, `enc` and transform codeboxes) and `docs/f-reference/f_vf_fluid.md`; `docs/f-reference/f_rt.md`; `.specify/gates.md` (`G-edge-wrap`), read 2026-12-23. Took: chain, code to start from, measured cost.
 - That a cosine averaged over a range has an exact formula: textbook math, from model memory.
+- The type II sine and cosine transforms and their inverses (T007): textbook formulas, from model memory, checked against SciPy to 1e-12.

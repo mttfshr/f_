@@ -3,6 +3,17 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-23 (later): offline tests for four modules
+
+- **`f_rain`** (T001, T002): a finger of .09 passes; Edge makes drops show on plain white.
+- **`f_faraday`** (T001 to T005): one step a frame passes at 60 and 30 fps, after a cap on the slope term; frame shapes and picture placing pass. Sources read: Skew is a chosen dial, not physics.
+- **`f_firefly`** (T001 to T003): Rate 4, other frame rates and Spread 0 pass; a small rule now breaks full locks within 1.4 s. The pull rule is Mirollo and Strogatz 1990, to be credited.
+- **`f_attractor`** (T001 to T003): level jumps and switching fixed; no Bright passes everything, because the circuits have little treble. A fold was added as a fourth candidate.
+- Offline only: nothing built, run in Max, benched or pushed.
+- **Matt: "Use your picks":** rain finger .09 and Edge half; attractor Bright is the fold; `f_faraday` Pitch goes past 200 Hz (top 880, Claude's number).
+- **Silent probe patch made** (`.specify/max_probes/`): seven tasks of four modules in one patch; checked offline, including with faults put in on purpose. Found on the way: `f_rain`'s pear-shaped bumps need about 8 slices each.
+- **Matt ran it:** 11 of 11 checks pass. Scripts sometimes ran 10 to 20 times slower; a second patch picked the fix, small functions (`docs/max-reference/v8_script_speed.md`, `G-v8-slow`). Phase 0 or its Max part is done for `f_meander`, `f_branch` and `f_rain`; `f_crack` still has T003 (reading).
+
 ## 2026-12-23: f_soap specced, gaps closed, order of work
 
 - **`f_soap`:** spec, plan and tasks; D1 to D6 "Agree with all six" (Matt). Offline numbers repeated and five gaps closed (T001 to T006), two after fixes: hole speed at 30 fps, feed in tall and square frames. All limits pass. The clip predates the fixes.

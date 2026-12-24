@@ -67,6 +67,7 @@ DATA = {
     "bench_rulerow": _MACHINERY + ["src/f_rulerow/codebox_*.gen", "tests/modules/rulerow/rulerow_mirror.py"],
     "bench_sandpile": _MACHINERY + ["src/f_sandpile/codebox_*.gen", "tests/modules/sandpile/sandpile_mirror.py"],
     "bench_splitscreen": _MACHINERY + ["src/f_splitscreen/codebox_*.gen", "tests/modules/splitscreen/splitscreen_mirror.py"],
+    "bench_soap": _MACHINERY + ["src/f_soap/codebox_*.gen", "tests/modules/soap/standins/*.gen"],
     "bench_fluid": _MACHINERY + _FLUID_CODEBOXES,
     "bench_fluid_probes": _MACHINERY + _FLUID_CODEBOXES,
     "bench_engrave": _MACHINERY + ["src/f_engrave/codebox_*.gen", "tests/modules/engrave/engrave_mirror.py"],

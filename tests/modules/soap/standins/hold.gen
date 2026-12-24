@@ -1,0 +1,1 @@
+out1 = nearest(in1, norm);

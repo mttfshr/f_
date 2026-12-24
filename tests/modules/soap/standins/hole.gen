@@ -1,0 +1,37 @@
+// COST STAND-IN for f_soap's hole stage (T008): same reads, rough arithmetic, not the module's code.
+// Inlets in order: hole distances (one hole per channel), thickness.
+// ring_sets 2 = one opening ring shared by all holes + one closing ring (plan P-5); 5 = one opening ring per hole + closing.
+edge_speed(p, gx, gy, u, v, px, py) {
+	gl = sqrt(gx * gx + gy * gy) + 0.000001;
+	reach = 0.035 - p;
+	hs = sample(in2, vec(u + reach * gx / gl, v + reach * gy / gl * 1.777), boundmode="clamp").x;
+	return 0.145 * clamp(sqrt(0.4 / max(hs, 0.05)), 0.8, 1.4);
+}
+Param grid_w(512);
+Param grid_h(288);
+Param ring_sets(2);
+Param ring_turn(0.1);
+
+px = 1 / grid_w;
+py = 1 / grid_h;
+pe = vec(norm.x + px, norm.y);
+pw = vec(norm.x - px, norm.y);
+ps = vec(norm.x, norm.y + py);
+pn = vec(norm.x, norm.y - py);
+sa = edge_speed(nearest(in1, norm).x, nearest(in1, pe, boundmode="clamp").x - nearest(in1, pw, boundmode="clamp").x, nearest(in1, ps, boundmode="clamp").x - nearest(in1, pn, boundmode="clamp").x, norm.x, norm.y, px, py);
+sb = edge_speed(nearest(in1, norm).y, nearest(in1, pe, boundmode="clamp").y - nearest(in1, pw, boundmode="clamp").y, nearest(in1, ps, boundmode="clamp").y - nearest(in1, pn, boundmode="clamp").y, norm.x, norm.y, px, py);
+sc = edge_speed(nearest(in1, norm).z, nearest(in1, pe, boundmode="clamp").z - nearest(in1, pw, boundmode="clamp").z, nearest(in1, ps, boundmode="clamp").z - nearest(in1, pn, boundmode="clamp").z, norm.x, norm.y, px, py);
+sd = edge_speed(nearest(in1, norm).w, nearest(in1, pe, boundmode="clamp").w - nearest(in1, pw, boundmode="clamp").w, nearest(in1, ps, boundmode="clamp").w - nearest(in1, pn, boundmode="clamp").w, norm.x, norm.y, px, py);
+speeds = vec(sa, sb, sc, sd);
+lo = nearest(in1, norm);
+hi = nearest(in1, norm);
+for (q = 0; q < ring_sets; q += 1) {
+	r = 1.2 + 0.1 * q + sa;
+	for (k = 0; k < 16; k += 1) {
+		a = ring_turn + k * 0.3926991;
+		tap = sample(in1, vec(norm.x + r * cos(a) * px, norm.y + r * sin(a) * py), boundmode="clamp");
+		lo = min(lo, tap);
+		hi = max(hi, tap);
+	}
+}
+out1 = clamp(mix(lo, hi, speeds), -0.02, 0.02);

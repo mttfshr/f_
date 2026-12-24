@@ -1,0 +1,21 @@
+// COST STAND-IN for f_soap's color table (T008): the spectrum summed for each thickness, 111 wavelengths.
+Param lamp_mix(0);
+
+h = norm.x * 4000;
+rx = 0;
+ry = 0;
+rz = 0;
+for (k = 0; k < 111; k += 1) {
+	l = 390 + 3 * k;
+	ph = 8.3566 * h / l;
+	refl = 0.5 - 0.5 * cos(2 * 0.94 * ph) * sin(0.12 * ph + 0.001) / (0.12 * ph + 0.001);
+	a = (l - 595.8) / 33.33;
+	b = (l - 446.8) / 19.44;
+	c = log(l / 556.3) / 0.075;
+	d = log(l / 449.8) / 0.051;
+	rx += refl * (1.065 * exp(-0.5 * a * a) + 0.366 * exp(-0.5 * b * b));
+	ry += refl * 1.014 * exp(-0.5 * c * c);
+	rz += refl * 1.839 * exp(-0.5 * d * d);
+}
+lamp = 0.5 - 0.5 * cos(8.3566 * 2 * h / 589);
+out1 = mix(vec(rx / 35, ry / 35, rz / 35, 1), vec(lamp, lamp * 0.62, lamp * 0.16, 1), lamp_mix) + 0.000001 * nearest(in1, norm);

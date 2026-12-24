@@ -1,4 +1,4 @@
-## START HERE (2026-12-23: offline tests for four modules done; choices settled; silent Max probes run, checks pass, script slowdown fix picked; sound patches done; ten modules active, three on hold, none built)
+## START HERE (2026-12-23: offline tests for four modules done; choices settled; silent Max probes run, checks pass, script slowdown fix picked; sound patches done; soap cost test done; ten modules active, three on hold, none built)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -7,11 +7,11 @@
 **First job next session**
 
 - **Sound patches: done** (2026-12-23, `f_orbit` T002 to T004, `f_attractor` T007 and T008). Both modules can go on to their scripts: `f_orbit` T006, `f_attractor` T005 then T009. Matt mildly prefers our circle reader; the circuit's sound and figure feel "somewhat connected", "could be more interesting" (`f_attractor` T008 says what to try).
-- **Still to make:** the `f_soap` cost bench (T007 to T009). Build order: `.specify/plan.md`, item 8 (Claude's proposal).
+- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (Claude's proposal, not confirmed by Matt).
 
 **Claude's, waiting on a go**
 
-- **`f_soap`** (a draining soap film you stir, tilt, blow on and pop): draft spec, plan and tasks 2026-12-23, `.specify/f_soap/`; nothing built. Numbers repeated offline, all limits pass. D1 to D6 decided by Matt. Five offline gaps closed 2026-12-23, two needing fixes. **Next:** the cost probe in Max (T007 to T009).
+- **`f_soap`** (a draining soap film you stir, tilt, blow on and pop): draft spec, plan and tasks 2026-12-23, `.specify/f_soap/`; only its four transforms are written. Numbers repeated offline, all limits pass. D1 to D6 decided by Matt. Five offline gaps closed 2026-12-23, two needing fixes. Cost passes on stand-ins: at most about 4.5 ms at 1080p against 5 (T008). **Next:** the mirror (T010).
 - **`f_meander`** (a line that grows in a picture's light and never crosses itself): spec, plan and tasks written (`.specify/f_meander/`; the plan's decisions are Claude's, not reviewed); works in a scratch patch, not built as a module. Drift (D2) and inside mask (D3) tested offline 2026-12-22, both workable (spec, "Offline tests"). **Next:** the script (T004); Phase 0 done 2026-12-23. Code to build from: `.specify/f_meander/spike/` (its README says what each file is).
 - **`f_crack`** (a drying film that cracks and heals): the scratch patch holds 60 fps and Matt's look passed (2026-12-22, live). Spec, plan and tasks drafted the same day in `.specify/f_crack/`. D1 to D7 decided by Matt. `hit` tested offline: it shatters the spot on a cracked film, and runs like a star half a second after `wet`. Matt, 2026-12-23: "Keep it as a dent". File loading works in Max. **Next:** read the two papers (T003), then the script (T005). Foam is on hold (gate `P-foam`).
 - **`f_branch`** (branches that reach for light and let go): spec 2026-12-22, `.specify/f_branch/spec.md`, D1 to D6 decided by Matt; nothing built. Offline clips: "Feels expressive", "all these effects are great" (Matt). Growth script fast in Node, not run in Max. Plan and tasks written. Max probes done 2026-12-23. **Next:** read a source (T001), then the script (T005).
@@ -51,13 +51,10 @@
 
 **End of session:** update this block (its **In progress** line first: every unfinished workstream, module or not, with where it stopped and the next step) and the `.specify/gates.md` rows you touched. Keep the new entry under about 15 lines; narrative goes in the commit message.
 
-## 2026-12-23 (later): offline tests for four modules
+## 2026-12-23 (evening): f_soap cost test
 
-- **`f_rain`** (T001, T002): a finger of .09 passes; Edge makes drops show on plain white.
-- **`f_faraday`** (T001 to T005): one step a frame passes at 60 and 30 fps, after a cap on the slope term; frame shapes and picture placing pass. Sources read: Skew is a chosen dial, not physics.
-- **`f_firefly`** (T001 to T003): Rate 4, other frame rates and Spread 0 pass; a small rule now breaks full locks within 1.4 s. The pull rule is Mirollo and Strogatz 1990, to be credited.
-- **`f_attractor`** (T001 to T003): level jumps and switching fixed; no Bright passes everything, because the circuits have little treble. A fold was added as a fourth candidate.
-- Offline only: nothing built, run in Max, benched or pushed.
-- **Matt: "Use your picks":** rain finger .09 and Edge half; attractor Bright is the fold; `f_faraday` Pitch goes past 200 Hz (top 880, Claude's number).
-- **Silent probe patch made** (`.specify/max_probes/`): seven tasks of four modules in one patch; checked offline, including with faults put in on purpose. Found on the way: `f_rain`'s pear-shaped bumps need about 8 slices each.
-- **Matt ran it:** 11 of 11 checks pass. Scripts sometimes ran 10 to 20 times slower; a second patch picked the fix, small functions (`docs/max-reference/v8_script_speed.md`, `G-v8-slow`). Phase 0 or its Max part is done for `f_meander`, `f_branch` and `f_rain`; `f_crack` still has T003 (reading).
+- **Transforms** (T007): sine and cosine passes, right to 2.3e-6 in Max at three frame shapes (Claude).
+- **Cost** (T008): the eight heavy stages in one frame take 4.15 ms at 1080p, the bench's own work included; with the light ones at most about 4.5 (inferred sum). Only the transforms are real code, the rest are stand-ins.
+- **A first method said 5.71 ms.** It counted the bench's own frame time in every stage. Put stages in one frame instead: `.specify/max_probes/soap_frame.py`.
+- **Settled** (T009, Claude): grids stay. Each hole gets its own opening ring (plan P-5), since the script's holes open at their own speeds.
+- Not run: `test_gates.py` (needs Matt's go). Not pushed.
