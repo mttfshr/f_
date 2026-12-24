@@ -61,10 +61,10 @@ def test_bypass_states_are_exact():
     for kw in [dict(), dict(note=100.0, mode=1.0, view_mode=1.0, reflectamt=0.8, spread=0.9)]:
         o1, o2, o3 = chladni(N, N, bypass_gate=1.0, **kw)
         expect1 = np.zeros((N, N, 4)); expect1[..., 3] = 1.0
-        expect2 = np.zeros((N, N, 4)); expect2[...] = (0.5, 0.5, 0.0, 1.0)
+        expect2 = np.zeros((N, N, 4)); expect2[...] = (0.5, 0.5, 0.5, 1.0)
         expect3 = np.zeros((N, N, 4)); expect3[..., 3] = 1.0
         worst = max(worst, _finite_err(o1, expect1), _finite_err(o2, expect2), _finite_err(o3, expect3))
-    check("bypass: out1/out3 exactly black, out2 exactly (0.5,0.5,0,1)", worst, 0.0)
+    check("bypass: out1/out3 exactly black, out2 exactly (0.5,0.5,0.5,1)", worst, 0.0)
 
 
 def test_mode0_note_127_lands_on_the_top_zero():
@@ -284,7 +284,7 @@ def _grad64(x, y, note=100.0, reflectamt=0.7, ph0=0.9, radius=1.0, mode=0):
 def test_out2_unit_length_and_encoding():
     """gx/gmag and gy/gmag (gmag = max(|grad|, 1e-4)) have modulus 1 whenever the
     gradient magnitude exceeds the floor, so the encoded R,G sit exactly on the
-    circle of radius 0.5 about (0.5, 0.5) away from the floor; B = 0, A = 1."""
+    circle of radius 0.5 about (0.5, 0.5) away from the floor; B = 0.5, A = 1."""
     o1, o2, o3 = chladni(32, 32, note=100.0, reflectamt=0.7, ph0=0.9, mode=0.0, dishradius=1.2)
     enc = o2[..., :2].astype(np.float64)
     rad = np.hypot(enc[..., 0] - 0.5, enc[..., 1] - 0.5)
@@ -303,8 +303,8 @@ def test_out2_unit_length_and_encoding():
     assert (above & ~zero_grad).sum() > 200, "not enough unit-length pixels for the check"
     check("out2 vector unit length away from the floor (encoded radius 0.5 from centre)",
           float(np.abs(rad[above & ~zero_grad] - 0.5).max()), 1e-6)
-    check("out2 B channel exactly 0 and alpha exactly 1",
-          max(float(np.abs(o2[..., 2]).max()), float(np.abs(o2[..., 3] - 1.0).max())), 0.0)
+    check("out2 B channel exactly 0.5 and alpha exactly 1",
+          max(float(np.abs(o2[..., 2] - 0.5).max()), float(np.abs(o2[..., 3] - 1.0).max())), 0.0)
 
 
 def test_out2_matches_the_gradient_of_the_total():

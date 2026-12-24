@@ -259,6 +259,18 @@ def test_constant_reference_equals_the_dial():
     check("constant reference == dial (square frame)", worst, 5e-6)
 
 
+def test_reference_keeps_its_direction_on_a_wide_frame():
+    """A reference at angle a on screen, encoded in shares of the width and height, is the dial at angle a."""
+    worst = 0.0
+    for W, H in ((1920.0, 1080.0), (1080.0, 1920.0)):
+        for a in range(-180, 180, 30):
+            c, s = np.cos(np.deg2rad(a)), np.sin(np.deg2rad(a))
+            dial = axisflow(pack(20), angle=a, gate=0.0, width=W, height=H)
+            ref = axisflow(pack(20), angle=0, gate=0.0, width=W, height=H, ref=refvec(c * min(W, H) / W, s * min(W, H) / H))
+            worst = max(worst, float(np.abs(dial - ref).max()))
+    check("reference in frame fractions == dial, wide and tall", worst, 5e-6)
+
+
 def test_angle_rotates_the_reference():
     worst = 0.0
     for th in ANGLES:

@@ -190,7 +190,7 @@ BYPASS_EXPECT = {
     },
     "f_chladni": {                                      # generator, no texture input: neutral values
         1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # luma: black
-        2: ("const", (0.5, 0.5, 0.0, 1.0), 0.0),        # vecfield: zero vector
+        2: ("const", (0.5, 0.5, 0.5, 1.0), 0.0),        # vecfield: zero vector
         3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # magnitude: black
     },
 }
