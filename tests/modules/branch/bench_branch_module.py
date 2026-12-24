@@ -110,6 +110,8 @@ def test_unconnected():
         note(f"{s}: share of the frame with branches, with tips, with flash", [round(float((drawn(shot, k) > .05).mean()), 4) for k in (BRANCHES, TIPS, FLASH)])
         check(f"{s}: branches (0 = yes)", yes(drawn(shot).mean() > .002), 0)
         check(f"{s}: tips (0 = yes)", yes(drawn(shot, TIPS).max() > .5), 0)
+    for s, shot in out.items():
+        check(f"{s}: whiskers in the flow, share (.02 to .03 before mesh.tuck, 2026-12-23)", m.whiskers(vec(shot)), .008)
     check("it moves: 2 s apart (0 = yes)", yes(np.abs(drawn(out["a"]) - drawn(out["b"])).mean() / drawn(out["a"]).mean() > .1), 0)
 
 

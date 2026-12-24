@@ -70,6 +70,19 @@ def error(name, S, w, h, y, x, got, reach=20., gain=1.):
     return out
 
 
+def whiskers(v):
+    """Share of the flow's pixels (h x w x 2, decoded) that point more than 17 degrees away from both neighbors, across or down.  Round ends that take turns
+    at a joint make lines one pixel wide; a clean border between two pieces makes few."""
+    L = np.hypot(v[..., 0], v[..., 1])
+    d = v / np.maximum(L, 1e-9)[..., None]
+    on = L > .1
+
+    def lone(ax):
+        other = [on & np.roll(on, k, ax) & ((d * np.roll(d, k, ax)).sum(-1) < .956) for k in (1, -1)]
+        return other[0] & other[1]
+    return (lone(0) | lone(1)).sum() / max(1, on.sum())
+
+
 ROWS, TAPS, LUMA = 90, 8, np.array([.299, .587, .114])
 
 

@@ -312,6 +312,7 @@ function lightRow(a, k, w, one, two, j) { const p = one.y[j], q = two.y[j], u = 
 
 const p = { speed: 1, linger: 0.15, level: 0.3, density: 0.5, width: 1, reach: 20, fade: 0.5 };
 const S = new Float64Array((CAP + 1) * 8), E = new Float64Array((CAP + 1) * 8), mesh = lines.maker(), dots = lines.maker();
+mesh.tuck(0.01);                                 // a branch has the outside of the joint at its end to itself: no whiskers in the flow
 const branchSheet = makeSheet(0, 1, 500 * lines.VERTS), tipSheet = makeSheet(2, 3, 100 * lines.VERTS);
 const o = { speed: 0, linger: 0, level: 0, density: 0, searches: SEARCHES };
 const place = { x: 0.5, y: 0.99 };                   // the root, 0 to 1 both ways

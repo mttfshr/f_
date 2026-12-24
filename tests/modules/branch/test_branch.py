@@ -293,6 +293,13 @@ def test_the_flow_runs_outward():
     check("longest", L.max(), 1.0001)
 
 
+def test_no_whiskers_at_the_joints():
+    """Without mesh.tuck() in f_branch.js: .021 and .029, with it .002 and .003."""
+    for secs in (5, 9):
+        _, V, C, *_ = saved(clip=None, aspect=SQUARE, secs=secs)
+        check(f"at {secs} s: flow pixels unlike both neighbors, share", m.whiskers(m.stage("flow", m.capture(V, C, 640, 640))), .008)
+
+
 def test_flash_is_new_growth():
     early, late = saved(clip="calm", secs=1, set=dict(speed=.5))[0], saved(clip="halves", secs=20)[0]
     note("newest piece while growing, and under a still picture", (round(float(early[:, 7].max()), 3), round(float(late[:, 7].max()), 4)))
