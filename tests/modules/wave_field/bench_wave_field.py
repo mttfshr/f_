@@ -37,9 +37,9 @@ BANG = np.zeros((4, 4, 4), np.float32)          # stand-in for the `r draw` bang
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 PINNED = {
     "pass": {"reset_gate": 0.0},
-    "spec": {"speed": 0.25, "damping": 0.001, "dispersion": 1.0, "ring": 0.0, "dt": DT},
+    "spec": {"speed": 0.25, "damping": 0.001, "dispersion": 1.0, "ring": 0.0, "dt": DT, "width": float(N), "height": float(N)},
     "real": {"dt": DT, "force": 1.0, "strength": 1.0, "lmode": 0.0, "src_force": 0.0, "src_lfo": 0.0,
-             "edge_amt": 0.0, "strike_gate": 0.0, "reset_gate": 0.0},
+             "edge_amt": 0.0, "strike_gate": 0.0, "reset_gate": 0.0, "width": float(N), "height": float(N)},
     "enc": {"gain": 1.0, "bypass_gate": 0.0, "width": float(N), "height": float(N)},     # square unless a job says otherwise
 }
 
@@ -256,6 +256,9 @@ def test_spec_matches_mirror_in_every_regime():
         check(f"spec {label}: rel err vs mirror", e, 1e-4)
         check(f"spec {label}: finite", float(not np.isfinite(got).all()), 0.0)
         check(f"spec {label}: the k = 0 bin is exactly 0 in all four channels", float(np.abs(got[0, 0]).max()), 0.0)
+    for w, h in ((320, 180), (180, 320)):                 # a frame that is not square: waves round on screen (2026-12-24)
+        got = gpu("spec", [tex], speed=0.25, damping=0.2, dispersion=1.0, width=float(w), height=float(h))
+        check(f"spec on a {w}x{h} frame: rel err vs mirror", rel(got, wfm.spec_stage(tex, mp(speed=0.25, damping=0.2, aspect=w / h))), 1e-4)
     ident = gpu("spec", [tex], dt=0.0, damping=0.0)
     check("spec at dt 0 is the identity except the DC bin", mx(ident[1:, 1:], tex[1:, 1:]), 1e-6)
 
@@ -303,6 +306,11 @@ def test_real_stage_matches_mirror():
         check(f"real {label}: v vs mirror", mx(got[..., 2], want[..., 2]), 2e-6)
         check(f"real {label}: A = 1 (the exciter phase is gone)", mx(got[..., 3], 1.0), 0.0)
         check(f"real {label}: G = the hold texture's G, carried through", mx(got[..., 1], float(hold[..., 1].max())), 0.0)
+    for w, h in ((320, 180), (180, 320)):                 # the strike's spot and the border band are even on screen
+        got = gpu("real", [lin, force_tex_of(8), h0, LFO_OFF], strike_gate=1.0, edge_amt=1.0, width=float(w), height=float(h))
+        want = wfm.real_stage(base, mp(edge=1.0, aspect=w / h), None, True)
+        check(f"real on a {w}x{h} frame, strike and sponge: u vs mirror", mx(got[..., 0], want[..., 0]), 2e-6)
+        check(f"real on a {w}x{h} frame, strike and sponge: v vs mirror", mx(got[..., 2], want[..., 2]), 2e-6)
     neutral = gpu("real", [lin, force_tex_of(8), hold_tex(u, v, 0, 0.0), LFO_OFF])
     check("real neutral: u and v pass through exactly", max(mx(neutral[..., 0], u), mx(neutral[..., 2], v)), 0.0)
 

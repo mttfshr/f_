@@ -32,8 +32,8 @@
 	<methodlist>
 		<method name="speed">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>
-			<digest>Wave speed: how fast ripples cross the frame (frame widths per second at the middle scale). 0 with Ring makes a field of independent resonators. Range 0 to 0.5. Default 0.25.</digest>
-			<description>Wave speed: how fast ripples cross the frame (frame widths per second at the middle scale). 0 with Ring makes a field of independent resonators. Range 0 to 0.5. Default 0.25.</description>
+			<digest>Wave speed: how fast ripples cross the frame (frame heights per second at the middle scale). 0 with Ring makes a field of independent resonators. Range 0 to 0.5. Default 0.25.</digest>
+			<description>Wave speed: how fast ripples cross the frame (frame heights per second at the middle scale). 0 with Ring makes a field of independent resonators. Range 0 to 0.5. Default 0.25.</description>
 		</method>
 		<method name="damping">
 			<arglist><arg name="value" type="float" optional="0" /></arglist>

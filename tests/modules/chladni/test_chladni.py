@@ -760,5 +760,26 @@ def test_vecfield_crosses_the_lines_squarely_on_a_wide_frame():
             check(f"{w}x{h}: in 0 to 1 coordinates it misses", 0.0 if off(width=h, height=h)[0] > 15 else 1.0, 0.0)
 
 
+def test_the_plate_is_round_and_whole_on_any_frame():
+    """The middle square of a wide or a tall frame is the square frame's own picture, pixel for pixel, on the luma and the
+    magnitude; outside it there is no figure. The strip view fills the frame, so its shape changes nothing there."""
+    n = 180
+    for mode in (0.0, 1.0):
+        kw = dict(note=90.0, reflectamt=0.4, ph0=0.6, mode=mode, gain=0.3)
+        square = chladni(n, n, **kw)
+        for h, w in ((n, 320), (320, n)):
+            y, x = (h - n) // 2, (w - n) // 2
+            got = chladni(h, w, **kw)
+            for k, name in ((0, "luma"), (2, "magnitude")):
+                check(f"{w}x{h} mode {mode:g}: {name} in the middle square",
+                      float(np.percentile(np.abs(got[k][y:y + n, x:x + n] - square[k]), 99.9)), 2e-3)
+            side = got[2][:, :x - 1] if w > h else got[2][:y - 1]
+            check(f"{w}x{h} mode {mode:g}: nothing beside the plate", float(side[..., :3].max()), 0.0)
+            old = chladni(h, w, width=n, height=n, **kw)[2][y:y + n, x:x + n]
+            check(f"{w}x{h} mode {mode:g}: stretched to the frame it misses", 0.0 if np.abs(old - square[2]).mean() > 0.02 else 1.0, 0.0)
+    a, b = (chladni(90, 160, mode=1.0, view_mode=1.0, width=x, height=90)[2] for x in (90, 160))
+    check("the strip view does not depend on the frame's shape", float(np.abs(a - b).max()), 0.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

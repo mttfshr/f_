@@ -73,12 +73,12 @@ def _m_term(ev, rs, zero, radius, reflect, ang_arg, msk):
     return (wave * np.cos(ang_arg) * msk).astype(F32)
 
 
-def modal_A(ux, uy, zp, radius, reflect, phase, bug=None):
+def modal_A(ux, uy, zp, radius, reflect, phase, bug=None, sx=F32(1), sy=F32(1)):
     """Helper of the codebox: mode-A total at arbitrary uv (linear window blend).
     Recomputes circular coordinates from ux, uy; view_mode is not involved."""
     F32r = F32(radius)
-    ddx = (ux - F32(0.5)).astype(F32)
-    ddy = (uy - F32(0.5)).astype(F32)
+    ddx = ((ux - F32(0.5)) * sx).astype(F32)
+    ddy = ((uy - F32(0.5)) * sy).astype(F32)
     rs = np.maximum(np.sqrt(ddx * ddx + ddy * ddy) * F32(2.0) * F32r, F32(0.001)).astype(F32)
     th = np.arctan2(ddy, ddx).astype(F32)
     ph = _phase(phase, bug)
@@ -99,12 +99,12 @@ def modal_A(ux, uy, zp, radius, reflect, phase, bug=None):
     return acc
 
 
-def modal_B(ux, uy, zp, radius, reflect, phase, sprd, bug=None):
+def modal_B(ux, uy, zp, radius, reflect, phase, sprd, bug=None, sx=F32(1), sy=F32(1)):
     """Helper of the codebox: mode-B total at arbitrary uv (Gaussian resonance
     weights, normalized by their sum). Recomputes circular coordinates."""
     F32r = F32(radius)
-    ddx = (ux - F32(0.5)).astype(F32)
-    ddy = (uy - F32(0.5)).astype(F32)
+    ddx = ((ux - F32(0.5)) * sx).astype(F32)
+    ddy = ((uy - F32(0.5)) * sy).astype(F32)
     rs = np.maximum(np.sqrt(ddx * ddx + ddy * ddy) * F32(2.0) * F32r, F32(0.001)).astype(F32)
     th = np.arctan2(ddy, ddx).astype(F32)
     ph = _phase(phase, bug)
@@ -130,8 +130,12 @@ def chladni(h=64, w=64, note=60.0, amp=1.0, dishradius=1.0, reflectamt=0.0,
     """Whole module. Returns (out1 luma, out2 vecfield, out3 magnitude), each
     (h, w, 4) float32, in the codebox's own order of operations. width / height default to w / h."""
     nx, ny, _, _ = g.grid(h, w)
-    dx = (nx - F32(0.5)).astype(F32)
-    dy = (ny - F32(0.5)).astype(F32)
+    # round on screen, fitted to the frame's shorter side
+    asp = F32(width or w) / np.maximum(F32(height or h), F32(1))
+    sx, sy = np.maximum(asp, F32(1)), np.maximum(F32(1) / asp, F32(1))
+    fit = dict(sx=sx, sy=sy)
+    dx = ((nx - F32(0.5)) * sx).astype(F32)
+    dy = ((ny - F32(0.5)) * sy).astype(F32)
 
     if bug == "note_span_128":
         z_pos = (Z0 + (F32(note) / F32(128.0)) * (Z7 - Z0)).astype(F32)
@@ -153,7 +157,7 @@ def chladni(h=64, w=64, note=60.0, amp=1.0, dishradius=1.0, reflectamt=0.0,
     refl = F32(0.0) if bug == "drop_reflect" else F32(reflectamt)
     ph = _phase(ph0, bug)
 
-    total_A = modal_A(nx, ny, z_pos, dishradius, refl, ph)
+    total_A = modal_A(nx, ny, z_pos, dishradius, refl, ph, **fit)
 
     sp2 = np.maximum(F32(spread) * F32(spread) * F32(2.0), F32(0.0001)).astype(F32)
     gw = [(np.exp(-(((z_pos - ZEROS[k]) * (z_pos - ZEROS[k])) / sp2))).astype(F32) for k in range(8)]
@@ -178,25 +182,24 @@ def chladni(h=64, w=64, note=60.0, amp=1.0, dishradius=1.0, reflectamt=0.0,
                 np.broadcast_to(F32(np.array([0.0, 0.0, 0.0, 1.0], F32)), (h, w, 4)).copy(),
                 F32(bypass_gate)).astype(F32)
 
-    eps = F32(0.004)
-    t_xp = _mix(modal_A(nx + eps, ny, z_pos, dishradius, refl, ph),
-                modal_B(nx + eps, ny, z_pos, dishradius, refl, ph, spread), md)
-    t_xn = _mix(modal_A(nx - eps, ny, z_pos, dishradius, refl, ph),
-                modal_B(nx - eps, ny, z_pos, dishradius, refl, ph, spread), md)
-    t_yp = _mix(modal_A(nx, ny + eps, z_pos, dishradius, refl, ph),
-                modal_B(nx, ny + eps, z_pos, dishradius, refl, ph, spread), md)
-    t_yn = _mix(modal_A(nx, ny - eps, z_pos, dishradius, refl, ph),
-                modal_B(nx, ny - eps, z_pos, dishradius, refl, ph, spread), md)
+    eps = F32(0.004)                                     # of the frame height, both ways on screen
+    epx = eps / asp
+    t_xp = _mix(modal_A(nx + epx, ny, z_pos, dishradius, refl, ph, **fit),
+                modal_B(nx + epx, ny, z_pos, dishradius, refl, ph, spread, **fit), md)
+    t_xn = _mix(modal_A(nx - epx, ny, z_pos, dishradius, refl, ph, **fit),
+                modal_B(nx - epx, ny, z_pos, dishradius, refl, ph, spread, **fit), md)
+    t_yp = _mix(modal_A(nx, ny + eps, z_pos, dishradius, refl, ph, **fit),
+                modal_B(nx, ny + eps, z_pos, dishradius, refl, ph, spread, **fit), md)
+    t_yn = _mix(modal_A(nx, ny - eps, z_pos, dishradius, refl, ph, **fit),
+                modal_B(nx, ny - eps, z_pos, dishradius, refl, ph, spread, **fit), md)
 
-    gx = ((t_xp - t_xn) / (F32(2.0) * eps)).astype(F32)
+    gxs = ((t_xp - t_xn) / (F32(2.0) * eps)).astype(F32)
     gy = ((t_yp - t_yn) / (F32(2.0) * eps)).astype(F32)
-    asp = F32(width or w) / np.maximum(F32(height or h), F32(1))
-    gxs = (gx / asp).astype(F32)                         # the slope on screen
     gmag = np.maximum(np.sqrt(gxs * gxs + gy * gy), F32(0.0001)).astype(F32)
     if bug == "swap_rg_vecfield":
-        ex, ey = gy, gx
+        ex, ey = gy, gxs
     elif bug == "no_vecfield_normalize":
-        ex, ey = gx, gy
+        ex, ey = gxs, gy
     else:
         ex, ey = (gxs / gmag / asp).astype(F32), (gy / gmag).astype(F32)   # x back in fractions of the width
         lim = np.maximum(np.maximum(np.abs(ex), np.abs(ey)), F32(1))

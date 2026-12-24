@@ -10,9 +10,9 @@
 
 CODEBOX = """\
 // --- Helper: Mode A total at arbitrary UV ---
-modal_A(ux, uy, zp, radius, reflect, phase, vw) {
-    ddx = ux - 0.5;
-    ddy = uy - 0.5;
+modal_A(ux, uy, zp, radius, reflect, phase, vw, sx, sy) {
+    ddx = (ux - 0.5) * sx;
+    ddy = (uy - 0.5) * sy;
     rs  = max(mix(sqrt(ddx*ddx + ddy*ddy) * 2.0 * radius, uy * radius, vw), 0.001);
     th  = mix(atan2(ddy, ddx), ux * twopi - pi, vw);
     ev  = sqrt(2.0 / (pi * rs));
@@ -54,9 +54,9 @@ modal_A(ux, uy, zp, radius, reflect, phase, vw) {
 }
 
 // --- Helper: Mode B total at arbitrary UV ---
-modal_B(ux, uy, zp, radius, reflect, phase, sprd, vw) {
-    ddx = ux - 0.5;
-    ddy = uy - 0.5;
+modal_B(ux, uy, zp, radius, reflect, phase, sprd, vw, sx, sy) {
+    ddx = (ux - 0.5) * sx;
+    ddy = (uy - 0.5) * sy;
     rs  = max(mix(sqrt(ddx*ddx + ddy*ddy) * 2.0 * radius, uy * radius, vw), 0.001);
     th  = mix(atan2(ddy, ddx), ux * twopi - pi, vw);
     ev  = sqrt(2.0 / (pi * rs));
@@ -100,7 +100,7 @@ Param mode(0.0);
 Param view_mode(0.0);
 Param gain(1.0);
 Param bypass_gate(0.0);
-Param width(640);      // render size (render_dim drives them), for the vecfield only
+Param width(640);      // render size (render_dim drives them)
 Param height(640);
 
 // --- Bessel zeros ---
@@ -112,8 +112,13 @@ z4 = 7.5883; z5 = 8.7715; z6 = 9.9361; z7 = 11.0864;
 z_pos = min(z0 + (note / 127.0) * (z7 - z0), z7);
 
 // --- Coordinate system (circular / strip blend) ---
-dx = norm.x - 0.5;
-dy = norm.y - 0.5;
+// The plate is round on screen and fits the frame's shorter side: with asp = width / height, positions are measured in
+// shares of that side. The strip view fills the frame. (Until 2026-12-24 the plate was stretched to the frame.)
+asp = width / max(height, 1.0);
+sx  = max(asp, 1.0);
+sy  = max(1.0 / asp, 1.0);
+dx = (norm.x - 0.5) * sx;
+dy = (norm.y - 0.5) * sy;
 r_circ  = sqrt(dx*dx + dy*dy) * 2.0 * dishradius;
 th_circ = atan2(dy, dx);
 r_strip  = norm.y * dishradius;
@@ -126,7 +131,7 @@ env  = sqrt(2.0 / (pi * r_s));
 mask = 1.0 - smoothstep(0.8, 1.0, r / max(dishradius, 0.001));
 
 // --- Mode A: linear blend (via function at center UV) ---
-total_A = modal_A(norm.x, norm.y, z_pos, dishradius, reflectamt, ph0, view_mode);
+total_A = modal_A(norm.x, norm.y, z_pos, dishradius, reflectamt, ph0, view_mode, sx, sy);
 
 // --- Mode B: Gaussian resonance snap ---
 // expressive spread range: 0.1-0.5 (below 0.1 produces white artifacts between modes)
@@ -160,23 +165,21 @@ luma_out = vec(line, line, line, 1.0);
 
 // --- Vecfield: central difference gradient, mode-aware ---
 // blue is 0.5, as in every vecfield: f_vf_fluid, f_jam and others take a field with blue 0 for an empty inlet
-eps  = 0.004;
+eps  = 0.004;          // of the frame height, both ways on screen
+epx  = eps / asp;
 md   = step(0.5, mode);
-t_xp = mix(modal_A(norm.x+eps, norm.y,     z_pos, dishradius, reflectamt, ph0, view_mode),
-           modal_B(norm.x+eps, norm.y,     z_pos, dishradius, reflectamt, ph0, spread, view_mode), md);
-t_xn = mix(modal_A(norm.x-eps, norm.y,     z_pos, dishradius, reflectamt, ph0, view_mode),
-           modal_B(norm.x-eps, norm.y,     z_pos, dishradius, reflectamt, ph0, spread, view_mode), md);
-t_yp = mix(modal_A(norm.x,     norm.y+eps, z_pos, dishradius, reflectamt, ph0, view_mode),
-           modal_B(norm.x,     norm.y+eps, z_pos, dishradius, reflectamt, ph0, spread, view_mode), md);
-t_yn = mix(modal_A(norm.x,     norm.y-eps, z_pos, dishradius, reflectamt, ph0, view_mode),
-           modal_B(norm.x,     norm.y-eps, z_pos, dishradius, reflectamt, ph0, spread, view_mode), md);
+t_xp = mix(modal_A(norm.x+epx, norm.y,     z_pos, dishradius, reflectamt, ph0, view_mode, sx, sy),
+           modal_B(norm.x+epx, norm.y,     z_pos, dishradius, reflectamt, ph0, spread, view_mode, sx, sy), md);
+t_xn = mix(modal_A(norm.x-epx, norm.y,     z_pos, dishradius, reflectamt, ph0, view_mode, sx, sy),
+           modal_B(norm.x-epx, norm.y,     z_pos, dishradius, reflectamt, ph0, spread, view_mode, sx, sy), md);
+t_yp = mix(modal_A(norm.x,     norm.y+eps, z_pos, dishradius, reflectamt, ph0, view_mode, sx, sy),
+           modal_B(norm.x,     norm.y+eps, z_pos, dishradius, reflectamt, ph0, spread, view_mode, sx, sy), md);
+t_yn = mix(modal_A(norm.x,     norm.y-eps, z_pos, dishradius, reflectamt, ph0, view_mode, sx, sy),
+           modal_B(norm.x,     norm.y-eps, z_pos, dishradius, reflectamt, ph0, spread, view_mode, sx, sy), md);
 
-gx = (t_xp - t_xn) / (2.0 * eps);
+gxs = (t_xp - t_xn) / (2.0 * eps);
 gy = (t_yp - t_yn) / (2.0 * eps);
-// The slope on screen (the figure is stretched to the frame, so x is divided by the aspect), one frame height long; then x is
-// divided again, as a vecfield's x is a fraction of the frame width. The limit keeps the direction on a frame taller than wide.
-asp  = width / max(height, 1.0);
-gxs  = gx / asp;
+// The slope on screen, one frame height long; its x is then divided by the aspect, as a vecfield's x is a fraction of the frame width. The limit keeps the direction on a frame taller than wide.
 gmag = max(sqrt(gxs*gxs + gy*gy), 0.0001);
 vx   = gxs / gmag / asp;
 vy   = gy / gmag;
@@ -209,7 +212,7 @@ patcher = {
     # mixes to its passthrough, so a bypassed module is a passthrough (Matt, 2026-10-05; plan.md item 10).
     "bypass_mode":        "param",
 
-    # the aspect, for the vecfield outlet only; `dim` reads 1 in a live pix. The figure itself stays stretched to the frame.
+    # the aspect, for a round plate and the vecfield's units; `dim` reads 1 in a live pix
     "render_dim": {
         "width_param":  "width",
         "height_param": "height",

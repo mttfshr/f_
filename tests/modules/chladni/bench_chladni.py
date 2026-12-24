@@ -51,7 +51,7 @@ def test_the_vecfield_matches_the_mirror_on_every_frame_shape():
     for h, w in FRAMES:
         empty = np.zeros((h, w, 4), F32)
         ny, nx = np.mgrid[0:h, 0:w]
-        r = np.hypot((nx + 0.5) / w - 0.5, (ny + 0.5) / h - 0.5) * 2
+        r = np.hypot(nx + 0.5 - w / 2, ny + 0.5 - h / 2) * 2 / min(h, w)      # 1 at the plate's rim: round on every frame
         for mode in (0.0, 1.0):
             got = gpu(h, w, [empty], mode=mode)
             want = chladni(h, w, 90.0, 1.0, 1.0, 0.4, 10.0, 0.6, 0.3, mode, 0.0, 0.3)

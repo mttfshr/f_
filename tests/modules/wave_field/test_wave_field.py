@@ -896,5 +896,40 @@ def test_vecfield_crosses_the_waves_squarely_on_a_wide_frame():
             check(f"{w}x{h}: in 0 to 1 coordinates it misses", 0.0 if look(1.0)[0] > 0.2 else 1.0, 0.0)
 
 
+def test_a_strike_spreads_in_a_circle_on_any_frame():
+    """One strike at the centre, 60 frames. The height of the field at the same distance on screen, in frame heights, is the
+    same across, down and along both diagonals; on a sheet that is only stretched it is not."""
+    n = 256
+    for aspect in (1.0, 16 / 9, 9 / 16):
+        def uneven(p):
+            st, _, _ = wave_frame(new_state(n, n), p, strike=True)
+            for _ in range(60):
+                st, _, _ = wave_frame(st, p)
+            u = st[..., 0].astype(np.float64)
+            r = np.linspace(0.02, 0.24, 60)                                    # frame heights; the wave is near 0.25
+            rows = []
+            for a in np.arange(8) * np.pi / 4:
+                fx = (0.5 + r * np.cos(a) / aspect) * n - 0.5
+                fy = (0.5 + r * np.sin(a)) * n - 0.5
+                x0, y0 = np.floor(fx).astype(int), np.floor(fy).astype(int)
+                tx, ty = fx - x0, fy - y0
+                rows.append((u[y0, x0] * (1 - tx) + u[y0, x0 + 1] * tx) * (1 - ty)
+                            + (u[y0 + 1, x0] * (1 - tx) + u[y0 + 1, x0 + 1] * tx) * ty)
+            rows = np.array(rows)
+            return float(np.ptp(rows, axis=0).max() / np.ptp(rows))
+        p = Params(speed=0.25, damping=0.2, aspect=aspect, fast_fft=True)
+        check(f"aspect {aspect:.2f}: spread over the eight directions", uneven(p), 0.05)
+        if aspect != 1.0:
+            check(f"aspect {aspect:.2f}: a stretched sheet misses", 0.0 if uneven(p.with_(aspect=1.0)) > 0.3 else 1.0, 0.0)
+
+
+def test_the_absorbing_border_is_as_wide_across_as_down():
+    """Edge's band on a 320 x 180 frame, counted in pixels at the middle of a side and of the top."""
+    r = wfm.sponge_rate(180, 320, 1.0, 320 / 180)
+    across, down = int((r[90, :160] > 0).sum()), int((r[:90, 160] > 0).sum())
+    check("band widths in pixels", abs(across - down), 1.0)
+    check("0.12 of the frame height", abs(down - 0.12 * 180), 1.0)
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

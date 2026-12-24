@@ -48,15 +48,15 @@ from dft_mirror import fft2_passes, ifft2_passes
 from gpu_sim import F32, TWOPI, grid, sample, store_float32, texture
 
 # ---- provisional constants (T003/T004/T005 set these) ----
-KREF = F32(TWOPI * 8.0)        # reference wavenumber: mode 8 across the frame (T004)
+KREF = F32(TWOPI * 8.0)        # reference wavenumber: mode 8 down the frame (T004)
 NU = F32(1e-5)                 # fixed viscosity on |k|^2 (T004: damping time 0.15 s at the N = 256 Nyquist bin, 40 s at mode 8)
 DAMPING_FLOOR = 1e-3           # lowest `damping` the dial reaches, per time unit (T003: worst float32 coefficient gain 3.3e-7/frame needs 1e-5; x100 margin)
 STRIKE_X = F32(0.5)            # the point strike sits at the frame centre: the X and Y dials were removed (D10)
 STRIKE_Y = F32(0.5)
-EX_SIGMA = F32(0.02)           # strike Gaussian sigma, in frame widths (T004; the exciter that shared it was removed, D7)
+EX_SIGMA = F32(0.02)           # strike Gaussian sigma, in frame heights (T004; the exciter that shared it was removed, D7)
 STRIKE_AMP = F32(4.0)          # strike impulse height in u (T004: the ring is ~0.4 after 1 s; scaled by `strength` since T035)
 OUTLINE_AMP = F32(1.0)         # outline strike height in u at mask = 1 and strength = 1 (T032, PROVISIONAL: tuned by eye in T034)
-SPONGE_WIDTH = F32(0.12)       # sponge band width, in frame widths (T004: 0.12 reflects ~0.1% and absorbs ~99.5% at rate 10)
+SPONGE_WIDTH = F32(0.12)       # sponge band width, in frame heights (T004: 0.12 reflects ~0.1% and absorbs ~99.5% at rate 10)
 SPONGE_RATE = F32(20.0)        # peak sponge damping rate at edge = 1, per time unit (T004: edge 0.5 lands on the rate-10 optimum; stronger reflects more)
 U_CAP = F32(100.0)             # containment bound on u and v (T003)
 GRAD_SCALE = F32(0.05)         # vecfield tanh argument scale (G2: tanh; default gain tuned in Phase 2)
@@ -66,7 +66,7 @@ TAYLOR_X = F32(1e-4)           # |wd^2 dt^2| below this uses the series (critica
 
 @dataclass(frozen=True)
 class Params:
-    speed: float = 0.25         # phase velocity at KREF, frame widths per time unit
+    speed: float = 0.25         # phase velocity at KREF, frame heights per time unit
     damping: float = 0.0        # beta base rate (the FR-006 floor is applied by the caller / T003)
     dispersion: float = 1.0     # 1 wave, 2 plate, 0.5 deep-water-like
     ring: float = 0.0           # omega at k = 0 (resonator)
@@ -77,6 +77,7 @@ class Params:
     lmode: int = 0              # LFO read: 0 uni (raw 0..1), 1 bi (2 x - 1)  (T035)
     gain: float = 1.0           # output mapping strength (G2: tanh), before the tanh
     fast_fft: bool = False      # False = the pass_dft chain; True = np.fft (long runs only)
+    aspect: float = 1.0         # the frame's width / height: the sheet is `aspect` wide and 1 high (2026-12-24)
     nu: float = float(NU)
     kref: float = float(KREF)
 
@@ -99,13 +100,13 @@ def _fft2(tex, fast, inverse=False):
     return store_float32(out)
 
 
-def signed_k(h, w):
-    """Per-texel angular wavenumbers (kx, ky) on the unit square, from this texel's own
+def signed_k(h, w, aspect=1.0):
+    """Per-texel angular wavenumbers (kx, ky), per frame height, on a sheet `aspect` wide and 1 high, from this texel's own
     signed bin indices (index - N on the upper half; the Nyquist bin is negative)."""
     _, _, cx, cy = grid(h, w)
     mx = np.where(cx < F32(0.5) * F32(w), cx, cx - F32(w)).astype(F32)
     my = np.where(cy < F32(0.5) * F32(h), cy, cy - F32(h)).astype(F32)
-    return (F32(TWOPI) * mx).astype(F32), (F32(TWOPI) * my).astype(F32)
+    return (F32(TWOPI) * mx / F32(aspect)).astype(F32), (F32(TWOPI) * my).astype(F32)
 
 
 # ------------------------------------------------------------------ spectral step
@@ -149,7 +150,7 @@ def spec_stage(sh, p):
     """Stage 3. Apply the exact per-bin step to (u-hat, v-hat), then zero the k = 0 bin of
     both (FR-005). Real and imaginary parts take the same real coefficients."""
     h, w = sh.shape[:2]
-    kx, ky = signed_k(h, w)
+    kx, ky = signed_k(h, w, p.aspect)
     kmag = np.sqrt(kx * kx + ky * ky).astype(F32)
     cc, cs, om2, beta = step_coeffs(kmag, p)
     out = np.zeros_like(sh)
@@ -163,21 +164,21 @@ def spec_stage(sh, p):
 
 # ------------------------------------------------------------------ real-space stage
 
-def _gauss(h, w, x, y, sigma):
-    """Gaussian profile centred at (x, y) on the periodic unit square (wrapped distance)."""
+def _gauss(h, w, x, y, sigma, aspect=1.0):
+    """Gaussian profile centred at (x, y) on the periodic sheet (wrapped distance, in frame heights)."""
     nx, ny, _, _ = grid(h, w)
     dx = nx - F32(x)
     dy = ny - F32(y)
-    dx = dx - np.round(dx)
+    dx = (dx - np.round(dx)) * F32(aspect)
     dy = dy - np.round(dy)
     return np.exp(-(dx * dx + dy * dy) / (F32(2.0) * F32(sigma) ** 2)).astype(F32)
 
 
-def sponge_rate(h, w, edge):
+def sponge_rate(h, w, edge, aspect=1.0):
     """Per-texel damping rate (per time unit): zero in the interior, smoothstep up to
     edge * SPONGE_RATE at the border. Never negative, so it cannot add energy (FR-010)."""
     nx, ny, _, _ = grid(h, w)
-    d = np.minimum(np.minimum(nx, F32(1.0) - nx), np.minimum(ny, F32(1.0) - ny))
+    d = np.minimum(np.minimum(nx, F32(1.0) - nx) * F32(aspect), np.minimum(ny, F32(1.0) - ny))
     s = np.clip(F32(1.0) - d / SPONGE_WIDTH, 0.0, 1.0).astype(F32)
     return (F32(edge) * SPONGE_RATE * s * s * (F32(3.0) - F32(2.0) * s)).astype(F32)
 
@@ -231,11 +232,11 @@ def real_stage(state, p, force_tex=None, strike=False, lfo_tex=None):
         if connected:
             wgt, amp = outline_mask(force_tex), OUTLINE_AMP
         else:
-            wgt, amp = _gauss(h, w, STRIKE_X, STRIKE_Y, EX_SIGMA), STRIKE_AMP
+            wgt, amp = _gauss(h, w, STRIKE_X, STRIKE_Y, EX_SIGMA, p.aspect), STRIKE_AMP
         target = F32(p.strength) * amp * tt
         u = u + wgt * (target - u)
         v = v * (F32(1.0) - wgt)
-    g = np.exp(-sponge_rate(h, w, p.edge) * dt).astype(F32)
+    g = np.exp(-sponge_rate(h, w, p.edge, p.aspect) * dt).astype(F32)
     u, v = u * g, v * g
     out = texture(h, w)
     for ch, x in ((0, u), (2, v)):
@@ -304,7 +305,7 @@ def new_state(h, w):
 def struck_state(h, w, p, amp=1.0, at=(STRIKE_X, STRIKE_Y)):
     """reset then strike on the same frame: the point impulse at `at` (default the frame centre, as real_stage strikes), in u."""
     t = new_state(h, w)
-    t[..., 0] = F32(amp) * F32(p.strength) * STRIKE_AMP * _gauss(h, w, at[0], at[1], EX_SIGMA)
+    t[..., 0] = F32(amp) * F32(p.strength) * STRIKE_AMP * _gauss(h, w, at[0], at[1], EX_SIGMA, p.aspect)
     return store_float32(t)
 
 
@@ -320,7 +321,7 @@ def wave_frame(state, p, force_tex=None, strike=False, lfo_tex=None):
     st[..., 2] = lin[..., 2]
     st[..., 3] = F32(1.0)
     new = real_stage(st, p, force_tex, strike, lfo_tex)
-    return new, encode_luma(new, p.gain), encode_vec(new, p.gain)
+    return new, encode_luma(new, p.gain), encode_vec(new, p.gain, p.aspect)
 
 
 def energy(state, p):
@@ -329,7 +330,7 @@ def energy(state, p):
     h, w = state.shape[:2]
     uh = np.fft.fft2(state[..., 0].astype(np.float64))
     vh = np.fft.fft2(state[..., 2].astype(np.float64))
-    kx, ky = signed_k(h, w)
+    kx, ky = signed_k(h, w, p.aspect)
     kmag = np.sqrt(kx.astype(np.float64) ** 2 + ky.astype(np.float64) ** 2)
     c = p.speed * p.kref * np.power(kmag / p.kref, p.dispersion)
     om2 = p.ring ** 2 + c * c

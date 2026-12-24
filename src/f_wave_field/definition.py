@@ -60,7 +60,7 @@ patcher = {
     "params": [
         {"name": "speed", "type": "float", "min": 0.0, "max": 0.5, "default": 0.25,
          "label": "Speed", "pix_target": "spec",
-         "hint": "Wave speed: how fast ripples cross the frame (frame widths per second at the middle scale). 0 with Ring makes a field of independent resonators"},
+         "hint": "Wave speed: how fast ripples cross the frame (frame heights per second at the middle scale). 0 with Ring makes a field of independent resonators"},
         {"name": "damping", "type": "float", "min": 0.001, "max": 5.0, "default": 0.2,
          "label": "Damp", "pix_target": "spec",
          "hint": "How fast waves die out. The bottom of the range is a tiny floor, so the field always settles eventually; high values go thick and syrupy"},
@@ -114,11 +114,11 @@ patcher = {
          "fanout": [["real", 3]], "state_nodes": ["real"]},
     ],
     "draw_triggers": ["pass", "enc"],
-    # the aspect, for the vecfield outlet only; `dim` reads 1 in a live pix. The sheet itself stays stretched to the frame.
+    # the aspect, for waves that are round on screen and the vecfield's units; `dim` reads 1 in a live pix
     "render_dim": {
         "width_param":  "width",
         "height_param": "height",
-        "param_stages": ["enc"],
+        "param_stages": ["spec", "real", "enc"],
     },
     "bypass_mode": "param",             # jsui -> prepend param bypass_gate -> enc (the primary)
 
@@ -153,7 +153,8 @@ patcher = {
 }
 
 # Codebox Params that are not a UI control, and where each lives (reset_gate is read by two stages).
-_STAGES_OF = {"reset_gate": ["pass", "real"], "strike_gate": "real"}
+_STAGES_OF = {"reset_gate": ["pass", "real"], "strike_gate": "real",
+              "width": ["spec", "real", "enc"], "height": ["spec", "real", "enc"]}
 for _p in patcher["params"]:
     if _p["name"] in _STAGES_OF:
         _p["pix_target"] = _STAGES_OF[_p["name"]]

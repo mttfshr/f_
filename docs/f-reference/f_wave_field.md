@@ -52,7 +52,7 @@ The `r draw` bang goes to `pass` and `enc`; the feedback arrives on cold inlets,
 
 | Name | Type | Range | Default | Description |
 |---|---|---|---|---|
-| `speed` | float | 0–0.5 | 0.25 | Phase velocity at the middle scale (frame widths per second). 0 with `ring` makes independent resonators |
+| `speed` | float | 0–0.5 | 0.25 | Phase velocity at the middle scale (frame heights per second). 0 with `ring` makes independent resonators |
 | `damping` | float | 0.001–5 | 0.2 | How fast waves die out. The bottom is a float32 floor (T003), so the field always settles; high values go syrupy |
 | `dispersion` | float | 0.5–2 | 1 | How wavelength sets speed: 1 ordinary waves, 2 plate-like (short ripples run ahead), 0.5 long swells outrun short ripples |
 | `ring` | float | 0–50 | 0 | A tone every point rings at, whatever the wavelength |
@@ -65,7 +65,7 @@ The `r draw` bang goes to `pass` and `enc`; the feedback arrives on cold inlets,
 | `reset` | button / message | — | — | Clears the field. Fires once on load (after 200 ms) |
 | `bypass` | toggle | 0/1 | 0 | Luma black alpha 1, vecfield 0.5 / 0.5; the solver keeps running underneath |
 
-Internal, never set by hand: `width`, `height` (the render size), `reset_gate`, `strike_gate`, `src_force`, `src_lfo`, `bypass_gate`. `dt` is a fixed codebox constant (1/60 s per draw, gate G3), not a dial. `X`, `Y`, `Freq`, `Amp` no longer exist.
+Internal, never set by hand: `width`, `height` (the render size, read by `spec`, `real` and `enc`), `reset_gate`, `strike_gate`, `src_force`, `src_lfo`, `bypass_gate`. `dt` is a fixed codebox constant (1/60 s per draw, gate G3), not a dial. `X`, `Y`, `Freq`, `Amp` no longer exist.
 
 ### Strike and reset logic
 
@@ -82,14 +82,15 @@ Per frame, on `u` (position) and `v = du/dt`:
 1. **Spectral step, exact per bin.** `ω² = ring² + (speed·kref·(|k|/kref)^dispersion)²`, `β = damping + ν|k|²` (`ν` = 1e-5, `kref` = 2π·8), then the closed-form damped-oscillator update. Underdamped, critical and overdamped regimes are branch-free (no `sqrt` of a negative). The DC bin is zeroed.
 2. **Force.** With inlet 0 connected: `v += force · 2 (tex − 0.5) · T · dt`. A uniform force only feeds the DC bin, which step 1 removes.
 3. **The pin (Strike).** While `strike_gate` is 1 and no reset is running: `u += pw (target − u)` and `v *= 1 − pw`, with `target = strength · amp · T`. With inlet 0 connected `pw` is the **outline mask** (`|I(x+1) − I(x−1), I(y+1) − I(y−1)|` of the R channel, one solver texel either side, clamped 0..1) and `amp` = 1; with nothing connected `pw` is a Gaussian at the frame centre (σ = 0.02) and `amp` = 4. So the envelope's attack and decay are the luma of `T` over the held frames, the sustain is how long the button is held, and the release is the solver ringing out at its own Speed and Damp. No gain constant: the amplitude is in field units.
-4. **Edge sponge.** `exp(−rate·dt)` on `u` and `v`, rate = `edge`·20 × a smoothstep profile over a 0.12-wide border band.
+4. **Edge sponge.** `exp(−rate·dt)` on `u` and `v`, rate = `edge`·20 × a smoothstep profile over a border band 0.12 of the frame height wide, on all four sides.
 5. **Containment.** Non-finite or huge values become 0, then ±100.
-6. **Encode.** Luma `0.5 + 0.5·tanh(gain · 0.5 · u)`; vecfield R,G `0.5 + 0.5·∇u·tanh(c|∇u|)/|∇u|` with c = gain · 0.05 (tanh on the gradient's magnitude, so high gain keeps the direction instead of collapsing to four quadrant colors; changed 2026-11-15), B = 0.5, A = 1. `∇u` is the slope on screen, per frame height, and the vector's x is divided by width / height as a fraction of the frame width (2026-12-24), so it crosses the waves squarely on a wide frame; the sheet itself is still stretched to the frame. Shortened to fit the range on a frame taller than wide (gate G2; the scales are placeholders that Matt's look accepted: T030, T037).
+6. **Encode.** Luma `0.5 + 0.5·tanh(gain · 0.5 · u)`; vecfield R,G `0.5 + 0.5·∇u·tanh(c|∇u|)/|∇u|` with c = gain · 0.05 (tanh on the gradient's magnitude, so high gain keeps the direction instead of collapsing to four quadrant colors; changed 2026-11-15), B = 0.5, A = 1. `∇u` is the slope on screen, per frame height, and the vector's x is divided by width / height as a fraction of the frame width (2026-12-24), so it crosses the waves squarely on a wide frame. Shortened to fit the range on a frame taller than wide (gate G2; the scales are placeholders that Matt's look accepted: T030, T037).
 
 ---
 
 ## Notes
 
+- **Waves are round on screen on any frame (2026-12-24, Matt).** The 256 × 256 sheet covers the whole frame and is as wide, in frame heights, as the frame is: speed, the strike's spot and the border band are measured in frame heights, so a strike spreads in a circle. Before, the sheet was a square stretched to the frame and circles came out as ovals. On a wide frame waves take longer to cross it from side to side. A texture on an inlet still fills the frame. A square frame is unchanged.
 - **The pin replaces, it does not add (D13, Matt).** A press on a ringing field overwrites `u` at the pinned texels and kills `v` there, so held outlines behave like a rigid edge and reflect waves. It is idempotent, which is why no strike counter or memory exists.
 - **A tap is two to three pinned frames, not one impulse** (inferred from the release delay, not measured). A single pinned frame on a field at rest equals the old one-frame impulse (mirror test).
 - **A uni LFO at 0 under a held press pins the outline to rest**, so it acts as a damper rather than doing nothing (inferred from the maths; the mirror pins to `strength·amp·T`). A bi LFO at mid-grey does the same.

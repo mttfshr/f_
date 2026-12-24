@@ -10,10 +10,13 @@
 // argument); and the Taylor series (|x| <= T, critical: no 0/0). The three are selected by switch() with SAFE
 // arguments in the unused branches (sqrt of 1, never of a negative), so no lane computes NaN.
 //   - constants (mirror names): kref = 2 pi 8, nu = 1e-5 (NU), T = 1e-4 (TAYLOR_X). dt is the per-frame step
-//     (gate G3: one draw = 1/60 model second); L = 1 frame width, k = 2 pi m for the signed bin index m
+//     (gate G3: one draw = 1/60 model second)
+//   - lengths are in frame heights (2026-12-24; until then the sheet was a square stretched to the frame): it is asp = width /
+//     height wide and 1 high, so kx = 2 pi mx / asp and ky = 2 pi my for the signed bin indices, and waves spread in circles
+//     on screen. A square frame is unchanged
 //   - signed bin index from floor(norm * N), not `cell`; the upper half maps to index - N
 //   - the k = 0 (DC) bin of both fields is zeroed every frame (FR-005), by a 0/1 mask. The pow() base is
-//     floored at 1e-6 so the DC bin never computes pow(0, y); every other bin has |k| >= 2 pi
+//     floored at 1e-6 so the DC bin never computes pow(0, y); no other bin comes near it
 //   - `damping` arrives already at or above its floor (the dial's minimum is the floor, T003: 1e-3)
 //   - unary minus before a parenthesis mis-parses in GenExpr: none is used here ("0 - ..." instead)
 Param speed(0.25);
@@ -21,13 +24,15 @@ Param damping(0.2);
 Param dispersion(1);
 Param ring(0);
 Param dt(0.016666667);
+Param width(640);      // render size (render_dim drives them)
+Param height(640);
 
 N = 256;
 bx = floor(norm.x * N);
 by = floor(norm.y * N);
 mx = switch(bx < N * 0.5, bx, bx - N);
 my = switch(by < N * 0.5, by, by - N);
-kx = twopi * mx;
+kx = twopi * mx * height / max(width, 1);
 ky = twopi * my;
 kk = sqrt(kx * kx + ky * ky);
 kref = 50.265482;

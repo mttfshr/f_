@@ -31,6 +31,8 @@
 //     it is the reason this stage has FOUR inputs, which the codebox bench (three inputs at most) cannot drive
 //   - sponge (FR-010): exp(-rate dt) on u and v, rate = edge_amt * 20 (SPONGE_RATE) * smoothstep profile over the
 //     border band of width 0.12 (SPONGE_WIDTH). edge 0 leaves the periodic wrap
+//   - the strike's gaussian and the sponge band are measured in frame heights (x times width / height), so both are even on
+//     screen (2026-12-24). The outline mask is a contrast between neighbor texels, not a distance: no change
 //   - containment: non-finite / huge values zapped to 0 (abs(x) < 1e30), then clamped to +-100 (U_CAP)
 //   - Param names: never a one-letter name (`t` was silently never applied); `edge_amt` (`edge` is
 //     a Gen operator name; the dial and the message keep the plain word `edge`)
@@ -43,10 +45,13 @@ Param src_lfo(0);
 Param edge_amt(0);
 Param strike_gate(0);
 Param reset_gate(0);
+Param width(640);      // render size (render_dim drives them)
+Param height(640);
 
+asp = width / max(height, 1);
 dx = norm.x - 0.5;
 dy = norm.y - 0.5;
-dx = dx - floor(dx + 0.5);
+dx = (dx - floor(dx + 0.5)) * asp;
 dy = dy - floor(dy + 0.5);
 prof = exp(0 - (dx * dx + dy * dy) / 0.0008);
 
@@ -79,7 +84,7 @@ ptarget = strength * switch(conn > 0.5, 1, 4) * tt;
 uu = uu + pw * (ptarget - uu);
 vv = vv * (1 - pw);
 
-edist = min(min(norm.x, 1 - norm.x), min(norm.y, 1 - norm.y));
+edist = min(min(norm.x, 1 - norm.x) * asp, min(norm.y, 1 - norm.y));
 sp = clamp(1 - edist / 0.12, 0, 1);
 sprate = edge_amt * 20 * sp * sp * (3 - 2 * sp);
 gs = exp(0 - sprate * dt);
