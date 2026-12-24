@@ -23,7 +23,8 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`._
 - [x] T010 `BYPASS_EXPECT` row (neutral on both outlets); offline contract, drift and render-size tests.
   2026-12-24 (Claude): contracts 9/9, bench expectations 10/10, render size 15/15, layout 12/12, drift 16/16, `tests/logs/20261224-151209-offline.log`;
   after the `r draw` fix and a taller panel, contracts 9/9 again (`20261224-151232-offline.log`) and drift ok.
-- [ ] T011 Module contract bench in Max. Relaunch Max first: it has not seen the new script or patcher.
+- [x] T011 Module contract bench in Max. 2/2, 2026-12-24 (Claude, in a freshly started Max), `tests/logs/20261224-151651-bench.log`: loads with no
+  unexpected errors, both outlets draw, every message reads back, bypass is neutral on both. Dragging on the pad is not covered (T014).
 
 ## Phase 3: records
 - [ ] T012 Reference doc, inventory, tensor contract, README row, menu, launcher, reference pages, credits, provenance, demo row (the `unbuilt` stub is owed; held on Matt's "no records yet", 2026-12-24).
