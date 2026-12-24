@@ -1,12 +1,12 @@
 // f_slip.js (v8) -- the lock of f_slip: a loop that tries to keep every row of the picture in step, run down 540 rows each
 // frame, and a slower one that holds the frame against rolling.  .specify/f_slip/plan.md (P-1, P-5, P-7)
 //
-// In:  bang (once per frame); jit_matrix (readback of the picture's edge, 540 rows, 4-plane float32, planes A R G B, row 0 at
+// In:  bang (once per frame, before the picture is moved); jit_matrix (readback of the picture's edge, 540 rows, 4-plane float32, planes A R G B, row 0 at
 //      the top: red = brightness of the row's right eighth, green = brightness of the whole row); the controls grip, damping,
 //      pull, detune (0 to 1) and roll (-1 to 1); hit [strength 1] [direction 1]; timing 0|1
 // Out: 0 jit_matrix, 1 x 540, 1-plane float32: each row's shift in picture widths, 0 = in place.  Neighbors are never a whole
 //        width apart, so values can pass 1: blend first, wrap after.
-//      1 param roll_amt <frame heights>: row y shows picture row y + roll
+//      1 the roll in frame heights (the module sends it on as `param roll_amt`): row y shows picture row y + roll
 //      2 timing: ms <average per frame>, every 5 s while timing is on
 //
 // The model is Slip in .specify/f_slip/spike/late_pull.py.  Its rates were set at 30 frames a second; k is this frame's length
@@ -116,7 +116,7 @@ function roll(v) { set("roll", v, -1); }
 function detune(v) { v = Number(v); if (isFinite(v)) c.detune = detuning(clamp(v, 0, 1)); }
 
 function hit(strength, direction) {
-    const size = strength === undefined ? 1 : Number(strength), way = Number(direction) < 0 ? -1 : 1;
+    const size = strength === undefined || strength === "bang" ? 1 : Number(strength), way = Number(direction) < 0 ? -1 : 1;
     if (isFinite(size)) strike(lock, clamp(size, -2, 2) * way);
 }
 
@@ -142,7 +142,7 @@ function bang() {
     lockstep(lock, c, edge, low, shifts, clamp(frame * 30, K_MIN, K_MAX));
     if (!strip) strip = new JitterMatrix(1, "float32", 1, ROWS);
     strip.copyarraytomatrix(shifts);
-    outlet(1, "param", "roll_amt", -lock.y);
+    outlet(1, -lock.y);
     outlet(0, "jit_matrix", strip.name);
     if (clocked) {
         const end = Date.now();

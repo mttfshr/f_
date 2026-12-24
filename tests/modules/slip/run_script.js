@@ -49,7 +49,7 @@ function play(q, videos) {
             laps += Math.abs(lap - was); was = lap;
             widest = Math.max(widest, Math.abs(x));
         }
-        res.laps.push(laps); res.widest.push(widest); res.roll.push(w.out.find(x => x[0] === 1)[3]);
+        res.laps.push(laps); res.widest.push(widest); res.roll.push(w.out.find(x => x[0] === 1)[1]);
         if (q.keep) res.S.push(Array.from(d));
     }
     res.ms = Number(process.hrtime.bigint() - t) / 1e6 / q.frames;

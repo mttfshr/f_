@@ -1,6 +1,6 @@
 # Spec: f_slip (a picture that loses its lock and catches it again)
 
-_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). The script passes its offline tests and the codeboxes pass the bench in Max (T003 to T008, 2026-12-23); the module is not built. Matt has judged an offline clip only.**_
+_Created: 2026-12-22 (Claude, on Matt's "write up the spec for all three"). **Status: all questions answered by Matt (D1 to D7). Plan and tasks written the same day (Claude's, not reviewed). The script passes its offline tests and the codeboxes pass the bench in Max (T003 to T008, 2026-12-23); the module is built and passes its live tests (T009 to T011, same day). Matt has not played it yet. Matt has judged an offline clip only.**_
 _Idea note: `ideas/sync_loss_state.md` (test and numbers)._
 
 Every row of the picture is placed by a loop that tries to stay in step. Hit it, detune it, or let the picture's own brightness
@@ -91,7 +91,7 @@ _Claude, NumPy: `spike/late_pull.py`; side-by-side clip `scratch/experiments/loo
 - **FR-008** Detune is shaped so the now-and-then zone covers at least 15% of its travel at Grip .5, the default (D4). The dial does not shift when Grip moves, so more Grip catches the picture and less lets it go (D6). At the default Damping, its top breaks Grip .75 but not Grip 1 (D7). Method tested offline.
 - **FR-009** The picture's brightness is read back from the GPU, so its pull arrives a frame or more late. Only the strip used is read.
 - **FR-010** Bypass passes the picture through untouched. Two instances do not affect each other.
-- **NF-001** The loop takes at most 1 ms per frame in Max's script engine. Not measured; it took about 0.02 ms compiled, offline.
+- **NF-001** The loop takes at most 1 ms per frame in Max's script engine. Measured in Max at .28 to .36 ms (T011), readback unpacking not included.
 - **NF-002** GPU cost at most 2 ms at 1080p (constitution, Constraint 7).
 
 ## Edge cases

@@ -11,11 +11,13 @@ rows and writes a strip of shifts. A codebox slides each row of the picture by i
 
 ```
 picture (inlet 0), or the last output when Feedback is on -> edge (1 x 540, float32) -> jit.gl.asyncread -> f_slip.js
-r draw -> gate (closed by bypass) -> f_slip.js (v8): roll, loop over 540 rows
+the picture's arrival, before it is moved -> gate (closed by bypass) -> f_slip.js (v8): roll, loop over 540 rows
        -> matrix 1 x 540 float32 -> jit.gl.texture (linear)
 picture + shift strip -> move -> outlet 0; bypass passes the picture
 shift strip           -> map  -> outlet 1 (0.5 is none); bypass 0.5
 ```
+
+_Changed in T009 (2026-12-23, Claude): the first version ran the script on `r draw`, whose order against the picture is not fixed, so the two outlets could have shown different frames._
 
 ## Decisions
 
@@ -23,7 +25,7 @@ shift strip           -> map  -> outlet 1 (0.5 is none); bypass 0.5
 
 **P-2. Why a script.** Each row starts from the one above, 540 deep, which a codebox cannot do in one pass. It is a list computed in a script and passed as a small texture; nothing is drawn. **The codebox-first rule has no exception worded for this.** `f_util_profile` and `f_lfo` already send script values as textures, so it counts as control data and needs no new exception (Matt, 2026-12-23, T002).
 
-**P-3. Reading the edge.** One pass averages the right eighth of each row into a 1 x 540 strip, so 540 values are read and not a frame. **Green carries the whole row's brightness** (added with T003, 2026-12-23): in the clip, the pull on Roll came from the full width of the picture's lowest eighth, which the right edge alone does not give. It comes in the same readback at no extra read. *Probe:* that a texture one pixel wide survives the readback; if not, 4 x 540.
+**P-3. Reading the edge.** One pass averages the right eighth of each row into a 1 x 540 strip, so 540 values are read and not a frame. **Green carries the whole row's brightness** (added with T003, 2026-12-23): in the clip, the pull on Roll came from the full width of the picture's lowest eighth, which the right edge alone does not give. It comes in the same readback at no extra read. A texture one pixel wide survives the readback (T010, 2026-12-23).
 
 **P-4. Red is plane 1** in what the readback gives, and floats arrive exact (`docs/max-reference/jit_gl_asyncread_architecture.md`). `f_util_profile` may weight its channels wrongly for this reason, so its code is not copied.
 
@@ -33,7 +35,7 @@ shift strip           -> map  -> outlet 1 (0.5 is none); bypass 0.5
 
 **P-7. Wrapping without a seam.** The strip holds shifts that may pass a whole width. Between two rows that sit a width apart, plain blending would smear one row across the frame. The script unwraps rows before writing, and `move` wraps after blending.
 
-**P-8. Feedback** uses the last output, held by the usual pass-and-hold pair. It adds a frame to the readback delay, which the test found calmer, not broken.
+**P-8. Feedback** measures the moved picture right after it is drawn. Changed in T009 (2026-12-23): no pass-and-hold pair, since the loop passes through the readback and no texture feeds itself. That saves a full-size pass and a frame of delay, which the test found closer to the clip.
 
 ## Constitution check
 

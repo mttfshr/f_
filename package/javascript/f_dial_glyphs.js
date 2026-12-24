@@ -272,6 +272,11 @@ var GLYPHS = {
     inversion: function (v, n) { var t = clamp(v, 0, 1); grey(0.45); ring(14, 6, 4, 1); ink(); dot(14 + 1.5 + t * 7, 6, 1.8); ink(1 - 0.7 * t); dot(14 - 1.5 - (1 - t) * 7, 6, 1.8); },
     // f_splitscreen
     gap_split: function (v, n) { var d = 1 + Math.sqrt(n) * 14; rect(2, 2, 12 - d / 2, 8); rect(14 + d / 2, 2, 12 - d / 2, 8); },
+    // f_slip
+    hold_line: function (v, n) { ink(0.45); seg(14, 0, 14, H, 1); ink(); var d = 11 - n * 8; seg(14 - d, 2, 14 - d, 10, 2); seg(14 + d, 2, 14 + d, 10, 2); },     // two jaws close on the line
+    row_bend: function (v, n) { for (var y = 0; y < H; y++) rect(12.5 + n * 9 * Math.sin(y * 0.55), y, 3, 1.05); },
+    row_slip: function (v, n) { for (var y = 0; y < H; y++) clipRect((((12.5 + (y - 5.5) * n * n * 7) % W) + W) % W, y, 3, 1.05); },   // leans, then runs off one side and back in at the other
+    roll_arrow: function (v) { grey(0.45); seg(6, 6, 22, 6, 1); ink(); var y = 6 + v * 5, d = v > 0 ? 3 : -3; if (Math.abs(v) < 0.04) dot(14, 6, 2); else { seg(14, 6, 14, y, 1.6); seg(14, y, 11, y - d, 1.3); seg(14, y, 17, y - d, 1.3); } },
     // f_rulerow
     rule_bits: function (v) {                                       // the rule's eight outputs, neighborhood 111 first
         var i, r = Math.round(v);

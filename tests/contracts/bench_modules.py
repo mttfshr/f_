@@ -99,6 +99,7 @@ BYPASS_EXPECT = {
     "f_rulerow": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},        # generator: black, A = 1
     "f_sandpile": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: heights and topplings black, A = 1
                    2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
+    "f_slip": {2: ("const", (0.5, 0.5, 0.5, 1.0), 0.0)},      # outlet 1 is the shift, 0.5 = none; outlet 0 passes the picture
     "f_jam": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0), 3: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # generator: discs, center map and density black, A = 1
     "f_rivalry": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0),        # generator: picture and dominance map black, A = 1
                   2: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},
@@ -284,6 +285,7 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               "f_rt": RENDER_DIM_SIZE,   # the enc stage follows render_dim
               "f_substitution": RENDER_DIM_SIZE,
               "f_rulerow": RENDER_DIM_SIZE,
+              "f_slip": RENDER_DIM_SIZE,
               "f_ca": RENDER_DIM_SIZE,
               "f_sandpile": RENDER_DIM_SIZE,
               "f_rivalry": RENDER_DIM_SIZE,

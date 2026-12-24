@@ -40,10 +40,17 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 **Verify**: command: `build/py.sh build/drift.py -v f_slip` -> no drift; the contract bench passes
 
-- [ ] T009 [US1 to US4] `src/f_slip/definition.py`: script and readback as raw boxes, two outlets, feedback pair, panel, bypass that passes the picture and stops the script (`vsynth-bpatcher` skill first). The `demo_slip` stub row in `README.md` in the same change.
-- [ ] T010 `tests/contracts/bench_modules.py` row and `tests/modules/slip/bench_slip_module.py`: the strip read back equals the edge stage (P-3); locked at Pull 0 the output equals the input; bypass is exact, with outlet 1 at 0.5.
-- [ ] T011 Two copies in one patch; script time from the log against 1 ms.
-- [ ] CHECKPOINT: commit.
+- [x] T009 [US1 to US4] `src/f_slip/definition.py`: script and readback as raw boxes, two outlets, feedback pair, panel, bypass that passes the picture and stops the script (`vsynth-bpatcher` skill first). The `demo_slip` stub row in `README.md` in the same change.
+  - 2026-12-23, offline by Claude: written and built; loaded in Max in T010. No drift; `tests/logs/20261223-165018-offline.log` (contracts, 9 of 9), `20261223-165019-offline.log` (script, 15 of 15); both local.
+  - Two changes to the plan, noted there: the picture's arrival sets off a frame, not `r draw`; Feedback has no pass-and-hold pair.
+  - Panel: five dials with glyphs (four new ones in `f_dial_glyphs.js`), then a Feedback button and Hit. `timing 1` prints the script's ms per frame.
+- [x] T010 `tests/contracts/bench_modules.py` row and `tests/modules/slip/bench_slip_module.py`: the strip read back equals the edge stage (P-3); locked at Pull 0 the output equals the input; bypass is exact, with outlet 1 at 0.5.
+  - 2026-12-23, run in Max by Claude, Matt's go: 7 of 7 (`tests/logs/20261223-170312-bench.log`), contract bench 2 of 2 (`20261223-170525-bench.log`); both local, at 640 x 640 on a still picture.
+  - The 1 x 540 readback arrives as sent, red in plane 1 and green in plane 2, within 2e-7 of the mirror's edge stage (P-3 settled). Pull 1 and Feedback settle within .2% of the bend the script gives offline. Bypass exact, outlet 1 at 0.5.
+  - Locked at Pull 0 the picture is an exact copy, about 8 s after load. At 3 s a roll too small to see was left (7e-6 on noise), from the load itself.
+- [x] T011 Two copies in one patch; script time from the log against 1 ms.
+  - 2026-12-23, same run: a copy that gets no messages stays exactly still while the other leans and is hit. Script .28 to .36 ms a frame in 5 s averages over about 23 s, slipping with Pull, Detune and Roll up. Not in that number: unpacking the readback. Not tried: minutes at a time, where `v8` can slow down (`docs/max-reference/v8_script_speed.md`).
+- [x] CHECKPOINT: commit. 2026-12-23.
 - [ ] T012 **[Matt]** [US1, US2] Hit it on a beat at low and high Grip; Pull and Feedback on live video.
 - [ ] T013 **[Matt]** [US3, US4] Ride Detune and Roll; low Damping (P-6); the softness of slants at 60 fps; outlet 1 in another module; the panel. He sets defaults.
 - [ ] T014 Tuning goes back into `src/f_slip/` and the mirror; tests rerun. Commit.

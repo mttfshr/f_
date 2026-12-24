@@ -113,6 +113,10 @@ for _n in ("push", "gravity", "angle", "turn", "count", "fill", "sizemix", "rest
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "drives the script (v8 f_jam.js) or the physics (jit.phys.multiple), not a pix (src/f_jam/definition.py); "
         "the script is tested in tests/modules/jam/test_jam.py, the live module in bench_jam_module.py")
+for _n in ("grip", "damping", "pull", "detune", "roll", "feedback", "hit", "timing"):
+    KNOWN_ISSUES[("f_slip", "unrouted", _n)] = (
+        "drives the script (v8 f_slip.js) or picks what the edge stage measures, not a pix (src/f_slip/definition.py); "
+        "the script is tested in tests/modules/slip/test_slip.py")
 for _n in ("wall", "0", "1", "2", "3"):
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "not a control: an inner route that hands the script's wall positions to the four jit.phys.body walls")
