@@ -1,0 +1,49 @@
+{
+  "id": "rain",
+  "title": "f_rain: rain on glass (NumPy mirror, drops ported from the script)",
+  "module": "f_rain",
+  "class": "S",
+  "adapter": "rain.py",
+  "size": 192,
+  "params": {
+    "rain": {"label": "rain", "default": 250, "min": 0, "max": 1000, "step": 5},
+    "size": {"label": "size", "default": 1.4, "min": 0.7, "max": 2.5, "step": 0.05},
+    "grip": {"label": "grip", "default": 1, "min": 0.25, "max": 4, "step": 0.05},
+    "wind": {"label": "wind", "default": 0, "min": -3, "max": 3, "step": 0.05},
+    "lens": {"label": "lens", "default": 1, "min": 0, "max": 2, "step": 0.05},
+    "land": {"label": "land", "default": 0, "min": -1, "max": 1, "step": 0.05},
+    "slip": {"label": "slip", "default": 0, "min": -1, "max": 1, "step": 0.05},
+    "show": {"label": "show", "type": "choice", "options": ["picture", "rain alone", "landings", "motion", "bend"], "default": "picture"}
+  },
+  "fixed": {"edge": 0.5},
+  "inputs": {
+    "kind": "image",
+    "sources": ["bars", "rings", "noise", "moving", "gradient"],
+    "default": "rings"
+  },
+  "buttons": [
+    {"id": "gust", "label": "Gust"},
+    {"id": "finger", "label": "Finger"},
+    {"id": "clear", "label": "Clear"}
+  ],
+  "reseed": true,
+  "note": "rain_on_glass",
+  "reference": "f_rain",
+  "blurb": "Rain on a pane of glass in front of a picture. Drops land, join, and run when they get heavy, and each one bends what is behind it. The picture is the module's tested math; the drops follow its script, rewritten for this page.",
+  "controls": [
+    "`rain` is how many drops land. At 0 the glass slowly dries.",
+    "`size` is how large the drops are (the module starts at 1; this small picture reads better with larger ones).",
+    "`grip` is how firmly drops hold. Low lets small ones run.",
+    "`wind` leans the way they run, left or right.",
+    "`lens` is how strongly each drop bends the picture.",
+    "`land` lets the picture set where drops land: above 0 the bright parts, below 0 the dark ones.",
+    "`slip` lets the picture set where they let go, in the same way.",
+    "`show` picks the outlet: the picture through the water, the rain alone, a flash where each drop lands, which way the drops run, or how they bend the light (color is direction in the last two).",
+    "`Gust` blows from the left for about two seconds.",
+    "`Finger` wipes a wave across the glass, and it fills again.",
+    "`Clear` dries the glass.",
+    "The input menu picks the picture behind the glass.",
+    "Reseed starts a new shower."
+  ],
+  "status": "seen"
+}
