@@ -7,7 +7,7 @@ import numpy as np
 from gpu_sim import F32, grid
 
 H = 720                             # the script's frame height; W = 720 x aspect
-VERTS, BAND_HALF, BAND_SOFT = 84, .1, .04
+VERTS = 84
 
 
 def capture(V, C, w, h):
@@ -64,7 +64,7 @@ def exact(S, w, h):
     return out
 
 
-def wetness(pic, nx, ny, level, heal=1, band_y=-1., soak=0):
+def wetness(pic, nx, ny, level, heal=1, soak=0):
     """codebox_wet at places nx, ny (0..1): over .5 exactly where the script wets the film.  pic: h x w brightness"""
     h, w = pic.shape
     fx, fy = np.clip(nx * w - .5, 0, w - 1.001), np.clip(ny * h - .5, 0, h - 1.001)
@@ -72,8 +72,7 @@ def wetness(pic, nx, ny, level, heal=1, band_y=-1., soak=0):
     a, b = fx - i, fy - j
     v = (pic[j, i] * (1 - a) + pic[j, i + 1] * a) * (1 - b) + (pic[j + 1, i] * (1 - a) + pic[j + 1, i + 1] * a) * b
     light = np.clip(.5 + 2 * (v - level), 0, 1) * heal
-    band = np.clip(.5 + (BAND_HALF - np.abs(ny - band_y)) / BAND_SOFT, 0, 1) * (band_y > -.5)
-    return np.maximum(np.maximum(light, band), soak)
+    return np.maximum(light, soak)
 
 
 PIC, TAPS, LUMA = 64, 8, np.array([.299, .587, .114])

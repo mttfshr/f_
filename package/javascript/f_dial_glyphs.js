@@ -276,7 +276,6 @@ var GLYPHS = {
     crack_run: function (v, n) {                                    // one jagged crack, falling into loose dashes as the number rises
         for (var i = 0; i < 6; i++) { var a = 0.5 * n * 0.7, y0 = 6 + (i % 2 ? 3 : -3), x = 1 + i * 4.4, d = n * 2.5 * Math.sin(i * 5); seg(x + 4.4 * a, y0 + (6 - 2 * (y0 - 3)) * a + d, x + 4.4 * (1 - a), y0 + (6 - 2 * (y0 - 3)) * (1 - a) + d, 1.4); }
     },
-    wet_band: function (v, n) { grey(0.3); rect(0, 0, W, H); ink(0.15 + 0.85 * n); rect(0, 4, W, 4); if (n > 0.02) { seg(14, 8, 14, 11.5, 1.2); seg(14, 11.5, 11.5, 9.5, 1.2); seg(14, 11.5, 16.5, 9.5, 1.2); } },
     hold_line: function (v, n) { ink(0.45); seg(14, 0, 14, H, 1); ink(); var d = 11 - n * 8; seg(14 - d, 2, 14 - d, 10, 2); seg(14 + d, 2, 14 + d, 10, 2); },     // two jaws close on the line
     row_bend: function (v, n) { for (var y = 0; y < H; y++) rect(12.5 + n * 9 * Math.sin(y * 0.55), y, 3, 1.05); },
     row_slip: function (v, n) { for (var y = 0; y < H; y++) clipRect((((12.5 + (y - 5.5) * n * n * 7) % W) + W) % W, y, 3, 1.05); },   // leans, then runs off one side and back in at the other

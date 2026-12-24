@@ -105,7 +105,7 @@ def test_a_picture_of_nothing():
 
 # ---- playing it: T008 --------------------------------------------------------------------------------------------
 
-ENDS = dict(shrink=(0, .2), bond=(.01, .2), dry=(0, 1), run=(.3, 1), spacing=(16, 60), width=(.1, 3), level=(0, 1), heal=(0, 1), steer=(0, 1), band=(0, 60))
+ENDS = dict(shrink=(0, .2), bond=(.01, .2), dry=(0, 1), run=(.3, 1), spacing=(16, 60), width=(.1, 3), level=(0, 1), heal=(0, 1), steer=(0, 1))
 
 
 def test_both_ends_of_every_control():
@@ -165,10 +165,10 @@ def test_a_new_shape_starts_over_and_a_new_size_does_not():
     check("another shape: cracked share left", s[3] / s[2], .2)
 
 
-def test_band_sweeps_in_seconds():
-    for f, r in zip((30, 60), node([play(fps=f, secs=22.5, pic=None, set=dict(band=9)) for f in (30, 60)])):      # it starts at 2.5 s
-        a, b = r["band"]
-        check(f"ten seconds of band at {f} frames a second, heights off", abs((b - a - 1.3 * 9 / 60 * 10 + .65) % 1.3 - .65), .01)
+def test_lights_go_round_in_seconds():
+    for f, r in zip((30, 60), node([play(fps=f, secs=22.5, pic=None) for f in (30, 60)])):      # one lap is 30 s
+        a, b = r["laps"]
+        check(f"ten seconds of the lights at {f} frames a second, laps off", abs((b - a - 1 / 3 + .5) % 1 - .5), .005)
 
 
 # ---- the pictures: T009 ------------------------------------------------------------------------------------------
@@ -202,9 +202,6 @@ def test_wetness_is_what_the_script_used():
     r, *_, MX, MY, LIT, pic = saved(secs=20, set=dict(level=.4))
     w = m.wetness(pic, MX / r["W"], MY / m.H, .4)
     check("wetness at the links", np.abs(w - LIT).max(), 1e-3)
-    y = np.linspace(0, 1, 2001)
-    w = m.wetness(np.zeros((4, 4)), y * 0 + .5, y, .5, band_y=.3)
-    check("band edge, heights", max(abs(y[w > .5].min() - .2), abs(y[w > .5].max() - .4)), 1e-3)
 
 
 if __name__ == "__main__":

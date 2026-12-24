@@ -93,9 +93,8 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 14,
+					"numoutlets": 13,
 					"outlettype": [
-						"",
 						"",
 						"",
 						"",
@@ -113,15 +112,15 @@
 					"patching_rect": [
 						56.5,
 						204.0,
-						1015.0,
+						943.0,
 						22.0
 					],
-					"text": "route shrink bond dry run level spacing width band heal steer hit wet restart timing"
+					"text": "route shrink bond dry run level spacing width heal steer hit wet restart timing"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-50",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -389,7 +388,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -434,7 +433,7 @@
 							},
 							{
 								"box": {
-									"code": "// codebox_wet.gen -- f_crack: how wet the film is. Over 0.5 is exactly where the script closes cracks: where the picture is over\n// Level (heal_on), under the sweeping band, and everywhere while soak is 1. Mirror: tests/modules/crack/crack_mirror.wetness().\n//\n// Reads the 64 x 64 picture, blended by hand from four texels as the script does. band_y = the band's middle in frame heights,\n// -1 = no band.\nParam level(0.5);\nParam heal_on(1);\nParam band_y(-1);\nParam soak(0);\nParam bypass_gate(0);\n\nfx = clamp(norm.x * 64 - 0.5, 0, 62.999);\nfy = clamp(norm.y * 64 - 0.5, 0, 62.999);\nix = floor(fx);\niy = floor(fy);\nua = (ix + 0.5) / 64;\nub = (ix + 1.5) / 64;\nva = (iy + 0.5) / 64;\nvb = (iy + 1.5) / 64;\ntop = mix(nearest(in1, vec(ua, va)).x, nearest(in1, vec(ub, va)).x, fx - ix);\nbot = mix(nearest(in1, vec(ua, vb)).x, nearest(in1, vec(ub, vb)).x, fx - ix);\nlight = clamp(0.5 + 2 * (mix(top, bot, fy - iy) - level), 0, 1) * heal_on;\nband = clamp(0.5 + (0.1 - abs(norm.y - band_y)) / 0.04, 0, 1) * switch(band_y > -0.5, 1, 0);\nv = max(max(light, band), soak) * switch(bypass_gate >= 0.5, 0, 1);\n\nout1 = vec(v, v, v, 1);\n",
+									"code": "// codebox_wet.gen -- f_crack: how wet the film is. Over 0.5 is exactly where the script closes cracks: where the picture is over\n// Level (heal_on), and everywhere while soak is 1. Mirror: tests/modules/crack/crack_mirror.wetness().\n//\n// Reads the 64 x 64 picture, blended by hand from four texels as the script does.\nParam level(0.5);\nParam heal_on(1);\nParam soak(0);\nParam bypass_gate(0);\n\nfx = clamp(norm.x * 64 - 0.5, 0, 62.999);\nfy = clamp(norm.y * 64 - 0.5, 0, 62.999);\nix = floor(fx);\niy = floor(fy);\nua = (ix + 0.5) / 64;\nub = (ix + 1.5) / 64;\nva = (iy + 0.5) / 64;\nvb = (iy + 1.5) / 64;\ntop = mix(nearest(in1, vec(ua, va)).x, nearest(in1, vec(ub, va)).x, fx - ix);\nbot = mix(nearest(in1, vec(ua, vb)).x, nearest(in1, vec(ub, vb)).x, fx - ix);\nlight = clamp(0.5 + 2 * (mix(top, bot, fy - iy) - level), 0, 1) * heal_on;\nv = max(light, soak) * switch(bypass_gate >= 0.5, 0, 1);\n\nout1 = vec(v, v, v, 1);\n",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -519,7 +518,7 @@
 						""
 					],
 					"patching_rect": [
-						1351.5,
+						1279.5,
 						100.0,
 						56.0,
 						22.0
@@ -551,7 +550,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1131.5,
+						1059.5,
 						260.0,
 						196.0,
 						190.0
@@ -575,7 +574,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1351.5,
+						1279.5,
 						200.0,
 						80.0,
 						21.0
@@ -607,7 +606,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1351.5,
+						1279.5,
 						232.0,
 						5.0,
 						5.0
@@ -639,7 +638,7 @@
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1351.5,
+						1279.5,
 						244.0,
 						5.0,
 						5.0
@@ -664,7 +663,7 @@
 						""
 					],
 					"patching_rect": [
-						1131.5,
+						1059.5,
 						20.0,
 						60.0,
 						22.0
@@ -682,7 +681,7 @@
 						""
 					],
 					"patching_rect": [
-						1131.5,
+						1059.5,
 						50.0,
 						180.0,
 						22.0
@@ -703,7 +702,7 @@
 						""
 					],
 					"patching_rect": [
-						1131.5,
+						1059.5,
 						110.0,
 						80.0,
 						22.0
@@ -722,7 +721,7 @@
 						""
 					],
 					"patching_rect": [
-						1131.5,
+						1059.5,
 						140.0,
 						60.0,
 						22.0
@@ -740,7 +739,7 @@
 						""
 					],
 					"patching_rect": [
-						1131.5,
+						1059.5,
 						170.0,
 						80.0,
 						22.0
@@ -758,7 +757,7 @@
 						""
 					],
 					"patching_rect": [
-						1131.5,
+						1059.5,
 						200.0,
 						100.0,
 						22.0
@@ -1417,78 +1416,6 @@
 			{
 				"box": {
 					"id": "obj-41",
-					"maxclass": "live.numbox",
-					"fontname": "Ableton Sans Light",
-					"hint": "A wet band that sweeps down and closes the cracks, in sweeps a minute. 0 is none",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"param_connect": "#0_crack_line::band",
-					"parameter_enable": 1,
-					"patching_rect": [
-						542.0,
-						250.0,
-						44.0,
-						15.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						78.0,
-						126.0,
-						34.0,
-						15.0
-					],
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_initial": [
-								0.0
-							],
-							"parameter_initial_enable": 1,
-							"parameter_linknames": 1,
-							"parameter_longname": "band",
-							"parameter_mmax": 60.0,
-							"parameter_mmin": 0.0,
-							"parameter_modmode": 3,
-							"parameter_shortname": "band",
-							"parameter_type": 0,
-							"parameter_unitstyle": 1
-						}
-					},
-					"varname": "band"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-43",
-					"maxclass": "comment",
-					"fontname": "Ableton Sans Light",
-					"fontsize": 9.5,
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						539.0,
-						180.0,
-						50.0,
-						18.0
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						70.0,
-						95.0,
-						50.0,
-						18.0
-					],
-					"text": "Band",
-					"textjustification": 1,
-					"varname": "lbl_band"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-44",
 					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
@@ -1502,7 +1429,7 @@
 					"param_connect": "#0_crack_wet::heal_on",
 					"parameter_enable": 1,
 					"patching_rect": [
-						606.0,
+						534.0,
 						250.0,
 						60.0,
 						17.0
@@ -1556,7 +1483,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-42",
 					"maxclass": "attrui",
 					"attr": "heal_on",
 					"numinlets": 1,
@@ -1565,7 +1492,7 @@
 						""
 					],
 					"patching_rect": [
-						602.0,
+						530.0,
 						310.0,
 						68.0,
 						22.0
@@ -1575,7 +1502,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-44",
 					"maxclass": "live.text",
 					"fontname": "Ableton Sans Light",
 					"fontsize": 9.5,
@@ -1589,7 +1516,7 @@
 					"param_connect": "#0_crack_line::steer",
 					"parameter_enable": 1,
 					"patching_rect": [
-						675.0,
+						603.0,
 						250.0,
 						66.5,
 						17.0
@@ -1643,7 +1570,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-47",
 					"maxclass": "jsui",
 					"filename": "bypass_toggle.js",
 					"hint": "Bypass",
@@ -1654,7 +1581,7 @@
 					],
 					"presentation": 1,
 					"patching_rect": [
-						1351.5,
+						1279.5,
 						130.0,
 						18.0,
 						12.0
@@ -1671,7 +1598,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1679,7 +1606,7 @@
 						""
 					],
 					"patching_rect": [
-						1351.5,
+						1279.5,
 						160.0,
 						131.0,
 						22.0
@@ -1818,9 +1745,8 @@
 					"id": "obj-raw-1",
 					"maxclass": "newobj",
 					"numinlets": 1,
-					"numoutlets": 7,
+					"numoutlets": 6,
 					"outlettype": [
-						"",
 						"",
 						"",
 						"",
@@ -2046,24 +1972,6 @@
 						125.0,
 						22.0
 					],
-					"text": "prepend param band_y"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-18",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						510.0,
-						857.0,
-						125.0,
-						22.0
-					],
 					"text": "prepend param soak"
 				}
 			},
@@ -2224,7 +2132,7 @@
 						95.0,
 						22.0
 					],
-					"text": "prepend band"
+					"text": "prepend heal"
 				}
 			},
 			{
@@ -2238,24 +2146,6 @@
 					],
 					"patching_rect": [
 						930.0,
-						652.0,
-						95.0,
-						22.0
-					],
-					"text": "prepend heal"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-raw-29",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1030.0,
 						652.0,
 						95.0,
 						22.0
@@ -2352,7 +2242,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						120.0,
+						83.0,
 						114.0,
 						24.0,
 						24.0
@@ -2377,7 +2267,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						107.0,
+						70.0,
 						95.0,
 						50.0,
 						18.0
@@ -2406,7 +2296,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						157.0,
+						120.0,
 						114.0,
 						24.0,
 						24.0
@@ -2431,7 +2321,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						144.0,
+						107.0,
 						95.0,
 						50.0,
 						18.0
@@ -2461,7 +2351,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						157.0,
-						161.0,
+						114.0,
 						24.0,
 						24.0
 					],
@@ -2486,7 +2376,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						144.0,
-						142.0,
+						95.0,
 						50.0,
 						18.0
 					],
@@ -2570,12 +2460,6 @@
 						0.1,
 						3,
 						44.0,
-						0.0,
-						"band",
-						"wet_band",
-						0,
-						60,
-						81.0,
 						0.0
 					],
 					"numinlets": 1,
@@ -2638,7 +2522,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-53",
+						"obj-51",
 						0
 					],
 					"destination": [
@@ -2666,7 +2550,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-50",
 						1
 					]
 				}
@@ -2690,7 +2574,43 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-51",
 						0
 					]
 				}
@@ -2703,42 +2623,6 @@
 					],
 					"destination": [
 						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-52",
-						0
-					],
-					"destination": [
-						"obj-53",
 						0
 					]
 				}
@@ -2882,7 +2766,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-51",
 						0
 					]
 				}
@@ -2926,47 +2810,35 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-4",
 						8
 					],
 					"destination": [
 						"obj-44",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-44",
-						0
-					],
-					"destination": [
-						"obj-45",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-4",
-						9
-					],
-					"destination": [
-						"obj-47",
 						0
 					]
 				}
@@ -3002,7 +2874,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
+						"obj-51",
 						0
 					]
 				}
@@ -3062,7 +2934,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-50",
 						0
 					]
 				}
@@ -3086,7 +2958,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-50",
 						0
 					]
 				}
@@ -3134,7 +3006,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-50",
 						0
 					]
 				}
@@ -3142,7 +3014,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-50",
+						"obj-47",
 						0
 					],
 					"destination": [
@@ -3227,7 +3099,7 @@
 				"patchline": {
 					"source": [
 						"obj-raw-1",
-						5
+						4
 					],
 					"destination": [
 						"obj-raw-5",
@@ -3239,7 +3111,7 @@
 				"patchline": {
 					"source": [
 						"obj-raw-1",
-						6
+						5
 					],
 					"destination": [
 						"obj-raw-15",
@@ -3266,7 +3138,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-50",
 						0
 					]
 				}
@@ -3290,31 +3162,7 @@
 						0
 					],
 					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-1",
-						4
-					],
-					"destination": [
-						"obj-raw-18",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-18",
-						0
-					],
-					"destination": [
-						"obj-53",
+						"obj-51",
 						0
 					]
 				}
@@ -3334,7 +3182,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-52",
+						"obj-50",
 						0
 					],
 					"destination": [
@@ -3574,32 +3422,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
-						0
-					],
-					"destination": [
-						"obj-raw-29",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-raw-29",
-						0
-					],
-					"destination": [
-						"obj-raw-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-4",
-						10
+						9
 					],
 					"destination": [
 						"obj-raw-30",
@@ -3635,7 +3459,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						11
+						10
 					],
 					"destination": [
 						"obj-raw-32",
@@ -3671,7 +3495,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						12
+						11
 					],
 					"destination": [
 						"obj-raw-33",
@@ -3707,7 +3531,7 @@
 				"patchline": {
 					"source": [
 						"obj-4",
-						13
+						12
 					],
 					"destination": [
 						"obj-raw-31",
@@ -3765,16 +3589,11 @@
 				0
 			],
 			"obj-41": [
-				"band",
-				"band",
+				"heal_on",
+				"heal_on",
 				0
 			],
 			"obj-44": [
-				"heal_on",
-				"heal_on",
-				0
-			],
-			"obj-47": [
 				"steer",
 				"steer",
 				0

@@ -6,7 +6,7 @@ Outlet 0 is the cracks, white over black; outlet 1 how wet the film is, as soft 
 
 One frame, set off by `r draw`, in this order:
     1  through a gate that bypass closes: package/javascript/f_crack.js moves the film, breaks it, and writes its lines as a mesh
-       (package/javascript/f_lines.js); it also moves the two lights and the wet band, which the stages below draw
+       (package/javascript/f_lines.js); it also moves the two lights, which pic draws
     2  pic (64 x 64): the picture, or the two lights when nothing is patched -> readback -> the script, next frame
                                                                               -> wet -> outlet 1
     3  when the context renders: mesh -> capture (float32) -> line -> outlet 0
@@ -64,7 +64,6 @@ patcher = {
          "hint": "The brightness where the picture changes from breaking the film to healing it"},
         _dial("spacing", 16, 60, 40, "Spacing", "Size of the film's grain. Small is finer and slower. A change starts over", widget="numbox"),
         _dial("width", 0.1, 3, 0.3, "Width", "How wide the cracks are drawn", widget="numbox"),
-        _dial("band", 0, 60, 0, "Band", "A wet band that sweeps down and closes the cracks, in sweeps a minute. 0 is none", widget="numbox"),
         {"name": "heal_on", "type": "text_button", "route_name": "heal", "options": ["Heal off", "Heal on"], "default": 1, "pix_target": "wet",
          "hint": "On: cracks close where the picture is brighter than Level. With nothing patched, two slow lights do it"},
         {"name": "steer", "type": "text_button", "options": ["Steer off", "Steer on"], "default": 0, "pix_wire": False,
@@ -79,7 +78,6 @@ patcher = {
         {"name": "fh",          "type": "internal"},
         {"name": "lap",         "type": "internal"},
         {"name": "own",         "type": "internal"},
-        {"name": "band_y",      "type": "internal"},
         {"name": "soak",        "type": "internal"},
         {"name": "bypass_gate", "type": "internal"},
     ],
@@ -139,7 +137,7 @@ _JS, _MESH, _CAPTURE, _READ, _INFO = 1, 2, 3, 4, 5
 _SENT = [(n, "heal" if n == "heal_on" else n) for n in _UI]              # control, and the script's name for it
 
 patcher["raw_boxes"] = [
-    _obj(_JS, "v8 f_crack.js", 1, 7, [500, 400, 400, 22]),
+    _obj(_JS, "v8 f_crack.js", 1, 6, [500, 400, 400, 22]),
     _obj(_MESH, f"jit.gl.mesh {_NODE} @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @depth_enable 1 "
                 "@blend_enable 0 @cull_face 0 @transform_reset 2", 9, 2, [500, 450, 900, 22]),
     _obj(_CAPTURE, f"jit.gl.node vsynth @name {_NODE} @capture 1 @type float32 @adapt 0 @dim 640 640 @erase_color 0 0 0 0",
@@ -153,22 +151,22 @@ patcher["raw_boxes"] = [
     _obj(12, "gate 1 1", 2, 1, [580, 330, 60, 22]),
     _obj(13, "== 0", 2, 1, [580, 290, 40, 22], ["int"]),
     _obj(14, "r dim", 0, 1, [680, 290, 40, 22]),
-    *[_obj(16 + i, f"prepend param {n}", 1, 1, [620 + 130 * i, 425, 125, 22]) for i, n in enumerate(("lap", "band_y", "soak"))],
+    *[_obj(16 + i, f"prepend param {n}", 1, 1, [620 + 130 * i, 425, 125, 22]) for i, n in enumerate(("lap", "soak"))],
     _obj(15, "print f_crack", 1, 0, [960, 470, 90, 22]),
     # controls
     *[_obj(20 + i, f"prepend {to}", 1, 1, [500 + 100 * i, 220, 95, 22]) for i, (_, to) in enumerate(_SENT)],
     *[_obj(30 + i, f"prepend {n}", 1, 1, [500 + 120 * i, 190, 95, 22]) for i, n in enumerate(("hit", "timing"))],
     *[_obj(32 + i, n, 2, 1, [740 + 120 * i, 190, 50, 22], cls="message") for i, n in enumerate(("wet", "restart"))],
-    *_button(0, "hit", "Hit", 3, 95.0, "Hit the film somewhere. Best just after Wet. As a message: hit, across and down, 0 to 1"),
-    *_button(1, "wet", "Wet", 4, 95.0, "Wet the whole film: every crack closes, and it dries again from there"),
-    *_button(2, "restart", "Restart", 4, 142.0, "Start over with a new film"),
+    *_button(0, "hit", "Hit", 2, 95.0, "Hit the film somewhere. Best just after Wet. As a message: hit, across and down, 0 to 1"),
+    *_button(1, "wet", "Wet", 3, 95.0, "Wet the whole film: every crack closes, and it dries again from there"),
+    *_button(2, "restart", "Restart", 4, 95.0, "Start over with a new film"),
 ]
 patcher["raw_lines"] = [
     _line(10, 0, 11, 0), _line(11, 1, 12, 1), _line(11, 0, _PIC, 0),
     _line(_BYPASS, 0, 13, 0), _line(13, 0, 12, 0), _line(12, 0, _JS, 0),
     _line(14, 0, _JS, 0), _line(14, 0, _CAPTURE, 0),
-    _line(_JS, 0, _MESH, 0), _line(_JS, 1, _MESH, 3), _line(_JS, 5, _INFO, 0), _line(_JS, 6, 15, 0),
-    *[x for i, to in enumerate((_PIC, _WET, _WET)) for x in (_line(_JS, 2 + i, 16 + i, 0), _line(16 + i, 0, to, 0))],
+    _line(_JS, 0, _MESH, 0), _line(_JS, 1, _MESH, 3), _line(_JS, 4, _INFO, 0), _line(_JS, 5, 15, 0),
+    *[x for i, to in enumerate((_PIC, _WET)) for x in (_line(_JS, 2 + i, 16 + i, 0), _line(16 + i, 0, to, 0))],
     _line(_CAPTURE, 0, _LINE, 0),
     _line(_PIC, 0, _READ, 0), _line(_READ, 0, _JS, 0),
     *[x for i, (n, _) in enumerate(_SENT) for x in (_line(_widget(n), 0, 20 + i, 0), _line(20 + i, 0, _JS, 0))],
@@ -179,8 +177,8 @@ patcher["raw_lines"] = [
 ]
 
 
-# ---- panel: dials (what the film is like), number boxes (set once) beside Hit and Wet, then the two switches -----------
-_DIALS, _BOXES = _UI[:5], _UI[5:8]
+# ---- panel: dials (what the film is like), number boxes (set once) beside Hit, Wet and Restart, then the two switches -----------
+_DIALS, _BOXES = _UI[:5], _UI[5:7]
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
@@ -200,5 +198,5 @@ def _strip(y, names, glyphs):
 
 patcher["glyph_strips"] = [
     _strip(81.0, _DIALS, ("gap_split", "pull_home", "speed_arrow", "crack_run", "threshold")),
-    _strip(113.0, _BOXES, ("grain_size", "thickness", "wet_band")),
+    _strip(113.0, _BOXES, ("grain_size", "thickness")),
 ]

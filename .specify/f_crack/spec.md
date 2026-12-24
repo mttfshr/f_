@@ -75,10 +75,9 @@ the wetting, so its light heals and its dark parts break.
 | Width | 0.1 to 3 | 0.3 | Line width |
 | Level | 0 to 1 | 0.5 | Brightness where the picture changes from breaking to healing |
 | Heal, Steer | toggles | on, off | Story 2 |
-| Band | 0 to 60 a minute | 0 | A wet band that sweeps down |
 
 - **FR-005** Messages: `hit x y`, `wet`, `restart`. Positions run 0 to 1.
-- **FR-006** Drying, healing and the band are timed in seconds, not frames. The patch counts frames.
+- **FR-006** Drying, healing and the two lights are timed in seconds, not frames. The patch counts frames.
 - **FR-007** The number of line pieces is capped (D5). At the cap the thinnest cracks are left out first, and the panel says so.
 - **FR-008** The picture is read back from the GPU, so the film answers a frame or more late.
 - **FR-009** Bypass outputs black on both outlets and stops the film. Two instances do not affect each other.
@@ -102,7 +101,7 @@ Filled plates or one color per plate (`P-foam` waits on that), curling edges, sh
 Matt, 2026-12-22, on Claude's seven proposals: "Agree with all seven".
 
 - **D1** The name is `f_crack`, panel name Crack.
-- **D2** The picture heals it, on by default. The wet band is an extra that starts at 0.
+- **D2** The picture heals it, on by default. The wet band was an extra that started at 0; **removed 2026-12-23 (Matt: "we don't need the band").**
 - **D3** With nothing patched, two slow lights heal it, as in `f_meander` and `f_branch`.
 - **D4** The second outlet is wetness, so another module can tint the plates.
 - **D5** Up to 6,000 line pieces if the drawing holds 60 fps; 4,000 if not.

@@ -3,24 +3,24 @@
 //
 // In:  bang (once per frame); jit_matrix (readback of the picture, any size, 4-plane float32, planes A R G B, row 0 at the top: red =
 //      brightness); dim W H (the render size: only its shape counts); the controls shrink, bond, dry, run, spacing, width, level,
-//      heal, steer, band; hit x y (0 to 1, from the top left; without a place: anywhere); wet; restart; timing 0|1
+//      heal, steer; hit x y (0 to 1, from the top left; without a place: anywhere); wet; restart; timing 0|1
 // Out: 0 jit_matrix, vertices; 1 jit_matrix, colors, sent first (both: see f_lines.js)
 //      2 lap, where the two lights are, 0 to 1
-//      3 the wet band's middle in frame heights, -1 = none; 4 soak, 1 while `wet` closes everything (each sent when it changes)
-//      5 set <text>: a note when the line limit is reached, empty otherwise
-//      6 timing: ms <film> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
+//      3 soak, 1 while `wet` closes everything, sent when it changes
+//      4 set <text>: a note when the line limit is reached, empty otherwise
+//      5 timing: ms <film> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
 //
 // The film is .specify/cracks/spike/gl_cracks.js.  Lengths are pixels of a frame 720 high, whatever the render size.  k is this
 // frame's length in units of 1/60 s, at which the rates were set.  Per-frame work is in small functions, one link or point a call, with
 // what they use kept in the closure: Max runs these fast more dependably (docs/max-reference/v8_script_speed.md).
 autowatch = 1;
 inlets = 1;
-outlets = 7;
+outlets = 6;
 
 const lines = require("f_lines");
 const H = 720, CAP = 6000, ROOM = 20000;            // ROOM: pieces traced before the thinnest are left out
 const PASSES = 10, BREAKS = 8, STRENGTH = 0.08;     // BREAKS: links that may break in 1/60 s
-const DRYING = 2.5, HIT_TIME = 0.25, HIT_R = 90, HIT_PUSH = 20, HITS = 16, BAND_HALF = 0.1, K_MAX = 3;
+const DRYING = 2.5, HIT_TIME = 0.25, HIT_R = 90, HIT_PUSH = 20, HITS = 16, K_MAX = 3;
 
 // ---- math: no Max calls below this line until "Max side" ----
 
@@ -115,14 +115,14 @@ function* makeNet(W, h, seed) {
     return g;
 }
 
-// One film, from a net.  step(o, pic, k): o holds bond, shrink, creep, run, heal, steer, level, band (middle of the wet band in pixels, or null);
+// One film, from a net.  step(o, pic, k): o holds bond, shrink, creep, run, heal, steer, level;
 // pic is null or { a, w, h }, brightness by row.
 function makeFilm(g) {
     const Math = globalThis.Math, sqrt = Math.sqrt, { W, n, m, nt, rnd, X0, Y0, X, Y, HX, HY, VX, VY, FX, FY, deg, A, B, T0, T1, L0, R, S, MX, MY, LIT, alive, TA, TB, TC, gone } = g;
     const OE = new Int32Array(m), OP = new Float64Array(m), used = new Uint8Array(n);
     let over = 0, soaked = 0, dented = false, hits = [];
     // of the frame being worked on
-    let bond = 0, run = 0, goal = 1, creep = 1, level = 0.5, healing = false, steering = false, lo = 1, hi = 0, pa = null, pw = 0, ph = 0, sx = 0, sy = 0;
+    let bond = 0, run = 0, goal = 1, creep = 1, level = 0.5, healing = false, steering = false, pa = null, pw = 0, ph = 0, sx = 0, sy = 0;
 
     function flip(e, on) {                                                   // break (on 0) or mend (on 1) one link
         const d = on ? 1 : -1;
@@ -142,7 +142,7 @@ function makeFilm(g) {
         R[e] = sqrt(dx * dx + dy * dy);
     }
     function dryLink(e) {
-        if (soaked > 0 || (MY[e] > lo && MY[e] < hi) || (healing && LIT[e] > 0.5)) soak(e);
+        if (soaked > 0 || (healing && LIT[e] > 0.5)) soak(e);
         R[e] += creep * (L0[e] * goal - R[e]);
     }
 
@@ -208,7 +208,6 @@ function makeFilm(g) {
             goal = 1 - o.shrink * g.dry; creep = g.dry < 1 ? 1 : k === 1 ? o.creep : 1 - Math.pow(1 - o.creep, k);
             const see = pic !== null && pic.w > 1 && pic.h > 1;
             healing = see && !!o.heal; steering = see && !!o.steer;
-            if (o.band === null) { lo = 1; hi = 0; } else { lo = o.band - BAND_HALF * H; hi = o.band + BAND_HALF * H; }
             if (healing || steering) { pa = pic.a; pw = pic.w; ph = pic.h; sx = pw / W; sy = ph / H; for (let e = 0; e < m; e++) look(e); }
             surface(k);
             for (let e = 0; e < m; e++) dryLink(e);
@@ -308,11 +307,11 @@ function thin(S, n, most) {
 // ---- Max side ----
 
 const LAP = 30, BUCKET = 500, BUILD_MS = 3;          // LAP: seconds for the two lights to go round; BUILD_MS: a frame's share of building a film
-const p = { shrink: 0.1, bond: 0.1, dry: 0.5, run: 0.5, spacing: 40, width: 0.3, level: 0.5, heal: 1, steer: 0, band: 0 };
+const p = { shrink: 0.1, bond: 0.1, dry: 0.5, run: 0.5, spacing: 40, width: 0.3, level: 0.5, heal: 1, steer: 0 };
 const S = new Float64Array(ROOM * 8), mesh = lines.maker();
-const o = { bond: 0, shrink: 0, creep: 0, run: 0, heal: 0, steer: 0, level: 0, band: null };
+const o = { bond: 0, shrink: 0, creep: 0, run: 0, heal: 0, steer: 0, level: 0 };
 let W = 0, film = null, trace = null, coming = null, V = null, C = null, MV = null, MC = null, room = 0, shown = 0, segs = 0;
-let raw = null, pic = null, lap = 0, phase = 0, last = 0, frame = 1 / 60, wasBand = null, wasSoak = null, wasFull = null;
+let raw = null, pic = null, lap = 0, last = 0, frame = 1 / 60, wasSoak = null, wasFull = null;
 let clocked = 0, since = 0, frames = 0, filmMs = 0, drawMs = 0, slowest = 0;
 
 function limit(name, v, lo, hi) { v = Number(v); if (isFinite(v)) p[name] = Math.max(lo, Math.min(hi, v)); }
@@ -322,7 +321,6 @@ function dry(v) { limit("dry", v, 0, 1); }
 function run(v) { limit("run", v, 0.3, 1); }
 function width(v) { limit("width", v, 0.1, 3); }
 function level(v) { limit("level", v, 0, 1); }
-function band(v) { limit("band", v, 0, 60); }
 function heal(v) { limit("heal", v ? 1 : 0, 0, 1); }
 function steer(v) { limit("steer", v ? 1 : 0, 0, 1); }
 function spacing(v) { const was = p.spacing; limit("spacing", Math.round(v), 16, 60); if (p.spacing !== was) restart(); }
@@ -355,7 +353,7 @@ function buildSome() {
     let r = coming.next();
     while (!r.done && Date.now() - t < BUILD_MS) r = coming.next();
     if (!r.done) return;
-    film = makeFilm(r.value); trace = makeTracer(film.g); coming = null; phase = 0;
+    film = makeFilm(r.value); trace = makeTracer(film.g); coming = null;
 }
 
 function draw() {
@@ -374,18 +372,14 @@ function draw() {
     MC.copyarraytomatrix(C); MV.copyarraytomatrix(V);
     outlet(1, "jit_matrix", MC.name);
     outlet(0, "jit_matrix", MV.name);
-    if (full !== wasFull) { wasFull = full; outlet(5, "set", full ? "line limit: raise Spacing" : ""); }
+    if (full !== wasFull) { wasFull = full; outlet(4, "set", full ? "line limit: raise Spacing" : ""); }
 }
 
-function stages(k) {                                 // the lights and the band, moved in seconds
+function stages(k) {                                 // the lights, moved in seconds
     lap = (lap + k / 60 / LAP) % 1;
     outlet(2, lap);
-    const on = p.band > 0 && film !== null && film.g.dry >= 1;
-    if (on) phase = (phase + p.band * k / 3600) % 1;
-    const y = on ? phase * 1.3 - 0.15 : -1, soak = film !== null && film.soaking() ? 1 : 0;
-    if (y !== wasBand) { wasBand = y; outlet(3, y); }
-    if (soak !== wasSoak) { wasSoak = soak; outlet(4, soak); }
-    o.band = on ? y * H : null;
+    const soak = film !== null && film.soaking() ? 1 : 0;
+    if (soak !== wasSoak) { wasSoak = soak; outlet(3, soak); }
 }
 
 function bang() {
@@ -406,6 +400,6 @@ function bang() {
 function clock(a, b, c) {
     frames++; filmMs += b - a; drawMs += c - b; slowest = Math.max(slowest, c - a);
     if (c - since < 5000) return;
-    outlet(6, "ms", filmMs / frames, drawMs / frames, slowest);
+    outlet(5, "ms", filmMs / frames, drawMs / frames, slowest);
     frames = filmMs = drawMs = slowest = 0; since = c;
 }

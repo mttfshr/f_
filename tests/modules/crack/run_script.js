@@ -55,9 +55,9 @@ function same(q) {
     for (let f = 0; f < q.frames; f++) {
         const L = lights(f / 1800, W); for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) pic.a[j * pw + i] = L((i + .5) * 20, (j + .5) * 20);
         const at = (x, y) => { let fx = Math.max(0, Math.min(pw - 1.001, x * pw / W - .5)), fy = Math.max(0, Math.min(ph - 1.001, y * ph / H - .5)); const i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * pw + i, P = pic.a; return Math.max(0, Math.min(1, .5 + 2 * ((P[k] * (1 - u) + P[k + 1] * u) * (1 - v) + (P[k + pw] * (1 - u) + P[k + pw + 1] * u) * v - .5))); };
-        const y0 = f > 900 ? (f - 900) * .9 - 80 : null, wet = (x, y) => (y0 !== null && y > y0 - 72 && y < y0 + 72) || at(x, y) > .5;
+        const wet = (x, y) => at(x, y) > .5;
         old.K.advance(a, { bond: q.bond, shrink: q.shrink, dry: .02, run: q.run, wet, weak: q.steer ? (x, y) => at(x, y) * 1.45 / 1.05 : null });
-        film.step({ bond: q.bond, shrink: q.shrink, creep: .02, run: q.run, heal: 1, steer: q.steer, level: .5, band: y0 }, pic, 1);
+        film.step({ bond: q.bond, shrink: q.shrink, creep: .02, run: q.run, heal: 1, steer: q.steer, level: .5 }, pic, 1);
         if (f % 50 === 49) {
             for (let i = 0; i < a.n; i++) res.points = Math.max(res.points, Math.abs(a.X[i] - b.X[i]), Math.abs(a.Y[i] - b.Y[i]));
             for (let e = 0; e < a.m; e++) res.links += a.alive[e] !== b.alive[e];
@@ -71,7 +71,7 @@ function same(q) {
 function play(q) {
     const clock = { t: 5000, tick: q.tick }, w = load(clock), { box, out, reg } = w, W = Math.round(H * q.aspect), pw = Math.round(48 * Math.sqrt(q.aspect)), ph = Math.round(48 / Math.sqrt(q.aspect)), pic = new w.JitterMatrix(4, "float32", pw, ph);
     box.Math; vm.runInContext("Math", box).random = seeded(q.seed || 7);
-    const res = { shares: [], bad: 0, most: 0, widest: 0, lit: 0, dark: 0, texts: [], band: [], times: {} }, frames = Math.round(q.secs * q.fps), marks = (q.marks || []).map(s => Math.round(s * q.fps)), at = {}; for (const s in q.at || {}) at[Math.round(s * q.fps)] = q.at[s];
+    const res = { shares: [], bad: 0, most: 0, widest: 0, lit: 0, dark: 0, texts: [], laps: [], times: {} }, frames = Math.round(q.secs * q.fps), marks = (q.marks || []).map(s => Math.round(s * q.fps)), at = {}; for (const s in q.at || {}) at[Math.round(s * q.fps)] = q.at[s];
     let lap = 0, l1 = 0, l0 = 0, d1 = 0, d0 = 0, keep = null, ms = 0, build = 0, timed = 0; const all = [];
     for (const k in q.set || {}) box[k](q.set[k]);
     box.dim(Math.round(1080 * q.aspect), 1080);
@@ -86,7 +86,7 @@ function play(q) {
         const t = process.hrtime.bigint(); box.bang(); const d = Number(process.hrtime.bigint() - t) / 1e6;
         if (f === 1) build = d; else if (f > frames / 2) { all.push(d); }
         const { film, segs, S, room } = box.K.state(); if (!film) { res.waited = f; continue; } const g = film.g; res.most = Math.max(res.most, segs);
-        for (const [o, m, n, v] of out) { if (o === 2) lap = m; if (o === 3 && m !== -1) res.band.push(m); if (o === 5) res.texts.push(n || ""); if (o === 6) res.timing = [m, n, v]; }
+        for (const [o, m, n, v] of out) { if (o === 2) res.laps.push(lap = m); if (o === 4) res.texts.push(n || ""); if (o === 5) res.timing = [m, n, v]; }
         const mv = reg[out.find(x => x[0] === 0)[2]]; if (mv.data.length !== room * 84 * 3) res.bad++;
         if (f % 30 === 0) {
             let far = 0; for (let i = 0; i < g.n; i++) { const m = Math.hypot(g.X[i] - g.X0[i], g.Y[i] - g.Y0[i]); if (!(m <= far)) far = m; } if (!Number.isFinite(far)) res.bad++; res.widest = Math.max(res.widest, far / g.h);
@@ -99,7 +99,7 @@ function play(q) {
         if (f === frames - Math.round(q.secs / 3 * q.fps)) keep = g.alive.slice();
         if (f === frames) { res.connected = connected(g); res.directions = directions(g); res.changed = keep && keep.length === g.m ? apart(keep, g.alive) : 1; res.share = g.broken / g.m; res.n = g.n; res.m = g.m; res.W = g.W; res.h = g.h; }
     }
-    all.sort((a, b) => a - b); res.ms = all[all.length >> 1]; res.ms99 = all[all.length * .99 | 0]; res.build = build; res.lit = l1 ? l0 / l1 : 0; res.dark = d1 ? d0 / d1 : 0; res.band = [res.band[res.band.length - 1 - 10 * q.fps], res.band[res.band.length - 1]];
+    all.sort((a, b) => a - b); res.ms = all[all.length >> 1]; res.ms99 = all[all.length * .99 | 0]; res.build = build; res.lit = l1 ? l0 / l1 : 0; res.dark = d1 ? d0 / d1 : 0; res.laps = [res.laps[res.laps.length - 1 - 10 * q.fps], res.laps[res.laps.length - 1]];
     if (q.mesh) { const { segs, S, V, C, film } = box.K.state(), g = film.g, F = a => Buffer.from(Float32Array.from(a).buffer), n = segs; fs.writeFileSync(q.mesh, Buffer.concat([F(S.subarray(0, n * 8)), F(V.subarray(0, n * 84 * 3)), F(C.subarray(0, n * 84 * 4)), F(g.MX), F(g.MY), F(g.LIT), F(Array.from({ length: pw * ph }, (_, i) => pic.data[i * 4 + 1]))])); res.pic = [pw, ph]; res.segs = n; }
     return res;
 }
@@ -111,7 +111,7 @@ function hits(q) {                                   // reach in hit radii and d
         for (let f = 0; f < at0 + wait + 60; f++) {
             const L = lights(f / 1800, W); for (let j = 0; j < 36; j++) for (let i = 0; i < 64; i++) pic.a[j * 64 + i] = L((i + .5) * 20, (j + .5) * 20);
             if (f === at0) film.wet(); if (f === at0 + wait && x !== undefined) film.hit(x, y, q.size);
-            film.step({ bond: .1, shrink: .1, creep: .02, run: .5, heal: 1, steer: 0, level: .5, band: null }, pic, 1);
+            film.step({ bond: .1, shrink: .1, creep: .02, run: .5, heal: 1, steer: 0, level: .5 }, pic, 1);
         }
         return film.g;
     };

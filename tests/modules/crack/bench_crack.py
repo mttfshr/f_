@@ -34,7 +34,7 @@ SRC = _paths.REPO / "src" / "f_crack"
 SHAPES = ((180, 320), (320, 180))            # h, w
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 PINNED = {"pic": {"own": 0, "lap": 0.0, "fw": 640, "fh": 640}, "line": {"fw": 640, "fh": 640, "bypass_gate": 0},
-          "wet": {"level": 0.5, "heal_on": 1, "band_y": -1.0, "soak": 0, "bypass_gate": 0}}
+          "wet": {"level": 0.5, "heal_on": 1, "soak": 0, "bypass_gate": 0}}
 
 
 def code(stage):
@@ -101,10 +101,10 @@ def test_wet():
     p = np.repeat(np.random.default_rng(5).random((64, 64, 1)), 4, 2).astype(F32)
     for h, w in SHAPES:
         nx, ny, _, _ = grid(h, w)
-        for k in (dict(), dict(level=.2), dict(heal=0), dict(band_y=.3), dict(heal=0, band_y=-.05), dict(soak=1)):
+        for k in (dict(), dict(level=.2), dict(heal=0), dict(soak=1)):
             sent = {**k, **({"heal_on": k["heal"]} if "heal" in k else {})}
             sent.pop("heal", None)
-            want = m.wetness(p[..., 0], nx.astype(float), ny.astype(float), k.get("level", .5), k.get("heal", 1), k.get("band_y", -1.), k.get("soak", 0))
+            want = m.wetness(p[..., 0], nx.astype(float), ny.astype(float), k.get("level", .5), k.get("heal", 1), k.get("soak", 0))
             check(f"{w} x {h}, {k}", np.abs(gpu("wet", p, dim=(w, h), **sent)[..., 0] - want).max(), 3e-5)
         check("bypass is black", np.abs(gpu("wet", p, dim=(w, h), soak=1, bypass_gate=1)[..., :3]).max(), 0)
 

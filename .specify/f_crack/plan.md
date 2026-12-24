@@ -13,7 +13,7 @@ and writes one mesh. A codebox turns the capture into lines, and a second one dr
 inlet 1 (picture) -> vs_inState -> pic (small, float32) -> jit.gl.asyncread -> f_crack.js
 r draw -> gate (closed by bypass) -> f_crack.js (v8): wet, shrink, break, trace, mesh
        -> jit.gl.mesh (depth test) -> jit.gl.node (float32, render size) -> line -> outlet 0; bypass
-pic + band position                                                      -> wet  -> outlet 1; bypass
+pic                                                                      -> wet  -> outlet 1; bypass
 ```
 
 ## Decisions
