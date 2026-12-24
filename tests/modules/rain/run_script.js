@@ -25,7 +25,7 @@ function load(clock, seed) {
     }
     const box = { JitterMatrix, Date: { now: () => Math.floor(clock.t) }, outlet: (o, ...a) => out.push([o, ...a]) };
     vm.createContext(box);
-    vm.runInContext(fs.readFileSync(JS, "utf8") + "\nthis.K = { makePane, state: () => ({ pane, steering, o, corners, room, V, T, C, p, gusts }) };", box, { filename: "f_rain.js" });
+    vm.runInContext(fs.readFileSync(JS, "utf8") + "\nthis.K = { makePane, state: () => ({ pane, steering, o, sheets: [drops, comets], p, gusts }) };", box, { filename: "f_rain.js" });
     vm.runInContext("Math", box).random = seeded(seed);
     return { box, reg, out, JitterMatrix };
 }
@@ -125,13 +125,15 @@ function play(q) {
             if (draws && f > from) { const say = n => { const z = m.out.find(y => y[0] === 5 && y[2] === n); return z && z[3]; }, S = m.box.K.state(); m.water.step(S.pane.D, S.pane.count, S.o, say("frame_dt"), say("wipe_r") && { x0: say("wipe_ax"), y0: say("wipe_ay"), x1: say("wipe_bx"), y1: say("wipe_by"), r: say("wipe_r") }, say("film_clear")); m.last = { dt: say("frame_dt") }; }
         }
         const S = me.box.K.state(), P = S.pane;
-        res.most = Math.max(res.most, P.count); res.corners = Math.max(res.corners, S.corners);
+        res.most = Math.max(res.most, P.count); res.corners = Math.max(res.corners, S.sheets[0].corners);
         for (const [o, m, n, a, b] of me.out) if (o === 6) res.timing = [n, a, b];
         for (let i = 0; i < P.count * 12; i++) if (!Number.isFinite(P.D[i])) { res.bad++; break; }
         if (f % Math.round(q.fps / 2) === 0) {
-            if (S.V.length !== S.room * 3) res.bad++;
-            for (let i = 0; i < S.V.length; i++) if (!Number.isFinite(S.V[i]) || (i >= S.corners * 3 && S.V[i])) { res.bad++; break; }
-            for (let i = 0; i < S.corners * 4; i++) if (!Number.isFinite(S.C[i]) || !(Math.abs(S.T[i >> 1] - .5) <= .5)) { res.bad++; break; }
+            for (const z of S.sheets) {
+                if (z.V.length !== z.room * 3) res.bad++;
+                for (let i = 0; i < z.V.length; i++) if (!Number.isFinite(z.V[i]) || (i >= z.corners * 3 && z.V[i])) { res.bad++; break; }
+                for (let i = 0; i < z.corners * 4; i++) if (!Number.isFinite(z.C[i]) || !(Math.abs(z.T[i >> 1] - .5) <= .5)) { res.bad++; break; }
+            }
         }
         if (f % Math.round(q.fps / 10) === 0) res.rows.push(look(P, A, q.strip));
         if (twin && f > q.twin * q.fps && f % Math.round(q.fps / 30) === 0) {
@@ -143,11 +145,11 @@ function play(q) {
     }
     times.sort((a, b) => a - b); res.ms = times[times.length >> 1]; res.worst = times[Math.floor(.99 * times.length)];
     if (q.save) {
-        const S = me.box.K.state(), g = me.water, n = S.corners, F = a => Buffer.from(Float32Array.from(a).buffer);
+        const S = me.box.K.state(), g = me.water, Z = S.sheets, F = a => Buffer.from(Float32Array.from(a).buffer);
         const sent = o => { me.out.length = 0; me.box.sendPictures(); return me.reg[me.out.find(z => z[0] === o)[2]].data; };
         g.view(look1.lens, look1.edge);
-        fs.writeFileSync(q.save, Buffer.concat([F(S.V.subarray(0, n * 3)), F(S.T.subarray(0, n * 2)), F(S.C.subarray(0, n * 4)), F(sent(3)), F(sent(4).filter((_, i) => i % 4 === 1)), F(pic), F(me.before), F(g.S), F(g.G), F(g.B), F(g.film), F(g.z), F(g.out)]));
-        res.sizes = [n, W, H]; res.dt = me.last.dt; res.size = S.o.size; res.drops = Array.from(S.pane.D.subarray(0, S.pane.count * 12));
+        fs.writeFileSync(q.save, Buffer.concat([...Z.flatMap(z => [F(z.V.subarray(0, z.corners * 3)), F(z.T.subarray(0, z.corners * 2)), F(z.C.subarray(0, z.corners * 4))]), F(sent(3)), F(sent(11)), F(sent(4).filter((_, i) => i % 4 === 1)), F(pic), F(me.before), F(g.S), F(g.G), F(g.B), F(g.film), F(g.z), F(g.out)]));
+        res.sizes = [Z[0].corners, W, H, Z[1].corners]; res.dt = me.last.dt; res.size = S.o.size; res.drops = Array.from(S.pane.D.subarray(0, S.pane.count * 12));
     }
     return res;
 }

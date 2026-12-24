@@ -192,9 +192,9 @@ def saved(h=360, **k):
         d = np.fromfile(f.name, np.float32)
     finally:
         os.unlink(f.name)
-    n, w, h = r["sizes"]
+    n, w, h, n2 = r["sizes"]
     out = dict(dt=r["dt"], size=r["size"], drops=np.array(r["drops"]).reshape(-1, 12))
-    for name, shape in [("V", (n, 3)), ("T", (n, 2)), ("C", (n, 4)), ("bump", (128, 128, 4)), ("tile", (256, 256))] + [(q, (h, w)) for q in ("pic", "before", "S", "G", "B", "film", "z", "out")]:
+    for name, shape in [("V", (n, 3)), ("T", (n, 2)), ("C", (n, 4)), ("V2", (n2, 3)), ("T2", (n2, 2)), ("C2", (n2, 4)), ("bump", (128, 128, 4)), ("bump2", (128, 128, 4)), ("tile", (256, 256))] + [(q, (h, w)) for q in ("pic", "before", "S", "G", "B", "film", "z", "out")]:
         k_ = int(np.prod(shape))
         out[name] = d[:k_].reshape(shape).astype(float); d = d[k_:]
     assert not len(d)
@@ -220,6 +220,38 @@ def test_mesh_and_stages():
         note(f"{name}: picture, mean and share off by over .1; wet share", (float(off.mean()), float((off > .1).mean()), float((z > 0).mean())))
         check(f"{name}: picture off by more than .1, share", (off > .1).mean(), .02)
         check(f"{name}: dry glass is not the bare picture", np.abs(out - s["pic"])[z == 0].max(), 1e-9)
+
+
+def comet_capture(s):
+    h, w = s["pic"].shape
+    return m.capture(s["V2"], s["T2"], s["C2"], w, h, m.comet_table())
+
+
+def test_motion():
+    """Outlet 2: the second mesh against the comets by formula, and the field against the drops' own speeds."""
+    gust = {28.5: [["gust", 3, 3]]}
+    for name, k in (("defaults", {}), ("gust to the right", dict(at=gust)), ("gust, tall", dict(at=gust, aspect=TALL, h=720)), ("no rain", dict(set=dict(rain=0)))):
+        s = saved(secs=30, **k)
+        h, w = s["pic"].shape
+        cap, (a, ax, ay), D = comet_capture(s), m.comets(s["drops"], h, w), s["drops"]
+        speed = np.hypot(D[:, 2], D[:, 3])
+        note(f"{name}: drops, moving, fastest, corners, share of the frame moving", (len(D), int((speed >= .03).sum()), round(float(speed.max(initial=0)), 2), len(s["V2"]), round(float((cap[..., 2] > .01).mean()), 3)))
+        check(f"{name}: strength, worst", np.abs(cap[..., 2] - a).max(), .02 * max(1, a.max()))
+        off = max(np.abs((cap[..., c] - .5 * cap[..., 2]) * 4 - q).max() for c, q in ((0, ax), (1, ay)))
+        check(f"{name}: strength times speed, worst", off, .02 * max(1, np.abs(ax).max(), np.abs(ay).max()))
+        f = (m.motion(cap)[..., :2] - .5) * 2
+        check(f"{name}: still where no comet reaches", np.abs(f[cap[..., 2] <= 1e-4]).max(), 0)
+        if name == "no rain":
+            check("nothing moves", np.abs(f).max(), 0)
+            continue
+        i, j = np.minimum((D[:, 1] * h).astype(int).clip(0), h - 1), np.minimum((D[:, 0] * h).astype(int).clip(0), w - 1)
+        alone = (speed > .2) & (a[i, j] > .97) & (a[i, j] < 1.03) & (D[:, 1] < 1) & (D[:, 0] < w / h)
+        want = D[alone][:, 2:4] * [min(w, h) / w, min(w, h) / h]
+        want /= np.maximum(1, np.hypot(*want.T))[:, None]
+        check(f"{name}: no lone moving drop to check", bad(alone.any()), 0)
+        check(f"{name}: field on a lone drop against its speed, worst", np.abs(f[i, j][alone] - want).max(initial=0), .05)
+        check(f"{name}: points down (and right, in the gust), short of it", bad(f[..., 1].sum() > 0 and (name == "defaults" or f[..., 0].sum() > 0)), 0)
+        check(f"{name}: longest arrow over 1", max(0, np.hypot(f[..., 0], f[..., 1]).max() - 1), 1e-6)
 
 
 def test_every_control_at_both_ends():
@@ -265,7 +297,7 @@ def gray(a):
 
 
 def test_codeboxes_match_the_mirror():
-    """The five .gen files, run in NumPy (tests/lib/gen_numpy.py), against rain_mirror.py.  Not a compile check: that is the bench's (T014)."""
+    """The six .gen files, run in NumPy (tests/lib/gen_numpy.py), against rain_mirror.py.  Not a compile check: that is the bench's (T014)."""
     for name, k in (("wide", dict(h=360)), ("tall, odd sizes", dict(h=721, aspect=TALL))):
         s = saved(secs=20, **k)
         h, w = s["pic"].shape
@@ -289,6 +321,10 @@ def test_codeboxes_match_the_mirror():
             note(f"{name}: look at Lens {lens}, Edge {edge}, worst", float(off.max()))
             check(f"{name}: look at Lens {lens}, Edge {edge}: off by more than .005, share", (off > .005).mean(), 1e-3)
         near("look in bypass", gen("look", w, h, *copies, gray(z), bypass_gate=1, **size), rgba.astype(np.float32), 0)
+        c2 = np.dstack([comet_capture(s), np.ones((h, w))])
+        for g in (1, -4, 0):
+            near(f"motion, Gain {g}", gen("motion", w, h, c2, gain=g, **size), m.motion(c2, g), 1e-5)
+        near("motion in bypass", gen("motion", w, h, c2, gain=4, bypass_gate=1, **size), np.float32([.5, .5, .5, 1]), 0)
         gw = int(54 * w / h + .5)
         near("steering grid", gen("pic", gw, 54, gray(s["pic"]), rgba, gw=gw, **size)[..., 0], m.pic(rgba), 1e-4)
 
@@ -296,6 +332,7 @@ def test_codeboxes_match_the_mirror():
 def test_bump_texture():
     s = saved(secs=7)
     check("red, green, blue against the mirror's table (planes A R G B), worst", np.abs(s["bump"][..., 1:] - m._table()).max(), 1e-6)
+    check("the comets' texture, worst", np.abs(s["bump2"][..., 1:] - m.comet_table()).max(), 1e-6)
 
 
 if __name__ == "__main__":

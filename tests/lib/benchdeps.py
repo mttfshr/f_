@@ -129,6 +129,7 @@ DATA = {
     "bench_pendulum_lfo_module": _MODULE_BENCH + ["package/patchers/f_pendulum_lfo.maxpat", "package/javascript/f_pendulum_lfo.js"],
     "bench_quasi": _MACHINERY + ["src/f_quasi/codebox_*.gen"],
     "bench_rain": _MACHINERY + ["src/f_rain/codebox_*.gen", "tests/modules/rain/rain_mirror.py", "tests/modules/rain/test_rain.py", "tests/modules/rain/run_script.js", "package/javascript/f_rain.js"],
+    "bench_rain_module": _MODULE_BENCH + ["package/patchers/f_rain.maxpat", "package/javascript/f_rain.js", "tests/modules/rain/*.py", "tests/modules/rain/run_script.js"],
     "bench_jam": _MACHINERY + ["src/f_jam/codebox_*.gen", "tests/modules/jam/jam_mirror.py", "tests/modules/jam/run_script.js", "package/javascript/f_jam.js"],
     "bench_crack": _MACHINERY + ["src/f_crack/codebox_*.gen", "tests/modules/crack/crack_mirror.py", "tests/modules/crack/run_script.js", "package/javascript/f_crack.js", "package/javascript/f_lines.js"],
     "bench_crack_module": _MODULE_BENCH + ["package/patchers/f_crack.maxpat", "package/javascript/f_crack.js", "package/javascript/f_lines.js", "tests/modules/crack/*.py"],

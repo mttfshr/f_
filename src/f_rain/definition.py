@@ -3,20 +3,21 @@ f_rain -- definition.py   (spec, plan, tasks: .specify/f_rain/)
 
 A processor: rain on a pane of glass in front of a picture. Drops land, grow, join when they touch and run when they get heavy, leaving trails
 that break into beads; each one bends the picture behind it. Outlet 0 is the picture seen through the water, outlet 1 the water's height
-(float32, in frame heights). With no picture outlet 0 is black and outlet 1 still works.
+(float32, in frame heights), outlet 2 an f_vecfield of how the drops move. With no picture outlet 0 is black and the others still work.
 
 One frame, set off by `r draw`, in this order:
     1  through a gate that bypass closes: pic (54 high, as wide as the frame's shape asks; the script sets it): the steering picture ->
-       readback -> the script, next frame;  then package/javascript/f_rain.js moves the drops, writes one mesh and tells film the step, the
-       finger's stroke and Clear
+       readback -> the script, next frame;  then package/javascript/f_rain.js moves the drops, writes two meshes and tells film the step,
+       the finger's stroke and Clear
     2  when the context renders: the mesh, all of it added up, -> capture (float32), which sets off, in order:
-       film (its last frame comes back through hold) -> water -> outlet 1;  then the picture held in [zl reg] -> half, quarter, eighth, -> look -> outlet 0
+       film (its last frame comes back through hold) -> water -> outlet 1;  then the picture held in [zl reg] -> half, quarter, eighth, -> look -> outlet 0;
+       the second mesh, a comet on each moving drop, added up too, -> its own capture -> motion -> outlet 2
 The picture is held until the water is ready, so look runs once a frame and never joins a picture with the frame before's water.
 
-The capture holds R the sum of the bumps, G the same times each drop's radius, B the strokes that feed the film. The mesh's bump and the
-unevenness of the glass are two small pictures the script sends on every new frame shape.
+The capture holds R the sum of the bumps, G the same times each drop's radius, B the strokes that feed the film. The meshes' bumps and the
+unevenness of the glass are three small pictures the script sends on every new frame shape.
 The steering picture is inlet 1's, or inlet 0's when nothing is patched there: inlet 1's vs_inState turns the switch in front of pic.
-Bypass passes the picture through, makes outlet 1 black, holds the film and closes the gate, which stops the drops.
+Bypass passes the picture through, makes outlet 1 black and outlet 2 the zero field, holds the film and closes the gate, which stops the drops.
 
 Messages with no control, places 0 to 1 from the top left: `gust <strength> [seconds]`, `finger <x> <y>` and `lift`, `fingersize <radius>` (in
 frame heights, .09), `drop <x> <y> [size]`, `timing 1` prints ms per frame, moving the drops, drawing and slowest, every 5 s.
@@ -60,11 +61,11 @@ patcher = {
     "render_dim": {
         "width_param":  "fw",
         "height_param": "fh",
-        "param_stages": ["pic", "film", "water", *_COPIES, "look"],
-        "size_stages":  ["film", "water", "look"],
+        "param_stages": ["pic", "film", "water", *_COPIES, "motion", "look"],
+        "size_stages":  ["film", "water", "motion", "look"],
     },
     "bypass_mode":   "param",
-    "bypass_target": ["film", "water", "look"],
+    "bypass_target": ["film", "water", "motion", "look"],
 
     "inlet_comment": "picture behind the glass / control",
     "inlet_fanout":  {"texture": [[_KEEP, 1], [_STEER, 1]]},
@@ -85,6 +86,7 @@ patcher = {
         _dial("slip", -1, 1, 0, "Slip", "Where drops let go: above 0 in the bright parts of the steering picture, below 0 in the dark parts", pix_wire=False),
         _dial("dry", 0, 20, 1, "Dry", "How fast standing drops dry up", widget="numbox", pix_wire=False),
         _dial("edge_dark", 0, 1, 0.5, "Edge", "Darkens the rim of each drop, so it shows over plain parts of the picture", widget="numbox", route_name="edge"),
+        _dial("gain", -4, 4, 1, "Gain", "Strength of outlet 2, how the drops move. Below 0 it points back the way they came", widget="numbox", pix_target="motion"),
         *[{"name": n, "type": "raw_ui"} for n in ("clear", "gust", "finger", "lift", "fingersize", "drop", "timing")],
         {"name": "bypass", "type": "bypass"},
 
@@ -93,8 +95,9 @@ patcher = {
     ],
 
     "outlets": [{"comment": "the picture seen through the water"},
-                {"comment": "the water's height, trails included (gray, float32, in frame heights)"}],
-    "outlet_source": {1: ["water", 0]},
+                {"comment": "the water's height, trails included (gray, float32, in frame heights)"},
+                {"comment": "vecfield: which way and how fast the drops run"}],
+    "outlet_source": {1: ["water", 0], 2: ["motion", 0]},
 
     "pix_chain": [
         _stage("pic", "@adapt 0 @dim 54 54", n_in=2),
@@ -102,6 +105,7 @@ patcher = {
         _stage("hold", "@adapt 1", gen="pass"),
         _stage("water", _RENDER, n_in=3),
         *[_stage(s, f"@adapt 0 @dim {320 // cut} {320 // cut}", gen_code=_half(cut)) for s, cut in zip(_COPIES, (1, 2, 4))],
+        _stage("motion", _RENDER),
         _stage("look", _RENDER, n_in=5),
     ],
     "pix_wires": [
@@ -122,7 +126,7 @@ _MESSAGES = [p["name"] for p in patcher["params"] if p["type"] == "raw_ui"]
 _BASE = max(50, 20 + 3 * len(_UI) + 2)
 _PIX = {n: f"obj-{_BASE + i}" for i, n in enumerate(s["id"] for s in patcher["pix_chain"] if not s["primary"])}
 _ROUTE, _LOOK, _BYPASS, _STATE = "obj-4", "obj-5", f"obj-{20 + 3 * len(_UI)}", "obj-101"
-_NODE, _BUMP = "#0.rnscene", "#0_rain_bump"
+_NODE, _BUMP, _NODE2, _BUMP2 = "#0.rnscene", "#0_rain_bump", "#0.rnmotion", "#0_rain_comet"
 
 
 def _widget(name):
@@ -148,18 +152,23 @@ def _column(k):
 
 
 _JS, _MESH, _CAPTURE, _READ, _ORDER, _AFTER = 1, 2, 3, 4, 5, 6
-_SENT = [n for n in _UI if n not in ("lens", "edge_dark")]      # the controls the script takes
+_SENT = [n for n in _UI if n not in ("lens", "edge_dark", "gain")]      # the controls the script takes
 _BARE = ("clear", "lift")                                       # messages with nothing after the name
 _HINT = "Wipe all the water off the glass"
+_DRAW = ("@draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 @cull_face 0 @transform_reset 2 @depth_enable 0 "
+         "@blend_enable 1 @blend_mode 1 1")                     # everything drawn is added up
+_CATCH = "@capture 1 @type float32 @adapt 0 @dim 640 640 @erase_color 0 0 0 0"
 
 patcher["raw_boxes"] = [
-    _obj(_JS, "v8 f_rain.js", 1, 8, [500, 400, 500, 22]),
+    _obj(_JS, "v8 f_rain.js", 1, 12, [500, 400, 500, 22]),
     _obj(7, f"jit.gl.texture {_NODE} @name {_BUMP} @type float32 @adapt 1", 1, 2, [900, 440, 420, 22], ["jit_gl_texture", ""]),
     _obj(8, "jit.gl.texture vsynth @type float32 @adapt 1 @filter nearest", 1, 2, [900, 470, 380, 22], ["jit_gl_texture", ""]),     # the glass
-    _obj(_MESH, f"jit.gl.mesh {_NODE} @texture {_BUMP} @draw_mode triangles @usebvh 0 @auto_normals 0 @auto_colors 0 @lighting_enable 0 "
-                "@cull_face 0 @transform_reset 2 @depth_enable 0 @blend_enable 1 @blend_mode 1 1", 9, 2, [500, 510, 1100, 22]),
-    _obj(_CAPTURE, f"jit.gl.node vsynth @name {_NODE} @capture 1 @type float32 @adapt 0 @dim 640 640 @erase_color 0 0 0 0",
-         1, 3, [500, 550, 640, 22], ["jit_gl_texture", "", ""]),
+    _obj(_MESH, f"jit.gl.mesh {_NODE} @texture {_BUMP} {_DRAW}", 9, 2, [500, 510, 1100, 22]),
+    _obj(_CAPTURE, f"jit.gl.node vsynth @name {_NODE} {_CATCH}", 1, 3, [500, 550, 640, 22], ["jit_gl_texture", "", ""]),
+    # how the drops move
+    _obj(16, f"jit.gl.texture {_NODE2} @name {_BUMP2} @type float32 @adapt 1", 1, 2, [900, 700, 420, 22], ["jit_gl_texture", ""]),
+    _obj(17, f"jit.gl.mesh {_NODE2} @texture {_BUMP2} {_DRAW}", 9, 2, [500, 730, 1100, 22]),
+    _obj(18, f"jit.gl.node vsynth @name {_NODE2} {_CATCH}", 1, 3, [500, 770, 640, 22], ["jit_gl_texture", "", ""]),
     # after the capture, right first: film, water, then the picture
     _obj(_ORDER, "t b l l", 1, 3, [500, 590, 60, 22], ["bang", "", ""]),
     _obj(20, "zl reg", 2, 2, [500, 630, 50, 22]),
@@ -201,7 +210,8 @@ patcher["raw_lines"] = [
     _line(_JS, 5, _PIX["film"], 0), _line(_JS, 6, 15, 0), _line(_JS, 7, _PIX["pic"], 0),
     _line(_CAPTURE, 0, _ORDER, 0), _line(_ORDER, 2, _PIX["film"], 0), _line(_ORDER, 1, _PIX["water"], 0), _line(_ORDER, 0, 20, 0),
     _line(20, 0, _AFTER, 0), _line(_AFTER, 1, _PIX["half"], 0), _line(_AFTER, 0, _LOOK, 0),
-    _line(30, 0, _JS, 0), _line(30, 0, _CAPTURE, 0), _line(30, 0, 31, 0), _line(31, 0, 32, 0),
+    _line(_JS, 8, 17, 0), _line(_JS, 9, 17, 1), _line(_JS, 10, 17, 3), _line(_JS, 11, 16, 0), _line(18, 0, _PIX["motion"], 0),
+    _line(30, 0, _JS, 0), _line(30, 0, _CAPTURE, 0), _line(30, 0, 18, 0), _line(30, 0, 31, 0), _line(31, 0, 32, 0),
     *[x for k, s in enumerate(_COPIES) for x in (
         _line(29 + 4 * k if k else 32, 0, 33 + 4 * k, 0), _line(30 + 4 * k if k else 32, 0 if k else 1, 34 + 4 * k, 0),
         _line(33 + 4 * k, 0, 35 + 4 * k, 0), _line(34 + 4 * k, 0, 35 + 4 * k, 1), _line(35 + 4 * k, 0, 36 + 4 * k, 0), _line(36 + 4 * k, 0, _PIX[s], 0))],
@@ -213,7 +223,7 @@ patcher["raw_lines"] = [
 
 # ---- panel: dials for the weather, dials for the picture, then number boxes and Clear -----------------------------------
 _ROWS = (("rain", "size", "grip", "wind"), ("lens", "land", "slip"))
-_BOXES = ("dry", "edge_dark")
+_BOXES = ("dry", "edge_dark", "gain")
 
 # BEGIN overrides (build/capture.py rewrites only this block)
 patcher["overrides"] = {
@@ -232,5 +242,5 @@ def _strip(y, names, glyphs, **kw):
 patcher["glyph_strips"] = [
     _strip(81.0, _ROWS[0], ("fall", "mark_radius", "grip", "signed_rate")),
     _strip(156.0, _ROWS[1], ("bend", "tone_pick", "tone_pick")),
-    _strip(188.0, _BOXES, ("fade_tail", "outline"), w=80.0),
+    _strip(188.0, _BOXES, ("fade_tail", "outline", "push_sign"), w=117.0),
 ]

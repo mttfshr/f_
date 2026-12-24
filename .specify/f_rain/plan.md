@@ -52,6 +52,8 @@ picture, its three small copies, water -> look (slope moves the lookup; edge sha
 - **Size scales every length:** drops, growth, the size at which they run. Cover grows with it (14% at .7, 31% at 2.5).
 - **Rain is per 16:9 frame,** scaled by the frame's width, so any shape is equally wet. At 4:1 and Size 1 about 1,850 drops stand, near the limit.
 
+**P-12. The motion field (D8, 2026-12-23, Claude).** A second mesh, one comet of 12 corners a moving drop: head on the drop, 1.6 radii wide, fading over the way it came in the last .3 s. Added up in its own capture: strength, and strength times speed (stored as speed / 4 + .5, so nothing drawn is negative). `codebox_motion.gen` divides the two, so overlapping comets average. At Gain 1 one frame height a second is a full-length arrow; faster is held at that length.
+
 ## Constitution check
 
 - Codebox-first: fourth exception, widened to drops (Matt, D7). Everything after the two draws is in codeboxes.

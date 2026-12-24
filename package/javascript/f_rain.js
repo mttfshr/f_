@@ -15,19 +15,23 @@
 //      heights) and wipe_r (0: no finger)
 //      6 timing: ms <list step> <drawing> <slowest call>, averages per frame, every 5 s while timing is on
 //      7 to the stage that shrinks the picture: its size, 54 high and as wide as the frame's shape asks, on every new shape
+//      8 9 10 the same three as 0 1 2 for a second mesh, how the drops move: a comet on each running one, its head on the drop, fading over the way
+//      it came in the last TAIL seconds.  Added up with the texture of outlet 11, blue holds the comets' strengths, red and green the same times
+//      the speed across and down, as speed / 4 + 0.5.  For codebox_motion.gen
+//      11 jit_matrix, the comet's profile, 128 x 128, planes A R G B: 1, then 1 - k three times.  On every new shape
 //
 // The model is step() and finger() of ideas/rain_glass_spike.py.  Lengths are shares of the frame height, so x runs 0 to the frame's shape,
 // A, and y down.  Per-frame work is in small functions, one drop a call (docs/max-reference/v8_script_speed.md).
 autowatch = 1;
 inlets = 1;
-outlets = 8;
+outlets = 12;
 
 const CAP = 2000, RAIN_CAP = 1900;                   // drops; rain waits at the second, so beads, the finger and `drop` still find room
 const WIDE = 16 / 9, ROWS = 54, RC = 0.024;          // rows of the coarse grids; radius that runs on average glass at Size 1
 const X = 0, Y = 1, VX = 2, VY = 3, VOL = 4, FEED = 5, E1 = 6, E2 = 7, SEED = 8, RUN = 9, DIST = 10, AGE = 11, N = 12;       // a drop's numbers
 const LANDED = 0, OFF = 1, DRIED = 2;
 const SLOWEST = 1 / 30, GUST = 2.2, TRAIL = 3 / 60;  // longest step; a gust's usual length; seconds of path a stroke covers
-const TILE = 256, BUMP = 128;
+const TILE = 256, BUMP = 128, TAIL = 0.3;            // seconds of path behind a moving drop that still count as moving
 
 // ---- math: no Max calls below this line until "Max side" ----
 
@@ -255,8 +259,23 @@ function makeMesh() {
         bar(x0 - a, y0 - b, x0, y0, -b, a, -1, 0); bar(x0, y0, x1, y1, -b, a, 0, 0); bar(x1, y1, x1 + a, y1 + b, -b, a, 0, 1);
         paint(BAR, 0, 0, 0.35 * r);
     }
+    function shade(w, a, b) { C[q++] = w * a; C[q++] = w * b; C[q++] = w; C[q++] = 1; }
+    function comet(D, d) {
+        const vx = D[d + VX], vy = D[d + VY], sp = sqrt(vx * vx + vy * vy);
+        if (sp < 0.03) return;
+        const w = 1.6 * Math.pow(D[d + VOL], 1 / 3), a = vx / sp * w, b = vy / sp * w, x1 = D[d + X], y1 = D[d + Y], cx = Math.max(0, Math.min(1, vx / 4 + 0.5)), cy = Math.max(0, Math.min(1, vy / 4 + 0.5));
+        bar(x1 - TAIL * vx, y1 - TAIL * vy, x1, y1, -b, a, 0, 0);
+        shade(0, cx, cy); shade(1, cx, cy); shade(0, cx, cy); shade(0, cx, cy); shade(1, cx, cy); shade(1, cx, cy);
+        bar(x1, y1, x1 + a, y1 + b, -b, a, 0, 1);
+        for (let k = 0; k < 6; k++) shade(1, cx, cy);
+    }
     return {
         most(n) { return n * (96 + BAR); },
+        comets(pane, v, tt, c) {                                         // the second mesh; returns the number of corners, at most 12 a drop
+            V = v; T = tt; C = c; p = t = q = 0; sx = 2 / pane.A;
+            for (let i = 0; i < pane.count; i++) comet(pane.D, i * N);
+            return p / 3;
+        },
         build(pane, o, dt, v, tt, c) {                                   // returns the number of corners
             V = v; T = tt; C = c; p = t = q = 0; sx = 2 / pane.A;
             const D = pane.D, n = pane.count, rc = RC * o.size, path = Math.max(TRAIL, 1.5 * dt);
@@ -274,7 +293,6 @@ const o = { mist: 0, dry: 0, gx: 0, gy: 1, grip: 1, size: 1 };
 const mesh = makeMesh(), gusts = { strength: 0, at: 0, secs: 0 }, wipe = { x0: 0, y0: 0, x1: 0, y1: 0, r: 0 };
 let A = 0, pane = null, steering = null, raw = null, steered = false;
 let touching = null, at = null, wiped = true, cleared = false;           // where the finger is asked to be, where it last was
-let V = null, T = null, C = null, MV = null, MT = null, MC = null, room = 0, shown = 0, corners = 0;
 let last = 0, frame = 1 / 60, clocked = 0, since = 0, frames = 0, stepMs = 0, drawMs = 0, slowest = 0;
 
 function limit(name, v, lo, hi) { v = Number(v); if (isFinite(v)) p[name] = Math.max(lo, Math.min(hi, v)); }
@@ -305,6 +323,10 @@ function sendPictures() {
     mb.copyarraytomatrix(b); mn.copyarraytomatrix(Float32Array.from({ length: 4 * n.length }, (_, i) => n[i >> 2]));
     outlet(3, "jit_matrix", mb.name);
     outlet(4, "jit_matrix", mn.name);
+    const mc = new JitterMatrix(4, "float32", BUMP, BUMP);
+    for (let i = 0; i < BUMP * BUMP; i++) b[i * 4 + 1] = b[i * 4 + 2] = b[i * 4 + 3];
+    mc.copyarraytomatrix(b);
+    outlet(11, "jit_matrix", mc.name);
 }
 
 function gust(strength, secs) {
@@ -359,26 +381,38 @@ function wipeGlass() {                               // the finger, once a frame
     } else if (at) { pane.lift(at[0], at[1], p.fingersize); at = null; }
 }
 
-function fit(n) {                                    // sizes change in steps, not every frame; unused triangles collapse to nothing
-    const step = 6000, need = Math.max(step, Math.ceil(n / step) * step);
-    if (need <= room && need >= room - 2 * step) return;
-    room = need; shown = 0;
-    V = new Float32Array(need * 3); T = new Float32Array(need * 2); C = new Float32Array(need * 4);
-    if (MV) { MV.freepeer(); MT.freepeer(); MC.freepeer(); }
-    MV = new JitterMatrix(3, "float32", need); MT = new JitterMatrix(2, "float32", need); MC = new JitterMatrix(4, "float32", need);
+// One mesh's three matrices, sent from outlets at (vertices), at + 1, at + 2.  Sizes change in steps, not every frame; unused triangles collapse to nothing
+function makeSheet(at, step, most) {
+    const v = new Float32Array(most * 3), t = new Float32Array(most * 2), c = new Float32Array(most * 4);        // written here first: how many corners there are is known only afterwards
+    let room = 0, shown = 0, V = null, T = null, C = null, MV = null, MT = null, MC = null;
+    function fit(n) {
+        const need = Math.max(step, Math.ceil(n / step) * step);
+        if (need <= room && need >= room - 2 * step) return;
+        room = need; shown = 0;
+        V = new Float32Array(need * 3); T = new Float32Array(need * 2); C = new Float32Array(need * 4);
+        if (MV) { MV.freepeer(); MT.freepeer(); MC.freepeer(); }
+        MV = new JitterMatrix(3, "float32", need); MT = new JitterMatrix(2, "float32", need); MC = new JitterMatrix(4, "float32", need);
+    }
+    return {
+        v, t, c,
+        get room() { return room; }, get corners() { return shown; }, get V() { return V; }, get T() { return T; }, get C() { return C; },
+        send(n) {
+            fit(n);
+            V.set(v.subarray(0, n * 3)); T.set(t.subarray(0, n * 2)); C.set(c.subarray(0, n * 4));
+            if (shown > n) V.fill(0, n * 3, shown * 3);
+            shown = n;
+            MT.copyarraytomatrix(T); MC.copyarraytomatrix(C); MV.copyarraytomatrix(V);
+            outlet(at + 1, "jit_matrix", MT.name);
+            outlet(at + 2, "jit_matrix", MC.name);
+            outlet(at, "jit_matrix", MV.name);
+        }
+    };
 }
-const big = { V: null, T: null, C: null };           // written here first: how many corners there are is known only afterwards
+let drops = null, comets = null;
 function draw(dt) {
-    if (!big.V) { const n = mesh.most(CAP); big.V = new Float32Array(n * 3); big.T = new Float32Array(n * 2); big.C = new Float32Array(n * 4); }
-    corners = mesh.build(pane, o, dt, big.V, big.T, big.C);
-    fit(corners);
-    V.set(big.V.subarray(0, corners * 3)); T.set(big.T.subarray(0, corners * 2)); C.set(big.C.subarray(0, corners * 4));
-    if (shown > corners) V.fill(0, corners * 3, shown * 3);
-    shown = corners;
-    MT.copyarraytomatrix(T); MC.copyarraytomatrix(C); MV.copyarraytomatrix(V);
-    outlet(1, "jit_matrix", MT.name);
-    outlet(2, "jit_matrix", MC.name);
-    outlet(0, "jit_matrix", MV.name);
+    if (!drops) { drops = makeSheet(0, 6000, mesh.most(CAP)); comets = makeSheet(8, 600, 12 * CAP); }
+    drops.send(mesh.build(pane, o, dt, drops.v, drops.t, drops.c));
+    comets.send(mesh.comets(pane, comets.v, comets.t, comets.c));
 }
 function tell(name, v) { outlet(5, "param", name, v); }
 function tellFilm(dt) {

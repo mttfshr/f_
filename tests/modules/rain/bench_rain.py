@@ -1,5 +1,5 @@
 """
-bench_rain.py -- f_rain Phase 3 (tasks.md T014): the five codeboxes under src/f_rain/ run on the GPU through the codebox bench and diffed against
+bench_rain.py -- f_rain Phase 3 (tasks.md T014): the six codeboxes under src/f_rain/ run on the GPU through the codebox bench and diffed against
 rain_mirror.py, at a wide and a tall frame, the film over 100 frames, then the cost of the stages at 1080p.
 
 Stage jobs:
@@ -7,6 +7,7 @@ Stage jobs:
     film   in1 = the capture (here: the drops and strokes run_script.js draws by formula), in2 = the film before, in3 = the glass
     water  in1 = the capture, in2 = the film, in3 = the glass
     half   in1 = the picture, or the copy before; `cut` written in as the definition does
+    motion in1 = the second capture (here: the script's mesh added up by the mirror)
     look   in1 = the picture, in2 to in4 = its copies, in5 = the water
 
 Not covered: the script (test_rain.py), the mesh added up by the GPU, the plane order of the two textures the script sends, the readback and the
@@ -29,13 +30,13 @@ import paths as _paths
 import rain_mirror as m
 from gpu_sim import F32
 from harness import check, note, run, slow
-from test_rain import gray, saved
+from test_rain import comet_capture, gray, saved
 
 SRC = _paths.REPO / "src" / "f_rain"
 SHAPES = ((180, 320), (320, 180))            # h, w
 # The bench keeps a Param's last value between jobs: every job pins every Param its codebox declares.
 SIZE = {"fw": 640, "fh": 640}
-PINNED = {"pic": {**SIZE, "gw": 54}, "water": {**SIZE, "bypass_gate": 0}, "half": SIZE, "look": {**SIZE, "lens": 1.0, "edge_dark": .5, "bypass_gate": 0},
+PINNED = {"motion": {**SIZE, "gain": 1.0, "bypass_gate": 0}, "pic": {**SIZE, "gw": 54}, "water": {**SIZE, "bypass_gate": 0}, "half": SIZE, "look": {**SIZE, "lens": 1.0, "edge_dark": .5, "bypass_gate": 0},
           "film": {**SIZE, "frame_dt": 1 / 60, "drop_size": 1.0, "film_clear": 0, "wipe_ax": 0.0, "wipe_ay": 0.0, "wipe_bx": 0.0, "wipe_by": 0.0, "wipe_r": 0.0, "bypass_gate": 0}}
 
 
@@ -63,7 +64,7 @@ def rain(h, w):
     """A pane after 20 s: its capture, the film before and after, the glass and the scene behind"""
     s = saved(secs=20, h=h, aspect=w / h)
     assert s["pic"].shape == (h, w)
-    return dict(cap=np.dstack([s["S"], s["G"], s["B"], np.ones((h, w))]), before=s["before"], film=s["film"], tile=s["tile"], pic=s["pic"])
+    return dict(cap=np.dstack([s["S"], s["G"], s["B"], np.ones((h, w))]), before=s["before"], film=s["film"], tile=s["tile"], pic=s["pic"], moves=np.dstack([comet_capture(s), np.ones((h, w))]))
 
 
 def test_pic():
@@ -115,6 +116,16 @@ def test_water():
         check("bypass is black", np.abs(gpu("water", images, (w, h), fw=w, fh=h, bypass_gate=1) - (0, 0, 0, 1)).max(), 0)
 
 
+def test_motion():
+    """1e-5: two divisions in float32, on a field of length up to 1."""
+    for h, w in SHAPES:
+        s, size = rain(h, w), dict(fw=w, fh=h)
+        note(f"{w} x {h}: share of the frame moving", round(float((s["moves"][..., 2] > .01).mean()), 3))
+        for g in (1, -4, 0):
+            check(f"{w} x {h}, Gain {g}", np.abs(gpu("motion", [s["moves"]], (w, h), gain=g, **size) - m.motion(s["moves"], g)).max(), 1e-5)
+        check(f"{w} x {h}: bypass is the zero field", np.abs(gpu("motion", [s["moves"]], (w, h), gain=4, bypass_gate=1, **size) - (.5, .5, .5, 1)).max(), 0)
+
+
 def copies(im):
     out = [im]
     for _ in range(3): out.append(m.half(out[-1]).astype(F32))
@@ -150,14 +161,14 @@ def test_cost_at_1080p():
     cap, film, tile, L = big(s["cap"]), gray(big(s["film"])), gray(s["tile"]), copies(im)
     z = gray(m.water(s["cap"], s["film"], s["tile"]))
     total = 0.0
-    for name, stage, images, dim, cut, p in (("pic", "pic", [np.zeros((4, 4, 4), F32), im], (96, 54), 1, dict(gw=96)), ("film", "film", [cap, film, tile], (w, h), 1, {}), ("water", "water", [cap, film, tile], (w, h), 1, {}),
+    for name, stage, images, dim, cut, p in (("pic", "pic", [np.zeros((4, 4, 4), F32), im], (96, 54), 1, dict(gw=96)), ("film", "film", [cap, film, tile], (w, h), 1, {}), ("water", "water", [cap, film, tile], (w, h), 1, {}), ("motion", "motion", [big(s["moves"])], (w, h), 1, {}),
                                              ("half", "half", [L[0]], (w // 2, h // 2), 1, {}), ("quarter", "half", [L[1]], (w // 4, h // 4), 2, {}), ("eighth", "half", [L[2]], (w // 8, h // 8), 4, {}), ("look", "look", L + [big(z)], (w, h), 1, {})):
         r = bc.measure(code(stage, cut), images, dim=dim, chain=8, params={**PINNED[stage], "fw": w, "fh": h, **p})
         bound = r.get("gpu_bound")
         ms = r["ms_per_pass"] if bound else r.get("ms_per_pass_upper_bound", float("nan"))
         note(f"{name}: ms per pass ({'GPU bound' if bound else 'UPPER BOUND, not resolved'})", round(ms, 3))
         total += ms
-    check("seven passes, ms per frame, against 5 ms (the mesh draw is not in it)", total, 5.0)
+    check("eight passes, ms per frame, against 5 ms (the mesh draws are not in it)", total, 5.0)
 
 
 if __name__ == "__main__":
