@@ -1,8 +1,8 @@
 # f_branch
 
 **Type:** Generator with memory (four outlets); a picture is optional
-**Status:** Built 2026-12-23. Benches pass (`.specify/f_branch/tasks.md` T014, T018). Matt looked at it live the same day and kept the
-defaults (T015 to T017). Panel name: Branch.
+**Status:** Built 2026-12-23. Benches pass (`.specify/stable/f_branch/tasks.md` T014, T018). Matt looked at it live the same day and kept the
+defaults (T015 to T017). Closed 2026-12-23. Panel name: Branch.
 
 _Written 2026-12-23 from `src/f_branch/`, `package/javascript/f_branch.js` and the bench runs._
 
@@ -109,4 +109,4 @@ card and read back.
 - **Ours:** points that come and go with a picture, pulling back, dragging as a rope, cutting and falling, how the lines are drawn, the tips, flow
   and flash outlets, every constant, the script and the codeboxes. Shedding branches in the dark is not claimed as new: the paper names
   earlier work on it (Takenaka 1994; Mech and Prusinkiewicz 1996), which was not read.
-- **How known:** recorded at the time (2026-12-22 and 23), in `.specify/f_branch/spec.md` and `ideas/dendrites_fractal_growth.md`.
+- **How known:** recorded at the time (2026-12-22 and 23), in `.specify/stable/f_branch/spec.md` and `ideas/dendrites_fractal_growth.md`.

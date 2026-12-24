@@ -1,5 +1,5 @@
 """
-branch_mirror.py -- NumPy mirror of f_branch's picture stages (.specify/f_branch/plan.md): the codeboxes that read the two captures.
+branch_mirror.py -- NumPy mirror of f_branch's picture stages (.specify/stable/f_branch/plan.md): the codeboxes that read the two captures.
 The mesh as the GPU draws it, and which piece a pixel belongs to, are f_crack's (crack_mirror.py): both modules draw with f_lines.js.
 error() judges a picture against the nearest piece, every piece tried.
 """

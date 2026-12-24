@@ -1,5 +1,5 @@
 // f_branch.js (v8) -- the tree of f_branch: branches that grow from a root toward the bright parts of a picture and pull back when the light
-// goes.  .specify/f_branch/plan.md
+// goes.  .specify/stable/f_branch/plan.md
 //
 // In:  bang (once per frame); jit_matrix (readback of the picture, any size, 4-plane float32, planes A R G B, row 0 at the top: red =
 //      brightness); patched 0|1 (0: two built-in lights instead of the picture); dim W H (the render size: only its shape counts);

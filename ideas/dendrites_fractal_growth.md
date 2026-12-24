@@ -59,7 +59,7 @@ _Claude, offline NumPy: `ideas/light_branches_spike.py`; limits written before t
 
 ## Playing the branches (2026-12-22)
 
-Spec: `.specify/f_branch/spec.md` (draft, 2026-12-22).
+Spec: `.specify/stable/f_branch/spec.md` (draft, 2026-12-22).
 
 _Claude, offline NumPy: `ideas/light_branches_play.py`; limits written before the first run. Clip: `scratch/experiments/look/branches_played.mp4` (66 s, labeled, local). **Matt, 2026-12-22, on the clip: "all these effects are great"** (dragging, swinging, cuts with falling pieces, lights trading places with and without Linger, bursts, replanting). Whether a coiled trunk should straighten by itself was asked and not answered separately._ Each move against a twin left alone, with frost's limits (seen within 0.5 s, 40% different within 3 s).
 
@@ -97,4 +97,4 @@ Not checked individually against jit.fx; the survey's jit.fx check found no patt
 - `phenomena_survey.md` (2026-11-27, Claude offline, from memory), and the chat of 2026-12-15 that asked for per-idea notes.
 - Model memory, not checked: the phenomenon and its mechanism.
 - Addition of 2026-12-21: Matt and Claude, chat (`beyond_pix.md`); object names from the installed Max 9.2.0 refpages, digests only. License: not checked. Took: idea.
-- Space colonization growth as used in `light_branches_spike.py`: written from model memory. Checked 2026-12-23 against Runions, Lane and Prusinkiewicz 2007 (https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf); the core rules match. License and details: `.specify/f_branch/spec.md`, Sources.
+- Space colonization growth as used in `light_branches_spike.py`: written from model memory. Checked 2026-12-23 against Runions, Lane and Prusinkiewicz 2007 (https://algorithmicbotany.org/papers/colonization.egwnp2007.pdf); the core rules match. License and details: `.specify/stable/f_branch/spec.md`, Sources.

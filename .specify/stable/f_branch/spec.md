@@ -1,6 +1,6 @@
 # Spec: f_branch (branches that reach for light and let go when it leaves)
 
-_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). Plan and tasks written the same day (Claude's, not reviewed). The script and its mirror are written and pass offline (2026-12-23, `tasks.md` Phase 1); the four codeboxes match it in Max (T012). The module is built and benched in Max (T013, T014, T018), and Matt looked at it live and kept the defaults (T015 to T017, 2026-12-23).**_
+_Created: 2026-12-22 (Claude, on Matt's "Write the spec"). **Status: all questions answered by Matt (D1 to D6). Plan and tasks written the same day (Claude's, not reviewed). The script and its mirror are written and pass offline (2026-12-23, `tasks.md` Phase 1); the four codeboxes match it in Max (T012). The module is built and benched in Max (T013, T014, T018), and Matt looked at it live and kept the defaults (T015 to T017, 2026-12-23). Closed the same day on his go (T024).**_
 _Idea note: `ideas/dendrites_fractal_growth.md` (tests and numbers, not all repeated here). Line drawing: `ideas/beyond_pix.md`, "The shared point and line renderer". Sibling: `.specify/f_meander/spec.md`._
 
 A tree grows from a root into the bright parts of a picture. When the light leaves, the branches it held pull back along their

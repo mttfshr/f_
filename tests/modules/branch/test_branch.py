@@ -1,6 +1,6 @@
 """
 test_branch.py -- f_branch offline (tasks T005 to T010): the shipped script (package/javascript/f_branch.js and f_lines.js, run in Node) against
-the one it came from, its limits from .specify/f_branch/spec.md, and its meshes against the NumPy mirror.  Nothing here runs Max.
+the one it came from, its limits from .specify/stable/f_branch/spec.md, and its meshes against the NumPy mirror.  Nothing here runs Max.
 
 Run:  tests/run.sh -q tests/modules/branch/test_branch.py
 The camera and handheld clips are local files (scratch/experiments/look/speed/, not in git); without them those checks are left out, and a note says so.

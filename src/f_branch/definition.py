@@ -1,5 +1,5 @@
 """
-f_branch -- definition.py   (spec, plan, tasks: .specify/f_branch/)
+f_branch -- definition.py   (spec, plan, tasks: .specify/stable/f_branch/)
 
 A generator: a tree that grows from a root toward the bright parts of a picture and pulls back when the light goes. With nothing patched it
 reaches for two slow lights of its own. Outlet 0 is the branches, over black; outlet 1 a soft dot at each tip; outlet 2 an f_vecfield that runs

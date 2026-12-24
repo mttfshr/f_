@@ -1,4 +1,4 @@
-// f_lines.js -- soft lines of any width as a mesh, for scripts that keep a list of line pieces (f_crack; planned f_branch, f_meander).
+// f_lines.js -- soft lines of any width as a mesh, for scripts that keep a list of line pieces (f_crack, f_branch; planned f_meander).
 // Loaded with require("f_lines").  No Max calls.  .specify/stable/f_crack/plan.md P-4
 //
 // const lines = require("f_lines").maker();  lines.size(W, H);  lines.pad(p);  lines.build(S, n, V, C);

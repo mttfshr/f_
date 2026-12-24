@@ -1,4 +1,4 @@
-## START HERE (2026-12-23, late night: `f_branch` is built and looked at, its close-out is nearly done; `f_slip` and `f_crack` closed, Matt's looks at `f_crack` owed; eight modules active, three on hold)
+## START HERE (2026-12-23, late night: `f_branch`, `f_slip` and `f_crack` closed, Matt's looks at `f_crack` owed; `f_rain` is next in the build order; seven modules active, three on hold)
 
 **Read order for a new session:** CLAUDE.md, this block, `.specify/plan.md`, `.specify/gates.md`. README.md is NOT required. Older entries are in `HANDOFF_ARCHIVE.md`: grep it, do not read it whole.
 
@@ -6,11 +6,12 @@
 
 **First job next session**
 
-- **`f_branch`** (branches that reach for light and let go): **in progress; built, benched, looked at, and most of the close-out done** (T013, T014, 2026-12-23, `.specify/f_branch/tasks.md`). Module bench 10 of 10 (`tests/logs/20261223-220252-bench.log`), contract bench 2 of 2 (`tests/logs/20261223-215810-bench.log`), script and mirror 22 of 22 offline (`tests/logs/20261223-215313-offline.log`). Script 1.1 ms in Max at the defaults, 5.1 to 5.3 ms with a white picture at Density 1. Four outlets: branches, tips, flow, flash on new growth. **Matt looked at it live and kept the defaults** (T015 to T017, T019). **T018 done** (`tests/logs/20261223-230025-bench.log`, 1080p): two copies hold 60 fps at the defaults; at the 4,000 cap one copy holds 60, two run at 43. Phase 4: doc, helpfile, README row, menu (Solvers) and credits done (T020, T022); preflight 0 RED. **Left:** Matt opens the helpfile once (T021), his go for `stable/` (T024). Text review done, its three wording gaps fixed (T023). **Idea parked by Matt 2026-12-23** until this is finished: more than one tree or trunk in a copy (territories by nearest root was Claude's pick).
+- **`f_branch` is closed** (branches that reach for light and let go; 2026-12-23, on Matt's go, `.specify/stable/f_branch/`): built, benched, looked at live with the defaults kept, helpfile opened by Matt. Module bench 10 of 10 (`tests/logs/20261223-220252-bench.log`); two copies hold 60 fps at the defaults, two at the 4,000 cap run at 43 (`tests/logs/20261223-230025-bench.log`). Preflight 0 RED. Nothing owed. **Matt's idea, parked until it was finished, now his to pick up:** more than one tree or trunk in a copy (Claude's pick: each root owns the light nearest to it, a Roots control of 1 to 4). Not checked: `f_crack`'s flow probably has the whiskers `f_branch`'s had; `tuck` in `f_lines.js` is the fix.
+- **Next module, by the confirmed build order:** `f_rain` (`.specify/f_rain/`), on Matt's go.
 - **`f_crack` is built and benched** (T003 to T013, 2026-12-23; then changed the same day on Matt's word: no wet band, no built-in lights, outlet 1 is the film's pull as a vecfield with Gain, in place of wetness; T023 to T026). All benches rerun in Max and passing (T024: 4 of 4, 10 of 10, 2 of 2); script .9 to 1.8 ms at the defaults. Matt then asked for a field along the lines (outlet 2) and a flash where a crack opens (outlet 3): built and benched (T028, T029: 5 of 5, 12 of 12, 2 of 2; script at most 2.0 ms over five minutes). **Closed 2026-12-23 on Matt's go** (`.specify/stable/f_crack/`): doc, helpfile, README row, menu (Solvers), preflight 0 RED, text review done and its one credits error fixed. **Owed by Matt:** a look at the finished module (T014, T015), two copies and frame rate (T016), the helpfile (T019). `f_lines.js`, the line drawing `f_branch` and `f_meander` will share, exists.
 - **Owed on `f_slip`** (closed, `.specify/stable/f_slip/`): one five-minute script-time log in Max, with restarts, for gate `G-v8-slow`. Send `timing 1` to the module; the console prints ms per frame. Only about 23 s measured so far. Not tried: a long run.
 - **Sound patches: done** (2026-12-23, `f_orbit` T002 to T004, `f_attractor` T007 and T008). Both modules can go on to their scripts: `f_orbit` T006, `f_attractor` T005 then T009. Matt mildly prefers our circle reader; the circuit's sound and figure feel "somewhat connected", "could be more interesting" (`f_attractor` T008 says what to try).
-- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip` and `f_crack` are closed; `f_branch` is in progress.
+- **All the Max probes are done** (`f_soap` T007 to T009 was the last, 2026-12-23). Next is one module at a time; build order: `.specify/plan.md`, item 8 (confirmed by Matt, 2026-12-23): `f_slip`, `f_crack` and `f_branch` are closed; `f_rain` is next.
 
 **Claude's, waiting on a go**
 
@@ -61,5 +62,5 @@
 - **Codeboxes and bench** (T011, T012): four, the flow and flash in one; 5 of 5 in Max.
 - **Known miss:** the handheld clip reaches 66% of its bright points at the default Density (limit 70%), because of the 4,000 cap (D5); 75% at Density .35.
 - **Module** (T013, T014): built, no drift, both benches pass. Whiskers in the flow at the joints: fixed the same night (`tuck` in `f_lines.js`, off by default; `f_crack` could use it too).
-- **Close-out** (T020 to T023): written offline; the helpfile has not been opened in Max.
+- **Close-out** (T020 to T024): text review done, helpfile opened by Matt, moved to stable on his go.
 - `test_gates.py` 5 of 5 on Matt's go (`tests/logs/20261223-215725-offline.log`). Not pushed.

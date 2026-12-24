@@ -65,8 +65,9 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 
 - [x] T020 `docs/f-reference/f_branch.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001.
   - 2026-12-23 (Claude, offline): doc, inventory rows, a line in `f_vecfield_type.md`, provenance row, credits line. The paper is credited as read after the growth was written.
-- [ ] T021 `package/help/f_branch.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
+- [x] T021 `package/help/f_branch.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once.
   - 2026-12-23: written by Claude, offline, **not opened in Max yet**. Shows the branches, and a picture carried along them by `f_vf_advect` (outlet 2); that pairing has not been run from the helpfile.
+  - 2026-12-23, live (Matt), after the outlet 3 line was added: "Looks right".
 - [x] T022 README Patches row (110 characters) and `src/f_modules/menu.py` (Patterns is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
   - 2026-12-23 (Claude): in the menu under **Solvers**, beside `f_crack`, not Patterns, which since 2026-12-22 holds closed formulas and tables. The family is still Matt's to change. Launcher, menu, reference page and drift tests pass (`tests/logs/20261223-230749-offline.log`).
 - [x] T023 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
@@ -79,7 +80,8 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
     - R5 gap holds: the doc gives no GPU cost, and the spec's NF-002 still says "Not measured", though T012 measured at most 2.4 ms at 1080p for the four stages, without the mesh draws.
     - **All three fixed 2026-12-23 on Matt's go (credits, helpfile, GPU cost in the doc and spec); the review predates the fixes.**
     - Not covered: Max behavior, patcher contents.
-- [ ] T024 **[Matt]** Go for `.specify/stable/f_branch/`.
+- [x] T024 **[Matt]** Go for `.specify/stable/f_branch/`.
+  - 2026-12-23: "Looks right, move it" (Matt). Moved the same day.
 
 ## Order
 
