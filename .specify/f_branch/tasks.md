@@ -69,10 +69,16 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - 2026-12-23: written by Claude, offline, **not opened in Max yet**. Shows the branches, and a picture carried along them by `f_vf_advect` (outlet 2); that pairing has not been run from the helpfile.
 - [x] T022 README Patches row (110 characters) and `src/f_modules/menu.py` (Patterns is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`.
   - 2026-12-23 (Claude): in the menu under **Solvers**, beside `f_crack`, not Patterns, which since 2026-12-22 holds closed formulas and tables. The family is still Matt's to change. Launcher, menu, reference page and drift tests pass (`tests/logs/20261223-230749-offline.log`).
-- [ ] T023 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
+- [x] T023 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file.
   - 2026-12-23: `build/py.sh build/preflight.py f_branch`: 9 ok, 0 RED, 1 exempt (controls that drive the script, listed in `KNOWN_ISSUES`), 3 owed. Owed: the module look (Matt has done it, T015 to T017), the helpfile look (T021), and sources without a link, checked by eye: our own notes and model memory, nothing missing from the doc.
   - Panel checked by Claude from the definition, 2026-12-23: Speed, Linger, Level, Density are dials (they set the character; rule 1); Width, Reach, Fade are number boxes (they scale or are set once; rule 1); Gain is one (companion amount; rule 2b); Cut and Restart are actions. The dials come first (rule 3), and every dial and number box has a glyph. No mismatch found. Which controls are played live is assumed.
-  - Left: the fresh-context text review (needs Matt's go).
+  - Reviewed offline by Claude (fresh context, Sonnet), 2026-12-23, on Matt's go: R1 pass, R2 concern, R3 pass, R4 concern, R5 pass; no fail; advisory, Matt decides. Checked against the files:
+    - R4 holds: `package/credits.md` calls pulling back "this project's own work" with no qualifier, while the doc and the spec say it is not claimed as new (the paper names earlier work on shedding branches).
+    - R4, the depth-test line drawing is named only in the doc: true, and the same for `f_crack`; model memory, no source to credit. No change proposed.
+    - R2 holds in part: outlet 3 has no example destination in the helpfile, though the doc gives one for outlets 1 and 3 together.
+    - R5 gap holds: the doc gives no GPU cost, and the spec's NF-002 still says "Not measured", though T012 measured at most 2.4 ms at 1080p for the four stages, without the mesh draws.
+    - **All three fixed 2026-12-23 on Matt's go (credits, helpfile, GPU cost in the doc and spec); the review predates the fixes.**
+    - Not covered: Max behavior, patcher contents.
 - [ ] T024 **[Matt]** Go for `.specify/stable/f_branch/`.
 
 ## Order

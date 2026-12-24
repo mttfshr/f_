@@ -88,7 +88,8 @@ card and read back.
 - **The tree answers a picture a frame or more late,** because the brightness is read back.
 - **The flow changes direction at once where two branches meet,** and at a joint the older piece has the outside of the bend.
 - **Cost** at 1080p in Max: the script takes 1 to 1.5 ms per frame at the defaults and 5 to 5.7 at the 4,000 limit. Two copies hold 60 frames a
-  second at the defaults. At the limit one copy holds 60, with little left for other modules, and two run at 43.
+  second at the defaults. At the limit one copy holds 60, with little left for other modules, and two run at 43. The shaders take at most
+  about 2.4 ms at 1080p, an upper bound; drawing the branches and tips on the graphics card is not in that and has not been measured by itself.
 
 ## References
 

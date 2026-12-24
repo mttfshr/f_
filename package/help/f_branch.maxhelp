@@ -431,7 +431,7 @@
             500.0,
             120.0
           ],
-          "text": "Outlets\n\n0  the branches (left preview)\n1  a soft dot at each tip, such as for the force inlet of f_wave_field\n2  vecfield along the branches, from the root (here, into inlet 1 of f_vf_advect; right preview)\n3  flash where a branch has just grown",
+          "text": "Outlets\n\n0  the branches (left preview)\n1  a soft dot at each tip, such as for the force inlet of f_wave_field\n2  vecfield along the branches, from the root (here, into inlet 1 of f_vf_advect; right preview)\n3  flash where a branch has just grown, also for the force inlet of f_wave_field",
           "fontsize": 12.0,
           "bubble": 1
         }
