@@ -1,12 +1,12 @@
 # Spec: build_patcher.py
 
-_Last updated: 2026-07-10_
+_Last updated: 2026-12-24_
 
 ## What it does
 
 A general-purpose Python script that reads a patcher definition file and writes a valid Max 9 `.maxpat` JSON file to `package/patchers/f_<name>.maxpat`. One script generates any f_ bpatcher — new patchers are defined by writing a definition file, not modifying the script.
 
-This is a personal scaffolding tool. It generates the initial patcher correctly and convention-compliantly. After generation, Max owns the `.maxpat` — hand edits in Max are expected and fine. The definition file is a structured intermediate for the build process, not a permanent mirror of the patcher.
+The definition is the source of truth, and the patcher is a build product. Tuning a patcher by hand in Max is fine, as long as the change is written back into the definition: see "Source of Truth and Drift" and "Overrides" below.
 
 ---
 
@@ -19,7 +19,7 @@ src/f_<name>/definition.py         ← patcher definition: codebox + params + ar
     ↓
 build/build_patcher.py            ← reads definition, writes .maxpat
     ↓
-package/patchers/f_<name>.maxpat  ← distributed artifact; Max owns it from here
+package/patchers/f_<name>.maxpat  ← distributed artifact; must reproduce from the definition
 ```
 
 `src/` holds build-input files (`definition.py`, codebox `.gen` files, per-module build scripts) — the working source for the build system. `.specify/` holds planning/reference material only (`spec.md`/`plan.md`/`tasks.md`), version controlled and kept public. `package/patchers/` is version controlled and is the distribution artifact — the only folder Max needs, see the repo root README.
@@ -44,6 +44,7 @@ patcher = {
 
     # Archetype — determines signal flow pattern
     # "source"    — self-generating, no upstream texture used by codebox
+    # "audio_gen" / "audio_pfft" — audio modules, built by build_audio(); see "Audio archetypes" below
     # "processor" — requires upstream texture, samples in1
     # "dual"      — auto-detects via vs_inState; src_mode param drives codebox branch
     "archetype":          str,
@@ -446,12 +447,9 @@ descriptive string is conventional.
 **`panel_toggle`** (added 2026-07-15, generalized from `f_lens`'s
 hand-built `panel_toggle`/`lens_toggle.js`) — declares a front/back
 panel split. Generates the toggle `live.text` button, a per-module
-toggle JS file (`package/javascript/<prefix>_toggle.js`, written as a
-build side-effect — **not currently gated by a dry-run flag**, so even a
-build call whose `.maxpat` output goes to a scratch path will still
-overwrite the live JS file; a `dry_run` guard is a known follow-up, see
-`ideas/build_patcher_schema_gaps.md`), and all wiring (reuses the same
-`thispatcher` object `modulesize` already wires up).
+toggle JS file (`package/javascript/<prefix>_toggle.js`; `build()` only
+returns its text in `side_files`, and `main()` writes it), and all wiring
+(reuses the same `thispatcher` object `modulesize` already wires up).
 
 ```python
 "panel_toggle": {
@@ -515,14 +513,14 @@ among ui_params, t = tier index).
 | `inlet` (texture in) | comment "texture in", index 0 |
 | `outlet` (texture out) | comment "texture out", index 0 |
 | `routepass jit_gl_texture jit_matrix` | peels texture from inlet |
-| `route <params...>` | dispatches named control messages; bypass absent |
+| `route <params...>` | dispatches named control messages; bypass absent unless `route_bypass` is set |
 | `jit.gl.pix vsynth @name <object_name>` | shader core with embedded gen subpatcher |
 | `autopattr` (box `varname` = `<prefix>_autopattr`; text has no `@varname`) | state save/restore |
-| `bypass_toggle.js` jsui | bypass UI; wired directly to pix, not through route |
+| `bypass_toggle.js` jsui | bypass UI; reaches the pix through an attrui, or a `prepend param` under `bypass_mode` "param" |
 | `live.dial` per float param | with parameter_enable, varname |
 | `live.numbox` per int param | same wiring pattern as live.dial |
 | `attrui` per param | sits between dial/numbox and pix in0; `attr` key names the target param — replaces the older `prepend param <name>` pattern |
-| label comment per param | 9.5pt Ableton Sans Light, below dial |
+| label comment per param | 9.5pt Ableton Sans Light, above dial |
 | title comment | 12pt Ableton Sans Light, top-left of presentation panel |
 | background panel | black bg, blue border, presentation only |
 | moduleSize.js chain | loadbang → getattr presentation_rect → thispatcher → zl slice 2 → prepend tam → js moduleSize.js |
@@ -532,7 +530,7 @@ among ui_params, t = tier index).
 
 | Archetype | Additional objects |
 |---|---|
-| source | `r dim` wired to codebox inlet 1 inside gen subpatcher |
+| source | `r draw` as the render trigger: one box wired to the pix, one inside the gen subpatcher (see `render_trigger`) |
 | processor | none beyond base set |
 | dual | `vs_inState` between routepass texture outlet and pix in0; `prepend param src_mode` from vs_inState outlet 1 to pix in0 |
 
@@ -549,8 +547,7 @@ obj-3   routepass
 obj-4   route
 obj-5   jit.gl.pix (contains gen subpatcher)
 obj-6   autopattr
-obj-7   bypass_toggle.js jsui
-obj-8   bypass attrui
+obj-8   signal type label (when the definition has one)
 obj-9   panel (background)
 obj-10  title comment
 obj-11  loadbang (moduleSize chain)
@@ -569,19 +566,28 @@ obj-18  prepend param src_mode
 obj-(20 + n*3 + 0)   live.dial or live.numbox
 obj-(20 + n*3 + 1)   attrui
 obj-(20 + n*3 + 2)   label comment
+
+# Bypass, after the last UI param (N = number of UI params):
+obj-(20 + N*3 + 0)   bypass_toggle.js jsui
+obj-(20 + N*3 + 1)   bypass attrui (or prepend param)
 ```
+
+`obj-7` is no longer used. Other fixed ids (`obj-4a` tag demux, `obj-19a` to `19k` header toggle, panel toggle and
+type dots, `obj-20a` `r draw`) are the `OBJ_` constants at the top of `build_patcher.py`.
 
 ---
 
 ## Gen Subpatcher Structure
 
-**Source:**
+**Source** (no `mod_inlets`; with them, `in 2`, `in 3`, ... feed the codebox and the `r draw` is not wired to it):
 ```
 gen-obj-1   in 1      (render trigger)
-gen-obj-2   r dim     (aspect correction)
+gen-obj-2   r draw    (render trigger)
 gen-obj-3   codebox   (numinlets=2)
 gen-obj-4   out 1
 ```
+
+The frame size does not come from inside the gen patcher: see `render_dim`.
 
 **Processor:**
 ```
@@ -603,10 +609,10 @@ gen-obj-3   out 1
 
 **Source:**
 ```
-inlet → routepass → pix in0                          [render trigger]
+inlet → routepass → pix in0
 routepass unmatched → route → dials → attrui → pix in0
 bypass_toggle → attrui (bypass) → pix in0
-r dim → codebox inlet 1                              [inside gen]
+r draw → pix in0                                     [render trigger]
 pix out0 → outlet
 ```
 
@@ -632,13 +638,15 @@ pix out0 → outlet
 ## UI Layout
 
 ```
-x position per param:  4 + param_index * 37
-dial rect:             [x, 22, 27, 43]
-label rect:            [x - 2, 64, 35, 18]
+five params per row:   col = n % 5, row = n // 5
+x position per param:  4 + col * 37
+dial rect:             [x, 38 + row * 62, 27, 43]
+label rect:            [x - 11.5, 20 + row * 62, 50, 18]
 panel rect:            [0, 0, presentation_width, presentation_height]
-title rect:            [-1.5, 0, 54, 21]
 bypass jsui rect:      [presentation_width - 22, 5, 18, 12]
 ```
+
+These are the generated positions; a definition's `overrides` can move any of them.
 
 ---
 
@@ -688,15 +696,15 @@ BORDER_COLOR = [0.0, 0.03529411765, 0.2274509804, 1.0]
 - Source archetype: codebox renders without upstream texture
 - Processor archetype: codebox samples upstream texture correctly
 - Dual archetype: `src_mode` updates correctly when inlet is connected/disconnected
-- Adding a new patcher requires only writing a definition file — no changes to build_patcher.py
+- Adding a new patcher normally requires only a definition file. Four modules are built by their own script instead: `f_lfo`, `f_pendulum_lfo`, `f_sirds`, `f_util_vary`
 
 ---
 
-## Audio archetypes (DESIGN, signed off 2026-11-16; Phases A, B and C built 2026-11-16: `audio_gen` + `f_a_ripple`, `f_a_purr`; `audio_pfft` + `f_a_decorrelate`; records in `.specify/f_a_ripple/tasks.md` and `.specify/f_a_purr/tasks.md`)
+## Audio archetypes (signed off and built 2026-11-16, Phases A to D: `audio_gen` + `f_a_ripple`, `f_a_purr`; `audio_pfft` + `f_a_decorrelate`; records in `.specify/f_a_ripple/tasks.md` and `.specify/f_a_purr/tasks.md`)
 
-Decision of record: `G-audio` in `.specify/gates.md` (Matt, 2026-11-16: `f_a_*` is a sibling family in this repo, in the `f_modules` menu under an Audio category; the archetype is minimal: `definition.py` emits the patcher, hand-kept inner files are copied verbatim). Phase A exists (`build_audio()`, `audio_gen` only); the rest below is not built.
+Decision of record: `G-audio` in `.specify/gates.md` (Matt, 2026-11-16: `f_a_*` is a sibling family in this repo, in the `f_modules` menu under an Audio category; the archetype is minimal: `definition.py` emits the patcher, hand-kept inner files are copied verbatim). `build_audio()` builds both archetypes. The section below is the design as signed off, with corrections marked; where they differ, "As built" under the open questions and the code win.
 
-**Why a separate path.** The builder is built around `jit.gl.pix`, `routepass`, `vs_inState` and a gen subpatcher with texture inlets. An audio module has none of that: `inlet~` / `outlet~`, a `gen~` or `pfft~` core, and params that reach it as `prepend <name>` messages. Hand-built today: `f_a_ripple` (gen~, flonum UI), `f_a_decorrelate` (pfft~ + a control subgraph), `f_a_purr` (codebox only, no patcher).
+**Why a separate path.** The builder is built around `jit.gl.pix`, `routepass`, `vs_inState` and a gen subpatcher with texture inlets. An audio module has none of that: `inlet~` / `outlet~`, a `gen~` or `pfft~` core, and params that reach it as `prepend <name>` messages. Hand-built when this was written: `f_a_ripple` (gen~, flonum UI), `f_a_decorrelate` (pfft~ + a control subgraph), `f_a_purr` (codebox only, no patcher).
 
 **Two archetypes** (`"archetype"` key; the builder branches early in `build()` into `build_audio()` so the texture code is untouched):
 
@@ -717,7 +725,7 @@ Decision of record: `G-audio` in `.specify/gates.md` (Matt, 2026-11-16: `f_a_*` 
 
 **Ids:** `obj-1` first inlet, `obj-2` first outlet, `obj-3` core, `obj-4` route, then the shell ids of "Object ID Scheme" from obj-6 up (autopattr, panel, title), so `test_layout` and the drift tools see familiar numbers. Fragment boxes are prefixed `frag-`.
 
-**Verification:** `tests/build/test_drift.py` (the `out_of_scope` entries for `f_a_ripple` and `f_a_decorrelate` come out, and the modules join the ratchet), a new offline test that every `audio_*` definition builds, wires each param to the core, and loads as valid JSON; the existing Max null rig for `f_a_decorrelate` (T002) re-run on the generated patch; a listen at defaults. Max owns the file afterwards, as for every module.
+**Verification:** `tests/build/test_drift.py` (the `out_of_scope` entries for `f_a_ripple` and `f_a_decorrelate` come out, and the modules join the ratchet), a new offline test that every `audio_*` definition builds, wires each param to the core, and loads as valid JSON; the existing Max null rig for `f_a_decorrelate` (T002) re-run on the generated patch; a listen at defaults.
 
 **Open questions: all four decided 2026-11-16 (Matt). Design SIGNED OFF 2026-11-16 (Matt, chat).** Phases A, B, C and D built (Max checks owed): the Audio category is in the menu (`PANEL_H` 460), the README and `f_Launch` are updated (`.specify/f_modules_menu/tasks.md` Phase 7). **As built (Phase C):** `audio_pfft` takes `inner` (source file, copied to `package/patchers/<name>_inner.maxpat`), `fft`, `fragment` (JSON: `attach` map `param:<name>` -> [[box id, inlet]], `boxes`, `lines`; ids `frag-`), `latency_samples` (the dry `delay~`), `safety_tanh`; params carry `stage` (`mix` / `gain`) when they drive a shell stage instead of an attach; mix, gain and bypass are `line~` signals.
 1. ~~Standalone patch or bpatcher?~~ **Decided 2026-11-16 (Matt): bpatcher.** Every `f_a_*` module is a bpatcher with a presentation rect, in the `f_modules` menu and the `f_addmod` size table. Consequences: (a) buffer names and any other global names inside the module and its pfft~ inner file are per-instance (bpatcher-safe `---` prefix), because a menu makes a second instance likely (`f_a_decorrelate` uses global `fad_gain` / `fad_phase` today; inferred from the patch listing, inner file not read); (b) the hand-built test rigs (`scope~`, `snapshot~`, `dac~` in `f_a_ripple`) are not part of the module; a standalone test patch lives in `package/examples/` or `tests/`; (c) output channel count of `f_a_ripple` is settled in Phase A; (d) each panel gets a deliberate size.
@@ -757,8 +765,8 @@ should look like.
   visibly excluded from the queue rather than silently generated with a
   placeholder References block.
 - `generate_helpfiles.py` independently skips any entry without
-  `has_docs=True` before calling the API, even if the queue file was
-  hand-edited — reported separately from budget-skips.
+  `has_docs=True` when it builds prompts, even if the queue file was
+  hand-edited. It never calls an API and never writes a helpfile.
 
 **Sequencing in practice:**
 ```
@@ -771,10 +779,11 @@ write/update docs/f-reference/f_name.md
     ↓
 extract_params.py f_name       ← queues it (has_docs now true)
     ↓
-generate_helpfiles.py f_name   ← generates .maxhelp
+generate_helpfiles.py f_name   ← prints the prompt; the .maxhelp is written
+                                 from it in a Claude session
 ```
 
-See also: `skills/f-helpfile/SKILL.md`'s "Prerequisite" section for the
+See also: the `f-helpfile` skill's "Prerequisite" section (in agent-skills) for the
 how-to; this section is the why/rule.
 
 **Staleness tracking and the review loop.** Once a module has both a doc
@@ -872,7 +881,7 @@ Because the x order is then the port order, `check_port_order()` runs at the end
 and raises if the generated inlets or outlets are not in strictly increasing x order, which would
 silently reorder them on the first save in Max. `build/drift.py` keeps treating the old values as
 equal to the new ones, since patchers built before this still ship them (and Max rewrites them on
-first save). Not yet done: the script-built modules (`f_sirds`, `f_vf_advect`) still write their own
+first save). Not yet done as of 2026-10-05: the script-built `f_sirds` still writes its own
 `index` values, and the shipped patchers keep the old values until each is regenerated or saved in Max.
 
 ## Overrides: hand-tuned presentation state
@@ -927,9 +936,9 @@ props 11 -> 9 and 4 -> 1; the rest is what capture refuses. Tests: `tests/build/
 ## Known Constraints
 
 - Max does not pick up external file edits while a patch is open — close without saving, reopen to load build script output
-- `jit.gl.pix` must not have `@dim` attribute
+- `jit.gl.pix` must not have a `@dim` attribute unless it also has `@adapt 0` (set through `pix_attrs`), as the `render_dim` size stages do
 - `routepass` declares only `jit_gl_texture jit_matrix` — no param names
-- `bypass` is not in the `route` object — handled by jsui directly
+- `bypass` is not in the `route` object unless `route_bypass` is set — handled by jsui directly
 - Internal params must not appear in UI, route, or parameters block
 - `vs_inState` outlet 1 fires only on connection state change, not every frame — correct behavior for a Param
 - Stale gen code or missing objects after a rebuild: `build/clear_max_cache.sh` clears Max 9's compiled object/package cache (Max must be closed; Max rescans packages on next launch, about a minute)
