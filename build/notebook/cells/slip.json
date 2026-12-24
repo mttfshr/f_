@@ -1,0 +1,102 @@
+{
+  "id": "slip",
+  "title": "f_slip: a picture that loses its lock and catches it (NumPy mirror)",
+  "module": "f_slip",
+  "class": "F",
+  "adapter": "slip.py",
+  "size": 256,
+  "params": {
+    "grip": {
+      "label": "grip",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "damping": {
+      "label": "damping",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "pull": {
+      "label": "pull",
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "detune": {
+      "label": "detune",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "roll": {
+      "label": "roll",
+      "default": 0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    "feedback": {
+      "label": "feedback",
+      "type": "choice",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "picture",
+        "row shifts"
+      ],
+      "default": "picture"
+    }
+  },
+  "fixed": {},
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "rings",
+      "noise",
+      "moving",
+      "gradient"
+    ],
+    "default": "bars"
+  },
+  "reseed": false,
+  "buttons": [
+    {
+      "id": "hit",
+      "label": "Hit"
+    },
+    {
+      "id": "back",
+      "label": "Hit the other way"
+    }
+  ],
+  "note": "sync_loss_state",
+  "reference": "f_slip",
+  "blurb": "Every row of the picture is held in step by a loop, the way an old television held its lines. Hit it, detune it, or let the picture's own brightness pull on it, and the rows slide, bend and catch again.",
+  "controls": [
+    "`grip` is how hard the picture holds its place. High recovers fast and catches a slipping picture.",
+    "`damping`: low swings back and forth before it settles, and holds less firmly.",
+    "`pull` is how much the picture's own brightness bends it. At 0 it comes to rest exactly in place.",
+    "`detune` pushes the rows out of step: first they lean, past about .55 they slip now and then, near 1 several times a second.",
+    "`roll` rolls the frame, up for negative and down for positive. Small amounts are held back by grip.",
+    "`feedback` lets the bent picture, and not the one coming in, do the pulling.",
+    "`show`: the picture, or each row's sideways shift as gray (the module's second outlet; mid gray is none, and roll is not in it).",
+    "`Hit` knocks the picture left and down. The cell starts with one.",
+    "`Hit the other way` knocks it right and up.",
+    "The input menu picks the picture. Try detune .7, then turn grip up to catch it."
+  ],
+  "status": "seen"
+}

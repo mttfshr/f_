@@ -1,0 +1,115 @@
+{
+  "id": "rt",
+  "title": "f_rt: fluids that finger (NumPy mirror)",
+  "module": "f_rt",
+  "class": "S",
+  "adapter": "rt.py",
+  "size": 192,
+  "params": {
+    "physics": {
+      "label": "physics",
+      "type": "choice",
+      "options": [
+        "weight",
+        "finger"
+      ],
+      "default": "weight"
+    },
+    "mode": {
+      "label": "mode",
+      "type": "choice",
+      "options": [
+        "drop",
+        "pour"
+      ],
+      "default": "drop"
+    },
+    "shape": {
+      "label": "shape",
+      "type": "choice",
+      "options": [
+        "down",
+        "ring",
+        "image"
+      ],
+      "default": "down"
+    },
+    "drive": {
+      "label": "drive",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "viscosity": {
+      "label": "viscosity",
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "ripples": {
+      "label": "ripples",
+      "default": 9,
+      "min": 5,
+      "max": 24,
+      "step": 1
+    },
+    "invert": {
+      "label": "invert",
+      "type": "choice",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
+    },
+    "show": {
+      "label": "show",
+      "type": "choice",
+      "options": [
+        "color",
+        "density",
+        "flow"
+      ],
+      "default": "color"
+    }
+  },
+  "fixed": {
+    "sol": 128
+  },
+  "inputs": {
+    "kind": "image",
+    "sources": [
+      "bars",
+      "noise",
+      "rings",
+      "moving",
+      "gradient"
+    ],
+    "default": "bars"
+  },
+  "reseed": true,
+  "buttons": [
+    {
+      "id": "drop",
+      "label": "Drop"
+    }
+  ],
+  "note": "convection_instabilities",
+  "reference": "f_rt",
+  "blurb": "A heavy fluid sits over a light one and falls through it in curling, mushroom-capped plumes (Rayleigh-Taylor). Switch the physics to finger and a thin fluid pushed into a thick one branches instead (Saffman-Taylor).",
+  "controls": [
+    "`physics`: weight is Rayleigh-Taylor, finger is Saffman-Taylor. A change starts over.",
+    "`mode`: drop is one release, pour keeps feeding the heavy fluid in. No effect in finger.",
+    "`shape`: a slab that falls down, a ring that falls to its center, or the input picture as the fluid. A change starts over. Finger always grows from the middle unless the shape is image.",
+    "`drive`: weight is how hard the heavy fluid is pulled, finger is how fast thin fluid is pushed in. Plumes take several seconds to form at the default; raise it to hurry them.",
+    "`viscosity`: in weight, low gives thin curling fingers and high fat slow ones; in finger, higher branches more.",
+    "`ripples` is how many ripples start the plumes, or the grain that steers the fingers. A change starts over.",
+    "`invert` works with the image shape only: the dark parts are heavy, or, in finger, the light parts are the source.",
+    "`show`: the color ramp (or the picture's colors), the density as gray, or the flow with hue as direction.",
+    "`Drop` clears the flow and releases a new start; Reseed does the same from another set of ripples.",
+    "The input menu picks the picture used by the image shape."
+  ],
+  "status": "seen"
+}
