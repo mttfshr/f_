@@ -2,8 +2,7 @@
 profile_rows.js and profile_cols.js: the brightness of `res` slabs, drawn out to 128 values.
 
 test_profile_mirror.py holds `profile` to both scripts under Node.  Not here: jit.dimop itself, char rounding, and the fixed 640 pixel step the
-patcher gives it.  `profile` takes red, green and blue, which the scripts read from planes 0 to 2.  A Jitter matrix holds alpha in plane 0, so
-in Max the weights may fall on alpha, red and green (read from the code, not checked in Max; docs/f-reference/f_util_profile.md).
+patcher gives it.  `profile` takes red, green and blue; the scripts read them from planes 1 to 3 of an alpha first matrix.
 """
 import numpy as np
 

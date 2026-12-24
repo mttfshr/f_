@@ -1,7 +1,7 @@
 // profile_rows.js
 // CPU-side row luminance profile for f_util_profile
 // Input: 1×height char matrix from jit.gl.asyncread → jit.dimop @op avg @step 640 1
-//        Each cell is the average RGBA of one row of the source texture.
+//        Each cell is the average of one row of the source texture, alpha first (A, R, G, B).
 // Output: 128×1 float32 jit_matrix — interpolated luminance profile across rows
 // Param:  res_rows (int 1–128, default 64) — number of analysis slabs
 
@@ -28,7 +28,7 @@ function jit_matrix(name) {
         var row = Math.floor(s * rowsPerSlab + rowsPerSlab / 2);
         row = Math.min(row, height - 1);
         var px = m.getcell([0, row]);
-        slabs[s] = (0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]) / 255.0;
+        slabs[s] = (0.299 * px[1] + 0.587 * px[2] + 0.114 * px[3]) / 255.0;
     }
 
     var out = new JitterMatrix(1, "float32", 128, 1);

@@ -39,6 +39,7 @@ cases = [{"rows": i % 2 == 0, "res": int(r), "px": rng.integers(0, 256, (int(n),
          for i, (r, n) in enumerate(zip([1, 1, 2, 2, 128, 128, 200, 200, *rng.integers(1, 129, 32)], [640, 360, *rng.integers(8, 900, 38)]))]
 js = os.path.join(HERE, "../../../package/javascript/profile_")
 r = subprocess.run(["node", "-e", JS, js], input=json.dumps(cases), capture_output=True, text=True, check=True)
-worst = max(np.abs(m.profile(np.array(c["px"])[:, :3] / 255, c["res"]) - q).max() for c, q in zip(cases, json.loads(r.stdout)))
+# the cells are alpha first, as every 4 plane Jitter matrix is, so the scripts must take red, green and blue from planes 1 to 3
+worst = max(np.abs(m.profile(np.array(c["px"])[:, 1:] / 255, c["res"]) - q).max() for c, q in zip(cases, json.loads(r.stdout)))
 assert worst < 1e-7, worst
 print("ok f_util_profile mirror: %d profiles, largest difference %.1e" % (len(cases), worst))
