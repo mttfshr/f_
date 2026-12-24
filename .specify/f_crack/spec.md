@@ -124,7 +124,7 @@ Measured 2026-12-23 (Claude, offline, settled films, 6 runs at 3 settings; not i
 
 ## Flow and flash (Matt, 2026-12-23)
 
-After the pull field: "let's call this good for now, but something feels missing". Of Claude's three guesses (it stops; nothing runs along the lines; the moment of breaking is lost) Matt answered "it's 2 and 3". Built the same day (Claude, offline; not run in Max):
+After the pull field: "let's call this good for now, but something feels missing". Of Claude's three guesses (it stops; nothing runs along the lines; the moment of breaking is lost) Matt answered "it's 2 and 3". Built the same day (Claude; checked in Max the same day, T029):
 
 - **Outlet 2, flow:** an f_vecfield along the cracks, the way each one ran when it opened: out of what was cracked already, into new film; where two meet, into the older one. So it needs no arbitrary sign. Where two cracked links meet it runs through in 75 to 84% of places (3 films). It stays on in a settled film.
 - **Outlet 3, flash:** white around a crack that has just opened, falling to 1/e in Fade seconds. Dark in a settled film.
