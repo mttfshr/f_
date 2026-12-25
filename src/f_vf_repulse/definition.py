@@ -5,6 +5,9 @@ patcher = {
     "title":              "Repulse",
     "archetype":          "processor",
     "pix_type":           "float32",
+    # Bypass drives the codebox Param `bypass_gate`, not the native @bypass, which skips the shader
+    # and sent the raw picture downstream as a vecfield (Matt, 2026-12-25; intended since 2026-06-18).
+    "bypass_mode":        "param",
 
     "presentation_width":  165,
     "presentation_height": 148,
@@ -26,7 +29,7 @@ Param gain(4.0);
 Param reach(0.1);
 Param threshold(0.3);
 Param mode(0.0);
-Param bypass(0.0);
+Param bypass_gate(0.0);
 
 // Remap norm into [reach, 1-reach] so ring samples never go OOB
 // This zooms the sampled region to fill the full output texture
@@ -168,7 +171,7 @@ kk = 1.0 / max(max(abs(gu), abs(gv)), 1.0);
 field_x = gu * kk * 0.5 + 0.5;
 field_y = gv * kk * 0.5 + 0.5;
 
-out1 = mix(vec(field_x, field_y, 0.5, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass);
+out1 = mix(vec(field_x, field_y, 0.5, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass_gate);
 """,
 }
 

@@ -27,7 +27,7 @@ def test_cost_report():
         src[..., 3] = 1.0
         for k, name in enumerate(MODES):
             r = bc.measure(CODE, [src], dim=(w, h), chain=8,
-                           params={"gain": 4.0, "reach": 0.1, "threshold": 0.3, "mode": float(k), "bypass": 0.0})
+                           params={"gain": 4.0, "reach": 0.1, "threshold": 0.3, "mode": float(k), "bypass_gate": 0.0})
             ms = r.get("ms_per_pass") if r.get("gpu_bound") else r.get("ms_per_pass_upper_bound")
             check(f"{w} x {h} {name}: a figure came back", float(ms is None), 0.0)
             if ms is not None:

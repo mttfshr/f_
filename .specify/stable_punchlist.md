@@ -11,7 +11,7 @@ None open.
 
 ## B. Claude's work first
 
-- [ ] **`f_vf_repulse`**: provenance and helpfile done 2026-12-25. Left: Matt's call on bypass (T004), the cost bench, written but not run (T003), and Matt's sign-off (T005).
+- [ ] **`f_vf_repulse`**: provenance and helpfile done 2026-12-25. Bypass made neutral the same day (T004). Left: one bench session (T003 cost, T006 bypass; tell Matt first) and Matt's sign-off (T005).
 - [ ] **`f_sirds`**: cost, and whether all 13 stages draw in step, never checked (T001); no contract bench entry (T002); source terms unsettled (`G-packaging`).
 - [ ] **`f_vf_seeds`**: large rectangles in the mask at Priority 0.5 with a Vortex field, cause never found (`tasks.md`, "Reproduction"). Check whether it still happens, then fix. Tick the stale Phase 1 to 3 boxes.
 

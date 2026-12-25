@@ -61,12 +61,6 @@
     "gate": "G-bypass-native"
    }
   },
-  "f_vf_repulse": {
-   "bypass": {
-    "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",
-    "gate": "G-bypass-native"
-   }
-  },
   "f_vf_vortex": {
    "bypass": {
     "reason": "Runs bypass on the native @bypass (jsui to attrui bypass), not bypass_mode \"param\"; listed in the G-bypass-native row until Matt decides which migrate.",

@@ -54,7 +54,7 @@ def test_repulse_high_gain():
     src = rng.uniform(0, 1, (H, W, 4)).astype(F32)
     src[..., 3] = 1.0
     for mode in (0, 1, 2, 3):
-        params = {"gain": 10.0, "reach": 0.1, "threshold": 0.3, "mode": float(mode), "bypass": 0.0}
+        params = {"gain": 10.0, "reach": 0.1, "threshold": 0.3, "mode": float(mode), "bypass_gate": 0.0}
         out, r = bc.run_pass(inline_code("f_vf_repulse"), [src], params=params)
         check(f"repulse mode {mode}: status ok", 0 if r["status"] == "ok" else 1, 0)
         ref = repulse(src, gain=10.0, reach=0.1, threshold=0.3, mode=float(mode))

@@ -126,6 +126,7 @@ BYPASS_EXPECT = {
     "f_timemap": {1: IN1},     # bypass_gate on the out stage: the source; the frame store keeps running underneath
     "f_vf_flow": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},       # bypass_gate: neutral vecfield
     "f_vf_fieldmap": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},   # bypass_gate: neutral vecfield
+    "f_vf_repulse": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},    # bypass_gate: neutral vecfield (Matt, 2026-12-25)
     "f_vf_potential": {1: ("const", (0.0, 0.0, 0.0, 1.0), 0.0)},   # bypass_gate: black, A = 1
     "f_tf_axisflow": {1: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6)},   # bypass_gate: neutral vecfield
     "f_tf_tensormap": {                                 # producer: bypass = zero tensor on both outlets, not a passthrough
@@ -296,7 +297,7 @@ PARTIAL_BYPASS_BY_DESIGN = {"f_vf_advect", "f_vf_seeds", "f_vf_lk",
 # so the strict `out1 == in1 under bypass` check does not apply. (f_vf_lk left this set
 # 2026-11-06: Matt's rule is that it passes inlet 0 through on out1.)
 NEUTRAL_BYPASS_BY_DESIGN = {"f_tf_tensormap", "f_tf_axisflow", "f_vf_ch",
-                            "f_vf_flow", "f_vf_fieldmap", "f_vf_potential",
+                            "f_vf_flow", "f_vf_fieldmap", "f_vf_potential", "f_vf_repulse",
                             "f_wave_field"}   # a generator: the force inlet is optional, bypass = black / neutral vecfield
 
 # Modules whose output follows the render CONTEXT size, not the input texture's: feed them an input of

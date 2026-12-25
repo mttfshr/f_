@@ -122,7 +122,7 @@ def repulse(src, gain=4.0, reach=0.1, threshold=0.3, mode=0.0, bypass=0.0, bug=N
     field_x = (gu * kk * half + F32(0.5)).astype(F32)
     field_y = (gv * kk * half + F32(0.5)).astype(F32)
 
-    # mix(vec(field_x, field_y, 0.5, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass)
+    # mix(vec(field_x, field_y, 0.5, 1.0), vec(0.5, 0.5, 0.5, 1.0), bypass_gate)
     b = F32(bypass)
     out = np.stack([field_x * (F32(1.0) - b) + F32(0.5) * b,
                     field_y * (F32(1.0) - b) + F32(0.5) * b,
