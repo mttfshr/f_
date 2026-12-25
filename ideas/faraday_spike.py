@@ -15,7 +15,7 @@ LIMITS, written before the first run and not changed (moderate loudness .6, 4 se
   L5 at least two clearly different types by dials, same count on all 4 seeds (ring power by angle, 2 deg bins, smoothed 4 deg, peaks over 30% of max 15 deg apart, both half turns: 2 stripes, 4 squares, 6 hexagons, 8+ quasi), read at 8 s and 20 s.
   L6 bounded (|u| < 10, finite) for 5 minutes at every dial corner.   L7 at most 4 spectral steps per frame.
   PLAYABLE per move: rms difference from an untouched twin reaches 10% of the twin picture's std within 0.5 s and 40% within 3 s.
-GAPS, 2026-12-23 (.specify/f_faraday T002 to T004). Limits written before the first run:
+GAPS, 2026-12-23 (.specify/stable/f_faraday T002 to T004). Limits written before the first run:
   ONE STEP: FA_SUB=1 at FA_FPS=60 and 30, against L1 to L6 and PLAYABLE above; L5 as the spec has it (loudness .35, 165 Hz: Square 1 gives 4 and Skew .5 gives 6 on all 4 seeds at 20 s).
   SHAPE: 16:9 and 9:16 on the same 256 grid, the short side's wave numbers scaled, the long side holding the 7 waves at 110 Hz that the clip showed. S1 wave size (power-weighted, within 30 degrees of each axis, 4 seeds) differs by at most 5% across against down.
   TOP: the highest pitch where L5 as the spec has it still passes, at each shape.

@@ -1,4 +1,4 @@
-"""test_faraday.py -- tier-1 tests of tests/modules/faraday/faraday_mirror.py (.specify/f_faraday/tasks.md, T007 and T008).
+"""test_faraday.py -- tier-1 tests of tests/modules/faraday/faraday_mirror.py (.specify/stable/f_faraday/tasks.md, T007 and T008).
 
 The limits are the spike's (ideas/faraday_spike.py L1 to L6, P1), set before this file was written. Ground truth for one step
 is `reference_step`, float64 and written straight from the equation, without the packing.

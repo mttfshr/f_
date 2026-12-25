@@ -49,10 +49,10 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
 **Verify**: command: `build/py.sh build/preflight.py f_faraday` -> no RED
 
 - [x] T017 `docs/f-reference/f_faraday.md`, two rows in `docs/f-reference/module-inventory.md`, the `docs/provenance.md` row. Credit the source read in T001. 2026-12-24 (Claude): written; defaults and status to be updated after T015.
-- [ ] T018 `package/help/f_faraday.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once. 2026-12-24 (Claude, offline): written; a keyboard plays it, both outlets have a preview. Not opened in Max yet.
+- [x] T018 `package/help/f_faraday.maxhelp` (`f-helpfile` skill). **[Matt]** opens it once. 2026-12-24 (Claude, offline): written; a keyboard plays it, both outlets have a preview. Matt, 2026-12-24, asked whether it looks right and whether to close: "Close and push".
 - [x] T019 README Patches row (110 characters) and `src/f_modules/menu.py` (Solvers is the proposal; the family is Matt's), then regenerate menu, launcher and reference pages. Verify: `tests/run.sh -q tests/build/test_launch.py`, `tests/run.sh -q tests/build/test_refpages.py`. 2026-12-24 (Claude): done before the looks, because a patcher with no README row fails the launcher and reference-page checks. In the menu under ∇ Fields (Matt, 2026-12-24).
 - [x] T020 `module-preflight` skill; counts recorded here. Reconcile `gates.md` (`P-pattern-gen`), the root `.specify/plan.md` and this file. 2026-12-24 (Claude): 10 ok, 0 RED, 0 exempt, 3 owed: 5 sources without a link (checked: ours, or named in the reference doc), the module's live look (passed, T014 and T015), and the helpfile opened in Max (T018).
-- [ ] T021 **[Matt]** Go for `.specify/stable/f_faraday/`.
+- [x] T021 **[Matt]** Go for `.specify/stable/f_faraday/`. 2026-12-24: given by Matt; moved.
 
 ## Order
 

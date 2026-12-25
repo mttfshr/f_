@@ -1,9 +1,9 @@
 # f_faraday
 
 **Type:** Generator (optional picture inlet; height and a slope vecfield out). **Temporal: has memory.**
-**Status:** Built and benched; looked at live and the defaults kept (Matt, 2026-12-24; `.specify/f_faraday/tasks.md`, T014, T015).
+**Status:** Built and benched; looked at live and the defaults kept (Matt, 2026-12-24; `.specify/stable/f_faraday/tasks.md`, T014, T015).
 
-_Written 2026-12-24 (Claude) from `src/f_faraday/`, `.specify/f_faraday/` and `tests/modules/faraday/`. Inlets and outlets
+_Written 2026-12-24 (Claude) from `src/f_faraday/`, `.specify/stable/f_faraday/` and `tests/modules/faraday/`. Inlets and outlets
 count from 0._
 
 ---
@@ -100,7 +100,7 @@ A Swift-Hohenberg-type equation, with wave numbers `K` measured against the pitc
 ## Source files
 
 `src/f_faraday/definition.py`, `src/f_faraday/codebox_*.gen` (the transforms from `gen_dft.py`), `package/patchers/f_faraday.maxpat`,
-`.specify/f_faraday/{spec,plan,tasks}.md`, `ideas/faraday_waves.md`.
+`.specify/stable/f_faraday/{spec,plan,tasks}.md`, `ideas/faraday_waves.md`.
 
 ## Provenance
 
@@ -115,7 +115,7 @@ A Swift-Hohenberg-type equation, with wave numbers `K` measured against the pitc
   - David Hoskins, "Hash without Sine" (MIT): code, for the noise.
 - **License and notices:** `package/licenses/hash-without-sine-MIT.txt`. Nothing else needs one.
 - **Ours:** the codeboxes, the constants, the slope term's reading as squares, the picture as local loudness, the jolt, Sway.
-- **How known:** recorded at the time (`.specify/f_faraday/spec.md`, Sources). The papers and pages were read by a subagent.
+- **How known:** recorded at the time (`.specify/stable/f_faraday/spec.md`, Sources). The papers and pages were read by a subagent.
 
 ## Sources
 

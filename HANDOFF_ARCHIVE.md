@@ -3,6 +3,14 @@
 Entries moved out of `HANDOFF.md` on 2026-10-31, 2026-11-04, 2026-11-08, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13 and 2026-11-14 (three times) and 2026-11-15 (twice) and 2026-11-21 and 2026-11-25 (newest first, as they were). Not read at session start: grep it for history. The full pre-trim `HANDOFF.md` is also in git (commit 6a37674).
 
 
+## 2026-12-24: docs revision pass
+
+- **Done** (`docs_refresh` D15, commits `53af7f96` to `c5d57d3f` and the one with this entry): README and general docs read against the repo and corrected, offline.
+- **Moved:** the demo table is now `.specify/demos/status.md`. **Cut:** the constitution (identity, tiers, constraints), `library-characteristics.md` (family overview only). `module-inventory.md` follows the README's categories.
+- **`f_talbot`'s patcher is out of `package/`** while parked; it rebuilds from `src/`. `test_bench_expect` exempts it.
+- **Tests run:** `test_bench_expect` 10/10, `test_launch` 10/10, `test_refpages` 3/3. `test_gates` 5/5 (`tests/logs/20261224-094203-offline.log`). Not run: the rest of the offline suite.
+- **Found and fixed:** `build/generate_helpfiles.py` reads the `f-helpfile` skill from `~/.claude/skills`; `f_grain`'s Shape hint now says Voronoi cell (0) to circle (1), in the definition, patcher and reference page (drift ok; not opened in Max).
+
 ## 2026-12-24: f_rain, outlets and close-out
 
 - **Motion field, rain alone, lens field, landings** (T027, T028, T030; D8 to D10, Matt): outlet 1 is now where drops land, no longer the water's height.

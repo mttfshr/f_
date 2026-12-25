@@ -1,5 +1,5 @@
 """faraday_mirror.py -- tier-1 NumPy mirror of the not-yet-built f_faraday module
-(spec: .specify/f_faraday/spec.md, plan.md; T006). Float32, stage by stage, as the pix chain will compute it.
+(spec: .specify/stable/f_faraday/spec.md, plan.md; T006). Float32, stage by stage, as the pix chain will compute it.
 The equation, constants and limits come from ideas/faraday_spike.py; that file is prior art, not ground truth.
 
   du/dt = R [ e u - C (K^2 - 1)^2 u + al u^2 - (1 - g) u^3 + g div(|grad u|^2 grad u) ]      K = k / k0

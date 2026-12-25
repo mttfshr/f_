@@ -1,5 +1,5 @@
 """
-f_faraday -- definition.py   (spec, plan and tasks in .specify/f_faraday/)
+f_faraday -- definition.py   (spec, plan and tasks in .specify/stable/f_faraday/)
 
 A shaken sheet of liquid (Faraday waves), played by pitch and loudness: pitch sets how many waves cross the frame, loudness
 whether they stand and how high. Stripes, squares (Square) or a hexagonal layout of dots (Skew). A generator.

@@ -1,4 +1,4 @@
-"""bench_faraday.py -- f_faraday Phase 2 (.specify/f_faraday/tasks.md T011): every codebox under src/f_faraday/ on the GPU
+"""bench_faraday.py -- f_faraday Phase 2 (.specify/stable/f_faraday/tasks.md T011): every codebox under src/f_faraday/ on the GPU
 against faraday_mirror.py, one whole step, the jolt, a short run, and what a frame costs at 1080p.
 
 The bench drives one codebox per job, so a frame is chained from Python (the f_ks method).
