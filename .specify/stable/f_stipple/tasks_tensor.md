@@ -1,6 +1,6 @@
 # Tasks: f_stipple tensor inlet
 
-_2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`._
+_2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`. **Closed 2026-12-24 (T011).**_
 
 ## Phase 0: is it its own look (offline, no change to the module)
 - [x] T001 Prototype, `spike/follow.py`. Stipple mixes a directionless hash with a line hash. Only the line hash is swapped, point by point: for lines in
@@ -47,4 +47,4 @@ _2026-12-24, Claude. Spec: `spec_tensor.md`. The module's own tasks: `tasks.md`.
 - [x] T009 Matt, live, 2026-12-24: "it works great -- follow is good". Follow stays at 1 by default. He did not list what he tried.
 - [x] T010 Helpfile (opens with a Tensor Map on inlet 1; Follow, the outlets, the doc link), Provenance section, credit and level row for Hoskins' hash (Stipple goes
   from Green to Yellow). Reference doc, inventory, tensor doc, README row and generated pages were done with T008. Preflight 2026-12-24: 11 ok, 0 RED, 2 owed.
-- [ ] T011 Matt opens the helpfile in Max (nothing clipped, no new console lines), then closes this on his go.
+- [x] T011 Helpfile looks fine (Matt, live, 2026-12-24). Closed on his go the same day ("Close and push").
