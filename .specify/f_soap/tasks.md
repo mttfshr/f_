@@ -76,6 +76,12 @@ observed what (offline by Claude, or live by Matt) and when. **[Matt]** marks a 
   - **Cost of the whole module (NF-001 holds):** 1.9 ms at 1920 x 1080 and 2.1 at 1080 x 1080, with four holes 2.2 and 2.8. Measured as 16 copies over 8, since one copy hides behind the display's 8.3 ms. This replaces the 3.5 and 4.1 of T015a, which carried the bench's own work.
   - **Not run on the GPU:** anything longer than about 13 s a job at full size. T018 is five minutes.
 - [x] CHECKPOINT: commit.
+- [x] T017a Mask as a wall (P-18), tried on the mirror. **Done 2026-12-24 (Claude, offline), square frame, 15 s, defaults:** circle, letter S, ring, moving circle, circle at Tilt 135.
+  - **Holds:** speed across the edge is 6 to 13% of the speed inside before the second multiply. With Drain and Feed 0 the mean thickness changes by 1% (circle) and 2% (S) in 15 s, 0 with no mask.
+  - **Looks right:** film feeds from the shape's own edges and follows Tilt; pops are cut by the edge and close.
+  - **Weak spot:** a moving mask leaves streaks where it uncovers film, and does not push the film along.
+  - Slower inside a shape: about half the full frame's speed (.019 to .024 against .037).
+- [ ] T017b Build it: mirror and tests, codeboxes (`wall` new; `carry`, `film`, `look`), inlet 3, bench, cost against 5 ms. Not checked yet: gray masks, wide frames, thin shapes.
 - [ ] T018 **[Matt]** [US1] Unconnected for five minutes, both lights. Is it too busy (D6)?
 - [ ] T019 **[Matt]** [US2, US3, US4] Pops on a beat; `f_vf_vortex` and `f_vf_lk` into inlet 1; `push` from a controller; Tilt by hand and from an LFO.
 - [ ] T020 **[Matt]** [US5, US6] Live video on inlet 2; outlet 1 into a color map; outlet 2 into `f_vf_advect`. Every control and the panel layout. He sets defaults.

@@ -66,6 +66,7 @@ moving by itself, and it answers a stir, a tilt, a puff of air or a finger that 
 - **FR-004** Controls (first proposal): Light, Weight, Tilt, Drain, Feed, Heal, Hold, Push in (strength of inlet 1; message `force`), Flow out (strength of outlet 2; message `flow`), Restart.
 - **FR-005** Messages: `pop x y`; `push x y dx dy` with `pushsize`; `restart`. Positions run 0 to 1 from the top left.
 - **FR-006** The frame has walls. Nothing leaves one side and returns on the other.
+- **FR-006a** A mask on inlet 3 walls the film in: white holds film, black is wall, and new film runs in from the shape's own edges. Nothing patched: the whole frame (Matt, 2026-12-24; not built, T017b).
 - **FR-007** Speeds are in seconds and do not change with the frame rate. A round hole is round at any frame shape.
 - **FR-008** Hole edges and color bands are smooth at 1080p, with no visible grid.
 - **FR-009** Bypass gives black, black and a neutral vecfield. Two instances do not affect each other.
