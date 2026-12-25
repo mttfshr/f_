@@ -42,16 +42,15 @@ are per directory: `f_sirds/T001`.
   20.7: those ran with float32 inputs, which the stages took on (inferred).
 
 - [ ] **T006 — wrong dots at positive depth.** Found 2026-12-25 (Claude,
-  offline mirror, not checked in Max) after Matt's look. Each depth stage
-  reads `x - strip_width * (1 - depth * depth_factor)`; with a positive
-  product, the right end of each strip reads from the same strip, which that
-  stage has not written yet. Share of pixels unlike a left-to-right
-  construction (1280 x 720, disc depth, nearest sampling): 4.1% at
-  `depth_factor` 0.15, 9.7% at 0.3, 0.15% at -0.15; visible as vertical
-  stripes in the raised shape. Offline fix: take one more hop when the read
-  lands in its own strip (0.8%, 0.15%, 0.15%). Separately, linear sampling
-  blurs the dots left to right (contrast 0.50 to 0.41). **Matt's call:**
-  whether to change the stage codebox.
+  offline mirror) after Matt's look: with a positive `depth * depth_factor`
+  the right end of each strip read from its own strip, not yet written by
+  that stage; 4.1% of pixels unlike a left-to-right stereogram at 0.15, 9.7%
+  at 0.3, seen as vertical stripes in the raised shape. Linear sampling also
+  blurred the dots left to right. **Fixed the same day (Matt: "Fix both"):**
+  such a read takes one more repeat, and the chain is read in whole texels.
+  Offline, the mirror now matches the left-to-right construction in both
+  directions (`test_sirds.py` 9/9). **Left:** live benches, including a new
+  repeat check, and the cost with the second depth read.
 
 - [ ] **T004 — live look.** The helpfile had no cords into the module, so it
   showed nothing; 2026-12-25 (Claude, not yet seen in Max) it got a moving

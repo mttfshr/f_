@@ -6,8 +6,8 @@ stage_index), rendered with strip_width = 1/13.
 
 float32 throughout, in the codebox's own order of operations. Stage 0 reads
 in2 nowhere; each depth stage reads the previous stage's output at in1 (the
-chain wiring) and the depth texture at in2. Sampling is gpu_sim's bilinear
-texel-centre clamp-to-edge `sample`; strip boundaries never pass through a
+chain wiring) and the depth texture at in2. The chain is read in whole texels
+(`nearest`), the depth with gpu_sim's bilinear `sample`; strip boundaries never pass through a
 texel centre when the texture width is a multiple of 13, so the `step` gates
 never tie. The shift coordinate is wrapped with mod(., 1) before the sample: the codebox has no
 mod, but a GPU sample() wraps its coordinate modulo 1 (probes P2 and P6 and the pix-to-pix
@@ -25,6 +25,7 @@ The `bypass` argument models the depth stages' `Param bypass`. The module's togg
   - "no_remap": the depth stage reads the depth map at raw uv.x instead of the
     remapped coordinate (uv.x - strip_width) / (1 - strip_width).
   - "wrong_luma": the B and G luma weights are swapped (0.299, 0.114, 0.587).
+  - "no_second_hop": a read that lands in the stage's own strip is taken as it is (the module until 2026-12-25).
   - "gate_out": in_strip is inverted - the stage displaces everywhere except its own
     strip instead of only inside it (the gate branch, not the gate inputs).
 """
@@ -59,22 +60,21 @@ def stage_n(chain, depth, stage_index, depth_factor=0.0, bypass=0.0, bug=None):
 
     in_strip = (step(strip_lo, nx) * step(nx, strip_hi) * (F32(1.0) - F32(bypass))).astype(F32)
 
-    if bug == "no_remap":
-        depth_u = nx
-    else:
-        depth_u = (nx - sw) / (F32(1.0) - sw)
-    d = g.sample(depth, depth_u.astype(F32), ny)
-    if bug == "wrong_luma":
-        depth_val = d[..., 0] * LUMA[0] + d[..., 2] * LUMA[1] + d[..., 1] * LUMA[2]
-    else:
-        depth_val = d[..., 0] * LUMA[0] + d[..., 1] * LUMA[1] + d[..., 2] * LUMA[2]
-    shift_x = (nx - sw + depth_val * F32(depth_factor) * sw)
+    def luma_at(x):
+        """the depth map's luma at picture coordinate x, through the codebox's remap"""
+        u = x if bug == "no_remap" else (x - sw) / (F32(1.0) - sw)
+        d = g.sample(depth, u.astype(F32), ny)
+        a, b, c = (LUMA[0], LUMA[2], LUMA[1]) if bug == "wrong_luma" else LUMA
+        return d[..., 0] * a + d[..., 1] * b + d[..., 2] * c
 
+    shift_x = (nx - sw + luma_at(nx) * F32(depth_factor) * sw).astype(F32)
+    hop_x = ((np.floor(shift_x * F32(w)) + F32(0.5)) / F32(w)).astype(F32)
+    again_x = (hop_x - sw + luma_at(hop_x) * F32(depth_factor) * sw).astype(F32)
+    src_x = shift_x if bug == "no_second_hop" else np.where(hop_x >= strip_lo, again_x, shift_x)
     if bug == "no_shift":
-        computed = g.sample(chain, nx, ny)
-    else:
-        computed = g.sample(chain, np.mod(shift_x, F32(1.0)).astype(F32), ny)
-    passthrough = g.sample(chain, nx, ny)
+        src_x = nx
+    computed = g.nearest(chain, np.mod(src_x, F32(1.0)).astype(F32), ny)
+    passthrough = g.nearest(chain, nx, ny)
 
     gate = (F32(1.0) - in_strip) if bug == "gate_out" else in_strip
     return mix(passthrough, computed, gate[..., None])

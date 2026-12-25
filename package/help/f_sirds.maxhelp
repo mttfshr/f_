@@ -358,7 +358,7 @@
 										500.0,
 										180.0
 									],
-									"code": "Param seed(0.0);\nblk = floor(norm * dim / vec(39.0, 3.0));\nh = fract(sin(dot(blk + vec(seed * 0.37, seed * 0.11), vec(12.9898, 78.233))) * 43758.5453);\nv = step(0.5, h);\nout1 = vec(v, v, v, 1.0);\n",
+									"code": "Param seed(0.0);\nblk = floor(norm * dim / vec(78.0, 6.0));\nh = fract(sin(dot(blk + vec(seed * 0.37, seed * 0.11), vec(12.9898, 78.233))) * 43758.5453);\nv = step(0.5, h);\nout1 = vec(v, v, v, 1.0);\n",
 									"outlettype": [
 										""
 									]

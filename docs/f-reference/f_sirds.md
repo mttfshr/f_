@@ -52,6 +52,11 @@ needed, confirmed delay-free at all 13 (bench on the shipped patcher, Claude,
   already-resolved output, displaced by depth within its own strip region,
   passing through everywhere else. Byte-identical codebox apart from a
   baked `stage_index` constant.
+- A stage cannot read the strip it is drawing. With a positive
+  `depth * depth_factor` the read at the right end of a strip falls inside it,
+  so it steps back one repeat more. The chain is read in whole texels, so the
+  dots stay sharp. (Both 2026-12-25; before, such reads got unwritten dots and
+  show as vertical stripes in the raised shape.)
 - `strip_width = 1/(num_strips+1) = 1/13 ≈ 0.0769` — baked as a literal at
   build time into every stage, not a runtime param.
 - `depth_factor` is broadcast to **every** depth-driven stage, not just the

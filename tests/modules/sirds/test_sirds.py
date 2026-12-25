@@ -2,34 +2,15 @@
 test_sirds.py -- tier-1 NumPy mirror of the f_sirds 13-stage strip stereogram chain
 (src/f_sirds/codebox_stage0.gen + codebox_stage_n.gen, stages 1..12, strip_width = 1/13).
 
-Ground truth. Two checks are codebox-dependent and say so in their docstrings: the stage-1 closed form
-re-derives the codebox's remap-and-shift formula in float64, and the coloured-noise luma check uses the
-codebox's luma weights (0.299, 0.587, 0.114), which the doc does not state. The rest are independent:
+Ground truth. The main check builds the stereogram itself, column by column from the left (each pixel copies the
+finished picture one repeat to its left), which is not how the codebox works; the chain must give the same picture.
+It uses the codebox's luma weights (0.299, 0.587, 0.114), which the doc does not state. The others are independent:
 
-  - Stage 0 tiles the pattern with period strip_width = 1/13 (doc, Architecture);
-    at texture width 52 (4 texels per strip) the tile is the 4 columns
-    {6, 19, 32, 45}, derived from the doc's mod(uv.x, strip_width)/strip_width by index
-    arithmetic, never from the mirror's array pipeline.
-  - Depth zero or unconnected: the doc says it "degrades gracefully to the flat tiled
-    pattern"; with zero luma every stage samples the (4-texel-periodic) chain exactly one
-    strip to the left, which is the same image, so the whole chain equals stage 0.
-  - Bypass: the doc says the chain "self-neutralizes back to stage 0's clean tiled output
-    when bypassed"; at bypass = 1 every stage is exact passthrough, so the final output is
-    stage 0 bitwise.
-  - Strip 0 is never displaced: no stage's own strip is strip 0 and every stage passes
-    through everywhere else (doc), so the final output's strip 0 is stage 0's output
-    bitwise at any depth.
-  - Stage 1 closed form: at a strip-1 pixel the doc's remap and shift give
-    out(x) = pattern((x - sw + luma((x-sw)/(1-sw)) * depth_factor * sw) mod sw / sw);
-    evaluated in float64 on ramp textures (bilinear exactly linear on ramps).
-  - Bypass linearity (one-sentence identity, rule 3): mix and bilinear sampling are linear
-    in the texture, and the displacement does not depend on the chain content, so
-    chain(bypass=b) = (1-b)*chain(0) + b*stage0.
-  - Scalar recursion reference: a per-pixel float64 walk down the chain (stage 12 to
-    stage 0, each stage gating its own strip, sampling the depth at the doc's remap and
-    shifting by depth_val * depth_factor * strip_width), reading stored stage textures
-    with an independent scalar bilinear. Covers generic depth_factor with grayscale noise
-    (luma-weight free) and with coloured noise (luma per the codebox's stated weights).
+  - Stage 0 tiles the pattern with period strip_width = 1/13 (doc, Architecture); at texture width 52 (4 texels per
+    strip) the tile is the columns {6, 19, 32, 45}, derived by index arithmetic.
+  - Depth zero or unconnected: the flat tiled pattern, so the whole chain equals stage 0.
+  - Bypass (the stages' Param): every stage passes through, so the output is stage 0.
+  - Strip 0 is never displaced.
 
 Scope and limits: float32 mirror of the float32 outlet; char quantization is not modelled;
 the GPU's 8-bit interpolation weights on fractional reads are a tier-2 concern; texture
@@ -106,48 +87,34 @@ def ref_bilinear(tex, u, v):
 
 
 def ref_tile(pattern):
-    """The stage-0 tiled image in float64, from the doc's tiling formula by index
-    arithmetic: output texel i reads pattern texel TILE_COLS[i mod 4] (width 52 = 4
-    texels per strip). Not the mirror's stage0."""
+    """The stage-0 tiled image in float64, from the doc's tiling formula by index arithmetic: output texel i reads
+    pattern texel TILE_COLS[i mod 4] (width 52 = 4 texels per strip). Not the mirror's stage0."""
     t = np.zeros((H, W, 4))
     for i in range(4):
         t[:, i::4] = pattern[:, TILE_COLS[i]:TILE_COLS[i] + 1].astype(np.float64)
     return t
 
 
-def ref_walk(pattern, depth, depth_factor, luma=(0.299, 0.587, 0.114)):
-    """The classic construction as a scalar float64 walk over STORED stage textures: build
-    the tiled image, then for each stage sample the previous stage's texture at the texels
-    the gate touches, using an independent scalar bilinear. Returns the stage-12 image.
-    This is the reference the doc's algorithm implies: each stage is a texture, so a later
-    stage re-samples the previous stage's store rather than recomputing per point."""
-    tiled = ref_tile(pattern)
-    stages = [tiled]
-    for k in range(1, NUM_STRIPS + 1):
-        prev = stages[-1]
-        h, w = prev.shape[:2]
-        cur = np.zeros((h, w, 4))
-        for r in range(h):
-            v = (r + 0.5) / h
-            for c in range(w):
-                u = (c + 0.5) / w
-                lo = k * SW
-                gate = (1.0 if u >= lo else 0.0) * (1.0 if u <= lo + SW else 0.0)
-                p = ref_bilinear(prev, u, v)
-                d = ref_bilinear(depth, (u - SW) / (1.0 - SW), v)
-                dv = d[0] * luma[0] + d[1] * luma[1] + d[2] * luma[2]
-                yp = np.mod(u - SW + dv * depth_factor * SW, 1.0)
-                cpx = ref_bilinear(prev, yp, v)
-                cur[r, c] = [p[i] + gate * (cpx[i] - p[i]) for i in range(4)]
-        stages.append(cur)
-    return stages[-1]
+def ref_left_to_right(pattern, depth, depth_factor, luma=(0.299, 0.587, 0.114)):
+    """The stereogram itself, not the codebox's passes: one column at a time from the left, each pixel past strip 0
+    copies the FINISHED picture one repeat to its left, the repeat being strip_width * (1 - depth * depth_factor).
+    A column not reached yet still holds the tile (only reads wrapped round from the left edge see one)."""
+    out = ref_tile(pattern)
+    for r in range(H):
+        v = (r + 0.5) / H
+        for c in range(W // 13, W):
+            u = (c + 0.5) / W
+            d = ref_bilinear(depth, (u - SW) / (1.0 - SW), v)
+            dv = d[0] * luma[0] + d[1] * luma[1] + d[2] * luma[2]
+            src = np.mod(u - SW * (1.0 - dv * depth_factor), 1.0)
+            out[r, c] = out[r, int(src * W)]
+    return out
 
 
 def _err_scalar(depth, depth_factor, bypass=0.0, luma=(0.299, 0.587, 0.114), bug=None):
     pattern = rand_tex(11)
     out = sirds_chain(pattern, depth, depth_factor=depth_factor, bypass=bypass, bug=bug)
-    ref = ref_walk(pattern, depth.astype(np.float64), depth_factor, luma)
-    worst = 0.0
+    ref = ref_left_to_right(pattern, depth.astype(np.float64), depth_factor, luma)
     if not np.isfinite(out).all():
         return float("inf")
     return float(np.abs(out[..., :3] - ref[..., :3].astype(F32)).max())
@@ -175,22 +142,6 @@ def _err_strip0(bug=None):
     pattern = rand_tex(5)
     out = sirds_chain(pattern, x_ramp_tex(0.2, 0.6), depth_factor=0.3, bug=bug)
     return float(np.abs(out[:, :4, :3] - stage0(pattern)[:, :4, :3]).max())
-
-
-def _err_stage1_closed(bug=None):
-    """Strip-1 texels of the whole chain against the float64 scalar stage walk
-    (ref_walk), restricted to texels whose displaced read lands on a texel centre or a
-    single linear piece of the ramp; only the float32 pipeline's up-to-0.23-texel
-    interpolation is at stake, hence 2e-4."""
-    depth_factor = 0.3
-    pattern = pattern_ramp()
-    depth = x_ramp_tex(0.2, 0.6)
-    ny, _, _, _ = g.grid(H, W)
-    out = sirds_chain(pattern, depth, depth_factor=depth_factor, bug=bug)
-    ref = ref_walk(pattern, depth.astype(np.float64), depth_factor)
-    e = float(np.abs(out[:, 4:8, :3] - ref[:, 4:8, :3].astype(F32)).max())
-    note("strip-1 texels checked against the scalar walk", e)
-    return e
 
 
 # --- individual tests ---------------------------------------------------------------------
@@ -230,33 +181,12 @@ def test_strip0_is_never_displaced():
     check("final output's strip 0 equals stage 0's strip 0", _err_strip0(), 2e-4)
 
 
-def test_stage1_shift_closed_form():
-    """The doc's remap (u - sw)/(1 - sw) and shift formula, applied by a scalar float64
-    walk (ref_walk) whose base is the tiling built from the doc's formula; strip 1
-    texels only, where the depth is exact in both pipelines."""
-    e = _err_stage1_closed()
-    check("strip-1 displacement vs doc remap + shift closed form", e, 2e-4)
-
-
-def test_scalar_recursion_generic_grayscale_depth():
-    """Generic parameters (depth_factor 0.21) against the scalar float64 stage walk
-    (ref_walk) over the whole 13-stage chain; the depth is grayscale, so no luma-weight
-    choice enters."""
-    e = _err_scalar(x_ramp_tex(0.15, 0.55), 0.21)
-    note("scalar reference, grayscale ramp depth: worst error", e)
-    check("whole chain vs scalar recursion, grayscale depth", e, 2e-4)
-
-
-def test_scalar_recursion_noisy_depth():
-    """Grayscale noise depth exercises fractional (bilinear) depth reads in the walk;
-    the float32-vs-float64 noise and 12 resampling stages need 2e-4 here."""
-    e = _err_scalar(rand_tex(21, gray=True), 0.18)
-    note("scalar reference, grayscale noise depth: worst error", e)
-    check("whole chain vs scalar recursion, noisy grayscale depth", e, 2e-4)
-    # the same walk with coloured noise and the codebox's stated luma weights
-    e2 = _err_scalar(rand_tex(22), 0.18)
-    note("scalar reference, coloured noise depth (definition luma): worst error", e2)
-    check("whole chain vs scalar recursion, coloured depth, codebox luma", e2, 2e-4)
+def test_chain_builds_the_stereogram():
+    """The whole 13-stage chain against the left-to-right construction, both directions, ramp and noise depth.
+    Whole texels are copied, so it is exact apart from float32 noise in stage 0."""
+    for name, depth, f in [("ramp, 0.21", x_ramp_tex(0.15, 0.55), 0.21), ("noise, 0.3", rand_tex(21, gray=True), 0.3),
+                           ("colored noise, 0.18", rand_tex(22), 0.18), ("noise, -0.3", rand_tex(21, gray=True), -0.3)]:
+        check(f"chain vs left-to-right, {name}", _err_scalar(depth, f), 2e-5)
 
 
 def test_negative_shift_reads_wrap_like_the_gpu():
@@ -276,7 +206,7 @@ def test_depth_factor_sign_flips_displacement():
     to positions symmetric about x - strip_width inside the strip; their tile contents
     differ unless the depth is flat."""
     pattern = pattern_ramp()
-    depth = x_ramp_tex(0.2, 0.6)
+    depth = np.ones((H, W, 4), F32)   # white: 1.2 texels of shift each way, more than rounding can swallow
     op = sirds_chain(pattern, depth, depth_factor=0.3)
     om = sirds_chain(pattern, depth, depth_factor=-0.3)
     strip1 = slice(4, 8)
@@ -304,23 +234,21 @@ def test_outputs_stay_in_range_with_alpha_one():
 # --- mutations -----------------------------------------------------------------------------
 
 def test_mutations_are_caught():
-    """Every declared bug must fail at least one independent check by a clear margin, and
-    the real mirror must pass those same checks."""
-    real = [_err_zero_depth(), _err_bypass(), _err_strip0(), _err_stage1_closed(),
-            _err_scalar(x_ramp_tex(0.15, 0.55), 0.21),
-            _err_scalar(rand_tex(22), 0.18)]
-    e_shift = _err_scalar(x_ramp_tex(0.15, 0.55), 0.21, bug="no_shift")
-    e_remap = _err_scalar(rand_tex(22), 0.18, bug="no_remap")
-    e_gate = _err_strip0("gate_out")
-    e_luma = _err_scalar(rand_tex(22), 0.18, bug="wrong_luma")
-    for k, v in [("no_shift", e_shift), ("no_remap", e_remap), ("gate_out", e_gate),
-                 ("wrong_luma", e_luma)]:
+    """Every declared bug must fail an independent check by a clear margin, and the real mirror must pass them."""
+    near = rand_tex(21, gray=True)
+    real = [_err_zero_depth(), _err_bypass(), _err_strip0(), _err_scalar(near, 0.3), _err_scalar(rand_tex(22), 0.18)]
+    found = {"no_shift": _err_scalar(x_ramp_tex(0.15, 0.55), 0.21, bug="no_shift"),
+             "no_remap": _err_scalar(rand_tex(22), 0.18, bug="no_remap"),
+             "gate_out": _err_strip0("gate_out"),
+             "wrong_luma": _err_scalar(rand_tex(22), 0.18, bug="wrong_luma"),
+             "no_second_hop": _err_scalar(near, 0.3, bug="no_second_hop")}
+    for k, v in found.items():
         note(f"mutation '{k}' worst error", v)
         if not v > 1e-3:
             raise AssertionError(f"mutation not detected: {k} (error {v:.3e})")
     if max(real) >= 2e-4:
         raise AssertionError(f"the real mirror fails its own checks: {max(real):.3e}")
-    print("    ok   no_shift, no_remap, gate_out and wrong_luma are each caught")
+    print("    ok   " + ", ".join(found) + " are each caught")
 
 
 if __name__ == "__main__":

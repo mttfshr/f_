@@ -24,6 +24,9 @@ stage's codebox at generation time, not a runtime Param.
     Byte-identical codebox apart from the baked stage_index constant.
   - stage12 is primary -- its output is the module's outlet.
 
+A read that would land in the stage's own strip (a positive depth * depth_factor)
+takes one more repeat, and the chain is read in whole texels (2026-12-25).
+
 Every stage draws at the render size (`r dim`, `@adapt 0`), whatever size the
 pattern and depth textures are.
 

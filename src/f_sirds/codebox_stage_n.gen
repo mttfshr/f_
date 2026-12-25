@@ -11,7 +11,16 @@ depth_uv = vec((uv.x - {strip_width}) / (1.0 - {strip_width}), uv.y);
 depth_val = sample(in2, depth_uv).x * 0.299 + sample(in2, depth_uv).y * 0.587 + sample(in2, depth_uv).z * 0.114;
 shift_x = uv.x - {strip_width} + depth_val * depth_factor * {strip_width};
 
-computed = sample(in1, vec(shift_x, uv.y));
-passthrough = sample(in1, uv);
+// A read that lands in this strip takes one more repeat, from the texel it would have read: this stage has not written it yet.
+hop_x = (floor(shift_x * dim.x) + 0.5) / dim.x;
+depth_uv2 = vec((hop_x - {strip_width}) / (1.0 - {strip_width}), uv.y);
+depth_val2 = sample(in2, depth_uv2).x * 0.299 + sample(in2, depth_uv2).y * 0.587 + sample(in2, depth_uv2).z * 0.114;
+again_x = hop_x - {strip_width} + depth_val2 * depth_factor * {strip_width};
+src_x = switch(hop_x >= strip_lo, again_x, shift_x);
+
+// Whole texels, wrapped to the picture: blending neighbors would soften the dots a little more in every stage.
+texel_x = (floor((src_x - floor(src_x)) * dim.x) + 0.5) / dim.x;
+computed = nearest(in1, vec(texel_x, uv.y));
+passthrough = nearest(in1, uv);
 
 out1 = mix(passthrough, computed, in_strip);

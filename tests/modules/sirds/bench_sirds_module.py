@@ -167,6 +167,15 @@ def test_draws_at_the_render_size():
     check("output is not blank", 0.0 if out[..., 0].std() > 0.1 else 1.0, 0)
 
 
+def test_a_near_surface_repeats_all_the_way_across():
+    """depth white, depth_factor 0.25: the repeat is 60 px, so every column past strip 0 equals the one 60 to its left.
+    Until 2026-12-25 the last 20 px of each strip read their own, unwritten, strip (tasks.md T006)."""
+    out = play({"pa": noise(5), "dw": gray(1.0)},
+               [{"inputs": ["pa", "dw"], "params": [["depth_factor", 0.25]], "wait": 30, "snap": "a"}])["a"][..., :3]
+    off_px = float((np.abs(out[:, SW:] - out[:, SW - 60:-60]).max(axis=2) > 2 * TOL).mean())
+    check("share of pixels that do not repeat", off_px, 1e-3)
+
+
 def test_strip_1_left_of_the_picture_wraps():
     """depth white, depth_factor -0.3: the first 24 px of strip 1 read 24..1 px left of the picture. Wrapped they land
     on the right of the last strip, which no stage before this one has moved, so it holds the tile."""
