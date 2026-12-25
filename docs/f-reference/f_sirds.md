@@ -192,5 +192,11 @@ finding above).
   - The [CD index](https://http.download.nvidia.com/developer/GPU_Gems/CD_Image/Index.html) says the CD holds sample code "as provided by the contributors". Its "Legal Terms of Use" section has a warranty disclaimer and a limit of liability, and no grant or redistribution clause.
   - [NVIDIA developer terms](https://developer.nvidia.com/legal/terms) (dated August 20, 2026): a limited, revocable license to NVIDIA content "unless" a separate agreement applies, with limits on derivative works and distribution. The page does not say whether it covers the 2004 book or CD.
   - Not opened: the CD zips (`GPU_Gems_code.zip`, `Beyond_Triangles/Stereograms.zip`), so a license file inside them, if any, is unread.
+- **Code comparison (2026-12-25, Claude, offline):** `codebox_stage0.gen`, `codebox_stage_n.gen` and `definition.py` against the chapter's Cg shader (Example 41-1). The shader was read through a subagent's statement-by-statement account with short quotes, not a verbatim listing.
+  - Same: the depth-map coordinate (same value, written differently) and the shift formula when `depth_factor` is positive. Both follow from the strip layout.
+  - Different: negative `depth_factor` (they invert the depth map, ours reverses the shift), depth value (red channel there, weighted RGB here), first strip (one tile there, tiled across the frame here), feedback (copy into a result texture there, a chain of 12 `jit.gl.pix` here), strip selection (one strip drawn at a time there, a mask here).
+  - Only ours: the extra repeat for reads within the current strip, whole-texel reads, edge wrapping, bypass.
+  - Shared names: `uv` and `depth_factor` (the latter kept from the chapter on purpose, per `.specify/stable/f_sirds/stereogram_spec.md`).
+  - No copied code found. Our docs' wording was not compared with the chapter's text.
 - **Ours:** The GenExpr module, its pattern handling and animation.
 - **How known:** recorded at the time; checked in the source audit of 2026-12-11 and 12 (Claude, offline; a search of likely sources, not proof).

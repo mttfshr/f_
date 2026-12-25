@@ -166,7 +166,7 @@ Red 0, orange 5, yellow 22, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_a_ripple` | Orange | Reproduces choices in a MATLAB deposit that states two different licenses; the MATLAB was not compared. |
 | `f_cmap` | Orange | Keeps the webgpgpu example's constants; GPLv3 source, effect undecided. Paused, but its patcher ships. |
 | `f_quasi` | Orange | Source read before the spec; keeps its wave and octave counts and loop structure; GPLv3 source, effect undecided. |
-| `f_sirds` | Orange | Formulas follow a GPU Gems shader closely; NVIDIA's terms not checked. Matt chose to keep it (2026-12-11). |
+| `f_sirds` | Orange | Two formulas match a GPU Gems shader; no copied code found in a comparison (2026-12-25). Published terms read the same day, their effect not judged. Matt chose to keep it (2026-12-11). |
 | `f_timemap` | Orange | Follows `jit.fx.tp.delay` and `tp.warp`; Cycling '74's reuse terms not checked. |
 | `f_a_decorrelate` | Yellow | Follows the published equations and the deposit's behavior where they differ; same deposit as `f_a_ripple`. |
 | `f_a_purr` | Yellow | Clustered tempo runs follow Purrli, credited; no code taken, run length our own. |
