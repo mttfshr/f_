@@ -88,6 +88,8 @@ def test_the_menu_patcher_is_wired_the_way_f_addmod_expects():
         _eq(f"{label}: displays carry a colored dot for every kind the module takes or produces",
             disp["saved_attribute_attributes"]["valueof"]["parameter_enum"],
             [d + "".join(menu.DOT_GLYPHS.get(kind, "") for kind in menu.MARKS if kind in kinds) for d, _, kinds in items])
+        _eq(f"{label}: the dropdown text is a fixed light gray, not a theme color",
+            (disp["lcdcolor"], disp["saved_attribute_attributes"]["lcdcolor"]), ([0.8, 0.8, 0.8, 1.0], {"expression": ""}))
         _eq(f"{label}: the file menu lists the module names",
             file["saved_attribute_attributes"]["valueof"]["parameter_enum"], [m for _, m, _ in items])
         _eq(f"{label}: both menus have mmax = items - 1",

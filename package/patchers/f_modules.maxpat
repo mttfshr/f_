@@ -230,7 +230,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -402,7 +402,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -554,7 +554,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -702,7 +702,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -858,7 +858,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -1016,7 +1016,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -1176,7 +1176,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -1338,7 +1338,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -1504,7 +1504,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -1662,7 +1662,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -1812,7 +1812,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -1960,7 +1960,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
@@ -2114,7 +2114,7 @@
                     ],
                     "saved_attribute_attributes": {
                         "lcdcolor": {
-                            "expression": "themecolor.live_arranger_grid_tiles"
+                            "expression": ""
                         },
                         "valueof": {
                             "parameter_enum": [
