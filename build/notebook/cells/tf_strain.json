@@ -5,6 +5,7 @@
   "class": "P",
   "adapter": "tf_strain.py",
   "size": 128,
+  "fps": 30,
   "params": {
     "axis": {
       "label": "axis",

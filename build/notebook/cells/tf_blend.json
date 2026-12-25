@@ -5,6 +5,7 @@
   "class": "P",
   "adapter": "tf_blend.py",
   "size": 128,
+  "fps": 30,
   "params": {
     "mode": {
       "label": "mode",
