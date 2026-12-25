@@ -113,6 +113,7 @@ CATEGORIES = [
         ("Tensormap", "tf_tensormap", T),
         ("Strain", "tf_strain", VT),
         ("Author", "tf_author", T),
+        ("Tensor Blend", "tf_blend", T),
         ("Smooth", "tf_smooth", T),
         ("Sharpen", "tf_sharpen", T),
         ("Axis Flow", "tf_axisflow", VT),

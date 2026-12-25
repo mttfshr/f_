@@ -60,7 +60,7 @@ Condensed from the 19-row table in the 2026-10-16 strategy note. **Status as of 
 | 12 | Anisotropic blur / coherence-enhancing smoothing | Full tensor | Built (`f_tf_aniso_blur`) |
 | 13 | Glyph field, universal tensor debugger | Full tensor | Built (`f_tf_glyph`) |
 | 14 | Temporal tensor smoothing | Operator | Built (`f_tf_smooth`) |
-| 15 | Mix two tensor fields | Operator | Backlog (`f_tf_mix`) |
+| 15 | Mix two tensor fields | Operator | Built as `f_tf_blend` (2026-12-24) |
 | 16 | Rotate / scale / threshold a tensor | Operator | Gap scaling built (`f_tf_sharpen`); rotate and threshold not built |
 | 17-19 | Adaptive AA from a warp's metric tensor; Tissot indicatrix for warps; full-Jacobian caustic weight | Producer + render | Backlog: need a metric-tensor or Jacobian producer. Caustic case measured: gain only in saddle partitions (hub) |
 
@@ -109,7 +109,7 @@ builds:
   the contribution is semantics, a one-knob performable gesture, float32 guarantees and the
   tensor inlet contract) is carried in `docs/f-reference/f_tf_smooth.md`. The library's
   precedent is re-shaping base recurrences into semantic modules (`f_vf_temporal_smooth`).
-- **`f_tf_mix` vs stock xfades:** component-wise crossfade of two float32 textures is exactly
+- **`f_tf_mix` (built as `f_tf_blend`, without a crossfade) vs stock xfades:** component-wise crossfade of two float32 textures is exactly
   tensor-space mixing, the weakest "needs the type" case in the catalog. Its differentiators
   are float32 guarantees, family labeling and **neutral handling**: an unconnected side must
   contribute `(0, 0.5, 0, 1)`, not zeros (zeros decode to a non-SPD phantom, see section 6).

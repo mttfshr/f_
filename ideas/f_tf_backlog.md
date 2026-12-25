@@ -15,7 +15,7 @@ remove an entry when it ships or is killed. Live status and open questions:
 
 **2026-12-24: three entries have draft specs**, on Matt's ask, which sets aside their entry conditions below:
 `f_tf_jacobian` and `f_tf_motion` are now `f_tf_strain` (built, `.specify/stable/f_tf_strain/`), `f_tf_authored` is
-`.specify/stable/f_tf_author/spec.md` (built), and `f_tf_mix` is `.specify/f_tf_mix/spec.md` (shader tested offline, build or not is open).
+`.specify/stable/f_tf_author/spec.md` (built), and `f_tf_mix` is now `f_tf_blend`, `.specify/f_tf_blend/spec.md` (built, live look open).
 Decisions on both were accepted by Matt the same day.
 
 **Nothing in the confirmed build order remains (2026-10-17).** Smooth, glyph, sharpen, aniso_blur and hatch
@@ -32,7 +32,7 @@ killed: the platform audit found no shipped duplicate of anything in the catalog
 
 ### `f_tf_mix` — defer until chain B is being assembled
 
-_Draft spec 2026-12-24: `.specify/f_tf_mix/spec.md`. The text below is the older record._
+_Built 2026-12-24 as `f_tf_blend`, with blend modes and no crossfade: `.specify/f_tf_blend/spec.md`. The text below is the older record._
 
 Tensor-space crossfade of two tensor sources. Morphs through intermediate angles correctly;
 blending vecfields gives mush. Also lets a smoothed or sharpened authored field be mixed into a
@@ -121,7 +121,7 @@ _Built 2026-12-24 as `f_tf_author`: `.specify/stable/f_tf_author/spec.md`. The t
 
 A hand- or LFO-controlled analytic tensor with no image input (angle, aspect, optional falloff):
 the tensor analogue of `f_vf_vortex`. Cheapest instrument-like source, the natural "known-good"
-input for `f_tf_mix`, and a trivial NumPy ground truth for testing consumers.
+input for `f_tf_blend`, and a trivial NumPy ground truth for testing consumers.
 
 - **Gate:** it may be an instance of the paused `mod_depth_ui_density.md` question (new dials on
   an already-dense panel). When chain B is assembled, ask whether this module unblocks that
@@ -191,7 +191,7 @@ ellipse to circle), `f_lens` (predicted always circles). Also feeds adaptive ant
 | Chain | Path | Missing |
 |---|---|---|
 | A, painterly instrument | `tensormap -> smooth -> sharpen -> aniso_blur`, `glyph` as a sidecar tap | Nothing: all stages exist at tier 2. No whole-chain live check is recorded |
-| B, tensor engraving | `tensormap <-mix-> authored`, then `smooth -> hatch` | `f_tf_mix`, `f_tf_authored` (hatch and glyph exist; glyph is the lighter stand-in) |
+| B, tensor engraving | `tensormap <-mix-> authored`, then `smooth -> hatch` | Nothing: `f_tf_blend` and `f_tf_author` are built. The whole chain with smooth is not tried |
 | C, flow structure | `f_vf_fluid -> jacobian -> smooth -> aniso_blur` / `glint` | `f_tf_jacobian`; `glint` optional. Lowest priority, most novel output |
 | D, motion instrument | `f_vf_lk -> motion -> smooth -> hatch` | `f_tf_motion`. Camera-driven by how the scene moves, not what it looks like |
 

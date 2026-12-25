@@ -1,4 +1,5 @@
-"""Stills of six tensor blend modes beside a plain crossfade and two layers of strokes. Offline, 2026-12-24, Claude; Matt asked for them.
+"""RUNS AT COMMIT a2a9997c ONLY: it imports the first mirror, tf_mix_mirror, since replaced by tf_blend_mirror. Kept as the record.
+Stills of six tensor blend modes beside a plain crossfade and two layers of strokes. Offline, 2026-12-24, Claude; Matt asked for them.
 A: a picture's edges (f_tf_tensormap mirror at the module's defaults). B: f_tf_author. Drawn with the f_tf_hatch mirror. Turn, Direction,
 Agree and Differ are sketches that exist only here; Fill and Add are the f_tf_mix mirror. Output: scratch/experiments/tf_mix/ (gitignored).
 Not a test.

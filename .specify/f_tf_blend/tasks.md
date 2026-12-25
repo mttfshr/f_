@@ -1,11 +1,11 @@
-# Tasks: f_tf_mix
+# Tasks: f_tf_blend
 
-_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Waiting on T006, Matt's call: is Fill worth a module?**_
+_2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Built and benched; waiting on Matt's look, T011.** T001 to T005c were done under the first name, `f_tf_mix`; paths in them are from then._
 
 ## Phase 1: numbers and the stop test
 - [x] T001 **Tiers decided:** mirror yes (exact answers exist), bench yes (four inlets, cost), live yes (look, moving picture).
-- [x] T002 Codebox `src/f_tf_mix/codebox_mix.gen` (skill: jit-gen-codebox). Not compiled in Max.
-- [x] T003 Mirror and tests, `tests/modules/tf_mix/`: ends, halfway angles, Level, one side patched, Fill, picture, bypass, and the codebox text
+- [x] T002 Codebox (skill: jit-gen-codebox), now `src/f_tf_blend/codebox_blend.gen`.
+- [x] T003 Mirror and tests, now `tests/modules/tf_blend/`: ends, halfway angles, Level, one side patched, Fill, picture, bypass, and the codebox text
   against the mirror. Offline 2026-12-24 (Claude): 8/8, `tests/logs/20261224-154127-offline.log`.
 - [x] T004 Stills on a real portrait (`spike/mix_stills.py`, output `scratch/experiments/tf_mix/`, gitignored). Fill's switch is 0.1 to 0.5; 0.2 to 0.4
   and 0.02 to 0.2 look much the same, 0 to 1 loses some of the face. No hard line seen between A and B. Seen by Claude, offline.
@@ -39,16 +39,23 @@ _2026-12-24, Claude. Spec: `spec.md`. Plan: `plan.md`. **Waiting on T006, Matt's
   - **Turn:** the picture's strokes swirl around Author's points; the face is lost, and gravel turns to mush. No patch of existing modules is known to do it.
   - **Agree, Differ:** broken into specks on both pictures. Weakest.
   - **Strokes layered after Hatch (lighten):** busy, and neither side reads well.
-- [ ] T006 **Matt decides (spec, success criterion 3):** build it, or use `vs_crssfade` and don't. Look at `spike/crossfade_test.maxpat` and the T005c stills first. If built as a blend module: name `f_tf_blend` and `f_blend`'s layout (A the base, B the layer, Mix as opacity) are proposed by Claude, not decided, and the spec's modes need rewriting.
+- [x] T006 **Decided (Matt, 2026-12-24): "Build f_tf_blend"**, with Fill, Add, Direction and Turn. Spec and plan rewritten; the shader and mirror redone for the
+  four modes. Mirror tests 12/12, offline (Claude), `tests/logs/20261224-165655-offline.log`.
 
-## Phase 2: module, only if T006 says build
-- [ ] T007 Bench file, registered in `tests/lib/benchdeps.py`; run it: GPU against the mirror, NF-001 cost at 1080p.
-- [ ] T008 `definition.py` and built patcher (skill: vsynth-bpatcher). Panel per spec D5. `draw_triggers` for `r draw`, as in `f_tf_author`.
-- [ ] T009 `BYPASS_EXPECT` row (A on both outlets); offline contract, drift and render-size tests; module contract bench.
+## Phase 2: module
+- [x] T007 Shader bench, `tests/modules/tf_blend/bench_tf_blend.py`, in Max (Claude, 2026-12-24): 4/4, about 1.0 ms at 1080p in Fill and in Turn
+  (`tests/logs/20261224-165658-bench.log`). The first run failed 3 of 4 because the mirror's own texture read was off by up to 2e-4, not the shader; fixed in the mirror.
+- [x] T008 `definition.py` and patcher. Menu (Tensor), README row, launcher, axis placement, demo row.
+- [x] T009 `BYPASS_EXPECT` row, with a new "packed" kind. Contracts 9/9 and drift 16/16 offline. Module bench in Max 2/2 (`tests/logs/20261224-165707-bench.log`).
+  It caught bypass rebuilding A with a 6e-8 error; outlet 0 now passes A's own numbers (ADR-9).
 
-## Phase 3: Matt, live
-- [ ] T010 Demo patch: a picture and Author into Mix into Hatch, beside a stock crossfade. Matt rides Mix, tries live video.
+## Phase 3: live
+- [x] T010 Demo `package/examples/f_demo_tf_blend.maxpat`. Tried in Max on one movie (Claude, 2026-12-24, from screenshots, 640 render, 55 to 80 fps): Fill keeps the
+  edges and fills the gaps, the fade on inlet 2 works, and Add, Direction (Hatch Floor 0.5) and Turn each look different, as in the stills. Turn loses the picture here too.
+  Not tried: riding Mix, Level off, the Bypass switch by hand, live camera.
+- [ ] T011 **Matt looks:** the five questions in the demo. Which modes earn their place, and do the defaults hold?
 
-## Phase 4: records
-- [ ] T011 Reference doc, lists, helpfile. Say that equal fields at 90 degrees cancel to round glyphs.
-- [ ] T012 Preflight, then move to `stable/` on Matt's go.
+## Phase 4: records, after T011
+- [ ] T012 Reference doc, helpfile, reference page. Say that Direction wants Hatch's Floor near 0.5, and that crossed equal lines cancel.
+- [ ] T013 `test_generate_menu.py` is 14/15 until the helpfile exists (`tests/logs/20261224-165559-offline.log`).
+- [ ] T014 Preflight, then move to `stable/` on Matt's go.

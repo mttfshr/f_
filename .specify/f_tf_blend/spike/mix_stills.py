@@ -1,4 +1,5 @@
-"""Stills for f_tf_mix on a real portrait. Offline, 2026-12-24, Claude. A: the picture's edges (f_tf_tensormap mirror at the module's
+"""RUNS AT COMMIT a2a9997c ONLY: it imports the first mirror, tf_mix_mirror, since replaced by tf_blend_mirror. Kept as the record.
+Stills for f_tf_mix on a real portrait. Offline, 2026-12-24, Claude. A: the picture's edges (f_tf_tensormap mirror at the module's
 defaults). B: f_tf_author, two points. Drawn with the shipped f_tf_hatch mirror. Rows: controls (A alone, B alone, plain fade as a stock
 crossfade gives), then Fill at several switch settings. Output: scratch/experiments/tf_mix/ (gitignored). Not a test.
   PYTHONPATH=tests/lib uv run --no-project --with numpy --with pillow python .specify/f_tf_mix/spike/mix_stills.py [picture]

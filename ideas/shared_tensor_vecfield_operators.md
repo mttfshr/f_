@@ -61,7 +61,7 @@ different data.
 
 | Class | Examples (built / candidate) | What it needs | Shareable? |
 |---|---|---|---|
-| A. Arithmetic about a neutral | smooth (`f_tf_smooth`; twin `f_vf_temporal_smooth` parked), mix (`f_tf_mix` backlog; `f_vf_mix` idea), isotropic blur, gain about neutral, hold / delay | `N + k·(in − N)`, no clamp, N per kind | Yes. One uniform |
+| A. Arithmetic about a neutral | smooth (`f_tf_smooth`; twin `f_vf_temporal_smooth` parked), mix (`f_tf_blend`, was `f_tf_mix`; `f_vf_mix` idea), isotropic blur, gain about neutral, hold / delay | `N + k·(in − N)`, no clamp, N per kind | Yes. One uniform |
 | B. Type algebra | sharpen, anisotropy threshold, rotate | eigenvalues, or the spin of the type | Mostly no |
 | C. Geometric resampling | `f_mobius`, `f_droste`, warping a field | a transformation law | Same structure, different law |
 | D. Consumers and renderers | glyph, aniso_blur, hatch, and their vecfield siblings | closed-form drawing or kernels from the field | Infrastructure only |

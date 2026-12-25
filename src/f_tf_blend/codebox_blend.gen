@@ -1,0 +1,94 @@
+// codebox_blend.gen -- f_tf_blend: tensor B blended onto tensor A by one of four modes: 0 Fill, 1 Add, 2 Direction, 3 Turn.
+// Mirror: tests/modules/tf_blend/tf_blend_mirror.py. Encodings: docs/f-reference/f_tensor_type.md.
+//
+// Inlets: first = `r draw` bang (not referenced; it triggers every frame), second = tensor A (the base), third = tensor B (the layer),
+// fourth = the mix picture (optional). Outlets, float32: raw tensor (Jxx, Jxy * 0.5 + 0.5, Jyy, 1), not clipped; packed tensor.
+//   A tensor is worked on as strength t = Jxx + Jyy and p = Jxx - Jyy, q = 2 Jxy: (p, q) points at twice the angle across the lines
+//   and is as long as strength times directionality.
+//   An unpatched tensor inlet is vs_black, all zeros: no strength, but a cross term of -1. No real tensor is that (the zero
+//   tensor has 0.5 in green), so it is told by content, and the other side passes through whatever Mix says.
+//   Level scales a side by 1 / (1 + strength): direction and directionality don't change.
+//   Fill: B where A is weak or has no direction. hold is how much A keeps its place: leveled strength times directionality,
+//     through a smooth step from 0.1 to 0.5.
+//   Add: A plus B.
+//   Direction: A's strength with B's direction and directionality.
+//   Turn: A turned by the angle of B's lines; flat B lines (p = -t) turn nothing. The product of the two double angles, no atan2.
+//   Direction and Turn act as far as B has strength, up to 1, so a masked B leaves A alone.
+patched(xx, gg, yy) {
+	return 1 - (1 - step(0.000001, xx + yy)) * (1 - step(0.25, gg));
+}
+leveled(tr, on) {
+	return 1 / (1 + on * max(tr, 0));
+}
+
+Param mode(0);
+Param mix_pct(100);
+Param level(1);
+Param src_mix(0);
+Param bypass_gate(0);
+
+ar = sample(in2, norm, boundmode="clamp").x;
+ag = sample(in2, norm, boundmode="clamp").y;
+ab = sample(in2, norm, boundmode="clamp").z;
+br = sample(in3, norm, boundmode="clamp").x;
+bg = sample(in3, norm, boundmode="clamp").y;
+bb = sample(in3, norm, boundmode="clamp").z;
+has_a = patched(ar, ag, ab);
+has_b = patched(br, bg, bb);
+both = has_a * has_b;
+
+at = (ar + ab) * has_a;
+ap = (ar - ab) * has_a;
+aq = (ag - 0.5) * 4 * has_a;
+bt = (br + bb) * has_b;
+bp = (br - bb) * has_b;
+bq = (bg - 0.5) * 4 * has_b;
+
+luma = sample(in4, norm, boundmode="clamp").x * 0.299 + sample(in4, norm, boundmode="clamp").y * 0.587 + sample(in4, norm, boundmode="clamp").z * 0.114;
+amount = clamp(mix_pct / 100, 0, 1) * mix(1, clamp(luma, 0, 1), step(0.5, src_mix));
+
+is_add = step(0.5, mode) * (1 - step(1.5, mode));
+is_dir = step(1.5, mode) * (1 - step(2.5, mode));
+is_turn = step(2.5, mode);
+is_shape = is_dir + is_turn;
+
+sure = sqrt(ap * ap + aq * aq) / (1 + max(at, 0));
+ramp = clamp((sure - 0.1) / 0.4, 0, 1);
+hold = ramp * ramp * (3 - 2 * ramp);
+
+// Fill and Add: how much of each side
+part_b = amount * mix(1 - hold, 1, is_add);
+part_a = mix(1 - part_b, 1, is_add);
+part_a = mix(1, part_a, both);
+part_b = mix(1, part_b, both);
+la = leveled(at, level);
+lb = leveled(bt, level);
+st = at * la * part_a + bt * lb * part_b;
+sp = ap * la * part_a + bp * lb * part_b;
+sq = aq * la * part_a + bq * lb * part_b;
+
+// Direction and Turn: A's strength, a new direction
+safe_b = max(bt, 0.000001);
+ub = bp / safe_b;
+vb = bq / safe_b;
+np = mix(at * ub, 0 - ap * ub + aq * vb, is_turn);
+nq = mix(at * vb, 0 - ap * vb - aq * ub, is_turn);
+reach = amount * clamp(bt, 0, 1);
+is_shape = is_shape * both;
+ot = mix(st, at * la, is_shape);
+op = mix(sp, mix(ap, np, reach) * la, is_shape);
+oq = mix(sq, mix(aq, nq, reach) * la, is_shape);
+
+off = step(0.5, bypass_gate);
+ot = mix(ot, at, off);
+op = mix(op, ap, off);
+oq = mix(oq, aq, off);
+
+gap = sqrt(op * op + oq * oq);
+shown = step(0.000001, ot);
+aims = shown * step(0.000001, gap);
+safe = max(gap, 0.000001);
+
+// bypassed, the raw outlet is A's own numbers, not rebuilt from t, p and q
+out1 = vec(mix((ot + op) * 0.5, ar * has_a, off), mix(oq * 0.25 + 0.5, mix(0.5, ag, has_a), off), mix((ot - op) * 0.5, ab * has_a, off), 1);
+out2 = vec(0.5 + 0.5 * aims * op / safe, 0.5 + 0.5 * aims * oq / safe, clamp(ot, 0, 1) * shown, clamp(gap / max(ot, 0.000001), 0, 1) * shown);

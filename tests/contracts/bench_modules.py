@@ -66,6 +66,7 @@ KNOWN = {
 #   ("vec", k, tol)      the vecfield passthrough of inlet k: (R, G, 0.5, 1.0); a char outlet
 #                        cannot hold 0.5 exactly, hence the tolerance there
 #   ("red", k)           the red channel of inlet k on r, g and b, alpha 1 (f_engrave's mask and phase outlets)
+#   ("packed", k, tol)   the raw tensor of inlet k in the packed form (f_tensor_type.md; f_tf_blend)
 #   ("const", rgba, tol) a constant (a module with no texture input, bypassed to neutral values)
 # Expectations other than ("in", 1) for f_stipple, f_grain, f_chladni and the out3 of
 # f_vf_prism / f_vf_advect were derived from the codeboxes (2026-10-06); both have since passed live
@@ -139,6 +140,7 @@ BYPASS_EXPECT = {
         3: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),      # spreading: none
         4: ("const", (0.5, 0.5, 0.5, 1.0), 1e-6),      # spin: none
     },
+    "f_tf_blend": {1: ("in_a1", 1), 2: ("packed", 1, 2e-5)},   # bypass = tensor A on both outlets; alpha 1 is the raw contract
     "f_tf_smooth": {1: IN1},                            # bypass = exact passthrough of the inlet tensor (ADR-4), not a freeze
     "f_tf_glyph": {1: ("in_a1", 2)},                    # bypass_gate = source passthrough of inlet 2; outlet alpha is the contractual A=1 (mix has no alpha arm)
     "f_tf_aniso_blur": {1: ("in", 2)},                  # bypass = passthrough of the module's in2 — rgb AND alpha (the bypass mix has an alpha arm; the harness neutral's alpha 0.502 passes through exactly)
@@ -218,6 +220,15 @@ def bypass_expected(spec, inputs):
         a[..., 2] = np.float32(0.5)
         a[..., 3] = np.float32(1.0)
         return a, spec[2]
+    if kind == "packed":
+        a = inputs[spec[1]]
+        t, p, q = a[..., 0] + a[..., 2], a[..., 0] - a[..., 2], (a[..., 1] - np.float32(0.5)) * 4
+        gap = np.sqrt(p * p + q * q)
+        out = np.zeros_like(a)
+        aims, safe = (t >= 1e-6) & (gap >= 1e-6), np.maximum(gap, 1e-6)
+        out[..., 0], out[..., 1] = 0.5 + 0.5 * aims * p / safe, 0.5 + 0.5 * aims * q / safe
+        out[..., 2], out[..., 3] = np.clip(t, 0, 1), np.clip(gap / np.maximum(t, 1e-6), 0, 1) * (t >= 1e-6)
+        return out, spec[2]
     if kind == "red":
         # the red channel of inlet N on all three color channels, alpha 1 (f_engrave's out2 to out4 under bypass)
         a = np.repeat(inputs[spec[1]][..., :1], 4, axis=-1).copy()
@@ -340,7 +351,9 @@ INPUT_SIZE = {"f_vf_fluid": RENDER_DIM_SIZE,
               # 2026-11-06: f_vf_seeds follows render_dim and now passes inlet 0 through on out1.
               "f_vf_seeds": RENDER_DIM_SIZE,
               # 2026-12-18: f_splitscreen follows render_dim and passes inlet 0 (A) through on out1.
-              "f_splitscreen": RENDER_DIM_SIZE}
+              "f_splitscreen": RENDER_DIM_SIZE,
+              # 2026-12-24: f_tf_blend follows render_dim and passes inlet 0 (A) through.
+              "f_tf_blend": RENDER_DIM_SIZE}
 
 # Modules whose primary inlet takes a VECFIELD (B = 0.5, A = 1): a random-RGBA input is not one,
 # and f_vf_fluid (correctly) refuses a texture whose B is not ~0.5 as a force. Char-representable
