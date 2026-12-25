@@ -157,12 +157,17 @@ for _n in ("wall", "0", "1", "2", "3"):
     KNOWN_ISSUES[("f_jam", "unrouted", _n)] = (
         "not a control: an inner route that hands the script's wall positions to the four jit.phys.body walls")
 
+for _n, _d in (("hue_lower", "84.0"), ("hue_upper", "156.0")):
+    KNOWN_ISSUES[("f_hue_processor", "default_mismatch", f"#0_hp_pix.{_n} (dial {_d} vs codebox 36.0)")] = (
+        "the box holds an end of the band in degrees; hue_range.js turns the two ends into a center and half-widths (84 to 156 is 120 +/- 36), "
+        "which this tracer cannot see. The values are tested in tests/modules/hue_processor/test_hue_band_ui.py")
+
 # default_mismatch: f_masonry (mortar/width) and f_hue_processor (hue_upper) were initially
 # flagged here pending Matt's call on which side -- dial or codebox literal -- was stale.
 # Resolved 2026-10-15: masonry's shipped dial (0.5/0.5) confirmed as an intentional hand
-# tune, not drift; hue_processor's hue_upper confirmed at 156.0 (its real asserted band
-# value, not the codebox's old base literal of 36.0). Both codebox literals/definition.py
-# defaults were updated to match, so these no longer need an entry here.
+# tune, not drift. hue_processor's hue_upper went to 156.0 then and back to 36.0 on 2026-12-25:
+# 156 was the panel's absolute top degree reaching a half-width param through a direct binding,
+# the bug fixed that day (f_hue_processor T001). Neither needs an entry here.
 
 _seen_known = set()
 

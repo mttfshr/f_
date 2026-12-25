@@ -127,9 +127,9 @@
                         15.0,
                         342.5,
                         270.0,
-                        120.0
+                        160.0
                     ],
-                    "text": "References\n\nSee docs/f-reference/f_hue_processor.md for the full\nparameter reference and a note on an open UI-bug\ninvestigation (hue_lower/hue_upper path).",
+                    "text": "References\n\nWritten in this project. The hue-to-RGB lines match the widely used form published by Ian Taylor (chilliant.com).\n\nThe panel sets the band by its two ends. The hue_ messages set a center and half-widths directly and do not move the panel.\n\nFull provenance: https://github.com/mttfshr/f_/blob/main/docs/f-reference/f_hue_processor.md",
                     "fontsize": 12.0,
                     "linecount": 5,
                     "saved_attribute_attributes": {
@@ -208,7 +208,7 @@
                         338.0,
                         190.0,
                         154.0,
-                        91.0
+                        121.0
                     ],
                     "viewvisibility": 1,
                     "varname": "f_hue_processor"
@@ -237,7 +237,7 @@
                     ],
                     "patching_rect": [
                         338.0,
-                        301.0,
+                        331.0,
                         236.0,
                         249.0
                     ],

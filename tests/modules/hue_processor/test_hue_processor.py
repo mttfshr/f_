@@ -178,7 +178,7 @@ def test_sat_gate_full_past_documented_upper_edge():
 
 def test_band_extents_match_the_doc():
     """Doc: the band is 'centered on hue_center, extending hue_lower degrees below and hue_upper
-    degrees above'. With lower = 36, upper = 156 (the shipped defaults), edge_falloff 1 and
+    degrees above'. With lower = 36, upper = 156 (uneven on purpose, to tell the sides apart), edge_falloff 1 and
     lum_shift 0.4, a pixel 90 degrees ABOVE the centre lies inside the flat top and must change,
     while one 90 degrees BELOW (outside lower + falloff) must be untouched."""
     params = dict(hue_center=120.0, hue_lower=36.0, hue_upper=156.0, edge_falloff=1.0, lum_shift=0.4)

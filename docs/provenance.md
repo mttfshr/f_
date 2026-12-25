@@ -217,7 +217,7 @@ Red 0, orange 5, yellow 22, green 40, unknown 14 (`f_pendulum_field` added 2026-
 | `f_dynamics` | Green | Nothing found. |
 | `f_grain` | Green | Nothing found. |
 | `f_halftone` | Green | Sine hash constants: a common idiom (Matt, 2026-12-11). |
-| `f_hue_processor` | Green | Its slider scripts carry the same common hue lines as `f_luma_processor`; `credits.md` does not mention it. |
+| `f_hue_processor` | Green | Shader and strip script carry the same common hue lines as `f_luma_processor`, credited. |
 | `f_lens` | Green | Nothing found. |
 | `f_luma_processor` | Green | Hue lines match a widely used form, credited; age of our copy predates the logs. |
 | `f_masonry` | Green | Nothing found. |

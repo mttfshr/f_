@@ -3,11 +3,11 @@ autowatch = 1;
 inlets  = 3;   // 0 = set_low, 1 = set_high, 2 = edge_falloff (all suppress output)
 outlets = 2;
 
-setinletassist(0, "set_low — low hue bound (0–360), suppresses output");
-setinletassist(1, "set_high — high hue bound (0–360), suppresses output");
+setinletassist(0, "one end of the band (0–360), from its number box; display only");
+setinletassist(1, "other end of the band (0–360), from its number box; display only");
 setinletassist(2, "edge_falloff — shoulder width in degrees (0–180), suppresses output");
-setoutletassist(0, "low — raw hue value (0–360)");
-setoutletassist(1, "high — raw hue value (0–360)");
+setoutletassist(0, "low — to the low number box");
+setoutletassist(1, "high — to the high number box");
 
 var low  = 84.0;
 var high = 156.0;
@@ -27,8 +27,8 @@ function paint() {
     var w = box.rect[2] - box.rect[0];
     var h = box.rect[3] - box.rect[1];
 
-    var low_x      = val_to_x(low,  w);
-    var high_x     = val_to_x(high, w);
+    var low_x      = val_to_x(Math.min(low, high), w);
+    var high_x     = val_to_x(Math.max(low, high), w);
     var cx         = (low_x + high_x) / 2.0;
     var falloff_px = (edge_falloff / (max_val - min_val)) * w;
 
@@ -119,13 +119,15 @@ function paint() {
     }
 }
 
-// Inlet handlers — intentionally no output() call, so numbox → jsui doesn't loop back
+// The number boxes hold the band. A drag sends to them; they send here (display only: no output(), so no loop)
+// and to hue_range.js, which drives the shader. The band lies between the two values whichever is larger, so
+// typing or recalling them in any order works.
 function msg_float(v) {
     if (inlet == 0) {
-        low = Math.min(Math.max(v, min_val), high - 1.0);
+        low = Math.min(Math.max(v, min_val), max_val);
         mgraphics.redraw();
     } else if (inlet == 1) {
-        high = Math.max(Math.min(v, max_val), low + 1.0);
+        high = Math.min(Math.max(v, min_val), max_val);
         mgraphics.redraw();
     } else if (inlet == 2) {
         edge_falloff = Math.min(Math.max(v, 0.0), 180.0);
@@ -138,6 +140,9 @@ function msg_int(v) {
 }
 
 function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
+    var lo = Math.min(low, high), hi = Math.max(low, high);
+    low  = lo;      // a drag works on ordered ends
+    high = hi;
     var w      = box.rect[2] - box.rect[0];
     var low_x  = val_to_x(low,  w);
     var high_x = val_to_x(high, w);

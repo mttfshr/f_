@@ -97,6 +97,7 @@
   },
   {
    "box": {
+    "hint": "Top of the hue band, in degrees",
     "id": "obj-904",
     "maxclass": "live.numbox",
     "numinlets": 1,
@@ -105,7 +106,6 @@
      "",
      "float"
     ],
-    "param_connect": "jit.gl.pix_AA::hue_upper",
     "parameter_enable": 1,
     "patching_rect": [
      279.0,
@@ -140,6 +140,7 @@
   },
   {
    "box": {
+    "hint": "Bottom of the hue band, in degrees",
     "id": "obj-905",
     "maxclass": "live.numbox",
     "numinlets": 1,
@@ -148,7 +149,6 @@
      "",
      "float"
     ],
-    "param_connect": "jit.gl.pix_AA::hue_lower",
     "parameter_enable": 1,
     "patching_rect": [
      77.0,
@@ -168,6 +168,7 @@
       "parameter_initial": [
        84.0
       ],
+      "parameter_initial_enable": 1,
       "parameter_linknames": 1,
       "parameter_longname": "hue_lower",
       "parameter_mmax": 360.0,
@@ -546,8 +547,8 @@
      1
     ],
     "source": [
-     "obj-909",
-     1
+     "obj-904",
+     0
     ]
    }
   },
@@ -558,7 +559,7 @@
      0
     ],
     "source": [
-     "obj-909",
+     "obj-905",
      0
     ]
    }

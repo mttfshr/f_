@@ -26,7 +26,7 @@ Change *what color a pixel is*, by channel, tonal band, frequency band or blend.
 | `f_channel_grader` | tex → tex | Per-channel lift/gamma/gain (film-style grade), R/G/B + master |
 | `f_crossover` | tex + ctrl → processed tex + low tex + mid tex + high tex | Splits an image by spatial frequency (blur ladder, differences): Split sum or EQ gains per band; crossovers in cycles per frame width; band outlets signed float32; `docs/f-reference/f_crossover.md` |
 | `f_dynamics` | tex + ctrl; optional sidechain tex → processed tex + level tex + gate tex | Per-pixel audio-style dynamics, temporal: Slew, Gate / Expander, Peak hold, Compressor / Limiter; attack / release / hold in ms, linear luma threshold; sidechain is the detector when connected; `docs/f-reference/f_dynamics.md` |
-| `f_hue_processor` | tex → tex | Isolates a hue band (center + asymmetric width + falloff), adjusts sat/lum/hue within it only. Low-sat regions gated out. ⚠ open UI bug on `hue_lower`/`hue_upper` |
+| `f_hue_processor` | tex → tex | Isolates a hue band (center + asymmetric width + falloff), adjusts sat/lum/hue within it only. Low-sat regions gated out. |
 | `f_luma_processor` | tex → tex | Isolates a luma range (shadow/mid/high breakpoints), adjusts sat/lum/hue within it only. Structurally parallel to `f_tone_curve` |
 | `f_tone_curve` | tex → tex | Shadow/midtone/highlight brightness lift by tonal band; additive, not a curve editor. Structurally parallel to `f_luma_processor` |
 

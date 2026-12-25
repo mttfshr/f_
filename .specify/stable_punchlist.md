@@ -7,7 +7,7 @@ Then, on Matt's "move all the quick look modules to stable, the defaults are fin
 
 ## A. A decision from Matt
 
-None open (both settled 2026-12-25).
+- [ ] **`f_hue_processor`**: band bug, helpfile crop and provenance fixed offline 2026-12-25. Matt's look: `scratch/hue_looks.maxpat` (T004).
 
 ## B. Claude's work first
 
@@ -15,7 +15,6 @@ None open (both settled 2026-12-25).
 - [ ] **`f_vf_repulse`**: provenance (RED); a bypass entry in the contract bench (T002) and a cost figure (T003), both need Max; Matt's build sign-off (spec).
 - [ ] **`f_sirds`**: cost, and whether all 13 stages draw in step, never checked (T001); no contract bench entry (T002); source terms unsettled (`G-packaging`).
 - [ ] **`f_vf_seeds`**: large rectangles in the mask at Priority 0.5 with a Vortex field, cause never found (`tasks.md`, "Reproduction"). Check whether it still happens, then fix. Tick the stale Phase 1 to 3 boxes.
-- [ ] **`f_hue_processor`**: band drag and the number boxes disagree (T001, a real bug); helpfile crops the module and no provenance (RED).
 
 ## Not candidates now
 
@@ -28,5 +27,6 @@ None open (both settled 2026-12-25).
 These do not hold anything.
 
 - [ ] Helpfile looks (Matt): `f_bitfield`, `f_chladni`, `f_luma_processor`, `f_channel_grader`, `f_substitution`, `f_vf_stamp` (also its button outline and drawing), `f_vf_vorticity`, `f_weave`, and the four `f_tf_*`.
+- [ ] `f_luma_processor`: the strip ignores the high number box (T004; Claude, two cords).
 - [ ] README "⚠ Unverified" on the four `f_tf_*` rows: Matt's word to clear it.
 - [ ] `f_nematic`: bench the dial extremes for bad values (T071; Claude, needs Max).

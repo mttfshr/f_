@@ -142,7 +142,7 @@
 							},
 							{
 								"box": {
-									"code": "Param hue_center(120.0);   // degrees 0\u2013360\nParam hue_lower(36.0);     // degrees below center, flat top extent\nParam hue_upper(156.0);    // degrees above center, flat top extent (confirmed by Matt 2026-10-15, matching the shipped band's real asserted value)\nParam edge_falloff(10.0);  // degrees, 0 = hard edge\nParam sat_amt(0.0);        // -1.0 = full desaturate, 0 = unchanged, 1.0 = full boost\nParam lum_shift(0.0);      // -1.0 to 1.0, additive to V within band\nParam hue_shift(0.0);      // degrees -180\u2013180\nParam bypass(0.0);\n\nuv = norm;\nsrc = sample(in1, uv);\nrg = src.r; gg = src.g; bg = src.b;\n\n// RGB \u2192 HSV\ncmax = max(rg, max(gg, bg));\ncmin = min(rg, min(gg, bg));\ndelta = cmax - cmin;\nsafe_delta = max(delta, 0.001);\nsafe_cmax  = max(cmax, 0.001);\n\nhue_r = mod((gg - bg) / safe_delta, 6.0) / 6.0;\nhue_g = ((bg - rg) / safe_delta + 2.0) / 6.0;\nhue_b = ((rg - gg) / safe_delta + 4.0) / 6.0;\n\nr_is_max = step(gg, rg) * step(bg, rg);\ng_is_max = step(bg, gg) * (1.0 - r_is_max);\n\nhue = mix(mix(hue_b, hue_g, g_is_max), hue_r, r_is_max);\nhue = fract(hue + 1.0);\n\nS = delta / safe_cmax;   // true saturation \u2014 0 for neutrals, not clamped\nV = cmax;\n\n// Hue band mask\nhue_c   = hue_center / 360.0;\nlower_n = hue_lower  / 360.0;\nupper_n = hue_upper  / 360.0;\nfall_n  = max(edge_falloff / 360.0, 0.00001);\n\nsigned_dist = mod(hue - hue_c + 0.5, 1.0) - 0.5;\n\nupper_mask = 1.0 - smoothstep(upper_n, upper_n + fall_n, max( signed_dist, 0.0));\nlower_mask = 1.0 - smoothstep(lower_n, lower_n + fall_n, max(-signed_dist, 0.0));\n\n// Saturation gate: suppress mask for near-neutral pixels whose hue is undefined\nsat_gate = smoothstep(0.05, 0.15, S);\n\nhue_mask = upper_mask * lower_mask * sat_gate;\n\n// Blend HSV components with mask before reconstruction (Fix 2)\n// This keeps the interpolation in HSV space, not RGB space\nblended_H = fract(hue + (hue_shift / 360.0) * hue_mask);\nblended_S = clamp(S + sat_amt * hue_mask, 0.0, 1.0);\nblended_V = clamp(V + lum_shift * hue_mask, 0.0, 1.0);\n\n// HSV \u2192 RGB (branch-free)\nh6    = blended_H * 6.0;\nr_hsv = clamp(abs(h6 - 3.0) - 1.0, 0.0, 1.0);\ng_hsv = clamp(2.0 - abs(h6 - 2.0), 0.0, 1.0);\nb_hsv = clamp(2.0 - abs(h6 - 4.0), 0.0, 1.0);\n\nro = blended_V * mix(1.0, r_hsv, blended_S);\ngo = blended_V * mix(1.0, g_hsv, blended_S);\nbo = blended_V * mix(1.0, b_hsv, blended_S);\n\neffective = 1.0 - bypass;\n\nout1 = vec(mix(rg, ro, effective),\n           mix(gg, go, effective),\n           mix(bg, bo, effective),\n           src.a);",
+									"code": "Param hue_center(120.0);   // degrees 0\u2013360\nParam hue_lower(36.0);     // degrees below center, flat top extent\nParam hue_upper(36.0);     // degrees above center, flat top extent (the panel's 84 to 156)\nParam edge_falloff(10.0);  // degrees, 0 = hard edge\nParam sat_amt(0.0);        // -1.0 = full desaturate, 0 = unchanged, 1.0 = full boost\nParam lum_shift(0.0);      // -1.0 to 1.0, additive to V within band\nParam hue_shift(0.0);      // degrees -180\u2013180\nParam bypass(0.0);\n\nuv = norm;\nsrc = sample(in1, uv);\nrg = src.r; gg = src.g; bg = src.b;\n\n// RGB \u2192 HSV\ncmax = max(rg, max(gg, bg));\ncmin = min(rg, min(gg, bg));\ndelta = cmax - cmin;\nsafe_delta = max(delta, 0.001);\nsafe_cmax  = max(cmax, 0.001);\n\nhue_r = mod((gg - bg) / safe_delta, 6.0) / 6.0;\nhue_g = ((bg - rg) / safe_delta + 2.0) / 6.0;\nhue_b = ((rg - gg) / safe_delta + 4.0) / 6.0;\n\nr_is_max = step(gg, rg) * step(bg, rg);\ng_is_max = step(bg, gg) * (1.0 - r_is_max);\n\nhue = mix(mix(hue_b, hue_g, g_is_max), hue_r, r_is_max);\nhue = fract(hue + 1.0);\n\nS = delta / safe_cmax;   // true saturation \u2014 0 for neutrals, not clamped\nV = cmax;\n\n// Hue band mask\nhue_c   = hue_center / 360.0;\nlower_n = hue_lower  / 360.0;\nupper_n = hue_upper  / 360.0;\nfall_n  = max(edge_falloff / 360.0, 0.00001);\n\nsigned_dist = mod(hue - hue_c + 0.5, 1.0) - 0.5;\n\nupper_mask = 1.0 - smoothstep(upper_n, upper_n + fall_n, max( signed_dist, 0.0));\nlower_mask = 1.0 - smoothstep(lower_n, lower_n + fall_n, max(-signed_dist, 0.0));\n\n// Saturation gate: suppress mask for near-neutral pixels whose hue is undefined\nsat_gate = smoothstep(0.05, 0.15, S);\n\nhue_mask = upper_mask * lower_mask * sat_gate;\n\n// Blend HSV components with mask before reconstruction (Fix 2)\n// This keeps the interpolation in HSV space, not RGB space\nblended_H = fract(hue + (hue_shift / 360.0) * hue_mask);\nblended_S = clamp(S + sat_amt * hue_mask, 0.0, 1.0);\nblended_V = clamp(V + lum_shift * hue_mask, 0.0, 1.0);\n\n// HSV \u2192 RGB (branch-free)\nh6    = blended_H * 6.0;\nr_hsv = clamp(abs(h6 - 3.0) - 1.0, 0.0, 1.0);\ng_hsv = clamp(2.0 - abs(h6 - 2.0), 0.0, 1.0);\nb_hsv = clamp(2.0 - abs(h6 - 4.0), 0.0, 1.0);\n\nro = blended_V * mix(1.0, r_hsv, blended_S);\ngo = blended_V * mix(1.0, g_hsv, blended_S);\nbo = blended_V * mix(1.0, b_hsv, blended_S);\n\neffective = 1.0 - bypass;\n\nout1 = vec(mix(rg, ro, effective),\n           mix(gg, go, effective),\n           mix(bg, bo, effective),\n           src.a);",
 									"fontface": 0,
 									"fontname": "<Monospaced>",
 									"fontsize": 12.0,
@@ -880,6 +880,7 @@
 			},
 			{
 				"box": {
+					"hint": "Top of the hue band, in degrees",
 					"id": "obj-904",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
@@ -888,7 +889,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "jit.gl.pix_AA::hue_upper",
 					"parameter_enable": 1,
 					"patching_rect": [
 						299.0,
@@ -923,6 +923,7 @@
 			},
 			{
 				"box": {
+					"hint": "Bottom of the hue band, in degrees",
 					"id": "obj-905",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
@@ -931,7 +932,6 @@
 						"",
 						"float"
 					],
-					"param_connect": "jit.gl.pix_AA::hue_lower",
 					"parameter_enable": 1,
 					"patching_rect": [
 						97.0,
@@ -951,6 +951,7 @@
 							"parameter_initial": [
 								84.0
 							],
+							"parameter_initial_enable": 1,
 							"parameter_linknames": 1,
 							"parameter_longname": "hue_lower",
 							"parameter_mmax": 360.0,
@@ -1593,8 +1594,8 @@
 						1
 					],
 					"source": [
-						"obj-909",
-						1
+						"obj-904",
+						0
 					]
 				}
 			},
@@ -1605,7 +1606,7 @@
 						0
 					],
 					"source": [
-						"obj-909",
+						"obj-905",
 						0
 					]
 				}

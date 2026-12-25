@@ -48,5 +48,5 @@
 			<description>1 bypasses the module, 0 processes.</description>
 		</method>
 	</methodlist>
-	<discussion><b>References</b><br/><br/>Hue-band selective processing via HSV round-trip with an asymmetric flat-top band (hue_center + hue_lower/hue_upper + edge_falloff) is an original construction; no external source was consulted. The band math (mod(hue - hue_c + 0.5, 1.0) - 0.5, two smoothstep shoulders, saturation gate) is the precedent f_dither_grain reuses (its ADR-4).<br/><br/>The band params are driven via the jsui pair (hue_rslider.js -&gt; hue_range.js), not the standard route -- see Notes for the open band-drag UI bug.</discussion>
+	<discussion><b>References</b><br/><br/>Hue-band selective processing via HSV round-trip with an asymmetric flat-top band (hue_center + hue_lower/hue_upper + edge_falloff) was built in this project; no external source was consulted for it. The hue-to-RGB lines match the widely used form published by Ian Taylor (https://www.chilliant.com). The band math (mod(hue - hue_c + 0.5, 1.0) - 0.5, two smoothstep shoulders, saturation gate) is the precedent f_dither_grain reuses (its ADR-4).</discussion>
 </c74object>

@@ -69,7 +69,7 @@ These are the cases a reader would most want to know about: the module follows a
 - **`f_a_purr`** (cat purr): the idea of clustered runs at another tempo follows Purrli (https://purrli.com, Stéphane Pigeon). No code was taken, and the run length (1 to 5 breaths) is our own. Research notes: `ideas/f_a_purr_realism_research.md`.
 - **`f_caustic`** and **`f_particles`**: the scene's object chain follows Vsynth's `vs_xyz_disp` (Kevin Kripper). The methods were developed here; see each reference doc.
 - **`f_weave`**: the idea of a parameter plus depth times texture, with a unipolar or bipolar mode, follows Vsynth's `vs_displacement` (Kevin Kripper).
-- **`f_luma_processor`**: the hue-to-RGB lines match the widely used form published by Ian Taylor (https://www.chilliant.com). The rest was written here.
+- **`f_luma_processor`** and **`f_hue_processor`**: the hue-to-RGB lines match the widely used form published by Ian Taylor (https://www.chilliant.com). The rest was written here.
 
 ## Third-party code
 
@@ -107,7 +107,7 @@ Techniques follow these works; no code taken unless stated above.
 
 ## Developed in this project (no outside source or code recorded)
 
-`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_hue_processor`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_pendulum_field` and `f_pendulum_lfo` (textbook mechanics, equations derived here), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_splitscreen` (its polar ramp is a common technique, from memory), `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
+`f_channel_grader`, `f_chladni` and `f_chladni_audio` (standard physics, own wiring), `f_convolve`, `f_crossover`, `f_dynamics` (textbook audio dynamics per pixel), `f_grain`, `f_lens`, `f_masonry` (classical bond patterns), `f_ngon`, `f_pendulum_field` and `f_pendulum_lfo` (textbook mechanics, equations derived here), `f_separate` (modeled on a prepress app Matt uses; the app's name is not recorded), `f_splitscreen` (its polar ramp is a common technique, from memory), `f_texrouter`, `f_tf_axisflow`, `f_tone_curve`, `f_util_vary`, `f_vf_erode`, `f_vf_glow`, `f_vf_prism`, `f_vf_resonate`, `f_vf_stamp`, `f_vf_streak`.
 
 ## No source recorded either way
 

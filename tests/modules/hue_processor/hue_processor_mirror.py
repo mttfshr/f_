@@ -31,7 +31,7 @@ def _smoothstep(e0, e1, x):
     return (t * t * (F32(3.0) - F32(2.0) * t)).astype(F32)
 
 
-def hue_processor(src, hue_center=120.0, hue_lower=36.0, hue_upper=156.0,
+def hue_processor(src, hue_center=120.0, hue_lower=36.0, hue_upper=36.0,
                   edge_falloff=10.0, sat_amt=0.0, lum_shift=0.0, hue_shift=0.0,
                   bypass=0.0, bug=None):
     """One pass. src: (H, W, 4) float32. Returns (H, W, 4) float32."""
